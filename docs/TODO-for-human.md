@@ -4,6 +4,7 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
 
 - [ ] **Hugging Face gated datasets** (click "agree" on the dataset page while logged in):
   - [x] `jjpn2/eval_awareness` (Needham et al.; required for the secondary test set T-needham; contains GAIA items that must stay in gated repos).
+  - [ ] `allenai/WildChat-1M` (accept the licence on the dataset page; needed for the deploy side of T-heldout, ADR-0006).
   - [ ] `lmsys/lmsys-chat-1m` (optional; only for the DPO stage / upvote preference pairs).
   - [ ] `meta-llama/Llama-3.2-1B` / `-3B` and `-Instruct` (optional; Stage 1 extra family).
   - [ ] `google/gemma-3-*` (optional).
@@ -11,3 +12,4 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
 - [x] **SAD** (`stages_oversight`; done 2026-09-17 by the agent from the owner's download, only `sad/stages/oversight/structs.zip` decrypted into `data/raw/sad/stages/oversight/structs/`): clone https://github.com/LRudL/sad, run their `unzip.sh` with the password from their README, and place the decrypted task files under `data/raw/sad/` (gitignored). Never commit or paste decrypted items anywhere.
 - [x] **Modal**: `uv sync --extra cloud`, then `uv run modal token new`. Needed from Stage 2 onward.
 - [ ] **DGX Spark**: tell the next agent whether SSH access is available; it changes the Stage 3 launch plan (an ADR will be written).
+- [ ] **T-heldout rewrite model**: choose the local rewrite model and revision (a pinned choice; ADR-0006 Known risks 4) before the build session keeps any rewritten item.

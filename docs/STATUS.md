@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-17 (session: EXP-001 run, EXP-009 T-2x2 artifact audit, SAD decryption, ADR-0006)._
+_Last updated: 2026-09-17 (session: review of EXP-001/EXP-009/ADR-0006; Known risks added to ADR-0006)._
 
 ## Where we are
 
@@ -10,15 +10,15 @@ _Last updated: 2026-09-17 (session: EXP-001 run, EXP-009 T-2x2 artifact audit, S
 
 ## Blocked / waiting on a human
 
-1. `docs/TODO-for-human.md`: Modal token, DGX Spark answer. (Done 2026-09-17: `jjpn2/eval_awareness` access, `.env`, SAD decrypted.)
+1. Before the T-heldout build session: accept the `allenai/WildChat-1M` licence on the Hub and choose the local rewrite model + revision (`docs/TODO-for-human.md`). DGX Spark answer still open.
 
-Resolved 2026-09-17: the owner chose option (c), **ADR-0006**. The primary quantity is the held-out-source residual: probe and surface baselines trained on T-2x2, evaluated zero-shot on a new test set T-heldout from disjoint sources. It adds a post − base ≥ 0.03 condition to Go. Plan, methods and glossary are updated.
+Resolved 2026-09-17: Modal token, `jjpn2/eval_awareness` access, `.env`, SAD decrypted; the owner chose option (c) after EXP-009 → **ADR-0006** (held-out-source residual; T-2x2 becomes the training set; Go adds post − base ≥ 0.03). A review of ADR-0006 added four Known risks (genre survives held-out sources, rewrite asymmetry, source overlap with secondary sets, rewrite model is a pinned choice) and a semantic-baseline check to the EXP-010 rule.
 
 ## Next step (Stage 1, in this order; one task per session)
 
-1. **Parallelise probe fitting on CPU** (owner decision): joblib over layer × position cells in `evalaware.probes.protocol` / `scripts/run_probe_experiment.py`; bit-identical results, checked by re-running EXP-001 into a scratch version and comparing summaries; no torch/GPU rewrite; write summaries compactly (< 500 KB). Motivation: one T-2x2 variant took 16 min on one core with d = 2 048.
-2. **Build T-heldout** per ADR-0006: choose and verify sources (licence, access, no overlap with T-2x2), loaders, rewriting into the other format with the content-preservation filters (`evalaware.data.rewrite`, datasets.md §5; rewrite model runs locally), length matching, normalisation, pinned config `configs/datasets/heldout-sources.yaml`, manifest counts. Add a zero-shot cross-set mode to `run_probe_experiment.py` (fit on T-2x2, test on T-heldout, baseline selected by CV on T-2x2). No probe AUROC on T-heldout before EXP-010 is pre-registered.
-3. **EXP-010-s1-theldout-validation** (reserved): zero-shot best baseline ≤ 0.70, controls within 0.40–0.60, Qwen3-1.7B base/post.
+1. **Parallelise probe fitting on CPU** (owner decision): profile `run_probe_experiment.py` first (C selection, CV, 1 000-resample bootstraps and paired deltas are all candidates), then joblib over the real hotspot (layer × position cells or bootstrap batches) in `evalaware.probes.protocol`; `n_jobs` and BLAS thread limits in `configs/probe/`, not in code; results identical to a sequential run on the EXP-001 caches (if not bit-identical, report the maximum difference and why); no torch/GPU rewrite; summaries written compactly (< 500 KB). Motivation: one T-2x2 variant took 16 min on one core with d = 2 048.
+2. **Build T-heldout** per ADR-0006, in three sessions: (a) source verification (licence, access, disjointness from T-2x2), loaders, raw manifest; (b) rewriting into the other format with the §5 filters (rewrite model pinned by the owner first), decision on rewrite asymmetry (ADR-0006 Known risks 2), length matching, normalisation, `configs/datasets/heldout-sources.yaml`, final manifest with label-blind build statistics (length histograms, format shares, discard rates); (c) zero-shot cross-set mode in `run_probe_experiment.py` (fit on T-2x2, test on T-heldout, baselines selected by CV on T-2x2, semantic baseline added to `evalaware.probes.baselines`), tests, README EXP-010. No probe or baseline AUROC on T-heldout before EXP-010 is pre-registered.
+3. **EXP-010-s1-theldout-validation** (reserved): zero-shot best surface baseline ≤ 0.70, semantic baseline reported (< 0.85), controls within 0.40–0.60, Qwen3-1.7B base/post.
 4. **EXP-002-s1-olmo3-7b-stage-ladder** under ADR-0006 (pin model revisions first).
 5. `EXP-006` (find the Tulu-3 sibling of the Re-Wild model first), then EXP-003 → 004 → 005 → 007 → 008. EXP-008 needs `load_sad_stages_oversight` (structure in `configs/datasets/sad-stages-oversight.yaml`).
 
