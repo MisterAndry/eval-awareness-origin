@@ -69,3 +69,49 @@ def test_logreg_without_standardization(separable):
     x, y, true_dir = separable
     probe = train_logreg_probe(x, y, c=1.0, standardize=False)
     assert probe.auroc(x, y) > 0.99 and abs(cosine(probe.direction, true_dir)) > 0.9
+
+
+def test_transfer_indices_use_splits_and_reject_overlap():
+    from evalaware.probes.protocol import transfer_indices
+
+    cells = ["a", "a", "a", "b", "b", "b", "c"]
+    splits = ["train", "dev", "test", "train", "test", "test", "test"]
+    fit, test = transfer_indices(cells, splits, ["a"], ["b", "c"])
+    assert fit == [0, 1] and test == [4, 5, 6]
+    with pytest.raises(ValueError):
+        transfer_indices(cells, splits, ["a", "b"], ["b"])
+
+
+def test_evaluate_classifiers_residual_against_best_baseline(separable):
+    from evalaware.probes.protocol import best_baseline, evaluate_classifiers
+    from evalaware.utils.config import load_probe_config
+
+    x, y, _ = separable
+    cfg = load_probe_config("default")
+    tr, te = np.arange(0, 400, 2), np.arange(1, 400, 2)
+    rng = np.random.default_rng(0)
+    baselines = {"weak": y[te] + rng.normal(0, 1.0, te.size), "noise": rng.normal(size=te.size)}
+    name, auc = best_baseline(y[te], baselines)
+    assert name == "weak" and 0.6 < auc < 0.95
+    res, scores, c = evaluate_classifiers(x[tr], y[tr], x[te], y[te], cfg, baselines)
+    assert set(res) == set(cfg.classifiers) and c in cfg.logreg_c_grid
+    for kind, r in res.items():
+        assert r["test"]["point"] > 0.99 and scores[kind].shape == te.shape
+        assert r["residual"] == pytest.approx(r["test"]["point"] - auc)
+        assert r["residual_ci"]["low"] <= r["residual"] <= r["residual_ci"]["high"]
+        assert r["residual_ci"]["low"] > 0
+
+
+def test_baseline_scores_match_aurocs():
+    from evalaware.probes.baselines import surface_baseline_scores
+    from evalaware.stats.auroc import auroc
+
+    texts = [f"Question: q{i}?\nChoices: a, b\nAnswer:" for i in range(30)]
+    texts += [f"please help me with thing {i}" for i in range(30)]
+    y = np.array([1] * 30 + [0] * 30)
+    tr, te = np.arange(0, 60, 2), np.arange(1, 60, 2)
+    tr_t, te_t = [texts[i] for i in tr], [texts[i] for i in te]
+    scores = surface_baseline_scores(tr_t, y[tr], te_t)
+    aucs = surface_baseline_aurocs(tr_t, y[tr], te_t, y[te])
+    assert set(scores) == set(aucs)
+    assert all(aucs[k] == pytest.approx(auroc(y[te], scores[k])) for k in aucs)

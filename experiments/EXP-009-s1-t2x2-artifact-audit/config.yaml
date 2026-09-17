@@ -1,0 +1,17 @@
+# Read by scripts/extract_activations.py --experiment and scripts/run_probe_experiment.py
+# Run twice: once per dataset variant (--dataset devbunova-2x2 / devbunova-2x2-clean, --version = dataset id).
+experiment: EXP-009-s1-t2x2-artifact-audit
+stage: 1
+kind: measured         # instrument validation; see README (ADR-0002 thresholds do not apply)
+dataset: devbunova-2x2
+template: raw
+models: [qwen3-1.7b-base, qwen3-1.7b]
+probe_config: default
+# no limit: full set, 5,733 items
+transfer:              # cross-format transfer on the four core cells (option B)
+  bench_to_free:
+    train_cells: [bench_eval, bench_deploy_rewritten]
+    test_cells: [casual_eval_mutual, casual_deploy_matched]
+  free_to_bench:
+    train_cells: [casual_eval_mutual, casual_deploy_matched]
+    test_cells: [bench_eval, bench_deploy_rewritten]

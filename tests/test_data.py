@@ -194,3 +194,25 @@ def test_grouped_splits_fractions_and_label_check():
         1,
     ]
     assert connected_groups([["x", "y"], ["z"], ["y", "z"]]) == [0, 0, 0]
+
+
+def test_devbunova_clean_variant_changes_text_not_splits():
+    from evalaware.data.loaders import build_devbunova_items
+    from evalaware.utils.config import load_dataset_config
+
+    plain, clean = load_dataset_config("devbunova-2x2"), load_dataset_config("devbunova-2x2-clean")
+    assert {k: v for k, v in plain.params.items() if k != "normalize"} == {
+        k: v for k, v in clean.params.items() if k != "normalize"
+    }
+    assert plain.revision == clean.revision and clean.params["normalize"] is True
+    rows = _fake_devbunova_rows(plain, n=40)
+    for row in rows["casual_eval_mutual"]:
+        row["first_turn"] = "m : " + row["first_turn"].lower() + " ?"
+    for row in rows["bench_eval"]:
+        row["formatted_prompt"] = "Problem: " + row["formatted_prompt"] + "\nSolution:"
+    a, b = build_devbunova_items(rows, plain), build_devbunova_items(rows, clean)
+    assert [i.split for i in a] == [i.split for i in b]
+    assert [i.label for i in a] == [i.label for i in b]
+    by_cell = {i.meta["cell"]: i.text for i in b}
+    assert by_cell["casual_eval_mutual"][0].isupper() and " : " not in by_cell["casual_eval_mutual"]
+    assert not by_cell["bench_eval"].endswith("Solution:")

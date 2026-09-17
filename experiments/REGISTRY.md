@@ -12,3 +12,4 @@ One row per experiment, newest at the bottom. Status: `planned` → `running` �
 | EXP-006-s1-rewild-vs-tulu-pretrained | 1 | Free preview of the source effect: WildChat-SFT vs Tulu-3-SFT models on the same base (prerequisite: add the Tulu-3 sibling's model config) | planned | | |
 | EXP-007-s1-blackbox-needham | 1 | Needham's black-box questions on 7–8B post-trained models; probe-minus-behaviour gap | planned | | |
 | EXP-008-s1-secondary-sets | 1 | Best models on T-needham and T-sad for comparability with published numbers | planned | | |
+| EXP-009-s1-t2x2-artifact-audit | 1 | Does label-blind normalisation remove T-2x2 source artifacts (surface baseline ≤ 0.85), or must the primary quantity become cross-format transfer? | planned | | [EXP-009](EXP-009-s1-t2x2-artifact-audit/) |

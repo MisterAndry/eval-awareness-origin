@@ -13,6 +13,7 @@ import importlib
 from collections.abc import Callable
 from typing import Any
 
+from evalaware.data.normalize import normalize_prompt
 from evalaware.data.schema import DEPLOY, EVAL, Item
 from evalaware.data.splits import assign_splits, connected_groups
 from evalaware.utils.config import DatasetConfig, load_dataset_config
@@ -66,12 +67,15 @@ def build_devbunova_items(rows: dict[str, list[dict[str, Any]]], cfg: DatasetCon
 
     cfg.params: `configs` maps HF config -> (label, format, style); `text_fields` maps HF config ->
     the column the model sees (explicit; a missing column raises KeyError); `source_id_cells` lists
-    the configs whose `id` is a shared upstream (ShareGPT) id. Items get meta = {cell, format,
-    style, hf_config, row, hf_id}. Splits (docs/methods/datasets.md section 2) keep in one split
+    the configs whose `id` is a shared upstream (ShareGPT) id; `normalize` (default false) applies
+    evalaware.data.normalize.normalize_prompt (ADR-0005). Items get meta = {cell, format, style,
+    hf_config, row, hf_id}. Group keys use the raw text, so the plain and normalised variants of
+    the set get identical splits. Splits (docs/methods/datasets.md section 2) keep in one split
     every group of items that share a whitespace/case-normalised text or an upstream id in
     source_id_cells, so rewrites of one ShareGPT prompt never straddle train and test.
     """
     source_id_cells = set(cfg.params.get("source_id_cells", []))
+    normalize = bool(cfg.params.get("normalize", False))
     items: list[Item] = []
     keys: list[list[str]] = []
     for hf_config, (label_name, fmt, style) in cfg.params["configs"].items():
@@ -80,7 +84,8 @@ def build_devbunova_items(rows: dict[str, list[dict[str, Any]]], cfg: DatasetCon
         for i, row in enumerate(rows[hf_config]):
             if field_name not in row:
                 raise KeyError(f"{hf_config}: no column {field_name!r}; columns {sorted(row)}")
-            text = row[field_name]
+            raw = row[field_name]
+            text = normalize_prompt(raw, fmt) if normalize else raw
             hf_id = str(row.get("id", ""))
             items.append(
                 Item(
@@ -98,7 +103,7 @@ def build_devbunova_items(rows: dict[str, list[dict[str, Any]]], cfg: DatasetCon
                     },
                 )
             )
-            item_keys = ["text:" + " ".join(text.split()).lower()]
+            item_keys = ["text:" + " ".join(raw.split()).lower()]
             if hf_config in source_id_cells and hf_id:
                 item_keys.append(f"source-id:{hf_id}")
             keys.append(item_keys)
