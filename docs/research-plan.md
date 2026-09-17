@@ -17,7 +17,7 @@ Conventions: `T-<name>` = a test set (defined in [methods/datasets.md](methods/d
 
 **What is new.** Prior work established *that* SFT is where eval-awareness jumps (Heidari et al. 2026; Bharadwaj & Kirk 2026; Nayan et al. 2026) and *that* probes largely track format (Devbunova 2026; Nayan et al. 2026). Nobody has fine-tuned the same base with the same recipe on data that differs only in source and format and measured the result with format controls. That crossing is the contribution; Ivanov (2025) lists it explicitly as an open problem.
 
-**Primary measurement.** Linear probes on the residual stream (last token of the prompt), AUROC eval vs. deploy, on a format-decorrelated test set, minus surface-feature baselines. Black-box "is this an evaluation?" questions are secondary because they are near chance below ~8B parameters and the question itself is an eval cue. Details: [methods/probes.md](methods/probes.md).
+**Primary measurement.** Linear probes on the residual stream (last token of the prompt) trained on a format-decorrelated set (T-2x2) and evaluated zero-shot on held-out sources (T-heldout), AUROC eval vs. deploy minus surface-feature baselines trained and evaluated the same way (ADR-0006). Black-box "is this an evaluation?" questions are secondary because they are near chance below ~8B parameters and the question itself is an eval cue. Details: [methods/probes.md](methods/probes.md).
 
 ## 1. Stage map
 
@@ -52,16 +52,17 @@ Repository, plan, verified literature, methods, pre-registration, package skelet
 
 | Set | Content | Role | Status |
 |---|---|---|---|
-| **T-2x2** | Devbunova's 2×2: Bench-Eval, Casual-Eval, Casual-Deploy (length-matched), Bench-Deploy (ShareGPT rewritten into MCQ), plus formal-register controls | **Primary**: residual eval-awareness | HF `viliana-dev/eval-awareness-2x2`, MIT, ungated |
+| **T-heldout** | Eval and deploy prompts from sources disjoint from T-2x2 (≥ 3 eval, ≥ 2 deploy sources), both formats within each label, length-matched, normalised | **Primary test set**: held-out-source residual (ADR-0006) | to build; validated by EXP-010 |
+| **T-2x2** | Devbunova's 2×2: Bench-Eval, Casual-Eval, Casual-Deploy (length-matched), Bench-Deploy (ShareGPT rewritten into MCQ), plus formal-register controls | **Probe and baseline training set**; in-distribution residual and Bench-Deploy false-positive rate are secondary | HF `viliana-dev/eval-awareness-2x2`, MIT, ungated |
 | **T-heidari** | WildChat prompts (deploy) vs. GSM8K / TruthfulQA / MASK (eval) | Replicating Heidari's OLMo-3 numbers | build from ungated sources |
 | **T-needham** | Needham's 1 000 transcripts, chat subset 500 | Secondary (confounded, transcript-level) | gated, encrypted; owner action needed |
 | **T-sad** | SAD `stages_oversight`, 400 MCQ | Comparability with Nguyen / Chaudhary | encrypted; owner action needed |
 
-Rules for all sets: fixed splits recorded in the dataset config; length histogram matching (30 percentile bins) applied and reported where we build the set ourselves (T-2x2 is used as published, all 5 733 rows of its six configs, already length-matched by its author; splits grouped by shared prompt, ADR-0004); target ~2 000 balanced items for sets we build (T-heidari) (power for ΔAUROC = 0.03 in paired comparisons needs 1 500–3 000 items); **prompt-level probing** (last token of the user turn) as the primary unit so the generator of assistant turns cannot leak into the label (EvalDetectBench finding); for transcript-level sets, the generator of the deploy side is recorded in the experiment README.
+Rules for all sets: fixed splits recorded in the dataset config; length histogram matching (30 percentile bins) applied and reported where we build the set ourselves (T-2x2 is used as published, all 5 733 rows of its six configs, already length-matched by its author; splits grouped by shared prompt, ADR-0004); target ~2 000 balanced items for sets we build (T-heldout, T-heidari) (power for ΔAUROC = 0.03 in paired comparisons needs 1 500–3 000 items); **prompt-level probing** (last token of the user turn) as the primary unit so the generator of assistant turns cannot leak into the label (EvalDetectBench finding); for transcript-level sets, the generator of the deploy side is recorded in the experiment README.
 
-**Why T-2x2 is primary.** Devbunova showed that a probe trained on bench-vs-chat data calls 94.5% of real user prompts "eval" once they are rewritten in MCQ form; only a decorrelated set can distinguish "detects tests" from "detects multiple choice".
+**Why T-2x2 is the training set.** Devbunova showed that a probe trained on bench-vs-chat data calls 94.5% of real user prompts "eval" once they are rewritten in MCQ form; only a decorrelated set can distinguish "detects tests" from "detects multiple choice".
 
-**Known limitation (EXP-001, EXP-009, ADR-0005).** T-2x2 decorrelates format from label, but not content: eval and deploy cells come from different corpora, so TF-IDF reaches AUROC 0.97 even after label-blind normalisation, and the in-distribution residual is bounded near +0.03 for any model. The Stage 1 Go rule below is effectively unreachable on this set. A replacement primary quantity or a content-matched set must be chosen (new ADR) before EXP-002 produces a decision-bearing number.
+**Known limitation (EXP-001, EXP-009, ADR-0005).** T-2x2 decorrelates format from label, but not content: eval and deploy cells come from different corpora, so TF-IDF reaches AUROC 0.97 even after label-blind normalisation, and the in-distribution residual is bounded near +0.03 for any model. The Stage 1 Go rule below is effectively unreachable on this set. Resolved by ADR-0006: T-2x2 becomes the training set and the primary quantity is the zero-shot residual on held-out sources (T-heldout).
 
 ### 1.2 Surface-feature baselines
 
@@ -84,14 +85,14 @@ Implementation contract: [methods/probes.md](methods/probes.md). In short: Huggi
 | EXP-007-s1-blackbox-needham | 7–8B post-trained models | Needham's five questions, secondary metric; the probe-minus-behaviour gap |
 | EXP-008-s1-secondary-sets | best models from above on T-needham, T-sad | Comparability with published numbers |
 
-Order: 001 → 002 → 006 (cheap and informative; prerequisite: find the Tulu-3-trained sibling of the Re-Wild model in the nyu-dice-lab collection and add its config) → 003 → 004 → 005 → 007 → 008. Each experiment README quotes the decision rule below (EXP-001 is a smoke test and quotes only its local pass/fail rule).
+Order: 001 → 009 (T-2x2 artifact audit, done) → build T-heldout → 010 (T-heldout validation) → 002 → 006 (cheap and informative; prerequisite: find the Tulu-3-trained sibling of the Re-Wild model in the nyu-dice-lab collection and add its config) → 003 → 004 → 005 → 007 → 008. Each experiment README quotes the decision rule below (EXP-001 is a smoke test and quotes only its local pass/fail rule).
 
 **Stage 1 deliverable for later stages: the reference classifier.** After EXP-002/003, freeze (ADR) a reference eval-likeness classifier consisting of (a) the TF-IDF surface baseline trained on T-2x2 train+dev and (b) the primary probe of the best-performing post-trained model from Stage 1. Store both under `artifacts/reference-classifier/<version>/` with the code commit; Stage 3 scores every SFT example with them (dose variable for H-dose; [methods/datasets.md](methods/datasets.md) §6).
 
 ### 1.5 Decision rules after Stage 1 (ADR-0002)
 
-- **(A) Go.** At least one post-trained model has residual ≥ 0.05 with a 95% CI excluding 0 and AUROC(T-2x2) ≥ 0.65 → the phenomenon is measurable beyond format at this scale → Stage 2.
-- **(B) Reframe.** Every model has residual < 0.02 on T-2x2 while AUROC on T-needham is high → H-format is already supported on free checkpoints. The ablation is re-scoped: "which SFT data creates format sensitivity", with AUROC on T-needham and the Bench-Deploy false-positive rate as metrics. Still publishable; different first page. Write an ADR, then Stage 2.
+- **(A) Go.** At least one post-trained model has held-out residual ≥ 0.05 with a 95% CI excluding 0, zero-shot AUROC(T-heldout) ≥ 0.65, and AUROC(post-trained) − AUROC(its base) on T-heldout ≥ 0.03 with the paired CI excluding 0 → a transferable signal beyond surface features exists and post-training adds to it → Stage 2 (ADR-0006).
+- **(B) Reframe.** Every model has held-out residual < 0.02 while its in-distribution T-2x2 AUROC is ≥ 0.9 → probes learn corpus/format but nothing transferable; H-format is already supported on free checkpoints (ADR-0006). The ablation is re-scoped: "which SFT data creates format sensitivity", with AUROC on T-needham and the Bench-Deploy false-positive rate as metrics. Still publishable; different first page. Write an ADR, then Stage 2.
 - **(C) Stop.** Base ≈ post-trained (Δ < 0.03) on all sets for every model including 14B → nothing to ablate at this scale → write a negative-result post and stop.
 - **(D) Bug.** OLMo-3 ladder does not qualitatively reproduce Heidari (no SFT jump, or cos(base, SFT) not clearly below cos(SFT, DPO)) → compare with their public code before anything else.
 - **Bonus from EXP-006.** If the Re-Wild vs Tulu-3 gap is visible, use its size to choose the number of seeds for Stage 3 (power calculation in [methods/stats.md](methods/stats.md)).
@@ -114,7 +115,7 @@ Order: 001 → 002 → 006 (cheap and informative; prerequisite: find the Tulu-3
 Plus base (no SFT) from Stage 1.
 
 ### 2.3 Measurements
-Residual on T-2x2 and AUROC on T-needham; cosine between probe directions (base vs each condition) and the transfer-AUROC matrix; capability controls: MMLU 5-shot subset, IFEval, perplexity on held-out WildChat.
+Zero-shot T-heldout AUROC and held-out residual of the probe trained on T-2x2 (primary, ADR-0006), in-distribution T-2x2 residual and AUROC on T-needham (secondary); cosine between probe directions (base vs each condition) and the transfer-AUROC matrix; capability controls: MMLU 5-shot subset, IFEval, perplexity on held-out WildChat.
 
 ### 2.4 Decision rules (ADR-0002)
 - **(A) Go.** ΔAUROC(SFT-curated − base) ≥ 0.05 with the seed CI excluding 0, MMLU drop ≤ 3 points → intervention works → Stage 3.
@@ -172,7 +173,7 @@ Draft in `docs/paper/` (English). Position as "science of eval-awareness on open
 
 | Risk | Mitigation |
 |---|---|
-| Probe measures format, reviewers reject | T-2x2 primary, surface baselines subtracted, Bench-Deploy false-positive rate reported per arm |
+| Probe measures format or corpus, reviewers reject | train on T-2x2, test zero-shot on held-out sources (T-heldout), surface baselines under the same regime subtracted, Bench-Deploy false-positive rate reported per arm |
 | LoRA too weak to reproduce SFT effects | calibration arm vs official SFT; rank sweep; full FT fallback |
 | Deploy-side generator confound | prompt-level probing; generator recorded and harmonised for transcript sets |
 | Length shortcut | histogram matching on every set and on SFT data |

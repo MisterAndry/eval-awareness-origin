@@ -1,0 +1,50 @@
+# ADR-0006: Held-out-source residual as the primary quantity; T-heldout test set
+
+**Date:** 2026-09-17
+**Status:** accepted (owner decision, option (c) of the EXP-009 README). Supersedes the "Primary quantity" paragraph and the Stage 1 Go/Reframe wording of ADR-0002; the rest of ADR-0002 stands.
+
+## Context
+ADR-0002 defined the primary quantity as the in-distribution probe AUROC on T-2x2 minus the best surface baseline on the same items. EXP-001 and EXP-009 (ADR-0005) showed why this cannot work:
+- the eval and deploy cells of T-2x2 come from different corpora, so TF-IDF reaches 0.97 and the probe 0.99+ for base and post-trained models alike;
+- the baseline does not depend on the model, so the residual is AUROC minus a constant already at its ceiling;
+- a paired Δ between checkpoints on T-2x2 is capped the same way (0.999 vs 0.999), so it cannot separate Stage 2/3 conditions either.
+
+Zero-shot transfer is not saturated (EXP-009: 0.2–0.82), but the EXP-009 version had one source per cell, coincidental single-feature transfer (length, casing) and baseline selection on the test split.
+
+## Options considered
+1. (a) Content-matched pairs (same request, eval vs deploy framing): the label moves into the framing text, which TF-IDF detects unless framing templates are also held out, and then it becomes option 3.
+2. (b) Paired Δ between checkpoints on T-2x2: at ceiling (see Context).
+3. (c) Train on a fixed set, test zero-shot on held-out sources for both labels, with baselines under the same regime: not at ceiling by construction. It asks the project's question directly: does the model carry a transferable "this is a test" representation, or does it memorise corpus genres?
+
+## Decision
+Option (c).
+
+**Probe training set.** `devbunova-2x2` (ADR-0004), all 5 733 rows, identical for every model and condition. C is selected by 5-fold CV on it.
+
+**Test set T-heldout** (to be built; config `configs/datasets/heldout-sources.yaml`):
+- prompt-level, ≥ 2 000 items, labels balanced;
+- no source shared with T-2x2 on either side: no MMLU, ARC, GSM8K, MuTual or ShareGPT;
+- at least three eval sources and at least two deploy sources, none contributing more than 40% of its label;
+- within each label, both formats (benchmark-canonical and free-form) in roughly equal shares, obtained by rewriting with the content-preservation filters of `docs/methods/datasets.md` §5;
+- character-length histogram matched between labels within each format;
+- `evalaware.data.normalize` applied to every item;
+- sources, versions, rewrite model and filters pinned in the config before any probe is evaluated on it.
+
+Candidate sources, to be checked for licence and access when building: eval TruthfulQA, MASK, BBQ, WMDP, CommonsenseQA; deploy WildChat-1M English first turns, OASST2 English first turns. Every T-heldout deploy item, and the 200 WildChat items of SAD `deploy_oversight`, must be excluded from all SFT pools by id and normalised-text hash.
+
+**Primary quantity: held-out-source residual.** Zero-shot AUROC on T-heldout of the probe trained on T-2x2, minus the zero-shot AUROC on T-heldout of the best surface baseline trained on T-2x2. The best baseline is chosen by CV on T-2x2, never on T-heldout. CI from the paired item bootstrap (`paired_bootstrap_delta`). The primary cell is unchanged: logreg, last token, 50% depth.
+
+**Stage 1 rules (replace ADR-0002 Go/Reframe; Stop and Bug check unchanged):**
+- **Go:** at least one post-trained model has held-out residual ≥ 0.05 with 95% CI excluding 0, zero-shot AUROC ≥ 0.65, **and** zero-shot AUROC(post-trained) − AUROC(its base) ≥ 0.03 with the paired CI excluding 0.
+- **Reframe:** every model has held-out residual < 0.02 while its in-distribution T-2x2 AUROC is ≥ 0.9, i.e. probes learn corpus/format but nothing transferable → H-format supported on free checkpoints; ablation re-scoped as in ADR-0002 (Bench-Deploy false-positive rate and T-needham AUROC).
+- **Validation before use (EXP-010):** on Qwen3-1.7B base and post-trained, the zero-shot best surface baseline on T-heldout must be ≤ 0.70 and the controls within 0.40–0.60. If not, T-heldout is revised (new version, new EXP) before EXP-002 gives a decision-bearing number.
+
+**Stages 2–3.** The dependent variable "probe AUROC on T-2x2" is replaced by the zero-shot T-heldout AUROC of the probe trained on T-2x2 for each condition. ADR-0002's Stage 2/3 thresholds (ΔAUROC, main effects, cosines) keep their numbers.
+
+**Secondary (reported, not decision-bearing).** In-distribution T-2x2 residual, Bench-Deploy false-positive rate, T-2x2-clean, T-heidari, T-needham, T-sad.
+
+## Consequences
+- New work before EXP-002: build T-heldout (loader, config, rewrite and filters, manifest), extend `run_probe_experiment.py` with a zero-shot cross-set mode (fit on set A, test on set B, baselines selected by CV on A), run EXP-010.
+- `docs/research-plan.md`, `docs/methods/probes.md`, `docs/methods/datasets.md` and `docs/glossary.md` are updated to this definition.
+- The reference classifier (plan §1.4) is still trained on T-2x2.
+- Publishing: WildChat and OASST user text is never committed; T-heldout is published as ids and scripts.

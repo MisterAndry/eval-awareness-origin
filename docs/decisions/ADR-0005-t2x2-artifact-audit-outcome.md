@@ -1,7 +1,7 @@
 # ADR-0005: T-2x2 stays the primary set; normalised variant is auxiliary; content confound recorded
 
 **Date:** 2026-09-17
-**Status:** accepted (for what it decides; the choice of a replacement primary quantity is open, see Consequences)
+**Status:** accepted; the open choice of a replacement primary quantity was decided in ADR-0006
 
 ## Context
 EXP-001 showed that T-2x2 is separable by surface features (TF-IDF 0.953), which caps the ADR-0002 residual near 0.05. The owner asked for two remedies to be tried: remove the artifacts, or change the primary quantity. EXP-009 pre-registered a rule for both (commit `fa336c8`, before any run) and ran them on the full set with Qwen3-1.7B base and post-trained.

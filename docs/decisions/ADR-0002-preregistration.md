@@ -1,7 +1,7 @@
 # ADR-0002: Pre-registered hypotheses, metrics, thresholds and stop criteria
 
 **Date:** 2026-09-17
-**Status:** accepted (any change requires a superseding ADR written *before* the affected experiment runs)
+**Status:** accepted (any change requires a superseding ADR written *before* the affected experiment runs); **partially superseded by ADR-0006** (primary quantity, Stage 1 Go/Reframe wording, Stage 2/3 dependent variable)
 
 ## Context
 The project must produce statistically defensible claims. The main risk in this literature is measuring benchmark *format* and calling it "awareness" (Devbunova 2026; Nayan et al. 2026). The second risk is choosing thresholds after seeing the data. This ADR fixes what counts as evidence before any model is run.

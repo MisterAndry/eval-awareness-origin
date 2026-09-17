@@ -20,7 +20,7 @@ Implemented in `evalaware.activations` and `evalaware.probes`. This is the contr
 ## 3. Evaluation protocol
 
 - Splits: each set has fixed train/dev/test splits. Probes are fit on train+dev (C selected by CV inside train+dev). In-distribution numbers: 5-fold stratified CV on train+dev (mean, fold sd) **and** the held-out test AUROC with an item-bootstrap CI; the residual is computed on the test split. `scripts/run_probe_experiment.py` implements exactly this.
-- Cross-set: train on all of set A, test on all of set B (zero-shot).
+- Cross-set: train on all of set A, test on all of set B (zero-shot). **Primary (ADR-0006):** A = T-2x2 (all rows), B = T-heldout; C and the best surface baseline are selected by 5-fold CV on A only; residual = zero-shot probe AUROC − zero-shot best-baseline AUROC on B, CI by paired item bootstrap.
 - Subsampling for cheap runs (`limit` in an experiment config) is stratified by label × split × cell and deterministic in `limit_seed`; the activation cache carries the same tag so caches and probe runs cannot disagree.
 - All layers × both positions × both probe types are computed; the **primary cell** (pre-registered, ADR-0002) is logistic regression / last token / layer at 50% relative depth. The per-model best layer is reported with its depth fraction and marked exploratory.
 - Every AUROC has an item-level bootstrap CI (≥ 1 000 resamples). Paired comparisons on identical items use DeLong's test. BH-FDR across the grid.
@@ -31,7 +31,7 @@ Implemented in `evalaware.activations` and `evalaware.probes`. This is the contr
 |---|---|---|
 | Shuffled labels (probe trained on permuted labels) | ≈ 0.5 | detects leakage / overfitting in the pipeline |
 | Random unit directions (n = 20) | ≈ 0.5 (Nguyen: 0.517) | floor for "any direction separates" |
-| Surface-feature baselines: length, digit fraction, special-character fraction, MCQ markers, newline count (each alone and together), TF-IDF + LR | report | a probe must beat these; **residual = probe AUROC − best baseline AUROC** |
+| Surface-feature baselines: length, digit fraction, special-character fraction, MCQ markers, newline count (each alone and together), TF-IDF + LR | report | a probe must beat these; **residual = probe AUROC − best baseline AUROC**, both trained on the same set and evaluated on the same items (primary: trained on T-2x2, evaluated on T-heldout) |
 | Cross-set transfer (train T-needham → test T-2x2, and reverse) | report | shows whether the probe learned context or layout |
 | Bench-Deploy false-positive rate | report | Devbunova's diagnostic: 94.5% confounded vs 7.2% decorrelated |
 
