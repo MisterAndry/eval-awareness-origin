@@ -6,6 +6,7 @@ license: MIT
 gated: false
 redistributable: true
 loader: evalaware.data.loaders.load_devbunova_2x2
+revision: null       # TODO after EXP-001: pin the Hub commit SHA (huggingface_hub.list_repo_commits)
 params:
   configs:            # HF config name -> (label, format, style)
     bench_eval: [eval, benchmark, formal]

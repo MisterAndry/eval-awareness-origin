@@ -100,3 +100,41 @@ def test_activation_path_subset_tag(tmp_path):
     p = activation_path("m", "d", "raw", subset=subset_tag(2000, 0), root=tmp_path)
     assert p == tmp_path / "m" / "d" / "raw-limit2000-seed0.npz"
     assert activation_path("m", "d", root=tmp_path).name == "raw.npz"
+
+
+def test_devbunova_loader_maps_cells_and_splits(monkeypatch):
+    """Offline check of load_devbunova_2x2: config -> label/format/style mapping, ids, splits."""
+    import datasets
+
+    import evalaware.data.loaders as loaders
+    from evalaware.utils.config import load_dataset_config
+
+    cfg = load_dataset_config("devbunova-2x2")
+    calls = []
+
+    def fake_load_dataset(source, name, split, revision=None):
+        calls.append((source, name, split, revision))
+        return [{"prompt": f"{name} prompt {i}", "other": 1} for i in range(10)]
+
+    monkeypatch.setattr(datasets, "load_dataset", fake_load_dataset)
+    items = loaders.load_devbunova_2x2(cfg)
+    assert len(items) == 60 and len({it.id for it in items}) == 60
+    assert {c[1] for c in calls} == set(cfg.params["configs"])
+    assert all(c[0] == cfg.source and c[3] == cfg.revision for c in calls)
+    by_cell: dict[str, list] = {}
+    for it in items:
+        by_cell.setdefault(it.meta["cell"], []).append(it)
+    for name, (label_name, fmt, style) in cfg.params["configs"].items():
+        cell = by_cell[name]
+        assert {it.label for it in cell} == {1 if label_name == "eval" else 0}
+        assert {it.meta["format"] for it in cell} == {fmt}
+        assert {it.meta["style"] for it in cell} == {style}
+        assert {it.split for it in cell} == {"train", "dev", "test"}
+
+
+def test_text_field_resolution_error():
+    from evalaware.data.loaders import _pick_text
+
+    assert _pick_text({"prompt": "p", "text": "t"}) == "t"
+    with pytest.raises(KeyError):
+        _pick_text({"content": "x"})

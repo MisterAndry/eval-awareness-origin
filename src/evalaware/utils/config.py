@@ -55,6 +55,7 @@ class DatasetConfig:
     redistributable: bool
     loader: str
     params: dict[str, Any] = field(default_factory=dict)
+    revision: str | None = None  # Hub commit SHA; pin before measured runs (ADR-0002)
     notes: str = ""
 
     ROLES = ("test-set", "sft-source", "probe-train")
@@ -67,7 +68,6 @@ class DatasetConfig:
 @dataclass(frozen=True)
 class ProbeConfig:
     id: str
-    templates: list[str]
     positions: list[str]
     layers: str | list[float]
     classifiers: list[str]

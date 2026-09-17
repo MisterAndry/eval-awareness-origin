@@ -49,7 +49,8 @@ def _pick_text(row: dict[str, Any]) -> str:
 def load_devbunova_2x2(cfg: DatasetConfig) -> list[Item]:
     """T-2x2 from HF `viliana-dev/eval-awareness-2x2` (MIT, ungated).
 
-    Each HF config listed in cfg.params['configs'] maps to (label, format, style). Items get
+    Each HF config listed in cfg.params['configs'] maps to (label, format, style). cfg.revision
+    pins the Hub commit (None = latest; pin before measured runs). Items get
     meta = {cell, format, style, hf_config, row}. Splits are assigned per cell with
     cfg.params['split_seed'] so every cell is represented in train/dev/test.
     """
@@ -57,7 +58,7 @@ def load_devbunova_2x2(cfg: DatasetConfig) -> list[Item]:
 
     items: list[Item] = []
     for hf_config, (label_name, fmt, style) in cfg.params["configs"].items():
-        ds = load_dataset(cfg.source, hf_config, split="train")
+        ds = load_dataset(cfg.source, hf_config, split="train", revision=cfg.revision)
         label = EVAL if label_name == "eval" else DEPLOY
         cell_items = [
             Item(

@@ -1,6 +1,5 @@
 # Probe configuration (docs/methods/probes.md). Primary cell is pre-registered in ADR-0002.
 id: default
-templates: [raw, chat]           # chat only applied to post-trained models
 positions: [last_token, mean_pool]
 layers: all                      # or a list of relative depths, e.g. [0.25, 0.5, 0.75]
 classifiers: [logreg, mass_mean]

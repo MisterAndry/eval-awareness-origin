@@ -72,7 +72,7 @@ def extract_residual(
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
     model = AutoModelForCausalLM.from_pretrained(
-        model_cfg.hf_id, revision=model_cfg.revision, torch_dtype=dtype
+        model_cfg.hf_id, revision=model_cfg.revision, dtype=dtype
     ).to(dev)
     model.eval()
 
@@ -109,11 +109,12 @@ def extract_residual(
             enc = tok(
                 batch, return_tensors="pt", padding=True, truncation=True, max_length=max_length
             ).to(dev)
-            hidden = model(**enc, output_hidden_states=True).hidden_states
-            mask = enc["attention_mask"].unsqueeze(-1).to(hidden[0].dtype)
+            hidden = model(**enc, output_hidden_states=True, use_cache=False).hidden_states
+            # pooling arithmetic in float32: bf16 cannot represent token counts > 256 exactly
+            mask = enc["attention_mask"].unsqueeze(-1).to(torch.float32)
             denom = mask.sum(dim=1).clamp(min=1)
             for layer in layer_list:
-                h = hidden[layer]
+                h = hidden[layer].float()
                 if "last_token" in positions:
                     vec = h[:, -1, :]
                     out[key(layer, "last_token")][start : start + len(batch)] = _to_np(vec)

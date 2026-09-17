@@ -87,6 +87,11 @@ def main() -> None:
             "template": template,
             "subset": tag,
             "max_length": probe_cfg.max_length,
+            "positions": list(probe_cfg.positions),
+            "layers": "all" if layers is None else layers,
+            "batch_size": args.batch_size or probe_cfg.batch_size,
+            "dtype": model_cfg.dtype,
+            "n_items": len(items),
             "commit": git_commit(),
         },
     )

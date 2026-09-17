@@ -63,3 +63,9 @@ def test_matrices(separable):
     assert cm.shape == (2, 2) and cm.loc["a", "a"] == 1.0 and cm.loc["a", "b"] > 0.9
     tm = transfer_matrix(probes, {"a": x, "b": x}, y)
     assert (tm.values > 0.99).all()
+
+
+def test_logreg_without_standardization(separable):
+    x, y, true_dir = separable
+    probe = train_logreg_probe(x, y, c=1.0, standardize=False)
+    assert probe.auroc(x, y) > 0.99 and abs(cosine(probe.direction, true_dir)) > 0.9

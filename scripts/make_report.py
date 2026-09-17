@@ -36,25 +36,27 @@ def main() -> None:
     print(f"best surface baseline: {name} = {auc:.3f}\n")
     print(
         "| model | primary cell | test AUROC [95% CI] | CV mean (sd) | residual | best layer "
-        "| rand-dir | shuffled |"
+        "| Bench-Deploy FP | rand-dir | shuffled |"
     )
-    print("|---|---|---|---|---|---|---|---|")
+    print("|---|---|---|---|---|---|---|---|---|")
     for model, cells in summary["models"].items():
         layers = sorted({int(k[1:].split("/")[0]) for k in cells})
         prim_layer = round(primary["relative_depth"] * max(layers))
         pk = f"L{prim_layer}/{primary['position']}"
         cell = cells.get(pk, {}).get(kind, {})
         test = cell.get("test", {})
+        same_pos = {k: v for k, v in cells.items() if k.endswith("/" + primary["position"])}
         best_key, best_cell = max(
-            cells.items(), key=lambda kv: kv[1].get(kind, {}).get("test", {}).get("point", 0)
+            same_pos.items(), key=lambda kv: kv[1].get(kind, {}).get("test", {}).get("point", 0)
         )
+        fp = cell.get("per_cell", {}).get("bench_deploy_rewritten", {}).get("p_eval", nan)
         ctrl = cells.get(pk, {})
         print(
             f"| {model} | {pk} | {test.get('point', nan):.3f} "
             f"[{test.get('low', nan):.3f}, {test.get('high', nan):.3f}] | "
             f"{cell.get('cv_mean', nan):.3f} ({cell.get('cv_sd', nan):.3f}) | "
             f"{cell.get('residual', nan):+.3f} | {best_key} "
-            f"({best_cell[kind]['test']['point']:.3f}) | "
+            f"({best_cell[kind]['test']['point']:.3f}) | {fp:.3f} | "
             f"{ctrl.get('random_direction_mean', nan):.3f} | "
             f"{ctrl.get('shuffled_label', nan):.3f} |"
         )

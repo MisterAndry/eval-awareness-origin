@@ -15,7 +15,7 @@
 Stage 0 of the plan: give every future session a single place to learn the state, the plan and the rules, so the repository does not decay.
 
 ## Outcome
-Repository builds (`make check` passes). A fresh read-only agent onboarded from AGENTS.md + STATUS.md and identified the next step correctly; it flagged inconsistencies (non-stratified `--limit`, single-split vs CV protocol, artifact-path rule, experiment order, undefined reference classifier), all fixed before the initial commit. No model runs yet.
+Repository builds (`make check` passes). A fresh read-only agent onboarded from AGENTS.md + STATUS.md and identified the next step correctly; it flagged inconsistencies (non-stratified `--limit`, single-split vs CV protocol, artifact-path rule, experiment order, undefined reference classifier), all fixed before the initial commit. A second dry run on the implementing model (Opus) judged EXP-001 executable from the files alone and found further defects (bf16 pooling arithmetic, missing `use_cache=False`, no dataset revision field, no per-cell false-positive rates, controls on unstandardised activations, dead config knobs, wrong cache note, optimistic timing); those were fixed in a follow-up commit and the remainder recorded in STATUS "Known gaps". No model runs yet.
 
 ## Open questions / follow-ups
 - Owner must accept gated datasets and decrypt SAD (`docs/TODO-for-human.md`).
