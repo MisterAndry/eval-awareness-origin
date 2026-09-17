@@ -13,7 +13,7 @@
 Session (b) spends money and pins the rewriter; the licence question and the asymmetry decision must be settled before it starts.
 
 ## Outcome
-No new numbers. Two owner decisions pending (LMSYS, API key). ADR-0006 decision unchanged.
+No new numbers. Owner decided the same day: no API key; the rewriter runs as Claude Code sub-agents on Haiku 4.5 (recorded in ADR-0006 Known risk 6, STATUS, TODO-for-human). LMSYS decision still pending. ADR-0006 decision unchanged.
 
 ## Open questions / follow-ups
 - If LMSYS is replaced, session (b) starts by adding one builder and rebuilding the pool (≈ 30 s with cached shards) and re-running the disjointness checks for the new source.
