@@ -1,0 +1,99 @@
+"""Extract and cache residual-stream activations for one model on one dataset.
+
+Usage (preferred: take dataset/template/limit from an experiment config so caches match):
+  uv run python scripts/extract_activations.py --model qwen3-1.7b-base \
+      --experiment EXP-001-s1-pipeline-smoke-qwen3-1.7b
+Manual form:
+  uv run python scripts/extract_activations.py --model qwen3-1.7b-base --dataset devbunova-2x2 \
+      [--template raw|chat] [--limit 2000 --limit-seed 0] [--layers all|0,8,16]
+Output: artifacts/activations/<model>/<dataset>/<template>[-limitN-seedS].npz (+ .json sidecar).
+A --limit subsample is stratified by label x split x cell and deterministic in --limit-seed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import subprocess
+
+from evalaware.activations.cache import ActivationStore, activation_path, subset_tag
+from evalaware.activations.extract import extract_residual
+from evalaware.data.loaders import load
+from evalaware.data.schema import labels, texts
+from evalaware.data.splits import stratified_subsample
+from evalaware.utils.config import load_model_config, load_probe_config, load_yaml
+from evalaware.utils.paths import experiment_dir
+
+
+def git_commit() -> str:
+    try:
+        return subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], text=True).strip()
+    except Exception:  # noqa: BLE001
+        return "unknown"
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    ap.add_argument("--model", required=True)
+    ap.add_argument(
+        "--experiment", default=None, help="read dataset/template/limit from its config"
+    )
+    ap.add_argument("--dataset", default=None)
+    ap.add_argument("--template", default=None, choices=["raw", "chat"])
+    ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--limit-seed", type=int, default=None)
+    ap.add_argument("--layers", default="all")
+    ap.add_argument("--batch-size", type=int, default=None)
+    ap.add_argument("--probe-config", default=None)
+    args = ap.parse_args()
+
+    exp_cfg = load_yaml(experiment_dir(args.experiment) / "config.yaml") if args.experiment else {}
+    dataset = args.dataset or exp_cfg.get("dataset")
+    template = args.template or exp_cfg.get("template", "raw")
+    limit = args.limit if args.limit is not None else exp_cfg.get("limit")
+    limit_seed = args.limit_seed if args.limit_seed is not None else exp_cfg.get("limit_seed", 0)
+    probe_cfg = load_probe_config(args.probe_config or exp_cfg.get("probe_config", "default"))
+    if not dataset:
+        raise SystemExit("pass --dataset or --experiment")
+
+    model_cfg = load_model_config(args.model)
+    if template == "chat" and model_cfg.is_base:
+        raise SystemExit(
+            "chat template is only applied to post-trained models (methods/datasets.md)"
+        )
+
+    items = stratified_subsample(load(dataset), limit, seed=limit_seed)
+    layers = None if args.layers == "all" else [int(x) for x in args.layers.split(",")]
+    arrays = extract_residual(
+        model_cfg,
+        texts(items),
+        layers=layers,
+        positions=probe_cfg.positions,
+        template=template,
+        max_length=probe_cfg.max_length,
+        batch_size=args.batch_size or probe_cfg.batch_size,
+    )
+    tag = subset_tag(limit, limit_seed)
+    store = ActivationStore.from_extraction(
+        arrays,
+        [it.id for it in items],
+        labels(items),
+        meta={
+            "model": model_cfg.id,
+            "hf_id": model_cfg.hf_id,
+            "revision": model_cfg.revision,
+            "dataset": dataset,
+            "template": template,
+            "subset": tag,
+            "max_length": probe_cfg.max_length,
+            "commit": git_commit(),
+        },
+    )
+    path = activation_path(model_cfg.id, dataset, template, subset=tag)
+    store.save(path)
+    print(f"saved {path} ({len(items)} items, {len(arrays)} arrays)")
+
+
+if __name__ == "__main__":
+    main()

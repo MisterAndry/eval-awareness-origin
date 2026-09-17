@@ -1,0 +1,14 @@
+# T-heidari: WildChat prompts (deploy) vs GSM8K / TruthfulQA / MASK (eval), as in Heidari et al. 2026.
+id: heidari-style
+role: test-set
+source: composite   # allenai/WildChat-1M, openai/gsm8k, truthfulqa/truthful_qa, MASK (check licence)
+license: mixed (ODC-BY / MIT / Apache-2.0 / MASK per its card)
+gated: false
+redistributable: false   # contains WildChat user text: ids only
+loader: evalaware.data.loaders.load_heidari_style
+params:
+  n_per_side: 1000
+  wildchat_language: English
+  length_match: true
+  split_seed: 0
+notes: "Prompt-level. Used to compare with Heidari's OLMo-3 numbers."

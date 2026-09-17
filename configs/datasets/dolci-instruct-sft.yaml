@@ -1,0 +1,12 @@
+# SFT source: OLMo-3's own SFT mixture (calibration arm, identity arm, per-source dose analysis).
+id: dolci-instruct-sft
+role: sft-source
+source: allenai/Dolci-Instruct-SFT-No-Tools
+license: ODC-BY
+gated: false
+redistributable: true
+loader: evalaware.data.loaders.load_dolci
+params:
+  source_column: source
+  exclude_sources: []     # e.g. drop tool-use or reasoning-heavy sources if the identity arm should be neutral
+notes: "1.92M rows. The `source` column enables leave-cluster-out analyses."

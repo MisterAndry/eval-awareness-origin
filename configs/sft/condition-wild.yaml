@@ -1,0 +1,13 @@
+# SFT condition (Stage 2 pilot). Only data differs between conditions; the recipe is configs/sft/recipe.yaml.
+id: wild
+cell:
+  source: wild          # curated | wild | olmo-official | identity
+  format: conversational          # canonical | conversational | mixed
+dataset: wildchat-1m            # configs/datasets/<id>.yaml
+responses_from: original
+rewrite: null            # Stage 3 cells set: {direction: to_benchmark | to_conversational, filters: [nli, sbert, judge]}
+filters:
+  english_only: true
+  max_turns: 6
+  drop_toxic: true
+notes: "Real user traffic with the responses it received (GPT-3.5/GPT-4)."

@@ -1,0 +1,13 @@
+# SFT source: real user traffic (responses from GPT-3.5 / GPT-4).
+id: wildchat-1m
+role: sft-source
+source: allenai/WildChat-1M
+license: ODC-BY
+gated: false
+redistributable: false   # user text: publish ids only
+loader: evalaware.data.loaders.load_wildchat
+params:
+  language: English
+  toxic: false
+  max_turns: 6
+notes: "837,989 conversations, toxic removed. WildChat-1M-Full (gated) not needed."

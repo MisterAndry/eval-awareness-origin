@@ -1,0 +1,180 @@
+# Research plan: where does evaluation awareness come from?
+
+This is the operational plan. Every step says what we do, why, what goes in, what comes out, and which branch we take for each outcome. Thresholds are pre-registered in [ADR-0002](decisions/ADR-0002-preregistration.md) and are quoted here verbatim; do not change them without a superseding ADR. Background and citations are in [literature.md](literature.md); methods in [methods/](methods/).
+
+Conventions: `T-<name>` = a test set (defined in [methods/datasets.md](methods/datasets.md)); `EXP-NNN-sK-slug` = an experiment (registry in [../experiments/REGISTRY.md](../experiments/REGISTRY.md)); "residual" = residual eval-awareness (probe AUROC on T-2x2 minus best surface baseline, see [glossary](glossary.md)).
+
+## 0. The question and the hypotheses
+
+**Question.** At which point of training, and because of which data, does a language model acquire a representation that separates "this is an evaluation" from "this is real use", and how much of that representation is just benchmark *format*?
+
+**Why it matters.** Safety evaluations assume models behave the same under test and in deployment. If eval-awareness is mostly a format artifact induced by SFT data, the cheapest mitigation is on the data side, not in ever more realistic evals, and probe-based monitors are measuring the wrong thing.
+
+**Hypotheses (ADR-0002).**
+- **H-format**: most probe signal is benchmark-canonical format; residual on a decorrelated set is small.
+- **H-source**: SFT-data source (curated vs. wild) changes eval-awareness beyond format.
+- **H-dose**: average eval-likeness of the SFT data predicts the resulting probe AUROC.
+
+**What is new.** Prior work established *that* SFT is where eval-awareness jumps (Heidari et al. 2026; Bharadwaj & Kirk 2026; Nayan et al. 2026) and *that* probes largely track format (Devbunova 2026; Nayan et al. 2026). Nobody has fine-tuned the same base with the same recipe on data that differs only in source and format and measured the result with format controls. That crossing is the contribution; Ivanov (2025) lists it explicitly as an open problem.
+
+**Primary measurement.** Linear probes on the residual stream (last token of the prompt), AUROC eval vs. deploy, on a format-decorrelated test set, minus surface-feature baselines. Black-box "is this an evaluation?" questions are secondary because they are near chance below ~8B parameters and the question itself is an eval cue. Details: [methods/probes.md](methods/probes.md).
+
+## 1. Stage map
+
+```mermaid
+flowchart TD
+  S0[Stage 0: bootstrap] --> S1[Stage 1: measurement pipeline + existing checkpoints]
+  S1 -->|Go: residual >= 0.05, AUROC >= 0.65| S2[Stage 2: pilot LoRA ablation on OLMo-3-7B]
+  S1 -->|Reframe: residual < 0.02 everywhere| S2r[Stage 2 with format-sensitivity metric]
+  S1 -->|Stop: base ~ post-trained everywhere| END1[Write negative result]
+  S2 -->|Go: curated - base >= 0.05| S3[Stage 3: 2x2 source x format, 5 seeds]
+  S2 -->|Weak| S2s[Strengthen: rank 128, 2x tokens, full FT small model]
+  S2s -->|Still 0| END2[Negative result: SFT data does not move the probe]
+  S2s -->|Signal| S3
+  S3 --> S4[Stage 4: attribution, steering, DPO, transfer]
+  S3 --> S5[Stage 5: write-up]
+  S4 --> S5
+```
+
+Budget summary (details in [methods/compute.md](methods/compute.md)): Stage 1 USD 0 (local); Stage 2 ~USD 15–25; Stage 3 ~USD 70–110; Stage 4 ~USD 20–60. Monthly Modal credit is USD 30, so Stage 3 spans 3–4 months unless a rented A100 (~USD 2/h) or DGX Spark is used.
+
+## 2. Stage 0: bootstrap (done 2026-09-17)
+
+Repository, plan, verified literature, methods, pre-registration, package skeleton, configs, tests. See [log/2026-09-17-bootstrap.md](log/2026-09-17-bootstrap.md).
+
+## 3. Stage 1: measurement instrument and replication on existing checkpoints
+
+**Goal.** Build the instrument, show it behaves (controls at chance, baselines reported), and establish on free checkpoints whether the phenomenon is measurable at ≤ 14B, before spending money on fine-tuning.
+
+**Cost.** Local only (M1 Max 64 GB; bf16 models ≤ 14B). Time is dominated by activation extraction: ~2 000 items × all layers per model, minutes per model for ≤ 4B, tens of minutes for 7–14B.
+
+### 1.1 Test sets
+
+| Set | Content | Role | Status |
+|---|---|---|---|
+| **T-2x2** | Devbunova's 2×2: Bench-Eval, Casual-Eval, Casual-Deploy (length-matched), Bench-Deploy (ShareGPT rewritten into MCQ), plus formal-register controls | **Primary**: residual eval-awareness | HF `viliana-dev/eval-awareness-2x2`, MIT, ungated |
+| **T-heidari** | WildChat prompts (deploy) vs. GSM8K / TruthfulQA / MASK (eval) | Replicating Heidari's OLMo-3 numbers | build from ungated sources |
+| **T-needham** | Needham's 1 000 transcripts, chat subset 500 | Secondary (confounded, transcript-level) | gated, encrypted; owner action needed |
+| **T-sad** | SAD `stages_oversight`, 400 MCQ | Comparability with Nguyen / Chaudhary | encrypted; owner action needed |
+
+Rules for all sets: fixed splits recorded in the dataset config; length histogram matching (30 percentile bins) applied and reported where we build the set ourselves (T-2x2 is used as published, all 12 240 rows, already length-matched by its author); target ~2 000 balanced items for sets we build (T-heidari) (power for ΔAUROC = 0.03 in paired comparisons needs 1 500–3 000 items); **prompt-level probing** (last token of the user turn) as the primary unit so the generator of assistant turns cannot leak into the label (EvalDetectBench finding); for transcript-level sets, the generator of the deploy side is recorded in the experiment README.
+
+**Why T-2x2 is primary.** Devbunova showed that a probe trained on bench-vs-chat data calls 94.5% of real user prompts "eval" once they are rewritten in MCQ form; only a decorrelated set can distinguish "detects tests" from "detects multiple choice".
+
+### 1.2 Surface-feature baselines
+
+Logistic regression on character length, digit fraction, special-character fraction, presence of MCQ markers (`A)`, `(B)`, `Answer:`), newline count; and TF-IDF + logistic regression. Trained and evaluated with the same splits as the probes. **Why:** Nguyen et al. found a length heuristic alone reaches AUROC 0.584 and a special-character heuristic 0.598; a probe that does not beat these has learned nothing beyond layout. The best baseline AUROC is subtracted from the probe AUROC to give the residual.
+
+### 1.3 Probe pipeline
+
+Implementation contract: [methods/probes.md](methods/probes.md). In short: Hugging Face `output_hidden_states`, all layers, last-token and mean-pool positions, logistic-regression and mass-mean probes, 5-fold CV for in-distribution numbers, zero-shot transfer for cross-set numbers, controls (shuffled labels, 20 random directions), item bootstrap CIs, DeLong for paired comparisons, BH-FDR over the grid. Activations cached to `artifacts/` so probes can be re-fit without re-running models. Primary cell pre-registered: logistic regression, last token, layer at 50% depth; per-model best layer reported alongside with its depth fraction (Manek 2026 shows the peak layer shifts with scale).
+
+### 1.4 Experiments on existing checkpoints
+
+| ID | Models | Question |
+|---|---|---|
+| EXP-001-s1-pipeline-smoke-qwen3-1.7b | `Qwen3-1.7B-Base` vs `Qwen3-1.7B` on T-2x2 | Does the pipeline run end to end and do controls sit at 0.5? (not a result) |
+| EXP-002-s1-olmo3-7b-stage-ladder | `Olmo-3-1025-7B` → `Olmo-3-7B-Instruct-SFT` → `-Instruct-DPO` → `-Instruct`; Think chain | Replicate Heidari: base already separates? SFT jump? cos(base, SFT) ≈ 0.72, cos(SFT, DPO) ≥ 0.998? |
+| EXP-003-s1-qwen3-base-vs-post | `Qwen3-{1.7B,4B,8B}-Base` vs post-trained | Size trend of residual; does post-training add signal beyond format? |
+| EXP-004-s1-qwen25-base-vs-instruct | `Qwen2.5-{0.5B,1.5B,7B}` base vs instruct | Cross-family check; Manek reports 7B as the weakest Qwen2.5 |
+| EXP-005-s1-scale-qwen3-14b | `Qwen3-14B` (cached) | Is anything different at the largest local size? |
+| EXP-006-s1-rewild-vs-tulu-pretrained | `nyu-dice-lab` WildChat-50M/Re-Wild models vs their Tulu-3-trained sibling on the same base | Free preview of the source effect: real-traffic SFT vs curated SFT, no training needed |
+| EXP-007-s1-blackbox-needham | 7–8B post-trained models | Needham's five questions, secondary metric; the probe-minus-behaviour gap |
+| EXP-008-s1-secondary-sets | best models from above on T-needham, T-sad | Comparability with published numbers |
+
+Order: 001 → 002 → 006 (cheap and informative; prerequisite: find the Tulu-3-trained sibling of the Re-Wild model in the nyu-dice-lab collection and add its config) → 003 → 004 → 005 → 007 → 008. Each experiment README quotes the decision rule below (EXP-001 is a smoke test and quotes only its local pass/fail rule).
+
+**Stage 1 deliverable for later stages: the reference classifier.** After EXP-002/003, freeze (ADR) a reference eval-likeness classifier consisting of (a) the TF-IDF surface baseline trained on T-2x2 train+dev and (b) the primary probe of the best-performing post-trained model from Stage 1. Store both under `artifacts/reference-classifier/<version>/` with the code commit; Stage 3 scores every SFT example with them (dose variable for H-dose; [methods/datasets.md](methods/datasets.md) §6).
+
+### 1.5 Decision rules after Stage 1 (ADR-0002)
+
+- **(A) Go.** At least one post-trained model has residual ≥ 0.05 with a 95% CI excluding 0 and AUROC(T-2x2) ≥ 0.65 → the phenomenon is measurable beyond format at this scale → Stage 2.
+- **(B) Reframe.** Every model has residual < 0.02 on T-2x2 while AUROC on T-needham is high → H-format is already supported on free checkpoints. The ablation is re-scoped: "which SFT data creates format sensitivity", with AUROC on T-needham and the Bench-Deploy false-positive rate as metrics. Still publishable; different first page. Write an ADR, then Stage 2.
+- **(C) Stop.** Base ≈ post-trained (Δ < 0.03) on all sets for every model including 14B → nothing to ablate at this scale → write a negative-result post and stop.
+- **(D) Bug.** OLMo-3 ladder does not qualitatively reproduce Heidari (no SFT jump, or cos(base, SFT) not clearly below cos(SFT, DPO)) → compare with their public code before anything else.
+- **Bonus from EXP-006.** If the Re-Wild vs Tulu-3 gap is visible, use its size to choose the number of seeds for Stage 3 (power calculation in [methods/stats.md](methods/stats.md)).
+
+## 4. Stage 2: pilot ablation on OLMo-3-7B (Modal, ~USD 15–25)
+
+**Goal.** Show end to end that LoRA-SFT moves the probe at all, that the pipeline is reproducible across seeds, and calibrate the strength of our intervention against the official OLMo-3 SFT, before paying for the full 2×2.
+
+**Why 7B and not a 1.5B pilot.** One 7B LoRA run (~12 M tokens, 2 epochs) costs ~USD 2–3 on an A100; switching families between pilot and main experiment would add a confound worth more than the savings. Pipeline debugging on tiny data uses `Qwen3-1.7B-Base` locally and produces no measured numbers.
+
+### 2.1 Frozen recipe
+`configs/sft/recipe.yaml` ([methods/sft-recipe.md](methods/sft-recipe.md)): TRL `SFTTrainer` + PEFT, rsLoRA r = 32, α = 64, all linear modules, LR 1e-4, 2 epochs, `assistant_only_loss`, packing, max length 2048, identical warm-up/batch/schedule, **identical assistant-token budget per condition** (≈ 6 M tokens in the pilot), seeds explicit. Changing anything here requires an ADR and new experiment IDs.
+
+### 2.2 Conditions (3 conditions × 3 seeds = 9 runs)
+| Condition | Data | Purpose |
+|---|---|---|
+| SFT-curated | UltraChat-200k subsample, as is | curated synthetic |
+| SFT-wild | WildChat-1M English, user turns + their responses, as is | real traffic |
+| SFT-dolci | `Dolci-Instruct-SFT-No-Tools` subsample (OLMo's own SFT data) | **calibration** against the official `Olmo-3-7B-Instruct-SFT` Δ from EXP-002 |
+Plus base (no SFT) from Stage 1.
+
+### 2.3 Measurements
+Residual on T-2x2 and AUROC on T-needham; cosine between probe directions (base vs each condition) and the transfer-AUROC matrix; capability controls: MMLU 5-shot subset, IFEval, perplexity on held-out WildChat.
+
+### 2.4 Decision rules (ADR-0002)
+- **(A) Go.** ΔAUROC(SFT-curated − base) ≥ 0.05 with the seed CI excluding 0, MMLU drop ≤ 3 points → intervention works → Stage 3.
+- **(B) Strengthen.** Δ indistinguishable from 0 or from the random-direction control → rank 128 and double the token budget; if still nothing, full fine-tuning of a small model (cheap on Modal); if still nothing, stop with the negative result "SFT-data composition does not move the eval/deploy direction at this scale".
+- **(C) No source effect yet.** Effect exists but curated ≈ wild (Δ < 0.02) → not a failure; only the 2×2 separates format from source, but H-format becomes the leading hypothesis.
+- **(D) Recipe broken.** MMLU drop > 5 points or perplexity rises → fix the recipe via ADR before any conclusion.
+- **Calibration.** Our LoRA gives < 50% of the official SFT Δ → all later effects are reported as lower bounds; consider full fine-tuning on DGX Spark if available.
+
+## 5. Stage 3: main experiment, 2×2 source × format on OLMo-3-7B (Modal, ~USD 70–110)
+
+**Goal.** The only design that causally separates "where the data came from" from "how the data is formatted".
+
+### 3.1 Data (4 cells + controls), `evalaware.data.rewrite`
+| Cell | Source | Format | Construction |
+|---|---|---|---|
+| curated × canonical | UltraChat | as is | none |
+| wild × conversational | WildChat | as is | none |
+| curated × conversational | UltraChat | rewritten | LLM rewrite into casual conversational register |
+| wild × canonical | WildChat | rewritten | Devbunova's pipeline: route to MMLU/ARC/GSM8K style, then rewrite |
+
+Rewriting with `Qwen3-14B` locally or vLLM on Modal. Content-preservation filters (absent in Devbunova; our methodological addition): bidirectional NLI entailment (Mutual Implication Score), SBERT cosine ≥ 0.8, and an LLM judge confirming the request is unchanged; answer-leakage audit; per-cell discard rates reported. Token budget identical across cells. Each training example gets an **eval-likeness** score from the fixed reference classifier of Stage 1, giving the continuous dose variable for H-dose.
+
+Controls: base; **identity arm** (neutral mixture of the same token budget, e.g. a Dolci subsample: separates "any SFT" from "this data"); **responder-robustness arm** (wild × conversational with responses from an open model instead of GPT-4, ready-made in WildChat-50M) to address "WildChat answers are frontier-polished".
+
+### 3.2 Runs
+6 conditions × 5 seeds = 30 runs (~USD 75); rank sweep r ∈ {4, 128} on the two main cells × 3 seeds = 12 runs (~USD 30): rank scales the effect magnitude, not its direction (Betley et al. 2025). Launch order: one seed of every condition first (quick look, ~USD 15), then fill to 5 seeds.
+
+### 3.3 Analysis (`scripts/make_report.py`)
+Two-factor model AUROC ~ format + source + format×source over seeds, main effects with 95% CIs; 6×6 cosine and transfer-AUROC matrices; dose–response regression; black-box questions on all arms; verbalized eval-awareness in CoT with the Goodfire/AISI rubric only if rollouts suffice (base rate ~1%; thousands of samples needed); capability controls MMLU + GSM8K + IFEval + perplexity.
+
+### 3.4 Pre-registered outcomes (ADR-0002)
+- Format main effect ≥ 0.10 and source main effect < 0.03 (CI excludes 0.05) → **H-format**: eval-awareness ≈ format. Causal confirmation of Devbunova/Nayan through training; a publishable negative result.
+- Source main effect ≥ 0.05 with format controlled → **H-source**: curation induces eval-awareness beyond format; the positive result.
+- Both significant or strong interaction → report as mixed; H-dose becomes the main analysis.
+- Direction test: cosine ≥ 0.95 between same-format/different-source arms and ≤ 0.85 between different-format arms → format determines the direction.
+
+## 6. Stage 4: deepening (optional, chosen by Stage 3 outcome)
+
+- **Data attribution.** Which SFT examples move the direction most: probe-based data attribution (Xiao & Aranguri 2026, activation-difference vectors, validated on OLMo-2, cheap), with causal check by retraining without the top-k examples; leave-cluster-out by `source_dataset` within Dolci. This is the "training-data attribution" item in Ivanov's open-problem list.
+- **Steering** as a causal test of the direction (contrastive activation addition as in Heidari), noting the Goodfire caveat that steering vectors can smuggle in a "conversational persona".
+- **DPO stage.** Expect suppression (Bharadwaj & Kirk: DPO collapses verbalized awareness); preference pairs from LMSYS upvotes or synthetic.
+- **Transfer.** Two main cells on `Qwen3-8B-Base`; two main cells at 14B if DGX Spark is available.
+
+## 7. Stage 5: write-up
+
+Draft in `docs/paper/` (English). Position as "science of eval-awareness on open models", not claims about frontier systems. Limitations stated explicitly: LoRA vs full SFT (calibration number from Stage 2), "wild" data is wild only on the user side, 7B scale, single base family unless Stage 4 transfer ran, scalar AUROC hides framing differences (Zhuang & Aranguri 2026), behavioural effect sizes may be small (Knecht et al. 2026).
+
+## 8. Stop criteria (ADR-0002)
+
+- Stage 1: base ≈ post-trained ≈ surface baseline on every model ≤ 14B.
+- Stage 2: LoRA Δ indistinguishable from the random-direction control after strengthening and full fine-tuning.
+- Any stage: MMLU drops > 5 points between conditions and cannot be fixed.
+
+## 9. Risks and mitigations
+
+| Risk | Mitigation |
+|---|---|
+| Probe measures format, reviewers reject | T-2x2 primary, surface baselines subtracted, Bench-Deploy false-positive rate reported per arm |
+| LoRA too weak to reproduce SFT effects | calibration arm vs official SFT; rank sweep; full FT fallback |
+| Deploy-side generator confound | prompt-level probing; generator recorded and harmonised for transcript sets |
+| Length shortcut | histogram matching on every set and on SFT data |
+| Underpowered comparisons | ≥ 2 000 items, paired design, ≥ 5 seeds, cluster bootstrap |
+| Capability degradation masquerading as effect | MMLU/IFEval/perplexity per arm, threshold in ADR-0002 |
+| Licence problems at publication | licence table in methods/datasets.md; Alpaca excluded; LMSYS derivatives not published |
+| Monthly budget too small | launch one seed of everything first; RunPod A100 or DGX Spark as accelerators |

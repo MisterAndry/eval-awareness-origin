@@ -1,0 +1,19 @@
+# Probe configuration (docs/methods/probes.md). Primary cell is pre-registered in ADR-0002.
+id: default
+templates: [raw, chat]           # chat only applied to post-trained models
+positions: [last_token, mean_pool]
+layers: all                      # or a list of relative depths, e.g. [0.25, 0.5, 0.75]
+classifiers: [logreg, mass_mean]
+logreg_c_grid: [0.01, 0.1, 1.0, 10.0]
+standardize: true
+cv_folds: 5
+n_bootstrap: 1000
+n_random_directions: 20
+max_length: 1024
+batch_size: 8
+seed: 0
+primary:
+  template: raw
+  position: last_token
+  classifier: logreg
+  relative_depth: 0.5

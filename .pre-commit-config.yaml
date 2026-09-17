@@ -1,0 +1,25 @@
+# Run `uv run pre-commit install` once; hooks then run on every commit.
+# docs/archive/ is excluded from fixers so archived documents stay byte-for-byte as received.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.9
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: end-of-file-fixer
+        exclude: ^docs/archive/
+      - id: trailing-whitespace
+        exclude: ^docs/archive/
+      - id: check-yaml
+      - id: check-added-large-files
+        args: [--maxkb=500]
+        exclude: ^uv\.lock$
+      - id: check-merge-conflict
+  - repo: https://github.com/kynan/nbstripout
+    rev: 0.8.1
+    hooks:
+      - id: nbstripout

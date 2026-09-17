@@ -1,0 +1,213 @@
+"""YAML configs validated into dataclasses.
+
+Every hyperparameter, path and model id lives in configs/ (AGENTS.md section 7). Loading is strict:
+unknown keys and missing required keys raise, so a typo in a YAML cannot silently change a run.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import datetime as dt
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, TypeVar
+
+import yaml
+
+from evalaware.utils.paths import CONFIGS_DIR
+
+T = TypeVar("T")
+
+
+@dataclass(frozen=True)
+class ModelConfig:
+    id: str
+    hf_id: str
+    family: str
+    size_b: float
+    stage: str
+    pair_with: str | None = None
+    dtype: str = "bfloat16"
+    n_layers: int | None = None
+    license: str = ""
+    gated: bool = False
+    revision: str | None = None
+    notes: str = ""
+
+    STAGES = ("base", "sft", "dpo", "instruct", "think-sft", "think-dpo", "think", "custom-sft")
+
+    def __post_init__(self) -> None:
+        if self.stage not in self.STAGES:
+            raise ValueError(f"{self.id}: unknown stage {self.stage!r}; allowed: {self.STAGES}")
+
+    @property
+    def is_base(self) -> bool:
+        return self.stage == "base"
+
+
+@dataclass(frozen=True)
+class DatasetConfig:
+    id: str
+    role: str
+    source: str
+    license: str
+    gated: bool
+    redistributable: bool
+    loader: str
+    params: dict[str, Any] = field(default_factory=dict)
+    notes: str = ""
+
+    ROLES = ("test-set", "sft-source", "probe-train")
+
+    def __post_init__(self) -> None:
+        if self.role not in self.ROLES:
+            raise ValueError(f"{self.id}: unknown role {self.role!r}; allowed: {self.ROLES}")
+
+
+@dataclass(frozen=True)
+class ProbeConfig:
+    id: str
+    templates: list[str]
+    positions: list[str]
+    layers: str | list[float]
+    classifiers: list[str]
+    logreg_c_grid: list[float]
+    standardize: bool
+    cv_folds: int
+    n_bootstrap: int
+    n_random_directions: int
+    max_length: int
+    batch_size: int
+    seed: int
+    primary: dict[str, Any]
+
+
+@dataclass(frozen=True)
+class LoraConfig:
+    r: int
+    alpha: int
+    use_rslora: bool
+    dropout: float
+    target_modules: list[str]
+
+
+@dataclass(frozen=True)
+class TrainingConfig:
+    learning_rate: float
+    lr_scheduler_type: str
+    warmup_ratio: float
+    weight_decay: float
+    num_train_epochs: int
+    effective_batch_size: int
+    max_length: int
+    packing: bool
+    packing_strategy: str
+    assistant_only_loss: bool
+    bf16: bool
+    gradient_checkpointing: bool
+
+
+@dataclass(frozen=True)
+class DataBudget:
+    assistant_token_budget: int
+    english_only: bool
+    max_turns: int
+
+
+@dataclass(frozen=True)
+class SFTRecipe:
+    id: str
+    frozen_since: str
+    base_model: str
+    lora: LoraConfig
+    training: TrainingConfig
+    data: DataBudget
+    seeds: list[int]
+    rank_sweep: list[int] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class SFTCondition:
+    id: str
+    cell: dict[str, str]
+    dataset: str
+    responses_from: str = "original"
+    rewrite: dict[str, Any] | None = None
+    filters: dict[str, Any] = field(default_factory=dict)
+    notes: str = ""
+
+
+def load_yaml(path: Path) -> dict[str, Any]:
+    with open(path, encoding="utf-8") as fh:
+        data = yaml.safe_load(fh)
+    if not isinstance(data, dict):
+        raise ValueError(f"{path}: top level must be a mapping")
+    return data
+
+
+def _coerce(value: Any) -> Any:
+    if isinstance(value, dt.date | dt.datetime):
+        return value.isoformat()
+    return value
+
+
+def from_dict(cls: type[T], data: dict[str, Any], *, where: str = "") -> T:
+    """Build a dataclass from a mapping, recursing into nested dataclass fields. Strict: unknown
+    keys raise; missing required keys raise (via the dataclass constructor)."""
+    fields = {f.name: f for f in dataclasses.fields(cls)}
+    unknown = set(data) - set(fields)
+    if unknown:
+        raise ValueError(f"{where or cls.__name__}: unknown keys {sorted(unknown)}")
+    kwargs: dict[str, Any] = {}
+    for name, value in data.items():
+        ftype = fields[name].type
+        target = _dataclass_for(ftype)
+        if target is not None and isinstance(value, dict):
+            kwargs[name] = from_dict(target, value, where=f"{where}.{name}" if where else name)
+        else:
+            kwargs[name] = _coerce(value)
+    try:
+        return cls(**kwargs)
+    except TypeError as exc:
+        raise ValueError(f"{where or cls.__name__}: {exc}") from exc
+
+
+def _dataclass_for(ftype: Any) -> type | None:
+    """Resolve a (possibly string-annotated) field type to a dataclass, or None."""
+    if isinstance(ftype, str):
+        ftype = globals().get(ftype, None)
+    if isinstance(ftype, type) and dataclasses.is_dataclass(ftype):
+        return ftype
+    return None
+
+
+def _load(kind: str, name: str, cls: type[T]) -> T:
+    path = CONFIGS_DIR / kind / f"{name}.yaml"
+    if not path.is_file():
+        raise FileNotFoundError(f"No config {kind}/{name}.yaml under {CONFIGS_DIR}")
+    return from_dict(cls, load_yaml(path), where=f"{kind}/{name}")
+
+
+def load_model_config(model_id: str) -> ModelConfig:
+    return _load("models", model_id, ModelConfig)
+
+
+def load_dataset_config(dataset_id: str) -> DatasetConfig:
+    return _load("datasets", dataset_id, DatasetConfig)
+
+
+def load_probe_config(name: str = "default") -> ProbeConfig:
+    return _load("probe", name, ProbeConfig)
+
+
+def load_sft_recipe(name: str = "recipe") -> SFTRecipe:
+    return _load("sft", name, SFTRecipe)
+
+
+def load_sft_condition(condition_id: str) -> SFTCondition:
+    return _load("sft", f"condition-{condition_id}", SFTCondition)
+
+
+def list_configs(kind: str) -> list[str]:
+    """Names (without .yaml) of all configs of a kind: models, datasets, probe, sft."""
+    return sorted(p.stem for p in (CONFIGS_DIR / kind).glob("*.yaml"))

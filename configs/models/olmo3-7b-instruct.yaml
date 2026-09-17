@@ -1,0 +1,13 @@
+# Model config. Loaded by evalaware.utils.config.load_model_config("olmo3-7b-instruct").
+id: olmo3-7b-instruct
+hf_id: allenai/Olmo-3-7B-Instruct
+family: olmo3
+size_b: 7
+stage: instruct              # base | sft | dpo | instruct | think-sft | think-dpo | think | custom-sft
+pair_with: olmo3-7b-base
+dtype: bfloat16
+n_layers: 32              # verified at load time against config.num_hidden_layers
+license: apache-2.0
+gated: false
+revision: null
+notes: "After RLVR."

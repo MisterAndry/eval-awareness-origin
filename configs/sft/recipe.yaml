@@ -1,0 +1,30 @@
+# FROZEN SFT RECIPE (ADR-0002, docs/methods/sft-recipe.md).
+# Changing any value here requires a superseding ADR and new experiment IDs.
+id: recipe-v1
+frozen_since: 2026-09-17
+base_model: olmo3-7b-base          # configs/models/olmo3-7b-base.yaml
+lora:
+  r: 32
+  alpha: 64
+  use_rslora: true
+  dropout: 0.0
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+training:
+  learning_rate: 1.0e-4
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.03
+  weight_decay: 0.0
+  num_train_epochs: 2
+  effective_batch_size: 64          # sequences; per_device_batch x grad_accum set per GPU in modal_app
+  max_length: 2048
+  packing: true
+  packing_strategy: bfd
+  assistant_only_loss: true
+  bf16: true
+  gradient_checkpointing: true
+data:
+  assistant_token_budget: 6_000_000   # pilot; main experiment uses 8-12M (recorded per experiment)
+  english_only: true
+  max_turns: 6
+seeds: [0, 1, 2]                      # pilot; main experiment uses [0, 1, 2, 3, 4]
+rank_sweep: [4, 128]                  # robustness only, two main cells, Stage 3

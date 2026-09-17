@@ -1,0 +1,13 @@
+# Model config. Loaded by evalaware.utils.config.load_model_config("rewild-qwen2-7b-wildchat-250k").
+id: rewild-qwen2-7b-wildchat-250k
+hf_id: nyu-dice-lab/qwen-2-7b-WildChat-250k-llama-3.1-8b-instruct
+family: qwen2
+size_b: 7
+stage: custom-sft              # base | sft | dpo | instruct | think-sft | think-dpo | think | custom-sft
+pair_with: qwen2-7b-base
+dtype: bfloat16
+n_layers: 28              # verified at load time against config.num_hidden_layers
+license: apache-2.0
+gated: false
+revision: null
+notes: "WildChat-50M: Qwen2-7B base SFT on WildChat prompts with Llama-3.1-8B-Instruct responses. Find the Tulu-3-trained sibling in the same collection before EXP-006."

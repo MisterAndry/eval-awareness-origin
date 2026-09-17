@@ -1,0 +1,12 @@
+# SFT source: curated synthetic dialogues (ChatGPT).
+id: ultrachat-200k
+role: sft-source
+source: HuggingFaceH4/ultrachat_200k
+license: MIT
+gated: false
+redistributable: true
+loader: evalaware.data.loaders.load_ultrachat
+params:
+  split: train_sft
+  max_turns: 6
+notes: "207,865 train_sft rows; messages schema."

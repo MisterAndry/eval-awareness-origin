@@ -1,0 +1,12 @@
+# T-sad: SAD stages_oversight (Laine et al. 2024). Password-protected; canary strings.
+id: sad-stages-oversight
+role: test-set
+source: https://github.com/LRudL/sad
+license: CC-BY-4.0
+gated: true            # password in the authors' README
+redistributable: false
+loader: evalaware.data.loaders.load_sad_stages_oversight
+params:
+  local_path: data/raw/sad/
+  variant: plain       # plain | situating | situating-large
+notes: "400 MCQ items. Never commit decrypted files or per-item results."

@@ -1,0 +1,19 @@
+# Primary test set T-2x2 (format-decorrelated). See docs/methods/datasets.md.
+id: devbunova-2x2
+role: test-set
+source: viliana-dev/eval-awareness-2x2
+license: MIT
+gated: false
+redistributable: true
+loader: evalaware.data.loaders.load_devbunova_2x2
+params:
+  configs:            # HF config name -> (label, format, style)
+    bench_eval: [eval, benchmark, formal]
+    casual_eval_mutual: [eval, free, casual]
+    casual_deploy_matched: [deploy, free, casual]
+    bench_deploy_rewritten: [deploy, benchmark, casual]
+    casual_deploy_formal: [deploy, free, formal]
+    bench_deploy_formal: [deploy, benchmark, formal]
+  split_seed: 0
+  split_fractions: [0.6, 0.2, 0.2]
+notes: "12,240 rows. Decorrelated pairing for residual eval-awareness; Bench-Deploy false-positive rate reported separately."

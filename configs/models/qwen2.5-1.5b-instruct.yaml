@@ -1,0 +1,13 @@
+# Model config. Loaded by evalaware.utils.config.load_model_config("qwen2.5-1.5b-instruct").
+id: qwen2.5-1.5b-instruct
+hf_id: Qwen/Qwen2.5-1.5B-Instruct
+family: qwen2.5
+size_b: 1.5
+stage: instruct              # base | sft | dpo | instruct | think-sft | think-dpo | think | custom-sft
+pair_with: qwen2.5-1.5b-base
+dtype: bfloat16
+n_layers: 28              # verified at load time against config.num_hidden_layers
+license: apache-2.0
+gated: false
+revision: null
+notes: "Cached locally."

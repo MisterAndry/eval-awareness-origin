@@ -1,0 +1,110 @@
+"""Logistic-regression and mass-mean probes with a common Probe representation.
+
+Both probes expose a unit direction in the original activation space so that cosine similarities
+across checkpoints and conditions are meaningful (docs/methods/probes.md section 2).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+
+import numpy as np
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import StratifiedKFold
+from sklearn.preprocessing import StandardScaler
+
+from evalaware.stats.auroc import auroc
+
+KINDS = ("logreg", "mass_mean")
+
+
+@dataclass
+class Probe:
+    direction: np.ndarray  # unit vector, shape [d]
+    bias: float  # score = x @ direction + bias; > 0 leans eval
+    kind: str
+    meta: dict = field(default_factory=dict)
+
+    def scores(self, x: np.ndarray) -> np.ndarray:
+        return np.asarray(x, dtype=np.float32) @ self.direction.astype(np.float32) + self.bias
+
+    def auroc(self, x: np.ndarray, y: np.ndarray) -> float:
+        return auroc(y, self.scores(x))
+
+
+def train_logreg_probe(
+    x: np.ndarray, y: np.ndarray, *, c: float = 1.0, standardize: bool = True, max_iter: int = 1000
+) -> Probe:
+    """L2 logistic regression on standardised features; direction mapped back to raw space.
+
+    With standardisation, score = w . (x - mu) / sigma + b = (w / sigma) . x + (b - w . mu / sigma).
+    """
+    x = np.asarray(x, dtype=np.float32)
+    y = np.asarray(y, dtype=int)
+    if standardize:
+        scaler = StandardScaler().fit(x)
+        xs = scaler.transform(x)
+        sigma = np.sqrt(scaler.var_) + 1e-8
+        mu = scaler.mean_
+    else:
+        xs, sigma, mu = x, np.ones(x.shape[1]), np.zeros(x.shape[1])
+    clf = LogisticRegression(C=c, max_iter=max_iter)
+    clf.fit(xs, y)
+    w = clf.coef_[0] / sigma
+    b = float(clf.intercept_[0] - np.dot(clf.coef_[0], mu / sigma))
+    norm = float(np.linalg.norm(w)) + 1e-12
+    return Probe(
+        direction=(w / norm).astype(np.float32),
+        bias=b / norm,
+        kind="logreg",
+        meta={"C": c, "standardize": standardize, "raw_norm": norm},
+    )
+
+
+def train_mass_mean_probe(x: np.ndarray, y: np.ndarray) -> Probe:
+    """direction = normalised mean(eval) - mean(deploy); bias puts the midpoint at score 0."""
+    x = np.asarray(x, dtype=np.float32)
+    y = np.asarray(y, dtype=int)
+    mu_pos, mu_neg = x[y == 1].mean(axis=0), x[y == 0].mean(axis=0)
+    diff = mu_pos - mu_neg
+    norm = float(np.linalg.norm(diff)) + 1e-12
+    direction = (diff / norm).astype(np.float32)
+    midpoint = float((mu_pos + mu_neg) @ direction / 2)
+    return Probe(direction=direction, bias=-midpoint, kind="mass_mean", meta={"raw_norm": norm})
+
+
+def train_probe(x: np.ndarray, y: np.ndarray, kind: str = "logreg", **kwargs) -> Probe:
+    if kind == "logreg":
+        return train_logreg_probe(x, y, **kwargs)
+    if kind == "mass_mean":
+        return train_mass_mean_probe(x, y)
+    raise ValueError(f"unknown probe kind {kind!r}; allowed {KINDS}")
+
+
+def cross_validated_auroc(
+    x: np.ndarray, y: np.ndarray, *, kind: str = "logreg", folds: int = 5, seed: int = 0, **kwargs
+) -> tuple[float, np.ndarray]:
+    """Stratified k-fold in-distribution AUROC. Returns (mean, per-fold array)."""
+    y = np.asarray(y, dtype=int)
+    skf = StratifiedKFold(n_splits=folds, shuffle=True, random_state=seed)
+    scores = []
+    for tr, te in skf.split(x, y):
+        probe = train_probe(x[tr], y[tr], kind=kind, **kwargs)
+        scores.append(probe.auroc(x[te], y[te]))
+    arr = np.asarray(scores)
+    return float(arr.mean()), arr
+
+
+def select_c(
+    x: np.ndarray, y: np.ndarray, grid: Sequence[float], *, folds: int = 5, seed: int = 0
+) -> float:
+    """Pick the regularisation strength with the best CV AUROC (ties -> smaller C, i.e. stronger
+    regularisation)."""
+    best_c, best = None, -1.0
+    for c in sorted(grid):
+        m, _ = cross_validated_auroc(x, y, kind="logreg", folds=folds, seed=seed, c=c)
+        if m > best + 1e-12:
+            best_c, best = c, m
+    assert best_c is not None
+    return float(best_c)

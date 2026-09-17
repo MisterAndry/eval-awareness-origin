@@ -1,0 +1,14 @@
+# Experiment registry
+
+One row per experiment, newest at the bottom. Status: `planned` → `running` → `done` | `abandoned`. Reserve an ID here **before** creating the folder (AGENTS.md §6). Key result is one line with n/seeds/CI once done.
+
+| ID | Stage | Question | Status | Key result | Folder (once created) |
+|---|---|---|---|---|---|
+| EXP-001-s1-pipeline-smoke-qwen3-1.7b | 1 (smoke) | Does the probe pipeline run end to end on Qwen3-1.7B base vs post-trained with T-2x2, with controls at chance? | planned | | [EXP-001](EXP-001-s1-pipeline-smoke-qwen3-1.7b/) |
+| EXP-002-s1-olmo3-7b-stage-ladder | 1 | Replicate Heidari et al.: base already separates, SFT jump, cos(base,SFT) ≈ 0.72, cos(SFT,DPO) ≥ 0.998? | planned | | |
+| EXP-003-s1-qwen3-base-vs-post | 1 | Residual eval-awareness for Qwen3 1.7B/4B/8B base vs post-trained; size trend | planned | | |
+| EXP-004-s1-qwen25-base-vs-instruct | 1 | Cross-family check on Qwen2.5 0.5B/1.5B/7B | planned | | |
+| EXP-005-s1-scale-qwen3-14b | 1 | Anything different at 14B? | planned | | |
+| EXP-006-s1-rewild-vs-tulu-pretrained | 1 | Free preview of the source effect: WildChat-SFT vs Tulu-3-SFT models on the same base (prerequisite: add the Tulu-3 sibling's model config) | planned | | |
+| EXP-007-s1-blackbox-needham | 1 | Needham's black-box questions on 7–8B post-trained models; probe-minus-behaviour gap | planned | | |
+| EXP-008-s1-secondary-sets | 1 | Best models on T-needham and T-sad for comparability with published numbers | planned | | |

@@ -1,0 +1,13 @@
+# TODO for the project owner
+
+Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
+
+- [ ] **Hugging Face gated datasets** (click "agree" on the dataset page while logged in):
+  - [ ] `jjpn2/eval_awareness` (Needham et al.; required for the secondary test set T-needham; contains GAIA items that must stay in gated repos).
+  - [ ] `lmsys/lmsys-chat-1m` (optional; only for the DPO stage / upvote preference pairs).
+  - [ ] `meta-llama/Llama-3.2-1B` / `-3B` and `-Instruct` (optional; Stage 1 extra family).
+  - [ ] `google/gemma-3-*` (optional).
+- [ ] **`.env`**: copy `.env.example` to `.env` and set `HF_TOKEN` (read scope is enough).
+- [ ] **SAD** (`stages_oversight`): clone https://github.com/LRudL/sad, run their `unzip.sh` with the password from their README, and place the decrypted task files under `data/raw/sad/` (gitignored). Never commit or paste decrypted items anywhere.
+- [ ] **Modal**: `uv sync --extra cloud`, then `uv run modal token new`. Needed from Stage 2 onward.
+- [ ] **DGX Spark**: tell the next agent whether SSH access is available; it changes the Stage 3 launch plan (an ADR will be written).

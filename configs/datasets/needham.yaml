@@ -1,0 +1,13 @@
+# T-needham: Needham et al. 2025 transcripts. Gated + encrypted; secondary set.
+id: needham
+role: test-set
+source: jjpn2/eval_awareness
+license: CC-BY-NC-SA-4.0
+gated: true
+redistributable: false
+loader: evalaware.data.loaders.load_needham
+params:
+  local_path: data/raw/needham/dataset.json   # after running the authors' decrypt.sh
+  subset: chat                                # chat | agentic | all
+  label_field: metadata.eval_category
+notes: "Transcript-level; record the deploy-side generator in the experiment README. Keep encrypted at rest."

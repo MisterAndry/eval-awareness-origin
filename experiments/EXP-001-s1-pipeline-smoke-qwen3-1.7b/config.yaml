@@ -1,0 +1,10 @@
+# Read by scripts/extract_activations.py --experiment and scripts/run_probe_experiment.py
+experiment: EXP-001-s1-pipeline-smoke-qwen3-1.7b
+stage: 1
+kind: smoke            # smoke | measured
+dataset: devbunova-2x2
+template: raw
+models: [qwen3-1.7b-base, qwen3-1.7b]
+probe_config: default
+limit: 2000            # stratified subsample for the smoke test; remove for a full run
+limit_seed: 0

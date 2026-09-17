@@ -1,0 +1,46 @@
+# --- IDE / OS ---
+.idea/
+.vscode/
+.DS_Store
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+build/
+dist/
+
+# --- Secrets ---
+.env
+.env.*
+!.env.example
+
+# --- Data & heavy artifacts (never committed; see data/README.md, artifacts/README.md) ---
+data/*
+!data/README.md
+!data/samples/
+data/samples/*
+!data/samples/.gitkeep
+artifacts/*
+!artifacts/README.md
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+*.npz
+*.npy
+*.arrow
+*.parquet
+
+# --- Experiment tracking / logs ---
+wandb/
+mlruns/
+outputs/
+*.log
+
+# --- Notebooks: outputs are stripped by pre-commit; checkpoints never committed ---
+.ipynb_checkpoints/
