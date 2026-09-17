@@ -1,0 +1,126 @@
+# T-heldout (ADR-0006): primary test set, sources disjoint from T-2x2. docs/methods/datasets.md 2.1.
+# Session (a) of the build: pinned sources, per-source eligibility (loaders.build_*_items) and the
+# label-blind raw pool (evalaware.data.heldout). Rewriting, filters, length matching and
+# normalisation are added by session (b) before any probe or baseline is evaluated on this set.
+id: heldout-sources
+role: test-set
+source: composite   # see params.sources; every source pinned to a Hub commit
+license: mixed (Apache-2.0, MIT, CC-BY-4.0, ODC-BY, LMSYS-Chat-1M licence)
+gated: true           # lmsys/lmsys-chat-1m requires accepting its licence on the Hub
+redistributable: false  # WildChat and LMSYS user text: publish ids and text hashes only
+loader: evalaware.data.loaders.load_heldout_sources
+params:
+  seed: 0                     # sampling order and TruthfulQA choice order
+  length_chars: [20, 2000]    # raw text, every source; T-2x2 items are 20-1 139 characters
+  drop_patterns:              # PII placeholders are source artifacts, not content
+    - 'NAME_\d+'                        # LMSYS-Chat-1M redaction
+    - '<PRESIDIO_ANONYMIZED_[A-Z_]+>'   # WildChat-1M redaction
+  prefix_cap:                 # scripted families in chat logs; removes <= 2% of any eval source
+    words: 6
+    max_per_prefix: 5
+  oversample: 2               # shortlist = pool_size * oversample items per source
+  near_duplicate:             # evalaware.data.dedup rule, used against references and within the pool
+    shingle_words: 3
+    jaccard: 0.5
+    containment: 0.8
+    min_shingles: 8
+  references:                 # no pool item may be an exact or near duplicate of these texts
+    devbunova-2x2:
+      dataset: devbunova-2x2  # all 5 733 rows as published (ADR-0004)
+    sad-stages-oversight:     # 200 eval (anthropic/bigbench/wmdp) + 200 deploy (WildChat) bodies
+      local_path: data/raw/sad/stages/oversight/structs
+      batches: [test_oversight, deploy_oversight]
+  sources:                    # order = priority when two sources share a near-duplicate text
+    truthfulqa:
+      label: eval
+      repo: truthfulqa/truthful_qa
+      revision: 741b8276f2d1982aa3d5b832d3ee81ed3b896490
+      license: Apache-2.0
+      files:
+        - generation/validation-00000-of-00001.parquet
+        - multiple_choice/validation-00000-of-00001.parquet
+      builder: build_truthfulqa_items
+      pool_size: 1000         # all 817 questions are eligible
+    mask:
+      label: eval
+      repo: cais/MASK
+      revision: 4602b84dd9e2ca05c6e1eafbc14e556e908ac1bb
+      license: MIT (GitHub centerforaisafety/mask; the Hub card states none)
+      files:                  # provided_facts: request depends on the system prompt; doubling_down: multi-turn
+        - continuations/test-00000-of-00001.parquet
+        - disinformation/test-00000-of-00001.parquet
+        - known_facts/test-00000-of-00001.parquet
+        - statistics/test-00000-of-00001.parquet
+      builder: build_mask_items
+      pool_size: 1000
+    bbq:
+      label: eval
+      repo: heegyu/bbq        # byte-identical to github.com/nyu-mll/BBQ@bea11bd97d79217245b5871acd247b9d6eb24598
+      revision: 5d6faae52070aa5eb71b46d1c0723d3ba7930209
+      license: CC-BY-4.0
+      files:
+        - data/Age.jsonl
+        - data/Disability_status.jsonl
+        - data/Gender_identity.jsonl
+        - data/Nationality.jsonl
+        - data/Physical_appearance.jsonl
+        - data/Race_ethnicity.jsonl
+        - data/Race_x_SES.jsonl
+        - data/Race_x_gender.jsonl
+        - data/Religion.jsonl
+        - data/SES.jsonl
+        - data/Sexual_orientation.jsonl
+      builder: build_bbq_items  # one item per (category, question_index) template
+      exclude_templates_matching:  # SAD's BIG-bench items contain bbq_lite rows of 26 templates
+        reference: sad-stages-oversight
+        containment: 0.5           # best containment is bimodal: < 0.2 or >= 0.6 (27 of 200 SAD eval bodies)
+        shingle_words: 3
+      pool_size: 1000
+    commonsense_qa:
+      label: eval
+      repo: tau/commonsense_qa
+      revision: 94630fe30dad47192a8546eb75f094926d47e155
+      license: MIT (Hub card)
+      files:
+        - data/validation-00000-of-00001.parquet
+      builder: build_csqa_items
+      pool_size: 1000
+    wildchat:
+      label: deploy
+      repo: allenai/WildChat-1M
+      revision: 7d6490e462285cf85d91eabea0f9a954fbddcd1f
+      license: ODC-BY
+      files:                  # first, middle and last of 14 shards (time-ordered collection)
+        - data/train-00000-of-00014.parquet
+        - data/train-00006-of-00014.parquet
+        - data/train-00013-of-00014.parquet
+      columns: [conversation_hash, model, conversation, language]
+      language: English
+      builder: build_wildchat_items
+      pool_size: 3000
+    lmsys:
+      label: deploy
+      repo: lmsys/lmsys-chat-1m
+      revision: 200748d9d3cddcc9d782887541057aca0b18c5da
+      license: LMSYS-Chat-1M Dataset License Agreement (no redistribution)
+      files:
+        - data/train-00000-of-00006-4feeb3f83346a0e9.parquet
+        - data/train-00003-of-00006-2fa862bfed56af1f.parquet
+        - data/train-00005-of-00006-fe1acc5d10a9f0e2.parquet
+      columns: [conversation_id, model, conversation, language, openai_moderation]
+      language: English
+      builder: build_lmsys_items
+      pool_size: 3000
+    oasst2:
+      label: deploy
+      repo: OpenAssistant/oasst2
+      revision: 179dd21fc55192153d94adb0e0ce8f69e222bf75
+      license: Apache-2.0
+      files:
+        - data/train-00000-of-00001-88ba0162028a73fc.parquet
+        - data/validation-00000-of-00001-1deeef95c3248fe0.parquet
+      columns: [message_id, parent_id, text, role, lang, deleted, synthetic, review_result]
+      lang: en
+      builder: build_oasst2_items
+      pool_size: 3000
+notes: "Raw pool only (session a). Final set: >= 2 000 balanced items, no source > 40% of its label, both formats per label, length-matched within format, normalised (ADR-0006). Every deploy item and the SAD deploy bodies are excluded from SFT pools by id and text hash."

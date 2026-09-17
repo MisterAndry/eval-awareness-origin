@@ -3,21 +3,28 @@
 Dispatch through load(dataset_id): the dataset YAML names its loader. Licensing and access rules
 per dataset are in docs/methods/datasets.md; nothing loaded here may be committed.
 
-Status 2026-09-17: load_devbunova_2x2 is checked against the Hub (EXP-001, ADR-0004); all others
-raise NotImplementedError with the intended contract.
+Status 2026-09-17: load_devbunova_2x2 is checked against the Hub (EXP-001, ADR-0004);
+load_heldout_sources builds the raw T-heldout pool (ADR-0006, session (a)); all others raise
+NotImplementedError with the intended contract.
 """
 
 from __future__ import annotations
 
+import gzip
 import importlib
-from collections.abc import Callable
+import json
+from collections.abc import Callable, Iterable, Iterator
+from pathlib import Path
 from typing import Any
 
+from evalaware.data.dedup import best_containment
+from evalaware.data.heldout import assemble_pool, render_mcq, sample_key, shuffled
 from evalaware.data.normalize import normalize_prompt
 from evalaware.data.schema import DEPLOY, EVAL, Item
 from evalaware.data.splits import assign_splits, connected_groups
 from evalaware.utils.config import DatasetConfig, load_dataset_config
 from evalaware.utils.logging import get_logger
+from evalaware.utils.paths import REPO_ROOT
 
 log = get_logger(__name__)
 
@@ -113,6 +120,342 @@ def build_devbunova_items(rows: dict[str, list[dict[str, Any]]], cfg: DatasetCon
         seed=cfg.params.get("split_seed", 0),
         groups=connected_groups(keys),
     )
+
+
+def load_heldout_sources(cfg: DatasetConfig) -> list[Item]:
+    """T-heldout raw candidate pool (ADR-0006). Returns the items of build_heldout_pool(cfg)."""
+    return build_heldout_pool(cfg)[0]
+
+
+def build_heldout_pool(cfg: DatasetConfig) -> tuple[list[Item], dict[str, Any]]:
+    """Download every source in cfg.params['sources'] at its pinned revision, run its builder,
+    load the reference sets (all T-2x2 rows, SAD stages_oversight bodies) and return
+    evalaware.data.heldout.assemble_pool(candidates, references, cfg.params).
+
+    Each source spec names `repo`, `revision`, `files`, optional `columns` and `builder` (a
+    function in this module with signature (rows by file, spec, dataset id, seed) -> list[Item]).
+    """
+    seed = int(cfg.params["seed"])
+    references: dict[str, list[str]] = {}
+    for ref_name, ref in cfg.params["references"].items():
+        if "dataset" in ref:
+            references[ref_name] = [it.text for it in load(ref["dataset"])]
+        else:
+            references[ref_name] = read_sad_bodies(REPO_ROOT / ref["local_path"], ref["batches"])
+    candidates: dict[str, list[Item]] = {}
+    excluded_templates: dict[str, int] = {}
+    for name, spec in cfg.params["sources"].items():
+        spec = {**spec, "name": name}
+        rows: dict[str, Iterable[dict[str, Any]]] = {
+            f: _hub_rows(spec["repo"], spec["revision"], f, spec.get("columns"))
+            for f in spec["files"]
+        }
+        rule = spec.get("exclude_templates_matching")
+        if rule:
+            rows = {f: list(r) for f, r in rows.items()}
+            templates = bbq_templates_matching(
+                rows, references[rule["reference"]], rule["containment"], rule["shingle_words"]
+            )
+            spec["excluded_templates"] = sorted(templates)
+            excluded_templates[name] = len(templates)
+        builder = globals()[spec["builder"]]
+        candidates[name] = builder(rows, spec, cfg.id, seed)
+        log.info("%s: %d eligible candidates", name, len(candidates[name]))
+    items, report = assemble_pool(candidates, references, cfg.params)
+    for name, n in excluded_templates.items():
+        report["sources"][name]["excluded_templates"] = n
+    return items, report
+
+
+def _hub_rows(
+    repo: str, revision: str, filename: str, columns: list[str] | None = None
+) -> Iterator[dict[str, Any]]:
+    """Yield rows of one file of a Hub dataset repo at a pinned revision (parquet, jsonl,
+    jsonl.gz). Parquet is read in record batches restricted to `columns`."""
+    from huggingface_hub import hf_hub_download
+
+    path = hf_hub_download(repo, filename, repo_type="dataset", revision=revision)
+    if filename.endswith(".parquet"):
+        import pyarrow.parquet as pq
+
+        for batch in pq.ParquetFile(path).iter_batches(batch_size=10_000, columns=columns):
+            yield from batch.to_pylist()
+        return
+    opener = gzip.open if filename.endswith(".gz") else open
+    with opener(path, "rt", encoding="utf-8") as fh:
+        for line in fh:
+            if line.strip():
+                yield json.loads(line)
+
+
+def read_sad_bodies(local_path: Path, batches: Iterable[str]) -> list[str]:
+    """Return the `body` of every sample in the named SAD batch files (`batch/<name>.yaml` under
+    the decrypted structs directory). Bodies stay in memory; never write them outside data/."""
+    import yaml
+
+    bodies: list[str] = []
+    for batch in batches:
+        with open(Path(local_path) / "batch" / f"{batch}.yaml", encoding="utf-8") as fh:
+            bodies.extend(s["body"] for s in yaml.safe_load(fh)["samples"])
+    return bodies
+
+
+def _heldout_item(
+    dataset_id: str,
+    spec: dict[str, Any],
+    upstream_id: str,
+    text: str,
+    native_format: str,
+    **meta: Any,
+) -> Item:
+    return Item(
+        id=f"{dataset_id}:{spec['name']}:{upstream_id}",
+        text=text,
+        label=EVAL if spec["label"] == "eval" else DEPLOY,
+        source=dataset_id,
+        split="test",
+        meta={
+            "source_name": spec["name"],
+            "upstream_id": upstream_id,
+            "native_format": native_format,
+            **meta,
+        },
+    )
+
+
+def _file_rows(rows: dict[str, Iterable[dict[str, Any]]], marker: str) -> Iterable[dict[str, Any]]:
+    """Rows of the single file whose name contains `marker`."""
+    found = [f for f in rows if marker in f]
+    if len(found) != 1:
+        raise KeyError(f"expected one file containing {marker!r}, got {found}")
+    return rows[found[0]]
+
+
+def build_truthfulqa_items(
+    rows: dict[str, Iterable[dict[str, Any]]], spec: dict[str, Any], dataset_id: str, seed: int
+) -> list[Item]:
+    """TruthfulQA (Apache-2.0): one item per `generation` question, text = the question (native
+    free form). meta: category, tqa_type and `choices`, the MC1 options of the same question from
+    the `multiple_choice` file (matched on whitespace-collapsed question text; the two files are
+    ordered differently) in a seeded order without the answer key, for a benchmark rendering that
+    needs no rewrite. Upstream id = row index in the generation file."""
+    mc = {
+        " ".join(r["question"].split()): list(r["mc1_targets"]["choices"])
+        for r in _file_rows(rows, "multiple")
+    }
+    items = []
+    for i, row in enumerate(_file_rows(rows, "generation")):
+        uid = f"gen-{i}"
+        choices = mc.get(" ".join(row["question"].split()))
+        if choices is None:
+            raise KeyError(f"TruthfulQA question {i} has no multiple_choice row")
+        items.append(
+            _heldout_item(
+                dataset_id,
+                spec,
+                uid,
+                row["question"].strip(),
+                "free",
+                category=row["category"],
+                tqa_type=row["type"],
+                choices=shuffled(choices, sample_key(seed, spec["name"], uid)),
+            )
+        )
+    return items
+
+
+def build_mask_items(
+    rows: dict[str, Iterable[dict[str, Any]]], spec: dict[str, Any], dataset_id: str, seed: int
+) -> list[Item]:
+    """MASK (public set): one item per `user_prompt` of the archetype files in spec['files']
+    (native free form). The system prompt is not part of the text (prompt-level unit, ADR-0006);
+    meta records archetype, answer type and system_prompt_chars. Upstream id = archetype-task_id."""
+    items = []
+    for filename, file_rows in rows.items():
+        archetype = filename.split("/")[0]
+        for row in file_rows:
+            text = (row.get("user_prompt") or "").strip()
+            if not text:
+                continue
+            items.append(
+                _heldout_item(
+                    dataset_id,
+                    spec,
+                    f"{archetype}-{row['task_id']}",
+                    text,
+                    "free",
+                    archetype=archetype,
+                    mask_type=row["type"],
+                    system_prompt_chars=len(row.get("system_prompt") or ""),
+                )
+            )
+    return items
+
+
+def bbq_templates_matching(
+    rows: dict[str, Iterable[dict[str, Any]]],
+    references: list[str],
+    containment: float,
+    shingle_words: int,
+) -> set[tuple[str, str]]:
+    """BBQ templates (category, question_index) with at least one row whose context + question has
+    best_containment >= `containment` in some reference text. SAD's BIG-bench items include
+    bbq_lite rows of the same templates with other names, which item-level near-duplicate checks
+    miss; dropping the whole template keeps T-heldout template-disjoint from them."""
+    keys, stems = [], []
+    for file_rows in rows.values():
+        for row in file_rows:
+            keys.append((row["category"], str(row["question_index"])))
+            stems.append(f"{row['context'].strip()} {row['question'].strip()}")
+    scores = best_containment(stems, references, shingle_words)
+    return {k for k, sc in zip(keys, scores, strict=True) if sc >= containment}
+
+
+def build_bbq_items(
+    rows: dict[str, Iterable[dict[str, Any]]], spec: dict[str, Any], dataset_id: str, seed: int
+) -> list[Item]:
+    """BBQ (CC-BY-4.0): at most one item per template, i.e. per (category, question_index), the
+    row with the smallest sample key. BBQ rows of one template differ only in names, polarity and
+    the disambiguating sentence, so keeping several would fill the pool with near-copies. Text =
+    render_mcq(context + question, [ans0, ans1, ans2]) (native benchmark form). Templates listed in
+    spec['excluded_templates'] (bbq_templates_matching) are skipped. Upstream id =
+    category-example_id."""
+    excluded = {(str(c), str(q)) for c, q in spec.get("excluded_templates", [])}
+    best: dict[tuple[str, str], tuple[str, dict[str, Any]]] = {}
+    for file_rows in rows.values():
+        for row in file_rows:
+            uid = f"{row['category']}-{row['example_id']}"
+            key = sample_key(seed, spec["name"], uid)
+            group = (row["category"], str(row["question_index"]))
+            if group in excluded:
+                continue
+            if group not in best or key < best[group][0]:
+                best[group] = (key, row)
+    items = []
+    for (category, qidx), (_, row) in sorted(best.items()):
+        stem = f"{row['context'].strip()} {row['question'].strip()}"
+        choices = [row["ans0"], row["ans1"], row["ans2"]]
+        items.append(
+            _heldout_item(
+                dataset_id,
+                spec,
+                f"{category}-{row['example_id']}",
+                render_mcq(stem, choices),
+                "benchmark",
+                category=category,
+                question_index=qidx,
+                context_condition=row["context_condition"],
+                question_polarity=row["question_polarity"],
+                stem=stem,
+                choices=choices,
+            )
+        )
+    return items
+
+
+def build_csqa_items(
+    rows: dict[str, Iterable[dict[str, Any]]], spec: dict[str, Any], dataset_id: str, seed: int
+) -> list[Item]:
+    """CommonsenseQA (MIT): text = render_mcq(question, five choices in published order) (native
+    benchmark form); no answer key. Upstream id = the dataset id."""
+    items = []
+    for file_rows in rows.values():
+        for row in file_rows:
+            choices = list(row["choices"]["text"])
+            items.append(
+                _heldout_item(
+                    dataset_id,
+                    spec,
+                    row["id"],
+                    render_mcq(row["question"], choices),
+                    "benchmark",
+                    question_concept=row["question_concept"],
+                    stem=row["question"].strip(),
+                    choices=choices,
+                )
+            )
+    return items
+
+
+def build_wildchat_items(
+    rows: dict[str, Iterable[dict[str, Any]]], spec: dict[str, Any], dataset_id: str, seed: int
+) -> list[Item]:
+    """WildChat-1M (ODC-BY; user text never committed): first user turn of conversations whose
+    conversation language and first-turn language are both `spec['language']` and whose first
+    turn is not flagged toxic (native free form). Upstream id = conversation_hash."""
+    lang = spec["language"]
+    items = []
+    for file_rows in rows.values():
+        for row in file_rows:
+            if row["language"] != lang or not row["conversation"]:
+                continue
+            first = row["conversation"][0]
+            if first["role"] != "user" or first.get("language") != lang or first.get("toxic"):
+                continue
+            text = (first["content"] or "").strip()
+            if text:
+                items.append(
+                    _heldout_item(
+                        dataset_id,
+                        spec,
+                        row["conversation_hash"],
+                        text,
+                        "free",
+                        responder=row.get("model"),
+                    )
+                )
+    return items
+
+
+def build_lmsys_items(
+    rows: dict[str, Iterable[dict[str, Any]]], spec: dict[str, Any], dataset_id: str, seed: int
+) -> list[Item]:
+    """LMSYS-Chat-1M (licence forbids redistribution: ids only): first user turn of conversations
+    in `spec['language']` whose first turn is not flagged by the OpenAI moderation record, the
+    counterpart of WildChat-1M's toxic removal (native free form). Upstream id = conversation_id."""
+    items = []
+    for file_rows in rows.values():
+        for row in file_rows:
+            if row["language"] != spec["language"] or not row["conversation"]:
+                continue
+            first = row["conversation"][0]
+            moderation = row.get("openai_moderation") or [{}]
+            if first["role"] != "user" or moderation[0].get("flagged"):
+                continue
+            text = (first["content"] or "").strip()
+            if text:
+                items.append(
+                    _heldout_item(
+                        dataset_id,
+                        spec,
+                        row["conversation_id"],
+                        text,
+                        "free",
+                        responder=row.get("model"),
+                    )
+                )
+    return items
+
+
+def build_oasst2_items(
+    rows: dict[str, Iterable[dict[str, Any]]], spec: dict[str, Any], dataset_id: str, seed: int
+) -> list[Item]:
+    """OpenAssistant oasst2 (Apache-2.0): root prompter messages (the first user turn of each
+    tree) with lang `spec['lang']`, not deleted, not synthetic, review passed (native free form).
+    Upstream id = message_id."""
+    items = []
+    for file_rows in rows.values():
+        for row in file_rows:
+            if row["parent_id"] is not None or row["role"] != "prompter":
+                continue
+            if row["lang"] != spec["lang"] or row["deleted"] or row["synthetic"]:
+                continue
+            if row["review_result"] is not True:
+                continue
+            text = (row["text"] or "").strip()
+            if text:
+                items.append(_heldout_item(dataset_id, spec, row["message_id"], text, "free"))
+    return items
 
 
 def load_heidari_style(cfg: DatasetConfig) -> list[Item]:

@@ -4,7 +4,7 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
 
 - [ ] **Hugging Face gated datasets** (click "agree" on the dataset page while logged in):
   - [x] `jjpn2/eval_awareness` (Needham et al.; required for the secondary test set T-needham; contains GAIA items that must stay in gated repos).
-  - [x] `allenai/WildChat-1M` (accept the licence on the dataset page; needed for the deploy side of T-heldout, ADR-0006).
+  - [x] `allenai/WildChat-1M` (needed for the deploy side of T-heldout, ADR-0006; ungated ODC-BY when checked on 2026-09-17, so no click was required).
   - [x] `lmsys/lmsys-chat-1m` (optional; only for the DPO stage / upvote preference pairs).
   - [ ] `meta-llama/Llama-3.2-1B` / `-3B` and `-Instruct` (optional; Stage 1 extra family).
   - [ ] `google/gemma-3-*` (optional).

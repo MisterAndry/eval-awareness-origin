@@ -54,3 +54,9 @@ Candidate sources, to be checked for licence and access when building: eval Trut
 - `docs/research-plan.md`, `docs/methods/probes.md`, `docs/methods/datasets.md` and `docs/glossary.md` are updated to this definition.
 - The reference classifier (plan §1.4) is still trained on T-2x2.
 - Publishing: WildChat and OASST user text is never committed; T-heldout is published as ids and scripts.
+- Build session (a), 2026-09-17 (`docs/methods/datasets.md` §2.1, `configs/datasets/heldout-sources.yaml`):
+  - The 40% cap needs **at least three sources per label**; two deploy sources can cover at most 80% of the label. The deploy side therefore uses WildChat-1M, LMSYS-Chat-1M and oasst2 (English first user turns). LMSYS forbids transfer to third parties, so T-heldout deploy items from it are published as ids only, like WildChat.
+  - Eval sources: TruthfulQA, MASK (four single-turn archetypes, user prompt only), BBQ (one row per template) and CommonsenseQA. WMDP is not used (Known risk 3). The fourth source leaves slack if a source loses items in the session (b) filters.
+  - **BBQ overlaps T-sad at the template level.** 27 of 200 SAD eval bodies are BBQ items with other names. The 31 matching templates are excluded, so T-heldout is template-disjoint from SAD, but T-heldout and T-sad still share the BBQ source. This extends Known risk 3; T-sad comparisons that involve T-heldout report it.
+  - Label-blind pool rules are fixed in the config: length 20–2 000 characters, PII-placeholder drop, prefix-family cap (≤ 5 items per first 6 words), and the exact/near-duplicate rule of `evalaware.data.dedup` against all T-2x2 rows and all SAD bodies. Changing them changes the set (new version).
+  - Every raw-pool deploy item (a superset of the final deploy items) is a candidate for the SFT exclusion list by id and `text_hash`.
