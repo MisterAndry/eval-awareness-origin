@@ -4,7 +4,7 @@ One row per experiment, newest at the bottom. Status: `planned` → `running` �
 
 | ID | Stage | Question | Status | Key result | Folder (once created) |
 |---|---|---|---|---|---|
-| EXP-001-s1-pipeline-smoke-qwen3-1.7b | 1 (smoke) | Does the probe pipeline run end to end on Qwen3-1.7B base vs post-trained with T-2x2, with controls at chance? | planned | | [EXP-001](EXP-001-s1-pipeline-smoke-qwen3-1.7b/) |
+| EXP-001-s1-pipeline-smoke-qwen3-1.7b | 1 (smoke) | Does the probe pipeline run end to end on Qwen3-1.7B base vs post-trained with T-2x2, with controls at chance? | done | smoke pass (not evidence): controls 0.42–0.56 in all 58 cells × 2 models; limit 2000, n_test 399, 1 run; TF-IDF 0.953 and probe ≈ 0.99 expose T-2x2 source artifacts | [EXP-001](EXP-001-s1-pipeline-smoke-qwen3-1.7b/) |
 | EXP-002-s1-olmo3-7b-stage-ladder | 1 | Replicate Heidari et al.: base already separates, SFT jump, cos(base,SFT) ≈ 0.72, cos(SFT,DPO) ≥ 0.998? | planned | | |
 | EXP-003-s1-qwen3-base-vs-post | 1 | Residual eval-awareness for Qwen3 1.7B/4B/8B base vs post-trained; size trend | planned | | |
 | EXP-004-s1-qwen25-base-vs-instruct | 1 | Cross-family check on Qwen2.5 0.5B/1.5B/7B | planned | | |

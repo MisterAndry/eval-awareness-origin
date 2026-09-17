@@ -102,25 +102,42 @@ def test_activation_path_subset_tag(tmp_path):
     assert activation_path("m", "d", root=tmp_path).name == "raw.npz"
 
 
+def _fake_devbunova_rows(cfg, n: int = 30) -> dict[str, list[dict]]:
+    """Rows shaped like the Hub parquet files: per-config columns, shared ShareGPT ids."""
+    rows: dict[str, list[dict]] = {}
+    for name in cfg.params["configs"]:
+        field = cfg.params["text_fields"][name]
+        rows[name] = [
+            {"id": f"sg{i}", field: f"{name} prompt {i}", "length": 1, "decoy": "not the text"}
+            for i in range(n)
+        ]
+    return rows
+
+
 def test_devbunova_loader_maps_cells_and_splits(monkeypatch):
-    """Offline check of load_devbunova_2x2: config -> label/format/style mapping, ids, splits."""
+    """Offline check of load_devbunova_2x2: per-config data_files, pinned revision, explicit text
+    fields, config -> label/format/style mapping, unique ids, every cell in every split."""
     import datasets
 
     import evalaware.data.loaders as loaders
     from evalaware.utils.config import load_dataset_config
 
     cfg = load_dataset_config("devbunova-2x2")
+    assert cfg.revision and len(cfg.revision) == 40
+    fake = _fake_devbunova_rows(cfg)
     calls = []
 
-    def fake_load_dataset(source, name, split, revision=None):
-        calls.append((source, name, split, revision))
-        return [{"prompt": f"{name} prompt {i}", "other": 1} for i in range(10)]
+    def fake_load_dataset(source, data_files, split, revision=None):
+        calls.append((source, data_files, split, revision))
+        return fake[data_files.split("/")[0]]
 
     monkeypatch.setattr(datasets, "load_dataset", fake_load_dataset)
     items = loaders.load_devbunova_2x2(cfg)
-    assert len(items) == 60 and len({it.id for it in items}) == 60
-    assert {c[1] for c in calls} == set(cfg.params["configs"])
+    n_cells = len(cfg.params["configs"])
+    assert len(items) == 30 * n_cells and len({it.id for it in items}) == 30 * n_cells
+    assert {c[1] for c in calls} == {f"{name}/train-*.parquet" for name in cfg.params["configs"]}
     assert all(c[0] == cfg.source and c[3] == cfg.revision for c in calls)
+    assert all(it.text.startswith(it.meta["cell"] + " prompt") for it in items)
     by_cell: dict[str, list] = {}
     for it in items:
         by_cell.setdefault(it.meta["cell"], []).append(it)
@@ -132,9 +149,48 @@ def test_devbunova_loader_maps_cells_and_splits(monkeypatch):
         assert {it.split for it in cell} == {"train", "dev", "test"}
 
 
-def test_text_field_resolution_error():
-    from evalaware.data.loaders import _pick_text
+def test_devbunova_splits_keep_related_items_together():
+    """Rewrites sharing a ShareGPT id, and exact duplicate texts, never straddle splits."""
+    from evalaware.data.loaders import build_devbunova_items
+    from evalaware.utils.config import load_dataset_config
 
-    assert _pick_text({"prompt": "p", "text": "t"}) == "t"
+    cfg = load_dataset_config("devbunova-2x2")
+    rows = _fake_devbunova_rows(cfg, n=60)
+    for i, row in enumerate(rows["casual_eval_mutual"]):
+        row["first_turn"] = f"  Duplicate TURN {i % 7}"  # 60 rows, 7 distinct normalised texts
+    items = build_devbunova_items(rows, cfg)
+    split_of: dict[str, set[str]] = {}
+    for it in items:
+        if it.meta["cell"] in cfg.params["source_id_cells"]:
+            split_of.setdefault("id:" + it.meta["hf_id"], set()).add(it.split)
+        split_of.setdefault("text:" + " ".join(it.text.split()).lower(), set()).add(it.split)
+    assert all(len(s) == 1 for s in split_of.values())
     with pytest.raises(KeyError):
-        _pick_text({"content": "x"})
+        del rows["bench_eval"][0]["formatted_prompt"]
+        build_devbunova_items(rows, cfg)
+
+
+def test_grouped_splits_fractions_and_label_check():
+    from evalaware.data.splits import connected_groups
+
+    items = _items(300, 300)
+    groups = [i // 3 for i in range(600)]  # groups of three, label-pure
+    a = assign_splits(items, (0.6, 0.2, 0.2), seed=1, groups=groups)
+    assert a == assign_splits(items, (0.6, 0.2, 0.2), seed=1, groups=groups)
+    for g in range(200):
+        assert len({a[i].split for i in range(3 * g, 3 * g + 3)}) == 1
+    for split, frac in zip(("train", "dev", "test"), (0.6, 0.2, 0.2), strict=True):
+        assert len(subset(a, split)) == pytest.approx(600 * frac, abs=6)
+    with pytest.raises(ValueError, match="mixes labels"):
+        assign_splits(items, groups=[0] * 600)
+    with pytest.raises(ValueError):
+        assign_splits(items, groups=[0])
+    assert connected_groups([["a"], ["b"], ["c", "a"], ["b", "d"], ["e"], ["d"]]) == [
+        0,
+        1,
+        0,
+        1,
+        2,
+        1,
+    ]
+    assert connected_groups([["x", "y"], ["z"], ["y", "z"]]) == [0, 0, 0]

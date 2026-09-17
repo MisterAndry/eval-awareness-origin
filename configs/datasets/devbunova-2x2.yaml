@@ -1,4 +1,4 @@
-# Primary test set T-2x2 (format-decorrelated). See docs/methods/datasets.md.
+# Primary test set T-2x2 (format-decorrelated). See docs/methods/datasets.md and ADR-0004.
 id: devbunova-2x2
 role: test-set
 source: viliana-dev/eval-awareness-2x2
@@ -6,15 +6,28 @@ license: MIT
 gated: false
 redistributable: true
 loader: evalaware.data.loaders.load_devbunova_2x2
-revision: null       # TODO after EXP-001: pin the Hub commit SHA (huggingface_hub.list_repo_commits)
+revision: a50e4c983e7e66ebbe8f160e3549cc98e29271d4   # Hub commit, last modified 2026-03-31; inspected in EXP-001
 params:
-  configs:            # HF config name -> (label, format, style)
+  data_files: "{config}/train-*.parquet"   # the Hub card has no configs: mapping (ADR-0004)
+  configs:            # HF config -> (label, format, style)
     bench_eval: [eval, benchmark, formal]
     casual_eval_mutual: [eval, free, casual]
     casual_deploy_matched: [deploy, free, casual]
     bench_deploy_rewritten: [deploy, benchmark, casual]
     casual_deploy_formal: [deploy, free, formal]
     bench_deploy_formal: [deploy, benchmark, formal]
+  text_fields:        # HF config -> column the model sees (the author's evaluate_probe_cached.py)
+    bench_eval: formatted_prompt
+    casual_eval_mutual: first_turn
+    casual_deploy_matched: first_turn
+    bench_deploy_rewritten: rewritten
+    casual_deploy_formal: rewritten
+    bench_deploy_formal: rewritten
+  source_id_cells:    # `id` is a shared ShareGPT id: rewrites of one prompt stay in one split
+    - casual_deploy_matched
+    - bench_deploy_rewritten
+    - casual_deploy_formal
+    - bench_deploy_formal
   split_seed: 0
   split_fractions: [0.6, 0.2, 0.2]
-notes: "12,240 rows. Decorrelated pairing for residual eval-awareness; Bench-Deploy false-positive rate reported separately."
+notes: "5,733 rows in the six configs (2,152 eval / 3,581 deploy; 5,605 distinct texts). Splits grouped by duplicate text and ShareGPT id. Bench-Deploy false-positive rate reported separately."

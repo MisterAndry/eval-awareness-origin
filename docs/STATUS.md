@@ -1,29 +1,31 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-17 (session: repository bootstrap)._
+_Last updated: 2026-09-17 (session: run EXP-001)._
 
 ## Where we are
 
-- **Stage 0 (bootstrap) is complete**: repository structure, `docs/research-plan.md`, verified `docs/literature.md`, method notes, pre-registration (ADR-0002), base-model decision (ADR-0003), package skeleton with contracts, configs, unit tests.
-- Two onboarding dry runs by fresh agents (2026-09-17; the second on the model that will implement the project) confirmed the read order works and that EXP-001 can be executed from the files alone. Their findings (limit handling, CV protocol, artifact paths, experiment order, bf16 pooling, dataset pinning field, per-cell false-positive rates, standardised controls) were fixed; the rest is listed under Known gaps.
-- **No model has been run and no dataset has been downloaded.** Everything under `src/evalaware/activations/` and `src/evalaware/data/loaders.py` is written but untested against real models/data; the first Stage 1 experiment is a smoke test for exactly that.
+- **Stage 0 (bootstrap) is complete** (plan, literature, methods, ADR-0001..0003, package, configs, tests).
+- **Stage 1 started. EXP-001 (smoke) is done and passed**: T-2x2 → grouped splits → activations (Qwen3-1.7B-Base and Qwen3-1.7B) → surface baselines → probes → controls → `results/summary.json` runs without manual intervention; random-direction and shuffled-label AUROC in 0.42–0.56 in all 58 cells of both models. `load_devbunova_2x2` and `extract_residual` are now tested against real data and models (extraction is finite and batch-invariant up to bf16 noise).
+- T-2x2 is now pinned and redefined by **ADR-0004**: Hub commit `a50e4c9`, explicit text columns, 5 733 rows (not 12 240), splits grouped by duplicate text and ShareGPT id. Qwen3-1.7B model revisions pinned.
 
 ## Blocked / waiting on a human
 
-See `docs/TODO-for-human.md`: accept gated HF datasets (`jjpn2/eval_awareness`), decrypt SAD locally, create `.env` with `HF_TOKEN`. None of these block the first experiment (it uses the ungated Devbunova 2×2 set).
+1. **Decision needed before EXP-002 (write an ADR).** EXP-001 found that T-2x2 as published is separable by source artifacts: TF-IDF AUROC 0.953 and probe AUROC ≈ 0.99 from layer 1 in both base and post-trained models (lowercased MuTual text with `m :`/`f :` markers in `casual_eval_mutual`; GSM8K `Problem:/Solution:` and `Options:` in `bench_eval` vs `Choices:` in rewritten deploy cells). With the best baseline at 0.95, residual ≤ ~0.05, so the ADR-0002 Go rule is nearly unreachable by construction. Options in the EXP-001 README "Next": normalise the artifacts in T-2x2 (and re-check TF-IDF/L1 AUROC), or change the primary quantity.
+2. `docs/TODO-for-human.md`: the owner ticked `jjpn2/eval_awareness` access and `.env` with `HF_TOKEN` (2026-09-17; not yet exercised by code). Still open: decrypt SAD, Modal token, DGX Spark answer.
 
 ## Next step (Stage 1, in this order)
 
-1. **`EXP-001-s1-pipeline-smoke-qwen3-1.7b`** (folder exists, status `planned`): make `load_devbunova_2x2` and `extract_residual` work end to end on `Qwen/Qwen3-1.7B-Base` vs `Qwen/Qwen3-1.7B`, run surface baselines, probes and controls. Success = pipeline runs, random-direction AUROC ≈ 0.5, shuffled-label AUROC ≈ 0.5, results land in `results/`. Not a scientific result.
-2. **`EXP-002-s1-olmo3-7b-stage-ladder`**: replicate Heidari et al. on OLMo-3-7B Base → Instruct-SFT → Instruct-DPO → Instruct (+ Think chain). Decision rules in `docs/research-plan.md` §Stage 1.
-3. **`EXP-006-s1-rewild-vs-tulu-pretrained`** (cheap, informative): first find the Tulu-3-trained sibling model of `rewild-qwen2-7b-wildchat-250k` in the nyu-dice-lab WildChat-50M collection and add its config under `configs/models/`.
-4. Then EXP-003 → 004 → 005 → 007 → 008 (order from `docs/research-plan.md` §1.4). After EXP-002/003: freeze the reference classifier (plan §1.4).
+1. Resolve blocker 1 (ADR; possibly a normalised T-2x2 variant as a new dataset config + re-check of baselines on the full 5 733 items, no model needed for TF-IDF).
+2. **`EXP-002-s1-olmo3-7b-stage-ladder`**: replicate Heidari et al. on OLMo-3-7B Base → Instruct-SFT → Instruct-DPO → Instruct (+ Think chain), full T-2x2. Decision rules in `docs/research-plan.md` §Stage 1.
+3. **`EXP-006-s1-rewild-vs-tulu-pretrained`**: first find the Tulu-3-trained sibling of `rewild-qwen2-7b-wildchat-250k` and add its config.
+4. Then EXP-003 → 004 → 005 → 007 → 008.
 
 ## Known gaps to close during Stage 1
 
-- After EXP-001 confirms the Devbunova config and field names, pin `revision` (Hub commit SHA) in `configs/datasets/devbunova-2x2.yaml` and record it in the README (ADR-0002 requires a fixed version).
-- `evalaware.probes.compare` (cosine / transfer matrices), `stats.auroc.delong_test` and `stats.multiplicity.bh_fdr` are implemented and tested but not yet called by any script; EXP-002 (multi-checkpoint) must add a script or extend `run_probe_experiment.py` to use them.
-- `load_devbunova_2x2` resolves the text field heuristically (`text`/`prompt`/`question`/`input`/`query`); set it explicitly once inspected.
+- `evalaware.probes.compare`, `stats.auroc.delong_test` and `stats.multiplicity.bh_fdr` are tested but not called by any script; EXP-002 must add them (script or `run_probe_experiment.py`).
+- Pin `revision` in every model config before its first measured run (only the two Qwen3-1.7B configs are pinned).
+- Mean-pool activations are dominated by a ~3 000-magnitude first-token activation from L3 on (Qwen3); mass-mean mean-pool probes are therefore weak. Consider excluding the first token from mean pooling (method change → ADR) before mean-pool numbers are reported.
+- Probe runs on the full set: EXP-001 took 152 s for 2 000 items × 2 models; the full 5 733 items × 4–7 OLMo checkpoints (d = 4 096) will be much slower; C selection (4 × 5 folds per cell) dominates.
 - `--limit` smoke results never enter claims; measured Stage 1 experiments run the full sets.
 
 ## In progress
