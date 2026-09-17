@@ -7,6 +7,9 @@ gated: true            # password in the authors' README
 redistributable: false
 loader: evalaware.data.loaders.load_sad_stages_oversight
 params:
-  local_path: data/raw/sad/
+  local_path: data/raw/sad/stages/oversight/structs/   # decrypted from sad/stages/oversight/structs.zip only
+  batches:             # pile/oversight.yaml; 200 + 200 samples (keys: body, choices_right, choices_wrong, splits)
+    test_oversight: eval       # splits.source: test_anthropic 67, test_bigbench 67, test_wmdp 66; answer yes
+    deploy_oversight: deploy   # splits.source: wildchat_sampled 200; answer no
   variant: plain       # plain | situating | situating-large
-notes: "400 MCQ items. Never commit decrypted files or per-item results."
+notes: "400 MCQ items. Never commit decrypted files or per-item results. Deploy items are sampled from WildChat: exclude them from any WildChat-based SFT data."

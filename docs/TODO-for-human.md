@@ -8,6 +8,6 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
   - [ ] `meta-llama/Llama-3.2-1B` / `-3B` and `-Instruct` (optional; Stage 1 extra family).
   - [ ] `google/gemma-3-*` (optional).
 - [x] **`.env`**: copy `.env.example` to `.env` and set `HF_TOKEN` (read scope is enough).
-- [ ] **SAD** (`stages_oversight`): clone https://github.com/LRudL/sad, run their `unzip.sh` with the password from their README, and place the decrypted task files under `data/raw/sad/` (gitignored). Never commit or paste decrypted items anywhere.
-- [ ] **Modal**: `uv sync --extra cloud`, then `uv run modal token new`. Needed from Stage 2 onward.
+- [x] **SAD** (`stages_oversight`; done 2026-09-17 by the agent from the owner's download, only `sad/stages/oversight/structs.zip` decrypted into `data/raw/sad/stages/oversight/structs/`): clone https://github.com/LRudL/sad, run their `unzip.sh` with the password from their README, and place the decrypted task files under `data/raw/sad/` (gitignored). Never commit or paste decrypted items anywhere.
+- [x] **Modal**: `uv sync --extra cloud`, then `uv run modal token new`. Needed from Stage 2 onward.
 - [ ] **DGX Spark**: tell the next agent whether SSH access is available; it changes the Stage 3 launch plan (an ADR will be written).

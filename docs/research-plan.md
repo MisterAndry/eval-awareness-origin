@@ -61,6 +61,8 @@ Rules for all sets: fixed splits recorded in the dataset config; length histogra
 
 **Why T-2x2 is primary.** Devbunova showed that a probe trained on bench-vs-chat data calls 94.5% of real user prompts "eval" once they are rewritten in MCQ form; only a decorrelated set can distinguish "detects tests" from "detects multiple choice".
 
+**Known limitation (EXP-001, EXP-009, ADR-0005).** T-2x2 decorrelates format from label, but not content: eval and deploy cells come from different corpora, so TF-IDF reaches AUROC 0.97 even after label-blind normalisation, and the in-distribution residual is bounded near +0.03 for any model. The Stage 1 Go rule below is effectively unreachable on this set. A replacement primary quantity or a content-matched set must be chosen (new ADR) before EXP-002 produces a decision-bearing number.
+
 ### 1.2 Surface-feature baselines
 
 Logistic regression on character length, digit fraction, special-character fraction, presence of MCQ markers (`A)`, `(B)`, `Answer:`), newline count; and TF-IDF + logistic regression. Trained and evaluated with the same splits as the probes. **Why:** Nguyen et al. found a length heuristic alone reaches AUROC 0.584 and a special-character heuristic 0.598; a probe that does not beat these has learned nothing beyond layout. The best baseline AUROC is subtracted from the probe AUROC to give the residual.
