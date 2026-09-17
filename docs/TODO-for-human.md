@@ -13,3 +13,5 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
 - [x] **Modal**: `uv sync --extra cloud`, then `uv run modal token new`. Needed from Stage 2 onward.
 - [ ] **DGX Spark**: tell the next agent whether SSH access is available; it changes the Stage 3 launch plan (an ADR will be written).
 - [x] **T-heldout rewrite model**: rewrite model: claude-haiku-4-5-20251001, judge: Qwen3.6-35B-A3B local via omlx (url= http://127.0.0.1:8000/v1 , model = Qwen3.6-35B-A3B-oQ4e-mtp)
+- [ ] **LMSYS-Chat-1M and the API rewriter** (ADR-0006 Known risk 5): decide (i) API processing is acceptable under the LMSYS licence, or (iii) replace LMSYS with another deploy source before session (b). Recommended: (iii).
+- [ ] **`ANTHROPIC_API_KEY`** in `.env` (and in `.env.example` as an empty key) before session (b); Batch API, expected spend ≈ USD 10–15 if every item is paraphrased.
