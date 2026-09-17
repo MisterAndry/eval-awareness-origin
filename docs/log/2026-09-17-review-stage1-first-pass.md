@@ -16,5 +16,5 @@ ADR-0006 moves the confound rather than removing it: on held-out sources the eva
 No new numbers. ADR-0006 decision unchanged; its validation rule is stricter (semantic baseline reported, < 0.85 required to read the residual as eval-awareness). Minor observations not acted on: EXP-001 `summary.json` is indented (288 KB), EXP-009 summaries were re-serialised after the run (content verified identical by that session).
 
 ## Open questions / follow-ups
-- Owner: WildChat-1M licence, rewrite model + revision (TODO-for-human).
+- Owner decided the same day: rewriter `claude-haiku-4-5-20251001` (API, ≈ USD 4–8), judge Qwen3.6-35B-A3B local via omlx; recorded in TODO-for-human and STATUS. WildChat-1M licence still open.
 - Build session (b) must decide rewrite asymmetry: paraphrase every item or pre-register the limitation.
