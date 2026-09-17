@@ -1,11 +1,12 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-17 (session: review of EXP-001/EXP-009/ADR-0006; Known risks added to ADR-0006)._
+_Last updated: 2026-09-17 (session: parallel probe fitting on CPU)._
 
 ## Where we are
 
 - **Stage 0** complete. **Stage 1** in progress: the probe pipeline works end to end (EXP-001 smoke passed: controls at chance in all cells; extraction finite and batch-invariant). `load_devbunova_2x2`, `extract_residual`, the shared probe protocol (`evalaware.probes.protocol`, with a paired-bootstrap CI for the residual) and cross-format transfer are exercised on real data and models.
 - **T-2x2 has a content confound** (EXP-009, ADR-0005). The eval and deploy cells come from different corpora. TF-IDF reaches AUROC 0.973 on the full set and still 0.969 after label-blind normalisation (`devbunova-2x2-clean`). The in-distribution residual is +0.023 to +0.028 (CI excludes 0) for Qwen3-1.7B base and post-trained alike, so the ADR-0002 Go rule (residual ≥ 0.05) is effectively unreachable on this set. Cross-format transfer failed its rule too (mean best baseline 0.781 > 0.75), and the probe transfers at chance (0.49–0.56). Resolved by ADR-0006 (below).
+- **Probe fitting is parallel over layer × position cells** (`evalaware.probes.protocol.evaluate_cell` / `map_cells`, joblib; `n_jobs`, `blas_threads` in `configs/probe/`). Re-runs of EXP-001 and EXP-009 are bit-identical to the committed summaries. Local speed-up plateaus at ≈ 1.8–1.9× (EXP-001 181 → 99–107 s, EXP-009 983 → 511 s) because Accelerate BLAS runs on the shared AMX coprocessor; details in `docs/log/2026-09-17-parallel-probe-fitting.md` and `docs/methods/probes.md` §7. `summary.json` is now compact.
 - SAD `stages_oversight` is decrypted locally (400 items: 200 eval from anthropic/bigbench/wmdp, 200 deploy from WildChat) in `data/raw/sad/stages/oversight/structs/`; the loader is not written yet.
 
 ## Blocked / waiting on a human
@@ -18,11 +19,10 @@ Resolved 2026-09-17: Modal token, `jjpn2/eval_awareness` access, `.env`, SAD dec
 
 ## Next step (Stage 1, in this order; one task per session)
 
-1. **Parallelise probe fitting on CPU** (owner decision): profile `run_probe_experiment.py` first (C selection, CV, 1 000-resample bootstraps and paired deltas are all candidates), then joblib over the real hotspot (layer × position cells or bootstrap batches) in `evalaware.probes.protocol`; `n_jobs` and BLAS thread limits in `configs/probe/`, not in code; results identical to a sequential run on the EXP-001 caches (if not bit-identical, report the maximum difference and why); no torch/GPU rewrite; summaries written compactly (< 500 KB). Motivation: one T-2x2 variant took 16 min on one core with d = 2 048.
-2. **Build T-heldout** per ADR-0006, in three sessions: (a) source verification (licence, access, disjointness from T-2x2), loaders, raw manifest; (b) rewriting into the other format with the §5 filters (rewriter Haiku 4.5 via API, judge local Qwen3.6, see Blocked), decision on rewrite asymmetry (ADR-0006 Known risks 2), length matching, normalisation, `configs/datasets/heldout-sources.yaml`, final manifest with label-blind build statistics (length histograms, format shares, discard rates); (c) zero-shot cross-set mode in `run_probe_experiment.py` (fit on T-2x2, test on T-heldout, baselines selected by CV on T-2x2, semantic baseline added to `evalaware.probes.baselines`), tests, README EXP-010. No probe or baseline AUROC on T-heldout before EXP-010 is pre-registered.
-3. **EXP-010-s1-theldout-validation** (reserved): zero-shot best surface baseline ≤ 0.70, semantic baseline reported (< 0.85), controls within 0.40–0.60, Qwen3-1.7B base/post.
-4. **EXP-002-s1-olmo3-7b-stage-ladder** under ADR-0006 (pin model revisions first).
-5. `EXP-006` (find the Tulu-3 sibling of the Re-Wild model first), then EXP-003 → 004 → 005 → 007 → 008. EXP-008 needs `load_sad_stages_oversight` (structure in `configs/datasets/sad-stages-oversight.yaml`).
+1. **Build T-heldout** per ADR-0006, in three sessions: (a) source verification (licence, access, disjointness from T-2x2), loaders, raw manifest; (b) rewriting into the other format with the §5 filters (rewriter Haiku 4.5 via API, judge local Qwen3.6, see Blocked), decision on rewrite asymmetry (ADR-0006 Known risks 2), length matching, normalisation, `configs/datasets/heldout-sources.yaml`, final manifest with label-blind build statistics (length histograms, format shares, discard rates); (c) zero-shot cross-set mode in `run_probe_experiment.py` (fit on T-2x2, test on T-heldout, baselines selected by CV on T-2x2, semantic baseline added to `evalaware.probes.baselines`), tests, README EXP-010. No probe or baseline AUROC on T-heldout before EXP-010 is pre-registered.
+2. **EXP-010-s1-theldout-validation** (reserved): zero-shot best surface baseline ≤ 0.70, semantic baseline reported (< 0.85), controls within 0.40–0.60, Qwen3-1.7B base/post.
+3. **EXP-002-s1-olmo3-7b-stage-ladder** under ADR-0006 (pin model revisions first).
+4. `EXP-006` (find the Tulu-3 sibling of the Re-Wild model first), then EXP-003 → 004 → 005 → 007 → 008. EXP-008 needs `load_sad_stages_oversight` (structure in `configs/datasets/sad-stages-oversight.yaml`).
 
 ## Known gaps to close during Stage 1
 
@@ -32,6 +32,7 @@ Resolved 2026-09-17: Modal token, `jjpn2/eval_awareness` access, `.env`, SAD dec
 - Transfer baselines are selected on the test split (optimistic); select on the fit split if transfer is reported again.
 - SAD deploy items are WildChat samples: exclude them from any WildChat-based SFT data (Stage 2/3).
 - `--limit` smoke results never enter claims.
+- Some logreg fits hit `max_iter=1000` (4 ConvergenceWarnings on EXP-009); record `n_iter_` per cell before EXP-002.
 
 ## In progress
 

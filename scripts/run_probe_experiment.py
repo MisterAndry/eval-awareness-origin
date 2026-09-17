@@ -16,12 +16,19 @@ bootstrap CI, and per-cell eval rates (Bench-Deploy false-positive rate); contro
 labels (train+dev) and random directions (test), both on per-dimension standardised features.
 Optional `transfer` entries (name -> train_cells, test_cells) repeat probes, baselines and the
 random-direction control with fit = train+dev of train_cells and test = test split of test_cells.
+
+Layer x position cells are independent and run in parallel worker processes: n_jobs and
+blas_threads come from the probe config (configs/probe/), and the numbers do not depend on them
+(docs/methods/probes.md section 7). summary.json is compact by default (--pretty to indent) and
+records the parallel settings and probe wall time under "runtime".
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
+import time
 
 import numpy as np
 
@@ -30,8 +37,7 @@ from evalaware.data.loaders import load
 from evalaware.data.schema import labels, texts
 from evalaware.data.splits import stratified_subsample
 from evalaware.probes.baselines import surface_baseline_scores
-from evalaware.probes.controls import random_direction_aurocs, shuffled_label_auroc
-from evalaware.probes.protocol import best_baseline, evaluate_classifiers, transfer_indices
+from evalaware.probes.protocol import best_baseline, evaluate_cell, map_cells, transfer_indices
 from evalaware.stats.auroc import auroc
 from evalaware.utils.config import load_probe_config, load_yaml
 from evalaware.utils.paths import experiment_dir, results_dir
@@ -42,23 +48,6 @@ def _select_layers(all_layers: list[int], spec) -> list[int]:
         return all_layers
     n = max(all_layers)
     return sorted({int(round(float(f) * n)) for f in spec})
-
-
-def _per_cell_rates(scores: np.ndarray, y: np.ndarray, cells: list[str]) -> dict[str, dict]:
-    """Fraction of each cell classified as eval (score > 0) and its size; for deploy cells this is
-    the false-positive rate (Devbunova's Bench-Deploy diagnostic), for eval cells the recall."""
-    out: dict[str, dict] = {}
-    for c in sorted(set(cells)):
-        idx = [i for i, cc in enumerate(cells) if cc == c]
-        out[c] = {"n": len(idx), "label": int(y[idx[0]]), "p_eval": float((scores[idx] > 0).mean())}
-    return out
-
-
-def _standardise(x_fit: np.ndarray, x_test: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    # Controls use per-dimension standardised features (fit-split statistics) so that norm
-    # differences between classes cannot masquerade as a random-direction signal.
-    mu, sd = x_fit.mean(axis=0), x_fit.std(axis=0) + 1e-6
-    return (x_fit - mu) / sd, (x_test - mu) / sd
 
 
 def _split_block(items, fit_idx, test_idx) -> dict:
@@ -95,6 +84,9 @@ def main() -> None:
     ap.add_argument("--dataset", default=None, help="override the config's dataset")
     ap.add_argument(
         "--version", default=None, help="results sub-version, e.g. v2 (never overwrite)"
+    )
+    ap.add_argument(
+        "--pretty", action="store_true", help="indent summary.json (default: compact, < 500 KB)"
     )
     args = ap.parse_args()
 
@@ -145,6 +137,7 @@ def main() -> None:
     }
 
     tag = subset_tag(limit, limit_seed)
+    t0 = time.perf_counter()
     for model_id in cfg["models"]:
         template = cfg.get("template", "raw")
         store = ActivationStore.load(activation_path(model_id, dataset, template, subset=tag))
@@ -153,61 +146,40 @@ def main() -> None:
                 f"activation cache for {model_id} does not match the item list; "
                 "re-run scripts/extract_activations.py --experiment for this model"
             )
+        cell_keys = [
+            (layer, position)
+            for layer in _select_layers(store.layers, probe_cfg.layers)
+            for position in probe_cfg.positions
+        ]
+        tasks = (
+            (store.get(layer, pos).astype(np.float32), main_block, transfer_blocks, probe_cfg)
+            for layer, pos in cell_keys
+        )
+        cell_results = map_cells(
+            evaluate_cell, tasks, n_jobs=probe_cfg.n_jobs, blas_threads=probe_cfg.blas_threads
+        )
         per_model: dict[str, dict] = {}
         per_transfer: dict[str, dict] = {name: {} for name in transfer_blocks}
-        for layer in _select_layers(store.layers, probe_cfg.layers):
-            for position in probe_cfg.positions:
-                x = store.get(layer, position).astype(np.float32)
-                key = f"L{layer}/{position}"
-
-                b = main_block
-                x_fit, x_test = x[b["fit_idx"]], x[b["test_idx"]]
-                res, scores, selected_c = evaluate_classifiers(
-                    x_fit, b["y_fit"], x_test, b["y_test"], probe_cfg, b["baseline_scores"]
-                )
-                for kind in res:
-                    res[kind]["per_cell"] = _per_cell_rates(scores[kind], b["y_test"], b["cells"])
-                xs_fit, xs_test = _standardise(x_fit, x_test)
-                res["random_direction_mean"] = float(
-                    random_direction_aurocs(
-                        xs_test, b["y_test"], n=probe_cfg.n_random_directions, seed=probe_cfg.seed
-                    ).mean()
-                )
-                res["shuffled_label"] = shuffled_label_auroc(
-                    xs_fit,
-                    b["y_fit"],
-                    folds=probe_cfg.cv_folds,
-                    seed=probe_cfg.seed,
-                    c=selected_c if selected_c is not None else 1.0,
-                    standardize=False,
-                )
-                per_model[key] = res
-
-                for name, tb in transfer_blocks.items():
-                    t_fit, t_test = x[tb["fit_idx"]], x[tb["test_idx"]]
-                    tres, tscores, _ = evaluate_classifiers(
-                        t_fit, tb["y_fit"], t_test, tb["y_test"], probe_cfg, tb["baseline_scores"]
-                    )
-                    for kind in tres:
-                        tres[kind]["per_cell"] = _per_cell_rates(
-                            tscores[kind], tb["y_test"], tb["cells"]
-                        )
-                    _, ts_test = _standardise(t_fit, t_test)
-                    tres["random_direction_mean"] = float(
-                        random_direction_aurocs(
-                            ts_test,
-                            tb["y_test"],
-                            n=probe_cfg.n_random_directions,
-                            seed=probe_cfg.seed,
-                        ).mean()
-                    )
-                    per_transfer[name][key] = tres
+        for (layer, position), (res, tres) in zip(cell_keys, cell_results, strict=True):
+            key = f"L{layer}/{position}"
+            per_model[key] = res
+            for name in transfer_blocks:
+                per_transfer[name][key] = tres[name]
         summary["models"][model_id] = per_model
         for name in transfer_blocks:
             summary["transfer"][name]["models"][model_id] = per_transfer[name]
 
-    (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
-    print(f"wrote {out / 'summary.json'}; now fill in README.md Results/Conclusion")
+    summary["runtime"] = {
+        "n_jobs": probe_cfg.n_jobs,
+        "blas_threads": probe_cfg.blas_threads,
+        "cpu_count": os.cpu_count(),
+        "probe_wall_seconds": round(time.perf_counter() - t0, 1),
+    }
+    indent = 2 if args.pretty else None
+    separators = None if args.pretty else (",", ":")
+    text = json.dumps(summary, indent=indent, separators=separators)
+    (out / "summary.json").write_text(text + "\n")
+    print(f"wrote {out / 'summary.json'} ({len(text) / 1024:.0f} KB); fill in README Results")
 
 
 if __name__ == "__main__":

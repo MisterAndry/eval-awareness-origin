@@ -80,6 +80,14 @@ class ProbeConfig:
     batch_size: int
     seed: int
     primary: dict[str, Any]
+    n_jobs: int  # worker processes over layer x position cells; 1 = sequential, -1 = all cores
+    blas_threads: int  # BLAS/OpenMP threads per worker (ignored when n_jobs == 1)
+
+    def __post_init__(self) -> None:
+        if self.n_jobs == 0 or self.n_jobs < -1:
+            raise ValueError(f"{self.id}: n_jobs must be >= 1 or -1, got {self.n_jobs}")
+        if self.blas_threads < 1:
+            raise ValueError(f"{self.id}: blas_threads must be >= 1, got {self.blas_threads}")
 
 
 @dataclass(frozen=True)

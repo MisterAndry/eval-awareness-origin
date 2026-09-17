@@ -16,3 +16,6 @@ primary:
   position: last_token
   classifier: logreg
   relative_depth: 0.5
+# Parallelism (docs/methods/probes.md section 7). Numbers do not depend on these two settings.
+n_jobs: 4                        # worker processes over layer x position cells; 1 = sequential, -1 = all cores
+blas_threads: 1                  # BLAS/OpenMP threads per worker; keep n_jobs * blas_threads <= cores

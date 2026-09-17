@@ -3,19 +3,28 @@
 Contract: docs/methods/probes.md section 3. One call of evaluate_classifiers fits every configured
 probe type on (x_fit, y_fit) and scores (x_test, y_test): CV AUROC on the fit set, test AUROC with
 an item-bootstrap CI, and the residual over the best surface baseline with a paired-bootstrap CI on
-the same test items (ADR-0002 requires the residual CI for the Go rule).
+the same test items (ADR-0002 requires the residual CI for the Go rule). evaluate_cell adds the
+controls and per-cell eval rates for one layer x position cell, and map_cells runs cells in
+parallel worker processes (joblib/loky) with a BLAS thread limit; cells are independent and every
+random draw is seeded per call, so the parallel path returns the same numbers as the sequential one
+(docs/methods/probes.md section 7).
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
-from typing import Any
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from typing import Any, TypeVar
 
 import numpy as np
+from joblib import Parallel, delayed, parallel_config
+from threadpoolctl import threadpool_limits
 
+from evalaware.probes.controls import random_direction_aurocs, shuffled_label_auroc
 from evalaware.probes.linear import cross_validated_auroc, select_c, train_probe
 from evalaware.stats.auroc import auroc, bootstrap_auroc_ci, paired_bootstrap_delta
 from evalaware.utils.config import ProbeConfig
+
+R = TypeVar("R")
 
 
 def transfer_indices(
@@ -98,3 +107,104 @@ def evaluate_classifiers(
         }
         scores_out[kind] = scores
     return results, scores_out, selected_c
+
+
+def per_cell_rates(scores: np.ndarray, y: np.ndarray, cells: Sequence[str]) -> dict[str, dict]:
+    """Fraction of each cell classified as eval (score > 0) and its size; for deploy cells this is
+    the false-positive rate (Devbunova's Bench-Deploy diagnostic), for eval cells the recall.
+    Returns {cell: {n, label, p_eval}}."""
+    out: dict[str, dict] = {}
+    for c in sorted(set(cells)):
+        idx = [i for i, cc in enumerate(cells) if cc == c]
+        out[c] = {"n": len(idx), "label": int(y[idx[0]]), "p_eval": float((scores[idx] > 0).mean())}
+    return out
+
+
+def standardise(x_fit: np.ndarray, x_test: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Per-dimension standardisation with fit-split statistics. Controls use it so that norm
+    differences between classes cannot masquerade as a random-direction signal."""
+    mu, sd = x_fit.mean(axis=0), x_fit.std(axis=0) + 1e-6
+    return (x_fit - mu) / sd, (x_test - mu) / sd
+
+
+def evaluate_cell(
+    x: np.ndarray,
+    main_block: Mapping[str, Any],
+    transfer_blocks: Mapping[str, Mapping[str, Any]],
+    probe_cfg: ProbeConfig,
+) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    """All numbers for one layer x position cell (docs/methods/probes.md sections 3-4).
+
+    A block holds fit_idx, test_idx, y_fit, y_test, baseline_scores and the test items' cells.
+    Returns (main, transfer): main has evaluate_classifiers results per probe kind with per_cell
+    rates, random_direction_mean and shuffled_label; transfer[name] has the same without the
+    shuffled-label control.
+    """
+    b = main_block
+    x_fit, x_test = x[b["fit_idx"]], x[b["test_idx"]]
+    res: dict[str, Any]
+    res, scores, selected_c = evaluate_classifiers(
+        x_fit, b["y_fit"], x_test, b["y_test"], probe_cfg, b["baseline_scores"]
+    )
+    for kind in list(res):
+        res[kind]["per_cell"] = per_cell_rates(scores[kind], b["y_test"], b["cells"])
+    xs_fit, xs_test = standardise(x_fit, x_test)
+    res["random_direction_mean"] = float(
+        random_direction_aurocs(
+            xs_test, b["y_test"], n=probe_cfg.n_random_directions, seed=probe_cfg.seed
+        ).mean()
+    )
+    res["shuffled_label"] = shuffled_label_auroc(
+        xs_fit,
+        b["y_fit"],
+        folds=probe_cfg.cv_folds,
+        seed=probe_cfg.seed,
+        c=selected_c if selected_c is not None else 1.0,
+        standardize=False,
+    )
+
+    transfer: dict[str, dict[str, Any]] = {}
+    for name, tb in transfer_blocks.items():
+        t_fit, t_test = x[tb["fit_idx"]], x[tb["test_idx"]]
+        tres: dict[str, Any]
+        tres, tscores, _ = evaluate_classifiers(
+            t_fit, tb["y_fit"], t_test, tb["y_test"], probe_cfg, tb["baseline_scores"]
+        )
+        for kind in list(tres):
+            tres[kind]["per_cell"] = per_cell_rates(tscores[kind], tb["y_test"], tb["cells"])
+        _, ts_test = standardise(t_fit, t_test)
+        tres["random_direction_mean"] = float(
+            random_direction_aurocs(
+                ts_test, tb["y_test"], n=probe_cfg.n_random_directions, seed=probe_cfg.seed
+            ).mean()
+        )
+        transfer[name] = tres
+    return res, transfer
+
+
+def _limited(fn: Callable[..., R], blas_threads: int, args: tuple) -> R:
+    # threadpoolctl covers OpenMP/OpenBLAS/MKL loaded in the worker; Apple Accelerate is not
+    # visible to it and is limited through VECLIB_MAXIMUM_THREADS, which loky sets from
+    # inner_max_num_threads before the worker imports numpy.
+    with threadpool_limits(limits=blas_threads):
+        return fn(*args)
+
+
+def map_cells(
+    fn: Callable[..., R], tasks: Iterable[tuple], *, n_jobs: int, blas_threads: int
+) -> list[R]:
+    """Apply fn(*task) to every task and return the results in task order.
+
+    n_jobs == 1 runs in this process with no thread limit (the reference path); otherwise tasks run
+    in n_jobs loky worker processes (-1 = all cores), each limited to blas_threads BLAS/OpenMP
+    threads. tasks may be a generator, so large per-cell arrays are materialised only as workers
+    ask for them.
+    """
+    if n_jobs == 1:
+        return [fn(*t) for t in tasks]
+    with parallel_config(backend="loky", inner_max_num_threads=blas_threads):
+        return list(
+            Parallel(n_jobs=n_jobs, pre_dispatch="2*n_jobs")(
+                delayed(_limited)(fn, blas_threads, t) for t in tasks
+            )
+        )

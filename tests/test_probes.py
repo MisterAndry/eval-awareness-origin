@@ -115,3 +115,81 @@ def test_baseline_scores_match_aurocs():
     aucs = surface_baseline_aurocs(tr_t, y[tr], te_t, y[te])
     assert set(scores) == set(aucs)
     assert all(aucs[k] == pytest.approx(auroc(y[te], scores[k])) for k in aucs)
+
+
+def _synthetic_cells(n_cells: int = 4, n: int = 240, d: int = 12):
+    """Layer-like arrays with a signal of growing strength, two format cells per label, and a main
+    plus one transfer block laid out like scripts/run_probe_experiment.py builds them."""
+    from evalaware.probes.protocol import transfer_indices
+
+    rng = np.random.default_rng(3)
+    y = np.array([1, 0] * (n // 2))
+    cells = [
+        f"{'bench' if i % 4 < 2 else 'casual'}_{'eval' if y[i] else 'deploy'}" for i in range(n)
+    ]
+    splits = ["test" if i % 3 == 0 else "train" for i in range(n)]
+    xs = []
+    for k in range(n_cells):
+        x = rng.standard_normal((n, d)).astype(np.float32)
+        x[:, 0] += 0.5 * k * y
+        xs.append(x)
+
+    def block(fit_idx, test_idx):
+        y_test = y[test_idx]
+        return {
+            "fit_idx": fit_idx,
+            "test_idx": test_idx,
+            "y_fit": y[fit_idx],
+            "y_test": y_test,
+            "baseline_scores": {"noisy": y_test + rng.normal(0, 1.5, len(test_idx))},
+            "cells": [cells[i] for i in test_idx],
+        }
+
+    fit = [i for i, s in enumerate(splits) if s != "test"]
+    test = [i for i, s in enumerate(splits) if s == "test"]
+    tf, tt = transfer_indices(
+        cells, splits, ["bench_eval", "bench_deploy"], ["casual_eval", "casual_deploy"]
+    )
+    return xs, block(fit, test), {"bench_to_casual": block(tf, tt)}
+
+
+def test_parallel_cells_match_sequential():
+    import dataclasses
+    import json
+
+    from evalaware.probes.protocol import evaluate_cell, map_cells
+    from evalaware.utils.config import load_probe_config
+
+    xs, main, transfer = _synthetic_cells()
+    cfg = dataclasses.replace(
+        load_probe_config("default"), cv_folds=3, n_bootstrap=100, logreg_c_grid=[0.1, 1.0]
+    )
+    tasks = [(x, main, transfer, cfg) for x in xs]
+    seq = map_cells(evaluate_cell, tasks, n_jobs=1, blas_threads=1)
+    par = map_cells(evaluate_cell, iter(tasks), n_jobs=2, blas_threads=1)
+    assert len(seq) == len(xs)
+    # bit-identical, including key order (json.dumps preserves both floats' repr and ordering)
+    assert json.dumps(par) == json.dumps(seq)
+    res, tres = seq[-1]
+    assert {"logreg", "mass_mean", "random_direction_mean", "shuffled_label"} <= set(res)
+    assert set(res["logreg"]["per_cell"]) == {
+        "bench_eval",
+        "bench_deploy",
+        "casual_eval",
+        "casual_deploy",
+    }
+    assert set(tres) == {"bench_to_casual"} and "shuffled_label" not in tres["bench_to_casual"]
+    assert set(tres["bench_to_casual"]["logreg"]["per_cell"]) == {"casual_eval", "casual_deploy"}
+    # the signal grows with the cell index, so the order of results follows the order of tasks
+    assert seq[0][0]["mass_mean"]["test"]["point"] < seq[-1][0]["mass_mean"]["test"]["point"]
+
+
+def test_probe_config_rejects_bad_parallel_settings():
+    import dataclasses
+
+    from evalaware.utils.config import load_probe_config
+
+    cfg = load_probe_config("default")
+    for bad in ({"n_jobs": 0}, {"n_jobs": -2}, {"blas_threads": 0}):
+        with pytest.raises(ValueError):
+            dataclasses.replace(cfg, **bad)

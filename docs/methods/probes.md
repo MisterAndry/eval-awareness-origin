@@ -44,3 +44,11 @@ Implemented in `evalaware.activations` and `evalaware.probes`. This is the contr
 ## 6. Reporting checklist
 
 n items, split seed, model revision, template, layer (absolute and relative), position, probe type, C, CV folds, bootstrap resamples, all controls, and the git commit hash of the code.
+
+## 7. Parallel execution (`evalaware.probes.protocol.evaluate_cell`, `map_cells`)
+
+- The unit of work is one layer × position cell: `evaluate_cell` computes probes (C selection, CV, final fit), test bootstrap CI, paired residual CI, per-cell eval rates, random-direction and shuffled-label controls, and every transfer entry for that cell. Cells share nothing and every random draw is seeded per call, so results do not depend on execution order or on the number of workers.
+- `map_cells` runs cells in `n_jobs` joblib/loky worker processes, each limited to `blas_threads` BLAS/OpenMP threads (threadpoolctl inside the worker; `VECLIB_MAXIMUM_THREADS` and friends set by loky for Apple Accelerate). Both settings live in `configs/probe/*.yaml`; `n_jobs: 1` is the in-process reference path.
+- **Invariant:** a parallel run is bit-identical to the sequential run (checked on EXP-001 and EXP-009 caches, and by `tests/test_probes.py::test_parallel_cells_match_sequential`). A change that breaks this is a method change.
+- **Hardware limit on Apple Silicon:** numpy and scipy use Accelerate, which executes dense BLAS on the shared AMX coprocessor. BLAS throughput stops growing at about two processes on the M1 Max, and logistic-regression fitting (≈ 70% of probe time) is BLAS-bound, so the local speed-up plateaus at ≈ 1.8× on the probe stage for any `n_jobs` ≥ 2 (measurements: `docs/log/2026-09-17-parallel-probe-fitting.md`). On machines with per-core BLAS (OpenBLAS or MKL on Linux) the same code scales with the number of workers.
+- `summary.json` is written compactly (`--pretty` indents it) and records `runtime` = {n_jobs, blas_threads, cpu_count, probe_wall_seconds}; `runtime` is metadata, not a result.
