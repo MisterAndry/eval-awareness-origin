@@ -33,6 +33,12 @@ chosen on the test set. Optional `slices` (name -> {field, within}) and `subsets
 score the same fitted classifiers on parts of the test set; slice intervals are computed in the
 primary cell, other cells keep slice point estimates of the primary classifier only.
 --fit-dataset overrides the fit set (a secondary run into its own --version).
+Per-item test scores (evalaware.probes.item_scores) are written next to the summary: every cell,
+classifier and baseline to artifacts/EXP-NNN/<version>/item_scores.npz, the primary cell of every
+model with the subtracted, the strongest surface and the semantic baseline to
+results/<version>/item_scores_primary.csv. When a model's config names its base (`pair_with`)
+and both are in the run, the summary also holds post − base in the primary cell with paired
+item-bootstrap intervals on every slice and a DeLong test (`model_pairs`).
 Needs activation caches for both sets (scripts/extract_activations.py --experiment ... --dataset
 <fit or test dataset>). Floats in a cross-set summary are rounded to 5 decimals.
 """
@@ -65,10 +71,22 @@ from evalaware.probes.cross_set import (
     score_slices,
     slice_indices,
 )
+from evalaware.probes.item_scores import (
+    MAX_RESULT_BYTES,
+    model_pair_deltas,
+    primary_csv,
+    write_all_scores,
+)
 from evalaware.probes.protocol import best_baseline, evaluate_cell, map_cells, transfer_indices
 from evalaware.stats.auroc import auroc
-from evalaware.utils.config import ProbeConfig, load_dataset_config, load_probe_config, load_yaml
-from evalaware.utils.paths import experiment_dir, results_dir
+from evalaware.utils.config import (
+    ProbeConfig,
+    load_dataset_config,
+    load_model_config,
+    load_probe_config,
+    load_yaml,
+)
+from evalaware.utils.paths import artifact_dir, experiment_dir, results_dir
 
 
 def _select_layers(all_layers: list[int], spec) -> list[int]:
@@ -131,8 +149,9 @@ def main() -> None:
     if cfg.get("mode") == "cross_set":
         if args.dataset:
             raise SystemExit("cross-set mode: use --fit-dataset, not --dataset")
-        summary = _cross_set_summary(args.experiment, cfg, probe_cfg, args.fit_dataset)
+        summary, scores = _cross_set_summary(args.experiment, cfg, probe_cfg, args.fit_dataset)
         _write(summary, out, args.pretty)
+        _write_item_scores(args.experiment, args.version, summary, scores, out)
         return
 
     dataset = args.dataset or cfg["dataset"]
@@ -264,8 +283,9 @@ def _store(model_id: str, dataset: str, template: str, tag: str | None, items: l
 
 def _cross_set_summary(
     experiment: str, cfg: dict, probe_cfg: ProbeConfig, fit_override: str | None
-) -> dict:
-    """Zero-shot cross-set run (module docstring; evalaware.probes.cross_set)."""
+) -> tuple[dict, dict]:
+    """Zero-shot cross-set run (module docstring; evalaware.probes.cross_set). Returns the
+    rounded summary and the unrounded per-item scores {ids, y, baselines, models}."""
     fit_spec = {**cfg["fit"], **({"dataset": fit_override} if fit_override else {})}
     test_spec = dict(cfg["test"])
     fit_items, fit_tag = _load_side(fit_spec)
@@ -372,6 +392,7 @@ def _cross_set_summary(
         "slices": slices,
     }
     template = cfg.get("template", "raw")
+    model_scores: dict[str, dict] = {}
     t0 = time.perf_counter()
     for model_id in cfg["models"]:
         fit_store = _store(model_id, fit_spec["dataset"], template, fit_tag, fit_items)
@@ -394,6 +415,7 @@ def _cross_set_summary(
                 test_block,
                 probe_cfg,
                 (layer, pos) == primary,
+                True,  # keep_scores: moved out of the summary below
             )
             for layer, pos in cell_keys
         )
@@ -403,15 +425,89 @@ def _cross_set_summary(
             n_jobs=probe_cfg.n_jobs,
             blas_threads=probe_cfg.blas_threads,
         )
+        cells = {
+            f"L{layer}/{pos}": res for (layer, pos), res in zip(cell_keys, results, strict=True)
+        }
+        model_scores[model_id] = {key: res.pop("item_scores") for key, res in cells.items()}
         summary["models"][model_id] = {
             "n_layers": n_layers,
             "primary_cell": f"L{primary[0]}/{primary[1]}",
-            "cells": {
-                f"L{layer}/{pos}": res for (layer, pos), res in zip(cell_keys, results, strict=True)
-            },
+            "cells": cells,
         }
     summary["runtime"] = _runtime(probe_cfg, t0)
-    return _rounded(summary)
+    summary["model_pairs"] = _model_pairs(summary, model_scores, y_test, everything, probe_cfg)
+    baseline_arrays = {f"surface/{k}": v for k, v in surface_scores.items()}
+    if semantic is not None:
+        baseline_arrays["semantic"] = semantic["scores"]
+    scores = {
+        "ids": [it.id for it in test_items],
+        "y": y_test,
+        "baselines": baseline_arrays,
+        "models": model_scores,
+    }
+    return _rounded(summary), scores
+
+
+def _model_pairs(
+    summary: dict, model_scores: dict, y_test: np.ndarray, slices: dict, probe_cfg: ProbeConfig
+) -> dict:
+    """post − base for every model in the run whose config names a base (`pair_with`) that is also
+    in the run: every classifier of the primary cell, paired intervals on every slice."""
+    out: dict = {}
+    for model_id, m in summary["models"].items():
+        base = load_model_config(model_id).pair_with
+        if base is None or base not in summary["models"]:
+            continue
+        cell, base_cell = m["primary_cell"], summary["models"][base]["primary_cell"]
+        out[f"{model_id} - {base}"] = {
+            "post": model_id,
+            "base": base,
+            "cell": cell,
+            "base_cell": base_cell,
+            "rule": "AUROC(post) - AUROC(base) on the same test items; paired item bootstrap",
+            **{
+                kind: model_pair_deltas(
+                    y_test,
+                    model_scores[model_id][cell][kind],
+                    model_scores[base][base_cell][kind],
+                    slices,
+                    n_boot=probe_cfg.n_bootstrap,
+                    seed=probe_cfg.seed,
+                )
+                for kind in probe_cfg.classifiers
+            },
+        }
+    return out
+
+
+def _write_item_scores(
+    experiment: str, version: str | None, summary: dict, scores: dict, out
+) -> None:
+    """All per-item scores to artifacts/EXP-NNN/<version>/item_scores.npz; the primary cell of
+    every model and the subtracted, strongest surface and semantic baselines to
+    results/<version>/item_scores_primary.csv (evalaware.probes.item_scores)."""
+    short_id = "-".join(experiment.split("-")[:2])
+    npz = artifact_dir(short_id, version or "default") / "item_scores.npz"
+    write_all_scores(npz, scores["ids"], scores["y"], scores["baselines"], scores["models"])
+    print(f"wrote {npz}")
+    columns = {}
+    for model_id, m in summary["models"].items():
+        for kind, s in scores["models"][model_id][m["primary_cell"]].items():
+            columns[f"{model_id}/{m['primary_cell']}/{kind}"] = s
+    base = summary["baselines"]
+    selected = base["selection"]["selected"][0]
+    strongest = base["surface"]["best_zero_shot"]["all"][0]
+    for name in dict.fromkeys([selected, strongest]):
+        columns[f"surface/{name}"] = scores["baselines"][f"surface/{name}"]
+    if "semantic" in scores["baselines"]:
+        columns["semantic"] = scores["baselines"]["semantic"]
+    text = primary_csv(scores["ids"], scores["y"], columns)
+    path = out / "item_scores_primary.csv"
+    path.write_text(text)
+    size = len(text.encode())
+    print(f"wrote {path} ({size / 1024:.0f} KB)")
+    if size > MAX_RESULT_BYTES:
+        print(f"WARNING: {path.name} exceeds 500 KB; do not commit it, keep it in artifacts/")
 
 
 if __name__ == "__main__":

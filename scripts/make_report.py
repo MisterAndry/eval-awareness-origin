@@ -8,7 +8,8 @@ For a zero-shot cross-set summary (`mode: cross_set`, ADR-0006) it prints the EX
 quantities instead: the best zero-shot surface baseline on the whole test set and on every subset
 (S_full, S_<subset>, their difference), the CV-selected baseline, the semantic baseline, controls
 of the primary cell with the number of cells outside [0.40, 0.60], primary-cell probe numbers per
-model, and a table over all slices.
+model, post − base in the primary cell with paired intervals (`model_pairs`, when present), and a
+table over all slices.
 """
 
 from __future__ import annotations
@@ -143,6 +144,19 @@ def _cross_set_report(experiment: str, summary: dict, primary: dict) -> None:
             f"| {'/'.join(str(o) for o in outside)} of {len(cells)} |"
         )
     print()
+
+    for pair, d in (summary.get("model_pairs") or {}).items():
+        print(f"post − base ({pair}; {d['cell']} vs {d['base_cell']}; paired item bootstrap):")
+        for k in (kk for kk in d if isinstance(d[kk], dict) and "all" in d[kk]):
+            dl = d[k]["delong"]
+            subsets = "; ".join(
+                f"{sl}: {_signed_ci(v)}" for sl, v in d[k].items() if sl.startswith("subset:")
+            )
+            print(
+                f"- {k}: all {_signed_ci(d[k]['all'])} (DeLong z = {dl['z']:.2f}, "
+                f"p = {dl['p_value']:.3g})" + (f"; {subsets}" if subsets else "")
+            )
+        print()
 
     models = list(summary["models"])
     head = " | ".join(f"{m} {kind} (residual)" for m in models)

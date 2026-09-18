@@ -180,6 +180,7 @@ def evaluate_cross_set_cell(
     test: Mapping[str, Any],
     probe_cfg: ProbeConfig,
     detailed: bool = False,
+    keep_scores: bool = False,
 ) -> dict[str, Any]:
     """All zero-shot numbers for one layer x position cell.
 
@@ -195,7 +196,9 @@ def evaluate_cross_set_cell(
     `slices` with intervals (score_slices); otherwise only the primary classifier has
     `slice_points` = {slice: [AUROC, residual]} (keeps a summary of all cells under 500 KB).
     shuffled_label_zero_shot is a single fit on one permutation and therefore noisier than the
-    other two controls.
+    other two controls. With keep_scores, the result also has `item_scores` = {kind: zero-shot
+    score of every test item} (the arrays every AUROC above was computed from; the caller moves
+    them out of the summary, evalaware.probes.item_scores); no other number changes.
     """
     y_fit, y_test = np.asarray(fit["y"], dtype=int), np.asarray(test["y"], dtype=int)
     groups = fit.get("groups")
@@ -203,6 +206,7 @@ def evaluate_cross_set_cell(
     sem = test.get("semantic_scores")
     n_boot, seed = probe_cfg.n_bootstrap, probe_cfg.seed
     res: dict[str, Any] = {}
+    kept: dict[str, np.ndarray] = {}
     selected_c: float | None = None
     for kind in probe_cfg.classifiers:
         kw: dict[str, Any] = {}
@@ -246,6 +250,7 @@ def evaluate_cross_set_cell(
                 name: [v["auroc"]["point"], v["residual"]["point"]] for name, v in points.items()
             }
         res[kind] = row
+        kept[kind] = scores
     xs_fit, xs_test = standardise(x_fit, x_test)
     c = selected_c if selected_c is not None else 1.0
     res["random_direction_mean"] = float(
@@ -257,4 +262,6 @@ def evaluate_cross_set_cell(
     res["shuffled_label_zero_shot"] = shuffled_label_transfer_auroc(
         xs_fit, y_fit, xs_test, y_test, seed=seed, c=c, standardize=False
     )
+    if keep_scores:
+        res["item_scores"] = kept
     return res
