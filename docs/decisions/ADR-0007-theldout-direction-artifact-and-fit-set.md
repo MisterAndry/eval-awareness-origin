@@ -1,7 +1,7 @@
 # ADR-0007: T-heldout after EXP-010 — rewrite-direction artifact and the fit set
 
 **Date:** 2026-09-18
-**Status:** accepted 2026-09-18 (owner: Question 1 option 2, Question 2 option 2; `docs/TODO-for-human.md`). Required by EXP-010 branch 4 (ADR-0006 Known risk 2) and by the pre-registered rule for a disagreement between the primary and the fit-clean run. Amends ADR-0006 (fit set, T-heldout build rules); the rest of ADR-0006 stands.
+**Status:** accepted 2026-09-18 (owner: Question 1 option 2, Question 2 option 2; `docs/TODO-for-human.md`). Required by EXP-010 branch 4 (ADR-0006 Known risk 2) and by the pre-registered rule for a disagreement between the primary and the fit-clean run. Amends ADR-0006 (fit set, T-heldout build rules); the rest of ADR-0006 stands. The slice of the per-source trigger is amended by ADR-0008 (accepted 2026-09-18: length-matched source slices); the thresholds stand.
 
 ## Context
 EXP-010 (`experiments/EXP-010-s1-theldout-validation/README.md`, Results) validated T-heldout `ea2f816e…` on Qwen3-1.7B base and post-trained. In the primary run (fit set `devbunova-2x2` as published):

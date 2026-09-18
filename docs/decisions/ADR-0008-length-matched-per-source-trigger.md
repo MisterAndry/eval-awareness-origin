@@ -1,7 +1,7 @@
 # ADR-0008: Per-source trigger on length-matched source slices
 
 **Date:** 2026-09-18
-**Status:** proposed (plan session of 2026-09-18, after the owner chose option (c) of the EXP-011 follow-up in `docs/TODO-for-human.md`). It becomes binding only when the owner accepts it there. Amends one definition in ADR-0007 (the slice the per-source trigger is computed on); the thresholds, S_full, the marginal-pass rule, the controls, the semantic-baseline rule, the fit set and the reserve rule of ADR-0006 and ADR-0007 stay as they are.
+**Status:** accepted 2026-09-18 (owner, `docs/TODO-for-human.md`; proposed in the plan session of 2026-09-18 after the owner chose option (c) of the EXP-011 follow-up). Amends one definition in ADR-0007 (the slice the per-source trigger is computed on); the thresholds, S_full, the marginal-pass rule, the controls, the semantic-baseline rule, the fit set and the reserve rule of ADR-0006 and ADR-0007 stay as they are.
 
 ## Context
 ADR-0007 added a per-source rebuild trigger to the T-heldout validation. For every source of either label, the slice "that source against the whole other label" is scored with the zero-shot baselines fit on T-2x2. A source triggers a rebuild if (a) the 95% item-bootstrap lower bound of its best surface baseline (maximum over the ten) is above 0.70, or (b) its semantic-baseline point AUROC is ≥ 0.85.
