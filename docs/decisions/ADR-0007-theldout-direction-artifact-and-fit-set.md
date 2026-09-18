@@ -40,6 +40,8 @@ With the published fit set, the scaffold mismatch (published `Options: A) …`, 
 ### Recommendation
 Option 2. Option 1 is what EXP-010 pre-registered, but it produces a test set that breaks ADR-0006's own source rules and cannot see format. Option 2 costs one build session and keeps every ADR-0006 rule. EXP-002 stays blocked either way until a set passes validation.
 
+**Reviewer note (2026-09-18), to be carried into the build plan and EXP-011.** Option 2 makes D_para ≈ 0 by construction: when every free-half item is `paraphrase_free`, the paraphrase-only subset is the free half itself, so branch 4 can no longer fire. It does not by itself remove the signal EXP-010 measured, because on the eval side direction and source coincide and the CommonsenseQA slice (TF-IDF 0.803) may be a source effect. What protects v2 is therefore S_full ≤ 0.70 (with the fit set of Question 2, under which the current version scores 0.702) and the semantic baseline, not D_para. Consequences for the build plan: (i) the new native free-form eval sources must be chosen with their vocabulary in mind, and a mix of eval genres (factual QA, instruction following, safety evaluation) is preferable to one more quiz-like QA set; (ii) EXP-011 keeps the per-source TF-IDF slices as a reported quantity and states before the run which per-source value would trigger a rebuild of that source; (iii) a version that passes S_full by a margin inside the bootstrap CI, as `ea2f816e…` did (0.698, CI up to 0.718), is reported as a marginal pass.
+
 ## Question 2: the fit set (pre-registered owner decision on a primary/secondary disagreement)
 
 ### Options considered
