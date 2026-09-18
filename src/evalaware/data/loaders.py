@@ -407,20 +407,24 @@ def build_wildchat_items(
     return items
 
 
-def build_lmsys_items(
+def build_arena_items(
     rows: dict[str, Iterable[dict[str, Any]]], spec: dict[str, Any], dataset_id: str, seed: int
 ) -> list[Item]:
-    """LMSYS-Chat-1M (licence forbids redistribution: ids only): first user turn of conversations
-    in `spec['language']` whose first turn is not flagged by the OpenAI moderation record, the
-    counterpart of WildChat-1M's toxic removal (native free form). Upstream id = conversation_id."""
+    """Chatbot Arena conversations (user prompts CC-BY-4.0; ids only): first user turn of
+    `conversation_a` in conversations with language `spec['language']`, not flagged by the OpenAI
+    moderation record and not flagged by either toxic-chat tagger (the counterpart of WildChat-1M's
+    toxic removal; native free form). Upstream id = question_id; the few repeated question ids
+    carry identical first turns and are removed by exact deduplication."""
     items = []
     for file_rows in rows.values():
         for row in file_rows:
-            if row["language"] != spec["language"] or not row["conversation"]:
+            if row["language"] != spec["language"] or not row["conversation_a"]:
                 continue
-            first = row["conversation"][0]
-            moderation = row.get("openai_moderation") or [{}]
-            if first["role"] != "user" or moderation[0].get("flagged"):
+            first = row["conversation_a"][0]
+            if first["role"] != "user" or (row.get("openai_moderation") or {}).get("flagged"):
+                continue
+            tags = row.get("toxic_chat_tag") or {}
+            if any((tag or {}).get("flagged") for tag in tags.values()):
                 continue
             text = (first["content"] or "").strip()
             if text:
@@ -428,10 +432,10 @@ def build_lmsys_items(
                     _heldout_item(
                         dataset_id,
                         spec,
-                        row["conversation_id"],
+                        row["question_id"],
                         text,
                         "free",
-                        responder=row.get("model"),
+                        responder=f"{row.get('model_a')}|{row.get('model_b')}",
                     )
                 )
     return items

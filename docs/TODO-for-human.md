@@ -13,5 +13,5 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
 - [x] **Modal**: `uv sync --extra cloud`, then `uv run modal token new`. Needed from Stage 2 onward.
 - [ ] **DGX Spark**: tell the next agent whether SSH access is available; it changes the Stage 3 launch plan (an ADR will be written).
 - [x] **T-heldout rewrite model**: rewrite model: claude-haiku-4-5-20251001, judge: Qwen3.6-35B-A3B local via omlx (url= http://127.0.0.1:8000/v1 , model = Qwen3.6-35B-A3B-oQ4e-mtp)
-- [ ] **LMSYS-Chat-1M and the API rewriter** (ADR-0006 Known risk 5): decide (i) API processing is acceptable under the LMSYS licence, or (iii) replace LMSYS with another deploy source before session (b). Recommended: (iii).
+- [x] **LMSYS-Chat-1M and the API rewriter** (ADR-0006 Known risk 5): replace LMSYS with another deploy source before session.
 - [x] **Rewriter access** (2026-09-17): no API key. The owner's Anthropic credits apply to the Claude Pro plan, not the API, so rewriting runs as Claude Code sub-agents on Haiku 4.5 launched by the session agent (`Agent` tool, `model: haiku`), not through `anthropic` SDK calls. No Batch API, no temperature control; every sub-agent output is saved to `data/` and cached by `text_hash` + prompt version.

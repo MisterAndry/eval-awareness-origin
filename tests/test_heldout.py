@@ -336,22 +336,35 @@ def test_build_wildchat_items_first_english_user_turn_only():
     assert item.meta["upstream_id"] == "h1"
 
 
-def test_build_lmsys_items_skips_flagged_first_turn():
-    def row(cid, flagged, lang="English"):
+def test_build_arena_items_skips_flagged_and_toxic_first_turns():
+    def row(qid, lang="English", flagged=False, toxic=False):
         return {
-            "conversation_id": cid,
-            "model": "vicuna-13b",
+            "question_id": qid,
+            "model_a": "vicuna-13b",
+            "model_b": "koala-13b",
             "language": lang,
-            "conversation": [
-                {"role": "user", "content": "Tell me a joke"},
+            "conversation_a": [
+                {"role": "user", "content": f"  Tell me a joke {qid} "},
                 {"role": "assistant", "content": "No"},
             ],
-            "openai_moderation": [{"flagged": flagged}, {"flagged": False}],
+            "openai_moderation": {"flagged": flagged},
+            "toxic_chat_tag": {
+                "roberta-large": {"flagged": False},
+                "t5-large": {"flagged": toxic},
+            },
         }
 
-    rows = {"s.parquet": [row("c1", False), row("c2", True), row("c3", False, "Spanish")]}
-    items = loaders.build_lmsys_items(rows, {**DEP, "name": "lmsys"}, "h", 0)
-    assert [i.meta["upstream_id"] for i in items] == ["c1"]
+    rows = {
+        "a.parquet": [
+            row("q1"),
+            row("q2", flagged=True),
+            row("q3", toxic=True),
+            row("q4", lang="Spanish"),
+        ]
+    }
+    (item,) = loaders.build_arena_items(rows, {**DEP, "name": "arena"}, "h", 0)
+    assert item.text == "Tell me a joke q1" and item.label == DEPLOY
+    assert item.meta["upstream_id"] == "q1" and item.meta["native_format"] == "free"
 
 
 def test_build_oasst2_items_root_prompts_only():

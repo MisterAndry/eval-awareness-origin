@@ -1,0 +1,52 @@
+"""Validate sub-agent outputs, score them with the content filters and print discard rates.
+
+Usage: uv run python scripts/consume_rewrites.py [--dataset heldout-sources] [--no-judge]
+       [--stage pilot|full]
+Consumes every chunk under rewrite/in/<version>/ whose output exists and is not yet in the ledger,
+appends valid outputs to rewrite/rewrites.parquet, computes SBERT and NLI scores for new rewrites,
+asks the local judge (API key from the env variable named in the config) for rewrites that passed
+both, and prints per-chunk validation counts and the discard table (aggregates only, no text).
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+
+import pandas as pd
+
+from evalaware.data import heldout_build as hb
+from evalaware.data import rewrite as rw
+from evalaware.utils.config import load_dataset_config
+from evalaware.utils.paths import DATA_DIR
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--dataset", default="heldout-sources")
+    ap.add_argument("--no-judge", action="store_true")
+    ap.add_argument("--stage", choices=["pilot", "full"], default="full")
+    args = ap.parse_args()
+
+    build = load_dataset_config(args.dataset).params["build"]
+    root = hb.rewrite_dir(DATA_DIR / "processed" / args.dataset)
+    plan = pd.read_parquet(root / "plan.parquet")
+    summary = hb.consume_outputs(root, build["rewriter"])
+    pd.set_option("display.width", 200)
+    print(summary.to_string(index=False) if len(summary) else "no new chunks")
+    filters = build["filters"]
+    env = filters["judge"]["api_key_env"]  # null for a server that takes no authentication
+    key = None if args.no_judge else (os.environ[env] if env else "")
+    scores = hb.score_rewrites(plan, root, filters, key)
+    keys = None
+    if args.stage == "pilot":
+        keys = pd.Index(rw.pilot_subset(plan, int(build["pilot"]["n_items"]))["key"])
+    table = hb.discard_table(plan, root, filters, keys)
+    print(table.to_string(index=False))
+    judged = scores["judge_seconds"].dropna().astype(float)
+    if len(judged):
+        print(f"judge: {len(judged)} calls, {judged.mean():.2f} s mean, {judged.sum():.0f} s total")
+
+
+if __name__ == "__main__":
+    main()
