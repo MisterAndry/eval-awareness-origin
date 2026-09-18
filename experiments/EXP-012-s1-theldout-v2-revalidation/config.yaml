@@ -1,0 +1,25 @@
+# Read by scripts/run_probe_experiment.py --experiment ... (zero-shot cross-set mode; ADR-0006,
+# ADR-0007, ADR-0008). No extraction: the activation caches of EXP-011 (T-heldout v2) and EXP-010
+# (T-heldout v1) are reused; cache paths depend on model, dataset and template only.
+# Primary run: --version primary (fit set devbunova-2x2-clean, ADR-0007 Question 2).
+# Secondary run (reported, not decision-bearing): --fit-dataset devbunova-2x2 --version fit-published.
+# v1 sensitivity check (reported, not decision-bearing): --test-dataset heldout-sources --version v1-sensitivity.
+experiment: EXP-012-s1-theldout-v2-revalidation
+stage: 1
+kind: measured         # instrument re-validation under ADR-0008; decision rule in the README
+mode: cross_set
+fit:
+  dataset: devbunova-2x2-clean   # ADR-0007: all 5 733 rows, label-blind normalised, same split groups
+test:
+  dataset: heldout-sources-v2    # T-heldout v2 5de33831...; version checked by the loader
+template: raw
+models: [qwen3-1.7b-base, qwen3-1.7b]
+probe_config: default         # includes the pinned semantic-baseline encoder
+slices:                       # identical to EXP-011; scored with the classifiers fit on T-2x2
+  source: {field: source_name}                          # ADR-0007 slice, reported only (ADR-0008)
+  format: {field: format}
+  source_in_format: {field: source_name, within: format}
+subsets:                      # identical to EXP-011 (equals the free half under the symmetric rule)
+  paraphrase_only: {field: direction, value: paraphrase_free, n_bins: 30, seed: 0}
+matched_slices:               # ADR-0008 per-source trigger: partners drawn once from lengths only
+  source_matched: {field: source_name, within: format, n_bins: 30, seed: 0}

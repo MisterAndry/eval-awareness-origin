@@ -1,6 +1,6 @@
 """Zero-shot cross-set evaluation (evalaware.probes.cross_set): slices, the re-matched
-paraphrase-only subset, slice scoring, baseline report and one cell end to end. Offline and
-synthetic."""
+paraphrase-only subset, the length-matched source slices (ADR-0008), slice scoring, baseline
+report and one cell end to end. Offline and synthetic."""
 
 from __future__ import annotations
 
@@ -12,7 +12,9 @@ import pytest
 
 from evalaware.probes.cross_set import (
     baseline_report,
+    build_test_slices,
     evaluate_cross_set_cell,
+    matched_source_slices,
     rematched_subset,
     score_slices,
     slice_indices,
@@ -97,6 +99,113 @@ def test_rematched_subset_balances_lengths_within_the_value():
     assert np.array_equal(idx, again)
     with pytest.raises(ValueError, match="both labels"):
         rematched_subset(meta, y, lengths, field="direction", value="to_free")
+
+
+def _length_mix(seed: int = 0):
+    """A short eval source, a long eval source and a deploy label whose lengths span both, in two
+    formats: the plain source slice separates by length, the matched one must not."""
+    rng = np.random.default_rng(seed)
+    rows = []  # (label, source, format, length)
+    for fmt, n_short, n_long, n_dep in (("benchmark", 20, 20, 120), ("free", 30, 30, 200)):
+        rows += [(1, "short", fmt, int(v)) for v in rng.integers(20, 80, n_short)]
+        rows += [(1, "long", fmt, int(v)) for v in rng.integers(300, 600, n_long)]
+        rows += [(0, "chat", fmt, int(v)) for v in rng.integers(20, 80, n_dep // 2)]
+        rows += [(0, "chat", fmt, int(v)) for v in rng.integers(300, 600, n_dep // 2)]
+    meta = [{"source_name": s, "format": f} for _, s, f, _ in rows]
+    y = np.array([lab for lab, *_ in rows])
+    lengths = [n for *_, n in rows]
+    return meta, y, lengths
+
+
+def test_matched_source_slices_partner_counts_and_length_balance():
+    meta, y, lengths = _length_mix()
+    sl, rep = matched_source_slices(
+        meta, y, lengths, field="source_name", within="format", n_bins=5, seed=0
+    )
+    # the deploy source is matched too, against eval partners; every source has a slice
+    assert set(sl) == {"source_name=short", "source_name=long", "source_name=chat"}
+    fmt = np.array([m["format"] for m in meta])
+    src = np.array([m["source_name"] for m in meta])
+    lens = np.asarray(lengths)
+    for key in ("source_name=short", "source_name=long"):
+        idx, r = sl[key], rep[key]
+        name = key.split("=")[1]
+        partners = idx[src[idx] != name]
+        # every source item is in, partners are other-label items only
+        assert set(np.flatnonzero(src == name)) <= set(idx.tolist())
+        assert (y[partners] == 0).all()
+        # enough deploy candidates in every bin: one partner per source item, per format
+        assert r["n_source"] == 50 and r["n_partners"] == 50 and r["shortfall"] == 0
+        for f, n in (("benchmark", 20), ("free", 30)):
+            scope = r["per_scope"][f"format={f}"]
+            assert scope == {
+                "n_source": n,
+                "n_candidates": int(((y == 0) & (fmt == f)).sum()),
+                "n_partners": n,
+                "shortfall": 0,
+            }
+            assert int((fmt[partners] == f).sum()) == n
+        # length no longer separates the source from its partners
+        assert abs(auroc(y[idx], -lens[idx]) - 0.5) < 0.15
+    # the deploy source has 320 items but only 100 eval candidates: the shortfall is reported
+    chat = rep["source_name=chat"]
+    assert chat["n_source"] == 320 and chat["n_partners"] + chat["shortfall"] == 320
+    assert chat["shortfall"] > 0
+    assert chat["label"] == 0 and rep["source_name=short"]["label"] == 1
+
+
+def test_matched_source_slices_are_deterministic_in_the_seed():
+    meta, y, lengths = _length_mix()
+    kw = {"field": "source_name", "within": "format", "n_bins": 5}
+    a, rep_a = matched_source_slices(meta, y, lengths, seed=0, **kw)
+    b, rep_b = matched_source_slices(meta, y, lengths, seed=0, **kw)
+    c, rep_c = matched_source_slices(meta, y, lengths, seed=1, **kw)
+    assert a.keys() == b.keys() == c.keys()
+    assert all(np.array_equal(a[k], b[k]) for k in a)
+    assert rep_a == rep_b
+    # another seed draws other partners, with the same counts (they depend on lengths only)
+    assert not np.array_equal(a["source_name=short"], c["source_name=short"])
+    assert all(rep_a[k]["n_partners"] == rep_c[k]["n_partners"] for k in rep_a)
+
+
+def test_build_test_slices_keeps_the_plain_source_slice_next_to_the_matched_one():
+    meta, y, lengths = _length_mix()
+    sl, reports = build_test_slices(
+        meta,
+        y,
+        lengths,
+        slices={"source": {"field": "source_name"}},
+        matched_slices={
+            "source_matched": {"field": "source_name", "within": "format", "n_bins": 5, "seed": 0}
+        },
+    )
+    deploy = set(np.flatnonzero(y == 0).tolist())
+    lens = np.asarray(lengths)
+    for name in ("short", "long"):
+        plain, matched = sl[f"source_name={name}"], sl[f"source_matched:source_name={name}"]
+        # the plain slice is still the source against the whole other label (reported)
+        src = {i for i, m in enumerate(meta) if m["source_name"] == name}
+        assert set(plain.tolist()) == src | deploy
+        # the matched slice is a sub-slice of it with fewer deploy items
+        assert set(matched.tolist()) < set(plain.tolist())
+    # on the plain slice length separates the short source; on the matched slice it does not
+    plain, matched = sl["source_name=short"], sl["source_matched:source_name=short"]
+    assert auroc(y[plain], -lens[plain]) > 0.7
+    assert abs(auroc(y[matched], -lens[matched]) - 0.5) < 0.15
+    assert reports["subsets"] == {}
+    assert set(reports["matched_slices"]["source_matched"]) == {
+        "source_name=short",
+        "source_name=long",
+        "source_name=chat",
+    }
+    # without matched_slices the result equals slice_indices (the EXP-011 configuration)
+    plain_only, rep = build_test_slices(
+        meta, y, lengths, slices={"source": {"field": "source_name"}}
+    )
+    expected = slice_indices(meta, y, {"source": {"field": "source_name"}})
+    assert plain_only.keys() == expected.keys()
+    assert all(np.array_equal(plain_only[k], expected[k]) for k in expected)
+    assert rep == {"subsets": {}, "matched_slices": {}}
 
 
 def test_score_slices_point_and_interval():

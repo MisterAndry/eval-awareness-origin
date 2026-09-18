@@ -7,9 +7,10 @@ controls. Stage 3 will add the two-factor analysis here.
 For a zero-shot cross-set summary (`mode: cross_set`, ADR-0006) it prints the EXP-010 decision
 quantities instead: the best zero-shot surface baseline on the whole test set and on every subset
 (S_full, S_<subset>, their difference), the CV-selected baseline, the semantic baseline, controls
-of the primary cell with the number of cells outside [0.40, 0.60], primary-cell probe numbers per
-model, post − base in the primary cell with paired intervals (`model_pairs`, when present), and a
-table over all slices.
+of the primary cell with the number of cells outside [0.40, 0.60], the per-source trigger table on
+length-matched source slices (ADR-0008, when the run has `matched_slices`), primary-cell probe
+numbers per model, post − base in the primary cell with paired intervals (`model_pairs`, when
+present), and a table over all slices.
 """
 
 from __future__ import annotations
@@ -85,6 +86,33 @@ def _signed_ci(d: dict) -> str:
     return f"{d['point']:+.3f} [{d['low']:+.3f}, {d['high']:+.3f}]"
 
 
+def _trigger_table(name: str, reports: dict, surface: dict, semantic: dict | None) -> None:
+    """Per-source trigger on the length-matched source slices (ADR-0008): best surface baseline
+    with its interval, (a) lower bound > 0.70, semantic point, (b) >= 0.85."""
+    print(f"Per-source trigger on `{name}` slices (ADR-0008: (a) lower > 0.70, (b) Sem >= 0.85)\n")
+    print(
+        "| slice | label | n source | n partners (shortfall) | best surface [95% CI] | (a) "
+        "| TF-IDF | Sem | (b) | triggers |"
+    )
+    print("|---|---|---|---|---|---|---|---|---|---|")
+    for key, rep in reports.items():
+        sl = f"{name}:{key}"
+        best_name, _ = surface["best_zero_shot"][sl]
+        best = surface["per_baseline"][best_name][sl]["auroc"]
+        tfidf = surface["per_baseline"].get("tfidf", {}).get(sl, {}).get("auroc", {})
+        sem = semantic["zero_shot"][sl]["auroc"] if semantic else None
+        a = best["low"] > 0.70
+        b = sem is not None and sem["point"] >= 0.85
+        label = "eval" if rep["label"] == 1 else "deploy"
+        print(
+            f"| {key} | {label} | {rep['n_source']} | {rep['n_partners']} "
+            f"({rep['shortfall']}) | {best_name} {_ci(best)} | {'yes' if a else 'no'} | "
+            f"{_ci(tfidf) if tfidf else '-'} | {_ci(sem) if sem else '-'} | "
+            f"{'yes' if b else 'no'} | {'**yes**' if a or b else 'no'} |"
+        )
+    print()
+
+
 def _cross_set_report(experiment: str, summary: dict, primary: dict) -> None:
     kind = primary["classifier"]
     fit, test, base = summary["fit"], summary["test"], summary["baselines"]
@@ -121,6 +149,8 @@ def _cross_set_report(experiment: str, summary: dict, primary: dict) -> None:
             f"{_ci(semantic['zero_shot']['all']['auroc'])}"
         )
     print()
+    for name, reports in (test.get("matched_slices") or {}).items():
+        _trigger_table(name, reports, surface, semantic)
 
     print(
         "| model | primary cell | zero-shot AUROC | residual vs S_sel | residual vs Sem "

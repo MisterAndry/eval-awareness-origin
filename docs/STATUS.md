@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-18 (EXP-011 run: T-heldout v2 `5de33831…` failed validation, branch 4; next step awaits the owner)._
+_Last updated: 2026-09-18 (plan session after the owner chose (c): ADR-0008 proposed, EXP-012 pre-registered, not run; waits for the owner's decision on ADR-0008)._
 
 ## Where we are
 
@@ -13,18 +13,20 @@ _Last updated: 2026-09-18 (EXP-011 run: T-heldout v2 `5de33831…` failed valida
   - failed: the per-source trigger fires for TruthfulQA (log_chars lower bound 0.718) and XSTest (log_words 0.777). Length is matched per label, not per source, so the short eval sources separate by length and the long ones (IFEval, InFoBench, MASK) invert; on all items the two cancel;
   - the published-fit run agrees on every decision quantity;
   - probes trained on T-2x2 do not transfer to v2: primary-cell logreg 0.488 (base) and 0.473 (post); below chance on IFEval and InFoBench (0.22–0.37); post − base −0.015 [−0.029, −0.002].
+- **ADR-0008 (proposed, owner's option (c)):** the per-source trigger is read on length-matched source slices (each source against other-label partners drawn with its length histogram within format, 30 bins, seed 0); thresholds, S_full, controls and Sem unchanged; the ADR-0007 slice stays reported. The ADR records that the rule changes after the failure and that the reviewer's numbers already say it would pass. Code: `cross_set.matched_source_slices` / `build_test_slices` (tests), `run_probe_experiment.py --test-dataset`, trigger table in `make_report.py`. Partner counts on v2 (lengths only) equal the reviewer's.
+- **EXP-012-s1-theldout-v2-revalidation pre-registered** (v2 unchanged, EXP-011 extractions, both fit sets; reported: bit-for-bit reproduction of EXP-011, v1 sensitivity check (does CommonsenseQA still fire), zero-shot probe AUROC vs the 0.65 Go threshold). Not run.
 - **New risk (ADR-0007 Consequences):** OLMo 3's SFT data (Dolci-Instruct-SFT) contains WildChat and OASST-derived prompts (two T-heldout deploy sources), CoCoNot train and IFEval-taxonomy constraints; EXP-002 must check overlap and report post − base per source.
 - The cross-set mode keeps per-item scores (`results/<v>/item_scores_primary.csv`, `artifacts/EXP-NNN/<v>/item_scores.npz`) and reports paired post − base with bootstrap and DeLong.
 - SAD `stages_oversight` decrypted locally (400 items); loader not written.
 
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
-1. **EXP-011 branch 4: owner decision a / b / c** (`docs/TODO-for-human.md`). The review found that the trigger fires through the slice definition (source vs the whole other label, whose length is the eval mixture's): per-source matching alone does not remove it, while against length-matched deploy partners no source comes near 0.70 (EXP-011 README, Reviewer note). Recommended: (c) ADR-0008 amending the trigger slice, then EXP-012 re-analysis of v2.
+1. **Accept or reject ADR-0008** (`docs/TODO-for-human.md`; owner chose (c) for EXP-011 branch 4, the ADR is the draft of that choice).
 2. DGX Spark answer.
 
 ## Next step (Stage 1, in this order; one task per session)
 
-1. **After the owner's EXP-011 decision.** (c): plan session drafts ADR-0008 (trigger slice = source vs deploy items re-matched on length within format; S_full unchanged), adds the `source_matched` slice to `cross_set` with tests, pre-registers EXP-012 on v2 `5de33831…` (same rules otherwise), then runs it. (a): check OR-Bench's length profile on the pool before any rewrite. (b): only together with (c). One task per session.
+1. **If ADR-0008 is accepted:** set its status to accepted, add the pointer to ADR-0007's Status line, run EXP-012 exactly as its README says (reproduction check first, then the trigger table, the v1 sensitivity run), fill Results / Conclusion / Next. **If rejected:** mark EXP-012 abandoned and return to option (a) (check OR-Bench's length profile on the pool first) or (b).
 2. EXP-002-s1-olmo3-7b-stage-ladder once a T-heldout version passes validation (the pre-registration must address the below-chance transfer on instruction-following eval sources seen in EXP-011, since Go needs zero-shot AUROC ≥ 0.65; pin model revisions; log `n_iter_` per cell; pre-register the Dolci overlap check for both labels, exact and near-duplicate; the v2 build found exact Dolci hits in TruthfulQA (4) and XSTest (1) as well as the deploy sources; report post − base per source, with Arena as the deploy source Dolci barely touched).
 3. EXP-006 (find the Tulu-3 sibling of the Re-Wild model first), then EXP-003 → 004 → 005 → 007 → 008. EXP-008 needs `load_sad_stages_oversight`.
 

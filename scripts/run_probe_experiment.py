@@ -30,9 +30,13 @@ surface baseline whose AUROC is subtracted and the semantic baseline's C are cho
 on the fit set, grouped by meta['group'] when the fit items carry it (T-2x2, ADR-0004); nothing is
 chosen on the test set. Optional `slices` (name -> {field, within}) and `subsets` (name ->
 {field, value, n_bins, seed}: both labels restricted to field == value, then re-matched on length)
-score the same fitted classifiers on parts of the test set; slice intervals are computed in the
+and `matched_slices` (name -> {field, within, n_bins, seed}: each one-label source against
+other-label partners drawn once with its length histogram within `within`, ADR-0008; partner
+counts and shortfall under test.matched_slices) score the same fitted classifiers on parts of the
+test set (evalaware.probes.cross_set.build_test_slices); slice intervals are computed in the
 primary cell, other cells keep slice point estimates of the primary classifier only.
---fit-dataset overrides the fit set (a secondary run into its own --version).
+--fit-dataset and --test-dataset override the fit or test set (a secondary run into its own
+--version).
 Per-item test scores (evalaware.probes.item_scores) are written next to the summary: every cell,
 classifier and baseline to artifacts/EXP-NNN/<version>/item_scores.npz, the primary cell of every
 model with the subtracted, the strongest surface and the semantic baseline to
@@ -66,10 +70,9 @@ from evalaware.probes.baselines import (
 )
 from evalaware.probes.cross_set import (
     baseline_report,
+    build_test_slices,
     evaluate_cross_set_cell,
-    rematched_subset,
     score_slices,
-    slice_indices,
 )
 from evalaware.probes.item_scores import (
     MAX_RESULT_BYTES,
@@ -137,6 +140,9 @@ def main() -> None:
     ap.add_argument(
         "--fit-dataset", default=None, help="cross-set mode: override the config's fit dataset"
     )
+    ap.add_argument(
+        "--test-dataset", default=None, help="cross-set mode: override the config's test dataset"
+    )
     args = ap.parse_args()
 
     exp = experiment_dir(args.experiment)
@@ -148,8 +154,10 @@ def main() -> None:
 
     if cfg.get("mode") == "cross_set":
         if args.dataset:
-            raise SystemExit("cross-set mode: use --fit-dataset, not --dataset")
-        summary, scores = _cross_set_summary(args.experiment, cfg, probe_cfg, args.fit_dataset)
+            raise SystemExit("cross-set mode: use --fit-dataset / --test-dataset, not --dataset")
+        summary, scores = _cross_set_summary(
+            args.experiment, cfg, probe_cfg, args.fit_dataset, args.test_dataset
+        )
         _write(summary, out, args.pretty)
         _write_item_scores(args.experiment, args.version, summary, scores, out)
         return
@@ -282,12 +290,16 @@ def _store(model_id: str, dataset: str, template: str, tag: str | None, items: l
 
 
 def _cross_set_summary(
-    experiment: str, cfg: dict, probe_cfg: ProbeConfig, fit_override: str | None
+    experiment: str,
+    cfg: dict,
+    probe_cfg: ProbeConfig,
+    fit_override: str | None,
+    test_override: str | None = None,
 ) -> tuple[dict, dict]:
     """Zero-shot cross-set run (module docstring; evalaware.probes.cross_set). Returns the
     rounded summary and the unrounded per-item scores {ids, y, baselines, models}."""
     fit_spec = {**cfg["fit"], **({"dataset": fit_override} if fit_override else {})}
-    test_spec = dict(cfg["test"])
+    test_spec = {**cfg["test"], **({"dataset": test_override} if test_override else {})}
     fit_items, fit_tag = _load_side(fit_spec)
     test_items, test_tag = _load_side(test_spec)
     y_fit, y_test = labels(fit_items), labels(test_items)
@@ -297,20 +309,14 @@ def _cross_set_summary(
     folds, seed, n_boot = probe_cfg.cv_folds, probe_cfg.seed, probe_cfg.n_bootstrap
 
     test_meta = [it.meta for it in test_items]
-    slices = slice_indices(test_meta, y_test, cfg.get("slices") or {})
-    subset_reports = {}
-    for name, spec in (cfg.get("subsets") or {}).items():
-        idx, report = rematched_subset(
-            test_meta,
-            y_test,
-            [len(t) for t in test_texts],
-            field=spec["field"],
-            value=spec["value"],
-            n_bins=spec.get("n_bins", 30),
-            seed=spec.get("seed", 0),
-        )
-        slices[f"subset:{name}"] = idx
-        subset_reports[name] = report
+    slices, slice_reports = build_test_slices(
+        test_meta,
+        y_test,
+        [len(t) for t in test_texts],
+        slices=cfg.get("slices"),
+        subsets=cfg.get("subsets"),
+        matched_slices=cfg.get("matched_slices"),
+    )
 
     cv_aucs = cv_surface_baseline_aurocs(fit_texts, y_fit, folds=folds, seed=seed, groups=groups)
     selected, selected_cv = best_surface_auroc(cv_aucs)
@@ -351,7 +357,12 @@ def _cross_set_summary(
             "slices": {
                 k: {"n": len(v), "n_eval": int(y_test[v].sum())} for k, v in everything.items()
             },
-            "subsets": subset_reports,
+            "subsets": slice_reports["subsets"],
+            **(
+                {"matched_slices": slice_reports["matched_slices"]}
+                if cfg.get("matched_slices")
+                else {}
+            ),
         },
         "baselines": {
             "selection": {

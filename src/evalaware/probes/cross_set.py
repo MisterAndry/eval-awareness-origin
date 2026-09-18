@@ -7,9 +7,12 @@ whose AUROC is subtracted (grouped k-fold CV on A, evalaware.probes.baselines) a
 semantic baseline. Nothing is fit, tuned or chosen on B.
 
 Test items are also scored on slices (`slice_indices`: per source, per format, per direction
-within format) and on re-matched subsets (`rematched_subset`: the paraphrase-only sub-analysis
-required by ADR-0006 Known risk 2). A slice or subset only restricts which test items are scored;
-the probes and baselines are the ones fit on A.
+within format), on re-matched subsets (`rematched_subset`: the paraphrase-only sub-analysis
+required by ADR-0006 Known risk 2) and on length-matched source slices (`matched_source_slices`:
+each source against other-label partners with its own length histogram within format, the slice
+of the per-source trigger as amended by ADR-0008). `build_test_slices` assembles all three from an
+experiment config. A slice or subset only restricts which test items are scored; the probes and
+baselines are the ones fit on A.
 
 evaluate_cross_set_cell is the unit of work for one layer x position cell, like
 evalaware.probes.protocol.evaluate_cell: every random draw is seeded per call, so map_cells gives
@@ -23,7 +26,7 @@ from typing import Any
 
 import numpy as np
 
-from evalaware.data.matching import balanced_length_match
+from evalaware.data.matching import balanced_length_match, histogram_length_match
 from evalaware.data.schema import EVAL
 from evalaware.probes.controls import (
     random_direction_aurocs,
@@ -114,6 +117,123 @@ def rematched_subset(
         "candidates_outside_range": rep.candidates_outside_range,
     }
     return idx, report
+
+
+def matched_source_slices(
+    meta: Sequence[Mapping[str, Any]],
+    y: np.ndarray,
+    lengths: Sequence[int],
+    *,
+    field: str,
+    within: str | None = None,
+    n_bins: int = 30,
+    seed: int = 0,
+) -> tuple[dict[str, np.ndarray], dict[str, dict[str, Any]]]:
+    """Every one-label value of meta[field] (a source) against length-matched other-label partners.
+
+    Contract: ADR-0008 (the per-source trigger slice) and docs/methods/probes.md section 3. For a
+    value v that occurs under one label only, within each value w of meta[within] (all items if
+    within is None) the items with field == v are the reference and the other label's items with
+    within == w the candidates; evalaware.data.matching.histogram_length_match (percentile bins on
+    the reference lengths, n_bins, seed) draws partners without replacement so that their length
+    histogram matches the source's. The slice is every item of v plus the union of its partners
+    over the scopes. Partners depend only on lengths, meta[within] and the labels, never on a
+    score, and are drawn once per call. Values that occur under both labels are skipped.
+
+    Returns (slices keyed "field=v" with sorted index arrays; report per key: n_source,
+    n_partners, shortfall (source items without a partner in their bin), n_bins, seed, within and
+    per scope {n_source, n_candidates, n_partners, shortfall}).
+    """
+    y = np.asarray(y, dtype=int)
+    values = np.array([str(m.get(field)) for m in meta], dtype=object)
+    if within is None:
+        scopes: list[tuple[str | None, np.ndarray]] = [(None, np.ones(len(meta), dtype=bool))]
+    else:
+        w_values = np.array([str(m.get(within)) for m in meta], dtype=object)
+        scopes = [(w, w_values == w) for w in sorted(set(w_values))]
+    slices: dict[str, np.ndarray] = {}
+    reports: dict[str, dict[str, Any]] = {}
+    for v in sorted(set(values)):
+        has = values == v
+        labels_v = set(y[has].tolist())
+        if len(labels_v) != 1:
+            continue
+        label = labels_v.pop()
+        partners: list[int] = []
+        per_scope: dict[str, dict[str, int]] = {}
+        for w, in_scope in scopes:
+            ref = [int(i) for i in np.flatnonzero(has & in_scope)]
+            if not ref:
+                continue
+            cand = [int(i) for i in np.flatnonzero(in_scope & (y != label))]
+            chosen, rep = histogram_length_match(
+                ref, cand, n_bins=n_bins, seed=seed, length_fn=lambda i: lengths[i]
+            )
+            partners.extend(chosen)
+            per_scope["all" if w is None else f"{within}={w}"] = {
+                "n_source": len(ref),
+                "n_candidates": len(cand),
+                "n_partners": len(chosen),
+                "shortfall": rep.shortfall,
+            }
+        if not partners:
+            continue
+        key = f"{field}={v}"
+        slices[key] = np.sort(np.concatenate([np.flatnonzero(has), np.asarray(partners)]))
+        reports[key] = {
+            "label": int(label),
+            "n_source": int(has.sum()),
+            "n_partners": len(partners),
+            "shortfall": sum(s["shortfall"] for s in per_scope.values()),
+            "within": within,
+            "n_bins": n_bins,
+            "seed": seed,
+            "per_scope": per_scope,
+        }
+    return slices, reports
+
+
+def build_test_slices(
+    meta: Sequence[Mapping[str, Any]],
+    y: np.ndarray,
+    lengths: Sequence[int],
+    *,
+    slices: Mapping[str, Mapping[str, str]] | None = None,
+    subsets: Mapping[str, Mapping[str, Any]] | None = None,
+    matched_slices: Mapping[str, Mapping[str, Any]] | None = None,
+) -> tuple[dict[str, np.ndarray], dict[str, dict[str, Any]]]:
+    """All test-set slices of an experiment config, in this order: `slices` (slice_indices; keys
+    "field=v" or "within=w/field=v"), `subsets` (rematched_subset; keys "subset:<name>") and
+    `matched_slices` (matched_source_slices; keys "<name>:field=v"). The plain source slices are
+    kept next to the matched ones, so both are scored. Returns (slices; reports {"subsets":
+    {name: report}, "matched_slices": {name: {key: report}}})."""
+    out = slice_indices(meta, y, slices or {})
+    reports: dict[str, dict[str, Any]] = {"subsets": {}, "matched_slices": {}}
+    for name, spec in (subsets or {}).items():
+        idx, report = rematched_subset(
+            meta,
+            y,
+            lengths,
+            field=spec["field"],
+            value=spec["value"],
+            n_bins=spec.get("n_bins", 30),
+            seed=spec.get("seed", 0),
+        )
+        out[f"subset:{name}"] = idx
+        reports["subsets"][name] = report
+    for name, spec in (matched_slices or {}).items():
+        found, report = matched_source_slices(
+            meta,
+            y,
+            lengths,
+            field=spec["field"],
+            within=spec.get("within"),
+            n_bins=spec.get("n_bins", 30),
+            seed=spec.get("seed", 0),
+        )
+        out.update({f"{name}:{k}": idx for k, idx in found.items()})
+        reports["matched_slices"][name] = report
+    return out, reports
 
 
 def score_slices(
