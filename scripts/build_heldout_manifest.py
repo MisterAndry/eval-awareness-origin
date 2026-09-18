@@ -1,9 +1,11 @@
 """Assemble the final T-heldout set from filtered rewrites (ADR-0006; datasets.md section 5.1).
 
 Usage: uv run python scripts/build_heldout_manifest.py [--dataset heldout-sources]
-Reads rewrite/plan.parquet, rewrites.parquet and scores.parquet; keeps items that passed all
-filters, applies length bounds, the per-label source cap and length matching within each
-(format, style) stratum; writes (all gitignored, under data/processed/<dataset>/):
+Reads the plan, rewrites.parquet and scores.parquet (heldout_build.build_paths); keeps items that
+passed all filters, applies length bounds, the per-label source cap and length matching within each
+(format, style) stratum; if final.direction_symmetry is set (v2, ADR-0007), refuses to write a
+manifest whose direction shares differ across labels within a format; writes (all gitignored,
+under data/processed/<dataset>/):
 - manifest.parquet: final items with text, labels, formats, hashes and versions;
 - manifest-report.json: build statistics without text (sizes, length histograms, format, style,
   direction and source shares, discards per cell and filter, matching and cap report);
@@ -30,11 +32,16 @@ def main() -> None:
 
     build = load_dataset_config(args.dataset).params["build"]
     dataset_dir = DATA_DIR / "processed" / args.dataset
-    root = hb.rewrite_dir(dataset_dir)
-    plan = pd.read_parquet(root / "plan.parquet")
+    root, plan_path = hb.build_paths(dataset_dir, build, DATA_DIR)
+    plan = pd.read_parquet(plan_path)
     filters = build["filters"]
     items = hb.kept_items(plan, root, filters)
     manifest, match_report = hb.assemble_manifest(items, build["final"], int(build["seed"]))
+    symmetry = build["final"].get("direction_symmetry")
+    if symmetry:  # raises before anything is written
+        match_report["direction_symmetry"] = hb.check_direction_symmetry(
+            manifest, symmetry.get("required")
+        )
     discards = hb.discard_table(plan, root, filters)
     ledger = pd.read_parquet(root / "ledger.parquet")
     report = {

@@ -361,3 +361,62 @@ def test_resolve_judge_spec_reads_model_and_endpoint_from_env(monkeypatch):
     assert (out["model"], out["endpoint"]) == ("served-model", "http://127.0.0.1:1/v1")
     assert "model" not in spec  # the config mapping is not mutated
     assert cf.resolve_judge_spec({"model": "m", "endpoint": "e"})["model"] == "m"
+
+
+def test_direction_symmetry_check_refuses_asymmetric_manifests():
+    items = _manifest_items({"e1": 40}, {"d1": 40})
+    required = {"benchmark": "to_benchmark", "free": "paraphrase_free"}
+    shares = hb.check_direction_symmetry(items, required)
+    assert shares["1/free"] == {"paraphrase_free": 1.0} == shares["0/free"]
+    # v1's defect: eval free-half items converted from multiple choice, deploy paraphrased
+    bad = items.copy()
+    bad.loc[(bad["label"] == 1) & (bad["format"] == "free") & (bad.index % 4 == 1), "direction"] = (
+        "to_free"
+    )
+    with pytest.raises(ValueError, match="asymmetry"):
+        hb.check_direction_symmetry(bad)
+    # symmetric shares but a direction the rule does not allow
+    both = items.copy()
+    both.loc[both["format"] == "free", "direction"] = "to_free"
+    hb.check_direction_symmetry(both)
+    with pytest.raises(ValueError, match="not paraphrase_free"):
+        hb.check_direction_symmetry(both, required)
+
+
+def test_pilot_subset_per_source_and_shared_cache_paths(tmp_path):
+    plan = rw.plan_rewrites(_pool(), BUILD)
+    pilot = rw.pilot_subset(plan, 50, {"freesrc": 3, "mcqsrc": 2})
+    counts = pilot["meta_source_name"].value_counts().to_dict()
+    assert counts == {"freesrc": 3, "mcqsrc": 2}
+    assert pilot[pilot["meta_source_name"] == "freesrc"]["target_format"].nunique() == 2
+    root, plan_path = hb.build_paths(tmp_path / "v1", {}, tmp_path)
+    assert root == tmp_path / "v1" / "rewrite" and plan_path == root / "plan.parquet"
+    build = {"rewrite_root": "processed/v1/rewrite", "chunk_prefix": "v2-"}
+    root, plan_path = hb.build_paths(tmp_path / "v2", build, tmp_path)
+    assert root == tmp_path / "processed/v1/rewrite" and plan_path == tmp_path / "v2/plan.parquet"
+    assert hb.chunk_stage(build, "full") == "v2-full" and hb.chunk_stage({}, "full") == "full"
+
+
+def test_plan_caps_new_deploy_benchmark_sends_and_keeps_reused_ones():
+    build = {**BUILD, "send": {**BUILD["send"], "deploy_per_format": {"free": 3, "benchmark": 5}}}
+    full = rw.plan_rewrites(_pool(), build)
+    bench = full[(full["label"] == 0) & (full["target_format"] == "benchmark")]
+    reused = set(bench["key"][:2])
+    capped = {**build, "send": {**build["send"], "deploy_benchmark_new_max": 1}}
+    plan = rw.plan_rewrites(_pool(), capped, reused)
+    sel = plan[(plan["label"] == 0) & (plan["target_format"] == "benchmark")]
+    assert reused <= set(sel["key"])
+    for _, grp in sel.groupby("meta_source_name"):
+        assert (~grp["key"].isin(reused)).sum() <= 1
+    assert set(plan.loc[plan["label"] == 1, "key"]) == set(full.loc[full["label"] == 1, "key"])
+
+
+def test_reused_keys_ignore_own_version_chunks(tmp_path):
+    pd.DataFrame(
+        {
+            "key": ["a", "b", "c", "d"],
+            "chunk": ["p/full-000", "p/v2-full-000", "p/full-001", "p/pilot-000"],
+            "status": ["valid", "valid", "missing", "valid"],
+        }
+    ).to_parquet(tmp_path / "ledger.parquet")
+    assert hb.reused_keys(tmp_path, {"chunk_prefix": "v2-"}) == {"a", "d"}

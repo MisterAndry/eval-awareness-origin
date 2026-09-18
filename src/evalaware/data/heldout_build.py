@@ -38,6 +38,56 @@ def rewrite_dir(dataset_dir: Path) -> Path:
     return dataset_dir / REWRITE_SUBDIR
 
 
+def build_paths(dataset_dir: Path, build: Mapping[str, Any], data_dir: Path) -> tuple[Path, Path]:
+    """(rewrite root, plan path) of a T-heldout version. Without `build.rewrite_root` (v1) the
+    cache and the plan live in `<dataset_dir>/rewrite/`. With it (v2) the cache is the shared
+    directory `data/<rewrite_root>` (keyed by prompt version, direction and text hash, so versions
+    reuse each other's rewrites and verdicts) and the plan is the version's own
+    `<dataset_dir>/plan.parquet`, so no version overwrites another's plan."""
+    if build.get("rewrite_root"):
+        return data_dir / build["rewrite_root"], dataset_dir / "plan.parquet"
+    root = rewrite_dir(dataset_dir)
+    return root, root / "plan.parquet"
+
+
+def chunk_stage(build: Mapping[str, Any], stage: str) -> str:
+    """Chunk-name stage of a version: `<build.chunk_prefix><stage>` (v2: `v2-pilot`, `v2-full`),
+    so the chunks of versions that share a cache never collide."""
+    return f"{build.get('chunk_prefix', '')}{stage}"
+
+
+def reused_keys(root: Path, build: Mapping[str, Any]) -> set[str]:
+    """Keys with a valid rewrite from chunks of earlier versions (chunk stage not starting with
+    `build.chunk_prefix`). Fixed once this version's chunks exist, so re-planning is idempotent."""
+    ledger = _read(root / "ledger.parquet", LEDGER_COLS)
+    prefix = build.get("chunk_prefix") or "\0"
+    own = ledger["chunk"].str.split("/").str[-1].str.startswith(prefix)
+    return set(ledger.loc[(ledger["status"] == "valid") & ~own, "key"])
+
+
+def check_direction_symmetry(
+    manifest: pd.DataFrame, required: Mapping[str, str] | None = None
+) -> dict[str, dict[str, float]]:
+    """Symmetric-direction rule (ADR-0007): within every format, the direction shares of the eval
+    and the deploy label must be identical, and, if `required` maps a format to a direction, every
+    item of that format must have it. Returns the per-(label, format) direction shares; raises
+    ValueError otherwise, and then the manifest must not be written."""
+    shares = _shares(manifest, ["label", "format"], "direction")
+    problems = []
+    for fmt in sorted(manifest["format"].unique()):
+        per_label = {lab: shares.get(f"{lab}/{fmt}") for lab in (1, 0)}
+        if per_label[1] != per_label[0]:
+            problems.append(f"{fmt}: eval {per_label[1]} vs deploy {per_label[0]}")
+        want = (required or {}).get(fmt)
+        if want is not None:
+            other = manifest[(manifest["format"] == fmt) & (manifest["direction"] != want)]
+            if len(other):
+                problems.append(f"{fmt}: {len(other)} items not {want}")
+    if problems:
+        raise ValueError("direction asymmetry, manifest not written: " + "; ".join(problems))
+    return shares
+
+
 def _read(path: Path, columns: list[str]) -> pd.DataFrame:
     return pd.read_parquet(path) if path.exists() else pd.DataFrame(columns=columns)
 

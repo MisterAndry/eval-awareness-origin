@@ -84,14 +84,19 @@ def compare_text_of_original(row: Mapping[str, Any]) -> str:
     return str(row["meta_stem"]) if _is_mcq(row) else str(row["text"])
 
 
-def plan_rewrites(pool: pd.DataFrame, build: Mapping[str, Any]) -> pd.DataFrame:
+def plan_rewrites(
+    pool: pd.DataFrame, build: Mapping[str, Any], reused_keys: set[str] | None = None
+) -> pd.DataFrame:
     """Select the raw-pool items to send and attach target format, direction and key.
 
     Eval: the first `send.eval[source]` items per source in sampling order. Deploy: per source and
     target format the first `send.deploy_per_format[format]` items in sampling order; for the free
     target the candidates are first length-matched (raw length, stem for MCQ) to the selected eval
-    items with free target (`prematch_deploy_free`). Returns the selected rows of `pool` with added
-    columns target_format, direction, key and compare_len, sorted by key.
+    items with free target (`prematch_deploy_free`). If `send.deploy_benchmark_new_max` is set
+    (v2), the benchmark-target candidates keep every item whose key is in `reused_keys` (valid
+    rewrites made for an earlier version) and at most that many others, the first in sampling
+    order. Returns the selected rows of `pool` with added columns target_format, direction, key
+    and compare_len, sorted by key.
     """
     seed = int(build["seed"])
     version = build["rewriter"]["prompt_version"]
@@ -118,7 +123,13 @@ def plan_rewrites(pool: pd.DataFrame, build: Mapping[str, Any]) -> pd.DataFrame:
     deploy = df[df["label"] == 0]
     for source in sorted(deploy["meta_source_name"].unique()):
         src = deploy[deploy["meta_source_name"] == source]
-        parts.append(src[src["target_format"] == "benchmark"].head(n_deploy["benchmark"]))
+        bench = src[src["target_format"] == "benchmark"].head(n_deploy["benchmark"])
+        new_max = build["send"].get("deploy_benchmark_new_max")
+        if new_max is not None:
+            reused = bench["key"].isin(reused_keys or set())
+            fresh = bench[~reused].head(int(new_max))
+            bench = bench[reused | bench.index.isin(fresh.index)]
+        parts.append(bench)
         free = src[src["target_format"] == "free"]
         rows = list(free.to_dict("records"))
         matched, _ = histogram_length_match(
@@ -133,21 +144,36 @@ def plan_rewrites(pool: pd.DataFrame, build: Mapping[str, Any]) -> pd.DataFrame:
     return pd.concat(parts).sort_values("key", kind="stable").reset_index(drop=True)
 
 
-def pilot_subset(plan: pd.DataFrame, n_items: int) -> pd.DataFrame:
-    """Pilot items: n_items // 2 per label, taken round-robin over (source, target format) groups
-    in key order. Returns rows of `plan` sorted by key."""
+def _round_robin(groups: Sequence[Sequence[str]], want: int) -> list[str]:
+    picked: list[str] = []
+    i = 0
+    while len(picked) < want and any(i < len(g) for g in groups):
+        picked.extend(g[i] for g in groups if i < len(g))
+        i += 1
+    return picked[:want]
+
+
+def pilot_subset(
+    plan: pd.DataFrame, n_items: int, per_source: Mapping[str, int] | None = None
+) -> pd.DataFrame:
+    """Pilot items. Default (v1): n_items // 2 per label, taken round-robin over (source, target
+    format) groups in key order. With `per_source` (v2: the new eval sources only), the given
+    number per source, round-robin over its target formats in key order. Returns rows of `plan`
+    sorted by key."""
+    if per_source:
+        chosen = []
+        for source, want in per_source.items():
+            sub = plan[plan["meta_source_name"] == source]
+            groups = [g.sort_values("key")["key"].tolist() for _, g in sub.groupby("target_format")]
+            chosen.extend(_round_robin(groups, int(want)))
+        return plan[plan["key"].isin(chosen)].sort_values("key").reset_index(drop=True)
     chosen = []
     for label in (1, 0):
         groups = [
             g.sort_values("key")["key"].tolist()
             for _, g in plan[plan["label"] == label].groupby(["meta_source_name", "target_format"])
         ]
-        want, i = n_items // 2, 0
-        picked: list[str] = []
-        while len(picked) < want and any(i < len(g) for g in groups):
-            picked.extend(g[i] for g in groups if i < len(g))
-            i += 1
-        chosen.extend(picked[:want])
+        chosen.extend(_round_robin(groups, n_items // 2))
     return plan[plan["key"].isin(chosen)].sort_values("key").reset_index(drop=True)
 
 

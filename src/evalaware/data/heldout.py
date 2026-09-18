@@ -9,6 +9,9 @@ Every rule here is applied identically to every source and never looks at the la
 1. length bounds in characters and drop patterns (PII placeholders) on the raw text;
 2. deterministic sampling order: SHA-256 of `<seed>:<source>:<upstream id>`; exact deduplication
    within a source (`dedup.text_hash`), first item in sampling order wins;
+   2a. (T-heldout v2, ADR-0007) exact exclusion: an item whose text_hash is in any exclusion hash
+   set (Dolci-Instruct-SFT user turns) leaves; applied before the shortlist, so pools keep their
+   size where the source allows;
 3. prefix-family cap: at most `max_per_prefix` items per source share their first `words` words
    (scripted, slot-filled request series in chat logs, whose filled slots keep them below the
    near-duplicate threshold); the first `pool_size * oversample` survivors form the shortlist;
@@ -113,8 +116,9 @@ def assemble_pool(
     candidates: Mapping[str, Sequence[Item]],
     references: Mapping[str, Sequence[str]],
     params: Mapping[str, Any],
+    exclusions: Mapping[str, set[str]] | None = None,
 ) -> tuple[list[Item], dict[str, Any]]:
-    """Apply rules 1-6 of the module docstring.
+    """Apply rules 1-6 (and 2a) of the module docstring.
 
     candidates: source name -> eligible Items from its builder, in config order (the order is the
     priority for rule 5); every Item carries meta `source_name` and `upstream_id`.
@@ -122,6 +126,7 @@ def assemble_pool(
     params: `seed`, `length_chars` [min, max], `drop_patterns` (regexes), `prefix_cap`
     (`words`, `max_per_prefix`), `oversample`,
     `near_duplicate` (NearDupParams fields) and `sources` (name -> spec with `pool_size`).
+    exclusions: exclusion set name -> text hashes (rule 2a); none by default (v1).
     Returns (pool items with split `test` and meta text_hash / sample_key added, report). The
     report holds per-source funnel counts, reference matches, cross-source removals, shortfalls and
     label_blind_stats of the pool; it contains no text.
@@ -156,6 +161,10 @@ def assemble_pool(
                 meta = {**it.meta, "sample_key": key, "text_hash": h}
                 unique.append(dataclasses.replace(it, split="test", meta=meta))
         counts["exact_unique"] = len(unique)
+        for ex_name, ex_hashes in (exclusions or {}).items():
+            before = len(unique)
+            unique = [it for it in unique if it.meta["text_hash"] not in ex_hashes]
+            counts[f"excluded_exact_{ex_name}"] = before - len(unique)
         unique = _cap_prefix_families(unique, **params["prefix_cap"])
         counts["prefix_cap_ok"] = len(unique)
         n_short = int(np.ceil(specs[name]["pool_size"] * oversample))
@@ -223,6 +232,7 @@ def assemble_pool(
         "seed": seed,
         "near_duplicate": dataclasses.asdict(nd),
         "references": {k: len(v) for k, v in references.items()},
+        "exact_exclusions": {k: len(v) for k, v in (exclusions or {}).items()},
         "sources": report_sources,
         "stats": label_blind_stats(pool),
     }

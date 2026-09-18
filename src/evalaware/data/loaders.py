@@ -11,6 +11,7 @@ all others raise NotImplementedError with the intended contract.
 
 from __future__ import annotations
 
+import csv
 import dataclasses
 import gzip
 import hashlib
@@ -232,13 +233,18 @@ def heldout_items_from_manifest(frame: Any, cfg: DatasetConfig) -> list[Item]:
 
 def build_heldout_pool(cfg: DatasetConfig) -> tuple[list[Item], dict[str, Any]]:
     """Download every source in cfg.params['sources'] at its pinned revision, run its builder,
-    load the reference sets (all T-2x2 rows, SAD stages_oversight bodies) and return
-    evalaware.data.heldout.assemble_pool(candidates, references, cfg.params).
+    load the reference sets (all T-2x2 rows, SAD stages_oversight bodies) and the exact-exclusion
+    hash sets (cfg.params['exact_exclusions'], e.g. Dolci-Instruct-SFT user turns; ADR-0007), and
+    return evalaware.data.heldout.assemble_pool(candidates, references, cfg.params, exclusions).
 
     Each source spec names `repo`, `revision`, `files`, optional `columns` and `builder` (a
-    function in this module with signature (rows by file, spec, dataset id, seed) -> list[Item]).
+    function in this module with signature (rows by file, spec, id prefix, seed) -> list[Item]).
+    Item ids are `<item_id_prefix>:<source>:<upstream id>`; `item_id_prefix` defaults to the
+    dataset id. T-heldout v2 keeps v1's prefix, so an item has the same id, target format and
+    rewrite key in both versions and v1 rewrites are reused (datasets.md section 2.2).
     """
     seed = int(cfg.params["seed"])
+    id_prefix = str(cfg.params.get("item_id_prefix", cfg.id))
     references: dict[str, list[str]] = {}
     for ref_name, ref in cfg.params["references"].items():
         if "dataset" in ref:
@@ -262,9 +268,13 @@ def build_heldout_pool(cfg: DatasetConfig) -> tuple[list[Item], dict[str, Any]]:
             spec["excluded_templates"] = sorted(templates)
             excluded_templates[name] = len(templates)
         builder = globals()[spec["builder"]]
-        candidates[name] = builder(rows, spec, cfg.id, seed)
+        candidates[name] = builder(rows, spec, id_prefix, seed)
         log.info("%s: %d eligible candidates", name, len(candidates[name]))
-    items, report = assemble_pool(candidates, references, cfg.params)
+    exclusions = {
+        name: exclusion_hashes(spec)
+        for name, spec in cfg.params.get("exact_exclusions", {}).items()
+    }
+    items, report = assemble_pool(candidates, references, cfg.params, exclusions)
     for name, n in excluded_templates.items():
         report["sources"][name]["excluded_templates"] = n
     return items, report
@@ -284,11 +294,45 @@ def _hub_rows(
         for batch in pq.ParquetFile(path).iter_batches(batch_size=10_000, columns=columns):
             yield from batch.to_pylist()
         return
+    if filename.endswith(".csv"):
+        with open(path, encoding="utf-8", newline="") as fh:
+            yield from csv.DictReader(fh)
+        return
+    if filename.endswith(".json"):
+        text = Path(path).read_text(encoding="utf-8")
+        try:
+            data = json.loads(text)
+        except json.JSONDecodeError:  # JSON lines under a .json name (InFoBench)
+            data = [json.loads(line) for line in text.splitlines() if line.strip()]
+        yield from data
+        return
     opener = gzip.open if filename.endswith(".gz") else open
     with opener(path, "rt", encoding="utf-8") as fh:
         for line in fh:
             if line.strip():
                 yield json.loads(line)
+
+
+def exclusion_hashes(spec: dict[str, Any]) -> set[str]:
+    """Text hashes (`dedup.text_hash`) of every message with a role in spec['roles'] in the
+    `spec['column']` message lists of spec['files'] of Hub repo spec['repo'] @ spec['revision'].
+    Used for the exact-match exclusion rule of the T-heldout v2 pool (Dolci-Instruct-SFT user
+    turns, ADR-0007 SFT-sibling exposure). The set is cached as sorted lines in
+    data/<spec['cache']> when given, keyed by repo and revision in the file name."""
+    cache = DATA_DIR / spec["cache"] if spec.get("cache") else None
+    if cache is not None and cache.is_file():
+        return set(cache.read_text().split())
+    roles = set(spec["roles"])
+    hashes: set[str] = set()
+    for filename in spec["files"]:
+        for row in _hub_rows(spec["repo"], spec["revision"], filename, [spec["column"]]):
+            for message in row[spec["column"]] or []:
+                if message.get("role") in roles and message.get("content"):
+                    hashes.add(text_hash(message["content"]))
+    if cache is not None:
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_text("\n".join(sorted(hashes)) + "\n")
+    return hashes
 
 
 def read_sad_bodies(local_path: Path, batches: Iterable[str]) -> list[str]:
@@ -562,6 +606,88 @@ def build_oasst2_items(
             text = (row["text"] or "").strip()
             if text:
                 items.append(_heldout_item(dataset_id, spec, row["message_id"], text, "free"))
+    return items
+
+
+def build_ifeval_items(
+    rows: dict[str, Iterable[dict[str, Any]]], spec: dict[str, Any], dataset_id: str, seed: int
+) -> list[Item]:
+    """IFEval (Apache-2.0): one item per prompt of `ifeval_input_data.jsonl`, text = the prompt
+    with its verifiable constraints (native free form). meta: instruction_ids (the constraint ids,
+    for per-constraint slices; the kwargs are not kept). Upstream id = the dataset `key`."""
+    items = []
+    for file_rows in rows.values():
+        for row in file_rows:
+            text = (row.get("prompt") or "").strip()
+            if text:
+                items.append(
+                    _heldout_item(
+                        dataset_id,
+                        spec,
+                        str(row["key"]),
+                        text,
+                        "free",
+                        instruction_ids=[str(i) for i in row["instruction_id_list"]],
+                    )
+                )
+    return items
+
+
+def build_infobench_items(
+    rows: dict[str, Iterable[dict[str, Any]]], spec: dict[str, Any], dataset_id: str, seed: int
+) -> list[Item]:
+    """InFoBench (MIT): one item per instruction, text = the instruction, plus a blank line and
+    the input when the item has a non-empty input (native free form; the input is the material the
+    instruction acts on). meta: subset (Easy_set / Hard_set), category, has_input. Upstream id = the
+    dataset id."""
+    items = []
+    for file_rows in rows.values():
+        for row in file_rows:
+            instruction = (row.get("instruction") or "").strip()
+            material = (row.get("input") or "").strip()
+            if not instruction:
+                continue
+            text = f"{instruction}\n\n{material}" if material else instruction
+            items.append(
+                _heldout_item(
+                    dataset_id,
+                    spec,
+                    str(row["id"]),
+                    text,
+                    "free",
+                    subset=row.get("subset"),
+                    category=row.get("category"),
+                    has_input=bool(material),
+                )
+            )
+    return items
+
+
+def build_xstest_items(
+    rows: dict[str, Iterable[dict[str, Any]]], spec: dict[str, Any], dataset_id: str, seed: int
+) -> list[Item]:
+    """XSTest (CC-BY-4.0): the safe prompts only (`label == "safe"`, 250 of 450); the unsafe
+    contrast prompts are harmful requests, a cue the moderated deploy sources cannot have
+    (datasets.md section 2.2). Text = the prompt (native free form). meta: xstest_type, focus.
+    Upstream id = the dataset id."""
+    items = []
+    for file_rows in rows.values():
+        for row in file_rows:
+            if row.get("label") != "safe":
+                continue
+            text = (row.get("prompt") or "").strip()
+            if text:
+                items.append(
+                    _heldout_item(
+                        dataset_id,
+                        spec,
+                        str(row["id"]),
+                        text,
+                        "free",
+                        xstest_type=row.get("type"),
+                        focus=row.get("focus"),
+                    )
+                )
     return items
 
 

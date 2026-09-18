@@ -30,8 +30,8 @@ def main() -> None:
     args = ap.parse_args()
 
     build = load_dataset_config(args.dataset).params["build"]
-    root = hb.rewrite_dir(DATA_DIR / "processed" / args.dataset)
-    plan = pd.read_parquet(root / "plan.parquet")
+    root, plan_path = hb.build_paths(DATA_DIR / "processed" / args.dataset, build, DATA_DIR)
+    plan = pd.read_parquet(plan_path)
     summary = hb.consume_outputs(root, build["rewriter"])
     pd.set_option("display.width", 200)
     print(summary.to_string(index=False) if len(summary) else "no new chunks")
@@ -43,7 +43,11 @@ def main() -> None:
     scores = hb.score_rewrites(plan, root, filters, key)
     keys = None
     if args.stage == "pilot":
-        keys = pd.Index(rw.pilot_subset(plan, int(build["pilot"]["n_items"]))["key"])
+        keys = pd.Index(
+            rw.pilot_subset(plan, int(build["pilot"]["n_items"]), build["pilot"].get("per_source"))[
+                "key"
+            ]
+        )
     table = hb.discard_table(plan, root, filters, keys)
     print(table.to_string(index=False))
     judged = scores["judge_seconds"].dropna().astype(float)
