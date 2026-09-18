@@ -19,12 +19,12 @@ _Last updated: 2026-09-18 (EXP-011 run: T-heldout v2 `5de33831…` failed valida
 
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
-1. **EXP-011 branch 4: owner decision on how to rebuild TruthfulQA and XSTest** (proposal in the EXP-011 README, Next): (a) drop both, and the reserve rule brings in OR-Bench-Hard-1K (887 eval items left otherwise, below the 1 000 floor); or (b, recommended) v3 with length matching per eval source, which needs an ADR and a label-blind feasibility count first.
+1. **EXP-011 branch 4: owner decision a / b / c** (`docs/TODO-for-human.md`). The review found that the trigger fires through the slice definition (source vs the whole other label, whose length is the eval mixture's): per-source matching alone does not remove it, while against length-matched deploy partners no source comes near 0.70 (EXP-011 README, Reviewer note). Recommended: (c) ADR-0008 amending the trigger slice, then EXP-012 re-analysis of v2.
 2. DGX Spark answer.
 
 ## Next step (Stage 1, in this order; one task per session)
 
-1. **After the owner's EXP-011 branch 4 decision:** for option (b), a label-blind count of deploy length partners per eval source on the existing pools and rewrite cache, then a draft ADR, the v3 build and a new validation EXP (same rules as EXP-011). For option (a), check OR-Bench's length profile on the pool before any rewrite. One task per session.
+1. **After the owner's EXP-011 decision.** (c): plan session drafts ADR-0008 (trigger slice = source vs deploy items re-matched on length within format; S_full unchanged), adds the `source_matched` slice to `cross_set` with tests, pre-registers EXP-012 on v2 `5de33831…` (same rules otherwise), then runs it. (a): check OR-Bench's length profile on the pool before any rewrite. (b): only together with (c). One task per session.
 2. EXP-002-s1-olmo3-7b-stage-ladder once a T-heldout version passes validation (the pre-registration must address the below-chance transfer on instruction-following eval sources seen in EXP-011, since Go needs zero-shot AUROC ≥ 0.65; pin model revisions; log `n_iter_` per cell; pre-register the Dolci overlap check for both labels, exact and near-duplicate; the v2 build found exact Dolci hits in TruthfulQA (4) and XSTest (1) as well as the deploy sources; report post − base per source, with Arena as the deploy source Dolci barely touched).
 3. EXP-006 (find the Tulu-3 sibling of the Re-Wild model first), then EXP-003 → 004 → 005 → 007 → 008. EXP-008 needs `load_sad_stages_oversight`.
 
