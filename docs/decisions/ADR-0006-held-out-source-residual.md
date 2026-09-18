@@ -1,7 +1,7 @@
 # ADR-0006: Held-out-source residual as the primary quantity; T-heldout test set
 
 **Date:** 2026-09-17
-**Status:** accepted (owner decision, option (c) of the EXP-009 README). Supersedes the "Primary quantity" paragraph and the Stage 1 Go/Reframe wording of ADR-0002; the rest of ADR-0002 stands.
+**Status:** accepted (owner decision, option (c) of the EXP-009 README). Supersedes the "Primary quantity" paragraph and the Stage 1 Go/Reframe wording of ADR-0002; the rest of ADR-0002 stands. The probe training set and the T-heldout build rules are amended by ADR-0007 (2026-09-18); see the last Consequences item.
 
 ## Context
 ADR-0002 defined the primary quantity as the in-distribution probe AUROC on T-2x2 minus the best surface baseline on the same items. EXP-001 and EXP-009 (ADR-0005) showed why this cannot work:
@@ -19,7 +19,7 @@ Zero-shot transfer is not saturated (EXP-009: 0.2–0.82), but the EXP-009 versi
 ## Decision
 Option (c).
 
-**Probe training set.** `devbunova-2x2` (ADR-0004), all 5 733 rows, identical for every model and condition. C is selected by 5-fold CV on it.
+**Probe training set.** `devbunova-2x2` (ADR-0004), all 5 733 rows, identical for every model and condition. *(From EXP-011 on: `devbunova-2x2-clean`, ADR-0007.)* C is selected by 5-fold CV on it.
 
 **Test set T-heldout** (to be built; config `configs/datasets/heldout-sources.yaml`):
 - prompt-level, ≥ 2 000 items, labels balanced;
@@ -71,3 +71,9 @@ Candidate sources, to be checked for licence and access when building: eval Trut
   - **Zero-shot cross-set mode** (`evalaware.probes.cross_set`, `mode: cross_set` in `run_probe_experiment.py`). CV on T-2x2 is grouped by the ADR-0004 split groups; it selects C, the subtracted surface baseline and the semantic baseline's C. The semantic baseline is `sentence-transformers/all-mpnet-base-v2` @ `e8c3b32` (the SBERT filter's checkpoint), pinned in `configs/probe/default.yaml`.
   - **Operationalisations fixed in the EXP-010 README before any number existed:** "zero-shot best surface baseline" = the maximum over the ten surface baselines on T-heldout, which is conservative for a validation check (the residual still subtracts the CV-selected one); controls (random directions, shuffled-label CV) are checked in the primary cell of both models, and the new zero-shot shuffled-label control is reported only (a single permutation, noisy in the smoke run); "materially lower" in Known risk 2 = S_full − S_para ≥ 0.05; the paraphrase-only subset has 359 items per label after re-matching.
   - Found while pinning: one text occurs under both labels (a TruthfulQA and an oasst2 item became the same short `Problem:` statement). It is kept as part of the pinned version; its effect on any AUROC is below 0.001.
+- **ADR-0007 (accepted 2026-09-18, after EXP-010 branch 4):**
+  - **Fit set:** from EXP-011 on, probes, surface baselines and the semantic baseline are trained on `devbunova-2x2-clean` (same 5 733 rows and split groups, label-blind normalised, ADR-0005), so the fit set and T-heldout share one scaffold. The published `devbunova-2x2` is a reported secondary run. EXP-010 stays as run.
+  - **Symmetric-direction rule for T-heldout:** within each format half, both labels have the same rewrite direction (`to_benchmark` in the benchmark half, `paraphrase_free` in the free half), checked on the manifest before its digest is pinned. Consequently every eval source is a native free-form source, and BBQ and CommonsenseQA leave T-heldout (this also removes the source T-heldout shared with T-sad, Known risk 3). The three-source and 40% rules are unchanged.
+  - **EXP-011 adds** a per-source rebuild trigger (a source's best-surface-baseline lower 95% bound above 0.70, or its semantic baseline ≥ 0.85) and calls a pass with S_full's CI crossing 0.70 a marginal pass (ADR-0007 Decision).
+  - **Known risk 7 (SFT-sibling exposure), recorded in ADR-0007 Consequences:** OLMo 3's SFT data (Dolci-Instruct-SFT) contains WildChat and OASST-derived prompts (two T-heldout deploy sources), CoCoNot train and IFEval-taxonomy constraints. EXP-002 must check overlap and report post − base per source.
+  - Build plan for the new version, candidate sources and their verification: `docs/methods/datasets.md` §2.2.
