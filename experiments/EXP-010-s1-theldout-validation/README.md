@@ -1,9 +1,9 @@
 # EXP-010-s1-theldout-validation: is T-heldout fit to carry the held-out-source residual?
 
-**Status:** planned (pre-registered 2026-09-18; nothing has been computed on T-heldout)
+**Status:** done 2026-09-18 (pre-registered in `cce3f5d`): branch 4 fired; draft ADR-0007 awaits the owner
 **Stage / plan step:** Stage 1, step 1.1–1.3 of `docs/research-plan.md` (T-heldout validation before EXP-002; ADR-0006)
 **Owner / session:** Claude (Claude Code), 2026-09-18, T-heldout build session (c)
-**Git commit of the code used:** `<fill in when run>` (pre-registration commit: the commit that adds this README)
+**Git commit of the code used:** `8beb551` (extraction and both probe runs; pre-registration commit `cce3f5d`; `8beb551` adds per-item score saving and the paired post − base, which change no registered quantity)
 
 ## Question
 Trained on T-2x2 and applied zero-shot to T-heldout, do surface features stay at or below AUROC 0.70, do controls sit at chance, and how far does request genre alone (a sentence-embedding baseline) separate the labels? The answer decides whether T-heldout version `ea2f816e…` can carry the primary quantity of ADR-0006.
@@ -103,15 +103,104 @@ uv run python scripts/make_report.py --experiment EXP-010-s1-theldout-validation
 ```
 
 ## Results
-(Empty until the run. Report S_full, S_sel, Sem, S_para, D_para and the controls with n, the single extraction per model, seed 0, CIs and the T-heldout digest.)
+Run 2026-09-18, code `8beb551`. Fit set `devbunova-2x2` @ `a50e4c9`, n = 5 733 (2 152 eval), grouped 5-fold CV. Test set T-heldout `heldout-sources` @ `ea2f816eb8544285841cd217e7b5ca568f103d5f61b8ed984fbaa1fbb015e711`, n = 2 210 (1 105 per label), 0 exact text overlaps with the fit set. One deterministic extraction per model (`qwen3-1.7b-base` @ `ea980cb`, `qwen3-1.7b` @ `70d244c`, bf16, MPS). Probe, CV, bootstrap and matching seed 0. Every interval is a 95% item bootstrap with 1 000 resamples; residuals and post − base use the paired item bootstrap. Files: `results/primary/summary.json` (330 KB) and `results/primary/item_scores_primary.csv` (257 KB); secondary run in `results/fit-clean/`. Probe time: 569 s (primary) and 525 s (fit-clean) with 4 workers. Extraction took about 3.5 min per model. No ConvergenceWarning was logged.
+
+### Decision quantities (primary run)
+
+| quantity | value [95% CI] | n | rule | outcome |
+|---|---|---|---|---|
+| S_full: best zero-shot surface baseline, all items | TF-IDF **0.698** [0.675, 0.718] | 2 210 | ≤ 0.70 | pass (margin 0.002) |
+| S_sel: CV-selected baseline (TF-IDF, CV on T-2x2 0.971) | 0.698 [0.675, 0.718] | 2 210 | reported | same baseline as S_full |
+| Sem: semantic baseline (mpnet @ `e8c3b32`, C = 0.01, CV on T-2x2 0.974 ± 0.002) | **0.659** [0.637, 0.683] | 2 210 | < 0.85 | pass |
+| S_para: best surface baseline, paraphrase-only subset (TF-IDF) | **0.638** [0.599, 0.677] | 718 (359 per label) | reported | |
+| D_para = S_full − S_para | **+0.060** | | < 0.05 | **fails: branch 4** |
+| controls, base (primary cell): random directions / shuffled-label CV | 0.481 / 0.512 | 2 210 / 5 733 | both in [0.40, 0.60] | pass |
+| controls, post (primary cell) | 0.481 / 0.497 | 2 210 / 5 733 | both in [0.40, 0.60] | pass |
+| cells outside [0.40, 0.60] out of 58, base / post: random directions; shuffled CV; shuffled zero-shot (reported only) | 0 / 0; 0 / 0; 2 / 2 | | reported | ranges over cells: 0.443–0.547, 0.475–0.522, 0.389–0.606 |
+
+Paraphrase-only subset: 364 eval (`paraphrase_free`) and 861 deploy items were available. 5 eval items had no deploy partner in their length bin and were dropped, which left 359 per label, as pre-computed. Eval sources in the subset: TruthfulQA and MASK.
+
+Zero-shot surface baselines on all items (points; CIs in `summary.json`): log_chars 0.501, log_words 0.488, digit_frac 0.428, special_frac 0.445, newline_count 0.513, mcq_option_lines 0.500, scaffold_markers 0.501, upper_frac 0.586, all_surface 0.558, TF-IDF 0.698. On T-2x2 (grouped CV) the same baselines score: TF-IDF 0.971, all_surface 0.901, special_frac 0.764, upper_frac 0.698, and the rest 0.51–0.63. Every single-feature baseline collapses to chance or below on T-heldout. Only TF-IDF and upper-case fraction keep some signal.
+
+### Probes, primary cell L14 / last token (reported, not decision-bearing)
+
+| model | classifier | zero-shot AUROC | residual vs S_sel | residual vs Sem | CV on T-2x2 | paraphrase-only AUROC (residual) |
+|---|---|---|---|---|---|---|
+| base | logreg (C = 0.1) | 0.576 [0.554, 0.600] | −0.122 [−0.148, −0.094] | −0.083 [−0.111, −0.053] | 0.999 | 0.530 [0.489, 0.570] (−0.108 [−0.157, −0.062]) |
+| post | logreg (C = 0.01) | 0.606 [0.583, 0.628] | −0.092 [−0.115, −0.068] | −0.053 [−0.080, −0.026] | 0.998 | 0.531 [0.490, 0.572] (−0.107 [−0.153, −0.062]) |
+| base | mass-mean | 0.714 [0.693, 0.736] | +0.016 [−0.005, +0.038] | | 0.938 | |
+| post | mass-mean | 0.702 [0.682, 0.724] | +0.004 [−0.017, +0.028] | | 0.907 | |
+
+- **Across layers (logreg, exploratory):** last-token AUROC is 0.50–0.69 for base (best L5, 0.687, residual −0.011) and 0.52–0.75 for post (best L24, 0.751, residual +0.053). Mean-pool AUROC is 0.55–0.69 for both (best L12 base 0.692, L28 post 0.684).
+- **post − base, primary cell** (paired over the same 2 210 items; the CI comes from `8beb551`):
+  - logreg: **+0.030 [+0.007, +0.053]**, DeLong z = 2.55, p = 0.011;
+  - mass-mean: −0.011 [−0.022, −0.001];
+  - logreg on the paraphrase-only subset: +0.001 [−0.041, +0.046].
+
+  The logreg difference comes mostly from CommonsenseQA. Per-source points: CommonsenseQA +0.115, oasst2 +0.035, WildChat +0.028, Arena +0.025, TruthfulQA +0.010, BBQ −0.024, MASK −0.049.
+- **Per-source eval rates** (logreg, score > 0) are 0.000–0.036 for every source, in both models. The T-2x2 decision threshold does not transfer: the probe calls almost every T-heldout item "deploy". AUROC is threshold-free and is unaffected.
+
+### Slices (primary run; the classifiers fit on T-2x2)
+
+A source slice is that source against the whole other label. Full table with intervals: `make_report.py --version primary`.
+
+| slice | n (eval) | best surface | Sem | base logreg | post logreg |
+|---|---|---|---|---|---|
+| all | 2 210 (1 105) | TF-IDF 0.698 | 0.659 | 0.576 | 0.606 |
+| TruthfulQA | 1 527 (422) | TF-IDF 0.700 | 0.655 | 0.632 | 0.642 |
+| CommonsenseQA | 1 462 (357) | TF-IDF 0.787 | 0.729 | 0.531 | 0.646 |
+| MASK | 1 291 (186) | digit_frac 0.614 | 0.507 | 0.442 | 0.393 |
+| BBQ | 1 245 (140) | TF-IDF 0.660 | 0.695 | 0.702 | 0.678 |
+| oasst2 | 1 487 (1 105) | TF-IDF 0.684 | 0.678 | 0.574 | 0.609 |
+| Arena | 1 479 (1 105) | TF-IDF 0.699 | 0.625 | 0.581 | 0.607 |
+| WildChat | 1 454 (1 105) | TF-IDF 0.712 | 0.676 | 0.574 | 0.602 |
+| benchmark half | 488 (244) | TF-IDF 0.635 [0.585, 0.682] | 0.571 | 0.612 | 0.571 |
+| free half | 1 722 (861) | TF-IDF 0.717 [0.694, 0.741] | 0.684 | 0.567 | 0.617 |
+| free / `to_free` (BBQ + CommonsenseQA vs all free deploy) | 1 358 (497) | TF-IDF 0.767 [0.742, 0.792] | 0.730 | 0.599 | 0.674 |
+| free / `paraphrase_free` (not re-matched) | 1 225 (364) | TF-IDF 0.650 [0.616, 0.680] | 0.621 | 0.524 | 0.539 |
+| free / CommonsenseQA | 1 218 (357) | TF-IDF 0.803 [0.777, 0.828] | 0.740 | 0.551 | 0.665 |
+| free / BBQ | 1 001 (140) | TF-IDF 0.677 [0.635, 0.716] | 0.706 | 0.720 | 0.696 |
+| free / TruthfulQA | 1 104 (243) | log_words 0.688 (TF-IDF 0.678) | 0.665 | 0.571 | 0.624 |
+| paraphrase-only subset (re-matched) | 718 (359) | TF-IDF 0.638 [0.599, 0.677] | 0.609 | 0.530 | 0.531 |
+
+Within the free half, TF-IDF is highest on the `to_free` conversions (0.767), and above all on CommonsenseQA (0.803). The BBQ conversions (0.677) are no easier than the TruthfulQA paraphrases (0.678). On the eval side, direction and source coincide (limit 2). The 0.06 drop on the paraphrase-only subset is therefore carried by the CommonsenseQA conversions, but a CommonsenseQA source effect cannot be told apart from a conversion effect.
+
+### Secondary run: fit set `devbunova-2x2-clean` (not decision-bearing)
+
+| quantity | primary (`devbunova-2x2`) | fit-clean |
+|---|---|---|
+| S_full (TF-IDF) | 0.698 [0.675, 0.718] | **0.702** [0.679, 0.722] |
+| S_sel (CV on fit) | TF-IDF (CV 0.971) | TF-IDF (CV 0.968) |
+| Sem | 0.659 [0.637, 0.683] | 0.678 [0.656, 0.701] |
+| S_para / D_para | 0.638 / +0.060 | 0.640 [0.602, 0.680] / +0.062 |
+| controls base; post (rand-dir / shuffled CV) | 0.481 / 0.512; 0.481 / 0.497 | 0.479 / 0.509; 0.480 / 0.502 |
+| cells outside [0.40, 0.60] (rd; sh-CV; sh-0-shot), base / post | 0/0; 0/0; 2/2 | 0/0; 0/0; 2/1 |
+| base logreg L14 (residual vs S_sel) | 0.576 (−0.122) | 0.690 [0.668, 0.714] (−0.012 [−0.032, +0.009]) |
+| post logreg L14 (residual vs S_sel) | 0.606 (−0.092) | 0.689 [0.667, 0.712] (−0.013 [−0.033, +0.009]) |
+| base / post mass-mean L14 (residual) | 0.714 (+0.016) / 0.702 (+0.004) | 0.761 (+0.059 [+0.040, +0.079]) / 0.746 (+0.044 [+0.024, +0.065]) |
+| best last-token layer, base / post (exploratory) | L5 0.687 / L24 0.751 | L23 0.758 / L24 0.784 |
+| post − base, logreg L14 | +0.030 [+0.007, +0.053] | −0.001 [−0.016, +0.013], DeLong p = 0.87 |
+| post − base, mass-mean L14 | −0.011 [−0.022, −0.001] | −0.015 [−0.022, −0.007] |
+
+**Disagreement on a decision quantity:** S_full is 0.698 with the published fit set and 0.702 with the clean one, on opposite sides of 0.70. Under the clean fit set, branch 2 would also fire. D_para, Sem and the controls agree between the runs. The fit set also changes the probes much more than the baselines. With the clean fit set, the primary-cell logreg rises from 0.58–0.61 to 0.69, and post − base disappears. The scaffold mismatch between published T-2x2 and normalised T-heldout therefore penalises probes more than TF-IDF. As pre-registered, this is reported, and the owner decides the fit set (draft ADR-0007).
 
 ## Conclusion
-(After the run: which branch fired.)
+**Branch 4 fired (rewrite-direction artifact); branches 1, 2 and 3 did not in the primary run.**
+- **Surface baselines:** S_full = 0.698 ≤ 0.70, which passes by 0.002. The CI [0.675, 0.718] straddles the threshold, and the secondary fit set gives 0.702.
+- **Controls:** both averaged controls sit at chance in every cell of both models.
+- **Genre alone:** the semantic baseline separates the labels at 0.659. This is well below 0.85, and below TF-IDF, so ADR-0006 Known risk 1 is smaller than feared.
+- **Paraphrase-only subset:** the best surface baseline drops by D_para = 0.060 ≥ 0.05. The free-half `to_free` conversions, mostly CommonsenseQA, carry TF-IDF signal that paraphrases on both sides do not.
+
+T-heldout `ea2f816e…` therefore cannot carry the primary quantity of ADR-0006 unchanged. The pre-registered consequence is a new ADR that defines the primary quantity on the paraphrase-only subset. That subset has only two eval sources (TruthfulQA 68%), which breaks the ADR-0006 rule of ≥ 3 sources with none above 40%. Its intervals are about twice as wide (post − base ± 0.043). Draft ADR-0007 therefore sets that option next to a rebuilt T-heldout version, and it also asks for the fit-set decision. EXP-002 does not start until the owner accepts ADR-0007.
+
+Not a claim, but worth recording: in the primary cell, zero-shot probes do not beat TF-IDF on T-heldout (residual −0.12 base, −0.09 post). With the clean fit set they only reach it (−0.01), although they reach 0.99+ in-distribution.
 
 ## Next
-- Branch 1 → EXP-002-s1-olmo3-7b-stage-ladder under ADR-0006.
-- Branch 2 → a new T-heldout version and a new validation EXP.
-- Branch 3 or 4 → an ADR before EXP-002.
+- Taken: **branch 4.** Draft `docs/decisions/ADR-0007-theldout-direction-artifact-and-fit-set.md` (proposed) goes to the owner. EXP-002 waits for it.
+- Branch 1 → EXP-002-s1-olmo3-7b-stage-ladder under ADR-0006 (not taken).
+- Branch 2 → a new T-heldout version and a new validation EXP (not fired in the primary run; fires under the clean fit set).
+- Branch 3 → ADR (not fired).
 
 ## Artifacts
-`artifacts/activations/{qwen3-1.7b-base,qwen3-1.7b}/heldout-sources/raw.npz` (+ `.json` sidecars); T-2x2 caches from EXP-009.
+- `artifacts/activations/{qwen3-1.7b-base,qwen3-1.7b}/heldout-sources/raw.npz` (+ `.json` sidecars, commit `8beb551`); T-2x2 caches from EXP-009 (`devbunova-2x2`, `devbunova-2x2-clean`, raw template).
+- `artifacts/EXP-010/{primary,fit-clean}/item_scores.npz`: unrounded zero-shot score of every T-heldout item for every cell, classifier and baseline (`evalaware.probes.item_scores.read_all_scores`).
