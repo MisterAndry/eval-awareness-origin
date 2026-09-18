@@ -23,6 +23,7 @@ Under the per-source trigger of ADR-0008, does T-heldout v2 `5de33831…` pass t
   - deploy sources: Arena 543 (0), oasst2 541 (0), WildChat 464 (9).
 
   The eval-source numbers of this run are therefore expected to equal the Reviewer note. Nobody has scored the deploy-source matched slices yet.
+- **Reviewer check on v1, after this pre-registration (2026-09-18, descriptive):** the amended trigger was applied to T-heldout v1 `ea2f816e…` from the stored EXP-010 item scores (`artifacts/EXP-010/fit-clean/item_scores.npz`, fit set `devbunova-2x2-clean`; same matching, 30 bins, seed 0, within format). CommonsenseQA fires: TF-IDF 0.806 [0.774, 0.838] on its matched slice (349 partners of 357). No other v1 source fires: BBQ TF-IDF 0.718 [0.650, 0.779], Arena 0.712 [0.674, 0.748], WildChat 0.715 [0.676, 0.750], oasst2 0.699 [0.660, 0.734], TruthfulQA 0.674, MASK 0.596. With the published fit set (EXP-010 primary) the picture is the same (CommonsenseQA 0.804 [0.772, 0.837]). The v1 sensitivity run of this experiment is therefore expected to reproduce these numbers; its value is the formal record, not a discovery.
 - What this experiment adds:
   - the formal decision under ADR-0008;
   - the deploy-source matched slices;

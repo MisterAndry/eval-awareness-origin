@@ -21,7 +21,7 @@ _Last updated: 2026-09-18 (plan session after the owner chose (c): ADR-0008 prop
 
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
-1. **Accept or reject ADR-0008** (`docs/TODO-for-human.md`; owner chose (c) for EXP-011 branch 4, the ADR is the draft of that choice).
+1. **Accept or reject ADR-0008** (`docs/TODO-for-human.md`; owner chose (c) for EXP-011 branch 4, the ADR is the draft of that choice). Review recommends accept: on v1 the amended trigger still catches CommonsenseQA (0.806 [0.774, 0.838]) and nothing else (EXP-012 README, "What is already known").
 2. DGX Spark answer.
 
 ## Next step (Stage 1, in this order; one task per session)
