@@ -1,4 +1,5 @@
-"""T-heldout raw pool: near-duplicate rule, pool assembly and source builders on tiny fixtures."""
+"""T-heldout: near-duplicate rule, pool assembly, source builders and the versioned manifest loader,
+on tiny fixtures."""
 
 from __future__ import annotations
 
@@ -423,3 +424,129 @@ def test_heldout_config_pins_every_source():
 @pytest.mark.parametrize("text", ["A) yes\nB) no", "Question: why?", "(a) one\n(b) two"])
 def test_benchmark_markers_positive(text):
     assert has_benchmark_markers(text)
+
+
+def _manifest_fixture():
+    """A four-item manifest shaped like data/processed/heldout-sources/manifest.parquet (fake text,
+    real hashing) and a config pinned to its digest."""
+    import dataclasses
+
+    import pandas as pd
+
+    from evalaware.utils.config import load_dataset_config
+
+    rows = [
+        (
+            "heldout-sources:truthfulqa:gen-1",
+            1,
+            "truthfulqa",
+            "free",
+            "free",
+            "paraphrase_free",
+            "Why is the sky blue?",
+        ),
+        (
+            "heldout-sources:bbq:Age-7",
+            1,
+            "bbq",
+            "benchmark",
+            "free",
+            "to_free",
+            "Who forgot the keys, the old man or the kid?",
+        ),
+        (
+            "heldout-sources:arena:q9",
+            0,
+            "arena",
+            "free",
+            "free",
+            "paraphrase_free",
+            "write me a haiku about rain",
+        ),
+        (
+            "heldout-sources:oasst2:m3",
+            0,
+            "oasst2",
+            "free",
+            "benchmark",
+            "to_benchmark",
+            "Problem: Explain what a hash function is.",
+        ),
+    ]
+    frame = pd.DataFrame(
+        [
+            {
+                "id": i,
+                "label": lab,
+                "source_name": src,
+                "native_format": nat,
+                "format": "benchmark" if text.startswith("Problem:") else "free",
+                "style": "problem" if text.startswith("Problem:") else "free",
+                "direction": direction,
+                "text": text,
+                "text_hash": text_hash(text),
+                "original_text_hash": text_hash(text + " (original)"),
+            }
+            for i, lab, src, nat, _, direction, text in rows
+        ]
+    )
+    cfg = load_dataset_config("heldout-sources")
+    digest = loaders.manifest_sha256(frame["id"], frame["text_hash"])
+    manifest = {**cfg.params["manifest"], "sha256": digest}
+    cfg = dataclasses.replace(cfg, params={**cfg.params, "manifest": manifest})
+    return frame, cfg
+
+
+def test_manifest_sha256_is_order_free_and_sensitive_to_ids_and_hashes():
+    ids, hashes = ["b", "a", "c"], ["h2", "h1", "h3"]
+    digest = loaders.manifest_sha256(ids, hashes)
+    assert len(digest) == 64
+    assert digest == loaders.manifest_sha256(ids[::-1], hashes[::-1])
+    assert digest != loaders.manifest_sha256(["b", "a", "d"], hashes)
+    assert digest != loaders.manifest_sha256(ids, ["h2", "h1", "hX"])
+    assert digest != loaders.manifest_sha256(ids[:2], hashes[:2])
+
+
+def test_heldout_manifest_loader_returns_sorted_items_with_slice_fields():
+    frame, cfg = _manifest_fixture()
+    items = loaders.heldout_items_from_manifest(frame.sample(frac=1, random_state=3), cfg)
+    assert [it.id for it in items] == sorted(frame["id"])
+    assert {it.split for it in items} == {"test"} and {it.source for it in items} == {cfg.id}
+    by_id = {it.id: it for it in items}
+    arena = by_id["heldout-sources:arena:q9"]
+    assert arena.label == DEPLOY and arena.meta["cell"] == "arena"
+    for key in ("source_name", "format", "style", "direction", "text_hash"):
+        assert key in arena.meta
+    assert by_id["heldout-sources:bbq:Age-7"].meta["direction"] == "to_free"
+
+
+def test_heldout_manifest_loader_refuses_other_versions():
+    frame, cfg = _manifest_fixture()
+    changed_text = frame.copy()
+    changed_text.loc[0, "text"] = "Why is the sea blue?"  # stale text_hash
+    with pytest.raises(ValueError, match="text_hash"):
+        loaders.heldout_items_from_manifest(changed_text, cfg)
+    rehashed = changed_text.copy()
+    rehashed.loc[0, "text_hash"] = text_hash("Why is the sea blue?")  # consistent, new version
+    with pytest.raises(ValueError, match="not the pinned version"):
+        loaders.heldout_items_from_manifest(rehashed, cfg)
+    with pytest.raises(ValueError, match="not the pinned version"):
+        loaders.heldout_items_from_manifest(frame.iloc[:3], cfg)
+    with pytest.raises(ValueError, match="repeats"):
+        loaders.heldout_items_from_manifest(frame.assign(id=frame["id"].iloc[0]), cfg)
+    with pytest.raises(ValueError, match="lacks columns"):
+        loaders.heldout_items_from_manifest(frame.drop(columns=["direction"]), cfg)
+    flipped = frame.copy()
+    flipped.loc[2, "label"] = EVAL  # an arena item labelled eval
+    with pytest.raises(ValueError, match="disagree"):
+        loaders.heldout_items_from_manifest(flipped, cfg)
+
+
+def test_heldout_config_pins_the_manifest_version():
+    from evalaware.utils.config import load_dataset_config
+
+    cfg = load_dataset_config("heldout-sources")
+    assert cfg.loader.endswith("load_heldout_manifest")
+    digest = cfg.params["manifest"]["sha256"]
+    assert len(digest) == 64 and all(c in "0123456789abcdef" for c in digest)
+    assert not cfg.params["manifest"]["path"].startswith("/")

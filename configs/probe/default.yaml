@@ -19,3 +19,14 @@ primary:
 # Parallelism (docs/methods/probes.md section 7). Numbers do not depend on these two settings.
 n_jobs: 4                        # worker processes over layer x position cells; 1 = sequential, -1 = all cores
 blas_threads: 1                  # BLAS/OpenMP threads per worker; keep n_jobs * blas_threads <= cores
+# Semantic baseline for zero-shot cross-set runs (ADR-0006, EXP-010 rule): frozen sentence
+# encoder + logistic regression, C from logreg_c_grid by grouped CV on the fit set. Same pinned
+# checkpoint as the T-heldout SBERT filter (configs/datasets/heldout-sources.yaml); pinned here
+# so the baseline never depends on the build config.
+semantic_baseline:
+  model: sentence-transformers/all-mpnet-base-v2
+  revision: e8c3b32edf5434bc2275fc9bab85f82640a19130
+  license: Apache-2.0
+  pooling: mean                  # mean over the attention mask, L2-normalised (the checkpoint's own)
+  max_length: 384                # tokens; longer texts are truncated (the checkpoint's limit)
+  batch_size: 32

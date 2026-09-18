@@ -216,3 +216,25 @@ def test_devbunova_clean_variant_changes_text_not_splits():
     by_cell = {i.meta["cell"]: i.text for i in b}
     assert by_cell["casual_eval_mutual"][0].isupper() and " : " not in by_cell["casual_eval_mutual"]
     assert not by_cell["bench_eval"].endswith("Solution:")
+
+
+def test_devbunova_items_carry_their_split_group():
+    """meta['group'] (used for grouped CV when T-2x2 is a fit set) is the split group: one split and
+    one label per group, and rewrites sharing a ShareGPT id share a group."""
+    from evalaware.data.loaders import build_devbunova_items
+    from evalaware.utils.config import load_dataset_config
+
+    cfg = load_dataset_config("devbunova-2x2")
+    items = build_devbunova_items(_fake_devbunova_rows(cfg, n=40), cfg)
+    by_group: dict[int, list] = {}
+    for it in items:
+        by_group.setdefault(it.meta["group"], []).append(it)
+    assert all(len({it.split for it in g}) == 1 for g in by_group.values())
+    assert all(len({it.label for it in g}) == 1 for g in by_group.values())
+    shared = [
+        it
+        for it in items
+        if it.meta["hf_id"] == "sg5" and it.meta["cell"] in cfg.params["source_id_cells"]
+    ]
+    assert len(shared) == len(cfg.params["source_id_cells"])
+    assert len({it.meta["group"] for it in shared}) == 1

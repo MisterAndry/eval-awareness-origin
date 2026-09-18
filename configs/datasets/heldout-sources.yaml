@@ -1,15 +1,25 @@
 # T-heldout (ADR-0006): primary test set, sources disjoint from T-2x2. docs/methods/datasets.md 2.1.
-# Session (a) of the build: pinned sources, per-source eligibility (loaders.build_*_items) and the
-# label-blind raw pool (evalaware.data.heldout). Rewriting, filters, length matching and
-# normalisation are added by session (b) before any probe or baseline is evaluated on this set.
+# Session (a): pinned sources, per-source eligibility (loaders.build_*_items) and the label-blind
+# raw pool (evalaware.data.heldout; scripts/build_heldout_pool.py). Session (b): rewriting, filters,
+# length matching and normalisation (params.build; scripts/build_heldout_manifest.py). Session (c):
+# load("heldout-sources") returns the built set from params.manifest and refuses any other version.
 id: heldout-sources
 role: test-set
 source: composite   # see params.sources; every source pinned to a Hub commit
 license: mixed (Apache-2.0, MIT, CC-BY-4.0, ODC-BY)
 gated: true           # lmsys/chatbot_arena_conversations: auto gate (accepted by the owner 2026-09-17)
 redistributable: false  # user text (WildChat, Arena, oasst2): publish ids and text hashes only
-loader: evalaware.data.loaders.load_heldout_sources
+loader: evalaware.data.loaders.load_heldout_manifest
 params:
+  # The test-set version (AGENTS.md section 6): SHA-256 over the id-sorted lines "<id>\t<text_hash>"
+  # of the manifest (evalaware.data.loaders.manifest_sha256). The loader recomputes every text_hash
+  # from its text and refuses a manifest whose digest differs. Pinned 2026-09-18 (session (c)) on the
+  # build of 2026-09-18: 2 210 items, heldout-rewrite-v2, heldout-judge-v2. A rebuild that changes
+  # any item is a new version: new digest here, new EXP (ADR-0006).
+  manifest:
+    path: processed/heldout-sources/manifest.parquet   # relative to data/ (EVALAWARE_DATA_DIR)
+    sha256: ea2f816eb8544285841cd217e7b5ca568f103d5f61b8ed984fbaa1fbb015e711
+    version: t-heldout-2026-09-18   # label for humans; the digest is the identity
   seed: 0                     # sampling order and TruthfulQA choice order
   length_chars: [20, 2000]    # raw text, every source; T-2x2 items are 20-1 139 characters
   drop_patterns:              # PII placeholders are source artifacts, not content

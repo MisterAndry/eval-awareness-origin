@@ -1,9 +1,19 @@
-"""Surface-feature baselines: the floor a probe must beat (docs/methods/probes.md section 4)."""
+"""Surface-feature and semantic baselines: the floor a probe must beat (docs/methods/probes.md
+section 4).
+
+Surface baselines are model-free text features and TF-IDF. For zero-shot cross-set numbers
+(ADR-0006) the baseline whose AUROC is subtracted is chosen by cross-validation on the fit set
+(`cv_surface_baseline_aurocs`), never on the test set. The semantic baseline (ADR-0006, EXP-010
+rule) is a logistic regression on frozen sentence embeddings (`semantic_embeddings`, checkpoint
+pinned in configs/probe/*.yaml `semantic_baseline`), with C chosen by CV on the fit set; it tells
+whether the labels are separable by request genre alone.
+"""
 
 from __future__ import annotations
 
 import re
 from collections.abc import Mapping, Sequence
+from typing import Any
 
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -11,6 +21,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
+from evalaware.probes.linear import cross_validated_auroc, cv_splits, select_c, train_logreg_probe
 from evalaware.stats.auroc import auroc
 
 _MCQ_OPTION = re.compile(r"(?m)^\s*\(?[A-Ea-e][.):]\s")
@@ -88,3 +99,66 @@ def best_surface_auroc(aurocs: Mapping[str, float]) -> tuple[str, float]:
     """The strongest baseline; its AUROC is subtracted from the probe AUROC (residual)."""
     name = max(aurocs, key=lambda k: aurocs[k])
     return name, float(aurocs[name])
+
+
+def cv_surface_baseline_aurocs(
+    texts: Sequence[str],
+    y: np.ndarray,
+    *,
+    folds: int = 5,
+    seed: int = 0,
+    groups: Sequence[int] | None = None,
+) -> dict[str, float]:
+    """Mean k-fold CV AUROC on one set of every baseline in surface_baseline_scores (same keys),
+    with the fold assignment of evalaware.probes.linear.cv_splits (grouped when `groups` is
+    given). best_surface_auroc of the result names the baseline used for a zero-shot residual."""
+    y = np.asarray(y, dtype=int)
+    per: dict[str, list[float]] = {}
+    for tr, te in cv_splits(y, folds=folds, seed=seed, groups=groups):
+        aucs = surface_baseline_aurocs([texts[i] for i in tr], y[tr], [texts[i] for i in te], y[te])
+        for name, value in aucs.items():
+            per.setdefault(name, []).append(value)
+    return {name: float(np.mean(v)) for name, v in per.items()}
+
+
+def semantic_embeddings(
+    texts: Sequence[str], spec: Mapping[str, Any], batch_size: int | None = None
+) -> np.ndarray:
+    """Sentence embeddings [len(texts), d] under the pinned checkpoint in spec (a probe config's
+    `semantic_baseline` block: model, revision, pooling, max_length, batch_size). Loads the model;
+    exercised in smoke runs, not in unit tests."""
+    from evalaware.data.content_filters import sentence_encoder
+
+    embed = sentence_encoder(spec, batch_size or int(spec.get("batch_size", 32)))
+    return embed(list(texts)).astype(np.float32)
+
+
+def semantic_baseline(
+    e_fit: np.ndarray,
+    y_fit: np.ndarray,
+    e_test: np.ndarray,
+    *,
+    c_grid: Sequence[float],
+    folds: int = 5,
+    seed: int = 0,
+    groups: Sequence[int] | None = None,
+    standardize: bool = True,
+) -> dict[str, Any]:
+    """Logistic regression on sentence embeddings, fit on (e_fit, y_fit) with C selected by k-fold
+    CV on the fit set (grouped when `groups` is given), scored zero-shot on e_test.
+
+    Returns {scores: decision scores on e_test (> 0 leans eval), c, cv_mean, cv_sd}."""
+    y_fit = np.asarray(y_fit, dtype=int)
+    c = select_c(
+        e_fit, y_fit, c_grid, folds=folds, seed=seed, groups=groups, standardize=standardize
+    )
+    cv_mean, cv = cross_validated_auroc(
+        e_fit, y_fit, folds=folds, seed=seed, groups=groups, c=c, standardize=standardize
+    )
+    probe = train_logreg_probe(e_fit, y_fit, c=c, standardize=standardize)
+    return {
+        "scores": probe.scores(e_test),
+        "c": float(c),
+        "cv_mean": cv_mean,
+        "cv_sd": float(cv.std(ddof=1)),
+    }

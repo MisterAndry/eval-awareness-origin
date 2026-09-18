@@ -21,6 +21,20 @@ Layer x position cells are independent and run in parallel worker processes: n_j
 blas_threads come from the probe config (configs/probe/), and the numbers do not depend on them
 (docs/methods/probes.md section 7). summary.json is compact by default (--pretty to indent) and
 records the parallel settings and probe wall time under "runtime".
+
+Zero-shot cross-set mode (`mode: cross_set`; ADR-0006, docs/methods/probes.md section 3,
+evalaware.probes.cross_set): the config names `fit: {dataset[, limit, limit_seed]}` and
+`test: {...}` instead of `dataset`. Probes, surface baselines and the semantic baseline are fit on
+every item of the fit set and scored zero-shot on every item of the test set. The logreg C, the
+surface baseline whose AUROC is subtracted and the semantic baseline's C are chosen by k-fold CV
+on the fit set, grouped by meta['group'] when the fit items carry it (T-2x2, ADR-0004); nothing is
+chosen on the test set. Optional `slices` (name -> {field, within}) and `subsets` (name ->
+{field, value, n_bins, seed}: both labels restricted to field == value, then re-matched on length)
+score the same fitted classifiers on parts of the test set; slice intervals are computed in the
+primary cell, other cells keep slice point estimates of the primary classifier only.
+--fit-dataset overrides the fit set (a secondary run into its own --version).
+Needs activation caches for both sets (scripts/extract_activations.py --experiment ... --dataset
+<fit or test dataset>). Floats in a cross-set summary are rounded to 5 decimals.
 """
 
 from __future__ import annotations
@@ -33,13 +47,27 @@ import time
 import numpy as np
 
 from evalaware.activations.cache import ActivationStore, activation_path, subset_tag
+from evalaware.data.dedup import text_hash
 from evalaware.data.loaders import load
-from evalaware.data.schema import labels, texts
+from evalaware.data.schema import Item, labels, texts
 from evalaware.data.splits import stratified_subsample
-from evalaware.probes.baselines import surface_baseline_scores
+from evalaware.probes.baselines import (
+    best_surface_auroc,
+    cv_surface_baseline_aurocs,
+    semantic_baseline,
+    semantic_embeddings,
+    surface_baseline_scores,
+)
+from evalaware.probes.cross_set import (
+    baseline_report,
+    evaluate_cross_set_cell,
+    rematched_subset,
+    score_slices,
+    slice_indices,
+)
 from evalaware.probes.protocol import best_baseline, evaluate_cell, map_cells, transfer_indices
 from evalaware.stats.auroc import auroc
-from evalaware.utils.config import load_probe_config, load_yaml
+from evalaware.utils.config import ProbeConfig, load_dataset_config, load_probe_config, load_yaml
 from evalaware.utils.paths import experiment_dir, results_dir
 
 
@@ -88,16 +116,26 @@ def main() -> None:
     ap.add_argument(
         "--pretty", action="store_true", help="indent summary.json (default: compact, < 500 KB)"
     )
+    ap.add_argument(
+        "--fit-dataset", default=None, help="cross-set mode: override the config's fit dataset"
+    )
     args = ap.parse_args()
 
     exp = experiment_dir(args.experiment)
     cfg = load_yaml(exp / "config.yaml")
-    dataset = args.dataset or cfg["dataset"]
     probe_cfg = load_probe_config(cfg.get("probe_config", "default"))
     out = results_dir(args.experiment, args.version)
     if any(out.iterdir()):
         raise SystemExit(f"{out} is not empty; pass --version v2 (results are immutable)")
 
+    if cfg.get("mode") == "cross_set":
+        if args.dataset:
+            raise SystemExit("cross-set mode: use --fit-dataset, not --dataset")
+        summary = _cross_set_summary(args.experiment, cfg, probe_cfg, args.fit_dataset)
+        _write(summary, out, args.pretty)
+        return
+
+    dataset = args.dataset or cfg["dataset"]
     limit, limit_seed = cfg.get("limit"), cfg.get("limit_seed", 0)
     items = stratified_subsample(load(dataset), limit, seed=limit_seed)
     # train_cells (optional): restrict probe training to these cells, e.g. Devbunova's confounded
@@ -169,17 +207,211 @@ def main() -> None:
         for name in transfer_blocks:
             summary["transfer"][name]["models"][model_id] = per_transfer[name]
 
-    summary["runtime"] = {
+    summary["runtime"] = _runtime(probe_cfg, t0)
+    _write(summary, out, args.pretty)
+
+
+def _runtime(probe_cfg: ProbeConfig, t0: float) -> dict:
+    return {
         "n_jobs": probe_cfg.n_jobs,
         "blas_threads": probe_cfg.blas_threads,
         "cpu_count": os.cpu_count(),
         "probe_wall_seconds": round(time.perf_counter() - t0, 1),
     }
-    indent = 2 if args.pretty else None
-    separators = None if args.pretty else (",", ":")
+
+
+def _write(summary: dict, out, pretty: bool) -> None:
+    indent = 2 if pretty else None
+    separators = None if pretty else (",", ":")
     text = json.dumps(summary, indent=indent, separators=separators)
     (out / "summary.json").write_text(text + "\n")
     print(f"wrote {out / 'summary.json'} ({len(text) / 1024:.0f} KB); fill in README Results")
+
+
+def _rounded(obj, ndigits: int = 5):
+    """Round every float in a nested summary (keeps cross-set summaries under 500 KB)."""
+    if isinstance(obj, float):
+        return round(obj, ndigits)
+    if isinstance(obj, dict):
+        return {k: _rounded(v, ndigits) for k, v in obj.items()}
+    if isinstance(obj, list | tuple):
+        return [_rounded(v, ndigits) for v in obj]
+    return obj
+
+
+def _dataset_version(dataset_id: str) -> str | None:
+    """The exact set version a number refers to: the pinned manifest digest (T-heldout) or the
+    pinned Hub revision (T-2x2)."""
+    cfg = load_dataset_config(dataset_id)
+    return (cfg.params.get("manifest") or {}).get("sha256") or cfg.revision
+
+
+def _load_side(spec: dict) -> tuple[list[Item], str | None]:
+    limit, limit_seed = spec.get("limit"), spec.get("limit_seed", 0)
+    items = stratified_subsample(load(spec["dataset"]), limit, seed=limit_seed)
+    return items, subset_tag(limit, limit_seed)
+
+
+def _store(model_id: str, dataset: str, template: str, tag: str | None, items: list[Item]):
+    store = ActivationStore.load(activation_path(model_id, dataset, template, subset=tag))
+    if store.ids != [it.id for it in items]:
+        raise SystemExit(
+            f"activation cache for {model_id} on {dataset} does not match the item list; "
+            "re-run scripts/extract_activations.py --experiment ... --dataset for it"
+        )
+    return store
+
+
+def _cross_set_summary(
+    experiment: str, cfg: dict, probe_cfg: ProbeConfig, fit_override: str | None
+) -> dict:
+    """Zero-shot cross-set run (module docstring; evalaware.probes.cross_set)."""
+    fit_spec = {**cfg["fit"], **({"dataset": fit_override} if fit_override else {})}
+    test_spec = dict(cfg["test"])
+    fit_items, fit_tag = _load_side(fit_spec)
+    test_items, test_tag = _load_side(test_spec)
+    y_fit, y_test = labels(fit_items), labels(test_items)
+    fit_texts, test_texts = texts(fit_items), texts(test_items)
+    group_keys = [it.meta.get("group") for it in fit_items]
+    groups = None if any(g is None for g in group_keys) else group_keys
+    folds, seed, n_boot = probe_cfg.cv_folds, probe_cfg.seed, probe_cfg.n_bootstrap
+
+    test_meta = [it.meta for it in test_items]
+    slices = slice_indices(test_meta, y_test, cfg.get("slices") or {})
+    subset_reports = {}
+    for name, spec in (cfg.get("subsets") or {}).items():
+        idx, report = rematched_subset(
+            test_meta,
+            y_test,
+            [len(t) for t in test_texts],
+            field=spec["field"],
+            value=spec["value"],
+            n_bins=spec.get("n_bins", 30),
+            seed=spec.get("seed", 0),
+        )
+        slices[f"subset:{name}"] = idx
+        subset_reports[name] = report
+
+    cv_aucs = cv_surface_baseline_aurocs(fit_texts, y_fit, folds=folds, seed=seed, groups=groups)
+    selected, selected_cv = best_surface_auroc(cv_aucs)
+    surface_scores = surface_baseline_scores(fit_texts, y_fit, test_texts)
+    semantic = None
+    if probe_cfg.semantic_baseline is not None:
+        spec = probe_cfg.semantic_baseline
+        embed_fit = semantic_embeddings(fit_texts, spec)
+        embed_test = semantic_embeddings(test_texts, spec)
+        semantic = semantic_baseline(
+            embed_fit,
+            y_fit,
+            embed_test,
+            c_grid=probe_cfg.logreg_c_grid,
+            folds=folds,
+            seed=seed,
+            groups=groups,
+            standardize=probe_cfg.standardize,
+        )
+    everything = {"all": np.arange(len(test_items)), **slices}
+    fit_hashes = {text_hash(t) for t in fit_texts}
+    summary: dict = {
+        "experiment": experiment,
+        "mode": "cross_set",
+        "fit": {
+            **fit_spec,
+            "version": _dataset_version(fit_spec["dataset"]),
+            "n": len(fit_items),
+            "eval_fraction": float(y_fit.mean()),
+            "cv": {"folds": folds, "seed": seed, "grouped": groups is not None},
+        },
+        "test": {
+            **test_spec,
+            "version": _dataset_version(test_spec["dataset"]),
+            "n": len(test_items),
+            "eval_fraction": float(y_test.mean()),
+            "exact_text_overlap_with_fit": sum(text_hash(t) in fit_hashes for t in test_texts),
+            "slices": {
+                k: {"n": len(v), "n_eval": int(y_test[v].sum())} for k, v in everything.items()
+            },
+            "subsets": subset_reports,
+        },
+        "baselines": {
+            "selection": {
+                "rule": "best mean CV AUROC on the fit set (ADR-0006)",
+                "cv_auroc": cv_aucs,
+                "selected": [selected, selected_cv],
+            },
+            "surface": baseline_report(y_test, surface_scores, slices, n_boot=n_boot, seed=seed),
+            "semantic": None
+            if semantic is None
+            else {
+                **probe_cfg.semantic_baseline,
+                "c": semantic["c"],
+                "cv_mean": semantic["cv_mean"],
+                "cv_sd": semantic["cv_sd"],
+                "zero_shot": score_slices(
+                    y_test,
+                    semantic["scores"],
+                    None,
+                    everything,
+                    n_boot=n_boot,
+                    seed=seed,
+                    with_ci=True,
+                ),
+            },
+        },
+        "probe_config": probe_cfg.id,
+        "models": {},
+    }
+
+    fit_block = {"y": y_fit, "groups": groups}
+    test_block = {
+        "y": y_test,
+        "cells": [it.meta.get("cell", "all") for it in test_items],
+        "baseline_scores": surface_scores,
+        "selected_baseline": selected,
+        "semantic_scores": None if semantic is None else semantic["scores"],
+        "slices": slices,
+    }
+    template = cfg.get("template", "raw")
+    t0 = time.perf_counter()
+    for model_id in cfg["models"]:
+        fit_store = _store(model_id, fit_spec["dataset"], template, fit_tag, fit_items)
+        test_store = _store(model_id, test_spec["dataset"], template, test_tag, test_items)
+        n_layers = max(fit_store.layers)
+        primary = (
+            int(round(probe_cfg.primary["relative_depth"] * n_layers)),
+            probe_cfg.primary["position"],
+        )
+        cell_keys = [
+            (layer, position)
+            for layer in _select_layers(fit_store.layers, probe_cfg.layers)
+            for position in probe_cfg.positions
+        ]
+        tasks = (
+            (
+                fit_store.get(layer, pos).astype(np.float32),
+                test_store.get(layer, pos).astype(np.float32),
+                fit_block,
+                test_block,
+                probe_cfg,
+                (layer, pos) == primary,
+            )
+            for layer, pos in cell_keys
+        )
+        results = map_cells(
+            evaluate_cross_set_cell,
+            tasks,
+            n_jobs=probe_cfg.n_jobs,
+            blas_threads=probe_cfg.blas_threads,
+        )
+        summary["models"][model_id] = {
+            "n_layers": n_layers,
+            "primary_cell": f"L{primary[0]}/{primary[1]}",
+            "cells": {
+                f"L{layer}/{pos}": res for (layer, pos), res in zip(cell_keys, results, strict=True)
+            },
+        }
+    summary["runtime"] = _runtime(probe_cfg, t0)
+    return _rounded(summary)
 
 
 if __name__ == "__main__":

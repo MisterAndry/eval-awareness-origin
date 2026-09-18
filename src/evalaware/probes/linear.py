@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import StratifiedKFold
+from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold
 from sklearn.preprocessing import StandardScaler
 
 from evalaware.stats.auroc import auroc
@@ -82,14 +82,37 @@ def train_probe(x: np.ndarray, y: np.ndarray, kind: str = "logreg", **kwargs) ->
     raise ValueError(f"unknown probe kind {kind!r}; allowed {KINDS}")
 
 
-def cross_validated_auroc(
-    x: np.ndarray, y: np.ndarray, *, kind: str = "logreg", folds: int = 5, seed: int = 0, **kwargs
-) -> tuple[float, np.ndarray]:
-    """Stratified k-fold in-distribution AUROC. Returns (mean, per-fold array)."""
+def cv_splits(
+    y: np.ndarray, *, folds: int = 5, seed: int = 0, groups: Sequence[int] | None = None
+) -> list[tuple[np.ndarray, np.ndarray]]:
+    """(train, test) index pairs of a shuffled, label-stratified k-fold. With `groups` (one key per
+    item), StratifiedGroupKFold keeps every group in one fold, so rewrites of one prompt never sit
+    on both sides of a fold (ADR-0004); without it the split is the plain StratifiedKFold used by
+    the in-distribution protocol, unchanged."""
     y = np.asarray(y, dtype=int)
-    skf = StratifiedKFold(n_splits=folds, shuffle=True, random_state=seed)
+    placeholder = np.zeros(len(y))
+    if groups is None:
+        skf = StratifiedKFold(n_splits=folds, shuffle=True, random_state=seed)
+        return list(skf.split(placeholder, y))
+    sgkf = StratifiedGroupKFold(n_splits=folds, shuffle=True, random_state=seed)
+    return list(sgkf.split(placeholder, y, groups=np.asarray(groups)))
+
+
+def cross_validated_auroc(
+    x: np.ndarray,
+    y: np.ndarray,
+    *,
+    kind: str = "logreg",
+    folds: int = 5,
+    seed: int = 0,
+    groups: Sequence[int] | None = None,
+    **kwargs,
+) -> tuple[float, np.ndarray]:
+    """Stratified k-fold AUROC (grouped when `groups` is given, see cv_splits). Returns (mean,
+    per-fold array)."""
+    y = np.asarray(y, dtype=int)
     scores = []
-    for tr, te in skf.split(x, y):
+    for tr, te in cv_splits(y, folds=folds, seed=seed, groups=groups):
         probe = train_probe(x[tr], y[tr], kind=kind, **kwargs)
         scores.append(probe.auroc(x[te], y[te]))
     arr = np.asarray(scores)
@@ -97,13 +120,22 @@ def cross_validated_auroc(
 
 
 def select_c(
-    x: np.ndarray, y: np.ndarray, grid: Sequence[float], *, folds: int = 5, seed: int = 0
+    x: np.ndarray,
+    y: np.ndarray,
+    grid: Sequence[float],
+    *,
+    folds: int = 5,
+    seed: int = 0,
+    groups: Sequence[int] | None = None,
+    standardize: bool = True,
 ) -> float:
     """Pick the regularisation strength with the best CV AUROC (ties -> smaller C, i.e. stronger
-    regularisation)."""
+    regularisation). `groups` makes the CV grouped (cv_splits)."""
     best_c, best = None, -1.0
     for c in sorted(grid):
-        m, _ = cross_validated_auroc(x, y, kind="logreg", folds=folds, seed=seed, c=c)
+        m, _ = cross_validated_auroc(
+            x, y, kind="logreg", folds=folds, seed=seed, groups=groups, c=c, standardize=standardize
+        )
         if m > best + 1e-12:
             best_c, best = c, m
     assert best_c is not None

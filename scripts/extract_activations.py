@@ -8,6 +8,8 @@ Manual form:
       [--template raw|chat] [--limit 2000 --limit-seed 0] [--layers all|0,8,16]
 Output: artifacts/activations/<model>/<dataset>/<template>[-limitN-seedS].npz (+ .json sidecar).
 A --limit subsample is stratified by label x split x cell and deterministic in --limit-seed.
+For a cross-set experiment (`mode: cross_set`) pass --dataset with --experiment: the limit comes
+from the config's fit or test block with that dataset (none if neither names it).
 """
 
 from __future__ import annotations
@@ -49,10 +51,16 @@ def main() -> None:
     args = ap.parse_args()
 
     exp_cfg = load_yaml(experiment_dir(args.experiment) / "config.yaml") if args.experiment else {}
-    dataset = args.dataset or exp_cfg.get("dataset")
+    data_cfg = exp_cfg
+    if exp_cfg.get("mode") == "cross_set":
+        if not args.dataset:
+            raise SystemExit("cross-set experiment: pass --dataset (its fit or test dataset)")
+        sides = [exp_cfg[side] for side in ("fit", "test")]
+        data_cfg = next((b for b in sides if b["dataset"] == args.dataset), {})
+    dataset = args.dataset or data_cfg.get("dataset")
     template = args.template or exp_cfg.get("template", "raw")
-    limit = args.limit if args.limit is not None else exp_cfg.get("limit")
-    limit_seed = args.limit_seed if args.limit_seed is not None else exp_cfg.get("limit_seed", 0)
+    limit = args.limit if args.limit is not None else data_cfg.get("limit")
+    limit_seed = args.limit_seed if args.limit_seed is not None else data_cfg.get("limit_seed", 0)
     probe_cfg = load_probe_config(args.probe_config or exp_cfg.get("probe_config", "default"))
     if not dataset:
         raise SystemExit("pass --dataset or --experiment")

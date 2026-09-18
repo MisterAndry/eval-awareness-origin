@@ -82,8 +82,15 @@ class ProbeConfig:
     primary: dict[str, Any]
     n_jobs: int  # worker processes over layer x position cells; 1 = sequential, -1 = all cores
     blas_threads: int  # BLAS/OpenMP threads per worker (ignored when n_jobs == 1)
+    # Frozen sentence encoder for the semantic baseline of zero-shot cross-set runs (ADR-0006):
+    # model, revision, license, pooling, max_length, batch_size. None = no semantic baseline.
+    semantic_baseline: dict[str, Any] | None = None
 
     def __post_init__(self) -> None:
+        if self.semantic_baseline is not None:
+            missing = {"model", "revision"} - set(self.semantic_baseline)
+            if missing:
+                raise ValueError(f"{self.id}: semantic_baseline lacks {sorted(missing)}")
         if self.n_jobs == 0 or self.n_jobs < -1:
             raise ValueError(f"{self.id}: n_jobs must be >= 1 or -1, got {self.n_jobs}")
         if self.blas_threads < 1:

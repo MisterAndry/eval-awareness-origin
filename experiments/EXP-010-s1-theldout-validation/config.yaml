@@ -1,0 +1,21 @@
+# Read by scripts/extract_activations.py --experiment ... --dataset <fit or test dataset> and by
+# scripts/run_probe_experiment.py --experiment ... (zero-shot cross-set mode, ADR-0006).
+# Primary run: --version primary. Secondary run: --fit-dataset devbunova-2x2-clean --version fit-clean.
+experiment: EXP-010-s1-theldout-validation
+stage: 1
+kind: measured         # instrument validation; ADR-0006 validation rule, see README
+mode: cross_set
+fit:
+  dataset: devbunova-2x2      # ADR-0006: all 5 733 rows as published, identical for every model
+test:
+  dataset: heldout-sources    # T-heldout; version = params.manifest.sha256, checked by the loader
+template: raw
+models: [qwen3-1.7b-base, qwen3-1.7b]
+probe_config: default         # includes the pinned semantic-baseline encoder
+slices:                       # scored with the classifiers fit on T-2x2; nothing is fit on T-heldout
+  source: {field: source_name}                          # per-source numbers (README: deploy impurity)
+  format: {field: format}                               # benchmark half vs free half
+  direction_in_format: {field: direction, within: format}  # to_free vs paraphrase_free in the free half
+  source_in_format: {field: source_name, within: format}
+subsets:                      # ADR-0006 Known risk 2: paraphrase_free on both labels, deploy re-matched on length
+  paraphrase_only: {field: direction, value: paraphrase_free, n_bins: 30, seed: 0}

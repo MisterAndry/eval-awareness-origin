@@ -193,3 +193,62 @@ def test_probe_config_rejects_bad_parallel_settings():
     for bad in ({"n_jobs": 0}, {"n_jobs": -2}, {"blas_threads": 0}):
         with pytest.raises(ValueError):
             dataclasses.replace(cfg, **bad)
+
+
+def test_cv_splits_grouped_keeps_groups_and_ungrouped_is_unchanged():
+    from sklearn.model_selection import StratifiedKFold
+
+    from evalaware.probes.linear import cv_splits
+
+    y = np.array([1, 1, 1, 0, 0, 0] * 20)
+    groups = (np.arange(len(y)) // 3).tolist()  # label-pure groups of three
+    for tr, te in cv_splits(y, folds=4, seed=0, groups=groups):
+        assert not {groups[i] for i in tr} & {groups[i] for i in te}
+        assert set(y[te].tolist()) == {0, 1}
+    plain = cv_splits(y, folds=4, seed=0)
+    ref = StratifiedKFold(n_splits=4, shuffle=True, random_state=0).split(np.zeros(len(y)), y)
+    assert all(
+        np.array_equal(a[0], b[0]) and np.array_equal(a[1], b[1])
+        for a, b in zip(plain, ref, strict=True)
+    )
+
+
+def test_cv_surface_baseline_selection_prefers_the_feature_that_carries_the_label():
+    from evalaware.probes.baselines import cv_surface_baseline_aurocs
+
+    rng = np.random.default_rng(0)
+    words = ["alpha", "beta", "gamma", "delta", "omega"]
+    # eval items have many digits, deploy items none; vocabulary is shared
+    texts = [" ".join(rng.choice(words, 6)) + f" {rng.integers(10**6)}" for _ in range(60)]
+    texts += [" ".join(rng.choice(words, 6)) + " ok" for _ in range(60)]
+    y = np.array([1] * 60 + [0] * 60)
+    groups = (np.arange(120) // 2).tolist()
+    aucs = cv_surface_baseline_aurocs(texts, y, folds=3, seed=0, groups=groups)
+    assert set(FEATURE_NAMES) <= set(aucs) and {"all_surface", "tfidf"} <= set(aucs)
+    name, best = best_surface_auroc(aucs)
+    assert best == max(aucs.values()) and aucs["digit_frac"] > 0.95
+    assert aucs["newline_count"] == pytest.approx(0.5)  # constant feature scores 0 everywhere
+
+
+def test_semantic_baseline_on_toy_embeddings(separable, noise):
+    from evalaware.probes.baselines import semantic_baseline
+    from evalaware.stats.auroc import auroc
+
+    x, y, _ = separable
+    tr, te = np.arange(0, 400, 2), np.arange(1, 400, 2)
+    groups = (np.arange(tr.size) // 2).tolist()
+    res = semantic_baseline(x[tr], y[tr], x[te], c_grid=[0.01, 1.0], folds=3, seed=0, groups=groups)
+    assert set(res) == {"scores", "c", "cv_mean", "cv_sd"} and res["c"] in (0.01, 1.0)
+    assert res["scores"].shape == te.shape and auroc(y[te], res["scores"]) > 0.99
+    assert res["cv_mean"] > 0.99
+    xn, yn = noise
+    res_n = semantic_baseline(xn[::2], yn[::2], xn[1::2], c_grid=[1.0], folds=3, seed=0)
+    assert abs(auroc(yn[1::2], res_n["scores"]) - 0.5) < 0.15
+
+
+def test_shuffled_label_transfer_control_at_chance(separable):
+    from evalaware.probes.controls import shuffled_label_transfer_auroc
+
+    x, y, _ = separable
+    value = shuffled_label_transfer_auroc(x[::2], y[::2], x[1::2], y[1::2], seed=0, c=1.0)
+    assert abs(value - 0.5) < 0.15

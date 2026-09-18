@@ -1,8 +1,9 @@
 """Raw candidate pool of T-heldout: uniform filters, sampling, disjointness, label-blind statistics.
 
 Contract: ADR-0006 (T-heldout definition) and docs/methods/datasets.md section 2.1. Session (a) of
-the build stops at this pool; rewriting, length matching and normalisation come later and read the
-pool back through the same deterministic loader (`evalaware.data.loaders.load_heldout_sources`).
+the build stops at this pool (`evalaware.data.loaders.build_heldout_pool`, written to data/ by
+scripts/build_heldout_pool.py); rewriting, length matching and normalisation (session (b)) read it
+back from there, and `load("heldout-sources")` returns the final set (`load_heldout_manifest`).
 
 Every rule here is applied identically to every source and never looks at the label:
 1. length bounds in characters and drop patterns (PII placeholders) on the raw text;

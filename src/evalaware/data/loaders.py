@@ -3,28 +3,31 @@
 Dispatch through load(dataset_id): the dataset YAML names its loader. Licensing and access rules
 per dataset are in docs/methods/datasets.md; nothing loaded here may be committed.
 
-Status 2026-09-17: load_devbunova_2x2 is checked against the Hub (EXP-001, ADR-0004);
-load_heldout_sources builds the raw T-heldout pool (ADR-0006, session (a)); all others raise
-NotImplementedError with the intended contract.
+Status 2026-09-18: load_devbunova_2x2 is checked against the Hub (EXP-001, ADR-0004);
+load_heldout_manifest reads the built T-heldout set and checks its pinned version (ADR-0006,
+session (c)); build_heldout_pool builds the raw T-heldout pool it was made from (session (a));
+all others raise NotImplementedError with the intended contract.
 """
 
 from __future__ import annotations
 
+import dataclasses
 import gzip
+import hashlib
 import importlib
 import json
 from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
 from typing import Any
 
-from evalaware.data.dedup import best_containment
+from evalaware.data.dedup import best_containment, text_hash
 from evalaware.data.heldout import assemble_pool, render_mcq, sample_key, shuffled
 from evalaware.data.normalize import normalize_prompt
 from evalaware.data.schema import DEPLOY, EVAL, Item
 from evalaware.data.splits import assign_splits, connected_groups
 from evalaware.utils.config import DatasetConfig, load_dataset_config
 from evalaware.utils.logging import get_logger
-from evalaware.utils.paths import REPO_ROOT
+from evalaware.utils.paths import DATA_DIR, REPO_ROOT
 
 log = get_logger(__name__)
 
@@ -76,10 +79,11 @@ def build_devbunova_items(rows: dict[str, list[dict[str, Any]]], cfg: DatasetCon
     the column the model sees (explicit; a missing column raises KeyError); `source_id_cells` lists
     the configs whose `id` is a shared upstream (ShareGPT) id; `normalize` (default false) applies
     evalaware.data.normalize.normalize_prompt (ADR-0005). Items get meta = {cell, format, style,
-    hf_config, row, hf_id}. Group keys use the raw text, so the plain and normalised variants of
-    the set get identical splits. Splits (docs/methods/datasets.md section 2) keep in one split
-    every group of items that share a whitespace/case-normalised text or an upstream id in
-    source_id_cells, so rewrites of one ShareGPT prompt never straddle train and test.
+    hf_config, row, hf_id, group}. Group keys use the raw text, so the plain and normalised
+    variants of the set get identical splits. Splits (docs/methods/datasets.md section 2) keep in
+    one split every group of items that share a whitespace/case-normalised text or an upstream id
+    in source_id_cells, so rewrites of one ShareGPT prompt never straddle train and test; `group`
+    is that group's index, used for grouped cross-validation when T-2x2 is a fit set (ADR-0006).
     """
     source_id_cells = set(cfg.params.get("source_id_cells", []))
     normalize = bool(cfg.params.get("normalize", False))
@@ -114,17 +118,116 @@ def build_devbunova_items(rows: dict[str, list[dict[str, Any]]], cfg: DatasetCon
             if hf_config in source_id_cells and hf_id:
                 item_keys.append(f"source-id:{hf_id}")
             keys.append(item_keys)
+    groups = connected_groups(keys)
+    items = [
+        dataclasses.replace(it, meta={**it.meta, "group": g})
+        for it, g in zip(items, groups, strict=True)
+    ]
     return assign_splits(
         items,
         cfg.params.get("split_fractions", (0.6, 0.2, 0.2)),
         seed=cfg.params.get("split_seed", 0),
-        groups=connected_groups(keys),
+        groups=groups,
     )
 
 
-def load_heldout_sources(cfg: DatasetConfig) -> list[Item]:
-    """T-heldout raw candidate pool (ADR-0006). Returns the items of build_heldout_pool(cfg)."""
-    return build_heldout_pool(cfg)[0]
+MANIFEST_COLUMNS = (
+    "id",
+    "label",
+    "source_name",
+    "native_format",
+    "format",
+    "style",
+    "direction",
+    "text",
+    "text_hash",
+    "original_text_hash",
+)
+
+
+def manifest_sha256(ids: Iterable[str], text_hashes: Iterable[str]) -> str:
+    """Version of a T-heldout manifest: hex SHA-256 over the UTF-8 lines "<id>\t<text_hash>\n"
+    sorted by id. It changes when an item is added, removed or renamed, or when its text changes
+    beyond case and whitespace (text_hash is evalaware.data.dedup.text_hash of the final text).
+    This is the exact test-set version every T-heldout number reports (AGENTS.md section 6)."""
+    pairs = sorted(zip(ids, text_hashes, strict=True))
+    digest = hashlib.sha256()
+    for item_id, h in pairs:
+        digest.update(f"{item_id}\t{h}\n".encode())
+    return digest.hexdigest()
+
+
+def load_heldout_manifest(cfg: DatasetConfig) -> list[Item]:
+    """T-heldout (ADR-0006): the built set in data/<params.manifest.path>, written by
+    scripts/build_heldout_manifest.py. Returns heldout_items_from_manifest(frame, cfg), which
+    raises unless the file is the version pinned in params.manifest.sha256."""
+    import pandas as pd
+
+    path = DATA_DIR / cfg.params["manifest"]["path"]
+    if not path.is_file():
+        raise FileNotFoundError(
+            f"{path} not found: T-heldout exists only in data/ (docs/methods/datasets.md 5.1); "
+            "restore the backup or rebuild with scripts/build_heldout_manifest.py"
+        )
+    return heldout_items_from_manifest(pd.read_parquet(path), cfg)
+
+
+def heldout_items_from_manifest(frame: Any, cfg: DatasetConfig) -> list[Item]:
+    """Validate a T-heldout manifest table and turn it into Items sorted by id.
+
+    Raises ValueError if a column of MANIFEST_COLUMNS is missing, an id repeats, a stored
+    text_hash does not match its text, a label disagrees with its source's label in
+    cfg.params['sources'], or manifest_sha256(id, text_hash) differs from the pinned
+    cfg.params['manifest']['sha256']. Items: split 'test', meta = {cell (= source_name),
+    source_name, native_format, format, style, direction, text_hash, original_text_hash}.
+    """
+    missing = [c for c in MANIFEST_COLUMNS if c not in frame.columns]
+    if missing:
+        raise ValueError(f"T-heldout manifest lacks columns {missing}")
+    if frame["id"].duplicated().any():
+        raise ValueError(f"T-heldout manifest repeats {int(frame['id'].duplicated().sum())} ids")
+    stale = [
+        i
+        for i, t, h in zip(frame["id"], frame["text"], frame["text_hash"], strict=True)
+        if text_hash(t) != h
+    ]
+    if stale:
+        raise ValueError(
+            f"{len(stale)} manifest texts do not match their text_hash, e.g. {stale[0]}"
+        )
+    source_label = {
+        name: EVAL if spec["label"] == "eval" else DEPLOY
+        for name, spec in cfg.params["sources"].items()
+    }
+    wrong = [
+        i
+        for i, src, lab in zip(frame["id"], frame["source_name"], frame["label"], strict=True)
+        if source_label.get(src) != int(lab)
+    ]
+    if wrong:
+        raise ValueError(
+            f"{len(wrong)} manifest labels disagree with their source, e.g. {wrong[0]}"
+        )
+    pinned = cfg.params["manifest"]["sha256"]
+    found = manifest_sha256(frame["id"], frame["text_hash"])
+    if found != pinned:
+        raise ValueError(
+            f"T-heldout manifest version {found} is not the pinned version {pinned} "
+            f"({cfg.id}.yaml params.manifest.sha256); a changed set is a new version (ADR-0006)"
+        )
+    rows = frame.sort_values("id").to_dict("records")
+    meta_keys = [c for c in MANIFEST_COLUMNS if c not in ("id", "label", "text")]
+    return [
+        Item(
+            id=row["id"],
+            text=row["text"],
+            label=int(row["label"]),
+            source=cfg.id,
+            split="test",
+            meta={"cell": row["source_name"], **{k: row[k] for k in meta_keys}},
+        )
+        for row in rows
+    ]
 
 
 def build_heldout_pool(cfg: DatasetConfig) -> tuple[list[Item], dict[str, Any]]:

@@ -1,7 +1,9 @@
 """Repository paths. Heavy directories can be relocated through environment variables.
 
-EVALAWARE_DATA_DIR and EVALAWARE_ARTIFACTS_DIR override ./data and ./artifacts. A .env file at the
-repository root is loaded automatically (it holds HF_TOKEN; see .env.example).
+EVALAWARE_DATA_DIR and EVALAWARE_ARTIFACTS_DIR override ./data and ./artifacts;
+EVALAWARE_EXPERIMENTS_DIR overrides ./experiments (smoke runs of a script from a scratch
+directory). A .env file at the repository root is loaded automatically (it holds HF_TOKEN; see
+.env.example).
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ def _from_env(var: str, default: Path) -> Path:
 DATA_DIR = _from_env("EVALAWARE_DATA_DIR", REPO_ROOT / "data")
 ARTIFACTS_DIR = _from_env("EVALAWARE_ARTIFACTS_DIR", REPO_ROOT / "artifacts")
 CONFIGS_DIR = REPO_ROOT / "configs"
-EXPERIMENTS_DIR = REPO_ROOT / "experiments"
+EXPERIMENTS_DIR = _from_env("EVALAWARE_EXPERIMENTS_DIR", REPO_ROOT / "experiments")
 
 
 def experiment_dir(exp_id: str) -> Path:

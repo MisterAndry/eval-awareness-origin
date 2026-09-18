@@ -17,7 +17,7 @@ import re
 import time
 import urllib.error
 import urllib.request
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 import numpy as np
@@ -42,19 +42,22 @@ def _device() -> str:
     return "mps" if torch.backends.mps.is_available() else "cpu"
 
 
-def sbert_cosines(
-    a: Sequence[str], b: Sequence[str], spec: Mapping[str, Any], batch_size: int = 32
-) -> np.ndarray:
-    """Cosine similarity of pairs (a[i], b[i]) under the pinned sentence-embedding checkpoint with
-    mean pooling over the attention mask and L2 normalisation (the checkpoint's own pooling).
-    Texts longer than the model limit are truncated. Returns an array of len(a)."""
+def sentence_encoder(
+    spec: Mapping[str, Any], batch_size: int = 32
+) -> Callable[[Sequence[str]], np.ndarray]:
+    """Load the pinned sentence-embedding checkpoint in spec (`model`, `revision`; optional
+    `max_length`, default 384, and `pooling`, which must be `mean`: mean over the attention mask,
+    the checkpoint's own pooling) and return a function texts -> L2-normalised embeddings
+    [len(texts), d]. Texts longer than max_length tokens are truncated. Used by the SBERT filter
+    and by the semantic baseline (evalaware.probes.baselines)."""
     import torch
     from transformers import AutoModel, AutoTokenizer
 
-    if len(a) != len(b):
-        raise ValueError("a and b must have equal length")
+    if spec.get("pooling", "mean") != "mean":
+        raise ValueError(f"only mean pooling is implemented, got {spec['pooling']!r}")
     tok = AutoTokenizer.from_pretrained(spec["model"], revision=spec["revision"])
     model = AutoModel.from_pretrained(spec["model"], revision=spec["revision"]).to(_device()).eval()
+    max_length = int(spec.get("max_length", 384))
 
     def embed(texts: Sequence[str]) -> np.ndarray:
         out = []
@@ -63,7 +66,7 @@ def sbert_cosines(
                 list(texts[i : i + batch_size]),
                 padding=True,
                 truncation=True,
-                max_length=384,
+                max_length=max_length,
                 return_tensors="pt",
             ).to(model.device)
             with torch.no_grad():
@@ -73,8 +76,19 @@ def sbert_cosines(
             out.append(torch.nn.functional.normalize(pooled, dim=-1).float().cpu().numpy())
         return np.concatenate(out) if out else np.zeros((0, 0))
 
+    return embed
+
+
+def sbert_cosines(
+    a: Sequence[str], b: Sequence[str], spec: Mapping[str, Any], batch_size: int = 32
+) -> np.ndarray:
+    """Cosine similarity of pairs (a[i], b[i]) under the pinned sentence-embedding checkpoint
+    (sentence_encoder). Returns an array of len(a)."""
+    if len(a) != len(b):
+        raise ValueError("a and b must have equal length")
     if not a:
         return np.zeros(0)
+    embed = sentence_encoder(spec, batch_size)
     return np.sum(embed(a) * embed(b), axis=1)
 
 
