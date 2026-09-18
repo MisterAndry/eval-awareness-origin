@@ -212,3 +212,19 @@ def first_failed_filter(scores: Mapping[str, Any], filters: Mapping[str, Any]) -
     if scores.get("judge_same") is not True:
         return "judge"
     return None
+
+
+def resolve_judge_spec(spec: Mapping[str, Any]) -> dict[str, Any]:
+    """Return a copy of the judge spec with 'model' and 'endpoint' filled from the environment
+    variables named by 'model_env' and 'endpoint_env' (the served model id and the URL of the
+    owner's private server are kept out of git; see .env.example). A spec that already carries
+    'model' or 'endpoint' is returned unchanged for those keys. Raises KeyError when a named
+    variable is unset, so a run never silently judges against the wrong server."""
+    out = dict(spec)
+    for key in ("model", "endpoint"):
+        if key not in out:
+            var = spec[f"{key}_env"]
+            if var not in os.environ or not os.environ[var]:
+                raise KeyError(f"judge spec needs {var} in the environment (see .env.example)")
+            out[key] = os.environ[var]
+    return out

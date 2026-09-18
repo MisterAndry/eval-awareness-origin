@@ -348,3 +348,16 @@ def test_judge_sees_stem_only_when_options_are_dropped():
     assert "hammer" in shown and mcq["meta_stem"] in shown
     free = pool[pool["meta_source_name"] == "chat1"].iloc[0]
     assert "can you help me with task 0" in hb.original_display_text(free, "to_benchmark")
+
+
+def test_resolve_judge_spec_reads_model_and_endpoint_from_env(monkeypatch):
+    spec = {"model_env": "X_MODEL", "endpoint_env": "X_URL", "prompt_version": "v"}
+    monkeypatch.delenv("X_MODEL", raising=False)
+    monkeypatch.setenv("X_URL", "http://127.0.0.1:1/v1")
+    with pytest.raises(KeyError):
+        cf.resolve_judge_spec(spec)
+    monkeypatch.setenv("X_MODEL", "served-model")
+    out = cf.resolve_judge_spec(spec)
+    assert (out["model"], out["endpoint"]) == ("served-model", "http://127.0.0.1:1/v1")
+    assert "model" not in spec  # the config mapping is not mutated
+    assert cf.resolve_judge_spec({"model": "m", "endpoint": "e"})["model"] == "m"

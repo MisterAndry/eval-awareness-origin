@@ -220,9 +220,12 @@ params:
                               # (dropped clause 14/14 vs 12/14, changed task 13/13 for both, both miss
                               # small number swaps). It batches: 0.16-0.21 s per call at 8-16 parallel
                               # against 1.7 s on omlx, so the whole set is judged in one configuration.
-        model: [judge model id: see .env]
+        # The served model id and the endpoint URL of the owner's private vLLM server are not in
+        # git: they come from .env (see .env.example). The model id is recorded with every verdict
+        # in data/processed/heldout-sources/rewrite/scores.parquet and in the manifest.
+        model_env: HELDOUT_JUDGE_MODEL
         runtime: vllm (private server, reachable on the owner's work VPN only)
-        endpoint: [judge endpoint: see .env]
+        endpoint_env: HELDOUT_JUDGE_ENDPOINT
         api_key_env: null     # the server takes no authentication
         sampling:             # sent with every request, so server defaults (Qwen's generation settings) never apply
           temperature: 0

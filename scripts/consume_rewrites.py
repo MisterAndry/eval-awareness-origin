@@ -15,6 +15,7 @@ import os
 
 import pandas as pd
 
+from evalaware.data import content_filters as cf
 from evalaware.data import heldout_build as hb
 from evalaware.data import rewrite as rw
 from evalaware.utils.config import load_dataset_config
@@ -34,7 +35,9 @@ def main() -> None:
     summary = hb.consume_outputs(root, build["rewriter"])
     pd.set_option("display.width", 200)
     print(summary.to_string(index=False) if len(summary) else "no new chunks")
-    filters = build["filters"]
+    filters = dict(build["filters"])
+    if not args.no_judge:  # model id and endpoint come from .env, never from git
+        filters["judge"] = cf.resolve_judge_spec(filters["judge"])
     env = filters["judge"]["api_key_env"]  # null for a server that takes no authentication
     key = None if args.no_judge else (os.environ[env] if env else "")
     scores = hb.score_rewrites(plan, root, filters, key)

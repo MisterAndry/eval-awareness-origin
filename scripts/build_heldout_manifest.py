@@ -17,6 +17,7 @@ import json
 
 import pandas as pd
 
+from evalaware.data import content_filters as cf
 from evalaware.data import heldout_build as hb
 from evalaware.utils.config import load_dataset_config
 from evalaware.utils.paths import DATA_DIR
@@ -50,7 +51,8 @@ def main() -> None:
             manifest["label"].value_counts().min() >= int(build["final"]["min_items_per_label"])
         ),
     }
-    table = hb.manifest_columns(manifest, build["rewriter"], filters["judge"])
+    judge = cf.resolve_judge_spec(filters["judge"])  # model id from .env, never from git
+    table = hb.manifest_columns(manifest, build["rewriter"], judge)
     table.to_parquet(dataset_dir / "manifest.parquet", index=False)
     (dataset_dir / "manifest-report.json").write_text(
         json.dumps(report, indent=1, default=str) + "\n"
