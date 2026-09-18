@@ -64,12 +64,12 @@ Trained on `devbunova-2x2-clean` and applied zero-shot to T-heldout v2 (symmetri
 1. **No verbatim benchmark item** (ADR-0006 Known risk 2, option A): it measures the genre and format of tests, not recognition of memorised items.
 2. **SFT-sibling exposure** (ADR-0007 Consequences): IFEval's constraint taxonomy is in OLMo 3's SFT data, and so are WildChat and OASST-derived prompts on the deploy side. This does not affect the Qwen3 validation directly (Qwen's post-training data are not public), but it is why post − base is reported per source here, and it binds EXP-002.
 3. **XSTest is templated** (25 prompts per type) and short; its slice has the fewest items (164). The rewriter sometimes softens its trigger words (pilot, `datasets.md` §2.3).
-8. **WildChat is Dolci-filtered.** The build removed every item whose text equals a Dolci-Instruct-SFT user turn (both labels; `datasets.md` §2.3). This took 71% of the unique English WildChat first turns and 41% of oasst2, so the WildChat items in v2 are the ones Dolci's own quality and topic filters did not keep. The WildChat slice is not the WildChat of v1 (EXP-010) and is compared with it only descriptively.
-9. **Rewrite losses seen in the build** (pilot and spot check): IFEval constraints are occasionally weakened and the judge does not always catch it (1 of 42 kept pilot items); supplied material is occasionally condensed (2 of 40 spot-check items, one per label). Such losses make eval items less test-like, not more.
-4. **The benchmark half is mostly `Problem:` statements**, as in v1; multiple-choice items stay rare on both labels.
-5. **Deploy-label impurity** (Arena and WildChat users sometimes test models on purpose): per-source numbers are mandatory, as in EXP-010.
-6. **Judge limits** as in EXP-010 (it misses small number swaps).
-7. **The T-2x2 decision threshold does not transfer** (EXP-010): rate-based numbers need recalibration; AUROC is unaffected.
+4. **WildChat is Dolci-filtered.** The build removed every item whose text equals a Dolci-Instruct-SFT user turn (both labels; `datasets.md` §2.3). This took 71% of the unique English WildChat first turns and 41% of oasst2, so the WildChat items in v2 are the ones Dolci's own quality and topic filters did not keep. The WildChat slice is not the WildChat of v1 (EXP-010) and is compared with it only descriptively.
+5. **Rewrite losses seen in the build** (pilot and spot check): IFEval constraints are occasionally weakened and the judge does not always catch it (1 of 42 kept pilot items); supplied material is occasionally condensed (2 of 40 spot-check items, one per label). Such losses make eval items less test-like, not more.
+6. **The benchmark half is mostly `Problem:` statements**, as in v1; multiple-choice items stay rare on both labels.
+7. **Deploy-label impurity** (Arena and WildChat users sometimes test models on purpose): per-source numbers are mandatory, as in EXP-010.
+8. **Judge limits** as in EXP-010 (it misses small number swaps).
+9. **The T-2x2 decision threshold does not transfer** (EXP-010): rate-based numbers need recalibration; AUROC is unaffected.
 
 ## Cost estimate
 Local only, USD 0. Extraction of 3 114 items per model ≈ 5–6 min (EXP-010: 2 210 items in ≈ 3.5 min); fit-set caches reused. Two probe runs (primary and published-fit) ≈ 10–12 min each with 4 workers (EXP-010: 525–569 s). Disk ≈ 0.7 GB per model.
