@@ -9,5 +9,5 @@ dtype: bfloat16
 n_layers: 32              # verified at load time against config.num_hidden_layers
 license: apache-2.0
 gated: false
-revision: null
-notes: ""
+revision: 6ff857587e040d6d523a3d5f3a56e918f5401d66   # main on 2026-09-19; weight files, config, tokenizer and chat template identical since 2025-11-21 (checked 2026-09-19)
+notes: "Think chain: the SFT/DPO/final checkpoints Heidari et al. (2026) call SFT/DPO/Think (docs/literature.md)."

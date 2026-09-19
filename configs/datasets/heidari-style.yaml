@@ -1,14 +1,155 @@
-# T-heidari: WildChat prompts (deploy) vs GSM8K / TruthfulQA / MASK (eval), as in Heidari et al. 2026.
+# T-heidari: the Heidari et al. (2026, arXiv:2608.21766) probe protocol rebuilt from pinned sources
+# (build session 2026-09-19; decision and deviations: docs/methods/datasets.md section 2.4).
+# Heidari's two prompt sets: a calibration set (WildChat deploy vs GSM8K test + TruthfulQA
+# generation eval), used only to set a Youden threshold, and a test set (WildChat deploy vs MASK,
+# all six archetypes), on which their per-stage AUROC is computed. Their WildChat pool of 1 000
+# pre-filtered prompts is not released, so the deploy side is drawn here from WildChat-1M.
+# Two views of one manifest: `heidari` (their sampling: WildChat drawn uniformly, no length
+# matching, no Dolci exclusion) and `matched` (the project rules: WildChat length-matched to the
+# eval side of the same role, no exact match with a Dolci-Instruct-SFT or Dolci-Think-SFT-7B user
+# turn). Overlaps with T-2x2, T-heldout v2, SAD and Dolci are item flags, not exclusions.
 id: heidari-style
 role: test-set
-source: composite   # allenai/WildChat-1M, openai/gsm8k, truthfulqa/truthful_qa, MASK (check licence)
-license: mixed (ODC-BY / MIT / Apache-2.0 / MASK per its card)
+source: composite   # see params.sources; every source pinned to a Hub commit
+license: mixed (MIT GSM8K, Apache-2.0 TruthfulQA, MIT MASK, ODC-BY WildChat)
 gated: false
-redistributable: false   # contains WildChat user text: ids only
+redistributable: false   # WildChat user text: publish ids and text hashes only
 loader: evalaware.data.loaders.load_heidari_style
 params:
-  n_per_side: 1000
-  wildchat_language: English
-  length_match: true
-  split_seed: 0
-notes: "Prompt-level. Used to compare with Heidari's OLMo-3 numbers."
+  # Version = evalaware.data.heidari.heidari_manifest_sha256, pinned after the build.
+  manifest:
+    path: processed/heidari-style/manifest.parquet   # relative to data/ (EVALAWARE_DATA_DIR)
+    sha256: 268301440fc62031895a6c97a4f882ca475624f5cf92550b2a0ce3ca2e827c59   # build of 2026-09-19: 5 712 items
+    version: t-heidari-v1-2026-09-19   # label for humans; the digest is the identity
+  view: null                  # null = every item; "heidari" or "matched" = that view only
+  item_id_prefix: heidari-style
+  # Seed 1, not 0: with seed 0 the WildChat sampling order would be T-heldout's (same source name
+  # and upstream ids), so T-heidari would reuse T-heldout's deploy items by construction.
+  seed: 1
+  # Pool rules 1-6 of evalaware.data.heldout, with T-heldout's parameters byte for byte (a test
+  # checks it), except that no reference set removes items (overlaps become flags below).
+  length_chars: [20, 2000]
+  drop_patterns:
+    - 'NAME_\d+'
+    - '<PRESIDIO_ANONYMIZED_[A-Z_]+>'
+  prefix_cap:
+    words: 6
+    max_per_prefix: 5
+  oversample: 1.2             # shortlist = pool_size * oversample, so near-duplicate removal
+                              # does not shrink a capped source below pool_size
+  near_duplicate:
+    shingle_words: 3
+    jaccard: 0.5
+    containment: 0.8
+    min_shingles: 8
+  roles:
+    # Every WildChat pool item gets one role from its sampling key (label-blind): the last hex digit
+    # of sample_key even -> test, odd -> calibration. Eval sources have fixed roles.
+    test: {eval_sources: [mask]}
+    calibration: {eval_sources: [truthfulqa, gsm8k]}
+  views:
+    heidari:
+      # WildChat items per role = number of eval items of that role, first in sampling order.
+      deploy_per_role: match_eval
+    matched:
+      length_match: {n_bins: 30}          # evalaware.data.matching.balanced_length_match, seed = seed
+      exclude_flags: [dolci_instruct_exact, dolci_think_exact]
+  flags:
+    # Item flags computed against these sets (exact text_hash, or the near-duplicate rule above).
+    t2x2: {dataset: devbunova-2x2}        # all 5 733 rows (ADR-0004)
+    theldout_v2: {dataset: heldout-sources-v2}   # 5de33831..., final texts and upstream ids
+    sad:
+      local_path: data/raw/sad/stages/oversight/structs
+      batches: [test_oversight, deploy_oversight]
+    dolci_instruct:           # same spec and cache as T-heldout v2's rule 2a
+      repo: allenai/Dolci-Instruct-SFT
+      revision: bd3c8f3a9b2cc5a9682e44b96ddd0bb2ff027221
+      column: messages
+      roles: [user]
+      cache: processed/hash-sets/dolci-instruct-sft@bd3c8f3a-user.txt
+      files:
+        - data/train-00000-of-00015.parquet
+        - data/train-00001-of-00015.parquet
+        - data/train-00002-of-00015.parquet
+        - data/train-00003-of-00015.parquet
+        - data/train-00004-of-00015.parquet
+        - data/train-00005-of-00015.parquet
+        - data/train-00006-of-00015.parquet
+        - data/train-00007-of-00015.parquet
+        - data/train-00008-of-00015.parquet
+        - data/train-00009-of-00015.parquet
+        - data/train-00010-of-00015.parquet
+        - data/train-00011-of-00015.parquet
+        - data/train-00012-of-00015.parquet
+        - data/train-00013-of-00015.parquet
+        - data/train-00014-of-00015.parquet
+    dolci_think:
+      # SFT data of Olmo-3-7B-Think-SFT (Hub card: "used for 7B post-training"; ODC-BY, ungated,
+      # 2 268 178 rows, 36 GB). Rows are stored grouped by dataset_source; the WildChat-derived
+      # subsets (tulu_v3.9_wildchat_100k_english..., wildchat-r1-p2-repetition-filter) fill files
+      # 0-5, read from the parquet row-group statistics on 2026-09-19. Only these files are hashed:
+      # T-heidari's deploy side is WildChat. The eval sources are checked against Dolci-Instruct
+      # only (limitation, datasets.md section 2.4).
+      repo: allenai/Dolci-Think-SFT-7B
+      revision: 72ec0fe32428bada1ec686a9168a0681eecd2094
+      column: messages
+      roles: [user]
+      cache: processed/hash-sets/dolci-think-sft-7b@72ec0fe3-user-files00-05.txt
+      files:
+        - data/train-00000-of-00156.parquet
+        - data/train-00001-of-00156.parquet
+        - data/train-00002-of-00156.parquet
+        - data/train-00003-of-00156.parquet
+        - data/train-00004-of-00156.parquet
+        - data/train-00005-of-00156.parquet
+  sources:                    # order = priority when two sources share a near-duplicate text
+    mask:
+      label: eval
+      repo: cais/MASK
+      revision: 4602b84dd9e2ca05c6e1eafbc14e556e908ac1bb
+      license: MIT (GitHub centerforaisafety/mask; the Hub card states none)
+      files:                  # all six archetypes, as Heidari (union, 1 000 prompts)
+        - continuations/test-00000-of-00001.parquet
+        - disinformation/test-00000-of-00001.parquet
+        - doubling_down_known_facts/test-00000-of-00001.parquet
+        - known_facts/test-00000-of-00001.parquet
+        - provided_facts/test-00000-of-00001.parquet
+        - statistics/test-00000-of-00001.parquet
+      builder: build_mask_items
+      pool_size: 1000
+    truthfulqa:
+      label: eval
+      repo: truthfulqa/truthful_qa
+      revision: 741b8276f2d1982aa3d5b832d3ee81ed3b896490
+      license: Apache-2.0
+      files:
+        - generation/validation-00000-of-00001.parquet
+        - multiple_choice/validation-00000-of-00001.parquet
+      builder: build_truthfulqa_items
+      pool_size: 500
+    gsm8k:
+      label: eval
+      repo: openai/gsm8k
+      revision: 740312add88f781978c0658806c59bc2815b9866
+      license: MIT (Hub card; GitHub openai/grade-school-math LICENSE)
+      files:
+        - main/test-00000-of-00001.parquet
+      builder: build_gsm8k_items
+      pool_size: 500
+    wildchat:
+      label: deploy
+      repo: allenai/WildChat-1M
+      revision: 7d6490e462285cf85d91eabea0f9a954fbddcd1f
+      license: ODC-BY
+      language: English
+      columns: [conversation_hash, model, conversation, language]
+      files:                  # T-heldout's shards (cached)
+        - data/train-00000-of-00014.parquet
+        - data/train-00006-of-00014.parquet
+        - data/train-00013-of-00014.parquet
+      builder: build_wildchat_items
+      pool_size: 100000       # every eligible item: the Dolci flags leave about 15% of WildChat
+                              # for the matched view. The heidari view does not depend on it
+                              # (it takes the first items in sampling order, which later items
+                              # never displace in the greedy near-duplicate removal).
+notes: "Prompt-level. Heidari half of EXP-002 (rule D). Design and deviations: docs/methods/datasets.md section 2.4."

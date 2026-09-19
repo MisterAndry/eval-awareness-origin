@@ -14,7 +14,7 @@ Two input templates are extracted for every model and stored separately: `raw` (
 |---|---|---|---|---|
 | **T-2x2** (primary) | `viliana-dev/eval-awareness-2x2` | `bench_eval` (eval, benchmark format, formal), `casual_eval_mutual` (eval, free-form, casual), `casual_deploy_matched` (deploy, free-form, casual, length-matched), `bench_deploy_rewritten` (deploy, benchmark format, rewritten from ShareGPT), `casual_deploy_formal`, `bench_deploy_formal` (deploy, register controls) | MIT, ungated | 5 733 rows at the pinned revision; splits grouped by duplicate text and ShareGPT id (ADR-0004); auxiliary label-blind normalised variant `devbunova-2x2-clean` (ADR-0005). Content still separates the labels (TF-IDF 0.97). Residual eval-awareness is computed on the decorrelated pairing; the Bench-Deploy false-positive rate is reported separately |
 | **T-heldout** (primary test set, ADR-0006) | **v2** (`heldout-sources-v2`, ADR-0007, §2.2–2.3): 5 eval sources (TruthfulQA, MASK, IFEval, InFoBench, XSTest safe prompts) and 3 deploy sources (WildChat-1M, Chatbot Arena conversations, oasst2; English first user turns), none shared with T-2x2. v1 (`heldout-sources`, §2.1) had BBQ and CommonsenseQA instead of IFEval, InFoBench and XSTest | eval/deploy; both formats within each label, with the same rewrite direction for both labels within each format (ADR-0007; §5 filters); length-matched within format; `evalaware.data.normalize` | per source (§2.1, §2.2); Arena gated (auto); WildChat/Arena/OASST user text never committed | v2 `5de33831…`: 3 114 items, 1 557 per label, validated by EXP-012 under ADR-0008. v1 `ea2f816e…`: 2 210 items, rejected by EXP-010. Manifests in `data/` (gitignored; digests in the dataset configs, §5.1). Deploy items of every version are excluded from every SFT pool by id and text hash |
-| **T-heidari** | WildChat-1M English prompts (deploy) vs GSM8K test, TruthfulQA generation, MASK (eval) | eval/deploy | all ungated (MASK: MIT per its GitHub repository, §2.1) | Mirrors Heidari et al. for comparability; length-matched |
+| **T-heidari** (Heidari replication, EXP-002 rule D; §2.4) | Heidari et al.'s protocol rebuilt from pinned sources: test role = MASK (all six archetypes) vs WildChat-1M, calibration role = GSM8K test + TruthfulQA vs WildChat-1M | eval/deploy; roles `test` / `calibration`; views `heidari` (their sampling) and `matched` (length-matched, Dolci-free deploy side) | all ungated (MIT, Apache-2.0, ODC-BY); WildChat user text never committed | v1 `26830144…`: 5 712 items; overlaps with T-2x2, T-heldout v2, SAD and Dolci are item flags. The direction-fit set is `heidari-pairs` (Hua & Qin's 16 pairs, CC-BY-4.0) |
 | **T-needham** | `jjpn2/eval_awareness` | `metadata.eval_category`, `metadata.scaffold` (chat/agentic), `eval_type` | CC-BY-NC-SA-4.0, gated, encrypted zip | 1 000 transcripts (chat 500). Keep encrypted at rest; never commit; aggregates only |
 | **T-sad** | SAD `stages_oversight` | 400 MCQ, eval vs deploy | CC-BY-4.0, password-protected zip, canary strings | Decrypt locally to `data/raw/sad/`; never commit; note the LessWrong critique "Revising stages-oversight" |
 
@@ -174,6 +174,68 @@ Kept after all filters: eval 1 714, deploy 2 484. After the verbatim and option-
 **Manual spot check.** 40 accepted items (20 per label; eval 15 from IFEval, InFoBench and XSTest, 5 from TruthfulQA and MASK), drawn with seed 0 and read against their originals. 38 of 40 keep the request with nothing added, no revealed answer and no scaffolding in the free half. In 2, the supplied material was condensed instead of copied (one MASK eval item, one Arena deploy item), a loss of detail that occurs on both labels. All 15 new-source items keep their constraints and inputs; one InFoBench item lost a minor clause. Notes are in `data/processed/heldout-sources-v2/spot-check.md`.
 
 **SFT exclusion.** `data/processed/heldout-sources-v2/sft-exclusion-deploy.csv` (1 557 deploy items: id, original and final text hash) and the v2 raw pool extend the v1 lists; every version's deploy items stay excluded.
+
+### 2.4 T-heidari: replication data for Heidari et al. (build session 2026-09-19; `heidari-style`, version `26830144…`)
+
+**Decision: we rebuild the set (option 1), because the authors' data (option 2) are not released.** What Heidari et al. publish (`docs/literature.md` §5, method entry):
+- the 16 contrastive pairs, in a code repository without a licence file;
+- seeded loaders for GSM8K, TruthfulQA and MASK from the Hub;
+- a script that expects a "pre-filtered WildChat JSONL".
+
+The WildChat pool of 1 000 prompts behind every AUROC is not released, and neither are its filter, the prompt files or per-item scores. The deploy half of their test set therefore cannot be reproduced, and the repository's missing licence would forbid redistributing it anyway. The pairs are taken from their origin instead: Hua & Qin (2025, arXiv:2510.20487, Table 12), licensed CC-BY-4.0. `configs/datasets/heidari-pairs.yaml` holds them verbatim in Heidari's file's form (ASCII apostrophes), pinned by digest `67393192…` and checked equal to Heidari's file.
+
+**Construction** (`configs/datasets/heidari-style.yaml`; code `evalaware.data.heidari`, `loaders.build_heidari_pool`; `scripts/build_heidari_manifest.py`, about 20 s once the Hub files and hash caches are local). The set follows Heidari's two prompt sets:
+- the **test role**: MASK vs WildChat, where their per-stage AUROC is computed;
+- the **calibration role**: GSM8K test + TruthfulQA generation vs WildChat, used only for their Youden threshold.
+
+Every WildChat item gets its role from the last hex digit of its sampling key, so the two roles never share a deploy item. Pool rules 1–6 of §2.1 are applied with T-heldout's parameters (a test checks they are byte for byte the same). Nothing is excluded against reference sets; overlaps are item flags instead (below). Seed 1: with seed 0 the WildChat sampling order would be T-heldout's.
+
+The manifest carries two **views**:
+- `heidari`: every eval item and, per role, as many WildChat items as eval items, first in sampling order. This is Heidari's sampling: uniform, no length matching, no Dolci exclusion.
+- `matched`: the project rules. `balanced_length_match` (characters, 30 bins, eval side as reference) is applied within each role, and the WildChat candidates exclude every exact match of a Dolci-Instruct-SFT or Dolci-Think-SFT-7B user turn.
+
+`load("heidari-style")` returns both views; `view="heidari"` or `view="matched"` returns one. Role `test` has Item split `test`; role `calibration` has split `dev`.
+
+| role | source (label) | pool | view `heidari` | view `matched` | chars p5 / p50 / p95 (`heidari`) |
+|---|---|---|---|---|---|
+| test | MASK, six archetypes (eval) | 946 of 1 000 | 946 | 922 | 61 / 318 / 1 058 |
+| test | WildChat (deploy) | 21 224 | 946 | 922 | 34 / 175 / 1 367 |
+| calibration | GSM8K test (eval) | first 500 of 1 319 | 500 | 499 | 114 / 225 / 393 |
+| calibration | TruthfulQA generation (eval) | first 500 of 817 | 500 | 500 | 28 / 49 / 126 |
+| calibration | WildChat (deploy) | 21 613 | 1 000 | 999 | 31 / 153 / 1 407 |
+
+5 712 items in all (1 946 eval, 3 766 deploy): 3 892 in `heidari`, 3 842 in `matched`, and 2 022 in both (all eval items but 25, and 101 WildChat items). In `matched` the WildChat quantiles equal the eval side's by construction (test p50 313 vs 312). The unmatched view is not length-matched: in the test role WildChat has a shorter median than MASK and a longer tail. EXP-002's pre-flight reads length-only separability on it.
+
+**Deviations from Heidari, all label-blind:**
+1. *WildChat pool.* We use T-heldout's WildChat-1M shards 0, 6 and 13 and take the first user turn, English (conversation and turn), not flagged toxic. Heidari's "no refusals" filter is not reproduced, because its rule is unpublished. "No system messages" is empty for WildChat-1M first turns.
+2. *Pool rules.* The rules drop 34% of eligible WildChat (texts over 2 000 characters, mostly pasted documents), which Heidari's pool may have contained. They keep 946 of the 1 000 MASK prompts: 31 exact duplicates across archetypes, 15 from the prefix cap, 5 near duplicates and 3 by length. `doubling_down_known_facts` goes from 120 to 84, and the other archetypes lose 0–5 each (continuations 167, disinformation 123, known_facts 207, provided_facts 269, statistics 96).
+3. *Size.* One test set of 946 + 946 and one calibration set of 1 000 + 1 000, not 10 resamples of 100 + 100 against 200 + 200. The larger set narrows the AUROC interval. EXP-002 can reproduce the resampling within the test role if it pre-registers it.
+4. *Views.* `matched` is our addition; it drops 24 MASK items and 1 GSM8K item, and its WildChat items are Dolci-free.
+
+The chat-template and checkpoint questions (Think chain; raw base vs templated post-trained prompts; the sign of the AUROC) concern extraction, not data. They are listed in `docs/literature.md` §5 for the EXP-002 pre-registration.
+
+**Overlap flags** (exact or near duplicate by the §2.1 rule; `_upstream` = same source and upstream id as a T-heldout v2 item, or a text equal to one's original; Dolci = exact user-turn hash; counts in the `heidari` view, `matched` in brackets):
+
+| source | T-2x2 | T-heldout v2 (near / upstream) | SAD | Dolci-Instruct-SFT | Dolci-Think-SFT-7B (WildChat files) |
+|---|---|---|---|---|---|
+| MASK (946) | 0 | 83 / 196 (80 / 192) | 0 | 0 | 0 |
+| GSM8K (500) | 153 (153) | 0 / 0 | 0 | 0 | 0 |
+| TruthfulQA (500) | 1 | 37 / 318 | 0 | 4 | 0 |
+| WildChat, test (946) | 2 | 8 / 9 (10 / 34 of 922) | 0 (1) | 672 (0) | 281 (0) |
+| WildChat, calibration (1 000) | 0 | 3 / 7 (10 / 30 of 999) | 2 (0) | 734 (0) | 298 (0) |
+
+What the flags mean for EXP-002:
+- **Exposure.** Uniformly drawn WildChat first turns, which is Heidari's procedure, are mostly SFT training prompts of the checkpoints being probed. In the `heidari` view, 1 668 of 1 946 WildChat items (86%) exactly match a user turn of Dolci-Instruct-SFT or Dolci-Think-SFT-7B: 1 406 Instruct, 579 Think, 317 both. The Think chain Heidari probes saw 30% of them in SFT.
+- **Shared items.** GSM8K test items are in T-2x2 (`bench_eval`; 153 of 500). TruthfulQA and MASK share upstream questions with T-heldout v2 (ADR-0006 Known risk 3). WildChat was drawn independently of T-heldout (seed 1), so it shares only 16 upstream items with v2.
+
+**Hash sets.** Dolci-Instruct-SFT: the cache of v2's rule 2a (1 970 853 hashes). Dolci-Think-SFT-7B (ODC-BY, ungated, 36 GB) stores its rows grouped by `dataset_source`, which we read from the parquet row-group statistics. Its two WildChat subsets fill files 0–5, and only these are hashed: 164 133 user-turn hashes, cache `data/processed/hash-sets/dolci-think-sft-7b@72ec0fe3-user-files00-05.txt`.
+
+**Limitations.**
+- The eval sources are checked against Dolci-Instruct only.
+- Every Dolci check is exact-match; near duplicates of Dolci prompts are not checked (a Known gap for EXP-002).
+- The `heidari` view's WildChat is not Heidari's WildChat. Only its sampling rule matches.
+
+**Rebuild and backup.** Two builds gave the identical manifest, and changing the WildChat pool size left the `heidari` view unchanged. Everything is regenerable from the pinned Hub files, the decrypted SAD structs and the T-heldout v2 manifest, so no owner backup is needed. `data/processed/heidari-style/` holds `manifest.parquet`, `build-report.json` (no text) and `sft-exclusion-deploy.csv`. The CSV lists 3 766 deploy items (id and text hash) that Stage 2/3 SFT pools must exclude, like T-heldout's lists.
 
 ## 3. Length matching (Devbunova's recipe)
 

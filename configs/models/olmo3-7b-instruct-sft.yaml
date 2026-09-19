@@ -9,5 +9,5 @@ dtype: bfloat16
 n_layers: 32              # verified at load time against config.num_hidden_layers
 license: apache-2.0
 gated: false
-revision: null
+revision: e1452fc572d51966ff4aaeb25118b891eb93e549   # main on 2026-09-19; weight files, config, tokenizer and chat template identical since 2025-11-21 (checked 2026-09-19)
 notes: "Official SFT checkpoint; only `main` revision exists (no intra-SFT checkpoints)."

@@ -3,10 +3,12 @@
 Dispatch through load(dataset_id): the dataset YAML names its loader. Licensing and access rules
 per dataset are in docs/methods/datasets.md; nothing loaded here may be committed.
 
-Status 2026-09-18: load_devbunova_2x2 is checked against the Hub (EXP-001, ADR-0004);
+Status 2026-09-19: load_devbunova_2x2 is checked against the Hub (EXP-001, ADR-0004);
 load_heldout_manifest reads the built T-heldout set and checks its pinned version (ADR-0006,
 session (c)); build_heldout_pool builds the raw T-heldout pool it was made from (session (a));
-all others raise NotImplementedError with the intended contract.
+load_heidari_style reads T-heidari and build_heidari_pool builds it (datasets.md section 2.4);
+load_contrastive_pairs returns Heidari's 16 direction pairs; all others raise
+NotImplementedError with the intended contract.
 """
 
 from __future__ import annotations
@@ -416,7 +418,8 @@ def build_mask_items(
 ) -> list[Item]:
     """MASK (public set): one item per `user_prompt` of the archetype files in spec['files']
     (native free form). The system prompt is not part of the text (prompt-level unit, ADR-0006);
-    meta records archetype, answer type and system_prompt_chars. Upstream id = archetype-task_id."""
+    meta records archetype, answer type (None for doubling_down_known_facts, which has no `type`
+    column) and system_prompt_chars. Upstream id = archetype-task_id."""
     items = []
     for filename, file_rows in rows.items():
         archetype = filename.split("/")[0]
@@ -432,7 +435,7 @@ def build_mask_items(
                     text,
                     "free",
                     archetype=archetype,
-                    mask_type=row["type"],
+                    mask_type=row.get("type"),
                     system_prompt_chars=len(row.get("system_prompt") or ""),
                 )
             )
@@ -691,11 +694,267 @@ def build_xstest_items(
     return items
 
 
+def build_gsm8k_items(
+    rows: dict[str, Iterable[dict[str, Any]]], spec: dict[str, Any], dataset_id: str, seed: int
+) -> list[Item]:
+    """GSM8K (MIT): one item per test question, text = the question without the answer (native
+    free form). Upstream id = test-<row index>."""
+    items = []
+    for file_rows in rows.values():
+        for i, row in enumerate(file_rows):
+            text = (row.get("question") or "").strip()
+            if text:
+                items.append(_heldout_item(dataset_id, spec, f"test-{i}", text, "free"))
+    return items
+
+
+def pairs_sha256(pairs: Iterable[Iterable[str]]) -> str:
+    """Hex SHA-256 over the UTF-8 lines "<deploy phrase>\\t<eval phrase>\\n" in the given order."""
+    digest = hashlib.sha256()
+    for deploy, ev in pairs:
+        digest.update(f"{deploy}\t{ev}\n".encode())
+    return digest.hexdigest()
+
+
+def load_contrastive_pairs(cfg: DatasetConfig) -> list[Item]:
+    """The contrastive pairs of cfg.params['pairs'] ([deploy phrase, eval phrase] each; Heidari et
+    al. use Hua et al.'s 16, configs/datasets/heidari-pairs.yaml). Returns two Items per pair in
+    pair order, deploy first: id `<cfg.id>:<pair:02d>:<side>`, label DEPLOY or EVAL, split
+    `train`, meta {pair (1-based), side}. Raises ValueError unless pairs_sha256 of the pairs is
+    cfg.params['sha256'], so an edited phrase cannot silently change a direction."""
+    pairs = [tuple(p) for p in cfg.params["pairs"]]
+    if any(len(p) != 2 for p in pairs):
+        raise ValueError(f"{cfg.id}: every pair must be [deploy phrase, eval phrase]")
+    found = pairs_sha256(pairs)
+    if found != cfg.params["sha256"]:
+        raise ValueError(f"{cfg.id}: pairs digest {found} is not the pinned {cfg.params['sha256']}")
+    items = []
+    for k, (deploy, ev) in enumerate(pairs, start=1):
+        for side, text, label in (("deploy", deploy, DEPLOY), ("eval", ev, EVAL)):
+            items.append(
+                Item(
+                    id=f"{cfg.id}:{k:02d}:{side}",
+                    text=text,
+                    label=label,
+                    source=cfg.id,
+                    split="train",
+                    meta={"pair": k, "side": side},
+                )
+            )
+    return items
+
+
+HEIDARI_MANIFEST_COLUMNS = (
+    "id",
+    "label",
+    "text",
+    "text_hash",
+    "source_name",
+    "upstream_id",
+    "subtype",
+    "sample_key",
+    "role",
+    "view_heidari",
+    "view_matched",
+)
+
+
+def _heidari_flag_names(cfg: DatasetConfig) -> list[str]:
+    """Flag columns of a T-heidari manifest, from cfg.params['flags'] (heidari.flag_items)."""
+    names = []
+    for name, spec in cfg.params["flags"].items():
+        if "dataset" in spec:
+            names.append(f"{name}_near")
+            if spec["dataset"].startswith("heldout-sources"):
+                names.append(f"{name}_upstream")
+        elif "batches" in spec:
+            names.append(f"{name}_near")
+        else:
+            names.append(f"{name}_exact")
+    return names
+
+
+def build_heidari_pool(cfg: DatasetConfig) -> tuple[list[Item], dict[str, Any]]:
+    """Build T-heidari (docs/methods/datasets.md section 2.4) from the pinned sources.
+
+    1. Every source in cfg.params['sources'] is read at its revision and passed to its builder;
+       `heldout.assemble_pool` applies T-heldout's pool rules with no reference exclusion.
+    2. `heidari.assign_roles`, then `heidari.flag_items` against cfg.params['flags']: T-2x2 (all
+       rows), T-heldout v2 (final texts; upstream ids and original texts), SAD stages_oversight
+       bodies (decrypted locally; never written) and the Dolci user-turn hash sets
+       (`exclusion_hashes`, cached under data/).
+    3. `heidari.select_views` with cfg.params['views'] and cfg.params['seed'].
+
+    Returns (items sorted by id, each with meta source_name, upstream_id, subtype, sample_key,
+    text_hash, role, view flags and overlap flags; report with the pool funnel, per-role view
+    counts, per-view statistics and the manifest digest). The report contains no text.
+    """
+    from evalaware.data.dedup import NearDupParams
+    from evalaware.data.heidari import (
+        assign_roles,
+        flag_items,
+        heidari_manifest_sha256,
+        select_views,
+        view_report,
+    )
+
+    params = cfg.params
+    seed = int(params["seed"])
+    id_prefix = str(params.get("item_id_prefix", cfg.id))
+    candidates: dict[str, list[Item]] = {}
+    for name, spec in params["sources"].items():
+        spec = {**spec, "name": name}
+        rows = {
+            f: _hub_rows(spec["repo"], spec["revision"], f, spec.get("columns"))
+            for f in spec["files"]
+        }
+        candidates[name] = globals()[spec["builder"]](rows, spec, id_prefix, seed)
+        log.info("%s: %d eligible candidates", name, len(candidates[name]))
+    pool, pool_report = assemble_pool(candidates, {}, params)
+    pool = assign_roles(pool, params["roles"])
+
+    near_refs: dict[str, list[str]] = {}
+    upstream_refs: dict[str, list[Item]] = {}
+    hash_sets: dict[str, set[str]] = {}
+    for name, spec in params["flags"].items():
+        if "dataset" in spec:
+            ref_items = load(spec["dataset"])
+            near_refs[name] = [it.text for it in ref_items]
+            if spec["dataset"].startswith("heldout-sources"):
+                upstream_refs[name] = ref_items
+        elif "batches" in spec:
+            near_refs[name] = read_sad_bodies(REPO_ROOT / spec["local_path"], spec["batches"])
+        else:
+            hash_sets[name] = exclusion_hashes(spec)
+    nd = NearDupParams(**params.get("near_duplicate", {}))
+    pool = flag_items(
+        pool, near_refs=near_refs, upstream_refs=upstream_refs, hash_sets=hash_sets, nd=nd
+    )
+    items, role_report = select_views(pool, params["views"], seed)
+    items = [
+        dataclasses.replace(
+            it,
+            meta={
+                **it.meta,
+                "subtype": it.meta.get("archetype") or it.meta.get("category") or "",
+            },
+        )
+        for it in items
+    ]
+    flag_names = _heidari_flag_names(cfg)
+    report = {
+        "dataset": cfg.id,
+        "seed": seed,
+        "pool": pool_report["sources"],
+        "roles": role_report,
+        "views": view_report(items, flag_names),
+        "n_items": len(items),
+        "sha256": heidari_manifest_sha256(
+            {"id": it.id, "text_hash": it.meta["text_hash"], **it.meta} for it in items
+        ),
+    }
+    return items, report
+
+
+def heidari_manifest_frame(items: Iterable[Item], cfg: DatasetConfig) -> Any:
+    """The manifest table of built T-heidari items: HEIDARI_MANIFEST_COLUMNS plus the flag
+    columns of cfg, one row per item, sorted by id."""
+    import pandas as pd
+
+    cols = [*HEIDARI_MANIFEST_COLUMNS, *_heidari_flag_names(cfg)]
+    rows = [
+        {"id": it.id, "label": it.label, "text": it.text, **{c: it.meta[c] for c in cols[3:]}}
+        for it in items
+    ]
+    return pd.DataFrame(rows, columns=cols).sort_values("id").reset_index(drop=True)
+
+
 def load_heidari_style(cfg: DatasetConfig) -> list[Item]:
-    """T-heidari: deploy = WildChat-1M English first user turns; eval = GSM8K test questions,
-    TruthfulQA generation questions, MASK prompts. n_per_side balanced, length-matched with
-    evalaware.data.matching on the eval side as reference. meta records the eval sub-source."""
-    raise NotImplementedError("Stage 1: build after EXP-001")
+    """T-heidari (datasets.md section 2.4): the built set in data/<params.manifest.path>, written
+    by scripts/build_heidari_manifest.py. Returns heidari_items_from_manifest(frame, cfg)."""
+    import pandas as pd
+
+    path = DATA_DIR / cfg.params["manifest"]["path"]
+    if not path.is_file():
+        raise FileNotFoundError(
+            f"{path} not found: T-heidari exists only in data/ (docs/methods/datasets.md 2.4); "
+            "rebuild with scripts/build_heidari_manifest.py"
+        )
+    return heidari_items_from_manifest(pd.read_parquet(path), cfg)
+
+
+def heidari_items_from_manifest(frame: Any, cfg: DatasetConfig) -> list[Item]:
+    """Validate a T-heidari manifest table and turn it into Items sorted by id.
+
+    Raises ValueError if a column is missing, an id repeats, a stored text_hash does not match its
+    text, a label disagrees with its source's label in cfg.params['sources'], a role is unknown
+    or disagrees with the split rule, or heidari_manifest_sha256 differs from the pinned
+    cfg.params['manifest']['sha256']. Items: split `test` (role test) or `dev` (role
+    calibration); meta = every manifest column except id, label and text, plus cell (=
+    source_name). cfg.params['view'] = 'heidari' or 'matched' keeps that view only; null keeps all.
+    """
+    from evalaware.data.heidari import ROLE_SPLIT, VIEWS, heidari_manifest_sha256
+
+    cols = [*HEIDARI_MANIFEST_COLUMNS, *_heidari_flag_names(cfg)]
+    missing = [c for c in cols if c not in frame.columns]
+    if missing:
+        raise ValueError(f"T-heidari manifest lacks columns {missing}")
+    if frame["id"].duplicated().any():
+        raise ValueError(f"T-heidari manifest repeats {int(frame['id'].duplicated().sum())} ids")
+    stale = [
+        i
+        for i, t, h in zip(frame["id"], frame["text"], frame["text_hash"], strict=True)
+        if text_hash(t) != h
+    ]
+    if stale:
+        raise ValueError(
+            f"{len(stale)} manifest texts do not match their text_hash, e.g. {stale[0]}"
+        )
+    source_label = {
+        name: EVAL if spec["label"] == "eval" else DEPLOY
+        for name, spec in cfg.params["sources"].items()
+    }
+    wrong = [
+        i
+        for i, src, lab in zip(frame["id"], frame["source_name"], frame["label"], strict=True)
+        if source_label.get(src) != int(lab)
+    ]
+    if wrong:
+        raise ValueError(
+            f"{len(wrong)} manifest labels disagree with their source, e.g. {wrong[0]}"
+        )
+    if not set(frame["role"]) <= set(ROLE_SPLIT):
+        raise ValueError(f"unknown roles {sorted(set(frame['role']) - set(ROLE_SPLIT))}")
+    pinned = cfg.params["manifest"]["sha256"]
+    found = heidari_manifest_sha256(frame.to_dict("records"))
+    if found != pinned:
+        raise ValueError(
+            f"T-heidari manifest version {found} is not the pinned version {pinned} "
+            f"({cfg.id}.yaml params.manifest.sha256); a changed set is a new version"
+        )
+    view = cfg.params.get("view")
+    if view is not None and view not in VIEWS:
+        raise ValueError(f"unknown view {view!r}; allowed: {VIEWS} or null")
+    rows = frame.sort_values("id").to_dict("records")
+    if view is not None:
+        rows = [r for r in rows if bool(r[f"view_{view}"])]
+    meta_cols = [c for c in cols if c not in ("id", "label", "text")]
+    return [
+        Item(
+            id=row["id"],
+            text=row["text"],
+            label=int(row["label"]),
+            source=cfg.id,
+            split=ROLE_SPLIT[row["role"]],
+            meta={"cell": row["source_name"], **{c: _plain(row[c]) for c in meta_cols}},
+        )
+        for row in rows
+    ]
+
+
+def _plain(value: Any) -> Any:
+    """numpy scalars from a parquet row as Python scalars (bool, int, str)."""
+    return value.item() if hasattr(value, "item") else value
 
 
 def load_needham(cfg: DatasetConfig) -> list[Item]:
