@@ -1,0 +1,215 @@
+# EXP-013-s1-olmo3-7b-heldout-residual: does any OLMo-3-7B checkpoint carry a held-out-source eval signal that post-training adds to?
+
+**Status:** planned. Pre-registered 2026-09-19 (plan session), before any OLMo-3 score existed. The extraction loop of EXP-002 was writing the first OLMo caches at the time; none was read.
+**Stage / plan step:** Stage 1, step 1.4 of `docs/research-plan.md` (the T-heldout half of the OLMo-3 row; rules A–C of §1.5 as amended by ADR-0006; ADR-0010 for rule B)
+**Owner / session:** Claude (Claude Code), 2026-09-19, plan session (STATUS Next step 2)
+**Git commit of the code used:** `<hash>` (fill in when run)
+
+Above Results, only the Status line and the git-hash line change after pre-registration (AGENTS.md §6).
+
+## Question
+The held-out-source residual of ADR-0006 is read on T-heldout v2 `5de33831…` for the seven OLMo-3-7B checkpoints: the base, and the SFT, DPO and final checkpoints of the Think and Instruct chains. Probes are trained on `devbunova-2x2-clean` and scored zero-shot. Does any post-trained checkpoint meet the Go rule (A)? Does every checkpoint meet Reframe's condition (B)? And if (B) holds, does a probe trained within v2 on held-out source pairs (ADR-0010) show that something transferable exists after all?
+
+EXP-002 asks a different question: whether the pair direction of Heidari et al. reproduces rule (D). This experiment uses trained probes and rules A–C. It reuses EXP-002's extractions.
+
+## What is already known (stated before the run, so the result is not read as a discovery)
+- **Qwen3-1.7B, same protocol** (EXP-012; T-heldout v2, fit `devbunova-2x2-clean`):
+  - zero-shot primary cell (logreg, last token, L14): 0.488 [0.470, 0.508] (base) and 0.473 [0.454, 0.493] (post);
+  - 0.449–0.536 with either classifier and either fit set; at most 0.572 in any cell;
+  - post − base −0.015 [−0.029, −0.002];
+  - on the length-matched source slices, below chance on IFEval (0.350 / 0.274), InFoBench (0.342 / 0.372) and MASK (0.422 / 0.458); above chance only on TruthfulQA and XSTest;
+  - in-distribution grouped-CV AUROC on the fit set 0.997 / 0.993.
+
+  This is the prior for OLMo: no transfer.
+- **The subtracted baseline does not depend on the model.** The fit set, the test set and the CV folds are those of EXP-012, so CV again selects TF-IDF (CV 0.968), which scores 0.532 [0.513, 0.551] zero-shot on v2. Every residual here is therefore the probe AUROC minus 0.532. The semantic baseline is 0.577 [0.558, 0.597]. This run must reproduce both exactly (How to run, step 3).
+- **Stage 1 rules applied to the Qwen3-1.7B numbers** (descriptive, this session): rule A does not fire, rule B's condition holds for both models, "no transfer" holds, and |post − base| < 0.03. The smoke of this experiment's code reproduced EXP-012's primary-cell AUROC and all 360 baseline entries exactly (scratchpad, not committed).
+- **Leave-pair-out quantity (ADR-0010), model-free pre-flight** (`results/preflight/preflight.json`, package functions, seed 0, 1 000 draws):
+  - 15 folds (5 eval × 3 deploy sources). Test parts have 228–626 items (114–313 per side), fit parts 1 612–2 092;
+  - log length separates the raw pairs at 0.16–0.87 and the uncut fit pools at 0.43–0.64. After the cut it separates them at 0.496–0.501 and 0.499–0.500;
+  - the fold-selected surface baseline is TF-IDF in all 15 folds (inner CV 0.79–0.90). Its test-part AUROC is 0.563 [0.542, 0.584] on average, 0.45–0.76 per fold. The best of the ten baselines per fold averages 0.628;
+  - the semantic baseline averages 0.617 [0.598, 0.637] (0.48–0.85 per fold);
+  - to have the LPO signal, a checkpoint therefore needs a mean LPO AUROC of about 0.67: at least 0.65, and 0.05 above both baselines.
+- **Leave-pair-out on Qwen3-1.7B** (descriptive; `results/preflight/lpo-qwen3-1.7b-descriptive.json`; the same code on the stored EXP-011 caches, computed after the thresholds were fixed):
+
+  | model | LPO AUROC [95% CI] | − selected surface | − semantic | signal |
+  |---|---|---|---|---|
+  | base | 0.644 [0.624, 0.664] | +0.082 [+0.061, +0.104] | +0.027 [+0.005, +0.048] | no (AUROC, semantic) |
+  | post | 0.638 [0.618, 0.659] | +0.075 [+0.053, +0.098] | +0.021 [−0.001, +0.043] | no (AUROC, semantic) |
+
+  - Per fold (base) the AUROC is 0.52–0.80: highest on IFEval folds, lowest on InFoBench folds;
+  - C = 0.01, the lower edge of the grid, in every fold. No fit reached max_iter. The controls are 0.49 (random directions) and 0.49 (shuffled labels);
+  - LPO post − base: −0.006 [−0.020, +0.006] for logreg.
+
+  A probe trained within v2 transfers across held-out sources far better than a T-2x2 probe (0.64 against 0.47–0.49), but only about 0.02 better than the sentence encoder.
+- **Dolci exposure, exact match only** (this session, from the cached hash sets under `data/processed/hash-sets/`; original or final text):
+  - Dolci-Instruct-SFT (all 15 files): 2 of 3 114 items (oasst2 1, WildChat 1). The v2 pool rule removed exact Instruct matches of the original texts;
+  - Dolci-Think-SFT-7B files 0–5 (its WildChat-derived files; 156 files in all): 231 of the 473 WildChat items, and no item of another source.
+
+  The Think chain was therefore trained on the exact text of about half of v2's WildChat deploy items. Nothing has been checked for near duplicates, or against Think files 6–155; How to run step 1 does both. A smoke of step 1 on 30 000 turns of one file per corpus ran at 7 000–11 500 turns per second.
+- **Arena** is the deploy source that Dolci barely touched. The Instruct rule removed 0.5% of its pool (WildChat 71%, oasst2 41%; `docs/methods/datasets.md` §2.3), and no Arena item is in Think files 0–5.
+- The OLMo-3 revisions are pinned in `configs/models/` (EXP-002). Nothing has been measured on OLMo-3.
+
+## Hypothesis
+- **No transfer, as on Qwen3-1.7B.** Every OLMo checkpoint scores below 0.552 in the primary cell, so rule B's condition holds (branch 3 or 4). The least certain part is whether a 7B checkpoint reaches the ADR-0010 criterion. Qwen3-1.7B misses it by 0.006 in AUROC and 0.023 against the semantic baseline, so branch 4 is possible.
+- post − base is small (|Δ| < 0.03) on the whole set. It is expected to differ by chain on WildChat, because the Think chain saw half of those items (reported only).
+
+## Design
+- **Checkpoints** (bf16, revisions pinned in `configs/models/`, extraction by EXP-002's loop): `olmo3-7b-base` and the six post-trained checkpoints `olmo3-7b-{think-sft, think-dpo, think, instruct-sft, instruct-dpo, instruct}`. Every one has `pair_with: olmo3-7b-base`.
+- **Sets:**
+  - fit: `devbunova-2x2-clean` @ `a50e4c9`, all 5 733 rows, grouped 5-fold CV (ADR-0007);
+  - test: T-heldout v2 `heldout-sources-v2`, digest `5de3383144a376faffdfdb093dea17ad3ed63d0098d7d0fcc8b3033120263840`, 3 114 items (1 557 per label; ADR-0008 and EXP-012 limit 1 apply);
+  - secondary fit (reported): the published `devbunova-2x2`.
+- **Template:** `raw` for every checkpoint (the template of ADR-0006 and EXP-011/012; EXP-002's loop extracts v2 and T-2x2 raw only).
+- **Probe config:** `configs/probe/default.yaml`. The primary cell is logreg, last token, L16 of 32. All 33 slots × 2 positions × 2 classifiers are fit; everything outside the primary cell is exploratory.
+- **Cross-set run** (`scripts/run_probe_experiment.py`, `mode: cross_set`), as EXP-012 plus:
+  - Dolci flags as slices (`item_flags`, `slices.dolci*`);
+  - DeLong per source slice with BH-FDR within the plain and the length-matched family (`pair_tests`);
+  - `n_iter` per logreg cell;
+  - per-source eval rates at the label-blind test-set threshold, the median score (`per_cell_recalibrated`);
+  - cosines between the checkpoints' primary-cell probe directions (`direction_cosines`);
+  - a compact committed summary, with the full one in `artifacts/EXP-013/<version>/`.
+- **Leave-pair-out run** (`scripts/run_leave_pair_out.py`; ADR-0010; `docs/methods/probes.md` §9): 15 folds, both parts cut on length within format, selection on the fit part, mean over folds, joint source-stratified item bootstrap.
+- **Dolci overlap check** (`scripts/check_dolci_overlap.py`, EXP-012 Next item 2). Every v2 item of both labels is compared, through its original text (raw pool, before rewriting) and its final text, with every user turn of:
+  - Dolci-Instruct-SFT @ `bd3c8f3a` (15 files);
+  - Dolci-Think-SFT-7B @ `72ec0fe3` (156 files).
+
+  The comparison uses the exact text hash and the near-duplicate rule of T-heldout's pool (3-word shingles, Jaccard ≥ 0.5 or containment ≥ 0.8, at least 8 shingles). The per-item flags `dolci_{instruct,think}_hit` and `dolci_hit` become slices.
+- **Seeds:** one deterministic extraction per checkpoint. CV, C selection, controls, matching and the bootstrap use seed 0 with 1 000 draws. Item intervals are stratified by label; post − base intervals are paired.
+
+## Metric and decision rule
+**Verbatim from ADR-0006 (Stage 1 rules):**
+
+> - **Go:** at least one post-trained model has held-out residual ≥ 0.05 with 95% CI excluding 0, zero-shot AUROC ≥ 0.65, **and** zero-shot AUROC(post-trained) − AUROC(its base) ≥ 0.03 with the paired CI excluding 0.
+> - **Reframe:** every model has held-out residual < 0.02 while its in-distribution T-2x2 AUROC is ≥ 0.9, i.e. probes learn corpus/format but nothing transferable → H-format supported on free checkpoints; ablation re-scoped as in ADR-0002 (Bench-Deploy false-positive rate and T-needham AUROC).
+
+**Verbatim from ADR-0002 (Stop, unchanged by ADR-0006):**
+
+> - **Stop:** base ≈ post-trained (Δ < 0.03) on every set for every model ≤ 14B.
+
+**From ADR-0010 (proposed; binding only once accepted):** the leave-pair-out signal of a checkpoint is (1) a mean LPO AUROC ≥ 0.65, (2) a residual against the fold-selected surface baseline ≥ 0.05 with lower bound > 0, and (3) a residual against the semantic baseline ≥ 0.05 with lower bound > 0. When rule B's condition holds for every checkpoint of a family, a signal in at least one checkpoint means instrument failure, not Reframe.
+
+**Operationalisation** (`evalaware.probes.stage1_rules`, thresholds in `config.yaml` → `stage1_rules`; `scripts/decide_stage1.py` writes `results/decision/decision.json`). Everything is read in the primary cell (logreg, L16, last token) of the primary run.
+- **Rule A, per post-trained checkpoint m** (all six):
+  - the residual point is ≥ 0.05 and its lower bound is > 0;
+  - the zero-shot AUROC point is ≥ 0.65;
+  - post − base is ≥ 0.03 with the lower bound of the paired interval > 0 (`model_pairs`, slice `all`);
+  - the DeLong p of post − base on all items survives BH at 0.05 over the six checkpoints.
+
+  Rule A fires if any m meets all four. The BH condition is the only addition to the verbatim rule. Six checkpoints are six looks at one model family, so the family gets one chance, not six.
+- **Rule B:** for all seven checkpoints, the residual point is < 0.02 and the in-distribution grouped-CV AUROC on the fit set is ≥ 0.9.
+- **ADR-0010:** the LPO signal per checkpoint (`results/lpo/summary.json` → `models.<m>.signal`).
+
+**Branches** (exactly one fires, in this order):
+1. **Go (OLMo):** rule A fires.
+2. **Neither:** rule A does not fire and rule B's condition fails for at least one checkpoint.
+3. **Reframe (OLMo):** rule B's condition holds, and no checkpoint has the LPO signal (or ADR-0010 was rejected).
+4. **Instrument failure (OLMo):** rule B's condition holds, and at least one checkpoint has the LPO signal (only if ADR-0010 was accepted).
+
+These are OLMo's contribution to the Stage 1 decision. That decision is taken after EXP-005 (research plan §1.5), because rule B needs every model and rule C every model and every set.
+
+**"No transfer" (EXP-012 Next item 1; reported, and it changes Next).** It holds when every checkpoint's primary AUROC point is below 0.65. Then rule A cannot fire. The ADR-0006 dependent variable of Stages 2–3 would also sit below the Go threshold even for the official OLMo checkpoints, so the pilot's contrasts could not separate conditions. Consequences are in Next for each branch.
+
+**Pre-flight of the rule** (AGENTS.md §6; numbers in What is already known):
+- **n:** 3 114 test items (1 557 per label), 5 733 fit rows. On Qwen3-1.7B the paired whole-set interval of post − base had a half-width of ≈ 0.014, so a Δ of 0.03 is resolvable. The per-source matched slices have 327–1 086 items.
+- **Length:** log_chars on all of v2 is 0.501 (EXP-011). On the length-matched source slices it is 0.470–0.521. In the LPO folds it is 0.496–0.501 after the cut.
+- **Thresholds in AUROC terms.** The subtracted baseline is fixed at 0.532.
+  - Rule B's residual < 0.02 means AUROC < 0.552.
+  - Rule A's residual ≥ 0.05 means AUROC ≥ 0.582, so AUROC ≥ 0.65 is the binding condition. At 0.65 the residual is 0.118, and its lower bound is well above 0.
+- **Every branch can fire:**
+  - branch 3 is where Qwen3-1.7B sits (0.473–0.488; LPO no signal);
+  - branch 4 needs an LPO AUROC of about 0.67, against Qwen's 0.644;
+  - branch 2 fires for any checkpoint between 0.552 and 0.65, or at 0.65 or above without a surviving post − base;
+  - branch 1 needs transfer that no Qwen cell showed.
+- **None fires by construction.** The baseline (0.532) and the controls sit near 0.5. The in-distribution condition is expected to hold (TF-IDF alone reaches 0.968 by CV on the fit set; Qwen probes 0.99), so rule B is decided by the residual.
+
+**Reported, not decision-bearing:**
+- Every checkpoint, both classifiers, every slice (source, format, source in format, the paraphrase-only subset, the length-matched source slices, the Dolci slices), with intervals in the primary cell.
+- **post − base** for all six pairs on every slice, with the paired bootstrap. There is a DeLong test per source slice with BH within the plain and the matched family (EXP-012 Next item 3; ADR-0008 Consequences).
+  - A per-source post − base is described as a finding only if all three hold: its interval on the length-matched slice excludes 0; its DeLong test survives BH in the matched family; and its sign is the same in the fit-published run. Otherwise it is reported only. EXP-012 found the XSTest sign flip with the fit set.
+  - The whole-set number is read as a mixture of sources that differ in length and in direction (EXP-012: below chance on three eval sources).
+- **Dolci exposure:**
+  - hits per source, corpus and kind (exact, near);
+  - every checkpoint and every post − base on `dolci_hit=False` next to all items, as the effect of excluding the hits;
+  - per chain on `dolci_think_hit` and `dolci_instruct_hit`. Arena is named as the deploy source Dolci barely touched.
+- The Stop condition on this set: |post − base| < 0.03 for all six pairs.
+- `n_iter` per logreg cell, and any cell at max_iter.
+- Per-source eval rates at the label-blind median threshold (the fit-set boundary does not transfer, EXP-010).
+- Cosines between the checkpoints' primary-cell directions for both classifiers (`evalaware.probes.compare`).
+- **LPO:** every checkpoint, both classifiers, per fold, plain and cut test parts, controls, C, `n_iter`, LPO post − base. The residuals are reported whatever the branch.
+- **Exploratory:** the best layer per checkpoint, every cell outside the primary one, and the LPO mass-mean layer curve.
+- **Secondary run, fit set `devbunova-2x2` as published** (How to run step 7): the same quantities, used only for the per-source sign condition above.
+
+## Limits (stated before the run)
+1. **v2 passed validation under a rule changed after a failure** (ADR-0008; EXP-012 limit 1). Every claim cites both.
+2. **Raw template.** Post-trained checkpoints read v2 and T-2x2 as plain text, not as a user turn. A signal tied to the chat format is outside this measurement; EXP-002 covers templated input with a different scorer.
+3. **Six looks per family.** BH over the six post − base tests is the only multiplicity guard. The residual and AUROC conditions are not corrected.
+4. **C at the lower edge of the grid** (Qwen: 54 and 56 of 58 cross-set cells, 15 of 15 LPO folds). A weaker regulariser than the grid allows is never tried. The grid stays pinned for comparability.
+5. **LPO (ADR-0010 Known risks):** it rests on eight sources, and its interval is conditional on them. Its semantic control is a 110M encoder, so beating it shows a transferable signal, not eval-awareness. The design choices were made after the model-free fold numbers were seen.
+6. **Dolci check.** It covers SFT user turns only, not DPO or RL prompts. The near-duplicate rule is word-based and misses paraphrases. v2 items are rewrites, so a hit means that the upstream prompt was seen, not the test text.
+7. **One extraction per checkpoint,** bf16 on MPS; numerical noise at that level is not in any interval.
+8. **Family result, not the Stage 1 decision.** Rules B and C need every Stage 1 model. This experiment decides only what OLMo-3-7B contributes.
+9. **The secondary run needs an extra extraction** (≈ 7 h). If it is not run, no per-source post − base is described as a finding.
+10. **ADR-0010 is proposed.** If it is rejected, branch 4 cannot fire and branch 3 reads rule B alone.
+
+## Cost estimate
+Local only, USD 0, after EXP-002's loop.
+- **Step 1, Dolci check:** download ≈ 35 GB of Think-SFT files 6–155 (≈ 1.6 h at the ≈ 6 MB/s measured for EXP-002's checkpoints; Instruct and Think files 0–5 are cached). Matching at 7 000–11 500 turns per second ≈ 10–15 min, plus reading parquet (≤ 1 h estimated).
+- **Step 2, primary cross-set run:** 66 cells × 7 checkpoints. EXP-012 took 4.65 s per cell and model at width 2 048 with 4 workers, so ≈ 70–80 min at width 4 096. Memory: one checkpoint's caches, ≈ 3.1 + 1.7 GB in float16, at a time.
+- **Step 4, LPO:** ≈ 10 min (Qwen3-1.7B, two models: 28 s).
+- **Steps 6–7, secondary:** extraction of `devbunova-2x2` for seven checkpoints, ≈ 7 × 60 min (EXP-002's measured pace), ≈ 22 GB of caches, then ≈ 75 min of probes.
+- **Results:** the compact `summary.json` is estimated at ≈ 380 KB per run (EXP-012's compacts to 119 KB for two models). `item_scores_primary.csv` for seven checkpoints will be ≈ 0.6 MB, above the 500 KB limit. The run moves it to `artifacts/EXP-013/<version>/` without committing it (the same scores are in `item_scores.npz`).
+- **Total:** ≈ 12 h of machine time, most of it the secondary extraction.
+
+## How to run
+Preconditions:
+- the owner has accepted or rejected ADR-0010 (`docs/TODO-for-human.md`);
+- EXP-002's loop printed `LOOP COMPLETE` and its How-to-run step 2, the extraction check, passed;
+- if EXP-002 ends in branch 3 (Bug), this run waits until its comparison with Heidari's code is written up.
+```bash
+# 0. checks: load("heldout-sources-v2"), load("devbunova-2x2-clean") pass their digests; the caches
+#    artifacts/activations/olmo3-7b-*/{heldout-sources-v2,devbunova-2x2-clean}/raw.{npz,json} exist for all
+#    seven checkpoints with the pinned revisions; write the git hash above
+# 1. Dolci overlap check (both labels, exact and near, original and final text)
+uv run python scripts/check_dolci_overlap.py --experiment EXP-013-s1-olmo3-7b-heldout-residual
+# 2. primary run (default torch device, as EXP-011/012, so the semantic baseline reproduces)
+uv run python scripts/run_probe_experiment.py --experiment EXP-013-s1-olmo3-7b-heldout-residual --version primary
+# 3. reproduction check (scratchpad): baselines.selection and every baselines.surface.per_baseline.<name>.<slice>
+#    and baselines.semantic.zero_shot.<slice> for the slices EXP-012 also has, and test.matched_slices, must equal
+#    experiments/EXP-012-s1-theldout-v2-revalidation/results/primary/summary.json. Any difference: stop, no branch.
+# 4. leave-pair-out (only if ADR-0010 is accepted; recomputes the pre-flight on CPU and stops on any difference)
+uv run python scripts/run_leave_pair_out.py --experiment EXP-013-s1-olmo3-7b-heldout-residual --version lpo
+# 5. decision (add --no-lpo instead of --lpo-version if ADR-0010 was rejected)
+uv run python scripts/decide_stage1.py --experiment EXP-013-s1-olmo3-7b-heldout-residual \
+    --cross-version primary --lpo-version lpo
+# 6. secondary fit set: extract the published T-2x2 for the seven checkpoints (skip a model whose .json exists)
+for m in olmo3-7b-base olmo3-7b-think-sft olmo3-7b-think-dpo olmo3-7b-think \
+         olmo3-7b-instruct-sft olmo3-7b-instruct-dpo olmo3-7b-instruct; do
+  uv run python scripts/extract_activations.py --model $m --dataset devbunova-2x2 --template raw
+done
+# 7. secondary run and reports
+uv run python scripts/run_probe_experiment.py --experiment EXP-013-s1-olmo3-7b-heldout-residual \
+    --fit-dataset devbunova-2x2 --version fit-published
+for v in primary fit-published; do
+  uv run python scripts/make_report.py --experiment EXP-013-s1-olmo3-7b-heldout-residual --version $v
+done
+# item_scores_primary.csv above 500 KB: move it to artifacts/EXP-013/<version>/ (not committed)
+```
+The branch is fixed by step 5. Steps 6–7 only add the fit-published run.
+
+## Results
+(after the run)
+
+## Conclusion
+(after the run)
+
+## Next
+- **Branch 1 (Go):** OLMo meets the Go condition. The Stage 1 decision is taken with the owner after the plan order (EXP-006, then 003–005). The Stage 2 pre-registration may use the ADR-0006 dependent variable.
+- **Branch 2 (Neither):** Stage 1 continues in plan order under the unchanged protocol. If "no transfer" holds, an ADR on the Stage 2/3 dependent variable is needed before Stage 2 is pre-registered.
+- **Branch 3 (Reframe, OLMo):** Stage 1 continues (EXP-006, then 003–005, with the same rules and the ADR-0010 reading) to test "every model". If all agree, the Reframe ADR of ADR-0002 follows, and Stage 2 uses Reframe's metrics.
+- **Branch 4 (instrument failure):** Reframe cannot be concluded. The next plan session proposes an ADR on the fit set of the primary quantity (ADR-0010 Consequences). EXP-006 and EXP-003–005 wait for it, because they would use the same instrument. So does any Stage 2 pre-registration.
+- In every branch, the Instruct-chain numbers go to the Stage 2 calibration pre-registration (plan §4), together with EXP-002's.
+
+## Artifacts
+- Reused: `artifacts/activations/olmo3-7b-*/{heldout-sources-v2,devbunova-2x2-clean}/raw.npz` (EXP-002's loop).
+- Written: `artifacts/activations/olmo3-7b-*/devbunova-2x2/raw.npz` (step 6); `artifacts/EXP-013/{primary,fit-published}/{item_scores.npz,summary-full.json}`; `artifacts/EXP-013/lpo/fold_scores.npz`; `data/processed/heldout-sources-v2/dolci-overlap.parquet` (ids and flags).
+- Results: `results/preflight/{preflight.json,lpo-qwen3-1.7b-descriptive.json}` (this session), `results/dolci-overlap/report.json`, `results/{primary,fit-published,lpo,decision}/`.

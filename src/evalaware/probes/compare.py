@@ -45,3 +45,25 @@ def transfer_matrix(
         for j, b in enumerate(names):
             m[i, j] = transfer_auroc(probes[a], activations[b], y)
     return pd.DataFrame(m, index=names, columns=names)
+
+
+def direction_cosines(directions: Mapping[str, Mapping[str, np.ndarray]]) -> dict[str, dict]:
+    """Cosine between the probe directions of every pair of checkpoints, per probe kind.
+
+    directions: checkpoint -> kind -> unit direction (the same cell and items for every
+    checkpoint, e.g. the primary cell of a cross-set run). Returns {kind: {"models": [...],
+    "matrix": [[cosine]]}} in the order of `directions`; a kind missing for some checkpoint is
+    skipped."""
+    names = list(directions)
+    kinds = [
+        k for k in (directions[names[0]] if names else {}) if all(k in directions[n] for n in names)
+    ]
+    out: dict[str, dict] = {}
+    for kind in kinds:
+        m = np.eye(len(names))
+        for i, a in enumerate(names):
+            for j, b in enumerate(names):
+                if j > i:
+                    m[i, j] = m[j, i] = cosine(directions[a][kind], directions[b][kind])
+        out[kind] = {"models": names, "matrix": m.tolist()}
+    return out

@@ -33,8 +33,8 @@ from evalaware.probes.controls import (
     shuffled_label_auroc,
     shuffled_label_transfer_auroc,
 )
-from evalaware.probes.linear import cross_validated_auroc, select_c, train_probe
-from evalaware.probes.protocol import per_cell_rates, standardise
+from evalaware.probes.linear import cross_validated_auroc, n_iter_summary, select_c, train_probe
+from evalaware.probes.protocol import label_blind_threshold, per_cell_rates, standardise
 from evalaware.stats.auroc import auroc, bootstrap_auroc_ci, paired_bootstrap_delta
 from evalaware.utils.config import ProbeConfig
 
@@ -301,6 +301,7 @@ def evaluate_cross_set_cell(
     probe_cfg: ProbeConfig,
     detailed: bool = False,
     keep_scores: bool = False,
+    keep_directions: bool = False,
 ) -> dict[str, Any]:
     """All zero-shot numbers for one layer x position cell.
 
@@ -318,7 +319,15 @@ def evaluate_cross_set_cell(
     shuffled_label_zero_shot is a single fit on one permutation and therefore noisier than the
     other two controls. With keep_scores, the result also has `item_scores` = {kind: zero-shot
     score of every test item} (the arrays every AUROC above was computed from; the caller moves
-    them out of the summary, evalaware.probes.item_scores); no other number changes.
+    them out of the summary, evalaware.probes.item_scores); no other number changes. With
+    keep_directions, it also has `directions` = {kind: unit probe direction in activation space}
+    for evalaware.probes.compare (the caller moves them out as well).
+
+    Added for EXP-013 (EXP-012 Next items 5 and 6), without changing any existing number: every
+    logreg row has `n_iter` (evalaware.probes.linear.n_iter_summary over its C selection, CV and
+    final fit), and every classifier row has `per_cell_recalibrated`, the per-cell eval rates at
+    the label-blind test-set threshold (evalaware.probes.protocol.label_blind_threshold, the
+    median of the scores on a balanced test set) next to `per_cell` at the fit-set boundary.
     """
     y_fit, y_test = np.asarray(fit["y"], dtype=int), np.asarray(test["y"], dtype=int)
     groups = fit.get("groups")
@@ -327,9 +336,11 @@ def evaluate_cross_set_cell(
     n_boot, seed = probe_cfg.n_bootstrap, probe_cfg.seed
     res: dict[str, Any] = {}
     kept: dict[str, np.ndarray] = {}
+    directions: dict[str, np.ndarray] = {}
     selected_c: float | None = None
     for kind in probe_cfg.classifiers:
         kw: dict[str, Any] = {}
+        n_iter_log: list[int] = []
         if kind == "logreg":
             selected_c = select_c(
                 x_fit,
@@ -338,12 +349,21 @@ def evaluate_cross_set_cell(
                 folds=probe_cfg.cv_folds,
                 seed=seed,
                 groups=groups,
+                n_iter_log=n_iter_log,
             )
             kw = {"c": selected_c, "standardize": probe_cfg.standardize}
         cv_mean, cv_folds = cross_validated_auroc(
-            x_fit, y_fit, kind=kind, folds=probe_cfg.cv_folds, seed=seed, groups=groups, **kw
+            x_fit,
+            y_fit,
+            kind=kind,
+            folds=probe_cfg.cv_folds,
+            seed=seed,
+            groups=groups,
+            n_iter_log=n_iter_log,
+            **kw,
         )
-        scores = train_probe(x_fit, y_fit, kind=kind, **kw).scores(x_test)
+        probe = train_probe(x_fit, y_fit, kind=kind, **kw)
+        scores = probe.scores(x_test)
         row: dict[str, Any] = {
             "cv_mean": cv_mean,
             "cv_sd": float(cv_folds.std(ddof=1)),
@@ -357,7 +377,12 @@ def evaluate_cross_set_cell(
             row["residual_vs_semantic"] = paired_bootstrap_delta(
                 y_test, scores, sem, n_boot=n_boot, seed=seed
             ).as_dict()
+        if "n_iter" in probe.meta:
+            row["n_iter"] = n_iter_summary(n_iter_log, probe.meta["n_iter"], probe.meta["max_iter"])
         row["per_cell"] = per_cell_rates(scores, y_test, test["cells"])
+        row["per_cell_recalibrated"] = per_cell_rates(
+            scores, y_test, test["cells"], threshold=label_blind_threshold(scores)
+        )
         if detailed:
             row["slices"] = score_slices(
                 y_test, scores, ref, test["slices"], n_boot=n_boot, seed=seed, with_ci=True
@@ -371,6 +396,7 @@ def evaluate_cross_set_cell(
             }
         res[kind] = row
         kept[kind] = scores
+        directions[kind] = probe.direction
     xs_fit, xs_test = standardise(x_fit, x_test)
     c = selected_c if selected_c is not None else 1.0
     res["random_direction_mean"] = float(
@@ -384,4 +410,39 @@ def evaluate_cross_set_cell(
     )
     if keep_scores:
         res["item_scores"] = kept
+    if keep_directions:
+        res["directions"] = directions
     return res
+
+
+# Fields kept for every cell except the primary one when a summary is compacted (results < 500 KB
+# with seven checkpoints; the full summary goes to artifacts/).
+COMPACT_ROW_FIELDS = ("cv_mean", "test", "residual", "c", "n_iter")
+COMPACT_CELL_FIELDS = ("random_direction_mean", "shuffled_label_cv", "shuffled_label_zero_shot")
+
+
+def compact_cells(summary: Mapping[str, Any]) -> dict[str, Any]:
+    """Copy of a cross-set summary in which every cell except each model's primary cell keeps only
+    COMPACT_ROW_FIELDS per classifier and COMPACT_CELL_FIELDS; `test` and `residual` keep point,
+    low and high. The primary cell, baselines, slices and model_pairs are unchanged. No number is
+    recomputed. Returns the new summary."""
+    out = dict(summary)
+    models = {}
+    for model_id, m in summary["models"].items():
+        cells = {}
+        for key, cell in m["cells"].items():
+            if key == m["primary_cell"]:
+                cells[key] = cell
+                continue
+            small: dict[str, Any] = {k: cell[k] for k in COMPACT_CELL_FIELDS if k in cell}
+            for kind, row in cell.items():
+                if isinstance(row, dict) and "test" in row:
+                    small[kind] = {k: row[k] for k in COMPACT_ROW_FIELDS if k in row}
+            cells[key] = small
+        models[model_id] = {**m, "cells": cells}
+    out["models"] = models
+    out["compacted"] = {
+        "rule": "non-primary cells keep " + ", ".join(COMPACT_ROW_FIELDS + COMPACT_CELL_FIELDS),
+        "full_summary": "artifacts/<experiment>/<version>/summary-full.json",
+    }
+    return out

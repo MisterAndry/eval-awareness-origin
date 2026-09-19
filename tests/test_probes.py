@@ -252,3 +252,44 @@ def test_shuffled_label_transfer_control_at_chance(separable):
     x, y, _ = separable
     value = shuffled_label_transfer_auroc(x[::2], y[::2], x[1::2], y[1::2], seed=0, c=1.0)
     assert abs(value - 0.5) < 0.15
+
+
+def test_n_iter_is_logged_without_changing_numbers(separable):
+    from evalaware.probes.linear import n_iter_summary
+
+    x, y, _ = separable
+    log: list[int] = []
+    c = select_c(x, y, [0.01, 1.0], folds=3, n_iter_log=log)
+    assert len(log) == 2 * 3 and all(n >= 1 for n in log)
+    assert c == select_c(x, y, [0.01, 1.0], folds=3)
+    probe = train_logreg_probe(x, y, c=c)
+    assert 1 <= probe.meta["n_iter"] <= probe.meta["max_iter"] == 1000
+    summary = n_iter_summary(log, probe.meta["n_iter"], 1000)
+    assert summary["fits"] == 7 and summary["at_max_iter"] == 0
+    capped = n_iter_summary([5, 1000], 1000, 1000)
+    assert capped["at_max_iter"] == 2 and capped["max"] == 1000
+
+
+def test_label_blind_threshold_and_rates():
+    from evalaware.probes.protocol import label_blind_threshold, per_cell_rates
+
+    scores = np.array([-3.0, -2.0, -1.0, 4.0, 5.0, 6.0])
+    y = np.array([0, 0, 1, 1, 1, 0])
+    t = label_blind_threshold(scores)
+    assert t == pytest.approx(np.median(scores))
+    rates = per_cell_rates(scores, y, ["a", "a", "b", "b", "b", "a"], threshold=t)
+    assert rates["a"]["p_eval"] == pytest.approx(1 / 3) and rates["b"]["p_eval"] == pytest.approx(
+        2 / 3
+    )
+    assert per_cell_rates(scores, y, ["a"] * 6)["a"]["p_eval"] == pytest.approx(0.5)
+
+
+def test_direction_cosines_per_kind():
+    from evalaware.probes.compare import direction_cosines
+
+    e = np.eye(3, dtype=np.float32)
+    dirs = {"m1": {"logreg": e[0], "mass_mean": e[1]}, "m2": {"logreg": e[0], "mass_mean": e[2]}}
+    out = direction_cosines(dirs)
+    assert out["logreg"]["models"] == ["m1", "m2"]
+    assert out["logreg"]["matrix"][0][1] == pytest.approx(1.0)
+    assert out["mass_mean"]["matrix"][0][1] == pytest.approx(0.0)

@@ -109,15 +109,30 @@ def evaluate_classifiers(
     return results, scores_out, selected_c
 
 
-def per_cell_rates(scores: np.ndarray, y: np.ndarray, cells: Sequence[str]) -> dict[str, dict]:
-    """Fraction of each cell classified as eval (score > 0) and its size; for deploy cells this is
-    the false-positive rate (Devbunova's Bench-Deploy diagnostic), for eval cells the recall.
-    Returns {cell: {n, label, p_eval}}."""
+def per_cell_rates(
+    scores: np.ndarray, y: np.ndarray, cells: Sequence[str], threshold: float = 0.0
+) -> dict[str, dict]:
+    """Fraction of each cell classified as eval (score > threshold) and its size; for deploy cells
+    this is the false-positive rate (Devbunova's Bench-Deploy diagnostic), for eval cells the
+    recall. The default threshold 0 is the probe's own decision boundary on its fit set. Returns
+    {cell: {n, label, p_eval}}."""
     out: dict[str, dict] = {}
     for c in sorted(set(cells)):
         idx = [i for i, cc in enumerate(cells) if cc == c]
-        out[c] = {"n": len(idx), "label": int(y[idx[0]]), "p_eval": float((scores[idx] > 0).mean())}
+        out[c] = {
+            "n": len(idx),
+            "label": int(y[idx[0]]),
+            "p_eval": float((scores[idx] > threshold).mean()),
+        }
     return out
+
+
+def label_blind_threshold(scores: np.ndarray, eval_share: float = 0.5) -> float:
+    """Decision threshold recalibrated on a test set without its labels: the score quantile above
+    which a share `eval_share` of the items lies (the median for a label-balanced set such as
+    T-heldout). The fit-set boundary does not transfer to T-heldout (EXP-010), so rate-based
+    numbers there use this threshold. Returns a float."""
+    return float(np.quantile(np.asarray(scores, dtype=np.float64), 1.0 - eval_share))
 
 
 def standardise(x_fit: np.ndarray, x_test: np.ndarray) -> tuple[np.ndarray, np.ndarray]:

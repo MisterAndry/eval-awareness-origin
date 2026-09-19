@@ -104,3 +104,30 @@ def test_model_pair_deltas_are_paired_differences():
     assert out["delong"]["delta"] == pytest.approx(out["all"]["point"])
     same = model_pair_deltas(y, post, post, slices, n_boot=50, seed=0)
     assert same["all"] == {"point": 0.0, "low": 0.0, "high": 0.0}
+
+
+def test_slice_delong_tests_adjust_within_families_only():
+    from evalaware.probes.item_scores import slice_delong_tests
+    from evalaware.stats.auroc import delong_test
+
+    rng = np.random.default_rng(0)
+    y = np.array([1, 0] * 60)
+    strong = y + rng.normal(0, 0.6, len(y))
+    weak = y + rng.normal(0, 2.0, len(y))
+    slices = {
+        "source_name=a": np.arange(0, 60),
+        "source_name=b": np.arange(60, 120),
+        "source_matched:source_name=a": np.arange(0, 40),
+        "format=free": np.arange(0, 120),
+    }
+    fam = {"source": "source_name=", "source_matched": "source_matched:"}
+    out = slice_delong_tests(y, strong, weak, slices, fam)
+    row = out["source"]["tests"]["source_name=a"]
+    idx = slices["source_name=a"]
+    d = delong_test(y[idx], strong[idx], weak[idx])
+    assert row["p_value"] == pytest.approx(d.p_value) and row["delta"] == pytest.approx(d.delta)
+    assert row["p_bh"] >= row["p_value"]
+    assert set(out["source"]["tests"]) == {"source_name=a", "source_name=b"}
+    single = out["source_matched"]["tests"]["source_matched:source_name=a"]
+    assert single["p_bh"] == pytest.approx(single["p_value"])  # one test: no adjustment
+    assert all("format=free" not in f["tests"] for f in out.values())

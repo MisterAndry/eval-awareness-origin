@@ -24,6 +24,7 @@ from typing import Any
 import numpy as np
 
 from evalaware.stats.auroc import delong_test, paired_bootstrap_delta
+from evalaware.stats.multiplicity import bh_fdr
 
 MAX_RESULT_BYTES = 500 * 1024  # AGENTS.md section 4: committed results stay under 500 KB
 
@@ -114,6 +115,49 @@ def model_pair_deltas(
         "z": d.z,
         "p_value": d.p_value,
     }
+    return out
+
+
+def slice_delong_tests(
+    y: np.ndarray,
+    first: np.ndarray,
+    second: np.ndarray,
+    slices: Mapping[str, np.ndarray],
+    families: Mapping[str, str],
+    alpha: float = 0.05,
+) -> dict[str, Any]:
+    """DeLong's test of AUROC(first) − AUROC(second) on the slices of each family (post − base per
+    source, EXP-012 Next item 3), with Benjamini-Hochberg control within the family.
+
+    families: family name -> key prefix; a slice belongs to the first family whose prefix starts
+    its key (e.g. "source_name=" for the plain source slices, "source_matched:" for the
+    length-matched ones). Slices outside every family are not tested (their paired intervals are
+    in model_pair_deltas). Returns {family: {prefix, alpha, n_rejected, tests: {slice: {delta,
+    p_value, p_bh, rejected}}}}.
+    """
+    y = np.asarray(y, dtype=int)
+    member: dict[str, list[str]] = {name: [] for name in families}
+    for key in slices:
+        family = next((f for f, prefix in families.items() if key.startswith(prefix)), None)
+        if family is not None:
+            member[family].append(key)
+    out: dict[str, Any] = {}
+    for family, keys in member.items():
+        tests = {}
+        for key in keys:
+            idx = slices[key]
+            d = delong_test(y[idx], first[idx], second[idx])
+            tests[key] = {"delta": d.delta, "p_value": d.p_value}
+        rejected, adjusted = bh_fdr(np.array([tests[k]["p_value"] for k in keys]), alpha=alpha)
+        for k, rej, adj in zip(keys, rejected, adjusted, strict=True):
+            tests[k]["p_bh"] = float(adj)
+            tests[k]["rejected"] = bool(rej)
+        out[family] = {
+            "prefix": families[family],
+            "alpha": alpha,
+            "n_rejected": int(rejected.sum()),
+            "tests": tests,
+        }
     return out
 
 

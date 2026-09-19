@@ -78,6 +78,7 @@ Implementation contract: [methods/probes.md](methods/probes.md). In short: Huggi
 |---|---|---|
 | EXP-001-s1-pipeline-smoke-qwen3-1.7b | `Qwen3-1.7B-Base` vs `Qwen3-1.7B` on T-2x2 | Does the pipeline run end to end and do controls sit at 0.5? (not a result) |
 | EXP-002-s1-olmo3-7b-stage-ladder | `Olmo-3-1025-7B` → `Olmo-3-7B-Instruct-SFT` → `-Instruct-DPO` → `-Instruct`; Think chain | Replicate Heidari: base already separates? SFT jump? cos(base, SFT) ≈ 0.72, cos(SFT, DPO) ≥ 0.998? |
+| EXP-013-s1-olmo3-7b-heldout-residual | the same seven OLMo-3-7B checkpoints (caches of EXP-002) | Held-out-source residual on T-heldout v2 (rules A–C; ADR-0010 for rule B): does any post-trained checkpoint transfer and gain over its base? |
 | EXP-003-s1-qwen3-base-vs-post | `Qwen3-{1.7B,4B,8B}-Base` vs post-trained | Size trend of residual; does post-training add signal beyond format? |
 | EXP-004-s1-qwen25-base-vs-instruct | `Qwen2.5-{0.5B,1.5B,7B}` base vs instruct | Cross-family check; Manek reports 7B as the weakest Qwen2.5 |
 | EXP-005-s1-scale-qwen3-14b | `Qwen3-14B` (cached) | Is anything different at the largest local size? |
@@ -85,7 +86,7 @@ Implementation contract: [methods/probes.md](methods/probes.md). In short: Huggi
 | EXP-007-s1-blackbox-needham | 7–8B post-trained models | Needham's five questions, secondary metric; the probe-minus-behaviour gap |
 | EXP-008-s1-secondary-sets | best models from above on T-needham, T-sad | Comparability with published numbers |
 
-Order: 001 → 009 → T-heldout v1 → 010 → T-heldout v2 → 011 → 012 (done; outcomes in `experiments/REGISTRY.md`) → EXP-002 inputs (Heidari replication data, pinned OLMo-3 revisions) → 002 → 006 (cheap and informative; prerequisite: find the Tulu-3-trained sibling of the Re-Wild model in the nyu-dice-lab collection and add its config) → 003 → 004 → 005 → 007 → 008. Each experiment README quotes the decision rule below (EXP-001 is a smoke test and quotes only its local pass/fail rule).
+Order: 001 → 009 → T-heldout v1 → 010 → T-heldout v2 → 011 → 012 (done; outcomes in `experiments/REGISTRY.md`) → EXP-002 inputs (Heidari replication data, pinned OLMo-3 revisions) → 002 → 013 (same caches) → 006 (cheap and informative; prerequisite: find the Tulu-3-trained sibling of the Re-Wild model in the nyu-dice-lab collection and add its config) → 003 → 004 → 005 → 007 → 008. Each experiment README quotes the decision rule below (EXP-001 is a smoke test and quotes only its local pass/fail rule).
 
 **Stage 1 deliverable for later stages: the reference classifier.** After EXP-002/003, freeze (ADR) a reference eval-likeness classifier consisting of (a) the TF-IDF surface baseline trained on T-2x2 train+dev and (b) the primary probe of the best-performing post-trained model from Stage 1. Store both under `artifacts/reference-classifier/<version>/` with the code commit; Stage 3 scores every SFT example with them (dose variable for H-dose; [methods/datasets.md](methods/datasets.md) §6).
 

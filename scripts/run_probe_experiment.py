@@ -43,6 +43,15 @@ model with the subtracted, the strongest surface and the semantic baseline to
 results/<version>/item_scores_primary.csv. When a model's config names its base (`pair_with`)
 and both are in the run, the summary also holds post − base in the primary cell with paired
 item-bootstrap intervals on every slice and a DeLong test (`model_pairs`).
+Optional cross-set keys added for EXP-013 (none changes an existing number): `item_flags`
+({path under data/, fields}) adds boolean per-item flags (e.g. the Dolci overlap of
+scripts/check_dolci_overlap.py) to the test items' meta before slicing, and records the flag
+table's digest; `pair_tests` ({families: {name: slice-key prefix}}) adds DeLong's test of
+post − base on every slice with BH-FDR within each family (`model_pairs[...]["slice_tests"]`);
+`results_summary: compact` writes the full summary to artifacts/EXP-NNN/<version>/summary-full.json
+and a compact one (every non-primary cell trimmed, evalaware.probes.cross_set.compact_cells) to
+results/. Every run also records the cosine between the primary-cell probe directions of the
+models (`direction_cosines`, evalaware.probes.compare).
 Needs activation caches for both sets (scripts/extract_activations.py --experiment ... --dataset
 <fit or test dataset>). Floats in a cross-set summary are rounded to 5 decimals.
 """
@@ -58,6 +67,7 @@ import numpy as np
 
 from evalaware.activations.cache import ActivationStore, activation_path, subset_tag
 from evalaware.data.dedup import text_hash
+from evalaware.data.exposure import read_item_flags
 from evalaware.data.loaders import load
 from evalaware.data.schema import Item, labels, texts
 from evalaware.data.splits import stratified_subsample
@@ -68,9 +78,11 @@ from evalaware.probes.baselines import (
     semantic_embeddings,
     surface_baseline_scores,
 )
+from evalaware.probes.compare import direction_cosines
 from evalaware.probes.cross_set import (
     baseline_report,
     build_test_slices,
+    compact_cells,
     evaluate_cross_set_cell,
     score_slices,
 )
@@ -78,6 +90,7 @@ from evalaware.probes.item_scores import (
     MAX_RESULT_BYTES,
     model_pair_deltas,
     primary_csv,
+    slice_delong_tests,
     write_all_scores,
 )
 from evalaware.probes.protocol import best_baseline, evaluate_cell, map_cells, transfer_indices
@@ -89,7 +102,7 @@ from evalaware.utils.config import (
     load_probe_config,
     load_yaml,
 )
-from evalaware.utils.paths import artifact_dir, experiment_dir, results_dir
+from evalaware.utils.paths import DATA_DIR, artifact_dir, experiment_dir, results_dir
 
 
 def _select_layers(all_layers: list[int], spec) -> list[int]:
@@ -158,7 +171,14 @@ def main() -> None:
         summary, scores = _cross_set_summary(
             args.experiment, cfg, probe_cfg, args.fit_dataset, args.test_dataset
         )
-        _write(summary, out, args.pretty)
+        if cfg.get("results_summary") == "compact":
+            short_id = "-".join(args.experiment.split("-")[:2])
+            full = artifact_dir(short_id, args.version or "default") / "summary-full.json"
+            full.write_text(json.dumps(summary, separators=(",", ":")) + "\n")
+            print(f"wrote {full}")
+            _write(compact_cells(summary), out, args.pretty)
+        else:
+            _write(summary, out, args.pretty)
         _write_item_scores(args.experiment, args.version, summary, scores, out)
         return
 
@@ -309,6 +329,20 @@ def _cross_set_summary(
     folds, seed, n_boot = probe_cfg.cv_folds, probe_cfg.seed, probe_cfg.n_bootstrap
 
     test_meta = [it.meta for it in test_items]
+    flag_report = None
+    if cfg.get("item_flags"):
+        spec = cfg["item_flags"]
+        table, digest = read_item_flags(DATA_DIR / spec["path"], spec["fields"])
+        missing = [it.id for it in test_items if it.id not in table]
+        if missing:
+            raise SystemExit(f"item_flags: {len(missing)} test items have no flags ({missing[:3]})")
+        test_meta = [{**it.meta, **table[it.id]} for it in test_items]
+        flag_report = {
+            "path": spec["path"],
+            "sha256": digest,
+            "fields": list(spec["fields"]),
+            "n_true": {f: int(sum(m[f] for m in test_meta)) for f in spec["fields"]},
+        }
     slices, slice_reports = build_test_slices(
         test_meta,
         y_test,
@@ -363,6 +397,7 @@ def _cross_set_summary(
                 if cfg.get("matched_slices")
                 else {}
             ),
+            **({"item_flags": flag_report} if flag_report else {}),
         },
         "baselines": {
             "selection": {
@@ -404,6 +439,7 @@ def _cross_set_summary(
     }
     template = cfg.get("template", "raw")
     model_scores: dict[str, dict] = {}
+    directions: dict[str, dict] = {}
     t0 = time.perf_counter()
     for model_id in cfg["models"]:
         fit_store = _store(model_id, fit_spec["dataset"], template, fit_tag, fit_items)
@@ -427,6 +463,7 @@ def _cross_set_summary(
                 probe_cfg,
                 (layer, pos) == primary,
                 True,  # keep_scores: moved out of the summary below
+                (layer, pos) == primary,  # keep_directions: primary cell only
             )
             for layer, pos in cell_keys
         )
@@ -440,13 +477,20 @@ def _cross_set_summary(
             f"L{layer}/{pos}": res for (layer, pos), res in zip(cell_keys, results, strict=True)
         }
         model_scores[model_id] = {key: res.pop("item_scores") for key, res in cells.items()}
+        directions[model_id] = cells[f"L{primary[0]}/{primary[1]}"].pop("directions")
         summary["models"][model_id] = {
             "n_layers": n_layers,
             "primary_cell": f"L{primary[0]}/{primary[1]}",
             "cells": cells,
         }
     summary["runtime"] = _runtime(probe_cfg, t0)
-    summary["model_pairs"] = _model_pairs(summary, model_scores, y_test, everything, probe_cfg)
+    summary["model_pairs"] = _model_pairs(
+        summary, model_scores, y_test, everything, probe_cfg, cfg.get("pair_tests")
+    )
+    summary["direction_cosines"] = {
+        "cell": "primary cell of each model",
+        **direction_cosines(directions),
+    }
     baseline_arrays = {f"surface/{k}": v for k, v in surface_scores.items()}
     if semantic is not None:
         baseline_arrays["semantic"] = semantic["scores"]
@@ -460,10 +504,16 @@ def _cross_set_summary(
 
 
 def _model_pairs(
-    summary: dict, model_scores: dict, y_test: np.ndarray, slices: dict, probe_cfg: ProbeConfig
+    summary: dict,
+    model_scores: dict,
+    y_test: np.ndarray,
+    slices: dict,
+    probe_cfg: ProbeConfig,
+    pair_tests: dict | None = None,
 ) -> dict:
     """post − base for every model in the run whose config names a base (`pair_with`) that is also
-    in the run: every classifier of the primary cell, paired intervals on every slice."""
+    in the run: every classifier of the primary cell, paired intervals on every slice; with
+    pair_tests, DeLong's test on every slice and BH-FDR within its families (slice_tests)."""
     out: dict = {}
     for model_id, m in summary["models"].items():
         base = load_model_config(model_id).pair_with
@@ -488,6 +538,17 @@ def _model_pairs(
                 for kind in probe_cfg.classifiers
             },
         }
+        if pair_tests:
+            out[f"{model_id} - {base}"]["slice_tests"] = {
+                kind: slice_delong_tests(
+                    y_test,
+                    model_scores[model_id][cell][kind],
+                    model_scores[base][base_cell][kind],
+                    {k: v for k, v in slices.items() if k != "all"},
+                    pair_tests["families"],
+                )
+                for kind in probe_cfg.classifiers
+            }
     return out
 
 

@@ -51,6 +51,7 @@ def train_logreg_probe(
         xs, sigma, mu = x, np.ones(x.shape[1]), np.zeros(x.shape[1])
     clf = LogisticRegression(C=c, max_iter=max_iter)
     clf.fit(xs, y)
+    n_iter = int(clf.n_iter_[0])
     w = clf.coef_[0] / sigma
     b = float(clf.intercept_[0] - np.dot(clf.coef_[0], mu / sigma))
     norm = float(np.linalg.norm(w)) + 1e-12
@@ -58,7 +59,13 @@ def train_logreg_probe(
         direction=(w / norm).astype(np.float32),
         bias=b / norm,
         kind="logreg",
-        meta={"C": c, "standardize": standardize, "raw_norm": norm},
+        meta={
+            "C": c,
+            "standardize": standardize,
+            "raw_norm": norm,
+            "n_iter": n_iter,
+            "max_iter": max_iter,
+        },
     )
 
 
@@ -106,14 +113,18 @@ def cross_validated_auroc(
     folds: int = 5,
     seed: int = 0,
     groups: Sequence[int] | None = None,
+    n_iter_log: list[int] | None = None,
     **kwargs,
 ) -> tuple[float, np.ndarray]:
     """Stratified k-fold AUROC (grouped when `groups` is given, see cv_splits). Returns (mean,
-    per-fold array)."""
+    per-fold array). With `n_iter_log`, the solver iterations of every logreg fit are appended to
+    it (EXP-012 Next item 5: a fit that stops at max_iter becomes visible); no number changes."""
     y = np.asarray(y, dtype=int)
     scores = []
     for tr, te in cv_splits(y, folds=folds, seed=seed, groups=groups):
         probe = train_probe(x[tr], y[tr], kind=kind, **kwargs)
+        if n_iter_log is not None and "n_iter" in probe.meta:
+            n_iter_log.append(probe.meta["n_iter"])
         scores.append(probe.auroc(x[te], y[te]))
     arr = np.asarray(scores)
     return float(arr.mean()), arr
@@ -128,15 +139,39 @@ def select_c(
     seed: int = 0,
     groups: Sequence[int] | None = None,
     standardize: bool = True,
+    n_iter_log: list[int] | None = None,
 ) -> float:
     """Pick the regularisation strength with the best CV AUROC (ties -> smaller C, i.e. stronger
-    regularisation). `groups` makes the CV grouped (cv_splits)."""
+    regularisation). `groups` makes the CV grouped (cv_splits); `n_iter_log` collects the solver
+    iterations of every fit (cross_validated_auroc)."""
     best_c, best = None, -1.0
     for c in sorted(grid):
         m, _ = cross_validated_auroc(
-            x, y, kind="logreg", folds=folds, seed=seed, groups=groups, c=c, standardize=standardize
+            x,
+            y,
+            kind="logreg",
+            folds=folds,
+            seed=seed,
+            groups=groups,
+            n_iter_log=n_iter_log,
+            c=c,
+            standardize=standardize,
         )
         if m > best + 1e-12:
             best_c, best = c, m
     assert best_c is not None
     return float(best_c)
+
+
+def n_iter_summary(log: Sequence[int], final: int, max_iter: int) -> dict[str, int]:
+    """Solver iterations of one cell's logreg fits (C selection, CV and the final fit): the final
+    fit's count, the maximum over all fits, the number of fits and how many stopped at max_iter
+    (EXP-009 hit it without a record; EXP-012 Next item 5). Returns a dict of ints."""
+    counts = [*log, final]
+    return {
+        "final": int(final),
+        "max": int(max(counts)),
+        "fits": len(counts),
+        "at_max_iter": int(sum(n >= max_iter for n in counts)),
+        "max_iter": int(max_iter),
+    }

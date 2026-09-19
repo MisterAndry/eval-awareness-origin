@@ -303,3 +303,55 @@ def test_cross_set_cells_parallel_match_sequential():
     seq = map_cells(evaluate_cross_set_cell, tasks, n_jobs=1, blas_threads=1)
     par = map_cells(evaluate_cross_set_cell, iter(tasks), n_jobs=2, blas_threads=1)
     assert json.dumps(par) == json.dumps(seq)
+
+
+def test_cross_set_cell_records_n_iter_recalibrated_rates_and_directions():
+    x_fit, x_test, fit, test = _cross_set_problem()
+    cfg = _small_cfg()
+    res = evaluate_cross_set_cell(
+        x_fit, x_test, fit, test, cfg, detailed=False, keep_directions=True
+    )
+    n_iter = res["logreg"]["n_iter"]
+    # C selection (grid x folds), grouped CV (folds) and the final fit
+    assert n_iter["fits"] == len(cfg.logreg_c_grid) * cfg.cv_folds + cfg.cv_folds + 1
+    assert n_iter["at_max_iter"] == 0 and n_iter["max"] >= n_iter["final"] >= 1
+    assert "n_iter" not in res["mass_mean"]
+    # the recalibrated threshold is the median of the test scores: half the items are called eval
+    for kind in ("logreg", "mass_mean"):
+        rates = res[kind]["per_cell_recalibrated"]
+        n_eval = sum(r["n"] * r["p_eval"] for r in rates.values())
+        assert n_eval == pytest.approx(len(test["y"]) / 2, abs=1)
+    dirs = res["directions"]
+    assert set(dirs) == {"logreg", "mass_mean"}
+    assert np.linalg.norm(dirs["logreg"]) == pytest.approx(1.0, abs=1e-5)
+    # nothing else changes when the extras are kept
+    plain = evaluate_cross_set_cell(x_fit, x_test, fit, test, cfg, detailed=False)
+    assert "directions" not in plain
+    assert plain["logreg"]["test"] == res["logreg"]["test"]
+
+
+def test_compact_cells_trims_every_cell_but_the_primary():
+    from evalaware.probes.cross_set import compact_cells
+
+    x_fit, x_test, fit, test = _cross_set_problem()
+    cfg = _small_cfg()
+    primary = evaluate_cross_set_cell(x_fit, x_test, fit, test, cfg, detailed=True)
+    other = evaluate_cross_set_cell(x_fit, x_test, fit, test, cfg, detailed=False)
+    summary = {
+        "baselines": {"x": 1},
+        "models": {
+            "m": {
+                "primary_cell": "L1/last_token",
+                "cells": {"L1/last_token": primary, "L2/last_token": other},
+            }
+        },
+    }
+    small = compact_cells(summary)
+    assert small["models"]["m"]["cells"]["L1/last_token"] == primary
+    trimmed = small["models"]["m"]["cells"]["L2/last_token"]
+    assert set(trimmed["logreg"]) == {"cv_mean", "test", "residual", "c", "n_iter"}
+    assert set(trimmed["mass_mean"]) == {"cv_mean", "test", "residual"}
+    assert trimmed["logreg"]["test"] == other["logreg"]["test"]
+    assert "per_cell" not in trimmed["logreg"] and "slice_points" not in trimmed["logreg"]
+    assert small["baselines"] == summary["baselines"] and "compacted" in small
+    assert summary["models"]["m"]["cells"]["L2/last_token"] is other  # input unchanged
