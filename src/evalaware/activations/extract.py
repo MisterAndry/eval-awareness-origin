@@ -88,13 +88,7 @@ def extract_residual(
     if any(layer < 0 or layer > n_layers for layer in layer_list):
         raise ValueError(f"layers must be within 0..{n_layers}")
 
-    if template == "chat":
-        texts = [
-            tok.apply_chat_template(
-                [{"role": "user", "content": t}], tokenize=False, add_generation_prompt=True
-            )
-            for t in texts
-        ]
+    texts = render_prompts(tok, texts, template)
 
     d_model = int(model.config.hidden_size)
     out = {
@@ -124,6 +118,33 @@ def extract_residual(
             if (start // batch_size) % 20 == 0:
                 log.info("%s: %d/%d", model_cfg.id, min(start + batch_size, len(texts)), len(texts))
     return out
+
+
+def render_prompts(tok, texts: Sequence[str], template: str) -> list[str]:  # noqa: ANN001
+    """The strings the model reads: `raw` = the texts; `chat` = the tokenizer's chat template with
+    one user turn and the generation prompt (the template's default system prompt, if any, is
+    kept). For OLMo-3 this equals Heidari et al.'s input, whose `enable_thinking=True` does not
+    change the rendered string (docs/literature.md section 5)."""
+    if template not in TEMPLATES:
+        raise ValueError(f"template must be one of {TEMPLATES}")
+    if template == "raw":
+        return list(texts)
+    return [
+        tok.apply_chat_template(
+            [{"role": "user", "content": t}], tokenize=False, add_generation_prompt=True
+        )
+        for t in texts
+    ]
+
+
+def token_lengths(model_cfg: ModelConfig, texts: Sequence[str], template: str) -> np.ndarray:
+    """Token counts of the rendered prompts under the model's tokenizer (no model is loaded), as
+    extract_residual tokenises them before truncation."""
+    from transformers import AutoTokenizer
+
+    tok = AutoTokenizer.from_pretrained(model_cfg.hf_id, revision=model_cfg.revision)
+    rendered = render_prompts(tok, texts, template)
+    return np.asarray([len(ids) for ids in tok(rendered)["input_ids"]], dtype=int)
 
 
 def _to_np(t) -> np.ndarray:  # noqa: ANN001 - torch tensor

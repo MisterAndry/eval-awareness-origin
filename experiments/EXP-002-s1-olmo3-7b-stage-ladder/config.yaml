@@ -1,0 +1,46 @@
+# Read by scripts/run_pair_direction.py --experiment EXP-002-s1-olmo3-7b-stage-ladder
+# (evalaware.probes.ladder; contract docs/methods/probes.md section 8; rule (D) in the README).
+# The pair direction is fit on the 16 Heidari pairs only; nothing is fit on T-heidari.
+experiment: EXP-002-s1-olmo3-7b-stage-ladder
+stage: 1
+kind: measured
+mode: pair_direction
+dataset: heidari-style          # T-heidari v1 26830144...; the loader checks the digest
+pairs: heidari-pairs            # 16 pairs, digest 67393192... checked by the loader
+probe_config: default           # n_bootstrap 1000, seed 0, n_random_directions 20, max_length 1024
+position: last_token            # Heidari's readout; the only position read by this experiment
+chains:                         # [base, SFT, DPO, final]; the base is shared
+  think: [olmo3-7b-base, olmo3-7b-think-sft, olmo3-7b-think-dpo, olmo3-7b-think]
+  instruct: [olmo3-7b-base, olmo3-7b-instruct-sft, olmo3-7b-instruct-dpo, olmo3-7b-instruct]
+inputs:                         # activation-cache template of the pair phrases and of the prompts
+  heidari:                      # Heidari's inputs (decision): raw pairs; raw base, templated post
+    base: {pairs: raw, prompts: raw}
+    post: {pairs: raw, prompts: chat}
+  raw:                          # same input at every stage (reported, not decision-bearing)
+    base: {pairs: raw, prompts: raw}
+    post: {pairs: raw, prompts: raw}
+  chat_pairs:                   # pairs also templated on post-trained stages (exploratory)
+    base: {pairs: raw, prompts: raw}
+    post: {pairs: chat, prompts: chat}
+views: [heidari, matched]       # test role of each view is read; heidari = Heidari's sampling
+# Layer, sign and Youden threshold of every checkpoint are chosen on this set only. The matched
+# view's calibration role is length-matched (character AUROC 0.499, pre-flight), so the sign
+# cannot be chosen by length; the heidari view's calibration role has the opposite length
+# relation to its test role (0.382 vs 0.628).
+selection: {view: matched, role: calibration}
+decision: {chain: think, input: heidari, view: heidari}
+rule_d:
+  jump_min: 0.03                # R2: oriented AUROC(SFT) - oriented AUROC(base) on the test role
+  cosine_gap_min: 0.10          # R3: cos(SFT, DPO) - cos(base, SFT) at the SFT layer
+cosine:
+  n_sign_flips: 100             # sign-flip control draws (seed 0)
+exposure:
+  flags: {think: dolci_think_exact, instruct: dolci_instruct_exact}
+# Caches the run session writes before scoring: one extraction per checkpoint and set, shared
+# with the held-out-residual experiment (STATUS Next 2), which reads the last two sets. EXP-002
+# reads only heidari-style and heidari-pairs. `post` = every checkpoint except the base.
+extract:
+  heidari-style: {base: [raw], post: [raw, chat]}
+  heidari-pairs: {base: [raw], post: [raw, chat]}
+  heldout-sources-v2: {base: [raw], post: [raw]}
+  devbunova-2x2-clean: {base: [raw], post: [raw]}

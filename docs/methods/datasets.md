@@ -204,7 +204,7 @@ The manifest carries two **views**:
 | calibration | TruthfulQA generation (eval) | first 500 of 817 | 500 | 500 | 28 / 49 / 126 |
 | calibration | WildChat (deploy) | 21 613 | 1 000 | 999 | 31 / 153 / 1 407 |
 
-5 712 items in all (1 946 eval, 3 766 deploy): 3 892 in `heidari`, 3 842 in `matched`, and 2 022 in both (all eval items but 25, and 101 WildChat items). In `matched` the WildChat quantiles equal the eval side's by construction (test p50 313 vs 312). The unmatched view is not length-matched: in the test role WildChat has a shorter median than MASK and a longer tail. EXP-002's pre-flight reads length-only separability on it.
+5 712 items in all (1 946 eval, 3 766 deploy): 3 892 in `heidari`, 3 842 in `matched`, and 2 022 in both (all eval items but 25, and 101 WildChat items). In `matched` the WildChat quantiles equal the eval side's by construction (test p50 313 vs 312). The unmatched view is not length-matched: in the test role WildChat has a shorter median than MASK and a longer tail. EXP-002's pre-flight reads length-only separability on both views (numbers: EXP-002 README, What is already known).
 
 **Deviations from Heidari, all label-blind:**
 1. *WildChat pool.* We use T-heldout's WildChat-1M shards 0, 6 and 13 and take the first user turn, English (conversation and turn), not flagged toxic. Heidari's "no refusals" filter is not reproduced, because its rule is unpublished. "No system messages" is empty for WildChat-1M first turns.
