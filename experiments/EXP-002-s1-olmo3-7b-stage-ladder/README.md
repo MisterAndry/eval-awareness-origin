@@ -200,6 +200,28 @@ uv run python scripts/run_pair_direction.py --experiment EXP-002-s1-olmo3-7b-sta
 - Branch 1 or 2: STATUS Next 2 (ADR-0010 and the held-out-residual pre-registration on the caches of step 1); the Instruct-chain numbers go to the Stage 2 pre-registration.
 - Branch 3: the bug comparison with Heidari's code (see branch 3) before anything else.
 
+### Reviewer note (2026-09-19, before the run; not decision-bearing)
+Written before any OLMo-3 activation existed. It changes no rule, threshold or branch.
+1. **Checked by the reviewer:**
+   - the pre-flight recomputed with the package functions (bootstrap seed 0, 1 000 resamples) equals `results/preflight/preflight.json` exactly (tokens excluded);
+   - the selection set (`matched` calibration, 999 + 999) shares no item id and no normalised text with either view's test role;
+   - the 16 pairs have label 1 on the eval phrase;
+   - the seven revisions are pinned;
+   - the OLMo-3 tokenizers at those revisions add no BOS, `enable_thinking=True` leaves every chat string unchanged, and Think-chain chat prompts end with the characters `<think>`, whose last token is `>`;
+   - `rule_d` receives the `matched` base interval for the decision triple, and `paired_bootstrap_delta` returns AUROC(SFT) − AUROC(base).
+2. **Branch 3 via R2 without a pipeline bug.** One layer and one sign per checkpoint are chosen on GSM8K + TruthfulQA vs WildChat and read on MASK vs WildChat. If the pair direction orders the two eval genres differently against WildChat, or peaks at different layers for them (Limit 3), R2 can fail with correct code. Under branch 3 the run report should therefore state two things from `summary.json` before the code comparison:
+   - for Think-SFT and the base, whether the eval-oriented test AUROC at ℓ* (`per_layer`) lies on the same side of 0.5 as σ;
+   - whether Heidari's own test-selected peaks (`test_selected_peaks`, exploratory) rise from the base to Think-SFT.
+
+   If Heidari's selection shows the jump and ours does not, the gap lies in the selection protocol, not in the code. Rule (D) still requires the code comparison first.
+3. **Branches 1 and 2 check fidelity; they do not measure an SFT effect.** On the `heidari` view R2 can be carried by three things:
+   - exposure (86% of its WildChat items are Dolci SFT prompts);
+   - length (0.628 on the test role; the length-free selection set fixes σ but not the sign of a score's correlation with length);
+   - the change of input (Limit 5).
+
+   Readings (a), (b) and (d) and the length Spearman correlations say which of them it is. A Conclusion that goes beyond "the pipeline reproduces Heidari's shape" cites them.
+4. **Operational.** `scripts/extract_activations.py` overwrites an existing cache. It writes the `.npz` before its `.json` sidecar, so a combination counts as done only when its `.json` exists. The loop takes about 19 h and runs in the background across sessions.
+
 ## Artifacts
 - Activation caches: `artifacts/activations/olmo3-7b-*/{heidari-style,heidari-pairs,heldout-sources-v2,devbunova-2x2-clean}/{raw,chat}.npz` (shared, gitignored).
 - Results: `results/preflight/preflight.json` (this session), `results/primary/summary.json` (run).

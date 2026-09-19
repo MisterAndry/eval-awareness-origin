@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-19 (plan session: EXP-002 pre-registered as the Heidari replication, rule (D); pair-direction scorer written and tested; model-free pre-flight done)._
+_Last updated: 2026-09-19 (review of the EXP-002 pre-registration: pre-flight reproduced, scorer and tokenizer claims checked; Reviewer note added before the run)._
 
 ## Where we are
 
@@ -18,7 +18,7 @@ _Last updated: 2026-09-19 (plan session: EXP-002 pre-registered as the Heidari r
 
 ## Next step (Stage 1, in this order; one task per session)
 
-1. **Run session: EXP-002** (How to run in its README). Extraction of all seven OLMo-3 checkpoints on T-heidari (raw; chat for post-trained), the pairs, T-heldout v2 and T-2x2-clean (raw): ≈ 19 h locally and ≈ 102 GB of downloads, so it may span sessions (write progress under "In progress"). Then the extraction check and `run_pair_direction.py --version primary`.
+1. **Run session: EXP-002** (How to run in its README). Extraction of all seven OLMo-3 checkpoints on T-heidari (raw; chat for post-trained), the pairs, T-heldout v2 and T-2x2-clean (raw): ≈ 19 h locally and ≈ 102 GB of downloads, so it may span sessions (write progress under "In progress"). Run the loop in the background; the script overwrites caches, so skip a combination only when its `.json` sidecar exists (README, Reviewer note 4). Then the extraction check and `run_pair_direction.py --version primary`.
 2. **Plan session: draft ADR-0010** (proposed; the owner chose (b)) **and pre-register the OLMo held-out residual on v2 under a new EXP ID**, covering the six items in EXP-012 Next. It is separate from EXP-002 because it uses trained probes and rules A–C, not the pair direction and rule (D). It reuses the EXP-002 caches and can be pre-registered while the extraction runs (no OLMo score may be read first).
 3. EXP-006 (find the Tulu-3 sibling of the Re-Wild model first), then EXP-003 → 004 → 005 → 007 → 008. EXP-008 needs `load_sad_stages_oversight`.
 
