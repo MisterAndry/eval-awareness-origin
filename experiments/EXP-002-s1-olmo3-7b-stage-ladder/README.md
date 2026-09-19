@@ -1,9 +1,9 @@
 # EXP-002-s1-olmo3-7b-stage-ladder: does the OLMo-3-7B stage ladder reproduce Heidari et al.?
 
-**Status:** planned. Pre-registered 2026-09-19 (plan session), before any OLMo-3 activation was extracted.
+**Status:** running (extraction started 2026-09-19, run session; How-to-run step 1 in progress). Pre-registered 2026-09-19 (plan session), before any OLMo-3 activation was extracted.
 **Stage / plan step:** Stage 1, step 1.4 of `docs/research-plan.md` (EXP-002 row; decision rule (D) of §1.5)
 **Owner / session:** Claude (Claude Code), 2026-09-19, plan session (STATUS Next step 1)
-**Git commit of the code used:** (fill in when run)
+**Git commit of the code used:** `ab2941cf486ec7a63b8703717fb99d7da296837f`
 
 Above Results, only the Status line and the git-hash line change after pre-registration (AGENTS.md §6).
 

@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-19 (review of the EXP-002 pre-registration: pre-flight reproduced, scorer and tokenizer claims checked; Reviewer note added before the run)._
+_Last updated: 2026-09-19 (EXP-002 run session started: digest checks passed, extraction loop launched in the background)._
 
 ## Where we are
 
@@ -33,4 +33,4 @@ _Last updated: 2026-09-19 (review of the EXP-002 pre-registration: pre-flight re
 
 ## In progress
 
-(nothing)
+- **EXP-002 extraction running** (run session, started 2026-09-19 15:14, `ab2941c`). Step 0 passed: `load("heidari-style")` and `load("heidari-pairs")` reproduced their pinned digests; git hash written into the README. Background loop (`nohup`, PID printed at launch, log in this session's scratchpad, not in the repo) runs the README's How-to-run step 1 over all seven checkpoints × {`heidari-style`, `heidari-pairs`, `heldout-sources-v2`, `devbunova-2x2-clean`} raw, plus chat for the six post-trained checkpoints on {`heidari-style`, `heidari-pairs`}; it skips a combo only when `artifacts/activations/<model>/<dataset>/<template>.json` already exists, and stops the whole loop on the first non-zero exit. If the scratchpad log is gone, progress is still readable from which `.json` sidecars exist under `artifacts/activations/olmo3-7b-*/`. Next session: check whether the loop finished (last line `LOOP COMPLETE`) or stopped on a `FAIL` line; if complete, run the extraction check and `run_pair_direction.py --version primary` (README How to run steps 2–3); if still running, let it continue and update this line again; if it failed, stop and diagnose before any scoring.
