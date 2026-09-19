@@ -53,7 +53,19 @@ Treat the report as claims to check, not as facts. You do not write experiment c
 2. **What you checked yourself**, with the key numbers, and what you did not check.
 3. **What you changed** (commit hash), and the finding that matters most scientifically.
 4. **What the owner must do**: the TODO items, or "ничего".
-5. **The prompt for the next agent session**, in a code block, in Russian:
+5. **Model and effort for that session**, on one line before the prompt:
+
+   | Session | Model and effort | Why |
+   |---|---|---|
+   | plan, or proposed ADR | Opus 5 xhigh | a flawed rule costs a whole cycle (EXP-011 → ADR-0008 → EXP-012) |
+   | build with primary-source reading or design choices | Opus 5 high | |
+   | mechanical build or tooling | Sonnet 5 high | |
+   | run of a pre-registered experiment | Sonnet 5 high | scripted; the reproduction check and this review catch errors |
+   | review (`/review-step`) | Opus 5 high, xhigh when a Stage-level rule or ADR is at stake | |
+   | bulk sub-agent work (rewriting) | Haiku 4.5 | |
+
+   `/model` and `/effort` persist as the default for new sessions, so remind the owner to switch back.
+6. **The prompt for the next agent session**, in a code block, in Russian:
    - it names the session type and "STATUS Next step N";
    - it gives only the specifics that are not in the repository, and it points to files rather than restating them;
    - it does not repeat the AGENTS.md checklists and never locks the whole README header;
