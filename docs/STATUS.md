@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-19 (EXP-002 run session started: digest checks passed, extraction loop launched in the background)._
+_Last updated: 2026-09-19 (review of the EXP-002 run start: loop verified alive and matching the README; PID, log path and measured pace recorded)._
 
 ## Where we are
 
@@ -33,4 +33,4 @@ _Last updated: 2026-09-19 (EXP-002 run session started: digest checks passed, ex
 
 ## In progress
 
-- **EXP-002 extraction running** (run session, started 2026-09-19 15:14, `ab2941c`). Step 0 passed: `load("heidari-style")` and `load("heidari-pairs")` reproduced their pinned digests; git hash written into the README. Background loop (`nohup`, PID printed at launch, log in this session's scratchpad, not in the repo) runs the README's How-to-run step 1 over all seven checkpoints × {`heidari-style`, `heidari-pairs`, `heldout-sources-v2`, `devbunova-2x2-clean`} raw, plus chat for the six post-trained checkpoints on {`heidari-style`, `heidari-pairs`}; it skips a combo only when `artifacts/activations/<model>/<dataset>/<template>.json` already exists, and stops the whole loop on the first non-zero exit. If the scratchpad log is gone, progress is still readable from which `.json` sidecars exist under `artifacts/activations/olmo3-7b-*/`. Next session: check whether the loop finished (last line `LOOP COMPLETE`) or stopped on a `FAIL` line; if complete, run the extraction check and `run_pair_direction.py --version primary` (README How to run steps 2–3); if still running, let it continue and update this line again; if it failed, stop and diagnose before any scoring.
+- **EXP-002 extraction running** (run session, started 2026-09-19 15:14, `ab2941c`). Step 0 passed; git hash written into the README. Background loop = README How-to-run step 1 verbatim, skipping a combo only when its `.json` sidecar exists and stopping on the first non-zero exit. Loop PID 46679 (child `extract_activations.py` changes per combo); script `exp002_extract_loop.sh` and log `exp002_extract.log` in `/private/tmp/agent/project/session-dda02cf48fa63cc4/scratchpad/` (lost on reboot; then read progress from the `.json` sidecars under `artifacts/activations/olmo3-7b-*/` and relaunch the same loop). Measured on base `heidari-style` raw: download ≈ 40 min per checkpoint (not in the 19 h estimate), extraction ≈ 65 min vs 45 min estimated, so plan for ≈ 30 h in all. The loop is not under `caffeinate`: a sleeping Mac pauses it. Next session: `ps -p 46679` and the log's last line; on `LOOP COMPLETE` run README steps 2–3; still running → update this line; `FAIL` → diagnose before any scoring.
