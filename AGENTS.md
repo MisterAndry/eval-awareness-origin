@@ -38,6 +38,7 @@ Everything in this repository is English: code, comments, docs, commit messages,
 | a quick exploration | `notebooks/` | outputs stripped by pre-commit; never a source of truth |
 | a unit test | `tests/test_<module>.py` | |
 | a repository-consistency check | `tests/test_repo_consistency.py` | README ↔ REGISTRY, STATUS budget, owner items, `.env` values |
+| the reviewer's procedure between sessions | `.claude/skills/review-step/SKILL.md` | the owner runs `/review-step` in a fresh session (ADR-0009 addendum) |
 
 Nothing else goes at the top level. A new top-level file or directory requires an ADR.
 

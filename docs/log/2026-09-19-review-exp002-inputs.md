@@ -21,6 +21,7 @@
 - STATUS Next rewritten, and the duplicated method summary removed from "Where we are" (it lives in `literature.md` §5).
   - The EXP-002 plan is split into two plan sessions: the Heidari replication (EXP-002, pair direction, rule D), then ADR-0010 with a separate held-out-residual pre-registration (trained probes, rules A–C).
   - Next step 1 lists what the replication must fix: both chains and their roles, inputs, orientation, layer selection on the calibration role, a model-free pre-flight, the exposure × chain contrast, and one extraction per checkpoint.
+- Owner request, same session: the review procedure is now the project skill `.claude/skills/review-step/SKILL.md`, invoked as `/review-step` in a fresh session. It is recorded in the ADR-0009 addendum and in the AGENTS.md §4 table.
 
 ## Why
 Standing review after each agent session (STATUS Next step 1 of the previous review).

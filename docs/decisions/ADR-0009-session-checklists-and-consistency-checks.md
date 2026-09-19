@@ -45,3 +45,8 @@ Option 2.
 - `make check` fails on the two drifts that recurred most, a stale Status line and STATUS bloat, and on a leaked `.env` value. With the pre-review state of 2026-09-19, the first two tests fail as intended.
 - The pre-flight and the prerequisite check stay judgement calls that no test enforces. Reviews should check them first.
 - New process lessons are added to `AGENTS.md` through an ADR that amends this one.
+
+## Addendum (2026-09-19, owner request): review procedure as a project skill
+The owner runs each review in a fresh session instead of one long review conversation, to save plan limits. The review procedure used so far is written as a Claude Code project skill, `.claude/skills/review-step/SKILL.md`. It covers orientation, independent verification, protocol and science checks, edits, the log and commit, and the reply with the next session's prompt. The owner invokes it as `/review-step` followed by the agent's report.
+- `.claude/` becomes a tracked top-level directory (ADR-0001) for project skills only. `settings.local.json` stays untracked.
+- A change to the review procedure is made in that file and recorded in the review log that makes it.
