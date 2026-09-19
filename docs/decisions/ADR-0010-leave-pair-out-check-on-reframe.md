@@ -1,7 +1,7 @@
 # ADR-0010: A leave-pair-out quantity within T-heldout that can only turn a Reframe into "instrument failure"
 
 **Date:** 2026-09-19
-**Status:** proposed (owner item in `docs/TODO-for-human.md`). Drafted in the plan session of 2026-09-19. The owner chose option (b) of "How EXP-002 treats no transfer" in `docs/TODO-for-human.md`. Adds one quantity and one reading of rule (B) to ADR-0006. The primary quantity, every threshold, the fit set (ADR-0007) and the per-source trigger (ADR-0008) stay as they are.
+**Status:** proposed (owner item in `docs/TODO-for-human.md`). Drafted in the plan session of 2026-09-19. The owner chose option (b) of "How EXP-002 treats no transfer" in `docs/TODO-for-human.md`. Adds one quantity and one reading of rule (B) to ADR-0006. The primary quantity, every threshold, the fit set (ADR-0007) and the per-source trigger (ADR-0008) stay as they are. The one addition to rule (A), a BH condition within a model family, is sub-decision (b) in the Decision.
 
 ## Context
 ADR-0006 defines the primary quantity. Probes and baselines are trained on T-2x2 (`devbunova-2x2-clean`, ADR-0007) and scored zero-shot on T-heldout v2 `5de33831…`. On Qwen3-1.7B these probes do not transfer (EXP-012, transfer check):
@@ -32,7 +32,7 @@ Model-free facts about v2 used below (EXP-013 pre-flight, `experiments/EXP-013-s
 - D. **C, and also guard Stop (rule C).** Not chosen. Stop needs every model and every set, so it cannot fire before Stage 1 ends. The leave-pair-out post − base is reported next to it.
 
 ## Decision
-Proposed: fold design 3 and role C.
+Proposed: (a) fold design 3 and role C; (b) the BH condition in rule A within a model family (below).
 
 **Quantity (leave-pair-out, LPO).** Implemented in `evalaware.probes.leave_pair_out`; contract in `docs/methods/probes.md` §9.
 - **Folds.** For every eval source e and deploy source d of T-heldout v2 (15 folds, sorted), the folds are drawn once from lengths, formats, sources and labels only:
@@ -59,13 +59,15 @@ These are ADR-0006's Go thresholds (AUROC 0.65, residual 0.05), reused unchanged
 - The quantity never enters rule (A) Go or rule (C) Stop. Outside the case above it is reported, not decision-bearing.
 - It applies to EXP-013 (OLMo-3-7B, both chains) and to every later Stage 1 experiment that reads rule (B) on T-heldout v2 (EXP-003 to EXP-005). The folds depend on v2 only, so they are identical in all of them.
 
+**Rule A within one model family (sub-decision b, added by the review of 2026-09-19).** EXP-013 adds one condition to the verbatim Go rule: the DeLong p of post − base on all items must survive Benjamini-Hochberg at 0.05 over the family's post-trained checkpoints (six for OLMo-3-7B). A family with several post-trained checkpoints then gets one chance at Go, not one per checkpoint. It follows ADR-0002's use of BH over multiple looks. It makes Go stricter: with five null checkpoints, a single one needs a raw p below about 0.008. It changes a Stage 1 threshold, so it is recorded here for the owner and applies to every later Stage 1 experiment that reads rule A. If the owner drops it, rule A is read verbatim, and the six looks are a Limit of each experiment.
+
 **Unchanged:** the ADR-0006 primary quantity and its Stage 1 rules, the fit set of ADR-0007, the per-source reading of ADR-0008, and the Stage 2/3 dependent variable.
 
 ## Known risks
 1. **A richer encoder, not awareness.** A 7B residual stream can represent genre better than a 110M sentence encoder. Beating the semantic baseline then shows a transferable signal that mpnet does not carry, not eval-awareness as such. The instrument-failure branch therefore claims only what rule (B)'s premise denies, that nothing transferable exists. It makes no claim of eval-awareness.
 2. **Eight sources.** The interval is conditional on these sources. The per-fold values are reported, and a mean carried by one eval source is visible there. Pre-flight spread of the selected baseline: 0.45–0.76 per fold.
 3. **Two deploy sources per fit part.** The deploy concept each fold learns is narrow.
-4. **Exposure of the deploy sources to OLMo's SFT data.** Dolci-Instruct-SFT holds WildChat and OASST-derived prompts. The v2 WildChat items are the ones it did not take. In the cached hash set of Dolci-Think-SFT-7B files 0–5, 231 of v2's 473 WildChat items are exact user turns. WildChat folds of the Think chain can therefore be helped by familiarity. EXP-013 reports per-fold values and runs the full overlap check.
+4. **Exposure of the deploy sources to OLMo's SFT data.** Dolci-Instruct-SFT holds WildChat and OASST-derived prompts. The v2 WildChat items are the ones it did not take. In the cached hash set of Dolci-Think-SFT-7B files 0–5, the original (pre-rewrite) text of 231 of v2's 473 WildChat items is an exact user turn; no final v2 text is (review of 2026-09-19). WildChat folds of the Think chain can therefore be helped by familiarity with the upstream prompt. EXP-013 reports per-fold values and runs the full overlap check. On Qwen3-1.7B, which never saw Dolci, the WildChat folds are not special: without them the LPO mean is 0.637 (base) and 0.641 (post) (EXP-013, Reviewer note 2).
 5. **C at the lower edge of the grid.** C = 0.01, the smallest value of the pinned grid, was selected in 15 of 15 folds for both Qwen3-1.7B models. In EXP-012 the same held for 54 and 56 of 58 cross-set cells. The probe may be under-regularised relative to an optimum below the grid. The grid stays pinned, so both quantities use the same instrument.
 6. **Order of choices.**
    - The owner's decision followed the Qwen null of EXP-012.

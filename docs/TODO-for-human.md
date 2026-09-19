@@ -21,7 +21,13 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
   - accept: EXP-013 runs its leave-pair-out steps, and branch 4 can fire. On Qwen3-1.7B (descriptive, same code) the quantity reads 0.644 / 0.638, only +0.02–0.03 above the semantic baseline, so no signal: Qwen would read Reframe.
   - reject: EXP-013 runs without those steps, and a Reframe on OLMo stands on rule (B) alone, which cannot tell "no eval-awareness beyond genre" from "T-2x2 teaches the wrong genre".
 
-  Recommendation: accept. Nothing about OLMo has been measured, and the thresholds are ADR-0006's own. Write "accept" or "reject" here:
+  Recommendation (a): accept. Nothing about OLMo has been measured, and the thresholds are ADR-0006's own.
+
+  Sub-decision (b), added by the review of 2026-09-19 (ADR-0010 Decision, "Rule A within one model family"). EXP-013 adds one condition to the Go rule: the DeLong p of post − base must survive BH at 0.05 over the family's six post-trained checkpoints. It changes a Stage 1 threshold, so it needs your answer.
+  - keep: Go is stricter; a single checkpoint among five null ones needs raw p < 0.008. The family gets one chance at Go, not six. Later Stage 1 experiments apply the same correction over their own post-trained models.
+  - drop: rule A is read verbatim, and the six looks are a Limit of EXP-013.
+
+  Recommendation (b): keep (ADR-0002 already uses BH over multiple looks; no OLMo number exists). Write "(a) accept / reject" and "(b) keep / drop" here:
 - [ ] **DGX Spark**: tell the next agent whether SSH access is available; it changes the Stage 3 launch plan (an ADR will be written).
 - [x] **T-heldout rewrite model**: rewrite model: claude-haiku-4-5-20251001, judge: Qwen3.6-35B-A3B local via omlx (url= http://127.0.0.1:8000/v1 , model = Qwen3.6-35B-A3B-oQ4e-mtp). Session (b) moved judging to the same weights on the owner's private vLLM server (VPN only); the omlx build remains the fallback.
 - [x] **Judge server in `.env`** (2026-09-18): set `HELDOUT_JUDGE_MODEL` (served model id) and `HELDOUT_JUDGE_ENDPOINT` (OpenAI-compatible base URL) in `.env`. They were removed from the config and from git history on the owner's request; `consume_rewrites.py` and `build_heldout_manifest.py` fail without them.

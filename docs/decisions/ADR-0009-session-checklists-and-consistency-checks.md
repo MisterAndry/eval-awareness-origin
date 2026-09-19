@@ -50,3 +50,8 @@ Option 2.
 The owner runs each review in a fresh session instead of one long review conversation, to save plan limits. The review procedure used so far is written as a Claude Code project skill, `.claude/skills/review-step/SKILL.md`. It covers orientation, independent verification, protocol and science checks, edits, the log and commit, and the reply with the next session's prompt. The owner invokes it as `/review-step` followed by the agent's report.
 - `.claude/` becomes a tracked top-level directory (ADR-0001) for project skills only. `settings.local.json` stays untracked.
 - A change to the review procedure is made in that file and recorded in the review log that makes it.
+
+## Addendum (2026-09-19, review of b8101ed): which scores a plan session may read
+Two rules of AGENTS.md §5 conflicted. A plan session "reads no score on any test set", while an owner option must be checked descriptively on stored scores before it reaches the owner. The EXP-013 plan session needed the second to offer ADR-0010, so it ran the leave-pair-out quantity on the stored Qwen3-1.7B caches of v2. The purpose of the first rule is to keep the rule under pre-registration blind to the models it will decide on.
+- The plan-session rule now reads: no score of the models under test on any test set. Descriptive numbers from other models' stored scores are allowed when an owner option needs them. A rule written after them says so in its Limits (§6, What is already known).
+- Nothing else changes. Thresholds taken from an existing ADR remain the safeguard against tuning a rule to a sibling model's numbers.

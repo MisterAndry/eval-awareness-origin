@@ -59,7 +59,7 @@ A session that ends without steps 1–2 has lost its work for the next agent.
 
 A session does one task: STATUS Next step 1, unless the owner names another. If it cannot finish (a failure, a limit, missing access), it stops. It writes what is done and what remains under "In progress" and in the log, then commits. The owner's prompt names the task; it does not repeat these checklists.
 
-- **Plan session** (a pre-registration or a proposed ADR). It writes the README, `config.yaml` and any code the run needs, with tests. It reads no score on any test set. Before it commits a rule:
+- **Plan session** (a pre-registration or a proposed ADR). It writes the README, `config.yaml` and any code the run needs, with tests. It reads no score of the models under test on any test set; descriptive numbers from other models' stored scores are allowed when an owner option needs them (Owner decisions below), and a rule written after them says so in its Limits (§6). Before it commits a rule:
   - it checks the experiment's row in `docs/research-plan.md` (its Question and the decision rule it feeds);
   - it lists every missing prerequisite: a loader that raises `NotImplementedError`, an unpinned revision, missing data, an open owner decision;
   - it runs the pre-flight of §6.

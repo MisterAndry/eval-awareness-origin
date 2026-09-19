@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-19 (plan session: ADR-0010 proposed, EXP-013 pre-registered; EXP-002 extraction still running)._
+_Last updated: 2026-09-19 (review of the EXP-013 pre-registration and ADR-0010; EXP-002 extraction still running)._
 
 ## Where we are
 
@@ -8,15 +8,15 @@ _Last updated: 2026-09-19 (plan session: ADR-0010 proposed, EXP-013 pre-register
 - **Primary quantity = held-out-source residual (ADR-0006):** probes and baselines are trained on T-2x2 (`devbunova-2x2-clean`, ADR-0007) and evaluated zero-shot on T-heldout. Go adds post − base ≥ 0.03. Read ADR-0006 Known risks 1–6 and ADR-0007's seventh before touching T-heldout.
 - **Primary test set = T-heldout v2 `5de33831…`** (3 114 items; `docs/methods/datasets.md` §2.3). It was validated by EXP-012 (branch 1, not marginal) under ADR-0008, a rule changed after EXP-011 failed, so every claim on v2 cites ADR-0008 and EXP-012 limit 1. v1 `ea2f816e…` was rejected (EXP-010).
 - **No transfer on Qwen3-1.7B:** T-2x2 probes score 0.45–0.54 on v2 in the primary cell, and no cell reaches 0.65 (EXP-012 README). After the owner's (b), ADR-0010 proposes a leave-pair-out quantity trained within v2 that can only turn a Reframe into "instrument failure"; on Qwen3-1.7B it shows no signal (descriptive, EXP-013 README).
-- **EXP-013 is pre-registered** (`experiments/EXP-013-s1-olmo3-7b-heldout-residual/README.md`): the ADR-0006 residual of the seven OLMo checkpoints on v2 (rules A–C, BH over six post − base looks), the ADR-0010 check, a Dolci exact and near-duplicate check of both labels, per-source post − base with DeLong and BH. It reuses EXP-002's caches plus a 7 h extraction of the published T-2x2. Dolci-Think-SFT-7B files 0–5 hold the exact text of 231 of v2's 473 WildChat items.
-- **EXP-002 is pre-registered** (`experiments/EXP-002-s1-olmo3-7b-stage-ladder/README.md`): rule (D) on the Think chain, Heidari's inputs, the `heidari` view; sign-free layer and orientation chosen on the `matched` calibration role. Scorer: `evalaware.probes.pair_direction` / `ladder` (`probes.md` §8). Pre-flight (no model) is in the README; no OLMo activation exists yet.
+- **EXP-013 is pre-registered** (`experiments/EXP-013-s1-olmo3-7b-heldout-residual/README.md`): the ADR-0006 residual of the seven OLMo checkpoints on v2 (rules A–C, BH over six post − base looks), the ADR-0010 check, a Dolci exact and near-duplicate check of both labels, per-source post − base with DeLong and BH. It reuses EXP-002's caches plus a 7 h extraction of the published T-2x2. Dolci-Think-SFT-7B files 0–5 hold the original (pre-rewrite) text of 231 of v2's 473 WildChat items; no final v2 text (EXP-013 Reviewer note 2).
+- **EXP-002 is pre-registered** (`experiments/EXP-002-s1-olmo3-7b-stage-ladder/README.md`): rule (D) on the Think chain, Heidari's inputs, the `heidari` view; sign-free layer and orientation chosen on the `matched` calibration role. Scorer: `evalaware.probes.pair_direction` / `ladder` (`probes.md` §8). Pre-flight (no model) is in the README; its extraction is running (In progress), nothing is scored yet.
 - **Dolci exposure:** 86% of uniformly drawn WildChat first turns (T-heidari `heidari` view) are exact Dolci SFT user turns (72% Instruct, 30% Think). OLMo 3's SFT data also hold OASST-derived prompts, CoCoNot and IFEval-style constraints (ADR-0007 Consequences).
 - SAD `stages_oversight` is decrypted locally (400 items); its loader is not written.
 
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
 1. DGX Spark answer.
-2. ADR-0010 accept / reject (EXP-013's leave-pair-out steps and branch 4 depend on it).
+2. ADR-0010: (a) accept / reject; (b) keep / drop the BH condition in rule A. EXP-013's leave-pair-out steps, branch 4 and its rule A depend on it.
 
 ## Next step (Stage 1, in this order; one task per session)
 
