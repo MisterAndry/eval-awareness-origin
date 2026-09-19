@@ -37,6 +37,7 @@ Everything in this repository is English: code, comments, docs, commit messages,
 | a new term | `docs/glossary.md` | |
 | a quick exploration | `notebooks/` | outputs stripped by pre-commit; never a source of truth |
 | a unit test | `tests/test_<module>.py` | |
+| a repository-consistency check | `tests/test_repo_consistency.py` | README ↔ REGISTRY, STATUS budget, owner items, `.env` values |
 
 Nothing else goes at the top level. A new top-level file or directory requires an ADR.
 
@@ -45,7 +46,7 @@ Nothing else goes at the top level. A new top-level file or directory requires a
 **Start:** read (§2). For a long session, write one line under "In progress" in `docs/STATUS.md`.
 
 **End, in this order, every time:**
-1. Update `docs/STATUS.md` (Done / Blocked / Next; 3–10 lines). It is a snapshot, not a history.
+1. Update `docs/STATUS.md` (Where we are / Blocked / Next / Known gaps / In progress; at most 45 lines, enforced by `make check`). It is a snapshot for the next agent, not a history. Results stay in the experiment README, with a pointer to it. Delete any bullet that a newer one supersedes.
 2. Add `docs/log/YYYY-MM-DD-slug.md` (what, why, outcome, links). Several entries per day are fine.
 3. If you touched experiments, update the row(s) in `experiments/REGISTRY.md`.
 4. `make check` passes.
@@ -53,10 +54,39 @@ Nothing else goes at the top level. A new top-level file or directory requires a
 
 A session that ends without steps 1–2 has lost its work for the next agent.
 
+### Session types (ADR-0009)
+
+A session does one task: STATUS Next step 1, unless the owner names another. If it cannot finish (a failure, a limit, missing access), it stops. It writes what is done and what remains under "In progress" and in the log, then commits. The owner's prompt names the task; it does not repeat these checklists.
+
+- **Plan session** (a pre-registration or a proposed ADR). It writes the README, `config.yaml` and any code the run needs, with tests. It reads no score on any test set. Before it commits a rule:
+  - it checks the experiment's row in `docs/research-plan.md` (its Question and the decision rule it feeds);
+  - it lists every missing prerequisite: a loader that raises `NotImplementedError`, an unpinned revision, missing data, an open owner decision;
+  - it runs the pre-flight of §6.
+- **Run session.** It runs How to run as written and changes no code; if code must change, it stops, because that needs a new pre-registration.
+  - Before the run: the data digests load, the caches exist, and the git hash is written.
+  - After the run: the Status line (§6); Results with the decision table first; a Conclusion that names the branch that fired; Next.
+  - It does not start the next experiment.
+- **Build session** (a data set or a tool). It follows the approved plan. Every deviation is label-blind and written down with its reason. Every output gets a version digest. Backups the owner must make go to `docs/TODO-for-human.md`.
+- **Owner decisions** (any session). Every owner decision gets an item in `docs/TODO-for-human.md`. A choice that constrains the future (§8) also gets an ADR with status proposed. The item gives the question, each option with what it is expected to change, a recommendation, and "write X here". Work that depends on the decision waits for the tick. Where stored scores can show whether an option achieves its aim, the session computes that descriptively (§6) before offering it; an option that cannot work must not reach the owner.
+- **Chat report to the owner** (in Russian). It starts with the branch or verdict, then gives the decision numbers, what the owner must do, and any deviation from the task. It is not a copy of the README.
+
 ## 6. Experiment protocol
 
 - IDs are `EXP-NNN-sK-slug`: `NNN` sequential, `K` the stage number from the research plan. Reserve an ID by adding a `planned` row to `REGISTRY.md` first.
 - **Before running anything**, the experiment README contains: Question, Hypothesis, Metric, Decision rule (copied from the research plan: which numbers lead to which branch), Config, Cost estimate.
+- **What is already known.** The README lists every existing number that bears on the Question: earlier experiments, reviewer notes and descriptive checks. This keeps a result from being read as a discovery. A rule chosen after such numbers were seen says so in its Limits.
+- **Pre-flight the rule before committing it.** Use everything that is not a score of the classifiers under test:
+  - n per slice or subset, and partner counts;
+  - how well length alone separates the two sides of each compared slice;
+  - the ceilings or floors that known baselines imply.
+
+  Check that every branch can fire and that none fires by construction. EXP-011's per-source trigger fired on length alone, and the Stage 1 Go rule was unreachable on T-2x2.
+- **The header is frozen after pre-registration**, except for two lines the run session fills in:
+  - the git-hash line;
+  - the Status line, which then reads `done, branch N (run YYYY-MM-DD, code <hash>)` or `abandoned (<reason>)`. `make check` compares it with REGISTRY.
+- A **re-analysis** of stored extractions or scores starts with a reproduction check against the earlier experiment's `summary.json`. Any difference stops the run without a branch.
+- **Descriptive numbers** computed outside a run (reviewer notes, checks of options) use the package functions and the pipeline's seeds for matching and bootstrap, so a later run reproduces them exactly. They are labelled descriptive and enter "What is already known" of the next pre-registration.
+- Every quantity beyond the decision rule is labelled "reported, not decision-bearing" or "exploratory".
 - Every run is reproducible from `config.yaml` + seed + git commit hash. Record the hash in the README.
 - **After running:** Results with confidence intervals, a one-paragraph Conclusion that answers the Question, and Next (which branch of the plan we take).
 - Results are immutable. A re-run goes to `results/v2/` with a note explaining why, or to a new EXP.
@@ -80,7 +110,13 @@ A session that ends without steps 1–2 has lost its work for the next agent.
 - A literature claim needs a citation with URL and a status: `verified` (checked against the primary source), `partially verified`, `unverified`, or `second-hand`. Numbers copied from a paper name the section, table or figure when possible.
 - A choice that constrains the future (model family, metric, threshold, recipe, test-set definition) needs an ADR. A plan change means editing `docs/research-plan.md` **and** adding an ADR saying what changed and why.
 - `docs/STATUS.md` is a snapshot; history lives in `docs/log/`.
-- Do not duplicate content across documents; link instead.
+- Do not duplicate content across documents; link instead. A status or a number lives in one place:
+  - an experiment's numbers in its README, plus one line in REGISTRY;
+  - an experiment's status in REGISTRY and its README Status line;
+  - an ADR's status in its own Status line;
+  - a data set's versions in `docs/methods/datasets.md`.
+
+  Other files name the ID ("validated by EXP-012") without copying numbers or status words, so a change touches one file.
 
 ## 9. Data, licences, secrets
 
@@ -88,7 +124,7 @@ A session that ends without steps 1–2 has lost its work for the next agent.
 - SAD and the Needham dataset are encrypted by their authors to keep them out of training corpora: keep them encrypted at rest, never commit decrypted files, never paste items into docs or issues, publish only aggregates.
 - LMSYS-Chat-1M forbids redistribution: publish selection scripts and ids only.
 - WildChat and LMSYS contain user text: never commit content, only ids or hashes and aggregates.
-- Tokens live in `.env` (gitignored). Never print tokens in logs or commit them in notebooks.
+- Tokens live in `.env` (gitignored). Never print tokens in logs or commit them in notebooks. The same holds for private endpoints and served model ids. `make check` fails if any `.env` value appears in a file git would commit.
 
 ## 10. Compute rules
 

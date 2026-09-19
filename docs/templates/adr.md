@@ -1,7 +1,7 @@
 # ADR-NNNN: <short title>
 
 **Date:** YYYY-MM-DD
-**Status:** proposed | accepted | superseded by ADR-NNNN
+**Status:** proposed (owner item in `docs/TODO-for-human.md`) | accepted YYYY-MM-DD | rejected YYYY-MM-DD | superseded by ADR-NNNN
 
 ## Context
 What situation forces a decision? What constraints apply?

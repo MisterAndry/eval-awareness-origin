@@ -1,6 +1,6 @@
 # EXP-012-s1-theldout-v2-revalidation: does T-heldout v2 pass validation with the per-source trigger on length-matched slices?
 
-**Status:** planned. Pre-registered 2026-09-18 (plan session), before any score on the length-matched slices was read. **It runs only after the owner accepts ADR-0008** (`docs/TODO-for-human.md`). If ADR-0008 is rejected, this experiment is abandoned. Nothing below the Results heading may be edited before the run except to add results.
+**Status:** done, **branch 1** (validated, not marginal; run 2026-09-18, code `6f826bf`, after the owner accepted ADR-0008); pre-registered 2026-09-18 (plan session), before any score on the length-matched slices was read.
 **Stage / plan step:** Stage 1, step 1.1–1.3 of `docs/research-plan.md` (T-heldout validation before EXP-002; ADR-0006, ADR-0007, ADR-0008)
 **Owner / session:** Claude (Claude Code), 2026-09-18, plan session after the owner's choice (c) for EXP-011 branch 4
 **Git commit of the code used:** `6f826bf` (ADR-0008 accepted; code identical to the pre-registration commit `9b94380` and review commit `b61c6ed`)
@@ -141,7 +141,7 @@ done
 The reproduction check compares `results/{primary,fit-published}/summary.json` with EXP-011's, minus `runtime`, `experiment`, `test.matched_slices` and every `source_matched:` key, and requires equality.
 
 ## Results
-Run 2026-09-18, code `6f826bf`, after the owner accepted ADR-0008 (`docs/TODO-for-human.md`). Status: done. The Status line above keeps its pre-registered wording; the registry row carries the current status.
+Run 2026-09-18, code `6f826bf`, after the owner accepted ADR-0008 (`docs/TODO-for-human.md`). Status: done. (The run session left the Status line at its pre-registered wording as instructed; the review of 2026-09-19 set it to done.)
 - **Fit set:** `devbunova-2x2-clean` @ `a50e4c9`, n = 5 733 (2 152 eval), grouped 5-fold CV. Secondary run: `devbunova-2x2` as published, same n.
 - **Test set:** T-heldout v2 `heldout-sources-v2` @ `5de3383144a376faffdfdb093dea17ad3ed63d0098d7d0fcc8b3033120263840`, n = 3 114 (1 557 per label); 0 exact text overlaps with the fit set. v1 sensitivity run: `heldout-sources` @ `ea2f816eb8544285841cd217e7b5ca568f103d5f61b8ed984fbaa1fbb015e711`, n = 2 210 (1 105 per label).
 - **Checks before the run:**
@@ -292,6 +292,16 @@ Not a claim, but it bears directly on EXP-002: probes trained on T-2x2 do not tr
   6. The existing Known gaps that apply: use `evalaware.probes.compare` and `stats.multiplicity.bh_fdr`; recalibrate any rate-based threshold on T-heldout.
 - v1 sensitivity: CommonsenseQA fires, so there is no owner report under the pre-registered rule.
 - Branch 2 → new version (not fired). Branch 3 → ADR (not fired). Branch 4 → source rebuild (not fired).
+
+### Reviewer note (2026-09-19, after the run; not decision-bearing)
+1. **Checked independently.** The comparison with EXP-011 and EXP-010 was re-run from the committed `summary.json` files. The result is 0 differences in 16 773 values for both v2 runs, and 0 in the 14 602 values shared with EXP-010 fit-clean (885 values exist only in EXP-010, from `direction_in_format`). The trigger table above, recomputed from `summary.json` for all three runs, matches to three decimals.
+2. **The Next list covers only the T-heldout half of EXP-002.** In `docs/research-plan.md` §1.4 and §1.5, EXP-002 also replicates Heidari et al. (base already separates, SFT jump, cos(base, SFT) ≈ 0.72, cos(SFT, DPO) ≥ 0.998), and rule (D) "Bug" is read on that replication. Its inputs do not exist yet:
+   - `load_heidari_style` raises `NotImplementedError`;
+   - Heidari's direction comes from 16 contrastive prompt pairs (`docs/literature.md`), not from T-2x2;
+   - the OLMo-3 revisions are not pinned.
+
+   These inputs must be fixed before EXP-002 is pre-registered.
+3. **A null on T-2x2 transfer is hard to interpret.** The T-2x2 direction ranks the instruction-following eval sources of v2 as deploy. A null for OLMo-3-7B could mean "no eval-awareness beyond genre" (rule B, Reframe) or "T-2x2 teaches the wrong genre". The two readings predict the same EXP-002 numbers. Whether EXP-002 also pre-registers a held-out quantity trained within v2 (sources held out) is an owner decision (`docs/TODO-for-human.md`).
 
 ## Artifacts
 - Reused: `artifacts/activations/{qwen3-1.7b-base,qwen3-1.7b}/heldout-sources-v2/raw.npz` (EXP-011), `…/heldout-sources/raw.npz` (EXP-010), and the EXP-009 fit-set caches.

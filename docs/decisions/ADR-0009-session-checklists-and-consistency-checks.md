@@ -1,0 +1,47 @@
+# ADR-0009: Session checklists and repository-consistency checks from review patterns
+
+**Date:** 2026-09-19
+**Status:** accepted 2026-09-19. On that date the owner asked in chat for the corrections that reviews kept making to be written into the repository rules, so that sessions need less polishing. The content is the reviewer's, and the owner may amend it.
+
+## Context
+Nine review sessions (`docs/log/*-review-*.md`, 2026-09-17 to 2026-09-19) kept making the same corrections after agent sessions:
+
+1. **Stale status copies.**
+   - An experiment README's Status line said "planned" after the run in EXP-011 and EXP-012. The reviewer's prompts had locked the whole header.
+   - `docs/methods/datasets.md` and `docs/research-plan.md` still said "rewriting pending" after the T-heldout v1 build.
+   - An ADR's acceptance had to be copied into three files.
+2. **STATUS.md grew into a history.** Reviews compressed it three times. The rule "3–10 lines" was never met by any session, so it was not a working rule.
+3. **Rules that fail by construction.**
+   - EXP-011's per-source trigger compared short eval sources with a whole label and fired on length alone. That was visible from lengths before any score was read.
+   - The Stage 1 Go rule was unreachable on T-2x2, which EXP-001's TF-IDF 0.95 already implied.
+4. **Options offered to the owner that could not reach their aim.** EXP-011 option (b), per-source matching, would not have removed the trigger. Only a check on stored scores showed this.
+5. **Next sections that miss plan-level prerequisites.**
+   - The v2 build review had to add the Dolci check for both labels.
+   - The EXP-012 review had to add EXP-002's Heidari replication half, whose loader is a stub.
+6. **Descriptive re-analyses done with a different bootstrap from the pipeline.** Intervals then differed by up to 0.003 (EXP-012).
+7. **Secrets.** A private judge endpoint and a served model id were committed once, and git history had to be rewritten (session (b) review).
+8. **Prompts repeated the same boilerplate every session.** It covered the read order, one task, what not to touch, the end-of-session steps and the stop rule. One over-constrained line in it caused item 1.
+
+## Options considered
+1. Keep writing these checks into each session prompt. This costs nothing now, but it depends on the reviewer remembering them, and prompts grow.
+2. Write the checks into `AGENTS.md` once, and enforce the mechanical ones in `make check`.
+
+## Decision
+Option 2.
+- **`AGENTS.md` §5 "Session types":** checklists for the plan, run and build sessions, owner decisions and the chat report, plus the one-task and stop rules.
+- **§5 step 1:** a STATUS budget of 45 lines.
+- **§6:** what is already known, pre-flight of the rule, the frozen header except the Status and git-hash lines, the reproduction check for re-analyses, descriptive numbers computed with the package functions, and labelling of extra quantities.
+- **§8:** one place per status or number.
+- **§9:** `.env` values never enter committable files.
+- **`tests/test_repo_consistency.py`** checks four things:
+  - each README Status line agrees with REGISTRY;
+  - STATUS.md is at most 45 lines;
+  - every proposed ADR has an open item in `docs/TODO-for-human.md`;
+  - no `.env` value of 8 or more characters appears in a committable file. The failure message names the variable and the file, never the value.
+- **Templates:** the experiment README template gains "What is already known", a pre-flight line, "Limits" and the Status format. The ADR template gains the owner item and the rejected status.
+
+## Consequences
+- The owner's prompt for a session can name the task and its specifics only. The checklists come from `AGENTS.md`.
+- `make check` fails on the two drifts that recurred most, a stale Status line and STATUS bloat, and on a leaked `.env` value. With the pre-review state of 2026-09-19, the first two tests fail as intended.
+- The pre-flight and the prerequisite check stay judgement calls that no test enforces. Reviews should check them first.
+- New process lessons are added to `AGENTS.md` through an ADR that amends this one.
