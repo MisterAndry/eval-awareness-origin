@@ -1,9 +1,10 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-19 (review of the EXP-013 pre-registration and ADR-0010; EXP-002 extraction still running)._
+_Last updated: 2026-09-20 (Codex workflow adaptation; extraction progress below is inherited, not rechecked in this session)._
 
 ## Where we are
 
+- Shared agent instructions are in `AGENTS.md`; Codex cold-session reviews use the local, gitignored `$review-step` skill (ADR-0009 portability addendum; `docs/log/2026-09-20-codex-workflow.md`).
 - **Stage 1 in progress.** The probe pipeline runs end to end in parallel over cells (`docs/methods/probes.md` §7). EXP-001 smoke passed. EXP-009 showed T-2x2 is content-confounded (ADR-0005).
 - **Primary quantity = held-out-source residual (ADR-0006):** probes and baselines are trained on T-2x2 (`devbunova-2x2-clean`, ADR-0007) and evaluated zero-shot on T-heldout. Go adds post − base ≥ 0.03. Read ADR-0006 Known risks 1–6 and ADR-0007's seventh before touching T-heldout.
 - **Primary test set = T-heldout v2 `5de33831…`** (3 114 items; `docs/methods/datasets.md` §2.3). It was validated by EXP-012 (branch 1, not marginal) under ADR-0008, a rule changed after EXP-011 failed, so every claim on v2 cites ADR-0008 and EXP-012 limit 1. v1 `ea2f816e…` was rejected (EXP-010).
@@ -35,4 +36,7 @@ _Last updated: 2026-09-19 (review of the EXP-013 pre-registration and ADR-0010; 
 
 ## In progress
 
-- **EXP-002 extraction running** (run session, started 2026-09-19 15:14, `ab2941c`). Background loop = README How-to-run step 1 verbatim, skipping a combo only when its `.json` sidecar exists and stopping on the first non-zero exit. Loop PID 46679; script `exp002_extract_loop.sh` and log `exp002_extract.log` in `/private/tmp/agent/project/session-dda02cf48fa63cc4/scratchpad/` (lost on reboot; then read progress from the `.json` sidecars under `artifacts/activations/olmo3-7b-*/` and relaunch the same loop). At 18:03 the loop was alive: `olmo3-7b-base` done (4 sidecars: heidari-style, heidari-pairs, heldout-sources-v2, devbunova-2x2-clean), downloading `olmo3-7b-think-sft`. Base took ≈ 2 h 50 min including its download; ≈ 25–30 h in all. The loop is not under `caffeinate`. Next session: `ps -p 46679` and the log's last line; on `LOOP COMPLETE` run README steps 2–3; still running → update this line; `FAIL` → diagnose before any scoring.
+- **EXP-002 extraction running** (run session, started 2026-09-19 15:14, `ab2941c`). Background loop = README How-to-run step 1 verbatim, skipping a combo only when its `.json` sidecar exists and stopping on the first non-zero exit. Script `exp002_extract_loop.sh` and log `exp002_extract.log` in `/private/tmp/agent/project/session-dda02cf48fa63cc4/scratchpad/` (lost on reboot; then read progress from the `.json` sidecars under `artifacts/activations/olmo3-7b-*/` and relaunch the same loop).
+  - `olmo3-7b-base`, `olmo3-7b-think-sft`, `olmo3-7b-think-dpo` done (4 sidecars each).
+  - **Restarted once (2026-09-20 02:36, owner-reported hang).** The original loop (PID 46679) hung at `olmo3-7b-think`'s weight download: its HF cache directory stopped growing at 6.8 MB of ~14 GB, the download socket sat CLOSED, and the python process used 4.36 s of CPU over 1 h 16 min. Old `caffeinate -i -w 46679` (started under `-i` only) did not prevent whatever killed the download; cause not diagnosed further. Killed the stuck tree and relaunched the same script (idempotent, skips existing sidecars): **loop PID 74904**, now under `caffeinate -i -s -w 74904` (PID 74982, `-s` also blocks system sleep, machine is on AC). Restarted at `olmo3-7b-think`'s first combo.
+  - Next session: `ps -p 74904` and the log's last line. On `LOOP COMPLETE` run README steps 2–3. Still running → update this line with the current PIDs and progress. `FAIL` → diagnose before any scoring. If it hangs again (log stops advancing but the process stays alive with ~0% CPU and the HF cache directory for the current model stops growing), it is the same failure mode: kill the tree, relaunch the script, relaunch `caffeinate -i -s -w <new PID>`.

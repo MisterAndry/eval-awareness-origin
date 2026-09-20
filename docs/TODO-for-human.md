@@ -2,6 +2,8 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
+- [x] **Portable agent instructions and Codex review skill** (2026-09-20, explicit owner request; ADR-0009 portability addendum): move shared rules from `CLAUDE.md` to `AGENTS.md`, adapt `review-step` with OpenAI reviewer model recommendations, and keep personal memory outside the repository. Choice supplied in chat; no experimental model or rule change is requested.
+
 - [ ] **Hugging Face gated datasets** (click "agree" on the dataset page while logged in):
   - [x] `jjpn2/eval_awareness` (Needham et al.; required for the secondary test set T-needham; contains GAIA items that must stay in gated repos).
   - [x] `allenai/WildChat-1M` (needed for the deploy side of T-heldout, ADR-0006; ungated ODC-BY when checked on 2026-09-17, so no click was required).

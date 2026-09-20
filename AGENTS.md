@@ -19,6 +19,8 @@ Do not rely on chat history from earlier sessions. Everything that matters is in
 
 Everything in this repository is English: code, comments, docs, commit messages, experiment notes, log entries. Never mix languages inside a file. The only exception is `docs/archive/`, which keeps historical documents verbatim.
 
+The project owner reads Russian: chat messages, summaries, questions and plans for approval are written in Russian.
+
 ## 4. Where things go
 
 | You are creating… | Put it in | Notes |
@@ -38,13 +40,15 @@ Everything in this repository is English: code, comments, docs, commit messages,
 | a quick exploration | `notebooks/` | outputs stripped by pre-commit; never a source of truth |
 | a unit test | `tests/test_<module>.py` | |
 | a repository-consistency check | `tests/test_repo_consistency.py` | README ↔ REGISTRY, STATUS budget, owner items, `.env` values |
-| the reviewer's procedure between sessions | `.claude/skills/review-step/SKILL.md` | the owner runs `/review-step` in a fresh session (ADR-0009 addendum) |
+| the reviewer's procedure between sessions | `.claude/skills/review-step/SKILL.md` (Claude Code), `.agents/skills/review-step/SKILL.md` (Codex; local, gitignored) | invoke in a fresh session: `/review-step` in Claude Code, `$review-step` in Codex (ADR-0009 addenda) |
 
 Nothing else goes at the top level. A new top-level file or directory requires an ADR.
 
 ## 5. Session protocol
 
 **Start:** read (§2). For a long session, write one line under "In progress" in `docs/STATUS.md`.
+
+Launch sub-agents only for research or verification tasks that the owner asked for, with self-contained prompts that assume a cold start. The approved T-heldout rewriting exception is fixed by ADR-0006 Known risk 6 and `docs/methods/datasets.md`; changing coding agents does not authorise changing the dataset's rewrite model.
 
 **End, in this order, every time:**
 1. Update `docs/STATUS.md` (Where we are / Blocked / Next / Known gaps / In progress; at most 45 lines, enforced by `make check`). It is a snapshot for the next agent, not a history. Results stay in the experiment README, with a pointer to it. Delete any bullet that a newer one supersedes.
@@ -97,6 +101,8 @@ A session does one task: STATUS Next step 1, unless the owner names another. If 
 
 ## 7. Code rules
 
+- Run Python only through `uv run ...`; never `pip install` into the environment by hand.
+- Temporary files go to the session scratchpad outside the repository; if the client provides none, use a temporary directory under the system temporary directory.
 - Package code lives in `src/evalaware/`; scripts are thin wrappers. If a script grows logic, move the logic into the package.
 - Configs are YAML validated into dataclasses (`evalaware.utils.config`). No hard-coded paths, model ids or hyperparameters in code.
 - Seeds are explicit arguments and are logged with every result.
