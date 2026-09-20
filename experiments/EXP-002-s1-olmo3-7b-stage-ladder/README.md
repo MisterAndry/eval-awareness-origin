@@ -239,7 +239,7 @@ The Instruct-chain result for later Stage 2 calibration is reported, not decisio
 ## Next
 
 - The required branch-3 public-code comparison is complete and found no implementation mismatch. No code change or re-run is indicated by it.
-- EXP-013 remains blocked on the owner's two ADR-0010 decisions. Once they are recorded, run its registered How-to-run steps using these caches; do not reinterpret EXP-002's branch.
+- EXP-013 remains blocked on the owner's two ADR-0010 decisions and the plan session that applies them to the ADR, plan and executable rule (STATUS Next). Then run its registered How-to-run steps using these caches; do not reinterpret EXP-002's branch.
 - Carry the reported Instruct-chain numbers into the Stage 2 pre-registration.
 
 ### Reviewer note (2026-09-19, before the run; not decision-bearing)
@@ -263,6 +263,13 @@ Written before any OLMo-3 activation existed. It changes no rule, threshold or b
 
    Readings (a), (b) and (d) and the length Spearman correlations say which of them it is. A Conclusion that goes beyond "the pipeline reproduces Heidari's shape" cites them.
 4. **Operational.** `scripts/extract_activations.py` overwrites an existing cache. It writes the `.npz` before its `.json` sidecar, so a combination counts as done only when its `.json` exists. The loop takes about 19 h and runs in the background across sessions.
+
+### Reviewer note (2026-09-20, after the run; not decision-bearing)
+
+1. **Decision reproduced from caches.** Recomputed the base and Think-SFT layer/sign selection over all eligible slots, their decision and matched-view AUROCs, the paired SFT jump, and the raw-pair cosines at slots 1 and 16 with the package functions, seed 0 and 1 000 bootstrap draws. They agree with Results and the stored decision to its five-decimal precision. The test version, sample sizes and extraction count are those in Results. R1 fails its chance gates, R2 holds and R3 fails: the branch remains unchanged.
+2. **A failed orientation transfer, not absence of base information.** At its selected slot, the base's eval-oriented AUROC changes from 0.227 on calibration to 0.612 on test; applying the calibration sign gives the below-chance interval in Results. Think-SFT stays on the calibration side of chance (eval-oriented test AUROC 0.468). These are descriptive per-layer values, not additional tests; the oriented bootstrap intervals in Results are the inferential quantities. Thus the SFT jump partly reflects recovery from a reversed base ranking, and R1 does not establish that the base lacks a separating signal. The test-selected Heidari-style peaks also increase, but selection on the test set makes those exploratory.
+3. **Scope of the code comparison.** Independently checked pair order, prompt rendering and the published sign/readout/index conventions at `8ad6a8e` (verification in `docs/literature.md` §5). No discrepancy was found in these checked components. The authors' cosine implementation and slot are unavailable, so neither the comparison nor the layer-16 diagnostic proves an exact replication of Figure 28 or rules out every possible implementation issue. Layer 16 is a reported diagnostic, not a replacement decision slot.
+4. **Verification boundary.** Checked the cache/sidecar inventory and pinned revisions. This review did not re-extract batch-1 activations, repeat the all-array finite scan, or recompute the random-direction maximum, exposure interaction, sign-flip control and full Instruct ladder. Their engineering and reported results remain the run session's observations. No EXP-013 scores were read.
 
 ## Artifacts
 - Activation caches: `artifacts/activations/olmo3-7b-*/{heidari-style,heidari-pairs,heldout-sources-v2,devbunova-2x2-clean}/{raw,chat}.npz` (shared, gitignored).

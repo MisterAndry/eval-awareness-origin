@@ -216,6 +216,12 @@ The branch is fixed by step 5. Steps 6–7 only add the fit-published run.
 4. **Scores read by the plan session.** Qwen3-1.7B scores on v2 were read to check the owner option, as AGENTS.md §5 requires for owner decisions; no OLMo score was read. The conflict with the plan-session rule is resolved by an ADR-0009 addendum (2026-09-19). The thresholds are ADR-0006's, so the Qwen numbers could not tune them; condition 3 alone would not have changed Qwen's reading, because condition 1 fails too.
 5. **Best of ten.** The pre-flight's "best of the ten baselines per fold, 0.628" is a maximum chosen on the test part. No single surface baseline averages above 0.563 over the folds, so it is not a hidden stronger baseline.
 
+### Reviewer note (2026-09-20, after pre-registration; not decision-bearing)
+
+The EXP-002 completion review found an execution prerequisite between the owner answer and this run. A plan session must record both ADR-0010 decisions, apply its Consequences to the research plan and ADR-0006 as appropriate, and check that the command's final branch implements those answers. In particular, `stage1_rules.rule_a` always includes `delta_bh` in `meets`, and `decide_stage1.py` has no drop-BH option. Ignoring a field in prose, as the earlier Reviewer note suggests, does not change `fires` or the stored branch. If the owner chooses drop, implement and test that option before any EXP-013 scoring; if keep, verify the existing path. Rejection of LPO already has `--no-lpo`. The run session must not make these code or rule changes.
+
+The proposal was written before OLMo scores, but adoption now follows EXP-002. The plan session must record this chronology without claiming blindness to all OLMo results; this review read no EXP-013 residual or LPO score. At review time only pre-flight/descriptive result files existed here. Dataset loading and cache prerequisites still need the registered run pre-flight: T-heldout v2 loaded and verified, whereas reloading T-2x2 failed under restricted Hub access with a local cache-configuration mismatch. This does not invalidate EXP-002's T-heidari result.
+
 ## Artifacts
 - Reused: `artifacts/activations/olmo3-7b-*/{heldout-sources-v2,devbunova-2x2-clean}/raw.npz` (EXP-002's loop).
 - Written: `artifacts/activations/olmo3-7b-*/devbunova-2x2/raw.npz` (step 6); `artifacts/EXP-013/{primary,fit-published}/{item_scores.npz,summary-full.json}`; `artifacts/EXP-013/lpo/fold_scores.npz`; `data/processed/heldout-sources-v2/dolci-overlap.parquet` (ids and flags).
