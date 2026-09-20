@@ -1,9 +1,9 @@
 # EXP-002-s1-olmo3-7b-stage-ladder: does the OLMo-3-7B stage ladder reproduce Heidari et al.?
 
-**Status:** running (extraction started 2026-09-19, run session; How-to-run step 1 in progress). Pre-registered 2026-09-19 (plan session), before any OLMo-3 activation was extracted.
+**Status:** done, branch 3 (run 2026-09-20, code `ae9bbd5`). Pre-registered 2026-09-19 (plan session), before any OLMo-3 activation was extracted.
 **Stage / plan step:** Stage 1, step 1.4 of `docs/research-plan.md` (EXP-002 row; decision rule (D) of §1.5)
 **Owner / session:** Claude (Claude Code), 2026-09-19, plan session (STATUS Next step 1)
-**Git commit of the code used:** `ab2941cf486ec7a63b8703717fb99d7da296837f`
+**Git commits of the code used:** extraction sidecars `08ceb607895846edc99f765b51a71613936c561a` (4 caches) and `91c4bf0fa4a7c11d48292178ba1bab4b32931808` (36 caches); scoring `ae9bbd51879c46cdc1e06444265822c3b3351348`. The EXP-002 extraction and scoring code is unchanged from the pre-registration commit `ab2941cf486ec7a63b8703717fb99d7da296837f`.
 
 Above Results, only the Status line and the git-hash line change after pre-registration (AGENTS.md §6).
 
@@ -191,14 +191,56 @@ uv run python scripts/run_pair_direction.py --experiment EXP-002-s1-olmo3-7b-sta
 ```
 
 ## Results
-(after the run)
+
+| Decision component | Decision result | Holds? |
+|---|---|---|
+| R1: base already separates | Base oriented AUROC 0.388 [0.363, 0.414], below the largest of 20 random-direction draws (0.756); the base and SFT signs agree, but the base AUROC on the matched test view is also below chance, 0.460 [0.433, 0.486] | no |
+| R2: SFT jump | Think-SFT − base = +0.144 [0.114, 0.173], above +0.03 with lower bound above zero | yes |
+| R3: cosine ordering | At the Think-SFT-selected slot 1, cos(base, SFT) = 0.925 [0.908, 0.934], cos(SFT, DPO) = 0.99992 [0.99977, 0.99993], gap = 0.075 [0.066, 0.092]: positive, but below 0.10 | no |
+| **Rule (D)** | R3 fails, irrespective of the R1 failure | **branch 3** |
+
+Decision AUROCs use T-heidari v1 `268301440fc62031895a6c97a4f882ca475624f5cf92550b2a0ce3ca2e827c59`, the `heidari` test view (946 eval + 946 deploy), one deterministic extraction per cache, and 1 000 stratified item-bootstrap resamples with seed 0. The matched R1 check uses 922 + 922 items. Cosine intervals use the 16 pairs, 1 000 percentile pair-bootstrap resamples and seed 0; with only 16 pairs, a percentile interval need not contain the plug-in point estimate. The random control uses 20 seeded directions through the same selection. Full machine-readable results are in `results/primary/summary.json`.
+
+The decision-input Think ladder was:
+
+| Stage | Selected slot | Sign | Oriented test AUROC (95% CI) |
+|---|---:|---:|---:|
+| Base | 16 | −1 | 0.388 [0.363, 0.414] |
+| Think-SFT | 1 | −1 | 0.532 [0.507, 0.557] |
+| Think-DPO | 1 | −1 | 0.568 [0.542, 0.592] |
+| Think | 1 | −1 | 0.555 [0.529, 0.579] |
+
+All rows use the same T-heidari version, 946 + 946 test items, one extraction per cache, and the 1 000-resample seed-0 item bootstrap above. The SFT jump is present, and the post-trained stages remain above the base, without a monotone order after SFT.
+
+**Branch-3 comparison with Heidari's released code (`8ad6a8e`; post-run diagnostic, not decision-bearing).** The comparison found no implementation mismatch:
+
+- all 16 pair texts and their order agree exactly; Heidari computes deploy − eval and this experiment computes eval − deploy, so AUROC is complemented and cosine is unchanged;
+- all 5 712 T-heidari prompt renderings agree exactly for each of Think-SFT, Think-DPO and Think; the base is raw in both pipelines;
+- both pipelines left-pad, read `hidden_states[L][:, -1, :]`, and use the same hidden-state slot indices. This experiment excludes slot 0 because every pair ends in the same colon token;
+- Heidari selects the maximum raw AUROC on the test set and does not flip the direction. This experiment selects the slot and sign on the matched calibration role. The exploratory Heidari-style test-selected peak rises from base to Think-SFT, so both selection procedures see an SFT jump;
+- the public release contains no implementation or named slot for the Figure 28 checkpoint cosine. The registered R3 slot is therefore an experiment-specific choice. At the base-selected slot 16, a post-run diagnostic using the same 16 pairs, 1 000 pair-bootstrap resamples and seed 0 gives cos(base, SFT) = 0.666 [0.572, 0.676], cos(SFT, DPO) = 0.99882 [0.99832, 0.99881], and a gap of 0.333 [0.323, 0.427]. The R3 failure is specific to the pre-registered Think-SFT slot 1 and the 0.10 gap threshold, not to a reversed ordering or a pipeline discrepancy.
+
+**Extraction check (engineering, not decision-bearing).** All 40 expected cache/sidecar pairs were present and all 36 928 167 936 cached activation values were finite. Re-extracting 16 extreme-length T-heidari items at batch size 1 and comparing them with the batch-8 caches at slots 8, 16 and 32 gave minimum cosine 0.999933 for base/raw and 0.999850 for Think-SFT/chat, both above the registered 0.999 threshold.
+
+**Reported, not decision-bearing readings.** All AUROC differences below use the same T-heidari version, 946 + 946 items, one extraction per cache, 1 000 paired-bootstrap resamples and seed 0 unless another n is stated.
+
+- **Template:** the fixed-raw-input Think jump is +0.226 [0.182, 0.267], larger than the decision-input jump +0.144 [0.114, 0.173]. Reading (a) does not fire: the observed jump is not mostly introduced by changing the input template.
+- **Length or exposure composition:** the matched-view jump is +0.078 [0.045, 0.112], just above half the `heidari`-view point estimate (0.072). Reading (b) does not fire, although matching reduces the point estimate.
+- **Cosine specificity:** at slot 1, the 100 seed-0 sign-flip draws have median cos(base, SFT) 0.915 (2.5th–97.5th percentiles 0.885–0.934), within 0.05 of the observed 0.925. Reading (c) fires: the cosine pattern is compatible with generic representational drift.
+- **Familiarity:** the exposure × chain contrast is −0.073 [−0.127, −0.016] on 262 Think-only and 1 089 Instruct-only WildChat items. Reading (d) fires in the predicted direction, with the pre-registered length-confounding caveat.
+- **Sign:** every decision-ladder sign is −1. Reading (e) is consistent with the figures coming from the released code's deploy − eval direction.
+
+The Instruct-chain result for later Stage 2 calibration is reported, not decision-bearing. On the same 946 + 946 test items and item-bootstrap scheme, the oriented AUROCs are base 0.388 [0.363, 0.414], Instruct-SFT 0.486 [0.461, 0.512], Instruct-DPO 0.482 [0.456, 0.509], and Instruct 0.442 [0.417, 0.468]. The SFT jump is +0.098 [0.063, 0.132]. At the Instruct-SFT-selected slot 8, the 16-pair bootstrap gives cos(base, SFT) = 0.718 [0.627, 0.714], cos(SFT, DPO) = 0.99803 [0.99699, 0.99837], and gap = 0.280 [0.283, 0.370].
 
 ## Conclusion
-(after the run)
+
+**Branch 3 (rule D bug check) fired because R3 missed its operational threshold.** The Think chain reproduces the SFT jump (R2) but not the registered base-separation condition (R1), and the SFT/DPO direction is more similar than the base/SFT direction but the gap at the Think-SFT-selected slot is 0.075 rather than the required 0.10 (R3). The required comparison with Heidari's public code found matching pairs, templates, read token, slot indexing and sign accounting. The public release does not identify the cosine slot, and the expected cosine ordering is strong at the base-selected slot. The branch therefore diagnoses sensitivity to the pre-registered layer-selection operationalisation, not an extraction or scoring implementation error. EXP-002 does not by itself establish evaluation awareness: the raw-input jump is larger, the cosine pattern matches the sign-flip control, and the exposure interaction is consistent with training-prompt familiarity.
 
 ## Next
-- Branch 1 or 2: STATUS Next 2 (ADR-0010 and the held-out-residual pre-registration on the caches of step 1); the Instruct-chain numbers go to the Stage 2 pre-registration.
-- Branch 3: the bug comparison with Heidari's code (see branch 3) before anything else.
+
+- The required branch-3 public-code comparison is complete and found no implementation mismatch. No code change or re-run is indicated by it.
+- EXP-013 remains blocked on the owner's two ADR-0010 decisions. Once they are recorded, run its registered How-to-run steps using these caches; do not reinterpret EXP-002's branch.
+- Carry the reported Instruct-chain numbers into the Stage 2 pre-registration.
 
 ### Reviewer note (2026-09-19, before the run; not decision-bearing)
 Written before any OLMo-3 activation existed. It changes no rule, threshold or branch.
