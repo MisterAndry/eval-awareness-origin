@@ -41,7 +41,7 @@ Eval-awareness is measured either with black-box questions ("was this an evaluat
 | 29 | Betley et al. (2025). *Emergent Misalignment.* arXiv:2502.17424 | Template for fair narrow-SFT ablations (rsLoRA r=32, α=64, 6 seeds, rank sweep) | verified |
 | 30 | Lambert et al. (2024). *Tülu 3.* arXiv:2411.15124 | SFT hyperparameters; leave-one-out data ablations; removing WildChat hurts | verified |
 | 31 | Marks & Tegmark (2023) arXiv:2310.06824; Arditi et al. (2024) arXiv:2406.11717; Zou et al. (2023) arXiv:2310.01405 | Probe methodology: mass-mean vs LR; single-direction refusal; RepE | verified |
-| 32 | Feuer & Hegde (2025). *WildChat-50M.* arXiv:2501.18511; models `nyu-dice-lab/*` | WildChat prompts answered by 50+ open models; ready-made WildChat-SFT models with Tulu-3 comparison | verified |
+| 32 | Feuer & Hegde (2025). *WildChat-50M.* arXiv:2501.18511; models `nyu-dice-lab/*` | WildChat prompts answered by 50+ open models; ready-made WildChat-SFT models, and the Re-Wild vs Tulu-3 comparison, all on base Llama-3.1-8B with one Axolotl recipe (§3.1, Table 1) | verified |
 | 33 | Ai2 (2025). OLMo 3 and Dolci post-training data. arXiv:2512.13961; HF collections `allenai/olmo-3`, `allenai/olmo-3-post-training` | Base/SFT/DPO/Instruct/Think checkpoints; public SFT/DPO data with source labels | verified |
 
 ## 3. Measurement

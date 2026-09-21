@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-21 (EXP-013 completed and reviewed, branch 3)._
+_Last updated: 2026-09-21 (EXP-006 plan session: the intended model pair does not exist; ADR-0011 proposed)._
 
 ## Where we are
 
@@ -16,12 +16,14 @@ _Last updated: 2026-09-21 (EXP-013 completed and reviewed, branch 3)._
 
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
-1. DGX Spark answer.
+1. **ADR-0011** (EXP-006 model set): options 1/2/3 or reject, recommendation option 2. With it, the `meta-llama/Llama-3.1-8B` gate click.
+2. DGX Spark answer.
 
 ## Next step (Stage 1, in this order; one task per session)
 
-1. **Plan session: EXP-006.** Find the Tulu-3-trained sibling of the Re-Wild model in the `nyu-dice-lab` collection, add its pinned model config, and pre-register the comparison before reading its scores. Prerequisites to settle in that session: `configs/models/{qwen2-7b-base,rewild-qwen2-7b-wildchat-250k}.yaml` both have `revision: null`, so three revisions must be pinned; no activation cache exists for any of them, so the cost estimate covers new extractions; and research plan §1.5 gives EXP-006 no rule of its own (only the Stage 3 seed-count bonus), so its README must state the rule it is read by.
-2. Then EXP-003 → 004 → 005 → 007 → 008. EXP-008 needs `load_sad_stages_oversight`.
+1. **If ADR-0011 is ticked: plan session EXP-006**, on the model set the owner chose, with the rule of that ADR copied into the README. Its Consequences list the configs, plan lines and exposure checks that session writes. Nothing is extracted before the pre-registration is committed.
+2. **If it is not ticked yet: plan session EXP-003** (Qwen3 1.7B/4B/8B base vs post-trained); it needs no owner answer and reuses the `qwen3-1.7b*` caches.
+3. Then EXP-004 → 005 → 007 → 008. EXP-008 needs `load_sad_stages_oversight`.
 
 ## Known gaps to close during Stage 1
 
@@ -30,6 +32,7 @@ _Last updated: 2026-09-21 (EXP-013 completed and reviewed, branch 3)._
 - Stage 2/3 SFT pools must exclude, by id and `text_hash`, every SAD deploy item and every deploy item of T-heldout v1 and v2 and of T-heidari (`sft-exclusion-deploy.csv` under `data/processed/heldout-sources*/` and `heidari-style/`).
 - The T-2x2 decision threshold does not transfer (EXP-010), so rate-based numbers on T-heldout need a recalibrated threshold.
 - Dolci near duplicates remain unchecked for T-heidari. EXP-013 completed exact and near checks for T-heldout v2 against both SFT corpora.
+- EXP-006 has no same-base Tulu-3 sibling on Qwen2-7B; the contrast exists on Llama-3.1-8B, which would be Stage 1's third model family and needs new extractions (ADR-0011). The two Qwen2-7B configs are now pinned and unused.
 - T-heldout manifests live only in `data/` (digests in git). The owner backed up v1 and v2 on 2026-09-18. T-heidari is regenerable (`datasets.md` §2.4).
 
 ## In progress

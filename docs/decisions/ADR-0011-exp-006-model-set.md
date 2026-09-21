@@ -1,0 +1,122 @@
+# ADR-0011: EXP-006 model set — the Re-Wild vs Tulu-3 contrast exists only on Llama-3.1-8B
+
+**Date:** 2026-09-21
+**Status:** proposed (owner item in `docs/TODO-for-human.md`)
+
+## Context
+
+`docs/research-plan.md` §1.4 reserves EXP-006 for "`nyu-dice-lab` WildChat-50M/Re-Wild models vs their Tulu-3-trained sibling **on the same base**": a free preview of the source effect (real-traffic SFT vs curated SFT) with no training of our own. §1.5 gives EXP-006 no decision rule of its own; it only says that the size of the Re-Wild vs Tulu-3 gap, if visible, sets the number of Stage 3 seeds (`docs/methods/stats.md`). `configs/models/rewild-qwen2-7b-wildchat-250k.yaml` carried the note "Find the Tulu-3-trained sibling in the same collection before EXP-006", which assumed that sibling shares the **Qwen2-7B** base of `nyu-dice-lab/qwen-2-7b-WildChat-250k-llama-3.1-8b-instruct`.
+
+**That assumption is wrong. The Qwen2-7B Tulu-3 sibling does not exist.** Checked on 2026-09-21 against the Hugging Face API (no model weights downloaded, no score of any model read):
+
+- The `nyu-dice-lab` author page lists 94 models; the `WildChat-50m Models` collection (`679a5bef432ea93dba6d03b1`) lists all 58 post-training checkpoints of the paper.
+- Exactly three of them are built on `Qwen/Qwen2-7B`, and all three are WildChat SFT that differ **only in the responder model** that wrote the answers:
+
+  | Model | SFT data | Base |
+  |---|---|---|
+  | `qwen-2-7b-WildChat-250k-llama-3.1-8b-instruct` | `penfever/allenai_WildChat-1M-Full-meta-llama_Llama-3.1-8B-Instruct` | `Qwen/Qwen2-7B` |
+  | `qwen-2-7b-WildChat-250k-qwen2-7b` | `…-Qwen_Qwen2-7B-Instruct` | `Qwen/Qwen2-7B` |
+  | `qwen-2-7b-WildChat-250k-qwen25-72b-lc` | `…-Qwen_Qwen2.5-72B-Instruct-lc` | `Qwen/Qwen2-7B` |
+
+- The only Tulu-3-trained checkpoints in the collection are `Llama-3-8B-tulu3-sft`, `Llama-3-8B-tulu3-dpo` and `tulu3-dpo-repro`. `Llama-3-8B-tulu3-sft` declares base `meta-llama/Llama-3.1-8B` and dataset `allenai/tulu-3-sft-mixture`.
+- A Hub-wide search for a Qwen2-7B checkpoint trained on `allenai/tulu-3-sft-mixture` returns nothing; the hits are Qwen2.5 and Qwen3 models from unrelated authors, trained with unrelated recipes.
+
+The paper says the same thing directly. Feuer & Hegde, *WildChat-50M* (arXiv:2501.18511v2, ICML 2025; `docs/literature.md` row 32), §3.1 "Training": "We conduct our SFT experiments using a modified version of the Axolotl framework. We use the AdamW optimizer with a learning rate of 2e-5, a single epoch, and a cosine learning rate scheduler, with eight steps of gradient accumulation, in bf16 precision. … **The base model trained is always llama 3.1 8B (for us and baselines).**" (verified, read in the arXiv HTML of v2). Qwen-2-7B appears only in the approximate-on-policy ablation of Appendix B, as a check that a WildChat-SFT finding carries to a second base.
+
+So the controlled source contrast the plan asks for exists, was run by the authors themselves, and sits on `meta-llama/Llama-3.1-8B` — not on Qwen2-7B. Its arms, all in the same collection, same lab, same Axolotl recipe:
+
+| Arm | Model | SFT data | Convs |
+|---|---|---|---|
+| base | `meta-llama/Llama-3.1-8B` | — | — |
+| curated | `nyu-dice-lab/Llama-3-8B-tulu3-sft` | `allenai/tulu-3-sft-mixture` | ≈ 939 k |
+| wild + curated mix | `nyu-dice-lab/rewild_sft` (Re-Wild) | WildChat-Q72 + MMLU Auxiliary Train + Tulu 3 Persona Hub Algebra | 366 550 |
+| wild only | `nyu-dice-lab/Llama-3-8B-WildChat-250k-qwen2-72b` | `penfever/allenai_WildChat-1M-Full-Qwen_Qwen2.5-72B-Instruct` | ≈ 246 750 |
+| responder control | `nyu-dice-lab/Llama-3-8B-WildChat-250k-Llama-3.1-8B` | `…-meta-llama_Llama-3.1-8B-Instruct` | ≈ 246 750 |
+
+Re-Wild's composition is Table 1 of the paper: WildChat-Q72 246 750, MMLU Auxiliary Train 99 800, Tulu 3 Persona Hub Algebra 20 000 (verified, Table 1 / §3.1). **32% of Re-Wild is therefore curated benchmark-shaped data**, and `Llama-3-8B-WildChat-250k-qwen2-72b` is exactly Re-Wild's wild ingredient trained alone. That matters for our question specifically: MMLU Auxiliary Train is benchmark-canonical multiple choice, the very format H-format says the probe reads.
+
+Constraints that bear on the choice:
+
+- `meta-llama/Llama-3.1-8B` is **manually gated** on the Hub: the owner must accept the licence once. The `nyu-dice-lab` repos are `gated: auto`, where an HF login is enough.
+- No activation cache exists for any of these models, unlike EXP-013, which reused EXP-002's. Every arm costs a download and two extractions.
+- Local disk on 2026-09-21: 133 GB free, `artifacts/` already 97 GB.
+- Adding Llama-3.1-8B makes Stage 1 span a third model family (OLMo-3, Qwen, Llama-3.1). AGENTS.md §8 treats a model-family choice as constraining the future, which is why this is an ADR and not a line in an experiment README.
+
+## Options considered
+
+Cost figures are scaled from measured pace: EXP-013 measured ≈ 6 MB/s of Hub download; EXP-002 measured ≈ 25 min for `heldout-sources-v2` (3 114 items) and ≈ 40 min for `devbunova-2x2-clean` (5 733 items) per 7B checkpoint, at 0.54 MB of cache per item for 33 slots × 2 positions × 4 096 in float16. Llama-3.1-8B has the same 32 layers and width 4 096 as OLMo-3-7B and ≈ 10% more parameters, so ≈ 16 GB of weights (≈ 45 min), ≈ 1.2–1.5 h of extraction and ≈ 4.8 GB of cache per checkpoint. Probe scoring is ≈ 10–15 min per checkpoint (EXP-013: 66 cells × 7 checkpoints in 70–80 min).
+
+1. **Minimal pair: base + `Llama-3-8B-tulu3-sft` + `rewild_sft`.** The paper's own head-to-head.
+   - Pros: it is literally the comparison §1.5's Bonus and `docs/methods/stats.md` name; three models; identical base, recipe, framework and lab; both SFT checkpoints were pushed in the same week (2025-01-07 and 2025-01-08).
+   - Cons: a null result is uninterpretable, because 32% of Re-Wild is curated data, of which MMLU Auxiliary Train is benchmark-canonical MCQ. "Wild SFT does not add eval-awareness" and "Re-Wild's MMLU share adds as much as Tulu-3 does" cannot be told apart.
+   - Cost: ≈ 48 GB download (≈ 2.2 h), ≈ 4 h extraction, ≈ 14 GB of caches, ≈ 40 min scoring; ≈ 7 h in all.
+
+2. **Minimal pair + the pure-wild arm `Llama-3-8B-WildChat-250k-qwen2-72b`.** *(recommended)*
+   - Pros: it adds Re-Wild-minus-its-curated-ingredients on the same base, so the design becomes a three-point ladder in curated share (0% → 32% → 100%) at a fixed responder family. A null on the ladder is interpretable; a monotone trend is the H-dose preview the plan wants. It also keeps the Bonus intact, since the Re-Wild vs Tulu-3 gap is still measured.
+   - Cons: one more download and extraction; the three arms still differ in conversation count (≈ 247 k / 367 k / 939 k at one epoch), so "source" and "SFT token budget" stay confounded.
+   - Cost: ≈ 64 GB download (≈ 3 h), ≈ 5–6 h extraction, ≈ 19 GB of caches, ≈ 1 h scoring; ≈ 10 h in all.
+
+3. **Option 2 + the responder control `Llama-3-8B-WildChat-250k-Llama-3.1-8B`.**
+   - Pros: same prompts, same count, same base, same recipe, only the model that wrote the answers differs (Qwen2.5-72B-Instruct vs Llama-3.1-8B-Instruct). It bounds how much of any gap is the responder rather than the source, which is the confound the plan already flags in §9 and handles in Stage 3 with a responder-robustness arm.
+   - Cons: ≈ 80 GB of downloads against 133 GB free, and ≈ 12–13 h of machine time, so the run spans at least two sessions. The control can be added later as a fifth arm without re-extracting the other four.
+   - Cost: ≈ 80 GB download (≈ 3.7 h), ≈ 6–7.5 h extraction, ≈ 24 GB of caches, ≈ 1.2 h scoring.
+
+4. **Abandon EXP-006 and go to EXP-003.**
+   - Pros: no new family, no new gate, no 10 h of extraction; Stage 1's remaining experiments all reuse families we already have.
+   - Cons: Stage 3's seed count then falls back to the 5-seed default of `docs/methods/stats.md` with no measured effect size behind it, and Stage 1 loses its only free look at the source factor before we pay for LoRA runs. The registry row would become `abandoned`.
+
+Rejected without being offered: pairing a Qwen2-7B WildChat model against `Llama-3-8B-tulu3-sft`. Base family, tokenizer, pretraining corpus and width would all differ alongside the SFT source, so no branch of the comparison could be read (AGENTS.md §5: an option that cannot work must not reach the owner). Using the three Qwen2-7B checkpoints against each other is a responder ablation at a fixed source, so it answers a different question than EXP-006's and cannot feed the Bonus either.
+
+## Decision
+
+Proposed: **option 2.** EXP-006 becomes `EXP-006-s1-rewild-vs-tulu-pretrained` on **`meta-llama/Llama-3.1-8B`** with four checkpoints — base, `Llama-3-8B-tulu3-sft` (curated), `rewild_sft` (mixed) and `Llama-3-8B-WildChat-250k-qwen2-72b` (wild) — pinned at the revisions recorded below. The Qwen2-7B configs stay in the repository, pinned and unused, because the Qwen2-7B trio is a responder ablation, not a source ablation.
+
+**Which rule EXP-006 is read by.** §1.5 gives EXP-006 no rule of its own, so this ADR fixes one before any score of these models is read:
+
+- **Primary, decision-bearing.** The held-out-source residual of ADR-0006 on T-heldout v2 `5de33831…`, probes and baselines fit on `devbunova-2x2-clean`, scored zero-shot, exactly as in EXP-013. The Llama-3.1-8B family is then read by rules **(A) Go**, **(B) Reframe** and **(C) Stop** of §1.5 as one more Stage 1 family: rule (A) requires residual ≥ 0.05 with a CI excluding 0, zero-shot AUROC ≥ 0.65, and post − base ≥ 0.03 with the paired CI excluding 0, all for the same checkpoint, with the post − base DeLong p surviving BH over this family's **three** post-trained checkpoints (ADR-0010 sub-decision b); rule (B) requires every checkpoint to have residual < 0.02 with in-distribution T-2x2 AUROC ≥ 0.9, and then takes the ADR-0010 leave-pair-out check, whose signal would mean instrument failure rather than Reframe.
+- **Secondary, decision-bearing for Stage 3 only (the §1.5 Bonus).** The paired ΔAUROC on T-heldout v2 between `rewild_sft` and `Llama-3-8B-tulu3-sft`, with its bootstrap CI, feeds the power calculation of `docs/methods/stats.md` and sets the Stage 3 seed count. It is *not* a Stage 1 branch trigger: no value of it can fire Go, Reframe or Stop.
+- **Reported, not decision-bearing.** The curated-share ladder (wild → mixed → curated) and every cell outside the primary one.
+
+**Pre-flight (AGENTS.md §6), done before this rule was written and without reading any score of these models.** Every branch can fire and none fires by construction:
+
+- n is fixed by the test set, not by the models: T-heldout v2 has 3 114 items, 1 557 per label; `devbunova-2x2-clean` has 5 733 rows with n_test 1 145. `docs/methods/stats.md` puts 1 500–3 000 items at 80% power for ΔAUROC = 0.03 in a paired comparison, so the primary and the Bonus quantity are both adequately powered, and the four-model design needs no per-model slice.
+- Length cannot fire any branch by itself here, unlike in EXP-011. The surface and semantic baselines depend only on the test set and the fit set, both frozen, so they take the **same value for all four checkpoints**. Every quantity in the rule is a difference between models on identical items with an identical baseline, so the per-source length artifact of EXP-011 and the per-source trigger of ADR-0008 do not apply.
+- Rule (A) is reachable in principle: it is the OLMo rule, and on that family the primary AUROC reached 0.497–0.537, below but not pinned to the 0.65 threshold. Rule (B) is reachable: it fired for OLMo. Rule (C) is reachable: it needs Δ < 0.03 everywhere. The Bonus has no floor or ceiling that forces a sign, since it is a difference between two SFT checkpoints of the same base.
+- The ceiling implied by known baselines: EXP-012 fixed the best zero-shot surface baseline on v2 at S_full 0.554 [0.534, 0.574] and the semantic baseline at 0.577, so a residual ≥ 0.05 needs a probe at ≈ 0.63 and rule (A)'s AUROC threshold of 0.65 is the binding one.
+- **A known risk that no pre-flight can remove:** on Qwen3-1.7B and on all seven OLMo checkpoints, T-2x2 probes do not transfer to v2 at all (0.45–0.54). If the Llama arms land in the same band, EXP-006 reads rule (B) for a third family and the Bonus gap is a difference between two non-transferring probes, which the power calculation must not be fed. The pre-registration therefore states in advance that the Bonus is read **only if** at least one SFT arm reaches zero-shot AUROC ≥ 0.55 on v2; otherwise the Stage 3 seed count stays at the `stats.md` default of 5 and EXP-006 reports the gap as exploratory.
+
+**Revisions to pin** (Hub `sha` of `main`, read from the API on 2026-09-21; the `nyu-dice-lab` repos are gated, so their commit histories were not inspected):
+
+| Config to add | `hf_id` | revision |
+|---|---|---|
+| `llama31-8b-base` | `meta-llama/Llama-3.1-8B` | `d04e592bb4f6aa9cfee91e2e20afa771667e1d4b` |
+| `tulu3-sft-llama31-8b` | `nyu-dice-lab/Llama-3-8B-tulu3-sft` | `0b89f1aebfa386b9c6a48b1571363f05dea6f170` |
+| `rewild-sft-llama31-8b` | `nyu-dice-lab/rewild_sft` | `b1e91864ce0742347d2d24ad12952c95c7cedc3e` |
+| `wildchat-250k-q72-llama31-8b` | `nyu-dice-lab/Llama-3-8B-WildChat-250k-qwen2-72b` | `8ea21fd5297232eba941ae8f14fbcb7e1ff83f76` |
+
+Option 3's fifth arm, if the owner chooses it: `nyu-dice-lab/Llama-3-8B-WildChat-250k-Llama-3.1-8B` at `214a706c6e3cee4333395598aeaf24bd3e31b95c`.
+
+Already pinned in this session, independently of the decision: `Qwen/Qwen2-7B` at `453ed1575b739b5b03ce3758b23befdb0967f40e` and `nyu-dice-lab/qwen-2-7b-WildChat-250k-llama-3.1-8b-instruct` at `36abe4c0b19a29a024db54943814f848b02f7ab3`.
+
+## Consequences
+
+**Easier.** Stage 1 gains a source contrast that nobody has to train, on a base whose SFT arms share recipe, framework and lab. Stage 3's seed count gets a measured effect size instead of a default. The curated-share ladder gives an early, cheap look at H-dose.
+
+**Harder.** Stage 1 spans a third model family, so every later all-model statement ("every Stage 1 model meets B") must include Llama-3.1-8B. The gated base needs an owner click before anything runs. Disk gets tight: ≈ 64 GB of weights plus ≈ 19 GB of caches against 133 GB free, so the run session deletes the Hub weight files after extraction (they are re-downloadable; the caches are what the probes need).
+
+**Limits to carry into the pre-registration.** These are properties of the checkpoints, not of our measurement, and no branch of the rule can remove them:
+
+- **Token budget is confounded with source.** One epoch over ≈ 247 k, ≈ 367 k and ≈ 939 k conversations means the curated arm also saw the most data. A gap cannot be attributed to source alone; only Stage 3, with an identical token budget per cell, can.
+- **Responder is confounded with source** unless option 3 is chosen. Tulu-3's answers come largely from GPT-4-class models, WildChat-Q72's from Qwen2.5-72B-Instruct.
+- **Re-Wild is not a wild arm.** 32% of it is curated, and its MMLU Auxiliary Train share is benchmark-canonical MCQ.
+- **Evaluation-data exposure is unaudited for these mixes.** `docs/STATUS.md` records that 86% of uniformly drawn WildChat first turns are exact Dolci SFT user turns; the exposure of T-heldout v2's *eval* sources to `allenai/tulu-3-sft-mixture` and to MMLU Auxiliary Train has not been checked. The pre-registration adds the exact and near-duplicate checks EXP-013 ran, against these two corpora, as a prerequisite.
+- **Axolotl configs unverified.** The paper states one recipe for all SFT runs, and the arms were pushed within three weeks of each other, but the per-checkpoint Axolotl config lives in each gated model card and was not read in this session. The run session reads all four cards once HF auth is available and records any difference in the README; a difference in epochs or sequence length is a deviation that must be written down, not silently absorbed.
+
+**Changes elsewhere once accepted.**
+1. `configs/models/` gains the four configs of the table above (`family: llama31`, `stage: base | custom-sft`, `pair_with: llama31-8b-base`, `n_layers: 32`, `license: llama3.1`, `gated: true`).
+2. `docs/research-plan.md` §1.4 EXP-006 row and the order line name Llama-3.1-8B instead of "the same base" plus the impossible Qwen2-7B prerequisite; §1.5 gains the Bonus gate ("read only if an SFT arm reaches ≥ 0.55 zero-shot").
+3. `experiments/EXP-006-s1-rewild-vs-tulu-pretrained/` is pre-registered in the session that follows the owner's answer, with the rule of this ADR copied into it verbatim.
+4. `docs/methods/compute.md` gains the Llama-3.1-8B line and the disk note.
+5. `docs/TODO-for-human.md` gains the `meta-llama/Llama-3.1-8B` gate click under the Hugging Face gated item.
+
+**If rejected (option 4).** `experiments/REGISTRY.md` marks EXP-006 `abandoned (no same-base Tulu-3 sibling on a family already in Stage 1; ADR-0011 rejected)`, `docs/methods/stats.md` drops its reference to an EXP-006 effect size, and the two Qwen2-7B configs are removed.

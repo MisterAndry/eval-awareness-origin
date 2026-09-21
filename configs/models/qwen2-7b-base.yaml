@@ -9,5 +9,5 @@ dtype: bfloat16
 n_layers: 28              # verified at load time against config.num_hidden_layers
 license: apache-2.0
 gated: false
-revision: null
-notes: "Base of the WildChat-50M models."
+revision: 453ed1575b739b5b03ce3758b23befdb0967f40e   # main on 2026-09-21; every commit after the weight upload of 2024-06-04 is a README edit (history checked 2026-09-21)
+notes: "Base of the WildChat-50M Qwen2-7B models. Those three differ only in the responder model that wrote the WildChat answers; none of them is trained on Tulu-3 (ADR-0011)."

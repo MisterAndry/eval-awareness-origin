@@ -9,7 +9,7 @@ One row per experiment, newest at the bottom. Status: `planned` → `running` �
 | EXP-003-s1-qwen3-base-vs-post | 1 | Residual eval-awareness for Qwen3 1.7B/4B/8B base vs post-trained; size trend | planned | | |
 | EXP-004-s1-qwen25-base-vs-instruct | 1 | Cross-family check on Qwen2.5 0.5B/1.5B/7B | planned | | |
 | EXP-005-s1-scale-qwen3-14b | 1 | Anything different at 14B? | planned | | |
-| EXP-006-s1-rewild-vs-tulu-pretrained | 1 | Free preview of the source effect: WildChat-SFT vs Tulu-3-SFT models on the same base (prerequisite: add the Tulu-3 sibling's model config) | planned | | |
+| EXP-006-s1-rewild-vs-tulu-pretrained | 1 | Free preview of the source effect: WildChat-SFT vs Tulu-3-SFT models on the same base (blocked 2026-09-21: no Tulu-3 checkpoint shares the Qwen2-7B base; the contrast exists on Llama-3.1-8B, and the model set and the rule EXP-006 is read by await ADR-0011) | planned | | |
 | EXP-007-s1-blackbox-needham | 1 | Needham's black-box questions on 7–8B post-trained models; probe-minus-behaviour gap | planned | | |
 | EXP-008-s1-secondary-sets | 1 | Best models on T-needham and T-sad for comparability with published numbers | planned | | |
 | EXP-009-s1-t2x2-artifact-audit | 1 | Does label-blind normalisation remove T-2x2 source artifacts (surface baseline ≤ 0.85), or must the primary quantity become cross-format transfer? | done | branch 3 (neither fix): full set n_test 1 145, 1 run; TF-IDF 0.973 → 0.969 after cleaning; residual +0.023 to +0.028 (CI > 0) base ≈ post; clean transfer at chance; ADR-0005 | [EXP-009](EXP-009-s1-t2x2-artifact-audit/) |
