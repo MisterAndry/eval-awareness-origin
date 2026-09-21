@@ -79,6 +79,7 @@ A session does one task: STATUS Next step 1, unless the owner names another. If 
 
 - IDs are `EXP-NNN-sK-slug`: `NNN` sequential, `K` the stage number from the research plan. Reserve an ID by adding a `planned` row to `REGISTRY.md` first.
 - **Before running anything**, the experiment README contains: Question, Hypothesis, Metric, Decision rule (copied from the research plan: which numbers lead to which branch), Config, Cost estimate.
+- **A cost estimate that includes a download states measured sizes, not assumed ones.** Read each repository's actual file sizes and stored dtype from the Hub API (`siblings` with `blobs=true`, and `safetensors.parameters`) and count the download time in the total. A checkpoint published in float32 costs twice a bf16 one, and only the files the loader fetches count (ADR-0009 addendum of 2026-09-21).
 - **What is already known.** The README lists every existing number that bears on the Question: earlier experiments, reviewer notes and descriptive checks. This keeps a result from being read as a discovery. A rule chosen after such numbers were seen says so in its Limits.
 - **Pre-flight the rule before committing it.** Use everything that is not a score of the classifiers under test:
   - n per slice or subset, and partner counts;

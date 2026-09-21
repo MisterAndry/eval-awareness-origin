@@ -63,3 +63,9 @@ The owner requested that client-independent instructions in `CLAUDE.md` also app
 - The Codex invocation is `$review-step` followed by the report. A personal compatibility prompt can expose `/prompts:review-step`; a bare `/review-step` is not a documented Codex custom command. See the official [skills](https://learn.chatgpt.com/docs/build-skills) and [custom prompts](https://learn.chatgpt.com/docs/custom-prompts) documentation (verified 2026-09-20).
 - The reviewer's OpenAI model recommendations are workflow advice, not experimental configuration. They do not replace the registered T-heldout rewriter or any model under test.
 - The owner asked to keep imported personal memories outside the repository. Repository documents remain authoritative; the adaptation must not import their contents into project files.
+
+## Addendum (2026-09-21, review of a3ccc4a): cost estimates that include a download
+
+For the second time a cost estimate was wrong in its download component: the EXP-002 run-start review found an estimate that omitted download time altogether, and the EXP-006 plan session's option table assumed ≈ 16 GB per checkpoint for four `nyu-dice-lab` arms that are published in float32 at ≈ 32 GB each, which understated the owner's option by ≈ 5 h and made option 3 exceed the free disk.
+- AGENTS.md §6 now requires a cost estimate that includes a download to use measured repository sizes and the stored dtype from the Hub API, and to count only the files the loader actually fetches.
+- No repository-consistency test can enforce this, since it needs the network. Reviews check it whenever an estimate reaches the owner as part of a decision.
