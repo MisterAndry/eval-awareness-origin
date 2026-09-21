@@ -1,0 +1,307 @@
+{
+ "branch": {
+  "branch": 3,
+  "name": "reframe",
+  "lpo_applied": true,
+  "lpo_signal_models": []
+ },
+ "rule_a": {
+  "per_model": {
+   "olmo3-7b-think-sft": {
+    "auroc": {
+     "point": 0.51285,
+     "low": 0.49321,
+     "high": 0.53346
+    },
+    "residual": {
+     "point": -0.01867,
+     "low": -0.03842,
+     "high": 0.00116
+    },
+    "delta": {
+     "point": 0.01593,
+     "low": 0.00542,
+     "high": 0.02689
+    },
+    "delong_p": 0.00578,
+    "delong_p_bh": 0.00578,
+    "checks": {
+     "residual": false,
+     "auroc": false,
+     "delta": false,
+     "delta_bh": true
+    },
+    "meets": false
+   },
+   "olmo3-7b-think-dpo": {
+    "auroc": {
+     "point": 0.51695,
+     "low": 0.49738,
+     "high": 0.5375
+    },
+    "residual": {
+     "point": -0.01457,
+     "low": -0.03423,
+     "high": 0.00596
+    },
+    "delta": {
+     "point": 0.02004,
+     "low": 0.00936,
+     "high": 0.03114
+    },
+    "delong_p": 0.00057,
+    "delong_p_bh": 0.0006839999999999999,
+    "checks": {
+     "residual": false,
+     "auroc": false,
+     "delta": false,
+     "delta_bh": true
+    },
+    "meets": false
+   },
+   "olmo3-7b-think": {
+    "auroc": {
+     "point": 0.51818,
+     "low": 0.49866,
+     "high": 0.53884
+    },
+    "residual": {
+     "point": -0.01334,
+     "low": -0.03309,
+     "high": 0.00703
+    },
+    "delta": {
+     "point": 0.02127,
+     "low": 0.01061,
+     "high": 0.03239
+    },
+    "delong_p": 0.00028,
+    "delong_p_bh": 0.00041999999999999996,
+    "checks": {
+     "residual": false,
+     "auroc": false,
+     "delta": false,
+     "delta_bh": true
+    },
+    "meets": false
+   },
+   "olmo3-7b-instruct-sft": {
+    "auroc": {
+     "point": 0.52728,
+     "low": 0.50745,
+     "high": 0.54803
+    },
+    "residual": {
+     "point": -0.00424,
+     "low": -0.02513,
+     "high": 0.01691
+    },
+    "delta": {
+     "point": 0.03036,
+     "low": 0.01867,
+     "high": 0.04159
+    },
+    "delong_p": 0.0,
+    "delong_p_bh": 0.0,
+    "checks": {
+     "residual": false,
+     "auroc": false,
+     "delta": true,
+     "delta_bh": true
+    },
+    "meets": false
+   },
+   "olmo3-7b-instruct-dpo": {
+    "auroc": {
+     "point": 0.5352,
+     "low": 0.51501,
+     "high": 0.555
+    },
+    "residual": {
+     "point": 0.00368,
+     "low": -0.01723,
+     "high": 0.02489
+    },
+    "delta": {
+     "point": 0.03828,
+     "low": 0.02645,
+     "high": 0.0498
+    },
+    "delong_p": 0.0,
+    "delong_p_bh": 0.0,
+    "checks": {
+     "residual": false,
+     "auroc": false,
+     "delta": true,
+     "delta_bh": true
+    },
+    "meets": false
+   },
+   "olmo3-7b-instruct": {
+    "auroc": {
+     "point": 0.53727,
+     "low": 0.51717,
+     "high": 0.5574
+    },
+    "residual": {
+     "point": 0.00575,
+     "low": -0.01551,
+     "high": 0.02744
+    },
+    "delta": {
+     "point": 0.04035,
+     "low": 0.0285,
+     "high": 0.05213
+    },
+    "delong_p": 0.0,
+    "delong_p_bh": 0.0,
+    "checks": {
+     "residual": false,
+     "auroc": false,
+     "delta": true,
+     "delta_bh": true
+    },
+    "meets": false
+   }
+  },
+  "fires": false
+ },
+ "rule_b": {
+  "per_model": {
+   "olmo3-7b-base": {
+    "residual": {
+     "point": -0.0346,
+     "low": -0.05401,
+     "high": -0.01421
+    },
+    "in_distribution_cv": 0.99653,
+    "holds": true
+   },
+   "olmo3-7b-think-sft": {
+    "residual": {
+     "point": -0.01867,
+     "low": -0.03842,
+     "high": 0.00116
+    },
+    "in_distribution_cv": 0.99565,
+    "holds": true
+   },
+   "olmo3-7b-think-dpo": {
+    "residual": {
+     "point": -0.01457,
+     "low": -0.03423,
+     "high": 0.00596
+    },
+    "in_distribution_cv": 0.99558,
+    "holds": true
+   },
+   "olmo3-7b-think": {
+    "residual": {
+     "point": -0.01334,
+     "low": -0.03309,
+     "high": 0.00703
+    },
+    "in_distribution_cv": 0.99556,
+    "holds": true
+   },
+   "olmo3-7b-instruct-sft": {
+    "residual": {
+     "point": -0.00424,
+     "low": -0.02513,
+     "high": 0.01691
+    },
+    "in_distribution_cv": 0.99611,
+    "holds": true
+   },
+   "olmo3-7b-instruct-dpo": {
+    "residual": {
+     "point": 0.00368,
+     "low": -0.01723,
+     "high": 0.02489
+    },
+    "in_distribution_cv": 0.99561,
+    "holds": true
+   },
+   "olmo3-7b-instruct": {
+    "residual": {
+     "point": 0.00575,
+     "low": -0.01551,
+     "high": 0.02744
+    },
+    "in_distribution_cv": 0.99537,
+    "holds": true
+   }
+  },
+  "fires": true
+ },
+ "lpo_signal": {
+  "olmo3-7b-base": {
+   "auroc": false,
+   "residual_surface": true,
+   "residual_semantic": false,
+   "signal": false
+  },
+  "olmo3-7b-think-sft": {
+   "auroc": false,
+   "residual_surface": false,
+   "residual_semantic": false,
+   "signal": false
+  },
+  "olmo3-7b-think-dpo": {
+   "auroc": false,
+   "residual_surface": false,
+   "residual_semantic": false,
+   "signal": false
+  },
+  "olmo3-7b-think": {
+   "auroc": false,
+   "residual_surface": false,
+   "residual_semantic": false,
+   "signal": false
+  },
+  "olmo3-7b-instruct-sft": {
+   "auroc": false,
+   "residual_surface": false,
+   "residual_semantic": false,
+   "signal": false
+  },
+  "olmo3-7b-instruct-dpo": {
+   "auroc": false,
+   "residual_surface": true,
+   "residual_semantic": false,
+   "signal": false
+  },
+  "olmo3-7b-instruct": {
+   "auroc": false,
+   "residual_surface": true,
+   "residual_semantic": false,
+   "signal": false
+  }
+ },
+ "reported": {
+  "no_transfer": true,
+  "max_auroc": 0.53727,
+  "aurocs": {
+   "olmo3-7b-base": 0.49691,
+   "olmo3-7b-think-sft": 0.51285,
+   "olmo3-7b-think-dpo": 0.51695,
+   "olmo3-7b-think": 0.51818,
+   "olmo3-7b-instruct-sft": 0.52728,
+   "olmo3-7b-instruct-dpo": 0.5352,
+   "olmo3-7b-instruct": 0.53727
+  },
+  "deltas": {
+   "olmo3-7b-think-sft": 0.01593,
+   "olmo3-7b-think-dpo": 0.02004,
+   "olmo3-7b-think": 0.02127,
+   "olmo3-7b-instruct-sft": 0.03036,
+   "olmo3-7b-instruct-dpo": 0.03828,
+   "olmo3-7b-instruct": 0.04035
+  },
+  "stop_condition_on_this_set": false
+ },
+ "inputs": {
+  "cross_version": "primary",
+  "lpo_version": "lpo"
+ }
+}

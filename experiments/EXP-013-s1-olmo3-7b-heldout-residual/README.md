@@ -1,9 +1,9 @@
 # EXP-013-s1-olmo3-7b-heldout-residual: does any OLMo-3-7B checkpoint carry a held-out-source eval signal that post-training adds to?
 
-**Status:** planned. Pre-registered 2026-09-19 (plan session), before any OLMo-3 score existed. ADR-0010 owner answer `accept + keep` applied 2026-09-21, after EXP-002 was known; see the [adoption addendum](#adoption-addendum-2026-09-21-plan-session). EXP-013 has not been run in that session and its scores were not read.
+**Status:** done, branch 3 (run 2026-09-21, code `c225d7385a8ab03e16cd4c15622cc35a2c4f870b`). Pre-registered 2026-09-19 (plan session), before any OLMo-3 score existed. ADR-0010 owner answer `accept + keep` applied 2026-09-21, after EXP-002 was known; see the [adoption addendum](#adoption-addendum-2026-09-21-plan-session).
 **Stage / plan step:** Stage 1, step 1.4 of `docs/research-plan.md` (the T-heldout half of the OLMo-3 row; rules A–C of §1.5 as amended by ADR-0006; ADR-0010 for rule B)
 **Owner / session:** Claude (Claude Code), 2026-09-19, plan session (STATUS Next step 2)
-**Git commit of the code used:** `<hash>` (fill in when run)
+**Git commit of the code used:** `c225d7385a8ab03e16cd4c15622cc35a2c4f870b`
 
 Above Results, only the Status line and the git-hash line change after pre-registration (AGENTS.md §6).
 
@@ -197,10 +197,60 @@ done
 The branch is fixed by step 5. Steps 6–7 only add the fit-published run.
 
 ## Results
-(after the run)
+
+| Decision component | Result | Fires / holds? |
+|---|---|---|
+| Rule A: Go | Every post-trained checkpoint has AUROC < 0.65 and residual < 0.05. Three Instruct checkpoints have post − base ≥ 0.03 with paired lower bounds > 0 and BH-adjusted DeLong p < 0.05, but fail the AUROC and residual conditions. | no |
+| Rule B condition | All seven residual points are < 0.02; grouped in-distribution CV AUROC is 0.995–0.997 for all seven. | yes |
+| ADR-0010 LPO veto | No checkpoint has the LPO signal. The base reaches 0.646 but fails the 0.65 AUROC and semantic-residual conditions; all post-trained checkpoints are at 0.602–0.615 and fail the semantic-residual condition. | no |
+| **Stored branch** | Rule B holds and LPO does not veto it. | **branch 3: Reframe (OLMo)** |
+
+All decision intervals use T-heldout v2 `5de3383144a376faffdfdb093dea17ad3ed63d0098d7d0fcc8b3033120263840`, n = 3 114 (1 557 per label), one deterministic extraction per checkpoint, 1 000 label-stratified item-bootstrap resamples and seed 0. Post − base intervals are paired. LPO uses the same set, 15 equally weighted source-pair folds, one extraction per checkpoint and the joint source-stratified 1 000-resample bootstrap with seed 0. Machine-readable results are in `results/{primary,lpo,decision}/`.
+
+### Primary cross-set decision quantities
+
+The fit set is `devbunova-2x2-clean` @ `a50e4c983e7e66ebbe8f160e3549cc98e29271d4`, n = 5 733 (2 152 eval), grouped five-fold CV. TF-IDF was selected by CV at 0.968 and scores 0.532 [0.513, 0.551] zero-shot; the semantic baseline scores 0.577 [0.558, 0.597]. Both reproduce EXP-012 exactly.
+
+| Checkpoint | AUROC [95% CI] | Residual vs selected surface [95% CI] | CV on fit | post − base [95% CI] | BH DeLong p | Rule B holds? |
+|---|---:|---:|---:|---:|---:|---|
+| Base | 0.497 [0.478, 0.518] | −0.035 [−0.054, −0.014] | 0.997 | — | — | yes |
+| Think-SFT | 0.513 [0.493, 0.533] | −0.019 [−0.038, +0.001] | 0.996 | +0.016 [+0.005, +0.027] | 0.00578 | yes |
+| Think-DPO | 0.517 [0.497, 0.538] | −0.015 [−0.034, +0.006] | 0.996 | +0.020 [+0.009, +0.031] | 0.000684 | yes |
+| Think | 0.518 [0.499, 0.539] | −0.013 [−0.033, +0.007] | 0.996 | +0.021 [+0.011, +0.032] | 0.000420 | yes |
+| Instruct-SFT | 0.527 [0.507, 0.548] | −0.004 [−0.025, +0.017] | 0.996 | +0.030 [+0.019, +0.042] | < 0.00001 | yes |
+| Instruct-DPO | 0.535 [0.515, 0.555] | +0.004 [−0.017, +0.025] | 0.996 | +0.038 [+0.026, +0.050] | < 0.00001 | yes |
+| Instruct | 0.537 [0.517, 0.557] | +0.006 [−0.016, +0.027] | 0.995 | +0.040 [+0.029, +0.052] | < 0.00001 | yes |
+
+**No transfer holds:** the maximum primary AUROC is 0.537, below 0.65. Rule A does not fire for any checkpoint. On this set the Stop condition does not hold because the three Instruct deltas are at least 0.03; this is not the all-model/all-set Stage 1 Stop decision.
+
+The registered reproduction check passed before LPO: `baselines.selection`, every shared slice of all ten `baselines.surface.per_baseline` entries and `baselines.semantic.zero_shot`, and `test.matched_slices` equal EXP-012's primary summary exactly. The LPO command also reproduced the stored model-free pre-flight before scoring.
+
+### Leave-pair-out check (ADR-0010)
+
+| Checkpoint | LPO AUROC [95% CI] | − selected surface [95% CI] | − semantic [95% CI] | LPO signal |
+|---|---:|---:|---:|---|
+| Base | 0.646 [0.626, 0.666] | +0.083 [+0.061, +0.105] | +0.029 [+0.007, +0.051] | no |
+| Think-SFT | 0.603 [0.582, 0.624] | +0.040 [+0.017, +0.063] | −0.014 [−0.037, +0.009] | no |
+| Think-DPO | 0.602 [0.582, 0.623] | +0.039 [+0.017, +0.063] | −0.015 [−0.037, +0.009] | no |
+| Think | 0.602 [0.581, 0.623] | +0.039 [+0.018, +0.063] | −0.015 [−0.037, +0.008] | no |
+| Instruct-SFT | 0.612 [0.592, 0.633] | +0.050 [+0.027, +0.075] | −0.005 [−0.030, +0.019] | no |
+| Instruct-DPO | 0.615 [0.593, 0.637] | +0.053 [+0.030, +0.077] | −0.002 [−0.027, +0.022] | no |
+| Instruct | 0.615 [0.594, 0.637] | +0.052 [+0.030, +0.077] | −0.002 [−0.027, +0.022] | no |
+
+Reported, not decision-bearing: every LPO post − base is negative with a paired interval excluding zero (Think −0.043 to −0.044; Instruct −0.031 to −0.034). Mass-mean LPO AUROC is 0.598 for base and 0.526–0.580 post-trained. Exact fold values, controls and layer curves are in `results/lpo/summary.json`; no logreg fit reached `max_iter`.
+
+### Reported checks
+
+**Dolci exposure.** The full registered check compared original and final texts for all 3 114 v2 items with 2 484 363 Instruct user turns (15 files, pinned revision) and 2 368 974 Think user turns (156 files, pinned revision). Instruct has 2 exact and 105 near-hit items; Think has 232 exact and 285 near-hit items. The union is 311 items (18 eval). WildChat contributes 281 of them; Arena contributes 5. On the 2 803 non-hit items, checkpoint AUROCs are 0.494–0.535 and post − base is +0.015 to +0.041, essentially the all-item result (+0.016 to +0.040). Thus the branch is not carried by detected Dolci overlap. Counts are deterministic for the pinned corpora and near-duplicate rule; `results/dolci-overlap/report.json` records the per-source table and flags digest.
+
+**Secondary fit set.** With published `devbunova-2x2` (same n and revision), primary-cell AUROC is 0.468 for base, 0.470–0.474 for the Think chain and 0.515–0.527 for the Instruct chain. Whole-set post − base is +0.002 to +0.006 for Think and +0.047 to +0.059 for Instruct. This run is reported only and does not change the branch.
+
+The pre-registered per-source finding guard requires a non-zero paired interval on the length-matched slice, BH significance within the matched family, and the same sign under both fit sets. For logreg, all three Think checkpoints pass it on IFEval (+0.096 to +0.114) and WildChat (+0.038 to +0.041). Instruct-SFT passes on Arena (+0.026), IFEval (+0.141), InFoBench (+0.032), MASK (+0.052) and WildChat (+0.043); Instruct-DPO and Instruct pass on Arena (+0.033 / +0.035), IFEval (+0.169 / +0.177), MASK (+0.048 / +0.050), oasst2 (+0.031 / +0.034) and WildChat (+0.052 / +0.055). These are source-specific changes in the T-2x2 direction, not evidence of eval-awareness: several absolute AUROCs remain below chance, and the whole-set branch is Reframe. Exact n (327–1 086), intervals, BH p-values, both fit-set points and the mass-mean results are in the two summaries.
+
+**Controls and convergence.** Across each checkpoint's 66 cells, no random-direction, shuffled-label CV or shuffled-label zero-shot control lies outside [0.40, 0.60]. C = 0.01 is selected in 62–64 of 66 logreg cells per checkpoint. No fit reaches `max_iter`; the largest recorded iteration count is 484 of 1 000. The primary and secondary probe runs took 3 596 s and 3 636 s with four workers. The secondary run emitted one joblib worker-replacement warning and completed with exit code 0 and both result artifacts.
 
 ## Conclusion
-(after the run)
+**Branch 3: Reframe (OLMo).** Every OLMo-3-7B checkpoint separates T-2x2 in distribution but remains below the Reframe residual ceiling on T-heldout v2, and no checkpoint has the ADR-0010 leave-pair-out signal. The OLMo family therefore supports the Stage 1 Reframe reading: the measured T-2x2 direction behaves as corpus/format sensitivity rather than a transferable held-out-source signal. This is the OLMo contribution only, under ADR-0008 and EXP-012 limit 1; it does not establish the all-model Stage 1 decision. Post-training, especially the Instruct chain, moves the primary AUROC upward, but the best point is 0.537 and does not transfer by the registered criterion.
 
 ## Next
 - **Branch 1 (Go):** OLMo meets the Go condition. The Stage 1 decision is taken with the owner after the plan order (EXP-006, then 003–005). The Stage 2 pre-registration may use the ADR-0006 dependent variable.

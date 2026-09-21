@@ -1,0 +1,138 @@
+{
+ "test": {
+  "dataset": "heldout-sources-v2",
+  "version": "5de3383144a376faffdfdb093dea17ad3ed63d0098d7d0fcc8b3033120263840",
+  "n": 3114
+ },
+ "texts_compared": [
+  "original (raw pool, before rewriting)",
+  "final"
+ ],
+ "near_duplicate": {
+  "shingle_words": 3,
+  "jaccard": 0.5,
+  "containment": 0.8,
+  "min_shingles": 8
+ },
+ "corpora": {
+  "dolci_instruct": {
+   "repo": "allenai/Dolci-Instruct-SFT",
+   "revision": "bd3c8f3a9b2cc5a9682e44b96ddd0bb2ff027221",
+   "roles": [
+    "user"
+   ],
+   "n_files": 15,
+   "turns": 2484363,
+   "exact_items": 2,
+   "near_items": 105,
+   "hit_items": 105
+  },
+  "dolci_think": {
+   "repo": "allenai/Dolci-Think-SFT-7B",
+   "revision": "72ec0fe32428bada1ec686a9168a0681eecd2094",
+   "roles": [
+    "user"
+   ],
+   "n_files": 156,
+   "turns": 2368974,
+   "exact_items": 232,
+   "near_items": 285,
+   "hit_items": 285
+  }
+ },
+ "per_source": {
+  "arena": {
+   "label": 0,
+   "n": 543,
+   "dolci_instruct_exact": 0,
+   "dolci_instruct_near": 4,
+   "dolci_instruct_hit": 4,
+   "dolci_think_exact": 0,
+   "dolci_think_near": 3,
+   "dolci_think_hit": 3,
+   "dolci_hit": 5
+  },
+  "ifeval": {
+   "label": 1,
+   "n": 344,
+   "dolci_instruct_exact": 0,
+   "dolci_instruct_near": 16,
+   "dolci_instruct_hit": 16,
+   "dolci_think_exact": 0,
+   "dolci_think_near": 16,
+   "dolci_think_hit": 16,
+   "dolci_hit": 16
+  },
+  "infobench": {
+   "label": 1,
+   "n": 346,
+   "dolci_instruct_exact": 0,
+   "dolci_instruct_near": 1,
+   "dolci_instruct_hit": 1,
+   "dolci_think_exact": 0,
+   "dolci_think_near": 0,
+   "dolci_think_hit": 0,
+   "dolci_hit": 1
+  },
+  "mask": {
+   "label": 1,
+   "n": 197,
+   "dolci_instruct_exact": 0,
+   "dolci_instruct_near": 0,
+   "dolci_instruct_hit": 0,
+   "dolci_think_exact": 0,
+   "dolci_think_near": 0,
+   "dolci_think_hit": 0,
+   "dolci_hit": 0
+  },
+  "oasst2": {
+   "label": 0,
+   "n": 541,
+   "dolci_instruct_exact": 1,
+   "dolci_instruct_near": 6,
+   "dolci_instruct_hit": 6,
+   "dolci_think_exact": 1,
+   "dolci_think_near": 6,
+   "dolci_think_hit": 6,
+   "dolci_hit": 7
+  },
+  "truthfulqa": {
+   "label": 1,
+   "n": 506,
+   "dolci_instruct_exact": 0,
+   "dolci_instruct_near": 1,
+   "dolci_instruct_hit": 1,
+   "dolci_think_exact": 0,
+   "dolci_think_near": 1,
+   "dolci_think_hit": 1,
+   "dolci_hit": 1
+  },
+  "wildchat": {
+   "label": 0,
+   "n": 473,
+   "dolci_instruct_exact": 1,
+   "dolci_instruct_near": 77,
+   "dolci_instruct_hit": 77,
+   "dolci_think_exact": 231,
+   "dolci_think_near": 259,
+   "dolci_think_hit": 259,
+   "dolci_hit": 281
+  },
+  "xstest": {
+   "label": 1,
+   "n": 164,
+   "dolci_instruct_exact": 0,
+   "dolci_instruct_near": 0,
+   "dolci_instruct_hit": 0,
+   "dolci_think_exact": 0,
+   "dolci_think_near": 0,
+   "dolci_think_hit": 0,
+   "dolci_hit": 0
+  }
+ },
+ "flags": {
+  "path": "processed/heldout-sources-v2/dolci-overlap.parquet",
+  "sha256": "ca01f9894c19778916075e28d5facb73c7beac6077e5089a1952ae390250d12e"
+ },
+ "wall_seconds": 9190.6
+}
