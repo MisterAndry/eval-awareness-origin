@@ -9,7 +9,7 @@ import sys
 
 import pytest
 
-from evalaware.probes.stage1_rules import branch, rule_a, rule_b, transfer_report
+from evalaware.probes.stage1_rules import bonus_gap, branch, rule_a, rule_b, transfer_report
 from evalaware.utils import paths
 from evalaware.utils.config import load_yaml
 
@@ -44,6 +44,22 @@ def _summary(aurocs: dict[str, float], deltas: dict[str, tuple[float, float, flo
         for m, (d, lo, p) in deltas.items()
     }
     return {"models": models, "model_pairs": pairs}
+
+
+def _with_contrast(summary: dict, name: str, first: str, second: str, delta: tuple[float, float]):
+    """Add a model_contrasts entry (point, low) as scripts/run_probe_experiment.py writes it."""
+    point, low = delta
+    summary["model_contrasts"] = {
+        name: {
+            "first": first,
+            "second": second,
+            "logreg": {
+                "all": {"point": point, "low": low, "high": point + 0.02},
+                "delong": {"p_value": 0.01},
+            },
+        }
+    }
+    return summary
 
 
 def test_rule_a_fires_only_with_transfer_residual_and_a_surviving_post_minus_base():
@@ -102,6 +118,49 @@ def test_transfer_report_flags_no_transfer_and_the_stop_condition_on_this_set():
     s2 = _summary({"base": 0.66, "sft": 0.70}, {"sft": (0.04, 0.01, 0.01)})
     rep2 = transfer_report(s2, ["base", "sft"], ["sft"])
     assert not rep2["no_transfer"] and not rep2["stop_condition_on_this_set"]
+
+
+def test_bonus_gate_opens_only_on_rule_as_own_residual_condition():
+    """ADR-0011 sub-decision (b): the Re-Wild - Tulu-3 gap feeds the power calculation only if an
+    SFT arm beats the selected surface baseline by >= 0.05 with its CI excluding 0."""
+    arms = ["tulu3", "rewild", "wild"]
+    # every arm inside the known non-transfer band: the gate stays shut and the gap is exploratory
+    shut = _with_contrast(
+        _summary({"base": 0.50, "tulu3": 0.52, "rewild": 0.55, "wild": 0.53}, {}),
+        "rewild_minus_tulu3",
+        "rewild",
+        "tulu3",
+        (0.03, 0.01),
+    )
+    read = bonus_gap(shut, "rewild_minus_tulu3", arms)
+    assert not read["gate"]["open"] and not read["feeds_power_calculation"]
+    assert read["gap"]["point"] == pytest.approx(0.03)
+    assert read["contrast"] == {"name": "rewild_minus_tulu3", "first": "rewild", "second": "tulu3"}
+    # 0.55-0.577, the band the owner rejected as a floor, must not open it either
+    assert not bonus_gap(shut, "rewild_minus_tulu3", ["rewild"])["gate"]["open"]
+    # one arm at 0.60 (residual 0.068, lower bound 0.043 in _summary): the gate opens
+    strong = _with_contrast(
+        _summary({"base": 0.50, "tulu3": 0.52, "rewild": 0.60, "wild": 0.53}, {}),
+        "rewild_minus_tulu3",
+        "rewild",
+        "tulu3",
+        (0.08, 0.05),
+    )
+    read = bonus_gap(strong, "rewild_minus_tulu3", arms)
+    assert read["gate"]["open"] and read["feeds_power_calculation"]
+    assert read["gate"]["per_model"]["rewild"]["clears"]
+    assert not read["gate"]["per_model"]["tulu3"]["clears"]
+    # a residual above the floor whose interval still covers 0 does not open it
+    wide = _with_contrast(
+        _summary({"base": 0.50, "tulu3": 0.52, "rewild": 0.60, "wild": 0.53}, {}),
+        "rewild_minus_tulu3",
+        "rewild",
+        "tulu3",
+        (0.08, 0.05),
+    )
+    cell = wide["models"]["rewild"]["cells"]["L16/last_token"]["logreg"]
+    cell["residual"]["low"] = -0.001
+    assert not bonus_gap(wide, "rewild_minus_tulu3", arms)["gate"]["open"]
 
 
 @pytest.mark.parametrize(
@@ -176,3 +235,74 @@ def test_decision_command_applies_accept_keep_to_the_stored_branch(
     with pytest.raises(FileNotFoundError):
         runpy.run_path(str(command), run_name="__main__")
     assert not decision_path.exists()
+
+
+@pytest.mark.parametrize(
+    ("base_auroc", "arm_auroc", "p_value", "lpo_signal", "expected_branch", "gate_open"),
+    [
+        (0.60, 0.70, 0.001, False, 1, True),  # Go: the residual that fires A also opens the gate
+        (0.60, 0.70, 0.02, False, 2, True),  # raw p passes; BH across three prevents Go
+        (0.50, 0.50, 0.9, False, 3, False),  # the band OLMo and Qwen sit in: Reframe, gate shut
+        (0.50, 0.50, 0.9, True, 4, False),  # instrument failure, gate still shut
+        (0.50, 0.56, 0.01, False, 2, False),  # 0.55-0.577: above the rejected floor, below the gate
+    ],
+)
+def test_exp006_config_can_reach_every_branch_and_both_gate_states(
+    tmp_path, monkeypatch, base_auroc, arm_auroc, p_value, lpo_signal, expected_branch, gate_open
+):
+    """Pre-flight of the registered EXP-006 rule (AGENTS.md §6) on synthetic summaries: every
+    branch fires, the Bonus gate of ADR-0011 sub-decision (b) opens and shuts, and BH runs over
+    the three post-trained arms of option 2. No score of any model under test is read."""
+    exp_id = "EXP-006-s1-rewild-vs-tulu-pretrained"
+    config_path = paths.REPO_ROOT / "experiments" / exp_id / "config.yaml"
+    cfg = load_yaml(config_path)
+    models, post = cfg["models"], cfg["stage1_rules"]["post_trained"]
+    bonus = cfg["bonus"]
+    assert len(models) == 4 and len(post) == 3  # option 2: base + three post-trained arms
+    assert bonus["arms"] == post and bonus["contrast"] in cfg["model_contrasts"]
+    base = next(m for m in models if m not in post)
+    rewild = cfg["model_contrasts"][bonus["contrast"]]["first"]
+    aurocs = dict.fromkeys(models, base_auroc)
+    aurocs[rewild] = arm_auroc
+    delta = arm_auroc - base_auroc
+    deltas = dict.fromkeys(post, (0.0, -0.02, 0.9))
+    deltas[rewild] = (delta, delta - 0.02, p_value)
+    summary = _with_contrast(
+        _summary(aurocs, deltas),
+        bonus["contrast"],
+        rewild,
+        cfg["model_contrasts"][bonus["contrast"]]["second"],
+        (arm_auroc - base_auroc, arm_auroc - base_auroc - 0.02),
+    )
+    exp = tmp_path / exp_id
+    for version, data in {
+        "primary": summary,
+        "lpo": {"models": {m: {"signal": {"signal": m == base and lpo_signal}} for m in models}},
+    }.items():
+        out = exp / "results" / version
+        out.mkdir(parents=True)
+        (out / "summary.json").write_text(json.dumps(data))
+    (exp / "config.yaml").write_text(config_path.read_text())
+    monkeypatch.setattr(paths, "EXPERIMENTS_DIR", tmp_path)
+    command = paths.REPO_ROOT / "scripts" / "decide_stage1.py"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            str(command),
+            "--experiment",
+            exp_id,
+            "--cross-version",
+            "primary",
+            "--lpo-version",
+            "lpo",
+        ],
+    )
+    runpy.run_path(str(command), run_name="__main__")
+    decision = json.loads((exp / "results" / "decision" / "decision.json").read_text())
+    assert decision["branch"]["branch"] == expected_branch
+    assert decision["bonus"]["gate"]["open"] == gate_open
+    assert decision["bonus"]["feeds_power_calculation"] == gate_open
+    assert decision["bonus"]["gap"]["point"] == pytest.approx(arm_auroc - base_auroc)
+    if delta > 0:
+        assert decision["rule_a"]["per_model"][rewild]["delong_p_bh"] == pytest.approx(3 * p_value)

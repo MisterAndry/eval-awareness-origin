@@ -1,0 +1,13 @@
+# Model config. Loaded by evalaware.utils.config.load_model_config("rewild-sft-llama31-8b").
+id: rewild-sft-llama31-8b
+hf_id: nyu-dice-lab/rewild_sft
+family: llama31
+size_b: 8
+stage: custom-sft              # base | sft | dpo | instruct | think-sft | think-dpo | think | custom-sft
+pair_with: llama31-8b-base
+dtype: bfloat16           # the checkpoint is stored in float32 and is cast to bf16 at load
+n_layers: 32              # verified at load time; the repo's config.json is gated, its parameter count (8 030 261 248) equals the base's
+license: llama3.1
+gated: true               # `gated: auto`: an HF login is not enough, the licence must be accepted once per repo (checked 2026-09-22)
+revision: b1e91864ce0742347d2d24ad12952c95c7cedc3e   # main on 2026-09-22 (Hub API `sha`); the commit history of this repo is gated and was not inspected
+notes: "EXP-006 mixed arm, Re-Wild (ADR-0011): WildChat-Q72 246 750 + MMLU Auxiliary Train 99 800 + Tulu-3 persona algebra 20 000 = 366 550 conversations, so 32% curated. float32 shards, 29.93 GiB."

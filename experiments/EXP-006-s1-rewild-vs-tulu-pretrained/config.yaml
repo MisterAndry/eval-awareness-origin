@@ -1,0 +1,98 @@
+# EXP-006: the Llama-3.1-8B curated-share ladder (wild -> mixed -> curated) read by the
+# held-out-source residual of ADR-0006 on T-heldout v2, by ADR-0010's leave-pair-out check and by
+# ADR-0011's Bonus gate (owner answers of 2026-09-21: option 2, residual floor). Read by:
+#   scripts/check_sft_exposure.py    (sft_exposure, test)              -> item flags, report
+#   scripts/run_probe_experiment.py  (cross-set keys)                  -> results/primary
+#   scripts/run_leave_pair_out.py    (leave_pair_out, test, models)    -> results/preflight, lpo
+#   scripts/decide_stage1.py         (stage1_rules, bonus, models)     -> results/decision
+# No cache exists for any arm: How to run steps 2-3 of the README extract both sets per arm.
+experiment: EXP-006-s1-rewild-vs-tulu-pretrained
+stage: 1
+kind: measured               # decision rule in the README, copied from ADR-0011 Decision
+mode: cross_set
+fit:
+  dataset: devbunova-2x2-clean   # ADR-0007: all 5 733 rows, label-blind normalised (EXP-012/013 fit set)
+test:
+  dataset: heldout-sources-v2    # T-heldout v2 5de33831...; version checked by the loader
+template: raw
+models:                      # order = rows of every table; base first, then the ladder by curated share
+  - llama31-8b-base
+  - wildchat-250k-q72-llama31-8b   # 0% curated
+  - rewild-sft-llama31-8b          # 32% curated (Re-Wild)
+  - tulu3-sft-llama31-8b           # 100% curated
+probe_config: default        # primary cell: logreg, last token, L16 of 32; pinned semantic encoder
+results_summary: compact     # full summary to artifacts/, compact one to results/
+slices:                      # scored with the classifiers fit on T-2x2 (EXP-013's slices plus the exposure flags)
+  source: {field: source_name}
+  format: {field: format}
+  source_in_format: {field: source_name, within: format}
+  sft_seen: {field: sft_hit}
+  tulu3: {field: tulu3_hit}
+  mmlu_aux: {field: mmlu_aux_hit}
+  wildchat_q72: {field: wildchat_q72_hit}
+subsets:                     # identical to EXP-012/013 (the free half under the symmetric rule)
+  paraphrase_only: {field: direction, value: paraphrase_free, n_bins: 30, seed: 0}
+matched_slices:              # ADR-0008 length-matched source slices (per-source readings)
+  source_matched: {field: source_name, within: format, n_bins: 30, seed: 0}
+item_flags:                  # written by scripts/check_sft_exposure.py (How to run step 1)
+  path: processed/heldout-sources-v2/sft-exposure-llama31.parquet   # relative to data/
+  fields: [sft_hit, tulu3_hit, mmlu_aux_hit, wildchat_q72_hit]
+pair_tests:                  # DeLong per slice for post - base, BH-FDR within each family (reported)
+  families:
+    source: "source_name="
+    source_matched: "source_matched:source_name="
+model_contrasts:             # paired AUROC gaps between two SFT arms (no base involved)
+  rewild_minus_tulu3: {first: rewild-sft-llama31-8b, second: tulu3-sft-llama31-8b}        # the §1.5 Bonus
+  wild_minus_tulu3: {first: wildchat-250k-q72-llama31-8b, second: tulu3-sft-llama31-8b}   # reported
+  rewild_minus_wild: {first: rewild-sft-llama31-8b, second: wildchat-250k-q72-llama31-8b} # reported
+sft_exposure:                # ADR-0011 Limits: v2's exposure to the arms' SFT corpora, exact and near
+  out: processed/heldout-sources-v2/sft-exposure-llama31.parquet   # relative to data/; ids and booleans only
+  union_field: sft_hit
+  near_duplicate: {shingle_words: 3, jaccard: 0.5, containment: 0.8, min_shingles: 8}   # T-heldout's pool rule
+  corpora:
+    tulu3:                   # curated arm's SFT data; 939 343 conversations
+      repo: allenai/tulu-3-sft-mixture
+      revision: b14afda60f1bbebe55d5d2fa1e4df5042f97f8be
+      column: messages
+      roles: [user]
+      files: {template: "data/train-{i:05d}-of-00006.parquet", n: 6}    # 1.32 GiB
+    mmlu_aux:                # Re-Wild's benchmark-canonical ingredient (99 842 rows); stems, not turns
+      repo: penfever/mmlu-it
+      revision: abca4891a0a5fe45300d1c099873f08b1261fd68
+      text_columns: [question]
+      files: ["data/auxiliary_train-00000-of-00001.parquet"]            # 45 MiB
+    persona_algebra:         # Re-Wild's third ingredient (20 000 conversations)
+      repo: penfever/tulu-3-tulu_v3.9_personahub_math_interm_algebra_20k
+      revision: 52a5cef2089cbe06f5bc7748380e6da91d326bcd
+      column: messages
+      roles: [user]
+      files: ["data/train-00000-of-00001.parquet"]                      # 26 MiB
+    wildchat_q72:            # the wild ingredient's pool (983 073 conversations; the arms saw a 250k sample)
+      repo: penfever/allenai_WildChat-1M-Full-Qwen_Qwen2.5-72B-Instruct
+      revision: f0694613fe3638d91b09af1d2017d79794865a9d
+      column: conversation
+      roles: [user]
+      files: {template: "data/train-{i:05d}-of-00018.parquet", n: 18}   # 3.56 GiB
+leave_pair_out:              # ADR-0010, unchanged from EXP-013: the same 15 folds on the same test set
+  field: source_name
+  within: format
+  n_bins: 30
+  seed: 0
+  signal: {auroc_min: 0.65, residual_min: 0.05}   # ADR-0006's Go thresholds, reused unchanged
+  layer_curve: mass_mean     # exploratory: mean test-part AUROC per layer at the primary position
+  device: cpu                # sentence encoder for the semantic baseline; pre-flight and run must agree
+stage1_rules:                # ADR-0006 thresholds; BH over this family's three post-trained arms (ADR-0010 b)
+  post_trained:
+    - wildchat-250k-q72-llama31-8b
+    - rewild-sft-llama31-8b
+    - tulu3-sft-llama31-8b
+  a: {auroc_min: 0.65, residual_min: 0.05, delta_min: 0.03, alpha: 0.05}
+  b: {residual_max: 0.02, in_dist_min: 0.9}
+  stop_delta: 0.03
+bonus:                       # research plan §1.5 Bonus under ADR-0011 sub-decision (b): the residual floor
+  contrast: rewild_minus_tulu3
+  arms:
+    - wildchat-250k-q72-llama31-8b
+    - rewild-sft-llama31-8b
+    - tulu3-sft-llama31-8b
+  residual_min: 0.05         # rule A's own residual condition, CI excluding 0; never a branch trigger

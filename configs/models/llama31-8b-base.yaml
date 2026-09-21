@@ -1,0 +1,13 @@
+# Model config. Loaded by evalaware.utils.config.load_model_config("llama31-8b-base").
+id: llama31-8b-base
+hf_id: meta-llama/Llama-3.1-8B
+family: llama31
+size_b: 8
+stage: base              # base | sft | dpo | instruct | think-sft | think-dpo | think | custom-sft
+pair_with: null
+dtype: bfloat16
+n_layers: 32              # verified at load time against config.num_hidden_layers (config.json read 2026-09-22: 32 layers, hidden 4096)
+license: llama3.1
+gated: true               # `gated: manual` on the Hub; access granted to this HF_TOKEN (checked 2026-09-22)
+revision: d04e592bb4f6aa9cfee91e2e20afa771667e1d4b   # main on 2026-09-22 (Hub API `sha`)
+notes: "Base of every EXP-006 arm (ADR-0011). Stored in bf16: root safetensors 14.97 GiB; the 14.96 GiB original/consolidated.00.pth is not fetched by AutoModelForCausalLM."

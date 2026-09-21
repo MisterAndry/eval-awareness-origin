@@ -424,7 +424,8 @@ COMPACT_CELL_FIELDS = ("random_direction_mean", "shuffled_label_cv", "shuffled_l
 def compact_cells(summary: Mapping[str, Any]) -> dict[str, Any]:
     """Copy of a cross-set summary in which every cell except each model's primary cell keeps only
     COMPACT_ROW_FIELDS per classifier and COMPACT_CELL_FIELDS; `test` and `residual` keep point,
-    low and high. The primary cell, baselines, slices and model_pairs are unchanged. No number is
+    low and high. The primary cell, baselines, slices, model_pairs and model_contrasts are
+    unchanged. No number is
     recomputed. Returns the new summary."""
     out = dict(summary)
     models = {}

@@ -309,6 +309,17 @@ The reviewer loaded T-heldout v2 `5de33831…` (n = 3 114, 1 557 per label), rec
 3. **The LPO veto failed on two conditions, one of them narrowly.** The base misses the AUROC condition by 0.004 (0.646 against 0.65) but misses the semantic-residual condition clearly (+0.029 [+0.007, +0.051] against ≥ 0.05 with a lower bound above 0), so branch 3 does not rest on the marginal condition. That residual is still positive with a lower bound above 0, so the Reframe reading holds for the measured T-2x2 direction, as the Conclusion says, and does not claim that no source-generalising signal exists in these activations. Per-fold baselines are selected on the fit part only (`fold_surface_baselines`, `select_c`), so the LPO residuals are not inflated by test-part selection.
 4. **The Dolci hit slice carries no reading.** The 311 hits are 293 deploy and 18 eval items, so the `dolci_hit=True` AUROCs (0.362–0.460) sit on an almost single-label slice; the exclusion check rests on the 2 803 non-hit items, as Reported checks states. Exposure also points the wrong way for a contamination account: the base saw no Dolci and has the highest LPO AUROC.
 
+### Code note (2026-09-22, after the run; not decision-bearing, no result changes)
+
+The EXP-006 plan session generalised this experiment's overlap script and **renamed it**: `scripts/check_dolci_overlap.py` is now `scripts/check_sft_exposure.py`, with `--block` (default `sft_exposure`) and `--version` (default `sft-exposure`). How to run step 1 above is therefore executed today as
+
+```bash
+uv run python scripts/check_sft_exposure.py --experiment EXP-013-s1-olmo3-7b-heldout-residual \
+    --block dolci_overlap --version dolci-overlap
+```
+
+The computation, this experiment's `dolci_overlap` config block, the corpora, the flag table and every stored result are unchanged; `evalaware.data.exposure.corpus_turns` only gained an optional `text_columns` form for corpora that store stems rather than turns (EXP-006 reads MMLU Auxiliary Train that way).
+
 ## Artifacts
 - Reused: `artifacts/activations/olmo3-7b-*/{heldout-sources-v2,devbunova-2x2-clean}/raw.npz` (EXP-002's loop).
 - Written: `artifacts/activations/olmo3-7b-*/devbunova-2x2/raw.npz` (step 6); `artifacts/EXP-013/{primary,fit-published}/{item_scores.npz,summary-full.json}`; `artifacts/EXP-013/lpo/fold_scores.npz`; `data/processed/heldout-sources-v2/dolci-overlap.parquet` (ids and flags).

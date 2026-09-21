@@ -44,14 +44,17 @@ results/<version>/item_scores_primary.csv. When a model's config names its base 
 and both are in the run, the summary also holds post − base in the primary cell with paired
 item-bootstrap intervals on every slice and a DeLong test (`model_pairs`).
 Optional cross-set keys added for EXP-013 (none changes an existing number): `item_flags`
-({path under data/, fields}) adds boolean per-item flags (e.g. the Dolci overlap of
-scripts/check_dolci_overlap.py) to the test items' meta before slicing, and records the flag
+({path under data/, fields}) adds boolean per-item flags (e.g. the SFT exposure of
+scripts/check_sft_exposure.py) to the test items' meta before slicing, and records the flag
 table's digest; `pair_tests` ({families: {name: slice-key prefix}}) adds DeLong's test of
 post − base on every slice with BH-FDR within each family (`model_pairs[...]["slice_tests"]`);
 `results_summary: compact` writes the full summary to artifacts/EXP-NNN/<version>/summary-full.json
 and a compact one (every non-primary cell trimmed, evalaware.probes.cross_set.compact_cells) to
-results/. Every run also records the cosine between the primary-cell probe directions of the
-models (`direction_cosines`, evalaware.probes.compare).
+results/. `model_contrasts` ({name: {first, second}}, added for EXP-006/ADR-0011) adds the same
+paired quantity between two models that are not a base and its post-trained checkpoint
+(`model_contrasts`: AUROC(first) − AUROC(second) with paired item-bootstrap intervals on every
+slice and a DeLong test). Every run also records the cosine between the primary-cell probe
+directions of the models (`direction_cosines`, evalaware.probes.compare).
 Needs activation caches for both sets (scripts/extract_activations.py --experiment ... --dataset
 <fit or test dataset>). Floats in a cross-set summary are rounded to 5 decimals.
 """
@@ -487,6 +490,9 @@ def _cross_set_summary(
     summary["model_pairs"] = _model_pairs(
         summary, model_scores, y_test, everything, probe_cfg, cfg.get("pair_tests")
     )
+    summary["model_contrasts"] = _model_contrasts(
+        summary, model_scores, y_test, everything, probe_cfg, cfg.get("model_contrasts")
+    )
     summary["direction_cosines"] = {
         "cell": "primary cell of each model",
         **direction_cosines(directions),
@@ -549,6 +555,46 @@ def _model_pairs(
                 )
                 for kind in probe_cfg.classifiers
             }
+    return out
+
+
+def _model_contrasts(
+    summary: dict,
+    model_scores: dict,
+    y_test: np.ndarray,
+    slices: dict,
+    probe_cfg: ProbeConfig,
+    contrasts: dict | None = None,
+) -> dict:
+    """AUROC(first) − AUROC(second) for named pairs of models that `pair_with` does not relate
+    (ADR-0011's Bonus: one SFT arm against another). Same quantity and intervals as _model_pairs;
+    both models must be in the run."""
+    out: dict = {}
+    for name, spec in (contrasts or {}).items():
+        first, second = spec["first"], spec["second"]
+        missing = [m for m in (first, second) if m not in summary["models"]]
+        if missing:
+            raise SystemExit(f"model_contrasts {name}: {missing} not in this run")
+        cell = summary["models"][first]["primary_cell"]
+        second_cell = summary["models"][second]["primary_cell"]
+        out[name] = {
+            "first": first,
+            "second": second,
+            "cell": cell,
+            "second_cell": second_cell,
+            "rule": "AUROC(first) - AUROC(second) on the same test items; paired item bootstrap",
+            **{
+                kind: model_pair_deltas(
+                    y_test,
+                    model_scores[first][cell][kind],
+                    model_scores[second][second_cell][kind],
+                    slices,
+                    n_boot=probe_cfg.n_bootstrap,
+                    seed=probe_cfg.seed,
+                )
+                for kind in probe_cfg.classifiers
+            },
+        }
     return out
 
 

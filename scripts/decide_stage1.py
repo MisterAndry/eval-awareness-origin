@@ -7,7 +7,8 @@ Usage:
 Reads results/<cross-version>/summary.json (zero-shot cross-set run) and, unless --no-lpo,
 results/<lpo-version>/summary.json (leave-pair-out run), applies evalaware.probes.stage1_rules
 with the thresholds of the config's `stage1_rules` block, and writes results/decision/decision.json.
-Nothing is recomputed from scores.
+A config with a `bonus` block ({contrast, arms, residual_min}; ADR-0011, EXP-006) also gets the
+§1.5 Bonus gap and its gate, which no branch depends on. Nothing is recomputed from scores.
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 
-from evalaware.probes.stage1_rules import branch, rule_a, rule_b, transfer_report
+from evalaware.probes.stage1_rules import bonus_gap, branch, rule_a, rule_b, transfer_report
 from evalaware.utils.config import load_yaml
 from evalaware.utils.paths import experiment_dir, results_dir
 
@@ -41,6 +42,7 @@ def main() -> None:
     if not args.no_lpo:
         lpo_summary = json.loads((exp / "results" / args.lpo_version / "summary.json").read_text())
         lpo = {m: lpo_summary["models"][m]["signal"] for m in models}
+    bonus = cfg.get("bonus")
     decision = {
         "branch": branch(a, b, lpo),
         "rule_a": a,
@@ -54,12 +56,21 @@ def main() -> None:
             "lpo_version": None if lpo is None else args.lpo_version,
         },
     }
+    if bonus:
+        decision["bonus"] = bonus_gap(
+            cross, bonus["contrast"], bonus["arms"], residual_min=bonus["residual_min"]
+        )
     out = results_dir(args.experiment, "decision") / "decision.json"
     if out.exists():
         raise SystemExit(f"{out} exists: results are immutable")
     out.write_text(json.dumps(decision, indent=1) + "\n")
     d = decision["branch"]
     print(f"branch {d['branch']} ({d['name']}); leave-pair-out signal: {d['lpo_signal_models']}")
+    if bonus:
+        g = decision["bonus"]
+        state = "open" if g["gate"]["open"] else "shut"
+        gap = g["gap"]
+        print(f"bonus gate {state}; gap {gap['point']} [{gap['low']}, {gap['high']}]")
     print(f"wrote {out}")
 
 

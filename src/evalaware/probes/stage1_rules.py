@@ -3,8 +3,9 @@
 Contract: ADR-0006 (rules A-C on the held-out-source residual), ADR-0010 (the leave-pair-out
 reading of rule B) and the EXP-013 README (operationalisation and branches). Inputs are the
 summary of a zero-shot cross-set run (`scripts/run_probe_experiment.py`, mode cross_set; compact
-or full: only primary cells and model_pairs are read) and, when ADR-0010 applies, the
-leave-pair-out summary (`scripts/run_leave_pair_out.py`). Nothing is recomputed from scores.
+or full: only primary cells, model_pairs and model_contrasts are read) and, when ADR-0010
+applies, the leave-pair-out summary (`scripts/run_leave_pair_out.py`). Nothing is recomputed
+from scores.
 
 - rule_a: at least one post-trained checkpoint has residual >= residual_min with its lower bound
   > 0, zero-shot AUROC >= auroc_min, and post − base >= delta_min with its paired lower bound > 0;
@@ -15,6 +16,9 @@ leave-pair-out summary (`scripts/run_leave_pair_out.py`). Nothing is recomputed 
 - branch: 1 Go; 2 neither A nor B; 3 Reframe (B holds and no checkpoint has the ADR-0010
   leave-pair-out signal, or ADR-0010 is not applied); 4 instrument failure (B holds and at least
   one checkpoint has the signal).
+- bonus_gap (ADR-0011, EXP-006): the paired AUROC gap between two SFT arms of the same base feeds
+  the Stage 3 power calculation only if some arm clears rule A's residual condition; it is never
+  a Stage 1 branch trigger.
 """
 
 from __future__ import annotations
@@ -95,6 +99,50 @@ def rule_b(
             "holds": bool(holds),
         }
     return {"per_model": rows, "fires": all(r["holds"] for r in rows.values())}
+
+
+def bonus_gap(
+    summary: Mapping[str, Any],
+    contrast: str,
+    arms: Sequence[str],
+    *,
+    kind: str = "logreg",
+    residual_min: float = 0.05,
+) -> dict[str, Any]:
+    """The research plan's §1.5 Bonus under ADR-0011's residual floor (EXP-006).
+
+    `contrast` names an entry of summary["model_contrasts"] (the paired AUROC gap between two SFT
+    arms of the same base, e.g. Re-Wild − Tulu-3). It is read only if the gate is open: at least
+    one arm of `arms` meets rule A's own residual condition in the primary cell (point >=
+    residual_min with the lower bound > 0), so that a gap between two probes that beat no baseline
+    is never fed to the power calculation of docs/methods/stats.md. Nothing here can fire a Stage
+    1 branch. Returns {gate: {rule, residual_min, per_model, open}, gap, delong,
+    feeds_power_calculation}."""
+    per_model = {}
+    for m in arms:
+        residual = dict(_primary(summary, m, kind)["residual"])
+        per_model[m] = {
+            "residual": residual,
+            "clears": bool(residual["point"] >= residual_min and residual["low"] > 0),
+        }
+    entry = summary["model_contrasts"][contrast]
+    is_open = any(r["clears"] for r in per_model.values())
+    return {
+        "gate": {
+            "rule": (
+                "read the gap only if some SFT arm has residual >= "
+                f"{residual_min} against the selected surface baseline with its 95% CI "
+                "excluding 0 (ADR-0011 sub-decision b, the residual floor)"
+            ),
+            "residual_min": residual_min,
+            "per_model": per_model,
+            "open": is_open,
+        },
+        "contrast": {"name": contrast, "first": entry["first"], "second": entry["second"]},
+        "gap": dict(entry[kind]["all"]),
+        "delong": dict(entry[kind]["delong"]),
+        "feeds_power_calculation": is_open,
+    }
 
 
 def transfer_report(

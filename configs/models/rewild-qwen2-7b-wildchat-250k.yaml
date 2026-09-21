@@ -10,4 +10,4 @@ n_layers: 28              # verified at load time against config.num_hidden_laye
 license: apache-2.0
 gated: true               # `gated: auto` on the Hub: an HF login is enough, no manual approval
 revision: 36abe4c0b19a29a024db54943814f848b02f7ab3   # main on 2026-09-21 (Hub API `sha`); the commit history of this repo is gated and was not inspected
-notes: "WildChat-50M: Qwen2-7B base SFT on WildChat-250k prompts with Llama-3.1-8B-Instruct responses. It has no Tulu-3 sibling on the same base: Feuer & Hegde ran the Re-Wild vs Tulu-3 comparison on Llama-3.1-8B and used Qwen2-7B only as a base-model generalisation check for WildChat SFT (ADR-0011). Unused until ADR-0011 is decided."
+notes: "WildChat-50M: Qwen2-7B base SFT on WildChat-250k prompts with Llama-3.1-8B-Instruct responses. It has no Tulu-3 sibling on the same base: Feuer & Hegde ran the Re-Wild vs Tulu-3 comparison on Llama-3.1-8B and used Qwen2-7B only as a base-model generalisation check for WildChat SFT. Pinned and unused: ADR-0011 accepted option 2, so EXP-006 runs on the llama31 configs."

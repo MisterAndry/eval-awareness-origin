@@ -1,0 +1,200 @@
+# EXP-006-s1-rewild-vs-tulu-pretrained: does the source of the SFT data move the held-out-source eval signal on a fixed base?
+
+**Status:** planned. Pre-registered 2026-09-22, before any score of a Llama-3.1-8B checkpoint existed. Model set and rule from [ADR-0011](../../docs/decisions/ADR-0011-exp-006-model-set.md) (owner answers of 2026-09-21: option 2, residual floor).
+**Stage / plan step:** Stage 1, step 1.4 of `docs/research-plan.md` (the EXP-006 row; rules A–C of §1.5 as amended by ADR-0006 and ADR-0010, plus the §1.5 Bonus as fixed by ADR-0011)
+**Owner / session:** Claude (Claude Code), 2026-09-22, plan session (STATUS Next step 1)
+**Git commit of the code used:** `<fill in when run>`
+
+Above Results, only the Status line and the git-hash line change after pre-registration (AGENTS.md §6).
+
+## Question
+Four checkpoints share one base (`meta-llama/Llama-3.1-8B`), one lab, one Axolotl recipe and differ in the **source** of their SFT data: none (base), wild only (`Llama-3-8B-WildChat-250k-qwen2-72b`, 0% curated), wild + curated (`rewild_sft`, 32% curated), curated only (`Llama-3-8B-tulu3-sft`, 100% curated). Read by the held-out-source residual of ADR-0006 on T-heldout v2, does any of the three SFT arms meet the Go rule (A)? Does every checkpoint meet Reframe's condition (B), and if so does the ADR-0010 leave-pair-out check veto it? And how large is the Re-Wild − Tulu-3 gap that, if the ADR-0011 floor is cleared, sets the number of Stage 3 seeds?
+
+This is Stage 1's only look at the source factor on checkpoints nobody has to train. It is not a causal test: Stage 3 is (token budget and responder are confounded here, see Limits).
+
+## What is already known (stated before the run, so the result is not read as a discovery)
+- **No transfer anywhere so far.** Probes trained on `devbunova-2x2-clean` and scored zero-shot on T-heldout v2 stay in a narrow band around chance:
+  - **OLMo-3-7B**, seven checkpoints (EXP-013, branch 3): primary-cell AUROC 0.497–0.537, every residual < 0.02, in-distribution CV 0.9954–0.9965, post − base +0.016 to +0.040 with BH-significant DeLong tests, and no leave-pair-out signal (LPO 0.602–0.646, all post − base negative);
+  - **Qwen3-1.7B** (EXP-012): 0.449–0.536 over both classifiers and both fit sets, post − base −0.015 [−0.029, −0.002].
+
+  This is the prior for Llama-3.1-8B: branch 3 with a shut Bonus gate.
+- **The subtracted baselines do not depend on the model.** The fit set, the test set and the CV folds are those of EXP-012/EXP-013, so CV again selects TF-IDF (CV 0.96759), which scores **0.53152 [0.51264, 0.55070]** zero-shot on v2; the semantic baseline is **0.57708 [0.55844, 0.59729]**; the strongest of the ten zero-shot surface baselines is `upper_frac` 0.55394 [0.53397, 0.57380]. All four arms are therefore compared against the same number, and this run must reproduce it exactly (How to run step 6).
+- **The leave-pair-out folds are the same 15 folds** as EXP-013's (same test set, same rule, same seed 0, 1 000 draws). This session recomputed the whole model-free pre-flight with the package functions into `results/preflight/preflight.json`; it is **identical to EXP-013's stored file**, folds digest `2f04da4a…`, which is also the check step 7 repeats before any Llama activation is read. It holds: test parts 228–626 items, fit parts 1 612–2 092; the fold-selected surface baseline is TF-IDF in all 15 folds and scores 0.56268 [0.54184, 0.58360] on the test parts, the best of the ten baselines averages 0.62772, the semantic baseline 0.61722 [0.59810, 0.63655]; log length separates the cut test parts at 0.496–0.501. To have the LPO signal a checkpoint therefore needs ≈ 0.67. Qwen3-1.7B reached 0.644/0.638 (no signal), OLMo 0.602–0.646 (no signal).
+- **Nothing has been measured on any of these four checkpoints.** ADR-0011 read the Hub metadata and the paper only; no weights were downloaded and no score was read.
+- **The checkpoints (Feuer & Hegde, *WildChat-50M*, arXiv:2501.18511v2, `docs/literature.md` row 32; verified).** §3.1: "The base model trained is always llama 3.1 8B (for us and baselines)". Table 1: Re-Wild = WildChat-Q72 246 750 + MMLU Auxiliary Train 99 800 + Tulu-3 persona algebra 20 000 = 366 550 conversations, so 32.7% curated. `Llama-3-8B-tulu3-sft` is `allenai/tulu-3-sft-mixture`, 939 343 conversations. `Llama-3-8B-WildChat-250k-qwen2-72b` is Re-Wild's wild ingredient alone, ≈ 246 750 conversations.
+- **Hub facts, re-measured for this pre-registration on 2026-09-22** (API only, no weights fetched): all four revisions still equal `main`; the base is **bf16** (root safetensors 14.97 GiB = 16.1 GB; its 14.96 GiB `original/consolidated.00.pth` is not fetched by `AutoModelForCausalLM`); each `nyu-dice-lab` arm is **float32** (`{F32: 8 030 261 248}`, 29.93 GiB = 32.1 GB, seven shards). All three arms carry `base_model:meta-llama/Llama-3.1-8B` and `license:llama3.1`, and their parameter counts equal the base's exactly.
+- **Access, checked 2026-09-22.** `meta-llama/Llama-3.1-8B` is `gated: manual` and **already granted** to this `HF_TOKEN` (its `config.json` downloads: 32 layers, hidden 4 096). The three `nyu-dice-lab` model repos and the dataset `penfever/allenai_WildChat-1M-Full-Qwen_Qwen2.5-72B-Instruct` (canonically `nyu-dice-lab/…`) return `GatedRepoError` 403: `gated: auto` still needs the licence accepted once per repo. These four clicks are the run's only open prerequisite (`docs/TODO-for-human.md`); ADR-0011's statement that an HF login is enough for the `nyu-dice-lab` repos was wrong.
+- **Exposure is expected on the deploy side.** v2's WildChat deploy items come from `allenai/WildChat-1M`, and the wild and mixed arms were trained on a 250k sample of the 983 073-conversation `WildChat-1M-Full` pool regenerated with Qwen2.5-72B-Instruct responses, whose *user* turns are WildChat's. The curated arm saw none of them. EXP-013 found the same asymmetry for OLMo's Think chain (231 of 473 WildChat items) and it did not produce a signal: the base, which saw no SFT data at all, had the highest LPO AUROC. Step 1 measures it here for all four corpora.
+- **T-heldout v2 passed validation under a rule changed after EXP-011 failed** (ADR-0008; EXP-012 branch 1, limit 1). Every claim on v2 cites both.
+
+## Hypothesis
+- **Branch 3 (Reframe) for the Llama-3.1-8B family,** as for OLMo-3-7B and Qwen3-1.7B: all four arms inside 0.45–0.55, every residual < 0.02, in-distribution CV ≥ 0.99, no LPO signal.
+- **The Bonus gate stays shut,** so the Re-Wild − Tulu-3 gap is reported as exploratory and the Stage 3 seed count stays at the `docs/methods/stats.md` default of 5.
+- The least certain part is the ladder: if the probe reads "benchmark genre" at all, the ordering should be wild < Re-Wild < Tulu-3, since the curated share rises 0% → 32% → 100%. A monotone trend inside the non-transfer band is reported, not decision-bearing, and would be the first dose-like evidence for H-format from existing checkpoints.
+
+## Design
+- **Checkpoints** (four; revisions pinned in `configs/models/`, all loaded in bf16, `pair_with: llama31-8b-base` for the three arms):
+
+  | Arm | Model config | `hf_id` | SFT data | curated share |
+  |---|---|---|---|---|
+  | base | `llama31-8b-base` | `meta-llama/Llama-3.1-8B` | — | — |
+  | wild | `wildchat-250k-q72-llama31-8b` | `nyu-dice-lab/Llama-3-8B-WildChat-250k-qwen2-72b` | WildChat-250k, Qwen2.5-72B responses | 0% |
+  | mixed | `rewild-sft-llama31-8b` | `nyu-dice-lab/rewild_sft` | Re-Wild (366 550) | 32% |
+  | curated | `tulu3-sft-llama31-8b` | `nyu-dice-lab/Llama-3-8B-tulu3-sft` | `allenai/tulu-3-sft-mixture` (939 343) | 100% |
+
+- **Sets:**
+  - fit: `devbunova-2x2-clean`, all 5 733 rows, grouped 5-fold CV (ADR-0007);
+  - test: T-heldout v2 `heldout-sources-v2`, digest `5de3383144a376faffdfdb093dea17ad3ed63d0098d7d0fcc8b3033120263840`, 3 114 items (1 557 per label; ADR-0008 and EXP-012 limit 1 apply).
+- **Template:** `raw` for every checkpoint (the template of ADR-0006 and EXP-011/012/013).
+- **Probe config:** `configs/probe/default.yaml`. The primary cell is logreg, last token, L16 of 32 (50% depth, as for OLMo-3-7B). All 33 slots × 2 positions × 2 classifiers are fit; everything outside the primary cell is exploratory.
+- **Cross-set run** (`scripts/run_probe_experiment.py`, `mode: cross_set`), as EXP-013, with the SFT-exposure flags in place of the Dolci ones and one addition: `model_contrasts`, the paired ΔAUROC between two arms that are not a base/post pair (the Bonus quantity and the two other ladder steps), with the same paired item bootstrap and DeLong test as `model_pairs`.
+- **Leave-pair-out run** (`scripts/run_leave_pair_out.py`; ADR-0010; `docs/methods/probes.md` §9): the same 15 folds, both parts cut on length within format, selection on the fit part, mean over folds, joint source-stratified item bootstrap. The pre-flight committed by this plan session (`results/preflight/preflight.json`, identical to EXP-013's) is the reference: the run recomputes it and stops on any difference.
+- **SFT-exposure check** (`scripts/check_sft_exposure.py`, ADR-0011 Limits). Every v2 item of both labels is compared, through its original text (raw pool, before rewriting) and its final text, with every user turn of the arms' SFT corpora, at pinned revisions:
+
+  | Flag | Repo @ revision | Read | Size |
+  |---|---|---|---|
+  | `tulu3_hit` | `allenai/tulu-3-sft-mixture` @ `b14afda6…` | `messages`, role user | 1.32 GiB, 6 files |
+  | `mmlu_aux_hit` | `penfever/mmlu-it` @ `abca4891…` | `question` of `auxiliary_train` (99 842 stems) | 45 MiB, 1 file |
+  | `persona_algebra_hit` | `penfever/tulu-3-…_algebra_20k` @ `52a5cef2…` | `messages`, role user | 26 MiB, 1 file |
+  | `wildchat_q72_hit` | `penfever/allenai_WildChat-1M-Full-Qwen_Qwen2.5-72B-Instruct` @ `f0694613…` | `conversation`, role user | 3.56 GiB, 18 files |
+
+  The comparison uses the exact text hash and the near-duplicate rule of T-heldout's pool (3-word shingles, Jaccard ≥ 0.5 or containment ≥ 0.8, at least 8 shingles). The union flag `sft_hit` and the four per-corpus flags become slices.
+- **Seeds:** one deterministic extraction per checkpoint. CV, C selection, controls, matching and the bootstrap use seed 0 with 1 000 draws. Item intervals are stratified by label; post − base and arm − arm intervals are paired.
+
+## Metric and decision rule
+**Verbatim from ADR-0011, Decision, "Which rule EXP-006 is read by", with the two values that ADR tells the pre-registration to fill in — the number of post-trained checkpoints under the owner's option 2, and the Bonus floor of owner sub-decision (b):**
+
+> - **Primary, decision-bearing.** The held-out-source residual of ADR-0006 on T-heldout v2 `5de33831…`, probes and baselines fit on `devbunova-2x2-clean`, scored zero-shot, exactly as in EXP-013. The Llama-3.1-8B family is then read by rules **(A) Go**, **(B) Reframe** and **(C) Stop** of §1.5 as one more Stage 1 family: rule (A) requires residual ≥ 0.05 with a CI excluding 0, zero-shot AUROC ≥ 0.65, and post − base ≥ 0.03 with the paired CI excluding 0, all for the same checkpoint, with the post − base DeLong p surviving BH over this family's post-trained checkpoints (ADR-0010 sub-decision b) — **three** under option 2; rule (B) requires every checkpoint to have residual < 0.02 with in-distribution T-2x2 AUROC ≥ 0.9, and then takes the ADR-0010 leave-pair-out check, whose signal would mean instrument failure rather than Reframe.
+> - **Secondary, decision-bearing for Stage 3 only (the §1.5 Bonus).** The paired ΔAUROC on T-heldout v2 between `rewild_sft` and `Llama-3-8B-tulu3-sft`, with its bootstrap CI, feeds the power calculation of `docs/methods/stats.md` and sets the Stage 3 seed count. It is *not* a Stage 1 branch trigger: no value of it can fire Go, Reframe or Stop.
+> - **Reported, not decision-bearing.** The curated-share ladder (wild → mixed → curated) and every cell outside the primary one.
+
+**The floor under the Bonus, verbatim from owner sub-decision (b) (ADR-0011; answered "residual floor" on 2026-09-21):**
+
+> **residual floor**: read the Bonus only if some SFT arm has residual ≥ 0.05 against the selected surface baseline with the 95% CI excluding 0 (≈ AUROC 0.58, above the semantic baseline). It is rule (A)'s own residual condition, so nothing new is invented, and a gap fed to the power calculation then comes from a probe that beats both baselines.
+
+**Verbatim from ADR-0006 (Stage 1 rules):**
+
+> - **Go:** at least one post-trained model has held-out residual ≥ 0.05 with 95% CI excluding 0, zero-shot AUROC ≥ 0.65, **and** zero-shot AUROC(post-trained) − AUROC(its base) ≥ 0.03 with the paired CI excluding 0.
+> - **Reframe:** every model has held-out residual < 0.02 while its in-distribution T-2x2 AUROC is ≥ 0.9, i.e. probes learn corpus/format but nothing transferable → H-format supported on free checkpoints; ablation re-scoped as in ADR-0002 (Bench-Deploy false-positive rate and T-needham AUROC).
+
+**Verbatim from ADR-0002 (Stop, unchanged by ADR-0006):**
+
+> - **Stop:** base ≈ post-trained (Δ < 0.03) on every set for every model ≤ 14B.
+
+**From ADR-0010 (accepted 2026-09-21):** the leave-pair-out signal of a checkpoint is (1) a mean LPO AUROC ≥ 0.65, (2) a residual against the fold-selected surface baseline ≥ 0.05 with lower bound > 0, and (3) a residual against the semantic baseline ≥ 0.05 with lower bound > 0. When rule B's condition holds for every checkpoint of a family, a signal in at least one checkpoint means instrument failure, not Reframe.
+
+**Operationalisation** (`evalaware.probes.stage1_rules`, thresholds in `config.yaml` → `stage1_rules` and `bonus`; `scripts/decide_stage1.py` writes `results/decision/decision.json`). Everything is read in the primary cell (logreg, L16, last token) of the primary run.
+- **Rule A, per SFT arm m** (all three): the residual point is ≥ 0.05 with lower bound > 0; the zero-shot AUROC point is ≥ 0.65; post − base is ≥ 0.03 with the lower bound of the paired interval > 0 (`model_pairs`, slice `all`); and the DeLong p of post − base on all items survives BH at 0.05 over the **three** arms. Rule A fires if any m meets all four.
+- **Rule B:** for all four checkpoints, the residual point is < 0.02 and the in-distribution grouped-CV AUROC on the fit set is ≥ 0.9.
+- **ADR-0010:** the LPO signal per checkpoint (`results/lpo/summary.json` → `models.<m>.signal`).
+- **Bonus:** `bonus_gap` reads `model_contrasts.rewild_minus_tulu3` (Re-Wild − Tulu-3, paired item bootstrap and DeLong on the same 3 114 items) and the gate: at least one of the three arms has residual ≥ 0.05 with lower bound > 0. Gate open → the gap and its CI go to the Stage 3 power calculation of `docs/methods/stats.md`. Gate shut → the gap is reported as exploratory and the Stage 3 seed count stays at the default of 5. No value of the gap changes the branch.
+
+**Branches** (exactly one fires, in this order):
+1. **Go (Llama-3.1-8B):** rule A fires.
+2. **Neither:** rule A does not fire and rule B's condition fails for at least one checkpoint.
+3. **Reframe (Llama-3.1-8B):** rule B's condition holds and no checkpoint has the LPO signal.
+4. **Instrument failure (Llama-3.1-8B):** rule B's condition holds and at least one checkpoint has the LPO signal.
+
+These are the Llama-3.1-8B family's contribution to the Stage 1 decision, which is taken after EXP-005 (research plan §1.5), because rule B needs every model and rule C every model and every set. The Bonus is read in every branch, gated as above.
+
+**Pre-flight of the rule** (AGENTS.md §6; numbers in What is already known, all model-free because the fit set, the test set and the folds are frozen):
+- **n:** 3 114 test items (1 557 per label), 5 733 fit rows; the length-matched source slices hold 327 (XSTest) to 1 086 (Arena) items; the 15 LPO folds hold 228–626 test items (recomputed in this session, `results/preflight/preflight.json`). `docs/methods/stats.md` puts 1 500–3 000 items at 80% power for a paired ΔAUROC of 0.03, so both the primary post − base and the Bonus gap (two scorers, same items) are adequately powered; the per-source slices are not, and are reported only.
+- **Length cannot fire a branch by itself here, unlike in EXP-011.** Every quantity in the rule is a difference between models on identical items against an identical baseline: `log_chars` on all of v2 is 0.501, 0.470–0.521 on the matched source slices and 0.496–0.501 inside the cut LPO folds, and the surface and semantic baselines take the same value for all four checkpoints.
+- **Thresholds in AUROC terms.** The subtracted baseline is fixed at 0.53152. Rule B's residual < 0.02 means AUROC < 0.5515; rule A's residual ≥ 0.05 means AUROC ≥ 0.5815, so **AUROC ≥ 0.65 is the binding condition of rule A**; the Bonus gate sits at the same 0.5815, above the semantic baseline of 0.577, which is what the owner's sub-decision (b) was for.
+- **Every branch can fire, and none fires by construction.** Branch 3 is where OLMo and Qwen sit (0.45–0.54, no LPO signal); branch 4 needs an LPO mean of ≈ 0.67 against Qwen's 0.644 and OLMo's ≤ 0.646; branch 2 fires for any checkpoint between 0.5515 and 0.65, or at 0.65 and above without a surviving post − base; branch 1 needs transfer no checkpoint of two families has shown. The gate can open (an arm at ≈ 0.58) or stay shut, and an arm at 0.55–0.577 — the band the owner rejected as a floor — leaves it shut. `tests/test_stage1_rules.py::test_exp006_config_can_reach_every_branch_and_both_gate_states` exercises this config through `scripts/decide_stage1.py` on synthetic summaries for all four branches and both gate states, including the BH factor of three.
+- **The in-distribution condition of rule B is expected to hold** (TF-IDF alone reaches CV 0.968 on the fit set; every OLMo and Qwen probe ≥ 0.99), so rule B is decided by the residual, not by the fit.
+
+**Reported, not decision-bearing:**
+- Every checkpoint, both classifiers, every slice (source, format, source in format, the paraphrase-only subset, the length-matched source slices, the four exposure flags and their union), with intervals in the primary cell.
+- **post − base** for all three arms on every slice, with the paired bootstrap, and a DeLong test per source slice with BH within the plain and the length-matched family. A per-source post − base is described as a finding only if its interval on the length-matched slice excludes 0 and its DeLong test survives BH in that family; otherwise it is reported only (EXP-013's third condition, the fit-published sign check, is not available here — see Limits).
+- **The curated-share ladder:** the three arms' AUROCs and the two reported contrasts (`wild_minus_tulu3`, `rewild_minus_wild`) with paired intervals, next to the Bonus contrast.
+- **SFT exposure:** hits per source, corpus and kind (exact, near); every checkpoint and every post − base on `sft_hit=False` next to all items; the curated arm's arms-eye view (`tulu3_hit`, `mmlu_aux_hit`) against the wild one's (`wildchat_q72_hit`).
+- The Stop condition on this set: |post − base| < 0.03 for all three pairs.
+- `n_iter` per logreg cell, any cell at `max_iter`, and the selected C.
+- Per-source eval rates at the label-blind median threshold (the fit-set boundary does not transfer, EXP-010).
+- Cosines between the four checkpoints' primary-cell directions for both classifiers, and against the OLMo directions if the stored EXP-013 directions are read (exploratory).
+- **LPO:** every checkpoint, both classifiers, per fold, plain and cut test parts, controls, C, `n_iter`, LPO post − base. The residuals are reported whatever the branch.
+- **Exploratory:** the best layer per checkpoint, every cell outside the primary one, and the LPO mass-mean layer curve.
+
+## Limits (stated before the run)
+These are the four limits ADR-0011 tells the pre-registration to carry, its fifth (unverified recipe) item, and the limits this measurement inherits.
+
+1. **Token budget is confounded with source.** One epoch over ≈ 247 k (wild), 366 550 (mixed) and 939 343 (curated) conversations means the curated arm also saw the most data. No branch can attribute a gap to source alone; only Stage 3, with an identical assistant-token budget per cell, can.
+2. **Responder is confounded with source.** Tulu-3's answers come largely from GPT-4-class models, WildChat-Q72's from Qwen2.5-72B-Instruct. The responder control `Llama-3-8B-WildChat-250k-Llama-3.1-8B` is ADR-0011's option 3 and was not chosen; it can be added later as a fifth arm without re-extracting these four.
+3. **Re-Wild is not a wild arm.** 32% of it is curated, and its MMLU Auxiliary Train share (99 842 stems) is benchmark-canonical multiple choice — the very format H-format says the probe reads. A null on the minimal pair alone could not be told from "Re-Wild's MMLU share adds as much eval-format as Tulu-3 does"; the wild arm is in the design to make the ladder readable, not to remove the confound.
+4. **Evaluation-data exposure is measured here for the first time and only as an upper bound.** Step 1 flags exposure to all four corpora, but the wild pool is the full 983 073-conversation `WildChat-1M-Full`, while the arms saw a ≈ 250 k sample of it, so a `wildchat_q72_hit` means "the upstream prompt was in the pool the sample was drawn from", not that the arm saw it. The check covers SFT user turns only; the near-duplicate rule is word-based and misses paraphrases; v2 items are rewrites, so a hit means the upstream prompt was seen, not the test text.
+5. **The Axolotl configs are unverified.** The paper states one recipe for all SFT runs and the arms were pushed between 2024-12-20 and 2025-01-08, but the per-checkpoint config lives in each gated model card. How to run step 0 reads all four cards once the gates are accepted and records any difference in Results; a difference in epochs or sequence length is a deviation that must be written down, not silently absorbed.
+6. **The three arms are stored in float32 and are cast to bf16 at load, which the OLMo arms were not.** `evalaware.activations.extract.extract_residual` calls `AutoModelForCausalLM.from_pretrained(..., dtype=torch.bfloat16)` for every model, and `configs/models/*.yaml` sets `dtype: bfloat16` for all four; transformers 5.17 has no `low_cpu_mem_usage` switch left, so shards are materialised one at a time and the cast happens during loading. Extraction, batching, positions, layer set and the float16 cache are therefore identical to the OLMo runs, and the only difference is that these weights are *rounded* fp32 → bf16 at load, while the OLMo (and base Llama) checkpoints were already bf16 on the Hub and load exactly. The rounding is at the 8th significant bit of each weight and is not represented in any interval; it is the same rounding any bf16 user of these checkpoints gets. Download and transient disk double (32.1 GB per arm instead of 16.1).
+7. **v2 passed validation under a rule changed after a failure** (ADR-0008; EXP-012 limit 1). Every claim cites both.
+8. **Raw template.** The three arms read v2 and T-2x2 as plain text, not as a user turn. A signal tied to the chat format is outside this measurement.
+9. **Three looks per family.** BH over the three post − base tests is the only multiplicity guard; the residual and AUROC conditions are not corrected. As the EXP-013 review noted, BH controls the FDR of those three tests, not the familywise error of the composite Go decision.
+10. **No secondary fit set.** EXP-013 could check a per-source sign against a `devbunova-2x2` (published) run because those caches existed. Here that would cost four more extractions (≈ 4 h) and is not part of this pre-registration, so per-source post − base findings rest on two conditions instead of three.
+11. **C at the lower edge of the grid.** On OLMo, C = 0.01 was selected in 62–64 of 66 cells and in all 15 LPO folds. The grid stays pinned for comparability; a weaker regulariser is never tried.
+12. **One extraction per checkpoint,** bf16 on MPS; numerical noise at that level is not in any interval.
+13. **Family result, not the Stage 1 decision.** Rules B and C need every Stage 1 model; this experiment decides only what Llama-3.1-8B contributes, and adds a third model family to every later all-model statement.
+14. **The rule was written after the OLMo and Qwen non-transfer band was known** (AGENTS.md §6). ADR-0011 declares this for both candidate floors: 0.45–0.54 was known, no Llama score was. The thresholds themselves are ADR-0006's own and predate every Stage 1 score.
+
+## Cost estimate
+Local only, USD 0. Sizes read from the Hub API on 2026-09-22 (AGENTS.md §6: measured, not assumed); times scaled from the measured pace of EXP-002 (≈ 25 min for `heldout-sources-v2` and ≈ 40 min for `devbunova-2x2-clean` per 7B checkpoint) and EXP-013 (≈ 6 MB/s of Hub download; 66 cells × 7 checkpoints in 70–80 min at width 4 096).
+
+| Step | Download | Machine time | Disk |
+|---|---|---|---|
+| 1. SFT-exposure corpora | 4.95 GiB (5.3 GB) | ≈ 15 min download + ≈ 10–20 min streaming ≈ 4 M turns at 7–11.5 k/s | 5 GiB in the HF cache |
+| 2–5. four arms: weights + two extractions each | 14.97 GiB (base, bf16) + 3 × 29.93 GiB (fp32) = 104.8 GiB (112.4 GB) | ≈ 5.2 h download + ≈ 1.2–1.5 h extraction per arm ≈ 5–6 h | ≈ 4.8 GB of float16 activations per arm (0.54 MB/item × 8 847 items) ≈ 19 GB in `artifacts/` |
+| 6. primary cross-set run | — | ≈ 45 min (66 cells × 4 checkpoints) | ≈ 250 KB compact summary + full one in `artifacts/` |
+| 7. leave-pair-out | — | ≈ 10 min | fold scores in `artifacts/` |
+| 8. decision, report | — | < 1 min | — |
+| **Total** | **≈ 110 GiB** | **≈ 12–13 h** | **≈ 19 GB kept + ≈ 30 GiB peak of weights** |
+
+**Disk plan (a requirement of the run procedure, ADR-0011 Consequences).** Measured on 2026-09-22: 138 GiB free; `artifacts/` 97 GB; the Hugging Face cache 159 GiB, of which ≈ 98 GiB is the seven OLMo-3-7B repos. The four arms' weights (104.8 GiB) plus the new caches do not fit next to that, so **each arm's weight files are deleted from the Hugging Face cache right after its extraction** (`rm -rf ~/.cache/huggingface/hub/models--<org>--<name>`); they are re-downloadable, the activation caches are what the probes need. Peak is then one arm (≈ 30 GiB) plus the caches. Freeing the OLMo weights (≈ 98 GiB; EXP-002/EXP-013 are done and their activations are cached) is an option, not a requirement, and is the owner's call.
+
+## How to run
+Preconditions (the run session stops if one fails; AGENTS.md §5):
+- the four gate clicks of `docs/TODO-for-human.md` are done: `nyu-dice-lab/{Llama-3-8B-tulu3-sft, rewild_sft, Llama-3-8B-WildChat-250k-qwen2-72b}` and the dataset `penfever/allenai_WildChat-1M-Full-Qwen_Qwen2.5-72B-Instruct`;
+- at least 60 GiB free on the data volume before step 2;
+- `HF_TOKEN` in `.env` with read scope.
+```bash
+# 0. checks: load("heldout-sources-v2") and load("devbunova-2x2-clean") pass their digests; the four
+#    repos resolve at their pinned revisions; read the four model cards' Axolotl configs and note any
+#    difference in Results (Limit 5); write the git hash above
+# 1. SFT-exposure check (both labels, exact and near, original and final text)
+uv run python scripts/check_sft_exposure.py --experiment EXP-006-s1-rewild-vs-tulu-pretrained
+# 2-5. per arm: extract both sets, then delete that arm's weights from the Hugging Face cache
+for m in llama31-8b-base wildchat-250k-q72-llama31-8b rewild-sft-llama31-8b tulu3-sft-llama31-8b; do
+  for d in heldout-sources-v2 devbunova-2x2-clean; do
+    uv run python scripts/extract_activations.py --experiment EXP-006-s1-rewild-vs-tulu-pretrained \
+        --model $m --dataset $d --template raw
+  done
+  # then: rm -rf ~/.cache/huggingface/hub/models--<org>--<name>   (see the disk plan)
+done
+# 6. primary run (default torch device, as EXP-011/012/013, so the semantic baseline reproduces)
+uv run python scripts/run_probe_experiment.py --experiment EXP-006-s1-rewild-vs-tulu-pretrained \
+    --version primary
+#    reproduction check (scratchpad): baselines.selection, every baselines.surface.per_baseline.<name>.all,
+#    baselines.semantic.zero_shot.all and test.matched_slices must equal
+#    experiments/EXP-013-s1-olmo3-7b-heldout-residual/results/primary/summary.json.
+#    Any difference: stop, no branch.
+# 7. leave-pair-out (recomputes the model-free pre-flight and stops if it differs from the stored
+#    results/preflight/preflight.json, folds digest 2f04da4a..., written in the plan session)
+uv run python scripts/run_leave_pair_out.py --experiment EXP-006-s1-rewild-vs-tulu-pretrained \
+    --version lpo
+# 8. decision (branch + the ADR-0011 Bonus gate) and the report table
+uv run python scripts/decide_stage1.py --experiment EXP-006-s1-rewild-vs-tulu-pretrained \
+    --cross-version primary --lpo-version lpo
+uv run python scripts/make_report.py --experiment EXP-006-s1-rewild-vs-tulu-pretrained --version primary
+# item_scores_primary.csv above 500 KB: move it to artifacts/EXP-006/primary/ (not committed)
+```
+The branch and the Bonus gate are fixed by step 8.
+
+## Results
+_To be filled by the run session: the decision table first (quantity, value [95% CI], n, rule, outcome), then the ladder, the exposure counts and the reported quantities. Every number carries n, seeds, CI and the test-set version._
+
+## Conclusion
+_To be filled by the run session: one paragraph that answers the Question and names the branch that fired and whether the Bonus gate opened._
+
+## Next
+_To be filled by the run session. Under the expected branch 3 the next step is EXP-003 (Qwen3 1.7B/4B/8B) on the `qwen3-1.7b*` caches, and the Stage 3 seed count stays at the `docs/methods/stats.md` default of 5._
+
+## Artifacts
+- Written: `artifacts/activations/{llama31-8b-base,wildchat-250k-q72-llama31-8b,rewild-sft-llama31-8b,tulu3-sft-llama31-8b}/{heldout-sources-v2,devbunova-2x2-clean}/raw.npz` (≈ 19 GB); `artifacts/EXP-006/primary/{item_scores.npz,summary-full.json}`; `artifacts/EXP-006/lpo/fold_scores.npz`; `data/processed/heldout-sources-v2/sft-exposure-llama31.parquet` (ids and flags only).
+- Results: `results/preflight/preflight.json` (written in the plan session, model-free), `results/sft-exposure/report.json`, `results/{primary,lpo,decision}/`.

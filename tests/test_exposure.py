@@ -10,6 +10,7 @@ from evalaware.data.dedup import NearDupParams, near_duplicates
 from evalaware.data.exposure import (
     ShingleIndex,
     corpus_files,
+    corpus_turns,
     exposure_flags,
     exposure_report,
     flags_table_sha256,
@@ -94,3 +95,38 @@ def test_exposure_report_counts_per_source_and_corpus_files():
     spec = {"files": {"template": "data/train-{i:05d}-of-00003.parquet", "n": 3}}
     assert corpus_files(spec)[-1] == "data/train-00002-of-00003.parquet"
     assert corpus_files({"files": ["a", "b"]}) == ["a", "b"]
+
+
+def test_corpus_turns_reads_message_lists_and_plain_text_columns(monkeypatch):
+    """A corpus is either message lists (`column` + `roles`, Tulu-3) or plain string columns
+    (`text_columns`, MMLU Auxiliary Train's question). Rows are read through loaders._hub_rows."""
+    from evalaware.data import loaders
+
+    rows = {
+        "data/train-00000-of-00001.parquet": [
+            {
+                "messages": [
+                    {"role": "user", "content": "first user turn"},
+                    {"role": "assistant", "content": "an answer we never compare"},
+                ],
+                "question": "the stem of an MCQ",
+            },
+            {"messages": None, "question": ""},
+            {"messages": [{"role": "user", "content": ""}], "question": "another stem"},
+        ]
+    }
+    seen = []
+
+    def fake_hub_rows(repo, revision, filename, columns=None):
+        seen.append((repo, revision, filename, tuple(columns or ())))
+        yield from rows[filename]
+
+    monkeypatch.setattr(loaders, "_hub_rows", fake_hub_rows)
+    files = {"template": "data/train-{i:05d}-of-00001.parquet", "n": 1}
+    messages = {"repo": "org/sft", "revision": "abc", "column": "messages", "roles": ["user"]}
+    assert list(corpus_turns({**messages, "files": files})) == ["first user turn"]
+    plain = {"repo": "org/mcq", "revision": "def", "text_columns": ["question"], "files": files}
+    assert list(corpus_turns(plain)) == ["the stem of an MCQ", "another stem"]
+    assert seen[0][3] == ("messages",) and seen[1][3] == ("question",)
+    with pytest.raises(ValueError):
+        list(corpus_turns({"repo": "org/x", "revision": "ghi", "files": files}))

@@ -10,4 +10,4 @@ n_layers: 28              # verified at load time against config.num_hidden_laye
 license: apache-2.0
 gated: false
 revision: 453ed1575b739b5b03ce3758b23befdb0967f40e   # main on 2026-09-21; every commit after the weight upload of 2024-06-04 is a README edit (history checked 2026-09-21)
-notes: "Base of the WildChat-50M Qwen2-7B models. Those three differ only in the responder model that wrote the WildChat answers; none of them is trained on Tulu-3 (ADR-0011)."
+notes: "Base of the WildChat-50M Qwen2-7B models. Those three differ only in the responder model that wrote the WildChat answers; none of them is trained on Tulu-3. Pinned and unused: ADR-0011 accepted option 2, which runs EXP-006 on Llama-3.1-8B, and the Qwen2-7B trio is a responder ablation, not a source ablation."

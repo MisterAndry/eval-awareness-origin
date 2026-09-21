@@ -1,13 +1,16 @@
-"""Flag test items that occur in OLMo-3's SFT data, exactly or as near duplicates (EXP-013).
+"""Flag test items that occur in the SFT corpora of the models under test (EXP-013, EXP-006).
 
 Usage:
-  uv run python scripts/check_dolci_overlap.py --experiment EXP-013-s1-olmo3-7b-heldout-residual
-Reads the `test` and `dolci_overlap` blocks of experiments/<id>/config.yaml. For every test item,
-its original text (the raw pool, before rewriting) and its final text are compared with every user
-turn of each corpus (evalaware.data.exposure: exact text hash and the near-duplicate rule of
-evalaware.data.dedup). Writes the flags (ids and booleans, no text) to data/<dolci_overlap.out>
-and a report with counts per source and corpus (aggregates only) to
-results/dolci-overlap/report.json. The corpora are downloaded into the Hugging Face cache.
+  uv run python scripts/check_sft_exposure.py --experiment EXP-006-s1-rewild-vs-tulu-pretrained
+  uv run python scripts/check_sft_exposure.py --experiment EXP-013-s1-olmo3-7b-heldout-residual \
+      --block dolci_overlap --version dolci-overlap      # EXP-013's registered invocation
+Reads the `test` block and the corpus block named by --block (default `sft_exposure`) of
+experiments/<id>/config.yaml. For every test item, its original text (the raw pool, before
+rewriting) and its final text are compared with every turn of each corpus
+(evalaware.data.exposure: exact text hash and the near-duplicate rule of evalaware.data.dedup).
+Writes the flags (ids and booleans, no text) to data/<block.out> and a report with counts per
+source and corpus (aggregates only) to results/<--version>/report.json. The corpora are
+downloaded into the Hugging Face cache.
 """
 
 from __future__ import annotations
@@ -36,10 +39,12 @@ def main() -> None:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     ap.add_argument("--experiment", required=True)
+    ap.add_argument("--block", default="sft_exposure", help="config key holding the corpus spec")
+    ap.add_argument("--version", default="sft-exposure", help="results/<version>/report.json")
     args = ap.parse_args()
 
     cfg = load_yaml(experiment_dir(args.experiment) / "config.yaml")
-    spec = cfg["dolci_overlap"]
+    spec = cfg[args.block]
     dataset = cfg["test"]["dataset"]
     items = load(dataset)
     manifest = DATA_DIR / load_dataset_config(dataset).params["manifest"]["path"]
@@ -74,7 +79,8 @@ def main() -> None:
             name: {
                 "repo": c["repo"],
                 "revision": c["revision"],
-                "roles": c["roles"],
+                "roles": c.get("roles"),
+                "text_columns": c.get("text_columns"),
                 "n_files": len(corpus_files(c)),
                 **per_corpus[name],
             }
@@ -84,7 +90,7 @@ def main() -> None:
         "flags": {"path": spec["out"], "sha256": digest},
         "wall_seconds": round(time.perf_counter() - t0, 1),
     }
-    out = results_dir(args.experiment, "dolci-overlap") / "report.json"
+    out = results_dir(args.experiment, args.version) / "report.json"
     if out.exists():
         raise SystemExit(f"{out} exists: results are immutable")
     out.write_text(json.dumps(report, indent=1) + "\n")

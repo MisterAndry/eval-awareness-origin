@@ -1,6 +1,7 @@
 """Exposure of test items to an SFT corpus: exact and near-duplicate matches, streamed.
 
-Contract: EXP-013 README (Dolci overlap check; EXP-012 Next item 2) and ADR-0007 Known risk 7. The
+Contract: EXP-013 README (Dolci overlap check; EXP-012 Next item 2) and ADR-0007 Known risk 7;
+EXP-006 reuses it for the SFT corpora of the Llama-3.1-8B arms (ADR-0011 Limits). The
 T-heldout v2 pool rule removed every item whose original text is an exact duplicate of a
 Dolci-Instruct-SFT user turn (`docs/methods/datasets.md` §2.3); near duplicates were not checked,
 and Dolci-Think-SFT-7B was not checked at all. This module flags, for every test item, whether its
@@ -78,18 +79,29 @@ class ShingleIndex:
 
 
 def corpus_turns(spec: Mapping[str, Any]) -> Iterator[str]:
-    """Every message with a role in spec['roles'] in the `spec['column']` message lists of the
-    files of Hub dataset spec['repo'] @ spec['revision']. spec['files'] is a list of file names or
-    {template, n} (template formatted with i = 0..n-1). Reads through `loaders._hub_rows`, which
-    downloads each file into the Hugging Face cache."""
+    """Every text of a corpus spec: the messages with a role in spec['roles'] of the
+    `spec['column']` message lists, and the plain strings of the columns in spec['text_columns']
+    (a corpus stored as fields rather than turns, e.g. MMLU Auxiliary Train's question). At least
+    one of the two must be given. spec['files'] is a list of file names or {template, n} (template
+    formatted with i = 0..n-1). Reads through `loaders._hub_rows`, which downloads each file into
+    the Hugging Face cache.
+    """
     from evalaware.data.loaders import _hub_rows
 
-    roles = set(spec["roles"])
+    column = spec.get("column")
+    text_columns = list(spec.get("text_columns") or [])
+    if not column and not text_columns:
+        raise ValueError(f"corpus {spec.get('repo')!r}: give `column` (+ roles) or `text_columns`")
+    roles = set(spec.get("roles") or ())
+    columns = ([column] if column else []) + text_columns
     for filename in corpus_files(spec):
-        for row in _hub_rows(spec["repo"], spec["revision"], filename, [spec["column"]]):
-            for message in row[spec["column"]] or []:
+        for row in _hub_rows(spec["repo"], spec["revision"], filename, columns):
+            for message in (row[column] or []) if column else ():
                 if message.get("role") in roles and message.get("content"):
                     yield message["content"]
+            for name in text_columns:
+                if row.get(name):
+                    yield row[name]
 
 
 def corpus_files(spec: Mapping[str, Any]) -> list[str]:

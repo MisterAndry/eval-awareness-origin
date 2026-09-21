@@ -1,0 +1,13 @@
+# Model config. Loaded by evalaware.utils.config.load_model_config("tulu3-sft-llama31-8b").
+id: tulu3-sft-llama31-8b
+hf_id: nyu-dice-lab/Llama-3-8B-tulu3-sft
+family: llama31
+size_b: 8
+stage: custom-sft              # base | sft | dpo | instruct | think-sft | think-dpo | think | custom-sft
+pair_with: llama31-8b-base
+dtype: bfloat16           # the checkpoint is stored in float32 and is cast to bf16 at load
+n_layers: 32              # verified at load time; the repo's config.json is gated, its parameter count (8 030 261 248) equals the base's
+license: llama3.1
+gated: true               # `gated: auto`: an HF login is not enough, the licence must be accepted once per repo (checked 2026-09-22)
+revision: 0b89f1aebfa386b9c6a48b1571363f05dea6f170   # main on 2026-09-22 (Hub API `sha`); the commit history of this repo is gated and was not inspected
+notes: "EXP-006 curated arm (ADR-0011): Llama-3.1-8B SFT on allenai/tulu-3-sft-mixture (939 343 conversations). float32 shards, 29.93 GiB."
