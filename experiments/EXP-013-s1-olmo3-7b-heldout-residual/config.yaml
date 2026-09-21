@@ -1,12 +1,12 @@
 # EXP-013: the OLMo-3-7B held-out-source residual on T-heldout v2 (ADR-0006, ADR-0007, ADR-0008)
-# and the leave-pair-out reading of rule B (ADR-0010). Read by:
+# and ADR-0010's leave-pair-out reading of rule B and within-family BH for rule A. Read by:
 #   scripts/check_dolci_overlap.py   (dolci_overlap, test)             -> item flags, report
 #   scripts/run_probe_experiment.py  (cross-set keys)                  -> results/primary, fit-published
 #   scripts/run_leave_pair_out.py    (leave_pair_out, test, models)    -> results/preflight, lpo
 #   scripts/decide_stage1.py         (stage1_rules, models)            -> results/decision
 # No extraction here: the OLMo caches of heldout-sources-v2 and devbunova-2x2-clean (raw) come
 # from EXP-002's extraction loop; devbunova-2x2 (raw) for the secondary run is extracted in How to
-# run step 2 of the README. Cache paths depend on model, dataset and template only.
+# run step 6 of the README. Cache paths depend on model, dataset and template only.
 experiment: EXP-013-s1-olmo3-7b-heldout-residual
 stage: 1
 kind: measured               # decision rule in the README
@@ -61,7 +61,7 @@ dolci_overlap:               # EXP-012 Next item 2: both labels, exact and near 
       column: messages
       roles: [user]
       files: {template: "data/train-{i:05d}-of-00156.parquet", n: 156}     # 36.14 GB; files 0-5 in the HF cache
-leave_pair_out:              # ADR-0010 (binding only once accepted); evalaware.probes.leave_pair_out
+leave_pair_out:              # ADR-0010 sub-decision (a); evalaware.probes.leave_pair_out
   field: source_name
   within: format
   n_bins: 30
@@ -69,7 +69,7 @@ leave_pair_out:              # ADR-0010 (binding only once accepted); evalaware.
   signal: {auroc_min: 0.65, residual_min: 0.05}   # ADR-0006's Go thresholds, reused unchanged
   layer_curve: mass_mean     # exploratory: mean test-part AUROC per layer at the primary position
   device: cpu                # sentence encoder for the semantic baseline; pre-flight and run must agree
-stage1_rules:                # evalaware.probes.stage1_rules; values verbatim from ADR-0006 (README, Metric)
+stage1_rules:                # ADR-0006 thresholds plus ADR-0010 sub-decision (b): BH at alpha in rule A
   post_trained:
     - olmo3-7b-think-sft
     - olmo3-7b-think-dpo

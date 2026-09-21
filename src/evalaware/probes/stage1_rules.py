@@ -69,7 +69,7 @@ def rule_a(
             "residual": r["residual"]["point"] >= residual_min and r["residual"]["low"] > 0,
             "auroc": r["auroc"]["point"] >= auroc_min,
             "delta": r["delta"]["point"] >= delta_min and r["delta"]["low"] > 0,
-            "delta_bh": p_bh < alpha,
+            "delta_bh": bool(p_bh < alpha),
         }
         r["meets"] = bool(all(r["checks"].values()))
     return {"per_model": rows, "fires": any(r["meets"] for r in rows.values())}

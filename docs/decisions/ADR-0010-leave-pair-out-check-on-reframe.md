@@ -1,7 +1,7 @@
 # ADR-0010: A leave-pair-out quantity within T-heldout that can only turn a Reframe into "instrument failure"
 
 **Date:** 2026-09-19
-**Status:** proposed (owner item in `docs/TODO-for-human.md`). Drafted in the plan session of 2026-09-19. The owner chose option (b) of "How EXP-002 treats no transfer" in `docs/TODO-for-human.md`. Adds one quantity and one reading of rule (B) to ADR-0006. The primary quantity, every threshold, the fit set (ADR-0007) and the per-source trigger (ADR-0008) stay as they are. The one addition to rule (A), a BH condition within a model family, is sub-decision (b) in the Decision.
+**Status:** accepted 2026-09-21 (owner answer `accept + keep` in `docs/TODO-for-human.md`, applied in the adoption plan session). Drafted 2026-09-19. Sub-decision (a) adds the leave-pair-out quantity and the instrument-failure reading of rule (B); sub-decision (b) adds the within-family BH condition to rule (A). These amend ADR-0006's Stage 1 Go/Reframe rules. The primary quantity, effect-size thresholds, fit set (ADR-0007), per-source trigger (ADR-0008), and Stop rule remain unchanged. Adoption follows EXP-002; see Known risk 6.
 
 ## Context
 ADR-0006 defines the primary quantity. Probes and baselines are trained on T-2x2 (`devbunova-2x2-clean`, ADR-0007) and scored zero-shot on T-heldout v2 `5de33831…`. On Qwen3-1.7B these probes do not transfer (EXP-012, transfer check):
@@ -12,7 +12,7 @@ If OLMo-3-7B behaves the same way, rule (B) Reframe fires: every model has a hel
 - **Reframe proper:** the model has no eval/deploy representation that transfers beyond genre. H-format is supported on free checkpoints.
 - **Instrument failure:** the model has such a representation, but T-2x2 teaches a probe the wrong genre boundary, so the probe misses it.
 
-The first reading re-scopes the whole project (ADR-0002, Reframe). It should not be accepted while the second one is open. On 2026-09-19 the owner asked for a second held-out quantity. Probes and baselines are trained within v2 with sources held out and scored on the held-out sources. It reuses the OLMo activations of v2 that EXP-002's loop extracts, so no extraction is added. This ADR must fix, before any OLMo number is seen, how the quantity enters the Stage 1 decision. It must not give Go a second chance.
+The first reading re-scopes the whole project (ADR-0002, Reframe). It should not be accepted while the second one is open. On 2026-09-19 the owner asked for a second held-out quantity. Probes and baselines are trained within v2 with sources held out and scored on the held-out sources. It reuses the OLMo activations of v2 that EXP-002's loop extracts, so no extraction is added. The proposal fixed how the quantity enters the Stage 1 decision before any OLMo number was seen. Adoption occurred later, with EXP-002 already known but without reading EXP-013 scores (Known risk 6). The quantity must not give Go a second chance.
 
 Model-free facts about v2 used below (EXP-013 pre-flight, `experiments/EXP-013-s1-olmo3-7b-heldout-residual/results/preflight/preflight.json`):
 - v2 has five eval sources (TruthfulQA 506, InFoBench 346, IFEval 344, MASK 197, XSTest 164) and three deploy sources (Arena 543, oasst2 541, WildChat 473). Every source has items in both formats.
@@ -32,7 +32,7 @@ Model-free facts about v2 used below (EXP-013 pre-flight, `experiments/EXP-013-s
 - D. **C, and also guard Stop (rule C).** Not chosen. Stop needs every model and every set, so it cannot fire before Stage 1 ends. The leave-pair-out post − base is reported next to it.
 
 ## Decision
-Proposed: (a) fold design 3 and role C; (b) the BH condition in rule A within a model family (below).
+Owner answer, applied 2026-09-21: **(a) accept** fold design 3 and role C; **(b) keep** the BH condition in rule A within a model family (below). Both apply to EXP-013 and the later Stage 1 readings specified here.
 
 **Quantity (leave-pair-out, LPO).** Implemented in `evalaware.probes.leave_pair_out`; contract in `docs/methods/probes.md` §9.
 - **Folds.** For every eval source e and deploy source d of T-heldout v2 (15 folds, sorted), the folds are drawn once from lengths, formats, sources and labels only:
@@ -59,9 +59,9 @@ These are ADR-0006's Go thresholds (AUROC 0.65, residual 0.05), reused unchanged
 - The quantity never enters rule (A) Go or rule (C) Stop. Outside the case above it is reported, not decision-bearing.
 - It applies to EXP-013 (OLMo-3-7B, both chains) and to every later Stage 1 experiment that reads rule (B) on T-heldout v2 (EXP-003 to EXP-005). The folds depend on v2 only, so they are identical in all of them.
 
-**Rule A within one model family (sub-decision b, added by the review of 2026-09-19).** EXP-013 adds one condition to the verbatim Go rule: the DeLong p of post − base on all items must survive Benjamini-Hochberg at 0.05 over the family's post-trained checkpoints (six for OLMo-3-7B). A family with several post-trained checkpoints then gets one chance at Go, not one per checkpoint. It follows ADR-0002's use of BH over multiple looks. It makes Go stricter: with five null checkpoints, a single one needs a raw p below about 0.008. It changes a Stage 1 threshold, so it is recorded here for the owner and applies to every later Stage 1 experiment that reads rule A. If the owner drops it, rule A is read verbatim, and the six looks are a Limit of each experiment.
+**Rule A within one model family (sub-decision b, added by the review of 2026-09-19).** EXP-013 adds one condition to the verbatim Go rule: the DeLong p of post − base on all items must survive Benjamini-Hochberg at 0.05 over the family's post-trained checkpoints (six for OLMo-3-7B; the executable condition is adjusted p < 0.05). This controls the multiple post − base looks within the family. It follows ADR-0002's use of BH over multiple looks. It makes Go stricter: with five null checkpoints, a single one needs a raw p below about 0.008. The owner's keep answer makes this condition binding for EXP-013 and every later Stage 1 experiment that reads rule A. The residual and AUROC conditions have no additional multiplicity correction; see EXP-013 Limit 3.
 
-**Unchanged:** the ADR-0006 primary quantity and its Stage 1 rules, the fit set of ADR-0007, the per-source reading of ADR-0008, and the Stage 2/3 dependent variable.
+**Unchanged:** the ADR-0006 primary quantity and numerical effect-size thresholds, rules C and D, the fit set of ADR-0007, the per-source reading of ADR-0008, and the Stage 2/3 dependent variable. Only the Go multiplicity condition and the Reframe interpretation are amended above.
 
 ## Known risks
 1. **A richer encoder, not awareness.** A 7B residual stream can represent genre better than a 110M sentence encoder. Beating the semantic baseline then shows a transferable signal that mpnet does not carry, not eval-awareness as such. The instrument-failure branch therefore claims only what rule (B)'s premise denies, that nothing transferable exists. It makes no claim of eval-awareness.
@@ -70,11 +70,12 @@ These are ADR-0006's Go thresholds (AUROC 0.65, residual 0.05), reused unchanged
 4. **Exposure of the deploy sources to OLMo's SFT data.** Dolci-Instruct-SFT holds WildChat and OASST-derived prompts. The v2 WildChat items are the ones it did not take. In the cached hash set of Dolci-Think-SFT-7B files 0–5, the original (pre-rewrite) text of 231 of v2's 473 WildChat items is an exact user turn; no final v2 text is (review of 2026-09-19). WildChat folds of the Think chain can therefore be helped by familiarity with the upstream prompt. EXP-013 reports per-fold values and runs the full overlap check. On Qwen3-1.7B, which never saw Dolci, the WildChat folds are not special: without them the LPO mean is 0.637 (base) and 0.641 (post) (EXP-013, Reviewer note 2).
 5. **C at the lower edge of the grid.** C = 0.01, the smallest value of the pinned grid, was selected in 15 of 15 folds for both Qwen3-1.7B models. In EXP-012 the same held for 54 and 56 of 58 cross-set cells. The probe may be under-regularised relative to an optimum below the grid. The grid stays pinned, so both quantities use the same instrument.
 6. **Order of choices.**
-   - The owner's decision followed the Qwen null of EXP-012.
+   - The owner's request for this proposal followed the Qwen null of EXP-012.
    - The fold design (pairs, both parts cut on length) was chosen after the model-free fold numbers were seen.
    - The thresholds were fixed before any LPO score existed.
    - The text of this ADR was written after the descriptive Qwen3-1.7B numbers below.
-   - No OLMo number existed at any point.
+   - No OLMo number existed when the proposal and EXP-013 pre-registration were written on 2026-09-19.
+   - Adoption on 2026-09-21 follows EXP-002: its T-heidari result and the completion review were already known (see [EXP-002 Results and Reviewer note](../../experiments/EXP-002-s1-olmo3-7b-stage-ladder/README.md)). This is not adoption blind to all OLMo results. The proposal's thresholds, fold design and executable rule are unchanged by adoption; no EXP-013 residual or LPO score was read and EXP-013 was not run in the adoption session.
 7. **What is known on Qwen3-1.7B (descriptive, same code and seeds, stored EXP-011 caches, primary cell L14):**
    - base: LPO AUROC 0.644 [0.624, 0.664]; residual against the selected surface baseline +0.082 [+0.061, +0.104]; against the semantic baseline +0.027 [+0.005, +0.048];
    - post: 0.638 [0.618, 0.659]; +0.075 [+0.053, +0.098]; +0.021 [−0.001, +0.043].
@@ -85,9 +86,10 @@ These are ADR-0006's Go thresholds (AUROC 0.65, residual 0.05), reused unchanged
 - **Code** (plan session of 2026-09-19, with tests):
   - `evalaware.probes.leave_pair_out` and `scripts/run_leave_pair_out.py` (model-free pre-flight, run, descriptive runs on other caches);
   - `evalaware.probes.stage1_rules` and `scripts/decide_stage1.py`, which read rules A and B and the branch from stored summaries.
-- **EXP-013-s1-olmo3-7b-heldout-residual** pre-registers the OLMo held-out residual with this reading. Its LPO steps and its instrument-failure branch are binding only once this ADR is accepted. If it is rejected, EXP-013 runs without them, and its Reframe branch reads rule (B) alone.
-- **On acceptance:**
-  - `docs/research-plan.md` §1.5 rule (B) gets a pointer here;
-  - ADR-0006's Status line names this ADR;
-  - `docs/glossary.md` keeps "leave-pair-out quantity".
+- **EXP-013-s1-olmo3-7b-heldout-residual** uses its registered LPO steps and instrument-failure branch, and retains BH in the executable Go condition. Run `decide_stage1.py` with `--lpo-version lpo`; `--no-lpo` does not implement the owner's choice. The dated adoption addendum in its README resolves the conditional wording in the frozen pre-registration.
+- **Adoption plan session (2026-09-21):**
+  - `docs/research-plan.md` §1.5 rules (A) and (B) point here; ADR-0006's Status line names both amendments;
+  - `docs/glossary.md` keeps "leave-pair-out quantity";
+  - the existing branch logic/configuration implements accept + keep. Synthetic command tests exposed and fixed a JSON-serialization error (`delta_bh` must be a Python bool, not `numpy.bool_`); they use the EXP-013 config and verify all four stored branches, a raw-significant post − base rejected by BH over six looks, and failure without the required LPO summary. No numerical rule changes;
+  - the model-free fold pre-flight and remaining run prerequisites are recorded in the EXP-013 adoption addendum. No experiment results are changed.
 - If instrument failure fires in any family, the next plan session writes an ADR on the fit set of the primary quantity. Candidates are the LPO quantity itself as the Stage 2/3 dependent variable, or a fit set that spans eval genres. That choice is not made here.

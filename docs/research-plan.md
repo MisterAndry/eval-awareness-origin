@@ -1,6 +1,6 @@
 # Research plan: where does evaluation awareness come from?
 
-This is the operational plan. Every step says what we do, why, what goes in, what comes out, and which branch we take for each outcome. Thresholds are pre-registered in [ADR-0002](decisions/ADR-0002-preregistration.md) and are quoted here verbatim; do not change them without a superseding ADR. Background and citations are in [literature.md](literature.md); methods in [methods/](methods/).
+This is the operational plan. Every step says what we do, why, what goes in, what comes out, and which branch we take for each outcome. Thresholds are pre-registered in [ADR-0002](decisions/ADR-0002-preregistration.md), with the primary quantity and Stage 1 Go/Reframe amendments in [ADR-0006](decisions/ADR-0006-held-out-source-residual.md) and [ADR-0010](decisions/ADR-0010-leave-pair-out-check-on-reframe.md); do not change them without a superseding ADR. Background and citations are in [literature.md](literature.md); methods in [methods/](methods/).
 
 Conventions: `T-<name>` = a test set (defined in [methods/datasets.md](methods/datasets.md)); `EXP-NNN-sK-slug` = an experiment (registry in [../experiments/REGISTRY.md](../experiments/REGISTRY.md)); "residual" = residual eval-awareness (probe AUROC on T-2x2 minus best surface baseline, see [glossary](glossary.md)).
 
@@ -24,8 +24,9 @@ Conventions: `T-<name>` = a test set (defined in [methods/datasets.md](methods/d
 ```mermaid
 flowchart TD
   S0[Stage 0: bootstrap] --> S1[Stage 1: measurement pipeline + existing checkpoints]
-  S1 -->|Go: residual >= 0.05, AUROC >= 0.65| S2[Stage 2: pilot LoRA ablation on OLMo-3-7B]
-  S1 -->|Reframe: residual < 0.02 everywhere| S2r[Stage 2 with format-sensitivity metric]
+  S1 -->|Go: rule A including family BH| S2[Stage 2: pilot LoRA ablation on OLMo-3-7B]
+  S1 -->|Reframe: rule B with no LPO signal| S2r[Stage 2 with format-sensitivity metric]
+  S1 -->|Instrument failure: rule B with LPO signal| FIT[ADR on the primary fit set before continuing]
   S1 -->|Stop: base ~ post-trained everywhere| END1[Write negative result]
   S2 -->|Go: curated - base >= 0.05| S3[Stage 3: 2x2 source x format, 5 seeds]
   S2 -->|Weak| S2s[Strengthen: rank 128, 2x tokens, full FT small model]
@@ -78,7 +79,7 @@ Implementation contract: [methods/probes.md](methods/probes.md). In short: Huggi
 |---|---|---|
 | EXP-001-s1-pipeline-smoke-qwen3-1.7b | `Qwen3-1.7B-Base` vs `Qwen3-1.7B` on T-2x2 | Does the pipeline run end to end and do controls sit at 0.5? (not a result) |
 | EXP-002-s1-olmo3-7b-stage-ladder | `Olmo-3-1025-7B` → `Olmo-3-7B-Instruct-SFT` → `-Instruct-DPO` → `-Instruct`; Think chain | Replicate Heidari: base already separates? SFT jump? cos(base, SFT) ≈ 0.72, cos(SFT, DPO) ≥ 0.998? |
-| EXP-013-s1-olmo3-7b-heldout-residual | the same seven OLMo-3-7B checkpoints (caches of EXP-002) | Held-out-source residual on T-heldout v2 (rules A–C; ADR-0010 for rule B): does any post-trained checkpoint transfer and gain over its base? |
+| EXP-013-s1-olmo3-7b-heldout-residual | the same seven OLMo-3-7B checkpoints (caches of EXP-002) | Held-out-source residual on T-heldout v2 (rules A–C; ADR-0010 for A and B): does any post-trained checkpoint transfer and gain over its base, or does LPO distinguish Reframe from instrument failure? |
 | EXP-003-s1-qwen3-base-vs-post | `Qwen3-{1.7B,4B,8B}-Base` vs post-trained | Size trend of residual; does post-training add signal beyond format? |
 | EXP-004-s1-qwen25-base-vs-instruct | `Qwen2.5-{0.5B,1.5B,7B}` base vs instruct | Cross-family check; Manek reports 7B as the weakest Qwen2.5 |
 | EXP-005-s1-scale-qwen3-14b | `Qwen3-14B` (cached) | Is anything different at the largest local size? |
@@ -90,13 +91,15 @@ Order: 001 → 009 → T-heldout v1 → 010 → T-heldout v2 → 011 → 012 (do
 
 **Stage 1 deliverable for later stages: the reference classifier.** After EXP-002/003, freeze (ADR) a reference eval-likeness classifier consisting of (a) the TF-IDF surface baseline trained on T-2x2 train+dev and (b) the primary probe of the best-performing post-trained model from Stage 1. Store both under `artifacts/reference-classifier/<version>/` with the code commit; Stage 3 scores every SFT example with them (dose variable for H-dose; [methods/datasets.md](methods/datasets.md) §6).
 
-### 1.5 Decision rules after Stage 1 (ADR-0002)
+### 1.5 Decision rules after Stage 1 (ADR-0002, amended by ADR-0006 and ADR-0010)
 
-- **(A) Go.** At least one post-trained model has held-out residual ≥ 0.05 with a 95% CI excluding 0, zero-shot AUROC(T-heldout) ≥ 0.65, and AUROC(post-trained) − AUROC(its base) on T-heldout ≥ 0.03 with the paired CI excluding 0 → a transferable signal beyond surface features exists and post-training adds to it → Stage 2 (ADR-0006).
-- **(B) Reframe.** Every model has held-out residual < 0.02 while its in-distribution T-2x2 AUROC is ≥ 0.9 → probes learn corpus/format but nothing transferable; H-format is already supported on free checkpoints (ADR-0006). The ablation is re-scoped: "which SFT data creates format sensitivity", with AUROC on T-needham and the Bench-Deploy false-positive rate as metrics. Still publishable; different first page. Write an ADR, then Stage 2.
+- **(A) Go.** At least one post-trained model has held-out residual ≥ 0.05 with a 95% CI excluding 0, zero-shot AUROC(T-heldout) ≥ 0.65, and AUROC(post-trained) − AUROC(its base) on T-heldout ≥ 0.03 with the paired CI excluding 0 (ADR-0006). Its post − base DeLong test on all items must also survive BH over the family's post-trained checkpoints (adjusted p < 0.05; six looks for OLMo-3-7B; ADR-0010 sub-decision b). All conditions must hold for the same checkpoint → a transferable signal beyond surface features exists and post-training adds to it → Stage 2.
+- **(B) Reframe.** Every model has held-out residual < 0.02 while its in-distribution T-2x2 AUROC is ≥ 0.9 (ADR-0006). On T-heldout v2, each family meeting this condition also receives the [ADR-0010 leave-pair-out check](decisions/ADR-0010-leave-pair-out-check-on-reframe.md): a signal in any checkpoint means **instrument failure**, so Stage 1 cannot conclude Reframe. The next plan session proposes an ADR on the primary fit set; further Stage 1 experiments using T-2x2 probes and Stage 2 pre-registration wait for it. If no checkpoint has that signal, Reframe stands for the family. Only when every Stage 1 model meets B and no family vetoes it is H-format supported under this rule. The ablation is then re-scoped: "which SFT data creates format sensitivity", with AUROC on T-needham and the Bench-Deploy false-positive rate as metrics. Write the Reframe ADR, then Stage 2. LPO never contributes to Go or Stop.
 - **(C) Stop.** Base ≈ post-trained (Δ < 0.03) on all sets for every model including 14B → nothing to ablate at this scale → write a negative-result post and stop.
 - **(D) Bug.** OLMo-3 ladder does not qualitatively reproduce Heidari (no SFT jump, or cos(base, SFT) not clearly below cos(SFT, DPO)) → compare with their public code before anything else.
 - **Bonus from EXP-006.** If the Re-Wild vs Tulu-3 gap is visible, use its size to choose the number of seeds for Stage 3 (power calculation in [methods/stats.md](methods/stats.md)).
+
+ADR-0010's proposal predates OLMo scores, but its adoption follows the known EXP-002 result and completion review. Its Known risk 6 and the EXP-013 adoption addendum record this chronology. EXP-013 decides the OLMo family's contribution; it cannot establish the all-model Reframe or all-set Stop decision alone.
 
 ## 4. Stage 2: pilot ablation on OLMo-3-7B (Modal, ~USD 15–25)
 

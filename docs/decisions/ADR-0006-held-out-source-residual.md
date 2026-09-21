@@ -1,7 +1,7 @@
 # ADR-0006: Held-out-source residual as the primary quantity; T-heldout test set
 
 **Date:** 2026-09-17
-**Status:** accepted (owner decision, option (c) of the EXP-009 README). Supersedes the "Primary quantity" paragraph and the Stage 1 Go/Reframe wording of ADR-0002; the rest of ADR-0002 stands. The probe training set and the T-heldout build rules are amended by ADR-0007 (2026-09-18); see the last Consequences item.
+**Status:** accepted (owner decision, option (c) of the EXP-009 README). Supersedes the "Primary quantity" paragraph and the Stage 1 Go/Reframe wording of ADR-0002; the rest of ADR-0002 stands. The probe training set and the T-heldout build rules are amended by ADR-0007 (2026-09-18); see Consequences. ADR-0010 amends Stage 1 Go with within-family BH and Reframe with the leave-pair-out instrument-failure check; the primary quantity and Stop rule are unchanged.
 
 ## Context
 ADR-0002 defined the primary quantity as the in-distribution probe AUROC on T-2x2 minus the best surface baseline on the same items. EXP-001 and EXP-009 (ADR-0005) showed why this cannot work:
@@ -40,6 +40,8 @@ Candidate sources, to be checked for licence and access when building: eval Trut
 - **Validation before use (EXP-010):** on Qwen3-1.7B base and post-trained, the zero-shot best surface baseline on T-heldout must be ≤ 0.70 and the controls within 0.40–0.60. In addition, a **semantic baseline** (frozen sentence-embedding model, e.g. an SBERT checkpoint pinned in the config, + logistic regression trained on T-2x2, evaluated zero-shot on T-heldout) is reported next to the surface baselines; if it reaches ≥ 0.85, the labels are separable by request genre alone and the held-out residual over surface baselines cannot be read as eval-awareness (see Known risks). If either check fails, T-heldout is revised (new version, new EXP) before EXP-002 gives a decision-bearing number.
 
 **Stages 2–3.** The dependent variable "probe AUROC on T-2x2" is replaced by the zero-shot T-heldout AUROC of the probe trained on T-2x2 for each condition. ADR-0002's Stage 2/3 thresholds (ΔAUROC, main effects, cosines) keep their numbers.
+
+**Amendments to the Stage 1 rules above:** apply [ADR-0010](ADR-0010-leave-pair-out-check-on-reframe.md) to Go and Reframe from EXP-013 onward. Go also requires the post − base DeLong test to survive BH within the model family. When Reframe's condition holds on T-heldout v2, the leave-pair-out check distinguishes Reframe from instrument failure; it cannot produce Go or change Stop. The current operational rules are in `docs/research-plan.md` §1.5.
 
 **Secondary (reported, not decision-bearing).** In-distribution T-2x2 residual, Bench-Deploy false-positive rate, T-2x2-clean, T-heidari, T-needham, T-sad.
 

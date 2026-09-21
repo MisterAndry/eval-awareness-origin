@@ -3,9 +3,15 @@ EXP-013 branches). Synthetic summaries with the structure the scripts write."""
 
 from __future__ import annotations
 
+import json
+import runpy
+import sys
+
 import pytest
 
 from evalaware.probes.stage1_rules import branch, rule_a, rule_b, transfer_report
+from evalaware.utils import paths
+from evalaware.utils.config import load_yaml
 
 BASELINE = 0.532  # the model-independent subtracted baseline on T-heldout v2 (EXP-012)
 
@@ -96,3 +102,77 @@ def test_transfer_report_flags_no_transfer_and_the_stop_condition_on_this_set():
     s2 = _summary({"base": 0.66, "sft": 0.70}, {"sft": (0.04, 0.01, 0.01)})
     rep2 = transfer_report(s2, ["base", "sft"], ["sft"])
     assert not rep2["no_transfer"] and not rep2["stop_condition_on_this_set"]
+
+
+@pytest.mark.parametrize(
+    ("base_auroc", "post_auroc", "p_value", "lpo_signal", "expected_branch"),
+    [
+        (0.60, 0.70, 0.001, False, 1),
+        (0.60, 0.70, 0.001, True, 1),
+        (0.60, 0.70, 0.04, True, 2),  # raw p passes; BH across six prevents Go
+        (0.60, 0.60, 0.9, True, 2),  # LPO cannot rescue a failed Go
+        (0.50, 0.50, 0.9, False, 3),
+        (0.50, 0.50, 0.9, True, 4),  # even a base-only signal vetoes Reframe
+    ],
+)
+def test_decision_command_applies_accept_keep_to_the_stored_branch(
+    tmp_path, monkeypatch, base_auroc, post_auroc, p_value, lpo_signal, expected_branch
+):
+    """Exercise the registered command/config on synthetic summaries, never experiment scores."""
+    exp_id = "EXP-013-s1-olmo3-7b-heldout-residual"
+    config_path = paths.REPO_ROOT / "experiments" / exp_id / "config.yaml"
+    cfg = load_yaml(config_path)
+    models, post = cfg["models"], cfg["stage1_rules"]["post_trained"]
+    assert len(models) == 7 and len(post) == 6
+    base = next(m for m in models if m not in post)
+    aurocs = dict.fromkeys(models, base_auroc)
+    aurocs[post[0]] = post_auroc
+    delta = post_auroc - base_auroc
+    deltas = dict.fromkeys(post, (0.0, -0.02, 0.9))
+    deltas[post[0]] = (delta, delta - 0.02, p_value)
+    summaries = {
+        "primary": _summary(aurocs, deltas),
+        "lpo": {"models": {m: {"signal": {"signal": m == base and lpo_signal}} for m in models}},
+    }
+    exp = tmp_path / exp_id
+    for version, summary in summaries.items():
+        out = exp / "results" / version
+        out.mkdir(parents=True)
+        (out / "summary.json").write_text(json.dumps(summary))
+    (exp / "config.yaml").write_text(config_path.read_text())
+    monkeypatch.setattr(paths, "EXPERIMENTS_DIR", tmp_path)
+    command = paths.REPO_ROOT / "scripts" / "decide_stage1.py"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            str(command),
+            "--experiment",
+            exp_id,
+            "--cross-version",
+            "primary",
+            "--lpo-version",
+            "lpo",
+        ],
+    )
+    runpy.run_path(str(command), run_name="__main__")
+    decision_path = exp / "results" / "decision" / "decision.json"
+    decision = json.loads(decision_path.read_text())
+    assert decision["branch"]["branch"] == expected_branch
+    assert decision["branch"]["lpo_applied"]
+    assert decision["branch"]["lpo_signal_models"] == ([base] if lpo_signal else [])
+    assert decision["inputs"] == {"cross_version": "primary", "lpo_version": "lpo"}
+    assert decision["rule_a"]["fires"] == (expected_branch == 1)
+    if post_auroc > base_auroc:
+        row = decision["rule_a"]["per_model"][post[0]]
+        assert all(row["checks"][key] for key in ("auroc", "residual", "delta"))
+        assert row["delong_p_bh"] == pytest.approx(6 * p_value)
+        assert row["checks"]["delta_bh"] == (expected_branch == 1)
+        assert row["meets"] == (expected_branch == 1)
+
+    # The registered LPO path must not silently fall back to rule B without its guard.
+    decision_path.unlink()
+    (exp / "results" / "lpo" / "summary.json").unlink()
+    with pytest.raises(FileNotFoundError):
+        runpy.run_path(str(command), run_name="__main__")
+    assert not decision_path.exists()
