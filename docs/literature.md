@@ -43,6 +43,7 @@ Eval-awareness is measured either with black-box questions ("was this an evaluat
 | 31 | Marks & Tegmark (2023) arXiv:2310.06824; Arditi et al. (2024) arXiv:2406.11717; Zou et al. (2023) arXiv:2310.01405 | Probe methodology: mass-mean vs LR; single-direction refusal; RepE | verified |
 | 32 | Feuer & Hegde (2025). *WildChat-50M.* arXiv:2501.18511; models `nyu-dice-lab/*` | WildChat prompts answered by 50+ open models; ready-made WildChat-SFT models, and the Re-Wild vs Tulu-3 comparison, all on base Llama-3.1-8B with one Axolotl recipe (§3.1, Table 1) | verified |
 | 33 | Ai2 (2025). OLMo 3 and Dolci post-training data. arXiv:2512.13961; HF collections `allenai/olmo-3`, `allenai/olmo-3-post-training` | Base/SFT/DPO/Instruct/Think checkpoints; public SFT/DPO data with source labels | verified |
+| 34 | `allenai/tulu-3-sft-mixture` @ `b14afda6…` (the SFT data of EXP-006's curated arm), [dataset](https://huggingface.co/datasets/allenai/tulu-3-sft-mixture) | 939 343 conversations from 19 labelled sources; two are real user traffic — `ai2-adapt-dev/tulu_v3.9_wildchat_100k` (100 000, WildChat-1M schema and provenance) and `ai2-adapt-dev/oasst1_converted` (7 131) — so the mixture is ≈ 88.6% curated, not 100%, and it is not clean of T-heldout v2's WildChat deploy source | verified 2026-09-22 against the dataset's own `source` column (statistics endpoint) |
 
 ## 3. Measurement
 

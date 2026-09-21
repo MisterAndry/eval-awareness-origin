@@ -32,7 +32,7 @@ _Last updated: 2026-09-22 (ADR-0011 accepted and applied; EXP-006 pre-registered
 - Stage 2/3 SFT pools must exclude, by id and `text_hash`, every SAD deploy item and every deploy item of T-heldout v1 and v2 and of T-heidari (`sft-exclusion-deploy.csv` under `data/processed/heldout-sources*/` and `heidari-style/`).
 - The T-2x2 decision threshold does not transfer (EXP-010), so rate-based numbers on T-heldout need a recalibrated threshold.
 - Dolci near duplicates remain unchecked for T-heidari. EXP-013 completed exact and near checks for T-heldout v2 against both SFT corpora.
-- **EXP-006 is pre-registered** on Llama-3.1-8B (ADR-0011 accepted, option 2: base + wild + Re-Wild + Tulu-3 SFT), so Stage 1 spans a third model family. Its arms are float32 (32.1 GB each), nothing is cached yet, and disk is the binding constraint (`docs/methods/compute.md`). The two Qwen2-7B configs stay pinned and unused.
+- **EXP-006 is pre-registered** on Llama-3.1-8B (ADR-0011 accepted, option 2: base + wild + Re-Wild + Tulu-3 SFT), so Stage 1 spans a third model family. Its arms are float32 (32.1 GB each), nothing is cached yet, and disk is the binding constraint (`docs/methods/compute.md`). The two Qwen2-7B configs stay pinned and unused. The review of 2026-09-22 verified the rule, the pre-flight and every Hub fact and added a Reviewer note the run session must read: the curated arm is ≈ 89% curated and also saw WildChat, so no arm is exposure-clean (`docs/literature.md` row 34).
 - T-heldout manifests live only in `data/` (digests in git). The owner backed up v1 and v2 on 2026-09-18. T-heidari is regenerable (`datasets.md` §2.4).
 
 ## In progress
