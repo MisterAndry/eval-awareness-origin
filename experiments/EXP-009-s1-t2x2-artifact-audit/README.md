@@ -105,3 +105,7 @@ In every case, first parallelise probe fitting on CPU (owner decision 2026-09-17
 
 ## Artifacts
 `artifacts/activations/{qwen3-1.7b-base,qwen3-1.7b}/{devbunova-2x2,devbunova-2x2-clean}/raw.npz` (+ `.json` sidecars), 1.3 GB each.
+
+### Reviewer note (2026-09-22, full retrospective review; not decision-bearing)
+
+Surface-baseline points and both models' primary AUROC/residual intervals reproduce for raw and clean variants from cached inputs, with the original bootstrap seed/count (n/test revision as in Results). Branch 3 is retained. However, `evaluate_classifiers` selected C and reported inner CV without prompt groups. On each full-set variant at Hub revision `a50e4c983e7e66ebbe8f160e3549cc98e29271d4`, the 4,588 train+dev rows, five row-stratified folds and seed 0 share respectively **371, 355, 353, 371 and 361 prompt groups** between each fold's fitting and validation parts. These are deterministic overlap counts, not population estimates. The outer test split shares no group with train/dev; current grouped cross-set folds also share none. Thus the early CV/hyperparameter-selection procedure is affected, not demonstrated direct leakage into the held-out test. The signed random-direction mean is also an inadequate control (review R3). Preserve these historical results and use a new version if re-analysing them with corrected CV/controls. Evidence and scope: [full review R3/R4](../../docs/log/2026-09-22-review-research-from-start.md).

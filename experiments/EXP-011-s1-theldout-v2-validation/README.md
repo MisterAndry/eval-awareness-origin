@@ -251,6 +251,10 @@ Computed from `artifacts/EXP-011/primary/item_scores.npz` and the v2 texts, with
 3. **Reading.** The pre-registered trigger asks every source to be indistinguishable by surface from the whole other label; with a deliberate genre mix (`datasets.md` §2.2) that is only possible if every source shares one length distribution, which the plan never required. The whole-set guard (S_full 0.554) is the one that controls length. Whether the trigger's slice should be the re-matched one is a rule change that needs an ADR and a new EXP; these numbers were computed after seeing the failure and say only that such a version of the rule would pass on v2.
 4. **For EXP-002.** The Go rule needs zero-shot probe AUROC ≥ 0.65 on T-heldout. On v2 the Qwen3-1.7B probes reach 0.49 overall and stay below chance on the instruction-following sources even against matched partners, so the T-2x2 direction reads "quiz question", not "test". If OLMo-3-7B behaves the same way, every EXP-002 condition will show "no transfer" and the 2×2 will not discriminate. The EXP-002 pre-registration needs a branch for that outcome before any run.
 
+### Reviewer note (2026-09-22, full retrospective review; not decision-bearing)
+
+All model-cell AUROC points and primary logistic AUROC/residual intervals and post − base comparisons reproduce from unrounded scores for primary and fit-published, with the original n, pinned v2, seed and bootstrap count. The subsequent amendment and revalidation remain explicitly post-hoc (ADR-0008 / EXP-012), not independent confirmation. The shared signed-average random-direction control and manifest identity have the limitations in [full review R3/R5](../../docs/log/2026-09-22-review-research-from-start.md). The recorded failure and subsequent history are unchanged.
+
 ## Artifacts
 - `artifacts/activations/{qwen3-1.7b-base,qwen3-1.7b}/heldout-sources-v2/raw.npz` (+ `.json` sidecars, commit `c85f443`, 0.74 GB each); T-2x2 caches from EXP-009 (`devbunova-2x2-clean`, `devbunova-2x2`, raw template).
 - `artifacts/EXP-011/{primary,fit-published}/item_scores.npz`: the unrounded zero-shot score of every T-heldout item for every cell, classifier and baseline.

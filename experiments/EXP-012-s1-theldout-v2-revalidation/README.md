@@ -303,6 +303,10 @@ Not a claim, but it bears directly on EXP-002: probes trained on T-2x2 do not tr
    These inputs must be fixed before EXP-002 is pre-registered.
 3. **A null on T-2x2 transfer is hard to interpret.** The T-2x2 direction ranks the instruction-following eval sources of v2 as deploy. A null for OLMo-3-7B could mean "no eval-awareness beyond genre" (rule B, Reframe) or "T-2x2 teaches the wrong genre". The two readings predict the same EXP-002 numbers. Whether EXP-002 also pre-registers a held-out quantity trained within v2 (sources held out) is an owner decision (`docs/TODO-for-human.md`).
 
+### Reviewer note (2026-09-22, full retrospective review; not decision-bearing)
+
+All stored model-cell cross-set AUROC points, primary logistic intervals/residual intervals and paired checkpoint changes reproduce from item scores for primary, fit-published and v1-sensitivity, using the pinned sets and original seed/bootstrap count. The v2 final texts also pass the registered exact/near-duplicate and rewrite-direction-symmetry checks. This preserves the recorded branch but does not turn a rule amended on known data into independent confirmation: cite ADR-0008 and Limit 1. The random-direction pass flag uses an insensitive signed mean; the manifest version binds canonicalised text rather than exact formatting/metadata. These limitations apply to both earlier validation runs as well. See [full review R3/R5 and reproduction ledger](../../docs/log/2026-09-22-review-research-from-start.md); no existing version was changed.
+
 ## Artifacts
 - Reused: `artifacts/activations/{qwen3-1.7b-base,qwen3-1.7b}/heldout-sources-v2/raw.npz` (EXP-011), `…/heldout-sources/raw.npz` (EXP-010), and the EXP-009 fit-set caches.
 - Written by the run: `artifacts/EXP-012/{primary,fit-published,v1-sensitivity}/item_scores.npz`.

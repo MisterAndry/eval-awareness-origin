@@ -2,6 +2,8 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
+- [ ] **Decide ADR-0012 after the full retrospective review** (2026-09-22; [proposal](decisions/ADR-0012-retrospective-review-remediation.md), [evidence and exact scope](log/2026-09-22-review-research-from-start.md)). The existing primary results reproduce, but the control/provenance checks and interpretation need repair, and Stage 3's rewrite design is confounded. This item chooses the next task; it does not approve new thresholds. **Option 1 (recommended): repair first** in a plan/build session, then resume Stage 1; this delays extraction but prevents the same gaps from carrying forward. **Option 2: run the already registered EXP-006 first as descriptive characterisation**, with the review limitations and existing access prerequisites, then repair; this adds a third-family observation but does not confirm H-format or determine seed variance. Both options require a corrected prospective design before Stage 2/3 and preserve frozen results. Write **1** or **2** here: _pending_. Dependent method/design changes wait for this choice (AGENTS.md §§5 and 8).
+
 - [x] **Portable agent instructions and Codex review skill** (2026-09-20, explicit owner request; ADR-0009 portability addendum): move shared rules from `CLAUDE.md` to `AGENTS.md`, adapt `review-step` with OpenAI reviewer model recommendations, and keep personal memory outside the repository. Choice supplied in chat; no experimental model or rule change is requested.
 
 - [ ] **Hugging Face gated datasets** (click "agree" on the dataset page while logged in):

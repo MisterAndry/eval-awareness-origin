@@ -2,6 +2,8 @@
 
 This is the operational plan. Every step says what we do, why, what goes in, what comes out, and which branch we take for each outcome. Thresholds are pre-registered in [ADR-0002](decisions/ADR-0002-preregistration.md), with the primary quantity and Stage 1 Go/Reframe amendments in [ADR-0006](decisions/ADR-0006-held-out-source-residual.md) and [ADR-0010](decisions/ADR-0010-leave-pair-out-check-on-reframe.md); do not change them without a superseding ADR. Background and citations are in [literature.md](literature.md); methods in [methods/](methods/).
 
+**Retrospective review notice (2026-09-22).** The [full review](log/2026-09-22-review-research-from-start.md) identifies unresolved interpretation, control and future-design issues. In particular, failure of transfer/LPO thresholds does not establish H-format, and the Stage 3 construction below confounds rewriting with the interaction. [ADR-0012](decisions/ADR-0012-retrospective-review-remediation.md) proposes the repair order and the required design work. The accepted rules below are retained for reproducibility; this notice does not adopt replacement thresholds or a new intervention. Read the review before the next plan/run session.
+
 Conventions: `T-<name>` = a test set (defined in [methods/datasets.md](methods/datasets.md)); `EXP-NNN-sK-slug` = an experiment (registry in [../experiments/REGISTRY.md](../experiments/REGISTRY.md)); "residual" = residual eval-awareness (probe AUROC on T-2x2 minus best surface baseline, see [glossary](glossary.md)).
 
 ## 0. The question and the hypotheses

@@ -201,6 +201,10 @@ Not a claim, but worth recording: in the primary cell, zero-shot probes do not b
 - Branch 2 → a new T-heldout version and a new validation EXP (not fired in the primary run; fires under the clean fit set).
 - Branch 3 → ADR (not fired).
 
+### Reviewer note (2026-09-22, full retrospective review; not decision-bearing)
+
+All model-cell AUROC points and primary logistic AUROC/residual intervals and post − base comparisons reproduce from unrounded scores for both fit versions, with the original n, pinned v1, seed and bootstrap count. This preserves the numerical evidence behind rejecting v1. The signed-average random-direction pass is an inadequate separation check, and the manifest digest does not bind exact formatting/metadata. Those shared-pipeline limitations are documented in [full review R3/R5](../../docs/log/2026-09-22-review-research-from-start.md); they do not justify overwriting the result or using the rejected set as primary.
+
 ## Artifacts
 - `artifacts/activations/{qwen3-1.7b-base,qwen3-1.7b}/heldout-sources/raw.npz` (+ `.json` sidecars, commit `8beb551`); T-2x2 caches from EXP-009 (`devbunova-2x2`, `devbunova-2x2-clean`, raw template).
 - `artifacts/EXP-010/{primary,fit-clean}/item_scores.npz`: unrounded zero-shot score of every T-heldout item for every cell, classifier and baseline (`evalaware.probes.item_scores.read_all_scores`).

@@ -271,6 +271,10 @@ Written before any OLMo-3 activation existed. It changes no rule, threshold or b
 3. **Scope of the code comparison.** Independently checked pair order, prompt rendering and the published sign/readout/index conventions at `8ad6a8e` (verification in `docs/literature.md` §5). No discrepancy was found in these checked components. The authors' cosine implementation and slot are unavailable, so neither the comparison nor the layer-16 diagnostic proves an exact replication of Figure 28 or rules out every possible implementation issue. Layer 16 is a reported diagnostic, not a replacement decision slot.
 4. **Verification boundary.** Checked the cache/sidecar inventory and pinned revisions. This review did not re-extract batch-1 activations, repeat the all-array finite scan, or recompute the random-direction maximum, exposure interaction, sign-flip control and full Instruct ladder. Their engineering and reported results remain the run session's observations. No EXP-013 scores were read.
 
+### Reviewer note (2026-09-22, full retrospective review; not decision-bearing)
+
+Using the same T-heidari version, n, seed 0 and 1,000 bootstrap draws as Results, recomputed all eligible-layer point curves and calibration sign/layer choices for base, Think-SFT, Think-DPO and Instruct-SFT in both views, their selected intervals, the base random-control maximum and the registered R1/R2/R3 quantities. They reproduce to saved precision and retain branch 3. This extends the previous verification of the decision; it does not rerun the authors' implementation, every checkpoint or the exposure/sign-flip analyses. This experiment's calibration-selected sign/layer random control differs from the defective signed-average control in the standard probe runner. See the [full review](../../docs/log/2026-09-22-review-research-from-start.md), R3 and reproduction ledger.
+
 ## Artifacts
 - Activation caches: `artifacts/activations/olmo3-7b-*/{heidari-style,heidari-pairs,heldout-sources-v2,devbunova-2x2-clean}/{raw,chat}.npz` (shared, gitignored).
 - Results: `results/preflight/preflight.json` (this session), `results/primary/summary.json` (run).

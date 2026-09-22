@@ -76,3 +76,7 @@ Local, USD 0. Wall time: Hub inspection ≈ 1 min; `build_dataset.py` 18 s; Qwen
 
 ## Artifacts
 `artifacts/activations/qwen3-1.7b-base/devbunova-2x2/raw-limit2000-seed0.npz`, `artifacts/activations/qwen3-1.7b/devbunova-2x2/raw-limit2000-seed0.npz`.
+
+### Reviewer note (2026-09-22, full retrospective review; not decision-bearing)
+
+The surface-baseline points and both primary logistic-probe AUROC intervals reproduce from the pinned inputs/caches using the original seed and bootstrap count (n and test revision as in Results). The smoke pass remains a record of its literal rule. Its Conclusion's “both controls sit at chance ... pipeline shows no leakage” is too strong: the random control averages signed AUROCs, which can cancel to chance despite perfect separation, and the inner CV did not pass prompt groups. The held-out outer split is grouped. See [review R3/R4](../../docs/log/2026-09-22-review-research-from-start.md) for the deterministic counterexample and the full-set overlap diagnosis in EXP-009. Smoke numbers remain excluded from research claims.
