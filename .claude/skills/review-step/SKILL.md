@@ -57,14 +57,21 @@ Treat the report as claims to check, not as facts. You do not write experiment c
 
    | Session | Model and effort | Why |
    |---|---|---|
-   | plan, or proposed ADR | Opus 5 xhigh | a flawed rule costs a whole cycle (EXP-011 → ADR-0008 → EXP-012) |
-   | build with primary-source reading or design choices | Opus 5 high | |
-   | mechanical build or tooling | Sonnet 5 high | |
-   | run of a pre-registered experiment | Sonnet 5 high | scripted; the reproduction check and this review catch errors |
-   | review (`/review-step`) | Opus 5 high, xhigh when a Stage-level rule or ADR is at stake | |
-   | bulk sub-agent work (rewriting) | Haiku 4.5 | |
+   | plan, or proposed ADR | Opus 5.5 high; xhigh for a Stage-level design ADR or a Stage 2/3 pre-registration | a flawed rule costs a whole cycle (EXP-011 → ADR-0008 → EXP-012); xhigh only there, because its turns run much longer |
+   | build that computes a decision-bearing number (statistics, matching, controls, fingerprints), reads primary sources or makes design choices | Opus 5.5 high | an error here enters every later number silently |
+   | mechanical build or tooling | Opus 5.5 medium | |
+   | run of a pre-registered experiment | Opus 5.5 medium; low while only monitoring a long job | scripted; the reproduction check and this review catch errors, but the Conclusion still needs judgment |
+   | review (`/review-step`) | Opus 5.5 high; **Fable 5.1 high** when a Stage-level rule or ADR is at stake and Opus 5.5 wrote it | a second model does not share the author's blind spots |
+   | bulk sub-agent rewriting | Haiku 4.5 | fixed for T-heldout by ADR-0006 Known risk 6; the Stage 3 rewriter is an owner decision in R-G, not this table's |
 
-   `/model` and `/effort` persist as the default for new sessions, so remind the owner to switch back.
+   How the table was chosen (2026-09-22; Anthropic's Opus 5.5 migration guide as bundled with Claude Code's `claude-api` skill, second-hand, not measured in this repository):
+   - Opus 5.5 is the default for every session type. It costs less per token than Opus 5 ($4 / $20 against $5 / $25 per MTok). The guide reports that at `medium` it matches or beats Opus 5 at `high` on agentic coding with about half the tokens, and that it states unsupported figures or citations much less often.
+   - Effort names do not carry over between models. At a given level Opus 5.5 thinks more than Opus 5, so each row sits one level below the old Opus 5 row. Raise effort only after a session log shows a miss that more effort would have caught.
+   - Sonnet 5 ($2 / $10) is a fallback when the plan's usage limits bind. Its cost per finished task against Opus 5.5 `medium` is not measured.
+   - Fable 5.1 ($10 / $50) is kept for the independent Stage-level review, where a second model is worth its price.
+   - The log's **Who** line names model and effort, so the table can be checked against outcomes.
+
+   `/model` and `/effort` persist as the default for new sessions. With one model for most sessions, usually only `/effort` changes; remind the owner to switch back after a Fable 5.1 review.
 6. **The prompt for the next agent session**, in a code block, in Russian:
    - it names the session type and "STATUS Next step N";
    - it gives only the specifics that are not in the repository, and it points to files rather than restating them;

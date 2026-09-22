@@ -1,6 +1,6 @@
 # YYYY-MM-DD: <slug>
 
-**Who:** <agent or human>
+**Who:** <agent or human; for an agent, model and effort, e.g. "Claude Code (Opus 5.5, high)">
 **Scope:** <stage / experiment IDs touched>
 
 ## What was done

@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-22 (ADR-0012 accepted, option 1: repairs first; repair plan R-A to R-G written)._
+_Last updated: 2026-09-22 (ADR-0012 accepted, option 1: repairs first; repair plan R-A to R-G written and reviewed)._
 
 ## Where we are
 
@@ -13,14 +13,15 @@ _Last updated: 2026-09-22 (ADR-0012 accepted, option 1: repairs first; repair pl
 
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
-1. **Backup comparison of the T-heldout manifests** (an action, needed before session R-C pins exact fingerprints). R-A and R-B do not wait for it.
-2. DGX Spark answer.
+1. DGX Spark answer. (The T-heldout manifest backup comparison is done: the owner's answer is read as "same"; see TODO.)
 
 ## Next step (one task per session)
 
 1. **R-A** (docs only, ADR-0012 R1a + R8): narrow the research plan's §0, §1.5(B) and §5.4 wording, the glossary "residual", the `methods/probes.md` interpretation and the closing paragraph of `literature.md`. The numeric tokens of the rule sections must stay identical (record the empty diff in the log).
-2. **R-B** (build: R3 oriented random-direction null, R4 grouped inner CV, R6 cosine eligibility and `--out`, unrounded decision inputs), then **R-C** (build: R5 exact input fingerprints, cache identity validation, legacy bindings), then **R-D** (regression on EXP-012/013 stored caches, zero differences, then the pre-run code note in the EXP-006 README).
-3. Then the EXP-006 run session as registered, then EXP-003 → 004 → 005 → 007 → 008. Before any Stage 2 pre-registration: R-E (Stage 2 design ADR: construct, positive control, equivalence margin, calibration, seed power), R-F (loss-token and step accounting), R-G (symmetric Stage 3 design ADR). Each ADR goes to the owner as a TODO item.
+2. **R-B** (build: R3 oriented random-direction null, R4 grouped inner CV, R6 cosine eligibility and `--out`, unrounded decision inputs).
+3. **R-C** (build: R5 exact input fingerprints, cache identity validation, legacy bindings).
+4. **R-D** (regression on EXP-012/013 stored caches, zero differences, then the pre-run code note in the EXP-006 README).
+5. Then the EXP-006 run session as registered, then EXP-003 → 004 → 005 → 007 → 008. Before any Stage 2 pre-registration: R-E (Stage 2 design ADR: construct, positive control, equivalence margin, calibration, seed power), R-F (loss-token and step accounting), R-G (symmetric Stage 3 design ADR). Each ADR goes to the owner as a TODO item.
 
 ## Known gaps
 
