@@ -20,6 +20,9 @@ params:
   manifest:
     path: processed/heidari-style/manifest.parquet   # relative to data/ (EVALAWARE_DATA_DIR)
     sha256: 268301440fc62031895a6c97a4f882ca475624f5cf92550b2a0ce3ca2e827c59   # build of 2026-09-19: 5 712 items
+    # ADR-0012 R5: exact input fingerprint (evalaware.data.schema.exact_items_sha256) of all
+    # loaded items before any view filter; pinned 2026-09-23 (R-C). The version stays sha256.
+    exact_sha256: 45da55d287f23b9cfc9fa20813cb9e669b77c4fd6b37949638d70544bd1b5ca0
     version: t-heidari-v1-2026-09-19   # label for humans; the digest is the identity
   view: null                  # null = every item; "heidari" or "matched" = that view only
   item_id_prefix: heidari-style

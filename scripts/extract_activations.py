@@ -6,7 +6,9 @@ Usage (preferred: take dataset/template/limit from an experiment config so cache
 Manual form:
   uv run python scripts/extract_activations.py --model qwen3-1.7b-base --dataset devbunova-2x2 \
       [--template raw|chat] [--limit 2000 --limit-seed 0] [--layers all|0,8,16]
-Output: artifacts/activations/<model>/<dataset>/<template>[-limitN-seedS].npz (+ .json sidecar).
+Output: artifacts/activations/<model>/<dataset>/<template>[-limitN-seedS].npz (+ .json sidecar
+with the identity record of ADR-0012 R5: dataset and exact item fingerprint, model and tokenizer
+revision, rendering, positions, layers, dtype, commit; activations.cache.identity_record).
 A --limit subsample is stratified by label x split x cell and deterministic in --limit-seed.
 For a cross-set experiment (`mode: cross_set`) pass --dataset with --experiment: the limit comes
 from the config's fit or test block with that dataset (none if neither names it).
@@ -17,12 +19,22 @@ from __future__ import annotations
 import argparse
 import subprocess
 
-from evalaware.activations.cache import ActivationStore, activation_path, subset_tag
+from evalaware.activations.cache import (
+    ActivationStore,
+    activation_path,
+    identity_record,
+    subset_tag,
+)
 from evalaware.activations.extract import extract_residual
-from evalaware.data.loaders import load
+from evalaware.data.loaders import dataset_identity, load
 from evalaware.data.schema import labels, texts
 from evalaware.data.splits import stratified_subsample
-from evalaware.utils.config import load_model_config, load_probe_config, load_yaml
+from evalaware.utils.config import (
+    load_dataset_config,
+    load_model_config,
+    load_probe_config,
+    load_yaml,
+)
 from evalaware.utils.paths import experiment_dir
 
 
@@ -83,6 +95,20 @@ def main() -> None:
         batch_size=args.batch_size or probe_cfg.batch_size,
     )
     tag = subset_tag(limit, limit_seed)
+    commit = git_commit()
+    batch_size = args.batch_size or probe_cfg.batch_size
+    identity = identity_record(
+        dataset=dataset_identity(load_dataset_config(dataset)),
+        subset=tag,
+        items=items,
+        model_cfg=model_cfg,
+        template=template,
+        max_length=probe_cfg.max_length,
+        positions=probe_cfg.positions,
+        layers="all" if layers is None else layers,
+        batch_size=batch_size,
+        commit=commit,
+    )
     store = ActivationStore.from_extraction(
         arrays,
         [it.id for it in items],
@@ -97,11 +123,12 @@ def main() -> None:
             "max_length": probe_cfg.max_length,
             "positions": list(probe_cfg.positions),
             "layers": "all" if layers is None else layers,
-            "batch_size": args.batch_size or probe_cfg.batch_size,
+            "batch_size": batch_size,
             "dtype": model_cfg.dtype,
             "n_items": len(items),
-            "commit": git_commit(),
+            "commit": commit,
         },
+        identity=identity,
     )
     path = activation_path(model_cfg.id, dataset, template, subset=tag)
     store.save(path)

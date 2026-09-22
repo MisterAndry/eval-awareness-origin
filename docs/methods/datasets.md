@@ -142,7 +142,7 @@ Every chosen source had 0 exact or near duplicates against T-2x2 and SAD. The fo
 
 ### 2.3 T-heldout v2: build of 2026-09-18 (`heldout-sources-v2`, version `5de33831…`)
 
-Config `configs/datasets/heldout-sources-v2.yaml`; the pool rules, prompt texts (`heldout-rewrite-v2`, `heldout-judge-v2`), filters, thresholds and final rules are v1's byte for byte (`tests/test_heldout.py` checks it). Regenerate with `scripts/build_heldout_pool.py`, `prepare_rewrite_chunks.py`, `consume_rewrites.py` and `build_heldout_manifest.py`, each with `--dataset heldout-sources-v2`. Everything lives in `data/` (gitignored): pool, plan, manifest, report and SFT exclusion list under `data/processed/heldout-sources-v2/`; rewrites, ledger and scores in the shared cache `data/processed/heldout-sources/rewrite/`; the Dolci hash set in `data/processed/hash-sets/`. **Version = manifest digest `5de3383144a376faffdfdb093dea17ad3ed63d0098d7d0fcc8b3033120263840`**, pinned as `params.manifest.sha256` and checked by `load("heldout-sources-v2")`. `load("heldout-sources")` still returns v1 (`ea2f816e…`).
+Config `configs/datasets/heldout-sources-v2.yaml`; the pool rules, prompt texts (`heldout-rewrite-v2`, `heldout-judge-v2`), filters, thresholds and final rules are v1's byte for byte (`tests/test_heldout.py` checks it). Regenerate with `scripts/build_heldout_pool.py`, `prepare_rewrite_chunks.py`, `consume_rewrites.py` and `build_heldout_manifest.py`, each with `--dataset heldout-sources-v2`. Everything lives in `data/` (gitignored): pool, plan, manifest, report and SFT exclusion list under `data/processed/heldout-sources-v2/`; rewrites, ledger and scores in the shared cache `data/processed/heldout-sources/rewrite/`; the Dolci hash set in `data/processed/hash-sets/`. **Version = manifest digest `5de3383144a376faffdfdb093dea17ad3ed63d0098d7d0fcc8b3033120263840`**, pinned as `params.manifest.sha256` and checked by `load("heldout-sources-v2")`, together with the exact input fingerprint of §2.5. `load("heldout-sources")` still returns v1 (`ea2f816e…`).
 
 **Build decisions not fixed by the plan** (made in the build session; none reads the label):
 1. **Item ids keep v1's prefix** (`heldout-sources:<source>:<upstream id>`, `params.item_id_prefix`). The target format is a hash of the item id, so this keeps every v1 item's target format and rewrite key and makes v1 rewrites and verdicts reusable; SFT exclusion lists of both versions share one id space. 914 manifest items (ids and texts) are also in the v1 manifest.
@@ -236,6 +236,28 @@ What the flags mean for EXP-002:
 - The `heidari` view's WildChat is not Heidari's WildChat. Only its sampling rule matches.
 
 **Rebuild and backup.** Two builds gave the identical manifest, and changing the WildChat pool size left the `heidari` view unchanged. Everything is regenerable from the pinned Hub files, the decrypted SAD structs and the T-heldout v2 manifest, so no owner backup is needed. `data/processed/heidari-style/` holds `manifest.parquet`, `build-report.json` (no text) and `sft-exclusion-deploy.csv`. The CSV lists 3 766 deploy items (id and text hash) that Stage 2/3 SFT pools must exclude, like T-heldout's lists.
+
+### 2.5 Exact input fingerprints (ADR-0012 R5; session R-C, 2026-09-23)
+
+The version of a set stays its canonical digest (T-heldout `manifest_sha256`, T-heidari `heidari_manifest_sha256`, the pairs digest, or the Hub revision for T-2x2). Those digests see texts only through `dedup.text_hash`, which ignores case and whitespace, and they skip format, direction and every other metadata field. The review showed that a case swap, collapsed newlines or one flipped format left the v2 digest unchanged and loaded.
+
+Next to the version, each config now pins an **exact input fingerprint** (`exact_sha256`): `evalaware.data.schema.exact_items_sha256` of the Items the loader returns. It is the SHA-256 over one line per item, sorted: the canonical JSON of `[id, text, label, source, split, meta]`. So any byte of a text, a label, a split or a metadata field changes it. Each loader checks both digests (`loaders.check_exact_sha256`), and a config without `exact_sha256` is refused. T-heidari's fingerprint covers all rows before a view filter.
+
+| Set | Version (unchanged) | `exact_sha256` | Pinned in |
+|---|---|---|---|
+| T-heldout v2 (`heldout-sources-v2`) | `5de33831…` | `df6c5718903d8c233ac569aedc0e3d382caa4657daaa5b760f9ae5917d725068` | `params.manifest` |
+| T-heldout v1 (`heldout-sources`) | `ea2f816e…` | `68d572e612e4f2b551f803c99f3c14330104b595aa7f3795c07267d0a53dcc1a` | `params.manifest` |
+| T-heidari (`heidari-style`) | `26830144…` | `45da55d287f23b9cfc9fa20813cb9e669b77c4fd6b37949638d70544bd1b5ca0` | `params.manifest` |
+| Heidari pairs (`heidari-pairs`) | `67393192…` | `817722cff77eda585c9b9e4dfd38487ca4a1a9262f9d0e7fcb377e59b2f11cb3` | `params` |
+| T-2x2 (`devbunova-2x2`) | Hub `a50e4c98…` | `97a38b17d19604389f733d7dbdf40b33b2c7819aa479332a20fd00bf9155eeb5` | `params` |
+| T-2x2 clean (`devbunova-2x2-clean`) | Hub `a50e4c98…` | `3a4cbf3d7b051cd1209d88aa9c996d3874dc29a98c0f1faddbcf288df5f9ecb5` | `params` |
+
+**Provenance of the pins.**
+- *T-heldout.* Both fingerprints were computed from the local manifests, whose file SHA-256 (v2 `e47b9c72…`, v1 `62e3ff83…`) the owner found identical to the backups ("same", `docs/TODO-for-human.md`); R-C re-hashed the local files on 2026-09-23 and got the same values. So they describe the files as built.
+- *T-heidari.* Pinned on the local manifest (file `9426eafb…`, written 2026-09-19 by its build). Nobody compared it with a backup, because the set is regenerable (§2.4).
+- *T-2x2 and the pairs.* Pinned on the items built from the pinned Hub revision and the pinned phrases.
+
+Every activation cache records the fingerprint of the items it was extracted from (`methods/probes.md` §1). A new set version pins a new `exact_sha256`. On a mismatch, or with no pin, the loader's error message names the fingerprint it found.
 
 ## 3. Length matching (Devbunova's recipe)
 

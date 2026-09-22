@@ -82,7 +82,7 @@ from pathlib import Path
 
 import numpy as np
 
-from evalaware.activations.cache import ActivationStore, activation_path, subset_tag
+from evalaware.activations.cache import activation_path, load_validated, subset_tag
 from evalaware.data.dedup import text_hash
 from evalaware.data.exposure import read_item_flags
 from evalaware.data.loaders import load
@@ -286,12 +286,7 @@ def main() -> None:
     t0 = time.perf_counter()
     for model_id in cfg["models"]:
         template = cfg.get("template", "raw")
-        store = ActivationStore.load(activation_path(model_id, dataset, template, subset=tag))
-        if store.ids != [it.id for it in items]:
-            raise SystemExit(
-                f"activation cache for {model_id} does not match the item list; "
-                "re-run scripts/extract_activations.py --experiment for this model"
-            )
+        store = _store(model_id, dataset, template, tag, items, probe_cfg)
         cell_keys = [
             (layer, position)
             for layer in _select_layers(store.layers, probe_cfg.layers)
@@ -370,14 +365,24 @@ def _load_side(spec: dict) -> tuple[list[Item], str | None]:
     return items, subset_tag(limit, limit_seed)
 
 
-def _store(model_id: str, dataset: str, template: str, tag: str | None, items: list[Item]):
-    store = ActivationStore.load(activation_path(model_id, dataset, template, subset=tag))
-    if store.ids != [it.id for it in items]:
-        raise SystemExit(
-            f"activation cache for {model_id} on {dataset} does not match the item list; "
-            "re-run scripts/extract_activations.py --experiment ... --dataset for it"
-        )
-    return store
+def _store(
+    model_id: str,
+    dataset: str,
+    template: str,
+    tag: str | None,
+    items: list[Item],
+    probe_cfg: ProbeConfig,
+):
+    """The cache of model_id on dataset, validated against the items, the model config and the
+    probe config's max length and positions (activations.cache.load_validated, ADR-0012 R5)."""
+    return load_validated(
+        activation_path(model_id, dataset, template, subset=tag),
+        items=items,
+        model_cfg=load_model_config(model_id),
+        template=template,
+        max_length=probe_cfg.max_length,
+        positions=probe_cfg.positions,
+    )
 
 
 def _cross_set_summary(
@@ -514,8 +519,10 @@ def _cross_set_summary(
     directions: dict[str, dict] = {}
     t0 = time.perf_counter()
     for model_id in cfg["models"]:
-        fit_store = _store(model_id, fit_spec["dataset"], template, fit_tag, fit_items)
-        test_store = _store(model_id, test_spec["dataset"], template, test_tag, test_items)
+        fit_store = _store(model_id, fit_spec["dataset"], template, fit_tag, fit_items, probe_cfg)
+        test_store = _store(
+            model_id, test_spec["dataset"], template, test_tag, test_items, probe_cfg
+        )
         n_layers = max(fit_store.layers)
         primary = (
             int(round(probe_cfg.primary["relative_depth"] * n_layers)),

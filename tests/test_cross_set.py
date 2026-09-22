@@ -498,7 +498,7 @@ def _patch_runner(monkeypatch, tmp_path, widths: dict[str, int], bases: dict[str
     monkeypatch.setattr(
         runner,
         "_store",
-        lambda model_id, dataset, template, tag, items: _FakeStore(
+        lambda model_id, dataset, template, tag, items, probe_cfg: _FakeStore(
             items, widths[model_id], seed=len(dataset) + widths[model_id]
         ),
     )

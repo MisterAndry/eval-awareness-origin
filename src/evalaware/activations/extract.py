@@ -20,6 +20,9 @@ log = get_logger(__name__)
 
 POSITIONS = ("last_token", "mean_pool")
 TEMPLATES = ("raw", "chat")
+# Tokenizer sides used by extract_residual; recorded in every cache's identity record.
+PADDING_SIDE = "left"
+TRUNCATION_SIDE = "left"
 
 
 def resolve_device(preferred: str | None = None) -> str:
@@ -67,8 +70,8 @@ def extract_residual(
     dev = resolve_device(device)
     dtype = getattr(torch, model_cfg.dtype)
     tok = AutoTokenizer.from_pretrained(model_cfg.hf_id, revision=model_cfg.revision)
-    tok.padding_side = "left"
-    tok.truncation_side = "left"
+    tok.padding_side = PADDING_SIDE
+    tok.truncation_side = TRUNCATION_SIDE
     if tok.pad_token is None:
         tok.pad_token = tok.eos_token
     model = AutoModelForCausalLM.from_pretrained(

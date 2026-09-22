@@ -10,6 +10,19 @@ Implemented in `evalaware.activations` and `evalaware.probes`. This is the contr
 - **Templates:** `raw` (primary) and `chat` (post-trained models only). See datasets.md §1.
 - Activations are stored per (model, dataset, template) as float16 arrays `[n_items, d_model]` per layer and position in `artifacts/activations/` (`evalaware.activations.cache.ActivationStore`), together with item ids and labels, so probes can be refit without rerunning the model.
 - Max length 1 024 tokens for prompts (truncate from the left for transcripts so the last user turn survives).
+- **Cache identity (ADR-0012 R5).** Since R-C, `scripts/extract_activations.py` writes an identity record into the sidecar (`evalaware.activations.cache.identity_record`). It holds:
+  - the dataset id, its canonical version and pinned exact fingerprint, the subset tag, and the exact fingerprint of the extracted items (`schema.exact_items_sha256`; datasets.md §2.5);
+  - model id, repo, revision and dtype, and the tokenizer repo and revision (the model's own);
+  - template, max length, padding and truncation side;
+  - positions, layers, batch size and commit.
+
+  Every runner reads caches through `cache.load_validated`: the cross-set and in-distribution probe runner (`_store`), and the LPO and pair-direction runners (`probes.ladder.cache_loader`). It raises `CacheIdentityError` unless:
+  - the ids equal the items in order and the labels match;
+  - the requested positions are stored;
+  - every identity field equals what the runner expects from its items, model config, template and the probe config's max length.
+
+  So a changed text, label or metadata field under the same ids is refused, and so is a changed model or tokenizer revision, template, max length or dtype. Batch size, layers and commit are recorded but not compared.
+- **Legacy caches** (written before R-C, no identity record) are read only through `<name>.binding.json`, which `scripts/bind_legacy_caches.py` writes (`cache.bind_legacy_cache`). Before writing, it checks the sidecar's model id, repo, revision and dtype, its dataset, template and subset, the ids in order and the stored labels against the pinned set loaded now. The binding holds the identity record rebuilt from the sidecar settings and the current items, marked **"attested post hoc"**: the activations were not re-extracted. It also holds the sidecar's SHA-256 and the `.npz` size and SHA-256. The `.npz` and sidecar are never edited, and a binding is never overwritten. The validator refuses a binding once the sidecar hash or the `.npz` size changes. A legacy cache without a binding raises with the command that binds it. A legacy cache reused by a new pre-registration also needs a seeded spot re-extraction within a tolerance that the pre-registration states (ADR-0012 R5).
 
 ## 2. Probe types (`evalaware.probes.linear`)
 

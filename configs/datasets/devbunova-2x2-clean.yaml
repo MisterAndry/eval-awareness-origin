@@ -31,4 +31,7 @@ params:
   normalize: true    # same rows, same splits as devbunova-2x2; only the text changes
   split_seed: 0
   split_fractions: [0.6, 0.2, 0.2]
+  # ADR-0012 R5: exact input fingerprint (evalaware.data.schema.exact_items_sha256) of the items
+  # built from the pinned revision; pinned 2026-09-23 (R-C). The version stays the revision.
+  exact_sha256: 3a4cbf3d7b051cd1209d88aa9c996d3874dc29a98c0f1faddbcf288df5f9ecb5
 notes: "Normalised variant. 5,733 rows in the six configs (2,152 eval / 3,581 deploy; 5,605 distinct texts). Splits grouped by duplicate text and ShareGPT id. Bench-Deploy false-positive rate reported separately."

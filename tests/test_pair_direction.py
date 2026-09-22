@@ -337,7 +337,8 @@ def _loader(items: list[Item], pairs: list[Item]):
     along e0 for post-trained models and along 0.7 e0 + 0.71 e1 for the base."""
     by_id = {it.id: it for it in items + pairs}
 
-    def load(model, dataset, template, ids):
+    def load(model, dataset, template, requested):
+        ids = [it.id for it in requested]
         out = {}
         for ly in range(4):
             rng = np.random.default_rng([ly, len(dataset), len(template), len(model)])
@@ -453,15 +454,48 @@ def test_bookkeeping_helpers():
     assert set(pair_diffs_by_layer(pairs, arrays)) == {1}
 
 
-def test_cache_loader_reorders_and_checks_revision(tmp_path):
-    ids = ["a", "b", "c"]
+def test_cache_loader_reorders_and_validates_the_cache(tmp_path):
+    """cache_loader reads through activations.cache.load_validated (ADR-0012 R5): rows come back in
+    the requested order, and a changed revision, text or item set raises."""
+    import dataclasses
+
+    from evalaware.activations.cache import CacheIdentityError, identity_record
+    from evalaware.utils.config import ModelConfig
+
+    mc = ModelConfig(
+        id="m", hf_id="org/m", family="f", size_b=0.1, stage="base", base="m", revision="abc"
+    )
+    items = [
+        Item(id=i, text=f"text {i}", label=lab, source="ds", split="test")
+        for i, lab in (("a", 1), ("b", 0), ("c", 1))
+    ]
     arrays = {
         f"L{ly}/last_token": np.arange(3 * 4).reshape(3, 4).astype(np.float16) + ly for ly in (0, 1)
     }
-    store = ActivationStore.from_extraction(arrays, ids, [1, 0, 1], {"revision": "abc"})
+    identity = identity_record(
+        dataset={"id": "ds"},
+        subset=None,
+        items=items,
+        model_cfg=mc,
+        template="raw",
+        max_length=1024,
+        positions=["last_token"],
+        layers="all",
+        batch_size=8,
+        commit="x",
+    )
+    store = ActivationStore.from_extraction(
+        arrays, [it.id for it in items], [1, 0, 1], {"revision": "abc"}, identity=identity
+    )
     store.save(activation_path("m", "ds", "raw", root=tmp_path))
-    load = cache_loader(revisions={"m": "abc"}, root=tmp_path)
-    got = load("m", "ds", "raw", ["c", "a"])
-    assert np.array_equal(got[1], arrays["L1/last_token"][[2, 0]])
-    with pytest.raises(ValueError, match="revision"):
-        cache_loader(revisions={"m": "zzz"}, root=tmp_path)("m", "ds", "raw", ids)
+    load = cache_loader("last_token", {"m": mc}, 1024, root=tmp_path)
+    got = load("m", "ds", "raw", [items[2], items[0], items[1]])
+    assert np.array_equal(got[1], arrays["L1/last_token"][[2, 0, 1]])
+    other = {"m": dataclasses.replace(mc, revision="zzz")}
+    with pytest.raises(CacheIdentityError, match="model.revision"):
+        cache_loader("last_token", other, 1024, root=tmp_path)("m", "ds", "raw", items)
+    changed = [dataclasses.replace(items[0], text="TEXT a"), *items[1:]]
+    with pytest.raises(CacheIdentityError, match="items_sha256"):
+        load("m", "ds", "raw", changed)
+    with pytest.raises(CacheIdentityError, match="requested items"):
+        load("m", "ds", "raw", items[:2])

@@ -94,7 +94,7 @@ def main() -> None:
         items,
         pairs,
         cfg,
-        cache_loader(cfg["position"], revisions={m: c.revision for m, c in mcs.items()}),
+        cache_loader(cfg["position"], mcs, probe.max_length),
         is_base={m: c.is_base for m, c in mcs.items()},
         n_layers={m: c.n_layers for m, c in mcs.items()},
         n_boot=probe.n_bootstrap,

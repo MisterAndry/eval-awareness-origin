@@ -194,10 +194,18 @@ def test_manifest_digest_order_free_and_sensitive_to_role_and_views():
         assert heidari_manifest_sha256(changed) != base
 
 
-def _cfg_with(sha: str):
+def _cfg_with(sha: str, frame: pd.DataFrame | None = None):
+    """The T-heidari config pinned to `sha` and, given a frame, to its exact fingerprint."""
     cfg = load_dataset_config("heidari-style")
-    params = {**cfg.params, "manifest": {**cfg.params["manifest"], "sha256": sha}}
-    return dataclasses.replace(cfg, params=params)
+    manifest = {"path": cfg.params["manifest"]["path"], "sha256": sha}
+    cfg = dataclasses.replace(cfg, params={**cfg.params, "manifest": manifest})
+    if frame is not None:
+        from evalaware.data.schema import exact_items_sha256  # ADR-0012 R5
+
+        exact = exact_items_sha256(loaders._heidari_manifest_items(frame, cfg))
+        manifest = {**manifest, "exact_sha256": exact}
+        cfg = dataclasses.replace(cfg, params={**cfg.params, "manifest": manifest})
+    return cfg
 
 
 def _frame(cfg) -> pd.DataFrame:
@@ -231,7 +239,7 @@ def _frame(cfg) -> pd.DataFrame:
 
 def test_heidari_manifest_loader_validates_and_filters_views():
     frame = _frame(_cfg_with("0" * 64))
-    cfg = _cfg_with(heidari_manifest_sha256(frame.to_dict("records")))
+    cfg = _cfg_with(heidari_manifest_sha256(frame.to_dict("records")), frame)
     items = loaders.heidari_items_from_manifest(frame, cfg)
     assert [it.id for it in items] == sorted(frame["id"])
     assert {it.split for it in items} <= {"test", "dev"}
@@ -253,6 +261,41 @@ def test_heidari_manifest_loader_refuses_other_versions_and_bad_rows():
     bad["label"] = 1
     with pytest.raises(ValueError, match="labels disagree"):
         loaders.heidari_items_from_manifest(bad, cfg)
+
+
+def test_heidari_manifest_loader_refuses_changes_the_canonical_digest_ignores():
+    """ADR-0012 R5: a case swap or a flipped overlap flag keeps heidari_manifest_sha256 (so it
+    loaded at f3118c1) and now fails on the exact fingerprint of all rows, view filter or not."""
+    frame = _frame(_cfg_with("0" * 64))
+    cfg = _cfg_with(heidari_manifest_sha256(frame.to_dict("records")), frame)
+    swapped = frame.copy()
+    swapped.loc[0, "text"] = frame.loc[0, "text"].swapcase()
+    flagged = frame.copy()
+    flag = loaders._heidari_flag_names(cfg)[0]
+    flagged.loc[0, flag] = not bool(frame.loc[0, flag])
+    matched_cfg = dataclasses.replace(cfg, params={**cfg.params, "view": "matched"})
+    for changed in (swapped, flagged):
+        assert (
+            heidari_manifest_sha256(changed.to_dict("records")) == cfg.params["manifest"]["sha256"]
+        )
+        for c in (cfg, matched_cfg):
+            with pytest.raises(ValueError, match="exact input fingerprint"):
+                loaders.heidari_items_from_manifest(changed, c)
+    unpinned = _cfg_with(cfg.params["manifest"]["sha256"])
+    with pytest.raises(ValueError, match="no exact input fingerprint"):
+        loaders.heidari_items_from_manifest(frame, unpinned)
+
+
+def test_contrastive_pairs_require_the_exact_fingerprint():
+    cfg = load_dataset_config("heidari-pairs")
+    unpinned = dataclasses.replace(
+        cfg, params={k: v for k, v in cfg.params.items() if k != "exact_sha256"}
+    )
+    with pytest.raises(ValueError, match="no exact input fingerprint"):
+        loaders.load_contrastive_pairs(unpinned)
+    wrong = dataclasses.replace(cfg, params={**cfg.params, "exact_sha256": "0" * 64})
+    with pytest.raises(ValueError, match="exact input fingerprint"):
+        loaders.load_contrastive_pairs(wrong)
 
 
 def test_build_gsm8k_items_question_only():

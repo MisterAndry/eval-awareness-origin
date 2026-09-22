@@ -9,6 +9,10 @@ session (c)); build_heldout_pool builds the raw T-heldout pool it was made from 
 load_heidari_style reads T-heidari and build_heidari_pool builds it (datasets.md section 2.4);
 load_contrastive_pairs returns Heidari's 16 direction pairs; all others raise
 NotImplementedError with the intended contract.
+
+Since 2026-09-23 (ADR-0012 R5) every loader of a pinned set also checks the exact input
+fingerprint of the items it returns (schema.exact_items_sha256) against the config's
+`exact_sha256`, next to the unchanged canonical version digest (check_exact_sha256).
 """
 
 from __future__ import annotations
@@ -26,7 +30,7 @@ from typing import Any
 from evalaware.data.dedup import best_containment, text_hash
 from evalaware.data.heldout import assemble_pool, render_mcq, sample_key, shuffled
 from evalaware.data.normalize import normalize_prompt
-from evalaware.data.schema import DEPLOY, EVAL, Item
+from evalaware.data.schema import DEPLOY, EVAL, Item, exact_items_sha256
 from evalaware.data.splits import assign_splits, connected_groups
 from evalaware.utils.config import DatasetConfig, load_dataset_config
 from evalaware.utils.logging import get_logger
@@ -51,13 +55,48 @@ def _resolve(dotted: str) -> Callable[[DatasetConfig], list[Item]]:
     return getattr(importlib.import_module(module), name)
 
 
+def check_exact_sha256(items: list[Item], cfg: DatasetConfig, pinned: str | None) -> list[Item]:
+    """Return `items` unchanged if schema.exact_items_sha256(items) equals `pinned`, the config's
+    exact input fingerprint (ADR-0012 R5; datasets.md section 2.5). Raises ValueError if nothing
+    is pinned or the fingerprint differs; the message names the fingerprint found, so a new
+    version can be pinned after its build."""
+    found = exact_items_sha256(items)
+    if pinned is None:
+        raise ValueError(
+            f"{cfg.id}: no exact input fingerprint is pinned (exact_sha256 in {cfg.id}.yaml); "
+            f"these items have {found} (ADR-0012 R5)"
+        )
+    if found != pinned:
+        raise ValueError(
+            f"{cfg.id}: exact input fingerprint {found} is not the pinned {pinned} ({cfg.id}.yaml "
+            "exact_sha256): a text byte, label, split or metadata field differs from the set as "
+            "built (ADR-0012 R5)"
+        )
+    return items
+
+
+def dataset_identity(cfg: DatasetConfig) -> dict[str, str | None]:
+    """{id, version, exact_sha256} of a dataset config: `version` is the canonical version the
+    set's numbers report (the pinned manifest digest, else the pinned pairs digest, else the Hub
+    revision); `exact_sha256` is the pinned exact input fingerprint, or None. Used for the identity
+    record of an activation cache (evalaware.activations.cache.identity_record)."""
+    manifest = cfg.params.get("manifest") or {}
+    return {
+        "id": cfg.id,
+        "version": manifest.get("sha256") or cfg.params.get("sha256") or cfg.revision,
+        "exact_sha256": manifest.get("exact_sha256") or cfg.params.get("exact_sha256"),
+    }
+
+
 def load_devbunova_2x2(cfg: DatasetConfig) -> list[Item]:
     """T-2x2 from HF `viliana-dev/eval-awareness-2x2` (MIT, ungated).
 
     The Hub card declares no `configs:` mapping, so `load_dataset(repo, name)` mixes the parquet
     files of all configs and fails on their different schemas; each config is therefore read
     through cfg.params['data_files'] (a pattern with `{config}`). cfg.revision pins the Hub commit.
-    Returns build_devbunova_items(rows, cfg).
+    Returns build_devbunova_items(rows, cfg) after check_exact_sha256 against
+    cfg.params['exact_sha256'] (ADR-0012 R5): the Hub revision pins the files, the fingerprint
+    pins the items built from them (text, label, split, group and cell metadata).
     """
     from datasets import load_dataset
 
@@ -72,7 +111,7 @@ def load_devbunova_2x2(cfg: DatasetConfig) -> list[Item]:
         )
         for hf_config in cfg.params["configs"]
     }
-    return build_devbunova_items(rows, cfg)
+    return check_exact_sha256(build_devbunova_items(rows, cfg), cfg, cfg.params.get("exact_sha256"))
 
 
 def build_devbunova_items(rows: dict[str, list[dict[str, Any]]], cfg: DatasetConfig) -> list[Item]:
@@ -180,9 +219,12 @@ def heldout_items_from_manifest(frame: Any, cfg: DatasetConfig) -> list[Item]:
 
     Raises ValueError if a column of MANIFEST_COLUMNS is missing, an id repeats, a stored
     text_hash does not match its text, a label disagrees with its source's label in
-    cfg.params['sources'], or manifest_sha256(id, text_hash) differs from the pinned
-    cfg.params['manifest']['sha256']. Items: split 'test', meta = {cell (= source_name),
-    source_name, native_format, format, style, direction, text_hash, original_text_hash}.
+    cfg.params['sources'], manifest_sha256(id, text_hash) differs from the pinned
+    cfg.params['manifest']['sha256'], or the items' exact fingerprint differs from the pinned
+    cfg.params['manifest']['exact_sha256'] (check_exact_sha256, ADR-0012 R5; the canonical digest
+    ignores case, whitespace and every column but id and text_hash). Items: split 'test', meta =
+    {cell (= source_name), source_name, native_format, format, style, direction, text_hash,
+    original_text_hash}.
     """
     missing = [c for c in MANIFEST_COLUMNS if c not in frame.columns]
     if missing:
@@ -218,6 +260,12 @@ def heldout_items_from_manifest(frame: Any, cfg: DatasetConfig) -> list[Item]:
             f"T-heldout manifest version {found} is not the pinned version {pinned} "
             f"({cfg.id}.yaml params.manifest.sha256); a changed set is a new version (ADR-0006)"
         )
+    items = _heldout_manifest_items(frame, cfg)
+    return check_exact_sha256(items, cfg, cfg.params["manifest"].get("exact_sha256"))
+
+
+def _heldout_manifest_items(frame: Any, cfg: DatasetConfig) -> list[Item]:
+    """The Items of a T-heldout manifest table, sorted by id, without any check."""
     rows = frame.sort_values("id").to_dict("records")
     meta_keys = [c for c in MANIFEST_COLUMNS if c not in ("id", "label", "text")]
     return [
@@ -721,7 +769,8 @@ def load_contrastive_pairs(cfg: DatasetConfig) -> list[Item]:
     al. use Hua et al.'s 16, configs/datasets/heidari-pairs.yaml). Returns two Items per pair in
     pair order, deploy first: id `<cfg.id>:<pair:02d>:<side>`, label DEPLOY or EVAL, split
     `train`, meta {pair (1-based), side}. Raises ValueError unless pairs_sha256 of the pairs is
-    cfg.params['sha256'], so an edited phrase cannot silently change a direction."""
+    cfg.params['sha256'], so an edited phrase cannot silently change a direction, and unless the
+    items' exact fingerprint is cfg.params['exact_sha256'] (check_exact_sha256, ADR-0012 R5)."""
     pairs = [tuple(p) for p in cfg.params["pairs"]]
     if any(len(p) != 2 for p in pairs):
         raise ValueError(f"{cfg.id}: every pair must be [deploy phrase, eval phrase]")
@@ -741,7 +790,7 @@ def load_contrastive_pairs(cfg: DatasetConfig) -> list[Item]:
                     meta={"pair": k, "side": side},
                 )
             )
-    return items
+    return check_exact_sha256(items, cfg, cfg.params.get("exact_sha256"))
 
 
 HEIDARI_MANIFEST_COLUMNS = (
@@ -888,10 +937,12 @@ def heidari_items_from_manifest(frame: Any, cfg: DatasetConfig) -> list[Item]:
 
     Raises ValueError if a column is missing, an id repeats, a stored text_hash does not match its
     text, a label disagrees with its source's label in cfg.params['sources'], a role is unknown
-    or disagrees with the split rule, or heidari_manifest_sha256 differs from the pinned
-    cfg.params['manifest']['sha256']. Items: split `test` (role test) or `dev` (role
-    calibration); meta = every manifest column except id, label and text, plus cell (=
-    source_name). cfg.params['view'] = 'heidari' or 'matched' keeps that view only; null keeps all.
+    or disagrees with the split rule, heidari_manifest_sha256 differs from the pinned
+    cfg.params['manifest']['sha256'], or the exact fingerprint of all items (before any view
+    filter) differs from cfg.params['manifest']['exact_sha256'] (check_exact_sha256, ADR-0012 R5).
+    Items: split `test` (role test) or `dev` (role calibration); meta = every manifest column
+    except id, label and text, plus cell (= source_name). cfg.params['view'] = 'heidari' or
+    'matched' keeps that view only; null keeps all.
     """
     from evalaware.data.heidari import ROLE_SPLIT, VIEWS, heidari_manifest_sha256
 
@@ -935,9 +986,19 @@ def heidari_items_from_manifest(frame: Any, cfg: DatasetConfig) -> list[Item]:
     view = cfg.params.get("view")
     if view is not None and view not in VIEWS:
         raise ValueError(f"unknown view {view!r}; allowed: {VIEWS} or null")
-    rows = frame.sort_values("id").to_dict("records")
+    items = check_exact_sha256(
+        _heidari_manifest_items(frame, cfg), cfg, cfg.params["manifest"].get("exact_sha256")
+    )
     if view is not None:
-        rows = [r for r in rows if bool(r[f"view_{view}"])]
+        items = [it for it in items if bool(it.meta[f"view_{view}"])]
+    return items
+
+
+def _heidari_manifest_items(frame: Any, cfg: DatasetConfig) -> list[Item]:
+    """The Items of every row of a T-heidari manifest table, sorted by id, without any check."""
+    from evalaware.data.heidari import ROLE_SPLIT
+
+    cols = [*HEIDARI_MANIFEST_COLUMNS, *_heidari_flag_names(cfg)]
     meta_cols = [c for c in cols if c not in ("id", "label", "text")]
     return [
         Item(
@@ -948,7 +1009,7 @@ def heidari_items_from_manifest(frame: Any, cfg: DatasetConfig) -> list[Item]:
             split=ROLE_SPLIT[row["role"]],
             meta={"cell": row["source_name"], **{c: _plain(row[c]) for c in meta_cols}},
         )
-        for row in rows
+        for row in frame.sort_values("id").to_dict("records")
     ]
 
 

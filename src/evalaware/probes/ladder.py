@@ -3,8 +3,9 @@ views and roles, and the model-free pre-flight.
 
 Contract: docs/methods/probes.md section 8; the decision rule (D) and every reported quantity are
 defined in experiments/EXP-002-s1-olmo3-7b-stage-ladder/README.md. Activations come through a
-loader callable `(model_id, dataset_id, template, ids) -> {layer: [len(ids), d]}` so that tests can
-pass synthetic arrays; `cache_loader` reads the shared activation cache.
+loader callable `(model_id, dataset_id, template, items) -> {layer: [len(items), d]}` so that tests
+can pass synthetic arrays; `cache_loader` reads the shared activation cache and validates it
+against the items (ADR-0012 R5).
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ from typing import Any
 import numpy as np
 from scipy import stats as sps
 
-from evalaware.activations.cache import ActivationStore, activation_path
+from evalaware.activations.cache import CacheIdentityError, activation_path, load_validated
 from evalaware.data.heidari import ROLES, VIEWS
 from evalaware.data.schema import Item
 from evalaware.probes.baselines import surface_baseline_scores
@@ -42,8 +43,9 @@ from evalaware.probes.pair_direction import (
 )
 from evalaware.stats.auroc import bootstrap_auroc_ci, delong_test, paired_bootstrap_delta
 from evalaware.stats.multiplicity import bh_fdr
+from evalaware.utils.config import ModelConfig
 
-LayerLoader = Callable[[str, str, str, Sequence[str]], dict[int, np.ndarray]]
+LayerLoader = Callable[[str, str, str, Sequence[Item]], dict[int, np.ndarray]]
 DEPLOY_SOURCE = "wildchat"  # the deploy source of T-heidari
 
 
@@ -195,26 +197,39 @@ def _exposure_preflight(
 
 
 def cache_loader(
-    position: str = "last_token",
-    revisions: Mapping[str, str] | None = None,
+    position: str,
+    model_cfgs: Mapping[str, ModelConfig],
+    max_length: int,
     root: Path | None = None,
 ) -> LayerLoader:
     """LayerLoader over artifacts/activations/<model>/<dataset>/<template>.npz (full dataset, no
-    limit). Rows are reordered to the requested ids; raises KeyError for a missing id and
-    ValueError when the cache's model revision differs from revisions[model_id]. root: the
-    activations directory (default artifacts/activations)."""
+    limit). `items` must be the cache's whole item set, in any order; rows come back in their
+    order. The cache is read through activations.cache.load_validated with the items in cache
+    order, model_cfgs[model_id], the template, `max_length` and `position`, so a changed id, label,
+    text or metadata field, model revision or extraction setting raises CacheIdentityError
+    (ADR-0012 R5). root: the activations directory (default artifacts/activations)."""
 
     def load(
-        model_id: str, dataset: str, template: str, ids: Sequence[str]
+        model_id: str, dataset: str, template: str, items: Sequence[Item]
     ) -> dict[int, np.ndarray]:
         path = activation_path(model_id, dataset, template, root=root)
         side = json.loads(path.with_suffix(".json").read_text())
-        if revisions and side["meta"].get("revision") != revisions.get(model_id):
-            raise ValueError(f"{path}: revision {side['meta'].get('revision')} is not pinned")
+        pos = {i: k for k, i in enumerate(side["ids"])}
+        if len(items) != len(pos) or any(it.id not in pos for it in items):
+            raise CacheIdentityError(
+                f"{path}: the {len(items)} requested items are not the cache's {len(pos)} items"
+            )
         keys = [k for k in side["keys"] if k.endswith(f"/{position}")]
-        store = ActivationStore.load(path, keys)
-        pos = {i: k for k, i in enumerate(store.ids)}
-        order = [pos[i] for i in ids]
+        store = load_validated(
+            path,
+            items=sorted(items, key=lambda it: pos[it.id]),
+            model_cfg=model_cfgs[model_id],
+            template=template,
+            max_length=max_length,
+            positions=[position],
+            keys=keys,
+        )
+        order = [pos[it.id] for it in items]
         return {ly: store.get(ly, position)[order] for ly in store.layers}
 
     return load
@@ -257,7 +272,6 @@ def run_ladder(
     `exposure_interaction`.
     """
     dataset, pairs_ds = cfg["dataset"], cfg["pairs"]
-    ids = [it.id for it in items]
     y_all = np.asarray([it.label for it in items], dtype=int)
     idx = {(v, r): role_view_index(items, v, r) for v in cfg["views"] for r in ROLES}
     sel = role_view_index(items, cfg["selection"]["view"], cfg["selection"]["role"])
@@ -272,10 +286,10 @@ def run_ladder(
     for m in models:
         combos = sorted({input_templates(v, is_base[m]) for v in cfg["inputs"].values()})
         for pt in sorted({c[0] for c in combos}):
-            arr = load_layers(m, pairs_ds, pt, [p.id for p in pair_items])
+            arr = load_layers(m, pairs_ds, pt, pair_items)
             diffs[(m, pt)] = pair_diffs_by_layer(pair_items, arr)
         for xt in sorted({c[1] for c in combos}):
-            x = load_layers(m, dataset, xt, ids)
+            x = load_layers(m, dataset, xt, items)
             x_sel = {ly: x[ly][sel] for ly in x if ly >= 1}
             for view in cfg["views"]:
                 test = idx[(view, "test")]

@@ -3,7 +3,10 @@ on tiny fixtures."""
 
 from __future__ import annotations
 
+import dataclasses
+
 import numpy as np
+import pandas as pd
 import pytest
 import yaml
 
@@ -26,6 +29,8 @@ from evalaware.data.heldout import (
 )
 from evalaware.data.normalize import normalize_prompt
 from evalaware.data.schema import DEPLOY, EVAL, Item
+from evalaware.utils.config import load_dataset_config
+from evalaware.utils.paths import DATA_DIR
 
 LONG_A = (
     "I want you to act as a travel guide. I will write you my location and you will suggest "
@@ -494,6 +499,11 @@ def _manifest_fixture():
     digest = loaders.manifest_sha256(frame["id"], frame["text_hash"])
     manifest = {**cfg.params["manifest"], "sha256": digest}
     cfg = dataclasses.replace(cfg, params={**cfg.params, "manifest": manifest})
+    from evalaware.data.schema import exact_items_sha256  # ADR-0012 R5
+
+    exact = exact_items_sha256(loaders._heldout_manifest_items(frame, cfg))  # ADR-0012 R5
+    manifest = {**manifest, "exact_sha256": exact}
+    cfg = dataclasses.replace(cfg, params={**cfg.params, "manifest": manifest})
     return frame, cfg
 
 
@@ -540,6 +550,96 @@ def test_heldout_manifest_loader_refuses_other_versions():
     flipped.loc[2, "label"] = EVAL  # an arena item labelled eval
     with pytest.raises(ValueError, match="disagree"):
         loaders.heldout_items_from_manifest(flipped, cfg)
+
+
+def _review_counterexamples(frame: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    """The review's R5 counterexamples on copies of a manifest: one text with its case swapped,
+    one text containing a newline collapsed to spaces, one row's format flipped. None changes a
+    stored text_hash or manifest_sha256, so each loaded at f3118c1."""
+    i_case = next(i for i, t in enumerate(frame["text"]) if t != t.swapcase())
+    i_newline = next(i for i, t in enumerate(frame["text"]) if "\n" in t)
+    swapped, collapsed, flipped = frame.copy(), frame.copy(), frame.copy()
+    swapped.iloc[i_case, swapped.columns.get_loc("text")] = frame["text"].iloc[i_case].swapcase()
+    col = collapsed.columns.get_loc("text")
+    collapsed.iloc[i_newline, col] = " ".join(frame["text"].iloc[i_newline].split())
+    fmt = flipped.columns.get_loc("format")
+    flipped.iloc[0, fmt] = "free" if frame["format"].iloc[0] == "benchmark" else "benchmark"
+    out = {"case swap": swapped, "newlines collapsed": collapsed, "format flipped": flipped}
+    for changed in out.values():
+        assert all(
+            text_hash(t) == h for t, h in zip(changed["text"], changed["text_hash"], strict=True)
+        )
+        assert loaders.manifest_sha256(changed["id"], changed["text_hash"]) == (
+            loaders.manifest_sha256(frame["id"], frame["text_hash"])
+        )
+    return out
+
+
+def test_review_counterexamples_fail_to_load():
+    """ADR-0012 R5: the canonical digest cannot see the review's counterexamples; the exact input
+    fingerprint pinned next to it refuses each of them, and a config without it is refused."""
+    frame, _ = _manifest_fixture()
+    frame.loc[1, "text"] = "Who forgot the keys,\nthe old man or the kid?"
+    frame.loc[1, "text_hash"] = text_hash(frame.loc[1, "text"])
+    digest = loaders.manifest_sha256(frame["id"], frame["text_hash"])
+    cfg = load_dataset_config("heldout-sources")
+    manifest = {"path": cfg.params["manifest"]["path"], "sha256": digest}
+    unpinned = dataclasses.replace(cfg, params={**cfg.params, "manifest": manifest})
+    from evalaware.data.schema import exact_items_sha256  # ADR-0012 R5
+
+    exact = exact_items_sha256(loaders._heldout_manifest_items(frame, unpinned))
+    cfg = dataclasses.replace(
+        cfg, params={**cfg.params, "manifest": {**manifest, "exact_sha256": exact}}
+    )
+    assert len(loaders.heldout_items_from_manifest(frame, cfg)) == len(frame)
+    for changed in _review_counterexamples(frame).values():
+        with pytest.raises(ValueError, match="exact input fingerprint"):
+            loaders.heldout_items_from_manifest(changed, cfg)
+    with pytest.raises(ValueError, match="no exact input fingerprint"):
+        loaders.heldout_items_from_manifest(frame, unpinned)
+
+
+@pytest.mark.skipif(
+    not (DATA_DIR / "processed" / "heldout-sources-v2" / "manifest.parquet").is_file(),
+    reason="T-heldout v2 exists only in the local data/ directory",
+)
+def test_review_counterexamples_on_the_pinned_v2_manifest_fail_to_load():
+    """The review's own setting: copies of the pinned v2 frame (nothing is written)."""
+    cfg = load_dataset_config("heldout-sources-v2")
+    frame = pd.read_parquet(DATA_DIR / cfg.params["manifest"]["path"])
+    assert len(loaders.heldout_items_from_manifest(frame, cfg)) == 3114
+    for changed in _review_counterexamples(frame).values():
+        with pytest.raises(ValueError, match="exact input fingerprint"):
+            loaders.heldout_items_from_manifest(changed, cfg)
+
+
+@pytest.mark.parametrize(
+    "dataset_id",
+    [
+        "heldout-sources",
+        "heldout-sources-v2",
+        "heidari-style",
+        "heidari-pairs",
+        "devbunova-2x2",
+        "devbunova-2x2-clean",
+    ],
+)
+def test_every_pinned_set_pins_an_exact_fingerprint_next_to_its_version(dataset_id):
+    """ADR-0012 R5: the canonical versions are unchanged and an exact fingerprint sits next to
+    each (docs/methods/datasets.md section 2.5 lists them)."""
+    identity = loaders.dataset_identity(load_dataset_config(dataset_id))
+    exact = identity["exact_sha256"]
+    assert exact and len(exact) == 64 and all(c in "0123456789abcdef" for c in exact)
+    assert identity["version"] != exact
+    frozen = {
+        "heldout-sources": "ea2f816eb8544285841cd217e7b5ca568f103d5f61b8ed984fbaa1fbb015e711",
+        "heldout-sources-v2": "5de3383144a376faffdfdb093dea17ad3ed63d0098d7d0fcc8b3033120263840",
+        "heidari-style": "268301440fc62031895a6c97a4f882ca475624f5cf92550b2a0ce3ca2e827c59",
+        "heidari-pairs": "673931922ecc16e0a37195a5acc53f4292725c35530958b4b8d3ae07ff6ba35d",
+        "devbunova-2x2": "a50e4c983e7e66ebbe8f160e3549cc98e29271d4",
+        "devbunova-2x2-clean": "a50e4c983e7e66ebbe8f160e3549cc98e29271d4",
+    }
+    assert identity["version"] == frozen[dataset_id]
 
 
 @pytest.mark.parametrize("dataset_id", ["heldout-sources", "heldout-sources-v2"])

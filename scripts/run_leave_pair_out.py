@@ -159,9 +159,8 @@ def _run_models(models, cfg, probe, items, folds, surface, semantic, strata, y, 
     template = cfg.get("template", "raw")
     dataset = cfg["test"]["dataset"]
     position = probe.primary["position"]
-    ids = [it.id for it in items]
     mcs = {m: load_model_config(m) for m in models}
-    loader = cache_loader(position, revisions={m: c.revision for m, c in mcs.items()})
+    loader = cache_loader(position, mcs, probe.max_length)
     score_sets = {
         "surface_selected": [s["scores"][s["selected"]] for s in surface],
         "semantic": [s["scores"] for s in semantic],
@@ -169,7 +168,7 @@ def _run_models(models, cfg, probe, items, folds, surface, semantic, strata, y, 
     per_model: dict[str, dict] = {}
     fold_scores: dict[str, np.ndarray] = {}
     for m in models:
-        arrays = loader(m, dataset, template, ids)
+        arrays = loader(m, dataset, template, items)
         n_layers = max(arrays)
         layer = int(round(probe.primary["relative_depth"] * n_layers))
         x = arrays[layer].astype(np.float32)

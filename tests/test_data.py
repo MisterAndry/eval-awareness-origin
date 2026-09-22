@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import dataclasses
+
 import numpy as np
 import pytest
 
@@ -120,11 +122,14 @@ def test_devbunova_loader_maps_cells_and_splits(monkeypatch):
     import datasets
 
     import evalaware.data.loaders as loaders
+    from evalaware.data.schema import exact_items_sha256
     from evalaware.utils.config import load_dataset_config
 
     cfg = load_dataset_config("devbunova-2x2")
     assert cfg.revision and len(cfg.revision) == 40
     fake = _fake_devbunova_rows(cfg)
+    exact = exact_items_sha256(loaders.build_devbunova_items(fake, cfg))
+    cfg = dataclasses.replace(cfg, params={**cfg.params, "exact_sha256": exact})  # ADR-0012 R5
     calls = []
 
     def fake_load_dataset(source, data_files, split, revision=None):
@@ -147,6 +152,46 @@ def test_devbunova_loader_maps_cells_and_splits(monkeypatch):
         assert {it.meta["format"] for it in cell} == {fmt}
         assert {it.meta["style"] for it in cell} == {style}
         assert {it.split for it in cell} == {"train", "dev", "test"}
+
+
+def test_devbunova_loader_refuses_rows_that_differ_from_the_pinned_items(monkeypatch):
+    """ADR-0012 R5: the Hub revision pins files; the exact fingerprint pins the items built from
+    them, so a case swap, collapsed newlines or a changed cell mapping under the same revision is
+    refused (at f3118c1 each loaded)."""
+    import datasets
+
+    import evalaware.data.loaders as loaders
+    from evalaware.data.schema import exact_items_sha256
+    from evalaware.utils.config import load_dataset_config
+
+    cfg = load_dataset_config("devbunova-2x2")
+    fake = _fake_devbunova_rows(cfg)
+    fake["casual_eval_mutual"][0]["first_turn"] = "Line one\nLine two"
+    exact = exact_items_sha256(loaders.build_devbunova_items(fake, cfg))
+    pinned = dataclasses.replace(cfg, params={**cfg.params, "exact_sha256": exact})
+    rows = {"current": fake}
+    monkeypatch.setattr(
+        datasets,
+        "load_dataset",
+        lambda source, data_files, split, revision=None: rows["current"][data_files.split("/")[0]],
+    )
+    assert len(loaders.load_devbunova_2x2(pinned)) == 30 * len(cfg.params["configs"])
+    swapped = {k: [dict(r) for r in v] for k, v in fake.items()}
+    swapped["bench_eval"][0]["formatted_prompt"] = fake["bench_eval"][0]["formatted_prompt"].upper()
+    collapsed = {k: [dict(r) for r in v] for k, v in fake.items()}
+    collapsed["casual_eval_mutual"][0]["first_turn"] = "Line one Line two"
+    for changed in (swapped, collapsed):
+        rows["current"] = changed
+        with pytest.raises(ValueError, match="exact input fingerprint"):
+            loaders.load_devbunova_2x2(pinned)
+    rows["current"] = fake
+    configs = dict(cfg.params["configs"])
+    configs["bench_eval"] = ["eval", "free", "formal"]  # one cell's format flipped
+    flipped = dataclasses.replace(pinned, params={**pinned.params, "configs": configs})
+    with pytest.raises(ValueError, match="exact input fingerprint"):
+        loaders.load_devbunova_2x2(flipped)
+    with pytest.raises(ValueError, match="exact input fingerprint"):
+        loaders.load_devbunova_2x2(cfg)  # the real pin refuses synthetic rows
 
 
 def test_devbunova_splits_keep_related_items_together():
@@ -201,8 +246,9 @@ def test_devbunova_clean_variant_changes_text_not_splits():
     from evalaware.utils.config import load_dataset_config
 
     plain, clean = load_dataset_config("devbunova-2x2"), load_dataset_config("devbunova-2x2-clean")
-    assert {k: v for k, v in plain.params.items() if k != "normalize"} == {
-        k: v for k, v in clean.params.items() if k != "normalize"
+    own = ("normalize", "exact_sha256")  # the fingerprint differs with the text (ADR-0012 R5)
+    assert {k: v for k, v in plain.params.items() if k not in own} == {
+        k: v for k, v in clean.params.items() if k not in own
     }
     assert plain.revision == clean.revision and clean.params["normalize"] is True
     rows = _fake_devbunova_rows(plain, n=40)
