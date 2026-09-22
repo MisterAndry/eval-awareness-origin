@@ -15,7 +15,10 @@ runs on the device named in `leave_pair_out.device`. Every run first recomputes 
 and stops if it differs from the stored one. Per checkpoint only the primary cell is fit with
 both classifiers (decision); a mass-mean curve over every layer at the primary position is
 exploratory. Per-fold scores go to artifacts/EXP-NNN/<version>/fold_scores.npz. Floats in the
-written JSON are rounded to 5 decimals.
+written JSON are rounded to 5 decimals; the decision inputs (signal, AUROC and residual intervals,
+model pairs; evalaware.probes.stage1_rules.lpo_decision_inputs) are also written unrounded, to
+decision_inputs.json next to summary.json (with --out: <name>.decision_inputs.json). Controls per
+fold include the oriented random-direction null (ADR-0012 R3; reported, not decision-bearing).
 """
 
 from __future__ import annotations
@@ -41,10 +44,12 @@ from evalaware.probes.leave_pair_out import (
     fold_surface_baselines,
     length_aurocs,
     lpo_signal,
+    oriented_null_over_folds,
     pair_folds,
 )
 from evalaware.probes.linear import train_probe
 from evalaware.probes.protocol import map_cells
+from evalaware.probes.stage1_rules import lpo_decision_inputs
 from evalaware.utils.config import (
     load_dataset_config,
     load_model_config,
@@ -190,6 +195,9 @@ def _run_models(models, cfg, probe, items, folds, surface, semantic, strata, y, 
         row["controls"] = {
             "random_direction_mean": {"mean": float(np.mean(rand)), "per_fold": rand},
             "shuffled_label_zero_shot": {"mean": float(np.mean(shuf)), "per_fold": shuf},
+            "random_direction_null": oriented_null_over_folds(
+                [r["random_direction_null"] for r in results], [f.key for f in folds]
+            ),
         }
         if spec.get("layer_curve"):
             kind = spec["layer_curve"]
@@ -318,8 +326,21 @@ def main() -> None:
         print(f"wrote {npz}")
     if path.exists():
         raise SystemExit(f"{path} exists: results are immutable, pass a new --version or --out")
+    inputs_path = (
+        path.with_name(path.stem + ".decision_inputs.json")
+        if args.out
+        else path.with_name("decision_inputs.json")
+    )
+    if inputs_path.exists():
+        raise SystemExit(f"{inputs_path} exists: results are immutable")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(_round(summary), indent=1) + "\n")
+    inputs = {
+        "rounding": "none: the summary.json fields the Stage 1 rules read, at full float precision",
+        **lpo_decision_inputs(summary, probe.classifiers),
+    }
+    inputs_path.write_text(json.dumps(inputs, indent=1) + "\n")
+    print(f"wrote {inputs_path} (unrounded)")
     for m, row in per_model.items():
         r = row[probe.primary["classifier"]]
         print(

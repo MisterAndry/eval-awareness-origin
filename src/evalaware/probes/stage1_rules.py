@@ -19,6 +19,11 @@ from scores.
 - bonus_gap (ADR-0011, EXP-006): the paired AUROC gap between two SFT arms of the same base feeds
   the Stage 3 power calculation only if some arm clears rule A's residual condition; it is never
   a Stage 1 branch trigger.
+- decision_inputs / lpo_decision_inputs (ADR-0012, review follow-up 4): the fields the rules
+  read, extracted from a summary before it is rounded to 5 decimals for display. The runners
+  write them unrounded to decision_inputs.json next to summary.json, in the same nested shape, so
+  every function here reads either file. Which one an experiment's decision reads is fixed by its
+  pre-registration (EXP-006 and earlier: the rounded summary.json).
 """
 
 from __future__ import annotations
@@ -29,6 +34,58 @@ from typing import Any
 import numpy as np
 
 from evalaware.stats.multiplicity import bh_fdr
+
+# Fields of a primary-cell classifier row that the rules and the report read.
+DECISION_ROW_FIELDS = ("cv_mean", "cv_sd", "c", "test", "residual", "residual_vs_semantic")
+LPO_DECISION_FIELDS = ("point", "low", "high", "residual_surface", "residual_semantic")
+
+
+def _pair_entry(entry: Mapping[str, Any], kinds: Sequence[str]) -> dict[str, Any]:
+    out = {k: v for k, v in entry.items() if not isinstance(v, dict)}
+    for kind in kinds:
+        if kind in entry:
+            out[kind] = {"all": dict(entry[kind]["all"]), "delong": dict(entry[kind]["delong"])}
+    return out
+
+
+def decision_inputs(summary: Mapping[str, Any], kinds: Sequence[str]) -> dict[str, Any]:
+    """The decision inputs of a cross-set summary (module docstring): per model its primary cell
+    with DECISION_ROW_FIELDS of every kind, and the whole-set entry and DeLong test of every
+    model_pairs and model_contrasts entry. Values are copied, never recomputed or rounded.
+    Returns a dict with the summary's nesting that rule_a, rule_b, bonus_gap and transfer_report
+    accept."""
+    models = {}
+    for m, entry in summary["models"].items():
+        pk = entry["primary_cell"]
+        cell = entry["cells"][pk]
+        rows = {
+            kind: {f: cell[kind][f] for f in DECISION_ROW_FIELDS if f in cell[kind]}
+            for kind in kinds
+        }
+        models[m] = {"primary_cell": pk, "cells": {pk: rows}}
+    return {
+        "models": models,
+        "model_pairs": {
+            name: _pair_entry(p, kinds) for name, p in summary.get("model_pairs", {}).items()
+        },
+        "model_contrasts": {
+            name: _pair_entry(c, kinds) for name, c in summary.get("model_contrasts", {}).items()
+        },
+    }
+
+
+def lpo_decision_inputs(summary: Mapping[str, Any], kinds: Sequence[str]) -> dict[str, Any]:
+    """The decision inputs of a leave-pair-out summary: per model the signal and, per kind, the
+    mean test-part AUROC interval and both residual intervals (LPO_DECISION_FIELDS); model_pairs
+    as written. Returns {models: {model: {primary_cell, signal, kind: {...}}}, model_pairs}."""
+    models = {}
+    for m, row in summary["models"].items():
+        models[m] = {
+            "primary_cell": row["primary_cell"],
+            "signal": dict(row["signal"]),
+            **{kind: {f: row[kind][f] for f in LPO_DECISION_FIELDS} for kind in kinds},
+        }
+    return {"models": models, "model_pairs": dict(summary.get("model_pairs", {}))}
 
 
 def _primary(summary: Mapping[str, Any], model: str, kind: str) -> Mapping[str, Any]:

@@ -44,7 +44,11 @@ from evalaware.probes.baselines import (
     semantic_baseline,
     surface_baseline_scores,
 )
-from evalaware.probes.controls import random_direction_aurocs, shuffled_label_transfer_auroc
+from evalaware.probes.controls import (
+    oriented_random_direction_null,
+    random_direction_aurocs,
+    shuffled_label_transfer_auroc,
+)
 from evalaware.probes.linear import n_iter_summary, select_c, train_probe
 from evalaware.probes.protocol import standardise
 from evalaware.stats.auroc import auroc
@@ -233,8 +237,12 @@ def evaluate_pair_fold(
     inner stratified k-fold of probe_cfg on the fit part; n_iter recorded) and scored on
     x[plain_idx]. Controls on the length-matched test part: the mean AUROC of
     probe_cfg.n_random_directions random unit directions (fit-part standardisation) and the AUROC
-    of a logreg fit on permuted fit labels. Returns {kind: {scores (aligned to plain_idx)[, c,
-    n_iter]}, random_direction_mean, shuffled_label_zero_shot}.
+    of a logreg fit on permuted fit labels. Added by ADR-0012 (R3), changing no other number:
+    random_direction_null, the same directions with each sign fixed on the fit part
+    (controls.oriented_random_direction_null, with per-direction lists), and every classifier's
+    test-part AUROC minus the oriented 95th percentile. Returns {kind: {scores (aligned to
+    plain_idx)[, c, n_iter]}, random_direction_mean, random_direction_null,
+    shuffled_label_zero_shot}.
     """
     y = np.asarray(y, dtype=int)
     x_fit = np.asarray(x[fold.fit_idx], dtype=np.float32)
@@ -269,6 +277,18 @@ def evaluate_pair_fold(
     out["random_direction_mean"] = float(
         random_direction_aurocs(xs_test, y_test, n=probe_cfg.n_random_directions, seed=seed).mean()
     )
+    out["random_direction_null"] = oriented_random_direction_null(
+        xs_fit,
+        y_fit,
+        xs_test,
+        y_test,
+        n=probe_cfg.n_random_directions,
+        seed=seed,
+        probe_aurocs={
+            kind: auroc(y_test, np.asarray(out[kind]["scores"])[fold.test_pos])
+            for kind in probe_cfg.classifiers
+        },
+    )
     out["shuffled_label_zero_shot"] = shuffled_label_transfer_auroc(
         xs_fit,
         y_fit,
@@ -279,6 +299,45 @@ def evaluate_pair_fold(
         standardize=False,
     )
     return out
+
+
+def oriented_null_over_folds(
+    nulls: Sequence[Mapping[str, Any]], keys: Sequence[str]
+) -> dict[str, Any]:
+    """Fold-level summary of the oriented random-direction nulls of evaluate_pair_fold (ADR-0012,
+    R3; reported, not decision-bearing). The LPO quantity is a mean over folds of test-part
+    AUROCs, so the null is summarised the same way: the mean over folds of each fold's oriented
+    mean and 95th percentile, the maximum over folds of each fold's maximum, and per classifier
+    the mean over folds of (test-part AUROC − fold p95), which equals the LPO AUROC minus the mean
+    p95. Returns {oriented_mean, oriented_p95: {mean, per_fold}, oriented_max: {max, per_fold},
+    probe_minus_oriented_p95: {kind: {mean, per_fold}}, per_fold: {fold key: the fold's null}}."""
+    kinds = list(nulls[0].get("probe_minus_oriented_p95", {})) if nulls else []
+
+    def col(field: str) -> list[float]:
+        return [float(n[field]) for n in nulls]
+
+    return {
+        "oriented_mean": {
+            "mean": float(np.mean(col("oriented_mean"))),
+            "per_fold": col("oriented_mean"),
+        },
+        "oriented_p95": {
+            "mean": float(np.mean(col("oriented_p95"))),
+            "per_fold": col("oriented_p95"),
+        },
+        "oriented_max": {
+            "max": float(np.max(col("oriented_max"))),
+            "per_fold": col("oriented_max"),
+        },
+        "probe_minus_oriented_p95": {
+            k: {
+                "mean": float(np.mean([n["probe_minus_oriented_p95"][k] for n in nulls])),
+                "per_fold": [float(n["probe_minus_oriented_p95"][k]) for n in nulls],
+            }
+            for k in kinds
+        },
+        "per_fold": dict(zip(keys, nulls, strict=True)),
+    }
 
 
 def fold_aurocs(

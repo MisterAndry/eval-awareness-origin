@@ -355,3 +355,217 @@ def test_compact_cells_trims_every_cell_but_the_primary():
     assert "per_cell" not in trimmed["logreg"] and "slice_points" not in trimmed["logreg"]
     assert small["baselines"] == summary["baselines"] and "compacted" in small
     assert summary["models"]["m"]["cells"]["L2/last_token"] is other  # input unchanged
+
+
+# ---------------------------------------------------------------- ADR-0012 R3, R6 (session R-B)
+
+
+def test_cross_set_old_fields_match_the_f3118c1_snapshot():
+    from evalaware.probes.cross_set import compact_cells
+    from tests._snapshot import load_snapshot, old_fields_differences, plain
+
+    snap = load_snapshot()
+    cfg = _small_cfg()
+    cross = []
+    for k in range(3):
+        x_fit, x_test, fit, test = _cross_set_problem(seed=k)
+        cross.append(evaluate_cross_set_cell(x_fit, x_test, fit, test, cfg, k == 1, False, k == 1))
+    assert old_fields_differences(snap["evaluate_cross_set_cell"], plain(cross)) == []
+    summary = {
+        "models": {"m": {"primary_cell": "L1/x", "cells": {"L1/x": cross[1], "L0/x": cross[0]}}}
+    }
+    compact = compact_cells(summary)
+    assert old_fields_differences(snap["compact_cells"], plain(compact["models"])) == []
+    assert compact["compacted"]["rule"] == (
+        "non-primary cells keep cv_mean, test, residual, c, n_iter, random_direction_mean, "
+        "shuffled_label_cv, shuffled_label_zero_shot"
+    )
+    # the null is kept whole in the primary (detailed) cell, as two scalars elsewhere
+    assert len(cross[1]["random_direction_null"]["oriented"]) == cfg.n_random_directions
+    assert set(compact["models"]["m"]["cells"]["L0/x"]["random_direction_null"]) == {
+        "oriented_mean",
+        "oriented_p95",
+    }
+    brief = cross[0]["random_direction_null"]
+    assert set(brief) == {
+        "oriented_mean",
+        "oriented_max",
+        "oriented_p95",
+        "probe_minus_oriented_p95",
+    }
+    for kind in ("logreg", "mass_mean"):
+        assert brief["probe_minus_oriented_p95"][kind] == pytest.approx(
+            cross[0][kind]["test"]["point"] - brief["oriented_p95"]
+        )
+
+
+def test_cross_set_cell_oriented_null_flags_the_review_counterexample():
+    """ADR-0012 R3: on a perfectly separable feature the historical mean passes [0.4, 0.6] while
+    the oriented null reaches 1.0 in every direction."""
+    y = np.repeat([0, 1], 500)
+    x = np.zeros((1000, 32), dtype=np.float32)
+    x[:, 0] = 2 * y - 1
+    fit = {"y": y, "groups": None}
+    test = {
+        "y": y,
+        "cells": ["all"] * len(y),
+        "baseline_scores": {"noise": np.random.default_rng(0).normal(size=len(y))},
+        "selected_baseline": "noise",
+        "semantic_scores": None,
+        "slices": {},
+    }
+    cfg = dataclasses.replace(_small_cfg(), classifiers=["mass_mean"])
+    res = evaluate_cross_set_cell(x, x, fit, test, cfg, detailed=True)
+    assert 0.4 <= res["random_direction_mean"] <= 0.6
+    null = res["random_direction_null"]
+    assert null["oriented"] == [1.0] * cfg.n_random_directions
+    assert null["probe_minus_oriented_p95"]["mass_mean"] == 0.0
+
+
+class _FakeStore:
+    """Stands in for ActivationStore: layers 0-2, both positions, a label signal on axis 0."""
+
+    def __init__(self, items, width: int, seed: int):
+        rng = np.random.default_rng(seed)
+        y = np.array([it.label for it in items])
+        self.layers = [0, 1, 2]
+        self._x = {}
+        for layer in self.layers:
+            for pos in ("last_token", "mean_pool"):
+                x = rng.standard_normal((len(items), width)).astype(np.float32)
+                x[:, 0] += (layer + 1) * y
+                self._x[(layer, pos)] = x
+
+    def get(self, layer, position):
+        return self._x[(layer, position)]
+
+
+def _synthetic_items(n: int, *, grouped: bool, seed: int):
+    from evalaware.data.schema import Item
+
+    rng = np.random.default_rng(seed)
+    words = ["alpha", "beta", "gamma", "delta", "question", "hello", "please", "answer"]
+    items = []
+    for i in range(n):
+        label = (i // 3) % 2 if grouped else i % 2
+        text = " ".join(rng.choice(words, size=5 + (i % 7))) + ("?" if label else ".")
+        meta = {"group": i // 3} if grouped else {"source_name": f"s{i % 4}"}
+        items.append(Item(id=f"{seed}-{i}", text=text, label=label, source="synthetic", meta=meta))
+    return items
+
+
+def _load_runner():
+    import importlib.util
+
+    from evalaware.utils import paths
+
+    path = paths.REPO_ROOT / "scripts" / "run_probe_experiment.py"
+    spec = importlib.util.spec_from_file_location("run_probe_experiment_under_test", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _patch_runner(monkeypatch, tmp_path, widths: dict[str, int], bases: dict[str, str]):
+    """A synthetic cross-set experiment under tmp_path: models of the given widths and bases, no
+    semantic baseline, no Hub, no cache on disk."""
+    from types import SimpleNamespace
+
+    from evalaware.utils import paths
+
+    runner = _load_runner()
+    exp_id = "EXP-900-s1-synthetic"
+    (tmp_path / "experiments" / exp_id).mkdir(parents=True)
+    cfg_text = (
+        "mode: cross_set\nfit: {dataset: fit-set}\ntest: {dataset: test-set}\n"
+        f"template: raw\nmodels: [{', '.join(widths)}]\n"
+    )
+    (tmp_path / "experiments" / exp_id / "config.yaml").write_text(cfg_text)
+    monkeypatch.setattr(paths, "EXPERIMENTS_DIR", tmp_path / "experiments")
+    monkeypatch.setattr(paths, "ARTIFACTS_DIR", tmp_path / "artifacts")
+    if hasattr(runner, "EXPERIMENTS_DIR"):
+        monkeypatch.setattr(runner, "EXPERIMENTS_DIR", tmp_path / "experiments")
+    sides = {
+        "fit-set": _synthetic_items(120, grouped=True, seed=0),
+        "test-set": _synthetic_items(80, grouped=False, seed=1),
+    }
+    cfg = dataclasses.replace(
+        _small_cfg(), semantic_baseline=None, n_bootstrap=50, n_jobs=1, logreg_c_grid=[1.0]
+    )
+    monkeypatch.setattr(runner, "load_probe_config", lambda name="default": cfg)
+    monkeypatch.setattr(runner, "_load_side", lambda spec: (sides[spec["dataset"]], None))
+    monkeypatch.setattr(runner, "_dataset_version", lambda dataset_id: f"synthetic-{dataset_id}")
+    monkeypatch.setattr(
+        runner,
+        "_store",
+        lambda model_id, dataset, template, tag, items: _FakeStore(
+            items, widths[model_id], seed=len(dataset) + widths[model_id]
+        ),
+    )
+    monkeypatch.setattr(
+        runner,
+        "load_model_config",
+        lambda model_id: SimpleNamespace(pair_with=None, base=bases[model_id]),
+    )
+    return runner, exp_id
+
+
+def test_two_width_cross_set_run_completes_and_saves(monkeypatch, tmp_path):
+    """ADR-0012 R6: a cross-set run over models of different widths writes its summary with the
+    ineligible cosine as null; at f3118c1 it raised after fitting every cell."""
+    import sys
+
+    runner, exp_id = _patch_runner(
+        monkeypatch, tmp_path, {"small": 12, "large": 16}, {"small": "b1", "large": "b2"}
+    )
+    monkeypatch.setattr(sys, "argv", ["run_probe_experiment.py", "--experiment", exp_id])
+    runner.main()
+    out = tmp_path / "experiments" / exp_id / "results"
+    summary = json.loads((out / "summary.json").read_text())
+    cos = summary["direction_cosines"]["logreg"]
+    assert cos["matrix"] == [[1.0, None], [None, 1.0]]
+    assert cos["ineligible"][0]["reason"] == "width 12 != 16"
+    assert set(summary["models"]) == {"small", "large"}
+    inputs = json.loads((out / "decision_inputs.json").read_text())
+    for m in ("small", "large"):
+        pk = summary["models"][m]["primary_cell"]
+        row = inputs["models"][m]["cells"][pk]["logreg"]
+        assert (
+            round(row["test"]["point"], 5)
+            == summary["models"][m]["cells"][pk]["logreg"]["test"]["point"]
+        )
+    assert (tmp_path / "artifacts" / "EXP-900" / "default" / "item_scores.npz").exists()
+
+
+def test_out_writes_everything_outside_results(monkeypatch, tmp_path):
+    import sys
+
+    runner, exp_id = _patch_runner(
+        monkeypatch, tmp_path, {"m1": 12, "m2": 12}, {"m1": "b", "m2": "b"}
+    )
+    inside = tmp_path / "experiments" / exp_id / "results" / "x"
+    monkeypatch.setattr(
+        sys, "argv", ["run_probe_experiment.py", "--experiment", exp_id, "--out", str(inside)]
+    )
+    with pytest.raises(SystemExit, match="inside"):
+        runner.main()
+    out = tmp_path / "scratch" / "regression"
+    monkeypatch.setattr(
+        sys, "argv", ["run_probe_experiment.py", "--experiment", exp_id, "--out", str(out)]
+    )
+    runner.main()
+    written = {p.name for p in out.iterdir()}
+    assert {"summary.json", "decision_inputs.json", "item_scores.npz"} <= written
+    assert "item_scores_primary.csv" in written
+    assert not (tmp_path / "experiments" / exp_id / "results").exists()
+    assert not (tmp_path / "artifacts").exists()
+    summary = json.loads((out / "summary.json").read_text())
+    assert summary["direction_cosines"]["logreg"]["ineligible"] == []
+    assert summary["direction_cosines"]["bases"] == {"m1": "b", "m2": "b"}
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["run_probe_experiment.py", "--experiment", exp_id, "--out", str(out), "--version", "v"],
+    )
+    with pytest.raises(SystemExit, match="exclusive"):
+        runner.main()

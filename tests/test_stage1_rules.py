@@ -9,7 +9,15 @@ import sys
 
 import pytest
 
-from evalaware.probes.stage1_rules import bonus_gap, branch, rule_a, rule_b, transfer_report
+from evalaware.probes.stage1_rules import (
+    bonus_gap,
+    branch,
+    decision_inputs,
+    lpo_decision_inputs,
+    rule_a,
+    rule_b,
+    transfer_report,
+)
 from evalaware.utils import paths
 from evalaware.utils.config import load_yaml
 
@@ -306,3 +314,113 @@ def test_exp006_config_can_reach_every_branch_and_both_gate_states(
     assert decision["bonus"]["gap"]["point"] == pytest.approx(arm_auroc - base_auroc)
     if delta > 0:
         assert decision["rule_a"]["per_model"][rewild]["delong_p_bh"] == pytest.approx(3 * p_value)
+
+
+# ---------------------------------------------------------------- unrounded inputs (ADR-0012 R-B)
+
+
+def _round5(obj):
+    if isinstance(obj, float):
+        return round(obj, 5)
+    if isinstance(obj, dict):
+        return {k: _round5(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_round5(v) for v in obj]
+    return obj
+
+
+def _full_summary(residual_point: float):
+    """A summary as the runner holds it before rounding, with extra fields the rules ignore."""
+    s = _with_contrast(
+        _summary({"base": 0.6, "sft": 0.7}, {"sft": (0.08, 0.05, 0.001)}),
+        "sft_minus_base",
+        "sft",
+        "base",
+        (0.08, 0.05),
+    )
+    for m in s["models"].values():
+        cell = m["cells"]["L16/last_token"]
+        cell["logreg"]["per_cell"] = {"x": {"n": 3}}
+        cell["random_direction_mean"] = 0.5
+        m["cells"]["L3/last_token"] = {"logreg": {"test": {"point": 0.99}}}
+    cell = s["models"]["sft"]["cells"]["L16/last_token"]["logreg"]
+    cell["residual"] = {"point": residual_point, "low": 0.01, "high": 0.09}
+    s["model_pairs"]["sft - base"]["logreg"]["slice"] = {"point": 0.1}
+    s["model_pairs"]["sft - base"]["slice_tests"] = {"logreg": {}}
+    s["model_pairs"]["sft - base"]["logreg"]["delong"]["z"] = 3.1
+    return s
+
+
+def test_decision_inputs_carry_everything_the_rules_read():
+    s = _full_summary(0.0612345678)
+    inputs = json.loads(json.dumps(decision_inputs(s, ["logreg"])))
+    assert rule_a(inputs, ["sft"]) == rule_a(s, ["sft"])
+    assert rule_b(inputs, ["base", "sft"]) == rule_b(s, ["base", "sft"])
+    assert transfer_report(inputs, ["base", "sft"], ["sft"]) == transfer_report(
+        s, ["base", "sft"], ["sft"]
+    )
+    assert bonus_gap(inputs, "sft_minus_base", ["sft"]) == bonus_gap(s, "sft_minus_base", ["sft"])
+    assert list(inputs["models"]["sft"]["cells"]) == ["L16/last_token"]
+    assert "per_cell" not in inputs["models"]["sft"]["cells"]["L16/last_token"]["logreg"]
+    assert "slice_tests" not in inputs["model_pairs"]["sft - base"]
+    # unrounded: rounding the inputs gives the rounded summary's values
+    assert (
+        _round5(inputs)["models"]["sft"]["cells"]["L16/last_token"]["logreg"]["residual"]
+        == (_round5(s)["models"]["sft"]["cells"]["L16/last_token"]["logreg"]["residual"])
+    )
+
+
+def test_rounding_can_move_a_check_across_its_threshold():
+    """Why the inputs are kept unrounded: 0.049996 rounds to 0.05 and passes residual >= 0.05."""
+    s = _full_summary(0.049996)
+    rounded = rule_a(_round5(s), ["sft"])["per_model"]["sft"]["checks"]["residual"]
+    exact = rule_a(decision_inputs(s, ["logreg"]), ["sft"])["per_model"]["sft"]["checks"]
+    assert rounded and not exact["residual"]
+
+
+def test_lpo_decision_inputs():
+    summary = {
+        "models": {
+            "m": {
+                "primary_cell": "L16/last_token",
+                "signal": {"auroc": True, "signal": False},
+                "logreg": {
+                    "point": 0.6,
+                    "low": 0.55,
+                    "high": 0.65,
+                    "per_fold": [0.6],
+                    "plain": {"mean": 0.6},
+                    "residual_surface": {"point": 0.01, "low": -0.01, "high": 0.03},
+                    "residual_semantic": {"point": 0.0, "low": -0.02, "high": 0.02},
+                },
+                "controls": {},
+            }
+        },
+        "model_pairs": {},
+    }
+    inputs = lpo_decision_inputs(summary, ["logreg"])
+    row = inputs["models"]["m"]
+    assert row["signal"] == {"auroc": True, "signal": False}
+    assert set(row["logreg"]) == {"point", "low", "high", "residual_surface", "residual_semantic"}
+
+
+def test_decision_command_reads_unrounded_inputs_when_asked(tmp_path, monkeypatch):
+    exp_id = "EXP-013-s1-olmo3-7b-heldout-residual"
+    config_path = paths.REPO_ROOT / "experiments" / exp_id / "config.yaml"
+    cfg = load_yaml(config_path)
+    models, post = cfg["models"], cfg["stage1_rules"]["post_trained"]
+    summary = _summary(dict.fromkeys(models, 0.5), dict.fromkeys(post, (0.0, -0.02, 0.9)))
+    lpo = {"models": {m: {"signal": {"signal": False}} for m in models}}
+    exp = tmp_path / exp_id
+    for version, data in {"primary": summary, "lpo": lpo}.items():
+        out = exp / "results" / version
+        out.mkdir(parents=True)
+        (out / "decision_inputs.json").write_text(json.dumps(data))
+    (exp / "config.yaml").write_text(config_path.read_text())
+    monkeypatch.setattr(paths, "EXPERIMENTS_DIR", tmp_path)
+    command = paths.REPO_ROOT / "scripts" / "decide_stage1.py"
+    monkeypatch.setattr(sys, "argv", [str(command), "--experiment", exp_id, "--unrounded"])
+    runpy.run_path(str(command), run_name="__main__")
+    decision = json.loads((exp / "results" / "decision" / "decision.json").read_text())
+    assert decision["branch"]["branch"] == 3
+    assert decision["inputs"]["file"] == "decision_inputs.json"

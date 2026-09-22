@@ -7,7 +7,9 @@ Usage:
       --version primary      # needs the activation caches -> results/primary/summary.json
 Reads experiments/<id>/config.yaml (evalaware.probes.ladder; docs/methods/probes.md section 8).
 The run first recomputes the pre-flight and stops if it differs from the stored one. Floats in
-the written JSON are rounded to 5 decimals.
+the written JSON are rounded to 5 decimals. The decision (rule D and its inputs) is computed from
+unrounded numbers inside the run and is also written unrounded to decision_inputs.json next to
+summary.json (ADR-0012).
 """
 
 from __future__ import annotations
@@ -110,6 +112,11 @@ def main() -> None:
     if path.exists():
         raise SystemExit(f"{path} exists: results are immutable, pass a new --version")
     path.write_text(json.dumps(_round(summary), separators=(",", ":")))
+    inputs = {
+        "rounding": "none: summary.json's decision block at full float precision",
+        "decision": summary["decision"],
+    }
+    (path.parent / "decision_inputs.json").write_text(json.dumps(inputs, indent=1) + "\n")
     d = summary["decision"]
     print(f"rule (D) on {d['chain']}/{d['input']}/{d['view']}: branch {d['branch']}")
     for r in ("R1", "R2", "R3"):

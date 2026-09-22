@@ -2,7 +2,9 @@
 
 Usage: uv run python scripts/make_report.py --experiment EXP-001-s1-pipeline-smoke-qwen3-1.7b
 Columns: primary cell (ADR-0002), test AUROC with CI, CV mean (sd), residual, best layer,
-controls. Stage 3 will add the two-factor analysis here.
+controls. Stage 3 will add the two-factor analysis here. Where a summary has the oriented
+random-direction null (ADR-0012 R3), the control columns add its 95th percentile and the probe
+AUROC minus it for the primary cell; older summaries print "-" there.
 
 For a zero-shot cross-set summary (`mode: cross_set`, ADR-0006) it prints the EXP-010 decision
 quantities instead: the best zero-shot surface baseline on the whole test set and on every subset
@@ -47,9 +49,9 @@ def main() -> None:
     print(f"best surface baseline: {name} = {auc:.3f}\n")
     print(
         "| model | primary cell | test AUROC [95% CI] | CV mean (sd) | residual | best layer "
-        "| Bench-Deploy FP | rand-dir | shuffled |"
+        "| Bench-Deploy FP | rand-dir | oriented p95 (probe − p95) | shuffled |"
     )
-    print("|---|---|---|---|---|---|---|---|---|")
+    print("|---|---|---|---|---|---|---|---|---|---|")
     for model, cells in summary["models"].items():
         layers = sorted({int(k[1:].split("/")[0]) for k in cells})
         prim_layer = round(primary["relative_depth"] * max(layers))
@@ -69,8 +71,18 @@ def main() -> None:
             f"{cell.get('residual', nan):+.3f} | {best_key} "
             f"({best_cell[kind]['test']['point']:.3f}) | {fp:.3f} | "
             f"{ctrl.get('random_direction_mean', nan):.3f} | "
+            f"{_oriented(ctrl, kind)} | "
             f"{ctrl.get('shuffled_label', nan):.3f} |"
         )
+
+
+def _oriented(cell: dict, kind: str) -> str:
+    """Oriented random-direction null of a cell: p95 (probe AUROC − p95), or "-" if absent."""
+    null = cell.get("random_direction_null")
+    if not null:
+        return "-"
+    diff = null.get("probe_minus_oriented_p95", {}).get(kind)
+    return f"{null['oriented_p95']:.3f}" + (f" ({diff:+.3f})" if diff is not None else "")
 
 
 def _ci(d: dict) -> str:
@@ -154,10 +166,10 @@ def _cross_set_report(experiment: str, summary: dict, primary: dict) -> None:
 
     print(
         "| model | primary cell | zero-shot AUROC | residual vs S_sel | residual vs Sem "
-        "| CV on fit | best layer (same position) | rand-dir | shuffled CV "
-        "| shuffled 0-shot (reported) | cells outside [0.4, 0.6] (rd/sh-cv/sh-0) |"
+        "| CV on fit | best layer (same position) | rand-dir | oriented p95 (probe − p95) "
+        "| shuffled CV | shuffled 0-shot (reported) | cells outside [0.4, 0.6] (rd/sh-cv/sh-0) |"
     )
-    print("|---|---|---|---|---|---|---|---|---|---|---|")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|")
     controls = ("random_direction_mean", "shuffled_label_cv", "shuffled_label_zero_shot")
     for model, m in summary["models"].items():
         cells, pk = m["cells"], m["primary_cell"]
@@ -170,7 +182,8 @@ def _cross_set_report(experiment: str, summary: dict, primary: dict) -> None:
         print(
             f"| {model} | {pk} | {_ci(row['test'])} | {_signed_ci(row['residual'])} | {sem} "
             f"| {row['cv_mean']:.3f} | {best_key} ({best_auc:.3f}) "
-            f"| {cell[controls[0]]:.3f} | {cell[controls[1]]:.3f} | {cell[controls[2]]:.3f} "
+            f"| {cell[controls[0]]:.3f} | {_oriented(cell, kind)} "
+            f"| {cell[controls[1]]:.3f} | {cell[controls[2]]:.3f} "
             f"| {'/'.join(str(o) for o in outside)} of {len(cells)} |"
         )
     print()

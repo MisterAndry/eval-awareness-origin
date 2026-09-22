@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 import numpy as np
 import pytest
 
@@ -289,7 +291,217 @@ def test_direction_cosines_per_kind():
 
     e = np.eye(3, dtype=np.float32)
     dirs = {"m1": {"logreg": e[0], "mass_mean": e[1]}, "m2": {"logreg": e[0], "mass_mean": e[2]}}
-    out = direction_cosines(dirs)
+    out = direction_cosines(dirs, {"m1": "b", "m2": "b"})
     assert out["logreg"]["models"] == ["m1", "m2"]
     assert out["logreg"]["matrix"][0][1] == pytest.approx(1.0)
     assert out["mass_mean"]["matrix"][0][1] == pytest.approx(0.0)
+
+
+# ---------------------------------------------------------------- ADR-0012 R3, R4, R6 (session R-B)
+
+
+def _small_cfg():
+    import dataclasses
+
+    from evalaware.utils.config import load_probe_config
+
+    return dataclasses.replace(
+        load_probe_config("default"), cv_folds=3, n_bootstrap=100, logreg_c_grid=[0.1, 1.0]
+    )
+
+
+def _review_counterexample():
+    """The review's R3 counterexample: one perfectly separating feature among 32."""
+    y = np.repeat([0, 1], 500)
+    x = np.zeros((1000, 32))
+    x[:, 0] = 2 * y - 1
+    return x, y
+
+
+def test_signed_random_direction_mean_hides_a_separable_feature():
+    x, y = _review_counterexample()
+    a = random_direction_aurocs(x, y, n=20, seed=0)
+    assert set(a) == {0.0, 1.0}
+    assert a.mean() == 0.45  # inside the historical [0.4, 0.6] band
+
+
+def test_oriented_null_shows_the_separable_feature():
+    from evalaware.probes.controls import oriented_random_direction_null
+
+    x, y = _review_counterexample()
+    null = oriented_random_direction_null(x, y, x, y, n=20, seed=0, probe_aurocs={"p": 1.0})
+    assert null["oriented"] == [1.0] * 20
+    assert null["oriented_mean"] == null["oriented_max"] == null["oriented_p95"] == 1.0
+    assert null["probe_minus_oriented_p95"] == {"p": 0.0}
+    # the signed per-direction AUROCs are the ones random_direction_mean averages
+    assert null["per_direction"] == random_direction_aurocs(x, y, n=20, seed=0).tolist()
+    assert set(null["fit_sign"]) == {-1, 1}
+
+
+def test_oriented_null_sits_near_chance_on_noise_and_is_deterministic():
+    from evalaware.probes.controls import oriented_random_direction_null
+
+    means = []
+    for seed in range(40):
+        rng = np.random.default_rng(100 + seed)
+        y = np.repeat([0, 1], 150)
+        x_fit = rng.standard_normal((300, 16))
+        x_test = rng.standard_normal((300, 16))
+        means.append(
+            oriented_random_direction_null(x_fit, y, x_test, y, seed=seed)["oriented_mean"]
+        )
+    assert abs(np.mean(means) - 0.5) < 0.01
+    a = oriented_random_direction_null(x_fit, y, x_test, y, seed=3)
+    b = oriented_random_direction_null(x_fit, y, x_test, y, seed=3)
+    assert a == b
+    brief = oriented_random_direction_null(x_fit, y, x_test, y, seed=3, detailed=False)
+    assert set(brief) == {"oriented_mean", "oriented_max", "oriented_p95"}
+    assert all(brief[k] == a[k] for k in brief)
+    # oriented = signed with the fit-chosen sign applied (AUROC(-s) = 1 - AUROC(s))
+    for s, sign, o in zip(a["per_direction"], a["fit_sign"], a["oriented"], strict=True):
+        assert o == pytest.approx(s if sign > 0 else 1 - s, abs=1e-12)
+
+
+def test_evaluate_cell_old_fields_match_the_f3118c1_snapshot():
+    from evalaware.probes.protocol import evaluate_cell
+    from tests._snapshot import load_snapshot, old_fields_differences, plain
+
+    snap = load_snapshot()
+    xs, main, transfer = _synthetic_cells()
+    cfg = _small_cfg()
+    new = plain([evaluate_cell(x, main, transfer, cfg) for x in xs])
+    assert old_fields_differences(snap["evaluate_cell"], new) == []
+    for res, tres in new:
+        assert (
+            "random_direction_null" in res and "per_direction" not in res["random_direction_null"]
+        )
+        assert "random_direction_null" in tres["bench_to_casual"]
+    rng = np.random.default_rng(1)
+    noise_y = np.array([1] * 150 + [0] * 150)
+    noise_x = rng.standard_normal((300, 8)).astype(np.float32)
+    assert (
+        random_direction_aurocs(noise_x, noise_y, n=10).tolist()
+        == (snap["random_direction_aurocs"])
+    )
+
+
+def test_evaluate_cell_detailed_keeps_the_per_direction_null():
+    from evalaware.probes.protocol import evaluate_cell
+
+    xs, main, transfer = _synthetic_cells()
+    res, tres = evaluate_cell(xs[-1], main, transfer, _small_cfg(), True)
+    null = res["random_direction_null"]
+    assert len(null["per_direction"]) == len(null["oriented"]) == 20
+    assert np.mean(null["per_direction"]) == pytest.approx(res["random_direction_mean"])
+    for kind in ("logreg", "mass_mean"):
+        assert null["probe_minus_oriented_p95"][kind] == pytest.approx(
+            res[kind]["test"]["point"] - null["oriented_p95"]
+        )
+    assert len(tres["bench_to_casual"]["random_direction_null"]["oriented"]) == 20
+
+
+def _grouped_block_problem():
+    """Original prompts and two rewrites each (one group per prompt), laid out as blocks."""
+    rng = np.random.default_rng(7)
+    n_groups = 60
+    groups = np.repeat(np.arange(n_groups), 3)
+    y = np.repeat(np.arange(n_groups) % 2, 3)
+    base = rng.standard_normal((n_groups, 10))
+    x = (np.repeat(base, 3, axis=0) + 0.1 * rng.standard_normal((3 * n_groups, 10))).astype(
+        np.float32
+    )
+    x[:, 0] += 0.5 * y
+    fit = list(range(0, 120))
+    test = list(range(120, 180))
+    block = {
+        "fit_idx": fit,
+        "test_idx": test,
+        "y_fit": y[fit],
+        "y_test": y[test],
+        "baseline_scores": {"noise": rng.normal(size=len(test))},
+        "cells": ["all"] * len(test),
+        "groups_fit": groups[fit].tolist(),
+    }
+    return x, block, groups[fit]
+
+
+def test_inner_cv_of_evaluate_cell_keeps_every_group_on_one_side(monkeypatch):
+    """ADR-0012 R4: with groups, no group of the fit items is on both sides of any inner fold of
+    C selection, the CV and the shuffled-label control."""
+    from evalaware.probes import linear
+    from evalaware.probes.protocol import evaluate_cell
+
+    x, block, groups = _grouped_block_problem()
+    seen = []
+    real = linear.cv_splits
+
+    def recording(*args, **kwargs):
+        splits = real(*args, **kwargs)
+        seen.extend(splits)
+        return splits
+
+    monkeypatch.setattr(linear, "cv_splits", recording)
+    evaluate_cell(x, block, {"t": block}, _small_cfg())
+    assert len(seen) >= 3 * (2 + 1)  # C grid, CV and shuffled labels, three folds each
+    for tr, te in seen:
+        assert not set(groups[tr]) & set(groups[te])
+
+
+def test_evaluate_classifiers_passes_groups_and_fit_groups_guards_them():
+    from evalaware.probes.protocol import evaluate_classifiers, fit_groups
+
+    x, block, groups = _grouped_block_problem()
+    cfg = _small_cfg()
+    fit, test = block["fit_idx"], block["test_idx"]
+    args = (x[fit], block["y_fit"], x[test], block["y_test"], cfg, block["baseline_scores"])
+    grouped, _, _ = evaluate_classifiers(*args, groups=groups.tolist())
+    plain_cv, _, _ = evaluate_classifiers(*args)
+    # rewrites of one prompt inflate the ungrouped CV; the held-out test AUROC is the same probe
+    assert grouped["logreg"]["cv_mean"] < plain_cv["logreg"]["cv_mean"]
+    metas = [{"group": g} for g in groups]
+    assert fit_groups(metas, required=True) == groups.tolist()
+    assert fit_groups([{}, {}], required=False) is None
+    with pytest.raises(ValueError, match="none reach"):
+        fit_groups([{}, {}], required=True)
+    with pytest.raises(ValueError, match="need all or none"):
+        fit_groups([{"group": 1}, {}], required=False)
+
+
+def test_direction_cosines_across_widths_and_bases():
+    """ADR-0012 R6: the review's 2048/4096 call gives null with a reason instead of raising."""
+    from evalaware.probes.compare import direction_cosines
+
+    out = direction_cosines(
+        {"small": {"logreg": np.ones(2048)}, "large": {"logreg": np.ones(4096)}}
+    )
+    assert out["logreg"]["matrix"] == [[1.0, None], [None, 1.0]]
+    assert out["logreg"]["ineligible"] == [
+        {"pair": ["small", "large"], "reason": "width 2048 != 4096"}
+    ]
+    d = np.random.default_rng(5).standard_normal((3, 6)).astype(np.float32)
+    dirs = {"a": {"logreg": d[0]}, "b": {"logreg": d[1]}, "c": {"logreg": d[2]}}
+    mixed = direction_cosines(dirs, {"a": "base-1", "b": "base-1", "c": "base-2"})
+    m = mixed["logreg"]["matrix"]
+    assert m[0][1] == pytest.approx(cosine(d[0], d[1])) and m[0][2] is None and m[1][2] is None
+    assert [e["reason"] for e in mixed["logreg"]["ineligible"]] == [
+        "different bases: base-1 vs base-2"
+    ] * 2
+    undeclared = direction_cosines(dirs, {"a": "base-1", "b": None, "c": "base-1"})
+    assert undeclared["logreg"]["ineligible"][0]["reason"] == "no declared base for b"
+    # same width and base: the matrix of the reviewed commit
+    from tests._snapshot import load_snapshot, old_fields_differences, plain
+
+    same = plain(direction_cosines(dirs, dict.fromkeys(dirs, "base-1")))
+    assert old_fields_differences(load_snapshot()["direction_cosines"], same) == []
+    assert json.dumps(same)  # null-safe for the summary
+
+
+def test_olmo_checkpoints_stay_eligible_for_cosines():
+    from evalaware.probes.compare import direction_cosines
+    from evalaware.utils.config import list_configs, load_model_config
+
+    olmo = [m for m in list_configs("models") if m.startswith("olmo3-7b")]
+    bases = {m: load_model_config(m).base for m in olmo}
+    e = np.eye(4096, dtype=np.float32)[:1]
+    out = direction_cosines({m: {"logreg": e[0]} for m in olmo}, bases)
+    assert out["logreg"]["ineligible"] == []

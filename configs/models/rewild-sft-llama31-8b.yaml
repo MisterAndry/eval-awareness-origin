@@ -5,6 +5,7 @@ family: llama31
 size_b: 8
 stage: custom-sft              # base | sft | dpo | instruct | think-sft | think-dpo | think | custom-sft
 pair_with: llama31-8b-base
+base: llama31-8b-base     # declared base checkpoint; probe-direction cosines need the same base (ADR-0012 R6)
 dtype: bfloat16           # the checkpoint is stored in float32 and is cast to bf16 at load
 n_layers: 32              # verified at load time; the repo's config.json is gated, its parameter count (8 030 261 248) equals the base's
 license: llama3.1

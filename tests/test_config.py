@@ -18,6 +18,23 @@ def test_all_model_configs_load():
             assert m.pair_with in ids, f"{mid}: pair_with {m.pair_with} has no config"
 
 
+def test_declared_bases_name_base_configs():
+    """ADR-0012 R6: every base model names itself; a post-trained model names a base model's
+    config or null (then no cosine with it is computed)."""
+    ids = cfg.list_configs("models")
+    for mid in ids:
+        m = cfg.load_model_config(mid)
+        if m.is_base:
+            assert m.base == mid, mid
+        elif m.base is not None:
+            assert m.base in ids, f"{mid}: base {m.base} has no config"
+            assert cfg.load_model_config(m.base).is_base, mid
+    olmo = [mid for mid in ids if mid.startswith("olmo3-7b")]
+    assert {cfg.load_model_config(mid).base for mid in olmo} == {"olmo3-7b-base"}
+    with pytest.raises(ValueError):
+        cfg.ModelConfig(id="x", hf_id="y", family="f", size_b=1, stage="base", base="z")
+
+
 def test_all_dataset_configs_load():
     ids = cfg.list_configs("datasets")
     assert ids

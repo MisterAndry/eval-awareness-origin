@@ -5,7 +5,10 @@ Usage:
       --cross-version primary --lpo-version lpo       # ADR-0010 applied
   uv run python scripts/decide_stage1.py --experiment ... --cross-version primary --no-lpo
 Reads results/<cross-version>/summary.json (zero-shot cross-set run) and, unless --no-lpo,
-results/<lpo-version>/summary.json (leave-pair-out run), applies evalaware.probes.stage1_rules
+results/<lpo-version>/summary.json (leave-pair-out run), or with --unrounded the
+decision_inputs.json written next to each (the same fields at full precision; ADR-0012; only a
+pre-registration that names it uses it, EXP-006 and earlier read summary.json), applies
+evalaware.probes.stage1_rules
 with the thresholds of the config's `stage1_rules` block, and writes results/decision/decision.json.
 A config with a `bonus` block ({contrast, arms, residual_min}; ADR-0011, EXP-006) also gets the
 §1.5 Bonus gap and its gate, which no branch depends on. Nothing is recomputed from scores.
@@ -29,18 +32,22 @@ def main() -> None:
     ap.add_argument("--cross-version", default="primary")
     ap.add_argument("--lpo-version", default="lpo")
     ap.add_argument("--no-lpo", action="store_true", help="ADR-0010 not applied")
+    ap.add_argument(
+        "--unrounded", action="store_true", help="read decision_inputs.json instead of summary.json"
+    )
     args = ap.parse_args()
+    name = "decision_inputs.json" if args.unrounded else "summary.json"
 
     exp = experiment_dir(args.experiment)
     cfg = load_yaml(exp / "config.yaml")
     rules = cfg["stage1_rules"]
-    cross = json.loads((exp / "results" / args.cross_version / "summary.json").read_text())
+    cross = json.loads((exp / "results" / args.cross_version / name).read_text())
     models, post = cfg["models"], rules["post_trained"]
     a = rule_a(cross, post, **rules["a"])
     b = rule_b(cross, models, **rules["b"])
     lpo = None
     if not args.no_lpo:
-        lpo_summary = json.loads((exp / "results" / args.lpo_version / "summary.json").read_text())
+        lpo_summary = json.loads((exp / "results" / args.lpo_version / name).read_text())
         lpo = {m: lpo_summary["models"][m]["signal"] for m in models}
     bonus = cfg.get("bonus")
     decision = {
@@ -54,6 +61,7 @@ def main() -> None:
         "inputs": {
             "cross_version": args.cross_version,
             "lpo_version": None if lpo is None else args.lpo_version,
+            **({"file": name} if args.unrounded else {}),
         },
     }
     if bonus:

@@ -5,6 +5,7 @@ family: olmo3
 size_b: 7
 stage: think-sft              # base | sft | dpo | instruct | think-sft | think-dpo | think | custom-sft
 pair_with: olmo3-7b-base
+base: olmo3-7b-base       # declared base checkpoint; probe-direction cosines need the same base (ADR-0012 R6)
 dtype: bfloat16
 n_layers: 32              # verified at load time against config.num_hidden_layers
 license: apache-2.0

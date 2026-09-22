@@ -27,6 +27,9 @@ class ModelConfig:
     size_b: float
     stage: str
     pair_with: str | None = None
+    # Declared base checkpoint (a base model names itself); probe-direction cosines are computed
+    # only between models of equal width and the same base (probes.compare, ADR-0012 R6).
+    base: str | None = None
     dtype: str = "bfloat16"
     n_layers: int | None = None
     license: str = ""
@@ -39,6 +42,8 @@ class ModelConfig:
     def __post_init__(self) -> None:
         if self.stage not in self.STAGES:
             raise ValueError(f"{self.id}: unknown stage {self.stage!r}; allowed: {self.STAGES}")
+        if self.stage == "base" and self.base not in (None, self.id):
+            raise ValueError(f"{self.id}: a base model declares itself as base, not {self.base!r}")
 
     @property
     def is_base(self) -> bool:

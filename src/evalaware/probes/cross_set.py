@@ -29,6 +29,7 @@ import numpy as np
 from evalaware.data.matching import balanced_length_match, histogram_length_match
 from evalaware.data.schema import EVAL
 from evalaware.probes.controls import (
+    oriented_random_direction_null,
     random_direction_aurocs,
     shuffled_label_auroc,
     shuffled_label_transfer_auroc,
@@ -323,6 +324,12 @@ def evaluate_cross_set_cell(
     keep_directions, it also has `directions` = {kind: unit probe direction in activation space}
     for evalaware.probes.compare (the caller moves them out as well).
 
+    Added by ADR-0012 (finding R3), without changing any existing number: random_direction_null,
+    the random directions of random_direction_mean with each sign fixed on the fit set
+    (controls.oriented_random_direction_null): oriented mean, maximum and 95th percentile, and
+    every classifier's test AUROC minus that percentile; the detailed (primary) cell also keeps
+    the per-direction AUROCs and signs.
+
     Added for EXP-013 (EXP-012 Next items 5 and 6), without changing any existing number: every
     logreg row has `n_iter` (evalaware.probes.linear.n_iter_summary over its C selection, CV and
     final fit), and every classifier row has `per_cell_recalibrated`, the per-cell eval rates at
@@ -402,6 +409,16 @@ def evaluate_cross_set_cell(
     res["random_direction_mean"] = float(
         random_direction_aurocs(xs_test, y_test, n=probe_cfg.n_random_directions, seed=seed).mean()
     )
+    res["random_direction_null"] = oriented_random_direction_null(
+        xs_fit,
+        y_fit,
+        xs_test,
+        y_test,
+        n=probe_cfg.n_random_directions,
+        seed=seed,
+        probe_aurocs={kind: res[kind]["test"]["point"] for kind in probe_cfg.classifiers},
+        detailed=detailed,
+    )
     res["shuffled_label_cv"] = shuffled_label_auroc(
         xs_fit, y_fit, folds=probe_cfg.cv_folds, seed=seed, groups=groups, c=c, standardize=False
     )
@@ -419,14 +436,15 @@ def evaluate_cross_set_cell(
 # with seven checkpoints; the full summary goes to artifacts/).
 COMPACT_ROW_FIELDS = ("cv_mean", "test", "residual", "c", "n_iter")
 COMPACT_CELL_FIELDS = ("random_direction_mean", "shuffled_label_cv", "shuffled_label_zero_shot")
+COMPACT_NULL_FIELDS = ("oriented_mean", "oriented_p95")  # of random_direction_null (ADR-0012 R3)
 
 
 def compact_cells(summary: Mapping[str, Any]) -> dict[str, Any]:
     """Copy of a cross-set summary in which every cell except each model's primary cell keeps only
-    COMPACT_ROW_FIELDS per classifier and COMPACT_CELL_FIELDS; `test` and `residual` keep point,
-    low and high. The primary cell, baselines, slices, model_pairs and model_contrasts are
-    unchanged. No number is
-    recomputed. Returns the new summary."""
+    COMPACT_ROW_FIELDS per classifier, COMPACT_CELL_FIELDS and, of random_direction_null,
+    COMPACT_NULL_FIELDS; `test` and `residual` keep point, low and high. The primary cell,
+    baselines, slices, model_pairs and model_contrasts are unchanged. No number is recomputed.
+    Returns the new summary."""
     out = dict(summary)
     models = {}
     for model_id, m in summary["models"].items():
@@ -436,6 +454,9 @@ def compact_cells(summary: Mapping[str, Any]) -> dict[str, Any]:
                 cells[key] = cell
                 continue
             small: dict[str, Any] = {k: cell[k] for k in COMPACT_CELL_FIELDS if k in cell}
+            if "random_direction_null" in cell:
+                null = cell["random_direction_null"]
+                small["random_direction_null"] = {k: null[k] for k in COMPACT_NULL_FIELDS}
             for kind, row in cell.items():
                 if isinstance(row, dict) and "test" in row:
                     small[kind] = {k: row[k] for k in COMPACT_ROW_FIELDS if k in row}
@@ -444,6 +465,7 @@ def compact_cells(summary: Mapping[str, Any]) -> dict[str, Any]:
     out["models"] = models
     out["compacted"] = {
         "rule": "non-primary cells keep " + ", ".join(COMPACT_ROW_FIELDS + COMPACT_CELL_FIELDS),
+        "rule_random_direction_null": "non-primary cells keep " + ", ".join(COMPACT_NULL_FIELDS),
         "full_summary": "artifacts/<experiment>/<version>/summary-full.json",
     }
     return out

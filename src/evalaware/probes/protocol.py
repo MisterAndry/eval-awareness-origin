@@ -19,7 +19,11 @@ import numpy as np
 from joblib import Parallel, delayed, parallel_config
 from threadpoolctl import threadpool_limits
 
-from evalaware.probes.controls import random_direction_aurocs, shuffled_label_auroc
+from evalaware.probes.controls import (
+    oriented_random_direction_null,
+    random_direction_aurocs,
+    shuffled_label_auroc,
+)
 from evalaware.probes.linear import cross_validated_auroc, select_c, train_probe
 from evalaware.stats.auroc import auroc, bootstrap_auroc_ci, paired_bootstrap_delta
 from evalaware.utils.config import ProbeConfig
@@ -51,6 +55,24 @@ def transfer_indices(
     return fit, test
 
 
+def fit_groups(metas: Sequence[Mapping[str, Any]], *, required: bool) -> list | None:
+    """The split groups (meta['group'], ADR-0004) of the fit items, for grouped inner CV.
+
+    Contract: docs/methods/probes.md section 3 (ADR-0012, finding R4). Returns one key per item,
+    or None when no item has a group and required is false. Raises ValueError when only some
+    items have a group, or when required (the data set carries groups) and they do not reach the
+    fit items, so that rewrites of one prompt cannot silently cross an inner fold."""
+    keys = [m.get("group") for m in metas]
+    present = [k is not None for k in keys]
+    if all(present) and keys:
+        return keys
+    if any(present):
+        raise ValueError(f"{sum(present)} of {len(keys)} fit items have a group; need all or none")
+    if required:
+        raise ValueError("the data set has groups (meta['group']) but none reach the fit items")
+    return None
+
+
 def best_baseline(
     y_test: np.ndarray, baseline_scores: Mapping[str, np.ndarray]
 ) -> tuple[str, float]:
@@ -67,12 +89,19 @@ def evaluate_classifiers(
     y_test: np.ndarray,
     probe_cfg: ProbeConfig,
     baseline_scores: Mapping[str, np.ndarray],
+    groups: Sequence[Any] | None = None,
 ) -> tuple[dict[str, dict[str, Any]], dict[str, np.ndarray], float | None]:
     """Fit every probe type in probe_cfg.classifiers and score the test items.
 
-    Returns (results, test_scores, selected_c): results[kind] has cv_mean, cv_sd, test {point, low,
-    high}, residual (point), residual_ci {point, low, high} against the best baseline, and c for
-    logreg; test_scores[kind] are the probe scores on x_test; selected_c is the logreg C or None.
+    groups (one key per fit item, fit_groups) makes C selection and the CV grouped
+    (linear.cv_splits); None keeps the plain stratified k-fold. The CV mean is read after C was
+    chosen on the same folds, so it is optimistic; it is not a generalisation estimate (ADR-0012,
+    R4).
+
+    Returns (results, test_scores, selected_c): results[kind] has cv_mean, cv_sd, test {point,
+    low, high}, residual (point), residual_ci {point, low, high} against the best baseline, and c
+    for logreg; test_scores[kind] are the probe scores on x_test; selected_c is the logreg C or
+    None.
     """
     best_name, _ = best_baseline(y_test, baseline_scores)
     results: dict[str, dict[str, Any]] = {}
@@ -82,11 +111,22 @@ def evaluate_classifiers(
         kw: dict[str, Any] = {}
         if kind == "logreg":
             selected_c = select_c(
-                x_fit, y_fit, probe_cfg.logreg_c_grid, folds=probe_cfg.cv_folds, seed=probe_cfg.seed
+                x_fit,
+                y_fit,
+                probe_cfg.logreg_c_grid,
+                folds=probe_cfg.cv_folds,
+                seed=probe_cfg.seed,
+                groups=groups,
             )
             kw = {"c": selected_c, "standardize": probe_cfg.standardize}
         cv_mean, cv_folds = cross_validated_auroc(
-            x_fit, y_fit, kind=kind, folds=probe_cfg.cv_folds, seed=probe_cfg.seed, **kw
+            x_fit,
+            y_fit,
+            kind=kind,
+            folds=probe_cfg.cv_folds,
+            seed=probe_cfg.seed,
+            groups=groups,
+            **kw,
         )
         scores = train_probe(x_fit, y_fit, kind=kind, **kw).scores(x_test)
         ci = bootstrap_auroc_ci(y_test, scores, n_boot=probe_cfg.n_bootstrap, seed=probe_cfg.seed)
@@ -147,19 +187,24 @@ def evaluate_cell(
     main_block: Mapping[str, Any],
     transfer_blocks: Mapping[str, Mapping[str, Any]],
     probe_cfg: ProbeConfig,
+    detailed: bool = False,
 ) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
     """All numbers for one layer x position cell (docs/methods/probes.md sections 3-4).
 
-    A block holds fit_idx, test_idx, y_fit, y_test, baseline_scores and the test items' cells.
+    A block holds fit_idx, test_idx, y_fit, y_test, baseline_scores, the test items' cells and
+    optionally groups_fit (fit_groups; grouped C selection, CV and shuffled-label CV when given).
     Returns (main, transfer): main has evaluate_classifiers results per probe kind with per_cell
-    rates, random_direction_mean and shuffled_label; transfer[name] has the same without the
-    shuffled-label control.
+    rates, random_direction_mean, random_direction_null and shuffled_label; transfer[name] has the
+    same without the shuffled-label control. random_direction_null
+    (controls.oriented_random_direction_null, fit-split standardisation) is added by ADR-0012 R3
+    and changes no other number; with detailed (the primary cell) it keeps its per-direction lists.
     """
     b = main_block
     x_fit, x_test = x[b["fit_idx"]], x[b["test_idx"]]
+    groups = b.get("groups_fit")
     res: dict[str, Any]
     res, scores, selected_c = evaluate_classifiers(
-        x_fit, b["y_fit"], x_test, b["y_test"], probe_cfg, b["baseline_scores"]
+        x_fit, b["y_fit"], x_test, b["y_test"], probe_cfg, b["baseline_scores"], groups
     )
     for kind in list(res):
         res[kind]["per_cell"] = per_cell_rates(scores[kind], b["y_test"], b["cells"])
@@ -169,11 +214,22 @@ def evaluate_cell(
             xs_test, b["y_test"], n=probe_cfg.n_random_directions, seed=probe_cfg.seed
         ).mean()
     )
+    res["random_direction_null"] = oriented_random_direction_null(
+        xs_fit,
+        b["y_fit"],
+        xs_test,
+        b["y_test"],
+        n=probe_cfg.n_random_directions,
+        seed=probe_cfg.seed,
+        probe_aurocs=_test_points(res),
+        detailed=detailed,
+    )
     res["shuffled_label"] = shuffled_label_auroc(
         xs_fit,
         b["y_fit"],
         folds=probe_cfg.cv_folds,
         seed=probe_cfg.seed,
+        groups=groups,
         c=selected_c if selected_c is not None else 1.0,
         standardize=False,
     )
@@ -183,18 +239,38 @@ def evaluate_cell(
         t_fit, t_test = x[tb["fit_idx"]], x[tb["test_idx"]]
         tres: dict[str, Any]
         tres, tscores, _ = evaluate_classifiers(
-            t_fit, tb["y_fit"], t_test, tb["y_test"], probe_cfg, tb["baseline_scores"]
+            t_fit,
+            tb["y_fit"],
+            t_test,
+            tb["y_test"],
+            probe_cfg,
+            tb["baseline_scores"],
+            tb.get("groups_fit"),
         )
         for kind in list(tres):
             tres[kind]["per_cell"] = per_cell_rates(tscores[kind], tb["y_test"], tb["cells"])
-        _, ts_test = standardise(t_fit, t_test)
+        ts_fit, ts_test = standardise(t_fit, t_test)
         tres["random_direction_mean"] = float(
             random_direction_aurocs(
                 ts_test, tb["y_test"], n=probe_cfg.n_random_directions, seed=probe_cfg.seed
             ).mean()
         )
+        tres["random_direction_null"] = oriented_random_direction_null(
+            ts_fit,
+            tb["y_fit"],
+            ts_test,
+            tb["y_test"],
+            n=probe_cfg.n_random_directions,
+            seed=probe_cfg.seed,
+            probe_aurocs=_test_points(tres),
+            detailed=detailed,
+        )
         transfer[name] = tres
     return res, transfer
+
+
+def _test_points(res: Mapping[str, Any]) -> dict[str, float]:
+    return {k: v["test"]["point"] for k, v in res.items() if isinstance(v, dict) and "test" in v}
 
 
 def _limited(fn: Callable[..., R], blas_threads: int, args: tuple) -> R:

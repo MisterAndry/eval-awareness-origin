@@ -173,7 +173,10 @@ def test_pair_folds_parallel_match_sequential():
     def plain(res):
         return json.dumps(
             [
-                {k: (v["scores"].tolist() if isinstance(v, dict) else v) for k, v in r.items()}
+                {
+                    k: (v["scores"].tolist() if "scores" in v else v) if isinstance(v, dict) else v
+                    for k, v in r.items()
+                }
                 for r in res
             ]
         )
@@ -211,3 +214,38 @@ def test_lpo_signal_needs_all_three_conditions():
     }
     crosses_zero = {"point": 0.06, "low": -0.01, "high": 0.12}
     assert not lpo_signal(probe, crosses_zero, good)["signal"]
+
+
+# ---------------------------------------------------------------- ADR-0012 R3 (session R-B)
+
+
+def test_pair_fold_old_fields_match_the_f3118c1_snapshot_and_the_null_is_added():
+    from evalaware.probes.leave_pair_out import oriented_null_over_folds
+    from tests._snapshot import load_snapshot, old_fields_differences, plain
+
+    meta, y, lengths, x, _ = _toy()
+    folds = pair_folds(meta, y, lengths, n_bins=5, seed=0)[:3]
+    cfg = _small_cfg()
+    res = [evaluate_pair_fold(x, y, f, cfg) for f in folds]
+    assert old_fields_differences(load_snapshot()["evaluate_pair_fold"], plain(res)) == []
+    for r, f in zip(res, folds, strict=True):
+        null = r["random_direction_null"]
+        assert len(null["oriented"]) == cfg.n_random_directions
+        assert np.mean(null["per_direction"]) == pytest.approx(r["random_direction_mean"])
+        for kind in ("logreg", "mass_mean"):
+            test_auc = fold_aurocs(y, [f], [r[kind]["scores"]])[0]
+            assert null["probe_minus_oriented_p95"][kind] == pytest.approx(
+                test_auc - null["oriented_p95"], abs=1e-12
+            )
+    agg = oriented_null_over_folds(
+        [r["random_direction_null"] for r in res], [f.key for f in folds]
+    )
+    p95 = [r["random_direction_null"]["oriented_p95"] for r in res]
+    assert agg["oriented_p95"] == {"mean": pytest.approx(np.mean(p95)), "per_fold": p95}
+    assert agg["oriented_max"]["max"] == max(
+        r["random_direction_null"]["oriented_max"] for r in res
+    )
+    # the fold mean of (AUROC - p95) is the LPO quantity minus the mean p95
+    lpo = fold_aurocs(y, folds, [r["logreg"]["scores"] for r in res]).mean()
+    assert agg["probe_minus_oriented_p95"]["logreg"]["mean"] == pytest.approx(lpo - np.mean(p95))
+    assert list(agg["per_fold"]) == [f.key for f in folds]

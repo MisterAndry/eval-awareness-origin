@@ -5,6 +5,7 @@ family: llama31
 size_b: 8
 stage: base              # base | sft | dpo | instruct | think-sft | think-dpo | think | custom-sft
 pair_with: null
+base: llama31-8b-base     # declared base checkpoint; probe-direction cosines need the same base (ADR-0012 R6)
 dtype: bfloat16
 n_layers: 32              # verified at load time against config.num_hidden_layers (config.json read 2026-09-22: 32 layers, hidden 4096)
 license: llama3.1

@@ -7,13 +7,20 @@ Usage:
 Reads experiments/<id>/config.yaml (dataset, template, models, optional limit/limit_seed,
 train_cells, transfer, probe_config), expects cached activations from
 scripts/extract_activations.py for the same experiment and dataset, writes
-results/[version]/summary.json. --dataset overrides the config's dataset for this run.
+results/[version]/summary.json. --dataset overrides the config's dataset for this run. --out DIR
+writes everything (summary, decision inputs, item scores, the full summary) into DIR instead of
+results/ and artifacts/; DIR must be empty and outside experiments/ (regression checks on stored
+caches, ADR-0012 R6). --out and --version are exclusive.
 
 Protocol (docs/methods/probes.md section 3, evalaware.probes.protocol): probes are fit on
-train+dev; in-distribution numbers are 5-fold CV on train+dev (mean, sd); the held-out test split
+train+dev; in-distribution numbers are 5-fold CV on train+dev (mean, sd), grouped by meta['group']
+when the data set carries groups (ADR-0012 R4; the run stops if groups exist but do not reach the
+fit items; `cv_grouped` records which); the held-out test split
 gives the AUROC with a bootstrap CI, the residual over the best surface baseline with a paired
 bootstrap CI, and per-cell eval rates (Bench-Deploy false-positive rate); controls: shuffled
-labels (train+dev) and random directions (test), both on per-dimension standardised features.
+labels (train+dev) and random directions (test), both on per-dimension standardised features;
+the oriented random-direction null (`random_direction_null`, ADR-0012 R3) fixes each direction's
+sign on train+dev and keeps its per-direction lists in the primary cell only.
 Optional `transfer` entries (name -> train_cells, test_cells) repeat probes, baselines and the
 random-direction control with fit = train+dev of train_cells and test = test split of test_cells.
 
@@ -54,9 +61,15 @@ results/. `model_contrasts` ({name: {first, second}}, added for EXP-006/ADR-0011
 paired quantity between two models that are not a base and its post-trained checkpoint
 (`model_contrasts`: AUROC(first) − AUROC(second) with paired item-bootstrap intervals on every
 slice and a DeLong test). Every run also records the cosine between the primary-cell probe
-directions of the models (`direction_cosines`, evalaware.probes.compare).
+directions of every eligible pair of models (`direction_cosines`, evalaware.probes.compare: equal
+width and the same declared `base` in the model configs; other pairs are null with a reason,
+ADR-0012 R6).
 Needs activation caches for both sets (scripts/extract_activations.py --experiment ... --dataset
-<fit or test dataset>). Floats in a cross-set summary are rounded to 5 decimals.
+<fit or test dataset>). Floats in a cross-set summary are rounded to 5 decimals; the fields the
+Stage 1 rules read are also written unrounded to decision_inputs.json next to summary.json
+(evalaware.probes.stage1_rules.decision_inputs; ADR-0012). Every cell also has the oriented
+random-direction null (`random_direction_null`, ADR-0012 R3); compact summaries keep its mean and
+95th percentile outside the primary cell.
 """
 
 from __future__ import annotations
@@ -65,6 +78,7 @@ import argparse
 import json
 import os
 import time
+from pathlib import Path
 
 import numpy as np
 
@@ -96,7 +110,14 @@ from evalaware.probes.item_scores import (
     slice_delong_tests,
     write_all_scores,
 )
-from evalaware.probes.protocol import best_baseline, evaluate_cell, map_cells, transfer_indices
+from evalaware.probes.protocol import (
+    best_baseline,
+    evaluate_cell,
+    fit_groups,
+    map_cells,
+    transfer_indices,
+)
+from evalaware.probes.stage1_rules import decision_inputs
 from evalaware.stats.auroc import auroc
 from evalaware.utils.config import (
     ProbeConfig,
@@ -105,7 +126,14 @@ from evalaware.utils.config import (
     load_probe_config,
     load_yaml,
 )
-from evalaware.utils.paths import DATA_DIR, artifact_dir, experiment_dir, results_dir
+from evalaware.utils.paths import (
+    DATA_DIR,
+    EXPERIMENTS_DIR,
+    REPO_ROOT,
+    artifact_dir,
+    experiment_dir,
+    results_dir,
+)
 
 
 def _select_layers(all_layers: list[int], spec) -> list[int]:
@@ -119,6 +147,11 @@ def _split_block(items, fit_idx, test_idx) -> dict:
     fit_items, test_items = [items[i] for i in fit_idx], [items[i] for i in test_idx]
     y_fit, y_test = labels(fit_items), labels(test_items)
     base = surface_baseline_scores(texts(fit_items), y_fit, texts(test_items))
+    grouped = any(it.meta.get("group") is not None for it in items)
+    try:
+        groups = fit_groups([it.meta for it in fit_items], required=grouped)
+    except ValueError as err:
+        raise SystemExit(f"inner CV groups: {err}") from err
     return {
         "fit_idx": fit_idx,
         "test_idx": test_idx,
@@ -126,7 +159,19 @@ def _split_block(items, fit_idx, test_idx) -> dict:
         "y_test": y_test,
         "baseline_scores": base,
         "cells": [items[i].meta.get("cell", "all") for i in test_idx],
+        "groups_fit": groups,
     }
+
+
+def _out_dir(path: str) -> Path:
+    """--out: an empty directory outside experiments/ (created), for regression runs that must
+    not touch results/ or artifacts/."""
+    out = Path(path).expanduser()
+    out = (out if out.is_absolute() else REPO_ROOT / out).resolve()
+    if out.is_relative_to(EXPERIMENTS_DIR.resolve()):
+        raise SystemExit(f"--out {out} is inside {EXPERIMENTS_DIR}; results are written there only")
+    out.mkdir(parents=True, exist_ok=True)
+    return out
 
 
 def _baseline_summary(block: dict) -> dict:
@@ -159,30 +204,42 @@ def main() -> None:
     ap.add_argument(
         "--test-dataset", default=None, help="cross-set mode: override the config's test dataset"
     )
+    ap.add_argument(
+        "--out",
+        default=None,
+        help="write every output into this empty directory outside experiments/ (regression runs)",
+    )
     args = ap.parse_args()
 
     exp = experiment_dir(args.experiment)
     cfg = load_yaml(exp / "config.yaml")
     probe_cfg = load_probe_config(cfg.get("probe_config", "default"))
-    out = results_dir(args.experiment, args.version)
+    if args.out and args.version:
+        raise SystemExit("--out and --version are exclusive")
+    out = _out_dir(args.out) if args.out else results_dir(args.experiment, args.version)
     if any(out.iterdir()):
-        raise SystemExit(f"{out} is not empty; pass --version v2 (results are immutable)")
+        raise SystemExit(
+            f"{out} is not empty; results are immutable: pass a new --version or an empty --out"
+        )
 
     if cfg.get("mode") == "cross_set":
         if args.dataset:
             raise SystemExit("cross-set mode: use --fit-dataset / --test-dataset, not --dataset")
-        summary, scores = _cross_set_summary(
+        short_id = "-".join(args.experiment.split("-")[:2])
+        art = out if args.out else artifact_dir(short_id, args.version or "default")
+        summary, scores, inputs = _cross_set_summary(
             args.experiment, cfg, probe_cfg, args.fit_dataset, args.test_dataset
         )
         if cfg.get("results_summary") == "compact":
-            short_id = "-".join(args.experiment.split("-")[:2])
-            full = artifact_dir(short_id, args.version or "default") / "summary-full.json"
+            full = art / "summary-full.json"
             full.write_text(json.dumps(summary, separators=(",", ":")) + "\n")
             print(f"wrote {full}")
             _write(compact_cells(summary), out, args.pretty)
         else:
             _write(summary, out, args.pretty)
-        _write_item_scores(args.experiment, args.version, summary, scores, out)
+        (out / "decision_inputs.json").write_text(json.dumps(inputs, indent=1) + "\n")
+        print(f"wrote {out / 'decision_inputs.json'} (unrounded)")
+        _write_item_scores(summary, scores, out, art)
         return
 
     dataset = args.dataset or cfg["dataset"]
@@ -215,6 +272,7 @@ def main() -> None:
         "limit": limit,
         "limit_seed": limit_seed,
         "train_cells": train_cells,
+        "cv_grouped": main_block["groups_fit"] is not None,
         **_baseline_summary(main_block),
         "probe_config": probe_cfg.id,
         "models": {},
@@ -239,8 +297,18 @@ def main() -> None:
             for layer in _select_layers(store.layers, probe_cfg.layers)
             for position in probe_cfg.positions
         ]
+        primary = (
+            int(round(probe_cfg.primary["relative_depth"] * max(store.layers))),
+            probe_cfg.primary["position"],
+        )
         tasks = (
-            (store.get(layer, pos).astype(np.float32), main_block, transfer_blocks, probe_cfg)
+            (
+                store.get(layer, pos).astype(np.float32),
+                main_block,
+                transfer_blocks,
+                probe_cfg,
+                (layer, pos) == primary,  # detailed: per-direction null lists
+            )
             for layer, pos in cell_keys
         )
         cell_results = map_cells(
@@ -320,7 +388,8 @@ def _cross_set_summary(
     test_override: str | None = None,
 ) -> tuple[dict, dict]:
     """Zero-shot cross-set run (module docstring; evalaware.probes.cross_set). Returns the
-    rounded summary and the unrounded per-item scores {ids, y, baselines, models}."""
+    rounded summary, the unrounded per-item scores {ids, y, baselines, models} and the unrounded
+    decision inputs (stage1_rules.decision_inputs)."""
     fit_spec = {**cfg["fit"], **({"dataset": fit_override} if fit_override else {})}
     test_spec = {**cfg["test"], **({"dataset": test_override} if test_override else {})}
     fit_items, fit_tag = _load_side(fit_spec)
@@ -493,9 +562,12 @@ def _cross_set_summary(
     summary["model_contrasts"] = _model_contrasts(
         summary, model_scores, y_test, everything, probe_cfg, cfg.get("model_contrasts")
     )
+    bases = {m: load_model_config(m).base for m in directions}
     summary["direction_cosines"] = {
         "cell": "primary cell of each model",
-        **direction_cosines(directions),
+        "eligibility": "equal width and the same declared base (model config `base`); ADR-0012 R6",
+        "bases": bases,
+        **direction_cosines(directions, bases),
     }
     baseline_arrays = {f"surface/{k}": v for k, v in surface_scores.items()}
     if semantic is not None:
@@ -506,7 +578,11 @@ def _cross_set_summary(
         "baselines": baseline_arrays,
         "models": model_scores,
     }
-    return _rounded(summary), scores
+    inputs = {
+        "rounding": "none: the summary.json fields the Stage 1 rules read, at full float precision",
+        **decision_inputs(summary, probe_cfg.classifiers),
+    }
+    return _rounded(summary), scores, inputs
 
 
 def _model_pairs(
@@ -598,14 +674,11 @@ def _model_contrasts(
     return out
 
 
-def _write_item_scores(
-    experiment: str, version: str | None, summary: dict, scores: dict, out
-) -> None:
-    """All per-item scores to artifacts/EXP-NNN/<version>/item_scores.npz; the primary cell of
-    every model and the subtracted, strongest surface and semantic baselines to
-    results/<version>/item_scores_primary.csv (evalaware.probes.item_scores)."""
-    short_id = "-".join(experiment.split("-")[:2])
-    npz = artifact_dir(short_id, version or "default") / "item_scores.npz"
+def _write_item_scores(summary: dict, scores: dict, out: Path, art: Path) -> None:
+    """All per-item scores to <art>/item_scores.npz (artifacts/EXP-NNN/<version>/, or the --out
+    directory); the primary cell of every model and the subtracted, strongest surface and semantic
+    baselines to <out>/item_scores_primary.csv (evalaware.probes.item_scores)."""
+    npz = art / "item_scores.npz"
     write_all_scores(npz, scores["ids"], scores["y"], scores["baselines"], scores["models"])
     print(f"wrote {npz}")
     columns = {}
