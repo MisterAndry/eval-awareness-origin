@@ -2,7 +2,7 @@
 
 **Research question.** Where does *evaluation awareness* in language models come from: the tendency to recognise "this looks like a test" and to behave differently because of it? Working hypothesis: a large part of the measurable signal is a *distribution-shift artifact* (benchmark-canonical format and genre) that is induced or amplified during supervised fine-tuning (SFT), rather than genuine situational understanding.
 
-**Core experiment.** Fine-tune one base model (OLMo-3-7B) with one frozen LoRA-SFT recipe on data that differs only in *source* (curated synthetic vs. real user traffic) and *format* (benchmark-canonical vs. conversational), in a 2×2 design, and measure eval-vs-deploy linear-probe AUROC on a format-decorrelated test set. Nobody has run this ablation; [docs/literature.md](docs/literature.md) documents the gap.
+**Core experiment.** Fine-tune one base model (OLMo-3-7B) with one frozen LoRA-SFT recipe on data that differs only in *source* (curated synthetic vs. real user traffic) and *format* (benchmark-canonical vs. conversational), in a 2×2 design, and measure eval-vs-deploy linear-probe AUROC on a format-decorrelated test set. We did not find this ablation among the sources of [docs/literature.md](docs/literature.md) as of 2026-09-22 (not a systematic search); that file states the gap and what the cited studies do and do not show.
 
 **Status:** Stage 0 (bootstrap) complete; no model has been run yet. Live status: [docs/STATUS.md](docs/STATUS.md).
 

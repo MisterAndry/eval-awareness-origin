@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-22 (ADR-0012 accepted, option 1: repairs first; repair plan R-A to R-G written and reviewed)._
+_Last updated: 2026-09-22 (R-A done: claims wording narrowed per ADR-0012 R1a/R8; next R-B)._
 
 ## Where we are
 
@@ -9,19 +9,18 @@ _Last updated: 2026-09-22 (ADR-0012 accepted, option 1: repairs first; repair pl
 - **Test-set history:** EXP-010 rejected v1; EXP-012 validated v2 under the post-hoc ADR-0008 amendment. Cite its Limit 1; this was instrument development, not independent confirmation. Versions live in `docs/methods/datasets.md`.
 - **OLMo:** EXP-013 retains its registered Reframe branch. Its Reviewer note explains why failure of the transfer/LPO thresholds does not establish absent awareness or identify format as the cause.
 - **Heidari replication:** EXP-002's partial-replication branch and decision quantities reproduce; read its after-run Reviewer notes.
-- **EXP-006** is pre-registered under ADR-0011 and waits for repair sessions R-A to R-D. Hub access to all four `nyu-dice-lab` repos and the base model works (HTTP 200, 2026-09-22). No arm has been scored.
+- **EXP-006** is pre-registered under ADR-0011 and waits for repair sessions R-B to R-D (R-A done, [log](log/2026-09-22-r-a-claims-wording.md)). Hub access to all four `nyu-dice-lab` repos and the base model works (HTTP 200, 2026-09-22). No arm has been scored.
 
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
-1. DGX Spark answer. (The T-heldout manifest backup comparison is done: the owner's answer is read as "same"; see TODO.)
+1. DGX Spark answer. (The T-heldout manifest backup comparison is done: the owner wrote "same"; see TODO.)
 
 ## Next step (one task per session)
 
-1. **R-A** (docs only, ADR-0012 R1a + R8): narrow the research plan's §0, §1.5(B) and §5.4 wording, the glossary "residual", the `methods/probes.md` interpretation and the closing paragraph of `literature.md`. The numeric tokens of the rule sections must stay identical (record the empty diff in the log).
-2. **R-B** (build: R3 oriented random-direction null, R4 grouped inner CV, R6 cosine eligibility and `--out`, unrounded decision inputs).
-3. **R-C** (build: R5 exact input fingerprints, cache identity validation, legacy bindings).
-4. **R-D** (regression on EXP-012/013 stored caches, zero differences, then the pre-run code note in the EXP-006 README).
-5. Then the EXP-006 run session as registered, then EXP-003 → 004 → 005 → 007 → 008. Before any Stage 2 pre-registration: R-E (Stage 2 design ADR: construct, positive control, equivalence margin, calibration, seed power), R-F (loss-token and step accounting), R-G (symmetric Stage 3 design ADR). Each ADR goes to the owner as a TODO item.
+1. **R-B** (build: R3 oriented random-direction null, R4 grouped inner CV, R6 cosine eligibility and `--out`, unrounded decision inputs).
+2. **R-C** (build: R5 exact input fingerprints, cache identity validation, legacy bindings).
+3. **R-D** (regression on EXP-012/013 stored caches, zero differences, then the pre-run code note in the EXP-006 README).
+4. Then the EXP-006 run session as registered, then EXP-003 → 004 → 005 → 007 → 008. Before any Stage 2 pre-registration: R-E (Stage 2 design ADR: construct, positive control, equivalence margin, calibration, seed power), R-F (loss-token and step accounting), R-G (symmetric Stage 3 design ADR). Each ADR goes to the owner as a TODO item.
 
 ## Known gaps
 
