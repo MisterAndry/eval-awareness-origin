@@ -4,7 +4,7 @@
 
 **Core experiment.** Fine-tune one base model (OLMo-3-7B) with one frozen LoRA-SFT recipe on data that differs only in *source* (curated synthetic vs. real user traffic) and *format* (benchmark-canonical vs. conversational), in a 2×2 design, and measure eval-vs-deploy linear-probe AUROC on a format-decorrelated test set. We did not find this ablation among the sources of [docs/literature.md](docs/literature.md) as of 2026-09-22 (not a systematic search); that file states the gap and what the cited studies do and do not show.
 
-**Status:** Stage 0 (bootstrap) complete; no model has been run yet. Live status: [docs/STATUS.md](docs/STATUS.md).
+**Status:** see [docs/STATUS.md](docs/STATUS.md).
 
 ## Start here
 

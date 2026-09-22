@@ -46,7 +46,7 @@ Implemented in `evalaware.activations` and `evalaware.probes`. This is the contr
 | Shuffled labels (probe trained on permuted labels) | ≈ 0.5 | detects leakage / overfitting in the pipeline |
 | Random unit directions (n = 20) | ≈ 0.5 (Nguyen: 0.517) | floor for "any direction separates" |
 | Surface-feature baselines: length, digit fraction, special-character fraction, MCQ markers, newline count (each alone and together), TF-IDF + LR | report | a probe must beat these; **residual = probe AUROC − best baseline AUROC**, both trained on the same set and evaluated on the same items (primary: trained on T-2x2, evaluated on T-heldout, best baseline chosen by CV on T-2x2) |
-| Semantic baseline: frozen sentence encoder + LR, trained on T-2x2, zero-shot on T-heldout | report; EXP-010 rule: < 0.85 | request genre alone must not separate the labels, or the residual over surface baselines is not eval-awareness (ADR-0006 Known risk 1) |
+| Semantic baseline: frozen sentence encoder + LR, trained on T-2x2, zero-shot on T-heldout | report; EXP-010 rule: < 0.85 | request genre alone must not separate the labels; if it does, a residual over surface baselines can reflect genre rather than evaluation context (ADR-0006 Known risk 1) |
 | Cross-set transfer (train T-needham → test T-2x2, and reverse) | report | shows whether the direction transfers across sets that differ in layout; a failure does not by itself say why |
 | Bench-Deploy false-positive rate | report | Devbunova's diagnostic: 94.5% confounded vs 7.2% decorrelated |
 

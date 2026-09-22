@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-22 (R-A done: claims wording narrowed per ADR-0012 R1a/R8; next R-B)._
+_Last updated: 2026-09-22 (R-A done and reviewed: claims wording narrowed per ADR-0012 R1a/R8; next R-B)._
 
 ## Where we are
 
