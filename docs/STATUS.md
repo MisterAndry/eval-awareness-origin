@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-23 (R-D done: legacy caches bound, zero differences in old fields on EXP-012/013 re-runs, EXP-006 pre-run code note; next the EXP-006 run)._
+_Last updated: 2026-09-23 (R-D done and reviewed: legacy caches bound, zero differences in old fields on EXP-012/013 re-runs, EXP-006 pre-run code note; next the EXP-006 run)._
 
 ## Where we are
 
@@ -9,7 +9,7 @@ _Last updated: 2026-09-23 (R-D done: legacy caches bound, zero differences in ol
 - **Test-set history:** EXP-010 rejected v1; EXP-012 validated v2 under the post-hoc ADR-0008 amendment. Cite its Limit 1; this was instrument development, not independent confirmation. Versions live in `docs/methods/datasets.md`.
 - **OLMo:** EXP-013 retains its registered Reframe branch. Its Reviewer note explains why failure of the transfer/LPO thresholds does not establish absent awareness or identify format as the cause.
 - **Heidari replication:** EXP-002's partial-replication branch and decision quantities reproduce; read its after-run Reviewer notes.
-- **EXP-006** is pre-registered under ADR-0011. Repairs R-A to R-D are done. R-D ([log](log/2026-09-23-r-d-regression-verification.md)) bound the 57 legacy caches and found zero differences in old fields on the EXP-012/013 re-runs. The EXP-006 pre-flight reproduces, and a pre-run code note in the EXP-006 README lists the new fields, none decision-bearing. Hub access to all four `nyu-dice-lab` repos and the base model works (HTTP 200, 2026-09-22). No arm has been scored.
+- **EXP-006** is pre-registered under ADR-0011. Repairs R-A to R-D are done and reviewed. R-D ([log](log/2026-09-23-r-d-regression-verification.md), [review](log/2026-09-23-review-r-d-regression-verification.md)) bound the 57 legacy caches and found zero differences in old fields on the EXP-012/013 re-runs. The EXP-006 pre-flight reproduces, and a pre-run code note in the EXP-006 README lists the new fields, none decision-bearing. Hub access to all four `nyu-dice-lab` repos and the base model works (HTTP 200, 2026-09-22). No arm has been scored.
 
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
