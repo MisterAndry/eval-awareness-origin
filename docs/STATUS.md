@@ -32,4 +32,4 @@ _Last updated: 2026-09-23 (R-D done and reviewed: legacy caches bound, zero diff
 
 ## In progress
 
-- None.
+- 2026-09-23 17:30: EXP-006 run session. Step 0 passed (git hash in README). Steps 1–5 run in the background: `artifacts/EXP-006/logs/run_steps_1_5.sh` (PID 11917, under `caffeinate`), progress in `artifacts/EXP-006/logs/driver.log`. Each arm's weights are deleted from the HF cache after its two extractions; a cache under `artifacts/activations/<model>/` with both sets means that arm is done.

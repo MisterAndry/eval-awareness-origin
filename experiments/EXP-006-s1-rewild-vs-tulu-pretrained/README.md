@@ -3,7 +3,7 @@
 **Status:** planned. Pre-registered 2026-09-22, before any score of a Llama-3.1-8B checkpoint existed. Model set and rule from [ADR-0011](../../docs/decisions/ADR-0011-exp-006-model-set.md) (owner answers of 2026-09-21: option 2, residual floor).
 **Stage / plan step:** Stage 1, step 1.4 of `docs/research-plan.md` (the EXP-006 row; rules A–C of §1.5 as amended by ADR-0006 and ADR-0010, plus the §1.5 Bonus as fixed by ADR-0011)
 **Owner / session:** Claude (Claude Code), 2026-09-22, plan session (STATUS Next step 1)
-**Git commit of the code used:** `<fill in when run>`
+**Git commit of the code used:** `9faedefe3b411d9e3a0d5fcd7ebaa393ff4ce471`
 
 Above Results, only the Status line and the git-hash line change after pre-registration (AGENTS.md §6).
 
