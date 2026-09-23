@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-23 (R-C done: exact input fingerprints pinned, cache identity records and validation, legacy-binding script; next R-D)._
+_Last updated: 2026-09-23 (R-C done and reviewed: exact input fingerprints, cache identity validation, legacy-binding script; next R-D)._
 
 ## Where we are
 
@@ -9,7 +9,7 @@ _Last updated: 2026-09-23 (R-C done: exact input fingerprints pinned, cache iden
 - **Test-set history:** EXP-010 rejected v1; EXP-012 validated v2 under the post-hoc ADR-0008 amendment. Cite its Limit 1; this was instrument development, not independent confirmation. Versions live in `docs/methods/datasets.md`.
 - **OLMo:** EXP-013 retains its registered Reframe branch. Its Reviewer note explains why failure of the transfer/LPO thresholds does not establish absent awareness or identify format as the cause.
 - **Heidari replication:** EXP-002's partial-replication branch and decision quantities reproduce; read its after-run Reviewer notes.
-- **EXP-006** is pre-registered under ADR-0011 and waits for repair session R-D (R-A and R-B done and reviewed; R-C done, [log](log/2026-09-23-r-c-input-cache-identity.md); new fields are reported, not decision-bearing, for EXP-006). Hub access to all four `nyu-dice-lab` repos and the base model works (HTTP 200, 2026-09-22). No arm has been scored.
+- **EXP-006** is pre-registered under ADR-0011 and waits for repair session R-D (R-A and R-B done and reviewed; R-C done and reviewed, [log](log/2026-09-23-r-c-input-cache-identity.md), [review](log/2026-09-23-review-r-c-input-cache-identity.md); new fields are reported, not decision-bearing, for EXP-006). Hub access to all four `nyu-dice-lab` repos and the base model works (HTTP 200, 2026-09-22). No arm has been scored.
 
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
