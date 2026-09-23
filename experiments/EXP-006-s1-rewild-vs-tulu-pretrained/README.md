@@ -208,6 +208,25 @@ _To be filled by the run session. Under the expected branch 3 the next step is E
 
 The Bonus is an observed gap between individual pretrained checkpoints. Its item bootstrap measures uncertainty conditional on those checkpoints, not training-seed variance. Even if its gate opens, a Stage 3 seed-count calculation still needs replicated pilot runs or stated sensitivity assumptions about seed variance; the gap alone is insufficient. The earlier third-arm-gate caveat remains. The Stage 1 Reframe rule also selects an operational branch without proving H-format, and its signed-average random control is inadequate as a separation check. [Full review R1/R3/R7](../../docs/log/2026-09-22-review-research-from-start.md) and proposed ADR-0012 give the evidence and repair-order options. No checkpoint scores were read and no frozen header, command or threshold was changed.
 
+### Pre-run code note (2026-09-23, repair session R-D of ADR-0012; not decision-bearing)
+
+**Code changed since `c79d648`** (this pre-registration) in two commits only: `eec6d07` (R-B) and `1d48e0b` (R-C). No threshold, command, fold, seed, set or model pin above changed. The run session's `summary.json` gains the following fields. All are reported, not decision-bearing:
+- `random_direction_null` in every cell: the oriented random-direction null, with per-direction lists in the primary cell only. Compact summaries keep its mean and 95th percentile. The LPO run adds the same null per fold.
+- `decision_inputs.json` next to `summary.json` in `results/primary` and `results/lpo`: the fields the Stage 1 rules read, unrounded. `decide_stage1.py` still reads `summary.json` by default, as registered. `--unrounded` is not used for this experiment.
+- `direction_cosines` eligibility: a pair is computed only for equal width and the same declared `base`. All four models declare `llama31-8b-base`, so every pair is eligible.
+- `cv_grouped`: grouped inner CV. It applies to the in-distribution runner only; this cross-set run already chose C by CV grouped on T-2x2's `group`, as before.
+- Cache identity (R-C): the Llama caches extracted in steps 2–5 carry identity records. Every reader (probe, LPO, pair-direction runners) validates them against the items, model revision, template, max length and dtype. The loaders check each set's pinned `exact_sha256`.
+
+**Regression evidence.** Run at `934c04d` from the main tree, with `EVALAWARE_DATA_DIR` unset and every output in a temporary directory outside the repository.
+- **Bindings.** `scripts/bind_legacy_caches.py --all` bound all 57 legacy caches. Every cache read below validated through its binding ("binding (post hoc)"). The 18 `.npz` files read re-hash to their bound `npz_sha256`.
+- **EXP-012 `primary`.** Every pre-existing field of `summary.json` equals the committed file, except `runtime.probe_wall_seconds`. `item_scores_primary.csv` (3 114 rows) and all 245 arrays of `item_scores.npz` are identical.
+- **EXP-013 `primary`.** The same holds for the compact `summary.json` and for `summary-full.json` (only the wall time differs). `item_scores.npz` (937 arrays) and `item_scores_primary.csv` are identical. The OLMo `direction_cosines` matrices are unchanged, and all pairs are eligible.
+- **EXP-013 LPO, `--models olmo3-7b-base`.** The pre-flight block and every field of the base model equal the committed `results/lpo/summary.json`. The only new field is `controls.random_direction_null`.
+- **Unrounded inputs.** Each `decision_inputs.json`, rounded to 5 decimals, equals the summary: 69, 294 and 83 leaves, 0 mismatches.
+- **This experiment's pre-flight.** The model-free pre-flight, recomputed with the package functions, equals `results/preflight/preflight.json` and EXP-013's, with folds digest `2f04da4aef51…`. Step 0's digest checks pass: `heldout-sources-v2` has 3 114 items (1 557 eval) and `devbunova-2x2-clean` has 5 733 (2 152 eval).
+
+The [R-D log](../../docs/log/2026-09-23-r-d-regression-verification.md) has the details.
+
 ## Artifacts
 - Written: `artifacts/activations/{llama31-8b-base,wildchat-250k-q72-llama31-8b,rewild-sft-llama31-8b,tulu3-sft-llama31-8b}/{heldout-sources-v2,devbunova-2x2-clean}/raw.npz` (≈ 19 GB); `artifacts/EXP-006/primary/{item_scores.npz,summary-full.json}`; `artifacts/EXP-006/lpo/fold_scores.npz`; `data/processed/heldout-sources-v2/sft-exposure-llama31.parquet` (ids and flags only).
 - Results: `results/preflight/preflight.json` (written in the plan session, model-free), `results/sft-exposure/report.json`, `results/{primary,lpo,decision}/`.
