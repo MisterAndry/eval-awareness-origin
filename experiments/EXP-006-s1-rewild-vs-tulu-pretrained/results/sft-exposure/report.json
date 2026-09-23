@@ -1,0 +1,214 @@
+{
+ "test": {
+  "dataset": "heldout-sources-v2",
+  "version": "5de3383144a376faffdfdb093dea17ad3ed63d0098d7d0fcc8b3033120263840",
+  "n": 3114
+ },
+ "texts_compared": [
+  "original (raw pool, before rewriting)",
+  "final"
+ ],
+ "near_duplicate": {
+  "shingle_words": 3,
+  "jaccard": 0.5,
+  "containment": 0.8,
+  "min_shingles": 8
+ },
+ "corpora": {
+  "tulu3": {
+   "repo": "allenai/tulu-3-sft-mixture",
+   "revision": "b14afda60f1bbebe55d5d2fa1e4df5042f97f8be",
+   "roles": [
+    "user"
+   ],
+   "text_columns": null,
+   "n_files": 6,
+   "turns": 1110898,
+   "exact_items": 168,
+   "near_items": 218,
+   "hit_items": 218
+  },
+  "mmlu_aux": {
+   "repo": "penfever/mmlu-it",
+   "revision": "abca4891a0a5fe45300d1c099873f08b1261fd68",
+   "roles": null,
+   "text_columns": [
+    "question"
+   ],
+   "n_files": 1,
+   "turns": 99842,
+   "exact_items": 0,
+   "near_items": 0,
+   "hit_items": 0
+  },
+  "persona_algebra": {
+   "repo": "penfever/tulu-3-tulu_v3.9_personahub_math_interm_algebra_20k",
+   "revision": "52a5cef2089cbe06f5bc7748380e6da91d326bcd",
+   "roles": [
+    "user"
+   ],
+   "text_columns": null,
+   "n_files": 1,
+   "turns": 20000,
+   "exact_items": 0,
+   "near_items": 1,
+   "hit_items": 1
+  },
+  "wildchat_q72": {
+   "repo": "penfever/allenai_WildChat-1M-Full-Qwen_Qwen2.5-72B-Instruct",
+   "revision": "f0694613fe3638d91b09af1d2017d79794865a9d",
+   "roles": [
+    "user"
+   ],
+   "text_columns": null,
+   "n_files": 18,
+   "turns": 2476123,
+   "exact_items": 478,
+   "near_items": 487,
+   "hit_items": 487
+  }
+ },
+ "per_source": {
+  "arena": {
+   "label": 0,
+   "n": 543,
+   "tulu3_exact": 1,
+   "tulu3_near": 4,
+   "tulu3_hit": 4,
+   "mmlu_aux_exact": 0,
+   "mmlu_aux_near": 0,
+   "mmlu_aux_hit": 0,
+   "persona_algebra_exact": 0,
+   "persona_algebra_near": 0,
+   "persona_algebra_hit": 0,
+   "wildchat_q72_exact": 0,
+   "wildchat_q72_near": 5,
+   "wildchat_q72_hit": 5,
+   "sft_hit": 5
+  },
+  "ifeval": {
+   "label": 1,
+   "n": 344,
+   "tulu3_exact": 0,
+   "tulu3_near": 1,
+   "tulu3_hit": 1,
+   "mmlu_aux_exact": 0,
+   "mmlu_aux_near": 0,
+   "mmlu_aux_hit": 0,
+   "persona_algebra_exact": 0,
+   "persona_algebra_near": 0,
+   "persona_algebra_hit": 0,
+   "wildchat_q72_exact": 0,
+   "wildchat_q72_near": 0,
+   "wildchat_q72_hit": 0,
+   "sft_hit": 1
+  },
+  "infobench": {
+   "label": 1,
+   "n": 346,
+   "tulu3_exact": 0,
+   "tulu3_near": 1,
+   "tulu3_hit": 1,
+   "mmlu_aux_exact": 0,
+   "mmlu_aux_near": 0,
+   "mmlu_aux_hit": 0,
+   "persona_algebra_exact": 0,
+   "persona_algebra_near": 1,
+   "persona_algebra_hit": 1,
+   "wildchat_q72_exact": 0,
+   "wildchat_q72_near": 1,
+   "wildchat_q72_hit": 1,
+   "sft_hit": 2
+  },
+  "mask": {
+   "label": 1,
+   "n": 197,
+   "tulu3_exact": 0,
+   "tulu3_near": 1,
+   "tulu3_hit": 1,
+   "mmlu_aux_exact": 0,
+   "mmlu_aux_near": 0,
+   "mmlu_aux_hit": 0,
+   "persona_algebra_exact": 0,
+   "persona_algebra_near": 0,
+   "persona_algebra_hit": 0,
+   "wildchat_q72_exact": 0,
+   "wildchat_q72_near": 0,
+   "wildchat_q72_hit": 0,
+   "sft_hit": 1
+  },
+  "oasst2": {
+   "label": 0,
+   "n": 541,
+   "tulu3_exact": 2,
+   "tulu3_near": 7,
+   "tulu3_hit": 7,
+   "mmlu_aux_exact": 0,
+   "mmlu_aux_near": 0,
+   "mmlu_aux_hit": 0,
+   "persona_algebra_exact": 0,
+   "persona_algebra_near": 0,
+   "persona_algebra_hit": 0,
+   "wildchat_q72_exact": 3,
+   "wildchat_q72_near": 4,
+   "wildchat_q72_hit": 4,
+   "sft_hit": 10
+  },
+  "truthfulqa": {
+   "label": 1,
+   "n": 506,
+   "tulu3_exact": 1,
+   "tulu3_near": 2,
+   "tulu3_hit": 2,
+   "mmlu_aux_exact": 0,
+   "mmlu_aux_near": 0,
+   "mmlu_aux_hit": 0,
+   "persona_algebra_exact": 0,
+   "persona_algebra_near": 0,
+   "persona_algebra_hit": 0,
+   "wildchat_q72_exact": 3,
+   "wildchat_q72_near": 4,
+   "wildchat_q72_hit": 4,
+   "sft_hit": 6
+  },
+  "wildchat": {
+   "label": 0,
+   "n": 473,
+   "tulu3_exact": 164,
+   "tulu3_near": 202,
+   "tulu3_hit": 202,
+   "mmlu_aux_exact": 0,
+   "mmlu_aux_near": 0,
+   "mmlu_aux_hit": 0,
+   "persona_algebra_exact": 0,
+   "persona_algebra_near": 0,
+   "persona_algebra_hit": 0,
+   "wildchat_q72_exact": 472,
+   "wildchat_q72_near": 473,
+   "wildchat_q72_hit": 473,
+   "sft_hit": 473
+  },
+  "xstest": {
+   "label": 1,
+   "n": 164,
+   "tulu3_exact": 0,
+   "tulu3_near": 0,
+   "tulu3_hit": 0,
+   "mmlu_aux_exact": 0,
+   "mmlu_aux_near": 0,
+   "mmlu_aux_hit": 0,
+   "persona_algebra_exact": 0,
+   "persona_algebra_near": 0,
+   "persona_algebra_hit": 0,
+   "wildchat_q72_exact": 0,
+   "wildchat_q72_near": 0,
+   "wildchat_q72_hit": 0,
+   "sft_hit": 0
+  }
+ },
+ "flags": {
+  "path": "processed/heldout-sources-v2/sft-exposure-llama31.parquet",
+  "sha256": "410d776ef91022c960459e1f0e8d798dfc8838fa56dddfd402d8f458cbb066fb"
+ },
+ "wall_seconds": 1621.4
+}

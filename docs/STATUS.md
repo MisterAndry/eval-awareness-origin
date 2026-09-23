@@ -32,4 +32,4 @@ _Last updated: 2026-09-23 (R-D done and reviewed: legacy caches bound, zero diff
 
 ## In progress
 
-- 2026-09-23 17:30: EXP-006 run session. Step 0 passed (git hash in README). Steps 1–5 run in the background: `artifacts/EXP-006/logs/run_steps_1_5.sh` (PID 11917, under `caffeinate`), progress in `artifacts/EXP-006/logs/driver.log`. Each arm's weights are deleted from the HF cache after its two extractions; a cache under `artifacts/activations/<model>/` with both sets means that arm is done.
+- EXP-006 run session, **paused 2026-09-23 21:20** (network to the Hub's storage dropped to ≈ 20–40 KB/s; owner stopped it). **Done:** step 0, step 1 (`results/sft-exposure/`), the base arm (`artifacts/activations/llama31-8b-base/`, both sets; weights deleted). **Remaining:** steps 2–5 for wild, mixed and curated, then 6–8. Resume with `nohup caffeinate -i bash artifacts/EXP-006/logs/run_steps_2_5_resume.sh >> artifacts/EXP-006/logs/driver.log 2>&1 &`. It fetches one shard at a time under a stall watchdog, runs the registered extraction commands unchanged and deletes each arm's weights. See the [run log](log/2026-09-23-exp-006-run.md).
