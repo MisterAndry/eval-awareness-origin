@@ -6,6 +6,8 @@ The [full retrospective review of 2026-09-22](../docs/log/2026-09-22-review-rese
 
 The [full gate review of 2026-09-26](../docs/log/2026-09-26-review-research-stage1-gate.md) independently reproduces the checked decision inputs of EXP-002/003/006/013. EXP-003/006/013 carry additional after-run notes on source/sign interpretation and calibration; no result or branch changes. Stage 1 has not been decided by that review. Future deliverable/design consequences are proposed in ADR-0014.
 
+The Stage 1 decision (2026-09-26) is recorded in [ADR-0013](../docs/decisions/ADR-0013-stage1-model-set.md), addendum "Stage 1 decision"; it changes no row. EXP-007 and EXP-008 stay `planned`.
+
 | ID | Stage | Question | Status | Key result | Folder (once created) |
 |---|---|---|---|---|---|
 | EXP-001-s1-pipeline-smoke-qwen3-1.7b | 1 (smoke) | Does the probe pipeline run end to end on Qwen3-1.7B base vs post-trained with T-2x2, with controls at chance? | done | smoke pass (not evidence): controls 0.42–0.56 in all 58 cells × 2 models; limit 2000, n_test 399, 1 run; TF-IDF 0.953 and probe ≈ 0.99 expose T-2x2 source artifacts. Review: signed-mean control and inner-CV limitations in README | [EXP-001](EXP-001-s1-pipeline-smoke-qwen3-1.7b/) |

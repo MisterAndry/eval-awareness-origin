@@ -8,6 +8,8 @@ Conventions: `T-<name>` = a test set (defined in [methods/datasets.md](methods/d
 
 **Stage-gate review notice (2026-09-26).** The [full review since `4a30997`](log/2026-09-26-review-research-stage1-gate.md) reproduces the checked family decisions and records the restricted model scope, rule-C/source sensitivity and downstream measurement gaps. Stage 1 has not been decided by that review. [Proposed ADR-0014](decisions/ADR-0014-stage1-review-and-stage2-measurement.md) addresses the reference-classifier deliverable, H-dose and R-E/R-F/R-G prerequisites; it is not an adopted replacement for any rule below. In particular, the present deliverable is not evidence that a validated eval-likeness classifier exists.
 
+**Stage 1 decision (2026-09-26): Reframe**, read under §1.5 as it stands. The reading of A–D, the measured checkpoints, the chronology of the model set and the claim limits are in [ADR-0013](decisions/ADR-0013-stage1-model-set.md), addendum "Stage 1 decision". ADR-0012 still requires R-E and R-G to be accepted and R-F to be built before any Stage 2 pre-registration.
+
 ## 0. The question and the hypotheses
 
 **Question.** At which point of training, and because of which data, does a language model acquire a representation that separates "this is an evaluation" from "this is real use", and how far does the measured separation track benchmark *format* rather than the evaluation context?

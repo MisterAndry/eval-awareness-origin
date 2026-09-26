@@ -1,7 +1,7 @@
 # ADR-0014: Separate the Stage 1 gate from the Stage 2 measurement and dose claims
 
 **Date:** 2026-09-26
-**Status:** proposed (two owner items in `docs/TODO-for-human.md`; neither answer nor a Stage 1 decision has been supplied)
+**Status:** proposed (two owner items in `docs/TODO-for-human.md`; no answer is recorded here. The Stage 1 decision was taken afterwards, in ADR-0013's addendum of 2026-09-26, and does not act on this proposal)
 
 ## Context
 
