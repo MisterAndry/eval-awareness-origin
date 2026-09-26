@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-26 (full research review before the Stage 1 decision; no Stage 1 decision taken)._
+_Last updated: 2026-09-26 (full research review before the Stage 1 decision and its step review; no Stage 1 decision taken)._
 
 ## Where we are
 
@@ -8,7 +8,7 @@ _Last updated: 2026-09-26 (full research review before the Stage 1 decision; no 
 - **Primary quantity:** held-out-source probe-minus-baseline AUROC (ADR-0006); fit `devbunova-2x2-clean`, test T-heldout v2. This compares predictive performance; it does not decompose awareness into format and non-format components.
 - **Test-set history:** EXP-010 rejected v1; EXP-012 validated v2 under post-hoc ADR-0008. Cite its Limit 1: instrument development, not independent confirmation. Versions live in `docs/methods/datasets.md`.
 - **Recorded family contributions:** EXP-013, EXP-006 and EXP-003 each record branch 3. EXP-006's Bonus gate is shut. These operational outcomes do not identify format as the cause of non-transfer or demonstrate absent awareness; read their after-run Reviewer notes.
-- **Source sensitivity:** IFEval determines C's current v2 threshold crossings; it does not account for every positive Llama/Tulu change. EXP-006/003/013 full-review notes distinguish localisation, causal explanation, signed ranking and the official-SFT calibration. A source/sign/metric change requires an ADR.
+- **Source sensitivity:** IFEval determines C's current v2 threshold crossings; it does not account for every change (Tulu-3's positive and Qwen3-4B's negative no-IFEval intervals exclude 0). EXP-006/003/013 full-review notes distinguish localisation, causal explanation, signed ranking and the official-SFT calibration. A source/sign/metric change requires an ADR.
 - **Stage 1 model set:** [ADR-0013](decisions/ADR-0013-stage1-model-set.md) closes it to OLMo-3-7B's measured chains, Llama-3.1-8B with three SFT arms, and Qwen3 1.7B/4B/8B. EXP-004/005 are skipped. The post-result restriction favours Reframe and narrows the claim; its bias magnitude is unknown.
 - **Heidari replication:** EXP-002's decision quantities reproduce; D's required public-code comparison was performed. It found no pipeline discrepancy, not an exact replication of the unavailable author cosine protocol.
 

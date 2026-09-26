@@ -93,6 +93,7 @@ A session does one task: STATUS Next step 1, unless the owner names another. If 
 - A **re-analysis** of stored extractions or scores starts with a reproduction check against the earlier experiment's `summary.json`. Any difference stops the run without a branch.
 - **Descriptive numbers** computed outside a run (reviewer notes, checks of options) use the package functions and the pipeline's seeds for matching and bootstrap, so a later run reproduces them exactly. They are labelled descriptive and enter "What is already known" of the next pre-registration.
 - Every quantity beyond the decision rule is labelled "reported, not decision-bearing" or "exploratory".
+- **A subset that carries an effect is not its cause.** A claim that one source or subset carries an effect (in a Conclusion, a reviewer note or an ADR) states the effect without it: point, interval, n. Say "carried by" only when that interval contains 0; otherwise name the threshold crossing that depends on the subset. A training-data explanation stays a hypothesis unless the experiment varied that data (ADR-0009 addendum of 2026-09-26, review of `9710acb`).
 - Every run is reproducible from `config.yaml` + seed + git commit hash. Record the hash in the README.
 - **After running:** Results with confidence intervals, a one-paragraph Conclusion that answers the Question, and Next (which branch of the plan we take).
 - Results are immutable. A re-run goes to `results/v2/` with a note explaining why, or to a new EXP.

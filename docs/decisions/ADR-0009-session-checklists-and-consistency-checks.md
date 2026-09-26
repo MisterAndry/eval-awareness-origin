@@ -77,3 +77,8 @@ The owner asked the step reviewer to say when a full review of the research from
 - The threshold of 12 was chosen so that, at the pace since 2026-09-22 (seven step reviews), the count and the Stage 1 gate fall together near EXP-005. It is a workflow default, not measured; change it here if pings come too often or too late.
 - The owner decides whether and when to run a full review. Only a Stage-gate trigger holds the next step session back.
 - Same day, second owner request: the review reply ends with a plain-language account of what the reviewed step did and what it means (review skills §5, item 8). The verdict and the reviewer's own checks are not a substitute for it.
+
+## Addendum (2026-09-26, review of `9710acb`): a subset that carries an effect is not its cause
+The second full review corrected a claim stronger than its numbers, as the first full review had (2026-09-22, R1: an operational branch read as a construct or a cause). This time the claim was in a reviewer note: EXP-006's note read the post − base ladder as "an IFEval effect plus the curated arm's IFEval-genre training data". Without IFEval the Tulu-3 arm still moves by an interval that excludes 0 (F5), and no checkpoint varied that training data. Reviewer notes pass no pre-registration, so the rule has to bind them too.
+- AGENTS.md §6 now requires a claim that a source or subset carries an effect to state the effect without it (point, interval, n), to say "carried by" only when that interval contains 0, and to keep a training-data explanation a hypothesis unless the experiment varied that data.
+- No repository-consistency test can recognise such a claim. Step reviews check it in Conclusions, reviewer notes and ADRs.
