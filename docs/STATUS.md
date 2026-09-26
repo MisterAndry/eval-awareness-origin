@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-26 (ADR-0015 accepted, option 1; R-E1 part 1 written: ADR-0016 proposed, the merged Reframe ADR with a paired format-response endpoint; part 2 pending)._
+_Last updated: 2026-09-26 (R-E1 part 1 reviewed: ADR-0016 numbers reproduce, counts corrected, reviewer notes R1–R7 for part 2; Q1–Q3 open)._
 
 ## Where we are
 
@@ -21,7 +21,7 @@ _Last updated: 2026-09-26 (ADR-0015 accepted, option 1; R-E1 part 1 written: ADR
 
 ## Next step (one task per session)
 
-1. **R-E1b, after the ADR-0016 Q1–Q3 answers: part 2 of ADR-0016** (plan session; reads no new model score). Write the items of its section "Part 2": pair-cluster bootstrap and D/C target sizes; R-E4 validation branches for PC1, PC2 and NC1 with a pre-flight showing every branch can fire; Stage 2 ΔW contrasts, margins on the W scale, multiplicity and sign policy; common-metric calibration against the official Instruct-SFT or its non-ratio fallback; seed-variance sensitivity. Then one owner item accepts the complete ADR. It does not validate an endpoint or authorise a build or run.
+1. **R-E1b, after the ADR-0016 Q1–Q3 answers: part 2 of ADR-0016** (plan session; reads no new model score). Write the items of its section "Part 2" and settle its reviewer notes R1–R3 and R7: the null pairs estimate rewrite noise and are no pass/fail branch (NC1 passes by construction); D is not built, so the pre-flight uses model-free quantities and stored unpaired FA as a labelled proxy, and R-E3 repeats it on D; the length-restricted sensitivity is specified. Order: bootstrap and D/C sizes; R-E4 validation branches (PC1, PC2) with the pre-flight; Stage 2 ΔW contrasts, margins on the W scale, multiplicity and sign policy; calibration or its non-ratio fallback; seed-variance sensitivity. If it cannot finish, it stops after the validation branches (R-E1c takes the rest). Then one owner item accepts the complete ADR. It does not validate an endpoint or authorise a build or run.
 2. **Measurement validation, R-F and R-G before Stage 2 pre-registration** (ADR-0012/0014; R-E sequence of ADR-0015):
    - **Measurement:** accepted specification → approved data/loader/measurement builds → validation pre-registration → independent run → design close-out. Fix success/failure/inconclusive rules before confirmation scores; failed validation returns to design. Keep any dose-scorer validation separate and H-dose exploratory until R-G identifies it. T-2x2 label AUROC remains excluded; T-heldout/Needham label AUROCs are companion diagnostics, and a single Bench-Deploy rate needs a controlled format contrast.
    - **R-F:** the loss-token, packing and step accounting build. It needs an owner ADR if equal loss tokens and equal steps conflict under the frozen recipe.

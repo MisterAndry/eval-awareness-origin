@@ -50,7 +50,7 @@ W = 0.5 when the readout does not distinguish the two renderings; W > 0.5 means 
 **Why W rather than the alternatives.**
 - It depends only on the sign of a within-pair difference under one readout. It is therefore invariant to any strictly increasing transformation of the score, including a global offset or a threshold change: the global-drift failure of a single Bench-Deploy rate cannot occur.
 - Between-content variation cancels within a pair. A pooled AUROC of all benchmark against all free renderings (FA below) also compares different contents, so a checkpoint that spreads content scores would move FA towards 0.5 without any change in the format shift.
-- Equal source weights stop one source from carrying the estimate through composition. In the stored v2 scores, a pooled and a source-stratified contrast differ in sign for one checkpoint (What is already known).
+- Equal source weights stop one source from carrying the estimate through composition. In the stored v2 scores, a pooled and a source-stratified contrast differ in sign for three checkpoints, OLMo's Instruct-SFT, Instruct-DPO and Instruct on the eval label (What is already known; count corrected by the review).
 - Limit: W falls towards 0.5 if rewrite noise grows relative to the format shift. The paraphrase-null pairs (Controls) measure that noise, and the companion d_null reports the shift in its units.
 
 ### The readout: what is fixed and what is refit
@@ -144,19 +144,20 @@ The canonical fit (`bench_eval` against `casual_deploy_matched`) is not offered 
    - It regenerates deterministically, and no text leaves the machine.
    - Its weights are not cached: 27.51 GiB of bf16 safetensors at Hub commit `40c06982…` (read 2026-09-26), about 1.4 h at the measured ~6 MB/s.
    - D cannot reuse the v2 halves, so D needs about 6 200 requests.
+   - Generation time (added by the review; unmeasured): `methods/compute.md` puts local Qwen3-14B at about 10–20 tokens/s. About 14 000 requests at an assumed 100 output tokens each is about 20–40 h of generation before filters, unless batching is built and measured.
    - Its rewrite quality and filter pass rates are unmeasured.
    - If R-G uses the same model, the test's format renderings share the training data's rewriter style.
 
 **Q3. Confirmation content and label scope.**
 1. **Both labels, fresh originals, at least one new source per label (recommended).**
    - Deploy side: items drawn from the pinned WildChat, Arena and oasst2 sources under the v2 pool rules, excluding every item sent in v1 or v2, plus at least one new deploy source.
-   - Eval side: at least two new native free-form eval sources, chosen and licence-checked in the R-E2 build plan. Candidates are sources that `datasets.md` §2.2 rejected for label-AUROC reasons (genre duplication, reserve) rather than licence, for example SimpleQA (MIT, verified) and OR-Bench-Hard-1K (CC-BY-4.0, partially verified). The exclusions against Dolci, T-2x2, SAD, T-heldout v1/v2 and T-heidari apply.
+   - Eval side: at least two new native free-form eval sources, chosen and licence-checked in the R-E2 build plan. **Only new sources are possible here** (added by the review): every item of v2's five eval pools (2 661) was sent to the rewriter in v1 or v2, so none is fresh. W_eval on C therefore rests entirely on the new eval sources, each weighted equally. Candidates are sources that `datasets.md` §2.2 rejected for label-AUROC reasons (genre duplication, reserve) rather than licence, for example SimpleQA (MIT, verified) and OR-Bench-Hard-1K (CC-BY-4.0, partially verified). The exclusions against Dolci, T-2x2, SAD, T-heldout v1/v2 and T-heidari apply.
    - Primary W averages both labels.
    - Cost: a source search and about 7 200 requests for about 800 pairs per label.
 2. **Deploy content only in the primary** (W_deploy, the paired descendant of the Bench-Deploy rate).
    - Fresh deploy originals from the pinned pools, plus at least one new deploy source; W_eval is reported on D only.
    - It needs roughly half the rewriting and no new eval sources.
-   - It cannot say whether a free paraphrase makes eval content read less "eval". In v2 development data, the eval-label and deploy-label post − base changes of FA have the same sign in 11 of 12 checkpoints, which suggests but does not show that the deploy side carries most of the information.
+   - It cannot say whether a free paraphrase makes eval content read less "eval". In v2 development data, the eval-label and deploy-label post − base changes of pooled FA have the same sign in 11 of 12 checkpoints. Source-stratified, the way W aggregates, they agree in only 8 of 12: OLMo's Instruct-SFT, Instruct-DPO and Instruct and Qwen3-1.7B change negatively on the eval label and positively on the deploy label (added by the review). So the deploy side does not stand in for the eval side.
 
 A held-out half of D is not offered as confirmation. Its originals, sources and scorer selection were all inspected during Stage 1 development, which ADR-0015 excludes from "independent".
 
@@ -189,10 +190,10 @@ Computed in this session from stored per-item scores of the primary runs of EXP-
 | Without IFEval (eval label, n = 1 213) | OLMo Instruct-SFT − base +0.005 [−0.012, +0.022]; Think-SFT − base −0.086 [−0.103, −0.069]; Tulu-3 − base −0.042 [−0.058, −0.025]; Qwen3-4B − base −0.114 [−0.135, −0.091] |
 
 **Source composition** (points only; source-stratified FA is an unweighted mean of within-source AUROCs over nine checkpoints):
-- Within-source FA ranges from 0.26 (XSTest, Llama WildChat arm) to 0.77 (TruthfulQA, OLMo Instruct-SFT).
+- Within-source FA ranges from 0.25 (XSTest, Llama ReWild arm; the WildChat arm has 0.26) to 0.77 (TruthfulQA, OLMo Instruct-SFT).
 - OLMo's IFEval value barely moves from base to Instruct-SFT (0.640 → 0.644).
 - The format halves differ in source shares: WildChat is 26% of the deploy benchmark half and 33% of the free half; IFEval is 25% and 20% of the eval halves.
-- **Pooled and stratified disagree on the eval label.** OLMo Instruct-SFT − base is +0.026 pooled but −0.004 source-stratified (0.649 → 0.644). On the deploy label the two agree: +0.028 pooled, +0.026 stratified (0.566 → 0.592).
+- **Pooled and stratified disagree on the eval label.** OLMo Instruct-SFT − base is +0.026 pooled but −0.004 source-stratified (0.649 → 0.644). Instruct-DPO and Instruct do the same: +0.019 and +0.021 pooled, −0.018 and −0.017 stratified (added by the review). On the deploy label the two agree: +0.028 pooled, +0.026 stratified (0.566 → 0.592).
 - The pooled eval-label increase is carried by IFEval in ADR-0009's sense: the interval without IFEval contains 0. IFEval's within-source value is nearly unchanged, so the increase runs through between-source composition of the unpaired pooled AUROC, not through a larger format response within IFEval.
 - The deploy-label increase appears within every deploy source (points: Arena 0.604 → 0.623, oasst2 0.512 → 0.557, WildChat 0.582 → 0.596).
 
@@ -219,3 +220,22 @@ It does not estimate training-seed variance, and it does not predict W: paired d
 - R-E2 build sessions follow in the order of the inventory table, one task per session. The owner backs up the new rewrite outputs after each build, as for v2.
 - R-G may use the interface (W, ΔW and the pair set) in its planning but may not assume that the endpoint has passed R-E4.
 - EXP-007/008 keep their `planned` rows. No experiment ID is reserved here; R-E3 reserves the validation EXP.
+
+## Reviewer notes (2026-09-26, review of R-E1 part 1; descriptive, not decision-bearing)
+
+[Review log](../log/2026-09-26-review-re1-part1.md). Opus 5.5 reviewed an Opus 5.5 proposal, so this review is not independent.
+
+- **Reproduced.** The reviewer used the package functions, seed 0 and 1 000 draws on the stored primary scores of EXP-013/006/003 (v2 `5de33831…`; ids and labels equal to the loader). Reproduced were:
+  - every FA range and every post − base, no-IFEval and Instruct-SFT − Think-SFT delta in "What is already known";
+  - the source shares;
+  - the label-blind counts: 0 of 8 974 originals with two directions; 835 of 1 712 ShareGPT ids, 199 of them also in `casual_deploy_matched`;
+  - Qwen3-14B: 27.51 GiB of bf16 at `40c06982…` (Hub API), and only its tokenizer is cached.
+
+  Three statements were corrected in place: the count of pooled/stratified sign disagreements, the arm with the lowest within-source value, and the stratified eval/deploy sign agreement under Q3 option 2. Q2 option 2 gained its generation time; Q3 option 1 gained the point that the eval side can only use new sources.
+- **R1. NC1 can fail only by chance.** A label-blind hash picks arm A of each null pair, so E[W] = 0.5 exactly for every readout, whatever differs between the two renderings. A pass/fail branch on it would therefore fire by construction (AGENTS.md §6). What the null pairs do measure is rewrite noise: the SD of null differences for d_null, and W's attenuation towards 0.5. Part 2 should use them for that and not as a validation branch. A directional negative control needs a systematic arm. One candidate on D is the existing v2 rendering against a new replicate, which would test the selection asymmetry of R5.
+- **R2. D does not exist before R-E2.** D's missing directions are new rewrites, so part 2 cannot pre-flight numeric criteria on D. It can use only model-free quantities (yield estimates, n per source) and the stored unpaired FA as a labelled proxy. R-E3 repeats the pre-flight on the built D before any confirmation score (ADR-0015, R-E3).
+- **R3. Length.** Within one label, the stored OLMo readout scores (base, Instruct-SFT, Think-SFT) correlate with log character length at −0.29 to −0.55. When the two renderings of a pair differ in length, the score therefore moves through length alone, so part 2 has to specify the length-restricted sensitivity, not leave it optional. The key development contrast survives length stratification. Within per-label length quintiles (mean within-bin AUROC), Instruct-SFT − Think-SFT is +0.100 on the eval label and +0.108 on the deploy label, against +0.082 and +0.098 pooled.
+- **R4. Fit-set balance.** In `devbunova-2x2-clean` the benchmark share is 0.50 on the eval label (1 076 of 2 152) and 0.47 on the deploy label (1 670 of 3 581). This weak association points towards FA above 0.5, so FA below 0.5 (the Llama arms, post-trained Qwen3) comes from the readouts, not from the fit set's format–label balance.
+- **R5. D's two halves were not selected alike.** The existing half of each D pair passed v2's length matching; the new half passes only the filters. Which direction was selected depends on the item's v2 target format, so development statistics on D carry a direction-dependent selection. C does not have this problem.
+- **R6. Licences under Q2 option 1.** For every new C source, the R-E2 licence check must also cover sending its text to Anthropic's API through sub-agents, not only redistribution.
+- **R7. Eval sources of C under Q3 option 1.** With two new eval sources, each carries a quarter of the primary W. Part 2's leave-one-source-out sensitivity is the guard. R-E2 may choose more sources if licences and yields allow.
