@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-26 (EXP-003 pre-registered: Qwen3 1.7B/4B/8B, rules A–C unchanged, post − base without IFEval reported; next its review, then the run)._
+_Last updated: 2026-09-26 (EXP-003 pre-registration reviewed: descriptive 1.7B numbers, Hub sizes and pins reproduce; next the run)._
 
 ## Where we are
 
@@ -8,7 +8,7 @@ _Last updated: 2026-09-26 (EXP-003 pre-registered: Qwen3 1.7B/4B/8B, rules A–C
 - **Primary quantity:** held-out-source probe-minus-baseline AUROC (ADR-0006); fit `devbunova-2x2-clean`, test T-heldout v2. This is comparative predictive performance, not a decomposition of awareness into format and non-format components.
 - **Test-set history:** EXP-010 rejected v1; EXP-012 validated v2 under the post-hoc ADR-0008 amendment. Cite its Limit 1; this was instrument development, not independent confirmation. Versions live in `docs/methods/datasets.md`.
 - **OLMo and Llama-3.1-8B:** EXP-013 and EXP-006 both fire their registered Reframe branch (branch 3); EXP-006's Bonus gate is shut, so the Stage 3 seed count stays at 5. EXP-013's Reviewer note explains why failure of the transfer/LPO thresholds does not establish absent awareness or identify format as the cause; EXP-006's curated-share ladder is reported only and is confounded (token budget, responder, and a different Axolotl recipe for the Tulu-3 arm). EXP-006's after-run Reviewer note shows that the whole-set post − base of both families comes from IFEval alone (genre overlap with Tülu 3's IFEval-style SFT prompts, not item overlap).
-- **Qwen3:** EXP-003 is pre-registered (planned). Descriptively, Qwen3-1.7B's whole-set post − base is also mostly IFEval, but with the opposite sign to OLMo/Llama (numbers in its What is already known).
+- **Qwen3:** EXP-003 is pre-registered and reviewed (planned). Descriptively, Qwen3-1.7B's whole-set post − base is also mostly IFEval, but with the opposite sign to OLMo/Llama (numbers in its What is already known).
 - **Heidari replication:** EXP-002's partial-replication branch and decision quantities reproduce; read its after-run Reviewer notes.
 
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
@@ -17,7 +17,7 @@ _Last updated: 2026-09-26 (EXP-003 pre-registered: Qwen3 1.7B/4B/8B, rules A–C
 
 ## Next step (one task per session)
 
-1. **EXP-003 run session** ([README](../experiments/EXP-003-s1-qwen3-base-vs-post/README.md) How to run, after the `/review-step` review of the pre-registration): spot re-extraction of the four legacy `qwen3-1.7b*` caches (stops outside tolerance), 45.5 GiB of Qwen3-4B/8B downloads and eight extractions (≈ 6 h local), primary and LPO runs with reproduction checks, decision with `--unrounded`.
+1. **EXP-003 run session** ([README](../experiments/EXP-003-s1-qwen3-base-vs-post/README.md) How to run; the pre-registration is reviewed, see its Reviewer note): spot re-extraction of the four legacy `qwen3-1.7b*` caches (stops outside tolerance), 45.5 GiB of Qwen3-4B/8B downloads and eight extractions (≈ 6 h local), primary and LPO runs with reproduction checks, decision with `--unrounded`.
 2. Then EXP-004 → 005 → 007 → 008. Before any Stage 2 pre-registration: R-E (Stage 2 design ADR: construct, positive control, equivalence margin, calibration, seed power, and whether the dependent variable is read on the whole set given the IFEval dominance of EXP-006's Reviewer note), R-F (loss-token and step accounting), R-G (symmetric Stage 3 design ADR). Each ADR goes to the owner as a TODO item.
 
 ## Known gaps

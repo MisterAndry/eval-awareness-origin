@@ -181,6 +181,18 @@ _Filled in by the run session._
 ## Next
 _Filled in by the run session._ The Stage 1 order continues with EXP-004 (research plan §1.4).
 
+### Reviewer note (2026-09-26, before the run; not decision-bearing)
+Written before any Qwen3-4B/8B activation or score existed. It changes no rule, threshold, branch or How-to-run step.
+1. **Checked by the reviewer** (scratchpad, package functions, seed 0, 1 000 draws):
+   - from EXP-012's `item_scores_primary.csv`, through the run's own path (`drop_one_slices` → `model_pair_deltas` → `slice_delong_tests`): the whole-set 1.7B post − base −0.01513 [−0.02854, −0.00208], DeLong p 0.02626, and all eight `without_source` intervals equal `results/preflight/descriptive-qwen3-1.7b-without-ifeval.json` to 5 decimals (without IFEval −0.00328 [−0.01596, +0.01036], p 0.6453, BH-adjusted in its family 0.6453). So reproduction check 4c is reachable exactly. The no-IFEval AUROCs (base 0.54793, post 0.54465, TF-IDF 0.57459, semantic 0.58998) and IFEval against all deploy items (0.277 / 0.220 / 0.380) also reproduce;
+   - `log_chars` on the `without_source` slices: 0.448 (InFoBench) to 0.613 (TruthfulQA), 0.464 without IFEval, 0.499 on the whole set, as in the pre-flight;
+   - the Hub (2026-09-26): all six pinned revisions resolve and equal the current `main`; bf16 parameter counts, layer counts and the loader download of 45.55 GiB for the four new repos match `results/preflight/hub-sizes.json`;
+   - Limit 5's example: BH over (0.026, 0.03, 0.5) adjusts 0.03 to 0.045, and to 0.09 when the 1.7B p is large;
+   - the legacy 1.7B bindings record batch size 8 (the spot check refuses a cache without one) and no device; EXP-011 records MPS for the v2 extraction, so the registered `device: mps` is the original one;
+   - `make check`: 276 tests pass.
+2. **Row 37 of `docs/literature.md` is now verified** against the full arXiv text (the README's "partially verified" above predates this review and is stale; the status lives in `literature.md`). The report also evaluates the post-trained models on IFEval (§4.6), so IFEval is a benchmark Qwen3's post-training was reported on; whether its genre is in the distillation data remains unknown (Limit 3 stands).
+3. **Reading the 1.7B drop-one slices** (descriptive, reported only): the negative whole-set post − base is not a single-source effect in the same way as OLMo/Llama's positive one. Removing IFEval brings it to −0.003, removing XSTest to −0.006, but removing InFoBench makes it more negative (−0.030; BH-adjusted p 0.0002), so InFoBench carries a positive post − base that IFEval and XSTest outweigh. The run's Conclusion should describe the per-size pattern over all eight `without_source` slices, not only the IFEval one.
+
 ## Artifacts
 - To be written: `artifacts/activations/{qwen3-4b-base,qwen3-4b,qwen3-8b-base,qwen3-8b}/{heldout-sources-v2,devbunova-2x2-clean}/raw.npz` (≈ 17.4 GB); `artifacts/EXP-003/primary/{item_scores.npz,summary-full.json}`; `artifacts/EXP-003/lpo/fold_scores.npz`.
 - Reused: `artifacts/activations/{qwen3-1.7b-base,qwen3-1.7b}/{heldout-sources-v2,devbunova-2x2-clean}/raw.npz` with their `raw.binding.json` (R-D, post hoc).
