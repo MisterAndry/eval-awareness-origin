@@ -27,3 +27,8 @@
 ## Open questions / follow-ups
 - EXP-004 plan session (STATUS Next 1).
 - Owner: delete or keep the Qwen3-4B/8B weights (TODO).
+
+## Addendum (same session, after the reply)
+- Measured on the Hub: `Qwen3-14B` is not cached (only config and tokenizer), 27.51 GiB (+27.51 for Base); EXP-004 would download 33.1 GiB (3.8 GiB without 7B). Recorded in STATUS (`0c365c6`).
+- The owner chose to skip EXP-004 and EXP-005 (option 3), recorded as a ticked TODO item; the reviewer's caveat (bias toward Reframe, narrower Stage 1 claim) is in the item. STATUS Next 1 is now ADR-0013. The owner also answered "delete" for the Qwen3-4B/8B weights; they are not deleted yet.
+- Full review: now due before the Stage 1 decision (stage gate), which follows ADR-0013 or EXP-007/008.

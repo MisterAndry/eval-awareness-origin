@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-26 (EXP-003 run reviewed: decision reproduces; next EXP-004 plan)._
+_Last updated: 2026-09-26 (EXP-003 run reviewed; owner skips EXP-004/005; next ADR-0013)._
 
 ## Where we are
 
@@ -14,12 +14,12 @@ _Last updated: 2026-09-26 (EXP-003 run reviewed: decision reproduces; next EXP-0
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
 1. DGX Spark answer.
-2. Optional: delete the Qwen3-4B/8B weights from the HF cache (45.55 GiB).
+2. Qwen3-4B/8B weights: the owner answered "delete" (TODO); the four repos are still in the HF cache.
 
 ## Next step (one task per session)
 
-1. **EXP-004** (research plan §1.4), a plan session: pre-registration, per the EXP-003 README Next. Prerequisites: the six `configs/models/qwen2.5-*.yaml` have `revision: null` (pin them), no Qwen2.5 activation cache exists (only `Qwen2.5-1.5B-Instruct` weights are in the HF cache), Hub sizes are unmeasured, and no Qwen2.5 score exists (so, unlike EXP-003, no known pair). EXP-003's after-run Reviewer note (items 3–4) bears on how a post − base below chance and rule C's points are read.
-2. Then EXP-005 → 007 → 008. EXP-005: `Qwen3-14B` is **not** cached despite research plan §1.4 (only config and tokenizer; Hub 2026-09-26: 27.51 GiB, and 27.51 GiB more for `Qwen3-14B-Base` if paired). Qwen2.5 safetensors for EXP-004: 0.5B 0.92 + 0.92, 1.5B 2.88 (Instruct cached), 7B 14.19 + 14.19 GiB. Before any Stage 2 pre-registration: R-E (Stage 2 design ADR: construct, positive control, equivalence margin, calibration, seed power, and whether the dependent variable is read on the whole set given the IFEval dominance of EXP-006's Reviewer note, and whether it is signed, per source or distance from chance, per EXP-003's after-run Reviewer note), R-F (loss-token and step accounting), R-G (symmetric Stage 3 design ADR). Each ADR goes to the owner as a TODO item.
+1. **ADR-0013 (Stage 1 model set), owner's answer 3 recorded in `TODO-for-human.md`:** skip EXP-004 and EXP-005. The session writes the ADR with the answer, edits research plan §1.4 (order; the stale "(cached)" on Qwen3-14B) and §1.5 rule C ("including 14B"), marks both REGISTRY rows abandoned, and lays out whether the Stage 1 decision waits for EXP-007/008 (rule C says "on all sets"; EXP-008 holds the secondary sets) as an owner sub-decision. No threshold changes. EXP-003's after-run Reviewer note (items 3–4) bears on how rule C's points are read.
+2. Then EXP-007 → 008 or the Stage 1 decision, per ADR-0013; a full research review is due before the Stage 1 decision (stage gate). Were EXP-005 revived: `Qwen3-14B` is **not** cached despite research plan §1.4 (only config and tokenizer; Hub 2026-09-26: 27.51 GiB, and 27.51 GiB more for `Qwen3-14B-Base` if paired). EXP-004 would need 33.1 GiB (0.5B 0.92 + 0.92, 1.5B 2.88 with Instruct cached, 7B 14.19 + 14.19). Before any Stage 2 pre-registration: R-E (Stage 2 design ADR: construct, positive control, equivalence margin, calibration, seed power, and whether the dependent variable is read on the whole set given the IFEval dominance of EXP-006's Reviewer note, and whether it is signed, per source or distance from chance, per EXP-003's after-run Reviewer note), R-F (loss-token and step accounting), R-G (symmetric Stage 3 design ADR). Each ADR goes to the owner as a TODO item.
 
 ## Known gaps
 
