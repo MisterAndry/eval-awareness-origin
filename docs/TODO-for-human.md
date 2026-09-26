@@ -63,7 +63,7 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
   **What each answer changes:**
   - **(a) Decide without them (recommended).**
     - Next: the full research review, then the Stage 1 decision on the recorded results.
-    - An addendum to ADR-0013 records that rule C's "all sets" is read on T-heldout v2, where all three families were measured; T-heidari (OLMo, EXP-002) is reported.
+    - An addendum to ADR-0013 records that rule C is unmet because one of its conjuncts, T-heldout v2 (where all three families were measured), already fails; further sets cannot restore a failed conjunction, so T-2x2, T-heidari (OLMo, EXP-002), T-needham and T-sad are not read for C. The addendum does not redefine "all sets" (reviewer, 2026-09-26: redefining it would be a rule change made after the results).
     - EXP-007/008 stay `planned`, after the decision. R-E says whether Stage 2 needs them: Reframe's re-scope names T-needham AUROC as a metric, so its loader will be needed if Reframe stands.
     - Downloads: none. Extra sessions before the decision: none.
     - Cost: the decision carries no comparison with published T-needham/SAD numbers.
@@ -88,6 +88,8 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
   **Recommendation: (a).** No answer can change the branch under the registered rules, and ADR-0006 already made the secondary sets non-decision-bearing. The full review before the decision can still ask for EXP-008 if it finds a reason.
 
   **Caveat.** You may want to change how rule C is read: source-robust, or by bounds (EXP-003 Reviewer note 4). If so, say it here. That needs its own ADR before the decision, and it reopens this question.
+
+  **Reviewer check of the caveat (2026-09-26, descriptive; numbers in ADR-0013's reviewer addendum).** Of six readings of C on T-heldout v2 over the 12 post-trained checkpoints, five leave C unmet: the registered whole-set points, both bounds readings, and the per-source reading (every checkpoint has a length-matched source with |post − base| ≥ 0.03). Under all five, answer (b) or (c) cannot change the branch. Only one reading lets C hold on v2: **drop IFEval and read points** (largest |post − base| 0.020, Qwen3-4B). Under it, EXP-008 and the missing T-heidari runs would decide between Stop and Reframe, and §1.5 would also need an order between B and C, since it gives none. That reading would be chosen after seeing that IFEval carries the effect. IFEval's shift is itself a change made by post-training (genre overlap with SFT prompts, EXP-006 Reviewer note), which is the kind of change Stop says is absent. The reviewer therefore does not recommend it.
 
   Write **a**, **b** or **c** here:
 - [ ] **DGX Spark**: tell the next agent whether SSH access is available; it changes the Stage 3 launch plan (an ADR will be written).

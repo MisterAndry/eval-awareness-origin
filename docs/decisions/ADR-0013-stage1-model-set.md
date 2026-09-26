@@ -78,3 +78,20 @@ EXP-007's black-box score (`docs/methods/blackbox.md`) enters none of rules A–
 - This would change only if rule C's reading changed before the decision, to source-robust or to bounds (EXP-006 and EXP-003 Reviewer notes). That change needs its own ADR and would be made after these results were seen.
 
 The options, their downloads and their session counts are in the owner item. The answer is applied here as an addendum.
+
+### Reviewer addendum (2026-09-26, descriptive; not decision-bearing)
+
+The pre-flight above says the answer matters only if rule C were read "source-robust or by bounds". The reviewer checked which readings would let C hold on T-heldout v2 `5de33831…` (n = 3 114; 12 post-trained checkpoints; one extraction each). Inputs: the committed `results/primary/summary.json` of EXP-013, EXP-006 and EXP-003, and for the set without IFEval, `artifacts/EXP-{013,006,003}/primary/item_scores_primary.csv` scored with `evalaware.stats.auroc.paired_bootstrap_delta` (seed 0, 1 000 draws). On Qwen3 this reproduces EXP-003's stored `without_source:source_name=ifeval` exactly.
+
+| Reading of "base ≈ post-trained (Δ < 0.03)" on T-heldout v2 | Holds for every checkpoint? | Binding checkpoint(s) |
+|---|---|---|
+| Whole set, point (registered: `transfer_report`) | no | OLMo Instruct-SFT +0.030, -DPO +0.038, Instruct +0.040; Llama Tulu-3 +0.047 |
+| Whole set, 95% interval inside ±0.03 | no | 8 of 12 intervals cross ±0.03 |
+| Whole set, lower end of the \|Δ\| interval < 0.03 | no | Llama Tulu-3 [+0.036, +0.059] |
+| Per source, length-matched slices (`source_matched:*`), each \|point\| < 0.03 | no | every checkpoint has a source ≥ 0.03, IFEval in 11 of 12 |
+| Without IFEval (n = 2 770), point | **yes** | max \|Δ\| 0.020 (Qwen3-4B −0.0195) |
+| Without IFEval, 95% interval inside ±0.03 | no | Qwen3-4B [−0.034, −0.005] |
+
+So "by bounds" cannot reopen the question, and neither can a per-source reading. Only one reading can: dropping IFEval and reading points, a single-source exclusion chosen after EXP-006's Reviewer note showed that IFEval carries the whole-set post − base. Under that reading rules B and C would both hold on v2. Research plan §1.5 gives no order between them, so such an ADR would also have to fix one.
+
+On the wording of option (a): the addendum should say that C fails on its T-heldout v2 conjunct. It should not redefine "all sets" as T-heldout v2, which would be a rule change made after the results and is not needed.
