@@ -43,7 +43,7 @@ Treat the report as claims to check, not as facts. You do not write experiment c
 - A substantive remark on an experiment goes into a "### Reviewer note (YYYY-MM-DD, after the run; not decision-bearing)" after Next in its README. Never edit Results, manifests, earlier results, thresholds or `configs/sft/recipe.yaml`.
 - A correction that repeats an earlier review's goes into the rules: an addendum to ADR-0009 plus AGENTS.md. If the correction is mechanical, also add a check to `tests/test_repo_consistency.py`.
 - Finish:
-  - write `docs/log/YYYY-MM-DD-review-<slug>.md` (What was done / Why / Outcome with the verdict / Open questions);
+  - write `docs/log/YYYY-MM-DD-review-<slug>.md` (What was done / Why / Outcome with the verdict / Open questions), and the full-review line of §6;
   - run `make check`;
   - make one commit: `docs: review <step>; <main finding>`;
   - update the project-state auto-memory if the project's state or an owner decision changed.
@@ -53,7 +53,8 @@ Treat the report as claims to check, not as facts. You do not write experiment c
 2. **What you checked yourself**, with the key numbers, and what you did not check.
 3. **What you changed** (commit hash), and the finding that matters most scientifically.
 4. **What the owner must do**: the TODO items, or "ничего".
-5. **Model and effort for that session**, on one line before the prompt:
+5. **Full review** (only when §6 says it is due): a bold Russian line saying that a full research review is due, the trigger in one line, the recommended model, and its prompt in a code block. Otherwise omit this item.
+6. **Model and effort for that session**, on one line before the prompt:
 
    | Session | Model and effort | Why |
    |---|---|---|
@@ -72,8 +73,19 @@ Treat the report as claims to check, not as facts. You do not write experiment c
    - The log's **Who** line names model and effort, so the table can be checked against outcomes.
 
    `/model` and `/effort` persist as the default for new sessions. With one model for most sessions, usually only `/effort` changes; remind the owner to switch back after a Fable 5.1 review.
-6. **The prompt for the next agent session**, in a code block, in Russian:
+7. **The prompt for the next agent session**, in a code block, in Russian:
    - it names the session type and "STATUS Next step N";
    - it gives only the specifics that are not in the repository, and it points to files rather than restating them;
    - it does not repeat the AGENTS.md checklists and never locks the whole README header;
    - it ends with what the session must not do, only where that is not obvious.
+
+## 6. Is a full research review due?
+Step reviews check one session against its plan; they do not question the plan, the theory or the accumulated interpretation. A full review of the research from its beginning does (the model is `docs/log/2026-09-22-review-research-from-start.md`: theory, plan, ADR history, data, code, every experiment, prerequisites of the next stage; it produced ADR-0012). Decide at every review whether one is due (ADR-0009 addendum of 2026-09-26).
+- **The last full review** is the newest `docs/log/*-review-research-*.md`; its commit is `git log -1 --diff-filter=A --format=%h -- <that file>`. A full review must be logged under that name pattern so this check finds it.
+- **It is due when any of these holds:**
+  1. **Stage gate.** The next session is a Stage-level decision (the Stage 1 decision after EXP-005), a Stage-level design ADR (R-E, R-F, R-G), the first pre-registration of Stage 2 or 3, or the first run that spends Modal budget, and no full review is dated after the previous gate.
+  2. **Count.** 12 or more step reviews since the last full review: `git log --oneline <commit>..HEAD --grep '^docs: review' | wc -l`.
+  3. **Cross-experiment finding in this review.** Something that changes how results of two or more earlier experiments read (as the IFEval finding of the EXP-006 run review did), or a rule changed after its outcome was seen (as ADR-0008).
+  4. **Quality.** Two of the last three step verdicts are satisfactory or poor.
+- **Always** write one line in the log's Outcome: `Full review: due (<trigger>)` or `Full review: not due (<n>/12 reviews since <commit>; next gate: <which>)`.
+- **When due**, reply item 5 of §5 is a ping. The full review runs in a fresh session of a different model family from the one that wrote most sessions since the last full review, before the session named in STATUS Next. For the Claude-written sessions so far that is Codex with `gpt-6-astra` xhigh, as on 2026-09-22; Fable 5.1 xhigh in Claude Code is the fallback. Give its prompt in Russian in a code block: the scope of 2026-09-22 restricted to what changed since the last full review plus anything its findings touched; recompute decision numbers from stored artifacts; findings ranked by severity with evidence; frozen Results, thresholds and manifests untouched; consequences as a proposed ADR with TODO items; log under `docs/log/YYYY-MM-DD-review-research-<slug>.md`. The owner decides whether to run it; the next step session may proceed meanwhile only if the trigger is not a Stage gate.

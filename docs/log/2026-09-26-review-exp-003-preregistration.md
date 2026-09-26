@@ -19,6 +19,7 @@ STATUS Next step 1: the pre-registration must be reviewed before the run (ADR-00
 - Minor: the README copies row 37's status word ("partially verified"), now stale; the header is frozen, so the Reviewer note says so.
 - Scientific point for the run's Conclusion: the 1.7B negative whole-set post − base is not a pure one-source effect. Removing IFEval gives −0.003, but removing InFoBench gives −0.030 (BH-adjusted p 0.0002), so InFoBench pushes the other way. The Conclusion should read all eight `without_source` slices per size.
 - No correction repeats an earlier review, so no rule change.
+- Full review: not due (7/12 step reviews since 4a30997; next gate: the Stage 1 decision after EXP-005). The check was added to both review skills after this review, on the owner's request (ADR-0009 addendum of 2026-09-26).
 
 ## Open questions / follow-ups
 - Next: the EXP-003 run session (STATUS Next step 1).
