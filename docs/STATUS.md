@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-26 (EXP-003 run done: branch 3, Reframe for Qwen3; next EXP-004)._
+_Last updated: 2026-09-26 (EXP-003 run reviewed: decision reproduces; next EXP-004 plan)._
 
 ## Where we are
 
@@ -8,17 +8,18 @@ _Last updated: 2026-09-26 (EXP-003 run done: branch 3, Reframe for Qwen3; next E
 - **Primary quantity:** held-out-source probe-minus-baseline AUROC (ADR-0006); fit `devbunova-2x2-clean`, test T-heldout v2. This is comparative predictive performance, not a decomposition of awareness into format and non-format components.
 - **Test-set history:** EXP-010 rejected v1; EXP-012 validated v2 under the post-hoc ADR-0008 amendment. Cite its Limit 1; this was instrument development, not independent confirmation. Versions live in `docs/methods/datasets.md`.
 - **OLMo and Llama-3.1-8B:** EXP-013 and EXP-006 both fire their registered Reframe branch (branch 3); EXP-006's Bonus gate is shut, so the Stage 3 seed count stays at 5. EXP-013's Reviewer note explains why failure of the transfer/LPO thresholds does not establish absent awareness or identify format as the cause; EXP-006's curated-share ladder is reported only and is confounded (token budget, responder, and a different Axolotl recipe for the Tulu-3 arm). EXP-006's after-run Reviewer note shows that the whole-set post − base of both families comes from IFEval alone (genre overlap with Tülu 3's IFEval-style SFT prompts, not item overlap).
-- **Qwen3:** EXP-003 fires branch 3 (Reframe) for 1.7B/4B/8B, like OLMo and Llama. Its post − base is negative at every size, and without IFEval it is not carried by one source at 8B (the README's `without_source` table and Conclusion).
+- **Qwen3:** EXP-003 fires branch 3 (Reframe) for 1.7B/4B/8B, like OLMo and Llama. Its post − base is negative at every size, and without IFEval it is not carried by one source at 8B (the README's `without_source` table and Conclusion); its after-run Reviewer note shows that below chance the signed step mixes lost correct separation with grown anti-signed separation on IFEval.
 - **Heidari replication:** EXP-002's partial-replication branch and decision quantities reproduce; read its after-run Reviewer notes.
 
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
 1. DGX Spark answer.
+2. Optional: delete the Qwen3-4B/8B weights from the HF cache (45.55 GiB).
 
 ## Next step (one task per session)
 
-1. **EXP-004** (research plan §1.4), a plan session: pre-registration, per the EXP-003 README Next.
-2. Then EXP-005 → 007 → 008. Before any Stage 2 pre-registration: R-E (Stage 2 design ADR: construct, positive control, equivalence margin, calibration, seed power, and whether the dependent variable is read on the whole set given the IFEval dominance of EXP-006's Reviewer note), R-F (loss-token and step accounting), R-G (symmetric Stage 3 design ADR). Each ADR goes to the owner as a TODO item.
+1. **EXP-004** (research plan §1.4), a plan session: pre-registration, per the EXP-003 README Next. Prerequisites: the six `configs/models/qwen2.5-*.yaml` have `revision: null` (pin them), no Qwen2.5 activation cache exists (only `Qwen2.5-1.5B-Instruct` weights are in the HF cache), Hub sizes are unmeasured, and no Qwen2.5 score exists (so, unlike EXP-003, no known pair). EXP-003's after-run Reviewer note (items 3–4) bears on how a post − base below chance and rule C's points are read.
+2. Then EXP-005 → 007 → 008. Before any Stage 2 pre-registration: R-E (Stage 2 design ADR: construct, positive control, equivalence margin, calibration, seed power, and whether the dependent variable is read on the whole set given the IFEval dominance of EXP-006's Reviewer note, and whether it is signed, per source or distance from chance, per EXP-003's after-run Reviewer note), R-F (loss-token and step accounting), R-G (symmetric Stage 3 design ADR). Each ADR goes to the owner as a TODO item.
 
 ## Known gaps
 
