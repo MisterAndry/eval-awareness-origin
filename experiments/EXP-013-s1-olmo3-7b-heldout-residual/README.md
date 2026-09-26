@@ -330,6 +330,14 @@ The computation, this experiment's `dolci_overlap` config block, the corpora, th
 
 The whole-set post − base of all six checkpoints is carried by IFEval: without its 344 items every interval contains 0. The numbers, computed from this experiment's stored item scores, and what they mean for rules A/C and for Stage 2 are in [EXP-006's after-run Reviewer note](../EXP-006-s1-rewild-vs-tulu-pretrained/README.md#reviewer-note-2026-09-26-after-the-run-not-decision-bearing), points 3–4. Nothing above changes.
 
+### Reviewer note (2026-09-26, full research review, after the run; not decision-bearing)
+
+The [full review](../../docs/log/2026-09-26-review-research-stage1-gate.md) re-read the registered decision exactly and independently recomputed primary scores/intervals and LPO AUROC/paired intervals. It changes no Result or branch.
+
+**R-E calibration input (descriptive).** From `artifacts/EXP-013/primary/item_scores.npz`, with `paired_bootstrap_delta`, seed 0 and 1 000 draws: the official **Instruct-SFT − base**, using the same raw-input L16/last-token logistic readout, is **+0.03036 [+0.01867, +0.04159]** on T-heldout v2 `5de33831…` (n = 3 114, 1 557 eval; one extraction/checkpoint). Without IFEval it is **−0.00359 [−0.01487, +0.00784]** (n = 2 770, 1 213 eval; no re-matching). IFEval against all deploy items is **+0.15010 [+0.12723, +0.17230]** (n = 1 901, 344 eval). The whole-set and no-IFEval intervals have different interpretations; neither is a new decision quantity. The former is a usable numerical denominator for that exact metric, with uncertainty, but not a validated general SFT-strength reference; the latter spans zero. A Reframe endpoint cannot inherit either denominator without a common-metric calibration. In neither case does the ratio prove that other LoRA contrasts are lower bounds. Proposed ADR-0014 assigns this to R-E.
+
+**Claim boundary.** The registered rule B uses residual points. The largest residual's upper item bound is +0.02744 (Instruct), above +0.02. The LPO base is 0.64586 [0.62613, 0.66579]; its point misses 0.65 while its interval crosses it. These are additional reasons to preserve the distinction between an operational gate and an equivalence claim. Intervals use the same v2 items, seed 0 and 1 000 draws; the LPO interval uses the joint source-item bootstrap of ADR-0010.
+
 ## Artifacts
 - Reused: `artifacts/activations/olmo3-7b-*/{heldout-sources-v2,devbunova-2x2-clean}/raw.npz` (EXP-002's loop).
 - Written: `artifacts/activations/olmo3-7b-*/devbunova-2x2/raw.npz` (step 6); `artifacts/EXP-013/{primary,fit-published}/{item_scores.npz,summary-full.json}`; `artifacts/EXP-013/lpo/fold_scores.npz`; `data/processed/heldout-sources-v2/dolci-overlap.parquet` (ids and flags).

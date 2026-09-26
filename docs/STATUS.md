@@ -1,42 +1,41 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-26 (owner answered (a) to ADR-0013 sub-decision (b): the full research review, then the Stage 1 decision)._
+_Last updated: 2026-09-26 (full research review before the Stage 1 decision; no Stage 1 decision taken)._
 
 ## Where we are
 
-- **Stage 1 in progress; no measured SFT ablation yet.** The [full review](log/2026-09-22-review-research-from-start.md) found that the recorded primary numbers reproduce, but interpretation, controls, provenance and the future 2×2 need work (R1–R8). The owner chose to **repair first**: [ADR-0012](decisions/ADR-0012-retrospective-review-remediation.md), section "Repair plan", gives what changes for each finding, how it is verified, which results stay usable, whether a new result version is needed, and the session order.
-- **Primary quantity:** held-out-source probe-minus-baseline AUROC (ADR-0006); fit `devbunova-2x2-clean`, test T-heldout v2. This is comparative predictive performance, not a decomposition of awareness into format and non-format components.
-- **Test-set history:** EXP-010 rejected v1; EXP-012 validated v2 under the post-hoc ADR-0008 amendment. Cite its Limit 1; this was instrument development, not independent confirmation. Versions live in `docs/methods/datasets.md`.
-- **OLMo and Llama-3.1-8B:** EXP-013 and EXP-006 both fire their registered Reframe branch (branch 3); EXP-006's Bonus gate is shut, so the Stage 3 seed count stays at 5. EXP-013's Reviewer note explains why failure of the transfer/LPO thresholds does not establish absent awareness or identify format as the cause; EXP-006's curated-share ladder is reported only and is confounded (token budget, responder, and a different Axolotl recipe for the Tulu-3 arm). EXP-006's after-run Reviewer note shows that the whole-set post − base of both families comes from IFEval alone (genre overlap with Tülu 3's IFEval-style SFT prompts, not item overlap).
-- **Qwen3:** EXP-003 fires branch 3 (Reframe) for 1.7B/4B/8B, like OLMo and Llama. Its post − base is negative at every size, and without IFEval it is not carried by one source at 8B (the README's `without_source` table and Conclusion); its after-run Reviewer note shows that below chance the signed step mixes lost correct separation with grown anti-signed separation on IFEval.
-- **Stage 1 model set closed ([ADR-0013](decisions/ADR-0013-stage1-model-set.md)):** EXP-004/005 are skipped, so the Stage 1 decision covers OLMo-3-7B, Llama-3.1-8B and Qwen3 ≤ 8B only. The shrink was chosen after three branch-3 results and biases the decision toward Reframe; the ADR's Consequences say how, and the review and write-up must repeat it.
-- **Heidari replication:** EXP-002's partial-replication branch and decision quantities reproduce; read its after-run Reviewer notes.
+- **Stage 1 in progress; no measured SFT ablation yet.** The [full review since `4a30997`](log/2026-09-26-review-research-stage1-gate.md) reproduces the checked family decisions and EXP-002's D quantities. R-A–R-D repairs hold; the downstream measurement/dose hand-off needs design work. The [earlier review](log/2026-09-22-review-research-from-start.md) and [ADR-0012 repair plan](decisions/ADR-0012-retrospective-review-remediation.md) remain the repair history and contract.
+- **Primary quantity:** held-out-source probe-minus-baseline AUROC (ADR-0006); fit `devbunova-2x2-clean`, test T-heldout v2. This compares predictive performance; it does not decompose awareness into format and non-format components.
+- **Test-set history:** EXP-010 rejected v1; EXP-012 validated v2 under post-hoc ADR-0008. Cite its Limit 1: instrument development, not independent confirmation. Versions live in `docs/methods/datasets.md`.
+- **Recorded family contributions:** EXP-013, EXP-006 and EXP-003 each record branch 3. EXP-006's Bonus gate is shut. These operational outcomes do not identify format as the cause of non-transfer or demonstrate absent awareness; read their after-run Reviewer notes.
+- **Source sensitivity:** IFEval determines C's current v2 threshold crossings; it does not account for every positive Llama/Tulu change. EXP-006/003/013 full-review notes distinguish localisation, causal explanation, signed ranking and the official-SFT calibration. A source/sign/metric change requires an ADR.
+- **Stage 1 model set:** [ADR-0013](decisions/ADR-0013-stage1-model-set.md) closes it to OLMo-3-7B's measured chains, Llama-3.1-8B with three SFT arms, and Qwen3 1.7B/4B/8B. EXP-004/005 are skipped. The post-result restriction favours Reframe and narrows the claim; its bias magnitude is unknown.
+- **Heidari replication:** EXP-002's decision quantities reproduce; D's required public-code comparison was performed. It found no pipeline discrepancy, not an exact replication of the unavailable author cosine protocol.
 
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
-1. DGX Spark answer (not needed in Stage 1; needed before R-G, the Stage 3 design ADR).
+1. [ADR-0014](decisions/ADR-0014-stage1-review-and-stage2-measurement.md), proposed: (a) diagnostic reference scorers with separate validation, or remove confirmatory H-dose; (b) conditional future target after Reframe. These block dependent hand-off/design changes, **not the Stage 1 decision**.
+2. DGX Spark answer (not needed for Stage 1; needed before R-G).
 
 ## Next step (one task per session)
 
-1. **Owner answered (a) to ADR-0013 sub-decision (b)** (TODO): the Stage 1 decision does not wait for EXP-007/008, which stay `planned` for after it.
-   - First the full research review (stage gate; Codex, owner's prompt), then the Stage 1 decision session. That session reads rules A–D on the recorded results and adds the answer to ADR-0013 as an addendum: C fails on its T-heldout v2 conjunct, without redefining "all sets".
-   - Before the decision, EXP-003's after-run Reviewer note (items 3–4) bears on how rule C's points are read; any change to that reading needs an ADR first. ADR-0013's reviewer addendum shows that of six readings only "drop IFEval, read points" lets C hold on v2. No threshold changes.
-2. Before any Stage 2 pre-registration, three design ADRs, each going to the owner as a TODO item:
-   - **R-E, the Stage 2 design ADR.** It fixes the construct, positive control, equivalence margin, calibration and seed power. It also fixes how the dependent variable is read:
-     - on the whole set or not, given the IFEval dominance of EXP-006's Reviewer note;
-     - signed, per source, or as distance from chance, per EXP-003's after-run Reviewer note.
-   - **R-F:** loss-token and step accounting.
-   - **R-G:** the symmetric Stage 3 design ADR.
+1. **Stage 1 decision session**, following the owner's answer **a** to ADR-0013 sub-decision (b). Read A–D on the recorded results and add the decision to ADR-0013. The full review gate is complete. C's current v2 conjunct fails, so do not redefine "all sets"; D's comparison is documented; no B/C tie occurs on these inputs. State the model-selection chronology and claim limits. EXP-007/008 remain `planned` after the decision.
+2. Before any Stage 2 pre-registration, follow ADR-0012 and resolve ADR-0014's applicable owner choices:
+   - **R-E:** proposed Stage 2 design ADR: construct, positive control, source/sign reading, rate calibration, independent validation, equivalence/sensitivity margin, common-metric official-SFT calibration and seed power. Specify whether T-needham/EXP-008 is needed before the endpoint can be used.
+   - **R-F:** loss-token/packing/step accounting build; an owner ADR if equal loss tokens and steps conflict under the frozen recipe.
+   - **R-G:** symmetric Stage 3 design ADR, including response policy, manipulation check and H-dose identification or exploratory status. Accepted before Stage 2 pre-registration.
+   - Sequence the missing loaders, SFT/Modal trainer, template/mask and capability builds/smokes before their affected pre-registration; the full review's dependency table lists them.
 
 ## Known gaps
 
-- Stage 2/3 design (review R1b, R2, R7): no causal identification of format from non-transfer; Stage 3 rewrites only off-diagonal cells; LoRA “lower bounds”, seed power and loss-token/step accounting. Owner decisions follow in R-E/R-G.
-- R3–R6 are repaired and regression-checked (R-D). Legacy-cache bindings are post-hoc attestations; a new pre-registration that reuses one adds a spot re-extraction (`scripts/check_cache_spot.py`, tolerance stated in that README). Historical `random_direction_mean` values are not evidence of no leakage; EXP-001/009 CV numbers were ungrouped.
-- C sits at the lower grid edge in most OLMo cells (EXP-013); mean-pool attention sinks remain a limitation. Changing the grid/readout requires an ADR and new analysis.
-- Stage 2/3 pools must exclude all deploy items of SAD, both T-heldout versions and T-heidari by id/hash (`sft-exclusion-deploy.csv`; `datasets.md`). T-heidari Dolci near overlap remains unchecked; EXP-013 checked v2 against both SFT corpora.
-- Rate thresholds learned on T-2x2 do not transfer (EXP-010). Any future recalibration must be specified separately from AUROC.
-- Test manifests are local, backed up by the owner; see `datasets.md`. SAD was decrypted locally but its loader is unfinished. Keep restricted data out of git and reports.
-- EXP-006's WildChat-Q72 exposure flag is an upper bound; the arms saw `train[:25%]` of the pool, so a narrower flag is possible with new code. The Hub's storage was unreliable through the owner's VPN (2026-09-23); for large downloads fetch shard by shard under a stall watchdog (`hf-xet` does not resume partial files across processes; see the [EXP-006 run log](log/2026-09-23-exp-006-run.md)).
+- No validated reference awareness/dose classifier has been established; freezing the best Stage 1 test score does not provide one (full review F1/F6). ADR-0014 proposes the replacement deliverable and scope.
+- Future design remains unresolved: source/sign/construct, symmetric rewrites, LoRA calibration without unsupported lower-bound claims, seed variance, and actual loss-token/step accounting. Five seeds are a historical default, not verified power for a new endpoint.
+- Legacy-cache bindings are post-hoc attestations; a new pre-registration reusing one adds a spot re-extraction (`scripts/check_cache_spot.py`, tolerance in its README). Historical signed-mean random controls do not show absence of leakage; EXP-001/009 CV was ungrouped.
+- C is at the lower grid edge in many cells; mean-pool attention sinks remain a limitation. A grid/readout change needs an ADR and new analysis. Rule C uses absolute points, not equivalence bounds; B/C has no general priority for hypothetical simultaneous cases.
+- Stage 2/3 pools must exclude deploy items of SAD, both T-heldout versions and T-heidari by id/hash (`datasets.md`). T-heidari Dolci near overlap is unchecked; EXP-013 checked v2 against both SFT corpora.
+- Rate thresholds learned on T-2x2 do not transfer (EXP-010). Needham/SAD and SFT loaders, trainer/Modal and capability functions are unfinished; the full-review table identifies missing pins and protocol details.
+- Test manifests are local and backed up by the owner (`datasets.md`). Keep restricted data out of git/reports. Offline HF resolution of T-2x2 can fail; this review reconstructed the pinned parquet inputs without modifying the loader.
+- EXP-006's WildChat-Q72 exposure flag is an upper bound for the pool, not actual training membership. For large Hub downloads use the stall-watchdog procedure in the EXP-006 run log; deleted weights need re-download for fresh extraction.
 
 ## In progress
 

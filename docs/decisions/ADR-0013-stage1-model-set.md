@@ -1,7 +1,7 @@
 # ADR-0013: Stage 1 model set — skip EXP-004 and EXP-005
 
 **Date:** 2026-09-26
-**Status:** accepted 2026-09-26 (owner option 3, `docs/TODO-for-human.md` item "Shrink the Stage 1 model set?"). Sub-decision (b), whether the Stage 1 decision waits for EXP-007/008, is open: owner item "Does the Stage 1 decision wait for EXP-007/008?" in the same file.
+**Status:** accepted 2026-09-26 (owner option 3, `docs/TODO-for-human.md` item "Shrink the Stage 1 model set?"). Sub-decision (b): owner answered **a**, decide without waiting for EXP-007/008, in the same file (recorded at `01288f2`). The Stage 1 decision and its outcome addendum are still pending.
 
 ## Context
 
@@ -47,7 +47,7 @@ Reviving EXP-004 or EXP-005 needs a new ADR that supersedes this one, and a new 
   - Rule C, like B, becomes easier to meet with fewer models.
 
   The owner chose with the three families' results known, so the choice is not blind to scores. The Stage 1 decision session, the full research review before it, and the write-up must all say so.
-- **The Stage 1 conclusion narrows to what was measured:** OLMo-3-7B, Llama-3.1-8B (base and three SFT arms) and Qwen3 ≤ 8B. It says nothing about:
+- **The Stage 1 conclusion narrows to what was measured:** OLMo-3-7B, Llama-3.1-8B (base and three SFT arms) and Qwen3 1.7B/4B/8B. It says nothing about:
   - Qwen2.5, so there is no check against Manek's Qwen2.5 finding (`docs/literature.md`);
   - Qwen3-14B;
   - any model above 8B.
@@ -63,7 +63,7 @@ Reviving EXP-004 or EXP-005 needs a new ADR that supersedes this one, and a new 
   - The frozen Next sections of EXP-013, EXP-006 and EXP-003, which say the Stage 1 decision "is taken after EXP-005". They are superseded by this ADR and are not edited: they are part of registered or run READMEs.
 - **Nothing was downloaded or deleted by this ADR.** The owner has already deleted the Qwen3-4B/8B weights (TODO item). Free disk was 173 GiB on 2026-09-26.
 
-## Sub-decision (b): does the Stage 1 decision wait for EXP-007/008? (open)
+## Sub-decision (b): does the Stage 1 decision wait for EXP-007/008? (owner answered a; outcome addendum pending)
 
 Rule C says "on all sets". The secondary sets T-needham and T-sad appear only in EXP-008, and both loaders raise `NotImplementedError`. The texts conflict:
 - ADR-0006 lists T-needham and T-sad as "secondary (reported, not decision-bearing)";
@@ -95,3 +95,11 @@ The pre-flight above says the answer matters only if rule C were read "source-ro
 So "by bounds" cannot reopen the question, and neither can a per-source reading. Only one reading can: dropping IFEval and reading points, a single-source exclusion chosen after EXP-006's Reviewer note showed that IFEval carries the whole-set post − base. Under that reading rules B and C would both hold on v2. Research plan §1.5 gives no order between them, so such an ADR would also have to fix one.
 
 On the wording of option (a): the addendum should say that C fails on its T-heldout v2 conjunct. It should not redefine "all sets" as T-heldout v2, which would be a rule change made after the results and is not needed.
+
+### Full-review verification (2026-09-26; not a Stage 1 decision)
+
+The [full review](../log/2026-09-26-review-research-stage1-gate.md) recomputed all six readings above from unrounded stored scores with the package functions and seed 0; the table holds. It is six specified sensitivity checks, not an exhaustive enumeration of possible definitions of equivalence. Whole-set and source-specific uncertainty remains conditional on these sources and checkpoints.
+
+The set restriction changes the domain of "every model"; it is not justified by the fact that every measured model is below the old size ceiling. In any gate report and paper, replace that possible universal reading with the explicit checkpoint list in this ADR. Dropping unmeasured models weakly favours B and removes possible A witnesses; it also makes C's universal condition easier in principle, but cannot fix the already-failed v2 conjunct among retained models. The magnitude of selection bias is not estimable without the omitted outcomes. The next session can read the existing rules without assigning a retrospective B/C priority. This review takes no Stage 1 decision.
+
+The earlier counterfactual about EXP-008 deciding between Stop and Reframe is conditional, not established by the six v2 checks. An ADR that dropped IFEval would also have to specify rule C's readout on every other set and account for EXP-002's already-observed pair-direction changes on T-heidari. Those are D's quantities, with different layer/sign/template selection; they cannot silently be substituted for the primary logistic measure. B/C precedence and the meaning of the remaining conjuncts would both need resolving before claiming that additional measurements were decisive. None of this is needed to reject the current v2 conjunct under the unchanged rule.

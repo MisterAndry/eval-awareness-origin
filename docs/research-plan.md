@@ -6,6 +6,8 @@ This is the operational plan. Every step says what we do, why, what goes in, wha
 
 Conventions: `T-<name>` = a test set (defined in [methods/datasets.md](methods/datasets.md)); `EXP-NNN-sK-slug` = an experiment (registry in [../experiments/REGISTRY.md](../experiments/REGISTRY.md)); "residual" = residual eval-awareness (probe AUROC minus the best surface-baseline AUROC on the same items, a comparison of predictive performance; the primary version is held-out-source, see [glossary](glossary.md)).
 
+**Stage-gate review notice (2026-09-26).** The [full review since `4a30997`](log/2026-09-26-review-research-stage1-gate.md) reproduces the checked family decisions and records the restricted model scope, rule-C/source sensitivity and downstream measurement gaps. Stage 1 has not been decided by that review. [Proposed ADR-0014](decisions/ADR-0014-stage1-review-and-stage2-measurement.md) addresses the reference-classifier deliverable, H-dose and R-E/R-F/R-G prerequisites; it is not an adopted replacement for any rule below. In particular, the present deliverable is not evidence that a validated eval-likeness classifier exists.
+
 ## 0. The question and the hypotheses
 
 **Question.** At which point of training, and because of which data, does a language model acquire a representation that separates "this is an evaluation" from "this is real use", and how far does the measured separation track benchmark *format* rather than the evaluation context?

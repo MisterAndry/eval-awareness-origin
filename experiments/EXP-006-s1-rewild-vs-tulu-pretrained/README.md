@@ -320,6 +320,14 @@ Descriptive, computed with the package functions (`bootstrap_auroc_ci`, `paired_
    - The Stage 2 dependent variable (ΔAUROC SFT-curated − base on T-heldout v2) would be dominated by whether the SFT pool contains IFEval-style constraint prompts. R-E should decide whether that variable is read on the whole set, per source, or source-balanced.
    - The EXP-003 pre-registration lists these numbers in What is already known and reports post − base without IFEval as a reported quantity. Changing a Stage 1 rule to a source-robust form needs an ADR.
 
+### Reviewer note (2026-09-26, full research review, after the run; not decision-bearing)
+
+The [full review](../../docs/log/2026-09-26-review-research-stage1-gate.md) independently reproduced the registered decision/Bonus, primary quantities, matched-source contrasts and LPO AUROC/paired intervals. No Result, threshold or branch changes.
+
+**Qualification of the previous Reviewer note, items 3–4.** IFEval is necessary for the whole-set Tulu-3 − base point to reach rule C's margin; it is not the sole positive contribution. Without it the point remains **+0.01404 [+0.00261, +0.02567]**, with an interval excluding zero. This recomputation uses `item_scores.npz`, `paired_bootstrap_delta`, seed 0 and 1 000 draws; T-heldout v2 `5de33831…`, n = 2 770 (1 213 eval), one extraction/checkpoint, no re-matching. The earlier OLMo no-IFEval null intervals reproduce. Thus "IFEval carries the failure of C's v2 conjunct" is more precise than "all post-training change comes from IFEval alone".
+
+**Localising the effect does not identify its training cause.** Tülu 3's IFEval-style SFT material is verified (`literature.md` row 36). Its causal responsibility for this probe shift is a plausible explanation, not tested by these checkpoints: recipe, token budget, responder and many data components vary together. Neither the low item-overlap count nor the descriptive curated-share ordering isolates that mechanism. The earlier phrase "an IFEval effect plus the curated arm's IFEval-genre training data" should be read as a hypothesis consistent with the localisation, not a causal finding. ADR-0011's original same-recipe/100%-curated premises are qualified by Results and its full-review addendum.
+
 ## Artifacts
 - Written: `artifacts/activations/{llama31-8b-base,wildchat-250k-q72-llama31-8b,rewild-sft-llama31-8b,tulu3-sft-llama31-8b}/{heldout-sources-v2,devbunova-2x2-clean}/raw.npz` (≈ 19 GB); `artifacts/EXP-006/primary/{item_scores.npz,summary-full.json}`; `artifacts/EXP-006/lpo/fold_scores.npz`; `data/processed/heldout-sources-v2/sft-exposure-llama31.parquet` (ids and flags only).
 - Results: `results/preflight/preflight.json` (written in the plan session, model-free), `results/sft-exposure/report.json`, `results/{primary,lpo,decision}/`.
