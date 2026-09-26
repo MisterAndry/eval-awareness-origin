@@ -78,6 +78,7 @@ Treat the report as claims to check, not as facts. You do not write experiment c
    - it gives only the specifics that are not in the repository, and it points to files rather than restating them;
    - it does not repeat the AGENTS.md checklists and never locks the whole README header;
    - it ends with what the session must not do, only where that is not obvious.
+8. **What the reviewed step did, in plain words** (last, under its own bold heading), for an owner who has not read the diff. It is not what you checked (item 2). In 4–8 sentences or short bullets: the task the session had and why it came next; what it produced (a rule, code, data, a run); the main result with its key number; what that means for the research question and what it changes for the next steps. Explain every term the owner might not hold in mind (for example residual, LPO, BH) in a few words, or avoid it; no file paths or commit hashes unless the owner must open them.
 
 ## 6. Is a full research review due?
 Step reviews check one session against its plan; they do not question the plan, the theory or the accumulated interpretation. A full review of the research from its beginning does (the model is `docs/log/2026-09-22-review-research-from-start.md`: theory, plan, ADR history, data, code, every experiment, prerequisites of the next stage; it produced ADR-0012). Decide at every review whether one is due (ADR-0009 addendum of 2026-09-26).
