@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-26 (ADR-0014 accepted with owner options (a) 1 and (b) 1; plan §1.4 and §§4–5 updated)._
+_Last updated: 2026-09-26 (step review of the ADR-0014 adoption: consistent; two stale method texts fixed; full review due before R-E)._
 
 ## Where we are
 
@@ -18,16 +18,17 @@ _Last updated: 2026-09-26 (ADR-0014 accepted with owner options (a) 1 and (b) 1;
 
 ## Next step (one task per session)
 
-1. **R-E**, then R-F and R-G, before any Stage 2 pre-registration (ADR-0012, ADR-0014):
-   - **R-E:** the Stage 2 design ADR (proposed): construct, positive control, source/sign reading, rate calibration, independent validation, equivalence/sensitivity margin, common-metric official-SFT calibration and seed power. §1.5(B) also asks for "the Reframe ADR": R-E writes it, or the two are merged, and that session says which. It states whether T-needham/EXP-008 is needed before the endpoint can be used. T-2x2 AUROC is at ceiling and cannot be the endpoint (ADR-0014 reviewer addendum). Under ADR-0014 (a) 1 it also specifies any future scorer and its validation; under (b) 1 its target is a format response with headroom and positive controls. Reframe is not "nothing beyond surface form" (ADR-0013 reviewer addendum).
+1. **Full research review before R-E** (Stage gate of the review skill §6; scope `9710acb..HEAD` and R-E's prerequisites; Codex). The owner decides whether to run it; if skipped, R-E is step 1.
+2. **R-E**, then R-F and R-G, before any Stage 2 pre-registration (ADR-0012, ADR-0014):
+   - **R-E:** the Stage 2 design ADR (proposed): construct, positive control, source/sign reading, rate calibration, independent validation, equivalence/sensitivity margin, common-metric official-SFT calibration and seed power. §1.5(B) also asks for "the Reframe ADR": R-E writes it, or the two are merged, and that session says which. It states whether T-needham/EXP-008 is needed before the endpoint can be used. T-2x2 AUROC is at ceiling and cannot be the endpoint (ADR-0014 reviewer addendum). Under ADR-0014 (a) 1 it also specifies any future scorer and its validation; under (b) 1 its target is a format response with headroom and positive controls. Reframe is not "nothing beyond surface form" (ADR-0013 reviewer addendum). T-heldout AUROC is blind to a format-only response (ADR-0014 reviewer addendum of the adoption review).
    - **R-F:** the loss-token, packing and step accounting build. It needs an owner ADR if equal loss tokens and equal steps conflict under the frozen recipe.
    - **R-G:** the symmetric Stage 3 design ADR, with the response policy, a manipulation check, and H-dose identification or exploratory status. It is accepted before Stage 2 pre-registration.
    - Sequence the missing loaders, the SFT/Modal trainer, and the template/mask and capability builds and smokes before their affected pre-registration. The full review's dependency table lists them.
-2. EXP-007/008 stay `planned`; R-E says whether it needs either.
+3. EXP-007/008 stay `planned`; R-E says whether it needs either.
 
 ## Known gaps
 
-- No validated awareness or dose scorer exists. The Stage 1 scorers are archived diagnostics (ADR-0014 (a) 1); nobody has yet specified which fitted objects, if any, must be serialised beyond configs, commits and caches.
+- No validated awareness or dose scorer exists. The Stage 1 scorers are archived diagnostics (ADR-0014 (a) 1); nobody has yet specified which fitted objects, if any, must be serialised beyond configs, commits and caches. The caches (`artifacts/activations/`, 131 GB; no off-machine copy is recorded) are the archive's only exact input: deleting them turns a refit into a re-extraction within spot-check tolerance.
 - Future design is unresolved: source/sign/construct, symmetric rewrites, LoRA calibration without unsupported lower-bound claims, seed variance, and actual loss-token/step accounting. Five seeds are a historical default, not verified power for a new endpoint.
 - Legacy-cache bindings are post-hoc attestations. A new pre-registration that reuses one adds a spot re-extraction (`scripts/check_cache_spot.py`, tolerance in its README). Historical signed-mean random controls do not show absence of leakage; EXP-001/009 CV was ungrouped.
 - The logreg regularisation C is at the lower grid edge in many cells, and mean-pool attention sinks remain a limitation. A grid or readout change needs an ADR and new analysis. Rule C uses absolute points, not equivalence bounds, and B/C has no general priority.

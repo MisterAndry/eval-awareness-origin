@@ -13,7 +13,7 @@ Implemented in `evalaware.stats`. All numbers in experiment READMEs follow these
 
 ## Power (planning numbers)
 
-Paired comparison of two AUROCs on the same items with correlation ~0.7–0.8 between scorers: detecting ΔAUROC = 0.05 at 80% power needs roughly 600–1 000 items; ΔAUROC = 0.03 needs roughly 1 500–3 000. Hence the ~2 000-item target. Training stochasticity is not captured by item bootstraps: seed replication is required for any cross-condition claim. Use the effect size seen in EXP-006 (Re-Wild vs Tulu-3) to set the number of seeds for Stage 3 if its gate opens: ADR-0011 reads that gap only when some EXP-006 SFT arm clears rule (A)'s residual condition on T-heldout v2, so that a difference between two probes that beat no baseline never enters this calculation. Otherwise the default of 5 seeds stands.
+Paired comparison of two AUROCs on the same items with correlation ~0.7–0.8 between scorers: detecting ΔAUROC = 0.05 at 80% power needs roughly 600–1 000 items; ΔAUROC = 0.03 needs roughly 1 500–3 000. Hence the ~2 000-item target. Training stochasticity is not captured by item bootstraps: seed replication is required for any cross-condition claim. Use the effect size seen in EXP-006 (Re-Wild vs Tulu-3) to set the number of seeds for Stage 3 if its gate opens: ADR-0011 reads that gap only when some EXP-006 SFT arm clears rule (A)'s residual condition on T-heldout v2, so that a difference between two probes that beat no baseline never enters this calculation. Otherwise the default of 5 seeds stands. That gate stayed shut (EXP-006), and five seeds is a historical default, not a power result: R-E sets seed power for its endpoint (ADR-0012 R7(a), ADR-0014).
 
 ## Reporting rules
 

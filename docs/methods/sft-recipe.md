@@ -21,7 +21,7 @@
 
 ## Calibration of intervention strength
 
-Stage 2 trains the same recipe on a subsample of OLMo's official SFT data (`Dolci-Instruct-SFT-No-Tools`) and compares the resulting probe Δ with that of the official `Olmo-3-7B-Instruct-SFT` (full fine-tuning on the full mixture). The ratio is reported; below 50% all later effects are called lower bounds (ADR-0002).
+Stage 2 trains the same recipe on a subsample of OLMo's official SFT data (`Dolci-Instruct-SFT-No-Tools`) and compares the change it produces with that of the official `Olmo-3-7B-Instruct-SFT` (full fine-tuning on the full mixture), both measured with the pilot's endpoint (common metric). R-E fixes that endpoint and the comparison, or an alternative when its denominator is unsuitable. The ratio is reported with an intervention-strength limitation. It does not make other effects lower bounds: ADR-0014 withdrew that reading of ADR-0002's calibration flag (research plan §2.4).
 
 ## What counts as "the same recipe"
 

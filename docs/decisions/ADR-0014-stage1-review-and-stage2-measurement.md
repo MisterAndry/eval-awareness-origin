@@ -108,3 +108,13 @@ The source-specific evidence, calibration intervals, Rule C sensitivity and repr
 ## Reviewer addendum (2026-09-26, step review of `9710acb`; descriptive, not decision-bearing)
 
 Before option (b)1 is chosen, one obvious operationalisation can be ruled out from stored scores. The in-distribution grouped-CV AUROC of the primary-cell logistic probe on `devbunova-2x2-clean` (n = 5 733, grouped 5-fold CV, seed 0; fold means read from the `results/primary/summary.json` of EXP-013, EXP-006 and EXP-003, no interval) is 0.99344–0.99859 in all 17 checkpoints. Every post-trained checkpoint sits 0.0001–0.0035 below its own base. An endpoint read as T-2x2 AUROC, or as its post − base, therefore has at most 0.007 of headroom and cannot register an increase from SFT. R-E's format-sensitivity quantity and its positive control need a graded response with headroom. This narrows how option (b)1 can be operationalised; it does not rule the option out.
+
+## Reviewer addendum (2026-09-26, step review of the adoption `29c29e1`; descriptive, not decision-bearing)
+
+The adoption lists the zero-shot T-heldout AUROC of the T-2x2 probe as a candidate endpoint of the (b) 1 pilot (research plan §2.3; "Superseded clauses", ADR-0006 row). On T-heldout v2 the format is balanced within each label: 625 benchmark and 932 free items per label (`load("heldout-sources-v2")`, n = 3 114, version `5de33831`). A score that depends on format alone therefore has AUROC exactly 0.5 there. The T-heldout AUROC measures label signal with format balanced out; a change in the response to format reaches it only indirectly and with no known sign.
+
+- It can serve the pilot as a measure of format-independent signal next to the endpoint, not as the response to a format manipulation.
+- The Context already notes that the T-needham AUROC and the Bench-Deploy rate do not isolate format by their names.
+- A direct response to format contrasts the two formats within a label, on paired or matched content. Two examples: the Bench-Deploy rate with a stated threshold and calibration population, or a threshold-free within-label format contrast on T-heldout v2's balanced design.
+
+R-E states which role each candidate plays and pre-flights the headroom of the one it adopts. This narrows the candidate list; it chooses no endpoint.

@@ -1,7 +1,7 @@
 # ADR-0012: Repair measurement and causal-design gaps found in the retrospective review
 
 **Date:** 2026-09-22
-**Status:** accepted 2026-09-22 (option 1, owner item in `docs/TODO-for-human.md`). **Partially superseded by ADR-0014** (accepted 2026-09-26) in R1(b)'s positive-control wording and R7(a)'s calibration metric; R-G gains the H-dose identification duty. See its "Superseded clauses"
+**Status:** accepted 2026-09-22 (option 1, owner item in `docs/TODO-for-human.md`). **Partially superseded by ADR-0014** (accepted 2026-09-26) in R1(b)'s positive-control wording and R7(a)'s calibration metric; R-G gains the H-dose identification duty. See its "Superseded clauses".
 
 ## Context
 
