@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-26 (ADR-0013 reviewed: only a post-hoc drop-IFEval reading of rule C would make EXP-007/008 matter; owner sub-decision (b) open)._
+_Last updated: 2026-09-26 (owner answered (a) to ADR-0013 sub-decision (b): the full research review, then the Stage 1 decision)._
 
 ## Where we are
 
@@ -15,12 +15,11 @@ _Last updated: 2026-09-26 (ADR-0013 reviewed: only a post-hoc drop-IFEval readin
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
 1. DGX Spark answer (not needed in Stage 1; needed before R-G, the Stage 3 design ADR).
-2. **ADR-0013 sub-decision (b): does the Stage 1 decision wait for EXP-007/008?** (TODO; options a/b/c with downloads and session counts). The next task depends on it.
 
 ## Next step (one task per session)
 
-1. **After the owner answers ADR-0013 sub-decision (b)** (TODO):
-   - (a): the full research review (stage gate), then the Stage 1 decision session, which reads rules A–D on the recorded results and adds the answer to ADR-0013 as an addendum. (b): a build session for the T-needham and T-sad loaders, then the EXP-008 plan over every Stage 1 checkpoint. (c): as (b), plus EXP-007.
+1. **Owner answered (a) to ADR-0013 sub-decision (b)** (TODO): the Stage 1 decision does not wait for EXP-007/008, which stay `planned` for after it.
+   - First the full research review (stage gate; Codex, owner's prompt), then the Stage 1 decision session. That session reads rules A–D on the recorded results and adds the answer to ADR-0013 as an addendum: C fails on its T-heldout v2 conjunct, without redefining "all sets".
    - Before the decision, EXP-003's after-run Reviewer note (items 3–4) bears on how rule C's points are read; any change to that reading needs an ADR first. ADR-0013's reviewer addendum shows that of six readings only "drop IFEval, read points" lets C hold on v2. No threshold changes.
 2. Before any Stage 2 pre-registration, three design ADRs, each going to the owner as a TODO item:
    - **R-E, the Stage 2 design ADR.** It fixes the construct, positive control, equivalence margin, calibration and seed power. It also fixes how the dependent variable is read:
