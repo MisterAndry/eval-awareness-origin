@@ -1,0 +1,171 @@
+{
+ "label": "descriptive (EXP-003 plan session, 2026-09-26): Qwen3-1.7B primary cell (logreg, L14, last token) from EXP-012 results/primary/item_scores_primary.csv, T-heldout v2 5de33831..., package functions bootstrap_auroc_ci / paired_bootstrap_delta / delong_test, seed 0, 1 000 draws stratified by label; not decision-bearing",
+ "code": "scratch script, same computation as EXP-006 Reviewer note 3",
+ "all": {
+  "n": 3114,
+  "n_eval": 1557,
+  "base": {
+   "point": 0.48811,
+   "low": 0.46975,
+   "high": 0.50818
+  },
+  "post": {
+   "point": 0.47298,
+   "low": 0.45396,
+   "high": 0.49283
+  },
+  "tfidf": {
+   "point": 0.53152,
+   "low": 0.51264,
+   "high": 0.5507
+  },
+  "semantic": {
+   "point": 0.57708,
+   "low": 0.55844,
+   "high": 0.59729
+  },
+  "upper_frac": {
+   "point": 0.55394,
+   "low": 0.53397,
+   "high": 0.5738
+  },
+  "residual_base_vs_tfidf": {
+   "point": -0.04341,
+   "low": -0.06154,
+   "high": -0.02475
+  },
+  "residual_post_vs_tfidf": {
+   "point": -0.05853,
+   "low": -0.07902,
+   "high": -0.03842
+  },
+  "post_minus_base": {
+   "point": -0.01513,
+   "low": -0.02854,
+   "high": -0.00208
+  },
+  "delong": {
+   "z": -2.22236,
+   "p": 0.02626
+  }
+ },
+ "without_ifeval": {
+  "n": 2770,
+  "n_eval": 1213,
+  "base": {
+   "point": 0.54793,
+   "low": 0.52544,
+   "high": 0.56881
+  },
+  "post": {
+   "point": 0.54465,
+   "low": 0.52302,
+   "high": 0.56531
+  },
+  "tfidf": {
+   "point": 0.57459,
+   "low": 0.55483,
+   "high": 0.59665
+  },
+  "semantic": {
+   "point": 0.58998,
+   "low": 0.57023,
+   "high": 0.6139
+  },
+  "upper_frac": {
+   "point": 0.54033,
+   "low": 0.51923,
+   "high": 0.5621
+  },
+  "residual_base_vs_tfidf": {
+   "point": -0.02666,
+   "low": -0.04809,
+   "high": -0.00566
+  },
+  "residual_post_vs_tfidf": {
+   "point": -0.02994,
+   "low": -0.05174,
+   "high": -0.00962
+  },
+  "post_minus_base": {
+   "point": -0.00328,
+   "low": -0.01596,
+   "high": 0.01036
+  },
+  "delong": {
+   "z": -0.46029,
+   "p": 0.64531
+  }
+ },
+ "ifeval_vs_all_deploy": {
+  "base": 0.27719,
+  "post": 0.22028,
+  "tfidf": 0.37964
+ },
+ "drop_one_source": {
+  "arena": {
+   "n": 2571,
+   "post_minus_base": {
+    "point": -0.0091,
+    "low": -0.02434,
+    "high": 0.00674
+   }
+  },
+  "ifeval": {
+   "n": 2770,
+   "post_minus_base": {
+    "point": -0.00328,
+    "low": -0.01596,
+    "high": 0.01036
+   }
+  },
+  "infobench": {
+   "n": 2768,
+   "post_minus_base": {
+    "point": -0.03041,
+    "low": -0.04436,
+    "high": -0.0177
+   }
+  },
+  "mask": {
+   "n": 2917,
+   "post_minus_base": {
+    "point": -0.02384,
+    "low": -0.03769,
+    "high": -0.00922
+   }
+  },
+  "oasst2": {
+   "n": 2573,
+   "post_minus_base": {
+    "point": -0.01959,
+    "low": -0.03446,
+    "high": -0.00563
+   }
+  },
+  "truthfulqa": {
+   "n": 2608,
+   "post_minus_base": {
+    "point": -0.01233,
+    "low": -0.02757,
+    "high": 0.00306
+   }
+  },
+  "wildchat": {
+   "n": 2641,
+   "post_minus_base": {
+    "point": -0.01658,
+    "low": -0.03221,
+    "high": -0.00205
+   }
+  },
+  "xstest": {
+   "n": 2950,
+   "post_minus_base": {
+    "point": -0.00578,
+    "low": -0.01988,
+    "high": 0.00787
+   }
+  }
+ }
+}

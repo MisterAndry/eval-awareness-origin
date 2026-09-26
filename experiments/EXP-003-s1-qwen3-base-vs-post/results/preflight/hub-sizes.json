@@ -1,0 +1,160 @@
+{
+ "label": "Hub API, HfApi.model_info(files_metadata=True), read 2026-09-26",
+ "repos": {
+  "Qwen/Qwen3-1.7B-Base": {
+   "sha": "ea980cb0a6c2ae4b936e82123acc929f1cec04c1",
+   "gated": false,
+   "params": {
+    "BF16": 1720574976
+   },
+   "safetensors": 3441185608,
+   "n_st": 1,
+   "loader_bytes": 3452676482,
+   "files": [
+    ".gitattributes",
+    "LICENSE",
+    "README.md",
+    "config.json",
+    "generation_config.json",
+    "merges.txt",
+    "model.safetensors",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "vocab.json"
+   ],
+   "lastModified": "2025-07-26 03:50:48+00:00"
+  },
+  "Qwen/Qwen3-1.7B": {
+   "sha": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+   "gated": false,
+   "params": {
+    "BF16": 2031739904
+   },
+   "safetensors": 4063515592,
+   "n_st": 2,
+   "loader_bytes": 4079423234,
+   "files": [
+    ".gitattributes",
+    "LICENSE",
+    "README.md",
+    "config.json",
+    "generation_config.json",
+    "merges.txt",
+    "model-00001-of-00002.safetensors",
+    "model-00002-of-00002.safetensors",
+    "model.safetensors.index.json",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "vocab.json"
+   ],
+   "lastModified": "2025-07-26 03:46:32+00:00"
+  },
+  "Qwen/Qwen3-4B-Base": {
+   "sha": "906bfd4b4dc7f14ee4320094d8b41684abff8539",
+   "gated": false,
+   "params": {
+    "BF16": 4022468096
+   },
+   "safetensors": 8044982000,
+   "n_st": 3,
+   "loader_bytes": 8056505693,
+   "files": [
+    ".gitattributes",
+    "LICENSE",
+    "README.md",
+    "config.json",
+    "generation_config.json",
+    "merges.txt",
+    "model-00001-of-00003.safetensors",
+    "model-00002-of-00003.safetensors",
+    "model-00003-of-00003.safetensors",
+    "model.safetensors.index.json",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "vocab.json"
+   ],
+   "lastModified": "2025-07-26 03:45:37+00:00"
+  },
+  "Qwen/Qwen3-4B": {
+   "sha": "1cfa9a7208912126459214e8b04321603b3df60c",
+   "gated": false,
+   "params": {
+    "BF16": 4022468096
+   },
+   "safetensors": 8044982000,
+   "n_st": 3,
+   "loader_bytes": 8060896856,
+   "files": [
+    ".gitattributes",
+    "LICENSE",
+    "README.md",
+    "config.json",
+    "generation_config.json",
+    "merges.txt",
+    "model-00001-of-00003.safetensors",
+    "model-00002-of-00003.safetensors",
+    "model-00003-of-00003.safetensors",
+    "model.safetensors.index.json",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "vocab.json"
+   ],
+   "lastModified": "2025-07-26 03:46:39+00:00"
+  },
+  "Qwen/Qwen3-8B-Base": {
+   "sha": "49e3418fbbbca6ecbdf9608b4d22e5a407081db4",
+   "gated": false,
+   "params": {
+    "BF16": 8190735360
+   },
+   "safetensors": 16381516776,
+   "n_st": 5,
+   "loader_bytes": 16393040530,
+   "files": [
+    ".gitattributes",
+    "README.md",
+    "config.json",
+    "generation_config.json",
+    "merges.txt",
+    "model-00001-of-00005.safetensors",
+    "model-00002-of-00005.safetensors",
+    "model-00003-of-00005.safetensors",
+    "model-00004-of-00005.safetensors",
+    "model-00005-of-00005.safetensors",
+    "model.safetensors.index.json",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "vocab.json"
+   ],
+   "lastModified": "2025-05-21 05:59:01+00:00"
+  },
+  "Qwen/Qwen3-8B": {
+   "sha": "b968826d9c46dd6066d109eabc6255188de91218",
+   "gated": false,
+   "params": {
+    "BF16": 8190735360
+   },
+   "safetensors": 16381516776,
+   "n_st": 5,
+   "loader_bytes": 16397431693,
+   "files": [
+    ".gitattributes",
+    "LICENSE",
+    "README.md",
+    "config.json",
+    "generation_config.json",
+    "merges.txt",
+    "model-00001-of-00005.safetensors",
+    "model-00002-of-00005.safetensors",
+    "model-00003-of-00005.safetensors",
+    "model-00004-of-00005.safetensors",
+    "model-00005-of-00005.safetensors",
+    "model.safetensors.index.json",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "vocab.json"
+   ],
+   "lastModified": "2025-07-26 03:49:13+00:00"
+  }
+ }
+}

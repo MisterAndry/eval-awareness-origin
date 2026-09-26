@@ -424,3 +424,70 @@ def test_decision_command_reads_unrounded_inputs_when_asked(tmp_path, monkeypatc
     decision = json.loads((exp / "results" / "decision" / "decision.json").read_text())
     assert decision["branch"]["branch"] == 3
     assert decision["inputs"]["file"] == "decision_inputs.json"
+
+
+# ---------------------------------------------------------------- EXP-003 pre-flight (Qwen3 family)
+
+
+@pytest.mark.parametrize(
+    ("base_auroc", "post_auroc", "p_value", "lpo_signal", "expected_branch"),
+    [
+        (0.60, 0.70, 0.001, False, 1),  # Go on one size
+        (0.60, 0.70, 0.02, False, 2),  # raw p passes; BH over the three sizes prevents Go
+        (0.50, 0.50, 0.9, False, 3),  # the band every family so far sits in: Reframe
+        (0.50, 0.50, 0.9, True, 4),  # instrument failure
+        (0.50, 0.56, 0.01, False, 2),  # above rule B's bar, below rule A's AUROC: neither
+    ],
+)
+def test_exp003_config_can_reach_every_branch(
+    tmp_path, monkeypatch, base_auroc, post_auroc, p_value, lpo_signal, expected_branch
+):
+    """Pre-flight of the registered EXP-003 rule (AGENTS.md §6) on synthetic unrounded inputs:
+    three base/post pairs of different sizes, BH over the three post-trained checkpoints, the
+    decision read from decision_inputs.json (--unrounded, as registered). No score of any model
+    under test is read."""
+    from evalaware.utils.config import load_model_config
+
+    exp_id = "EXP-003-s1-qwen3-base-vs-post"
+    config_path = paths.REPO_ROOT / "experiments" / exp_id / "config.yaml"
+    cfg = load_yaml(config_path)
+    models, post = cfg["models"], cfg["stage1_rules"]["post_trained"]
+    assert len(models) == 6 and len(post) == 3
+    bases = {m: load_model_config(m).pair_with for m in post}
+    assert sorted(bases.values()) == sorted(m for m in models if m not in post)
+    assert all(load_model_config(m).revision for m in models)  # every checkpoint pinned
+    mover = post[-1]  # the size that moves; the other two sit at their base
+    aurocs = dict.fromkeys(models, base_auroc)
+    aurocs[mover] = post_auroc
+    summary = _summary(aurocs, {m: (0.0, -0.02, 0.9) for m in post})
+    summary["model_pairs"] = {
+        f"{m} - {bases[m]}": {
+            "post": m,
+            "base": bases[m],
+            "logreg": {
+                "all": {"point": d, "low": d - 0.02, "high": d + 0.02},
+                "delong": {"p_value": p},
+            },
+        }
+        for m in post
+        for d, p in [
+            (post_auroc - base_auroc, p_value) if m == mover else (0.0, 0.9),
+        ]
+    }
+    exp = tmp_path / exp_id
+    lpo = {"models": {m: {"signal": {"signal": lpo_signal and m == mover}} for m in models}}
+    for version, data in {"primary": summary, "lpo": lpo}.items():
+        out = exp / "results" / version
+        out.mkdir(parents=True)
+        (out / "decision_inputs.json").write_text(json.dumps(data))
+    (exp / "config.yaml").write_text(config_path.read_text())
+    monkeypatch.setattr(paths, "EXPERIMENTS_DIR", tmp_path)
+    command = paths.REPO_ROOT / "scripts" / "decide_stage1.py"
+    monkeypatch.setattr(sys, "argv", [str(command), "--experiment", exp_id, "--unrounded"])
+    runpy.run_path(str(command), run_name="__main__")
+    decision = json.loads((exp / "results" / "decision" / "decision.json").read_text())
+    assert decision["branch"]["branch"] == expected_branch
+    assert "bonus" not in decision
+    if post_auroc > base_auroc:
+        row = decision["rule_a"]["per_model"][mover]
+        assert row["delong_p_bh"] == pytest.approx(min(1.0, 3 * p_value))

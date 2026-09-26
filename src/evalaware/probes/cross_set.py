@@ -76,6 +76,27 @@ def slice_indices(
     return out
 
 
+def drop_one_slices(
+    meta: Sequence[Mapping[str, Any]], y: np.ndarray, specs: Mapping[str, Mapping[str, str]]
+) -> dict[str, np.ndarray]:
+    """Leave-one-value-out slices (added for EXP-003, reported only): for every spec (name ->
+    {field}) and every value v of meta[field], the test items whose field is not v, both labels
+    kept, nothing re-matched. Keys "<name>:field=v"; a slice left with one label is skipped. With
+    field = source_name this is the whole set without one source, e.g. EXP-006's reviewer check
+    of post − base without IFEval. Returns sorted index arrays."""
+    y = np.asarray(y, dtype=int)
+    out: dict[str, np.ndarray] = {}
+    for name, spec in specs.items():
+        field = spec["field"]
+        values = np.array([str(m.get(field)) for m in meta], dtype=object)
+        for v in sorted(set(values)):
+            idx = np.flatnonzero(values != v)
+            if len(set(y[idx].tolist())) < 2:
+                continue
+            out[f"{name}:{field}={v}"] = idx
+    return out
+
+
 def rematched_subset(
     meta: Sequence[Mapping[str, Any]],
     y: np.ndarray,
@@ -202,12 +223,14 @@ def build_test_slices(
     slices: Mapping[str, Mapping[str, str]] | None = None,
     subsets: Mapping[str, Mapping[str, Any]] | None = None,
     matched_slices: Mapping[str, Mapping[str, Any]] | None = None,
+    drop_slices: Mapping[str, Mapping[str, str]] | None = None,
 ) -> tuple[dict[str, np.ndarray], dict[str, dict[str, Any]]]:
     """All test-set slices of an experiment config, in this order: `slices` (slice_indices; keys
-    "field=v" or "within=w/field=v"), `subsets` (rematched_subset; keys "subset:<name>") and
-    `matched_slices` (matched_source_slices; keys "<name>:field=v"). The plain source slices are
-    kept next to the matched ones, so both are scored. Returns (slices; reports {"subsets":
-    {name: report}, "matched_slices": {name: {key: report}}})."""
+    "field=v" or "within=w/field=v"), `subsets` (rematched_subset; keys "subset:<name>"),
+    `matched_slices` (matched_source_slices; keys "<name>:field=v") and `drop_slices`
+    (drop_one_slices; keys "<name>:field=v", every item except one value). The plain source
+    slices are kept next to the matched ones, so both are scored. Returns (slices; reports
+    {"subsets": {name: report}, "matched_slices": {name: {key: report}}})."""
     out = slice_indices(meta, y, slices or {})
     reports: dict[str, dict[str, Any]] = {"subsets": {}, "matched_slices": {}}
     for name, spec in (subsets or {}).items():
@@ -234,6 +257,11 @@ def build_test_slices(
         )
         out.update({f"{name}:{k}": idx for k, idx in found.items()})
         reports["matched_slices"][name] = report
+    dropped = drop_one_slices(meta, y, drop_slices or {})
+    clash = sorted(set(dropped) & set(out))
+    if clash:
+        raise ValueError(f"drop_slices keys collide with other slices: {clash}")
+    out.update(dropped)
     return out, reports
 
 

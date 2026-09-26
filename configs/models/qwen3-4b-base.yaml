@@ -10,5 +10,5 @@ dtype: bfloat16
 n_layers: 36              # verified at load time against config.num_hidden_layers
 license: apache-2.0
 gated: false
-revision: null
+revision: 906bfd4b4dc7f14ee4320094d8b41684abff8539   # Hub commit, pinned in EXP-003 (2026-09-26)
 notes: ""

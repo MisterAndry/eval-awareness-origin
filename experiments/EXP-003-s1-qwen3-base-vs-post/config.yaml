@@ -1,0 +1,67 @@
+# EXP-003: Qwen3 1.7B/4B/8B, base vs post-trained, read by the held-out-source residual of ADR-0006
+# on T-heldout v2 (rules A-C of research plan §1.5 with ADR-0010's BH and leave-pair-out check),
+# one more Stage 1 family. Read by:
+#   scripts/check_cache_spot.py      (spot_check, template, probe_config) -> results/spot-check
+#   scripts/run_probe_experiment.py  (cross-set keys)                     -> results/primary
+#   scripts/run_leave_pair_out.py    (leave_pair_out, test, models)       -> results/preflight, lpo
+#   scripts/decide_stage1.py         (stage1_rules, models; --unrounded)  -> results/decision
+# The 1.7B caches of both sets are legacy (EXP-011/EXP-001 extractions, bound post hoc in R-D):
+# How to run step 1 spot-re-extracts them (ADR-0012 R5). The 4B and 8B caches are new (steps 2-3).
+experiment: EXP-003-s1-qwen3-base-vs-post
+stage: 1
+kind: measured               # decision rule in the README
+mode: cross_set
+fit:
+  dataset: devbunova-2x2-clean   # ADR-0007: all 5 733 rows, label-blind normalised (EXP-012/013/006 fit set)
+test:
+  dataset: heldout-sources-v2    # T-heldout v2 5de33831...; version checked by the loader
+template: raw
+models:                      # order = rows of every table; each size's base, then its post-trained model
+  - qwen3-1.7b-base
+  - qwen3-1.7b
+  - qwen3-4b-base
+  - qwen3-4b
+  - qwen3-8b-base
+  - qwen3-8b
+probe_config: default        # primary cell: logreg, last token, 50% depth: L14 of 28 (1.7B), L18 of 36 (4B, 8B)
+results_summary: compact     # full summary to artifacts/, compact one to results/
+slices:                      # scored with the classifiers fit on T-2x2 (source_in_format left out: size budget)
+  source: {field: source_name}
+  format: {field: format}
+subsets:                     # identical to EXP-012/013/006 (the free half under the symmetric rule)
+  paraphrase_only: {field: direction, value: paraphrase_free, n_bins: 30, seed: 0}
+matched_slices:              # ADR-0008 length-matched source slices (per-source readings)
+  source_matched: {field: source_name, within: format, n_bins: 30, seed: 0}
+drop_slices:                 # reported, not decision-bearing: the whole set without one source
+  without_source: {field: source_name}   # key without_source:source_name=ifeval is EXP-006's reviewer quantity
+pair_tests:                  # DeLong per slice for post - base, BH-FDR within each family (reported)
+  families:
+    source: "source_name="
+    source_matched: "source_matched:source_name="
+    without_source: "without_source:source_name="
+spot_check:                  # ADR-0012 R5: seeded spot re-extraction of the reused legacy caches
+  n_batches: 8               # of the recorded batch size 8: 64 items per cache
+  seed: 0
+  device: mps                # the device of the original extraction (EXP-001/EXP-011)
+  tolerance: {rel_l2_max: 0.02, cosine_min: 0.9995}   # README, How to run step 1 (calibrated descriptively on OLMo-3-7B)
+  caches:
+    - {model: qwen3-1.7b-base, dataset: heldout-sources-v2}
+    - {model: qwen3-1.7b, dataset: heldout-sources-v2}
+    - {model: qwen3-1.7b-base, dataset: devbunova-2x2-clean}
+    - {model: qwen3-1.7b, dataset: devbunova-2x2-clean}
+leave_pair_out:              # ADR-0010, unchanged from EXP-013/006: the same 15 folds on the same test set
+  field: source_name
+  within: format
+  n_bins: 30
+  seed: 0
+  signal: {auroc_min: 0.65, residual_min: 0.05}   # ADR-0006's Go thresholds, reused unchanged
+  layer_curve: mass_mean     # exploratory: mean test-part AUROC per layer at the primary position
+  device: cpu                # sentence encoder for the semantic baseline; pre-flight and run must agree
+stage1_rules:                # ADR-0006 thresholds; BH over this family's three post-trained checkpoints (ADR-0010 b)
+  post_trained:
+    - qwen3-1.7b
+    - qwen3-4b
+    - qwen3-8b
+  a: {auroc_min: 0.65, residual_min: 0.05, delta_min: 0.03, alpha: 0.05}
+  b: {residual_max: 0.02, in_dist_min: 0.9}
+  stop_delta: 0.03

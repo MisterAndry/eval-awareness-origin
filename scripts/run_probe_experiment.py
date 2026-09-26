@@ -63,7 +63,9 @@ paired quantity between two models that are not a base and its post-trained chec
 slice and a DeLong test). Every run also records the cosine between the primary-cell probe
 directions of every eligible pair of models (`direction_cosines`, evalaware.probes.compare: equal
 width and the same declared `base` in the model configs; other pairs are null with a reason,
-ADR-0012 R6).
+ADR-0012 R6). `drop_slices` ({name: {field}}, added for EXP-003) adds leave-one-value-out slices:
+the whole test set without the items of one value of the field (keys "<name>:field=v";
+evalaware.probes.cross_set.drop_one_slices), scored, paired and tested like every other slice.
 Needs activation caches for both sets (scripts/extract_activations.py --experiment ... --dataset
 <fit or test dataset>). Floats in a cross-set summary are rounded to 5 decimals; the fields the
 Stage 1 rules read are also written unrounded to decision_inputs.json next to summary.json
@@ -427,6 +429,7 @@ def _cross_set_summary(
         slices=cfg.get("slices"),
         subsets=cfg.get("subsets"),
         matched_slices=cfg.get("matched_slices"),
+        drop_slices=cfg.get("drop_slices"),
     )
 
     cv_aucs = cv_surface_baseline_aurocs(fit_texts, y_fit, folds=folds, seed=seed, groups=groups)

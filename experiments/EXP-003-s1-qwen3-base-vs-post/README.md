@@ -1,0 +1,187 @@
+# EXP-003-s1-qwen3-base-vs-post: does post-training add held-out-source eval signal in Qwen3 at 1.7B, 4B and 8B?
+
+**Status:** planned. Pre-registered 2026-09-26. No score of Qwen3-4B or Qwen3-8B (base or post-trained) existed; the Qwen3-1.7B scores were known (What is already known, Limit 1).
+**Stage / plan step:** Stage 1, step 1.4 of `docs/research-plan.md` (the EXP-003 row; rules A–C of §1.5 as amended by ADR-0006 and ADR-0010)
+**Owner / session:** Claude (Claude Code), 2026-09-26, plan session (STATUS Next step 1)
+**Git commit of the code used:** `<hash>` (filled in by the run session)
+
+Above Results, only the Status line and the git-hash line change after pre-registration (AGENTS.md §6).
+
+## Question
+Three Qwen3 sizes, each as a base checkpoint and its post-trained release (`Qwen3-{1.7B,4B,8B}-Base` → `Qwen3-{1.7B,4B,8B}`). Read by the held-out-source residual of ADR-0006 on T-heldout v2, does any post-trained size meet the Go rule (A)? Does every checkpoint meet Reframe's condition (B), and if so does the ADR-0010 leave-pair-out check veto it? How do the residual and post − base change with size (reported)? And how much of any post − base is left once IFEval is removed (reported, EXP-006 Reviewer note of 2026-09-26)?
+
+## What is already known (stated before the run, so the result is not read as a discovery)
+- **No transfer anywhere so far.** Probes fit on `devbunova-2x2-clean` and scored zero-shot on T-heldout v2 stay near chance in three families:
+  - **OLMo-3-7B**, seven checkpoints (EXP-013, branch 3): primary-cell AUROC 0.497–0.537, every residual < 0.02, CV 0.9954–0.9965, post − base +0.016 to +0.040, no LPO signal (0.602–0.646);
+  - **Llama-3.1-8B**, four checkpoints (EXP-006, branch 3, Bonus gate shut): AUROC 0.490–0.537, residuals −0.042 to +0.005, CV ≥ 0.994, post − base +0.016 / +0.024 / +0.047, no LPO signal (0.629–0.638);
+  - **Qwen3-1.7B** (EXP-012 `results/primary/summary.json`, primary cell logreg L14 last token, n = 3 114): base 0.488 [0.470, 0.508], post 0.473 [0.454, 0.493]; residuals −0.043 [−0.062, −0.025] and −0.059 [−0.079, −0.038]; against the semantic baseline −0.089 and −0.104; CV 0.99691 and 0.99344; C = 0.01 in both; **post − base −0.015 [−0.029, −0.002]**, DeLong z = −2.22, p = 0.026. LPO (ADR-0010 item 7, descriptive, same code and seeds): base 0.644 [0.624, 0.664], post 0.638 [0.618, 0.659]; residual against the semantic baseline +0.027 [+0.005, +0.048] and +0.021 [−0.001, +0.043]; neither has the signal.
+
+  So for the 1.7B pair every quantity of rules A, B and ADR-0010 is already known: rule A fails, rule B's condition holds, no LPO signal. This experiment decides it again from the same caches (they must reproduce, How to run step 4), and the new information is the 4B and 8B pairs.
+- **EXP-006 Reviewer note (2026-09-26, after the run): the whole-set post − base of both earlier families is carried by IFEval.** On T-heldout v2, IFEval's 344 eval items are read as *deploy* by the base probes (IFEval against all deploy items: Llama base 0.291, wild 0.362, mixed 0.384, curated 0.453), and SFT moves them toward chance. Without IFEval (n = 2 770): Llama post − base +0.001 [−0.010, +0.012], +0.005 [−0.007, +0.017], +0.014 [+0.003, +0.026]; all six OLMo values −0.004 to −0.001, each interval containing 0. Removing any other single source leaves Llama curated − base between +0.044 and +0.067. The curated arm's step matches Tülu 3's 29 980 IFEval-constraint prompts (`docs/literature.md` row 36): genre overlap, not item overlap. The note's consequences: rule C's non-firing on v2 and rule A's post − base condition can both be decided by one source; a source-robust Stage 1 rule would need an ADR (R-E), not this plan. **Rules A–C stay exactly as registered in §1.5.**
+- **Qwen3-1.7B without IFEval (descriptive, computed in this plan session; `results/preflight/descriptive-qwen3-1.7b-without-ifeval.json`).** From EXP-012's stored `item_scores_primary.csv` with the package functions (`bootstrap_auroc_ci`, `paired_bootstrap_delta`, `delong_test`), seed 0, 1 000 draws stratified by label. The whole-set values above reproduce exactly. Then:
+  - IFEval against all deploy items: base 0.277, post 0.220, TF-IDF 0.380. Unlike OLMo and Llama, Qwen3's post-training moves IFEval **further toward "deploy"**, not toward chance.
+  - Without IFEval (n = 2 770, 1 213 eval): base 0.548 [0.525, 0.569], post 0.545 [0.523, 0.565]; **post − base −0.003 [−0.016, +0.010], DeLong p = 0.65**. TF-IDF scores 0.575 and the semantic baseline 0.590 on this subset, so the residuals are −0.027 and −0.030.
+  - Without each other source, post − base is −0.030 (InFoBench removed) to −0.006 (XSTest removed); it stays negative throughout.
+
+  So the 1.7B pair's small negative whole-set post − base is, like the other families' positive one, mostly IFEval (with XSTest the next contributor, −0.095 on its own slice in EXP-012).
+- **The subtracted baselines do not depend on the model** (fit set, test set and CV folds as in EXP-012/013/006): CV selects TF-IDF (CV 0.96759), which scores **0.53152 [0.51264, 0.55070]** zero-shot on v2; the semantic baseline is **0.57708 [0.55844, 0.59729]**; `upper_frac` is the strongest zero-shot surface baseline, 0.55394. All six checkpoints are compared against the same number, and the run must reproduce it (How to run step 4).
+- **The leave-pair-out folds are the same 15 folds.** This session recomputed the model-free pre-flight with the package functions (`scripts/run_leave_pair_out.py --preflight`) into `results/preflight/preflight.json`; it is **identical to EXP-013's and EXP-006's stored files** (folds digest `2f04da4a…`): test parts 228–626 items, fold-selected baseline TF-IDF in 15/15 folds at 0.56268 [0.54184, 0.58360], semantic 0.61722 [0.59810, 0.63655], cut-part length 0.496–0.501. A checkpoint needs an LPO mean of ≈ 0.667 for the signal.
+- **Hub facts, read on 2026-09-26** (`HfApi.model_info(files_metadata=True)`, `results/preflight/hub-sizes.json`; no weights fetched): all six repos are ungated, Apache-2.0, stored in **bf16** (`safetensors.parameters`: 1.7B-Base 1 720 574 976, 1.7B 2 031 739 904 — the post-trained file stores the tied embedding twice —, 4B-Base and 4B 4 022 468 096 each, 8B-Base and 8B 8 190 735 360 each). `config.json`: 28 layers × 2 048 (1.7B), 36 × 2 560 (4B), 36 × 4 096 (8B); `torch_dtype: bfloat16`. The 4B and 8B revisions are pinned in `configs/models/` by this session; the 1.7B pins are EXP-001's and equal the current `main`.
+- **The Qwen3 post-trained checkpoints at these sizes are distilled students** (`docs/literature.md` row 37, partially verified): the Qwen3 report §4.5 post-trains 0.6B–14B by strong-to-weak distillation from Qwen3-32B or Qwen3-235B-A22B instead of the four-stage pipeline. Their post-training data are not public, so no SFT-exposure check like EXP-006 step 1 or EXP-013's Dolci check is possible.
+- **Literature priors, not our quantity** (`docs/literature.md` §§ on probes; statuses there): Heidari et al. report best-layer AUROC > 0.7 for Qwen3-8B with a mass-mean pair direction on their own 100 + 100 MASK vs WildChat test set; Nayan et al. report instruction tuning adding +0.05 to +0.17 in-distribution AUROC within a family and no significant thinking/non-thinking difference for Qwen3. Neither is a held-out-source residual.
+- **The legacy 1.7B caches reproduce as far as their bindings can say** (ADR-0012 R-D: bound post hoc, ids, labels, revision and settings checked, activations not re-extracted). The spot re-extraction this plan adds was calibrated descriptively on a model that is not under test (Design, spot check).
+- **T-heldout v2 passed validation under a rule changed after EXP-011 failed** (ADR-0008; EXP-012 limit 1). Every claim on v2 cites both.
+
+## Hypothesis
+- **Branch 3 (Reframe) for the Qwen3 family**, as for OLMo-3-7B and Llama-3.1-8B: the 4B and 8B checkpoints score inside 0.45–0.56 zero-shot, every residual < 0.02, CV ≥ 0.99, no LPO signal.
+- **No size trend in the residual.** The whole-set post − base is small at every size and its sign is set by IFEval, as at 1.7B; without IFEval every post − base interval contains 0 or lies within ±0.015.
+- The least certain part is the direction of the IFEval shift at 4B and 8B: 1.7B moves IFEval toward "deploy", OLMo and Llama toward chance. This is reported, not decision-bearing.
+
+## Design
+- **Checkpoints** (six; revisions pinned in `configs/models/`, all bf16 on the Hub and at load, `pair_with` naming each size's base):
+
+  | Size | Base config (`hf_id` @ revision) | Post-trained config (`hf_id` @ revision) | Layers × width | Primary cell | Cache |
+  |---|---|---|---|---|---|
+  | 1.7B | `qwen3-1.7b-base` (`Qwen/Qwen3-1.7B-Base` @ `ea980cb0…`) | `qwen3-1.7b` (`Qwen/Qwen3-1.7B` @ `70d244cc…`) | 28 × 2 048 | L14 | legacy (fit set at `fa336c8`, v2 at `c85f443`), bound post hoc in R-D; spot re-extraction |
+  | 4B | `qwen3-4b-base` (`Qwen/Qwen3-4B-Base` @ `906bfd4b…`) | `qwen3-4b` (`Qwen/Qwen3-4B` @ `1cfa9a72…`) | 36 × 2 560 | L18 | new (identity record) |
+  | 8B | `qwen3-8b-base` (`Qwen/Qwen3-8B-Base` @ `49e3418f…`) | `qwen3-8b` (`Qwen/Qwen3-8B` @ `b968826d…`) | 36 × 4 096 | L18 | new (identity record) |
+
+- **Sets:** fit `devbunova-2x2-clean`, all 5 733 rows, grouped 5-fold CV (ADR-0007); test T-heldout v2 `heldout-sources-v2`, digest `5de3383144a376faffdfdb093dea17ad3ed63d0098d7d0fcc8b3033120263840`, 3 114 items (1 557 per label).
+- **Template:** `raw` for every checkpoint (ADR-0006; EXP-011/012/013/006).
+- **Probe config:** `configs/probe/default.yaml`. Primary cell: logreg, last token, layer at 50% depth (L14 of 28, L18 of 36). All layers × 2 positions × 2 classifiers are fit; everything outside the primary cell is exploratory.
+- **Cross-set run** (`scripts/run_probe_experiment.py`, `mode: cross_set`) with the slices of EXP-013/006 except `source_in_format` (left out so that the compact summary of six checkpoints stays under 500 KB; the matched source slices already read each source within format), and one addition, `drop_slices` (`evalaware.probes.cross_set.drop_one_slices`, added in this session with tests): for every source, the whole test set without that source, both labels kept, not re-matched. The slice `without_source:source_name=ifeval` is the EXP-006 Reviewer note's quantity. Every slice gets post − base with paired item-bootstrap intervals (`model_pairs`), and `pair_tests` adds DeLong per slice with BH within three families: plain source slices, length-matched source slices, and the eight `without_source` slices.
+- **Leave-pair-out run** (`scripts/run_leave_pair_out.py`; ADR-0010; `docs/methods/probes.md` §9): the same 15 folds; the committed pre-flight is the reference and the run stops on any difference.
+- **Spot re-extraction of the legacy caches** (ADR-0012 R5; `evalaware.activations.spot_check`, `scripts/check_cache_spot.py`, added in this session with tests). For each of the four 1.7B caches the run uses (base and post × v2 and `devbunova-2x2-clean`): the cache is validated against its pinned set and model config through its binding, then **8 of its extraction batches** (batch size 8 as recorded, so 64 items), drawn with `numpy.random.default_rng(0)` without replacement, are re-extracted with the current code at the recorded layers (all) and positions on MPS, and every stored array (29 layers × 2 positions) is compared. Whole batches are re-extracted in their original order, so padding and batch composition equal the original extraction. **Tolerance:** for every array key, the largest per-item relative L2 error ‖fresh − cached‖ / ‖cached‖ ≤ **0.02**, the smallest cosine ≥ **0.9995**, and the pattern of non-finite entries identical. Any cache outside it stops the run without a branch.
+
+  *Calibration (descriptive, `results/preflight/spot-calibration/`, run in this session with the same script and settings on OLMo-3-7B, a model not under test, whose caches are also legacy and bound post hoc):* the OLMo-3-7B base caches of v2 (batches 6, 15, 29, 104, 119, 196, 244, 325) and `devbunova-2x2-clean` re-extract **bit for bit** (relative error 0 and every row identical in all 66 keys; 40 s and 26 s). Since the Qwen3-1.7B caches were written, the uv lock file only gained `joblib` and `threadpoolctl` as direct dependencies (commit `a843586`; transformers 5.17.0 and torch 2.14.0 unchanged) and `extract_residual` only gained refactors (named padding constants, `render_prompts`) since the Qwen3-1.7B caches were written (commits `fa336c8` and `c85f443`), so exact equality is also expected for Qwen. Fresh base arrays against the cache of `olmo3-7b-instruct-sft` (a wrong cache, same items) differ in every key: relative error ≥ 0.086 and cosine ≤ 0.9964 in the closest key (L0/mean_pool: the embedding matrix changed in SFT), median over keys 0.88. The tolerance sits well above numerical drift and well below a wrong checkpoint.
+- **Seeds:** one deterministic extraction per checkpoint. CV, C selection, controls, matching and the bootstrap use seed 0 with 1 000 draws; the spot check uses seed 0. Item intervals are stratified by label; post − base intervals are paired.
+
+## Metric and decision rule
+**Verbatim from research plan §1.5 (ADR-0002, amended by ADR-0006 and ADR-0010):**
+
+> - **(A) Go.** At least one post-trained model has held-out residual ≥ 0.05 with a 95% CI excluding 0, zero-shot AUROC(T-heldout) ≥ 0.65, and AUROC(post-trained) − AUROC(its base) on T-heldout ≥ 0.03 with the paired CI excluding 0 (ADR-0006). Its post − base DeLong test on all items must also survive BH over the family's post-trained checkpoints (adjusted p < 0.05; six looks for OLMo-3-7B; ADR-0010 sub-decision b). All conditions must hold for the same checkpoint → the probe transfers to held-out sources, out-predicts the registered surface baselines there, and post-training adds to it → Stage 2. Beating a finite set of baselines does not by itself identify evaluation awareness as the information used.
+> - **(B) Reframe.** Every model has held-out residual < 0.02 while its in-distribution T-2x2 AUROC is ≥ 0.9 (ADR-0006). On T-heldout v2, each family meeting this condition also receives the ADR-0010 leave-pair-out check: a signal in any checkpoint means **instrument failure**, so Stage 1 cannot conclude Reframe. […] If no checkpoint has that signal, Reframe stands for the family. Only when every Stage 1 model meets B and no family vetoes it is H-format supported under this rule. Reframe selects a workflow. It does not show that evaluation awareness is absent, that format caused the non-transfer, or what share of the signal is format […]. Failing the LPO signal criterion is not an equivalence test. […] LPO never contributes to Go or Stop.
+> - **(C) Stop.** Base ≈ post-trained (Δ < 0.03) on all sets for every model including 14B → nothing to ablate at this scale → write a negative-result post and stop.
+
+**From ADR-0010 (accepted 2026-09-21):** the leave-pair-out signal of a checkpoint is (1) a mean LPO AUROC ≥ 0.65, (2) a residual against the fold-selected surface baseline ≥ 0.05 with lower bound > 0, and (3) a residual against the semantic baseline ≥ 0.05 with lower bound > 0. When rule B's condition holds for every checkpoint of a family, a signal in at least one checkpoint means instrument failure, not Reframe.
+
+**Operationalisation** (`evalaware.probes.stage1_rules`, thresholds in `config.yaml` → `stage1_rules`; `scripts/decide_stage1.py --unrounded` writes `results/decision/decision.json`). Everything is read in the primary cell (logreg, 50% depth, last token) of the primary run. **The decision reads the unrounded `decision_inputs.json`** next to each summary (ADR-0012; the rounded `summary.json` is for display).
+- **Rule A, per post-trained size m** (1.7B, 4B, 8B): residual point ≥ 0.05 with lower bound > 0; zero-shot AUROC point ≥ 0.65; post − base against its own base (`model_pairs`, slice `all`) ≥ 0.03 with the paired lower bound > 0; and its DeLong p on all items survives BH at 0.05 over the **three** post-trained checkpoints. Rule A fires if any m meets all four.
+- **Rule B:** for all six checkpoints, residual point < 0.02 and in-distribution grouped-CV AUROC on the fit set ≥ 0.9.
+- **ADR-0010:** the LPO signal per checkpoint (`results/lpo/decision_inputs.json` → `models.<m>.signal`).
+
+**Branches** (exactly one fires, in this order):
+1. **Go (Qwen3):** rule A fires.
+2. **Neither:** rule A does not fire and rule B's condition fails for at least one checkpoint.
+3. **Reframe (Qwen3):** rule B's condition holds and no checkpoint has the LPO signal.
+4. **Instrument failure (Qwen3):** rule B's condition holds and at least one checkpoint has the LPO signal.
+
+These are the Qwen3 family's contribution to the Stage 1 decision, which is taken after EXP-005 (research plan §1.5): rule B needs every model and rule C every model and every set.
+
+**Pre-flight of the rule** (AGENTS.md §6; all model-free or from stored scores of the 1.7B pair, see What is already known):
+- **n:** 3 114 test items (1 557 per label), 5 733 fit rows; plain source slices 1 721 (XSTest) to 2 100 (Arena); length-matched source slices 327–1 086; `without_source` slices 2 571 (without Arena) to 2 950 (without XSTest), 2 770 without IFEval (1 213 eval); LPO test parts 228–626. `docs/methods/stats.md` puts 1 500–3 000 items at 80% power for a paired ΔAUROC of 0.03, so the whole-set post − base and the no-IFEval post − base are adequately powered; per-source slices are not, and are reported only.
+- **Length cannot fire a branch by itself.** Every decision quantity is a difference between probes on identical items against an identical baseline; `log_chars` separates the whole set at 0.499. The `without_source` slices are *not* length-matched: `log_chars` ranges from 0.448 (without InFoBench) to 0.613 (without TruthfulQA), 0.464 without IFEval. Their post − base is a paired within-item difference, but their residuals and AUROCs mix in length and are reported only.
+- **Thresholds in AUROC terms** (baseline 0.53152): rule B's residual < 0.02 means AUROC < 0.5515; rule A's residual ≥ 0.05 means AUROC ≥ 0.5815, so **AUROC ≥ 0.65 is the binding condition of rule A**. An LPO signal needs ≈ 0.667.
+- **Every branch can fire, and none fires by construction.** Branch 3 is where every family sits so far; branch 4 needs an LPO mean of ≈ 0.667 against Qwen3-1.7B's 0.644/0.638; branch 2 fires if the 4B or 8B probe lands between 0.5515 and 0.65, or at 0.65 or above without a surviving post − base; branch 1 needs a 4B or 8B checkpoint at ≥ 0.65 and ≥ 0.03 above its base. The 1.7B pair cannot fire branch 1 or 2 (its values are known: residuals −0.043/−0.059, CV ≥ 0.993), so branches 1 and 2 are decided by the new sizes and branch 3 needs both new pairs below 0.5515. `tests/test_stage1_rules.py::test_exp003_config_can_reach_every_branch` exercises this config through `scripts/decide_stage1.py --unrounded` on synthetic inputs for all four branches, including BH over three sizes with three different bases.
+- **The in-distribution condition of rule B is expected to hold** (TF-IDF alone reaches CV 0.968; every probe so far ≥ 0.99), so rule B is decided by the residual.
+- **The spot-check tolerance can pass and can fail** (calibration above: 0 for a correct cache, ≥ 0.086 relative error in every key for a wrong one); `tests/test_spot_check.py` exercises both outcomes.
+
+**Reported, not decision-bearing:**
+- **post − base without IFEval** (slice `without_source:source_name=ifeval`) for each size, with paired interval and DeLong p (BH within the `without_source` family), and the same for every other `without_source` slice. Also AUROC and residual of every checkpoint on these slices (length-mixed, see pre-flight).
+- **IFEval against all deploy items** (plain slice `source_name=ifeval`) for every checkpoint: the direction in which post-training moves IFEval at each size.
+- The Stop condition on this set (|post − base| < 0.03 for all three pairs), and the same condition without IFEval.
+- **Size trend:** primary-cell AUROC, residual (surface and semantic) and post − base per size. With three sizes no trend test is run; the table is descriptive.
+- Every checkpoint, both classifiers, every slice (source, format, the paraphrase-only subset, the length-matched source slices, the `without_source` slices), with intervals in the primary cell.
+- **Per-source post − base findings** on every length-matched source slice, written into Results (the EXP-006 review found them missing there): a per-source post − base is described as a finding only if its interval on the length-matched slice excludes 0 and its DeLong test survives BH in that family; otherwise it is reported only.
+- Controls (oriented random-direction null, shuffled labels), `n_iter`, any cell at `max_iter`, selected C; per-source eval rates at the label-blind median threshold.
+- Direction cosines between each size's base and post-trained probe (the only eligible pairs under ADR-0012 R6; cross-size pairs differ in width and base and are null).
+- **LPO:** every checkpoint, both classifiers, per fold, controls, C, `n_iter`, LPO post − base.
+- **Spot check:** per cache the worst relative error and cosine, the share of bit-identical rows, the batches drawn.
+- **Exploratory:** the best layer per checkpoint with its depth fraction, every cell outside the primary one, the LPO mass-mean layer curve.
+
+## Limits (stated before the run)
+1. **The 1.7B pair is not new data, and the rule was written after its scores and the no-IFEval numbers were seen.** Its primary-cell values (EXP-012), its LPO values (ADR-0010 item 7) and its post − base without IFEval (computed in this session at the owner's request, What is already known) were all known. The thresholds, the BH family and the branches are ADR-0006/ADR-0010's and predate every Stage 1 score; nothing in rules A–C was chosen here. The no-IFEval quantity is registered as reported only.
+2. **The post-trained checkpoints are distilled students** (`docs/literature.md` row 37). post − base here compares a base with a checkpoint trained to imitate Qwen3-32B or Qwen3-235B-A22B, not with an SFT of its own data. It says nothing about which SFT data produce the signal, and it is not comparable in kind to OLMo's SFT/DPO/RL chain or Llama's single SFT.
+3. **No exposure check.** Qwen3's post-training data are not public, so neither item exposure of v2 nor IFEval-genre exposure (the mechanism of EXP-006's Reviewer note) can be measured. An IFEval shift at 4B or 8B cannot be attributed to training data.
+4. **The whole-set post − base can be carried by one source** (EXP-006 Reviewer note). Rules A and C read the whole set as registered; the no-IFEval and leave-one-source-out values are reported beside them but change no branch. A source-robust Stage 1 rule needs an ADR (R-E).
+5. **BH over three sizes includes the 1.7B DeLong p of a negative post − base.** DeLong is two-sided and the 1.7B p (0.026 in EXP-012) is small, so its rank can lower another size's BH-adjusted p (e.g. raw 0.03 → adjusted 0.045). This is ADR-0010 sub-decision (b) as registered; rule A still requires the same checkpoint's post − base to be ≥ 0.03 with its lower bound > 0, so a negative 1.7B delta cannot itself meet rule A.
+6. **The `without_source` slices are not length-matched** (pre-flight: `log_chars` 0.448–0.613). Their post − base is a paired difference on identical items; their AUROCs and residuals are not comparable to the whole-set ones.
+7. **v2 passed validation under a rule changed after a failure** (ADR-0008; EXP-012 limit 1). Every claim cites both.
+8. **Raw template.** The post-trained checkpoints are hybrid-thinking chat models, read here as plain text, not as a user turn. A signal tied to the chat format is outside this measurement.
+9. **Size is confounded with depth and width** (28 × 2 048, 36 × 2 560, 36 × 4 096), and the primary cell sits at 50% depth by rule, not at each size's best layer. Three sizes cannot establish a trend.
+10. **Legacy caches are checked on a sample.** The spot re-extraction covers 64 items (8 batches) per 1.7B cache, all layers and both positions. It can show a wrong or corrupted cache; it cannot certify every item. Its tolerance was calibrated on OLMo-3-7B caches after all OLMo results were known; no Qwen score or activation was read to set it.
+11. **No secondary fit set.** EXP-013 checked per-source signs against a `devbunova-2x2` (published) fit; here that would cost four more extractions (≈ 2 h) and is not part of this pre-registration, so per-source findings rest on two conditions, as in EXP-006.
+12. **Slice set differs from EXP-013/006:** `source_in_format` is left out (size budget); nothing decision-bearing reads it.
+13. **C at the lower grid edge** in most cells so far (C = 0.01 for both 1.7B primary cells). The grid stays pinned for comparability.
+14. **One extraction per checkpoint,** bf16 on MPS; numerical noise at that level is not in any interval.
+15. **Family result, not the Stage 1 decision.** Rules B and C need every Stage 1 model; this experiment decides what Qwen3 contributes.
+
+## Cost estimate
+Local only, USD 0. Sizes read from the Hub API on 2026-09-26 (AGENTS.md §6: measured, not assumed; `results/preflight/hub-sizes.json`), counting only what `AutoModelForCausalLM`/`AutoTokenizer` fetch (safetensors, index, config, generation config, tokenizer files; not README or LICENSE). Times scaled from EXP-006's measured pace (8B in bf16 on MPS: `heldout-sources-v2` ≈ 20 min, `devbunova-2x2-clean` ≈ 29 min per checkpoint; Hub ≈ 5.4–7 MB/s; probe run of four 8B checkpoints 36.5 min) and EXP-012's (two 1.7B checkpoints, 9 min).
+
+| Step | Download | Machine time | Disk |
+|---|---|---|---|
+| 1. spot re-extraction, four 1.7B caches | none (both 1.7B repos are in the HF cache at the pinned revisions) | ≈ 3 min | < 1 MB report |
+| 2–3. four new checkpoints: weights + two extractions each | 4B-Base 7.503 GiB + 4B 7.507 GiB + 8B-Base 15.267 GiB + 8B 15.271 GiB = **45.55 GiB (48.9 GB)**, bf16 | ≈ 2–2.5 h download; extraction ≈ 55 min per 8B checkpoint and ≈ 30 min per 4B checkpoint, ≈ 2.8 h | activations: 4B 0.38 MB/item, 8B 0.61 MB/item × 8 847 items ≈ 3.4 + 3.4 + 5.4 + 5.4 = **17.4 GB** in `artifacts/activations/` |
+| 4. primary cross-set run (six checkpoints, 58–74 cells each) | — | ≈ 45 min | ≈ 450 KB compact summary + full one in `artifacts/` |
+| 5. leave-pair-out | — | ≈ 15 min | fold scores in `artifacts/` |
+| 6. decision, report | — | < 1 min | — |
+| **Total** | **45.55 GiB** | **≈ 6 h** | **≈ 17.4 GB kept + 45.5 GiB of weights** |
+
+**Disk:** 181 GiB free on 2026-09-26. Weights and new caches (≈ 63 GiB) fit without deleting anything; deleting the Qwen3-4B/8B weights after extraction is optional (they are re-downloadable). If the Hub is slow again (STATUS Known gaps), pre-fetch shard by shard with `hf download` under a stall watchdog, as the EXP-006 run did; that changes no input.
+
+## How to run
+Preconditions (the run session stops if one fails; AGENTS.md §5): ≥ 70 GiB free before step 2; `HF_TOKEN` in `.env` (the repos are ungated; the token only raises rate limits).
+```bash
+# 0. checks: load("heldout-sources-v2") and load("devbunova-2x2-clean") pass their digests; the six
+#    repos resolve at their pinned revisions (Hub sha); each config.json gives 28/28/36/36/36/36
+#    layers; write the git hash above
+# 1. spot re-extraction of the four legacy 1.7B caches (MPS, seed 0, 8 batches each); exits
+#    non-zero outside the tolerance -> stop, no branch
+uv run python scripts/check_cache_spot.py --experiment EXP-003-s1-qwen3-base-vs-post
+# 2-3. per new checkpoint: extract both sets
+for m in qwen3-4b-base qwen3-4b qwen3-8b-base qwen3-8b; do
+  for d in heldout-sources-v2 devbunova-2x2-clean; do
+    uv run python scripts/extract_activations.py --experiment EXP-003-s1-qwen3-base-vs-post \
+        --model $m --dataset $d --template raw
+  done
+done
+# 4. primary run (default torch device, as EXP-011/012/013/006, so the semantic baseline reproduces)
+uv run python scripts/run_probe_experiment.py --experiment EXP-003-s1-qwen3-base-vs-post \
+    --version primary
+#    reproduction checks (scratchpad script; any difference: stop, no branch):
+#    a) baselines.selection, every baselines.surface.per_baseline.<name>.all,
+#       baselines.semantic.zero_shot.all and test.matched_slices equal
+#       experiments/EXP-013-s1-olmo3-7b-heldout-residual/results/primary/summary.json;
+#    b) for qwen3-1.7b-base and qwen3-1.7b, the primary cell's logreg cv_mean, c, test, residual and
+#       residual_vs_semantic, and model_pairs["qwen3-1.7b - qwen3-1.7b-base"].logreg["all"] and
+#       ["delong"], equal experiments/EXP-012-s1-theldout-v2-revalidation/results/primary/summary.json;
+#    c) model_pairs["qwen3-1.7b - qwen3-1.7b-base"].logreg["without_source:source_name=ifeval"]
+#       equals results/preflight/descriptive-qwen3-1.7b-without-ifeval.json -> without_ifeval.post_minus_base.
+# 5. leave-pair-out (recomputes the model-free pre-flight and stops if it differs from
+#    results/preflight/preflight.json, folds digest 2f04da4a...). Reproduction check: the 1.7B rows
+#    (logreg mean LPO AUROC and both residual intervals) equal ADR-0010 item 7 at 3 decimals.
+uv run python scripts/run_leave_pair_out.py --experiment EXP-003-s1-qwen3-base-vs-post \
+    --version lpo
+# 6. decision (reads decision_inputs.json, unrounded) and the report table
+uv run python scripts/decide_stage1.py --experiment EXP-003-s1-qwen3-base-vs-post \
+    --cross-version primary --lpo-version lpo --unrounded
+uv run python scripts/make_report.py --experiment EXP-003-s1-qwen3-base-vs-post --version primary
+# any committed file above 500 KB (item_scores_primary.csv, or summary.json despite the size
+# budget) moves to artifacts/EXP-003/primary/ and Results says so; decision_inputs.json stays
+```
+The branch is fixed by step 6.
+
+## Results
+_Filled in by the run session._
+
+## Conclusion
+_Filled in by the run session._
+
+## Next
+_Filled in by the run session._ The Stage 1 order continues with EXP-004 (research plan §1.4).
+
+## Artifacts
+- To be written: `artifacts/activations/{qwen3-4b-base,qwen3-4b,qwen3-8b-base,qwen3-8b}/{heldout-sources-v2,devbunova-2x2-clean}/raw.npz` (≈ 17.4 GB); `artifacts/EXP-003/primary/{item_scores.npz,summary-full.json}`; `artifacts/EXP-003/lpo/fold_scores.npz`.
+- Reused: `artifacts/activations/{qwen3-1.7b-base,qwen3-1.7b}/{heldout-sources-v2,devbunova-2x2-clean}/raw.npz` with their `raw.binding.json` (R-D, post hoc).
+- Plan session (committed): `results/preflight/preflight.json` (model-free LPO pre-flight, identical to EXP-013's), `results/preflight/spot-calibration/*.json` (OLMo-3-7B, descriptive), `results/preflight/descriptive-qwen3-1.7b-without-ifeval.json`, `results/preflight/hub-sizes.json`.

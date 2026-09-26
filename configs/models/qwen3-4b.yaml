@@ -10,5 +10,5 @@ dtype: bfloat16
 n_layers: 36              # verified at load time against config.num_hidden_layers
 license: apache-2.0
 gated: false
-revision: null
-notes: ""
+revision: 1cfa9a7208912126459214e8b04321603b3df60c   # Hub commit, pinned in EXP-003 (2026-09-26)
+notes: "Hybrid thinking model; post-trained by strong-to-weak distillation (Qwen3 report §4.5)."

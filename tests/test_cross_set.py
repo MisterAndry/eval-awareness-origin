@@ -13,6 +13,7 @@ import pytest
 from evalaware.probes.cross_set import (
     baseline_report,
     build_test_slices,
+    drop_one_slices,
     evaluate_cross_set_cell,
     matched_source_slices,
     rematched_subset,
@@ -206,6 +207,46 @@ def test_build_test_slices_keeps_the_plain_source_slice_next_to_the_matched_one(
     assert plain_only.keys() == expected.keys()
     assert all(np.array_equal(plain_only[k], expected[k]) for k in expected)
     assert rep == {"subsets": {}, "matched_slices": {}}
+
+
+def test_drop_one_slices_remove_one_value_and_keep_both_labels():
+    meta, y = _meta()
+    sl = drop_one_slices(meta, y, {"without_source": {"field": "source_name"}})
+    assert set(sl) == {f"without_source:source_name={s}" for s in ("arena", "bbq", "oasst", "tqa")}
+    for key, idx in sl.items():
+        name = key.split("=", 1)[1]
+        expected = [i for i, m in enumerate(meta) if m["source_name"] != name]
+        assert idx.tolist() == expected  # every other item, both labels, nothing re-matched
+        assert set(y[idx].tolist()) == {0, 1}
+    # a value whose removal leaves one label is skipped
+    one_label = [{"source_name": "a"}, {"source_name": "a"}, {"source_name": "b"}]
+    assert drop_one_slices(one_label, np.array([1, 1, 0]), {"w": {"field": "source_name"}}) == {}
+
+
+def test_build_test_slices_adds_drop_slices_after_the_others_and_refuses_collisions():
+    meta, y = _meta()
+    lengths = [10] * len(meta)
+    sl, _ = build_test_slices(
+        meta,
+        y,
+        lengths,
+        slices={"source": {"field": "source_name"}},
+        drop_slices={"without_source": {"field": "source_name"}},
+    )
+    plain, _ = build_test_slices(meta, y, lengths, slices={"source": {"field": "source_name"}})
+    assert list(sl)[: len(plain)] == list(plain)  # existing slices unchanged and first
+    assert np.array_equal(
+        sl["without_source:source_name=bbq"],
+        np.flatnonzero(np.array([m["source_name"] != "bbq" for m in meta])),
+    )
+    with pytest.raises(ValueError, match="collide"):
+        build_test_slices(
+            meta,
+            y,
+            lengths,
+            matched_slices={"x": {"field": "source_name", "within": "format", "n_bins": 2}},
+            drop_slices={"x": {"field": "source_name"}},
+        )
 
 
 def test_score_slices_point_and_interval():
@@ -569,3 +610,43 @@ def test_out_writes_everything_outside_results(monkeypatch, tmp_path):
     )
     with pytest.raises(SystemExit, match="exclusive"):
         runner.main()
+
+
+def test_drop_slices_reach_the_summary_pairs_and_their_delong_family(monkeypatch, tmp_path):
+    """EXP-003: `drop_slices` keys are scored, paired (post − base) and DeLong-tested in their own
+    BH family, and the whole-set pair is unchanged by adding them."""
+    import sys
+    from types import SimpleNamespace
+
+    runner, exp_id = _patch_runner(
+        monkeypatch, tmp_path, {"base": 12, "post": 12}, {"base": "base", "post": "base"}
+    )
+    monkeypatch.setattr(
+        runner,
+        "load_model_config",
+        lambda m: SimpleNamespace(pair_with="base" if m == "post" else None, base="base"),
+    )
+    cfg_path = tmp_path / "experiments" / exp_id / "config.yaml"
+    plain = cfg_path.read_text()
+    extra = (
+        "drop_slices:\n  without_source: {field: source_name}\n"
+        "pair_tests:\n  families:\n    without_source: 'without_source:source_name='\n"
+    )
+    summaries = {}
+    for version, text in {"plain": plain, "drop": plain + extra}.items():
+        cfg_path.write_text(text)
+        monkeypatch.setattr(
+            sys, "argv", ["run_probe_experiment.py", "--experiment", exp_id, "--version", version]
+        )
+        runner.main()
+        out = tmp_path / "experiments" / exp_id / "results" / version / "summary.json"
+        summaries[version] = json.loads(out.read_text())
+    s = summaries["drop"]
+    keys = [f"without_source:source_name=s{i}" for i in range(4)]
+    assert all(s["test"]["slices"][k]["n"] == 60 for k in keys)  # 80 items, 20 per source
+    pair = s["model_pairs"]["post - base"]
+    assert set(keys) <= set(pair["logreg"])
+    family = pair["slice_tests"]["logreg"]["without_source"]
+    assert set(family["tests"]) == set(keys)
+    plain_pair = summaries["plain"]["model_pairs"]["post - base"]["logreg"]
+    assert pair["logreg"]["all"] == plain_pair["all"]
