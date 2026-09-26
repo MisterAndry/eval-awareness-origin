@@ -65,10 +65,10 @@ Treat the report as claims to check, not as facts. You do not write experiment c
    | bulk sub-agent rewriting | Haiku 4.5 | fixed for T-heldout by ADR-0006 Known risk 6; the Stage 3 rewriter is an owner decision in R-G, not this table's |
 
    How the table was chosen (2026-09-22; Anthropic's Opus 5.5 migration guide as bundled with Claude Code's `claude-api` skill, second-hand, not measured in this repository):
-   - Opus 5.5 is the default for every session type. It costs less per token than Opus 5 ($4 / $20 against $5 / $25 per MTok). The guide reports that at `medium` it matches or beats Opus 5 at `high` on agentic coding with about half the tokens, and that it states unsupported figures or citations much less often.
+   - Opus 5.5 is the default for every session type. It costs less per token than Opus 5 (USD 4 / 20 against USD 5 / 25 per MTok in / out). The guide reports that at `medium` it matches or beats Opus 5 at `high` on agentic coding with about half the tokens, and that it states unsupported figures or citations much less often.
    - Effort names do not carry over between models. At a given level Opus 5.5 thinks more than Opus 5, so each row sits one level below the old Opus 5 row. Raise effort only after a session log shows a miss that more effort would have caught.
-   - Sonnet 5 ($2 / $10) is a fallback when the plan's usage limits bind. Its cost per finished task against Opus 5.5 `medium` is not measured.
-   - Fable 5.1 ($10 / $50) is kept for the independent Stage-level review, where a second model is worth its price.
+   - Sonnet 5 (USD 2 / 10) is a fallback when the plan's usage limits bind. Its cost per finished task against Opus 5.5 `medium` is not measured.
+   - Fable 5.1 (USD 10 / 50) is kept for the independent Stage-level review, where a second model is worth its price.
    - The log's **Who** line names model and effort, so the table can be checked against outcomes.
 
    `/model` and `/effort` persist as the default for new sessions. With one model for most sessions, usually only `/effort` changes; remind the owner to switch back after a Fable 5.1 review.
