@@ -149,9 +149,10 @@ These conditions and seed counts are provisional; R-E and R-G fix them. The pilo
   - the equivalence or sensitivity margin;
   - the official-SFT calibration on the same metric.
 - **Candidates, none adopted.**
-  - The zero-shot T-heldout AUROC and held-out residual of the probe trained on T-2x2, the earlier primary (ADR-0006).
-  - AUROC on T-needham.
-  - The Bench-Deploy false-positive rate. It needs an explicit threshold and calibration population: a T-2x2 threshold does not transfer (EXP-010).
+  - The zero-shot T-heldout AUROC and held-out residual of the probe trained on T-2x2, the earlier primary (ADR-0006), are companion label-discrimination diagnostics. They do not directly measure a controlled format response; balancing format within labels does not make an arbitrary score's AUROC format-independent (ADR-0014 full-review clarification).
+  - AUROC on T-needham is a candidate secondary transcript-discrimination diagnostic. Using it to measure format requires a separately specified format contrast and generator/scaffold controls.
+  - The Bench-Deploy false-positive rate is a possible component of a within-content or justified matched format contrast, not a format effect by itself. It needs an explicit threshold, calibration population and out-of-fit evaluation items: a T-2x2 threshold does not transfer (EXP-010).
+  - A direct within-label format contrast needs its own score/readout, content controls and independent validation. The final T-heldout v2 manifest does not contain both formats of each original item; the existing balance is not a paired counterfactual design. R-E specifies the required data before choosing an endpoint.
 - **Ruled out.** In-distribution T-2x2 AUROC, or its post − base, cannot be the endpoint: it sits at ceiling in every measured checkpoint (ADR-0014 reviewer addendum).
 - **Also measured:** cosine between probe directions (base vs each condition) and the transfer-AUROC matrix. Capability controls: MMLU 5-shot subset, IFEval, perplexity on held-out WildChat.
 
@@ -172,7 +173,7 @@ The rules below are ADR-0002's, defined on probe AUROC (the zero-shot T-heldout 
 
 **Goal.** The only design that causally separates "where the data came from" from "how the data is formatted".
 
-**What is in force ([ADR-0014](decisions/ADR-0014-stage1-review-and-stage2-measurement.md), accepted 2026-09-26).** The dependent variable is the measurement that R-E and R-G fix (§2.3); "AUROC" in §§3.3–3.4 stands for it. The cell construction in §3.1 predates ADR-0012; R-G replaces it with a symmetric protocol (ADR-0012, finding R2). Under ADR-0014 (a) 1, H-dose is exploratory unless R-E has validated a scorer and R-G has shown that dose varies independently of the four cells.
+**What is in force ([ADR-0014](decisions/ADR-0014-stage1-review-and-stage2-measurement.md), accepted 2026-09-26).** The dependent variable is the measurement that R-E and R-G fix (§2.3). "AUROC" in §§3.3–3.4 remains historical notation pending that design; it does not transfer the scale, statistical model, controls or numeric thresholds to a new endpoint. The cell construction in §3.1 predates ADR-0012; R-G replaces it with a symmetric protocol (ADR-0012, finding R2). Under ADR-0014 (a) 1, H-dose is exploratory unless R-E has validated a scorer and R-G has shown that dose varies independently of the four cells.
 
 ### 3.1 Data (4 cells + controls), `evalaware.data.rewrite`
 | Cell | Source | Format | Construction |

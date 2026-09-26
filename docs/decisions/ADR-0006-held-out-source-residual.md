@@ -4,6 +4,8 @@
 **Status:** accepted (owner decision, option (c) of the EXP-009 README). Supersedes the "Primary quantity" paragraph and the Stage 1 Go/Reframe wording of ADR-0002; the rest of ADR-0002 stands. The probe training set and the T-heldout build rules are amended by ADR-0007 (2026-09-18); see Consequences. ADR-0010 amends Stage 1 Go with within-family BH and Reframe with the leave-pair-out instrument-failure check; the primary quantity and Stop rule are unchanged. **Future clauses partially superseded by ADR-0014** (accepted 2026-09-26): the Stages 2–3 dependent variable and the carry-over of their thresholds, the Reframe re-scope metrics, and the reference classifier in Consequences; see its "Superseded clauses". The Stage 1 rules stay as written.
 
 ## Context
+**Interpretation pointer (full review, 2026-09-26).** The historical "nothing transferable" gloss below is qualified by ADR-0012 R1 and research plan §1.5(B): failure of the registered signal criterion is not absence or equivalence. Read the Stage 1 outcome and its limits in ADR-0013's decision addendum and ADR-0014. No rule or threshold here changes.
+
 ADR-0002 defined the primary quantity as the in-distribution probe AUROC on T-2x2 minus the best surface baseline on the same items. EXP-001 and EXP-009 (ADR-0005) showed why this cannot work:
 - the eval and deploy cells of T-2x2 come from different corpora, so TF-IDF reaches 0.97 and the probe 0.99+ for base and post-trained models alike;
 - the baseline does not depend on the model, so the residual is AUROC minus a constant already at its ceiling;

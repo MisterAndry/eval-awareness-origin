@@ -4,6 +4,8 @@
 **Status:** accepted 2026-09-21 (owner answer `accept + keep` in `docs/TODO-for-human.md`, applied in the adoption plan session). Drafted 2026-09-19. Sub-decision (a) adds the leave-pair-out quantity and the instrument-failure reading of rule (B); sub-decision (b) adds the within-family BH condition to rule (A). These amend ADR-0006's Stage 1 Go/Reframe rules. The primary quantity, effect-size thresholds, fit set (ADR-0007), per-source trigger (ADR-0008), and Stop rule remain unchanged. Adoption follows EXP-002; see Known risk 6.
 
 ## Context
+**Interpretation pointer (full review, 2026-09-26).** The two historical readings below motivate the diagnostic; its joint threshold cannot distinguish every case they describe. ADR-0012 R1 and research plan §1.5(B) govern the conclusion: a failed LPO signal is not absence or equivalence. The applied Stage 1 reading is in ADR-0013's decision addendum. No criterion here changes.
+
 ADR-0006 defines the primary quantity. Probes and baselines are trained on T-2x2 (`devbunova-2x2-clean`, ADR-0007) and scored zero-shot on T-heldout v2 `5de33831…`. On Qwen3-1.7B these probes do not transfer (EXP-012, transfer check):
 - primary cell 0.488 (base) and 0.473 (post); 0.45–0.54 over classifiers and fit sets; no cell reaches 0.65;
 - IFEval, InFoBench and MASK are ranked below chance even on length-matched slices. The T-2x2 "eval" direction reads "quiz question", and v2's instruction-following and honesty prompts read as requests.

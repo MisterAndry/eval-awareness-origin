@@ -29,6 +29,7 @@ Treat the report as claims to check, not as facts. You do not write experiment c
   - **Build:** every deviation is label-blind and written down; outputs have digests.
 - **Science:**
   - Does the conclusion follow from the numbers, with n, seeds, CI and the set version?
+  - Does every failed positive-signal criterion name the failed condition and its uncertainty, rather than claim absence or equivalence? Check reviewer logs and summaries too: not beating a baseline by a margin is not "no signal beyond the baseline" (AGENTS.md §6).
   - Could a confound explain the result: length, genre, source, rewrite direction, SFT exposure (Dolci), or a choice of layer or threshold made on the test set?
   - Is every post-hoc rule change declared?
   - Does each option offered to the owner actually achieve its aim? Check this descriptively where stored scores allow it.

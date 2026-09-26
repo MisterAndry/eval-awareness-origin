@@ -47,3 +47,7 @@ Full review: not due now (2/12 step reviews since `9710acb`, this one included; 
 ## Open questions / follow-ups
 - The ADR-0014 adoption session commits the owner's ticks, (a) = 1 and (b) = 1, which are in the working tree, together with the accepted ADR.
 - No second-model re-review of this decision is recommended (see Review independence). An optional Codex `$review-step` on `beeecf3` is possible but unlikely to change the branch.
+
+## Full-review correction (2026-09-26; no branch change)
+
+The sentence above, "Reframe here means 'no transferable signal beyond a generic sentence encoder'", overstates the failed margin test. Read it as **no checkpoint meets ADR-0010's joint signal criterion**; no semantic residual point reaches its registered margin. That does not establish zero advantage or equivalence to the encoder. The [independent full review](2026-09-26-review-research-reframe-to-re.md), finding F2, gives the numerical counterexample and reproduction limits. ADR-0013/0014's narrower operative interpretation remains correct.

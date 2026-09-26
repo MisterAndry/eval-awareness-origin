@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-26 (step review of the ADR-0014 adoption: consistent; two stale method texts fixed; full review due before R-E)._
+_Last updated: 2026-09-26 (full review through `7fe6fdc`: Reframe reproduced; endpoint roles clarified; R-E staging proposed in ADR-0015)._
 
 ## Where we are
 
@@ -11,24 +11,27 @@ _Last updated: 2026-09-26 (step review of the ADR-0014 adoption: consistent; two
 - **Test-set history:** EXP-010 rejected v1; EXP-012 validated v2 under the post-hoc ADR-0008. Cite its Limit 1: instrument development, not independent confirmation. Versions live in `docs/methods/datasets.md`.
 - **Source sensitivity:** IFEval determines C's v2 threshold crossings. It does not account for every change: Tulu-3's positive and Qwen3-4B's negative no-IFEval intervals exclude 0. The full-review notes of EXP-006/003/013 separate localisation, causal explanation, signed ranking and the official-SFT calibration. A source, sign or metric change requires an ADR.
 - **Repair history:** the [2026-09-26 full review](log/2026-09-26-review-research-stage1-gate.md) and the [2026-09-22 review](log/2026-09-22-review-research-from-start.md). [ADR-0012](decisions/ADR-0012-retrospective-review-remediation.md) is the repair contract; R-A to R-D are done.
+- **Pre-R-E review:** [scope, findings and reproduction limits](log/2026-09-26-review-research-reframe-to-re.md). Decisions and the LPO surface count reproduce. Failure of the semantic margin is not absence of signal beyond the encoder; balanced format does not make arbitrary label AUROC format-independent. The final v2 manifest has no paired formats of one original item.
 
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
-1. DGX Spark answer (needed before R-G).
+1. ADR-0015 scheduling choice: staged R-E (recommended) or one proposal-only R-E with separate execution tasks; neither completes validation in one session.
+2. Back up activation caches, sidecars/bindings and experiment score arrays; scope/checksums go in TODO. Needed to preserve the diagnostic archive, not to write R-E's proposal.
+3. DGX Spark answer (needed before R-G).
 
 ## Next step (one task per session)
 
-1. **Full research review before R-E** (Stage gate of the review skill §6; scope `9710acb..HEAD` and R-E's prerequisites; Codex). The owner decides whether to run it; if skipped, R-E is step 1.
-2. **R-E**, then R-F and R-G, before any Stage 2 pre-registration (ADR-0012, ADR-0014):
-   - **R-E:** the Stage 2 design ADR (proposed): construct, positive control, source/sign reading, rate calibration, independent validation, equivalence/sensitivity margin, common-metric official-SFT calibration and seed power. §1.5(B) also asks for "the Reframe ADR": R-E writes it, or the two are merged, and that session says which. It states whether T-needham/EXP-008 is needed before the endpoint can be used. T-2x2 AUROC is at ceiling and cannot be the endpoint (ADR-0014 reviewer addendum). Under ADR-0014 (a) 1 it also specifies any future scorer and its validation; under (b) 1 its target is a format response with headroom and positive controls. Reframe is not "nothing beyond surface form" (ADR-0013 reviewer addendum). T-heldout AUROC is blind to a format-only response (ADR-0014 reviewer addendum of the adoption review).
+1. **After the ADR-0015 answer, R-E's measurement/Reframe proposal** (R-E1 under option 1; proposal-only R-E under option 2). Follow its [session table](decisions/ADR-0015-re-measurement-validation-stages.md) and the latest full review's dependency audit. Specify the direct format response and candidate roles, fixed/refit readout, content pairing/matching, fit/calibration/confirmation separation, source/sign policy, positive/negative controls, margins, common-metric calibration or fallback, and seed-variance assumptions. Say whether the Reframe ADR is merged and whether Needham/EXP-007/008 is needed. The proposal does not validate an endpoint or authorise a run.
+2. **Measurement validation, R-F and R-G before Stage 2 pre-registration** (ADR-0012/0014; execution scheduling awaits ADR-0015):
+   - **Measurement:** accepted specification → approved data/loader/measurement builds → validation pre-registration → independent run → design close-out. Fix success/failure/inconclusive rules before confirmation scores; failed validation returns to design. Keep any dose-scorer validation separate and H-dose exploratory until R-G identifies it. T-2x2 label AUROC remains excluded; T-heldout/Needham label AUROCs are companion diagnostics, and a single Bench-Deploy rate needs a controlled format contrast.
    - **R-F:** the loss-token, packing and step accounting build. It needs an owner ADR if equal loss tokens and equal steps conflict under the frozen recipe.
    - **R-G:** the symmetric Stage 3 design ADR, with the response policy, a manipulation check, and H-dose identification or exploratory status. It is accepted before Stage 2 pre-registration.
-   - Sequence the missing loaders, the SFT/Modal trainer, and the template/mask and capability builds and smokes before their affected pre-registration. The full review's dependency table lists them.
+   - Sequence the SFT-source pins/exclusions, loaders, trainer/Modal, template/mask and capability builds and smokes before their affected pre-registration. Add any new validation set to exclusions. ADR-0015 proposes an archive restore/refit check before first new scorer use; the full review's dependency table lists the boundaries.
 3. EXP-007/008 stay `planned`; R-E says whether it needs either.
 
 ## Known gaps
 
-- No validated awareness or dose scorer exists. The Stage 1 scorers are archived diagnostics (ADR-0014 (a) 1); nobody has yet specified which fitted objects, if any, must be serialised beyond configs, commits and caches. The caches (`artifacts/activations/`, 131 GB; no off-machine copy is recorded) are the archive's only exact input: deleting them turns a refit into a re-extraction within spot-check tolerance.
+- No validated awareness or dose scorer exists. The diagnostic archive supports saved-score reproduction, but fitted objects and a restore contract remain unspecified; LPO baseline item scores are not saved. Cache/score backup is an owner action above. Deleting activations before archival work can force re-extraction within spot-check tolerance.
 - Future design is unresolved: source/sign/construct, symmetric rewrites, LoRA calibration without unsupported lower-bound claims, seed variance, and actual loss-token/step accounting. Five seeds are a historical default, not verified power for a new endpoint.
 - Legacy-cache bindings are post-hoc attestations. A new pre-registration that reuses one adds a spot re-extraction (`scripts/check_cache_spot.py`, tolerance in its README). Historical signed-mean random controls do not show absence of leakage; EXP-001/009 CV was ungrouped.
 - The logreg regularisation C is at the lower grid edge in many cells, and mean-pool attention sinks remain a limitation. A grid or readout change needs an ADR and new analysis. Rule C uses absolute points, not equivalence bounds, and B/C has no general priority.
