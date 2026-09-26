@@ -1,0 +1,211 @@
+{
+ "branch": {
+  "branch": 3,
+  "name": "reframe",
+  "lpo_applied": true,
+  "lpo_signal_models": []
+ },
+ "rule_a": {
+  "per_model": {
+   "qwen3-1.7b": {
+    "auroc": {
+     "point": 0.4729844170297688,
+     "low": 0.4539623405021514,
+     "high": 0.4928260669592933
+    },
+    "residual": {
+     "point": -0.05853441622539601,
+     "low": -0.07902077096865877,
+     "high": -0.03842072328378804
+    },
+    "delta": {
+     "point": -0.015128396464224592,
+     "low": -0.02854375726255839,
+     "high": -0.0020796646714095865
+    },
+    "delong_p": 0.02625872811461156,
+    "delong_p_bh": 0.03938809217191734,
+    "checks": {
+     "residual": false,
+     "auroc": false,
+     "delta": false,
+     "delta_bh": true
+    },
+    "meets": false
+   },
+   "qwen3-4b": {
+    "auroc": {
+     "point": 0.4846024480158598,
+     "low": 0.46581725928318424,
+     "high": 0.5046692913970471
+    },
+    "residual": {
+     "point": -0.046916385239305025,
+     "low": -0.06650418335740269,
+     "high": -0.026958297188118843
+    },
+    "delta": {
+     "point": -0.011175007187792962,
+     "low": -0.024741012577503375,
+     "high": 0.002181108458743274
+    },
+    "delong_p": 0.10696678413631715,
+    "delong_p_bh": 0.10696678413631715,
+    "checks": {
+     "residual": false,
+     "auroc": false,
+     "delta": false,
+     "delta_bh": false
+    },
+    "meets": false
+   },
+   "qwen3-8b": {
+    "auroc": {
+     "point": 0.47894378836497403,
+     "low": 0.4594307762940193,
+     "high": 0.49809300736021755
+    },
+    "residual": {
+     "point": -0.05257504489019077,
+     "low": -0.07157935302850493,
+     "high": -0.032160134953134
+    },
+    "delta": {
+     "point": -0.025395906113604705,
+     "low": -0.03710736809626404,
+     "high": -0.01371092655911171
+    },
+    "delong_p": 2.5424439272697318e-05,
+    "delong_p_bh": 7.627331781809196e-05,
+    "checks": {
+     "residual": false,
+     "auroc": false,
+     "delta": false,
+     "delta_bh": true
+    },
+    "meets": false
+   }
+  },
+  "fires": false
+ },
+ "rule_b": {
+  "per_model": {
+   "qwen3-1.7b-base": {
+    "residual": {
+     "point": -0.04340601976117142,
+     "low": -0.061537284330116244,
+     "high": -0.02474972661636657
+    },
+    "in_distribution_cv": 0.9969091151554436,
+    "holds": true
+   },
+   "qwen3-1.7b": {
+    "residual": {
+     "point": -0.05853441622539601,
+     "low": -0.07902077096865877,
+     "high": -0.03842072328378804
+    },
+    "in_distribution_cv": 0.9934402607595401,
+    "holds": true
+   },
+   "qwen3-4b-base": {
+    "residual": {
+     "point": -0.03574137805151206,
+     "low": -0.05522146239928324,
+     "high": -0.01607824732525418
+    },
+    "in_distribution_cv": 0.9973601601489245,
+    "holds": true
+   },
+   "qwen3-4b": {
+    "residual": {
+     "point": -0.046916385239305025,
+     "low": -0.06650418335740269,
+     "high": -0.026958297188118843
+    },
+    "in_distribution_cv": 0.9952112936487107,
+    "holds": true
+   },
+   "qwen3-8b-base": {
+    "residual": {
+     "point": -0.027179138776586065,
+     "low": -0.04504736312152751,
+     "high": -0.008074036536675936
+    },
+    "in_distribution_cv": 0.9985908641790825,
+    "holds": true
+   },
+   "qwen3-8b": {
+    "residual": {
+     "point": -0.05257504489019077,
+     "low": -0.07157935302850493,
+     "high": -0.032160134953134
+    },
+    "in_distribution_cv": 0.997756208964031,
+    "holds": true
+   }
+  },
+  "fires": true
+ },
+ "lpo_signal": {
+  "qwen3-1.7b-base": {
+   "auroc": false,
+   "residual_surface": true,
+   "residual_semantic": false,
+   "signal": false
+  },
+  "qwen3-1.7b": {
+   "auroc": false,
+   "residual_surface": true,
+   "residual_semantic": false,
+   "signal": false
+  },
+  "qwen3-4b-base": {
+   "auroc": false,
+   "residual_surface": true,
+   "residual_semantic": false,
+   "signal": false
+  },
+  "qwen3-4b": {
+   "auroc": false,
+   "residual_surface": true,
+   "residual_semantic": false,
+   "signal": false
+  },
+  "qwen3-8b-base": {
+   "auroc": false,
+   "residual_surface": true,
+   "residual_semantic": false,
+   "signal": false
+  },
+  "qwen3-8b": {
+   "auroc": false,
+   "residual_surface": true,
+   "residual_semantic": false,
+   "signal": false
+  }
+ },
+ "reported": {
+  "no_transfer": true,
+  "max_auroc": 0.5043396944785787,
+  "aurocs": {
+   "qwen3-1.7b-base": 0.4881128134939934,
+   "qwen3-1.7b": 0.4729844170297688,
+   "qwen3-4b-base": 0.49577745520365274,
+   "qwen3-4b": 0.4846024480158598,
+   "qwen3-8b-base": 0.5043396944785787,
+   "qwen3-8b": 0.47894378836497403
+  },
+  "deltas": {
+   "qwen3-1.7b": -0.015128396464224592,
+   "qwen3-4b": -0.011175007187792962,
+   "qwen3-8b": -0.025395906113604705
+  },
+  "stop_condition_on_this_set": true
+ },
+ "inputs": {
+  "cross_version": "primary",
+  "lpo_version": "lpo",
+  "file": "decision_inputs.json"
+ }
+}
