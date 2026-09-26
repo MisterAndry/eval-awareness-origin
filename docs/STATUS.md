@@ -13,8 +13,7 @@ _Last updated: 2026-09-26 (EXP-003 run reviewed; owner skips EXP-004/005; next A
 
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
-1. DGX Spark answer.
-2. Qwen3-4B/8B weights: the owner answered "delete" (TODO); the four repos are still in the HF cache.
+1. DGX Spark answer (not needed in Stage 1; needed before R-G, the Stage 3 design ADR).
 
 ## Next step (one task per session)
 
