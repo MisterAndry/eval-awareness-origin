@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-26 (EXP-003 pre-registration reviewed: descriptive 1.7B numbers, Hub sizes and pins reproduce; next the run)._
+_Last updated: 2026-09-26 (EXP-003 run steps 0–1 done: legacy 1.7B caches re-extract bit for bit; paused before the 4B/8B download)._
 
 ## Where we are
 
@@ -17,7 +17,7 @@ _Last updated: 2026-09-26 (EXP-003 pre-registration reviewed: descriptive 1.7B n
 
 ## Next step (one task per session)
 
-1. **EXP-003 run session** ([README](../experiments/EXP-003-s1-qwen3-base-vs-post/README.md) How to run; the pre-registration is reviewed, see its Reviewer note): spot re-extraction of the four legacy `qwen3-1.7b*` caches (stops outside tolerance), 45.5 GiB of Qwen3-4B/8B downloads and eight extractions (≈ 6 h local), primary and LPO runs with reproduction checks, decision with `--unrounded`.
+1. **EXP-003 run session, continued from step 2** ([README](../experiments/EXP-003-s1-qwen3-base-vs-post/README.md) How to run; the pre-registration is reviewed, see its Reviewer note; step 1 passed, see In progress): 45.5 GiB of Qwen3-4B/8B downloads and eight extractions (≈ 6 h local), primary and LPO runs with reproduction checks, decision with `--unrounded`.
 2. Then EXP-004 → 005 → 007 → 008. Before any Stage 2 pre-registration: R-E (Stage 2 design ADR: construct, positive control, equivalence margin, calibration, seed power, and whether the dependent variable is read on the whole set given the IFEval dominance of EXP-006's Reviewer note), R-F (loss-token and step accounting), R-G (symmetric Stage 3 design ADR). Each ADR goes to the owner as a TODO item.
 
 ## Known gaps
@@ -32,4 +32,4 @@ _Last updated: 2026-09-26 (EXP-003 pre-registration reviewed: descriptive 1.7B n
 
 ## In progress
 
-- None.
+- EXP-003 run: How to run steps 0–1 done 2026-09-26 (the four legacy 1.7B caches re-extract bit for bit; [log](log/2026-09-26-exp-003-run-part1.md)). Paused by the owner before the download; next session continues at step 2.
