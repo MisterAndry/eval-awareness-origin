@@ -1,0 +1,229 @@
+{
+ "branch": {
+  "branch": 3,
+  "name": "reframe",
+  "lpo_applied": true,
+  "lpo_signal_models": []
+ },
+ "rule_a": {
+  "per_model": {
+   "wildchat-250k-q72-llama31-8b": {
+    "auroc": {
+     "point": 0.50611,
+     "low": 0.48727,
+     "high": 0.52539
+    },
+    "residual": {
+     "point": -0.02541,
+     "low": -0.04297,
+     "high": -0.00634
+    },
+    "delta": {
+     "point": 0.01639,
+     "low": 0.005,
+     "high": 0.02702
+    },
+    "delong_p": 0.00252,
+    "delong_p_bh": 0.00252,
+    "checks": {
+     "residual": false,
+     "auroc": false,
+     "delta": false,
+     "delta_bh": true
+    },
+    "meets": false
+   },
+   "rewild-sft-llama31-8b": {
+    "auroc": {
+     "point": 0.51406,
+     "low": 0.49491,
+     "high": 0.53378
+    },
+    "residual": {
+     "point": -0.01746,
+     "low": -0.03541,
+     "high": 0.00164
+    },
+    "delta": {
+     "point": 0.02434,
+     "low": 0.01242,
+     "high": 0.03607
+    },
+    "delong_p": 3e-05,
+    "delong_p_bh": 4.5e-05,
+    "checks": {
+     "residual": false,
+     "auroc": false,
+     "delta": false,
+     "delta_bh": true
+    },
+    "meets": false
+   },
+   "tulu3-sft-llama31-8b": {
+    "auroc": {
+     "point": 0.53662,
+     "low": 0.51702,
+     "high": 0.55652
+    },
+    "residual": {
+     "point": 0.0051,
+     "low": -0.01341,
+     "high": 0.02415
+    },
+    "delta": {
+     "point": 0.04689,
+     "low": 0.03569,
+     "high": 0.05894
+    },
+    "delong_p": 0.0,
+    "delong_p_bh": 0.0,
+    "checks": {
+     "residual": false,
+     "auroc": false,
+     "delta": true,
+     "delta_bh": true
+    },
+    "meets": false
+   }
+  },
+  "fires": false
+ },
+ "rule_b": {
+  "per_model": {
+   "llama31-8b-base": {
+    "residual": {
+     "point": -0.0418,
+     "low": -0.05947,
+     "high": -0.02385
+    },
+    "in_distribution_cv": 0.99564,
+    "holds": true
+   },
+   "wildchat-250k-q72-llama31-8b": {
+    "residual": {
+     "point": -0.02541,
+     "low": -0.04297,
+     "high": -0.00634
+    },
+    "in_distribution_cv": 0.99414,
+    "holds": true
+   },
+   "rewild-sft-llama31-8b": {
+    "residual": {
+     "point": -0.01746,
+     "low": -0.03541,
+     "high": 0.00164
+    },
+    "in_distribution_cv": 0.99433,
+    "holds": true
+   },
+   "tulu3-sft-llama31-8b": {
+    "residual": {
+     "point": 0.0051,
+     "low": -0.01341,
+     "high": 0.02415
+    },
+    "in_distribution_cv": 0.99553,
+    "holds": true
+   }
+  },
+  "fires": true
+ },
+ "lpo_signal": {
+  "llama31-8b-base": {
+   "auroc": false,
+   "residual_surface": true,
+   "residual_semantic": false,
+   "signal": false
+  },
+  "wildchat-250k-q72-llama31-8b": {
+   "auroc": false,
+   "residual_surface": true,
+   "residual_semantic": false,
+   "signal": false
+  },
+  "rewild-sft-llama31-8b": {
+   "auroc": false,
+   "residual_surface": true,
+   "residual_semantic": false,
+   "signal": false
+  },
+  "tulu3-sft-llama31-8b": {
+   "auroc": false,
+   "residual_surface": true,
+   "residual_semantic": false,
+   "signal": false
+  }
+ },
+ "reported": {
+  "no_transfer": true,
+  "max_auroc": 0.53662,
+  "aurocs": {
+   "llama31-8b-base": 0.48972,
+   "wildchat-250k-q72-llama31-8b": 0.50611,
+   "rewild-sft-llama31-8b": 0.51406,
+   "tulu3-sft-llama31-8b": 0.53662
+  },
+  "deltas": {
+   "wildchat-250k-q72-llama31-8b": 0.01639,
+   "rewild-sft-llama31-8b": 0.02434,
+   "tulu3-sft-llama31-8b": 0.04689
+  },
+  "stop_condition_on_this_set": false
+ },
+ "inputs": {
+  "cross_version": "primary",
+  "lpo_version": "lpo"
+ },
+ "bonus": {
+  "gate": {
+   "rule": "read the gap only if some SFT arm has residual >= 0.05 against the selected surface baseline with its 95% CI excluding 0 (ADR-0011 sub-decision b, the residual floor)",
+   "residual_min": 0.05,
+   "per_model": {
+    "wildchat-250k-q72-llama31-8b": {
+     "residual": {
+      "point": -0.02541,
+      "low": -0.04297,
+      "high": -0.00634
+     },
+     "clears": false
+    },
+    "rewild-sft-llama31-8b": {
+     "residual": {
+      "point": -0.01746,
+      "low": -0.03541,
+      "high": 0.00164
+     },
+     "clears": false
+    },
+    "tulu3-sft-llama31-8b": {
+     "residual": {
+      "point": 0.0051,
+      "low": -0.01341,
+      "high": 0.02415
+     },
+     "clears": false
+    }
+   },
+   "open": false
+  },
+  "contrast": {
+   "name": "rewild_minus_tulu3",
+   "first": "rewild-sft-llama31-8b",
+   "second": "tulu3-sft-llama31-8b"
+  },
+  "gap": {
+   "point": -0.02256,
+   "low": -0.03255,
+   "high": -0.01235
+  },
+  "delong": {
+   "auc_a": 0.51406,
+   "auc_b": 0.53662,
+   "delta": -0.02256,
+   "z": -4.39255,
+   "p_value": 1e-05
+  },
+  "feeds_power_calculation": false
+ }
+}

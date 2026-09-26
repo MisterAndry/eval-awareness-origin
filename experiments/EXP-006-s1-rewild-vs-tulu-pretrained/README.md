@@ -1,6 +1,6 @@
 # EXP-006-s1-rewild-vs-tulu-pretrained: does the source of the SFT data move the held-out-source eval signal on a fixed base?
 
-**Status:** planned. Pre-registered 2026-09-22, before any score of a Llama-3.1-8B checkpoint existed. Model set and rule from [ADR-0011](../../docs/decisions/ADR-0011-exp-006-model-set.md) (owner answers of 2026-09-21: option 2, residual floor).
+**Status:** done, branch 3 (run 2026-09-26, code `9faedefe3b411d9e3a0d5fcd7ebaa393ff4ce471`). Pre-registered 2026-09-22, before any score of a Llama-3.1-8B checkpoint existed. Model set and rule from [ADR-0011](../../docs/decisions/ADR-0011-exp-006-model-set.md) (owner answers of 2026-09-21: option 2, residual floor).
 **Stage / plan step:** Stage 1, step 1.4 of `docs/research-plan.md` (the EXP-006 row; rules A–C of §1.5 as amended by ADR-0006 and ADR-0010, plus the §1.5 Bonus as fixed by ADR-0011)
 **Owner / session:** Claude (Claude Code), 2026-09-22, plan session (STATUS Next step 1)
 **Git commit of the code used:** `9faedefe3b411d9e3a0d5fcd7ebaa393ff4ce471`
@@ -187,13 +187,93 @@ uv run python scripts/make_report.py --experiment EXP-006-s1-rewild-vs-tulu-pret
 The branch and the Bonus gate are fixed by step 8.
 
 ## Results
-_To be filled by the run session: the decision table first (quantity, value [95% CI], n, rule, outcome), then the ladder, the exposure counts and the reported quantities. Every number carries n, seeds, CI and the test-set version._
+Run: extraction 2026-09-23 to 09-26 (steps 1–5), steps 6–8 on 2026-09-26, code `9faedef`, as registered. Test set T-heldout v2 `5de33831…`, n = 3 114 (1 557 per label). Fit set `devbunova-2x2-clean`, 5 733 rows. One deterministic extraction per checkpoint (bf16 on MPS). Seed 0 for CV, C selection, controls and the bootstrap, with 1 000 draws; item intervals are stratified by label, contrasts are paired. Primary cell: logreg, L16, last token. Every number is rounded as in `results/primary/summary.json` and `results/decision/decision.json`, which the decision read (not `--unrounded`).
+
+**Reproduction checks (passed).** Step 6: `baselines.selection`, every `baselines.surface.per_baseline.<name>.all`, `baselines.semantic.zero_shot.all` and `test.matched_slices` equal EXP-013's `results/primary/summary.json`. TF-IDF is selected at CV 0.96759 and scores 0.53152 [0.51264, 0.55070]; the semantic baseline is 0.57708. Step 7: the recomputed model-free pre-flight equals `results/preflight/preflight.json` (the script stops otherwise), folds digest `2f04da4a…`.
+
+### Decision table (primary cell, `results/decision/decision.json`)
+
+| Quantity | base | wild (0%) | mixed (32.7%) | curated (≈ 88.6%) | Rule | Outcome |
+|---|---|---|---|---|---|---|
+| zero-shot AUROC | 0.490 [0.472, 0.510] | 0.506 [0.487, 0.525] | 0.514 [0.495, 0.534] | 0.537 [0.517, 0.557] | A: ≥ 0.65 | fails for all arms |
+| residual vs TF-IDF | −0.042 [−0.059, −0.024] | −0.025 [−0.043, −0.006] | −0.017 [−0.035, +0.002] | +0.005 [−0.013, +0.024] | A: ≥ 0.05, low > 0; B: < 0.02 | A fails; B holds for all four |
+| in-distribution grouped CV | 0.99564 | 0.99414 | 0.99433 | 0.99553 | B: ≥ 0.9 | holds |
+| post − base (paired) | — | +0.016 [+0.005, +0.027] | +0.024 [+0.012, +0.036] | +0.047 [+0.036, +0.059] | A: ≥ 0.03, low > 0 | only curated meets it |
+| DeLong p, BH over 3 | — | 0.00252 | 4.5e-05 | < 1e-05 | A: < 0.05 | all survive |
+| LPO mean AUROC | 0.636 [0.615, 0.656] | 0.638 [0.619, 0.657] | 0.638 [0.619, 0.657] | 0.629 [0.610, 0.648] | ADR-0010: ≥ 0.65 | fails for all |
+| LPO residual vs surface | +0.073 [0.052, 0.096] | +0.075 [0.053, 0.097] | +0.076 [0.054, 0.097] | +0.066 [0.045, 0.090] | ≥ 0.05, low > 0 | met by all |
+| LPO residual vs semantic | +0.019 [−0.004, 0.039] | +0.021 [−0.001, 0.042] | +0.021 [−0.000, 0.042] | +0.011 [−0.011, 0.034] | ≥ 0.05, low > 0 | fails for all |
+| LPO signal | no | no | no | no | all three conditions | none |
+| **Bonus gate** (some arm residual ≥ 0.05, low > 0) | — | no | no | no | ADR-0011 (b) | **shut** |
+
+- **Rule A does not fire.** No arm reaches AUROC 0.65 or residual 0.05. The curated arm meets both post − base conditions, but not the other two.
+- **Rule B's condition holds for all four checkpoints.** Every residual is below 0.02 and every CV is ≥ 0.994.
+- **No checkpoint has the LPO signal.** Every LPO mean is below 0.65 and no residual against the semantic baseline reaches 0.05. **Branch 3 (Reframe, Llama-3.1-8B) fires.**
+- **The Bonus gate is shut.** The Re-Wild − Tulu-3 gap is **−0.023 [−0.033, −0.012]** (DeLong z = −4.39, p = 1e-05). It is reported as exploratory and does not feed the power calculation; the Stage 3 seed count stays at the default of 5. Reviewer note 4's case (the gate opening on the wild arm alone) did not arise.
+- **Stop condition on this set:** not met; the curated arm's |post − base| is 0.047 ≥ 0.03.
+
+### Curated-share ladder (reported, not decision-bearing)
+- **AUROCs.** The arms order as the Hypothesis guessed: wild 0.506 < mixed 0.514 < curated 0.537. Every value lies inside the 0.45–0.55 non-transfer band and below the semantic baseline (0.577).
+- **Paired contrasts** (logreg, all items):
+  - `wild_minus_tulu3` −0.030 [−0.041, −0.020];
+  - `rewild_minus_wild` +0.008 [+0.002, +0.014];
+  - `rewild_minus_tulu3` −0.023 [−0.033, −0.012].
+- **The ordering does not isolate curated share.** The curated arm differs from the other two in four ways at once:
+  - data source;
+  - token budget (Limit 1);
+  - responder (Limit 2);
+  - recipe: 2 epochs at lr 5e-6 against 1 epoch at 2e-5 (step 0 below).
+
+  Its curated share is ≈ 88.6%, not 100% (Reviewer note 3).
+- **Mass-mean probes do not reproduce the ordering:** base 0.530, wild 0.539, mixed 0.540, curated 0.524 (exploratory).
+
+### Step 0: Axolotl recipes (Limit 5)
+The four model cards were read on 2026-09-23. All start from `meta-llama/Meta-Llama-3.1-8B` with `chat_template: llama3`, `train_on_inputs: false`, sample packing, AdamW, cosine schedule, 100 warm-up steps, weight decay 0 and micro-batch 2.
+- **wild and mixed share one recipe:** 1 epoch, lr 2e-5, `sequence_len` 8 192, gradient accumulation 8. They differ only in data. Both take the WildChat-Q72 pool as `split: train[:25%]` (its first quarter); the mixed arm adds MMLU `auxiliary_train` (type `jeopardy`) and persona-algebra 20k.
+- **The curated arm deviates:** **2 epochs, lr 5e-6**, `sequence_len` 4 096, gradient accumulation 16, no padding to sequence length. This is a recipe difference Limit 5 requires to be written down. It adds to the token-budget confound, since the curated arm saw its 939 343 conversations twice.
+- All four `config.json` files give 32 layers and hidden size 4 096 (Reviewer note 6).
+
+### SFT exposure (step 1; reported)
+`results/sft-exposure/report.json`: v2 items whose original or final text matches a user turn exactly or as a near duplicate.
+
+| Corpus (turns read) | exact | exact or near |
+|---|---|---|
+| Tulu-3 mixture (1 110 898) | 168 | 218 |
+| MMLU aux (99 842) | 0 | 0 |
+| persona algebra (20 000) | 0 | 1 |
+| WildChat-Q72 pool (2 476 123) | 478 | 487 |
+
+- **Hits concentrate on WildChat.** Of the v2 WildChat deploy items, 473 of 473 hit some corpus: 472 hit the WildChat-Q72 pool and 202 hit Tulu-3, through its `tulu_v3.9_wildchat_100k` part (Reviewer note 3). The union `sft_hit` covers 498 items: 488 deploy, 10 eval.
+- **`sft_hit=False` therefore means "without v2's WildChat source".** On it (n = 2 616, 1 547 eval):
+  - AUROCs: base 0.483 [0.462, 0.507], wild 0.504 [0.482, 0.526], mixed 0.514 [0.491, 0.536], curated 0.529 [0.507, 0.552];
+  - post − base: +0.021 [+0.010, +0.032], +0.031 [+0.019, +0.043] and +0.046 [+0.034, +0.059];
+  - Re-Wild − Tulu-3: −0.016 [−0.026, −0.005].
+
+  Exposure does not create the pattern.
+- **Hit-side AUROCs are not interpretable.** On `sft_hit=True` (0.69–0.77) the slice has only 10 eval items, so those AUROCs are near-degenerate.
+- The WildChat-Q72 flag stays an upper bound (Limit 4). Because the arms saw `train[:25%]`, a narrower flag is possible later; it would need new code.
+
+### Other reported quantities
+- **Controls, primary cell.**
+  - Oriented random-direction null: mean 0.495–0.506, p95 0.542–0.559; every logreg probe lies below its p95.
+  - Shuffled labels: zero-shot 0.457–0.512, CV 0.487–0.507.
+- **Convergence.** No logreg cell reached `max_iter`. C = 0.01 (the lower grid edge) was selected in 62–64 of 66 cells per checkpoint (Limit 11).
+- **Best cells (exploratory).** The best cell per checkpoint scores 0.555–0.565 (base L1, wild L5, mixed L1, curated L27, all last token). None reaches 0.58.
+- **LPO post − base:** wild +0.002 [−0.011, +0.015], mixed +0.002 [−0.011, +0.015], curated −0.007 [−0.020, +0.004].
+- **Procedure.** A VPN drop on 2026-09-23 stalled one download. After it, weights were pre-fetched shard by shard with `hf download` under a stall watchdog, and then the registered extraction commands ran unchanged, reading the cached weights. No code, parameter or input changed; see the [run log](../../docs/log/2026-09-23-exp-006-run.md).
+- Per-source slices, the length-matched family, per-source DeLong tests, per-source eval rates and direction cosines are in `results/primary/summary.json`. The full item scores are in `artifacts/EXP-006/primary/`: the CSV is 514 KB and was moved there, not committed.
 
 ## Conclusion
-_To be filled by the run session: one paragraph that answers the Question and names the branch that fired and whether the Bonus gate opened._
+No SFT arm of the Llama-3.1-8B family transfers. On T-heldout v2 the three arms score 0.506, 0.514 and 0.537 (n = 3 114), below the semantic baseline, with residuals −0.025 to +0.005 against TF-IDF, while in-distribution CV is ≥ 0.994. No checkpoint shows the leave-pair-out signal (LPO means 0.629–0.638, residuals against the semantic baseline ≤ 0.021). **Branch 3 (Reframe, Llama-3.1-8B) fires**, as for OLMo-3-7B (EXP-013), and the **Bonus gate is shut**, so the Re-Wild − Tulu-3 gap (−0.023 [−0.033, −0.012]) is exploratory and the Stage 3 seed count stays at 5.
+- **Reported, not decision-bearing.** The arms order by curated share and every post − base is positive and BH-significant (+0.016, +0.024, +0.047). The ordering survives removing the SFT-exposed (WildChat) items.
+- **This is not dose evidence for H-format.** The ordering sits inside the non-transfer band and below genre. The curated arm also differs in token budget, responder and recipe (2 epochs, lr 5e-6).
+- **Reframe is the registered operational branch.** As the EXP-013 reviewer note says, it does not establish absent awareness or identify format as the cause.
 
 ## Next
-_To be filled by the run session. Under the expected branch 3 the next step is EXP-003 (Qwen3 1.7B/4B/8B) on the `qwen3-1.7b*` caches, and the Stage 3 seed count stays at the `docs/methods/stats.md` default of 5._
+- This is the Llama-3.1-8B family's contribution to the Stage 1 decision, which is taken after EXP-005 (research plan §1.5).
+- STATUS Next step 2 is EXP-003 (Qwen3 1.7B/4B/8B), which needs its own plan session. This run session does not start it.
+- The Stage 3 seed count stays at the `docs/methods/stats.md` default of 5.
+- The ladder and the recipe deviation of the curated arm go to R-E (Stage 2 design) as descriptive input, not as a measured effect.
 
 ### Reviewer note (2026-09-22, review of the pre-registration; not decision-bearing, nothing above Results changes)
 
