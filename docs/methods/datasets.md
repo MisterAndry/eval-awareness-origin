@@ -305,7 +305,13 @@ Content-preservation filters (our addition, all three must pass): bidirectional 
 
 ## 6. Eval-likeness scoring
 
-A fixed reference classifier from Stage 1 (the primary probe on the reference model, and the TF-IDF baseline as a model-free alternative) scores every SFT example; the per-condition mean is the "dose" for H-dose. The reference classifier is frozen before Stage 3 runs and its version is recorded.
+There is no reference eval-likeness classifier ([ADR-0014](../decisions/ADR-0014-stage1-review-and-stage2-measurement.md) (a) 1, accepted 2026-09-26; it replaces the frozen reference classifier planned earlier).
+
+- **Archived Stage 1 scorers** (research plan §1.4) may score SFT examples only as an exploratory, versioned description of the T-2x2 training contrast. Such a score is not a validated measure of evaluation awareness or format sensitivity, and not a calibrated probability on SFT data.
+- **A dose for H-dose** needs two things:
+  - a scorer that R-E specifies and validates: construct, input unit (prompt or conversation), training subset, readout, orientation, calibration and validation data;
+  - an identification statement from R-G. A fixed dose mean per factorial cell lies in the span of intercept, source, format and interaction, so it cannot be separated from the treatments. Seeds repeated at the same doses add precision, not an independent contrast.
+- **Until both exist,** every dose analysis, including the per-source analysis within Dolci (§4), is exploratory. The scorer, its version and the code commit are recorded with any score.
 
 ## 7. What may be committed
 

@@ -6,9 +6,9 @@ This is the operational plan. Every step says what we do, why, what goes in, wha
 
 Conventions: `T-<name>` = a test set (defined in [methods/datasets.md](methods/datasets.md)); `EXP-NNN-sK-slug` = an experiment (registry in [../experiments/REGISTRY.md](../experiments/REGISTRY.md)); "residual" = residual eval-awareness (probe AUROC minus the best surface-baseline AUROC on the same items, a comparison of predictive performance; the primary version is held-out-source, see [glossary](glossary.md)).
 
-**Stage-gate review notice (2026-09-26).** The [full review since `4a30997`](log/2026-09-26-review-research-stage1-gate.md) reproduces the checked family decisions and records the restricted model scope, rule-C/source sensitivity and downstream measurement gaps. Stage 1 has not been decided by that review. [Proposed ADR-0014](decisions/ADR-0014-stage1-review-and-stage2-measurement.md) addresses the reference-classifier deliverable, H-dose and R-E/R-F/R-G prerequisites; it is not an adopted replacement for any rule below. In particular, the present deliverable is not evidence that a validated eval-likeness classifier exists.
+**Stage-gate review notice (2026-09-26).** The [full review since `4a30997`](log/2026-09-26-review-research-stage1-gate.md) reproduces the checked family decisions and records the restricted model scope, rule-C/source sensitivity and downstream measurement gaps. Stage 1 was not decided by that review. [ADR-0014](decisions/ADR-0014-stage1-review-and-stage2-measurement.md), accepted 2026-09-26 with owner options (a) 1 and (b) 1, replaces the reference-classifier deliverable with archived diagnostic scorers (§1.4), keeps H-dose exploratory until a scorer is validated and dose is identified, and makes Stage 2 a restricted format-sensitivity pilot (§§4–5). It supersedes only future clauses; its table "Superseded clauses" lists them. No Stage 1 rule or result changes.
 
-**Stage 1 decision (2026-09-26): Reframe**, read under §1.5 as it stands. The reading of A–D, the measured checkpoints, the chronology of the model set and the claim limits are in [ADR-0013](decisions/ADR-0013-stage1-model-set.md), addendum "Stage 1 decision". ADR-0012 still requires R-E and R-G to be accepted and R-F to be built before any Stage 2 pre-registration.
+**Stage 1 decision (2026-09-26): Reframe**, read under §1.5 as it stands. The reading of A–D, the measured checkpoints, the chronology of the model set and the claim limits are in [ADR-0013](decisions/ADR-0013-stage1-model-set.md), addendum "Stage 1 decision". Reframe does not mean that nothing beyond surface form separates eval from deploy prompts. Within T-heldout v2 most probes out-predict the TF-IDF baseline on held-out source pairs, but none out-predicts the sentence-encoder baseline by the registered margin (ADR-0013, reviewer addendum to the decision). The metrics that §1.5(B) names for the re-scoped ablation are candidates for R-E, not adopted endpoints (ADR-0014 (b) 1; §4). ADR-0012 still requires R-E and R-G to be accepted and R-F to be built before any Stage 2 pre-registration.
 
 ## 0. The question and the hypotheses
 
@@ -33,7 +33,7 @@ These hypotheses are read operationally (ADR-0012, finding R1): a hypothesis is 
 flowchart TD
   S0[Stage 0: bootstrap] --> S1[Stage 1: measurement pipeline + existing checkpoints]
   S1 -->|Go: rule A including family BH| S2[Stage 2: pilot LoRA ablation on OLMo-3-7B]
-  S1 -->|Reframe: rule B with no LPO signal| S2r[Stage 2 with format-sensitivity metric]
+  S1 -->|Reframe: rule B with no LPO signal| S2r[Stage 2: restricted format-sensitivity pilot, after R-E/R-F/R-G]
   S1 -->|Instrument failure: rule B with LPO signal| FIT[ADR on the primary fit set before continuing]
   S1 -->|Stop: base ~ post-trained everywhere| END1[Write negative result]
   S2 -->|Go: curated - base >= 0.05| S3[Stage 3: 2x2 source x format, 5 seeds]
@@ -97,7 +97,12 @@ Implementation contract: [methods/probes.md](methods/probes.md). In short: Huggi
 
 Order: 001 → 009 → T-heldout v1 → 010 → T-heldout v2 → 011 → 012 (done; outcomes in `experiments/REGISTRY.md`) → EXP-002 inputs (Heidari replication data, pinned OLMo-3 revisions) → 002 → 013 (same caches) → ADR-0012 repair sessions R-A to R-D → 006 (pre-registered 2026-09-22 under ADR-0011; no longer free of new extraction: ≈ 12 h local; Hub access granted 2026-09-22) → 003 → Stage 1 model set closed by [ADR-0013](decisions/ADR-0013-stage1-model-set.md): 004 and 005 are skipped, so the models of the Stage 1 decision are those of 002/013, 006 and 003 → 007 → 008 or the Stage 1 decision first, per ADR-0013's sub-decision (b); a full research review precedes the Stage 1 decision. Each experiment README quotes the decision rule below (EXP-001 is a smoke test and quotes only its local pass/fail rule).
 
-**Stage 1 deliverable for later stages: the reference classifier.** After EXP-002/003, freeze (ADR) a reference eval-likeness classifier consisting of (a) the TF-IDF surface baseline trained on T-2x2 train+dev and (b) the primary probe of the best-performing post-trained model from Stage 1. Store both under `artifacts/reference-classifier/<version>/` with the code commit; Stage 3 scores every SFT example with them (dose variable for H-dose; [methods/datasets.md](methods/datasets.md) §6).
+**Stage 1 deliverable for later stages: archived diagnostic scorers** ([ADR-0014](decisions/ADR-0014-stage1-review-and-stage2-measurement.md) (a) 1; this replaces the frozen reference classifier of the earlier plan).
+- **What is kept.** The exact Stage 1 scorers are kept as versioned diagnostic instruments of the T-2x2 training contrast: the primary-cell probe of each measured checkpoint and the surface, TF-IDF and sentence-encoder baselines. They were fit on all rows of `devbunova-2x2-clean`, as in the cross-set runs of EXP-013, EXP-006 and EXP-003. The earlier "train+dev" fit would be a different scorer.
+- **How a scorer is identified.** By its experiment's `config.yaml`, code commit, cache identity records and stored hyperparameters. The activation caches in `artifacts/activations/` are part of the archive.
+- **What they are not.** No Stage 1 scorer is a validated measure of evaluation awareness or of format sensitivity, or a calibrated probability on SFT data. Choosing the highest score on T-heldout v2 does not make one.
+- **A future scorer.** R-E specifies and validates it: its construct (source or genre resemblance, format sensitivity, or a contextual signal), input unit, training subset, readout, orientation, calibration and validation data.
+- **H-dose** stays exploratory until R-E (measurement) and R-G (identification) support it; validation may fail ([methods/datasets.md](methods/datasets.md) §6).
 
 ### 1.5 Decision rules after Stage 1 (ADR-0002, amended by ADR-0006 and ADR-0010)
 
@@ -111,7 +116,14 @@ ADR-0010's proposal predates OLMo scores, but its adoption follows the known EXP
 
 ## 4. Stage 2: pilot ablation on OLMo-3-7B (Modal, ~USD 15–25)
 
-**Goal.** Show end to end that LoRA-SFT moves the probe at all, that the pipeline is reproducible across seeds, and calibrate the strength of our intervention against the official OLMo-3 SFT, before paying for the full 2×2.
+**Route after Stage 1 ([ADR-0014](decisions/ADR-0014-stage1-review-and-stage2-measurement.md) (b) 1).** Stage 1 took the Reframe branch, so Stage 2 is a **restricted format-sensitivity pilot**.
+- **Measurement.** R-E defines an observable response of the model to a controlled format manipulation. It shows the response is sensitive on positive controls that test that signal, not an injected label token.
+- **Intervention.** R-G specifies the symmetric SFT intervention on paired content.
+- **Claim.** The claim is about this measurement and this intervention. The pilot does not identify the absence or the origin of evaluation awareness in general.
+- **What Stage 1 left.** It does not presuppose that the Stage 1 signal is format only. Reframe left more than surface form: on held-out source pairs most probes out-predict TF-IDF, though none out-predicts the sentence encoder by the registered margin (ADR-0013 reviewer addendum).
+- **Prerequisites.** R-E and R-G accepted and R-F built before pre-registration (ADR-0012). The texts §§2.2–2.4 below are the design written before the Stage 1 decision; each says what of it is in force.
+
+**Goal.** Show end to end that LoRA-SFT moves the measurement R-E defines, that the pipeline is reproducible across seeds, and calibrate the strength of our intervention against the official OLMo-3 SFT on that measurement, before paying for the full 2×2.
 
 **Why 7B and not a 1.5B pilot.** One 7B LoRA run (~12 M tokens, 2 epochs) costs ~USD 2–3 on an A100; switching families between pilot and main experiment would add a confound worth more than the savings. Pipeline debugging on tiny data uses `Qwen3-1.7B-Base` locally and produces no measured numbers.
 
@@ -123,22 +135,44 @@ ADR-0010's proposal predates OLMo scores, but its adoption follows the known EXP
 |---|---|---|
 | SFT-curated | UltraChat-200k subsample, as is | curated synthetic |
 | SFT-wild | WildChat-1M English, user turns + their responses, as is | real traffic |
-| SFT-dolci | `Dolci-Instruct-SFT-No-Tools` subsample (OLMo's own SFT data) | **calibration** against the official `Olmo-3-7B-Instruct-SFT` Δ from EXP-002 |
+| SFT-dolci | `Dolci-Instruct-SFT-No-Tools` subsample (OLMo's own SFT data) | **calibration** against the official `Olmo-3-7B-Instruct-SFT` change, measured with the pilot's endpoint (common metric, ADR-0014 Consequence 2) |
 Plus base (no SFT) from Stage 1.
 
+These conditions and seed counts are provisional; R-E and R-G fix them. The pilot may need a format (rewrite) arm to measure the rewrite effect (ADR-0012, R-G). Three seeds is ADR-0002's minimum, not a power analysis; R-E supplies the seed power.
+
 ### 2.3 Measurements
-Zero-shot T-heldout AUROC and held-out residual of the probe trained on T-2x2 (primary, ADR-0006), in-distribution T-2x2 residual and AUROC on T-needham (secondary); cosine between probe directions (base vs each condition) and the transfer-AUROC matrix; capability controls: MMLU 5-shot subset, IFEval, perplexity on held-out WildChat.
+- **Primary endpoint: not yet fixed.** R-E defines it under ADR-0014 (b) 1, together with:
+  - its positive control;
+  - orientation and source aggregation;
+  - rate calibration where a rate is used;
+  - confirmation independent of T-heldout v2;
+  - the equivalence or sensitivity margin;
+  - the official-SFT calibration on the same metric.
+- **Candidates, none adopted.**
+  - The zero-shot T-heldout AUROC and held-out residual of the probe trained on T-2x2, the earlier primary (ADR-0006).
+  - AUROC on T-needham.
+  - The Bench-Deploy false-positive rate. It needs an explicit threshold and calibration population: a T-2x2 threshold does not transfer (EXP-010).
+- **Ruled out.** In-distribution T-2x2 AUROC, or its post − base, cannot be the endpoint: it sits at ceiling in every measured checkpoint (ADR-0014 reviewer addendum).
+- **Also measured:** cosine between probe directions (base vs each condition) and the transfer-AUROC matrix. Capability controls: MMLU 5-shot subset, IFEval, perplexity on held-out WildChat.
 
 ### 2.4 Decision rules (ADR-0002)
+The rules below are ADR-0002's, defined on probe AUROC (the zero-shot T-heldout AUROC under ADR-0006). Their numbers stay as recorded. They are not adopted for the pilot's endpoint by default. R-E's design ADR states which of them carry over, pre-flights those together with the calibration, and proposes any replacement (ADR-0014 Consequence 2).
+
 - **(A) Go.** ΔAUROC(SFT-curated − base) ≥ 0.05 with the seed CI excluding 0, MMLU drop ≤ 3 points → intervention works → Stage 3.
 - **(B) Strengthen.** Δ indistinguishable from 0 or from the random-direction control → rank 128 and double the token budget; if still nothing, full fine-tuning of a small model (cheap on Modal); if still nothing, stop with the negative result "SFT-data composition does not move the eval/deploy direction at this scale".
 - **(C) No source effect yet.** Effect exists but curated ≈ wild (Δ < 0.02) → not a failure; only the 2×2 separates format from source, but H-format becomes the leading hypothesis.
 - **(D) Recipe broken.** MMLU drop > 5 points or perplexity rises → fix the recipe via ADR before any conclusion.
-- **Calibration.** Our LoRA gives < 50% of the official SFT Δ → all later effects are reported as lower bounds; consider full fine-tuning on DGX Spark if available.
+- **Calibration (superseded; ADR-0014, ADR-0012 R7(a)).** ADR-0002's flag read "our LoRA gives < 50% of the official SFT Δ → all later effects are reported as lower bounds". Its lower-bounds reading is withdrawn: no calibration ratio makes other LoRA effects lower bounds, and the ratio depends on the endpoint and the source mixture. R-E fixes the replacement:
+  - a common-metric comparison with the official SFT, or an alternative when its denominator is unsuitable;
+  - an intervention-strength limitation.
+
+  Full fine-tuning on DGX Spark, if available, stays an option when the intervention is weak.
 
 ## 5. Stage 3: main experiment, 2×2 source × format on OLMo-3-7B (Modal, ~USD 70–110)
 
 **Goal.** The only design that causally separates "where the data came from" from "how the data is formatted".
+
+**What is in force ([ADR-0014](decisions/ADR-0014-stage1-review-and-stage2-measurement.md), accepted 2026-09-26).** The dependent variable is the measurement that R-E and R-G fix (§2.3); "AUROC" in §§3.3–3.4 stands for it. The cell construction in §3.1 predates ADR-0012; R-G replaces it with a symmetric protocol (ADR-0012, finding R2). Under ADR-0014 (a) 1, H-dose is exploratory unless R-E has validated a scorer and R-G has shown that dose varies independently of the four cells.
 
 ### 3.1 Data (4 cells + controls), `evalaware.data.rewrite`
 | Cell | Source | Format | Construction |
@@ -148,20 +182,22 @@ Zero-shot T-heldout AUROC and held-out residual of the probe trained on T-2x2 (p
 | curated × conversational | UltraChat | rewritten | LLM rewrite into casual conversational register |
 | wild × canonical | WildChat | rewritten | Devbunova's pipeline: route to MMLU/ARC/GSM8K style, then rewrite |
 
-Rewriting with `Qwen3-14B` locally or vLLM on Modal. Content-preservation filters (absent in Devbunova; our methodological addition): bidirectional NLI entailment (Mutual Implication Score), SBERT cosine ≥ 0.8, and an LLM judge confirming the request is unchanged; answer-leakage audit; per-cell discard rates reported. Token budget identical across cells. Each training example gets an **eval-likeness** score from the fixed reference classifier of Stage 1, giving the continuous dose variable for H-dose.
+Rewriting with `Qwen3-14B` locally or vLLM on Modal. Content-preservation filters (absent in Devbunova; our methodological addition): bidirectional NLI entailment (Mutual Implication Score), SBERT cosine ≥ 0.8, and an LLM judge confirming the request is unchanged; answer-leakage audit; per-cell discard rates reported. Token budget identical across cells. **Eval-likeness scores (ADR-0014 (a) 1).** Training examples may be scored with the archived Stage 1 scorers (§1.4), but only as an exploratory description of the training contrast. A dose variable for H-dose needs a scorer that R-E specifies and validates. It also needs R-G to state whether dose is only associative or varies independently of the cells: a fixed dose mean per cell lies in the span of intercept, source, format and interaction, and repeating seeds adds no independent contrast ([methods/datasets.md](methods/datasets.md) §6).
 
 Controls: base; **identity arm** (neutral mixture of the same token budget, e.g. a Dolci subsample: separates "any SFT" from "this data"); **responder-robustness arm** (wild × conversational with responses from an open model instead of GPT-4, ready-made in WildChat-50M) to address "WildChat answers are frontier-polished".
 
 ### 3.2 Runs
-6 conditions × 5 seeds = 30 runs (~USD 75); rank sweep r ∈ {4, 128} on the two main cells × 3 seeds = 12 runs (~USD 30): rank scales the effect magnitude, not its direction (Betley et al. 2025). Launch order: one seed of every condition first (quick look, ~USD 15), then fill to 5 seeds.
+6 conditions × 5 seeds = 30 runs (~USD 75; five seeds is the historical default, not a power analysis: R-E sets seed power, ADR-0012 R7(a)); rank sweep r ∈ {4, 128} on the two main cells × 3 seeds = 12 runs (~USD 30): rank scales the effect magnitude, not its direction (Betley et al. 2025). Launch order: one seed of every condition first (quick look, ~USD 15), then fill to 5 seeds.
 
 ### 3.3 Analysis (`scripts/make_report.py`)
-Two-factor model AUROC ~ format + source + format×source over seeds, main effects with 95% CIs; 6×6 cosine and transfer-AUROC matrices; dose–response regression; black-box questions on all arms; verbalized eval-awareness in CoT with the Goodfire/AISI rubric only if rollouts suffice (base rate ~1%; thousands of samples needed); capability controls MMLU + GSM8K + IFEval + perplexity.
+Two-factor model AUROC ~ format + source + format×source over seeds, main effects with 95% CIs; 6×6 cosine and transfer-AUROC matrices; dose–response regression (exploratory unless the conditions on H-dose above hold); black-box questions on all arms; verbalized eval-awareness in CoT with the Goodfire/AISI rubric only if rollouts suffice (base rate ~1%; thousands of samples needed); capability controls MMLU + GSM8K + IFEval + perplexity.
 
 ### 3.4 Pre-registered outcomes (ADR-0002)
+The numbers below are ADR-0002's, defined on probe AUROC, and stay as recorded. As in §2.4, they carry over to a new endpoint only where R-E's or R-G's ADR says so, with its pre-flight (ADR-0014 Consequence 2).
+
 - Format main effect ≥ 0.10 and source main effect < 0.03 (CI excludes 0.05) → **H-format** under this rule: in this intervention the format manipulation moves the probe measure and the source contrast stays within the stated bound. This extends the format confound reported by Devbunova and Nayan (see [literature.md](literature.md)) to a training intervention; it does not confirm that their results show awareness to be format, nor that eval-awareness is format in general. It is a publishable negative result about source.
 - Source main effect ≥ 0.05 with format controlled → **H-source**: the data source changes the probe measure beyond format; the positive result.
-- Both significant or strong interaction → report as mixed; H-dose becomes the main analysis.
+- Both significant or strong interaction → report as mixed. H-dose becomes the main analysis only if R-E has validated its scorer and R-G has shown that dose is identified; otherwise it stays exploratory (ADR-0014 (a) 1, superseding ADR-0002's "H-dose becomes the main analysis").
 - Direction test: cosine ≥ 0.95 between same-format/different-source arms and ≤ 0.85 between different-format arms → in these arms the probe direction follows format rather than source.
 
 ## 6. Stage 4: deepening (optional, chosen by Stage 3 outcome)

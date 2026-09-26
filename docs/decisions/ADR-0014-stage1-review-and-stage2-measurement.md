@@ -1,7 +1,7 @@
 # ADR-0014: Separate the Stage 1 gate from the Stage 2 measurement and dose claims
 
 **Date:** 2026-09-26
-**Status:** proposed (two owner items in `docs/TODO-for-human.md`; no answer is recorded here. The Stage 1 decision was taken afterwards, in ADR-0013's addendum of 2026-09-26, and does not act on this proposal)
+**Status:** accepted 2026-09-26 (owner answers (a) = 1 and (b) = 1, `docs/TODO-for-human.md`; recorded under Decision). It partially supersedes future clauses of ADR-0002, ADR-0006 and ADR-0012, listed under "Superseded clauses". The Stage 1 decision was taken before this acceptance, in ADR-0013's addendum of 2026-09-26, and is not changed by it
 
 ## Context
 
@@ -42,9 +42,57 @@ Neither path is certified by a renamed metric or by simply dropping IFEval. Pros
 
 ## Decision
 
-**Pending.** The owner answers (a) and (b) separately in TODO. No part of this proposal is adopted by this review. In particular, it does not decide Stage 1, change A–D, reverse ADR-0013, redefine "all sets", choose a new metric or spend compute. Work that implements either choice waits for its tick. The already-authorised Stage 1 decision session can proceed under the existing rules without these future choices.
+**Accepted 2026-09-26: (a) option 1 and (b) option 1, both chosen by the owner** (`docs/TODO-for-human.md`, items "ADR-0014 (a)" and "ADR-0014 (b)"). The owner answered after the Stage 1 decision (Reframe, ADR-0013 addendum) and after its step review.
 
-## Consequences if accepted
+- **(a) 1: archive the diagnostic scorers; H-dose waits for separate validation.** The exact Stage 1 scorers are kept as versioned diagnostic instruments of the T-2x2 training contrast. No Stage 1 scorer is promoted to a reference eval-likeness classifier or a dose. R-E specifies and validates any future scorer: its construct, input unit, training subset, readout, orientation, calibration and validation data. H-dose stays exploratory until a prospective measurement design (R-E) and identification design (R-G) support it. Validation may fail; this choice does not promise a dose analysis.
+- **(b) 1: Stage 2 is a restricted format-sensitivity pilot.**
+  - R-E defines an observable response to a controlled format manipulation and tests its sensitivity on positive controls. It also fixes direction and source aggregation, calibration, and a bound for negative claims that holds only for that measurement.
+  - R-G specifies the symmetric intervention on paired content.
+  - Claims are about this instrument and this intervention. The pilot does not identify the absence or the origin of evaluation awareness in general.
+
+**How Reframe is read in this route.** Reframe does not mean that nothing beyond surface form separates eval from deploy prompts. The LPO veto failed on the mean LPO AUROC and on the residual against the semantic baseline. Its surface condition held in 13 of 17 checkpoints: within T-heldout v2 most probes out-predict TF-IDF on held-out source pairs, but none out-predicts the sentence encoder by the registered margin (ADR-0013, reviewer addendum to the Stage 1 decision). The pilot asks which SFT data changes a measured format sensitivity. It does not assume that the Stage 1 signal is format only.
+
+**Not decided here:**
+- no endpoint, threshold, margin, positive control, calibration rule or seed count; R-E and R-G propose them;
+- no R-E ADR and no Reframe ADR (§1.5(B)); R-E writes the Reframe ADR or merges it with the Stage 2 design ADR, and says which;
+- Stage 1 rules A–D, their results, the Stage 1 decision and ADR-0013's addenda are unchanged;
+- no data set, model, rewriter, run or spending is authorised.
+
+The reviewer addendum below still constrains R-E: in-distribution T-2x2 AUROC, or its post − base, cannot be the endpoint.
+
+### Superseded clauses
+
+Only future clauses change. Every historical threshold, rule and result stays as written, and the texts below are not edited in place: their Status lines point here.
+
+| ADR | Clause | Superseded by |
+|---|---|---|
+| ADR-0002 | Hypotheses, H-dose: "scored by a fixed reference classifier" | (a) 1: no fixed reference classifier exists. H-dose is exploratory until R-E validates a scorer and R-G shows how dose is identified |
+| ADR-0002 | Decision thresholds, Stage 1 Reframe: "(metric becomes AUROC on T-needham and Bench-Deploy false-positive rate)" | (b) 1: R-E defines the endpoint. T-needham AUROC and the Bench-Deploy false-positive rate are candidate inputs, not adopted endpoints. The Reframe condition and branch are unchanged |
+| ADR-0002 | Stage 2, Calibration flag: "all later effects are lower bounds" | No calibration ratio makes other LoRA effects lower bounds (Context). R-E fixes a common-metric official-SFT comparison, or an alternative when its denominator is unsuitable, and states an intervention-strength limitation. ADR-0012 R7(a) had already scheduled this |
+| ADR-0002 | Stage 3, Mixed: "H-dose becomes the main analysis" | (a) 1: H-dose becomes the main analysis only if R-E has validated the scorer and R-G has shown that dose varies independently of the four cells; otherwise it stays exploratory |
+| ADR-0002 and ADR-0006 | Stage 2 and Stage 3 thresholds; ADR-0006 "Stages 2–3 … keep their numbers" | The numbers stay as recorded. They are defined on probe AUROC. They carry over to R-E's endpoint only where R-E's ADR says so, pre-flighted together with its calibration (Consequence 2) |
+| ADR-0006 | Stages 2–3: the dependent variable is "the zero-shot T-heldout AUROC of the probe trained on T-2x2" | (b) 1: R-E defines the dependent variable of the pilot. The zero-shot T-heldout AUROC is a candidate, not the default |
+| ADR-0006 | Stage 1 Reframe: "ablation re-scoped as in ADR-0002 (Bench-Deploy false-positive rate and T-needham AUROC)" | As for ADR-0002's Reframe metric above |
+| ADR-0006 | Consequences: "The reference classifier (plan §1.4) is still trained on T-2x2" | (a) 1: there is no reference classifier. The archived Stage 1 scorers are fit on T-2x2, all rows of `devbunova-2x2-clean`, as in the cross-set runs |
+| ADR-0012 | R1(b): "a positive control (sensitivity check against a planted eval/deploy representation)" | The target construct is format sensitivity ((b) 1), and the positive control tests that signal, not an injected label token (Consequence 2) |
+| ADR-0012 | R7(a): calibration on "the cross-set logistic probe on T-heldout v2, with EXP-013's official SFT − base change as the reference" | Calibration uses R-E's endpoint as the common metric. EXP-013's comparison is a development reference; its no-IFEval interval spans zero (EXP-013 full-review note) |
+
+ADR-0012's R2/R-G scope gains one duty under (a) 1 (Consequence 4): state whether H-dose is only associative or has independent variation. This adds to R-G; it supersedes nothing.
+
+### Adoption edits (2026-09-26)
+
+- **Research plan:**
+  - the review and decision notices at the top;
+  - the Stage 2 node of the stage map;
+  - §1.4's deliverable;
+  - §4 (Goal, §§2.2–2.4);
+  - §5 (§§3.1–3.4).
+
+  §1.5 and §8 are not edited. The numeric-token check is in the [adoption log](../log/2026-09-26-adr-0014-adoption.md).
+- **Methods and glossary:** `methods/datasets.md` §6 and the glossary entry "Eval-likeness (dose)".
+- **Status lines** of ADR-0002, ADR-0006 and ADR-0012.
+
+## Consequences
 
 1. **Plan consistency.** The adoption session edits research plan §1.4's deliverable, §§2.2–2.4, §§3.1–3.4 and `methods/datasets.md` §6 as applicable, and explicitly supersedes only the affected future clauses of ADR-0002/0006/0012. Historical thresholds and results remain intact. A proposal notice in the plan is not that adoption.
 2. **R-E, measurement and sensitivity.** Specify the construct and a positive control that tests the intended signal rather than an injected label token; signed versus orientation-independent scoring, source aggregation and format controls; independent confirmation after v2 development; equivalence margin with a reachable CI criterion; common-metric official-SFT calibration or an alternative when its denominator is unsuitable; rate calibration; and seed power. Changing the metric requires changing its calibration and decision pre-flight together. A mean over sources does not by itself eliminate an IFEval effect, and test-selected sign reversal does not validate a scorer.
