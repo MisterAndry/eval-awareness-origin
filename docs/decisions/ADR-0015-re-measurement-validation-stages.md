@@ -1,7 +1,7 @@
 # ADR-0015: Separate R-E's design proposal from measurement validation and pilot readiness
 
 **Date:** 2026-09-26
-**Status:** proposed (owner item in `docs/TODO-for-human.md`)
+**Status:** accepted 2026-09-26 (option 1, owner item in `docs/TODO-for-human.md`; answered by the orchestrating Claude Code session under the owner's delegation of TODO decisions). It stages ADR-0012's R-E session; see "Adoption edits"
 
 ## Context
 
@@ -20,9 +20,15 @@ Neither option chooses an endpoint, data source, model, rewriting model, thresho
 
 ## Decision
 
-Pending the owner's answer **1** or **2**. Dependent scheduling changes wait for the TODO tick. Existing ADR-0012/0014 scientific requirements already apply under either answer.
+**Option 1, accepted 2026-09-26** (`docs/TODO-for-human.md`, item "ADR-0015"). The answer was written by the orchestrating Claude Code session (Opus 5.5) under the owner's delegation of TODO decisions for this run of sessions; its stated reason is explicit validation gates before any paid pilot, as both reviews recommend. R-E is the staged sequence R-E1 to R-E5 below. ADR-0012/0014's scientific requirements are unchanged; this decision changes only when and in which session type they are met. It chooses no endpoint, data set, model, rewriter, threshold, seed count or budget.
 
-## Proposed sequence under option 1
+### Adoption edits (2026-09-26)
+
+- **ADR-0012:** its Status line and its R-E bullet under "Sessions, in order" point here. R-E's original "Done when" (a proposed design ADR and a TODO item) is now R-E1's gate, not the end of R-E.
+- **Research plan:** readiness pointers in the Stage 1 decision notice, §2.3 (primary endpoint) and §4 (prerequisites). §1.5 and §8 are not edited.
+- **STATUS:** Next step 1 is R-E1.
+
+## Sequence under option 1 (accepted 2026-09-26)
 
 | Session | Deliverable and completion gate |
 |---|---|

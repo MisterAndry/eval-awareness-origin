@@ -1,7 +1,7 @@
 # ADR-0012: Repair measurement and causal-design gaps found in the retrospective review
 
 **Date:** 2026-09-22
-**Status:** accepted 2026-09-22 (option 1, owner item in `docs/TODO-for-human.md`). **Partially superseded by ADR-0014** (accepted 2026-09-26) in R1(b)'s positive-control wording and R7(a)'s calibration metric; R-G gains the H-dose identification duty. See its "Superseded clauses".
+**Status:** accepted 2026-09-22 (option 1, owner item in `docs/TODO-for-human.md`). **Partially superseded by ADR-0014** (accepted 2026-09-26) in R1(b)'s positive-control wording and R7(a)'s calibration metric; R-G gains the H-dose identification duty. See its "Superseded clauses". **R-E's session boundary is staged by ADR-0015** (accepted 2026-09-26): R-E1 (proposal) to R-E5 (design close-out).
 
 ## Context
 
@@ -66,7 +66,7 @@ Then Stage 1 continues as in the research plan: the EXP-006 run session, then EX
 
 **Before any Stage 2 pre-registration.** These may run between Stage 1 experiments.
 
-- **R-E (plan, proposes the Stage 2 design ADR; R1b, R7a).** Owner item with options, expected effects and a recommendation. Descriptive inputs only from stored scores. *Done when:* the ADR is proposed and the TODO item written; research plan §4 changes only after acceptance.
+- **R-E (plan, proposes the Stage 2 design ADR; R1b, R7a).** Owner item with options, expected effects and a recommendation. Descriptive inputs only from stored scores. *Done when:* the ADR is proposed and the TODO item written; research plan §4 changes only after acceptance. **Staged by [ADR-0015](ADR-0015-re-measurement-validation-stages.md) (accepted 2026-09-26):** this "Done when" is now the gate of R-E1, the proposal session. R-E as a whole also needs the approved builds (R-E2), a validation pre-registration (R-E3), an independent validation run (R-E4) and a design close-out (R-E5) before Stage 2 pre-registration.
 - **R-F (build; R7b).** *Done when:* the R7b tests pass and `methods/sft-recipe.md` states what the budget counts. If the constraints conflict, an owner item exists.
 - **R-G (plan, proposes the Stage 3 design ADR; R2).** Accepted before Stage 2 is pre-registered, because Stage 2's Go leads straight to Stage 3 and the pilot may need a rewrite arm to measure the rewrite effect. *Done when:* the ADR and TODO item exist and the design-matrix pre-flight is recorded.
 

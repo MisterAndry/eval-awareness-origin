@@ -15,9 +15,8 @@ _Last updated: 2026-09-26 (step review of the pre-R-E full review `7327a0c`: its
 
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
-1. ADR-0015 scheduling choice: staged R-E (recommended) or one proposal-only R-E with separate execution tasks; neither completes validation in one session.
-2. Back up activation caches, sidecars/bindings and experiment score arrays; scope/checksums go in TODO. Needed to preserve the diagnostic archive, not to write R-E's proposal.
-3. DGX Spark answer (needed before R-G).
+1. Back up activation caches, sidecars/bindings and experiment score arrays; scope/checksums go in TODO. Needed to preserve the diagnostic archive, not to write R-E's proposal.
+2. DGX Spark answer (needed before R-G).
 
 ## Next step (one task per session)
 
@@ -42,4 +41,4 @@ _Last updated: 2026-09-26 (step review of the pre-R-E full review `7327a0c`: its
 
 ## In progress
 
-- None.
+- 2026-09-26: ADR-0015 accepted (option 1) and recorded; R-E1 (measurement/Reframe proposal) is being written in this session.

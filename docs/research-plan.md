@@ -8,7 +8,7 @@ Conventions: `T-<name>` = a test set (defined in [methods/datasets.md](methods/d
 
 **Stage-gate review notice (2026-09-26).** The [full review since `4a30997`](log/2026-09-26-review-research-stage1-gate.md) reproduces the checked family decisions and records the restricted model scope, rule-C/source sensitivity and downstream measurement gaps. Stage 1 was not decided by that review. [ADR-0014](decisions/ADR-0014-stage1-review-and-stage2-measurement.md), accepted 2026-09-26 with owner options (a) 1 and (b) 1, replaces the reference-classifier deliverable with archived diagnostic scorers (§1.4), keeps H-dose exploratory until a scorer is validated and dose is identified, and makes Stage 2 a restricted format-sensitivity pilot (§§4–5). It supersedes only future clauses; its table "Superseded clauses" lists them. No Stage 1 rule or result changes.
 
-**Stage 1 decision (2026-09-26): Reframe**, read under §1.5 as it stands. The reading of A–D, the measured checkpoints, the chronology of the model set and the claim limits are in [ADR-0013](decisions/ADR-0013-stage1-model-set.md), addendum "Stage 1 decision". Reframe does not mean that nothing beyond surface form separates eval from deploy prompts. Within T-heldout v2 most probes out-predict the TF-IDF baseline on held-out source pairs, but none out-predicts the sentence-encoder baseline by the registered margin (ADR-0013, reviewer addendum to the decision). The metrics that §1.5(B) names for the re-scoped ablation are candidates for R-E, not adopted endpoints (ADR-0014 (b) 1; §4). ADR-0012 still requires R-E and R-G to be accepted and R-F to be built before any Stage 2 pre-registration.
+**Stage 1 decision (2026-09-26): Reframe**, read under §1.5 as it stands. The reading of A–D, the measured checkpoints, the chronology of the model set and the claim limits are in [ADR-0013](decisions/ADR-0013-stage1-model-set.md), addendum "Stage 1 decision". Reframe does not mean that nothing beyond surface form separates eval from deploy prompts. Within T-heldout v2 most probes out-predict the TF-IDF baseline on held-out source pairs, but none out-predicts the sentence-encoder baseline by the registered margin (ADR-0013, reviewer addendum to the decision). The metrics that §1.5(B) names for the re-scoped ablation are candidates for R-E, not adopted endpoints (ADR-0014 (b) 1; §4). ADR-0012 still requires R-E and R-G to be accepted and R-F to be built before any Stage 2 pre-registration. R-E is staged by [ADR-0015](decisions/ADR-0015-re-measurement-validation-stages.md) (accepted 2026-09-26): its proposal (R-E1) does not validate an endpoint; approved builds, a validation pre-registration, an independent validation run and a design close-out (R-E2 to R-E5) come before Stage 2 pre-registration.
 
 ## 0. The question and the hypotheses
 
@@ -121,7 +121,7 @@ ADR-0010's proposal predates OLMo scores, but its adoption follows the known EXP
 - **Intervention.** R-G specifies the symmetric SFT intervention on paired content.
 - **Claim.** The claim is about this measurement and this intervention. The pilot does not identify the absence or the origin of evaluation awareness in general.
 - **What Stage 1 left.** It does not presuppose that the Stage 1 signal is format only. Reframe left more than surface form: on held-out source pairs most probes out-predict TF-IDF, though none out-predicts the sentence encoder by the registered margin (ADR-0013 reviewer addendum).
-- **Prerequisites.** R-E and R-G accepted and R-F built before pre-registration (ADR-0012). The texts §§2.2–2.4 below are the design written before the Stage 1 decision; each says what of it is in force.
+- **Prerequisites.** R-E and R-G accepted and R-F built before pre-registration (ADR-0012). For R-E this means the whole staged sequence up to its design close-out R-E5, including a successful independent validation (ADR-0015). The texts §§2.2–2.4 below are the design written before the Stage 1 decision; each says what of it is in force.
 
 **Goal.** Show end to end that LoRA-SFT moves the measurement R-E defines, that the pipeline is reproducible across seeds, and calibrate the strength of our intervention against the official OLMo-3 SFT on that measurement, before paying for the full 2×2.
 
@@ -141,7 +141,7 @@ Plus base (no SFT) from Stage 1.
 These conditions and seed counts are provisional; R-E and R-G fix them. The pilot may need a format (rewrite) arm to measure the rewrite effect (ADR-0012, R-G). Three seeds is ADR-0002's minimum, not a power analysis; R-E supplies the seed power.
 
 ### 2.3 Measurements
-- **Primary endpoint: not yet fixed.** R-E defines it under ADR-0014 (b) 1, together with:
+- **Primary endpoint: not yet fixed.** R-E defines it under ADR-0014 (b) 1: R-E1 proposes it and R-E4 validates it on independent data (ADR-0015). Together with it R-E fixes:
   - its positive control;
   - orientation and source aggregation;
   - rate calibration where a rate is used;
