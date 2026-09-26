@@ -11,4 +11,4 @@ n_layers: 40              # verified at load time against config.num_hidden_laye
 license: apache-2.0
 gated: false
 revision: null
-notes: "Largest local model; cached. Base counterpart Qwen3-14B-Base if published."
+notes: "Largest local size. Not cached (only config and tokenizer, checked 2026-09-26). Unused: EXP-005 skipped by ADR-0013. Base counterpart Qwen3-14B-Base if published."

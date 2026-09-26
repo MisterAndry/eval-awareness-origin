@@ -1,0 +1,80 @@
+# ADR-0013: Stage 1 model set — skip EXP-004 and EXP-005
+
+**Date:** 2026-09-26
+**Status:** accepted 2026-09-26 (owner option 3, `docs/TODO-for-human.md` item "Shrink the Stage 1 model set?"). Sub-decision (b), whether the Stage 1 decision waits for EXP-007/008, is open: owner item "Does the Stage 1 decision wait for EXP-007/008?" in the same file.
+
+## Context
+
+Research plan §1.4 ran Stage 1 as 003 → 004 → 005 → 007 → 008, and the Stage 1 decision was to be taken after EXP-005. Rules (B) Reframe and (C) Stop of §1.5 range over every Stage 1 model, and rule (C) also over every set, so each extra model postpones the decision.
+
+Three model families have now been read on T-heldout v2 under the same rules, and each fired branch 3 (Reframe):
+- OLMo-3-7B, seven checkpoints: EXP-013;
+- Llama-3.1-8B, base and three `nyu-dice-lab` SFT arms: EXP-006;
+- Qwen3 1.7B/4B/8B, base and post-trained: EXP-003.
+
+Their numbers live in those READMEs and in `experiments/REGISTRY.md`.
+
+The two remaining model experiments need downloads, which is the slow step on this machine. Sizes were measured on the Hub on 2026-09-26 (only the files the loader fetches), and the pace is EXP-003's measured 5.6–7.7 MB/s:
+- **EXP-004**, Qwen2.5 0.5B/1.5B/7B base and instruct: 33.1 GiB. That is 0.5B 0.92 + 0.92, 1.5B 2.88 (the Instruct model is cached), and 7B 14.19 + 14.19. At the measured pace this is ≈ 1.3–1.8 h of download, plus six extractions.
+- **EXP-005**, `Qwen3-14B`: the plan said "(cached)", but the Hugging Face cache holds only its config and tokenizer (15.9 MB). The weights are 27.51 GiB. `configs/models/qwen3-14b.yaml` has `base: null`, so as planned EXP-005 is a single post-trained checkpoint with no base. It could therefore enter rule B, but neither rule A's post − base nor rule C's Δ. Pairing it with `Qwen3-14B-Base` adds another 27.51 GiB.
+
+The owner chose among four options in chat after the EXP-003 run review. The reviewer attached a caveat, and this ADR records it (Consequences).
+
+## Options considered
+
+1. **Skip EXP-004, keep EXP-005.** The largest local size stays in. It costs 27.5–55 GiB, and without the base it adds only a rule-B point.
+2. **EXP-004 with 0.5B/1.5B only** (3.8 GiB), and EXP-005 as planned. A fourth family stays in at small sizes. Qwen2.5-7B, the size Manek reports as the weakest, is dropped.
+3. **Skip EXP-004 and EXP-005 and go to the Stage 1 decision.** No download is needed, but rule C's "including 14B" must be rewritten.
+4. **Keep the plan.** EXP-004 costs 33.1 GiB and EXP-005 27.5–55 GiB.
+
+## Decision
+
+**Option 3, chosen by the owner on 2026-09-26.** EXP-004 and EXP-005 are abandoned (`experiments/REGISTRY.md`).
+
+The Stage 1 model set is closed. It is the checkpoints of EXP-002/013 (OLMo-3-7B), EXP-006 (Llama-3.1-8B) and EXP-003 (Qwen3 1.7B/4B/8B). "Every model" in rules (B) and (C) of §1.5 means this set. Rule C loses the words "including 14B", and no threshold, rule or registered quantity changes. The following texts are read as this set and stay unedited:
+- §8's "every model ≤ 14B";
+- ADR-0002's "every model ≤ 14B".
+
+Every model in the set is at most 8B, so both texts still hold literally.
+
+Reviving EXP-004 or EXP-005 needs a new ADR that supersedes this one, and a new experiment ID. The abandoned IDs are not reused.
+
+## Consequences
+
+- **The shrink was chosen after three branch-3 results, and it moves the Stage 1 decision toward Reframe.**
+  - Rule B needs *every* model to meet its condition, so fewer models means fewer chances for one of them to break it.
+  - Rule A needs only *one* post-trained checkpoint to pass, so fewer models means fewer chances for Go.
+  - Rule C, like B, becomes easier to meet with fewer models.
+
+  The owner chose with the three families' results known, so the choice is not blind to scores. The Stage 1 decision session, the full research review before it, and the write-up must all say so.
+- **The Stage 1 conclusion narrows to what was measured:** OLMo-3-7B, Llama-3.1-8B (base and three SFT arms) and Qwen3 ≤ 8B. It says nothing about:
+  - Qwen2.5, so there is no check against Manek's Qwen2.5 finding (`docs/literature.md`);
+  - Qwen3-14B;
+  - any model above 8B.
+
+  "Is anything different at the largest local size?" stays unanswered.
+- **Edited elsewhere:**
+  - Research plan §1.4: the rows of 004 and 005, the stale "(cached)" on Qwen3-14B, and the order line.
+  - Research plan §1.5: rule C. Its numeric tokens were compared by script before and after the edit. The only token removed is `14B`; all threshold tokens are unchanged, with an empty diff (session log of 2026-09-26).
+  - `experiments/REGISTRY.md`: both rows are `abandoned`.
+  - `configs/models/qwen3-14b.yaml`: its note is corrected.
+- **Left as they are:**
+  - The Qwen2.5 configs, which are unused. They are kept so that a revival does not start from nothing.
+  - The frozen Next sections of EXP-013, EXP-006 and EXP-003, which say the Stage 1 decision "is taken after EXP-005". They are superseded by this ADR and are not edited: they are part of registered or run READMEs.
+- **Nothing was downloaded or deleted by this ADR.** The owner has already deleted the Qwen3-4B/8B weights (TODO item). Free disk was 173 GiB on 2026-09-26.
+
+## Sub-decision (b): does the Stage 1 decision wait for EXP-007/008? (open)
+
+Rule C says "on all sets". The secondary sets T-needham and T-sad appear only in EXP-008, and both loaders raise `NotImplementedError`. The texts conflict:
+- ADR-0006 lists T-needham and T-sad as "secondary (reported, not decision-bearing)";
+- it also leaves ADR-0002's Stop ("on every set") unchanged.
+
+EXP-007's black-box score (`docs/methods/blackbox.md`) enters none of rules A–D.
+
+**Descriptive pre-flight** (stored decision files, no new score computed):
+- Rules A and B read T-heldout v2 only.
+- Rule C is a conjunction over sets and models. On T-heldout v2 it is already unmet: `reported.stop_condition_on_this_set` is `false` in the `decision.json` of both EXP-013 and EXP-006. Four post-trained checkpoints have a whole-set |post − base| point ≥ 0.03: OLMo-3-7B Instruct-SFT, Instruct-DPO and Instruct, and Llama's Tulu-3 arm.
+- A further set can only add conjuncts. **Under the registered rules, neither EXP-007 nor EXP-008 can change which branch fires.**
+- This would change only if rule C's reading changed before the decision, to source-robust or to bounds (EXP-006 and EXP-003 Reviewer notes). That change needs its own ADR and would be made after these results were seen.
+
+The options, their downloads and their session counts are in the owner item. The answer is applied here as an addendum.

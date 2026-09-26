@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-26 (EXP-003 run reviewed; owner skips EXP-004/005; next ADR-0013)._
+_Last updated: 2026-09-26 (ADR-0013 written: Stage 1 model set closed; owner sub-decision (b) open)._
 
 ## Where we are
 
@@ -9,16 +9,25 @@ _Last updated: 2026-09-26 (EXP-003 run reviewed; owner skips EXP-004/005; next A
 - **Test-set history:** EXP-010 rejected v1; EXP-012 validated v2 under the post-hoc ADR-0008 amendment. Cite its Limit 1; this was instrument development, not independent confirmation. Versions live in `docs/methods/datasets.md`.
 - **OLMo and Llama-3.1-8B:** EXP-013 and EXP-006 both fire their registered Reframe branch (branch 3); EXP-006's Bonus gate is shut, so the Stage 3 seed count stays at 5. EXP-013's Reviewer note explains why failure of the transfer/LPO thresholds does not establish absent awareness or identify format as the cause; EXP-006's curated-share ladder is reported only and is confounded (token budget, responder, and a different Axolotl recipe for the Tulu-3 arm). EXP-006's after-run Reviewer note shows that the whole-set post − base of both families comes from IFEval alone (genre overlap with Tülu 3's IFEval-style SFT prompts, not item overlap).
 - **Qwen3:** EXP-003 fires branch 3 (Reframe) for 1.7B/4B/8B, like OLMo and Llama. Its post − base is negative at every size, and without IFEval it is not carried by one source at 8B (the README's `without_source` table and Conclusion); its after-run Reviewer note shows that below chance the signed step mixes lost correct separation with grown anti-signed separation on IFEval.
+- **Stage 1 model set closed ([ADR-0013](decisions/ADR-0013-stage1-model-set.md)):** EXP-004/005 are skipped, so the Stage 1 decision covers OLMo-3-7B, Llama-3.1-8B and Qwen3 ≤ 8B only. The shrink was chosen after three branch-3 results and biases the decision toward Reframe; the ADR's Consequences say how, and the review and write-up must repeat it.
 - **Heidari replication:** EXP-002's partial-replication branch and decision quantities reproduce; read its after-run Reviewer notes.
 
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
 1. DGX Spark answer (not needed in Stage 1; needed before R-G, the Stage 3 design ADR).
+2. **ADR-0013 sub-decision (b): does the Stage 1 decision wait for EXP-007/008?** (TODO; options a/b/c with downloads and session counts). The next task depends on it.
 
 ## Next step (one task per session)
 
-1. **ADR-0013 (Stage 1 model set), owner's answer 3 recorded in `TODO-for-human.md`:** skip EXP-004 and EXP-005. The session writes the ADR with the answer, edits research plan §1.4 (order; the stale "(cached)" on Qwen3-14B) and §1.5 rule C ("including 14B"), marks both REGISTRY rows abandoned, and lays out whether the Stage 1 decision waits for EXP-007/008 (rule C says "on all sets"; EXP-008 holds the secondary sets) as an owner sub-decision. No threshold changes. EXP-003's after-run Reviewer note (items 3–4) bears on how rule C's points are read.
-2. Then EXP-007 → 008 or the Stage 1 decision, per ADR-0013; a full research review is due before the Stage 1 decision (stage gate). Were EXP-005 revived: `Qwen3-14B` is **not** cached despite research plan §1.4 (only config and tokenizer; Hub 2026-09-26: 27.51 GiB, and 27.51 GiB more for `Qwen3-14B-Base` if paired). EXP-004 would need 33.1 GiB (0.5B 0.92 + 0.92, 1.5B 2.88 with Instruct cached, 7B 14.19 + 14.19). Before any Stage 2 pre-registration: R-E (Stage 2 design ADR: construct, positive control, equivalence margin, calibration, seed power, and whether the dependent variable is read on the whole set given the IFEval dominance of EXP-006's Reviewer note, and whether it is signed, per source or distance from chance, per EXP-003's after-run Reviewer note), R-F (loss-token and step accounting), R-G (symmetric Stage 3 design ADR). Each ADR goes to the owner as a TODO item.
+1. **After the owner answers ADR-0013 sub-decision (b)** (TODO):
+   - (a): the full research review (stage gate), then the Stage 1 decision session, which reads rules A–D on the recorded results and adds the answer to ADR-0013 as an addendum. (b): a build session for the T-needham and T-sad loaders, then the EXP-008 plan over every Stage 1 checkpoint. (c): as (b), plus EXP-007.
+   - Before the decision, EXP-003's after-run Reviewer note (items 3–4) bears on how rule C's points are read; any change to that reading needs an ADR first. No threshold changes.
+2. Before any Stage 2 pre-registration, three design ADRs, each going to the owner as a TODO item:
+   - **R-E, the Stage 2 design ADR.** It fixes the construct, positive control, equivalence margin, calibration and seed power. It also fixes how the dependent variable is read:
+     - on the whole set or not, given the IFEval dominance of EXP-006's Reviewer note;
+     - signed, per source, or as distance from chance, per EXP-003's after-run Reviewer note.
+   - **R-F:** loss-token and step accounting.
+   - **R-G:** the symmetric Stage 3 design ADR.
 
 ## Known gaps
 

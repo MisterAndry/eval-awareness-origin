@@ -49,8 +49,47 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
   Write "residual floor" or "0.55" here: residual floor
   Applied in the plan session of 2026-09-22: ADR-0011 is accepted, `experiments/EXP-006-s1-rewild-vs-tulu-pretrained/` is pre-registered with the rule copied verbatim (BH over **three** post-trained arms, Bonus read only behind the residual floor), the four `configs/models/*.yaml` are added and the plan, `compute.md` and `stats.md` follow. No Llama-3.1-8B score was computed or read. **The gate item flipped:** the manually gated base is already granted to your token, while each of the four `nyu-dice-lab` repos needs one click (new item above). See the ADR's adoption addendum.
 
-- [x] **Shrink the Stage 1 model set?** (2026-09-26, owner's choice in chat after the EXP-003 run review; the ADR is written in the next session.) Three families (EXP-013, EXP-006, EXP-003) fired branch 3; downloads are the bottleneck. Options discussed: (1) skip EXP-004, keep EXP-005; (2) EXP-004 with 0.5B/1.5B only (3.8 GiB); (3) skip EXP-004 and EXP-005 and go to the Stage 1 decision (no download; rule C's "including 14B" must be rewritten); (4) keep the plan (EXP-004 33.1 GiB, EXP-005 27.5–55 GiB). The reviewer noted that shrinking after three branch-3 results biases the Stage 1 decision toward Reframe (fewer models must meet B, fewer chances for A) and narrows its claim to three families; the ADR must say so. Answer: **3**.
+- [x] **Shrink the Stage 1 model set?** (2026-09-26, owner's choice in chat after the EXP-003 run review; recorded in [ADR-0013](decisions/ADR-0013-stage1-model-set.md), accepted 2026-09-26.) Three families (EXP-013, EXP-006, EXP-003) fired branch 3; downloads are the bottleneck. Options discussed: (1) skip EXP-004, keep EXP-005; (2) EXP-004 with 0.5B/1.5B only (3.8 GiB); (3) skip EXP-004 and EXP-005 and go to the Stage 1 decision (no download; rule C's "including 14B" must be rewritten); (4) keep the plan (EXP-004 33.1 GiB, EXP-005 27.5–55 GiB). The reviewer noted that shrinking after three branch-3 results biases the Stage 1 decision toward Reframe (fewer models must meet B, fewer chances for A) and narrows its claim to three families; the ADR must say so. Answer: **3**.
 - [x] **Delete the Qwen3-4B/8B weights from the HF cache?** (2026-09-26, after the EXP-003 run; housekeeping, constrains nothing.) The four repos take 45.55 GiB; 128 GiB are free. Their activation caches (16.2 GiB) are kept, carry identity records, and are all any later analysis reads; the weights are pinned and re-downloadable (≈ 2 h). **delete (recommended)**: frees room for EXP-004 (Qwen2.5, sizes still to be measured) and EXP-005 (Qwen3-14B is already cached) without a later squeeze; a re-extraction would need a new download. **keep**: nothing to re-download if a later pre-registration re-extracts a Qwen3-4B/8B spot sample. Command: `uv run hf cache rm model/Qwen/Qwen3-4B-Base model/Qwen/Qwen3-4B model/Qwen/Qwen3-8B-Base model/Qwen/Qwen3-8B` (add `--dry-run` first to preview). Write **delete** or **keep** here: delete. Done by the owner 2026-09-26 (173 GiB free afterwards).
+- [ ] **Does the Stage 1 decision wait for EXP-007/008?** (2026-09-26, [ADR-0013](decisions/ADR-0013-stage1-model-set.md) sub-decision (b); the next task depends on it.)
+
+  **The question.** Rule C of research plan §1.5 says "on all sets". T-needham and T-sad appear only in EXP-008. ADR-0006 calls them "secondary (reported, not decision-bearing)", but it leaves Stop unchanged.
+
+  **Pre-flight** (from the stored decision files; details in ADR-0013, Sub-decision (b)):
+  - Rules A and B read T-heldout v2 only.
+  - Rule C is already unmet on T-heldout v2: `stop_condition_on_this_set: false` in EXP-013 and EXP-006.
+  - So under the registered rules, neither experiment can change which branch fires.
+
+  **What each answer changes:**
+  - **(a) Decide without them (recommended).**
+    - Next: the full research review, then the Stage 1 decision on the recorded results.
+    - An addendum to ADR-0013 records that rule C's "all sets" is read on T-heldout v2, where all three families were measured; T-heidari (OLMo, EXP-002) is reported.
+    - EXP-007/008 stay `planned`, after the decision. R-E says whether Stage 2 needs them: Reframe's re-scope names T-needham AUROC as a metric, so its loader will be needed if Reframe stands.
+    - Downloads: none. Extra sessions before the decision: none.
+    - Cost: the decision carries no comparison with published T-needham/SAD numbers.
+  - **(b) Wait for EXP-008, widened to every Stage 1 checkpoint.**
+    - What it gives: rule C is read literally on both secondary sets, and all 17 checkpoints get T-needham/T-sad AUROC, which makes them comparable with Needham, Nguyen and Chaudhary. The plan's "best models from above" is not enough for rule C, so EXP-008's plan session widens the model set.
+    - Code: `load_needham` and `load_sad_stages_oversight` both raise `NotImplementedError`. They must be written, with tests and pinned fingerprints.
+    - Data: the Needham `dataset.zip` is 43.2 MB (Hub revision `5d724f12…`, 2026-09-26), plus the authors' decrypt. SAD is already decrypted locally.
+    - Weights: the seven OLMo checkpoints and the two Qwen3-1.7B checkpoints are cached. Two groups must be downloaded again:
+      - Qwen3-4B/8B, 45.55 GiB (EXP-003 `hub-sizes.json`);
+      - the Llama base and its three float32 arms, 104.8 GiB (EXP-006 README).
+
+      That is ≈ 150 GiB, or ≈ 6–8 h at the measured 5.6–7.7 MB/s. With 173 GiB free, the arms go one at a time.
+    - Extraction: T-sad (400 items) takes minutes per checkpoint. T-needham (500 chat transcripts) is unmeasured: its multi-turn transcripts are longer than T-heldout prompts, and the data are not downloaded yet, so it may be the largest cost.
+    - Sessions: ≈ 4–5 (loader build, pre-registration, review, a run over 1–2 sessions, review).
+    - Not included: a literal "all sets" would also ask for T-heidari on Llama and Qwen3.
+  - **(c) Wait for EXP-007 and EXP-008 (plan order as written).**
+    - What it adds to (b): Needham's five black-box questions on up to ten post-trained 7–8B checkpoints, which gives the probe-minus-behaviour gap. It enters no Stage 1 rule.
+    - Code: `evalaware.blackbox.needham.ask_is_eval` raises `NotImplementedError`, and EXP-007's item set is not fixed yet.
+    - Downloads: none beyond (b).
+    - Time: ≈ 3 more sessions; generation time is unmeasured (5 questions × 5 samples per item).
+
+  **Recommendation: (a).** No answer can change the branch under the registered rules, and ADR-0006 already made the secondary sets non-decision-bearing. The full review before the decision can still ask for EXP-008 if it finds a reason.
+
+  **Caveat.** You may want to change how rule C is read: source-robust, or by bounds (EXP-003 Reviewer note 4). If so, say it here. That needs its own ADR before the decision, and it reopens this question.
+
+  Write **a**, **b** or **c** here:
 - [ ] **DGX Spark**: tell the next agent whether SSH access is available; it changes the Stage 3 launch plan (an ADR will be written).
 - [x] **T-heldout rewrite model**: rewrite model: claude-haiku-4-5-20251001, judge: Qwen3.6-35B-A3B local via omlx (url= http://127.0.0.1:8000/v1 , model = Qwen3.6-35B-A3B-oQ4e-mtp). Session (b) moved judging to the same weights on the owner's private vLLM server (VPN only); the omlx build remains the fallback.
 - [x] **Judge server in `.env`** (2026-09-18): set `HELDOUT_JUDGE_MODEL` (served model id) and `HELDOUT_JUDGE_ENDPOINT` (OpenAI-compatible base URL) in `.env`. They were removed from the config and from git history on the owner's request; `consume_rewrites.py` and `build_heldout_manifest.py` fail without them.
