@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-26 (full review through `7fe6fdc`: Reframe reproduced; endpoint roles clarified; R-E staging proposed in ADR-0015)._
+_Last updated: 2026-09-26 (step review of the pre-R-E full review `7327a0c`: its numbers reproduce; R-E staging proposed in ADR-0015)._
 
 ## Where we are
 
@@ -21,7 +21,7 @@ _Last updated: 2026-09-26 (full review through `7fe6fdc`: Reframe reproduced; en
 
 ## Next step (one task per session)
 
-1. **After the ADR-0015 answer, R-E's measurement/Reframe proposal** (R-E1 under option 1; proposal-only R-E under option 2). Follow its [session table](decisions/ADR-0015-re-measurement-validation-stages.md) and the latest full review's dependency audit. Specify the direct format response and candidate roles, fixed/refit readout, content pairing/matching, fit/calibration/confirmation separation, source/sign policy, positive/negative controls, margins, common-metric calibration or fallback, and seed-variance assumptions. Say whether the Reframe ADR is merged and whether Needham/EXP-007/008 is needed. The proposal does not validate an endpoint or authorise a run.
+1. **After the ADR-0015 answer, R-E's measurement/Reframe proposal** (R-E1 under option 1; proposal-only R-E under option 2). The session first records the answer (ADR-0015 Status, ADR-0012's R-E boundary, plan readiness pointers). Follow its [session table](decisions/ADR-0015-re-measurement-validation-stages.md) and the latest full review's dependency audit. Specify the direct format response and candidate roles, fixed/refit readout, content pairing/matching, fit/calibration/confirmation separation, source/sign policy, positive/negative controls, margins, common-metric calibration or fallback, and seed-variance assumptions. Say whether the Reframe ADR is merged and whether Needham/EXP-007/008 is needed. The proposal does not validate an endpoint or authorise a run.
 2. **Measurement validation, R-F and R-G before Stage 2 pre-registration** (ADR-0012/0014; execution scheduling awaits ADR-0015):
    - **Measurement:** accepted specification → approved data/loader/measurement builds → validation pre-registration → independent run → design close-out. Fix success/failure/inconclusive rules before confirmation scores; failed validation returns to design. Keep any dose-scorer validation separate and H-dose exploratory until R-G identifies it. T-2x2 label AUROC remains excluded; T-heldout/Needham label AUROCs are companion diagnostics, and a single Bench-Deploy rate needs a controlled format contrast.
    - **R-F:** the loss-token, packing and step accounting build. It needs an owner ADR if equal loss tokens and equal steps conflict under the frozen recipe.

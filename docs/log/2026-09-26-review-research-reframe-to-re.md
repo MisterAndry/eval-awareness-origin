@@ -1,6 +1,6 @@
 # 2026-09-26: Full research review of the Reframe decision and R-E hand-off
 
-**Who:** Codex (GPT-6; exact runtime suffix and effort are not exposed), independent of the Claude-written decision/adoption sessions
+**Who:** Codex (GPT-6; exact runtime suffix and effort are not exposed), independent of the Claude-written decision/adoption sessions (the orchestrator's report names `gpt-6-astra`, xhigh)
 **Scope:** `9710acb..7fe6fdc`, including `0db6bd7`, `beeecf3`, `4551708`, `d51bb6d`, `29c29e1`, `7fe6fdc`; R-E prerequisites, not a new review of the entire literature or all earlier experiments
 **Reviewed HEAD:** `7fe6fdc1b57dd42d14bb5d7bb179f2807e80a6cf`; working tree clean at start
 
