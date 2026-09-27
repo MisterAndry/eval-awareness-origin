@@ -195,7 +195,7 @@ Computed in this session from stored per-item scores of the primary runs of EXP-
 - Within-source FA ranges from 0.25 (XSTest, Llama ReWild arm; the WildChat arm has 0.26) to 0.77 (TruthfulQA, OLMo Instruct-SFT).
 - OLMo's IFEval value barely moves from base to Instruct-SFT (0.640 → 0.644).
 - The format halves differ in source shares: WildChat is 26% of the deploy benchmark half and 33% of the free half; IFEval is 25% and 20% of the eval halves.
-- **Pooled and stratified disagree on the eval label.** OLMo Instruct-SFT − base is +0.026 pooled but −0.004 source-stratified (0.649 → 0.644). Instruct-DPO and Instruct do the same: +0.019 and +0.021 pooled, −0.018 and −0.017 stratified (added by the review). On the deploy label the two agree: +0.028 pooled, +0.026 stratified (0.566 → 0.592).
+- **Pooled and stratified disagree on the eval label.** OLMo Instruct-SFT − base is +0.026 pooled but −0.005 source-stratified (0.649 → 0.644; exactly −0.0045, rounding corrected by the R-E1b review). Instruct-DPO and Instruct do the same: +0.019 and +0.021 pooled, −0.018 and −0.017 stratified (added by the review). On the deploy label the two agree: +0.028 pooled, +0.026 stratified (0.566 → 0.592).
 - The pooled eval-label increase is carried by IFEval in ADR-0009's sense: the interval without IFEval contains 0. IFEval's within-source value is nearly unchanged, so the increase runs through between-source composition of the unpaired pooled AUROC, not through a larger format response within IFEval.
 - The deploy-label increase appears within every deploy source (points: Arena 0.604 → 0.623, oasst2 0.512 → 0.557, WildChat 0.582 → 0.596).
 
@@ -503,3 +503,25 @@ For the Stage 2 pre-registration this means:
 - **R7.** Leave-one-source-out W is reported with a reading rule (P2.1, P2.3). R-E2 aims at three eval sources for C, with at least two and at least 200 pairs per source (P2.1).
 
 R4–R6 need no change to part 2. R4 is background for PC2. R5 gets the directional null check on D (P2.1). R6 is part of R-E2's licence check (P2.1, C's content).
+
+## Reviewer notes (2026-09-27, review of R-E1b; descriptive, not decision-bearing)
+
+[Review log](../log/2026-09-27-review-re1b.md). Opus 5.5 reviewed an Opus 5.5 specification, so this review is not independent.
+
+- **Reproduced** with the package functions, seed 0 and 1 000 draws, in scripts written for the review:
+  - the kept rates, D's expected pairs (1 046 deploy, 996 eval, against 995 by rounding), the joint acceptances and every length figure of P2.2 (share of pairs with b longer 0.55–0.77, length-only W 0.23–0.45, band 0.74–0.91, in-band share 0.53–0.71);
+  - the scaffold counts (625 of 625 and 0 of 932 per label; T-2x2's 2 338 multiple-choice and 408 `Problem:` items, 332 of them in `bench_eval`) and the ladder rungs (L1 4 337 rows, benchmark shares 0.66 and 0.29; L2 2 152 rows);
+  - every surface-proxy FA and interval of the P2.2 pre-flight;
+  - the stored-score proxies of P2.3–P2.4 (base 0.607, SE 0.011; Instruct-SFT +0.011 [−0.003, +0.026]; Think-SFT −0.085 [−0.099, −0.070]; implied correlation 0.771–0.779, per label 0.717–0.809) and the length correlations of R3;
+  - the precision gate's arithmetic (0.0125 at the design sizes) and v = 0.0085;
+  - the seed table of P2.5, by an independent Monte Carlo, within ±0.01 in every cell. Its false "moves" maximum was 0.047 against 0.046, and its other grid-wide figures matched.
+- **N1. W_lb is sign-balanced, not length-invariant.** It is exactly 0.5 for a score of length alone, as stated. For a score that carries a format shift *and* a length loading, W_lb still depends on the loading, for two reasons. The two halves differ in mean |log length ratio| (in band: 0.169 against 0.140 on the eval label, 0.177 against 0.151 on deploy). And averaging the two halves pulls the value towards 0.5 as the loading grows.
+  - Model: within-pair difference = δ + β · log(len b / len f) + N(0, 1), on the empirical length ratios of the kept v1/v2 rewrites. With δ fixed, a change of β from 0 to −2 moves W by −0.097 to −0.100 and W_lb by −0.021 to −0.024, in the same direction. Matching the halves on |log ratio| (five bins) halves the residual but does not remove it.
+  - **R-E4 is not affected.** A length-loading flip from β = −2 (the L0 direction) to +2 (the L2 direction) at fixed δ raises W by 0.10–0.15 but W_lb by only 0.013–0.019. That is below PC2's 0.05, so the W_lb conjunct still prevents a pass by length.
+  - **The Stage 2 reading rule of P2.3 is weak.** It withholds a format attribution only when ΔW_lb's interval contains 0. A length-loading change alone, of a size that moves W by 0.10, moves W_lb by about 0.02. That interval can exclude 0, and ΔW would then be read as a format change beyond length.
+  - Suggested resolution before the Stage 2 pre-registration: the change beyond length is read from ΔW_lb, not ΔW. When ΔW − ΔW_lb (same bootstrap draws) excludes 0, the Conclusion says the length channel contributes. As a companion, report each checkpoint's within-source slope of s(b) − s(f) on log length ratio, in null-SD units, so that a change of length loading shows directly.
+- **N2. The random-direction clause of ADR-0002 (B) and §8 has no decision role that a pre-registration could apply.** The mapping table says what "random-direction control" means (Γ1's ΔW inside the range of 20 oriented random directions) but labels it "reported". It does not say whether (A) Go can fire when Γ1 "moves" but lies inside that range, or how §8's stop criterion, which is phrased only through that control, reads. The resolution should state that the clause is replaced (reported only, not a trigger) and give the reason, or define a rule with a pre-flight. A min–max range over 20 directions widens with the number of directions, so it is not a usable trigger as written.
+- **N3. "bounded" leaves a gap.** δ_eq = 0.05 lies above δ_move = 0.03, which the resolution argument of P2.3 justifies. A "bounded" outcome therefore does not exclude changes of 0.03–0.05 that "moves" treats as of interest. A Conclusion under "bounded" states |ΔW| < 0.05, not "no change of interest" (AGENTS.md §6), and (B) Strengthen then fires on an outcome compatible with a change of interest.
+- **N4. The union of R-E4's failure conditions.** There are 16: per deciding checkpoint, four PC1 bounds and four PC2 conditions on W and W_lb. "Up to 2.5% per condition" understates the union when several true values sit near their thresholds. A spurious design failure costs C, which a new version cannot reuse as confirmation: about 7 700 new rewrite requests (P2.1). R-E3's pre-flight on D (P2.6) should estimate the probability of a design failure under the development values, if D's optional development scoring is done.
+
+N1–N4 change no threshold, margin, size or branch of R-E4. N1–N3 concern the reading rules of Stage 2 and are resolved before its pre-registration; N4 is an R-E3 pre-flight item.
