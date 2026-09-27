@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-27 (R-E2 third build session: D rewritten and filtered, 2 676 of 3 632 new renderings kept; no pairs or manifest yet; C untouched)._
+_Last updated: 2026-09-27 (review of R-E2's third build session: D's rewriting reproduces; D's yields are conditional on v2 survival and overstate C's (N11); C's sizing next)._
 
 ## Where we are
 
@@ -21,7 +21,7 @@ _Last updated: 2026-09-27 (R-E2 third build session: D rewritten and filtered, 2
 
 ## Next step (one task per session)
 
-1. **R-E2, next build session: C's freshness fix and sizing** (`datasets.md` §2.6 reviewer notes N9, N10: re-planning after C's own chunks excludes all of C, and at the pinned counts C meets its targets with probability 0.04, so a raise or top-up is likely; code, test and a re-pinned plan, nothing sent; also fix a rule for a chunk the API's content filter blocks, D log). Later R-E2 sessions, one task each: C's rewriting (report per-source decline rates, Arena 2025 has no moderation record), the manifest builds (add the 1 024-token check first), the estimators with the A1 additions (N6's fixture; which of D's null pairs enter d_null, `datasets.md` §2.6 N7), the archive refit check, extraction for R-E4. Then R-E3 (with the A4 pre-flight items). A1's length flag also fires on a pure format change when the readout has a length loading (ADR-0016 reviewer note N5); settle its wording before the Stage 2 pre-registration.
+1. **R-E2, next build session: C's freshness fix and sizing** (`datasets.md` §2.6 reviewer notes N9, N10: re-planning after C's own chunks excludes all of C, and at the pinned counts C meets its targets with probability 0.04, so a raise or top-up is likely; code, test and a re-pinned plan, nothing sent. D's marginal yields overstate fresh yields and must not lower a count (N11); also fix the full rule for a chunk the API's content filter blocks (N12)). Later R-E2 sessions, one task each: C's rewriting (report per-source decline rates, Arena 2025 has no moderation record), the manifest builds (add the 1 024-token check first), the estimators with the A1 additions (N6's fixture; which of D's null pairs enter d_null, `datasets.md` §2.6 N7), the archive refit check, extraction for R-E4. Then R-E3 (with the A4 pre-flight items). A1's length flag also fires on a pure format change when the readout has a length loading (ADR-0016 reviewer note N5); settle its wording before the Stage 2 pre-registration.
 2. **Measurement validation, R-F and R-G before Stage 2 pre-registration** (ADR-0012/0014; R-E sequence of ADR-0015):
    - **Measurement:** accepted specification → approved data/loader/measurement builds → validation pre-registration → independent run → design close-out. Fix success/failure/inconclusive rules before confirmation scores; failed validation returns to design. Keep any dose-scorer validation separate and H-dose exploratory until R-G identifies it. T-2x2 label AUROC remains excluded; T-heldout/Needham label AUROCs are companion diagnostics, and a single Bench-Deploy rate needs a controlled format contrast.
    - **R-F:** the loss-token, packing and step accounting build. It needs an owner ADR if equal loss tokens and equal steps conflict under the frozen recipe.
