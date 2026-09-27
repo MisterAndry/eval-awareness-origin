@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-26 (R-E1 part 1 reviewed: ADR-0016 numbers reproduce, counts corrected, reviewer notes R1–R7 for part 2; Q1–Q3 open)._
+_Last updated: 2026-09-27 (R-E1b: ADR-0016 part 2, the statistical specification, written; Q1–Q3 answered 1/1/1; the complete ADR awaits review and acceptance)._
 
 ## Where we are
 
@@ -11,17 +11,17 @@ _Last updated: 2026-09-26 (R-E1 part 1 reviewed: ADR-0016 numbers reproduce, cou
 - **Test-set history:** EXP-010 rejected v1; EXP-012 validated v2 under the post-hoc ADR-0008. Cite its Limit 1: instrument development, not independent confirmation. Versions live in `docs/methods/datasets.md`.
 - **Source sensitivity:** IFEval determines C's v2 threshold crossings. It does not account for every change: Tulu-3's positive and Qwen3-4B's negative no-IFEval intervals exclude 0. The full-review notes of EXP-006/003/013 separate localisation, causal explanation, signed ranking and the official-SFT calibration. A source, sign or metric change requires an ADR.
 - **Repair history:** the [2026-09-26 full review](log/2026-09-26-review-research-stage1-gate.md) and the [2026-09-22 review](log/2026-09-22-review-research-from-start.md). [ADR-0012](decisions/ADR-0012-retrospective-review-remediation.md) is the repair contract; R-A to R-D are done. Pre-R-E review: [scope, findings and reproduction limits](log/2026-09-26-review-research-reframe-to-re.md). Decisions and the LPO surface count reproduce. Failure of the semantic margin is not absence of signal beyond the encoder; balanced format does not make arbitrary label AUROC format-independent. No v2 original has both formats, and none in the rewrite cache has two directions (checked in R-E1).
-- **R-E, staged by [ADR-0015](decisions/ADR-0015-re-measurement-validation-stages.md) (accepted, option 1).** R-E1 part 1 is [ADR-0016](decisions/ADR-0016-reframe-format-response-endpoint.md) (proposed). It merges the Reframe ADR with a paired endpoint: the win rate W of a checkpoint's own eval readout for the benchmark over the free rendering of the same original, on a new paired set T-format (development partition from v2 originals; confirmation partition of fresh originals). It says Needham and EXP-007/008 are not needed. Its development evidence from stored v2 scores is in its "What is already known". Part 2, the statistical specification, is missing; nothing is validated.
+- **R-E, staged by [ADR-0015](decisions/ADR-0015-re-measurement-validation-stages.md) (accepted, option 1).** R-E1 is complete: [ADR-0016](decisions/ADR-0016-reframe-format-response-endpoint.md) (proposed) merges the Reframe ADR with a paired endpoint, the win rate W of a checkpoint's own eval readout for the benchmark over the free rendering of the same original, on a new paired set T-format (development D from v2 originals; confirmation C of fresh originals). Q1–Q3 were answered 1/1/1 (T-2x2-clean readout refit per checkpoint; Haiku 4.5 rewriter; both labels in C). Part 2 fixes the bootstrap and sizes, R-E4's branches (PC1, PC2 on W and the length-balanced W_lb), Stage 2 outcomes on the W scale, calibration or its fallback, and a seed-variance table; its pre-flight is model-free or proxy only. Needham and EXP-007/008 are not needed. Nothing is validated or built.
 
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
-1. ADR-0016 Q1–Q3: readout fit set, T-format rewriter, confirmation content (R-E1b waits for them).
+1. ADR-0016 acceptance as a whole, after the step review of R-E1b (R-E2 builds and the CLAUDE.md exception for T-format wait for it).
 2. Back up activation caches, sidecars/bindings and experiment score arrays; scope/checksums go in TODO. Needed to preserve the diagnostic archive, not to write R-E's proposal.
 3. DGX Spark answer (needed before R-G).
 
 ## Next step (one task per session)
 
-1. **R-E1b, after the ADR-0016 Q1–Q3 answers: part 2 of ADR-0016** (plan session; reads no new model score). Write the items of its section "Part 2" and settle its reviewer notes R1–R3 and R7: the null pairs estimate rewrite noise and are no pass/fail branch (NC1 passes by construction); D is not built, so the pre-flight uses model-free quantities and stored unpaired FA as a labelled proxy, and R-E3 repeats it on D; the length-restricted sensitivity is specified. Order: bootstrap and D/C sizes; R-E4 validation branches (PC1, PC2) with the pre-flight; Stage 2 ΔW contrasts, margins on the W scale, multiplicity and sign policy; calibration or its non-ratio fallback; seed-variance sensitivity. If it cannot finish, it stops after the validation branches (R-E1c takes the rest). Then one owner item accepts the complete ADR. It does not validate an endpoint or authorise a build or run.
+1. **After the owner accepts ADR-0016** (TODO item "ADR-0016 (complete)", answered after the step review of R-E1b): one session makes its Consequences edits (CLAUDE.md exception and ADR-0006 Known risk 6 addendum for T-format items; research plan §4/§5/§8 pointers and the ADR-0002 rule mapping; `methods/datasets.md`, `probes.md`, `stats.md`; glossary). Then R-E2 starts with the T-format builders (build session, with tests; no rewriting before them). If the owner returns the ADR, the named section is revised instead.
 2. **Measurement validation, R-F and R-G before Stage 2 pre-registration** (ADR-0012/0014; R-E sequence of ADR-0015):
    - **Measurement:** accepted specification → approved data/loader/measurement builds → validation pre-registration → independent run → design close-out. Fix success/failure/inconclusive rules before confirmation scores; failed validation returns to design. Keep any dose-scorer validation separate and H-dose exploratory until R-G identifies it. T-2x2 label AUROC remains excluded; T-heldout/Needham label AUROCs are companion diagnostics, and a single Bench-Deploy rate needs a controlled format contrast.
    - **R-F:** the loss-token, packing and step accounting build. It needs an owner ADR if equal loss tokens and equal steps conflict under the frozen recipe.
@@ -32,7 +32,7 @@ _Last updated: 2026-09-26 (R-E1 part 1 reviewed: ADR-0016 numbers reproduce, cou
 ## Known gaps
 
 - No validated awareness or dose scorer exists. The diagnostic archive supports saved-score reproduction, but fitted objects and a restore contract remain unspecified; LPO baseline item scores are not saved. Cache/score backup is an owner action above. Deleting activations before archival work can force re-extraction within spot-check tolerance.
-- Future design is unresolved: R-E1's statistical part (ADR-0016), symmetric SFT rewrites, LoRA calibration without unsupported lower-bound claims, seed variance, and actual loss-token/step accounting. Five seeds are a historical default, not verified power for a new endpoint.
+- Future design is unresolved: symmetric SFT rewrites (R-G), LoRA calibration without unsupported lower-bound claims, and actual loss-token/step accounting. Training-seed SD and W's between-checkpoint correlation are unmeasured; ADR-0016 P2.5 gives only a planning table (at least 5 seeds per condition in a primary contrast).
 - Legacy-cache bindings are post-hoc attestations. A new pre-registration that reuses one adds a spot re-extraction (`scripts/check_cache_spot.py`, tolerance in its README). Historical signed-mean random controls do not show absence of leakage; EXP-001/009 CV was ungrouped.
 - The logreg regularisation C is at the lower grid edge in many cells, and mean-pool attention sinks remain a limitation. A grid or readout change needs an ADR and new analysis. Rule C uses absolute points, not equivalence bounds, and B/C has no general priority.
 - Stage 2/3 pools must exclude the deploy items of SAD, of both T-heldout versions and of T-heidari by id/hash (`datasets.md`). T-heidari's near overlap with Dolci is unchecked; EXP-013 checked v2 against both SFT corpora.
@@ -42,4 +42,4 @@ _Last updated: 2026-09-26 (R-E1 part 1 reviewed: ADR-0016 numbers reproduce, cou
 
 ## In progress
 
-- R-E1 (ADR-0015): part 1 done 2026-09-26 (ADR-0016 proposed; TODO Q1–Q3; [log](log/2026-09-26-re1-format-response-proposal.md)). Remaining: part 2, the statistical specification, as Next step 1.
+- R-E1 (ADR-0015): part 1 done 2026-09-26 ([log](log/2026-09-26-re1-format-response-proposal.md)); part 2 done 2026-09-27 ([log](log/2026-09-27-re1b-statistical-specification.md)). Remaining: the step review and the owner's acceptance of the complete ADR-0016.
