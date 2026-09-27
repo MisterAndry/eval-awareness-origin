@@ -1,6 +1,6 @@
 """Validate sub-agent outputs, score them with the content filters and print discard rates.
 
-Usage: uv run python scripts/consume_rewrites.py [--dataset heldout-sources] [--no-judge]
+Usage: uv run python scripts/consume_rewrites.py [--dataset heldout-sources|t-format-d] [--no-judge]
        [--stage pilot|full]
 Consumes every chunk under rewrite/in/<version>/ whose output exists and is not yet in the ledger,
 appends valid outputs to rewrite/rewrites.parquet, computes SBERT and NLI scores for new rewrites,
@@ -29,7 +29,7 @@ def main() -> None:
     ap.add_argument("--stage", choices=["pilot", "full"], default="full")
     args = ap.parse_args()
 
-    build = load_dataset_config(args.dataset).params["build"]
+    build = hb.resolve_build(load_dataset_config(args.dataset).params["build"])
     root, plan_path = hb.build_paths(DATA_DIR / "processed" / args.dataset, build, DATA_DIR)
     plan = pd.read_parquet(plan_path)
     summary = hb.consume_outputs(root, build["rewriter"])

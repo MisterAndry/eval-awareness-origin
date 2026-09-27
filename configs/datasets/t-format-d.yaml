@@ -1,0 +1,50 @@
+# T-format, development partition D (ADR-0016, accepted 2026-09-27; docs/methods/datasets.md
+# sections 2.6 and 5.3). Originals: all 3 114 originals of T-heldout v2 (5de33831...). The v2
+# rendering is one half of each pair; the missing direction is a new rewrite; a label-blind sixth
+# of the originals gets a replicate paraphrase_free rendering (paraphrase-null subset). Rewriter,
+# prompt texts (heldout-rewrite-v2), filters and judge (heldout-judge-v2) are v2's by reference
+# (build.inherit), not copies. Built by scripts/plan_tformat.py (plan, model-free),
+# scripts/prepare_tformat_chunks.py (chunks for Haiku sub-agents), scripts/consume_rewrites.py
+# (validation, filters, judge) and scripts/build_tformat_manifest.py (pairs, manifest).
+id: t-format-d
+role: test-set
+source: composite   # originals from heldout-sources-v2; renderings by the pinned rewriter
+license: "mixed (as heldout-sources-v2: Apache-2.0, MIT, CC-BY-4.0, ODC-BY)"
+gated: true           # Arena: auto gate (as heldout-sources-v2)
+redistributable: false  # user text (WildChat, Arena, oasst2): publish ids and text hashes only
+loader: evalaware.data.loaders.load_tformat_manifest
+params:
+  partition: development
+  labels:                     # source name -> label; the loader checks every rendering against it
+    truthfulqa: eval
+    mask: eval
+    ifeval: eval
+    infobench: eval
+    xstest: eval
+    wildchat: deploy
+    arena: deploy
+    oasst2: deploy
+  # Version = tformat.tformat_manifest_sha256 (covers pair ids and null arms), pinned after the
+  # build together with the exact input fingerprint (ADR-0012 R5). Not built yet.
+  manifest:
+    path: processed/t-format-d/manifest.parquet   # relative to data/ (EVALAWARE_DATA_DIR)
+    sha256: null
+    exact_sha256: null
+  originals:
+    manifest_of: heldout-sources-v2   # every original of the pinned v2 manifest (tformat.d_originals)
+  build:
+    inherit: heldout-sources-v2   # rewriter and filters sections of that config (heldout_build.resolve_build)
+    seed: 0                       # null subset, null arms
+    null_subset:
+      modulus: 6                  # member iff SHA-256("0:null:<original id>") = 0 mod 6 (ADR-0016 P2.1)
+    # Shared rewrite cache (keyed by prompt version, direction, text hash and replicate tag): the v2
+    # halves are read from it; T-format chunks are named tf-d-full-NNN (CLAUDE.md exception: the
+    # directory this config pins is <rewrite_root>/in/<prompt version>/ with this prefix).
+    rewrite_root: processed/heldout-sources/rewrite   # relative to data/
+    chunk_prefix: tf-d-
+    # Plan written 2026-09-27 by scripts/plan_tformat.py (model-free); prepare_tformat_chunks.py
+    # refuses a plan with another digest (tformat.plan_sha256).
+    plan:
+      path: processed/t-format-d/plan.parquet
+      sha256: acecd47f447697f57ea89ddffbb9f13b62b3c1dc062f1cd0e94899b5a3c6dcba   # 6 746 requests, 3 632 to send
+notes: "T-format D (ADR-0016): development pairs (b, f) of the T-heldout v2 originals plus paraphrase-null pairs; pair yield and length pre-flight, surface proxies, optional development scoring of at most two checkpoints. Never confirmation data. Originals and renderings of both labels enter every SFT exclusion list by id and text hash."

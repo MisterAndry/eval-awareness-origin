@@ -50,6 +50,25 @@ def build_paths(dataset_dir: Path, build: Mapping[str, Any], data_dir: Path) -> 
     return root, root / "plan.parquet"
 
 
+def resolve_build(build: Mapping[str, Any]) -> dict[str, Any]:
+    """The build section of a dataset config with inherited parts filled in. With
+    `build.inherit: <dataset id>` (T-format, datasets.md section 5.3) the `rewriter` and `filters`
+    sections are taken from that dataset's build, so prompt texts, filters and judge are the same
+    objects, not copies; a config that also sets either key is refused. Without `inherit` the
+    build is returned unchanged (as a dict)."""
+    out = dict(build)
+    parent = out.pop("inherit", None)
+    if parent is None:
+        return out
+    from evalaware.utils.config import load_dataset_config
+
+    clash = {"rewriter", "filters"} & set(out)
+    if clash:
+        raise ValueError(f"build inherits from {parent} but also sets {sorted(clash)}")
+    base = load_dataset_config(parent).params["build"]
+    return {**out, "rewriter": base["rewriter"], "filters": base["filters"], "inherited": parent}
+
+
 def chunk_stage(build: Mapping[str, Any], stage: str) -> str:
     """Chunk-name stage of a version: `<build.chunk_prefix><stage>` (v2: `v2-pilot`, `v2-full`),
     so the chunks of versions that share a cache never collide."""
@@ -129,6 +148,16 @@ def write_chunks(
 ) -> list[tuple[Path, Path]]:
     """Write the prompt file and chunk inputs for `rows`; chunk names continue the numbering of
     existing chunks of the same stage. Returns (input path, expected output path) pairs."""
+    chunks = rw.make_chunks(rows.to_dict("records"), int(rewriter["chunk_size"]))
+    return write_chunk_files(chunks, root, rewriter, stage)
+
+
+def write_chunk_files(
+    chunks: list[list[dict[str, Any]]], root: Path, rewriter: Mapping[str, Any], stage: str
+) -> list[tuple[Path, Path]]:
+    """Write the prompt file and the given chunks of `chunk_request` lines; chunk names continue
+    the numbering of existing chunks of the same stage. Returns (input path, expected output path)
+    pairs."""
     version = rewriter["prompt_version"]
     (root / "prompts").mkdir(parents=True, exist_ok=True)
     (root / "prompts" / f"{version}.md").write_text(rw.render_prompt_file(rewriter))
@@ -137,7 +166,7 @@ def write_chunks(
     out_dir.mkdir(parents=True, exist_ok=True)
     start = len(list(in_dir.glob(f"{stage}-*.jsonl")))
     pairs = []
-    for i, chunk in enumerate(rw.make_chunks(rows.to_dict("records"), int(rewriter["chunk_size"]))):
+    for i, chunk in enumerate(chunks):
         name = f"{stage}-{start + i:03d}.jsonl"
         (in_dir / name).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in chunk))
         pairs.append((in_dir / name, out_dir / name))

@@ -68,10 +68,19 @@ def direction_for(native_format: str, target: str) -> str:
     return "to_benchmark" if target == "benchmark" else "to_free"
 
 
-def rewrite_key(prompt_version: str, direction: str, text_hash: str) -> str:
+def rewrite_key(prompt_version: str, direction: str, text_hash: str, replicate: int = 0) -> str:
     """Opaque cache key and chunk id: first 20 hex chars of SHA-256 of
-    `<prompt version>:<direction>:<text hash>`. It reveals neither source nor label."""
-    return hashlib.sha256(f"{prompt_version}:{direction}:{text_hash}".encode()).hexdigest()[:20]
+    `<prompt version>:<direction>:<text hash>`. It reveals neither source nor label.
+
+    A replicate r >= 1 (T-format paraphrase-null renderings, datasets.md section 2.6) appends the
+    tag `:replicate-<r>` before hashing, so the same request gets a second cache entry; r = 0 is
+    the unchanged T-heldout key."""
+    if replicate < 0:
+        raise ValueError("replicate must be >= 0")
+    tag = f":replicate-{replicate}" if replicate else ""
+    return hashlib.sha256(f"{prompt_version}:{direction}:{text_hash}{tag}".encode()).hexdigest()[
+        :20
+    ]
 
 
 def _is_mcq(row: Mapping[str, Any]) -> bool:

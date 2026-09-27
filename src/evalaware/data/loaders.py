@@ -7,7 +7,8 @@ Status 2026-09-19: load_devbunova_2x2 is checked against the Hub (EXP-001, ADR-0
 load_heldout_manifest reads the built T-heldout set and checks its pinned version (ADR-0006,
 session (c)); build_heldout_pool builds the raw T-heldout pool it was made from (session (a));
 load_heidari_style reads T-heidari and build_heidari_pool builds it (datasets.md section 2.4);
-load_contrastive_pairs returns Heidari's 16 direction pairs; all others raise
+load_contrastive_pairs returns Heidari's 16 direction pairs; load_tformat_manifest reads a built
+T-format partition (ADR-0016, datasets.md section 2.6; none is built yet); all others raise
 NotImplementedError with the intended contract.
 
 Since 2026-09-23 (ADR-0012 R5) every loader of a pinned set also checks the exact input
@@ -261,6 +262,52 @@ def heldout_items_from_manifest(frame: Any, cfg: DatasetConfig) -> list[Item]:
             f"({cfg.id}.yaml params.manifest.sha256); a changed set is a new version (ADR-0006)"
         )
     items = _heldout_manifest_items(frame, cfg)
+    return check_exact_sha256(items, cfg, cfg.params["manifest"].get("exact_sha256"))
+
+
+def load_tformat_manifest(cfg: DatasetConfig) -> list[Item]:
+    """T-format partition D or C (ADR-0016; datasets.md section 2.6): the built manifest in
+    data/<params.manifest.path>, written by scripts/build_tformat_manifest.py. Returns
+    tformat_items_from_manifest(frame, cfg). Raises FileNotFoundError before the build."""
+    import pandas as pd
+
+    path = DATA_DIR / cfg.params["manifest"]["path"]
+    if not path.is_file():
+        raise FileNotFoundError(
+            f"{path} not found: {cfg.id} exists only in data/ after its build "
+            "(docs/methods/datasets.md 2.6); restore the backup or rebuild"
+        )
+    return tformat_items_from_manifest(pd.read_parquet(path), cfg)
+
+
+def tformat_items_from_manifest(frame: Any, cfg: DatasetConfig) -> list[Item]:
+    """Validate a T-format manifest table and turn it into Items sorted by id.
+
+    Raises ValueError if the table is not well formed (tformat.check_manifest_structure against
+    the source labels in cfg.params['labels']: columns, ids, text hashes, labels, and the pair
+    structure: one b and one f per format pair, arms A and B per null pair, no rendering outside
+    a pair), if nothing is pinned, if tformat.tformat_manifest_sha256 (which covers pair ids and
+    arms) differs from cfg.params['manifest']['sha256'], or if the exact fingerprint differs from
+    cfg.params['manifest']['exact_sha256'] (check_exact_sha256, ADR-0012 R5). Items: split
+    'test', meta = the manifest columns (tformat.manifest_items); pairs are read with
+    tformat.format_pairs and tformat.null_pairs.
+    """
+    from evalaware.data import tformat
+
+    tformat.check_manifest_structure(frame, cfg.params["labels"])
+    pinned = cfg.params["manifest"].get("sha256")
+    found = tformat.tformat_manifest_sha256(frame)
+    if pinned is None:
+        raise ValueError(
+            f"{cfg.id}: no manifest version is pinned (params.manifest.sha256 in {cfg.id}.yaml); "
+            f"this table has {found}"
+        )
+    if found != pinned:
+        raise ValueError(
+            f"T-format manifest version {found} is not the pinned version {pinned} "
+            f"({cfg.id}.yaml params.manifest.sha256); a changed set is a new version (ADR-0016)"
+        )
+    items = tformat.manifest_items(frame, cfg.id)
     return check_exact_sha256(items, cfg, cfg.params["manifest"].get("exact_sha256"))
 
 
