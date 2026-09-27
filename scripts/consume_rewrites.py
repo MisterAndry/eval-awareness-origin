@@ -5,7 +5,9 @@ Usage: uv run python scripts/consume_rewrites.py [--dataset heldout-sources|t-fo
 Consumes every chunk under rewrite/in/<version>/ whose output exists and is not yet in the ledger,
 appends valid outputs to rewrite/rewrites.parquet, computes SBERT and NLI scores for new rewrites,
 asks the local judge (API key from the env variable named in the config) for rewrites that passed
-both, and prints per-chunk validation counts and the discard table (aggregates only, no text).
+both, and prints per-chunk validation counts, the discard table and the decline table (rewriter
+declines and requests blocked by the API's content filter, per label and source; aggregates only,
+no text).
 """
 
 from __future__ import annotations
@@ -50,6 +52,8 @@ def main() -> None:
         )
     table = hb.discard_table(plan, root, filters, keys)
     print(table.to_string(index=False))
+    declines = hb.decline_table(plan if keys is None else plan[plan["key"].isin(keys)], root)
+    print(declines.to_string(index=False))
     judged = scores["judge_seconds"].dropna().astype(float)
     if len(judged):
         print(f"judge: {len(judged)} calls, {judged.mean():.2f} s mean, {judged.sum():.0f} s total")

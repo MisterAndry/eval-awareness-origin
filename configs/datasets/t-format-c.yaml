@@ -40,20 +40,36 @@ params:
   originals:
     fresh:
       # Originals per source, first N in sampling order after the exclusions (tformat.
-      # select_c_originals). Sized from ADR-0016 P2.1's joint-acceptance estimates: pairs wanted /
-      # acceptance, rounded up. Deploy: 200 pairs per source (WildChat 0.39, Arena 0.48, oasst2
-      # 0.52, new source 0.45). Eval: three sources share 800 pairs (267 each, so SE_max(W_m) is
-      # 0.0125 at the design sizes) at 0.45. These counts may only be raised (a raise keeps every
-      # earlier original); never lowered. The order is the priority of the cross-source
-      # near-duplicate removal (eval sources first, as T-heldout pool rule 5).
+      # select_c_originals). The order is the priority of the cross-source near-duplicate removal
+      # (eval sources first, as T-heldout pool rule 5). Counts may only be raised (a raise keeps
+      # every earlier original), never lowered. Plan of 2026-09-27 (f116dfdb...): 594 x 3, 513,
+      # 417, 385, 445, the median sizes of P2.1 (pairs wanted / acceptance), which meet every
+      # target with probability 0.04 (reviewer note N10). Raised in the sizing session of
+      # 2026-09-27 by `sizing` below (tformat.raise_counts; datasets.md 2.6 "C sizing").
       per_source:
-        simpleqa: 594
-        or_bench_hard_1k: 594
-        longfact: 594
-        wildchat: 513
-        arena: 417
-        oasst2: 385
-        arena2025: 445
+        simpleqa: 671
+        or_bench_hard_1k: 671
+        longfact: 671
+        wildchat: 595
+        arena: 471
+        oasst2: 435
+        arena2025: 503
+      sizing:                 # tformat.raise_counts; per_source above must equal its result
+        pairs_wanted: {eval: 267, deploy: 200}   # per source: 800 / 3 eval sources rounded up; the 200 floor
+        acceptance:           # planning pair acceptance per source (joint, both renderings kept)
+          simpleqa: 0.45      # P2.1's value for a new source; no measured estimate exists
+          or_bench_hard_1k: 0.45
+          longfact: 0.45
+          wildchat: 0.38      # min(P2.1 0.39, N11's lower conditional product 0.38)
+          arena: 0.48         # P2.1 (N11's conditional products 0.54 are upper bounds)
+          oasst2: 0.52        # P2.1 (N11: 0.58 or 0.52)
+          arena2025: 0.45     # P2.1's value for a new source
+        level: 0.95           # smallest uniform raise with P(every target) >= level
+        step: 0.01
+        draws: 20000
+        seed: 0               # numpy.random.default_rng, as reviewer note N10
+        floor_plan: f116dfdb46168b2bfddb80c4f3ea77c9b4bcac7d921350677f9e7742b41beb82
+        floor: {simpleqa: 594, or_bench_hard_1k: 594, longfact: 594, wildchat: 513, arena: 417, oasst2: 385, arena2025: 445}
       pool:
         path: processed/t-format-c/candidate-pool.parquet   # relative to data/; build_tformat_c_pool.py
         sha256: e2a934b222b8b5d3b1acbbac46076bcccb8be15d3c51637089d893e09f025bfc   # 18 426 rows, build of 2026-09-27
@@ -143,5 +159,5 @@ params:
     chunk_prefix: tf-c-           # chunks tf-c-full-NNN (CLAUDE.md exception: <rewrite_root>/in/<prompt version>/)
     plan:
       path: processed/t-format-c/plan.parquet
-      sha256: f116dfdb46168b2bfddb80c4f3ea77c9b4bcac7d921350677f9e7742b41beb82   # 7 678 requests, all to send (2026-09-27)
+      sha256: ee24e2d021e78e677decf1c5fbb395fa4727c55333dfa50cdbf26c8cbb75aac8   # 8 703 requests, all to send (sizing session, 2026-09-27)
 notes: "T-format C (ADR-0016): confirmation pairs (b, f) of fresh originals plus paraphrase-null pairs; scored once in R-E4, then the Stage 2/3 endpoint. Originals and renderings of both labels enter every SFT exclusion list by id and text hash."

@@ -469,6 +469,115 @@ def se_max_w(pairs_per_source: Mapping[str, int], label_of: Mapping[str, str]) -
     return 0.5 * math.sqrt(total)
 
 
+def target_probability(
+    originals_per_source: Mapping[str, int],
+    acceptance: Mapping[str, float],
+    labels: Mapping[str, str],
+    targets: Mapping[str, Any],
+    *,
+    draws: int = 20_000,
+    seed: int = 0,
+) -> dict[str, float]:
+    """Model-free chance that C's originals give ADR-0016 P2.1's format-pair targets (datasets.md
+    section 2.6, "C sizing"). Each source's pair count is Binomial(n_σ, a_σ), independent across
+    pairs and sources: one `numpy.random.default_rng(seed).binomial` call of shape (draws,
+    sources), sources in the order of `originals_per_source`. Binomial noise only: the
+    acceptances a_σ are planning values whose own uncertainty is not included, and neither is the
+    null target. Returns the shares of draws in which every source has at least
+    `min_pairs_per_source` pairs (`per_source`), the precision gate `se_max_w` ≤ `max_se` holds
+    (`precision_gate`), every label has at least `min_pairs_per_label` (`per_label`), and all three
+    hold (`all`). Raises ValueError if a label has no source."""
+    sources = list(originals_per_source)
+    n = np.array([int(originals_per_source[s]) for s in sources])
+    a = np.array([float(acceptance[s]) for s in sources])
+    x = np.random.default_rng(seed).binomial(n, a, size=(draws, len(sources)))
+    variance = np.zeros(draws)
+    per_label = np.ones(draws, dtype=bool)
+    for label in ("eval", "deploy"):
+        cols = [i for i, s in enumerate(sources) if labels[s] == label]
+        if not cols:
+            raise ValueError(f"no source of label {label}")
+        sub = x[:, cols]
+        with np.errstate(divide="ignore"):
+            variance += (1 / (4 * sub)).sum(axis=1) / len(cols) ** 2
+        per_label &= sub.sum(axis=1) >= int(targets["min_pairs_per_label"])
+    per_source = (x >= int(targets["min_pairs_per_source"])).all(axis=1)
+    gate = 0.5 * np.sqrt(variance) <= float(targets["max_se"])
+    return {
+        "per_source": float(per_source.mean()),
+        "precision_gate": float(gate.mean()),
+        "per_label": float(per_label.mean()),
+        "all": float((per_source & gate & per_label).mean()),
+    }
+
+
+def raise_counts(
+    pairs_wanted: Mapping[str, int],
+    acceptance: Mapping[str, float],
+    labels: Mapping[str, str],
+    targets: Mapping[str, Any],
+    *,
+    level: float,
+    step: float,
+    draws: int = 20_000,
+    seed: int = 0,
+    floor: Mapping[str, int] | None = None,
+    max_raise: float = 1.0,
+) -> tuple[dict[str, int], float, dict[str, float]]:
+    """C's originals per source (datasets.md section 2.6, "C sizing"): the smallest uniform raise
+    r = k · `step` (k = 0, 1, ...) for which n_σ = max(floor_σ, ⌈pairs_wanted[label of σ] · (1 + r)
+    / a_σ⌉) meets every target with probability at least `level` under `target_probability`.
+    Sources in the order of `acceptance`. A floor keeps earlier counts: C may grow, never shrink.
+    Returns (counts, r, probabilities at those counts). Raises ValueError if no r ≤ `max_raise`
+    reaches `level`."""
+    floor = floor or {}
+    k = 0
+    while k * step <= max_raise + 1e-12:
+        r = round(k * step, 10)
+        counts = {
+            s: max(
+                int(floor.get(s, 0)),
+                math.ceil(pairs_wanted[labels[s]] * (1 + r) / float(a) - 1e-9),
+            )
+            for s, a in acceptance.items()
+        }
+        prob = target_probability(counts, acceptance, labels, targets, draws=draws, seed=seed)
+        if prob["all"] >= level:
+            return counts, r, prob
+        k += 1
+    raise ValueError(f"no raise up to {max_raise} meets the targets with probability {level}")
+
+
+def sizing_report(
+    plan: pd.DataFrame,
+    sizing: Mapping[str, Any],
+    labels: Mapping[str, str],
+    targets: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Model-free sizing figures of a C plan (datasets.md section 2.6, "C sizing"): originals per
+    source, `target_probability` at those counts under `sizing.acceptance`, and per label the null
+    members and the `paraphrase_free` pass rate at which the expected null pairs reach
+    `min_null_pairs_per_label` if both free renderings pass independently (sqrt(target / members)).
+    """
+    originals = plan.drop_duplicates("original_id")
+    counts = {s: int((originals["meta_source_name"] == s).sum()) for s in sizing["acceptance"]}
+    prob = target_probability(
+        counts,
+        sizing["acceptance"],
+        labels,
+        targets,
+        draws=int(sizing["draws"]),
+        seed=int(sizing["seed"]),
+    )
+    members = originals[originals["null_member"].astype(bool)]
+    null = {}
+    for name, code in (("eval", EVAL), ("deploy", DEPLOY)):
+        m = int((members["label"] == code).sum())
+        rate = math.sqrt(int(targets["min_null_pairs_per_label"]) / m) if m else math.inf
+        null[name] = {"members": m, "break_even_free_rate": round(rate, 4)}
+    return {"originals_per_source": counts, "target_probability": prob, "null": null}
+
+
 def size_report(
     frame: pd.DataFrame, labels: Mapping[str, str], targets: Mapping[str, Any] | None = None
 ) -> dict[str, Any]:
@@ -789,26 +898,54 @@ def read_candidate_pool(fresh: Mapping[str, Any], data_dir: Any) -> pd.DataFrame
     return pool
 
 
-def sent_requests(rewrite_root: Any) -> tuple[set[str], list[str], list[str]]:
+def _own_chunk(name: str, own_prefix: str | None) -> bool:
+    """True if a chunk (ledger name `<version>/<stage>-NNN` or file stem) belongs to the partition
+    whose chunk names start with `own_prefix`."""
+    return bool(own_prefix) and name.split("/")[-1].startswith(str(own_prefix))
+
+
+def sent_requests(
+    rewrite_root: Any, own_prefix: str | None = None
+) -> tuple[set[str], list[str], list[str]]:
     """Everything ever prepared for or sent to the rewriter from the shared rewrite cache: the
     keys of every ledger entry and of every chunk input line (`in/<prompt version>/*.jsonl`), the
     texts of those chunk lines (one per text hash), and the prompt versions with a chunk
     directory. A final plan can miss items that were sent under a superseded plan (v1's `full`
-    chunks); the ledger and the chunk inputs do not."""
+    chunks); the ledger and the chunk inputs do not.
+
+    `own_prefix` (the partition's `build.chunk_prefix`) leaves out the partition's own chunks and
+    their ledger entries, so its freshness sets stay those of plan time once its chunks exist and
+    re-planning with raised counts keeps every planned original (datasets.md section 2.6, N9).
+    Returns (keys, texts, versions)."""
     import json
     from pathlib import Path
 
     root = Path(rewrite_root)
-    keys = set(pd.read_parquet(root / "ledger.parquet", columns=["key"])["key"])
+    ledger = pd.read_parquet(root / "ledger.parquet", columns=["key", "chunk"])
+    own = ledger["chunk"].map(lambda c: _own_chunk(c, own_prefix)).astype(bool)
+    keys = set(ledger.loc[~own, "key"])
     texts: dict[str, str] = {}
     versions = sorted(d.name for d in (root / "in").iterdir() if d.is_dir())
     for path in sorted((root / "in").glob("*/*.jsonl")):
+        if _own_chunk(path.stem, own_prefix):
+            continue
         for line in path.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 rec = json.loads(line)
                 keys.add(rec["id"])
                 texts.setdefault(text_hash(rec["text"]), rec["text"])
     return keys, list(texts.values()), versions
+
+
+def sent_reference_sha256(keys: Iterable[str], texts: Iterable[str]) -> str:
+    """Digest of a freshness reference (`sent_requests`): hex SHA-256 over the sorted lines
+    "key\\t<key>\\n" and "text\\t<text hash>\\n". Recorded in C's plan report, so a later re-plan
+    shows whether anything outside the partition was sent in between."""
+    lines = sorted([f"key\t{k}\n" for k in keys] + [f"text\t{text_hash(t)}\n" for t in texts])
+    digest = hashlib.sha256()
+    for line in lines:
+        digest.update(line.encode())
+    return digest.hexdigest()
 
 
 def sent_ids(pool: pd.DataFrame, keys: set[str], versions: Sequence[str]) -> set[str]:
@@ -828,15 +965,16 @@ def sent_ids(pool: pd.DataFrame, keys: set[str], versions: Sequence[str]) -> set
 
 
 def c_reference_sets(
-    exclusions: Mapping[str, Any], data_dir: Any, pool: pd.DataFrame
+    exclusions: Mapping[str, Any], data_dir: Any, pool: pd.DataFrame, own_prefix: str | None = None
 ) -> tuple[
     set[str], dict[str, set[str]], dict[str, list[str]], dict[str, set[str]], dict[str, str]
 ]:
     """The reference sets of C's exclusions (datasets.md section 2.6), read from data/:
     - `planned_in`: T-heldout versions whose final plans list the items they planned: ids,
       original text hashes and original texts;
-    - `sent_via`: the shared rewrite cache (`sent_requests`): pool items with a ledger or chunk
-      key (`sent_ids`, flag `sent_key`), and the sent texts (hash set and near references `sent`);
+    - `sent_via`: the shared rewrite cache (`sent_requests`, without the partition's own chunks
+      whose names start with `own_prefix`): pool items with a ledger or chunk key (`sent_ids`,
+      flag `sent_key`), and the sent texts (hash set and near references `sent`);
     - `final_texts_of`: pinned sets loaded through their loaders (T-heldout v1, v2, T-heidari):
       text hashes and texts of their items;
     - `references`: T-2x2 (`dataset`) and SAD `stages_oversight` bodies (`local_path`, `batches`;
@@ -865,7 +1003,7 @@ def c_reference_sets(
         planned |= set(plan["id"])
         plan_hashes |= set(plan["meta_text_hash"])
         plan_texts += list(plan.drop_duplicates("meta_text_hash")["text"])
-    sent_keys, sent_texts, versions = sent_requests(data_dir / exclusions["sent_via"])
+    sent_keys, sent_texts, versions = sent_requests(data_dir / exclusions["sent_via"], own_prefix)
     hash_sets = {"planned": plan_hashes, "sent": {text_hash(t) for t in sent_texts}}
     near_refs: dict[str, list[str]] = {"planned": plan_texts, "sent": sent_texts}
     for dataset in exclusions["final_texts_of"]:
@@ -889,7 +1027,11 @@ def c_reference_sets(
         "sent_key": sent_ids(pool, sent_keys, versions),
         "dolci": {i for i, f in table.items() if any(f.values())},
     }
-    return planned, hash_sets, near_refs, flagged, {"dolci_flags_sha256": digest}
+    digests = {
+        "dolci_flags_sha256": digest,
+        "sent_reference_sha256": sent_reference_sha256(sent_keys, sent_texts),
+    }
+    return planned, hash_sets, near_refs, flagged, digests
 
 
 def _plan_c(
@@ -899,7 +1041,7 @@ def _plan_c(
 
     pool = read_candidate_pool(fresh, data_dir)
     planned, hash_sets, near_refs, flagged, digests = c_reference_sets(
-        fresh["exclusions"], data_dir, pool
+        fresh["exclusions"], data_dir, pool, build.get("chunk_prefix")
     )
     nd = NearDupParams(**fresh["exclusions"]["near_duplicate"])
     table = c_exclusions(

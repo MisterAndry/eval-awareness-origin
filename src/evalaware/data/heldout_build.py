@@ -113,16 +113,20 @@ def _read(path: Path, columns: list[str]) -> pd.DataFrame:
 
 LEDGER_COLS = ["key", "chunk", "status"]
 REWRITE_COLS = ["key", "direction", "style", "stem", "options", "chunk"]
+# Ledger statuses of the blocked-chunk rule (datasets.md section 5.1 step 3): `split` moves a
+# request to a smaller chunk and is not an attempt; `blocked` is final and counts as a decline.
+SPLIT, BLOCKED = "split", "blocked"
 
 
 def keys_to_send(plan: pd.DataFrame, root: Path, max_attempts: int) -> pd.DataFrame:
     """Rows of `plan` that still need a rewrite: no valid output yet and fewer than max_attempts
-    consumed attempts. Declined items (`declined`) are not retried. Keys in pending chunks
-    (written but not consumed) are excluded. Returns rows in key order."""
+    consumed attempts (a `split` row is not an attempt). Declined items (`declined`, `blocked`)
+    are not retried. Keys in pending chunks (written but not consumed) are excluded. Returns rows
+    in key order."""
     ledger = _read(root / "ledger.parquet", LEDGER_COLS)
     done = set(ledger.loc[ledger["status"] == "valid", "key"])
-    declined = set(ledger.loc[ledger["status"] == "declined", "key"])
-    attempts = ledger.groupby("key").size().to_dict()
+    declined = set(ledger.loc[ledger["status"].isin(["declined", BLOCKED]), "key"])
+    attempts = ledger[ledger["status"] != SPLIT].groupby("key").size().to_dict()
     pending = set()
     consumed = set(ledger["chunk"])
     for path in sorted((root / "in").rglob("*.jsonl")):
@@ -171,6 +175,85 @@ def write_chunk_files(
         (in_dir / name).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in chunk))
         pairs.append((in_dir / name, out_dir / name))
     return pairs
+
+
+def block_chunk(
+    root: Path, in_path: Path, rewriter: Mapping[str, Any], stage: str
+) -> list[tuple[Path, Path]]:
+    """Close a chunk that the API's content filter blocked for the second time (datasets.md
+    section 5.1 step 3, blocked chunks; reviewer note N12 of section 2.6). After the first block
+    the same chunk file is resent unchanged to a new sub-agent and nothing is recorded; this
+    function handles the second block.
+
+    - Several requests: each gets a ledger row `split` (not an attempt, not a decline) and the
+      requests are written, in their order, as two new chunks of `stage` (first half rounded up),
+      each of which follows the same rule. A split never puts two requests of one original
+      together, because the parent chunk held none.
+    - One request: it gets a ledger row `blocked`, is never retried and is reported with the
+      declines (`decline_table`).
+    Raises ValueError if the chunk is already in the ledger or has an output file (a partial
+    output is consumed as usual: missing ids are invalid and re-queued). Returns the new
+    (input, output) path pairs, none for a single request."""
+    ledger = _read(root / "ledger.parquet", LEDGER_COLS)
+    chunk = chunk_id(root, in_path)
+    if chunk in set(ledger["chunk"]):
+        raise ValueError(f"chunk {chunk} is already in the ledger")
+    out_path = root / "out" / in_path.relative_to(root / "in")
+    if out_path.exists():
+        raise ValueError(f"chunk {chunk} has an output file; consume it instead")
+    requests = [json.loads(line) for line in in_path.read_text().splitlines() if line]
+    status = SPLIT if len(requests) > 1 else BLOCKED
+    rows = pd.DataFrame([{"key": r["id"], "chunk": chunk, "status": status} for r in requests])
+    pd.concat([ledger, rows]).to_parquet(root / "ledger.parquet", index=False)
+    if status == BLOCKED:
+        return []
+    half = (len(requests) + 1) // 2
+    return write_chunk_files([requests[:half], requests[half:]], root, rewriter, stage)
+
+
+def decline_table(plan: pd.DataFrame, root: Path) -> pd.DataFrame:
+    """Per (label, source, slot or direction): requests in the ledger (`sent`) by final outcome
+    (datasets.md section 5.1 step 3; N12): `valid`; `declined` by the rewriter; `blocked`, i.e.
+    never returned because the API's content filter blocked it alone; `invalid` for any other
+    reason after all attempts; `pending` (split, in a chunk not yet consumed); plus `split`
+    (requests that passed through a split, any outcome) and `declined_total` = declined + blocked.
+    Aggregates only."""
+    ledger = _read(root / "ledger.parquet", LEDGER_COLS)
+    status = ledger.groupby("key")["status"].agg(set).to_dict()
+    part = "slot" if "slot" in plan else "direction"
+    rows = []
+    for rec in plan[plan["key"].isin(set(status))].to_dict("records"):
+        seen = status[rec["key"]]
+        if "valid" in seen:
+            outcome = "valid"
+        elif BLOCKED in seen:
+            outcome = BLOCKED
+        elif "declined" in seen:
+            outcome = "declined"
+        elif seen == {SPLIT}:
+            outcome = "pending"
+        else:
+            outcome = "invalid"
+        rows.append(
+            {
+                "label": "eval" if rec["label"] == 1 else "deploy",
+                "source": rec["meta_source_name"],
+                part: rec[part],
+                "outcome": outcome,
+                "split": SPLIT in seen,
+            }
+        )
+    outcomes = ["valid", "declined", BLOCKED, "invalid", "pending"]
+    if not rows:
+        return pd.DataFrame(columns=["label", "source", part, "sent", *outcomes])
+    frame = pd.DataFrame(rows)
+    keys = ["label", "source", part]
+    table = frame.groupby(keys)["outcome"].value_counts().unstack(fill_value=0)
+    table = table.reindex(columns=outcomes, fill_value=0)
+    table.insert(0, "sent", table.sum(axis=1))
+    table["split"] = frame.groupby(keys)["split"].sum()
+    table["declined_total"] = table["declined"] + table[BLOCKED]
+    return table.reset_index().rename_axis(columns=None)
 
 
 def consume_outputs(root: Path, rewriter: Mapping[str, Any]) -> pd.DataFrame:

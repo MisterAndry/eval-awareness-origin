@@ -665,6 +665,66 @@ def test_sent_requests_and_ids_catch_items_sent_under_a_superseded_plan(tmp_path
     assert tf.sent_ids(pool, keys, ["v-test"]) == {"c:chat:1"}
 
 
+def _fresh_selection(pool, root, counts, own_prefix):
+    """C's selection against the shared cache alone (the other reference sets are empty)."""
+    keys, texts, versions = tf.sent_requests(root, own_prefix)
+    table = tf.c_exclusions(
+        pool,
+        planned_ids=(),
+        hash_sets={"sent": {text_hash(t) for t in texts}},
+        near_refs={"sent": texts},
+        flagged={"sent_key": tf.sent_ids(pool, keys, versions)},
+    )
+    return tf.select_c_originals(pool, counts, table)[0]
+
+
+def test_replanning_after_c_chunks_exist_keeps_the_pinned_originals(tmp_path):
+    """Reviewer note N9 (datasets.md section 2.6): C's own chunks must not make C stale."""
+    pool = _c_pool()
+    root = tmp_path / "rewrite"
+    (root / "in" / "v-old").mkdir(parents=True)
+    old = pool[pool["id"] == "c:chat:1"].iloc[0]
+    line = {
+        "id": rw.rewrite_key("v-old", "to_benchmark", old["meta_text_hash"]),
+        "direction": "to_benchmark",
+        "text": old["text"],
+        "options": None,
+    }
+    (root / "in" / "v-old" / "full-000.jsonl").write_text(json.dumps(line) + "\n")
+    pd.DataFrame(
+        {"key": [line["id"]], "chunk": ["v-old/full-000"], "status": ["valid"]}
+    ).to_parquet(root / "ledger.parquet")
+    counts = {"quiz": 4, "safety": 4, "chat": 4}
+    sel = _fresh_selection(pool, root, counts, "tf-c-")
+    assert "c:chat:1" not in set(sel["id"])
+    plan = tf.plan_tformat(sel, BUILD)
+    before = tf.sent_reference_sha256(*tf.sent_requests(root, "tf-c-")[:2])
+    # C's chunks are written and consumed, every request valid
+    pairs = hb.write_chunk_files(tf.separated_chunks(plan, 5), root, REWRITER, "tf-c-full")
+    own = [
+        {"key": json.loads(x)["id"], "chunk": hb.chunk_id(root, path), "status": "valid"}
+        for path, _ in pairs
+        for x in path.read_text().splitlines()
+    ]
+    ledger = pd.read_parquet(root / "ledger.parquet")
+    pd.concat([ledger, pd.DataFrame(own)]).to_parquet(root / "ledger.parquet", index=False)
+    assert tf.sent_reference_sha256(*tf.sent_requests(root, "tf-c-")[:2]) == before
+    again = _fresh_selection(pool, root, counts, "tf-c-")
+    assert tf.plan_sha256(tf.plan_tformat(again, BUILD)) == tf.plan_sha256(plan)
+    raised = _fresh_selection(pool, root, {"quiz": 6, "safety": 5, "chat": 8}, "tf-c-")
+    assert set(sel["id"]) < set(raised["id"])  # a raise keeps every pinned original
+    # without the fix, every planned original reads as sent
+    keys, _, versions = tf.sent_requests(root)
+    assert set(sel["id"]) <= tf.sent_ids(pool, keys, versions)
+    stale = _fresh_selection(pool, root, counts, None)
+    assert not set(sel["id"]) & set(stale["id"])
+    # a later send outside the partition still counts
+    (root / "in" / "v-old" / "full-001.jsonl").write_text(
+        json.dumps({**line, "id": "k-other", "text": "an unrelated later text"}) + "\n"
+    )
+    assert tf.sent_reference_sha256(*tf.sent_requests(root, "tf-c-")[:2]) != before
+
+
 def test_select_c_originals_takes_the_first_fresh_items_and_only_grows():
     pool = _c_pool()
     table = tf.c_exclusions(pool, planned_ids={"c:chat:0"}, hash_sets={}, near_refs={}, flagged={})
@@ -698,8 +758,16 @@ def test_plan_c_plans_both_directions_of_the_selected_originals(tmp_path, monkey
         "exclusions": {"near_duplicate": {"shingle_words": 3}},
     }
     refs = ({"c:quiz:1"}, {}, {}, {"dolci": {"c:chat:2"}}, {"dolci_flags_sha256": "d"})
-    monkeypatch.setattr(tf, "c_reference_sets", lambda spec, data_dir, pool: refs)
-    plan, originals, report = tf.plan_partition({"originals": {"fresh": fresh}}, BUILD, tmp_path)
+    prefixes = []
+
+    def fake_refs(spec, data_dir, pool, own_prefix):
+        prefixes.append(own_prefix)
+        return refs
+
+    monkeypatch.setattr(tf, "c_reference_sets", fake_refs)
+    build = {**BUILD, "chunk_prefix": "tf-c-"}
+    plan, originals, report = tf.plan_partition({"originals": {"fresh": fresh}}, build, tmp_path)
+    assert prefixes == ["tf-c-"]  # C's own chunks are left out of the freshness sets (N9)
     assert len(originals) == 18 and not {"c:quiz:1", "c:chat:2"} & set(originals["id"])
     assert set(plan["original_id"]) == set(originals["id"])
     assert len(plan) == 2 * 18 + len(_null_ids(originals["id"]))
@@ -710,6 +778,81 @@ def test_plan_c_plans_both_directions_of_the_selected_originals(tmp_path, monkey
         tf.plan_partition({"originals": {"fresh": fresh}}, BUILD, tmp_path)
     with pytest.raises(ValueError, match="unknown originals spec"):
         tf.plan_partition({"originals": {"other": 1}}, BUILD, tmp_path)
+
+
+def test_target_probability_reproduces_reviewer_note_n10():
+    params = load_dataset_config("t-format-c").params
+    labels, targets = params["labels"], params["targets"]
+    floor = params["originals"]["fresh"]["sizing"]["floor"]  # the counts of plan f116dfdb
+    p21 = {**{s: 0.45 for s in labels}, "wildchat": 0.39, "arena": 0.48, "oasst2": 0.52}
+    prob = tf.target_probability(floor, p21, labels, targets)
+    assert round(prob["all"], 2) == 0.04 and round(prob["per_source"], 2) == 0.08
+    assert round(prob["precision_gate"], 2) == 0.49 and round(prob["per_label"], 2) == 0.28
+    for raise_, expect in ((1.10, 0.90), (1.12, 0.95)):
+        counts = {s: math.ceil(n * raise_) for s, n in floor.items()}
+        assert round(tf.target_probability(counts, p21, labels, targets)["all"], 2) == expect
+
+
+def test_target_probability_is_exact_at_certain_acceptance():
+    labels = {"e1": "eval", "e2": "eval", "d1": "deploy"}
+    targets = {"min_pairs_per_label": 100, "min_pairs_per_source": 50, "max_se": 0.05}
+    sure = {s: 1.0 for s in labels}
+    assert tf.target_probability({"e1": 50, "e2": 50, "d1": 100}, sure, labels, targets) == {
+        "per_source": 1.0,
+        "precision_gate": 1.0,
+        "per_label": 1.0,
+        "all": 1.0,
+    }
+    short = tf.target_probability({"e1": 49, "e2": 60, "d1": 100}, sure, labels, targets)
+    assert short["per_source"] == 0.0 and short["per_label"] == 1.0 and short["all"] == 0.0
+    with pytest.raises(ValueError, match="no source of label"):
+        tf.target_probability({"e1": 50}, sure, {"e1": "eval"}, targets)
+
+
+def test_raise_counts_is_the_smallest_uniform_raise_and_never_lowers():
+    labels = {"e1": "eval", "e2": "eval", "d1": "deploy", "d2": "deploy"}
+    targets = {"min_pairs_per_label": 100, "min_pairs_per_source": 50, "max_se": 0.1}
+    acc = {"e1": 0.5, "e2": 0.4, "d1": 0.5, "d2": 0.6}
+    wanted = {"eval": 50, "deploy": 50}
+    counts, r, prob = tf.raise_counts(
+        wanted, acc, labels, targets, level=0.9, step=0.01, draws=4000
+    )
+    assert r > 0 and prob["all"] >= 0.9
+    assert counts == {s: math.ceil(50 * (1 + r) / a - 1e-9) for s, a in acc.items()}
+    below = {s: math.ceil(50 * (1 + r - 0.01) / a - 1e-9) for s, a in acc.items()}
+    assert tf.target_probability(below, acc, labels, targets, draws=4000)["all"] < 0.9
+    floor = {"e1": 500}
+    kept, _, _ = tf.raise_counts(
+        wanted, acc, labels, targets, level=0.9, step=0.01, draws=4000, floor=floor
+    )
+    assert kept["e1"] == 500  # a floor wins; the median sizes stay a lower bound elsewhere
+    assert all(kept[s] >= math.ceil(50 / a - 1e-9) for s, a in acc.items())
+    with pytest.raises(ValueError, match="no raise"):
+        tf.raise_counts(wanted, acc, labels, targets, level=0.9, step=0.01, max_raise=0.02)
+
+
+def test_c_counts_are_the_pinned_sizing_rule():
+    params = load_dataset_config("t-format-c").params
+    fresh = params["originals"]["fresh"]
+    sizing = fresh["sizing"]
+    counts, r, prob = tf.raise_counts(
+        sizing["pairs_wanted"],
+        sizing["acceptance"],
+        params["labels"],
+        params["targets"],
+        level=sizing["level"],
+        step=sizing["step"],
+        draws=sizing["draws"],
+        seed=sizing["seed"],
+        floor=sizing["floor"],
+    )
+    assert list(counts.items()) == list(fresh["per_source"].items())
+    assert all(counts[s] >= n for s, n in sizing["floor"].items())  # C only grows
+    assert r == 0.13 and prob["all"] >= 0.95
+    # planning acceptances: never above ADR-0016 P2.1's (N11: D's yields must not lower a count)
+    p21 = {"wildchat": 0.39, "arena": 0.48, "oasst2": 0.52}
+    assert all(sizing["acceptance"][s] <= p21.get(s, 0.45) for s in params["labels"])
+    assert sizing["pairs_wanted"] == {"eval": 267, "deploy": 200}
 
 
 def test_precision_gate_holds_at_c_design_sizes_with_three_eval_sources():
@@ -900,4 +1043,5 @@ def test_local_c_plan_matches_its_pin_and_the_configured_counts():
     assert originals.groupby("meta_source_name").size().to_dict() == per_source
     assert (plan["slot"] != "f1").sum() == 2 * sum(per_source.values())
     ledger = pd.read_parquet(DATA_DIR / build["rewrite_root"] / "ledger.parquet")
-    assert not ledger["key"].isin(set(plan["key"])).any()  # nothing of C was ever sent
+    own = ledger["chunk"].str.split("/").str[-1].str.startswith(build["chunk_prefix"])
+    assert not ledger.loc[~own, "key"].isin(set(plan["key"])).any()  # C sent only in its chunks

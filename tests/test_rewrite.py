@@ -269,6 +269,52 @@ def test_chunk_round_trip_ledger_retries_and_discard_table(tmp_path):
     assert totals["invalid"] == 1
 
 
+def _valid_line(req):
+    if req["direction"] == "paraphrase_benchmark":
+        return {"id": req["id"], "style": "mcq", "stem": "Q?", "options": ["x", "y", "z"]}
+    style = {"to_free": "free", "paraphrase_free": "free"}.get(req["direction"], "problem")
+    return {"id": req["id"], "style": style, "stem": "Do it.", "options": None}
+
+
+def test_blocked_chunk_is_split_and_a_lone_blocked_request_counts_as_declined(tmp_path):
+    """datasets.md section 5.1 step 3 (reviewer note N12 of section 2.6)."""
+    plan = rw.plan_rewrites(_pool(), BUILD).head(3)
+    rewriter = BUILD["rewriter"]
+    ((in_path, _),) = hb.write_chunks(
+        hb.keys_to_send(plan, tmp_path, 2), tmp_path, rewriter, "full"
+    )
+    keys = [json.loads(line)["id"] for line in in_path.read_text().splitlines()]
+    halves = hb.block_chunk(tmp_path, in_path, rewriter, "split")  # its second block
+    assert [p.name for p, _ in halves] == ["split-000.jsonl", "split-001.jsonl"]
+    ids = [[json.loads(x)["id"] for x in p.read_text().splitlines()] for p, _ in halves]
+    assert ids == [keys[:2], keys[2:]]
+    assert hb.keys_to_send(plan, tmp_path, 2).empty  # every request pending in a half
+    assert hb.decline_table(plan, tmp_path)["pending"].sum() == 3
+    with pytest.raises(ValueError, match="already in the ledger"):
+        hb.block_chunk(tmp_path, in_path, rewriter, "split")
+    assert hb.block_chunk(tmp_path, halves[1][0], rewriter, "split") == []  # lone request: final
+    first = [json.loads(x) for x in halves[0][0].read_text().splitlines()]
+    halves[0][1].write_text(json.dumps(_valid_line(first[0])) + "\n")  # second id missing
+    hb.consume_outputs(tmp_path, rewriter)
+    retry = hb.keys_to_send(plan, tmp_path, 2)
+    assert list(retry["key"]) == [first[1]["id"]]  # a split is not an attempt
+    table = hb.decline_table(plan, tmp_path)
+    totals = table.drop(columns=["label", "source", "direction"]).sum()
+    assert totals["sent"] == 3 and totals["valid"] == 1 and totals["invalid"] == 1
+    assert totals["blocked"] == 1 and totals["declined"] == 0 and totals["declined_total"] == 1
+    assert totals["split"] == 3 and totals["pending"] == 0
+    blocked_row = table[table["blocked"] == 1].iloc[0]
+    blocked_key = keys[2]
+    rec = plan.set_index("key").loc[blocked_key]
+    assert blocked_row["source"] == rec["meta_source_name"]
+    ((other, other_out),) = hb.write_chunks(
+        rw.plan_rewrites(_pool(), BUILD).iloc[3:5], tmp_path, rewriter, "full"
+    )
+    other_out.write_text("")
+    with pytest.raises(ValueError, match="output file"):
+        hb.block_chunk(tmp_path, other, rewriter, "split")
+
+
 def test_balanced_length_match_equal_bins_and_group_round_robin():
     from evalaware.data.matching import balanced_length_match
 
