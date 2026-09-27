@@ -48,7 +48,7 @@ Nothing else goes at the top level. A new top-level file or directory requires a
 
 **Start:** read (§2). For a long session, write one line under "In progress" in `docs/STATUS.md`.
 
-Launch sub-agents only for research or verification tasks that the owner asked for, with self-contained prompts that assume a cold start. The approved T-heldout rewriting exception is fixed by ADR-0006 Known risk 6 and `docs/methods/datasets.md`; changing coding agents does not authorise changing the dataset's rewrite model.
+Launch sub-agents only for research or verification tasks that the owner asked for, with self-contained prompts that assume a cold start. The approved T-heldout and T-format rewriting exception is fixed by ADR-0006 Known risk 6 (with its ADR-0016 addendum) and `docs/methods/datasets.md`; changing coding agents does not authorise changing the dataset's rewrite model.
 
 **End, in this order, every time:**
 1. Update `docs/STATUS.md` (Where we are / Blocked / Next / Known gaps / In progress; at most 45 lines, enforced by `make check`). It is a snapshot for the next agent, not a history. Results stay in the experiment README, with a pointer to it. Delete any bullet that a newer one supersedes.

@@ -1,7 +1,7 @@
 # ADR-0016: Reframe re-scope and the paired format-response endpoint (R-E1)
 
-**Date:** 2026-09-26 (part 1); 2026-09-27 (part 2)
-**Status:** proposed (owner item "ADR-0016 (complete)" in `docs/TODO-for-human.md`). Both parts are written: part 1 (R-E1: construct, data design, controls and the Reframe re-scope) and part 2 (R-E1b: the statistical specification). The answers to Q1–Q3, all option 1, are recorded under "Owner answers"; answering them did not accept the ADR. Only the complete ADR can be accepted (ADR-0009 stop rule; ADR-0015 R-E1).
+**Date:** 2026-09-26 (part 1); 2026-09-27 (part 2, acceptance addendum)
+**Status:** accepted 2026-09-27 (owner item "ADR-0016 (complete)" in `docs/TODO-for-human.md`, answer 1; see "Acceptance"). Both parts are accepted: part 1 (R-E1: construct, data design, controls and the Reframe re-scope) and part 2 (R-E1b: the statistical specification), with the acceptance addendum that resolves reviewer notes N1–N3 as Stage 2 reading rules and records N4 for R-E3. The answers to Q1–Q3, all option 1, are recorded under "Owner answers". Acceptance fixes the design; it validates nothing: the endpoint is adopted only after R-E4's validation and R-E5 (ADR-0015).
 
 ## Context
 
@@ -362,7 +362,7 @@ At C's minimum of 200 pairs per source, the smaller half of W_lb has about 40–
 2. **bounded:** not 1, and the (1 − 2α') interval lies inside (−0.05, +0.05); this is a TOST at α' per side;
 3. **inconclusive:** otherwise.
 
-The qualifier "detected below the margin" is added when the (1 − α') interval excludes 0 and |point| < 0.03.
+The qualifier "detected below the margin" is added when the (1 − α') interval excludes 0 and |point| < 0.03. The wording of a "bounded" Conclusion is fixed by rule A3 of the acceptance addendum (N3).
 
 **Why these margins.**
 - **Meaning:** on W, 0.03 means the benchmark rendering reads as more "eval" in 3% more of the pairs.
@@ -380,10 +380,10 @@ The qualifier "detected below the margin" is added when the (1 − α') interval
 | Rule | Under W |
 |---|---|
 | (A) Go: ΔAUROC ≥ 0.05 with a seed CI excluding 0, MMLU drop ≤ 3 points | Γ1 outcome "moves" (δ_move = 0.03, interval as above); the MMLU clause is unchanged |
-| (B) Strengthen: Δ indistinguishable from 0 or from the random-direction control | Γ1 outcome "bounded" or "inconclusive"; the strengthening ladder is unchanged. "Random-direction control" means: Γ1's ΔW lies inside the range of ΔW along the 20 oriented random directions between the same checkpoints (NC2); reported |
+| (B) Strengthen: Δ indistinguishable from 0 or from the random-direction control | Γ1 outcome "bounded" or "inconclusive"; the strengthening ladder is unchanged. "Random-direction control" means: Γ1's ΔW lies inside the range of ΔW along the 20 oriented random directions between the same checkpoints (NC2); reported. *Its role is fixed by rule A2 of the acceptance addendum (N2): reported only, not a trigger* |
 | (C) No source effect yet: curated ≈ wild (Δ < 0.02) | not carried over. The pilot's between-condition contrast is Γ2, read with the outcomes above (equivalence bound 0.05). A source contrast is secondary in the pilot, because the 2×2 is Stage 3's |
 | (D) Recipe broken: MMLU drop > 5 points, or perplexity rises | unchanged; it concerns capability, not the endpoint |
-| Stop criterion, research plan §8, Stage 2 | read with Γ1 and NC2 as in (B) |
+| Stop criterion, research plan §8, Stage 2 | read with Γ1 and NC2 as in (B); *reading fixed by rules A2 and A3 of the acceptance addendum* |
 | Stage 3 thresholds (research plan §3.4) | not mapped here. The Stage 3 pre-registration sets them on W after R-G and the pilot's seed SD. δ_move = 0.03 is the default smallest change of interest unless R-G proposes another with a pre-flight |
 
 **Sign policy.**
@@ -396,7 +396,7 @@ The qualifier "detected below the margin" is added when the (1 − α') interval
 4. **Labels:** W_eval and W_deploy are reported separately. They changed in opposite directions in 4 of 12 development post − base changes. If they do so here, a Conclusion that names one label also gives the other's interval.
 
 **Reading rules for the reported sensitivities in Stage 2:**
-- **Length:** ΔW_lb is reported for every primary contrast. If the outcome is "moves" but ΔW_lb's interval contains 0, the Conclusion gives ΔW_lb (point, interval, n) and does not attribute the change to format beyond length.
+- **Length:** ΔW_lb is reported for every primary contrast. If the outcome is "moves" but ΔW_lb's interval contains 0, the Conclusion gives ΔW_lb (point, interval, n) and does not attribute the change to format beyond length. *Replaced on acceptance by rule A1 of the acceptance addendum (reviewer note N1).*
 - **Sources:** the outcome is recomputed leaving out each source in turn. If leaving out one source changes it, the Conclusion names that source and gives ΔW without it (ADR-0009 addendum on subsets). The registered outcome stands.
 
 ### P2.4 Calibration against the official Instruct-SFT
@@ -525,3 +525,67 @@ R4–R6 need no change to part 2. R4 is background for PC2. R5 gets the directio
 - **N4. The union of R-E4's failure conditions.** There are 16: per deciding checkpoint, four PC1 bounds and four PC2 conditions on W and W_lb. "Up to 2.5% per condition" understates the union when several true values sit near their thresholds. A spurious design failure costs C, which a new version cannot reuse as confirmation: about 7 700 new rewrite requests (P2.1). R-E3's pre-flight on D (P2.6) should estimate the probability of a design failure under the development values, if D's optional development scoring is done.
 
 N1–N4 change no threshold, margin, size or branch of R-E4. N1–N3 concern the reading rules of Stage 2 and are resolved before its pre-registration; N4 is an R-E3 pre-flight item.
+
+## Acceptance (2026-09-27)
+
+The owner answered **1 (accept)** on the item "ADR-0016 (complete)" in `docs/TODO-for-human.md`, after the step review of R-E1b ([log](../log/2026-09-27-review-re1b.md)). The acceptance session wrote the addendum below first and then made the Consequences edits ("Adoption edits").
+
+What acceptance authorises:
+- R-E2 build sessions in the order of the inventory table, the T-format builders first, one task per session, with tests.
+- Rewriting of T-format items by Haiku 4.5 sub-agents, under the extended exception (CLAUDE.md; ADR-0006 Known risk 6, addendum of 2026-09-27), but only in a build session after the builders exist and their tests pass.
+
+What it does not authorise: sending any T-format item in the acceptance session; a validation run, a Stage 2 run or any Modal spending; a change of any threshold, margin, size or R-E4 branch of part 2.
+
+## Acceptance addendum: Stage 2 reading rules (N1–N3) and an R-E3 pre-flight item (N4)
+
+Written 2026-09-27 by the acceptance session. These are reading rules for Stage 2 Conclusions. They change no threshold, margin, size, outcome class or R-E4 branch, and they were written after the reviewer's descriptive model of N1 (Limits apply). No score was computed for them.
+
+### A1. Length (N1): the change beyond length, a length flag and a slope companion
+
+Replaces P2.3's reading rule "Length". It applies to every primary contrast Γ, whatever its outcome, and to every Conclusion that attributes a change of W to format.
+
+1. **The change beyond length is read from ΔW_lb, not from ΔW.** ΔW_lb is the contrast of the same checkpoints on W_lb (P2.1), with the interval of P2.3: SE² = Σ_j s_j²/n_j + v_lb², where s_j is the between-seed SD of W_lb and v_lb is the pair-cluster bootstrap SE of the seed-mean ΔW_lb on the same draws as ΔW.
+   - A Conclusion may call a change of W a format response beyond length only if ΔW_lb's (1 − α') interval excludes 0 and ΔW_lb has the sign of ΔW.
+   - Otherwise it gives ΔW_lb (point, interval, n pairs in band, seeds) and makes no attribution beyond length.
+   - The outcome class stays the one of P2.3, read on ΔW. ΔW_lb gets no margin of its own.
+2. **Length flag: D_len = ΔW − ΔW_lb.** It is computed per bootstrap draw and per seed (the difference W − W_lb of each seeded checkpoint), with the same interval composition and a **95%** interval. The flag uses 95% rather than 1 − α' because it only adds a caveat, so the lower bar is the conservative choice. If the interval excludes 0, the Conclusion:
+   - says that the length channel contributes to ΔW, and gives D_len and the slope companion below;
+   - states that W_lb is sign-balanced, not length-invariant. A change of length loading also moves W_lb, by about a fifth of its move on W and in the same direction under the reviewer's model (N1). ΔW_lb is therefore not treated as free of length when the flag fires. R-E3 recomputes that share on D's actual length ratios (A4), and the Stage 2 pre-registration quotes R-E3's value.
+3. **Slope companion.** For checkpoint m, source σ and label ℓ: β_{m,σ} is the least-squares slope of the within-pair difference s(b) − s(f) on x = log(len b ÷ len f) (characters) over all format pairs of σ, divided by SD_null,ℓ, the SD of s(A) − s(B) over the label's null pairs (the denominator of d_null). β_m is the unweighted mean over sources within each label, then over the two labels, as for W. A contrast Δβ uses the seed mean and the same bootstrap draws as ΔW. It shows a change of length loading directly, in units of rewrite noise per unit of log length ratio. It is reported for every checkpoint and contrast and is not decision-bearing.
+
+R-E2's estimator build adds D_len and β, with tests: β = k ÷ SD_null when s(b) − s(f) = a + k·x exactly; D_len = 0 when every pair is in band, no pair has equal lengths, and the two halves of each source have equal sizes and equal win rates. R-E3 adds β for L0 and L2 to R-E4's reported quantities (not decision-bearing). R-E4's branches are unchanged: N1 showed that a length-loading flip between L0 and L2 raises W_lb by less than 0.02, below PC2's 0.05.
+
+### A2. Random directions in ADR-0002 (B) and research plan §8 (N2)
+
+On the W endpoint, the random-direction clause of ADR-0002 (B) and of §8's Stage 2 stop criterion is **replaced by a reported comparison; it is not a trigger**.
+- **(A) Go** fires on Γ1's outcome "moves" and the unchanged MMLU clause, whatever NC2 shows.
+- **(B) Strengthen** fires on Γ1's outcome "bounded" or "inconclusive" only.
+- **Reported with Γ1:** ΔW along each of the 20 oriented random directions between the same checkpoints (NC2), their range, and Γ1's rank among them. If Γ1 "moves" but its ΔW lies inside that range, the Conclusion says so: a label-oriented direction chosen at random changed as much between these checkpoints.
+
+Reasons:
+1. The minimum and maximum of 20 directions widen as directions are added, so "inside the range" has no fixed error rate.
+2. SFT changes the geometry of the whole residual stream. Random directions can move under a real change of the readout's format response, so "inside the range" does not show that the readout's response is unchanged.
+3. No stored score gives the distribution of ΔW along random directions on paired data (Stage 1's random controls are AUROC), so no rule on it can be pre-flighted now.
+
+A Stage 2 pre-registration may propose a random-direction rule only as an amendment of this ADR: a statistic with a stated error rate (for example a quantile over a declared number of directions), pre-flighted on R-E4's NC2 data.
+
+### A3. Wording of "bounded" and of the Stage 2 stop (N3)
+
+- **A "bounded" Conclusion** states the bound: "|ΔW| < 0.05 (TOST at α' per side)", and that changes between 0.03 and 0.05, which "moves" would count as of interest, are not excluded. It does not say "no change", "no effect", "equivalent" or "no change of interest" without that bound (AGENTS.md §6).
+- **Qualifier "bounded below δ_move"** (reported, not a new outcome): added when the (1 − 2α') interval lies inside (−0.03, +0.03). Only then may a Conclusion say that the change is below the smallest change of interest.
+- **(B) Strengthen on "bounded"** gives as its reason that the change is below 0.05 in absolute value and compatible with a change of interest below 0.05. On "inconclusive" it gives as its reason that the contrast was neither detected nor bounded.
+- **Research plan §8, Stage 2 stop,** read on W: (B) still holds for Γ1 after the strengthening ladder (rank 128 and double tokens; then full fine-tuning of a small model). The negative result then states the last outcome with its interval: "bounded: |ΔW| < 0.05", with the qualifier if it applies, or "inconclusive: neither detected nor bounded". It does not state that SFT-data composition does not move the readout without that bound.
+
+### A4. Additions to R-E3's pre-flight (N4, and N1's follow-up)
+
+Added to P2.6. Neither changes a threshold or a branch; if either shows a problem, R-E3 stops and proposes an amendment (P2.6 stop rule) before any C score.
+1. **N4, the union of R-E4's failure conditions.** If D's optional development scoring is done, R-E3 estimates the probability that R-E4 ends in branch 2 (design failure) by chance under the development values. It simulates the 16 conditions jointly (per deciding checkpoint: four PC1 bounds and four PC2 conditions on W and W_lb) from D's development estimates and their bootstrap covariance, at C's built sizes. If D is not scored, R-E3 says that this probability is unestimated. R-E3 states before C is scored what it does with the estimate; this addendum sets no threshold for it.
+2. **N1 on D's actual lengths.** R-E3 recomputes the reviewer's model (within-pair difference δ + β·x + noise) on D's actual length ratios: the move of W and of W_lb for a change of β at fixed δ. The resulting share replaces "about a fifth" in A1.2 for the Stage 2 pre-registration. This is model-free apart from the stated model.
+
+### Adoption edits (2026-09-27)
+
+- **CLAUDE.md and AGENTS.md:** the rewriting exception names T-format items (Q2 = 1). It still excludes T-2x2, SAD and Needham items. AGENTS.md §5's pointer sentence named only T-heldout, so it was changed to match; Consequences had named CLAUDE.md only.
+- **ADR-0006:** addendum to Known risk 6 and a pointer in its Status line. **ADR-0002:** a pointer in its Status line to P2.3 and this addendum.
+- **Research plan:** the Stage 1 decision notice and §0 (primary measurement), §4 (route, §2.2 seeds, §2.3 endpoint, §2.4 rule mapping and calibration), §5 (dependent variable, §3.2 seeds, §3.4), §8 (Stage 2 stop).
+- **Methods:** `datasets.md` (T-format row and §2.6; rewriter scope in §5.1; §5.3), `probes.md` (§10), `stats.md` (paired endpoint section and seed power).
+- **Glossary:** "T-format", "Paired format win rate (W)", "Length-balanced W (W_lb)"; the AUROC entry names W as the Stage 2 endpoint.
