@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-27 (R-E2's fourth build session: C's freshness fix (N9), sizing (N10/N11, plan re-pinned) and blocked-chunk rule (N12); C's rewriting next)._
+_Last updated: 2026-09-27 (review of R-E2's fourth build session: C's freshness fix, sizing and blocked-chunk rule reproduce; top-up guards N13/N14; C's rewriting next)._
 
 ## Where we are
 
@@ -20,7 +20,7 @@ _Last updated: 2026-09-27 (R-E2's fourth build session: C's freshness fix (N9), 
 
 ## Next step (one task per session)
 
-1. **R-E2, next build session: C's rewriting** (plan `ee24e2d0…`, 8 703 requests in about 218 chunks; `prepare_tformat_chunks.py --dataset t-format-c`, sub-agents as for D, `consume_rewrites.py`). Apply the blocked-chunk rule of `datasets.md` §5.1 step 3 and report declines and blocks per source and label (Arena 2025 has no moderation record). A label-blind top-up after the yields are known is allowed; WildChat has 16 originals left (§2.6 "C freshness fix and sizing"). Later R-E2 sessions, one task each: the manifest builds (add the 1 024-token check first), the estimators with the A1 additions (N6's fixture; which of D's null pairs enter d_null, `datasets.md` §2.6 N7), the archive refit check, extraction for R-E4. Then R-E3 (with the A4 pre-flight items). A1's length flag also fires on a pure format change when the readout has a length loading (ADR-0016 reviewer note N5); settle its wording before the Stage 2 pre-registration.
+1. **R-E2, next build session: C's rewriting** (plan `ee24e2d0…`, 8 703 requests in about 218 chunks; `prepare_tformat_chunks.py --dataset t-format-c`, sub-agents as for D, `consume_rewrites.py`). Apply the blocked-chunk rule of `datasets.md` §5.1 step 3 and report declines and blocks per source and label (Arena 2025 has no moderation record). A label-blind top-up after the manifest-build yields are known is likely (N14) and is its own session that checks N13's two guards (freshness digest, superset of the pinned originals); WildChat has 16 originals left (§2.6 "C freshness fix and sizing"). Later R-E2 sessions, one task each: the manifest builds (add the 1 024-token check first), the estimators with the A1 additions (N6's fixture; which of D's null pairs enter d_null, `datasets.md` §2.6 N7), the archive refit check, extraction for R-E4. Then R-E3 (with the A4 pre-flight items). A1's length flag also fires on a pure format change when the readout has a length loading (ADR-0016 reviewer note N5); settle its wording before the Stage 2 pre-registration.
 2. **Measurement validation, R-F and R-G before Stage 2 pre-registration** (ADR-0012/0014; R-E sequence of ADR-0015):
    - **Measurement:** accepted specification → approved data/loader/measurement builds → validation pre-registration → independent run → design close-out. Fix success/failure/inconclusive rules before confirmation scores; failed validation returns to design. Keep any dose-scorer validation separate and H-dose exploratory until R-G identifies it. T-2x2 label AUROC remains excluded; T-heldout/Needham label AUROCs are companion diagnostics, and a single Bench-Deploy rate needs a controlled format contrast.
    - **R-F:** the loss-token, packing and step accounting build. It needs an owner ADR if equal loss tokens and equal steps conflict under the frozen recipe.
