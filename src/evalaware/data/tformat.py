@@ -554,6 +554,136 @@ def fresh_originals(
     return pd.concat(parts).sort_values("id").reset_index(drop=True)
 
 
+def pool_sha256(pool: pd.DataFrame) -> str:
+    """Digest of a candidate pool: hex SHA-256 over the sorted UTF-8 lines
+    "<id>\\t<source name>\\t<text hash>\\t<sample key>\\n". Pins the input of C's plan."""
+    lines = sorted(
+        f"{i}\t{s}\t{h}\t{k}\n"
+        for i, s, h, k in zip(
+            pool["id"],
+            pool["meta_source_name"],
+            pool["meta_text_hash"],
+            pool["meta_sample_key"],
+            strict=True,
+        )
+    )
+    digest = hashlib.sha256()
+    for line in lines:
+        digest.update(line.encode())
+    return digest.hexdigest()
+
+
+def c_exclusions(
+    pool: pd.DataFrame,
+    *,
+    planned_ids: Iterable[str],
+    hash_sets: Mapping[str, Iterable[str]],
+    near_refs: Mapping[str, Sequence[str]],
+    flagged: Mapping[str, Iterable[str]],
+    nd: Any = None,
+) -> pd.DataFrame:
+    """Freshness and disjointness of C's candidates (ADR-0016 P2.1; datasets.md section 2.6).
+
+    One row per pool item (id, meta_source_name) with a boolean column per rule and `excluded`,
+    their OR:
+    - `planned`: the id was planned in T-heldout v1 or v2 (sent to the rewriter, or could have
+      been);
+    - `exact_<name>` for each hash set (e.g. original texts planned in v1/v2, final texts of v1,
+      v2 and T-heidari, T-2x2, SAD): the item's text hash is in it;
+    - `near_<name>` for each reference text list: the item is a near duplicate of a reference
+      (`dedup.near_duplicates` with `nd`);
+    - `flag_<name>` for each set of flagged ids (Dolci overlap flags from the streamed check).
+    Every rule reads only texts and ids, never a label."""
+    from evalaware.data.dedup import NearDupParams, near_duplicates
+
+    params = nd or NearDupParams()
+    out = pool[["id", "meta_source_name"]].copy()
+    out["planned"] = pool["id"].isin(set(planned_ids)).to_numpy()
+    for name, hashes in hash_sets.items():
+        out[f"exact_{name}"] = pool["meta_text_hash"].isin(set(hashes)).to_numpy()
+    texts = list(pool["text"])
+    for name, refs in near_refs.items():
+        hit = np.zeros(len(pool), dtype=bool)
+        for m in near_duplicates(texts, list(refs), params):
+            hit[m.query] = True
+        out[f"near_{name}"] = hit
+    for name, ids in flagged.items():
+        out[f"flag_{name}"] = pool["id"].isin(set(ids)).to_numpy()
+    rules = [c for c in out.columns if c not in ("id", "meta_source_name")]
+    out["excluded"] = out[rules].any(axis=1)
+    return out.reset_index(drop=True)
+
+
+def cross_source_duplicates(
+    pool: pd.DataFrame, source_order: Sequence[str], nd: Any = None
+) -> set[str]:
+    """Ids removed by greedy near-duplicate removal over the given candidates (T-heldout pool
+    rule 5): items in source order, then sampling order; an item leaves if it is an exact or near
+    duplicate of an earlier kept item. The candidates are C's whole pool after `c_exclusions`,
+    not only the selected items, so raising a source's count never changes what is removed."""
+    from evalaware.data.dedup import NearDupParams, greedy_keep, near_duplicates
+
+    rank = {s: i for i, s in enumerate(source_order)}
+    missing = set(pool["meta_source_name"]) - set(rank)
+    if missing:
+        raise ValueError(f"sources without an order: {sorted(missing)}")
+    ordered = pool.assign(_r=pool["meta_source_name"].map(rank)).sort_values(
+        ["_r", "meta_sample_key"], kind="stable"
+    )
+    texts = list(ordered["text"])
+    pairs = [(m.query, m.ref) for m in near_duplicates(texts, None, nd or NearDupParams())]
+    first: dict[str, int] = {}
+    for i, h in enumerate(ordered["meta_text_hash"]):
+        if h in first:
+            pairs.append((first[h], i))
+        else:
+            first[h] = i
+    keep = greedy_keep(len(ordered), pairs)
+    return {i for i, k in zip(ordered["id"], keep, strict=True) if not k}
+
+
+def select_c_originals(
+    pool: pd.DataFrame,
+    per_source: Mapping[str, int],
+    exclusions: pd.DataFrame,
+    nd: Any = None,
+) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """C's originals: `c_exclusions` removes items, `cross_source_duplicates` (in the order of
+    `per_source`) removes near duplicates across the survivors, and `fresh_originals` takes the
+    first `per_source[s]` survivors of each source in sampling order.
+
+    Returns (originals sorted by id, per-source funnel: pool, excluded by each rule, excluded,
+    cross-source duplicates, available, selected). Raises ValueError if a source has fewer
+    available items than its count, or if the pool holds a source that `per_source` lacks."""
+    extra = set(pool["meta_source_name"]) - set(per_source)
+    if extra:
+        raise ValueError(f"pool sources without a count: {sorted(extra)}")
+    if list(exclusions["id"]) != list(pool["id"]):
+        raise ValueError("exclusion table rows do not match the pool")
+    excluded = set(exclusions.loc[exclusions["excluded"], "id"])
+    survivors = pool[~pool["id"].isin(excluded)]
+    dups = cross_source_duplicates(survivors, list(per_source), nd)
+    originals = fresh_originals(pool, per_source, exclude_ids=excluded | dups)
+    rules = [c for c in exclusions.columns if c not in ("id", "meta_source_name", "excluded")]
+    funnel: dict[str, Any] = {}
+    for source, n in per_source.items():
+        ex = exclusions[exclusions["meta_source_name"] == source]
+        n_dups = int(survivors.loc[survivors["meta_source_name"] == source, "id"].isin(dups).sum())
+        avail = int((~ex["excluded"]).sum()) - n_dups
+        chosen = int((originals["meta_source_name"] == source).sum())
+        funnel[source] = {
+            "pool": len(ex),
+            **{rule: int(ex[rule].sum()) for rule in rules},
+            "excluded": int(ex["excluded"].sum()),
+            "cross_source_duplicates": n_dups,
+            "available": avail,
+            "selected": chosen,
+        }
+        if chosen < int(n):
+            raise ValueError(f"source {source}: {avail} fresh originals available, {n} requested")
+    return originals, funnel
+
+
 def sft_exclusion_frame(frame: pd.DataFrame, text_col: str | None = "text_hash") -> pd.DataFrame:
     """SFT exclusion rows of a T-format plan or manifest, both labels (datasets.md section 2.6):
     one row per original (kind `original`, its text hash) and, for a manifest (`text_col` present),
@@ -616,21 +746,27 @@ def request_counts(plan: pd.DataFrame, valid_keys: Sequence[str] | set[str]) -> 
 
 def plan_partition(
     params: Mapping[str, Any], build: Mapping[str, Any], data_dir: Any
-) -> tuple[pd.DataFrame, pd.DataFrame]:
+) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, Any]]:
     """Plan of a T-format partition from its config params and resolved build
-    (`heldout_build.resolve_build`). D (`originals.manifest_of`): the originals of that pinned
-    T-heldout manifest (loaded through its loader, so its version and fingerprint are checked),
-    all slots planned and the v2 halves marked. Returns (plan, originals). Raises
-    NotImplementedError for any other originals spec: C's sources are chosen in a later R-E2
-    session, which adds its selection here (`fresh_originals`)."""
+    (`heldout_build.resolve_build`). Returns (plan, originals, selection report).
+
+    - D (`originals.manifest_of`): the originals of that pinned T-heldout manifest (loaded through
+      its loader, so its version and fingerprint are checked), all slots planned and the v2
+      halves marked; the report is empty.
+    - C (`originals.fresh`): the pinned candidate pool (`pool_sha256`), the reference sets of
+      `c_reference_sets`, `c_exclusions`, and `select_c_originals` with `per_source`; all slots
+      planned. The report is the per-source funnel plus the input digests.
+    Raises ValueError for another originals spec."""
     from pathlib import Path
 
     from evalaware.data.loaders import load
     from evalaware.utils.config import load_dataset_config
 
     spec = params["originals"]
+    if "fresh" in spec:
+        return _plan_c(spec["fresh"], build, Path(data_dir))
     if "manifest_of" not in spec:
-        raise NotImplementedError("only D's originals spec (manifest_of) is implemented")
+        raise ValueError(f"unknown originals spec {sorted(spec)}")
     parent = load_dataset_config(spec["manifest_of"])
     load(parent.id)  # raises unless the pinned version and exact fingerprint load
     parent_dir = Path(data_dir) / "processed" / parent.id
@@ -638,7 +774,141 @@ def plan_partition(
     v2_plan = pd.read_parquet(parent_dir / "plan.parquet")
     originals = d_originals(v2_plan, v2_manifest)
     plan = mark_v2_halves(plan_tformat(originals, build), v2_manifest)
-    return plan, originals
+    return plan, originals, {}
+
+
+def read_candidate_pool(fresh: Mapping[str, Any], data_dir: Any) -> pd.DataFrame:
+    """C's candidate pool (data/<fresh.pool.path>, written by scripts/build_tformat_c_pool.py).
+    Raises ValueError unless `pool_sha256` equals the pinned `fresh.pool.sha256`."""
+    from pathlib import Path
+
+    pool = pd.read_parquet(Path(data_dir) / fresh["pool"]["path"])
+    found, pinned = pool_sha256(pool), fresh["pool"].get("sha256")
+    if found != pinned:
+        raise ValueError(f"candidate pool digest {found} is not the pinned {pinned}")
+    return pool
+
+
+def sent_requests(rewrite_root: Any) -> tuple[set[str], list[str], list[str]]:
+    """Everything ever prepared for or sent to the rewriter from the shared rewrite cache: the
+    keys of every ledger entry and of every chunk input line (`in/<prompt version>/*.jsonl`), the
+    texts of those chunk lines (one per text hash), and the prompt versions with a chunk
+    directory. A final plan can miss items that were sent under a superseded plan (v1's `full`
+    chunks); the ledger and the chunk inputs do not."""
+    import json
+    from pathlib import Path
+
+    root = Path(rewrite_root)
+    keys = set(pd.read_parquet(root / "ledger.parquet", columns=["key"])["key"])
+    texts: dict[str, str] = {}
+    versions = sorted(d.name for d in (root / "in").iterdir() if d.is_dir())
+    for path in sorted((root / "in").glob("*/*.jsonl")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                rec = json.loads(line)
+                keys.add(rec["id"])
+                texts.setdefault(text_hash(rec["text"]), rec["text"])
+    return keys, list(texts.values()), versions
+
+
+def sent_ids(pool: pd.DataFrame, keys: set[str], versions: Sequence[str]) -> set[str]:
+    """Ids of pool items with a rewrite request among `keys`: any prompt version in `versions`,
+    any direction of `rewrite.DIRECTIONS`, replicate 0 or 1, for the item's text hash. Such an
+    item was sent (or prepared) before, and its requests would be cache hits."""
+    out = set()
+    for item_id, h in zip(pool["id"], pool["meta_text_hash"], strict=True):
+        if any(
+            rw.rewrite_key(v, d, h, r) in keys
+            for v in versions
+            for d in rw.DIRECTIONS
+            for r in (0, 1)
+        ):
+            out.add(item_id)
+    return out
+
+
+def c_reference_sets(
+    exclusions: Mapping[str, Any], data_dir: Any, pool: pd.DataFrame
+) -> tuple[
+    set[str], dict[str, set[str]], dict[str, list[str]], dict[str, set[str]], dict[str, str]
+]:
+    """The reference sets of C's exclusions (datasets.md section 2.6), read from data/:
+    - `planned_in`: T-heldout versions whose final plans list the items they planned: ids,
+      original text hashes and original texts;
+    - `sent_via`: the shared rewrite cache (`sent_requests`): pool items with a ledger or chunk
+      key (`sent_ids`, flag `sent_key`), and the sent texts (hash set and near references `sent`);
+    - `final_texts_of`: pinned sets loaded through their loaders (T-heldout v1, v2, T-heidari):
+      text hashes and texts of their items;
+    - `references`: T-2x2 (`dataset`) and SAD `stages_oversight` bodies (`local_path`, `batches`;
+      decrypted locally, kept in memory);
+    - `dolci`: the flag table of scripts/check_tformat_c_overlap.py at its pinned digest; an id is
+      flagged if any of `fields` is true.
+    Returns (planned ids, hash sets, near-duplicate reference texts, flagged ids, input digests)."""
+    from pathlib import Path
+
+    from evalaware.data import heldout_build as hb
+    from evalaware.data.exposure import read_item_flags
+    from evalaware.data.loaders import load, read_sad_bodies
+    from evalaware.utils.config import load_dataset_config
+    from evalaware.utils.paths import REPO_ROOT
+
+    data_dir = Path(data_dir)
+    planned: set[str] = set()
+    plan_hashes: set[str] = set()
+    plan_texts: list[str] = []
+    for dataset in exclusions["planned_in"]:
+        cfg = load_dataset_config(dataset)
+        _, plan_path = hb.build_paths(
+            data_dir / "processed" / cfg.id, cfg.params["build"], data_dir
+        )
+        plan = pd.read_parquet(plan_path, columns=["id", "meta_text_hash", "text"])
+        planned |= set(plan["id"])
+        plan_hashes |= set(plan["meta_text_hash"])
+        plan_texts += list(plan.drop_duplicates("meta_text_hash")["text"])
+    sent_keys, sent_texts, versions = sent_requests(data_dir / exclusions["sent_via"])
+    hash_sets = {"planned": plan_hashes, "sent": {text_hash(t) for t in sent_texts}}
+    near_refs: dict[str, list[str]] = {"planned": plan_texts, "sent": sent_texts}
+    for dataset in exclusions["final_texts_of"]:
+        texts = [it.text for it in load(dataset)]
+        hash_sets[dataset] = {text_hash(t) for t in texts}
+        near_refs[dataset] = texts
+    for name, ref in exclusions["references"].items():
+        if "dataset" in ref:
+            texts = [it.text for it in load(ref["dataset"])]
+        else:
+            texts = read_sad_bodies(REPO_ROOT / ref["local_path"], ref["batches"])
+        hash_sets[name] = {text_hash(t) for t in texts}
+        near_refs[name] = texts
+    dolci = exclusions["dolci"]["flags"]
+    table, digest = read_item_flags(data_dir / dolci["path"], dolci["fields"])
+    if digest != dolci.get("sha256"):
+        raise ValueError(
+            f"Dolci flag table digest {digest} is not the pinned {dolci.get('sha256')}"
+        )
+    flagged = {
+        "sent_key": sent_ids(pool, sent_keys, versions),
+        "dolci": {i for i, f in table.items() if any(f.values())},
+    }
+    return planned, hash_sets, near_refs, flagged, {"dolci_flags_sha256": digest}
+
+
+def _plan_c(
+    fresh: Mapping[str, Any], build: Mapping[str, Any], data_dir: Any
+) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, Any]]:
+    from evalaware.data.dedup import NearDupParams
+
+    pool = read_candidate_pool(fresh, data_dir)
+    planned, hash_sets, near_refs, flagged, digests = c_reference_sets(
+        fresh["exclusions"], data_dir, pool
+    )
+    nd = NearDupParams(**fresh["exclusions"]["near_duplicate"])
+    table = c_exclusions(
+        pool, planned_ids=planned, hash_sets=hash_sets, near_refs=near_refs, flagged=flagged, nd=nd
+    )
+    originals, funnel = select_c_originals(pool, fresh["per_source"], table, nd)
+    plan = plan_tformat(originals, build)
+    report = {"pool_sha256": pool_sha256(pool), **digests, "funnel": funnel}
+    return plan, originals, report
 
 
 def check_v2_halves(

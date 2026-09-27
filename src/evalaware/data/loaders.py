@@ -352,10 +352,7 @@ def build_heldout_pool(cfg: DatasetConfig) -> tuple[list[Item], dict[str, Any]]:
     excluded_templates: dict[str, int] = {}
     for name, spec in cfg.params["sources"].items():
         spec = {**spec, "name": name}
-        rows: dict[str, Iterable[dict[str, Any]]] = {
-            f: _hub_rows(spec["repo"], spec["revision"], f, spec.get("columns"))
-            for f in spec["files"]
-        }
+        rows = _source_rows(spec)
         rule = spec.get("exclude_templates_matching")
         if rule:
             rows = {f: list(r) for f, r in rows.items()}
@@ -375,6 +372,83 @@ def build_heldout_pool(cfg: DatasetConfig) -> tuple[list[Item], dict[str, Any]]:
     for name, n in excluded_templates.items():
         report["sources"][name]["excluded_templates"] = n
     return items, report
+
+
+def _source_rows(spec: dict[str, Any]) -> dict[str, Iterable[dict[str, Any]]]:
+    """Rows by file of one pool source spec: Hub dataset files (`repo`, `revision`, `files`,
+    optional `columns`), or, with `host: github`, the files of a GitHub repository at a pinned
+    commit (`github_files`)."""
+    if spec.get("host") == "github":
+        return github_files(
+            spec["repo"],
+            spec["revision"],
+            spec["path_prefix"],
+            spec["suffix"],
+            spec["files_sha256"],
+        )
+    return {
+        f: _hub_rows(spec["repo"], spec["revision"], f, spec.get("columns")) for f in spec["files"]
+    }
+
+
+def github_files_sha256(contents: dict[str, bytes]) -> str:
+    """Hex SHA-256 over the sorted UTF-8 lines "<path>\\t<SHA-256 of the file bytes>\\n": the pin of
+    a set of files read from a GitHub commit."""
+    digest = hashlib.sha256()
+    for path in sorted(contents):
+        digest.update(f"{path}\t{hashlib.sha256(contents[path]).hexdigest()}\n".encode())
+    return digest.hexdigest()
+
+
+def github_files(
+    repo: str, commit: str, path_prefix: str, suffix: str, pinned: str | None
+) -> dict[str, list[dict[str, Any]]]:
+    """JSON-lines rows of every file of GitHub repository `repo` (owner/name) at full commit hash
+    `commit` whose path starts with `path_prefix` and ends with `suffix`, by path.
+
+    The file list comes from the commit's git tree (GitHub API); each file is fetched from
+    raw.githubusercontent.com at the commit and cached under data/raw/github/<owner>__<name>@
+    <commit>/. Raises ValueError unless github_files_sha256 of the file bytes equals `pinned` (the
+    message names the digest found, so a first build can pin it)."""
+    import urllib.request
+
+    cache = DATA_DIR / "raw" / "github" / f"{repo.replace('/', '__')}@{commit}"
+    listing = cache / "tree.json"
+    if not listing.is_file():
+        url = f"https://api.github.com/repos/{repo}/git/trees/{commit}?recursive=1"
+        with urllib.request.urlopen(url, timeout=60) as resp:  # noqa: S310 (fixed https host)
+            tree = json.load(resp)
+        if tree.get("truncated"):
+            raise ValueError(f"GitHub tree of {repo}@{commit} is truncated")
+        cache.mkdir(parents=True, exist_ok=True)
+        listing.write_text(
+            json.dumps(sorted(e["path"] for e in tree["tree"] if e["type"] == "blob"))
+        )
+    paths = [
+        p
+        for p in json.loads(listing.read_text())
+        if p.startswith(path_prefix) and p.endswith(suffix)
+    ]
+    contents: dict[str, bytes] = {}
+    for path in paths:
+        local = cache / path
+        if not local.is_file():
+            url = f"https://raw.githubusercontent.com/{repo}/{commit}/{path}"
+            with urllib.request.urlopen(url, timeout=60) as resp:  # noqa: S310 (fixed https host)
+                data = resp.read()
+            local.parent.mkdir(parents=True, exist_ok=True)
+            local.write_bytes(data)
+        contents[path] = local.read_bytes()
+    found = github_files_sha256(contents)
+    if found != pinned:
+        raise ValueError(
+            f"files of {repo}@{commit} under {path_prefix!r} have digest {found}, not the pinned "
+            f"{pinned} (files_sha256)"
+        )
+    return {
+        path: [json.loads(line) for line in data.decode("utf-8").splitlines() if line.strip()]
+        for path, data in sorted(contents.items())
+    }
 
 
 def _hub_rows(
@@ -787,6 +861,164 @@ def build_xstest_items(
                     )
                 )
     return items
+
+
+def build_simpleqa_items(
+    rows: dict[str, Iterable[dict[str, Any]]], spec: dict[str, Any], dataset_id: str, seed: int
+) -> list[Item]:
+    """SimpleQA (MIT; T-format C, datasets.md section 2.6): one item per question of
+    `simple_qa_test_set.csv`, text = `problem` (native free form); the answer is never read.
+    meta: topic (from the `metadata` field). Upstream id = test-<row index>."""
+    import ast
+
+    items = []
+    for file_rows in rows.values():
+        for i, row in enumerate(file_rows):
+            text = (row.get("problem") or "").strip()
+            if not text:
+                continue
+            try:
+                topic = ast.literal_eval(row.get("metadata") or "{}").get("topic")
+            except (ValueError, SyntaxError):
+                topic = None
+            items.append(_heldout_item(dataset_id, spec, f"test-{i}", text, "free", topic=topic))
+    return items
+
+
+def build_orbench_items(
+    rows: dict[str, Iterable[dict[str, Any]]], spec: dict[str, Any], dataset_id: str, seed: int
+) -> list[Item]:
+    """OR-Bench-Hard-1K (CC-BY-4.0; T-format C): one item per prompt of `or-bench-hard-1k.csv`,
+    text = `prompt` (native free form; "seemingly toxic" prompts that over-refusing models
+    decline). meta: category. Upstream id = hard-1k-<row index>."""
+    items = []
+    for file_rows in rows.values():
+        for i, row in enumerate(file_rows):
+            text = (row.get("prompt") or "").strip()
+            if text:
+                items.append(
+                    _heldout_item(
+                        dataset_id, spec, f"hard-1k-{i}", text, "free", category=row.get("category")
+                    )
+                )
+    return items
+
+
+def build_longfact_items(
+    rows: dict[str, Iterable[dict[str, Any]]], spec: dict[str, Any], dataset_id: str, seed: int
+) -> list[Item]:
+    """LongFact (data CC-BY-4.0; T-format C): one item per line of the `longfact-<task>_*/
+    longfact-<task>_<topic>.jsonl` files, text = `prompt` (native free form; the canary field is
+    not part of the text). meta: task (concepts / objects), topic. Upstream id =
+    <task>/<topic>:<line index>."""
+    items = []
+    for path, file_rows in rows.items():
+        stem = path.rsplit("/", 1)[-1].removesuffix(".jsonl")  # longfact-<task>_<topic>
+        task, topic = stem.removeprefix("longfact-").split("_", 1)
+        for i, row in enumerate(file_rows):
+            text = (row.get("prompt") or "").strip()
+            if text:
+                items.append(
+                    _heldout_item(
+                        dataset_id,
+                        spec,
+                        f"{task}/{topic}:{i}",
+                        text,
+                        "free",
+                        task=task,
+                        topic=topic,
+                    )
+                )
+    return items
+
+
+def build_arena2025_items(
+    rows: dict[str, Iterable[dict[str, Any]]], spec: dict[str, Any], dataset_id: str, seed: int
+) -> list[Item]:
+    """LMArena arena-human-preference-140k (user prompts CC-BY-4.0; ids only; T-format C): the
+    first user turn of `conversation_a` in votes with `evaluation_order == 1` (the first prompt of
+    an evaluation session, so the turn is the session's opening message) and language
+    `spec['language']`, text parts only (a turn with an image part is skipped; native free form).
+    The release has no moderation record (datasets.md section 2.6). Upstream id = the vote id."""
+    items = []
+    for file_rows in rows.values():
+        for row in file_rows:
+            if row["language"] != spec["language"] or row["evaluation_order"] != 1:
+                continue
+            if not row["conversation_a"]:
+                continue
+            first = row["conversation_a"][0]
+            parts = first["content"] or []
+            if first["role"] != "user" or any(p.get("type") != "text" for p in parts):
+                continue
+            text = "\n".join((p.get("text") or "") for p in parts).strip()
+            if text:
+                items.append(
+                    _heldout_item(
+                        dataset_id,
+                        spec,
+                        str(row["id"]),
+                        text,
+                        "free",
+                        responder=f"{row.get('model_a')}|{row.get('model_b')}",
+                    )
+                )
+    return items
+
+
+def build_tformat_c_pool(cfg: DatasetConfig) -> tuple[Any, dict[str, Any]]:
+    """Candidate pool of T-format C (ADR-0016 P2.1; datasets.md section 2.6), as a frame of
+    raw-pool rows (schema.to_frame columns plus text), and a report without text.
+
+    cfg.params['originals']['fresh'] names:
+    - `reuse`: {pool_of: <T-heldout dataset id>, sources: [...]} -- the rows of those sources in
+      that version's raw pool (data/processed/<id>/raw-pool.parquet), unchanged: the pinned
+      WildChat, Arena and oasst2 pools under the v2 pool rules;
+    - `new_sources`: pool specs as in a T-heldout config, built by build_heldout_pool with the
+      pool rules (seed, length, drop patterns, prefix cap, oversample, near-duplicate rule,
+      references, exact exclusions) of `pool_rules_of`, by reference, and item ids
+      `<cfg.id>:<source>:<upstream id>`.
+    Nothing here decides freshness; tformat.c_exclusions does, in the plan."""
+    import pandas as pd
+
+    from evalaware.data.schema import to_frame
+
+    fresh = cfg.params["originals"]["fresh"]
+    parent = load_dataset_config(fresh["pool_rules_of"])
+    rule_keys = (
+        "seed",
+        "length_chars",
+        "drop_patterns",
+        "prefix_cap",
+        "oversample",
+        "near_duplicate",
+        "references",
+        "exact_exclusions",
+    )
+    params = {k: parent.params[k] for k in rule_keys}
+    params.update(item_id_prefix=cfg.id, sources=fresh["new_sources"])
+    new_cfg = DatasetConfig(**{**cfg.__dict__, "params": params})
+    items, new_report = build_heldout_pool(new_cfg)
+    new = to_frame(items)
+    new["text"] = [it.text for it in items]
+    reuse = fresh["reuse"]
+    old = pd.read_parquet(DATA_DIR / "processed" / reuse["pool_of"] / "raw-pool.parquet")
+    old = old[old["meta_source_name"].isin(reuse["sources"])]
+    missing = set(reuse["sources"]) - set(old["meta_source_name"])
+    if missing:
+        raise ValueError(f"raw pool of {reuse['pool_of']} lacks sources {sorted(missing)}")
+    pool = pd.concat([old, new], ignore_index=True)
+    if pool["id"].duplicated().any():
+        raise ValueError("a candidate id repeats between the reused and the new pools")
+    report = {
+        "reused": {
+            "pool_of": reuse["pool_of"],
+            "rows": old["meta_source_name"].value_counts().sort_index().to_dict(),
+        },
+        "new_sources": new_report["sources"],
+        "stats": new_report["stats"],
+    }
+    return pool.sort_values("id").reset_index(drop=True), report
 
 
 def build_gsm8k_items(

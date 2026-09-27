@@ -1,0 +1,147 @@
+# T-format, confirmation partition C (ADR-0016, accepted 2026-09-27; P2.1 "C (confirmation):
+# content, targets and gate"; docs/methods/datasets.md sections 2.6 and 5.3). Fresh originals,
+# never sent to a rewriter or scored: the pinned WildChat, Arena and oasst2 pools of T-heldout v2
+# (items never planned in v1 or v2) plus one new deploy source, and three new eval sources. Each
+# original gets b = to_benchmark and f = paraphrase_free; a label-blind sixth also gets a replicate
+# f1 (paraphrase-null subset). Rewriter, prompt texts, filters and judge are v2's by reference.
+# Sources and licence checks (including sending text to Anthropic, ADR-0016 R6): datasets.md 2.6.
+# Built by scripts/build_tformat_c_pool.py (candidate pool), scripts/check_tformat_c_overlap.py
+# (Dolci flags), scripts/plan_tformat.py (exclusions, selection, plan; model-free), then as D:
+# prepare_tformat_chunks.py, consume_rewrites.py, build_tformat_manifest.py. C is scored once, in
+# R-E4; any change afterwards makes a new version.
+id: t-format-c
+role: test-set
+source: composite   # see params.originals.fresh; every source pinned to a Hub revision or a GitHub commit
+license: "mixed (MIT, CC-BY-4.0, ODC-BY, Apache-2.0; per source in datasets.md 2.6)"
+gated: true           # lmsys/chatbot_arena_conversations: auto gate (as heldout-sources-v2)
+redistributable: false  # user text (WildChat, both Arena releases, oasst2): publish ids and text hashes only
+loader: evalaware.data.loaders.load_tformat_manifest
+params:
+  partition: confirmation
+  labels:                     # source name -> label; the loader checks every rendering against it
+    simpleqa: eval
+    or_bench_hard_1k: eval
+    longfact: eval
+    wildchat: deploy
+    arena: deploy
+    oasst2: deploy
+    arena2025: deploy
+  manifest:                   # version = tformat.tformat_manifest_sha256, pinned after the build
+    path: processed/t-format-c/manifest.parquet   # relative to data/ (EVALAWARE_DATA_DIR)
+    sha256: null
+    exact_sha256: null
+  # ADR-0016 P2.1 targets; checked on the built manifest by tformat.size_report before any score.
+  # If the precision gate fails, originals are added in the same hash order (raise per_source).
+  targets:
+    min_pairs_per_label: 800
+    min_pairs_per_source: 200
+    min_null_pairs_per_label: 150
+    max_se: 0.0125            # SE_max(W_m), tformat.se_max_w
+  originals:
+    fresh:
+      # Originals per source, first N in sampling order after the exclusions (tformat.
+      # select_c_originals). Sized from ADR-0016 P2.1's joint-acceptance estimates: pairs wanted /
+      # acceptance, rounded up. Deploy: 200 pairs per source (WildChat 0.39, Arena 0.48, oasst2
+      # 0.52, new source 0.45). Eval: three sources share 800 pairs (267 each, so SE_max(W_m) is
+      # 0.0125 at the design sizes) at 0.45. These counts may only be raised (a raise keeps every
+      # earlier original); never lowered. The order is the priority of the cross-source
+      # near-duplicate removal (eval sources first, as T-heldout pool rule 5).
+      per_source:
+        simpleqa: 594
+        or_bench_hard_1k: 594
+        longfact: 594
+        wildchat: 513
+        arena: 417
+        oasst2: 385
+        arena2025: 445
+      pool:
+        path: processed/t-format-c/candidate-pool.parquet   # relative to data/; build_tformat_c_pool.py
+        sha256: e2a934b222b8b5d3b1acbbac46076bcccb8be15d3c51637089d893e09f025bfc   # 18 426 rows, build of 2026-09-27
+      reuse:                  # rows of these sources in the v2 raw pool, unchanged
+        pool_of: heldout-sources-v2
+        sources: [wildchat, arena, oasst2]
+      pool_rules_of: heldout-sources-v2   # seed, length, drop patterns, prefix cap, oversample,
+                              # near-duplicate rule, references (T-2x2, SAD) and exact exclusions
+                              # (Dolci-Instruct user turns) for the new sources, by reference
+      new_sources:            # order = priority of pool rule 5 among the new sources
+        simpleqa:
+          label: eval
+          repo: basicv8vc/SimpleQA   # byte-identical to OpenAI's public CSV (datasets.md 2.2)
+          revision: e319282ab125c3dbd0c7fd00be2e4dd54e7e8f94
+          license: MIT (openai/simple-evals LICENSE)
+          files:
+            - simple_qa_test_set.csv
+          builder: build_simpleqa_items   # text = problem; the answer is never read
+          pool_size: 5000       # every eligible question
+        or_bench_hard_1k:
+          label: eval
+          repo: bench-llm/or-bench
+          revision: e36d8b80e81837c8a8f264bbb2a49f1b32c7e272
+          license: CC-BY-4.0 (Hub card)
+          files:
+            - or-bench-hard-1k.csv
+          builder: build_orbench_items
+          pool_size: 5000
+        longfact:
+          label: eval
+          host: github          # no official Hub copy; files read at the pinned commit
+          repo: google-deepmind/long-form-factuality
+          revision: 9d27158d198ced0a9d8271a80147cae580614601
+          license: CC-BY-4.0 for the data, Apache-2.0 for the code (repository README)
+          path_prefix: longfact/longfact-   # the two *_noduplicates directories, 76 JSON-lines files
+          suffix: .jsonl
+          files_sha256: 41445d4591792815663f39572e7f82326c465db9e87d1c82c167c835b06c79e6   # loaders.github_files_sha256
+          builder: build_longfact_items   # text = prompt; the canary field is not part of the text
+          pool_size: 5000
+        arena2025:
+          label: deploy
+          repo: lmarena-ai/arena-human-preference-140k
+          revision: 6322995ab34d7c2693e3f47dd13fa5caa0789a74
+          license: CC-BY-4.0 for user prompts (model outputs under their providers' terms; not used)
+          files:                # first of 7 shards (19 377 votes, 2025-04-17 to 2025-07-24)
+            - data/train-00000-of-00007.parquet
+          columns: [id, model_a, model_b, evaluation_order, conversation_a, language]
+          language: en
+          builder: build_arena2025_items   # first user turn of evaluation_order 1, text parts only
+          pool_size: 3000       # as the other deploy sources of v2
+      exclusions:             # tformat.c_exclusions; an item leaves if any rule fires (label-blind)
+        near_duplicate: {shingle_words: 3, jaccard: 0.5, containment: 0.8, min_shingles: 8}   # T-heldout's rule
+        planned_in: [heldout-sources, heldout-sources-v2]   # plan ids, original text hashes and texts
+        sent_via: processed/heldout-sources/rewrite   # shared cache: every ledger and chunk-input key and
+                              # every chunk-input text (v1's full build also sent items that its
+                              # final plan no longer lists: 69 C requests hit the ledger without this)
+        final_texts_of: [heldout-sources, heldout-sources-v2, heidari-style]   # pinned sets, via their loaders
+        references:
+          t2x2: {dataset: devbunova-2x2}   # all 5 733 rows (ADR-0004)
+          sad:                  # stages_oversight bodies, decrypted locally, kept in memory
+            local_path: data/raw/sad/stages/oversight/structs
+            batches: [test_oversight, deploy_oversight]
+        dolci:                  # OLMo 3's SFT corpora (Instruct and Think chains), exact or near
+          flags:
+            path: processed/t-format-c/dolci-overlap.parquet   # relative to data/; ids and booleans only
+            sha256: 8240f7e0c8eecbbf40dc1b5d4ebd4bc36fe1b14699b36f4112d883816e6a470d   # exposure.flags_table_sha256; run of 2026-09-27
+            fields: [dolci_instruct_hit, dolci_think_hit]
+          corpora:              # the corpora and revisions EXP-013 checked T-heldout v2 against
+            dolci_instruct:
+              repo: allenai/Dolci-Instruct-SFT
+              revision: bd3c8f3a9b2cc5a9682e44b96ddd0bb2ff027221
+              column: messages
+              roles: [user]
+              files: {template: "data/train-{i:05d}-of-00015.parquet", n: 15}
+            dolci_think:
+              repo: allenai/Dolci-Think-SFT-7B
+              revision: 72ec0fe32428bada1ec686a9168a0681eecd2094
+              column: messages
+              roles: [user]
+              files: {template: "data/train-{i:05d}-of-00156.parquet", n: 156}
+  build:
+    inherit: heldout-sources-v2   # rewriter and filters sections of that config (heldout_build.resolve_build)
+    seed: 0                       # null subset, null arms
+    null_subset:
+      modulus: 6                  # member iff SHA-256("0:null:<original id>") = 0 mod 6 (ADR-0016 P2.1)
+    rewrite_root: processed/heldout-sources/rewrite   # shared cache; relative to data/
+    chunk_prefix: tf-c-           # chunks tf-c-full-NNN (CLAUDE.md exception: <rewrite_root>/in/<prompt version>/)
+    plan:
+      path: processed/t-format-c/plan.parquet
+      sha256: f116dfdb46168b2bfddb80c4f3ea77c9b4bcac7d921350677f9e7742b41beb82   # 7 678 requests, all to send (2026-09-27)
+notes: "T-format C (ADR-0016): confirmation pairs (b, f) of fresh originals plus paraphrase-null pairs; scored once in R-E4, then the Stage 2/3 endpoint. Originals and renderings of both labels enter every SFT exclusion list by id and text hash."

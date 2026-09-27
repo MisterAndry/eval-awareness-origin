@@ -114,7 +114,7 @@ def corpus_files(spec: Mapping[str, Any]) -> list[str]:
 
 def exposure_flags(
     originals: Sequence[str],
-    finals: Sequence[str],
+    finals: Sequence[str] | None,
     corpora: Mapping[str, Iterable[str]],
     params: NearDupParams | None = None,
     union_field: str | None = None,
@@ -123,12 +123,13 @@ def exposure_flags(
 
     For corpus c an item gets `c_exact` (its original or final text has the text_hash of a turn),
     `c_near` (either text is a near duplicate of a turn, ShingleIndex) and `c_hit` (either). With
-    union_field, the OR of every `c_hit` is added under that name. Returns (one flag dict per
-    item; per corpus {turns, exact_items, near_items, hit_items})."""
+    union_field, the OR of every `c_hit` is added under that name. With finals=None only the
+    original texts are compared (items without a rendering yet, such as T-format C's candidates).
+    Returns (one flag dict per item; per corpus {turns, exact_items, near_items, hit_items})."""
     n = len(originals)
-    if len(finals) != n:
+    if finals is not None and len(finals) != n:
         raise ValueError("originals and finals must have the same length")
-    queries = [*originals, *finals]
+    queries = [*originals, *(finals if finals is not None else ())]
     by_hash: dict[str, list[int]] = {}
     for q, t in enumerate(queries):
         by_hash.setdefault(text_hash(t), []).append(q % n)

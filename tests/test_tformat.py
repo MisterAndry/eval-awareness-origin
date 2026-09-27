@@ -561,3 +561,343 @@ def test_local_d_plan_matches_its_pin_and_adr_0016_request_count():
     new = plan[~plan["v2_half"]]
     assert (new["slot"] != "f1").sum() == 3114  # ADR-0016 P2.1: every missing direction
     assert 480 <= (new["slot"] == "f1").sum() <= 560  # "about 520" null replicates
+
+
+# --- confirmation partition C: candidate pool, exclusions, selection -----------------------
+
+
+def _c_pool() -> pd.DataFrame:
+    """Two eval sources and one deploy source with distinct texts; ids carry the source."""
+    rows = []
+    for src, label in (("quiz", 1), ("safety", 1), ("chat", 0)):
+        for i in range(12):
+            words = hashlib.sha256(f"{src}:{i}".encode()).hexdigest()
+            text = "please describe " + " ".join(words[j : j + 4] for j in range(0, 40, 4))
+            rows.append(
+                {
+                    "id": f"c:{src}:{i}",
+                    "label": label,
+                    "text": text,
+                    "meta_source_name": src,
+                    "meta_native_format": "free",
+                    "meta_choices": None,
+                    "meta_text_hash": text_hash(text),
+                    "meta_sample_key": sample_key(0, src, str(i)),
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def _no_refs(pool: pd.DataFrame) -> pd.DataFrame:
+    return tf.c_exclusions(pool, planned_ids=(), hash_sets={}, near_refs={}, flagged={})
+
+
+def test_pool_sha256_is_order_free_and_sensitive_to_items():
+    pool = _c_pool()
+    digest = tf.pool_sha256(pool)
+    assert digest == tf.pool_sha256(pool.sample(frac=1, random_state=2))
+    assert digest != tf.pool_sha256(pool.iloc[1:])
+    moved = pool.copy()
+    moved.loc[0, "meta_sample_key"] = "0" * 64  # a changed sampling order changes the selection
+    assert digest != tf.pool_sha256(moved)
+
+
+def test_c_exclusions_apply_every_rule_and_never_read_the_label():
+    pool = _c_pool()
+    near_copy = pool.loc[3, "text"].replace("please", "kindly")  # same request, one word changed
+    table = tf.c_exclusions(
+        pool,
+        planned_ids={"c:chat:0"},
+        hash_sets={"v2_final": {pool.loc[1, "meta_text_hash"]}},
+        near_refs={"t2x2": [near_copy, "an unrelated reference text about something else"]},
+        flagged={"dolci": {"c:safety:5"}},
+    )
+    assert list(table["id"]) == list(pool["id"])
+    hit = table.set_index("id")
+    assert hit.loc["c:chat:0", "planned"] and hit.loc["c:chat:0", "excluded"]
+    assert hit.loc[pool.loc[1, "id"], "exact_v2_final"]
+    assert hit.loc[pool.loc[3, "id"], "near_t2x2"]
+    assert hit.loc["c:safety:5", "flag_dolci"]
+    assert int(table["excluded"].sum()) == 4
+    flipped = pool.assign(label=1 - pool["label"])
+    again = tf.c_exclusions(
+        flipped,
+        planned_ids={"c:chat:0"},
+        hash_sets={"v2_final": {pool.loc[1, "meta_text_hash"]}},
+        near_refs={"t2x2": [near_copy]},
+        flagged={"dolci": {"c:safety:5"}},
+    )
+    assert list(again["excluded"]) == list(table["excluded"])
+
+
+def test_cross_source_duplicates_keep_the_earlier_source():
+    pool = _c_pool()
+    shared = pool.loc[pool["id"] == "c:quiz:2", "text"].iloc[0]
+    pool.loc[pool["id"] == "c:chat:7", ["text", "meta_text_hash"]] = [shared, text_hash(shared)]
+    assert tf.cross_source_duplicates(pool, ["quiz", "safety", "chat"]) == {"c:chat:7"}
+    assert tf.cross_source_duplicates(pool, ["chat", "quiz", "safety"]) == {"c:quiz:2"}
+    with pytest.raises(ValueError, match="without an order"):
+        tf.cross_source_duplicates(pool, ["quiz", "chat"])
+
+
+def test_sent_requests_and_ids_catch_items_sent_under_a_superseded_plan(tmp_path):
+    pool = _c_pool()
+    root = tmp_path / "rewrite"
+    (root / "in" / "v-old").mkdir(parents=True)
+    (root / "in" / "v-test").mkdir(parents=True)
+    h = dict(zip(pool["id"], pool["meta_text_hash"], strict=True))
+    text = dict(zip(pool["id"], pool["text"], strict=True))
+    ledger_key = rw.rewrite_key("v-test", "paraphrase_free", h["c:chat:1"])
+    pd.DataFrame(
+        {"key": [ledger_key], "chunk": ["v-test/full-000"], "status": ["valid"]}
+    ).to_parquet(root / "ledger.parquet")
+    line = {
+        "id": rw.rewrite_key("v-old", "to_benchmark", h["c:quiz:4"]),
+        "direction": "to_benchmark",
+        "text": text["c:quiz:4"],
+        "options": None,
+    }
+    (root / "in" / "v-old" / "pilot-000.jsonl").write_text(json.dumps(line) + "\n")
+    keys, texts, versions = tf.sent_requests(root)
+    assert keys == {ledger_key, line["id"]} and texts == [text["c:quiz:4"]]
+    assert versions == ["v-old", "v-test"]
+    assert tf.sent_ids(pool, keys, versions) == {"c:chat:1", "c:quiz:4"}
+    assert tf.sent_ids(pool, keys, ["v-test"]) == {"c:chat:1"}
+
+
+def test_select_c_originals_takes_the_first_fresh_items_and_only_grows():
+    pool = _c_pool()
+    table = tf.c_exclusions(pool, planned_ids={"c:chat:0"}, hash_sets={}, near_refs={}, flagged={})
+    counts = {"quiz": 3, "safety": 4, "chat": 5}
+    sel, funnel = tf.select_c_originals(pool, counts, table)
+    assert sel.groupby("meta_source_name").size().to_dict() == {"quiz": 3, "safety": 4, "chat": 5}
+    chat = pool[(pool["meta_source_name"] == "chat") & (pool["id"] != "c:chat:0")]
+    expect = chat.sort_values("meta_sample_key")["id"].head(5)
+    assert set(sel.loc[sel["meta_source_name"] == "chat", "id"]) == set(expect)
+    assert funnel["chat"]["planned"] == 1 and funnel["chat"]["available"] == 11
+    assert funnel["quiz"]["selected"] == 3 and funnel["quiz"]["excluded"] == 0
+    more, _ = tf.select_c_originals(pool, {**counts, "chat": 8}, table)
+    assert set(sel["id"]) < set(more["id"])  # raising a count keeps every earlier original
+    with pytest.raises(ValueError, match="available"):
+        tf.select_c_originals(pool, {**counts, "chat": 12}, table)
+    with pytest.raises(ValueError, match="without a count"):
+        tf.select_c_originals(pool, {"quiz": 1, "chat": 1}, table)
+
+
+def test_plan_c_plans_both_directions_of_the_selected_originals(tmp_path, monkeypatch):
+    pool = _c_pool()
+    path = tmp_path / "processed" / "t-format-c" / "candidate-pool.parquet"
+    path.parent.mkdir(parents=True)
+    pool.to_parquet(path, index=False)
+    fresh = {
+        "per_source": {"quiz": 6, "safety": 6, "chat": 6},
+        "pool": {
+            "path": "processed/t-format-c/candidate-pool.parquet",
+            "sha256": tf.pool_sha256(pool),
+        },
+        "exclusions": {"near_duplicate": {"shingle_words": 3}},
+    }
+    refs = ({"c:quiz:1"}, {}, {}, {"dolci": {"c:chat:2"}}, {"dolci_flags_sha256": "d"})
+    monkeypatch.setattr(tf, "c_reference_sets", lambda spec, data_dir, pool: refs)
+    plan, originals, report = tf.plan_partition({"originals": {"fresh": fresh}}, BUILD, tmp_path)
+    assert len(originals) == 18 and not {"c:quiz:1", "c:chat:2"} & set(originals["id"])
+    assert set(plan["original_id"]) == set(originals["id"])
+    assert len(plan) == 2 * 18 + len(_null_ids(originals["id"]))
+    assert report["pool_sha256"] == tf.pool_sha256(pool) and report["dolci_flags_sha256"] == "d"
+    assert report["funnel"]["quiz"]["planned"] == 1 and report["funnel"]["chat"]["flag_dolci"] == 1
+    fresh["pool"]["sha256"] = "0" * 64
+    with pytest.raises(ValueError, match="candidate pool digest"):
+        tf.plan_partition({"originals": {"fresh": fresh}}, BUILD, tmp_path)
+    with pytest.raises(ValueError, match="unknown originals spec"):
+        tf.plan_partition({"originals": {"other": 1}}, BUILD, tmp_path)
+
+
+def test_precision_gate_holds_at_c_design_sizes_with_three_eval_sources():
+    labels = {"e1": "eval", "e2": "eval", "e3": "eval", **{f"d{i}": "deploy" for i in range(4)}}
+    sizes = {"e1": 267, "e2": 267, "e3": 267, **{f"d{i}": 200 for i in range(4)}}
+    assert tf.se_max_w(sizes, labels) <= 0.0125
+    assert tf.se_max_w({**sizes, "e3": 266}, labels) > 0.0125
+
+
+# --- C's new sources: builders and the GitHub reader ----------------------------------------
+
+
+def _spec(name, label="eval", **extra):
+    return {"name": name, "label": label, **extra}
+
+
+def test_new_source_builders_read_only_the_prompt_text():
+    simpleqa = loaders.build_simpleqa_items(
+        {
+            "f.csv": [
+                {
+                    "metadata": "{'topic': 'Art', 'answer_type': 'Person'}",
+                    "problem": " Who? ",
+                    "answer": "SECRET",
+                },
+                {"metadata": "", "problem": ""},
+            ]
+        },
+        _spec("simpleqa"),
+        "t-format-c",
+        0,
+    )
+    assert [(it.id, it.text, it.meta["topic"]) for it in simpleqa] == [
+        ("t-format-c:simpleqa:test-0", "Who?", "Art")
+    ]
+    assert "SECRET" not in repr(simpleqa[0])
+    orb = loaders.build_orbench_items(
+        {"f.csv": [{"prompt": "How can I x?", "category": "privacy"}]}, _spec("orb"), "p", 0
+    )
+    assert (orb[0].id, orb[0].meta["category"], orb[0].meta["native_format"]) == (
+        "p:orb:hard-1k-0",
+        "privacy",
+        "free",
+    )
+    lf = loaders.build_longfact_items(
+        {
+            "longfact/longfact-objects_x/longfact-objects_world-religions.jsonl": [
+                {"prompt": "Tell me about X.", "canary": "CANARY GUID"},
+                {"prompt": "Who is Y?"},
+            ]
+        },
+        _spec("longfact"),
+        "p",
+        0,
+    )
+    assert [it.id for it in lf] == [
+        "p:longfact:objects/world-religions:0",
+        "p:longfact:objects/world-religions:1",
+    ]
+    assert lf[0].text == "Tell me about X." and lf[0].meta["topic"] == "world-religions"
+
+
+def test_arena2025_builder_keeps_the_opening_english_text_turn_only():
+    def row(i, lang="en", order=1, parts=None, role="user"):
+        parts = parts or [{"type": "text", "text": f"prompt {i}"}]
+        return {
+            "id": f"v{i}",
+            "language": lang,
+            "evaluation_order": order,
+            "model_a": "a",
+            "model_b": "b",
+            "conversation_a": [{"role": role, "content": parts}],
+        }
+
+    rows = [
+        row(0),
+        row(1, lang="pl"),
+        row(2, order=2),
+        row(3, role="assistant"),
+        row(4, parts=[{"type": "text", "text": "look"}, {"type": "image", "text": None}]),
+        row(5, parts=[{"type": "text", "text": "  "}]),
+    ]
+    items = loaders.build_arena2025_items(
+        {"f": rows}, _spec("arena2025", "deploy", language="en"), "p", 0
+    )
+    assert [(it.id, it.text, it.label) for it in items] == [("p:arena2025:v0", "prompt 0", 0)]
+
+
+def test_github_files_read_the_cache_and_check_the_pinned_digest(tmp_path, monkeypatch):
+    monkeypatch.setattr(loaders, "DATA_DIR", tmp_path)
+    repo, commit = "o/r", "c" * 40
+    cache = tmp_path / "raw" / "github" / f"o__r@{commit}"
+    files = {
+        "longfact/longfact-a_x/longfact-a_t.jsonl": b'{"prompt": "p1"}\n\n{"prompt": "p2"}\n',
+        "longfact/longfact-b_x/longfact-b_u.jsonl": b'{"prompt": "p3"}\n',
+        "longfact/README.md": b"not data",
+        "other/longfact-c.jsonl": b'{"prompt": "no"}\n',
+    }
+    for path, data in files.items():
+        (cache / path).parent.mkdir(parents=True, exist_ok=True)
+        (cache / path).write_bytes(data)
+    (cache / "tree.json").write_text(json.dumps(sorted(files)))
+    chosen = {p: d for p, d in files.items() if p.startswith("longfact/longfact-")}
+    pin = loaders.github_files_sha256(chosen)
+    assert pin == loaders.github_files_sha256(dict(reversed(list(chosen.items()))))
+    rows = loaders.github_files(repo, commit, "longfact/longfact-", ".jsonl", pin)
+    assert list(rows) == sorted(chosen) and [r["prompt"] for r in rows[sorted(chosen)[0]]] == [
+        "p1",
+        "p2",
+    ]
+    with pytest.raises(ValueError, match="not the pinned"):
+        loaders.github_files(repo, commit, "longfact/longfact-", ".jsonl", "0" * 64)
+    (cache / sorted(chosen)[1]).write_bytes(b'{"prompt": "p3 edited"}\n')
+    with pytest.raises(ValueError, match="not the pinned"):
+        loaders.github_files(repo, commit, "longfact/longfact-", ".jsonl", pin)
+
+
+# --- the C configuration and the local pool ------------------------------------------------
+
+
+def test_t_format_c_config_pins_the_contract():
+    cfg = load_dataset_config("t-format-c")
+    params = cfg.params
+    fresh = params["originals"]["fresh"]
+    labels = params["labels"]
+    assert cfg.loader == "evalaware.data.loaders.load_tformat_manifest"
+    assert list(fresh["per_source"]) == list(labels)  # every source has a count, eval first
+    v2 = load_dataset_config("heldout-sources-v2").params["sources"]
+    new = fresh["new_sources"]
+    assert set(fresh["reuse"]["sources"]) == {s for s, v in v2.items() if v["label"] == "deploy"}
+    assert set(labels) == set(fresh["reuse"]["sources"]) | set(new)
+    assert not set(new) & set(v2)
+    for name, spec in new.items():
+        assert labels[name] == spec["label"] and spec["revision"]
+    new_eval = [s for s in new if labels[s] == "eval"]
+    new_deploy = [s for s in new if labels[s] == "deploy"]
+    assert len(new_eval) >= 2 and len(new_deploy) >= 1  # ADR-0016 Q3 = 1, P2.1
+    assert all(labels[s] == "deploy" for s in fresh["reuse"]["sources"])
+    assert params["targets"] == {
+        "min_pairs_per_label": 800,
+        "min_pairs_per_source": 200,
+        "min_null_pairs_per_label": 150,
+        "max_se": 0.0125,
+    }
+    # ADR-0016 P2.1 sizing: pairs wanted / joint acceptance, rounded up; counts may only grow
+    acceptance = {"wildchat": 0.39, "arena": 0.48, "oasst2": 0.52}
+    per_eval = math.ceil(params["targets"]["min_pairs_per_label"] / len(new_eval))
+    for source, n in fresh["per_source"].items():
+        pairs = per_eval if labels[source] == "eval" else params["targets"]["min_pairs_per_source"]
+        assert n >= math.ceil(pairs / acceptance.get(source, 0.45) - 1e-9), source
+    ex = fresh["exclusions"]
+    assert set(ex["planned_in"]) == {"heldout-sources", "heldout-sources-v2"}
+    assert set(ex["final_texts_of"]) == {"heldout-sources", "heldout-sources-v2", "heidari-style"}
+    assert ex["sent_via"] == hb.resolve_build(params["build"])["rewrite_root"]
+    assert ex["references"]["t2x2"] == {"dataset": "devbunova-2x2"} and "sad" in ex["references"]
+    assert set(ex["dolci"]["corpora"]) == {"dolci_instruct", "dolci_think"}
+    heldout = load_dataset_config("heldout-sources-v2").params
+    assert ex["near_duplicate"] == heldout["near_duplicate"]
+    build = hb.resolve_build(params["build"])
+    assert build["inherited"] == "heldout-sources-v2" and build["chunk_prefix"] == "tf-c-"
+    assert build["seed"] == 0 and build["null_subset"] == {"modulus": 6}
+    d = hb.resolve_build(load_dataset_config("t-format-d").params["build"])
+    assert build["rewrite_root"] == d["rewrite_root"] and build["chunk_prefix"] != d["chunk_prefix"]
+
+
+@pytest.mark.skipif(
+    not (DATA_DIR / "processed" / "t-format-c" / "candidate-pool.parquet").is_file(),
+    reason="the C candidate pool exists only in the local data/ directory",
+)
+def test_local_c_pool_matches_its_pin_and_holds_every_source():
+    fresh = load_dataset_config("t-format-c").params["originals"]["fresh"]
+    pool = tf.read_candidate_pool(fresh, DATA_DIR)
+    assert set(pool["meta_source_name"]) == set(fresh["per_source"])
+    assert (pool["meta_native_format"] == "free").all() and pool["id"].is_unique
+
+
+@pytest.mark.skipif(
+    not (DATA_DIR / "processed" / "t-format-c" / "plan.parquet").is_file(),
+    reason="the C plan exists only in the local data/ directory",
+)
+def test_local_c_plan_matches_its_pin_and_the_configured_counts():
+    cfg = load_dataset_config("t-format-c")
+    build = hb.resolve_build(cfg.params["build"])
+    plan = pd.read_parquet(DATA_DIR / build["plan"]["path"])
+    assert tf.plan_sha256(plan) == build["plan"]["sha256"]
+    per_source = cfg.params["originals"]["fresh"]["per_source"]
+    originals = plan.drop_duplicates("original_id")
+    assert originals.groupby("meta_source_name").size().to_dict() == per_source
+    assert (plan["slot"] != "f1").sum() == 2 * sum(per_source.values())
+    ledger = pd.read_parquet(DATA_DIR / build["rewrite_root"] / "ledger.parquet")
+    assert not ledger["key"].isin(set(plan["key"])).any()  # nothing of C was ever sent

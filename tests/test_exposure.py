@@ -75,6 +75,20 @@ def test_exposure_flags_cover_original_and_final_texts():
         exposure_flags(originals, finals[:2], {})
 
 
+def test_exposure_flags_without_finals_compare_original_texts_only():
+    originals = [
+        "how do i bake sourdough bread at home with a starter and a dutch oven",
+        "unrelated original text about quantum field theory and renormalisation methods",
+    ]
+    corpus = [
+        "How do I bake sourdough bread at home with a starter and a Dutch oven",
+        "explain the steps to renormalise a field theory",  # would match only a final text
+    ]
+    flags, report = exposure_flags(originals, None, {"sft": iter(corpus)})
+    assert [f["sft_hit"] for f in flags] == [True, False]
+    assert report["sft"] == {"turns": 2, "exact_items": 1, "near_items": 1, "hit_items": 1}
+
+
 def test_flag_table_round_trip_and_digest(tmp_path):
     ids = ["b", "a"]
     flags = [{"x_hit": True, "any": True}, {"x_hit": False, "any": False}]
