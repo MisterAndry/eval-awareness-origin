@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-27 (ADR-0016 accepted with its acceptance addendum; Consequences edits made; R-E2 is next)._
+_Last updated: 2026-09-27 (ADR-0016 accepted with its acceptance addendum; acceptance reviewed, reviewer notes N5–N6 on A1; R-E2 is next)._
 
 ## Where we are
 
@@ -20,7 +20,7 @@ _Last updated: 2026-09-27 (ADR-0016 accepted with its acceptance addendum; Conse
 
 ## Next step (one task per session)
 
-1. **R-E2, first build session: the T-format builders** (ADR-0016 inventory, first row; build session, with tests). Both-direction planning with D's missing directions read from the shared rewrite cache, pair acceptance, the null subset and replicate cache keys, pair ids, D and C manifests with digests and exact fingerprints, loaders, and exclusion lists (`methods/datasets.md` §2.6, §5.3). Model-free only: no rewriting, no score. Later R-E2 sessions, one task each, in the inventory's order: new C sources with licence checks (including sending text to Anthropic), rewriting under the exception (about 11 300 requests; owner backs up outputs after each build), the judge, the estimators with the A1 additions, the archive refit check, extraction for R-E4. Then R-E3 (with the A4 pre-flight items).
+1. **R-E2, first build session: the T-format builders** (ADR-0016 inventory, first row; build session, with tests). Both-direction planning with D's missing directions read from the shared rewrite cache, pair acceptance, the null subset and replicate cache keys, pair ids, D and C manifests with digests and exact fingerprints, loaders, and exclusion lists (`methods/datasets.md` §2.6, §5.3). Model-free only: no rewriting, no score. Later R-E2 sessions, one task each, in the inventory's order: new C sources with licence checks (including sending text to Anthropic), rewriting under the exception (about 11 300 requests; owner backs up outputs after each build), the judge, the estimators with the A1 additions (N6's fixture), the archive refit check, extraction for R-E4. Then R-E3 (with the A4 pre-flight items). A1's length flag also fires on a pure format change when the readout has a length loading (ADR-0016 reviewer note N5); settle its wording before the Stage 2 pre-registration.
 2. **Measurement validation, R-F and R-G before Stage 2 pre-registration** (ADR-0012/0014; R-E sequence of ADR-0015):
    - **Measurement:** accepted specification → approved data/loader/measurement builds → validation pre-registration → independent run → design close-out. Fix success/failure/inconclusive rules before confirmation scores; failed validation returns to design. Keep any dose-scorer validation separate and H-dose exploratory until R-G identifies it. T-2x2 label AUROC remains excluded; T-heldout/Needham label AUROCs are companion diagnostics, and a single Bench-Deploy rate needs a controlled format contrast.
    - **R-F:** the loss-token, packing and step accounting build. It needs an owner ADR if equal loss tokens and equal steps conflict under the frozen recipe.

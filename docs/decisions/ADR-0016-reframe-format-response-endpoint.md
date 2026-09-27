@@ -589,3 +589,21 @@ Added to P2.6. Neither changes a threshold or a branch; if either shows a proble
 - **Research plan:** the Stage 1 decision notice and §0 (primary measurement), §4 (route, §2.2 seeds, §2.3 endpoint, §2.4 rule mapping and calibration), §5 (dependent variable, §3.2 seeds, §3.4), §8 (Stage 2 stop).
 - **Methods:** `datasets.md` (T-format row and §2.6; rewriter scope in §5.1; §5.3), `probes.md` (§10), `stats.md` (paired endpoint section and seed power).
 - **Glossary:** "T-format", "Paired format win rate (W)", "Length-balanced W (W_lb)"; the AUROC entry names W as the Stage 2 endpoint.
+
+## Reviewer notes (2026-09-27, review of the acceptance; descriptive, not decision-bearing)
+
+[Review log](../log/2026-09-27-review-adr-0016-acceptance.md). Opus 5.5 reviewed an Opus 5.5 addendum, so this review is not independent. A1–A4 follow N1–N4's suggested resolutions, and they change no threshold, margin, size, outcome class or R-E4 branch. The two notes below concern A1 and do not block R-E2.
+
+- **N5. The length flag D_len is not specific to a change of length loading.**
+  - Model of N1: within-pair difference = δ + β · log(len b ÷ len f) + N(0, 1), expected win rates. Length ratios: the 985 kept one-direction rewrites of the T-heldout v1 manifest (rewrite length against the raw-pool original). W_lb's halves are pooled within each label, because several v1 sources have fewer than 20 pairs with b shorter. These are approximate ratios, not D's.
+  - **A change of loading at fixed δ** (β −2 → 0 at δ = 0.3; 0 → −2 at δ = 0): ΔW +0.196 / −0.171, ΔW_lb +0.036 / −0.029, D_len +0.160 / −0.142. D_len has the sign of ΔW, and ΔW_lb is 0.17–0.18 of ΔW (N1's "about a fifth").
+  - **A change of format shift at fixed nonzero loading** (δ + 0.3 at β = −2, −1 or +2): ΔW +0.071 to +0.111, ΔW_lb +0.099 to +0.116, **D_len −0.006 to −0.028**. At β = 0, D_len = 0.000. W includes out-of-band pairs, where the loading pins the win probability near 0 or 1, so W moves less than W_lb. D_len then takes the sign *opposite* to ΔW.
+  - **Consequence for A1.2.** If D_len's 95% interval excludes 0 in the second case, A1.2's text ("the length channel contributes to ΔW") is wrong. Whether it can exclude 0 depends on D_len's SE, which is unmeasured. D_len is a within-draw difference, so its SE may lie well below W's. In this model the sign of D_len relative to ΔW separates the two cases, and Δβ is zero under a pure change of δ.
+  - **Consequence for A1.1.** When the flag fires with the sign of ΔW, A1.1 gives only a necessary condition for "beyond length". A pure loading change can meet it (ΔW_lb +0.036 with the sign of ΔW), and A1.2's "not treated as free of length" leaves open whether the attribution is made.
+  - **Suggested resolution, before the Stage 2 pre-registration (reading rules only):**
+    - A1.2's caveat names the length channel only when D_len has the sign of ΔW. With the opposite sign, it says that an existing length loading attenuates W relative to W_lb. It gives Δβ in both cases.
+    - When the flag fires with the sign of ΔW, a sufficient condition for "beyond length" is stated. For example, the interval of ΔW_lb − r · ΔW (same draws) excludes 0, with r the share that R-E3 computes under A4.2. In this model that difference is +0.001 for a pure loading change and +0.086 for a pure format change.
+    - A4.2 adds the converse case: the move of W and W_lb for a change of δ at fixed nonzero β, on D's ratios.
+- **N6. The D_len = 0 unit test of A1 (for R-E2's estimator session).**
+  - The fixture needs at least 20 pairs in each half of every source. Otherwise the source leaves W_lb but stays in W, and D_len ≠ 0 for a reason the test does not intend.
+  - Given no out-of-band pairs and no equal-length pairs, equal half sizes alone or equal half win rates alone make W_σ = W_lb,σ. The test may cover both separately.
