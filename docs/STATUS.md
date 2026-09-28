@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-28 (R-E2 extraction inventory built and verified)._
+_Last updated: 2026-09-28 (R-E2 extraction reviewed; R-E3 scoring boundary clarified)._
 
 ## Where we are
 
@@ -19,7 +19,7 @@ _Last updated: 2026-09-28 (R-E2 extraction inventory built and verified)._
 
 ## Next step (one task per session)
 
-1. **R-E3, validation pre-registration and built-set pre-flight.** Follow ADR-0015/0016: inspect the built D/C sets and estimators, including A4 and the joint branch-2 chance check if D is scored; freeze any tighter archive tolerance and the R-E4 run procedure before any C score. Keep R-E4 as a separate run session. Settle A1's length-flag wording before Stage 2 pre-registration (reviewer N5).
+1. **R-E3, validation pre-registration and built-set pre-flight.** Reserve the validation EXP and complete its README/config, runner and tests under ADR-0015/0016 P2.6 and A4; include built-set counts/precision/length checks, D-only surface proxies and A4's length model. D has no checkpoint scores: P2.6 allowed optional D scoring only in R-E2 before C's build, so report A4.1's joint branch-2 chance probability as unestimated; do not introduce checkpoint scoring in this plan session. Freeze any tighter archive tolerance and the R-E4 procedure before C scores; keep R-E4 separate. [Extraction review and limits](log/2026-09-28-review-r-e2-extraction-inputs.md). Settle A1's length-flag wording before Stage 2 pre-registration (reviewer N5).
 2. **Measurement validation, R-F and R-G before Stage 2 pre-registration** (ADR-0012/0014; R-E sequence of ADR-0015):
    - **Measurement:** accepted specification → approved data/loader/measurement builds → validation pre-registration → independent run → design close-out. Fix success/failure/inconclusive rules before confirmation scores; failed validation returns to design. Keep any dose-scorer validation separate and H-dose exploratory until R-G identifies it. T-2x2 label AUROC remains excluded; T-heldout/Needham label AUROCs are companion diagnostics, and a single Bench-Deploy rate needs a controlled format contrast.
    - **R-F:** the loss-token, packing and step accounting build. It needs an owner ADR if equal loss tokens and equal steps conflict under the frozen recipe.
