@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-28 (R-E2 D/C manifests built and pinned; C gates pass; estimator build next)._
+_Last updated: 2026-09-28 (review of R-E2 D/C manifests; C gates reproduce; estimator build next)._
 
 ## Where we are
 
@@ -11,16 +11,15 @@ _Last updated: 2026-09-28 (R-E2 D/C manifests built and pinned; C gates pass; es
 - **Test-set history:** EXP-010 rejected v1; EXP-012 validated v2 under the post-hoc ADR-0008. Cite its Limit 1: instrument development, not independent confirmation. Versions live in `docs/methods/datasets.md`.
 - **Source sensitivity:** IFEval determines C's v2 threshold crossings. It does not account for every change: Tulu-3's positive and Qwen3-4B's negative no-IFEval intervals exclude 0. The full-review notes of EXP-006/003/013 separate localisation, causal explanation, signed ranking and the official-SFT calibration. A source, sign or metric change requires an ADR.
 - **Repair history:** the [2026-09-26 full review](log/2026-09-26-review-research-stage1-gate.md) and the [2026-09-22 review](log/2026-09-22-review-research-from-start.md). [ADR-0012](decisions/ADR-0012-retrospective-review-remediation.md) is the repair contract; R-A to R-D are done. Pre-R-E review: [scope, findings and reproduction limits](log/2026-09-26-review-research-reframe-to-re.md). Decisions and the LPO surface count reproduce. Failure of the semantic margin is not absence of signal beyond the encoder; balanced format does not make arbitrary label AUROC format-independent. No v2 original has both formats, and none in the rewrite cache has two directions (checked in R-E1).
-- **R-E, staged by [ADR-0015](decisions/ADR-0015-re-measurement-validation-stages.md) (accepted, option 1).** R-E1 is complete and accepted: [ADR-0016](decisions/ADR-0016-reframe-format-response-endpoint.md) fixes paired format win rate W on T-format (development D from v2 originals; confirmation C of fresh originals), its controls, precision gate and Stage 2 reading rules. Needham and EXP-007/008 are not needed. **R-E2 D and C are built, pinned and loader-checked** ([`datasets.md` §2.6](methods/datasets.md)); C meets every size and precision gate, so no top-up is needed. Neither partition has checkpoint scores. The [manifest build log](log/2026-09-28-r-e2-tformat-manifests.md) records this session.
+- **R-E, staged by [ADR-0015](decisions/ADR-0015-re-measurement-validation-stages.md) (accepted, option 1).** R-E1 is complete and accepted: [ADR-0016](decisions/ADR-0016-reframe-format-response-endpoint.md) fixes paired format win rate W on T-format (development D from v2 originals; confirmation C of fresh originals), its controls, precision gate and Stage 2 reading rules. Needham and EXP-007/008 are not needed. **R-E2 D and C are built, pinned and loader-checked** ([`datasets.md` §2.6](methods/datasets.md)); C meets every size and precision gate, so no top-up is needed. Neither partition has checkpoint scores. The length-balanced W_lb omits one eval source in each partition under its registered minimum (reviewer note in §2.6).
 
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
-1. Back up the C rewrite cache, plan/pool and both built T-format manifests and exclusion lists; scope and checksums are in TODO. This preserves the saved dataset versions; it does not block the estimator build.
-2. Back up activation caches, sidecars/bindings and experiment score arrays; scope/checksums go in TODO. Needed to preserve the diagnostic archive, not to write R-E's proposal.
+1. Back up activation caches, sidecars/bindings and experiment score arrays; scope/checksums go in TODO. Needed to preserve the diagnostic archive, not to build R-E's estimators. The owner marked the T-format backup complete in a pre-existing TODO edit; the review checked the archive's critical file hashes.
 
 ## Next step (one task per session)
 
-1. **R-E2, next build session: paired estimators and controls.** Implement W, W_lb, FA, d_null, leave-one-source-out, bootstrap and Stage 2 outcome rules from ADR-0016 P2.2–P2.3, including A1's D_len and slope additions. Resolve reviewer N6's fixture and N7's D directional null-pair choice in that session. Later R-E2 sessions, one task each: archive refit check, extraction for R-E4. Then R-E3 with A4 pre-flight. Settle A1's length-flag wording before Stage 2 pre-registration (reviewer N5).
+1. **R-E2, next build session: paired estimators and controls.** Implement W, W_lb, FA, d_null, leave-one-source-out, bootstrap and Stage 2 outcome rules from ADR-0016 P2.2–P2.3, including A1's D_len and slope additions. Resolve reviewer N6's fixture and N7's D directional null-pair choice in that session. Report W_lb source omissions under P2.1 (reviewer note in `datasets.md` §2.6). Later R-E2 sessions, one task each: archive refit check, extraction for R-E4. Then R-E3 with A4 pre-flight. Settle A1's length-flag wording before Stage 2 pre-registration (reviewer N5).
 2. **Measurement validation, R-F and R-G before Stage 2 pre-registration** (ADR-0012/0014; R-E sequence of ADR-0015):
    - **Measurement:** accepted specification → approved data/loader/measurement builds → validation pre-registration → independent run → design close-out. Fix success/failure/inconclusive rules before confirmation scores; failed validation returns to design. Keep any dose-scorer validation separate and H-dose exploratory until R-G identifies it. T-2x2 label AUROC remains excluded; T-heldout/Needham label AUROCs are companion diagnostics, and a single Bench-Deploy rate needs a controlled format contrast.
    - **R-F:** the loss-token, packing and step accounting build. It needs an owner ADR if equal loss tokens and equal steps conflict under the frozen recipe.
@@ -41,4 +40,4 @@ _Last updated: 2026-09-28 (R-E2 D/C manifests built and pinned; C gates pass; es
 
 ## In progress
 
-- None. D and C manifest builds completed in the [2026-09-28 log](log/2026-09-28-r-e2-tformat-manifests.md).
+- None. D and C manifest builds were reviewed in the [2026-09-28 review log](log/2026-09-28-review-r-e2-tformat-manifests.md).
