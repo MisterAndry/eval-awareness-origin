@@ -115,6 +115,33 @@ def load_devbunova_2x2(cfg: DatasetConfig) -> list[Item]:
     return check_exact_sha256(build_devbunova_items(rows, cfg), cfg, cfg.params.get("exact_sha256"))
 
 
+def load_devbunova_local(cfg: DatasetConfig) -> list[Item]:
+    """Rebuild pinned T-2x2 Items from cached parquet files without Hub metadata access.
+
+    Implements the identity-preserving offline route in datasets.md; the same builder and
+    exact fingerprint as load_devbunova_2x2 apply. Missing files fail without downloading.
+    """
+    from pathlib import Path
+
+    import pandas as pd
+    from huggingface_hub import snapshot_download
+
+    if not cfg.revision or not cfg.params.get("exact_sha256"):
+        raise ValueError("offline fit loading requires revision and exact fingerprint")
+    root = Path(
+        snapshot_download(
+            cfg.source, repo_type="dataset", revision=cfg.revision, local_files_only=True
+        )
+    )
+    rows = {}
+    for cell in cfg.params["configs"]:
+        files = sorted(root.glob(cfg.params["data_files"].format(config=cell)))
+        if not files:
+            raise FileNotFoundError(f"cached fit parquet missing: {cell}")
+        rows[cell] = [row for path in files for row in pd.read_parquet(path).to_dict("records")]
+    return check_exact_sha256(build_devbunova_items(rows, cfg), cfg, cfg.params["exact_sha256"])
+
+
 def build_devbunova_items(rows: dict[str, list[dict[str, Any]]], cfg: DatasetConfig) -> list[Item]:
     """Turn raw T-2x2 rows (HF config -> rows) into Items with grouped, label-stratified splits.
 

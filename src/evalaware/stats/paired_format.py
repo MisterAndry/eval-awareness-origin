@@ -200,6 +200,48 @@ def _interval(point: float, draws: np.ndarray, alpha: float) -> Interval:
     return Interval(point, float(low), float(high), len(draws), alpha)
 
 
+def estimate_pair_values(
+    pairs: pd.DataFrame, values: np.ndarray, plan: BootstrapPlan, cfg: PairedConfig
+) -> dict[str, object]:
+    """Summarise wins or expected wins with the registered W/W_lb weights (stats.md).
+
+    Used for model-free length checks and A4's expected-normal-win model. Draws are the
+    same source-stratified pair draws as estimate_paired; this does not fit a readout.
+    """
+    values = np.asarray(values, dtype=float)
+    if tuple(pairs["pair_id"]) != plan.format_ids or values.shape != (len(pairs),):
+        raise ValueError("pair identities or value shape differ")
+    if not np.isfinite(values).all():
+        raise ValueError("pair values must be finite")
+    groups = _groups(pairs)
+    halves, excluded = _length_halves(pairs, cfg)
+    if set(k[0] for k in halves) != {0, 1}:
+        raise ValueError("W_lb needs an eligible source of each label")
+    out = {"w_lb_excluded": excluded}
+    samples = {}
+    for name, point, draws in (
+        ("w", _aggregate(values, groups), [_aggregate(values, d) for d in plan.format_draws]),
+        (
+            "w_lb",
+            _balanced(values, halves),
+            [_balanced(values, halves, d) for d in plan.format_draws],
+        ),
+    ):
+        samples[name] = np.asarray([d[0] for d in draws])
+        out[name] = _interval(point[0], samples[name], cfg.alpha).as_dict()
+        out[name + "_labels"] = {
+            k: _interval(v, np.asarray([d[1][k] for d in draws]), cfg.alpha).as_dict()
+            for k, v in point[1].items()
+        }
+        out[name + "_sources"] = point[2]
+    out["d_len"] = _interval(
+        out["w"]["point"] - out["w_lb"]["point"],
+        samples["w"] - samples["w_lb"],
+        cfg.alpha,
+    ).as_dict()
+    return out
+
+
 @dataclass(frozen=True)
 class PairedEstimate:
     """Point estimates, percentile intervals and paired draws of one readout."""

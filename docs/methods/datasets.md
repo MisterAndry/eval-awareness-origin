@@ -260,6 +260,10 @@ Next to the version, each config now pins an **exact input fingerprint** (`exact
 
 Every activation cache records the fingerprint of the items it was extracted from (`methods/probes.md` §1). A new set version pins a new `exact_sha256`. On a mismatch, or with no pin, the loader's error message names the fingerprint it found.
 
+**Offline T-2x2 input reconstruction for R-E4.**
+
+`loaders.load_devbunova_local` is the packaged version of the identity-preserving route used by the R-E2 archive and extraction builds. It resolves the pinned local Hub snapshot, reads only the config's parquet globs, calls `build_devbunova_items`, and requires `check_exact_sha256` to match the pinned fingerprint. It never downloads or changes the default loader, split, normalisation or dataset version. EXP-014 uses it for both raw and chat fit-cache validation; missing local files stop the pre-flight/run.
+
 ### 2.6 T-format: paired format renderings (ADR-0016; design accepted 2026-09-27; D and C built 2026-09-28)
 
 The test set of the paired format win rate W (`methods/probes.md` §10). This section is the build contract. [ADR-0016](../decisions/ADR-0016-reframe-format-response-endpoint.md) (part 1 "Data design", P2.1) gives the reasons and wins if the two differ. R-E2's build plan pins everything left open here: chunk directory, config names, new sources.

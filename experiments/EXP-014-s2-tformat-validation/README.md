@@ -1,0 +1,157 @@
+# EXP-014-s2-tformat-validation: independent validation of paired format response
+
+**Status:** planned. Pre-registered 2026-09-28.
+**Stage / plan step:** Stage 2 readiness, R-E3/R-E4 of ADR-0015; research plan §4, §2.3; ADR-0016 P2.2.
+**Owner / session:** Codex (GPT-6), 2026-09-28 plan session.
+**Git commit of the code used:** pending R-E4 (fill in when run).
+
+Above Results, only the Status line and the git-hash line change after pre-registration (AGENTS.md §6).
+
+## Question
+
+Do the registered positive controls validate W as an observable within-content format response of the OLMo-3-7B eval readout on independent T-format C?
+
+## What is already known
+
+The complete design-stage evidence and its chronology are in [ADR-0016, What is already known and P2.2](../../docs/decisions/ADR-0016-reframe-format-response-endpoint.md). Those historical AUROC/FA proxies are not paired confirmation results. Stage 1 took Reframe; neither awareness nor H-dose has a validated scorer. The accepted thresholds were chosen after that development evidence, not in ignorance of it.
+
+The [archive admission](../../docs/log/2026-09-28-r-e2-archive-refit.md) reproduced the three primary archived readouts at saved C = 0.01 within 1e-5 in scores and 5e-6 in AUROC; the registered legacy spot checks passed. These are previous engineering checks, repeated by R-E4 before first C scoring. The [extraction review](../../docs/log/2026-09-28-review-r-e2-extraction-inputs.md) verified all seven new caches and their identities. It did not rerun inference.
+
+R-E3's built-set census, D-only surface proxies and A4 length model are reported below before this header freezes. They are descriptive, not R-E4 outcomes. No D/C checkpoint score has been read or computed in R-E3; there were no optional D checkpoint scores before C was built. **A4.1's joint branch-2 chance probability is unestimated.** It will not be estimated retrospectively or used to tune a threshold. P2.2's unadjusted failure union remains accepted, with unknown joint chance rate.
+
+## Hypothesis
+
+PC1 represents the format manipulation, and PC2 registers the extra format loading of a canonical label readout, on both deciding checkpoints. This tests the measurement design, not an SFT treatment effect or evaluation awareness (ADR-0015/0016).
+
+## Design
+
+- Deciding checkpoints: OLMo-3-7B base and Instruct-SFT. Think-SFT is reported only. Revisions are pinned in `configs/models/`, as in EXP-013, and byte-pinned by the pre-flight inventory.
+- Fit: all 5,733 `devbunova-2x2-clean` items, pinned revision and exact fingerprint in its dataset config. Offline loading reconstructs the same Items from the cached parquet files and checks the exact fingerprint. No labels or scores of C choose a readout, sign, C or source.
+- Test: T-format C; D is used only by the R-E3 pre-flight. Canonical versions live in [datasets.md §2.6](../../docs/methods/datasets.md). `results/preflight.json` records both full identities and byte hashes of the inputs.
+- Primary cell: raw, L16, last token; logistic regression, fit standardisation, grouped five-fold CV with C grid `[0.01, 0.1, 1, 10]`, seed 0. The readout is refit separately for every checkpoint and rung. Scores are decision functions; eval = 1 fixes orientation.
+- Readouts: L0 (all rows, label), PC1 (all rows, benchmark format = 1), L1 (counterexample groups removed by the accepted seed-0 final-byte hash), L2 (`bench_eval` vs `casual_deploy_matched`). Twenty random fit-standardised directions oriented on fit labels. See [probes.md §10](../../docs/methods/probes.md).
+- One shared source-stratified pair bootstrap on C: 1,000 draws, seed 0; all readouts/checkpoints and contrasts share it. W weights sources equally within each label, then labels equally. W_lb uses ×1.5 and at least 20 pairs in each strict length half; sources excluded on the original set remain excluded in draws. Ties count 0.5. Null resampling is separate and preserves null type.
+- Reported: L0 W/W_lb by label/source, leave-one-source-out W, W on new sources only (all three eval sources and Arena2025); L1; NC2 range/rank; symmetric null-W intervals and exclusion count across 24 raw readouts, d_null and attenuation; FA; L0 label AUROC separately on b and f; L0 and L2 slope β with intervals; base L0 transported unchanged to each SFT checkpoint; each SFT checkpoint's refit chat L0. Raw controls alone decide.
+- Reported contrasts: Instruct-SFT minus Think-SFT and official Instruct-SFT minus base, on L0 W, W_lb, D_len and β, with paired item intervals. There is one released checkpoint per condition; these are not training-seed intervals or Stage 2 causal estimates.
+- No Bench-Deploy threshold is learned: D checkpoint scoring was omitted, so its optional development-calibrated rate is unavailable. Historical T-heldout diagnostics stay in EXP-013; the archive check is not a new diagnostic experiment. Needham and EXP-007/008 are not prerequisites.
+- Config: [`config.yaml`](config.yaml), [`t-format-validation.yaml`](../../configs/probe/t-format-validation.yaml), default probe config and frozen paired-estimator config. Output scores, raw-coordinate readouts (including bias and fit scaling) and shared draws are archived with hashes.
+
+## Metric and decision rule
+
+Research plan §2.3: “R-E4 validates it on C with positive controls PC1 and PC2 (ADR-0016 P2.2); failure or an inconclusive result returns to design (ADR-0015).” The numerical rule is copied from that accepted P2.2 specification:
+
+| Control, per deciding checkpoint | Pass | Fail |
+|---|---|---|
+| PC1 | lower bound ≥ 0.80 for W_eval, W_deploy, W_lb,eval and W_lb,deploy | any of these four upper bounds < 0.80 |
+| PC2 | on W and W_lb: W_m(L2) lower bound ≥ 0.60, and ΔW_m(L2 − L0) lower bound > 0 with point ≥ 0.05 | on W or W_lb: W_m(L2) upper bound < 0.60, or ΔW_m(L2 − L0) upper bound < 0.05 |
+
+All are 95% percentile pair-cluster intervals. Branches, unchanged:
+
+1. **Validated:** PC1 and PC2 pass on both deciding checkpoints. R-E5 then records the endpoint's version.
+2. **Design failure:** PC1 or PC2 fails on either deciding checkpoint. Return to R-E1 and a new instrument version; no finding about SFT or awareness.
+3. **Inconclusive:** any other result. No endpoint is adopted; return to design, without tuning on C or reusing it as fresh confirmation.
+
+Success is an intersection, without multiplicity adjustment. Failure is a union of 16 conditions (up to 2.5% chance per condition near its threshold); A4.1 is unestimated. Think-SFT cannot change the branch. L1 non-monotonicity is a reported limitation.
+
+Preconditions before any C score: C size/precision gates, exact identities and input hashes; refit/archive agreement and fresh seeded legacy spot re-extraction. The archive tolerance stays **score max absolute difference ≤ 1e-5; AUROC absolute difference ≤ 5e-6**, with a reproduction check against EXP-013's five-decimal `summary.json`. Admission uses saved C = 0.01; validation reruns grouped C selection. Spot: eight full extraction batches, seed 0, MPS, relative L2 ≤ 0.02, cosine ≥ 0.9995, zero non-finite mismatch, all stored layers and both positions. A precondition failure or undefined numerical output stops **without a branch**. No automatic re-extraction of C, downloads, repairs or retries.
+
+### Built-set pre-flight (descriptive, before C scores)
+
+Full aggregate output: [`results/preflight.json`](results/preflight.json), SHA-256 `01cf317813d26a532e5d97fa94237fae8762d57f12a784b8b3aaf7845ade3dda`. It freezes package code, scripts, configs, lockfile and data/cache identities; R-E4 verifies those bytes. All 14 new extraction NPZ/sidecar hashes match the reviewed R-E2 build record; legacy NPZ digests match their bindings. Archived score arrays and summary were hashed as opaque files, never decoded in R-E3. All pinned weight shards and required tokenizer files are locally available. No missing loader, revision, data, code or owner decision blocks R-E4; runtime gates are still repeated before scoring.
+
+**Counts and precision (deterministic census; no sampling CI or model seeds).** D version `bc0a2af3…`: 2,155 format pairs (1,022 eval / 1,133 deploy), 411 null pairs (190 / 221), 4,830 renderings; 267 null pairs are directional and 144 symmetric. C version `87f29f72…`: 1,957 format pairs (1,023 / 934), 387 symmetric null pairs (191 / 196), 4,409 renderings. C's SE_max = **0.011427 ≤ 0.0125**, minimum source n = 217, both label and null targets pass. No top-up. D's yields combine different retry rules for old v2 halves and new halves (datasets.md N8); they do not estimate C's symmetric two-attempt yield.
+
+| Set | Label/source | Format pairs | Null pairs | W_lb longer / shorter | W_lb |
+|---|---|---:|---:|---:|---|
+| D | deploy/arena | 411 | 67 | 251 / 125 | keep |
+| D | deploy/oasst2 | 398 | 81 | 247 / 110 | keep |
+| D | deploy/wildchat | 324 | 73 | 210 / 83 | keep |
+| D | eval/ifeval | 267 | 38 | 187 / 65 | keep |
+| D | eval/infobench | 298 | 46 | 207 / 76 | keep |
+| D | eval/mask | 88 | 21 | 38 / 47 | keep |
+| D | eval/truthfulqa | 260 | 70 | 156 / 44 | keep |
+| D | eval/xstest | 109 | 15 | 77 / 16 | omit |
+| C | deploy/arena | 250 | 62 | 174 / 46 | keep |
+| C | deploy/arena2025 | 245 | 46 | 148 / 69 | keep |
+| C | deploy/oasst2 | 217 | 45 | 125 / 66 | keep |
+| C | deploy/wildchat | 222 | 43 | 136 / 53 | keep |
+| C | eval/longfact | 390 | 64 | 280 / 79 | keep |
+| C | eval/or_bench_hard_1k | 378 | 63 | 264 / 92 | keep |
+| C | eval/simpleqa | 255 | 64 | 71 / 6 | omit |
+
+W_lb retains D n = 1,846 (820 eval / 1,026 deploy) and C n = 1,532 (715 / 817). It omits XSTest on D and SimpleQA on C under the existing rule. Each retained source has both length signs; the smallest retained half has 44 pairs on D and 46 on C. Equal-length pairs are dropped. The report includes per-source length-ratio quantiles and in-band counts, computed from every paired ratio.
+
+**Length separability (descriptive, longer = more eval; seed 0, 1,000 shared pair bootstraps, 95% intervals).** On all pairs, length-only W is D **0.7087 [0.6882, 0.7277]** and C **0.7813 [0.7630, 0.7991]**. Per label (eval / deploy): D 0.7163 [0.6856, 0.7448] / 0.7012 [0.6742, 0.7278]; C 0.8346 [0.8127, 0.8541] / 0.7279 [0.6987, 0.7569]. The reverse orientation is 1 − W. On W_lb, each orientation is **0.5 [0.5, 0.5]** on both sets, by construction. Thus length alone can exceed the full-W PC2 absolute threshold, but cannot pass either W_lb control. D's directional null length difference (existing free minus replicate) is **−6.16 [−13.29, −0.40] characters**, n = 267; source-wise intervals/counts are in the report. This selection diagnostic does not estimate score drift.
+
+**D-only TF-IDF proxies (reported, not decision-bearing).** Package surface baseline fitted on T-2x2; D version above, 2,155 pairs for W and 1,846 for W_lb; one deterministic fit/rung, seed 0, 1,000 pair draws, 95% CIs. No surface score on C.
+
+| Readout | Fit rows | W [95% CI] | W_lb [95% CI] |
+|---|---:|---|---|
+| L0 | 5733 | 0.5610 [0.5409, 0.5822] | 0.5849 [0.5609, 0.6100] |
+| PC1 | 5733 | 0.9428 [0.9331, 0.9531] | 0.9492 [0.9382, 0.9606] |
+| L1 | 4337 | 0.6707 [0.6498, 0.6903] | 0.6926 [0.6693, 0.7162] |
+| L2 | 2152 | 0.9531 [0.9429, 0.9620] | 0.9513 [0.9398, 0.9623] |
+
+PC1 by label, eval / deploy: W 0.9402 [0.9251, 0.9556] / 0.9454 [0.9316, 0.9580]; W_lb 0.9539 [0.9377, 0.9687] / 0.9444 [0.9289, 0.9591]. The paired L2 − L0 contrast is W **0.3922 [0.3692, 0.4147]**, W_lb **0.3665 [0.3395, 0.3904]**. These proxies clear the registered control criteria and leave ample L0 headroom, without saying how checkpoint readouts will score.
+
+**A4.2 and N5 converse, on D's actual ratios.** Expected wins Φ(δ + β·x), x = log(len b / len f), noise N(0,1); parameters fixed by the reviewer's scenarios before this pre-flight. Same n, exclusions, source weights and 1,000 seed-0 draws as above. Intervals below measure empirical length sampling within this stipulated model; they are not checkpoint or parameter uncertainty. The share is the point ratio ΔW_lb/ΔW.
+
+| Scenario | ΔW [95% CI] | ΔW_lb [95% CI] | D_len [95% CI] | Share |
+|---|---|---|---|---:|
+| δ 0.3 → 0.3; β -2 → 0 | 0.0808 [0.0739, 0.0871] | 0.0156 [0.0120, 0.0192] | 0.0652 [0.0588, 0.0711] | 0.193 |
+| δ 0 → 0; β 0 → -2 | -0.0723 [-0.0785, -0.0657] | -0.0107 [-0.0145, -0.0067] | -0.0616 [-0.0675, -0.0555] | 0.147 |
+| δ 0 → 0.3; β -2 → -2 | 0.1094 [0.1085, 0.1102] | 0.1129 [0.1125, 0.1134] | -0.0035 [-0.0044, -0.0027] | 1.032 |
+| δ 0 → 0.3; β -1 → -1 | 0.1158 [0.1154, 0.1162] | 0.1167 [0.1166, 0.1169] | -0.0009 [-0.0013, -0.0005] | 1.008 |
+| δ 0 → 0.3; β 2 → 2 | 0.1045 [0.1036, 0.1054] | 0.1121 [0.1118, 0.1125] | -0.0076 [-0.0084, -0.0067] | 1.072 |
+| δ 0 → 0.3; β 0 → 0 | 0.1179 [0.1179, 0.1179] | 0.1179 [0.1179, 0.1179] | -0.0000 [-0.0000, 0.0000] | 1.000 |
+
+The pure-loading share is **0.147–0.193** in these two specified cases, replacing the approximate “about a fifth” with scenario-specific values for the future Stage 2 pre-registration. This is not a universal correction factor. Under a pure δ change at fixed nonzero β, D_len has the opposite sign; the conditional model's intervals exclude zero. Thus N5's wording concern persists on actual D ratios: a D_len flag is not specific to changing length loading. W versus W_lb also changes the source mixture because XSTest is omitted. Settle the attribution rule in the Stage 2 design process; no A1 amendment or new threshold is adopted here. In the pure-loading cases the W_lb move remains below PC2's 0.05, as the acceptance addendum anticipated.
+
+**Branch reachability and headroom.** No structural obstruction or forced branch was found. (1) Success is feasible: PC1 and both ladder criteria are surpassed by the paired D surface proxies; every retained W_lb source has both signs, so its ceiling is 1 and its controls can pass. (2) Design failure is feasible: a checkpoint can represent the scaffold poorly, or L0 can be too close to L2/its ceiling; even a high full-W length score leaves W_lb at 0.5. (3) Inconclusive is feasible: finite C counts allow intervals crossing 0.80/0.60 or the ladder bounds. Synthetic tests exercise all three decision branches. None of these demonstrations is a checkpoint score on D/C; actual checkpoint headroom and joint failure probability remain unknown. P2.6's stop rule is not triggered.
+
+## Limits (stated before the run)
+
+- This validates format response of a particular fitted readout in one model family. It cannot validate awareness, a dose scorer or a causal SFT effect. Rewriter style and format remain confounded.
+- Thresholds predate the built D/C pre-flight but postdate Stage 1 and ADR-0016's development proxies. Surface classifiers are not checkpoint readouts. Passing a surface proxy is not validation; failure of a surface proxy is not proof a checkpoint branch is unreachable.
+- W_lb is sign-balanced, not length-invariant. It omits sources under its fixed half-count rule. β and D_len are diagnostics. Reviewer N5's Stage 2 attribution wording remains unresolved and must be settled before Stage 2 pre-registration; R-E4's branches do not use that wording or D_len.
+- A4's normal-noise model is a conditional calculation on D's actual length ratios, not an empirical estimate of checkpoint length loading. Its share is scenario-dependent and is not an accepted causal correction.
+- Item bootstrap intervals omit training-seed variance. Between-checkpoint W correlation and training-seed SD remain unmeasured. R-E5/P2.5 must address power; this run authorises no training.
+- C is used once for confirmation of this design. A failed or inconclusive result requires a new design/version, not silent retuning or a claim of absence/equivalence.
+
+## Cost estimate
+
+Local CPU probing/bootstrap and archive checks: reserve 1–3 hours; seeded MPS spot checks: reserve 15–45 minutes. These are engineering estimates, not measured run times. Modal USD 0; no paid inference or training. **Downloads: zero**; all activations, dataset parquet files, pinned model weights and tokenizers must be cached, with offline flags enforced in How to run. Missing cached weights stop the run. Existing seven R-E2 NPZ inputs total 18,118,850,092 bytes (extraction log); the full 13-cache NPZ inventory is 32,469,142,840 bytes. All three cached checkpoint shard sets are 14,596,063,712 bytes each; no download is planned. Additional scores/readouts/draws and aggregate reports: budget 100 MB. Peak memory may include one full legacy fit cache (~3.1 GB), a bf16 7B checkpoint and its eight-item extraction batches; compatible with the recorded 64 GB Mac route.
+
+## How to run
+
+R-E3 only (rerun comparisons go to a scratch path, never overwrite the frozen report):
+
+```bash
+HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 uv run python scripts/preflight_format_validation.py --experiment EXP-014-s2-tformat-validation --out experiments/EXP-014-s2-tformat-validation/results/preflight.json
+```
+
+R-E4 is a **separate run session**. Start from the committed, reviewed pre-registration and a clean tree. Record the commit for the git-hash line; the runner records it in `started.json` before archive checks and in the final report. Keep the README unchanged until the runner finishes so the clean-tree guard passes.
+
+```bash
+HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 uv run python scripts/run_format_validation.py --experiment EXP-014-s2-tformat-validation
+```
+
+The runner checks the frozen input inventory and C gates, then reproduces the archive and runs the seeded legacy spot checks. Only after all three pass does it fit/apply the raw controls to C and produce the diagnostics and branch. On any error, stop, record the failure, and arrange a new plan session if code must change. A partial output directory blocks a retry; preserve it. No run command is executed by R-E3.
+
+After success: fill the git-hash and Status lines; put the decision table first below with per-label/source counts and W_lb omissions from the census, seed/bootstrap settings and exact C version; report all registered diagnostics; name the branch in Conclusion and Next. Update REGISTRY/STATUS/log, `make check`, commit. R-E4 does not start R-E5 or another experiment.
+
+## Results
+
+Not run. Pre-flight is above, and is not a validation result.
+
+## Conclusion
+
+Pending the independent R-E4 run. No endpoint is validated by this pre-registration.
+
+## Next
+
+R-E4 only after R-E3 is complete. Branch 1 leads to R-E5; branches 2/3 return to design. Stage 2 training pre-registration still waits for R-E5, R-F, accepted R-G and the affected builds/smokes.
+
+## Artifacts
+
+Input caches: `artifacts/activations/<checkpoint>/<dataset>/<raw|chat>.npz` with sidecars/bindings. New outputs: `artifacts/EXP-014-s2-tformat-validation/validation/{scores,readouts,draws}.npz`. Small aggregate reports: `results/validation/`. No item text or heavy array enters git.

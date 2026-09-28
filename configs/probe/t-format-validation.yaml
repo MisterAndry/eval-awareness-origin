@@ -1,0 +1,29 @@
+# ADR-0016 P2.2/P2.6/A4; EXP-014 freezes these inputs before C scores.
+fit_dataset: devbunova-2x2-clean
+development_dataset: t-format-d
+confirmation_dataset: t-format-c
+archive_dataset: heldout-sources-v2
+probe_config: default
+paired_config: configs/probe/t-format-estimators.yaml
+models: [olmo3-7b-base, olmo3-7b-instruct-sft, olmo3-7b-think-sft]
+chat_models: [olmo3-7b-instruct-sft, olmo3-7b-think-sft]
+reference_model: olmo3-7b-base
+between_data: [olmo3-7b-instruct-sft, olmo3-7b-think-sft]
+new_sources: [simpleqa, or_bench_hard_1k, longfact, arena2025]
+archive_scores: artifacts/EXP-013/primary/item_scores.npz
+archive_summary: experiments/EXP-013-s1-olmo3-7b-heldout-residual/results/primary/summary.json
+archive_c: 0.01
+archive_score_atol: 0.00001
+archive_auroc_atol: 0.000005
+spot_batches: 8
+spot_device: mps
+spot_rel_l2_max: 0.02
+spot_cosine_min: 0.9995
+# A4.2: expected wins Phi(delta + beta*x), not synthetic checkpoint scores.
+length_model:
+  - {name: loading_at_shift, delta_before: 0.3, delta_after: 0.3, beta_before: -2.0, beta_after: 0.0}
+  - {name: loading_at_zero, delta_before: 0.0, delta_after: 0.0, beta_before: 0.0, beta_after: -2.0}
+  - {name: shift_at_negative_two, delta_before: 0.0, delta_after: 0.3, beta_before: -2.0, beta_after: -2.0}
+  - {name: shift_at_negative_one, delta_before: 0.0, delta_after: 0.3, beta_before: -1.0, beta_after: -1.0}
+  - {name: shift_at_positive_two, delta_before: 0.0, delta_after: 0.3, beta_before: 2.0, beta_after: 2.0}
+  - {name: shift_at_zero, delta_before: 0.0, delta_after: 0.3, beta_before: 0.0, beta_after: 0.0}

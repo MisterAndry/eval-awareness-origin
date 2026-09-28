@@ -1,0 +1,4 @@
+experiment: EXP-014-s2-tformat-validation
+stage: 2
+kind: measured
+validation_config: configs/probe/t-format-validation.yaml
