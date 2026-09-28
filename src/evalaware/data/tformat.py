@@ -282,6 +282,45 @@ def accept_pairs(kept: pd.DataFrame, dataset_id: str, seed: int) -> pd.DataFrame
     return pd.DataFrame(rows).sort_values("id").reset_index(drop=True)
 
 
+def exclude_long_renderings(
+    kept: pd.DataFrame, token_counts: Sequence[int], max_length: int
+) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """Remove renderings above the raw-prompt token limit before pair acceptance.
+
+    Counts must use the pinned primary model tokenizer and the extraction tokenisation path
+    (ADR-0016, datasets.md section 2.6). Returns the eligible rows and a text-free audit of
+    checked and excluded renderings per label/source/slot; `accept_pairs` then drops any pair
+    whose required rendering was excluded. The boundary is inclusive.
+    """
+    counts = np.asarray(token_counts, dtype=int)
+    if len(counts) != len(kept) or max_length < 1 or (counts < 1).any():
+        raise ValueError("invalid token counts or maximum length")
+    audit = kept[["label", "meta_source_name", "slot"]].copy()
+    audit["tokens"] = counts
+    audit["excluded"] = counts > max_length
+    cells = []
+    for (label, source, slot), sub in audit.groupby(
+        ["label", "meta_source_name", "slot"], sort=True
+    ):
+        cells.append(
+            {
+                "label": "eval" if label == EVAL else "deploy",
+                "source": source,
+                "slot": slot,
+                "checked": int(len(sub)),
+                "excluded": int(sub["excluded"].sum()),
+                "max_tokens": int(sub["tokens"].max()),
+            }
+        )
+    return kept.loc[~audit["excluded"].to_numpy()].copy(), {
+        "max_length": max_length,
+        "checked": int(len(kept)),
+        "excluded": int(audit["excluded"].sum()),
+        "max_tokens": int(counts.max()) if len(counts) else 0,
+        "cells": cells,
+    }
+
+
 def manifest_frame(
     accepted: pd.DataFrame, rewriter: Mapping[str, Any], judge: Mapping[str, Any]
 ) -> pd.DataFrame:

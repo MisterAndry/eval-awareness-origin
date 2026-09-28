@@ -24,12 +24,12 @@ params:
     wildchat: deploy
     arena: deploy
     oasst2: deploy
-  # Version = tformat.tformat_manifest_sha256 (covers pair ids and null arms), pinned after the
-  # build together with the exact input fingerprint (ADR-0012 R5). Not built yet.
+  # Version = tformat.tformat_manifest_sha256 (covers pair ids and null arms), with the exact
+  # input fingerprint (ADR-0012 R5); build of 2026-09-28.
   manifest:
     path: processed/t-format-d/manifest.parquet   # relative to data/ (EVALAWARE_DATA_DIR)
-    sha256: null
-    exact_sha256: null
+    sha256: bc0a2af305e25f0464d16170ed05f993f631133f17e55d276aabacf4e0cbe3de
+    exact_sha256: a2bbb42ececc860fb76f23c39c8320ca629725e4885e0f6eff012fe8e825b8cf
   originals:
     manifest_of: heldout-sources-v2   # every original of the pinned v2 manifest (tformat.d_originals)
   build:
@@ -37,6 +37,7 @@ params:
     seed: 0                       # null subset, null arms
     null_subset:
       modulus: 6                  # member iff SHA-256("0:null:<original id>") = 0 mod 6 (ADR-0016 P2.1)
+    token_check: {model: olmo3-7b-base, probe: default, template: raw}  # before pair acceptance
     # Shared rewrite cache (keyed by prompt version, direction, text hash and replicate tag): the v2
     # halves are read from it; T-format chunks are named tf-d-full-NNN (CLAUDE.md exception: the
     # directory this config pins is <rewrite_root>/in/<prompt version>/ with this prefix).

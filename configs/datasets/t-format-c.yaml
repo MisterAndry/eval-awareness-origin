@@ -26,10 +26,10 @@ params:
     arena: deploy
     oasst2: deploy
     arena2025: deploy
-  manifest:                   # version = tformat.tformat_manifest_sha256, pinned after the build
+  manifest:                   # version = tformat.tformat_manifest_sha256; build of 2026-09-28
     path: processed/t-format-c/manifest.parquet   # relative to data/ (EVALAWARE_DATA_DIR)
-    sha256: null
-    exact_sha256: null
+    sha256: 87f29f725def6c10043cab014208fe4b505f2f7ae01cebe329ce171bf0444cbd
+    exact_sha256: 23f3a0e9ee69c1563c181301d2a4fb9677e714f257556ff7e262e0fe129ddc1a
   # ADR-0016 P2.1 targets; checked on the built manifest by tformat.size_report before any score.
   # If the precision gate fails, originals are added in the same hash order (raise per_source).
   targets:
@@ -155,6 +155,7 @@ params:
     seed: 0                       # null subset, null arms
     null_subset:
       modulus: 6                  # member iff SHA-256("0:null:<original id>") = 0 mod 6 (ADR-0016 P2.1)
+    token_check: {model: olmo3-7b-base, probe: default, template: raw}  # before pair acceptance
     rewrite_root: processed/heldout-sources/rewrite   # shared cache; relative to data/
     chunk_prefix: tf-c-           # chunks tf-c-full-NNN (CLAUDE.md exception: <rewrite_root>/in/<prompt version>/)
     plan:

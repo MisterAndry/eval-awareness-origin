@@ -8,7 +8,7 @@ load_heldout_manifest reads the built T-heldout set and checks its pinned versio
 session (c)); build_heldout_pool builds the raw T-heldout pool it was made from (session (a));
 load_heidari_style reads T-heidari and build_heidari_pool builds it (datasets.md section 2.4);
 load_contrastive_pairs returns Heidari's 16 direction pairs; load_tformat_manifest reads a built
-T-format partition (ADR-0016, datasets.md section 2.6; none is built yet); all others raise
+T-format partition (ADR-0016, datasets.md section 2.6); all others raise
 NotImplementedError with the intended contract.
 
 Since 2026-09-23 (ADR-0012 R5) every loader of a pinned set also checks the exact input

@@ -322,6 +322,24 @@ def test_accept_pairs_refuses_a_slot_with_the_wrong_format():
         tf.accept_pairs(kept, "t-format-x", 0)
 
 
+def test_token_limit_excludes_renderings_before_pair_acceptance():
+    plan = tf.plan_tformat(_pool(30), BUILD)
+    kept = _kept(plan)
+    counts = [1024] * len(kept)
+    b = kept.index[kept["slot"] == "b"][0]
+    original = kept.loc[b, "original_id"]
+    counts[b] = 1025
+    eligible, audit = tf.exclude_long_renderings(kept, counts, 1024)
+    accepted = tf.accept_pairs(eligible, "t-format-x", 0)
+    assert audit["checked"] == len(kept) and audit["excluded"] == 1
+    assert not accepted.loc[accepted["original_id"] == original, "pair_id"].notna().any()
+    assert len(accepted[accepted["pair_id"].notna()]["pair_id"].unique()) == (
+        plan["original_id"].nunique() - 1
+    )
+    with pytest.raises(ValueError, match="invalid token counts"):
+        tf.exclude_long_renderings(kept, counts[:-1], 1024)
+
+
 def _manifest(n: int = 30) -> pd.DataFrame:
     plan = tf.plan_tformat(_pool(n), BUILD)
     acc = tf.accept_pairs(_kept(plan), "t-format-x", 0)
