@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-28 (R-E2 paired estimators and controls built; archive refit next)._
+_Last updated: 2026-09-28 (R-E2 estimator build reviewed; archive refit next)._
 
 ## Where we are
 
@@ -11,7 +11,7 @@ _Last updated: 2026-09-28 (R-E2 paired estimators and controls built; archive re
 - **Test-set history:** EXP-010 rejected v1; EXP-012 validated v2 under the post-hoc ADR-0008. Cite its Limit 1: instrument development, not independent confirmation. Versions live in `docs/methods/datasets.md`.
 - **Source sensitivity:** IFEval determines C's v2 threshold crossings. It does not account for every change: Tulu-3's positive and Qwen3-4B's negative no-IFEval intervals exclude 0. The full-review notes of EXP-006/003/013 separate localisation, causal explanation, signed ranking and the official-SFT calibration. A source, sign or metric change requires an ADR.
 - **Repair history:** the [2026-09-26 full review](log/2026-09-26-review-research-stage1-gate.md) and the [2026-09-22 review](log/2026-09-22-review-research-from-start.md). [ADR-0012](decisions/ADR-0012-retrospective-review-remediation.md) is the repair contract; R-A to R-D are done. Pre-R-E review: [scope, findings and reproduction limits](log/2026-09-26-review-research-reframe-to-re.md). Decisions and the LPO surface count reproduce. Failure of the semantic margin is not absence of signal beyond the encoder; balanced format does not make arbitrary label AUROC format-independent. No v2 original has both formats, and none in the rewrite cache has two directions (checked in R-E1).
-- **R-E, staged by [ADR-0015](decisions/ADR-0015-re-measurement-validation-stages.md) (accepted, option 1).** R-E1 is complete and accepted: [ADR-0016](decisions/ADR-0016-reframe-format-response-endpoint.md) fixes paired format win rate W on T-format (development D from v2 originals; confirmation C of fresh originals), its controls, precision gate and Stage 2 reading rules. Needham and EXP-007/008 are not needed. **R-E2 D and C are built, pinned and loader-checked** ([`datasets.md` §2.6](methods/datasets.md)); C meets every size and precision gate, so no top-up is needed. **Paired estimators and controls are built and tested** ([session log](log/2026-09-28-r-e2-paired-estimators.md)); neither partition has checkpoint scores. W_lb omits one eval source in each partition under its registered minimum; every estimator report names omissions. N6's fixture and N7's directional-null choice are resolved in that log and the methods.
+- **R-E, staged by [ADR-0015](decisions/ADR-0015-re-measurement-validation-stages.md) (accepted, option 1).** R-E1 is complete and accepted: [ADR-0016](decisions/ADR-0016-reframe-format-response-endpoint.md) fixes paired format win rate W on T-format (development D from v2 originals; confirmation C of fresh originals), its controls, precision gate and Stage 2 reading rules. Needham and EXP-007/008 are not needed. **R-E2 D and C are built, pinned and loader-checked** ([`datasets.md` §2.6](methods/datasets.md)); C meets every size and precision gate, so no top-up is needed. **Paired estimators and controls are built and reviewed** ([review log](log/2026-09-28-review-r-e2-paired-estimators.md)); neither partition has checkpoint scores. W_lb omits one eval source in each partition under its registered minimum; every estimator report names omissions. N6's fixture and N7's directional-null choice are resolved in the methods.
 
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
@@ -40,4 +40,4 @@ _Last updated: 2026-09-28 (R-E2 paired estimators and controls built; archive re
 
 ## In progress
 
-- None. The estimator build ends here; the archive refit check is a separate session.
+- None. The estimator build was reviewed; the archive refit check is a separate session.
