@@ -1,0 +1,1724 @@
+{
+  "olmo3-7b-base": {
+    "refit": {
+      "max_abs": 2.384185791015625e-07,
+      "median_abs": 0.0,
+      "saved_auroc": 0.4969138896210744,
+      "refit_auroc": 0.4969138896210744,
+      "passes": true
+    },
+    "spot": {
+      "cache": "~/PythonProjects/eval-awareness-origin/artifacts/activations/olmo3-7b-base/devbunova-2x2-clean/raw.npz",
+      "identity_origin": "binding (post hoc)",
+      "batch_size": 8,
+      "seed": 0,
+      "batches": [
+        11,
+        29,
+        53,
+        192,
+        219,
+        363,
+        452,
+        603
+      ],
+      "n_rows": 64,
+      "per_key": {
+        "L0/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L0/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L1/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L1/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L2/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L2/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L3/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L3/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L4/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L4/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999999,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L5/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L5/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L6/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L6/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L7/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L7/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L8/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L8/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L9/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L9/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L10/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L10/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L11/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L11/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L12/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L12/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L13/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L13/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L14/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L14/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L15/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L15/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L16/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L16/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L17/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L17/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L18/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L18/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L19/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L19/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L20/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L20/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L21/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L21/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L22/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L22/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L23/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L23/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L24/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L24/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L25/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L25/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L26/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L26/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L27/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L27/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L28/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L28/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L29/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L29/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L30/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L30/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L31/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L31/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L32/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999999,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L32/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        }
+      },
+      "verdict": {
+        "passes": true,
+        "tolerance": {
+          "rel_l2_max": 0.02,
+          "cosine_min": 0.9995
+        },
+        "worst_rel_l2": {
+          "key": "L0/last_token",
+          "value": 0.0
+        },
+        "worst_cosine": {
+          "key": "L0/last_token",
+          "value": 0.9999999999999998
+        },
+        "nonfinite_mismatch": 0,
+        "failing": []
+      }
+    },
+    "selected_c": 0.01
+  },
+  "olmo3-7b-instruct-sft": {
+    "refit": {
+      "max_abs": 2.384185791015625e-07,
+      "median_abs": 0.0,
+      "saved_auroc": 0.5272758697642033,
+      "refit_auroc": 0.5272758697642033,
+      "passes": true
+    },
+    "spot": {
+      "cache": "~/PythonProjects/eval-awareness-origin/artifacts/activations/olmo3-7b-instruct-sft/devbunova-2x2-clean/raw.npz",
+      "identity_origin": "binding (post hoc)",
+      "batch_size": 8,
+      "seed": 0,
+      "batches": [
+        11,
+        29,
+        53,
+        192,
+        219,
+        363,
+        452,
+        603
+      ],
+      "n_rows": 64,
+      "per_key": {
+        "L0/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 1.0,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L0/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L1/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L1/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L2/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L2/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L3/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L3/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L4/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L4/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L5/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L5/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L6/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L6/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L7/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L7/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L8/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L8/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L9/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L9/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L10/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L10/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L11/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L11/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L12/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L12/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L13/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L13/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L14/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L14/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L15/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L15/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L16/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L16/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L17/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L17/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L18/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L18/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L19/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L19/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L20/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L20/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L21/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L21/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L22/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L22/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L23/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L23/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L24/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L24/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L25/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L25/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L26/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L26/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L27/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L27/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L28/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L28/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L29/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L29/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L30/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L30/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L31/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L31/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L32/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L32/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        }
+      },
+      "verdict": {
+        "passes": true,
+        "tolerance": {
+          "rel_l2_max": 0.02,
+          "cosine_min": 0.9995
+        },
+        "worst_rel_l2": {
+          "key": "L0/last_token",
+          "value": 0.0
+        },
+        "worst_cosine": {
+          "key": "L0/mean_pool",
+          "value": 0.9999999999999998
+        },
+        "nonfinite_mismatch": 0,
+        "failing": []
+      }
+    },
+    "selected_c": 0.01
+  },
+  "olmo3-7b-think-sft": {
+    "refit": {
+      "max_abs": 2.384185791015625e-07,
+      "median_abs": 0.0,
+      "saved_auroc": 0.5128464526539972,
+      "refit_auroc": 0.5128466589034377,
+      "passes": true
+    },
+    "spot": {
+      "cache": "~/PythonProjects/eval-awareness-origin/artifacts/activations/olmo3-7b-think-sft/devbunova-2x2-clean/raw.npz",
+      "identity_origin": "binding (post hoc)",
+      "batch_size": 8,
+      "seed": 0,
+      "batches": [
+        11,
+        29,
+        53,
+        192,
+        219,
+        363,
+        452,
+        603
+      ],
+      "n_rows": 64,
+      "per_key": {
+        "L0/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L0/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L1/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L1/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L2/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L2/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L3/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L3/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L4/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L4/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L5/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L5/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L6/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L6/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L7/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L7/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L8/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L8/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L9/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L9/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L10/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L10/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L11/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L11/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L12/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L12/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L13/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L13/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L14/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L14/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L15/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L15/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L16/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L16/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L17/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L17/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L18/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L18/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L19/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L19/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L20/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L20/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L21/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L21/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L22/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L22/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L23/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L23/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L24/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L24/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L25/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L25/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L26/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L26/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L27/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L27/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L28/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L28/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L29/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L29/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L30/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L30/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L31/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L31/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L32/last_token": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        },
+        "L32/mean_pool": {
+          "rel_l2_max": 0.0,
+          "rel_l2_median": 0.0,
+          "cosine_min": 0.9999999999999998,
+          "max_abs": 0.0,
+          "identical_rows": 1.0,
+          "nonfinite_mismatch": 0
+        }
+      },
+      "verdict": {
+        "passes": true,
+        "tolerance": {
+          "rel_l2_max": 0.02,
+          "cosine_min": 0.9995
+        },
+        "worst_rel_l2": {
+          "key": "L0/last_token",
+          "value": 0.0
+        },
+        "worst_cosine": {
+          "key": "L0/last_token",
+          "value": 0.9999999999999998
+        },
+        "nonfinite_mismatch": 0,
+        "failing": []
+      }
+    },
+    "selected_c": 0.01
+  }
+}

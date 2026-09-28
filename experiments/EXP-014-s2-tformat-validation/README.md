@@ -1,9 +1,9 @@
 # EXP-014-s2-tformat-validation: independent validation of paired format response
 
-**Status:** planned. Pre-registered 2026-09-28.
+**Status:** done, branch 1 (run 2026-09-28, code 58c4d2a1bfe4576a930d156ce8cff72fdf52f096). Pre-registered 2026-09-28.
 **Stage / plan step:** Stage 2 readiness, R-E3/R-E4 of ADR-0015; research plan §4, §2.3; ADR-0016 P2.2.
 **Owner / session:** Codex (GPT-6), 2026-09-28 plan session.
-**Git commit of the code used:** pending R-E4 (fill in when run).
+**Git commit of the code used:** `58c4d2a1bfe4576a930d156ce8cff72fdf52f096`.
 
 Above Results, only the Status line and the git-hash line change after pre-registration (AGENTS.md §6).
 
@@ -142,15 +142,55 @@ After success: fill the git-hash and Status lines; put the decision table first 
 
 ## Results
 
-Not run. Pre-flight is above, and is not a validation result.
+**Decision table first.** T-format C version `87f29f725def6c10043cab014208fe4b505f2f7ae01cebe329ce171bf0444cbd` (exact SHA-256 `23f3a0e9ee69c1563c181301d2a4fb9677e714f257556ff7e262e0fe129ddc1a`); 1,957 format pairs (1,023 eval / 934 deploy), 387 symmetric null pairs (191 / 196), seven sources, 4,409 renderings. W_lb retains 1,532 pairs (715 / 817) and omits SimpleQA because its strict length halves have 71 / 6 pairs. Source counts and length halves are in the built-set census above and the run [summary](results/validation/summary.json). One released checkpoint per model, no training-seed replication; 1,000 shared source-stratified pair-cluster bootstrap draws, seed 0, 95% percentile intervals. Values below are point [low, high].
+
+| Deciding checkpoint | PC1 W eval | PC1 W deploy | PC1 W_lb eval | PC1 W_lb deploy | PC2 W(L2) | PC2 W_lb(L2) | PC2 ΔW(L2−L0) | PC2 ΔW_lb(L2−L0) | Outcome |
+|---|---|---|---|---|---|---|---|---|---|
+| Base | .9498 [.9382, .9613] | .9773 [.9670, .9862] | .9196 [.8967, .9402] | .9811 [.9705, .9901] | .9516 [.9421, .9605] | .9510 [.9393, .9629] | .2091 [.1904, .2285] | .1967 [.1722, .2213] | PC1 and PC2 pass |
+| Instruct-SFT | .9666 [.9560, .9762] | .9458 [.9295, .9603] | .9537 [.9354, .9690] | .9473 [.9290, .9635] | .9787 [.9724, .9851] | .9793 [.9715, .9865] | .2002 [.1800, .2171] | .1988 [.1748, .2213] | PC1 and PC2 pass |
+
+Every PC1 lower bound exceeds .80. On both metrics and checkpoints, L2's lower bound exceeds .60, the L2−L0 lower bound exceeds zero and its point exceeds .05. **Branch 1 (validated) fires.** Think-SFT is reported only and does not enter this branch.
+
+**Admission before C scores.** The frozen inventory and C size/precision gates passed. Refit of the three archived L0 readouts at C = .01 reproduced saved T-heldout v2 scores with maximum absolute difference `2.3842e-7` for each; AUROC differences were zero for base and Instruct-SFT and `2.06e-7` for Think-SFT, also matching EXP-013's five-decimal summary. Fresh seed-0 MPS spot re-extraction of eight full batches per checkpoint passed across all 33 layers and both positions: maximum relative L2 = 0, minimum cosine ≥ .9999999999999998, no non-finite mismatches. These meet the pre-registered tolerances. The [admission report](results/validation/admission.json) contains the per-layer checks.
+
+**Readouts and controls (reported, not decision-bearing beyond the PC1/PC2 cells above).** The same C version, n, seed and bootstrap apply throughout this section. Detailed 95% intervals by label, source and readout are in the [base](results/validation/olmo3-7b-base.json), [Instruct-SFT](results/validation/olmo3-7b-instruct-sft.json) and [Think-SFT](results/validation/olmo3-7b-think-sft.json) reports. C selected by grouped fit-set CV was .01 for each L0; the readout metadata for all rungs are in the summary.
+
+| Checkpoint | L0 W [95% CI] | L0 W_lb [95% CI] | L1 W [95% CI] | L1 W_lb [95% CI] | L2 W [95% CI] | L2 W_lb [95% CI] |
+|---|---|---|---|---|---|---|
+| Base | .7425 [.7240, .7609] | .7543 [.7314, .7782] | .7817 [.7651, .7999] | .7866 [.7647, .8101] | .9516 [.9421, .9605] | .9510 [.9393, .9629] |
+| Instruct-SFT | .7786 [.7618, .7992] | .7805 [.7589, .8050] | .8394 [.8233, .8554] | .8349 [.8141, .8562] | .9787 [.9724, .9851] | .9793 [.9715, .9865] |
+| Think-SFT | .6002 [.5797, .6202] | .5587 [.5306, .5866] | .7064 [.6878, .7267] | .6909 [.6648, .7157] | .8719 [.8556, .8854] | .8440 [.8211, .8641] |
+
+L1 lies between L0 and L2 on W and W_lb for all three checkpoints. Base L0 W by source spans .6720–.9059, Instruct-SFT .7200–.8824, Think-SFT .4615–.8549; SimpleQA is the high endpoint in each range and is omitted from W_lb. Leaving one source out gives base .7099–.7684, Instruct-SFT .7612–.7927 and Think-SFT .5480–.6463; the point and interval for every omission are in the per-model reports. On the new sources (all three eval sources and Arena2025), L0 W is base .7408 [.7093, .7726], Instruct-SFT .7738 [.7460, .8040], Think-SFT .6067 [.5723, .6404].
+
+| L0 diagnostic | Base | Instruct-SFT | Think-SFT |
+|---|---|---|---|
+| FA | .6393 [.6283, .6505] | .6622 [.6513, .6738] | .5635 [.5528, .5747] |
+| Label AUROC on benchmark rendering | .4703 [.4475, .4923] | .4640 [.4402, .4880] | .4511 [.4298, .4732] |
+| Label AUROC on free rendering | .4320 [.4069, .4544] | .4433 [.4191, .4668] | .4199 [.3965, .4435] |
+| Null W | .4777 [.4247, .5275] | .4799 [.4299, .5307] | .5023 [.4516, .5494] |
+| d_null eval / deploy | .789 [.666, .967] / .562 [.467, .702] | .906 [.754, 1.126] / .726 [.604, .876] | .484 [.382, .620] / .250 [.161, .356] |
+| β(L0) | −.992 [−1.314, −.775] | −.841 [−1.134, −.588] | −.791 [−1.108, −.525] |
+| β(L2) | 2.634 [1.787, 3.293] | 3.382 [2.511, 4.167] | 3.298 [2.382, 4.091] |
+
+The null W intervals that exclude .5 count 3, 3 and 1 of 24 raw readouts for base, Instruct-SFT and Think-SFT respectively. The 20 oriented random directions' W ranges are .4043–.7137, .3259–.7111 and .2704–.6869; L0 ranks 1, 1 and 6, respectively (rank 1 is above all random directions). Null-pair d_null and W together report rewrite-noise attenuation, without a validation trigger. Full null-W intervals and β source values are in the per-model reports.
+
+The base L0 direction transported unchanged to Instruct-SFT gives W .7781 [.7607, .7955] and W_lb .7476 [.7249, .7720]; transported to Think-SFT it gives W .5906 [.5716, .6098] and W_lb .5459 [.5203, .5720]. Separate chat refits give Instruct-SFT W .5582 [.5384, .5811], W_lb .5015 [.4726, .5300], and Think-SFT W .8165 [.7987, .8318], W_lb .8170 [.7934, .8377]. These chat results do not decide the raw controls.
+
+| Paired L0 contrast, reported only | ΔW [95% CI] | ΔW_lb [95% CI] | ΔD_len [95% CI] | Δβ [95% CI] |
+|---|---|---|---|---|
+| Instruct-SFT − Think-SFT | .1784 [.1583, .1983] | .2218 [.1942, .2495] | −.0434 [−.0617, −.0255] | −.0497 [−.2134, .1249] |
+| Official Instruct-SFT − base | .0361 [.0172, .0567] | .0262 [.0010, .0522] | .0099 [−.0067, .0278] | .1519 [−.0295, .3725] |
+
+These are paired item intervals for one released checkpoint per condition, not training-seed intervals or causal SFT estimates. The summary carries the three heavy-artifact SHA-256 digests; scores, refitted readouts and bootstrap draws reside in `artifacts/EXP-014-s2-tformat-validation/validation/` (gitignored). A4.1 remains unestimated; no D checkpoint score was read or computed.
 
 ## Conclusion
 
-Pending the independent R-E4 run. No endpoint is validated by this pre-registration.
+The registered PC1 and PC2 criteria pass on both deciding checkpoints, so R-E4 takes **branch 1: validated** for W as a within-content format response of these raw OLMo-3-7B readouts on T-format C. This validates the measurement controls, not evaluation awareness, a dose scorer, a training-data cause or a Stage 2 SFT effect. The large raw-versus-chat difference and the SimpleQA W_lb omission delimit the result. R-E5 must record the endpoint version and assess these limits before Stage 2 pre-registration.
 
 ## Next
 
-R-E4 only after R-E3 is complete. Branch 1 leads to R-E5; branches 2/3 return to design. Stage 2 training pre-registration still waits for R-E5, R-F, accepted R-G and the affected builds/smokes.
+R-E5 design close-out is the next separate session under ADR-0015. It must record the validated endpoint version, assess the reported sensitivity and power inputs and resolve the remaining N5 attribution wording before Stage 2 pre-registration. That pre-registration also waits for R-F, accepted R-G and the affected builds/smokes. No R-E5 or training run was started here.
 
 ## Reviewer note (2026-09-28, after pre-registration; not decision-bearing)
 
