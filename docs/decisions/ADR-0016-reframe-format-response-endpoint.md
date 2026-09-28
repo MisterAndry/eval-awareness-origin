@@ -607,3 +607,8 @@ Added to P2.6. Neither changes a threshold or a branch; if either shows a proble
 - **N6. The D_len = 0 unit test of A1 (for R-E2's estimator session).**
   - The fixture needs at least 20 pairs in each half of every source. Otherwise the source leaves W_lb but stays in W, and D_len ≠ 0 for a reason the test does not intend.
   - Given no out-of-band pairs and no equal-length pairs, equal half sizes alone or equal half win rates alone make W_σ = W_lb,σ. The test may cover both separately.
+
+## R-E2 estimator clarification (2026-09-28; N6 and N7)
+
+- **N6:** the zero-D_len test uses at least 20 in-band pairs in each length half of every source and covers equal half sizes and equal half win rates independently. This is a test-fixture correction, with no rule change.
+- **N7:** on development D, d_null's rewrite-noise SD, the W-to-d_null attenuation comparison and null-W interval count use only symmetric null pairs. Directional pairs, whose arm A is the existing v2 free rendering, are reported separately as the selection diagnostic of P2.1 item 4. C has only symmetric null pairs. Bootstrap draws preserve the symmetric and directional counts within each source. This clarifies P2.1's phrase "over the label's null pairs" before any checkpoint score on D or C; it changes no threshold or validation branch. The implementation and the pinned-set W_lb omissions are in `methods/probes.md` §10 and `methods/datasets.md` §2.6.

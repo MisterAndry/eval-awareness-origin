@@ -1,0 +1,12 @@
+# ADR-0016 P2.1-P2.3 and acceptance addendum A1; change only through an ADR.
+band_ratio: 1.5
+min_length_half: 20
+n_bootstrap: 1000
+seed: 0
+alpha: 0.05
+pc1_min: 0.80
+pc2_w_min: 0.60
+pc2_delta_min: 0.05
+move_margin: 0.03
+equivalence_bound: 0.05
+deciding_checkpoints: [olmo3-7b-base, olmo3-7b-instruct-sft]

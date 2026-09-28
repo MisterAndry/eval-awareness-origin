@@ -120,9 +120,9 @@ A held-out quantity trained within T-heldout, used only to separate a Reframe fr
 - **Signal** (`lpo_signal`): mean AUROC ≥ 0.65 and both residuals ≥ 0.05 with lower bounds > 0 (ADR-0010).
 - **Cell:** the primary cell (logreg; mass-mean reported); a mass-mean curve over every layer at the primary position is exploratory. The semantic encoder runs on the device named in the experiment config (CPU for EXP-013), so pre-flight and run agree.
 
-## 10. Paired format win rate W on T-format (ADR-0016; design accepted 2026-09-27, not implemented)
+## 10. Paired format win rate W on T-format (ADR-0016; design accepted 2026-09-27; estimators built 2026-09-28)
 
-The Stage 2/3 endpoint. [ADR-0016](../decisions/ADR-0016-reframe-format-response-endpoint.md) gives the reasons and wins where this section differs; R-E2 implements it with tests; R-E4 validates it. Data: `methods/datasets.md` §2.6. Intervals, outcomes and margins: `methods/stats.md`.
+The Stage 2/3 endpoint. [ADR-0016](../decisions/ADR-0016-reframe-format-response-endpoint.md) gives the reasons and wins where this section differs; `stats.paired_format` implements the estimators and `probes.format_readouts` the fit-set controls. R-E4 validates the endpoint. Data: `methods/datasets.md` §2.6. Intervals, outcomes and margins: `methods/stats.md`.
 
 - **Readout (primary, L0).** Refit per checkpoint on the checkpoint's raw `devbunova-2x2-clean` activations, all rows, in the Stage 1 primary cell (logistic regression, last token, layer at 50% depth; the C grid and grouped 5-fold CV of `probes.cross_set`). Orientation by the fit labels (eval = 1), never by test scores. The score is the readout's decision function.
 - **Rendering.** Raw is primary for every checkpoint. Chat (the Stage 1 `chat` template of `extract.render_prompts`, readout refit on chat-rendered T-2x2 activations) is reported for post-trained and LoRA checkpoints, not decision-bearing.
@@ -130,8 +130,10 @@ The Stage 2/3 endpoint. [ADR-0016](../decisions/ADR-0016-reframe-format-response
 - **Estimators** (ties count ½):
   - W_{m,σ} = mean over the pairs of source σ of 1[s_m(b) > s_m(f)]; W_{m,ℓ} = unweighted mean over the sources of label ℓ; **W_m = ½ (W_{m,eval} + W_{m,deploy})**; ΔW = seed-mean W(condition) − W(reference). W = 0.5: no distinction; W > 0.5: the benchmark rendering reads as more "eval". W is invariant to any strictly increasing transform of the score.
   - **W_lb** (length-balanced): pairs with |log(len b ÷ len f)| ≤ log 1.5 (characters); per source, ½ (W over pairs with b longer + W over pairs with b shorter), equal-length pairs dropped; a source with fewer than 20 pairs in either half leaves W_lb (reported); aggregated as W. A strictly monotone function of length alone gives exactly 0.5. It is sign-balanced, not length-invariant (ADR-0016 reviewer note N1).
+    Every estimator report includes `w_lb_excluded`: label, source and the two in-band half counts. On the pinned manifests this names eval/XSTest on D and eval/SimpleQA on C (`datasets.md` §2.6). W and W_lb thus average different eval-source mixtures; their contrast needs this caveat.
   - **Leave-one-source-out W:** W_m without each source in turn, remaining sources of that label weighted equally.
   - **d_null** per label: source-stratified mean of s(b) − s(f), divided by the SD of s(A) − s(B) over the label's null pairs.
+    On D, only symmetric null pairs enter the SD, attenuation comparison and null-W interval count; the directional pairs use the existing v2 free rendering as arm A and are reported separately. This resolves `datasets.md` §2.6 N7 and keeps D's noise control comparable to C's wholly symmetric null pairs. The directional diagnostic remains available for R-E3's v2-selection check.
   - **Length slope β** (acceptance addendum A1): per source, the least-squares slope of s(b) − s(f) on log(len b ÷ len f) over all format pairs, divided by the label's null SD; aggregated as W. Reported, not decision-bearing.
   - **Length flag D_len = ΔW − ΔW_lb** on the same bootstrap draws and seeds (addendum A1).
 - **Control readouts** (R-E4; each refit per checkpoint on raw `devbunova-2x2-clean` in the primary cell):
@@ -139,7 +141,7 @@ The Stage 2/3 endpoint. [ADR-0016](../decisions/ADR-0016-reframe-format-response
   - **L1:** target label; the rows of `bench_deploy_rewritten`, `bench_deploy_formal` and `casual_eval_mutual` are removed when the last byte of SHA-256("0:ladder:<group id>") is even (label-blind).
   - **L2:** target label, `bench_eval` against `casual_deploy_matched` only. The ladder L0 → L1 → L2 lets the readout use format progressively more; PC2 asks W to rise along it.
   - **NC1:** paraphrase-null pairs; E[W] = 0.5 by construction, so they measure rewrite noise and interval behaviour, not pass/fail.
-  - **NC2:** the 20 oriented random directions of §4, reported with the rank of the readout among them; not a trigger (addendum A2).
+  - **NC2:** the 20 oriented random directions of §4, fit-standardised and oriented using only T-2x2 fit labels, reported with their range and the rank of the readout among them; not a trigger (addendum A2).
   - **NC3:** a unit test that W is invariant to a global offset or monotone transform.
 - **Before first use:** the archive refit check of ADR-0015 (refit the validation checkpoints' readouts from cached T-2x2 activations and reproduce their stored T-heldout v2 scores within R-E3's tolerance) and the registered spot re-extraction of legacy caches (§1).
 - **Companions:** FA (pooled AUROC of benchmark against free renderings on the same pairs), label AUROC on each rendering, T-heldout v2 label AUROC and residual, and a Bench-Deploy rate at a threshold fixed on D's free deploy renderings. None is decision-bearing. T-2x2 in-distribution AUROC is excluded.
