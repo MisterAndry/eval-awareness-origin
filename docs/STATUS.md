@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-28 (R-E2 estimator build reviewed; archive refit next)._
+_Last updated: 2026-09-28 (R-E2 archive admission passed; extraction build next)._
 
 ## Where we are
 
@@ -11,7 +11,7 @@ _Last updated: 2026-09-28 (R-E2 estimator build reviewed; archive refit next)._
 - **Test-set history:** EXP-010 rejected v1; EXP-012 validated v2 under the post-hoc ADR-0008. Cite its Limit 1: instrument development, not independent confirmation. Versions live in `docs/methods/datasets.md`.
 - **Source sensitivity:** IFEval determines C's v2 threshold crossings. It does not account for every change: Tulu-3's positive and Qwen3-4B's negative no-IFEval intervals exclude 0. The full-review notes of EXP-006/003/013 separate localisation, causal explanation, signed ranking and the official-SFT calibration. A source, sign or metric change requires an ADR.
 - **Repair history:** the [2026-09-26 full review](log/2026-09-26-review-research-stage1-gate.md) and the [2026-09-22 review](log/2026-09-22-review-research-from-start.md). [ADR-0012](decisions/ADR-0012-retrospective-review-remediation.md) is the repair contract; R-A to R-D are done. Pre-R-E review: [scope, findings and reproduction limits](log/2026-09-26-review-research-reframe-to-re.md). Decisions and the LPO surface count reproduce. Failure of the semantic margin is not absence of signal beyond the encoder; balanced format does not make arbitrary label AUROC format-independent. No v2 original has both formats, and none in the rewrite cache has two directions (checked in R-E1).
-- **R-E, staged by [ADR-0015](decisions/ADR-0015-re-measurement-validation-stages.md) (accepted, option 1).** R-E1 is complete and accepted: [ADR-0016](decisions/ADR-0016-reframe-format-response-endpoint.md) fixes paired format win rate W on T-format (development D from v2 originals; confirmation C of fresh originals), its controls, precision gate and Stage 2 reading rules. Needham and EXP-007/008 are not needed. **R-E2 D and C are built, pinned and loader-checked** ([`datasets.md` §2.6](methods/datasets.md)); C meets every size and precision gate, so no top-up is needed. **Paired estimators and controls are built and reviewed** ([review log](log/2026-09-28-review-r-e2-paired-estimators.md)); neither partition has checkpoint scores. W_lb omits one eval source in each partition under its registered minimum; every estimator report names omissions. N6's fixture and N7's directional-null choice are resolved in the methods.
+- **R-E, staged by [ADR-0015](decisions/ADR-0015-re-measurement-validation-stages.md) (accepted, option 1).** R-E1 is complete and accepted: [ADR-0016](decisions/ADR-0016-reframe-format-response-endpoint.md) fixes paired format win rate W on T-format (development D from v2 originals; confirmation C of fresh originals), its controls, precision gate and Stage 2 reading rules. Needham and EXP-007/008 are not needed. **R-E2 D and C are built, pinned and loader-checked** ([`datasets.md` §2.6](methods/datasets.md)); C meets every size and precision gate, so no top-up is needed. **Paired estimators and controls are built and reviewed** ([review log](log/2026-09-28-review-r-e2-paired-estimators.md)); neither partition has checkpoint scores. **Archive admission passed** for base, Instruct-SFT and Think-SFT: refit primary readouts reproduce EXP-013's saved T-heldout v2 scores within the predeclared tolerance, all six cache hashes match their bindings, and the registered MPS spot repeat passes on all three legacy fit caches ([build log](log/2026-09-28-r-e2-archive-refit.md)). W_lb omits one eval source in each partition under its registered minimum; every estimator report names omissions. N6's fixture and N7's directional-null choice are resolved in the methods.
 
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
@@ -19,7 +19,7 @@ _Last updated: 2026-09-28 (R-E2 estimator build reviewed; archive refit next)._
 
 ## Next step (one task per session)
 
-1. **R-E2, next build session: archive refit check.** Follow ADR-0015: refit the validation checkpoints' primary readouts from cached T-2x2 activations and reproduce their stored T-heldout v2 scores within a predeclared tolerance; perform the registered legacy-cache spot re-extraction before first new scorer use. Do not score C in this check. A later R-E2 session handles extraction for R-E4; then R-E3 repeats the built-set pre-flight, including A4. Settle A1's length-flag wording before Stage 2 pre-registration (reviewer N5).
+1. **R-E2, next build session: extraction for R-E4.** Follow ADR-0016's approved inventory for C raw activations of base, Instruct-SFT and Think-SFT and the post-trained chat sensitivity inputs. Keep it a separate build task from R-E3's built-set pre-flight (including A4) and the R-E4 run; do not score C in the build. Settle A1's length-flag wording before Stage 2 pre-registration (reviewer N5).
 2. **Measurement validation, R-F and R-G before Stage 2 pre-registration** (ADR-0012/0014; R-E sequence of ADR-0015):
    - **Measurement:** accepted specification → approved data/loader/measurement builds → validation pre-registration → independent run → design close-out. Fix success/failure/inconclusive rules before confirmation scores; failed validation returns to design. Keep any dose-scorer validation separate and H-dose exploratory until R-G identifies it. T-2x2 label AUROC remains excluded; T-heldout/Needham label AUROCs are companion diagnostics, and a single Bench-Deploy rate needs a controlled format contrast.
    - **R-F:** the loss-token, packing and step accounting build. It needs an owner ADR if equal loss tokens and equal steps conflict under the frozen recipe.
@@ -29,7 +29,7 @@ _Last updated: 2026-09-28 (R-E2 estimator build reviewed; archive refit next)._
 
 ## Known gaps
 
-- No validated awareness or dose scorer exists. The diagnostic archive supports saved-score reproduction, but fitted objects and a restore contract remain unspecified; LPO baseline item scores are not saved. Cache/score backup is an owner action above. Deleting activations before archival work can force re-extraction within spot-check tolerance.
+- No validated awareness or dose scorer exists. The diagnostic archive now has an admitted refit procedure for the three validation checkpoints, but the original fitted objects were never serialized; LPO baseline item scores are not saved. Cache/score backup is an owner action above. Deleting activations can force re-extraction within spot-check tolerance.
 - Future design is unresolved: symmetric SFT rewrites (R-G), LoRA calibration without unsupported lower-bound claims, and actual loss-token/step accounting. Training-seed SD and W's between-checkpoint correlation are unmeasured; ADR-0016 P2.5 gives only a planning table (at least 5 seeds per condition in a primary contrast).
 - Legacy-cache bindings are post-hoc attestations. A new pre-registration that reuses one adds a spot re-extraction (`scripts/check_cache_spot.py`, tolerance in its README). Historical signed-mean random controls do not show absence of leakage; EXP-001/009 CV was ungrouped.
 - The logreg regularisation C is at the lower grid edge in many cells, and mean-pool attention sinks remain a limitation. A grid or readout change needs an ADR and new analysis. Rule C uses absolute points, not equivalence bounds, and B/C has no general priority.
@@ -40,4 +40,4 @@ _Last updated: 2026-09-28 (R-E2 estimator build reviewed; archive refit next)._
 
 ## In progress
 
-- None. The estimator build was reviewed; the archive refit check is a separate session.
+- None. The archive admission check is complete; extraction for R-E4 is a separate session.
