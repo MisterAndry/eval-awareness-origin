@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-28 (R-E2 archive admission reviewed; extraction build next)._
+_Last updated: 2026-09-28 (owner deferred the count-triggered full review; extraction build next)._
 
 ## Where we are
 
@@ -40,4 +40,4 @@ _Last updated: 2026-09-28 (R-E2 archive admission reviewed; extraction build nex
 
 ## In progress
 
-- None. The archive admission check is reviewed; extraction for R-E4 is a separate session. A full research review is due at 12 step reviews since the last one; this count trigger does not block the extraction build.
+- None. The owner declined the 12-review count-only full-review recommendation on 2026-09-28; do not repeat that same count-only ping. Reconsider at a distinct Stage gate, cross-experiment finding or quality trigger. Extraction for R-E4 remains the next session.
