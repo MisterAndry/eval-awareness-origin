@@ -364,6 +364,8 @@ No candidate matched T-2x2 or SAD. The originals of plan `ee24e2d0…` are 4 017
 - **N14. A top-up is likely, not a remote fallback.** A uniform shift of −0.01 in every acceptance already gives 0.90, and −0.02 gives 0.75. If only the four unmeasured sources (three eval sources and Arena 2025) are lower, P(all) is 0.82 at −0.03, 0.33 at −0.05 and 0.00 at −0.10, on the same draws. WildChat's break-even acceptance of 0.336 (200 / 595) is 0.04 below its planning value, and N11 calls that planning value an upper bound on pair acceptance. Pair acceptance also includes the manifest's verbatim, option-listing and 1 024-token exclusions, so the yields that decide a top-up are those of the manifest build, not the rewrite session's filter counts.
 - Minor: `decline_table` counts a request whose one invalid attempt still awaits its re-queue as `invalid`. The table is final only after the last re-queued chunk is consumed.
 
+**C rewriting (R-E2, fifth build session, completed 2026-09-28).** All requests of plan `ee24e2d0…` have final rewrite and filter outcomes under the pinned v2 judge; the source, slot, decline and provisional filter-only pair counts are in the [session log](../log/2026-09-28-r-e2-tformat-c-rewrite.md). C's manifest and set version are not built; the 1 024-token and final exclusions remain for that build.
+
 ## 3. Length matching (Devbunova's recipe)
 
 `evalaware.data.matching.histogram_length_match(reference, candidates, n_bins=30)`: compute 30 percentile-based character-length bins on the reference (eval) side, sample the same number of candidates per bin without replacement, report per-bin shortfalls. Applied to every test set and to SFT conditions where the comparison could otherwise be driven by length.
