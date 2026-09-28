@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-28 (R-E2 archive admission passed; extraction build next)._
+_Last updated: 2026-09-28 (R-E2 archive admission reviewed; extraction build next)._
 
 ## Where we are
 
@@ -40,4 +40,4 @@ _Last updated: 2026-09-28 (R-E2 archive admission passed; extraction build next)
 
 ## In progress
 
-- None. The archive admission check is complete; extraction for R-E4 is a separate session.
+- None. The archive admission check is reviewed; extraction for R-E4 is a separate session. A full research review is due at 12 step reviews since the last one; this count trigger does not block the extraction build.
