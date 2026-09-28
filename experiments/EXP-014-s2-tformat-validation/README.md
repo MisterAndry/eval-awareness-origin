@@ -198,6 +198,14 @@ The [R-E3 review](../../docs/log/2026-09-28-review-r-e3-validation.md) reran the
 
 No checkpoint score on D/C was computed or read, and neither archive refitting nor legacy model re-extraction was repeated. The absence of validation outputs and the inspected code support the reported scoring boundary but cannot prove that no unrecorded computation occurred. A4.1 remains unestimated. The reproduced A4 scenarios reinforce the existing N5 limitation: a difference between W and W_lb is not a specific causal estimate of changing length loading; source omission also changes the comparison. N5 remains a Stage 2 design prerequisite, not an additional R-E4 branch.
 
+## Reviewer note (2026-09-28, after the run; not decision-bearing)
+
+The [R-E4 review](../../docs/log/2026-09-28-review-r-e4-validation.md) reproduces all 72 raw readout aggregate reports and saved bootstrap arrays from the archived rendering scores, plus the four fixed/chat reports and both registered between-checkpoint contrasts. The 16 deciding intervals and branch match exactly. The C loader reproduces the census and exact identity; all three output-artifact hashes match. Package estimators use the registered 1,000 draws and seed 0; counts, intervals and dataset version are in Results above.
+
+This verifies statistics conditional on the saved scores. The reviewer did not repeat readout fitting, activation extraction or archive admission; the stored admission report and unchanged runner support the gate ordering and tolerances. They cannot independently prove run chronology or absence of unrecorded D scoring. No inference was run. Raw/chat sensitivity remains a substantive scope restriction: passing raw positive controls does not validate the chat endpoint, and sign-balanced W_lb does not isolate a length-independent causal component. These are already disclosed limitations, not new decision criteria.
+
+R-E5 is the Stage-level endpoint-adoption close-out under ADR-0015, so the review recommends a full research review before that gate (review-step §6). This is distinct from the owner's count-only deferral. R-E5 must retain the registered margins, resolve N5 through the design process, and update P2.5 with item uncertainty without treating it as training-seed variance.
+
 ## Artifacts
 
 Input caches: `artifacts/activations/<checkpoint>/<dataset>/<raw|chat>.npz` with sidecars/bindings. New outputs: `artifacts/EXP-014-s2-tformat-validation/validation/{scores,readouts,draws}.npz`. Small aggregate reports: `results/validation/`. No item text or heavy array enters git.

@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-28 (R-E4 completed; EXP-014 branch 1)._
+_Last updated: 2026-09-28 (R-E4 reviewed; full research review due before R-E5)._
 
 ## Where we are
 
@@ -15,11 +15,13 @@ _Last updated: 2026-09-28 (R-E4 completed; EXP-014 branch 1)._
 
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
-1. Back up activation caches, including the seven new R-E2 caches and sidecars, legacy bindings and experiment score arrays; scope/checksums go in TODO. Needed to preserve the archive, not to run R-E3. The owner marked the T-format backup complete in a pre-existing TODO edit; the review checked the archive's critical file hashes.
+1. Back up activation caches, including the seven new R-E2 caches and sidecars, legacy bindings and experiment score arrays; scope/checksums go in TODO. Include EXP-014 scores/readouts/draws; needed to preserve the archive, not a scoring prerequisite. The owner marked the T-format backup complete in a pre-existing TODO edit; the review checked the archive's critical file hashes.
+
+2. Full research review before R-E5 endpoint adoption: owner disposition in TODO (distinct Stage gate, not the deferred count trigger).
 
 ## Next step (one task per session)
 
-1. **R-E5, separate design close-out session after [EXP-014 branch 1](../experiments/EXP-014-s2-tformat-validation/README.md).** Record the endpoint version and its scope, assess the reported raw/chat and source/length sensitivity, and recompute P2.5's item-variance input from C. Resolve N5's attribution wording before Stage 2 pre-registration. Do not start training in R-E5.
+1. **Full research review before the R-E5 Stage-level endpoint adoption gate** (review-step §6; owner decision in TODO). Review changes since `7327a0c` and their dependencies; the count-only deferral does not waive this distinct gate. Then **R-E5, separate design close-out session after [EXP-014 branch 1](../experiments/EXP-014-s2-tformat-validation/README.md).** Record the endpoint version/scope and map Stage 2/3 decisions and calibration under the accepted margins; assess the reported raw/chat and source/length sensitivity, and recompute P2.5's item-variance input from C. Resolve N5's attribution wording before Stage 2 pre-registration. Do not start training in R-E5.
 2. **Measurement validation, R-F and R-G before Stage 2 pre-registration** (ADR-0012/0014; R-E sequence of ADR-0015):
    - **Measurement:** accepted specification → approved data/loader/measurement builds → validation pre-registration → independent run → design close-out. Fix success/failure/inconclusive rules before confirmation scores; failed validation returns to design. Keep any dose-scorer validation separate and H-dose exploratory until R-G identifies it. T-2x2 label AUROC remains excluded; T-heldout/Needham label AUROCs are companion diagnostics, and a single Bench-Deploy rate needs a controlled format contrast.
    - **R-F:** the loss-token, packing and step accounting build. It needs an owner ADR if equal loss tokens and equal steps conflict under the frozen recipe.
@@ -40,4 +42,4 @@ _Last updated: 2026-09-28 (R-E4 completed; EXP-014 branch 1)._
 
 ## In progress
 
-- None. The owner declined the count-only full-review recommendation on 2026-09-28; reconsider only at a distinct Stage gate, cross-experiment finding or quality trigger.
+- None. The count-only full-review deferral remains recorded; the distinct R-E5 endpoint-adoption gate now requires a fresh owner disposition (TODO).
