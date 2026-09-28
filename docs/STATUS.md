@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-28 (R-E2 C rewriting and filtering complete; manifest builds next)._
+_Last updated: 2026-09-28 (review of R-E2 C rewriting; saved counts reproduce; manifest builds next)._
 
 ## Where we are
 
@@ -42,4 +42,4 @@ _Last updated: 2026-09-28 (R-E2 C rewriting and filtering complete; manifest bui
 
 ## In progress
 
-- None. R-E2's C rewrite session finished on 2026-09-28 ([log](log/2026-09-28-r-e2-tformat-c-rewrite.md)).
+- None. R-E2's C rewrite session was reviewed on 2026-09-28 ([log](log/2026-09-28-review-r-e2-tformat-c-rewrite.md)).
