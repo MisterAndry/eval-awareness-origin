@@ -152,6 +152,12 @@ Pending the independent R-E4 run. No endpoint is validated by this pre-registrat
 
 R-E4 only after R-E3 is complete. Branch 1 leads to R-E5; branches 2/3 return to design. Stage 2 training pre-registration still waits for R-E5, R-F, accepted R-G and the affected builds/smokes.
 
+## Reviewer note (2026-09-28, after pre-registration; not decision-bearing)
+
+The [R-E3 review](../../docs/log/2026-09-28-review-r-e3-validation.md) reran the complete permitted pre-flight in a system scratch directory. Every report section except the expected `commit_before_changes` field matches exactly, including the D/C census, length intervals, D-only surface proxies, all A4 scenarios, cached-weight readiness and the 103-file input inventory. The frozen report digest also matches. The runner's deciding intervals and gate ordering agree with ADR-0016 P2.2; no blocking prerequisite was found. This is a review of the plan and its model-free/proxy evidence, not a validation result.
+
+No checkpoint score on D/C was computed or read, and neither archive refitting nor legacy model re-extraction was repeated. The absence of validation outputs and the inspected code support the reported scoring boundary but cannot prove that no unrecorded computation occurred. A4.1 remains unestimated. The reproduced A4 scenarios reinforce the existing N5 limitation: a difference between W and W_lb is not a specific causal estimate of changing length loading; source omission also changes the comparison. N5 remains a Stage 2 design prerequisite, not an additional R-E4 branch.
+
 ## Artifacts
 
 Input caches: `artifacts/activations/<checkpoint>/<dataset>/<raw|chat>.npz` with sidecars/bindings. New outputs: `artifacts/EXP-014-s2-tformat-validation/validation/{scores,readouts,draws}.npz`. Small aggregate reports: `results/validation/`. No item text or heavy array enters git.

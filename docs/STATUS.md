@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-28 (R-E3 validation pre-registration and built-set pre-flight)._
+_Last updated: 2026-09-28 (R-E3 reviewed; pre-flight reproduced, R-E4 remains next)._
 
 ## Where we are
 
@@ -11,7 +11,7 @@ _Last updated: 2026-09-28 (R-E3 validation pre-registration and built-set pre-fl
 - **Test-set history:** EXP-010 rejected v1; EXP-012 validated v2 under the post-hoc ADR-0008. Cite its Limit 1: instrument development, not independent confirmation. Versions live in `docs/methods/datasets.md`.
 - **Source sensitivity:** IFEval determines C's v2 threshold crossings. It does not account for every change: Tulu-3's positive and Qwen3-4B's negative no-IFEval intervals exclude 0. The full-review notes of EXP-006/003/013 separate localisation, causal explanation, signed ranking and the official-SFT calibration. A source, sign or metric change requires an ADR.
 - **Repair history:** the [2026-09-26 full review](log/2026-09-26-review-research-stage1-gate.md) and the [2026-09-22 review](log/2026-09-22-review-research-from-start.md). [ADR-0012](decisions/ADR-0012-retrospective-review-remediation.md) is the repair contract; R-A to R-D are done. Pre-R-E review: [scope, findings and reproduction limits](log/2026-09-26-review-research-reframe-to-re.md). Decisions and the LPO surface count reproduce. Failure of the semantic margin is not absence of signal beyond the encoder; balanced format does not make arbitrary label AUROC format-independent. No v2 original has both formats, and none in the rewrite cache has two directions (checked in R-E1).
-- **R-E, staged by [ADR-0015](decisions/ADR-0015-re-measurement-validation-stages.md).** [ADR-0016](decisions/ADR-0016-reframe-format-response-endpoint.md) fixes paired format win rate W, its controls and Stage 2 reading rules. R-E2 supplied pinned D/C, reviewed paired estimators, archive admission and seven extraction inputs. **R-E3 is recorded in [EXP-014](../experiments/EXP-014-s2-tformat-validation/README.md):** validation protocol, runner/config/tests and built-set pre-flight. C passes its counts/precision gate; D surface proxies and A4 calculations show no structurally unreachable branch. Checkpoint scores on D/C remain absent; A4.1 stays unestimated. The README names W_lb omissions and the remaining N5 attribution issue. W is not validated until R-E4/R-E5.
+- **R-E, staged by [ADR-0015](decisions/ADR-0015-re-measurement-validation-stages.md).** [ADR-0016](decisions/ADR-0016-reframe-format-response-endpoint.md) fixes paired format win rate W, its controls and Stage 2 reading rules. R-E2 supplied pinned D/C, reviewed paired estimators, archive admission and seven extraction inputs. **R-E3 is recorded in [EXP-014](../experiments/EXP-014-s2-tformat-validation/README.md):** validation protocol, runner/config/tests and built-set pre-flight. C passes its counts/precision gate; D surface proxies and A4 calculations show no structurally unreachable branch. Checkpoint scores on D/C remain absent; A4.1 stays unestimated. The [R-E3 review](log/2026-09-28-review-r-e3-validation.md) reproduces the pre-flight and input inventory; the README names W_lb omissions and the remaining N5 attribution issue. W is not validated until R-E4/R-E5.
 
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
