@@ -17,7 +17,7 @@
 | Data budget | **assistant-token budget** identical per condition (pilot ≈ 6 M, main ≈ 8–12 M) | examples differ in length across sources |
 | Seeds | historical recipe list unchanged; future primary arms require ≥ 5 explicit seeds under ADR-0016 P2.5 / ADR-0017 | seed mean is the unit of analysis; choose the experiment seeds before training |
 | Checkpoints | adapter saved at end; optionally every N steps for emergence curves | published OLMo-3 has no intra-SFT checkpoints |
-| Chat template | explicit audited template and pinned tokenizer; OLMo training integration remains a prerequisite | verify generation spans and actual role/EOS masks; do not assume a control-token spelling or patch silently |
+| Chat template | explicit audited template and pinned tokenizer; OLMo training integration remains a prerequisite | verify generation spans and actual role/EOS masks; do not assume a control-token spelling or patch silently. The pinned base has no template; the official Instruct-SFT template has no generation spans; the base's `<|im_start|>`/`<|im_end|>` output rows are untrained and stay frozen under this LoRA ([ADR-0019](../decisions/ADR-0019-rg-gate-sft-integration-and-feasibility.md) G1, proposed loss policy) |
 
 ## Data budget
 

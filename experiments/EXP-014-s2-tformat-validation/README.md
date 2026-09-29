@@ -298,6 +298,32 @@ Across these 40 scenarios, simulated false moves at true zero are at most .0316,
 
 **Planning consequence.** Replace the pre-confirmation item-SE proxy for current planning, retain the accepted minimum of five trained seeds per primary arm, and report the achievable sensitivity when feasible explicit seeds and measured costs are pre-registered. Neither five nor eight seeds guarantees high power over the range. The primary Γ2, if retained, is symmetric under ADR-0017. Pilot data later estimate training-seed SD; Stage 3 uses its upper 90% bound as P2.5 specifies. No fixed run count, compute purchase, stronger endpoint or inference beyond length is authorised by this note.
 
+## Full-review note (2026-09-29, R-G gate; descriptive, not decision-bearing)
+
+The [R-G-gate full review](../../docs/log/2026-09-29-review-research-rg-gate.md) reran the stored-score checks with the package at `09025a9`, which includes the R-E5 edit of `stats/paired_format.py`, not with the reference revision. It changes no Results.
+
+**Reproduction.**
+- The three output-array hashes match `summary.json`.
+- From `scores.npz` and the C loader, `estimate_paired` and `control_intervals` reproduce all 16 deciding intervals with a maximum absolute difference of 0, and `validation_branch` returns validated.
+- The official Instruct-SFT − base L0 contrast reproduces on W, W_lb, D_len and β. Its item SE (.010206614893846045) and draw correlation (.4279951641287731) equal the R-E5 planning inputs, and all seven single-source omissions reproduce the full-review table.
+- The 40 cells of the R-E5 planning table reproduce exactly with its stated procedure, including the package-formula checks at four replicate indices.
+- On the same draws, Think-SFT − base on L0 W is −.1423 [−.1632, −.1187].
+
+**Sensitivity at reference magnitudes.** A planning calculation with the R-E5 note's model, seeds and simulation sizes, C's measured item SE and m = 2. Entries are P(moves) / P(bounded); P(inconclusive) is the remainder.
+
+| True ΔW | Contrast, seeds per trained arm | τ = .005 | τ = .01 | τ = .02 | τ = .03 |
+|---|---|---|---|---|---|
+| .0361 (official Instruct-SFT point) | Γ1, 5 | .718 / .267 | .704 / .237 | .566 / .167 | .369 / .119 |
+| .0361 | Γ1, 8 | .723 / .268 | .715 / .249 | .672 / .195 | .524 / .147 |
+| .0361 | Γ2, 5 | .713 / .258 | .685 / .209 | .426 / .123 | .224 / .065 |
+| .0361 | Γ2, 8 | .722 / .260 | .707 / .228 | .584 / .157 | .363 / .108 |
+| .02 | Γ1, 5 | .169 / .819 | .184 / .761 | .172 / .552 | .125 / .342 |
+| .02 | Γ1, 8 | .170 / .821 | .178 / .787 | .202 / .659 | .166 / .494 |
+| .02 | Γ2, 5 | .175 / .799 | .196 / .693 | .135 / .401 | .077 / .150 |
+| .02 | Γ2, 8 | .169 / .814 | .188 / .747 | .182 / .537 | .114 / .318 |
+
+Each cell uses 20,000 simulations with RNG seed 0; the Monte Carlo 95% half-width is at most .007. Suppose the true change equals the official full-SFT point. Even with negligible seed variance, "moves" then stays at or below about .72, because the point estimate must reach δ_move = .03 while the item SE is .0102. Most remaining replicates are "bounded", which states |ΔW| < .05 and routes Γ1 to Strengthen (A2–A3). These planning numbers assume normality, independence and a known item variance. The true size of a LoRA effect is unknown, and the official contrast is one checkpoint measured with item uncertainty only. The consequences are in [ADR-0019](../../docs/decisions/ADR-0019-rg-gate-sft-integration-and-feasibility.md) (proposed), G3 and R2.
+
 ## Artifacts
 
 Input caches: `artifacts/activations/<checkpoint>/<dataset>/<raw|chat>.npz` with sidecars/bindings. New outputs: `artifacts/EXP-014-s2-tformat-validation/validation/{scores,readouts,draws}.npz`. Small aggregate reports: `results/validation/`. No item text or heavy array enters git.

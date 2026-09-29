@@ -13,6 +13,7 @@
 
 - All measured SFT runs. Planning assumptions (verify current prices before each experiment): A100-80GB ≈ USD 2–2.5/h, H100 ≈ USD 4/h.
 - Throughput estimate for 7B LoRA (bf16, packed, 2 048 tokens): ~5–7 k tokens/s on an A100. A pilot run of ~12 M tokens (6 M assistant tokens × 2 epochs) ≈ 30–40 min ≈ USD 1.5–2.5, plus extraction/eval overhead. Measure on the first run and update this table.
+  - **Full-review correction (2026-09-29, arithmetic, not measured).** With the recipe's gradient checkpointing, this rate would need 69–97% of the A100's dense BF16 peak. Tokens processed also include prompts and template tokens, not only loss tokens. [ADR-0019](../decisions/ADR-0019-rg-gate-sft-integration-and-feasibility.md) G2 gives the planning range, a per-run cost about 2–3 × the figure above, and the run counts that five or more seeds per arm imply. The "Stage 2 ≈ USD 15–25 (9 runs)" line below predates that seed requirement. Neither figure should be used for planning until the trainer smoke measures one run.
 - Budget per stage: Stage 2 ≈ USD 15–25 (9 runs); Stage 3 ≈ USD 70–110 (30 + 12 runs); Stage 4 ≈ USD 20–60.
 - Rule: write the cost estimate in the experiment README before launching; launch one seed of every condition first.
 - Artifacts (adapters, activations of fine-tuned models) live in a Modal volume named in the experiment README; download only the small results.
