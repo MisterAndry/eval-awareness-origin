@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-29 (step review of the Spark environment build; owner question on overnight Spark use)._
+_Last updated: 2026-09-29 (step review of the Spark environment build; owner kept the plan's order for Spark use)._
 
 ## Where we are
 
@@ -18,7 +18,6 @@ _Last updated: 2026-09-29 (step review of the Spark environment build; owner que
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
 1. Back up activation caches, including the seven new R-E2 caches and sidecars, legacy bindings and experiment score arrays; scope/checksums go in TODO. Include EXP-014 scores/readouts/draws; needed to preserve the archive, not a scoring prerequisite. The owner marked the T-format backup complete in a pre-existing TODO edit; the review checked the archive's critical file hashes.
-2. Owner: overnight Spark use, option 1 (order unchanged) or 2 (serving-settings characterisation on generic text); see TODO.
 
 ## Next step (one task per session)
 
