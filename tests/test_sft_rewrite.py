@@ -595,6 +595,7 @@ def test_server_scripts_source_secrets_and_check_settings(serving):
         timeout_s=600,
     )
     assert '. "$HOME/evalaware/secrets/rewriter.conn"' in client and "--pass-index 2" in client
+    assert 'mkdir -p "$(dirname $HOME/evalaware/work/o.jsonl)"' in client
     assert 'EVALAWARE_API_KEY="$VLLM_API_KEY"' in client
     log = (
         "enable_prefix_caching=False, enable_chunked kv_cache_dtype=auto, "

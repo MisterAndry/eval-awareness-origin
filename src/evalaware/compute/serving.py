@@ -124,6 +124,7 @@ def client_script(
     s = secrets_dir(spark)
     return (
         f'set -e\numask 077\n. "{s}/{role}.conn"; . "{s}/{role}.env"\n'
+        f'mkdir -p "$(dirname {_remote_path(out_rel)})"\n'
         'EVALAWARE_PORT="$PORT" EVALAWARE_ALIAS="$ALIAS" EVALAWARE_API_KEY="$VLLM_API_KEY" '
         f"python3 {_remote_path(client_rel)} --requests {_remote_path(requests_rel)} "
         f"--out {_remote_path(out_rel)} --pass-index {int(pass_index)} "
