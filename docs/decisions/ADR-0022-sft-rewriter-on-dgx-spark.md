@@ -21,7 +21,8 @@ No model was downloaded or served and no project item was sent anywhere. Sizes c
 - Both publishers of NVFP4 Qwen3.6-35B-A3B give Spark serve commands:
   - Unsloth: vLLM ≥ 0.25, FlashInfer ≥ 0.6.13, `nvidia-cutlass-dsl` ≥ 4.5.2, `CUTE_DSL_ARCH=sm_121a`, MoE backend `flashinfer_b12x`, and "2x slower" without it;
   - NVIDIA: MoE backend Marlin (weight-only 4-bit), `--gpu-memory-utilization 0.4`, `--max-num-seqs 4`, FP8 KV cache.
-- NVIDIA's vLLM container 26.08 (vLLM 0.27.1) meets the version floors. It is built on CUDA 13.4.1, whereas the driver reports 13.0.
+- NVIDIA's vLLM container 26.08 (vLLM 0.27.1) meets the version floors but is built on CUDA 13.4.1, whereas the driver reports 13.0.
+- A Spark-specific community image already on the host (ADR-0021 inventory: vLLM 0.29.1rc1 nightly, CUDA 13.0.2, built for sm_121a) avoids that mismatch and needs no pull.
 
 The route is therefore **feasible on paper and unverified in practice**. ADR-0021's environment build must first serve the pinned weights on generic prompts with the pinned backend. Only then may a project item be sent.
 

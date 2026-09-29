@@ -19,33 +19,41 @@ This plan session installed nothing, downloaded no weights and started no server
 | Memory | 127,601,388 kB total (121 GiB), 119,106,268 kB available (≈ 113.6 GiB), no swap; `nvidia-smi` does not report memory on this unified-memory system |
 | Disk | root filesystem 3.7 TB, 3.0 TB used (84%), **583 GB free**; our home directory holds 76 KB. The used space lies in paths our user cannot read |
 | Python | system Python 3.12.3 with `venv`/`ensurepip`; no `uv`; torch, vLLM, Transformers, TRL, PEFT, Accelerate, datasets and safetensors are absent |
-| Containers | Docker 29.2.1 and NVIDIA Container Toolkit 1.17.8 installed. Our user has administrator rights (`sudo` group) but is not in `docker`, so Docker works only through `sudo`. This session ran no `sudo` command, so existing images, containers and model caches under the Docker root were not listed |
+| Containers | Docker 29.2.1 (root `/var/lib/docker`, overlay2) and NVIDIA Container Toolkit 1.17.8 with a CDI spec (`/etc/cdi/nvidia.yaml`). Our user has `sudo`; the owner added it to `docker` after the first pass, so Docker now works without `sudo`. 142 images (229.9 GB, most of them other users'), 40 containers (2 running: PostgreSQL and a node exporter), 43 GB build cache |
+| Existing vLLM image | A Spark-specific community build, present locally under three tags (see below). vLLM `0.29.1rc1.dev17+gd2d649e67` (nightly of 2026-09-13), CUDA 13.0.2 (cuBLAS 13.1.0.3, NCCL 2.28.3), torch and FlashInfer built for `12.1a`, arm64, 24.5 GB |
 | Network | HTTPS HEAD requests to huggingface.co and pypi.org return 200; download speed unmeasured |
 | Other use | three home directories and five login sessions; processes of other users include a Java service, four Claude Code processes, a UniFi controller and an Erlang VM (≈ 3.5 GB resident together); load average ≈ 0.1; up 13 days |
+
+**The existing vLLM image** (read with `docker image inspect`; no container started). Labels name the source `docker.io/eugr/spark-vllm:nightly-20260913`, source digest `sha256:9b3d0bdac20712b23df0b714a8e377e7612fcf38175ed647592b478568d9d5e4`, vLLM commit `d2d649e674c75425d2d6975c87eb89fd4d55fff8` and FlashInfer commit `93e9eef092c11bc93a6f432a16404054e85d19c5`. The mirror `ghcr.io/spark-arena/dgx-vllm-eugr-nightly` has registry digest `sha256:b94ac8ac47603f9c3d14f88c12b90eacbc37c7a42f922631cb8c9ac80f7b37c3`. Two `local/dgx-vllm-gsq` tags carry the same labels and were rebuilt locally on 2026-09-18/19. It is a community build, not an NVIDIA release. Its CUDA 13.0.2 matches the driver's 13.0, and its vLLM exceeds the Unsloth card's ≥ 0.25 floor. Whether it serves the pinned checkpoints with the pinned MoE backend is **unverified**. No NGC vLLM or PyTorch image and no training image of ours exist on the host; a plain `nvidia/cuda:13.0.1-cudnn-runtime-ubuntu24.04` image (cuDNN 9.13) does.
 
 The machine is therefore not dedicated. The owner states that the whole Spark is available; other users' services and disk growth remain outside our control and are recorded, not assumed away (rule S3).
 
 ### Public evidence on serving and training on GB10
 
-Statuses are in [literature §7](../literature.md#7-templates-for-a-fair-data-composition-ablation). In short: NVIDIA's vLLM container 26.08 carries vLLM 0.27.1 on CUDA 13.4.1 and PyTorch 2.14.0a0, and warns of out-of-memory errors on unified-memory systems such as the Spark; NVIDIA and Unsloth model cards give Spark-specific `vllm serve` commands for Qwen3.6-35B-A3B NVFP4 with different MoE backends; an open vLLM issue reports FP8-family MoE kernels gated to sm_10x that fall back to Marlin on sm_121. None of this was run here. The container needs CUDA 13.4.1, whereas the Spark's driver reports 13.0; whether the container runs on driver 580.126.09 is **unverified** and is the first check of the environment build.
+Statuses are in [literature §7](../literature.md#7-templates-for-a-fair-data-composition-ablation). In short: NVIDIA's vLLM container 26.08 carries vLLM 0.27.1 on CUDA 13.4.1 and PyTorch 2.14.0a0, and warns of out-of-memory errors on unified-memory systems such as the Spark; NVIDIA and Unsloth model cards give Spark-specific `vllm serve` commands for Qwen3.6-35B-A3B NVFP4 with different MoE backends; an open vLLM issue reports FP8-family MoE kernels gated to sm_10x that fall back to Marlin on sm_121. None of this was run here. The NGC container needs CUDA 13.4.1, whereas the Spark's driver reports 13.0; whether it runs on driver 580.126.09 is **unverified**. The existing community image avoids that mismatch (inventory above).
 
 ## Options considered
 
 **E. How the software gets onto the Spark.**
-1. **NVIDIA NGC containers pinned by image digest (recommended).** One vLLM image for serving and one PyTorch image for the trainer, with the repository installed by `uv` inside the trainer container against its own lock. NVIDIA builds these for GB10; digest pinning makes the environment reproducible and identical across runs. Our user can run Docker through `sudo` already. Agent sessions must not pass the `sudo` password from `.env`: the coding agent's permission layer refused that in this session. So agent-run steps need the user in the `docker` group, which is one administrative change by the owner; otherwise the owner runs the container commands. Image sizes are unmeasured; the environment build reads them from the registry manifest before pulling.
-2. **User-level `uv` environments, no administrative change.** CUDA-13 aarch64 wheels of torch and vLLM installed in our home directory. No root is needed. Third-party reports build vLLM from source for sm_121, so wheels may lack the NVFP4 MoE kernels; a failure costs a build session, and a source build is harder to reproduce.
+1. **Serve with the existing Spark-built vLLM image, pinned by digest (recommended).** No 24.5 GB pull. CUDA matches the driver, and the image is built for sm_121a. The environment build pins the registry digest above, not the mutable `latest` tag, because other users share the image store. It then checks that the image serves the pinned weights with the pinned backend.
+   - The trainer image is chosen by the environment build and pinned before the tiny-model parity smoke (S7): either an image derived from the same one (its `12.1a` torch, with the repository installed by `uv` without replacing torch) or NGC PyTorch 26.08, whichever passes the GPU and parity checks first.
+   - Risks: a community nightly with no vendor support. Its versions differ from NVIDIA's container, and a later rebuild under the same tag would differ; the digest pin guards against the latter.
+2. **NVIDIA NGC containers for both roles, pinned by digest** (vLLM 26.08 and PyTorch 26.08). Vendor-built, but CUDA 13.4.1 on a 13.0 driver is unverified, and ≈ 2 × 20+ GB is pulled (sizes read from the registry before pulling).
+3. **User-level `uv` environments.** CUDA-13 aarch64 wheels of torch and vLLM in our home directory. Third-party reports build vLLM from source for sm_121, so wheels may lack the NVFP4 MoE kernels; a source build is harder to reproduce.
+
+Docker access for agent sessions exists now: the owner added our user to the `docker` group on 2026-09-29. Agent sessions do not use `sudo`; the permission layer refused passing the `sudo` password from `.env`.
 
 Modal stays the overflow/cross-check route of ADR-0019 B1 and is not an option here.
 
 ## Decision (proposed)
 
-Adopt the DGX Spark for measured SFT training and, if ADR-0022 is accepted, for serving the SFT rewriter/judge, with environment route **E1** and the rules S1–S10 below. Nothing runs before the owner accepts this ADR and completes the owner actions in its TODO item.
+Adopt the DGX Spark for measured SFT training and, if ADR-0022 is accepted, for serving the SFT rewriter/judge, with environment route **E1** (existing Spark-built vLLM image for serving; trainer image pinned by the environment build) and the rules S1–S10 below. Nothing runs before the owner accepts this ADR and completes the owner actions in its TODO item.
 
 ### Rules
 
 - **S1. One platform per contrast.** The trainer smoke and all 21 pilot runs use this Spark, one trainer image digest, one repository lock and one driver version. Each run records the image digest, lock hash, driver, DGX OS build and git hash. A driver, OS or image change between runs of one contrast makes platform a recorded factor (ADR-0019 B1) and needs an ADR before it happens; the owner defers system updates while a contrast is being trained.
 - **S2. Strictly sequential use (owner, 2026-09-29).**
-  1. Environment build: pull the pinned images, download the pinned weights, and check that the vLLM and PyTorch images see the GB10 and run a small matrix product.
+  1. Environment build: pin or pull the images, download the pinned weights, and check that the serving and trainer images see the GB10 and run a small matrix product.
   2. Rewriter build pilot (≈ 200 requests; ADR-0020 order step 3), then bulk rewriting for the pilot pool and the Strengthen reserve (ADR-0020 D13).
   3. Stop every vLLM server and run the free-machine check (S3).
   4. Template audit, then the trainer smoke (S7).
@@ -65,7 +73,7 @@ Adopt the DGX Spark for measured SFT training and, if ADR-0022 is accepted, for 
   | `olmo3-7b-base` at `a81bae42` (root safetensors) | 13.59 | Hub API, measured; the repository head equals the pin |
   | Rewriter/judge weights | 22.02 (ADR-0022 A) / 70.09 (B) | Hub API, measured |
   | 21 LoRA adapters, r = 32 on the seven projections | ≈ 3.1 (bf16) / 6.2 (fp32) | arithmetic: 79,953,920 parameters from the pinned config |
-  | Two container images | unmeasured | read from the registry before pulling |
+  | Container images | 0 for serving under E1 (image present, 24.5 GB); trainer image unmeasured | read from the registry before any pull |
   | Selected originals, renderings, prepared rows, logs | unmeasured, small | recorded by the builds |
 
   The weight peak is 35.6 GiB (A) or 83.7 GiB (B), 6–15% of the free space.
@@ -94,7 +102,7 @@ Adopt the DGX Spark for measured SFT training and, if ADR-0022 is accepted, for 
 
 - If accepted: the next Spark session is the **environment build**. It pulls pinned images and weights and checks the GPU. It measures download speed and image sizes, and it adds a validated `configs/compute/` YAML with the non-secret settings (image digests, directory layout relative to home, disk and memory thresholds, weight pins) plus a thin access helper with tests. It sends no project item. The SFT-source build, rewriter pilot, template audit and trainer smoke follow in ADR-0020's order under S2.
 - `methods/compute.md` gains the accepted route and, after the smoke, the measured cost (S8). AGENTS.md §10 is satisfied by this ADR for the Spark; a second Spark or a different machine needs its own inventory and ADR amendment.
-- The owner actions are in the TODO item: Docker access, deferral of system updates while a contrast is trained, and a statement about other users' GPU jobs during measured runs.
+- The owner actions are in the TODO item: Docker access (done 2026-09-29), deferral of system updates while a contrast is trained, and a statement about other users' GPU jobs during measured runs.
 - Nothing is authorised by this proposal: no installation, download, serving, rewriting or training.
 
 ## Limits
