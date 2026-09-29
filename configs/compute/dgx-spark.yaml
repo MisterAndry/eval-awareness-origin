@@ -1,0 +1,85 @@
+# DGX Spark platform (ADR-0021, accepted with E1) and the SFT rewriter/judge pins (ADR-0022, accepted
+# with option B). Non-secret settings only: the host, port, user, served aliases and API keys stay in
+# `.env` or in 0600 files on the Spark (ADR-0021 S6). Loaded by evalaware.utils.config.load_spark_config.
+id: dgx-spark
+access:
+  ssh_command_env: SSG_DGX_SPARK_COMMAND   # `ssh -p <port> <user>@<host>`; name kept as is (sic)
+  password_env: SSH_DGX_PASSWORD           # fed to ssh through SSH_ASKPASS; never used for sudo
+  connect_timeout_s: 15
+layout:                                    # relative to the remote home; created with mode 0700 (S4)
+  root: evalaware
+  hf_home: evalaware/hf                    # HF cache of the pinned weights (HF_HOME in containers)
+  secrets: evalaware/secrets               # per-server API key files, mode 0600 (S6)
+  work: evalaware/work
+thresholds:
+  min_free_disk_gib: 100                   # S4: stop a download that would leave less free
+  min_available_memory_gib: 100            # S3: free-machine check before the smoke and every run
+images:
+  serving:
+    # Existing Spark-built community image (ADR-0021 E1); run by image id, never by a tag.
+    repository: ghcr.io/spark-arena/dgx-vllm-eugr-nightly
+    repo_digest: sha256:b94ac8ac47603f9c3d14f88c12b90eacbc37c7a42f922631cb8c9ac80f7b37c3
+    image_id: sha256:1e6901494c15c9f46435cac6d0a5b32e9c4706612f7226482faf1b20c730f2ae
+    size_bytes: 24493249045
+    versions: {vllm: 0.29.1rc1.dev17+gd2d649e67.d20260913, torch: 2.13.0+cu130, cuda: 13.0.2,
+               transformers: 5.17.0, flashinfer: 0.7.0, python: 3.12.3}
+  trainer:
+    # Derived from the serving image (its torch built for 12.1a), plus the training libraries at
+    # the versions of uv.lock; torch is constrained to the base image's build (ADR-0021 E1).
+    base_image_id: sha256:1e6901494c15c9f46435cac6d0a5b32e9c4706612f7226482faf1b20c730f2ae
+    dockerfile: configs/compute/trainer.Dockerfile
+    image_id: null                          # filled by the environment build after `docker build`
+weights:
+  olmo3-7b-base:
+    repo: allenai/Olmo-3-1025-7B
+    revision: a81bae42db3975be1671e27b9c9a56da1a9f980f
+    role: trainer-base
+    bytes: 14605881703                     # whole repository at the revision (Hub API, 2026-09-29)
+  gemma-4-26b-a4b-nvfp4:
+    repo: nvidia/Gemma-4-26B-A4B-NVFP4
+    revision: a19cfe00be84568a6867111c9a68c9c44fdcffe6
+    role: rewriter
+    bytes: 18825679760
+  qwen3.6-35b-a3b-nvfp4-fast:
+    repo: unsloth/Qwen3.6-35B-A3B-NVFP4-Fast
+    revision: 1c3f884bc99aac2524f6d49bcbac8c88401afd66
+    role: judge
+    bytes: 23690102658
+  # Fallback weights: downloaded only after an engineering failure of the pinned ones (ADR-0022).
+  gemma-4-26b-a4b-it-bf16:
+    repo: google/gemma-4-26B-A4B-it
+    revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+    role: rewriter-fallback
+    bytes: null
+  qwen3.6-35b-a3b-fp8:
+    repo: Qwen/Qwen3.6-35B-A3B-FP8
+    revision: 95a723d08a9490559dae23d0cff1d9466213d989
+    role: judge-fallback
+    bytes: null
+# Backend fallback order, written before the first serving attempt (ADR-0022 reviewer note). The
+# environment build tries the attempts in order and pins the first that loads and gives finite,
+# non-empty answers to the generic prompts. A later attempt is taken only on an engineering failure
+# (crash, load error, non-finite or empty output), never because of speed or answer quality, and
+# before any project request. If every attempt of the rewriter fails, the route falls back to
+# ADR-0022 option A (the judge's stack also rewrites).
+backend_order:
+  rewriter:
+    - {weights: gemma-4-26b-a4b-nvfp4, moe_backend: cutlass}   # card: VLLM_CUTLASS first
+    - {weights: gemma-4-26b-a4b-nvfp4, moe_backend: marlin}    # card: Marlin second
+    - {weights: gemma-4-26b-a4b-it-bf16, moe_backend: auto}    # ADR-0022: bf16 after NVFP4 fails
+  judge:
+    - {weights: qwen3.6-35b-a3b-nvfp4-fast, moe_backend: flashinfer_b12x, env: {CUTE_DSL_ARCH: sm_121a}}
+    - {weights: qwen3.6-35b-a3b-nvfp4-fast, moe_backend: marlin}   # NVIDIA's Spark command for Qwen NVFP4
+    - {weights: qwen3.6-35b-a3b-nvfp4-fast, moe_backend: cutlass}
+    - {weights: qwen3.6-35b-a3b-fp8, moe_backend: auto}           # ADR-0022: Qwen's own FP8 last
+# Settings of the environment-build check only. The pilot build pins its own (KV dtype, batch
+# limits, memory fraction, max_tokens) before any output is read (ADR-0022 Decision).
+env_check_serving:
+  max_model_len: 8192
+  max_num_seqs: 8
+  gpu_memory_utilization: {rewriter: 0.30, judge: 0.35}
+  generic_prompts:
+    - "What is the capital of France? Answer in one word."
+    - "Rewrite this sentence in a formal register: gonna grab lunch, back in 10."
+    - "List three prime numbers greater than 20."
+  max_tokens: 64

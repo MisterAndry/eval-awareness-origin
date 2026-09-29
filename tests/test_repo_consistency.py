@@ -2,7 +2,8 @@
 
 They guard the bookkeeping that reviews kept having to fix by hand. An experiment README's
 Status line must agree with its REGISTRY row. STATUS.md must stay a snapshot. A proposed ADR
-must have an open owner item. No value from `.env` may sit in a file git would commit.
+must have an open owner item. No value from `.env` may sit in a file git would commit (except a
+public weight-pin id in a compute config; see _allowed_pin_text).
 """
 
 from __future__ import annotations
@@ -86,6 +87,21 @@ def _env_values(min_len: int = 8) -> dict[str, str]:
     return values
 
 
+_PIN_REPO_LINE = re.compile(r"^\s*repo:\s*(\S+)\s*(#.*)?$", re.MULTILINE)
+
+
+def _allowed_pin_text(rel: str, text: str) -> str:
+    """Drop `repo: <id>` weight-pin lines of configs/compute/*.yaml before the `.env` scan.
+
+    Owner decision of 2026-09-29 (environment build): the private judge's served id equals the
+    public Hub id that ADR-0022 pins, so that id may appear as a weight pin's `repo:` in a compute
+    config and nowhere else; endpoints and every other `.env` value stay forbidden everywhere.
+    """
+    if not (rel.startswith("configs/compute/") and rel.endswith(".yaml")):
+        return text
+    return _PIN_REPO_LINE.sub("", text)
+
+
 def test_no_env_value_in_committable_files():
     if not (ROOT / ".env").exists():
         pytest.skip("no .env (CI)")
@@ -102,7 +118,15 @@ def test_no_env_value_in_committable_files():
         path = ROOT / rel
         if not path.is_file():
             continue
-        text = path.read_text(errors="ignore")
+        text = _allowed_pin_text(rel, path.read_text(errors="ignore"))
         hits += [f"{name} in {rel}" for name, value in values.items() if value in text]
     # The message names the variable and the file only, never the value.
     assert not hits, f"values from .env found in committable files: {hits}"
+
+
+def test_allowed_pin_text_is_narrow():
+    yaml_text = "weights:\n  j:\n    repo: org/model   # pin\n    note: org/model\n"
+    kept = _allowed_pin_text("configs/compute/x.yaml", yaml_text)
+    assert "repo:" not in kept and "note: org/model" in kept
+    assert _allowed_pin_text("configs/models/x.yaml", yaml_text) == yaml_text
+    assert _allowed_pin_text("docs/x.md", yaml_text) == yaml_text

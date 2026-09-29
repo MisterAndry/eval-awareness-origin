@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import dataclasses
 import datetime as dt
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, TypeVar
@@ -183,6 +184,105 @@ class SFTCondition:
     notes: str = ""
 
 
+_SHA40 = re.compile(r"^[0-9a-f]{40}$")
+_DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
+
+
+@dataclass(frozen=True)
+class SparkWeightPin:
+    repo: str
+    revision: str
+    role: str
+    bytes: int | None = None
+
+    ROLES = ("trainer-base", "rewriter", "judge", "rewriter-fallback", "judge-fallback")
+
+    def __post_init__(self) -> None:
+        if not _SHA40.match(self.revision):
+            raise ValueError(f"{self.repo}: revision must be a full 40-hex commit SHA")
+        if self.role not in self.ROLES:
+            raise ValueError(f"{self.repo}: unknown role {self.role!r}; allowed: {self.ROLES}")
+
+
+@dataclass(frozen=True)
+class SparkBackendAttempt:
+    weights: str
+    moe_backend: str
+    env: dict[str, str] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class SparkConfig:
+    """DGX Spark platform settings (ADR-0021 E1, ADR-0022 B); non-secret values only (S6).
+
+    `weights` maps a pin name to a SparkWeightPin; `backend_order` maps a serving role (rewriter,
+    judge) to its ordered SparkBackendAttempt list, fixed before the first serving attempt.
+    """
+
+    id: str
+    access: dict[str, Any]
+    layout: dict[str, str]
+    thresholds: dict[str, float]
+    images: dict[str, Any]
+    weights: dict[str, Any]
+    backend_order: dict[str, Any]
+    env_check_serving: dict[str, Any]
+
+    SERVING_ROLES = ("rewriter", "judge")
+
+    def __post_init__(self) -> None:
+        missing = {"ssh_command_env", "password_env", "connect_timeout_s"} - set(self.access)
+        if missing:
+            raise ValueError(f"{self.id}: access lacks {sorted(missing)}")
+        missing = {"root", "hf_home", "secrets", "work"} - set(self.layout)
+        if missing:
+            raise ValueError(f"{self.id}: layout lacks {sorted(missing)}")
+        for key, rel in self.layout.items():
+            if rel.startswith("/") or ".." in rel.split("/"):
+                raise ValueError(f"{self.id}: layout.{key} must be relative to the remote home")
+            if key != "root" and not rel.startswith(self.layout["root"] + "/"):
+                raise ValueError(f"{self.id}: layout.{key} must lie under layout.root")
+        missing = {"min_free_disk_gib", "min_available_memory_gib"} - set(self.thresholds)
+        if missing:
+            raise ValueError(f"{self.id}: thresholds lack {sorted(missing)}")
+        serving = self.images.get("serving", {})
+        for key in ("repo_digest", "image_id"):
+            if not _DIGEST.match(str(serving.get(key, ""))):
+                raise ValueError(f"{self.id}: images.serving.{key} must be sha256:<64 hex>")
+        trainer = self.images.get("trainer", {})
+        if trainer.get("base_image_id") != serving["image_id"]:
+            raise ValueError(f"{self.id}: the trainer image must derive from the serving image")
+        if trainer.get("image_id") is not None and not _DIGEST.match(str(trainer["image_id"])):
+            raise ValueError(f"{self.id}: images.trainer.image_id must be sha256:<64 hex> or null")
+        pins = {
+            name: v if isinstance(v, SparkWeightPin) else SparkWeightPin(**v)
+            for name, v in self.weights.items()
+        }
+        object.__setattr__(self, "weights", pins)
+        if set(self.backend_order) != set(self.SERVING_ROLES):
+            raise ValueError(f"{self.id}: backend_order must cover exactly {self.SERVING_ROLES}")
+        order: dict[str, list[SparkBackendAttempt]] = {}
+        for role, attempts in self.backend_order.items():
+            built = [
+                a if isinstance(a, SparkBackendAttempt) else SparkBackendAttempt(**a)
+                for a in attempts
+            ]
+            if not built:
+                raise ValueError(f"{self.id}: backend_order.{role} is empty")
+            for a in built:
+                if a.weights not in pins:
+                    raise ValueError(f"{self.id}: backend_order.{role} names unknown {a.weights}")
+                if not pins[a.weights].role.startswith(role):
+                    raise ValueError(f"{self.id}: {a.weights} is not a {role} checkpoint")
+            if pins[built[0].weights].role != role:
+                raise ValueError(f"{self.id}: the first {role} attempt must use the pinned weights")
+            order[role] = built
+        object.__setattr__(self, "backend_order", order)
+
+    def pin(self, name: str) -> SparkWeightPin:
+        return self.weights[name]
+
+
 def load_yaml(path: Path) -> dict[str, Any]:
     with open(path, encoding="utf-8") as fh:
         data = yaml.safe_load(fh)
@@ -254,6 +354,10 @@ def load_sft_condition(condition_id: str) -> SFTCondition:
     return _load("sft", f"condition-{condition_id}", SFTCondition)
 
 
+def load_spark_config(name: str = "dgx-spark") -> SparkConfig:
+    return _load("compute", name, SparkConfig)
+
+
 def list_configs(kind: str) -> list[str]:
-    """Names (without .yaml) of all configs of a kind: models, datasets, probe, sft."""
+    """Names (without .yaml) of all configs of a kind: models, datasets, probe, sft, compute."""
     return sorted(p.stem for p in (CONFIGS_DIR / kind).glob("*.yaml"))
