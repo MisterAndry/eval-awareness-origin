@@ -49,7 +49,7 @@ Modal stays the overflow/cross-check route of ADR-0019 B1 and is not an option h
 
 **Accepted 2026-09-29 with E1 and S1–S10 as written.** The owner also confirmed three points: no system update while a contrast is trained (S1), no other GPU jobs during the smoke and the 21 runs (S3), and at least 100 GiB left free for others (S4). The owner had added our user to the `docker` group before answering.
 
-Adopt the DGX Spark for measured SFT training and, if ADR-0022 is accepted, for serving the SFT rewriter/judge, with environment route **E1** (existing Spark-built vLLM image for serving; trainer image pinned by the environment build) and the rules S1–S10 below. Nothing runs before the owner accepts this ADR and completes the owner actions in its TODO item.
+Adopt the DGX Spark for measured SFT training and, under ADR-0022 (accepted 2026-09-29, option B), for serving the SFT rewriter and judge, with environment route **E1** (existing Spark-built vLLM image for serving; trainer image pinned by the environment build) and the rules S1–S10 below. The owner actions of its TODO item are complete (Docker access, a/b/c).
 
 ### Rules
 

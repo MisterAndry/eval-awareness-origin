@@ -1,7 +1,7 @@
 # ADR-0022: Serve the SFT rewriter and judge on the DGX Spark (amendment of ADR-0020 D4)
 
 **Date:** 2026-09-29
-**Status:** proposed (owner item in `docs/TODO-for-human.md`)
+**Status:** accepted 2026-09-29 (owner answer "B, NVFP4, Fast" in `docs/TODO-for-human.md`; recorded by the step review of 2026-09-29)
 
 ## Context
 
@@ -46,7 +46,7 @@ The route is therefore **feasible on paper and unverified in practice**. ADR-002
 | Qwen | Qwen's own FP8 (`Qwen/Qwen3.6-35B-A3B-FP8`) | `95a723d0` | 34.89 | F8 34.45 B, BF16 1.50 B | Apache-2.0 | the upstream publisher's only quantisation; no NVFP4 from Qwen exists on the Hub |
 | Qwen | upstream bf16 (`Qwen/Qwen3.6-35B-A3B`) | `995ad96e` | 66.97 | BF16 35.95 B | Apache-2.0 | reference; slowest to decode |
 | B rewriter | `nvidia/Gemma-4-26B-A4B-NVFP4` | `a19cfe00` | 17.50 | U8 11.42 B, F8 1.43 B, BF16 2.97 B | Apache-2.0 (card links Google's Gemma Apache-2.0 page) | ModelOpt 0.43, `nvfp4_experts_only`: only MoE experts in NVFP4, attention in BF16, FP8 KV; calibration cnn_dailymail + Nemotron-Post-Training-Dataset-v2; tested on B200; MoE backend VLLM_CUTLASS or Marlin, TP = 1; NVIDIA reports GPQA-Diamond 79.9 vs 80.3, MMLU-Pro 84.8 vs 85.0, IFEval 96.4 vs 96.6 against bf16 |
-| B fallback | `google/gemma-4-26B-A4B-it` | `4d7ae498` | 48.07 | BF16 25.81 B | Apache-2.0 on the card; the linked licence page adds a Gemma prohibited-use policy | MoE, 3.8 B active; thinking is off when the system prompt lacks `<\|think\|>`, but the model still emits empty thought tags |
+| B fallback | `google/gemma-4-26B-A4B-it` | `4d7ae498` | 48.07 | BF16 25.81 B | Apache-2.0 on the card; the linked licence page is the plain Apache-2.0 text (step review 2026-09-29; see Reviewer note) | MoE, 3.8 B active; thinking is off when the system prompt lacks `<\|think\|>`, but the model still emits empty thought tags |
 | B alternative | `openai/gpt-oss-120b` | `b5c939de` | 60.77 (repository 182.32 with `original/` and `metal/`) | U8 114.66 B, BF16 2.17 B (MXFP4) | Apache-2.0 plus a usage policy | 5.1 B active; harmony format required; always reasons at some level |
 
 The other NVFP4 uploads (RedHatAI 23.32 GiB and community ones) add nothing the table lacks.
@@ -66,14 +66,14 @@ The other NVFP4 uploads (RedHatAI 23.32 GiB and community ones) add nothing the 
 
     Rewriter quantisation is fixed across all cells and is not a confound of the OLMo comparison (D4).
   - **What bf16 would buy:** no calibration data and no dependence on the FP4 MoE kernels that the Qwen judge also uses, so one kernel failure cannot stop both roles. This is why bf16 is the fallback: it is used if the NVFP4 checkpoint fails the environment build on engineering grounds, before any project request.
-  - Rewrite errors and acceptance errors come from different models. That addresses the main weakness ADR-0020's Limits name, and Q2 option 1's own text preferred a different judge "if only one model is available"; on the Spark that constraint is gone.
+  - Rewrite errors and acceptance errors come from different models. That addresses the main weakness ADR-0020's Limits name. Q2 option 1's own text said the judge should be a different model and allowed the same model only "if only one model is available"; on the Spark that constraint is gone.
   - Manual validation keeps a fixed n and stop rule and the response-congruence set, but no longer needs the enlarged same-model sample.
   - Γ2 is still read across generators (Gemma for SFT, Haiku for C) with the scaffold shared. The judge family stays shared with C (acceptance note 4).
   - Costs:
     - a further 17.5 GiB download (48.07 GiB with the bf16 fallback);
     - a second server; the environment build pins whether the two run at once (both fit in memory) or in successive passes;
     - Gemma 4 on vLLM/sm_121 is unverified, and NVIDIA's card gives no Spark command; its prompt adherence and yield under greedy decoding are unknown until the pilot;
-    - the Gemma prohibited-use policy must be read before pinning. Rewriting user prompts for research fine-tuning is not an obvious prohibited use, but that is our reading, not a check.
+    - the Gemma prohibited-use policy must be read before pinning. Rewriting user prompts for research fine-tuning is not an obvious prohibited use, but that is our reading, not a check. (Step review 2026-09-29: read; see Reviewer note.)
   - If Gemma fails the environment build on engineering grounds, the route falls back to A before any project request.
   - gpt-oss-120b is the named alternative rewriter and is not recommended: the harmony format and mandatory reasoning complicate greedy rewriting and output parsing, and the download must exclude two duplicate weight trees.
 - **0 — no amendment.** D4 stays on the private server; the TODO server-identity item remains open and must be answered.
@@ -90,7 +90,11 @@ Looping and truncated outputs count as sequential losses per direction (acceptan
 
 ## Decision
 
-Pending the owner's answer in `docs/TODO-for-human.md`. If A or B is accepted, ADR-0020 D4's "Generator" and "Identity and validation prerequisite" bullets are amended by this ADR. Q2 is then recorded as option 3 with the chosen model(s), and the TODO server-identity item is closed as superseded. Every other D4 clause stays: shared scaffold, claim scope, companions, validation duties.
+**Accepted 2026-09-29 with option B, NVFP4 rewriter weights and the Fast judge variant** (owner answer "B, NVFP4, Fast"):
+- **Rewriter:** `nvidia/Gemma-4-26B-A4B-NVFP4` at `a19cfe00be84568a6867111c9a68c9c44fdcffe6`. Google's bf16 `google/gemma-4-26B-A4B-it` at `4d7ae4984b7db7de8f8457170b3f1a419ee76d52` only after an engineering failure of the NVFP4 weights in the environment build, and option A only if Gemma fails as a whole; either switch happens before any project request and is recorded.
+- **Judge:** Unsloth Qwen3.6-35B-A3B-NVFP4-Fast at `1c3f884bc99aac2524f6d49bcbac8c88401afd66`, served on the Spark by our build.
+- ADR-0020 D4's "Generator" and "Identity and validation prerequisite" bullets are amended by this ADR: Q2 is recorded as option 3 with these models, the larger same-model manual validation is replaced by the manual validation of B (fixed n and stop rule, response-congruence set), and the served revision is known because the build downloads by revision. The TODO server-identity item is closed as superseded. Every other D4 clause stays: shared scaffold, claim scope, companions, validation duties.
+- Still open for the builds, as Consequences say: the pinned serving stack (image digest, MoE backend, KV dtype, batch limits, memory fraction), whether both servers run at once, the Gemma prompt-format check, and the manual-validation n and stop rule before any pilot output is read.
 
 ## Consequences
 
@@ -105,3 +109,9 @@ Pending the owner's answer in `docs/TODO-for-human.md`. If A or B is accepted, A
 - Sizes are the repositories' state on 2026-09-29; revisions pin them.
 - Switching machines and stacks means the SFT judge is not numerically the instance that accepted C. The coupling of C and the SFT arms through the judge becomes one of public weights only.
 - The recommendation of B is a design judgement about error independence; no data show how correlated same-model rewrite and judge errors are for this pipeline.
+
+### Reviewer note (2026-09-29, step review of the DGX plan session; not decision-bearing)
+
+- **Sizes, pins and licence tags reproduce.** The Hub API on 2026-09-29 gives the same head revisions, root-safetensors sizes (GiB) and stored-parameter counts for all eight rows of the table, and `license:apache-2.0` for each. The KV-cache arithmetic reproduces from the upstream config at `995ad96e` (40 layers, 10 full-attention, 2 KV heads of dimension 256: 20,480 bytes per token in bf16).
+- **Gemma licence.** The page the card links (`ai.google.dev/gemma/docs/gemma_4_license`, read directly) is the Apache License 2.0 text and does not incorporate the Gemma Prohibited Use Policy; the policy (last modified 2024-02-21, written for the earlier Gemma Terms of Use) appears only in the site's navigation. Its clauses concern harmful, infringing, deceptive or sexual content and professional practice; none concerns training other models or research rewriting. The earlier statement that the licence page "adds" the policy was inaccurate. Status in literature §7. The policy is still worth respecting as the publisher's stated norms, and the pilot will meet WildChat prompts with harmful requests; a Gemma refusal or a safety rewrite of such a prompt is an acceptance failure that the pilot counts per direction, not a licence question.
+- **Fallback order for Gemma.** Consequences name the bf16 fallback but not whether another MoE backend of the NVFP4 weights (the card names VLLM_CUTLASS and Marlin) is tried first, as for the Qwen judge. The environment build writes that order down before it tries the first backend.
