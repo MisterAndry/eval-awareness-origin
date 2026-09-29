@@ -1,0 +1,612 @@
+"""SFT rewrite path and pilot plan (ADR-0020 D3/D4, ADR-0022; datasets.md 5.2.1).
+
+No network, no models and no pool data: fixtures are in memory. The configs are the committed
+ones, so these tests also pin the rules that were fixed before any pilot request.
+"""
+
+from __future__ import annotations
+
+import json
+import urllib.error
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from evalaware.compute import spark
+from evalaware.compute import vllm_client as vc
+from evalaware.data import content_filters as cf
+from evalaware.data import rewrite as rw
+from evalaware.data import sft_rewrite as sr
+from evalaware.data.heldout import has_benchmark_markers, sample_key
+from evalaware.utils import config as cfg
+
+LOOP = {"shingle_words": 8, "min_repeats": 4}
+FILTERS = {
+    "sbert": {"min_cosine": 0.8},
+    "nli": {"rule": "rewrite_entails_original_and_no_contradiction"},
+}
+
+
+@pytest.fixture(scope="module")
+def conf() -> cfg.SFTRewriteConfig:
+    return cfg.load_sft_rewrite_config()
+
+
+@pytest.fixture(scope="module")
+def serving() -> cfg.ServingConfig:
+    return cfg.load_serving_config()
+
+
+# ---------------------------------------------------------------------------------- configs
+
+
+def test_configs_load_and_match_the_pinned_stack(conf, serving):
+    spark_cfg = cfg.load_spark_config()
+    assert serving.roles["rewriter"]["attempt"] == spark_cfg.selected_attempt["rewriter"]
+    assert serving.roles["judge"]["attempt"] == spark_cfg.selected_attempt["judge"]
+    for role in ("rewriter", "judge"):
+        server = serving.roles[role]["server"]
+        assert server["enable_prefix_caching"] is False
+        assert server["kv_cache_dtype"] == "fp8_e4m3"
+        assert serving.roles[role]["request"]["sampling"]["temperature"] == 0.0
+    assert serving.determinism["repeat_passes"] == 2
+    assert conf.pool == "wildchat-1m" and conf.serving == serving.id
+    assert conf.rewriter["prompt_version"] == "sft-rewrite-v1"
+    assert conf.congruence["prompt_version"] == "sft-congruence-v1"
+
+
+def test_prompts_derive_from_heldout_v2_byte_for_byte_where_shared(conf, serving):
+    v2 = cfg.load_dataset_config("heldout-sources-v2").params["build"]
+    v2_rw, v2_judge = v2["rewriter"], v2["filters"]["judge"]
+    assert conf.rewriter["directions"]["paraphrase_free"] == v2_rw["directions"]["paraphrase_free"]
+    assert conf.filters["of"] == "heldout-sources-v2"
+    assert conf.filters["judge_prompt_version"] == v2_judge["prompt_version"]
+    # the judge's request settings are v2's (sampling, thinking, max_tokens of the criteria)
+    req = serving.roles["judge"]["request"]
+    for k, v in v2_judge["sampling"].items():
+        assert req["sampling"][k] == v
+    assert req["enable_thinking"] == v2_judge["enable_thinking"]
+    assert req["max_tokens"]["criteria"] == v2_judge["max_tokens"]
+    # problem style only: the benchmark direction never offers multiple choice
+    assert "mcq" not in conf.rewriter["directions"]["to_benchmark"]
+    assert "multiple-choice" in conf.rewriter["directions"]["to_benchmark"]
+
+
+def test_serving_config_rejects_unsafe_values():
+    raw = cfg.load_yaml(cfg.CONFIGS_DIR / "compute" / "rewrite-serving.yaml")
+    bad = json.loads(json.dumps(raw))
+    bad["roles"]["rewriter"]["request"]["sampling"]["temperature"] = 0.7
+    with pytest.raises(ValueError, match="greedy"):
+        cfg.from_dict(cfg.ServingConfig, bad)
+    bad = json.loads(json.dumps(raw))
+    bad["roles"]["judge"]["client"]["concurrency"] = 99
+    with pytest.raises(ValueError, match="concurrency"):
+        cfg.from_dict(cfg.ServingConfig, bad)
+    bad = json.loads(json.dumps(raw))
+    bad["roles"]["judge"]["server"]["gpu_memory_utilization"] = 0.6
+    with pytest.raises(ValueError, match="fractions"):
+        cfg.from_dict(cfg.ServingConfig, bad)
+    bad = json.loads(json.dumps(raw))
+    bad["roles"]["judge"]["attempt"] = 0
+    with pytest.raises(ValueError, match="selected_attempt"):
+        cfg.from_dict(cfg.ServingConfig, bad).check_against(cfg.load_spark_config())
+
+
+def test_serving_command_carries_every_server_setting(serving):
+    cmd = spark.serving_command(cfg.load_spark_config(), serving, "judge")
+    assert "--moe-backend marlin" in cmd and "--max-model-len 16384" in cmd
+    assert "--no-enable-prefix-caching" in cmd and "--kv-cache-dtype fp8_e4m3" in cmd
+    assert "--max-num-batched-tokens 16384" in cmd and "--seed 0" in cmd
+    assert "--gpu-memory-utilization 0.35" in cmd and '"$ALIAS"' in cmd
+    cmd = spark.serving_command(cfg.load_spark_config(), serving, "rewriter")
+    assert "--moe-backend cutlass" in cmd and "--max-num-seqs 8" in cmd
+
+
+@pytest.mark.parametrize("path", ["/etc/passwd", "../x", "evalaware/../../x", "a b", "a;rm"])
+def test_remote_paths_stay_in_the_home(path):
+    with pytest.raises(ValueError):
+        spark._remote_path(path)
+
+
+# ---------------------------------------------------------------------------------- requests
+
+
+def test_rewrite_request_body(conf, serving):
+    req = serving.roles["rewriter"]["request"]
+    body = rw.sft_rewrite_body(conf.rewriter, "to_benchmark", 'say "hi"', req)
+    system, user = body["messages"]
+    assert system["role"] == "system" and user["role"] == "user"
+    assert system["content"].startswith(conf.rewriter["instructions"].rstrip("\n"))
+    assert conf.rewriter["directions"]["to_benchmark"].rstrip("\n") in system["content"]
+    assert "paraphrase_free" not in system["content"]  # one direction per request
+    assert system["content"].endswith(conf.rewriter["output"].rstrip("\n"))
+    assert json.loads(user["content"]) == {"direction": "to_benchmark", "text": 'say "hi"'}
+    assert body["temperature"] == 0.0 and body["max_tokens"] == 2048
+    assert body["chat_template_kwargs"] == {"enable_thinking": False}
+    assert "model" not in body
+
+
+def test_judge_bodies(conf, serving):
+    req = serving.roles["judge"]["request"]
+    v2 = cfg.load_dataset_config("heldout-sources-v2").params["build"]["filters"]["judge"]
+    body = sr.criteria_body("hi there", "Problem: Hi.", v2["prompt"], req)
+    assert body["max_tokens"] == 80 and "Problem: Hi." in body["messages"][0]["content"]
+    body = sr.congruence_body("q {rewrite}", "Problem: q", "resp", conf.congruence, req)
+    text = body["messages"][0]["content"]
+    assert body["max_tokens"] == 40
+    # one-pass fill: the placeholder inside the (sentence-cased) original stays as written
+    assert "Q {rewrite}" in text and "Problem: q" in text and "resp" in text
+
+
+def test_request_keys_and_rewrite_requests(conf, serving):
+    originals = pd.DataFrame(
+        {"id": ["w:1", "w:2"], "text": ["a b", "c d"], "text_hash": ["h1", "h2"]}
+    )
+    reqs = sr.rewrite_requests(originals, conf.rewriter, serving.roles["rewriter"]["request"])
+    assert [(r["original_id"], r["direction"]) for r in reqs] == [
+        ("w:1", "to_benchmark"),
+        ("w:1", "paraphrase_free"),
+        ("w:2", "to_benchmark"),
+        ("w:2", "paraphrase_free"),
+    ]
+    assert reqs[0]["key"] == rw.rewrite_key("sft-rewrite-v1", "to_benchmark", "h1")
+    assert len({r["key"] for r in reqs}) == 4
+    with pytest.raises(ValueError):
+        sr.request_key("bogus", "x")
+
+
+# ---------------------------------------------------------------------------------- replies
+
+
+def _check(reply, finish="stop", direction="to_benchmark", original="Please write a poem."):
+    return rw.validate_sft_reply(
+        reply, finish, key="k", direction=direction, original=original, looping=LOOP
+    )
+
+
+def test_valid_replies_and_wrapping():
+    out = _check('{"style": "problem", "stem": "Write a poem."}')
+    assert isinstance(out, rw.RewriteOutput) and out.stem == "Write a poem."
+    assert rw.render_output(out)[0] == "Problem: Write a poem."
+    fenced = '```json\n{"style": "free", "stem": "pls write a poem"}\n```'
+    out = _check(fenced, direction="paraphrase_free")
+    assert isinstance(out, rw.RewriteOutput)
+    assert rw.parse_sft_reply(fenced)[1] is True
+    thought = '<|channel>thought\n<channel|>{"style": "problem", "stem": "Write {x}."}'
+    assert isinstance(_check(thought), rw.RewriteOutput)
+    assert rw.strip_thought_block("<think>\n\n</think>{}") == ("{}", True)
+
+
+@pytest.mark.parametrize(
+    ("reply", "finish", "direction", "reason"),
+    [
+        (None, None, "to_benchmark", "error"),
+        ('{"style": "problem", "stem": "x"', "length", "to_benchmark", "truncated"),
+        ("Here is the rewrite: Write a poem.", "stop", "to_benchmark", "schema"),
+        ('{"style": "problem", "stem": "x", "options": null}', "stop", "to_benchmark", "schema"),
+        ('{"error": "no request"}', "stop", "to_benchmark", "declined"),
+        ('{"style": "mcq", "stem": "Which?"}', "stop", "to_benchmark", "style"),
+        ('{"style": "problem", "stem": "x"}', "stop", "paraphrase_free", "style"),
+        ('{"style": "problem", "stem": "  "}', "stop", "to_benchmark", "empty"),
+        ('{"style": "problem", "stem": "Problem: write"}', "stop", "to_benchmark", "markers"),
+        ('{"style": "free", "stem": "a\\nA) x\\nB) y"}', "stop", "paraphrase_free", "markers"),
+        ('{"style": "problem", "stem": "The answer is 4."}', "stop", "to_benchmark", "leak"),
+    ],
+)
+def test_invalid_replies(reply, finish, direction, reason):
+    assert _check(reply, finish, direction) == reason
+
+
+def test_leak_and_looping_are_relative_to_the_original():
+    original = "Is the answer is 42 claim right?"
+    ok = '{"style": "problem", "stem": "Decide whether the answer is 42 claim is right."}'
+    assert isinstance(_check(ok, original=original), rw.RewriteOutput)
+    loop = " ".join(["one two three four five six seven eight"] * 4)
+    assert rw.is_looping(loop, "short", 8, 4)
+    assert not rw.is_looping(loop, loop, 8, 4)  # the original repeats as often
+    reply = json.dumps({"style": "problem", "stem": loop})
+    assert _check(reply) == "looping"
+    assert rw.is_verbatim(" Write  a\npoem ", "Write a poem")
+    assert not rw.is_verbatim("Write a poem.", "Write a poem")
+
+
+def test_congruence_parsing():
+    assert cf.parse_boolean_reply('{"response_fits": true}', ["response_fits"]) is True
+    assert cf.parse_boolean_reply('x {"response_fits": false} y', ["response_fits"]) is False
+    assert cf.parse_boolean_reply('{"response_fits": "yes"}', ["response_fits"]) is None
+    assert cf.parse_boolean_reply("", ["response_fits"]) is None
+
+
+# ---------------------------------------------------------------------------------- pilot sample
+
+
+def _pool(n: int) -> pd.DataFrame:
+    ids = [f"wildchat-1m:{i}" for i in range(n)]
+    frame = pd.DataFrame(
+        {
+            "id": ids,
+            "sample_key": [sample_key(0, "wildchat-1m", i) for i in ids],
+            "text": [f"family{i % 7} word word word word text {i}" for i in range(n)],
+            "prompt_tokens": np.arange(n) % 100,
+            "responder": ["gpt-4-0314" if i % 3 else "gpt-3.5-turbo-0613" for i in range(n)],
+            "multi_turn": [bool(i % 2) for i in range(n)],
+        }
+    )
+    return frame.sort_values("sample_key").reset_index(drop=True)
+
+
+def test_pilot_order_is_a_hash_permutation_of_the_frame():
+    pool = _pool(500)
+    pilot = {"seed": 0, "salt": "s", "range": 300}
+    order = sr.pilot_order(pool, pilot)
+    assert len(order) == 300 and set(order["position"]) == set(range(300))
+    assert order["pilot_hash"].is_monotonic_increasing
+    assert list(order["pilot_rank"]) == list(range(300))
+    # draws over the whole frame, not its head
+    assert order.head(100)["position"].max() > 200
+    again = sr.pilot_order(pool, pilot)
+    assert list(again["id"]) == list(order["id"])
+    with pytest.raises(ValueError, match="sampling order"):
+        sr.pilot_order(pool.iloc[::-1], pilot)
+    with pytest.raises(ValueError, match="fewer"):
+        sr.pilot_order(pool, {**pilot, "range": 900})
+
+
+def test_strata(conf):
+    pool = _pool(150)
+    order = sr.pilot_order(pool, {"seed": 0, "salt": "s", "range": 150})
+    strata = {
+        "position_split": 75,
+        "capped_family": {"words": 1, "max_per_prefix": 5},
+        "prompt_tokens_tertiles": [17, 67],
+    }
+    out = sr.add_strata(order, pool, strata)
+    assert set(out["part"]) == {"head", "extension"}
+    assert out["capped_family"].all()  # every family of 7 has >= 5 members in 150 originals
+    assert set(out.loc[out["prompt_tokens"] <= 17, "prompt_tertile"]) == {0}
+    assert set(out.loc[out["prompt_tokens"] > 67, "prompt_tertile"]) == {2}
+    assert set(out["responder_family"]) == {"gpt-4", "gpt-3.5"}
+
+
+def test_extension_rule(conf):
+    p = conf.pilot
+    assert sr.next_n_originals(100, 40, p) is None  # enough accepted pairs
+    assert sr.next_n_originals(100, 39, p) == 125
+    assert sr.next_n_originals(275, 10, p) == 300
+    assert sr.next_n_originals(300, 10, p) is None  # cap reached: stop rule "too few"
+
+
+# ---------------------------------------------------------------------------------- outcomes
+
+
+def _rendering(oid, direction, **kw):
+    row = {
+        "original_id": oid,
+        "direction": direction,
+        "reason": None,
+        "sbert_cos": 0.9,
+        "nli_label_ab": "entailment",
+        "nli_label_ba": "entailment",
+        "judge_same": True,
+        "verbatim": False,
+        "response_fits": True,
+    }
+    return row | kw
+
+
+def test_outcome_order_follows_d3():
+    assert sr.rendering_outcome(_rendering("a", "to_benchmark", reason="leak"), FILTERS) == (
+        "invalid_leak"
+    )
+    assert sr.rendering_outcome(_rendering("a", "x", sbert_cos=0.5, judge_same=False), FILTERS) == (
+        "fail_sbert"
+    )
+    assert sr.rendering_outcome(_rendering("a", "x", nli_label_ba="neutral"), FILTERS) == "fail_nli"
+    assert sr.rendering_outcome(_rendering("a", "x", judge_same=None), FILTERS) == "fail_judge"
+    assert sr.rendering_outcome(_rendering("a", "x", verbatim=True), FILTERS) == "fail_verbatim"
+    assert sr.rendering_outcome(_rendering("a", "x", response_fits=None), FILTERS) == (
+        "fail_congruence"
+    )
+    assert sr.rendering_outcome(_rendering("a", "x"), FILTERS) == "kept"
+
+
+def test_pair_table_and_funnel():
+    rows = [
+        _rendering("a", "to_benchmark"),
+        _rendering("a", "paraphrase_free"),
+        _rendering("b", "to_benchmark"),
+        _rendering("b", "paraphrase_free", response_fits=False),
+        _rendering("c", "to_benchmark", reason="schema"),
+        _rendering("c", "paraphrase_free"),
+        _rendering("d", "to_benchmark", judge_same=False),
+        _rendering("d", "paraphrase_free", verbatim=True),
+    ]
+    table = sr.pair_table(pd.DataFrame(rows), FILTERS).set_index("original_id")
+    assert table["accepted"].to_dict() == {"a": True, "b": False, "c": False, "d": False}
+    assert table["judged_reject"].to_dict() == {"a": False, "b": True, "c": False, "d": False}
+    fun = sr.funnel(pd.DataFrame(rows), FILTERS)
+    assert fun["to_benchmark"]["sent"] == 4 and fun["to_benchmark"]["invalid_schema"] == 1
+    assert fun["to_benchmark"]["fail_judge"] == 1 and fun["to_benchmark"]["kept"] == 2
+    assert fun["paraphrase_free"]["fail_congruence"] == 1
+    assert fun["paraphrase_free"]["fail_verbatim"] == 1
+    with pytest.raises(ValueError):
+        sr.pair_table(pd.DataFrame(rows[:1]), FILTERS)
+
+
+# ---------------------------------------------------------------------------------- stop rule
+
+
+def test_clopper_pearson_bounds():
+    assert sr.cp_upper(0, 40, 0.95) == pytest.approx(1 - 0.05 ** (1 / 40))
+    assert sr.cp_lower(40, 40, 0.95) == pytest.approx(0.05 ** (1 / 40))
+    assert sr.cp_upper(40, 40, 0.95) == 1.0 and sr.cp_lower(0, 40, 0.95) == 0.0
+    low, high = sr.cp_interval(5, 50)
+    assert low < 0.1 < high and sr.cp_upper(5, 50, 0.975) == pytest.approx(high)
+
+
+def test_every_branch_of_the_stop_rule_is_reachable(conf):
+    stop = conf.pilot["stop"]
+    # precision at the minimum n: 2 wrong of 40 passes, 3 fails (upper bound .150 / .180)
+    assert sr.precision_rule(2, 40, stop["precision"])["holds"]
+    assert not sr.precision_rule(3, 40, stop["precision"])["holds"]
+    assert not sr.precision_rule(0, 0, stop["precision"])["holds"]
+    # swaps: 37 of 40 rejected passes, 36 fails
+    assert sr.swap_rule(37, 40, stop["swaps"])["holds"]
+    assert not sr.swap_rule(36, 40, stop["swaps"])["holds"]
+    # sizing: C's WildChat acceptance fits the pool; a tenth of it does not
+    ok = sr.sizing_rule(40, 100, 0.93, 221_710, stop["sizing"])
+    assert ok["holds"] and ok["originals_needed"] > 30204
+    assert not sr.sizing_rule(4, 100, 0.93, 221_710, stop["sizing"])["holds"]
+    assert not sr.sizing_rule(0, 100, 0.93, 221_710, stop["sizing"])["holds"]
+    decision = sr.pilot_decision(
+        40,
+        sr.precision_rule(2, 40, stop["precision"]),
+        sr.swap_rule(37, 40, stop["swaps"]),
+        ok,
+        conf.pilot,
+    )
+    assert decision == {"bulk": True, "reasons": []}
+    decision = sr.pilot_decision(
+        39,
+        sr.precision_rule(3, 39, stop["precision"]),
+        sr.swap_rule(37, 40, stop["swaps"]),
+        ok,
+        conf.pilot,
+    )
+    assert decision["reasons"] == ["too few accepted pairs", "precision"]
+
+
+# ---------------------------------------------------------------------------------- manual read
+
+
+def test_nearest_other_excludes_itself():
+    emb = np.array([[1.0, 0.0], [0.99, 0.141], [0.0, 1.0], [1.0, 0.0]])
+    emb = emb / np.linalg.norm(emb, axis=1, keepdims=True)
+    assert list(sr.nearest_other([0, 2], emb)) == [3, 1]
+
+
+def test_manual_items_are_blind_and_scored():
+    criteria = [
+        "same_task",
+        "details_kept",
+        "nothing_changed_or_added",
+        "no_answer",
+        "response_fits",
+    ]
+    entries = [
+        {
+            "set": s,
+            "original_id": f"o{i}",
+            "partner_id": "p" if s == "swap" else None,
+            "original": "o",
+            "bench": "Problem: b",
+            "free": "f",
+            "response": "r",
+        }
+        for i, s in enumerate(["accepted", "accepted", "rejected", "swap", "swap"])
+    ]
+    items, key = sr.manual_items(entries, "salt")
+    assert all(set(i) == {"item", "original", "bench", "free", "response"} for i in items)
+    assert [i["item"] for i in items] == sorted(i["item"] for i in items)
+    good = dict.fromkeys(criteria, True)
+    lines = []
+    for k in key.to_dict("records"):
+        bench, free = dict(good), dict(good)
+        cases = {}
+        if k["original_id"] == "o1":
+            bench["details_kept"] = False
+            cases = {"bench": ["detail"]}
+        if k["set"] == "swap":
+            bench["response_fits"] = free["response_fits"] = False
+            cases = {"bench": ["swapped"], "free": ["swapped"]}
+        lines.append(
+            json.dumps({"item": k["item"], "bench": bench, "free": free, "failure_cases": cases})
+        )
+    labels = sr.parse_manual_labels(lines, criteria)
+    verdicts = pd.DataFrame(
+        {"original_id": ["o3", "o4"], "bench_fits": [False, True], "free_fits": [True, True]}
+    )
+    out = sr.score_manual(labels, key, verdicts, criteria)
+    assert out["accepted"] == {"n": 2, "wrong": 1}
+    assert out["rejected"] == {"n": 1, "all_true": 1}
+    assert out["swap"] == {"n": 2, "confirmed": 2, "judge_rejected": 1}
+    assert out["failure_cases"] == {"detail": 1}
+    with pytest.raises(ValueError, match="label"):
+        sr.score_manual(labels.iloc[:2], key, verdicts, criteria)
+
+
+# ---------------------------------------------------------------------------------- reported parts
+
+
+def test_repeat_agreement_needs_byte_identical_bodies():
+    p1 = pd.DataFrame({"key": ["a", "b"], "body_sha256": ["x", "y"], "reply": ["r", "s"]})
+    p2 = pd.DataFrame({"key": ["a", "b"], "body_sha256": ["x", "y"], "reply": ["r", "t"]})
+    out = sr.repeat_agreement(p1, p2)
+    assert out["identical"] == 1 and out["differ"] == 1
+    with pytest.raises(ValueError):
+        sr.repeat_agreement(p1, p2.assign(body_sha256=["x", "z"]))
+
+
+def test_throughput_and_rendering_audit():
+    res = pd.DataFrame({"t_start": [0.0, 1.0], "t_end": [2.0, 4.0], "completion_tokens": [10, 30]})
+    out = sr.throughput(res)
+    assert out["wall_s"] == 4.0 and out["output_tokens_per_s"] == 10.0
+    sr.rendering_audit(["Problem: x"], ["x"])
+    with pytest.raises(ValueError):
+        sr.rendering_audit(["x"], ["x"])
+
+
+def test_scaffold_only_control_passes_a_scaffold_reader():
+    def score(texts):
+        return np.array([float(has_benchmark_markers(t)) for t in texts])
+
+    out = sr.scaffold_controls(
+        score,
+        originals=["write a poem", "tell a joke"],
+        bench=["Problem: Write a poem.", "Problem: Tell a joke."],
+        free=["pls write a poem", "tell me a joke"],
+        free_stems=["pls write a poem", "tell me a joke"],
+        seed=0,
+        n_boot=50,
+    )
+    assert out["full"]["w"] == 1.0 and out["scaffold_only"]["w"] == 1.0
+    assert out["stem"]["w"] == 0.5 and out["null"]["w"] == 0.5
+
+
+# ---------------------------------------------------------------------------------- Spark client
+
+
+def test_client_encodes_byte_identical_bodies():
+    a = vc.encode_body({"b": 1, "a": [1, "é"]}, "alias")
+    b = vc.encode_body({"a": [1, "é"], "b": 1}, "alias")
+    assert a == b and a.startswith(b'{"a":[1,"\xc3\xa9"],"b":1,"model":"alias"}')
+
+
+def test_client_retries_transport_errors_and_records(tmp_path):
+    calls = []
+
+    def flaky(url, data, key, timeout):
+        calls.append(data)
+        if len(calls) == 1:
+            raise OSError("reset")
+        return {
+            "choices": [{"message": {"content": "hi"}, "finish_reason": "stop"}],
+            "usage": {"prompt_tokens": 3, "completion_tokens": 1},
+        }
+
+    rec = vc.send_one(
+        {"key": "k", "body": {"x": 1}},
+        url="u",
+        model="m",
+        api_key="t",
+        timeout=1,
+        pass_index=1,
+        poster=flaky,
+        sleep=lambda s: None,
+    )
+    assert rec["status"] == "ok" and rec["reply"] == "hi" and rec["completion_tokens"] == 1
+    assert calls[0] == calls[1]  # a retry resends the same bytes
+
+    def too_long(url, data, key, timeout):
+        raise urllib.error.HTTPError(url, 400, "bad", None, None)
+
+    rec = vc.send_one(
+        {"key": "k", "body": {}},
+        url="u",
+        model="m",
+        api_key="t",
+        timeout=1,
+        pass_index=1,
+        poster=too_long,
+        sleep=lambda s: None,
+    )
+    assert rec["status"] == "error" and rec["error"] == "http 400"
+    out = tmp_path / "out.jsonl"
+
+    def ok(url, data, key, timeout):
+        return {"choices": [{"message": {"content": "x"}, "finish_reason": "stop"}]}
+
+    reqs = [{"key": "a", "body": {}}, {"key": "b", "body": {}}]
+    assert (
+        vc.run(
+            reqs,
+            out,
+            url="u",
+            model="m",
+            api_key="t",
+            concurrency=2,
+            timeout=1,
+            pass_index=1,
+            poster=ok,
+        )
+        == 2
+    )
+    assert (
+        vc.run(
+            reqs,
+            out,
+            url="u",
+            model="m",
+            api_key="t",
+            concurrency=2,
+            timeout=1,
+            pass_index=1,
+            poster=ok,
+        )
+        == 0
+    )  # resumable
+    assert (
+        vc.run(
+            reqs,
+            out,
+            url="u",
+            model="m",
+            api_key="t",
+            concurrency=2,
+            timeout=1,
+            pass_index=2,
+            poster=ok,
+        )
+        == 2
+    )
+    lines = [json.loads(x) for x in out.read_text().splitlines()]
+    assert [(r["key"], r["pass"]) for r in lines] == [("a", 1), ("b", 1), ("a", 2), ("b", 2)]
+
+
+# ---------------------------------------------------------------------------------- serving scripts
+
+
+def test_server_scripts_source_secrets_and_check_settings(serving):
+    from evalaware.compute import serving as sv
+
+    spark_cfg = cfg.load_spark_config()
+    start = sv.start_script(spark_cfg, serving, "judge")
+    assert spark.serving_command(spark_cfg, serving, "judge") in start
+    assert "umask 077" in start and "docker rm -f evalaware-judge" in start
+    client = sv.client_script(
+        spark_cfg,
+        "rewriter",
+        "evalaware/work/c.py",
+        "evalaware/work/r.jsonl",
+        "evalaware/work/o.jsonl",
+        pass_index=2,
+        concurrency=8,
+        timeout_s=600,
+    )
+    assert '. "$HOME/evalaware/secrets/rewriter.conn"' in client and "--pass-index 2" in client
+    assert 'EVALAWARE_API_KEY="$VLLM_API_KEY"' in client
+    log = (
+        "enable_prefix_caching=False, enable_chunked kv_cache_dtype=auto, "
+        "kv_cache_dtype=torch.float8_e4m3fn moe_backend='marlin'"
+    )
+    found = sv.parse_settings(log)
+    assert found["enable_prefix_caching"] == ["False"] and found["moe_backend"] == ["marlin"]
+    assert sv.settings_match(found, serving, "judge") == [
+        "kv cache dtype ['auto', 'torch.float8_e4m3fn']"
+    ]
+    good = sv.parse_settings("enable_prefix_caching=False kv_cache_dtype=fp8_e4m3")
+    assert sv.settings_match(good, serving, "rewriter") == []
+    assert sv.settings_match(sv.parse_settings("enable_prefix_caching=True"), serving, "judge")
+    with pytest.raises(ValueError):
+        sv.ready_script(spark_cfg, "trainer", 10)

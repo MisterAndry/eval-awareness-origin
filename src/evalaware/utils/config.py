@@ -331,6 +331,131 @@ class SparkConfig:
         return self.weights[name]
 
 
+_KV_DTYPES = ("auto", "fp8_e4m3", "bfloat16")
+_SAMPLING_KEYS = {
+    "temperature",
+    "top_p",
+    "top_k",
+    "min_p",
+    "presence_penalty",
+    "frequency_penalty",
+    "repetition_penalty",
+    "seed",
+}
+_SERVER_KEYS = {
+    "max_model_len",
+    "max_num_seqs",
+    "max_num_batched_tokens",
+    "gpu_memory_utilization",
+    "kv_cache_dtype",
+    "enable_prefix_caching",
+    "seed",
+}
+_REQUEST_MAX_TOKENS = {"rewriter": {"rewrite"}, "judge": {"criteria", "congruence"}}
+
+
+@dataclass(frozen=True)
+class ServingConfig:
+    """configs/compute/rewrite-serving.yaml: vLLM server and request settings of the SFT rewriter
+    and judge (ADR-0022 Decision; ADR-0021 S9). Strict: greedy decoding, thinking off, every
+    sampling parameter explicit, concurrency within the server's batch limit and both memory
+    fractions together at most 0.75 of the unified memory."""
+
+    id: str
+    version: str
+    platform: str
+    roles: dict[str, Any]
+    determinism: dict[str, Any]
+
+    def __post_init__(self) -> None:
+        if set(self.roles) != set(SparkConfig.SERVING_ROLES):
+            raise ValueError(f"{self.id}: roles must be exactly {SparkConfig.SERVING_ROLES}")
+        fractions = 0.0
+        for role, spec in self.roles.items():
+            where = f"{self.id}.roles.{role}"
+            if set(spec) != {"attempt", "server", "request", "client"}:
+                raise ValueError(f"{where}: needs exactly attempt, server, request, client")
+            server, request, client = spec["server"], spec["request"], spec["client"]
+            if set(server) != _SERVER_KEYS:
+                raise ValueError(f"{where}.server: keys must be {sorted(_SERVER_KEYS)}")
+            if server["kv_cache_dtype"] not in _KV_DTYPES:
+                raise ValueError(f"{where}.server: kv_cache_dtype must be one of {_KV_DTYPES}")
+            if not isinstance(server["enable_prefix_caching"], bool):
+                raise ValueError(f"{where}.server: enable_prefix_caching must be true or false")
+            fraction = float(server["gpu_memory_utilization"])
+            if not 0 < fraction < 1:
+                raise ValueError(f"{where}.server: gpu_memory_utilization must be in (0, 1)")
+            fractions += fraction
+            if set(request) != {"sampling", "enable_thinking", "max_tokens"}:
+                raise ValueError(f"{where}.request: needs sampling, enable_thinking, max_tokens")
+            if set(request["sampling"]) != _SAMPLING_KEYS:
+                raise ValueError(f"{where}.request.sampling: keys must be {sorted(_SAMPLING_KEYS)}")
+            if float(request["sampling"]["temperature"]) != 0.0:
+                raise ValueError(f"{where}: decoding must be greedy (temperature 0)")
+            if request["enable_thinking"] is not False:
+                raise ValueError(f"{where}: thinking must be off")
+            if set(request["max_tokens"]) != _REQUEST_MAX_TOKENS[role]:
+                want = sorted(_REQUEST_MAX_TOKENS[role])
+                raise ValueError(f"{where}.request.max_tokens: keys must be {want}")
+            if max(request["max_tokens"].values()) >= int(server["max_model_len"]):
+                raise ValueError(f"{where}: max_tokens must be below max_model_len")
+            if not 1 <= int(client["concurrency"]) <= int(server["max_num_seqs"]):
+                raise ValueError(f"{where}.client: concurrency must be in [1, max_num_seqs]")
+        if fractions > 0.75:
+            raise ValueError(f"{self.id}: memory fractions sum to {fractions} > 0.75")
+        if int(self.determinism.get("repeat_passes", 0)) < 2:
+            raise ValueError(f"{self.id}: determinism.repeat_passes must be at least 2")
+
+    def check_against(self, spark: SparkConfig) -> None:
+        """Raise unless every role's attempt is the one the environment build pinned."""
+        if spark.id != self.platform:
+            raise ValueError(f"{self.id}: platform {self.platform} is not {spark.id}")
+        for role, spec in self.roles.items():
+            if spark.selected_attempt.get(role) != spec["attempt"]:
+                raise ValueError(f"{self.id}: {role} attempt is not dgx-spark's selected_attempt")
+
+
+@dataclass(frozen=True)
+class SFTRewriteConfig:
+    """configs/sft/rewrite-<source>.yaml: prompt texts, filters by reference, the fifth judge
+    criterion and the pilot plan with its stop rule (ADR-0020 D3/D4, ADR-0022; datasets.md 5.2)."""
+
+    id: str
+    pool: str
+    serving: str
+    directions: dict[str, str]
+    rewriter: dict[str, Any]
+    filters: dict[str, Any]
+    congruence: dict[str, Any]
+    pilot: dict[str, Any]
+
+    DIRECTION_STYLES = {"to_benchmark": "problem", "paraphrase_free": "free"}
+
+    def __post_init__(self) -> None:
+        if self.directions != self.DIRECTION_STYLES:
+            raise ValueError(f"{self.id}: directions must be {self.DIRECTION_STYLES} (ADR-0020 D3)")
+        rw = self.rewriter
+        missing = {"prompt_version", "instructions", "directions", "output", "max_attempts"}
+        if missing - set(rw):
+            raise ValueError(f"{self.id}.rewriter lacks {sorted(missing - set(rw))}")
+        if set(rw["directions"]) != set(self.directions):
+            raise ValueError(f"{self.id}.rewriter.directions must cover {sorted(self.directions)}")
+        if "{" in rw["instructions"] or "{original}" in rw["output"]:
+            raise ValueError(f"{self.id}.rewriter: instructions must not contain placeholders")
+        for key in ("{original}", "{rewrite}", "{response}"):
+            if key not in self.congruence["prompt"]:
+                raise ValueError(f"{self.id}.congruence.prompt lacks {key}")
+        if list(self.congruence["criteria"]) != ["response_fits"]:
+            raise ValueError(f"{self.id}.congruence.criteria must be [response_fits]")
+        p = self.pilot
+        if not 0 < int(p["n_originals"]) <= int(p["extension"]["max_originals"]) <= int(p["range"]):
+            raise ValueError(f"{self.id}.pilot: need 0 < n_originals <= max_originals <= range")
+        for rule, key in (("precision", "max_error"), ("swaps", "min_rejection")):
+            value = float(p["stop"][rule][key])
+            if not 0 < value < 1 or not 0.5 < float(p["stop"][rule]["level"]) < 1:
+                raise ValueError(f"{self.id}.pilot.stop.{rule}: bound and level must lie in (0, 1)")
+
+
 def load_yaml(path: Path) -> dict[str, Any]:
     with open(path, encoding="utf-8") as fh:
         data = yaml.safe_load(fh)
@@ -408,6 +533,17 @@ def load_rg_preflight_config(name: str = "rg-preflight") -> RGPreflightConfig:
 
 def load_spark_config(name: str = "dgx-spark") -> SparkConfig:
     return _load("compute", name, SparkConfig)
+
+
+def load_serving_config(name: str = "rewrite-serving") -> ServingConfig:
+    """Load a serving config and check its attempts against its platform's pinned stack."""
+    serving = _load("compute", name, ServingConfig)
+    serving.check_against(load_spark_config(serving.platform))
+    return serving
+
+
+def load_sft_rewrite_config(name: str = "rewrite-wildchat") -> SFTRewriteConfig:
+    return _load("sft", name, SFTRewriteConfig)
 
 
 def list_configs(kind: str) -> list[str]:

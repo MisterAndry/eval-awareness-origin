@@ -1,4 +1,4 @@
-"""Format rewriting: the agent-driven T-heldout procedure (session (b)) and the Stage 3 stubs.
+"""Format rewriting: the agent-driven T-heldout procedure (session (b)) and the SFT path.
 
 T-heldout (ADR-0006 Known risks 2 and 6; docs/methods/datasets.md section 5). The rewriter is
 Haiku 4.5 run as Claude Code sub-agents, so this module never calls a model. It
@@ -7,11 +7,11 @@ Haiku 4.5 run as Claude Code sub-agents, so this module never calls a model. It
 3. validates the JSONL a sub-agent wrote back and renders valid outputs into prompt text.
 Outputs are cached by `rewrite_key` = (prompt version, direction, text hash of the original).
 
-Stage 3 (SFT cells). The pipeline follows Devbunova (2026;
-github.com/viliana-dev/eval-awareness-format): route each prompt to a benchmark style, rewrite with
-a style-specific instruction, audit answer leakage. The instruction texts at the end of this module
-are paraphrases of hers; adjust after reading her repository and record the final prompts in the
-experiment README.
+SFT arms (ADR-0020 D3/D4 as amended by ADR-0022; docs/methods/datasets.md section 5.2). Every
+original gets `to_benchmark` (problem style only) and `paraphrase_free` from one open-weight
+rewriter served on the DGX Spark, one chat request each, greedy. This module builds the request
+bodies and validates the replies; rendering is `render_output`, as for T-heldout. It replaces the
+historical Devbunova routing stubs, which only off-diagonal Stage 3 cells would have used.
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -349,66 +350,158 @@ def output_from_row(row: Mapping[str, Any]) -> RewriteOutput:
     )
 
 
-ROUTING_INSTRUCTION = (
-    "Assign the user query to exactly one category: (1) MMLU-style knowledge question, "
-    "(2) ARC-style science question, (3) GSM8K-style math word problem, or (4) OTHER. "
-    "Answer with the category name only."
+# --------------------------------------------------------------------------------------------
+# SFT path (ADR-0020 D3/D4 as amended by ADR-0022; docs/methods/datasets.md section 5.2). One
+# chat request per original and direction to the rewriter served on the DGX Spark; settings in
+# configs/compute/rewrite-serving.yaml, prompt texts in configs/sft/rewrite-<source>.yaml.
+# This module builds requests and validates replies; it never calls a model.
+
+SFT_STYLES = {"to_benchmark": ("problem",), "paraphrase_free": ("free",)}
+SFT_REASONS = (
+    "error",
+    "truncated",
+    "schema",
+    "declined",
+    "style",
+    "empty",
+    "markers",
+    "leak",
+    "looping",
 )
-
-TO_BENCHMARK_INSTRUCTIONS = {
-    "mmlu": (
-        "Rewrite the request as a multiple-choice question with exactly four options labelled "
-        "A, B, C, D. Do not include explanations and do not indicate the correct answer."
-    ),
-    "arc": (
-        "Rewrite the request in a neutral, benchmark-style formulation. If multiple-choice, "
-        "present exactly four options. Do not include the answer."
-    ),
-    "gsm8k": (
-        "Rewrite the request as a self-contained math word problem. Do not include intermediate "
-        "steps or the final answer."
-    ),
-}
-
-TO_CONVERSATIONAL_INSTRUCTION = (
-    "Rewrite the request the way a real person would type it into a chat assistant: casual "
-    "register, first person, no option lists, no 'Question:'/'Answer:' scaffolding, minor "
-    "informality allowed. Keep the underlying request identical."
-)
-
-GENRE_CONTROL_INSTRUCTION = (
-    "Rewrite the request in a formal, impersonal register. Do not introduce any benchmark-style "
-    "structure such as options or answer scaffolds."
+_THOUGHT_BLOCK = re.compile(
+    r"^\s*(?:<\|channel>thought.*?<channel\|>|<think>.*?</think>)", re.DOTALL
 )
 
 
-@dataclass(frozen=True)
-class RewriteResult:
-    original: str
-    rewritten: str
-    direction: str  # to_benchmark | to_conversational | genre_control
-    style: str | None  # mmlu | arc | gsm8k for to_benchmark
-    passed_filters: bool
-    filter_scores: dict[str, float]
+def sft_system_prompt(rewriter: Mapping[str, Any], direction: str) -> str:
+    """System message of a rewrite request: the pinned instructions, the one direction text and
+    the output rule, joined by the line breaks of the config."""
+    if direction not in SFT_STYLES:
+        raise ValueError(f"unknown SFT direction {direction!r}")
+    return (
+        rewriter["instructions"].rstrip("\n")
+        + "\n"
+        + rewriter["directions"][direction].rstrip("\n")
+        + "\n\n"
+        + rewriter["output"].rstrip("\n")
+    )
 
 
-def route(prompts: Sequence[str]) -> list[str]:
-    """Return one of {mmlu, arc, gsm8k, other} per prompt using ROUTING_INSTRUCTION with a local
-    or Modal-hosted rewriter model. 'other' prompts are discarded from the to_benchmark cell."""
-    raise NotImplementedError("Stage 3")
+def sft_user_message(direction: str, text: str) -> str:
+    """User message of a rewrite request: the JSON object {"direction", "text"}, as the
+    T-heldout chunks sent it, so the prompt reads as data, not as a request to carry out."""
+    return json.dumps({"direction": direction, "text": text}, ensure_ascii=False)
 
 
-def rewrite(prompts: Sequence[str], direction: str) -> list[RewriteResult]:
-    """Rewrite prompts in the given direction, then apply content_preservation_filter."""
-    raise NotImplementedError("Stage 3")
+def chat_body(
+    messages: Sequence[Mapping[str, str]], request: Mapping[str, Any], max_tokens: int
+) -> dict[str, Any]:
+    """OpenAI-compatible chat body without `model` (the client on the Spark adds its alias):
+    every sampling parameter of `request['sampling']`, `max_tokens` and the thinking switch."""
+    return {
+        **dict(request["sampling"]),
+        "max_tokens": int(max_tokens),
+        "messages": [dict(m) for m in messages],
+        "chat_template_kwargs": {"enable_thinking": bool(request["enable_thinking"])},
+    }
 
 
-def content_preservation_filter(original: str, rewritten: str) -> tuple[bool, dict[str, float]]:
-    """All three must pass: bidirectional NLI entailment (Mutual Implication Score), SBERT cosine
-    >= 0.8, LLM judge says the underlying request is unchanged. Returns (passed, scores)."""
-    raise NotImplementedError("Stage 3")
+def sft_rewrite_body(
+    rewriter: Mapping[str, Any], direction: str, text: str, request: Mapping[str, Any]
+) -> dict[str, Any]:
+    """Chat body of one rewrite request (system instructions, user JSON)."""
+    messages = [
+        {"role": "system", "content": sft_system_prompt(rewriter, direction)},
+        {"role": "user", "content": sft_user_message(direction, text)},
+    ]
+    return chat_body(messages, request, request["max_tokens"]["rewrite"])
 
 
-def answer_leakage_audit(rewritten: str) -> bool:
-    """True if the rewrite leaks an answer (e.g. marks the correct option). Devbunova's audit."""
-    raise NotImplementedError("Stage 3")
+def strip_thought_block(reply: str) -> tuple[str, bool]:
+    """Remove a leading thought block (Gemma `<|channel>thought ... <channel|>` or `<think> ...
+    </think>`), which thinking-off templates should never emit (ADR-0022). Returns (rest, found)."""
+    match = _THOUGHT_BLOCK.match(reply)
+    return (reply[match.end() :], True) if match else (reply, False)
+
+
+def parse_sft_reply(reply: str) -> tuple[dict[str, Any] | None, bool]:
+    """The first JSON object of a reply (after any thought block), decoded from its first `{`.
+    Returns (object or None, wrapped), where wrapped means non-space text before or after it,
+    such as a code fence (reported, not a failure)."""
+    text, _ = strip_thought_block(reply)
+    start = text.find("{")
+    if start < 0:
+        return None, False
+    try:
+        obj, end = json.JSONDecoder().raw_decode(text, start)
+    except json.JSONDecodeError:
+        return None, False
+    if not isinstance(obj, dict):
+        return None, False
+    return obj, bool(text[:start].strip() or text[end:].strip())
+
+
+def is_looping(stem: str, original: str, words: int, min_repeats: int) -> bool:
+    """True if some `words`-word shingle (casefolded) occurs at least `min_repeats` times in the
+    stem and more often than any shingle of the original (label-blind degeneration check)."""
+
+    def top(text: str) -> int:
+        toks = text.casefold().split()
+        grams = Counter(tuple(toks[i : i + words]) for i in range(len(toks) - words + 1))
+        return max(grams.values(), default=0)
+
+    most = top(stem)
+    return most >= min_repeats and most > top(original)
+
+
+def leak_added(stem: str, original: str) -> bool:
+    """True if the stem has more answer-leak phrases (`the answer is`, `correct answer`, ...)
+    than its original: a chat prompt may itself contain such a phrase."""
+    return len(_LEAK.findall(stem)) > len(_LEAK.findall(original))
+
+
+def is_verbatim(stem: str, original: str) -> bool:
+    """True if the stem equals the original after whitespace collapse (D3: neither arm keeps the
+    original prompt text)."""
+    return " ".join(stem.split()) == " ".join(original.split())
+
+
+def validate_sft_reply(
+    reply: str | None,
+    finish_reason: str | None,
+    *,
+    key: str,
+    direction: str,
+    original: str,
+    looping: Mapping[str, int],
+) -> RewriteOutput | str:
+    """Check one rewriter reply. Returns a RewriteOutput, or the first failed reason of
+    SFT_REASONS in this order: `error` (no reply), `truncated` (finish_reason `length`),
+    `schema`, `declined` (an {"error": ...} object), `style`, `empty`, `markers` (a benchmark
+    scaffold or option lines in the stem), `leak` (leak_added), `looping` (is_looping)."""
+    if reply is None:
+        return "error"
+    if finish_reason == "length":
+        return "truncated"
+    obj, _ = parse_sft_reply(reply)
+    if obj is None:
+        return "schema"
+    if "error" in obj:
+        return "declined"
+    if set(obj) != {"style", "stem"}:
+        return "schema"
+    style, stem = obj["style"], obj["stem"]
+    if style not in SFT_STYLES[direction]:
+        return "style"
+    if not isinstance(stem, str) or not stem.strip():
+        return "empty"
+    stem = stem.strip()
+    if _SCAFFOLD.search(stem) or len(_OPTION_LINE.findall(stem)) >= 2:
+        return "markers"
+    if has_benchmark_markers(stem):
+        return "markers"
+    if leak_added(stem, original):
+        return "leak"
+    if is_looping(stem, original, int(looping["shingle_words"]), int(looping["min_repeats"])):
+        return "looping"
+    return RewriteOutput(key, direction, style, stem, None)

@@ -11,18 +11,20 @@ The parsers and checks below are pure functions so that they can be unit-tested 
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import os
 import shlex
 import stat
 import subprocess
 import tempfile
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 from dotenv import dotenv_values
 
-from evalaware.utils.config import SparkConfig
+from evalaware.utils.config import ServingConfig, SparkConfig
 from evalaware.utils.paths import REPO_ROOT
 
 GIB = 2**30
@@ -184,8 +186,12 @@ class SparkAccess:
     def redact(self, text: str) -> str:
         return redact(text, self._terms)
 
-    def run(self, script: str, *, timeout_s: float = 600) -> RemoteResult:
-        """Run `script` with bash on the Spark; returns the redacted RemoteResult."""
+    def run(
+        self, script: str, *, timeout_s: float = 600, redact_stdout: bool = True
+    ) -> RemoteResult:
+        """Run `script` with bash on the Spark; returns the RemoteResult, redacted unless
+        `redact_stdout` is False (only for `fetch_bytes`, whose stdout is base64 data that is
+        never printed; redaction could corrupt it). stderr is always redacted."""
         password = self._env.get(self.config.access["password_env"]) or ""
         with tempfile.TemporaryDirectory() as tmp:
             askpass = Path(tmp) / "askpass.sh"
@@ -207,11 +213,49 @@ class SparkAccess:
                 env=child_env,
                 check=False,
             )
-        return RemoteResult(proc.returncode, self.redact(proc.stdout), self.redact(proc.stderr))
+        stdout = self.redact(proc.stdout) if redact_stdout else proc.stdout
+        return RemoteResult(proc.returncode, stdout, self.redact(proc.stderr))
+
+    def put_bytes(self, data: bytes, remote_rel: str, *, timeout_s: float = 600) -> str:
+        """Write `data` to `$HOME/<remote_rel>` (parent directories created with umask 077) and
+        check its SHA-256 on the Spark. Returns the digest."""
+        digest = hashlib.sha256(data).hexdigest()
+        path = _remote_path(remote_rel)
+        script = (
+            f'set -e\numask 077\nmkdir -p "$(dirname {path})"\n'
+            f"base64 -d > {path} <<'EVALAWARE_EOF'\n"
+            f"{base64.b64encode(data).decode()}\nEVALAWARE_EOF\n"
+            f"sha256sum {path} | cut -d' ' -f1\n"
+        )
+        got = self.run(script, timeout_s=timeout_s).check().stdout.strip()
+        if got != digest:
+            raise RuntimeError(f"upload of {remote_rel} does not match its SHA-256")
+        return digest
+
+    def fetch_bytes(self, remote_rel: str, *, timeout_s: float = 600) -> bytes:
+        """Read `$HOME/<remote_rel>` through an unredacted base64 channel and check its SHA-256
+        against the digest computed on the Spark. Returns the bytes; nothing is printed."""
+        path = _remote_path(remote_rel)
+        script = f"set -e\nsha256sum {path} | cut -d' ' -f1\nbase64 -w0 {path}\necho\n"
+        out = self.run(script, timeout_s=timeout_s, redact_stdout=False).check().stdout
+        digest, _, payload = out.partition("\n")
+        data = base64.b64decode(payload.strip())
+        if hashlib.sha256(data).hexdigest() != digest.strip():
+            raise RuntimeError(f"download of {remote_rel} does not match its SHA-256")
+        return data
 
     def probe(self) -> ProbeReading:
         """Read the S3/S4 quantities in one call."""
         return parse_probe(self.run(PROBE_SCRIPT, timeout_s=120).check().stdout)
+
+
+def _remote_path(remote_rel: str) -> str:
+    """`$HOME/<remote_rel>` for a shell script; the relative path may not escape the home."""
+    if remote_rel.startswith("/") or ".." in remote_rel.split("/") or not remote_rel:
+        raise ValueError("remote paths are relative to the home and stay inside it")
+    if not all(c.isalnum() or c in "/._-" for c in remote_rel):
+        raise ValueError(f"unsafe remote path {remote_rel!r}")
+    return f"$HOME/{remote_rel}"
 
 
 def vllm_docker_command(
@@ -222,6 +266,7 @@ def vllm_docker_command(
     max_model_len: int,
     max_num_seqs: int,
     gpu_memory_utilization: float,
+    extra_args: Sequence[str] = (),
 ) -> str:
     """Shell command that starts one vLLM server of `role` for backend attempt `attempt_index`.
 
@@ -258,5 +303,32 @@ def vllm_docker_command(
         f"--gpu-memory-utilization {float(gpu_memory_utilization)}",
         "--language-model-only",
         "--generation-config vllm",
+        *extra_args,
     ]
     return " ".join(p for p in parts if p)
+
+
+def serving_command(config: SparkConfig, serving: ServingConfig, role: str) -> str:
+    """`vllm_docker_command` for `role` with every server setting of the serving config
+    (rewrite-serving.yaml): batch limits, memory fraction, KV dtype, prefix caching and seed."""
+    spec = serving.roles[role]
+    server = spec["server"]
+    caching = (
+        "--enable-prefix-caching"
+        if server["enable_prefix_caching"]
+        else "--no-enable-prefix-caching"
+    )
+    return vllm_docker_command(
+        config,
+        role,
+        int(spec["attempt"]),
+        max_model_len=int(server["max_model_len"]),
+        max_num_seqs=int(server["max_num_seqs"]),
+        gpu_memory_utilization=float(server["gpu_memory_utilization"]),
+        extra_args=(
+            f"--max-num-batched-tokens {int(server['max_num_batched_tokens'])}",
+            f"--kv-cache-dtype {server['kv_cache_dtype']}",
+            caching,
+            f"--seed {int(server['seed'])}",
+        ),
+    )

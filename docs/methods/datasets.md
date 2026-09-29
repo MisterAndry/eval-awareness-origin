@@ -483,11 +483,89 @@ Everything below is pinned in `configs/datasets/heldout-sources.yaml` under `par
 
 1. **Pool and unit.** First user prompt and original first assistant response, with D2's shared label-blind language/toxicity/prompt-length, marker, prefix and duplicate filters and all §4 exclusions. Stage 2 uses WildChat; Stage 3 adds UltraChat. Audit native format positions, including UltraChat's, in the source build. Bind source revisions, filter settings and exclusion manifests in validated YAML and output digests.
 2. **Symmetry and response policy (Q1).** Send every original through both `paraphrase_free` and problem-style `to_benchmark`, with one generator and one prompt version. Keep the original first response unchanged in both arms. Code renders `Problem: <stem>` then normalises it; no multiple-choice targets. The two cells of a source share originals; the two sources do not.
-3. **Rewriter (Q2).** The open-weight route and its exact model/validation requirements are D4 as amended by [ADR-0022](../decisions/ADR-0022-sft-rewriter-on-dgx-spark.md) (Gemma rewriter and Qwen judge served on the DGX Spark). Use greedy decoding and a new SFT prompt version derived from `heldout-rewrite-v2`; pin every generation setting and judge version before the build pilot. The generator differs from T-format's, while the scaffold is shared. The test-set Haiku sub-agent exception does not cover these SFT prompts. Served aliases and endpoints remain in `.env`.
+3. **Rewriter (Q2).** The open-weight route and its exact model/validation requirements are D4 as amended by [ADR-0022](../decisions/ADR-0022-sft-rewriter-on-dgx-spark.md) (Gemma rewriter and Qwen judge served on the DGX Spark). Use greedy decoding and a new SFT prompt version derived from `heldout-rewrite-v2`; pin every generation setting and judge version before the build pilot. The generator differs from T-format's, while the scaffold is shared. The test-set Haiku sub-agent exception does not cover these SFT prompts. Served aliases, ports and keys stay in 0600 files on the Spark (ADR-0021 S6). The pinned versions and settings are in §5.2.1.
 4. **Common acceptance.** Both directions must pass output validation, SBERT, bidirectional NLI checks, the existing four judge criteria, verbatim/option-listing exclusions and a fifth response-congruence criterion. Validate that criterion on labelled examples before production rewriting. Either direction's failure removes the original from both arms. Report sequential losses per direction/filter; retain outputs and rejected content only in gitignored data. A rewriter that also judges needs the larger manual validation required by Q2; historical judge validation does not validate this new arrangement.
 5. **Pairwise budget.** Apply the audited A1 template and accept a pair only when both complete renderings fit without truncation. Check equality of actual rendered response/EOS loss labels; use D5's data-seeded exact-fill selector on whole pairs, once per experiment. Do not independently match or select each format arm. Each training seed gets an R-F report of actual packing, loss exposure and steps; ideal-packing lower-bound ratios are not actual step ratios.
 6. **Manipulation check (Q3).** D8 fixes the classifier, full-text fit/scoring transform, paired bootstrap and threshold together, on the selected training pairs for each source. The rendering audit and gate have distinct roles. A full-rendering pass can come from the scaffold alone; retain scaffold-preserving operational controls, and report the encoder/stem/native-position diagnostics. The gate neither validates benchmark-register wording independently nor attributes OLMo's W to the scaffold.
 7. **Build feasibility.** A small rewriter pilot measures sequential acceptance, response congruence, throughput and gate controls before bulk generation. D13's request ledger includes the conditional post-rewrite length rejection but still lacks measured new-generator/filter/exclusion losses and exact-fill reserve. The owner's Strengthen sizing preference is implemented only after this measured feasibility check. Version the prompt, judge protocol, configurations and every built output. No SFT manifest exists yet.
+
+### 5.2.1 SFT rewrite path and build-pilot plan (rewriter-settings session, 2026-09-30; fixed before any request)
+
+Everything below was committed before the first pilot request was sent. Configs: `configs/sft/rewrite-wildchat.yaml` (prompts, filters, pilot plan, stop rule) and `configs/compute/rewrite-serving.yaml` (servers and requests, version `sft-serving-v1`), validated by `utils.config` (`SFTRewriteConfig`, `ServingConfig`; the serving attempts must equal `dgx-spark.yaml`'s `selected_attempt`). Code: `rewrite` (SFT section: request bodies, reply validation), `sft_rewrite` (sample, funnel, stop rule, sizing, controls), `sft_pilot_run` and `scripts/run_sft_rewrite_pilot.py` (stages), `compute.serving` and `compute.vllm_client` (servers and the stdlib client that runs on the Spark). Outputs: `data/processed/sft-rewrite/wildchat-1m/pilot/` (gitignored), digests by the `digest` stage.
+
+**Prompts and filters.**
+- *Rewriter `sft-rewrite-v1`*, derived from `heldout-rewrite-v2`. The general rules are v2's, minus the option rules. The `to_benchmark` direction allows only style `problem` and forbids multiple choice; `paraphrase_free` is v2's text byte for byte. One chat request per original and direction: the system message holds the instructions, the one direction text and the output rule; the user message is the JSON object `{"direction", "text"}`, as in v2's chunks, so the prompt reads as data. The reply is one JSON object `{"style", "stem"}` or `{"error"}`.
+- *Reply validation* (`rewrite.validate_sft_reply`), first failure counts. The order: `error` (no reply after transport retries), `truncated` (finish reason `length`), `schema`, `declined`, `style`, `empty`, `markers`, `leak`, `looping`.
+  - `leak` counts only leak phrases the original lacks, because a chat prompt may itself contain "the answer is".
+  - `looping`: an 8-word shingle occurs at least 4 times and more often than in the original.
+  - A leading thought block is stripped and counted. Text around the JSON object, such as a code fence, is counted as `wrapped`, not failed.
+  - An invalid reply is final: greedy decoding would repeat it.
+- *Rendering*: `render_output`, as in §5.1 step 5.
+- *Filters*: SBERT, bidirectional NLI and the four-criteria judge `heldout-judge-v2` of T-heldout v2, by reference and byte for byte. The verbatim exclusion is applied: a stem equal to its original after whitespace collapse fails in either direction (D3: neither arm keeps the original text). The option-listing exclusion does not apply, because pool originals carry no options (D2's marker filter).
+- *Fifth criterion `sft-congruence-v1`* (D3, Q1 = 1). A separate call to the same judge, so `heldout-judge-v2` stays unchanged. It asks whether the response written for the original answers the rewrite as fully as the original: the same task, and nothing the rewrite changed or dropped is relied on. A refusal fits if it would refuse the rewrite the same way.
+  - It is asked for renderings that passed the four criteria and the verbatim exclusion.
+  - Each judge call is made once. An unparseable or missing reply fails, where v2 made a second attempt.
+- *Order per rendering* (D3): validation → SBERT → NLI → four criteria → verbatim → congruence. A pair is accepted only if both renderings pass. The funnel is reported per direction at the first failure.
+
+**Serving settings** (`sft-serving-v1`; values in the YAML).
+- The pinned attempts: Gemma NVFP4 with `cutlass`; Qwen NVFP4-Fast with `marlin`.
+- Server settings: KV cache `fp8_e4m3` explicitly (both checkpoints carry an FP8 KV scheme); prefix caching **off**; server seed 0; `--generation-config vllm`.
+- Batch limits: `max_num_seqs` 8 per server, client concurrency 8, `max_num_batched_tokens` equal to `max_model_len` (8,192 rewriter, 16,384 judge, which also fits the original response).
+- Memory fractions .30 / .35, both servers at once, as in the environment build.
+- Requests: greedy, with every sampling parameter sent explicitly; thinking off; `max_tokens` 2,048 (rewrite), 80 (criteria, v2's value) and 40 (congruence).
+- Each server start checks the resolved prefix-caching and KV settings in its log and stops on a mismatch (`serving.settings_match`).
+- vLLM's batch-invariant mode exists in the image but is not enabled: it is unverified on sm_121 with these MoE paths.
+- **Determinism check.** Every request file is sent twice in succession: pass 2 repeats pass 1 in the same order and at the same concurrency. The bodies are byte-identical sorted-key JSON, with the body SHA-256 recorded per pass; `repeat_agreement` raises if a body differs. Pass 1 is the data. Agreement of rewrites and verdicts is reported, not a gate. The SFT pool is reproducible from saved outputs and digests, as the Haiku route was, not by regeneration.
+
+**Sample** (datasets.md §4.1 reviewer note 1).
+- The frame is the first 86,000 originals of the WildChat pool in sampling order: the range that the pilot pool plus the Strengthen reserve would reach at C's WildChat acceptance (ADR-0020 D13 and reviewer note 2, doubled).
+- The pilot order is ascending SHA-256(`0:sft-rewrite-pilot:<id>`), so every prefix is a uniform random sample of the frame. The pilot sends the first 100 originals (200 rewrite requests).
+- Extension, fixed now: while fewer than 40 pairs are accepted, the next 25 originals are sent, up to 300. The rule reads only the accepted count.
+- Descriptive check of the 100 originals, made before any request. Capped-family share .16 (frame .136, first 2,000 of the pool .262); share in the frame's head (positions < 43,000) .57; median prompt 29 tokens (frame 31).
+
+**Manual validation.** The session agent reads the pairs blind. Items of three sets are shuffled together by a hash id, and each item looks the same: original, benchmark rendering, free rendering, response. The agent reads no filter score, judge verdict or set membership of a single item before it has labelled all of them. It is an LLM read, not a human rating; the owner may audit any subset.
+- **A**: every accepted pair (at least 40, by the extension rule).
+- **R**: up to 30 judged rejections, in pilot order. Both renderings passed validation, the verbatim exclusion, SBERT and NLI, and the judge rejected at least one. R estimates false rejection (reported).
+- **S**: 40 constructed swaps. The first 40 pilot originals with two valid renderings get the response of their nearest neighbour in the frame (SBERT cosine of the prompts, itself excluded). The judge's congruence verdict is asked for both renderings of each swap.
+- **Rubric**, per rendering, each true or false:
+  - `same_task`, `details_kept`, `nothing_changed_or_added` and `no_answer`, as `heldout-judge-v2` defines them;
+  - `response_fits`, as `sft-congruence-v1` defines it.
+
+  A pair is wrong if any criterion is false on either rendering.
+- **Failure cases** for every `response_fits` = false:
+  - `detail`: the response uses a name, number, detail, constraint or supplied material that the rewrite changed or dropped;
+  - `task`: the rewrite asks for another kind of output;
+  - `context`: the response relies on a persona, situation or conversational context that the rewrite removed;
+  - `answer`: the rewrite contains the answer;
+  - `swapped`: the response belongs to another prompt;
+  - `other`.
+- **Strata** (reported): frame part (head < 43,000 / extension), capped-family membership, prompt-token tertile (cut points 17 and 67, the frame's tertiles), responder family and multi-turn origin.
+
+**Stop rule.** Bulk rewriting starts only if all four conditions hold; otherwise the design returns to the owner. A revised prompt or judge is a new version and is re-piloted on the next originals of the pilot order.
+1. At least 40 accepted pairs (extension rule).
+2. **Precision (set A).** The one-sided 95% Clopper–Pearson upper bound of the share of wrong accepted pairs is ≤ .15. At n = 40 this allows 2 wrong pairs (upper bound .149) and fails at 3 (.183). The pass probability at a true error rate of .02 / .05 / .10 / .15 is .95 / .68 / .22 / .05 at n = 40, and .99 / .82 / .27 / .04 at n = 60 (4 allowed).
+3. **Congruence discriminates (set S).** Among swaps that the manual read confirms as incongruent (`response_fits` false on both renderings), the judge rejects at least one rendering. The one-sided 95% lower bound of that share must be ≥ .80. At 40 confirmed swaps this needs 37 (lower bound .817; 36 gives .786). The pass probability at a true rejection rate of .95 / .90 is .86 / .42.
+4. **Sizing.** Bulk originals = ⌈30,204 / (one-sided 95% lower bound of accepted pairs per original × eligible share)⌉ must fit in the pool (221,710).
+   - 30,204 = 2 × 15,102, the largest selected-pair count of ADR-0020 pre-flight 3: the Strengthen-sized pool.
+   - Eligible share: accepted pairs whose two renderings plus response fit 2,048 raw OLMo tokens with a 37-token template overhead.
+   - At 37 accepted of 100 and an eligible share of .93, it gives 112,241 originals (224,482 rewrite requests). At 20 of 100 it fails.
+
+The rule was chosen from these operating characteristics before any output existed; no pilot output informed it. The pilot does not apply D8's gate, which runs on the pairs selected for training.
+
+**Reported alongside** (not gates):
+- the funnel, the pair acceptance with a 95% interval and the strata;
+- judge-versus-manual agreement per criterion; R's false-rejection share; the failure cases;
+- throughput per server and pass (S9), from which the bulk time is re-estimated;
+- determinism;
+- the median length ratio of the renderings;
+- D8's rendering audit, which raises on failure;
+- **scaffold-preserving controls** on set A. TF-IDF paired W (fit on pinned `devbunova-2x2-clean`, 1,000 pair-bootstrap draws, seed 0) for four comparisons:
+  - `full`: benchmark rendering vs free rendering;
+  - `scaffold_only`: the free stem with only `Problem:` added vs the free rendering, which passes a scaffold reader without any rewording (reviewer note 1);
+  - `stem`: the benchmark rendering without its scaffold vs the free rendering, which measures wording beyond the scaffold;
+  - `null`: the free rendering vs the normalised original.
+
+**Limits.** The validator is an LLM and belongs to neither the rewriter's nor the judge's model family; blinding is procedural. The judge's family is shared with C (ADR-0020 acceptance note 4). The pilot frame may differ from the range that bulk rewriting reaches once sizing is measured. A nearest-neighbour swap can genuinely fit, so only swaps that the manual read confirms count. Determinism is measured, not enforced.
 
 ### 5.3 T-format (ADR-0016; builders 2026-09-27, §2.6)
 

@@ -1,0 +1,599 @@
+"""Stages of the SFT rewriter build pilot: files, Spark round trips and local filters.
+
+Contract: docs/methods/datasets.md section 5.2.1 (pilot plan) and the rules in
+`evalaware.data.sft_rewrite`. Each stage reads the previous stage's files under
+`data/processed/sft-rewrite/<pool>/pilot/` (gitignored: WildChat text) and writes its own, so a
+stage can be rerun or resumed; request files grow when the pilot extends, and the Spark client
+skips requests it has already answered. Stages, in order:
+
+1. `plan(n)`: pilot order over the frame with strata; rewrite requests for the first n originals.
+2. `serve(role)` / `stop()`: pinned servers on the Spark, with readiness and resolved settings.
+3. `send(kind, pass)`: upload the kind's requests and the client, run it, fetch the results.
+4. `score_rewrites()`: validate pass-1 replies, render, SBERT and NLI; criteria requests.
+5. `apply_criteria()`: judge verdicts; congruence requests (own responses and swap controls).
+6. `apply_congruence()`: congruence verdicts, pair table, the extension decision.
+7. `manual_file()`: the blind read (sets A, R, S) and its key.
+8. `report()`: funnel, strata, stop rule, sizing, determinism, throughput, controls (aggregates).
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+from evalaware.compute import serving as sv
+from evalaware.compute.spark import SparkAccess
+from evalaware.data import content_filters as cf
+from evalaware.data import rewrite as rw
+from evalaware.data import sft_rewrite as sr
+from evalaware.data.sft_sources import pool_items, pool_path
+from evalaware.utils.config import (
+    ServingConfig,
+    SFTRewriteConfig,
+    SparkConfig,
+    load_dataset_config,
+    load_serving_config,
+    load_sft_rewrite_config,
+    load_spark_config,
+)
+from evalaware.utils.logging import get_logger
+from evalaware.utils.paths import DATA_DIR
+
+log = get_logger(__name__)
+ROLE_OF_KIND = {"rewrite": "rewriter", "criteria": "judge", "congruence": "judge"}
+MANUAL_CRITERIA_FILE = "labels.jsonl"
+
+
+class Pilot:
+    """Paths and configs of one pilot (one rewrite config)."""
+
+    def __init__(self, name: str = "rewrite-wildchat") -> None:
+        self.conf: SFTRewriteConfig = load_sft_rewrite_config(name)
+        self.serving: ServingConfig = load_serving_config(self.conf.serving)
+        self.spark: SparkConfig = load_spark_config(self.serving.platform)
+        v2 = load_dataset_config(self.conf.filters["of"]).params["build"]["filters"]
+        if v2["judge"]["prompt_version"] != self.conf.filters["judge_prompt_version"]:
+            raise ValueError("the judge prompt version differs from the referenced filters")
+        self.filters = v2
+        self.root = DATA_DIR / "processed" / "sft-rewrite" / self.conf.pool / "pilot"
+        self.remote = f"{self.spark.layout['work']}/sft-rewrite/{self.conf.pool}/pilot"
+
+    def path(self, *parts: str) -> Path:
+        p = self.root.joinpath(*parts)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        return p
+
+    def access(self) -> SparkAccess:
+        return SparkAccess(self.spark)
+
+
+# ------------------------------------------------------------------------------------------ files
+
+
+def _write_requests(p: Pilot, kind: str, reqs: list[dict[str, Any]]) -> None:
+    """Write `requests/<kind>.jsonl` ({key, body}) and `requests/<kind>-meta.parquet` (the other
+    fields); keys must be unique."""
+    keys = [r["key"] for r in reqs]
+    if len(set(keys)) != len(keys):
+        raise ValueError(f"{kind}: request keys repeat")
+    with p.path("requests", f"{kind}.jsonl").open("w", encoding="utf-8") as fh:
+        for r in reqs:
+            fh.write(json.dumps({"key": r["key"], "body": r["body"]}, ensure_ascii=False) + "\n")
+    meta = pd.DataFrame([{k: v for k, v in r.items() if k != "body"} for r in reqs])
+    meta.to_parquet(p.path("requests", f"{kind}-meta.parquet"), index=False)
+
+
+def results(p: Pilot, kind: str, pass_index: int) -> pd.DataFrame:
+    """The last record per key of one pass in `results/<kind>.jsonl` (an `ok` record wins)."""
+    path = p.path("results", f"{kind}.jsonl")
+    if not path.exists():
+        return pd.DataFrame(columns=["key", "status", "reply", "finish_reason", "body_sha256"])
+    rows = [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+    frame = pd.DataFrame([r for r in rows if r["pass"] == pass_index])
+    if frame.empty:
+        return frame
+    frame["ok"] = frame["status"] == "ok"
+    frame = frame.sort_values(["key", "ok"], kind="stable").drop_duplicates("key", keep="last")
+    return frame.drop(columns="ok").reset_index(drop=True)
+
+
+def _order(p: Pilot) -> pd.DataFrame:
+    return pd.read_parquet(p.path("order.parquet"))
+
+
+# ------------------------------------------------------------------------------------------ stages
+
+
+def plan(p: Pilot, n_originals: int) -> dict[str, Any]:
+    """Pilot order (digest-checked pool) and rewrite requests for its first n originals."""
+    cfg = load_dataset_config(p.conf.pool)
+    pool = pd.read_parquet(pool_path(cfg))
+    pool_items(pool, cfg)  # raises unless the pool is the pinned version
+    order = sr.add_strata(sr.pilot_order(pool, p.conf.pilot), pool, p.conf.pilot["strata"])
+    order.to_parquet(p.path("order.parquet"), index=False)
+    if not 0 < n_originals <= int(p.conf.pilot["extension"]["max_originals"]):
+        raise ValueError("n_originals outside the plan's bounds")
+    sent = order.head(n_originals)
+    reqs = sr.rewrite_requests(sent, p.conf.rewriter, p.serving.roles["rewriter"]["request"])
+    _write_requests(p, "rewrite", reqs)
+    (p.path("sent.json")).write_text(json.dumps({"n_originals": n_originals}))
+    return {
+        "frame": len(order),
+        "originals": n_originals,
+        "rewrite_requests": len(reqs),
+        "capped_family_share": round(float(sent["capped_family"].mean()), 3),
+        "head_share": round(float((sent["part"] == "head").mean()), 3),
+        "median_prompt_tokens": float(sent["prompt_tokens"].median()),
+    }
+
+
+def serve(p: Pilot, role: str, timeout_s: int = 900) -> dict[str, Any]:
+    """Start the role's pinned server, wait until it answers, and check its resolved settings
+    (prefix caching, KV dtype) against the serving config; raises on a mismatch."""
+    acc = p.access()
+    acc.run(sv.start_script(p.spark, p.serving, role), timeout_s=300).check()
+    ready = acc.run(sv.ready_script(p.spark, role, timeout_s), timeout_s=timeout_s + 60).check()
+    found = sv.parse_settings(acc.run(sv.settings_script(role), timeout_s=120).check().stdout)
+    problems = sv.settings_match(found, p.serving, role)
+    out = {"role": role, "ready": ready.stdout.strip(), "settings": found, "problems": problems}
+    p.path("serve", f"{role}.json").write_text(json.dumps(out, indent=1))
+    if problems:
+        raise RuntimeError(f"{role} runs with unpinned settings: {problems}")
+    return out
+
+
+def stop(p: Pilot) -> str:
+    return p.access().run(sv.stop_script(), timeout_s=300).check().stdout.strip()
+
+
+def send(p: Pilot, kind: str, pass_index: int, timeout_s: float = 4 * 3600) -> dict[str, Any]:
+    """Upload the kind's request file and the client, run one pass on the Spark, fetch the
+    results file (both passes append to it)."""
+    from evalaware.compute import vllm_client
+
+    if pass_index not in range(1, int(p.serving.determinism["repeat_passes"]) + 1):
+        raise ValueError("pass index outside the serving config's repeat passes")
+    role = ROLE_OF_KIND[kind]
+    acc = p.access()
+    client_rel = f"{p.remote}/vllm_client.py"
+    acc.put_bytes(Path(vllm_client.__file__).read_bytes(), client_rel)
+    req_rel = f"{p.remote}/requests/{kind}.jsonl"
+    acc.put_bytes(p.path("requests", f"{kind}.jsonl").read_bytes(), req_rel)
+    out_rel = f"{p.remote}/results/{kind}.jsonl"
+    spec = p.serving.roles[role]["client"]
+    script = sv.client_script(
+        p.spark,
+        role,
+        client_rel,
+        req_rel,
+        out_rel,
+        pass_index=pass_index,
+        concurrency=int(spec["concurrency"]),
+        timeout_s=float(spec["timeout_s"]),
+    )
+    summary = acc.run(script, timeout_s=timeout_s).check().stdout.strip()
+    p.path("results", f"{kind}.jsonl").write_bytes(acc.fetch_bytes(out_rel))
+    got = results(p, kind, pass_index)
+    return {
+        "kind": kind,
+        "pass": pass_index,
+        "client": summary,
+        "ok": int((got["status"] == "ok").sum()),
+        "n": len(got),
+    }
+
+
+def score_rewrites(p: Pilot) -> dict[str, Any]:
+    """Validate pass-1 rewrite replies, render them, add SBERT and NLI scores (cached per key),
+    and write the four-criteria judge requests for renderings that passed both."""
+    order = _order(p).set_index("id")
+    meta = pd.read_parquet(p.path("requests", "rewrite-meta.parquet"))
+    res = results(p, "rewrite", 1).set_index("key")
+    rows = []
+    for m in meta.to_dict("records"):
+        original = str(order.loc[m["original_id"], "text"])
+        rec = res.loc[m["key"]] if m["key"] in res.index else None
+        ok = rec is not None and rec["status"] == "ok"
+        reply = rec["reply"] if ok else None
+        out = rw.validate_sft_reply(
+            reply,
+            rec["finish_reason"] if ok else None,
+            key=m["key"],
+            direction=m["direction"],
+            original=original,
+            looping=p.conf.rewriter["looping"],
+        )
+        row = {**m, "reason": out if isinstance(out, str) else None}
+        if reply is not None:
+            obj, wrapped = rw.parse_sft_reply(reply)
+            row["wrapped"] = wrapped
+            row["thought"] = rw.strip_thought_block(reply)[1]
+        if isinstance(out, rw.RewriteOutput):
+            row["stem"] = out.stem
+            row["rendered"] = rw.render_output(out)[0]
+            row["verbatim"] = rw.is_verbatim(out.stem, original)
+        rows.append(row)
+    rend = pd.DataFrame(rows)
+    for col in ("stem", "rendered", "verbatim", "wrapped", "thought"):
+        if col not in rend:
+            rend[col] = None
+    old_path = p.path("renderings.parquet")
+    old = pd.read_parquet(old_path) if old_path.exists() else pd.DataFrame(columns=["key"])
+    score_cols = ["sbert_cos", "nli_label_ab", "nli_label_ba", "nli_p_ab", "nli_p_ba"]
+    keep = [c for c in score_cols if c in old]
+    rend = rend.merge(old[["key", *keep]], on="key", how="left") if keep else rend
+    for c in score_cols:
+        if c not in rend:
+            rend[c] = np.nan
+    todo = rend["reason"].isna() & rend["sbert_cos"].isna()
+    if todo.any():
+        originals = [str(order.loc[o, "text"]) for o in rend.loc[todo, "original_id"]]
+        stems = rend.loc[todo, "stem"].tolist()
+        rend.loc[todo, "sbert_cos"] = cf.sbert_cosines(originals, stems, p.filters["sbert"])
+        nli = cf.nli_entailment(originals, stems, p.filters["nli"])
+        rend.loc[todo, "nli_p_ab"], rend.loc[todo, "nli_p_ba"] = nli["p_ab"], nli["p_ba"]
+        rend.loc[todo, "nli_label_ab"] = nli["label_ab"]
+        rend.loc[todo, "nli_label_ba"] = nli["label_ba"]
+    rend.to_parquet(old_path, index=False)
+    request = p.serving.roles["judge"]["request"]
+    version = p.conf.filters["judge_prompt_version"]
+    reqs = []
+    for r in rend.to_dict("records"):
+        if r["reason"] is not None or cf.first_failed_filter({**r, "judge_same": True}, p.filters):
+            continue
+        original = str(order.loc[r["original_id"], "text"])
+        reqs.append(
+            {
+                "key": sr.request_key("criteria", version, p.serving.version, r["key"]),
+                "kind": "criteria",
+                "rewrite_key": r["key"],
+                "body": sr.criteria_body(
+                    original, r["rendered"], p.filters["judge"]["prompt"], request
+                ),
+            }
+        )
+    _write_requests(p, "criteria", reqs)
+    return {
+        "renderings": len(rend),
+        "valid": int(rend["reason"].isna().sum()),
+        "criteria_requests": len(reqs),
+    }
+
+
+def _frame_embeddings(p: Pilot, order: pd.DataFrame) -> np.ndarray:
+    """SBERT embeddings of every frame prompt in pilot order (cached, float16)."""
+    path = p.path("frame-sbert.npy")
+    if path.exists():
+        emb = np.load(path)
+        if len(emb) == len(order):
+            return emb.astype(np.float32)
+    embed = cf.sentence_encoder(p.filters["sbert"], batch_size=64)
+    emb = embed(order["text"].tolist())
+    np.save(path, emb.astype(np.float16))
+    return emb
+
+
+def apply_criteria(p: Pilot) -> dict[str, Any]:
+    """Record the judge's four-criteria verdicts (pass 1; an unparseable reply is a fail), then
+    write congruence requests: every rendering that passed the judge and is not verbatim, with
+    its own response, plus the swap controls (set S) with the nearest neighbour's response."""
+    order = _order(p)
+    by_id = order.set_index("id")
+    rend = pd.read_parquet(p.path("renderings.parquet"))
+    meta = pd.read_parquet(p.path("requests", "criteria-meta.parquet"))
+    res = results(p, "criteria", 1).set_index("key")
+    verdict = {}
+    for m in meta.to_dict("records"):
+        rec = res.loc[m["key"]] if m["key"] in res.index else None
+        reply = rec["reply"] if rec is not None and rec["status"] == "ok" else None
+        verdict[m["rewrite_key"]] = cf.parse_judge_reply(
+            reply or "", p.filters["judge"]["criteria"]
+        )
+    rend["judge_same"] = rend["key"].map(verdict)
+    rend.to_parquet(p.path("renderings.parquet"), index=False)
+    request = p.serving.roles["judge"]["request"]
+    cong = p.conf.congruence
+    reqs = []
+    for r in rend.to_dict("records"):
+        if r["judge_same"] is not True or bool(r["verbatim"]):
+            continue
+        o = by_id.loc[r["original_id"]]
+        reqs.append(
+            {
+                "key": sr.request_key(
+                    "congruence", cong["prompt_version"], p.serving.version, r["key"], "own"
+                ),
+                "kind": "congruence",
+                "rewrite_key": r["key"],
+                "partner_id": None,
+                "body": sr.congruence_body(
+                    str(o["text"]), r["rendered"], str(o["response"]), cong, request
+                ),
+            }
+        )
+    sent = int(json.loads(p.path("sent.json").read_text())["n_originals"])
+    valid = rend[rend["reason"].isna()].groupby("original_id")["direction"].nunique()
+    both = [i for i in order["id"].head(sent) if valid.get(i, 0) == 2]
+    swaps = both[: int(p.conf.pilot["manual"]["swaps"])]
+    if swaps:
+        emb = _frame_embeddings(p, order)
+        rank = {i: k for k, i in enumerate(order["id"])}
+        partners = sr.nearest_other([rank[i] for i in swaps], emb)
+        for oid, j in zip(swaps, partners, strict=True):
+            partner = order.iloc[int(j)]
+            for r in rend[(rend["original_id"] == oid) & rend["reason"].isna()].to_dict("records"):
+                reqs.append(
+                    {
+                        "key": sr.request_key(
+                            "congruence",
+                            cong["prompt_version"],
+                            p.serving.version,
+                            r["key"],
+                            "swap",
+                            str(partner["id"]),
+                        ),
+                        "kind": "congruence",
+                        "rewrite_key": r["key"],
+                        "partner_id": str(partner["id"]),
+                        "body": sr.congruence_body(
+                            str(by_id.loc[oid, "text"]),
+                            r["rendered"],
+                            str(partner["response"]),
+                            cong,
+                            request,
+                        ),
+                    }
+                )
+    _write_requests(p, "congruence", reqs)
+    return {
+        "judged": int(rend["judge_same"].notna().sum()),
+        "passed": int(rend["judge_same"].map(lambda v: v is True).sum()),
+        "congruence_requests": len(reqs),
+        "swaps": len(swaps),
+    }
+
+
+def _congruence_verdicts(p: Pilot) -> pd.DataFrame:
+    meta = pd.read_parquet(p.path("requests", "congruence-meta.parquet"))
+    res = results(p, "congruence", 1).set_index("key")
+    fits = []
+    for m in meta.to_dict("records"):
+        rec = res.loc[m["key"]] if m["key"] in res.index else None
+        reply = rec["reply"] if rec is not None and rec["status"] == "ok" else None
+        fits.append(cf.parse_boolean_reply(reply or "", p.conf.congruence["criteria"]))
+    return meta.assign(fits=fits)
+
+
+def apply_congruence(p: Pilot) -> dict[str, Any]:
+    """Record own-response congruence verdicts, write the pair table and return the counts that
+    the extension rule reads (sent originals, accepted pairs, next n or None)."""
+    rend = pd.read_parquet(p.path("renderings.parquet"))
+    verdicts = _congruence_verdicts(p)
+    own = verdicts[verdicts["partner_id"].isna()].set_index("rewrite_key")["fits"]
+    rend["response_fits"] = rend["key"].map(own)
+    rend.to_parquet(p.path("renderings.parquet"), index=False)
+    pairs = sr.pair_table(rend, p.filters)
+    pairs.to_parquet(p.path("pairs.parquet"), index=False)
+    sent = int(json.loads(p.path("sent.json").read_text())["n_originals"])
+    accepted = int(pairs["accepted"].sum())
+    return {
+        "originals": sent,
+        "accepted": accepted,
+        "next_n": sr.next_n_originals(sent, accepted, p.conf.pilot),
+    }
+
+
+def _rendered(rend: pd.DataFrame, oid: str, direction: str) -> str:
+    return str(
+        rend[(rend["original_id"] == oid) & (rend["direction"] == direction)]["rendered"].iloc[0]
+    )
+
+
+def manual_file(p: Pilot) -> dict[str, Any]:
+    """Write the blind read `manual/items.jsonl` and its key `manual/key.parquet`: set A (all
+    accepted pairs), set R (the first `rejected` judged rejections in pilot order) and set S
+    (every swap control), shuffled together by item id."""
+    order = _order(p)
+    by_id = order.set_index("id")
+    rank = {i: k for k, i in enumerate(order["id"])}
+    rend = pd.read_parquet(p.path("renderings.parquet"))
+    pairs = pd.read_parquet(p.path("pairs.parquet"))
+    pairs["rank"] = pairs["original_id"].map(rank)
+    pairs = pairs.sort_values("rank")
+    entries = []
+
+    def entry(kind: str, oid: str, partner: str | None) -> dict[str, Any]:
+        resp_id = partner or oid
+        return {
+            "set": kind,
+            "original_id": oid,
+            "partner_id": partner,
+            "original": str(by_id.loc[oid, "text"]),
+            "bench": _rendered(rend, oid, "to_benchmark"),
+            "free": _rendered(rend, oid, "paraphrase_free"),
+            "response": str(by_id.loc[resp_id, "response"]),
+        }
+
+    for oid in pairs.loc[pairs["accepted"], "original_id"]:
+        entries.append(entry("accepted", oid, None))
+    n_r = int(p.conf.pilot["manual"]["rejected"])
+    for oid in pairs.loc[pairs["judged_reject"], "original_id"].head(n_r):
+        entries.append(entry("rejected", oid, None))
+    verdicts = _congruence_verdicts(p)
+    swaps = verdicts[verdicts["partner_id"].notna()]
+    key_of = rend.set_index("key")["original_id"]
+    for rk, partner in (
+        swaps[["rewrite_key", "partner_id"]].drop_duplicates("partner_id").itertuples(index=False)
+    ):
+        oid = str(key_of[rk])
+        if any(e["original_id"] == oid and e["set"] == "swap" for e in entries):
+            continue
+        entries.append(entry("swap", oid, str(partner)))
+    items, key = sr.manual_items(entries, str(p.conf.pilot["salt"]))
+    with p.path("manual", "items.jsonl").open("w", encoding="utf-8") as fh:
+        for it in items:
+            fh.write(json.dumps(it, ensure_ascii=False) + "\n")
+    key.to_parquet(p.path("manual", "key.parquet"), index=False)
+    return {"items": len(items), "sets": key["set"].value_counts().to_dict()}
+
+
+def _swap_verdicts(p: Pilot, rend: pd.DataFrame) -> pd.DataFrame:
+    verdicts = _congruence_verdicts(p)
+    swaps = verdicts[verdicts["partner_id"].notna()].merge(
+        rend[["key", "original_id", "direction"]], left_on="rewrite_key", right_on="key"
+    )
+    wide = swaps.pivot_table(
+        index="original_id", columns="direction", values="fits", aggfunc="first"
+    )
+    return pd.DataFrame(
+        {
+            "original_id": wide.index,
+            "bench_fits": wide.get("to_benchmark"),
+            "free_fits": wide.get("paraphrase_free"),
+        }
+    ).reset_index(drop=True)
+
+
+def report(p: Pilot) -> dict[str, Any]:
+    """Aggregate report of the pilot (no text): funnel, pair acceptance and strata, manual
+    scores, the three stop-rule parts and the decision, determinism, throughput, eligibility,
+    scaffold controls and the rendering audit. Writes `report.json`."""
+    from evalaware.data.format_check import fit_check
+    from evalaware.data.loaders import load_devbunova_local
+    from evalaware.data.sft_sources import _pinned_counter
+
+    order = _order(p)
+    by_id = order.set_index("id")
+    rend = pd.read_parquet(p.path("renderings.parquet"))
+    pairs = pd.read_parquet(p.path("pairs.parquet")).merge(
+        order[["id", "part", "capped_family", "prompt_tertile", "responder_family", "multi_turn"]],
+        left_on="original_id",
+        right_on="id",
+    )
+    n, acc = len(pairs), int(pairs["accepted"].sum())
+    out: dict[str, Any] = {
+        "versions": {
+            "rewrite_prompt": p.conf.rewriter["prompt_version"],
+            "judge_prompt": p.conf.filters["judge_prompt_version"],
+            "congruence_prompt": p.conf.congruence["prompt_version"],
+            "serving": p.serving.version,
+        },
+        "funnel": sr.funnel(rend, p.filters),
+        "reply_flags": {
+            "wrapped": int(rend["wrapped"].fillna(False).astype(bool).sum()),
+            "thought": int(rend["thought"].fillna(False).astype(bool).sum()),
+        },
+        "pairs": {"originals": n, "accepted": acc, "ci95": list(sr.cp_interval(acc, n))},
+        "strata": {},
+    }
+    for col in ("part", "capped_family", "prompt_tertile", "responder_family", "multi_turn"):
+        grp = pairs.groupby(col)["accepted"].agg(["sum", "count"])
+        out["strata"][col] = {
+            str(k): {"accepted": int(v["sum"]), "n": int(v["count"])} for k, v in grp.iterrows()
+        }
+    count = _pinned_counter("olmo3-7b-base", "raw")
+    a = pairs[pairs["accepted"]]
+    overhead = int(p.conf.pilot["stop"]["sizing"]["template_overhead"])
+    max_len = int(p.conf.pilot["stop"]["sizing"]["max_length"])
+    if len(a):
+        bench = [_rendered(rend, o, "to_benchmark") for o in a["original_id"]]
+        free = [_rendered(rend, o, "paraphrase_free") for o in a["original_id"]]
+        resp = count([str(by_id.loc[o, "response"]) for o in a["original_id"]])
+        tb, tf = count(bench) + resp + overhead, count(free) + resp + overhead
+        eligible = float(np.mean((tb <= max_len) & (tf <= max_len)))
+        sr.rendering_audit(bench, free)
+        fit = load_devbunova_local(load_dataset_config(p.conf.pilot["controls"]["fit"]))
+        fitted = fit_check(fit, embed=None, c_grid=(), seed=int(p.conf.pilot["controls"]["seed"]))
+        free_stems = [
+            str(
+                rend[(rend["original_id"] == o) & (rend["direction"] == "paraphrase_free")][
+                    "stem"
+                ].iloc[0]
+            )
+            for o in a["original_id"]
+        ]
+        out["controls"] = sr.scaffold_controls(
+            lambda t: fitted.score(t, "tfidf"),
+            [str(by_id.loc[o, "text"]) for o in a["original_id"]],
+            bench,
+            free,
+            free_stems,
+            seed=int(p.conf.pilot["controls"]["seed"]),
+            n_boot=int(p.conf.pilot["controls"]["n_boot"]),
+        )
+        out["length_ratio_bench_over_free"] = float(
+            np.median(count(bench) / np.maximum(count(free), 1))
+        )
+    else:
+        eligible = 0.0
+    out["eligible_share"] = eligible
+    stop = p.conf.pilot["stop"]
+    labels_path = p.path("manual", MANUAL_CRITERIA_FILE)
+    criteria = p.conf.pilot["manual"]["criteria"]
+    if labels_path.exists():
+        labels = sr.parse_manual_labels(
+            labels_path.read_text(encoding="utf-8").splitlines(), criteria
+        )
+        key = pd.read_parquet(p.path("manual", "key.parquet"))
+        manual = sr.score_manual(labels, key, _swap_verdicts(p, rend), criteria)
+        out["manual"] = manual
+        precision = sr.precision_rule(
+            manual["accepted"]["wrong"], manual["accepted"]["n"], stop["precision"]
+        )
+        swaps = sr.swap_rule(
+            manual["swap"]["judge_rejected"], manual["swap"]["confirmed"], stop["swaps"]
+        )
+        pool_size = len(
+            pd.read_parquet(pool_path(load_dataset_config(p.conf.pool)), columns=["id"])
+        )
+        sizing = sr.sizing_rule(acc, n, eligible, pool_size, stop["sizing"])
+        out["stop_rule"] = {"precision": precision, "swaps": swaps, "sizing": sizing}
+        out["decision"] = sr.pilot_decision(acc, precision, swaps, sizing, p.conf.pilot)
+    det, thr = {}, {}
+    for kind in ("rewrite", "criteria", "congruence"):
+        r1, r2 = results(p, kind, 1), results(p, kind, 2)
+        if len(r1):
+            thr[f"{kind}/1"] = sr.throughput(r1)
+        if len(r2):
+            thr[f"{kind}/2"] = sr.throughput(r2)
+            det[kind] = sr.repeat_agreement(
+                r1[["key", "body_sha256", "reply"]], r2[["key", "body_sha256", "reply"]]
+            )
+    out["determinism"], out["throughput"] = det, thr
+    for role in ("rewriter", "judge"):
+        path = p.path("serve", f"{role}.json")
+        if path.exists():
+            out.setdefault("serve", {})[role] = json.loads(path.read_text())["settings"]
+    p.path("report.json").write_text(json.dumps(out, indent=1, default=float))
+    return out
+
+
+def text_digest(p: Pilot) -> dict[str, str]:
+    """SHA-256 of every output file of the pilot (the version record of its outputs)."""
+    import hashlib
+
+    out = {}
+    for path in sorted(p.root.rglob("*")):
+        if path.is_file() and path.suffix in (".parquet", ".jsonl", ".json", ".npy"):
+            out[str(path.relative_to(p.root))] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return out
+
+
+__all__ = [
+    "Pilot",
+    "apply_congruence",
+    "apply_criteria",
+    "manual_file",
+    "plan",
+    "report",
+    "results",
+    "score_rewrites",
+    "send",
+    "serve",
+    "stop",
+    "text_digest",
+]

@@ -127,3 +127,13 @@ The environment build recorded the fallback order in `configs/compute/dgx-spark.
 - the judge's `flashinfer_b12x` crashed with a CUDA illegal memory access (one engine start in the retained log; reviewer correction of "twice", 2026-09-29) during engine profiling (an engineering failure under the rule above), and `marlin` passed. The judge therefore runs Marlin weight-only FP4, which is NVIDIA's Spark command for Qwen NVFP4.
 
 As Numerics says, the judge's arithmetic now differs from Unsloth's reference path. The switch happened before any project request. Measurements and remaining pilot duties (determinism settings: the judge's greedy repeats differed in 2 of 2) are in [`methods/compute.md`](../methods/compute.md#spark-environment-build-of-2026-09-29-measured-engineering-checks-only).
+
+### Addendum (2026-09-30, rewriter-settings session): items "still open for the builds"
+
+The Decision left five items open for the builds. Four are now fixed, before any project request; the plan and rule texts are in [`methods/datasets.md`](../methods/datasets.md) §5.2.1, not repeated here.
+- **Pinned serving stack.** Version `sft-serving-v1` in `configs/compute/rewrite-serving.yaml` pins the image digest, MoE backend, KV dtype, batch limits and memory fraction. The loader checks each role's attempt against `dgx-spark.yaml`'s `selected_attempt`.
+- **Both servers at once:** yes, at the environment build's memory fractions.
+- **Gemma prompt-format check.** Output validation strips and counts any thought block. The template's thinking switch is off: no `<|think|>`, and `enable_thinking` false is sent with every request.
+- **Manual-validation n and stop rule:** `configs/sft/rewrite-wildchat.yaml`, `pilot`.
+
+The fifth item, the second model's throughput, is measured by the pilot (S9). Prompt and judge versions are `sft-rewrite-v1`, `heldout-judge-v2` (unchanged) and `sft-congruence-v1`. Prefix caching is off, and every request is repeated byte-identically to measure determinism (reported, not a gate), because the judge's greedy repeats differed in the environment build.

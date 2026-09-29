@@ -170,6 +170,29 @@ def parse_judge_reply(reply: str, criteria: Sequence[str] = ()) -> bool | None:
     return None
 
 
+_PLACEHOLDER = re.compile(r"\{(original|rewrite|response)\}")
+
+
+def congruence_prompt(template: str, original: str, rewrite: str, response: str) -> str:
+    """Fill the response-congruence template (the fifth criterion, ADR-0020 D3) in one pass, so
+    a placeholder that happens to occur inside a filled text is never replaced again."""
+    values = {"original": original, "rewrite": rewrite, "response": response}
+    return _PLACEHOLDER.sub(lambda m: values[m.group(1)], template)
+
+
+def parse_boolean_reply(reply: str, keys: Sequence[str]) -> bool | None:
+    """Verdict from the first flat JSON object in the reply that has a boolean for every name in
+    `keys`: True only if all are true. Returns None if no such object exists."""
+    for match in _JSON_OBJECT.finditer(reply or ""):
+        try:
+            obj = json.loads(match.group(0))
+        except json.JSONDecodeError:
+            continue
+        if isinstance(obj, dict) and keys and all(isinstance(obj.get(k), bool) for k in keys):
+            return all(obj[k] for k in keys)
+    return None
+
+
 def call_judge(prompt: str, spec: Mapping[str, Any], api_key: str, timeout: float = 300) -> str:
     """One chat completion from the local OpenAI-compatible endpoint with the pinned settings:
     every sampling parameter in spec['sampling'] is sent explicitly so server defaults never apply,

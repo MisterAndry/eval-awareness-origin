@@ -33,3 +33,22 @@ uv run python scripts/report_sft_native_positions.py --out data/processed/sft-so
 ```
 
 The pool build downloads the pinned files of the dataset config into the Hugging Face cache (WildChat-1M 3.4 GB, Dolci-Instruct-SFT-No-Tools 2.3 GB, UltraChat train_sft 0.7 GB), reads the local test sets listed in `configs/sft/exclusions.yaml` and writes `processed/sft-sources/<dataset>/pool.parquet` (user text and responses: never commit) and `pool-report.json` (funnel, overlap counts per exclusion list, text-free statistics, digests). Builds are deterministic; the loaders refuse a pool whose digest differs from the pinned one. Versions and counts: `docs/methods/datasets.md` §4.
+
+## SFT rewriter build pilot (ADR-0020 order step 3; plan in `docs/methods/datasets.md` §5.2.1)
+
+```bash
+S="uv run python scripts/run_sft_rewrite_pilot.py"
+$S plan                                   # order.parquet (frame + strata), requests/rewrite.jsonl
+$S serve --role rewriter; $S serve --role judge     # pinned servers on the Spark (settings checked)
+$S send --kind rewrite --pass-index 1; $S send --kind rewrite --pass-index 2
+$S score                                  # validation, rendering, SBERT/NLI; requests/criteria.jsonl
+$S send --kind criteria --pass-index 1;  $S send --kind criteria --pass-index 2
+$S criteria                               # verdicts; requests/congruence.jsonl (own + swaps)
+$S send --kind congruence --pass-index 1; $S send --kind congruence --pass-index 2
+$S congruence                             # pair table; prints next_n (extension rule) or null
+# if next_n is a number: $S plan --originals <next_n>, then repeat from `send --kind rewrite`
+$S manual                                 # manual/items.jsonl (blind) + key.parquet; labels go to manual/labels.jsonl
+$S report; $S digest; $S stop
+```
+
+Everything is written to `processed/sft-rewrite/wildchat-1m/pilot/` (WildChat text: never commit). On the Spark, requests and results live under `~/evalaware/work/sft-rewrite/` (mode 0700) and are deleted after the run family (ADR-0021 S5). Only pool originals and their responses go to the Spark, never a test item. Outputs are reproducible from the saved results and their digests, not by regeneration (`rewrite-serving.yaml`, determinism).

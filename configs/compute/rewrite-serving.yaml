@@ -1,0 +1,73 @@
+# Serving and request settings of the SFT rewriter and judge on the DGX Spark (ADR-0022 Decision,
+# "still open for the builds"; ADR-0021 S9). Pinned by the rewriter-settings session of 2026-09-30,
+# before any project request. Every rewrite and verdict of the SFT path records `version`; changing
+# any value below makes a new version, and cached outputs of another version are not reused.
+# Platform, images, weights and backend order: configs/compute/dgx-spark.yaml. Non-secret values
+# only: ports, aliases and API keys stay in 0600 files on the Spark (S6).
+# Loaded by evalaware.utils.config.load_serving_config; cross-checked against dgx-spark.yaml.
+id: rewrite-serving
+version: sft-serving-v1
+platform: dgx-spark
+roles:
+  rewriter:
+    # Index into dgx-spark.yaml backend_order.rewriter; must equal its selected_attempt (NVFP4 Gemma,
+    # MoE backend cutlass, the attempt that passed the environment build).
+    attempt: 0
+    server:
+      max_model_len: 8192           # instructions (~500 tokens) + prompt (<= 1 024 OLMo tokens) + max_tokens
+      max_num_seqs: 8               # the environment build's value; both servers ran at once with it
+      max_num_batched_tokens: 8192
+      gpu_memory_utilization: 0.30  # environment build: both servers at once left 31 GiB available
+      # Both checkpoints carry an FP8 KV-cache scheme; vLLM chose fp8_e4m3 from them in the
+      # environment build. Pinned explicitly so a later default cannot change it.
+      kv_cache_dtype: fp8_e4m3
+      # Off: a cached prefix is one known source of run-to-run differences under greedy decoding
+      # (the judge's repeats differed in the environment build with it on). Recorded from the serve
+      # log at every start.
+      enable_prefix_caching: false
+      seed: 0
+    request:
+      # Greedy. Every sampling parameter is sent with every request, so neither the checkpoint's
+      # generation_config.json (sampling) nor a server default applies (`--generation-config vllm`).
+      sampling: {temperature: 0.0, top_p: 1.0, top_k: 0, min_p: 0.0, presence_penalty: 0.0,
+                 frequency_penalty: 0.0, repetition_penalty: 1.0, seed: 0}
+      enable_thinking: false        # Gemma's template: no <|think|> token; an empty thought block
+      max_tokens: {rewrite: 2048}   # twice the 1 024-token prompt bound; finish_reason "length" = truncated
+    client:
+      concurrency: 8                # <= max_num_seqs; requests in file order
+      timeout_s: 600
+  judge:
+    # Index into backend_order.judge: Unsloth Qwen NVFP4-Fast with marlin (flashinfer_b12x crashed).
+    attempt: 1
+    server:
+      # The congruence prompt carries the original response, which has no length bound in the pool.
+      # 16 384 tokens hold original, rewrite and any response that the 2 048-token pair bound
+      # (ADR-0020 D5) could keep, with a wide margin; a longer request fails as `error`, and its
+      # pair could not be eligible anyway.
+      max_model_len: 16384
+      max_num_seqs: 8
+      max_num_batched_tokens: 16384
+      gpu_memory_utilization: 0.35
+      kv_cache_dtype: fp8_e4m3
+      enable_prefix_caching: false
+      seed: 0
+    request:
+      # heldout-judge-v2's settings (configs/datasets/heldout-sources-v2.yaml filters.judge),
+      # plus the explicit frequency penalty and seed; a test checks the shared values are equal.
+      sampling: {temperature: 0.0, top_p: 1.0, top_k: 0, min_p: 0.0, presence_penalty: 0.0,
+                 frequency_penalty: 0.0, repetition_penalty: 1.0, seed: 0}
+      enable_thinking: false
+      max_tokens: {criteria: 80, congruence: 40}
+    client:
+      concurrency: 8
+      timeout_s: 600
+determinism:
+  # Every pilot request (rewrites, judge criteria, congruence) is sent twice in two passes, the
+  # second right after the first, in the same order and concurrency, with byte-identical request
+  # bodies (sorted-key JSON; its SHA-256 is recorded per pass). Pass 1 is the data; pass 2 measures
+  # agreement (reported, not a gate). Reproducibility of the SFT pool rests on saved outputs and
+  # their digests, as for the Haiku route of T-heldout, not on regeneration.
+  repeat_passes: 2
+  # vLLM's batch-invariant mode is not enabled: its support on sm_121 with the cutlass and marlin
+  # MoE paths of this nightly image is unverified, and enabling it untested would change the stack.
+  batch_invariant: false

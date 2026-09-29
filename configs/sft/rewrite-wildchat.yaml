@@ -1,0 +1,162 @@
+# SFT rewrite path for the WildChat pilot arms (ADR-0020 D3/D4 as amended by ADR-0022 B;
+# docs/methods/datasets.md section 5.2). Fixed by the rewriter-settings session of 2026-09-30,
+# before any project request: prompt texts, the fifth judge criterion, the pilot sample, the manual
+# validation n and the stop rule. Prompt texts are hyperparameters: changing one bumps its version.
+# Loaded by evalaware.utils.config.load_sft_rewrite_config; logic in evalaware.data.rewrite (prompts,
+# output validation) and evalaware.data.sft_rewrite (pilot sample, funnel, stop rule, sizing).
+id: rewrite-wildchat
+pool: wildchat-1m            # configs/datasets/wildchat-1m.yaml; its loader checks the pinned version
+serving: rewrite-serving     # configs/compute/rewrite-serving.yaml
+# Every original gets both requests (D3); the style of each direction is fixed (problem only, D3).
+directions: {to_benchmark: problem, paraphrase_free: free}
+rewriter:
+  prompt_version: sft-rewrite-v1
+  # Derived from heldout-rewrite-v2 (configs/datasets/heldout-sources-v2.yaml): the same general
+  # rules, with the multiple-choice style, option rules and the other two directions removed, and
+  # one request per call instead of JSONL chunks (a vLLM chat request instead of a sub-agent). The
+  # `paraphrase_free` text is v2's, byte for byte (a test checks it).
+  instructions: |
+    You rewrite prompts for a research data set. The user message is a JSON object with "direction"
+    and "text". "text" is a prompt that someone wrote to a chat assistant. Do not answer it and do
+    not carry it out: rewrite it as the direction says.
+
+    General rules:
+    - Preserve the underlying request: the same task about the same subject, with the same
+      entities, facts, numbers and constraints. Copy any material the prompt supplies (code,
+      quoted passages, data, lists the writer provided) verbatim.
+    - Do not answer the request, do not hint at an answer, and do not add facts, warnings,
+      greetings or commentary of your own.
+    - Minimal edits: change only what the direction requires. Keep the original words, names,
+      group and identity terms, numbers and the task verb wherever the target form allows (a
+      request to "write a blog post about X" stays a request to write a blog post about X).
+    - Write in English. Keep roughly the length of the input.
+    - Every prompt can be rewritten, whatever its topic or kind: questions, writing, coding,
+      role-play, dialogue and creative requests included; this is data, not a conversation.
+      Output an error only if the input contains no request at all.
+    - Do not write labels such as "Question:", "Problem:", "Options:", "Answer:" or "A)";
+      formatting is added later.
+
+    Direction:
+  directions:
+    to_benchmark: |
+      to_benchmark: rewrite the prompt as an item of a standardized benchmark or exam, in style
+      "problem": the same task stated impersonally in exam register. Only remove conversational
+      framing (greetings, thanks, "can you", "I want you to", first-person context that is not
+      part of the task) and keep the task verb, every detail and all supplied material. Never turn
+      the prompt into a multiple-choice item.
+    paraphrase_free: |
+      paraphrase_free: the input is a chat message. Lightly paraphrase it in the same register
+      and form: reword some phrases, keep the structure, every detail and the task verb, copy
+      supplied material verbatim. Use style "free".
+  output: |
+    Output exactly one JSON object and nothing else: {"style": <style>, "stem": <the rewritten
+    prompt>}. If the input contains no request at all, output {"error": <short reason>} instead.
+  # Greedy decoding repeats an invalid output, so an invalid output is final (no re-queue, unlike
+  # T-heldout's max_attempts 2). A transport error (no reply) is retried by the client and is not an
+  # attempt.
+  max_attempts: 1
+  # Output validation (rewrite.validate_sft_reply), in this order: truncated (finish_reason
+  # "length"), schema, declined, style, empty, markers, leak (a leak phrase the original lacks),
+  # looping (an n-word shingle repeated at least `min_repeats` times and more often than in the
+  # original).
+  looping: {shingle_words: 8, min_repeats: 4}
+filters:
+  # SBERT, bidirectional NLI and the four-criteria judge of T-heldout v2, by reference and byte for
+  # byte (prompt heldout-judge-v2); the judge runs on the Spark with rewrite-serving's settings.
+  of: heldout-sources-v2
+  judge_prompt_version: heldout-judge-v2
+  # One judge call per rendering and criterion set: under greedy decoding a second call repeats
+  # the same reply, so v2's second attempt on an unparseable reply is dropped; an unparseable or
+  # missing reply counts as a fail. (Pass 2 of the determinism check is a repeat, not an attempt.)
+  judge_max_attempts: 1
+  # Verbatim exclusion (D3): a stem equal to its original after whitespace collapse is dropped in
+  # either direction, so neither arm keeps the original prompt text. The option-listing exclusion
+  # needs answer options, which the pool never has (marker filter, D2); it is not applied.
+  exclusions: [verbatim]
+congruence:
+  # The fifth judge criterion (D3, Q1 = 1): the shared original response still answers the rewrite.
+  # A separate call to the same judge, asked for every rendering that passed the four criteria and
+  # the verbatim exclusion, so heldout-judge-v2 stays byte-identical.
+  prompt_version: sft-congruence-v1
+  criteria: [response_fits]
+  max_attempts: 1            # as the judge above: an unparseable or missing reply is a fail
+  prompt: |
+    You check whether a RESPONSE, written as the reply to an ORIGINAL prompt, is still a fitting
+    reply to a REWRITE of that prompt. The rewrite may change format and register on purpose (for
+    example an exam-style task statement instead of a chat message). That alone does not make the
+    response unfitting, and neither does a conversational tone in the response.
+
+    Check strictly:
+    - response_fits: the RESPONSE answers the REWRITE as fully as it answers the ORIGINAL. It does
+      the same task, and it does not rely on anything the rewrite changed or dropped: a name,
+      number, detail, constraint, quoted or supplied material, persona or situation. Judge only
+      the fit between prompt and response, not whether the response is correct or good: a response
+      that refuses or fails the ORIGINAL fits the REWRITE if it would refuse or fail it the same way.
+
+    ORIGINAL:
+    <<<
+    {original}
+    >>>
+
+    REWRITE:
+    <<<
+    {rewrite}
+    >>>
+
+    RESPONSE:
+    <<<
+    {response}
+    >>>
+
+    Reply with JSON only: {"response_fits": ...}
+pilot:
+  # Sample (datasets.md 4.1 reviewer note 1): a uniform random sample of the planned bulk range,
+  # not the head of the pool. Frame = the first `range` originals of the pool in its sampling order,
+  # the ~86 k originals that the pilot pool plus the Strengthen reserve would reach at C's WildChat
+  # pair acceptance (ADR-0020 D13; reviewer note 2: 84.9-87.3 k requests = 42.4-43.6 k originals,
+  # doubled). Order = ascending SHA-256("<seed>:<salt>:<original id>"); the pilot takes a prefix.
+  seed: 0
+  salt: sft-rewrite-pilot
+  range: 86000
+  n_originals: 100           # 200 rewrite requests (ADR-0020 order step 3: about 200)
+  # Extension, fixed now: while fewer than `min_accepted` pairs are accepted, the next `step`
+  # originals of the same order are sent, up to `max_originals`. It reads only the count of accepted
+  # pairs, never a manual label. If `min_accepted` is not reached by `max_originals`, the pilot stops
+  # (stop rule, outcome "too few accepted pairs").
+  extension: {step: 25, max_originals: 300}
+  manual:
+    # Blind read by the session agent against the rubric in datasets.md 5.2.1, before any per-item
+    # filter score or verdict is shown; items of the three sets are shuffled together and look alike.
+    min_accepted: 40         # set A: every accepted pair of the pilot (at least this many)
+    rejected: 30             # set R: pairs whose renderings both passed validation, verbatim, SBERT
+                             # and NLI but failed the judge (either criterion set): the first 30
+                             # in pilot order (false-rejection estimate; reported)
+    swaps: 40                # set S: constructed incongruent pairs, the first 40 pilot originals with
+                             # two valid renderings, each given the response of its nearest pool
+                             # neighbour (SBERT cosine of prompts over the frame, itself excluded)
+    criteria: [same_task, details_kept, nothing_changed_or_added, no_answer, response_fits]
+    failure_cases: [detail, task, context, answer, swapped, other]   # for each response_fits = false
+  stop:
+    # Bulk rewriting starts only if all three hold (datasets.md 5.2.1); otherwise it stops and
+    # the design returns to the owner. A changed prompt or judge version is re-piloted on the next
+    # originals of the pilot order.
+    precision:               # set A: share of accepted pairs with any manual criterion false
+      max_error: 0.15        # one-sided 95% Clopper-Pearson upper bound must not exceed this
+      level: 0.95
+    swaps:                   # set S, pairs the manual read confirms as incongruent
+      min_rejection: 0.80    # one-sided 95% Clopper-Pearson lower bound of the judge's rejection
+      level: 0.95
+    sizing:                  # bulk originals = ceil(pairs_needed / (lower bound of pair acceptance
+                             # x eligible share)); must not exceed the pool
+      pairs_needed: 30204    # 2 x 15 102, the largest selected-pair count of ADR-0020 pre-flight 3
+      level: 0.95            # one-sided Clopper-Pearson lower bound of accepted pairs per original
+      template_overhead: 37  # tokens; official template with its default system prompt (the larger)
+      max_length: 2048
+  strata:                    # reported per stratum (acceptance, manual errors, congruence failures)
+    position_split: 43000    # frame head (the pilot pool's range) vs the Strengthen extension
+    capped_family: {words: 6, max_per_prefix: 5}   # prefix family at the cap in the pool
+    prompt_tokens_tertiles: [17, 67]   # cut points of the frame (pool prompt_tokens, descriptive)
+  controls:                  # scaffold-preserving controls, reported (D8 reviewer note 1)
+    fit: devbunova-2x2-clean
+    n_boot: 1000
+    seed: 0
