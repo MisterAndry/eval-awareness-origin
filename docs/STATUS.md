@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-29 (R-F accounting built; budget-priority decision and design-gate review next)._
+_Last updated: 2026-09-29 (R-F step review: accounting reproduced; ADR-0018 answer and pre-R-G full review pending)._
 
 ## Where we are
 
@@ -16,16 +16,17 @@ _Last updated: 2026-09-29 (R-F accounting built; budget-priority decision and de
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
 1. Back up activation caches, including the seven new R-E2 caches and sidecars, legacy bindings and experiment score arrays; scope/checksums go in TODO. Include EXP-014 scores/readouts/draws; needed to preserve the archive, not a scoring prerequisite. The owner marked the T-format backup complete in a pre-existing TODO edit; the review checked the archive's critical file hashes.
-2. Choose which SFT budget equality binds in [ADR-0018](decisions/ADR-0018-sft-loss-token-versus-step-budget.md) / TODO: actual loss tokens (recommended) or optimizer steps. Dependent budget finalization and Stage 2 pre-registration wait; the frozen recipe is unchanged.
+2. Choose which SFT budget equality binds in [ADR-0018](decisions/ADR-0018-sft-loss-token-versus-step-budget.md) / TODO: actual loss tokens (recommended; the step review's reviewer note supports it) or optimizer steps. Dependent budget finalization and Stage 2 pre-registration wait; the frozen recipe is unchanged.
+3. Run or defer the full research review due at the R-G Stage gate (TODO). R-G waits for this answer.
 
 ## Next step (one task per session)
 
-1. **R-F design-gate review and owner decision**: review the [accounting build](log/2026-09-29-r-f-sft-accounting.md), [budget contract](methods/sft-recipe.md#data-budget) and ADR-0018. After the TODO answer, apply its policy to the plan/method before dependent work. The tested simulator is not trainer readiness; no training is authorised. Then R-G is the next design task.
-2. **Remaining prerequisites before Stage 2 pre-registration** (ADR-0012/0014/0017):
+1. **Full research review at the R-G gate**, if the owner writes run (Claude Code, Opus 5.5 xhigh; Codex wrote R-E5 and R-F). Scope: changes since `d57c99d` plus the R-G prerequisites, as the [R-F step review](log/2026-09-29-review-r-f-accounting.md) states.
+2. **R-G: symmetric Stage 3 design ADR** (plan session), after the full review or its deferral. It first applies the ADR-0018 answer: accept the ADR and update research-plan §2.1 and the method's equality clause together. Then the response policy, a manipulation check, H-dose identification or exploratory status, and pairwise budget/truncation selection (ADR-0018 reviewer note). It is accepted before Stage 2 pre-registration. DGX Spark SSH access is available (owner TODO); use needs an ADR.
+3. **Remaining prerequisites before Stage 2 pre-registration** (ADR-0012/0014/0017):
    - **Ancillary inference:** separate prospective specification/build of shared-original resampling across format/null accepted subsets before any new d_null/β inferential use. Keep old intervals as approximations and old Results immutable; a re-analysis needs reproduction and new output version. Future independent T-format builds predefine a final-rendering audit; C remains frozen.
-   - **R-G:** the symmetric Stage 3 design ADR, with the response policy, a manipulation check, and H-dose identification or exploratory status. It is accepted before Stage 2 pre-registration. DGX Spark SSH access is available (owner TODO); use needs an ADR.
    - Sequence SFT-source pins/exclusions (including both T-format partitions), loaders, trainer/Modal, template/mask, capability and pilot-statistics builds/smokes before affected pre-registration. Pin capability scoring/comparators and resolve the MMLU 3–5-point gap. A calibration ratio needs tested Fieller inference. Choose explicit seeds and measured costs, with at least five per primary trained arm; item precision is not seed replication. Keep H-dose exploratory without separate validation/identification.
-3. EXP-007/008 stay `planned`; under ADR-0016 the endpoint needs neither.
+4. EXP-007/008 stay `planned`; under ADR-0016 the endpoint needs neither.
 
 ## Known gaps
 
@@ -40,4 +41,4 @@ _Last updated: 2026-09-29 (R-F accounting built; budget-priority decision and de
 
 ## In progress
 
-- None. R-F implementation is handed off in the build log; its budget policy awaits the owner. A design-gate review is due now because R-F produced ADR-0018.
+- None. R-F is built and step-reviewed; ADR-0018 and the full-review question await the owner.
