@@ -228,7 +228,9 @@ def score_rewrites(p: Pilot) -> dict[str, Any]:
     rend = rend.merge(old[["key", *keep]], on="key", how="left") if keep else rend
     for c in score_cols:
         if c not in rend:
-            rend[c] = np.nan
+            rend[c] = None if c.startswith("nli_label") else np.nan
+        if c.startswith("nli_label"):
+            rend[c] = rend[c].astype(object)
     todo = rend["reason"].isna() & rend["sbert_cos"].isna()
     if todo.any():
         originals = [str(order.loc[o, "text"]) for o in rend.loc[todo, "original_id"]]
@@ -243,7 +245,9 @@ def score_rewrites(p: Pilot) -> dict[str, Any]:
     version = p.conf.filters["judge_prompt_version"]
     reqs = []
     for r in rend.to_dict("records"):
-        if r["reason"] is not None or cf.first_failed_filter({**r, "judge_same": True}, p.filters):
+        if isinstance(r["reason"], str) or cf.first_failed_filter(
+            {**r, "judge_same": True}, p.filters
+        ):
             continue
         original = str(order.loc[r["original_id"], "text"])
         reqs.append(
@@ -299,7 +303,7 @@ def apply_criteria(p: Pilot) -> dict[str, Any]:
     cong = p.conf.congruence
     reqs = []
     for r in rend.to_dict("records"):
-        if r["judge_same"] is not True or bool(r["verbatim"]):
+        if not sr._is_true(r["judge_same"]) or sr._is_true(r["verbatim"]):
             continue
         o = by_id.loc[r["original_id"]]
         reqs.append(

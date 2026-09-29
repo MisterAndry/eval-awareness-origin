@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-30 (rewriter settings, SFT rewrite path and build-pilot plan committed; no pilot request sent)._
+_Last updated: 2026-09-30 (rewriter settings and pilot plan committed; pilot requests then sent, manual read and report pending)._
 
 ## Where we are
 
@@ -23,7 +23,7 @@ _Last updated: 2026-09-30 (rewriter settings, SFT rewrite path and build-pilot p
 
 ## Next step (one task per session)
 
-1. **Rewriter build pilot, session (b) (ADR-0020 order step 3).** Run the committed plan of `datasets.md` §5.2.1 as written, stage by stage (`data/README.md`): 100 WildChat pool originals over the 86 k frame, both passes, extension while < 40 accepted pairs, the blind manual read (A, R, S) before any per-item verdict is looked at, then `report`. Its stop rule decides whether bulk rewriting may start; a changed prompt, judge or setting is a new version and a new pilot. Only pool originals and their responses go to the Spark (ADR-0021 S5). No new full review is due; reassess at the first Stage 2 pre-registration or another distinct trigger.
+1. **Rewriter build pilot, session (b), remainder (ADR-0020 order step 3).** Every pilot request has been sent and scored per `datasets.md` §5.2.1: 100 originals, both passes, 47 accepted pairs, so no extension ([log addendum](log/2026-09-30-sft-rewriter-settings.md)). Left to do: the blind manual read of `manual/items.jsonl` into `manual/labels.jsonl`, before `report` or any per-item verdict is opened. Then `report`, the stop-rule decision and the chat report. Finally, delete the Spark request and result files after the run family (S5). The four-criteria judge accepted all 157 renderings it saw, so only the manual precision rule tests its strictness. A changed prompt, judge or setting is a new version and needs a new pilot. No new full review is due; reassess at the first Stage 2 pre-registration or another distinct trigger.
 2. **Remaining prerequisites before Stage 2 pre-registration** (ADR-0012/0014/0017/0020):
    - **Ancillary inference:** separate prospective specification/build of shared-original resampling across format/null accepted subsets before any new d_null/β inferential use. Keep old intervals as approximations and old Results immutable; a re-analysis needs reproduction and new output version. Future independent T-format builds predefine a final-rendering audit; C remains frozen.
    - In ADR-0020's order: the rewriter pilot (item 1) and, if its stop rule allows, bulk rewriting; template audit (A1) and trainer smoke measuring one run, then the Dolci arm's exact fill on its pool; capability protocol (scoring/comparators, MMLU 3–5-point gap), Fieller and pilot statistics. Move settings/pins to validated YAML and digest outputs. Explicit seeds/measured costs, at least five per primary trained arm; item precision is not seed replication.
@@ -42,4 +42,4 @@ _Last updated: 2026-09-30 (rewriter settings, SFT rewrite path and build-pilot p
 
 ## In progress
 
-- None. The rewriter-settings session committed its rules; no pilot request was sent (`plan` ran locally only).
+- Rewriter pilot: requests done and servers stopped; manual read and report remain (Next 1).

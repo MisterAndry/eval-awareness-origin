@@ -49,3 +49,32 @@ STATUS Next 1(a). ADR-0020's acceptance note 3 and ADR-0022's Decision require n
 - Session (b) runs the stages in `data/README.md`. The manual read must happen before any per-item verdict or score is printed; the stages print aggregates only.
 - If the owner wants a human rather than the agent to do the manual read, or a different threshold, that must be said before session (b) reads outputs.
 - The Spark keeps request and result files under `~/evalaware/work/sft-rewrite/` (0700); delete them after the run family (S5).
+
+## Addendum: pilot requests sent after the commit (same session)
+
+The owner's task allowed sending the pilot requests after the rules commit (`0d2b6a0`), if the Spark was free. It was: the S3/S4 check passed, with 0 GPU processes and 113.7 GiB available.
+
+- **Servers.** Both started with the pinned settings. The log check found prefix caching `False`, KV `fp8_e4m3`, and MoE `cutlass` / `marlin`. Ready after 205 s and 220 s.
+- **Requests sent**, each file twice in succession (passes 1 and 2), every request answered with status `ok`:
+  - 200 rewrite requests (100 originals);
+  - 157 four-criteria judge requests;
+  - 217 congruence requests: 137 with the original's own response and 80 swap renderings from 40 originals.
+- **Stage counts** (aggregates only; no per-item output was read):
+  - 186 of 200 replies valid;
+  - 47 pairs accepted, so the extension rule did not fire (≥ 40);
+  - blind manual file: 89 items (A 47, R 2, S 40).
+- **One aggregate needs attention.** The four-criteria judge accepted all 157 renderings it was asked about. The replies parse correctly (identical all-true JSON), so this is the judge's behaviour, not a parsing fault. Set R has only 2 items as a result. Whether the judge is lenient on Gemma rewrites is exactly what the manual precision rule measures.
+- **Engineering fixes after the rules commit**, none touching a rule, prompt or setting:
+  - the client did not create the remote results directory (`149c3d8`);
+  - pandas 3 stores a missing string as NaN, which broke two `is None` / `is True` checks and an NLI-label column dtype in `sft_pilot_run`.
+  All were fixed before any judge request was built.
+- **Servers stopped.** 0 containers remain, and the free-machine check passes. Requests and results stay on the Spark under `~/evalaware/work/sft-rewrite/` (0700) until the run family ends (S5).
+- **Output digests** (SHA-256):
+  - `results/rewrite.jsonl` `ad8a8498…`, `results/criteria.jsonl` `defb747f…`, `results/congruence.jsonl` `fda5a775…`;
+  - `renderings.parquet` `955f2314…`, `pairs.parquet` `0317bbcb…`;
+  - `manual/items.jsonl` `b5d1c37d…`, `manual/key.parquet` `d4b85571…`.
+
+**What remains for session (b):**
+1. The blind manual read of `manual/items.jsonl` into `manual/labels.jsonl`, before `report` or any per-item verdict is opened.
+2. `report`, then the stop-rule decision and the chat report.
+3. Deletion of the Spark files after the run family.
