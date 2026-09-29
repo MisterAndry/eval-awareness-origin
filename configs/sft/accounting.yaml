@@ -1,0 +1,7 @@
+# R-F dry-run layout only. Not training authorisation or a recipe override.
+# A future trainer must reproduce these semantics or supply and audit another layout.
+packing_map_batch_size: 1000
+per_device_batch_size: 1
+gradient_accumulation_steps: 64
+world_size: 1
+dataloader_drop_last: false

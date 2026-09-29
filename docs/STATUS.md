@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-29 (R-E5 step review: conditional planning reproduced; R-F accounting build next)._
+_Last updated: 2026-09-29 (R-F accounting built; budget-priority decision and design-gate review next)._
 
 ## Where we are
 
@@ -16,10 +16,11 @@ _Last updated: 2026-09-29 (R-E5 step review: conditional planning reproduced; R-
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
 1. Back up activation caches, including the seven new R-E2 caches and sidecars, legacy bindings and experiment score arrays; scope/checksums go in TODO. Include EXP-014 scores/readouts/draws; needed to preserve the archive, not a scoring prerequisite. The owner marked the T-format backup complete in a pre-existing TODO edit; the review checked the archive's critical file hashes.
+2. Choose which SFT budget equality binds in [ADR-0018](decisions/ADR-0018-sft-loss-token-versus-step-budget.md) / TODO: actual loss tokens (recommended) or optimizer steps. Dependent budget finalization and Stage 2 pre-registration wait; the frozen recipe is unchanged.
 
 ## Next step (one task per session)
 
-1. **R-F build: actual loss-token, packing and optimizer-step accounting** (ADR-0012 R7(b), ADR-0017 readiness table). Count rendered assistant-loss labels through the template, mask and truncation; simulate packing and steps; add deterministic tests and document the budget in `methods/sft-recipe.md`. Isolated-string token counts are insufficient. If equal loss tokens and equal steps conflict under the frozen recipe, record a proposed ADR/TODO before dependent work. No training or recipe change.
+1. **R-F design-gate review and owner decision**: review the [accounting build](log/2026-09-29-r-f-sft-accounting.md), [budget contract](methods/sft-recipe.md#data-budget) and ADR-0018. After the TODO answer, apply its policy to the plan/method before dependent work. The tested simulator is not trainer readiness; no training is authorised. Then R-G is the next design task.
 2. **Remaining prerequisites before Stage 2 pre-registration** (ADR-0012/0014/0017):
    - **Ancillary inference:** separate prospective specification/build of shared-original resampling across format/null accepted subsets before any new d_null/β inferential use. Keep old intervals as approximations and old Results immutable; a re-analysis needs reproduction and new output version. Future independent T-format builds predefine a final-rendering audit; C remains frozen.
    - **R-G:** the symmetric Stage 3 design ADR, with the response policy, a manipulation check, and H-dose identification or exploratory status. It is accepted before Stage 2 pre-registration. DGX Spark SSH access is available (owner TODO); use needs an ADR.
@@ -29,7 +30,7 @@ _Last updated: 2026-09-29 (R-E5 step review: conditional planning reproduced; R-
 ## Known gaps
 
 - No validated awareness or dose scorer exists. W adoption covers only the fixed raw/readout procedure and accepted C population (ADR-0017); the raw/chat ordering reverses. The diagnostic archive has an admitted refit procedure for three checkpoints, but original fitted objects were never serialized; LPO baseline item scores are absent. Cache/score backup remains an owner action. New legacy-cache use needs admission checks.
-- Future design is unresolved: R-G's symmetric arms/response policy, capability protocol, factorial inference and R-F accounting. The official calibration denominator is eligible on the registered mixture, with source sensitivity; no LoRA numerator exists. Training-seed SD and future item covariance are unmeasured. EXP-014's R-E5 note covers the assumed range; even eight seeds do not guarantee high power. The ancillary covariance and final-rewrite collision limitations remain.
+- Future design is unresolved: R-G's symmetric arms/response policy, capability protocol, factorial inference and budget priority/real-pool feasibility (ADR-0018). R-F counts rendered loss labels, BFD and single-device steps; OLMo template/trainer parity awaits its build/smoke. The official calibration denominator is eligible on the registered mixture, with source sensitivity; no LoRA numerator exists. Training-seed SD and future item covariance are unmeasured; EXP-014 holds conditional planning. Ancillary covariance and final-rewrite collision limitations remain.
 - Legacy-cache bindings are post-hoc attestations. A new pre-registration that reuses one adds a spot re-extraction (`scripts/check_cache_spot.py`, tolerance in its README). Historical signed-mean random controls do not show absence of leakage; EXP-001/009 CV was ungrouped.
 - The logreg regularisation C is at the lower grid edge in many cells, and mean-pool attention sinks remain a limitation. A grid or readout change needs an ADR and new analysis. Rule C uses absolute points, not equivalence bounds, and B/C has no general priority.
 - Stage 2/3 pools must exclude the deploy items of SAD, of both T-heldout versions and of T-heidari by id/hash (`datasets.md`). T-heidari's near overlap with Dolci is unchecked; EXP-013 checked v2 against both SFT corpora.
@@ -39,4 +40,4 @@ _Last updated: 2026-09-29 (R-E5 step review: conditional planning reproduced; R-
 
 ## In progress
 
-- None. R-E5 hand-off is in ADR-0017 and the [step review](log/2026-09-29-review-r-e5-closeout.md); R-F is next. The next design-gate review check is at R-G, or earlier if R-F needs a design ADR.
+- None. R-F implementation is handed off in the build log; its budget policy awaits the owner. A design-gate review is due now because R-F produced ADR-0018.

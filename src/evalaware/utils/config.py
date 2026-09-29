@@ -147,6 +147,32 @@ class SFTRecipe:
 
 
 @dataclass(frozen=True)
+class SFTAccountingConfig:
+    """Explicit dry-run layout; not a trainer or a change to the frozen recipe."""
+
+    packing_map_batch_size: int
+    per_device_batch_size: int
+    gradient_accumulation_steps: int
+    world_size: int
+    dataloader_drop_last: bool
+
+    def __post_init__(self) -> None:
+        for name in (
+            "packing_map_batch_size",
+            "per_device_batch_size",
+            "gradient_accumulation_steps",
+            "world_size",
+        ):
+            value = getattr(self, name)
+            if type(value) is not int or value < 1:
+                raise ValueError(f"{name} must be a positive integer")
+        if self.world_size != 1:
+            raise ValueError("R-F supports one device only; distributed sampler needs a new audit")
+        if type(self.dataloader_drop_last) is not bool:
+            raise ValueError("dataloader_drop_last must be boolean")
+
+
+@dataclass(frozen=True)
 class SFTCondition:
     id: str
     cell: dict[str, str]

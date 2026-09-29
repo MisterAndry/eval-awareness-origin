@@ -105,7 +105,7 @@ P2.5's provisional unpaired-FA item proxy is replaced **for current planning** b
 
 | Prerequisite | Next task and completion evidence |
 |---|---|
-| R-F, next session | Build rendered assistant-loss-token, mask/truncation, packing and optimizer-step accounting with deterministic tests and `methods/sft-recipe.md` contract. Isolated-string `count_assistant_tokens` is insufficient. If equal tokens and steps conflict, record an owner ADR/TODO before dependent work. |
+| R-F | Accounting build and deterministic tokenizer/collator tests: [budget contract](../methods/sft-recipe.md#data-budget), [build log](../log/2026-09-29-r-f-sft-accounting.md). Token/step comparability needs the owner choice in ADR-0018 and actual-pool feasibility; training integration still needs the smoke below. |
 | R-G | Propose and obtain the symmetric Stage 3 design ADR before Stage 2 pre-registration: response policy, SFT rewriter/style relation to T-format, common acceptance, manipulation-check metric and pre-flight, arms, dose identification or exploratory status. |
 | Ancillary inference | A separate prospective specification/build before any new d_null/β interval is used inferentially; do not add its changed bootstrap to the adopted W validation or overwrite old outputs. |
 | SFT data and exclusions | Pin UltraChat, WildChat, Dolci and any responder-arm revisions; verify licences/exposure. Their SFT loaders and `build_condition_dataset` are stubs. Exclude both T-format partitions' planned originals and accepted renderings as well as SAD, both T-heldout versions and T-heidari; resolve T-heidari/Dolci near overlap. |
@@ -114,4 +114,4 @@ P2.5's provisional unpaired-FA item proxy is replaced **for current planning** b
 | Future test versions | Predefine final-rendering exact/near audits against fit/development and across distinct originals, a score/label-blind exclusion policy and new digests. Existing C remains frozen. |
 | Persistence / optional work | Owner archive backup/checksums remain open. Needham/SAD loaders and black-box paths are optional, not blockers of this endpoint; EXP-007/008 retain their registry entries. |
 
-No additional owner design answer is needed to close R-E5. The remaining owner action now is the already listed archive backup; future R-F conflicts or R-G choices get their own concrete ADR/TODO items.
+No additional owner design answer was needed to close R-E5. At that close-out the owner action was the already listed archive backup; subsequent R-F conflicts or R-G choices get their own concrete ADR/TODO items (R-F: ADR-0018).

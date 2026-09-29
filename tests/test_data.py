@@ -7,7 +7,7 @@ import pytest
 
 from evalaware.data.matching import histogram_length_match
 from evalaware.data.schema import DEPLOY, EVAL, Item, labels, subset, to_frame
-from evalaware.data.sft_mixes import count_assistant_tokens, subsample_to_token_budget
+from evalaware.data.sft_mixes import subsample_to_token_budget
 from evalaware.data.splits import assign_splits
 
 
@@ -65,15 +65,15 @@ def test_token_budget_subsampling():
         {"messages": [{"role": "user", "content": "q"}, {"role": "assistant", "content": "a " * k}]}
         for k in range(1, 41)
     ]
-    tokenize = str.split
-    count = lambda ex: count_assistant_tokens(ex["messages"], tokenize)  # noqa: E731
+    # Generic selector test; rendered SFT loss counts are covered in test_sft_mixes.py.
+    count = lambda ex: len(ex["messages"][-1]["content"].split())  # noqa: E731
     assert count(examples[4]) == 5
     chosen, report = subsample_to_token_budget(examples, count, budget=100, seed=0)
     assert report.used_tokens <= 100 and report.used_tokens == sum(count(e) for e in chosen)
     again, _ = subsample_to_token_budget(examples, count, budget=100, seed=0)
     assert [id(c) for c in chosen] == [id(c) for c in again]
     with pytest.raises(ValueError):
-        subsample_to_token_budget(examples, count, budget=0)
+        subsample_to_token_budget(examples, count, budget=0, seed=0)
 
 
 def test_stratified_subsample_is_proportional_and_deterministic():
