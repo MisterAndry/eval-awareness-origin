@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-29 (ADR-0017 owner option 1 applied; R-E5 closed for scoped raw W)._
+_Last updated: 2026-09-29 (R-E5 step review: conditional planning reproduced; R-F accounting build next)._
 
 ## Where we are
 
@@ -39,4 +39,4 @@ _Last updated: 2026-09-29 (ADR-0017 owner option 1 applied; R-E5 closed for scop
 
 ## In progress
 
-- None. R-E5 hand-off is in ADR-0017 and the [session log](log/2026-09-29-r-e5-closeout.md); R-F is next.
+- None. R-E5 hand-off is in ADR-0017 and the [step review](log/2026-09-29-review-r-e5-closeout.md); R-F is next. The next design-gate review check is at R-G, or earlier if R-F needs a design ADR.
