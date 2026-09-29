@@ -42,17 +42,19 @@ STATUS Next step 1: ADR-0019 B1 requires a DGX ADR before any Spark use (AGENTS.
   | NVIDIA NVFP4 | 21.82 |
   | Qwen FP8 | 34.89 |
   | Qwen bf16 | 66.97 |
-  | Gemma-4-26B-A4B-it | 48.07 |
+  | Gemma-4-26B-A4B-it bf16 / NVIDIA NVFP4 | 48.07 / 17.50 |
   | gpt-oss-120b (182.32 with duplicate trees) | 60.77 |
   | OLMo base | 13.59 |
 
-  The weight peak is 35.6 GiB (A) or 83.7 GiB (B).
+  The weight peak is 35.6 GiB (A), 53.1 GiB (B with NVFP4 Gemma) or 83.7 GiB (B with the bf16 fallback).
+- **Correction after the owner's question:** the first ADR-0022 proposed Google's bf16 Gemma without searching other publishers' quantisations. NVIDIA's `Gemma-4-26B-A4B-NVFP4` (17.50 GiB, experts-only NVFP4, near parity reported) is now option B's recommended rewriter weights, with bf16 as the engineering fallback and an owner sub-question.
+- **ADR-0021 accepted** by the owner's TODO answer "E1, ok" (E1; a/b/c confirmed), recorded in the ADR's Status and Decision.
 - **Arithmetic:** LoRA adapter 79,953,920 parameters (≈ 160 MB bf16); Qwen3.6 KV cache 20 KiB per token in bf16. No new scientific number, score, threshold, recipe value or manifest was produced or changed.
 - **Validation:** `make check` passed (Ruff clean, 375 tests), including the `.env`-value and proposed-ADR owner-item checks. REGISTRY is unchanged.
 
 ## Open questions / follow-ups
 
-- The owner answers ADR-0021 (E1/E2, a/b/c) and ADR-0022 (A/B/0, judge weights). Under E1, the owner adds our user to the `docker` group.
+- ADR-0021 is answered (E1, a/b/c ok). The owner answers ADR-0022: A/B/0, the rewriter weights under B, and the judge weights.
 - Next Spark session: the environment build (ADR-0021 Consequences). Until then, the SFT-source build can run locally.
 - The manual-validation n and stop rule (ADR-0020 acceptance note 3) must still be fixed before any pilot output is read, under A or B.
 - The SSH access key in `.env` is named `SSG_DGX_SPARK_COMMAND` (sic). The future access helper reads that name as is; renaming it is an owner choice.

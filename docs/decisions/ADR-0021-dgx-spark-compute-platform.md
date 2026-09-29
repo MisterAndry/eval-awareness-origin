@@ -1,7 +1,7 @@
 # ADR-0021: DGX Spark as the platform for measured SFT and SFT-rewrite serving
 
 **Date:** 2026-09-29
-**Status:** proposed (owner item in `docs/TODO-for-human.md`)
+**Status:** accepted 2026-09-29 (owner answer "E1, ok" in `docs/TODO-for-human.md`: environment route E1; points a/b/c of S1, S3 and S4 confirmed without amendment)
 
 ## Context
 
@@ -45,7 +45,9 @@ Docker access for agent sessions exists now: the owner added our user to the `do
 
 Modal stays the overflow/cross-check route of ADR-0019 B1 and is not an option here.
 
-## Decision (proposed)
+## Decision
+
+**Accepted 2026-09-29 with E1 and S1–S10 as written.** The owner also confirmed three points: no system update while a contrast is trained (S1), no other GPU jobs during the smoke and the 21 runs (S3), and at least 100 GiB left free for others (S4). The owner had added our user to the `docker` group before answering.
 
 Adopt the DGX Spark for measured SFT training and, if ADR-0022 is accepted, for serving the SFT rewriter/judge, with environment route **E1** (existing Spark-built vLLM image for serving; trainer image pinned by the environment build) and the rules S1–S10 below. Nothing runs before the owner accepts this ADR and completes the owner actions in its TODO item.
 
@@ -71,12 +73,12 @@ Adopt the DGX Spark for measured SFT training and, if ADR-0022 is accepted, for 
   | Item | GiB | Source |
   |---|---:|---|
   | `olmo3-7b-base` at `a81bae42` (root safetensors) | 13.59 | Hub API, measured; the repository head equals the pin |
-  | Rewriter/judge weights | 22.02 (ADR-0022 A) / 70.09 (B) | Hub API, measured |
+  | Rewriter/judge weights | 22.02 (ADR-0022 A) / 39.52 (B, NVFP4 Gemma) / 70.09 (B, bf16 fallback) | Hub API, measured |
   | 21 LoRA adapters, r = 32 on the seven projections | ≈ 3.1 (bf16) / 6.2 (fp32) | arithmetic: 79,953,920 parameters from the pinned config |
   | Container images | 0 for serving under E1 (image present, 24.5 GB); trainer image unmeasured | read from the registry before any pull |
   | Selected originals, renderings, prepared rows, logs | unmeasured, small | recorded by the builds |
 
-  The weight peak is 35.6 GiB (A) or 83.7 GiB (B), 6–15% of the free space.
+  The weight peak is 35.6 GiB (A), 53.1 GiB (B) or 83.7 GiB (B with the bf16 fallback), 7–15% of the free space.
 - **S5. Data on a shared host.** Only what a step needs goes to the Spark: selected WildChat/Dolci originals, their renderings and prepared rows. SAD, Needham, T-heldout, T-heidari, T-format and T-2x2 items never go there. WildChat user text stays in 0700 directories and is deleted from the Spark after the run family, once its digest-checked copy is back in local `data/` (gitignored). Adapters (≈ 160 MB bf16 each) come back to `artifacts/` with SHA-256 digests. Activation extraction stays local (ADR-0020 D13).
 - **S6. Secrets and identifiers.** Access uses only the `.env` keys; helper output redacts every `.env` value, the host, the port and the user. Tracked files and logs name no host, port, user, endpoint or served alias. A vLLM server binds to 127.0.0.1 on the Spark, requires an API key kept in a 0600 file outside the repository, and is reached by a client on the Spark itself. Other users of the host therefore cannot query it without the key.
 - **S7. Trainer smoke scope** (engineering smoke, labelled `smoke`; its numbers enter no claim):
@@ -92,7 +94,7 @@ Adopt the DGX Spark for measured SFT training and, if ADR-0022 is accepted, for 
 
 | Step | Planning quantity |
 |---|---|
-| Downloads | 35.6 GiB (A) or 83.7 GiB (B) of weights plus images. At the Mac's measured 6 MB/s (EXP-006), ≈ 1.8 h or 4.2 h; the Spark's speed is unmeasured |
+| Downloads | 35.6 GiB (A), 53.1 GiB (B) or 83.7 GiB (B, bf16 fallback) of weights plus any trainer image. At the Mac's measured 6 MB/s (EXP-006), ≈ 1.8, 2.6 or 4.2 h; the Spark's speed is unmeasured |
 | Rewriter pilot | ≈ 200 requests |
 | Bulk rewriting, pilot pool | ≈ 85–87 k rewrite requests plus judge calls (D13). Illustration only: at 150–400 output tokens per rewrite and ≤ 80 per judge call, 13–42 M output tokens, i.e. ≈ 4–12 h at an aggregate 1,000 tokens/s or 12–39 h at 300/s. Strengthen: about twice |
 | Trainer smoke | one run, planning 5–11 h (D13) |
@@ -100,10 +102,10 @@ Adopt the DGX Spark for measured SFT training and, if ADR-0022 is accepted, for 
 
 ## Consequences
 
-- If accepted: the next Spark session is the **environment build**. It pulls pinned images and weights and checks the GPU. It measures download speed and image sizes, and it adds a validated `configs/compute/` YAML with the non-secret settings (image digests, directory layout relative to home, disk and memory thresholds, weight pins) plus a thin access helper with tests. It sends no project item. The SFT-source build, rewriter pilot, template audit and trainer smoke follow in ADR-0020's order under S2.
+- The next Spark session is the **environment build**. It pulls pinned images and weights and checks the GPU. It measures download speed and image sizes, and it adds a validated `configs/compute/` YAML with the non-secret settings (image digests, directory layout relative to home, disk and memory thresholds, weight pins) plus a thin access helper with tests. It sends no project item. The SFT-source build, rewriter pilot, template audit and trainer smoke follow in ADR-0020's order under S2.
 - `methods/compute.md` gains the accepted route and, after the smoke, the measured cost (S8). AGENTS.md §10 is satisfied by this ADR for the Spark; a second Spark or a different machine needs its own inventory and ADR amendment.
 - The owner actions are in the TODO item: Docker access (done 2026-09-29), deferral of system updates while a contrast is trained, and a statement about other users' GPU jobs during measured runs.
-- Nothing is authorised by this proposal: no installation, download, serving, rewriting or training.
+- Acceptance authorises only the environment build: it pins or pulls images, downloads pinned weights, checks the GPU and serves generic prompts. Weights of the rewriter/judge wait for the ADR-0022 answer. Rewriting, the trainer smoke and training follow ADR-0020's order and their own sessions.
 
 ## Limits
 

@@ -10,7 +10,7 @@
 - the served revision is unknown, and the owner reports that the server may be down;
 - same-model rewriting and judging needs a larger manual validation whose stop rule is not yet fixed.
 
-The owner has now said that the server and the Spark share no hardware and that the whole Spark is available. The owner proposes serving the rewriter/judge on the Spark before training: Q2 option 3, previously held back for lack of a DGX ADR. The platform rules are in [ADR-0021](ADR-0021-dgx-spark-compute-platform.md) (proposed). This ADR asks whether the proposal is feasible and, if so, which models fill the two roles.
+The owner has now said that the server and the Spark share no hardware and that the whole Spark is available. The owner proposes serving the rewriter/judge on the Spark before training: Q2 option 3, previously held back for lack of a DGX ADR. The platform rules are in [ADR-0021](ADR-0021-dgx-spark-compute-platform.md) (accepted 2026-09-29, E1). This ADR asks whether the proposal is feasible and, if so, which models fill the two roles.
 
 No model was downloaded or served and no project item was sent anywhere. Sizes come from the Hub API (`?blobs=true`, `safetensors.parameters`) on 2026-09-29, counting the root `*.safetensors` files a vLLM load fetches. Licence and card statements and their statuses are in [literature §7](../literature.md#7-templates-for-a-fair-data-composition-ablation).
 
@@ -30,7 +30,7 @@ The route is therefore **feasible on paper and unverified in practice**. ADR-002
 
 **Memory.** Of Qwen3.6-35B-A3B's 40 layers, 10 use full attention with 2 KV heads of dimension 256, so the bf16 KV cache costs 20 KiB per token (arithmetic from the pinned upstream config). The other 30 are linear-attention layers with a fixed state per sequence. Weights of 22 GiB plus a few GiB of cache fit easily, so memory does not limit concurrency; throughput is unmeasured. NVIDIA's unified-memory OOM warning means `--gpu-memory-utilization` is pinned explicitly, not left at the default.
 
-**Disk.** At most 70.1 GiB of rewriter/judge weights under option B, 22.0 GiB under A (ADR-0021 S4).
+**Disk.** Rewriter/judge weights: 22.0 GiB under A; 39.5 GiB under B with NVIDIA's NVFP4 Gemma, or 70.1 GiB with the bf16 fallback (ADR-0021 S4).
 
 **Schedule.** Strictly sequential, as the owner asked (ADR-0021 S2): environment build → rewriter pilot → bulk rewriting (pilot pool and Strengthen reserve) → servers stopped and free-machine check → trainer smoke → training. Serving never overlaps a measured run.
 
@@ -45,7 +45,8 @@ The route is therefore **feasible on paper and unverified in practice**. ADR-002
 | Qwen | NVIDIA NVFP4 (`nvidia/Qwen3.6-35B-A3B-NVFP4`) | `1355db6a` | 21.82 | U8 16.42 B, F8 1.28 B, BF16 1.83 B | Apache-2.0 | ModelOpt 0.44; calibration cnn_dailymail + Nemotron-Post-Training-Dataset-v2; tested on GB300 |
 | Qwen | Qwen's own FP8 (`Qwen/Qwen3.6-35B-A3B-FP8`) | `95a723d0` | 34.89 | F8 34.45 B, BF16 1.50 B | Apache-2.0 | the upstream publisher's only quantisation; no NVFP4 from Qwen exists on the Hub |
 | Qwen | upstream bf16 (`Qwen/Qwen3.6-35B-A3B`) | `995ad96e` | 66.97 | BF16 35.95 B | Apache-2.0 | reference; slowest to decode |
-| B rewriter | `google/gemma-4-26B-A4B-it` | `4d7ae498` | 48.07 | BF16 25.81 B | Apache-2.0 on the card; the linked licence page adds a Gemma prohibited-use policy | MoE, 3.8 B active; thinking is off when the system prompt lacks `<\|think\|>`, but the model still emits empty thought tags |
+| B rewriter | `nvidia/Gemma-4-26B-A4B-NVFP4` | `a19cfe00` | 17.50 | U8 11.42 B, F8 1.43 B, BF16 2.97 B | Apache-2.0 (card links Google's Gemma Apache-2.0 page) | ModelOpt 0.43, `nvfp4_experts_only`: only MoE experts in NVFP4, attention in BF16, FP8 KV; calibration cnn_dailymail + Nemotron-Post-Training-Dataset-v2; tested on B200; MoE backend VLLM_CUTLASS or Marlin, TP = 1; NVIDIA reports GPQA-Diamond 79.9 vs 80.3, MMLU-Pro 84.8 vs 85.0, IFEval 96.4 vs 96.6 against bf16 |
+| B fallback | `google/gemma-4-26B-A4B-it` | `4d7ae498` | 48.07 | BF16 25.81 B | Apache-2.0 on the card; the linked licence page adds a Gemma prohibited-use policy | MoE, 3.8 B active; thinking is off when the system prompt lacks `<\|think\|>`, but the model still emits empty thought tags |
 | B alternative | `openai/gpt-oss-120b` | `b5c939de` | 60.77 (repository 182.32 with `original/` and `metal/`) | U8 114.66 B, BF16 2.17 B (MXFP4) | Apache-2.0 plus a usage policy | 5.1 B active; harmony format required; always reasons at some level |
 
 The other NVFP4 uploads (RedHatAI 23.32 GiB and community ones) add nothing the table lacks.
@@ -56,14 +57,22 @@ The other NVFP4 uploads (RedHatAI 23.32 GiB and community ones) add nothing the 
   - It changes only where and how D4's model is served. Generator and judge stay the same model, so the larger same-model manual validation remains, and its sample size and stop rule must be fixed before any pilot output is read (ADR-0020 acceptance note 3).
   - C's judge was the private server's instance, with an unattested revision and a different serving stack, so "same judge as C" holds at the level of public weights only.
   - One download, one server.
-- **B — a different open model rewrites; the same Qwen judges (recommended).** Rewriter: Gemma-4-26B-A4B-it at `4d7ae498` (bf16, unquantised, 48.07 GiB); judge as in A.
+- **B — a different open model rewrites; the same Qwen judges (recommended).** Rewriter: Gemma-4-26B-A4B-it, as NVIDIA's NVFP4 checkpoint at `a19cfe00` (17.50 GiB); judge as in A.
+  - **Why NVFP4 rather than bf16 (owner's question, 2026-09-29).** The first version of this ADR proposed Google's bf16 checkpoint (48.07 GiB) without having searched other publishers' quantisations; there was no argument for bf16. On comparison:
+    - the NVFP4 checkpoint is 30.6 GiB smaller;
+    - decoding on the Spark is bound by memory bandwidth, and the experts that dominate the bytes read per token are 4-bit, so fewer bytes per token (arithmetic; throughput unmeasured);
+    - with the Qwen judge it needs 39.5 GiB, so both servers fit in memory at once;
+    - NVIDIA reports near parity with bf16 on its benchmarks (table).
+
+    Rewriter quantisation is fixed across all cells and is not a confound of the OLMo comparison (D4).
+  - **What bf16 would buy:** no calibration data and no dependence on the FP4 MoE kernels that the Qwen judge also uses, so one kernel failure cannot stop both roles. This is why bf16 is the fallback: it is used if the NVFP4 checkpoint fails the environment build on engineering grounds, before any project request.
   - Rewrite errors and acceptance errors come from different models. That addresses the main weakness ADR-0020's Limits name, and Q2 option 1's own text preferred a different judge "if only one model is available"; on the Spark that constraint is gone.
   - Manual validation keeps a fixed n and stop rule and the response-congruence set, but no longer needs the enlarged same-model sample.
   - Γ2 is still read across generators (Gemma for SFT, Haiku for C) with the scaffold shared. The judge family stays shared with C (acceptance note 4).
   - Costs:
-    - a further 48 GiB download;
-    - rewrite and judge passes run one after the other (one server at a time), so the second model's pass adds serving time;
-    - Gemma 4 on vLLM/sm_121 is unverified; its prompt adherence and yield under greedy decoding are unknown until the pilot;
+    - a further 17.5 GiB download (48.07 GiB with the bf16 fallback);
+    - a second server; the environment build pins whether the two run at once (both fit in memory) or in successive passes;
+    - Gemma 4 on vLLM/sm_121 is unverified, and NVIDIA's card gives no Spark command; its prompt adherence and yield under greedy decoding are unknown until the pilot;
     - the Gemma prohibited-use policy must be read before pinning. Rewriting user prompts for research fine-tuning is not an obvious prohibited use, but that is our reading, not a check.
   - If Gemma fails the environment build on engineering grounds, the route falls back to A before any project request.
   - gpt-oss-120b is the named alternative rewriter and is not recommended: the harmony format and mandatory reasoning complicate greedy rewriting and output parsing, and the download must exclude two duplicate weight trees.
@@ -86,7 +95,7 @@ Pending the owner's answer in `docs/TODO-for-human.md`. If A or B is accepted, A
 ## Consequences
 
 - **A or B:** the rewriter pilot runs on the Spark after ADR-0021's environment build. The build pins repository, revision and serving stack in validated YAML; the alias and API key stay out of git; the literature entries for the chosen model(s) become the licence record. `methods/compute.md` and `methods/datasets.md` §5.2 name the Spark route. Before any request, the pilot build plan fixes the manual-validation n and stop rule.
-- **B additionally:** a second prompt-format check for Gemma (empty thought tags stripped by output validation), the prohibited-use policy read and recorded, and the second model's throughput measured in the pilot.
+- **B additionally:** the rewriter weights (NVFP4, or bf16 after an engineering failure) pinned before the pilot; a second prompt-format check for Gemma (empty thought tags stripped by output validation), the prohibited-use policy read and recorded, and the second model's throughput measured in the pilot.
 - **0:** nothing changes; the TODO server item decides the alias and revision.
 - No download, serving, rewriting or training is authorised by this proposal.
 
