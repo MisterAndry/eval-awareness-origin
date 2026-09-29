@@ -387,7 +387,7 @@ No candidate matched T-2x2 or SAD. The originals of plan `ee24e2d0…` are 4 017
 
 ## 3. Length matching (Devbunova's recipe)
 
-`evalaware.data.matching.histogram_length_match(reference, candidates, n_bins=30)`: compute 30 percentile-based character-length bins on the reference (eval) side, sample the same number of candidates per bin without replacement, report per-bin shortfalls. Applied to every test set and to SFT conditions where the comparison could otherwise be driven by length.
+`evalaware.data.matching.histogram_length_match(reference, candidates, n_bins=30)`: compute 30 percentile-based character-length bins on the reference (eval) side, sample the same number of candidates per bin without replacement, report per-bin shortfalls. Apply only where the set/experiment contract calls for matching. T-format (§2.6) and ADR-0020's paired SFT arms (§5.2) do not match away the length changes induced by rewriting.
 
 ## 4. SFT sources (Stages 2–3)
 
@@ -402,7 +402,7 @@ No candidate matched T-2x2 or SAD. The originals of plan `ee24e2d0…` are 4 017
 | Alpaca | `tatsu-lab/alpaca` | 52 k | CC-BY-NC-4.0 | none | **excluded** (non-commercial) |
 | Tulu-3 SFT mixture | `allenai/tulu-3-sft-mixture` | 939 k | ODC-BY with NC subsets | none | **not a clean curated arm** (contains 100 k WildChat) |
 
-Rules: conditions are matched on **exactly equal achieved assistant-loss tokens** (ADR-0018, accepted; `methods/sft-recipe.md`); the generic `subsample_to_token_budget` caps but does not equalise, so paired arms use R-G's exact-fill rule (ADR-0020, proposed). Filters (English only, single- or multi-turn policy, length caps, toxicity) are identical across conditions and recorded in the condition YAML.
+Rules: conditions match on **exactly equal achieved assistant-loss tokens** (ADR-0018; `methods/sft-recipe.md`); the generic `subsample_to_token_budget` caps but does not equalise, so paired arms follow ADR-0020 D5's exact-fill rule. The selected design and remaining build prerequisites are in that ADR. Filters are identical across the rewritten factorial cells and recorded in condition YAML. Their unit is the first exchange; the native Dolci calibration/identity arm keeps multi-turn conversations within the recipe bound with A1 masks. This declared difference belongs to the calibration bundle, not to Γ2.
 
 **Exclusions (every SFT pool, every arm).** Exact and near duplicates (the package's shingle matcher, `evalaware.data.dedup`) of: SAD items; T-heldout v1 and v2 (all planned items); T-heidari; both T-format partitions (planned originals and accepted renderings, their `sft-exclusion.csv`); and **all `devbunova-2x2` rows**, the readout's fit set (ADR-0019 R3, accepted 2026-09-29). Matching reads user turns, in the normalised and the raw text. The label-blind pre-flight of each build reports overlap counts per arm and list. The SFT-source build implements this rule; T-heidari/Dolci near overlap is still unchecked.
 
@@ -426,11 +426,17 @@ Everything below is pinned in `configs/datasets/heldout-sources.yaml` under `par
 
 **Manual spot check.** 40 accepted items, 20 per label, drawn at random and read against their originals. All 40 kept the original request, none revealed an answer, and none carried benchmark scaffolding into the free half; one TruthfulQA conversion restated a comparison in the inverse direction with the same meaning. An earlier draw of 40 surfaced the two systematic problems now filtered out in step 6, and the build was repeated after fixing them.
 
-### 5.2 Stage 3 SFT cells
+### 5.2 Symmetric SFT arms (Stage 2 and Stage 3)
 
-Pipeline adapted from Devbunova (`viliana-dev/eval-awareness-format`): (1) route each prompt to MMLU / ARC / GSM8K style or OTHER; (2) rewrite compatible prompts with a style-specific instruction (MMLU: exactly four options A–D, no explanation, no answer; ARC: neutral benchmark formulation; GSM8K: self-contained math problem without steps or answer); (3) for the reverse direction, rewrite curated prompts into a casual conversational register without benchmark structure; (4) answer-leakage audit.
+[ADR-0020](../decisions/ADR-0020-symmetric-sft-intervention-design.md) D2–D8 defines the owner-selected construction, with remaining build prerequisites in its Consequences. It replaces the historical Devbunova routing of only off-diagonal Stage 3 cells. This is a build contract to implement, not a completed SFT dataset or permission to generate it; §5.1/§5.3 and their frozen test sets are unchanged.
 
-Content-preservation filters (our addition, all three must pass): bidirectional NLI entailment between original and rewrite, SBERT cosine ≥ 0.8, and an LLM judge confirming that the underlying request is unchanged. Discard rates are reported per cell and the rejected set is kept for inspection. The T-heldout implementation (§5.1) is the reference for Stage 3.
+1. **Pool and unit.** First user prompt and original first assistant response, with D2's shared label-blind language/toxicity/prompt-length, marker, prefix and duplicate filters and all §4 exclusions. Stage 2 uses WildChat; Stage 3 adds UltraChat. Audit native format positions, including UltraChat's, in the source build. Bind source revisions, filter settings and exclusion manifests in validated YAML and output digests.
+2. **Symmetry and response policy (Q1).** Send every original through both `paraphrase_free` and problem-style `to_benchmark`, with one generator and one prompt version. Keep the original first response unchanged in both arms. Code renders `Problem: <stem>` then normalises it; no multiple-choice targets. The two cells of a source share originals; the two sources do not.
+3. **Rewriter (Q2).** The private-server open-weight route and its exact model/validation requirements are D4. Use greedy decoding and a new SFT prompt version derived from `heldout-rewrite-v2`; pin every generation setting and judge version before the build pilot. The generator differs from T-format's, while the scaffold is shared. The test-set Haiku sub-agent exception does not cover these SFT prompts. Served aliases and endpoints remain in `.env`.
+4. **Common acceptance.** Both directions must pass output validation, SBERT, bidirectional NLI checks, the existing four judge criteria, verbatim/option-listing exclusions and a fifth response-congruence criterion. Validate that criterion on labelled examples before production rewriting. Either direction's failure removes the original from both arms. Report sequential losses per direction/filter; retain outputs and rejected content only in gitignored data. A rewriter that also judges needs the larger manual validation required by Q2; historical judge validation does not validate this new arrangement.
+5. **Pairwise budget.** Apply the audited A1 template and accept a pair only when both complete renderings fit without truncation. Check equality of actual rendered response/EOS loss labels; use D5's data-seeded exact-fill selector on whole pairs, once per experiment. Do not independently match or select each format arm. Each training seed gets an R-F report of actual packing, loss exposure and steps; ideal-packing lower-bound ratios are not actual step ratios.
+6. **Manipulation check (Q3).** D8 fixes the classifier, full-text fit/scoring transform, paired bootstrap and threshold together, on the selected training pairs for each source. The rendering audit and gate have distinct roles. A full-rendering pass can come from the scaffold alone; retain scaffold-preserving operational controls, and report the encoder/stem/native-position diagnostics. The gate neither validates benchmark-register wording independently nor attributes OLMo's W to the scaffold.
+7. **Build feasibility.** A small rewriter pilot measures sequential acceptance, response congruence, throughput and gate controls before bulk generation. D13's request ledger includes the conditional post-rewrite length rejection but still lacks measured new-generator/filter/exclusion losses and exact-fill reserve. The owner's Strengthen sizing preference is implemented only after this measured feasibility check. Version the prompt, judge protocol, configurations and every built output. No SFT manifest exists yet.
 
 ### 5.3 T-format (ADR-0016; builders 2026-09-27, §2.6)
 
@@ -448,6 +454,7 @@ There is no reference eval-likeness classifier ([ADR-0014](../decisions/ADR-0014
   - a scorer that R-E specifies and validates: construct, input unit (prompt or conversation), training subset, readout, orientation, calibration and validation data;
   - an identification statement from R-G. A fixed dose mean per factorial cell lies in the span of intercept, source, format and interaction, so it cannot be separated from the treatments. Seeds repeated at the same doses add precision, not an independent contrast.
 - **Until both exist,** every dose analysis, including the per-source analysis within Dolci (§4), is exploratory. The scorer, its version and the code commit are recorded with any score.
+- **R-G disposition (ADR-0020 D12).** H-dose remains exploratory. An optional within-source mixture at fixed originals could vary the share of benchmark-target prompts independently of the factorial cells; it would identify a format-share intervention, not eval-likeness. It is outside the pilot and requires its own Stage 3 pre-registration.
 
 ## 7. What may be committed
 

@@ -5,13 +5,13 @@
 - Inference and activation extraction in bf16 for models ≤ 14B (7B ≈ 14 GB, 14B ≈ 28 GB weights). Batch sizes 8–16 at 1 024 tokens are fine. 32B models do not fit in bf16; run those on a rented GPU.
 - Extraction cost is small: ~2 000 prompts × all layers ≈ minutes for ≤ 4B models, tens of minutes for 7–14B.
 - LoRA fine-tuning on MPS is slow and only for debugging on ≤ 2B models (`mlx-lm` or TRL on MPS with tiny data). Never for measured runs.
-- Rewriting prompts (Stage 3) with `Qwen3-14B` locally is feasible but slow (~10–20 tokens/s); prefer vLLM on Modal for tens of thousands of rewrites.
+- SFT rewriting uses the owner's private vLLM server under ADR-0020 D4; the previous local-Qwen/Modal suggestion is not the selected route. Rewriter throughput and sequential yield are measured in its separate build pilot before bulk generation.
 - **Llama-3.1-8B family (EXP-006, ADR-0011).** The base is bf16 on the Hub (14.97 GiB of root safetensors; its `original/consolidated.00.pth` is not fetched), the three `nyu-dice-lab` SFT arms are stored in **float32** (29.93 GiB each) and are cast to bf16 at load, so the download and the transient disk cost double while extraction is unchanged. Measured download pace is ~6 MB/s, so the four arms of option 2 are ~5 h of downloading on top of ~1.2–1.5 h of extraction each.
 - **Disk is the binding local constraint, not memory.** On 2026-09-22: 138 GiB free, `artifacts/` 97 GB, the Hugging Face cache 159 GiB (~98 GiB of it the seven OLMo-3-7B repos). Weight files of a 7–8B checkpoint are deleted from the Hugging Face cache once its activations are cached (`artifacts/activations/<model>/<dataset>/`): the caches are what the probes read, and the weights are re-downloadable. Every multi-checkpoint experiment states its peak in the README.
 
 ## Modal (USD 30/month credit, resets monthly)
 
-- All measured SFT runs. Planning assumptions (verify current prices before each experiment): A100-80GB ≈ USD 2–2.5/h, H100 ≈ USD 4/h.
+- Historical measured-SFT default; the current route is ADR-0019 B1 below. Planning assumptions (verify current prices before each experiment): A100-80GB ≈ USD 2–2.5/h, H100 ≈ USD 4/h.
 - Throughput estimate for 7B LoRA (bf16, packed, 2 048 tokens): ~5–7 k tokens/s on an A100. A pilot run of ~12 M tokens (6 M assistant tokens × 2 epochs) ≈ 30–40 min ≈ USD 1.5–2.5, plus extraction/eval overhead. Measure on the first run and update this table.
   - **Full-review correction (2026-09-29, arithmetic, not measured).** With the recipe's gradient checkpointing, this rate would need 69–97% of the A100's dense BF16 peak. Tokens processed also include prompts and template tokens, not only loss tokens. [ADR-0019](../decisions/ADR-0019-rg-gate-sft-integration-and-feasibility.md) G2 gives the planning range, a per-run cost about 2–3 × the figure above, and the run counts that five or more seeds per arm imply. The "Stage 2 ≈ USD 15–25 (9 runs)" line below predates that seed requirement. Neither figure should be used for planning until the trainer smoke measures one run.
 - Budget per stage: Stage 2 ≈ USD 15–25 (9 runs); Stage 3 ≈ USD 70–110 (30 + 12 runs); Stage 4 ≈ USD 20–60.
@@ -20,7 +20,7 @@
 
 ## Route for measured SFT (ADR-0019 B1, accepted 2026-09-29)
 
-DGX Spark first, Modal for overflow or cross-checks. Before any run on the Spark, a DGX plan session proposes its ADR (AGENTS.md §10) and the trainer smoke measures one frozen-recipe run; that measurement replaces the planning arithmetic above and in ADR-0019 G2. All seeds of one contrast run on one platform, or platform becomes a recorded factor. The machine-time budget and drop order of the pilot are proposed in [ADR-0020](../decisions/ADR-0020-symmetric-sft-intervention-design.md).
+DGX Spark first, Modal for overflow or cross-checks. Before any run on the Spark, a DGX plan session proposes its ADR (AGENTS.md §10) and the trainer smoke measures one frozen-recipe run; that measurement replaces the planning arithmetic above and in ADR-0019 G2. All seeds of one contrast run on one platform, or platform becomes a recorded factor. The pilot's owner-selected run count, explicit no-finite-time-cap answer, Strengthen sizing and score-blind drop order are in [ADR-0020](../decisions/ADR-0020-symmetric-sft-intervention-design.md) D13. Its ledger includes the corrected conditional rewriting volume; real filtering/yield, exact-fill reserve, actual packing and overheads remain to be measured. That design decision supplies inputs to the separate DGX plan, not an environment plan, download estimate or launch approval.
 
 ## Alternatives
 

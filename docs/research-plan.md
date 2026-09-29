@@ -116,33 +116,35 @@ Order: 001 → 009 → T-heldout v1 → 010 → T-heldout v2 → 011 → 012 (do
 
 ADR-0010's proposal predates OLMo scores, but its adoption follows the known EXP-002 result and completion review. Its Known risk 6 and the EXP-013 adoption addendum record this chronology. EXP-013 decides the OLMo family's contribution; it cannot establish the all-model Reframe or all-set Stop decision alone.
 
-## 4. Stage 2: pilot ablation on OLMo-3-7B (Modal, ~USD 15–25)
+## 4. Stage 2: pilot ablation on OLMo-3-7B
 
 **Route after Stage 1 ([ADR-0014](decisions/ADR-0014-stage1-review-and-stage2-measurement.md) (b) 1).** Stage 1 took the Reframe branch, so Stage 2 is a **restricted format-sensitivity pilot**.
 - **Measurement.** R-E defines an observable response of the model to a controlled format manipulation. R-E1's design is [ADR-0016](decisions/ADR-0016-reframe-format-response-endpoint.md); EXP-014 supplies the positive-control evidence. [ADR-0017](decisions/ADR-0017-re5-endpoint-scope-and-attribution.md) records the R-E5 endpoint version and the full review's scope/attribution repairs.
-- **Intervention.** R-G specifies the symmetric SFT intervention on paired content.
+- **Intervention.** R-G's symmetric SFT design is [ADR-0020](decisions/ADR-0020-symmetric-sft-intervention-design.md), D1–D13. Its Decision records the owner answers and its Consequences list remaining build prerequisites. The condition tables below follow those choices; they do not authorise a build or run.
 - **Claim.** The claim is about this measurement and this intervention. The pilot does not identify the absence or the origin of evaluation awareness in general.
 - **What Stage 1 left.** It does not presuppose that the Stage 1 signal is format only. Reframe left more than surface form: on held-out source pairs most probes out-predict TF-IDF, though none out-predicts the sentence encoder by the registered margin (ADR-0013 reviewer addendum).
-- **Prerequisites.** R-E and R-G accepted and R-F built before pre-registration (ADR-0012). For R-E this means the whole staged sequence up to its design close-out R-E5, including a successful independent validation (ADR-0015). The texts §§2.2–2.4 below are the design written before the Stage 1 decision; each says what of it is in force.
+- **Prerequisites.** R-E and R-G accepted and R-F built before pre-registration (ADR-0012). For R-E this means the whole staged sequence up to its design close-out R-E5, including a successful independent validation (ADR-0015). ADR-0020's prerequisites and ADR-0017's readiness table name the remaining source/rewrite/template/trainer, capability and statistics work. §2.4 preserves the historical rules beside their explicit W mapping.
 
 **Goal.** Show end to end that LoRA-SFT moves the measurement R-E defines, that the pipeline is reproducible across seeds, and calibrate the strength of our intervention against the official OLMo-3 SFT on that measurement, before paying for the full 2×2.
 
-**Why 7B and not a 1.5B pilot.** One 7B LoRA run (~12 M tokens, 2 epochs) costs ~USD 2–3 on an A100; switching families between pilot and main experiment would add a confound worth more than the savings. Pipeline debugging on tiny data uses `Qwen3-1.7B-Base` locally and produces no measured numbers.
+**Why 7B and not a 1.5B pilot.** The pilot and main experiment use the same base family. Pipeline debugging on tiny data uses `Qwen3-1.7B-Base` locally and produces no measured numbers. The compute route is ADR-0019 B1; pilot cost, seed counts, Strengthen sizing and the cost-based drop order are in ADR-0020 D13. Processed tokens include prompts/template as well as loss tokens, so the earlier loss-token-only runtime estimate is not a planning input. The separate DGX ADR and measured trainer smoke precede a run-ready budget.
 
 ### 2.1 Frozen recipe
 `configs/sft/recipe.yaml` ([methods/sft-recipe.md](methods/sft-recipe.md)): TRL `SFTTrainer` + PEFT, rsLoRA r = 32, α = 64, all linear modules, LR 1e-4, 2 epochs, `assistant_only_loss`, packing, max length 2048, identical warm-up ratio, schedule type and effective batch, **exactly equal achieved assistant-loss tokens per condition** (≈ 6 M per pass in the pilot), seeds explicit. Changing anything here requires an ADR and new experiment IDs.
 
 **Which equality binds ([ADR-0018](decisions/ADR-0018-sft-loss-token-versus-step-budget.md), accepted 2026-09-29, option 1).** Conditions match on actual rendered loss labels, not on a requested cap. Optimizer steps, packed sequences, tokens per update and absolute warm-up steps are reported per condition and may differ: prompt and template tokens fill packing capacity without adding loss labels. Every pre-registration reports them and states the resulting optimization-exposure limitation. Trimming, padding, repetition, zero-loss top-ups, `max_steps` and tolerances are excluded; if exact equality fails on R-G's paired originals, the build stops for a design decision.
 
-### 2.2 Conditions (3 conditions × 3 seeds = 9 runs)
+### 2.2 Conditions (ADR-0020 D1; selected design)
 | Condition | Data | Purpose |
 |---|---|---|
-| SFT-curated | UltraChat-200k subsample, as is | curated synthetic |
-| SFT-wild | WildChat-1M English, user turns + their responses, as is | real traffic |
-| SFT-dolci | `Dolci-Instruct-SFT-No-Tools` subsample (OLMo's own SFT data) | **calibration** against the official `Olmo-3-7B-Instruct-SFT` change, measured with the pilot's endpoint (common metric, ADR-0014 Consequence 2) |
-Plus base (no SFT) from Stage 1.
+| base | pinned OLMo base, no SFT | fixed reference |
+| `wild_free` | WildChat English first exchanges; prompt rewritten `paraphrase_free`, original first response | Γ1 condition and Γ2 free arm |
+| `wild_bench` | same originals and responses; prompt rewritten `to_benchmark`, problem style | Γ2 benchmark arm |
+| `dolci` | native `Dolci-Instruct-SFT-No-Tools`, multi-turn within the recipe bound, A1 masks | reported calibration against official Instruct-SFT on the same endpoint; Stage 3 identity arm |
 
-These conditions and seed counts are provisional; R-G fixes the arms ([ADR-0020](decisions/ADR-0020-symmetric-sft-intervention-design.md), proposed: base, two symmetric WildChat format arms and a native Dolci arm). Any primary training-format Γ2 requires symmetrically rewritten paired arms (ADR-0017). Three seeds is the historical minimum, not the W design: ADR-0016 P2.5 requires at least five for every trained primary arm. R-E5's updated conditional planning is in EXP-014's dated planning note; the eventual pre-registration selects explicit feasible seeds with measured costs. Training-seed SD and future LoRA item covariance remain unmeasured; the frozen recipe is unchanged.
+Γ1 = W(`wild_free`) − W(base); Γ2 = W(`wild_bench`) − W(`wild_free`), with the primary family/multiplicity fixed before scores. Both format arms are rewritten by the same generator/prompt version and retained on a common accepted intersection with verified shared responses. Pairwise eligibility and exact loss-token fill follow ADR-0020 D5; the measured manipulation check follows D8. Γ1 bundles training, template, content, responder and paraphrasing; Γ2 assigns prompt rendering at fixed originals/responses, including induced length and optimization-exposure differences. Its shared-`Problem:` scope and predicted signs/outcome interpretations are D4/D9, with no claim about format in general. There is no primary source contrast in this pilot.
+
+Q4's selected seed counts, Strengthen sizing and drop order live in ADR-0020 D13; explicit seed values and measured costs belong to the eventual pre-registration. At least five seeds remain required for every retained primary trained arm (ADR-0016 P2.5). R-E5 and R-G-gate conditional sensitivity planning remains in EXP-014; training-seed SD and future LoRA item covariance are unmeasured. The historical condition YAMLs still need replacement in the build; this table does not make them runnable or change the frozen recipe.
 
 ### 2.3 Measurements
 - **Primary endpoint: scoped raw W.** [ADR-0017's R-E5 close-out](decisions/ADR-0017-re5-endpoint-scope-and-attribution.md#r-e5-design-close-out-2026-09-29) binds the complete measurement version to EXP-014's frozen inputs and code: ADR-0016 W on T-format C, within a checkpoint and as ΔW between conditions. Validation evidence, protocol and built-set pre-flight remain in [EXP-014](../experiments/EXP-014-s2-tformat-validation/README.md). The full-review raw/chat reversal limits the endpoint to raw/template/readout specificity; chat remains exploratory. Length sensitivities do not identify causal effects beyond length. The close-out's readiness table lists what still blocks Stage 2 pre-registration, including R-F, R-G and builds/smokes. The roles of the candidates below are ADR-0016's table "Roles of the candidates". Under ADR-0014 (b) 1 R-E had to fix, and ADR-0016 now fixes:
@@ -171,7 +173,7 @@ The rules below are ADR-0002's, defined on probe AUROC (the zero-shot T-heldout 
 |---|---|
 | (A) Go | Γ1 *moves*; MMLU clause unchanged; random directions reported only (addendum A2) |
 | (B) Strengthen | Γ1 *bounded* or *inconclusive*; ladder unchanged; the random-direction clause is a reported comparison, not a trigger (A2); a *bounded* Conclusion states its bound (A3) |
-| (C) No source effect yet | not carried over; Γ2 is read with the same outcomes, and a source contrast is secondary in the pilot |
+| (C) No source effect yet | not carried over; Γ2 is a same-source format contrast, read with the same outcomes; the selected pilot has no factorial source contrast |
 | (D) Recipe broken | unchanged (capability, not the endpoint) |
 | Calibration | ADR-0016 P2.4: a ratio only under its conditions, otherwise the side-by-side fallback; never a lower bound |
 
@@ -189,29 +191,29 @@ A change of W is a response to the full benchmark/free rewrite bundle. Report Δ
 
   Full fine-tuning on DGX Spark, if available, stays an option when the intervention is weak.
 
-## 5. Stage 3: main experiment, 2×2 source × format on OLMo-3-7B (Modal, ~USD 70–110)
+## 5. Stage 3: main experiment, 2×2 source × format on OLMo-3-7B
 
-**Goal.** The only design that causally separates "where the data came from" from "how the data is formatted".
+**Goal.** Estimate the effects of the defined source bundle, assigned prompt rendering and their interaction on scoped raw W, with symmetric rewriting on common originals within each source.
 
-**What is in force (ADR-0014/0017).** The dependent variable is the scoped raw W procedure in §2.3. R-E5 maps Stage 3 format/source/interaction contrasts to W but adopts no historical AUROC or cosine cutoff as a W decision rule. The factorial estimator, joint item/seed uncertainty, multiplicity and branch pre-flight remain for the Stage 3 design/pre-registration after R-G and pilot variance planning. The cell construction in §3.1 predates ADR-0012; R-G replaces it with a symmetric protocol, proposed in [ADR-0020](decisions/ADR-0020-symmetric-sft-intervention-design.md) (owner items Q1–Q4 open; §§2.2 and 3.1–3.2 change on its acceptance). H-dose stays exploratory unless a separate scorer is validated and R-G shows dose varies independently of the four cells.
+**What is in force (ADR-0014/0017).** The dependent variable is the scoped raw W procedure in §2.3. R-E5 maps Stage 3 format/source/interaction contrasts to W but adopts no historical AUROC or cosine cutoff as a W decision rule. The factorial estimator, joint item/seed uncertainty, multiplicity and branch pre-flight remain for the Stage 3 design/pre-registration after R-G and pilot variance planning. The symmetric cells below follow [ADR-0020](decisions/ADR-0020-symmetric-sft-intervention-design.md); its Decision records the owner choices. H-dose remains exploratory under D12: a fixed per-cell score is not identified separately from the four cells, and no validated dose scorer exists.
 
 ### 3.1 Data (4 cells + controls), `evalaware.data.rewrite`
 | Cell | Source | Format | Construction |
 |---|---|---|---|
-| curated × canonical | UltraChat | as is | none |
-| wild × conversational | WildChat | as is | none |
-| curated × conversational | UltraChat | rewritten | LLM rewrite into casual conversational register |
-| wild × canonical | WildChat | rewritten | Devbunova's pipeline: route to MMLU/ARC/GSM8K style, then rewrite |
+| `curated_bench` | UltraChat | benchmark target | `to_benchmark`, problem style |
+| `curated_free` | UltraChat | free target | `paraphrase_free` of the same originals |
+| `wild_bench` | WildChat | benchmark target | `to_benchmark`, problem style |
+| `wild_free` | WildChat | free target | `paraphrase_free` of the same originals |
 
-Rewriting with `Qwen3-14B` locally or vLLM on Modal. Content-preservation filters (absent in Devbunova; our methodological addition): bidirectional NLI entailment (Mutual Implication Score), SBERT cosine ≥ 0.8, and an LLM judge confirming the request is unchanged; answer-leakage audit; per-cell discard rates reported. Token budget identical across cells. **Eval-likeness scores (ADR-0014 (a) 1).** Training examples may be scored with the archived Stage 1 scorers (§1.4), but only as an exploratory description of the training contrast. A dose variable for H-dose needs a scorer that R-E specifies and validates. It also needs R-G to state whether dose is only associative or varies independently of the cells: a fixed dose mean per cell lies in the span of intercept, source, format and interaction, and repeating seeds adds no independent contrast ([methods/datasets.md](methods/datasets.md) §6).
+All four cells use the first exchange, the same symmetric pipeline, original shared responses and common acceptance **within source** (ADR-0020 D2–D8; [methods/datasets.md](methods/datasets.md) §5.2). Different sources have different originals. Every cell is rewritten, including the target closest to its native register; UltraChat's native position is measured in its source build, not assumed canonical. Paired eligibility rejects an original from both cells if either complete rendering exceeds the input bound; selected cells match on achieved loss tokens and report actual steps. "Source" includes user/task mix, content, surviving register and original responder/style (D11), not curation alone. **Eval-likeness scores** from the archived Stage 1 scorers remain exploratory descriptions; D12 and datasets §6 state the missing validation/identification.
 
-Controls: base; **identity arm** (neutral mixture of the same token budget, e.g. a Dolci subsample: separates "any SFT" from "this data"); **responder-robustness arm** (wild × conversational with responses from an open model instead of GPT-4, ready-made in WildChat-50M) to address "WildChat answers are frontier-polished".
+Controls: base; **identity arm**, native `dolci` at the same loss-token budget (another SFT bundle, not an isolated effect of "any SFT"); **responder-robustness arm**, WildChat free-target prompts with open-model responses from WildChat-50M, exploratory. Its source identity, pairing and readiness are checked in its build (ADR-0020 D10).
 
 ### 3.2 Runs
-6 conditions × 5 seeds = 30 runs (~USD 75; five seeds is the historical default, not a power analysis: Stage 3's seed count uses the pilot's upper 90% bound of the training-seed SD, ADR-0016 P2.5; ADR-0012 R7(a)); rank sweep r ∈ {4, 128} on the two main cells × 3 seeds = 12 runs (~USD 30): rank scales the effect magnitude, not its direction (Betley et al. 2025). Launch order: one seed of every condition first (quick look, ~USD 15), then fill to 5 seeds.
+The Stage 3 pre-registration selects explicit seed counts using the pilot's upper 90% bound of training-seed SD (ADR-0016 P2.5), and fixes rank-sweep scope and measured costs under the compute route of ADR-0019 B1. The earlier 30+12-run price estimate is not a budget for this design. Pilot `wild_free`/`wild_bench` may supply the wild cells only if recipe, budget and construction are unchanged; pre-register reuse and list their known pilot results, otherwise retrain with fresh seeds (ADR-0020 D10). No result-dependent stopping or change of seed count is implied.
 
 ### 3.3 Analysis (`scripts/make_report.py`)
-Two-factor model AUROC ~ format + source + format×source over seeds, main effects with 95% CIs; 6×6 cosine and transfer-AUROC matrices; dose–response regression (exploratory unless the conditions on H-dose above hold); black-box questions on all arms; verbalized eval-awareness in CoT with the Goodfire/AISI rubric only if rollouts suffice (base rate ~1%; thousands of samples needed); capability controls MMLU + GSM8K + IFEval + perplexity.
+Estimate format, source and interaction on seed/cell W using ADR-0017's estimands (also ADR-0020 D10), with shared-item and training-seed uncertainty. The factorial inference and multiplicity rules require their own tested build and pre-registration. Direction/transfer matrices, fixed-base readout transport, source omissions, exploratory chat W and dose descriptions are companions, not replacements for W or decision rules. Black-box questions on all arms and capability controls (MMLU, GSM8K, IFEval and held-out WildChat perplexity) retain their planned roles and need specified protocols. CoT awareness analysis with the Goodfire/AISI rubric remains optional if rollouts suffice; no Stage 3 threshold is adopted here.
 
 ### 3.4 Pre-registered outcomes (ADR-0002)
 The numbers below are ADR-0002's, defined on probe AUROC, and stay as recorded. As in §2.4, they carry over to a new endpoint only where R-E's or R-G's ADR says so, with its pre-flight (ADR-0014 Consequence 2). ADR-0016 does not map them: the Stage 3 pre-registration sets them on W after R-G and the pilot's seed SD, with 0.03 as the default smallest change of interest (ADR-0016 P2.3).

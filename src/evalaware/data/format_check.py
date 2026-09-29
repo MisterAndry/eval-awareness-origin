@@ -1,11 +1,11 @@
 """Training-format manipulation check: candidate metrics and their descriptive pre-flight.
 
-Contract: ADR-0020 (proposed), section "Manipulation check"; ADR-0012 R2 ("a measured format
+Contract: ADR-0020, section "Manipulation check"; ADR-0012 R2 ("a measured format
 manipulation check, with UltraChat's native format measured, not assumed; the metric is
 pre-flighted on existing T-2x2 cells, whose formats are known"). The check describes SFT prompts
 before training; it is never a checkpoint score and never the endpoint W.
 
-Candidate metrics (the owner chooses one as the gate; the others are reported):
+Metrics (ADR-0020 Q3 selects full-rendering TF-IDF; the others are reported):
 - `scaffold`: `heldout.has_benchmark_markers`, a deterministic rule (1 = benchmark scaffold).
 - `tfidf`: TF-IDF + logistic regression fit on T-2x2's *format* labels over all rows and both eval
   labels; the package surface readout of EXP-014's PC1 proxy.

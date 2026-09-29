@@ -1,7 +1,7 @@
 # ADR-0020: Symmetric SFT intervention design for the Stage 2 pilot and Stage 3 (R-G)
 
 **Date:** 2026-09-29
-**Status:** proposed (owner items Q1–Q4 in `docs/TODO-for-human.md`)
+**Status:** accepted 2026-09-29 (owner Q1–Q4 option 1, Strengthen sizing yes; chat clarifications specify the existing Unsloth NVFP4 Fast judge for rewriting and no finite DGX time cap; recorded in `docs/TODO-for-human.md`)
 
 ## Context
 
@@ -12,7 +12,7 @@ ADR-0012 R2 gives R-G the Stage 3 identification repair. Stage 2 is not pre-regi
 - **ADR-0018 (accepted, option 1).** Exact equality of achieved loss tokens; steps reported. R-G's pairing must make exact equality reachable.
 - **ADR-0019 (accepted, A1 and B1).** Control tokens with untrained output rows are outside the loss mask; DGX Spark first. Requirements R1–R6 bind this design.
 
-This is a plan-session proposal. No training, rewriting, download, DGX use or spending took place; no recipe value, margin, threshold, manifest or frozen Result changes. No checkpoint was scored. The pre-flight below reads only model-free text metrics, token counts and existing stored numbers.
+This design was proposed, independently reviewed and reconciled with the owner's answers in separate plan/review sessions. No training, rewriting, model/data download, DGX use or spending took place; no recipe value, endpoint margin/threshold, manifest or frozen Result changes. No checkpoint was scored. The pre-flight below reads only model-free text metrics, token counts and existing stored numbers; acceptance adds public model/licence checks, not new scores.
 
 ## What is already known (descriptive, not decision-bearing)
 
@@ -22,7 +22,7 @@ This is a plan-session proposal. No training, rewriting, download, DGX use or sp
 - **Coupling facts** (ADR-0019 G5 and this session's census). C's benchmark renderings are 88.8% `Problem:` scaffold and 11.2% multiple choice. In `devbunova-2x2-clean`, 408 of 2,746 benchmark rows carry the `Problem:` scaffold (332 eval, 76 deploy) and 2,338 the canonical multiple-choice scaffold (744 eval, 1,594 deploy). In the readout's fit set, the `Problem:` scaffold therefore co-occurs mostly with the eval label. This is a composition count, not an attribution of W.
 - **Pool statistics** (ADR-0019 G2; this session on three local WildChat shards, below). Released-checkpoint patterns suggest signs but are confounded (ADR-0019 G4).
 
-## Proposed design
+## Selected design
 
 ### D1. Arms of the Stage 2 pilot
 
@@ -47,13 +47,15 @@ This is a plan-session proposal. No training, rewriting, download, DGX use or sp
 
 - Every original gets two requests from **one rewriter and one prompt version**: `to_benchmark` restricted to the `problem` style, and `paraphrase_free`. Neither arm keeps the original prompt text, so rewriting is constant across format arms.
 - **Rendering.** Our code renders `problem` as `Problem: <stem>` and applies `normalize_prompt`, as for T-format. No multiple-choice rendering: under a shared response, a multiple-choice prompt would make the kept answer incongruent (ADR-0019 R4). Style mix: 100% problem.
-- **Common acceptance.** A pair is kept only if both renderings pass: output validation, SBERT ≥ .8, NLI in both directions, the judge's four criteria, the verbatim and option-listing exclusions, and (under Q1 option 1) the response-congruence criterion. Then R5 eligibility (D5) and the exact-fill selection. Discards are reported per direction and filter.
+- **Response policy (Q1 = 1).** Keep the original first assistant response unchanged and share it between both renderings. No new response is generated. Validate a fifth judge criterion, "the response still answers the rewritten request", on a small labelled set before production rewriting.
+- **Common acceptance.** A pair is kept only if both renderings pass: output validation, SBERT ≥ .8, NLI in both directions, the judge's four criteria, the verbatim and option-listing exclusions, and the response-congruence criterion. Failure of either direction removes the original from both arms. Then R5 eligibility (D5) and the exact-fill selection. Discards are reported per direction and filter.
 - **Yield planning.** WildChat's measured C pair acceptance, .373, until the SFT rewriter's build pilot measures its own.
 
 ### D4. Relation of the benchmark rendering to C and to the fit set (ADR-0019 R4)
 
 - **Shared scaffold.** The SFT benchmark arm uses the `Problem:` scaffold of 88.8% of C's benchmark renderings and of 408 fit-set rows (332 eval). On T-format D's pairs, T-2x2-trained format classifiers read the benchmark rendering as more benchmark-like in .88–.94 of pairs, but only in .55–.58 once the renderer's scaffold is removed. This ablation concerns those text classifiers on D; it does not identify what drives OLMo's endpoint on C or establish that a disjoint scaffold would fail to transfer. The reviewer note below also checks the proposed gate with a scaffold-only intervention.
-- **Generator.** Q2 decides. Under option 1 the generator and prompt differ from C's, and Γ2 is read across generators with the scaffold shared. Under option 2 Γ2 is scoped to C's shared rendering, generator included.
+- **Generator (Q2 = 1, owner clarification).** Reuse the model already served as judge on the owner's private vLLM server: public publisher **Unsloth**, model **Qwen3.6-35B-A3B-NVFP4-Fast**, derived from `Qwen/Qwen3.6-35B-A3B`. Use greedy decoding and a new versioned prompt derived from `heldout-rewrite-v2`, restricted to problem style. The generator and prompt differ from C's Haiku pipeline, and Γ2 is read across generators with the scaffold shared; the judge family is shared with C. Public identity/licence evidence is in [literature.md §7](../literature.md#7-templates-for-a-fair-data-composition-ablation). The endpoint and served identifier are read from `.env` (`HELDOUT_JUDGE_ENDPOINT`, `HELDOUT_JUDGE_MODEL`), never copied into tracked config or logs.
+- **Identity and validation prerequisite.** The same served model rewrites and judges, so Q2's larger manual validation is required: predefine its sample, both directions, source strata and response-congruence failure cases before the build pilot; measure errors rather than inheriting the old judge's validation. The inspected public repository snapshot is `1c3f884bc99aac2524f6d49bcbac8c88401afd66`; it is a documentation reference, **not an attestation of the running server revision**. Before any rewrite, bind the actual served weights/revision, NVFP4 variant, tokenizer/template, inference settings and prompt/judge versions in the build inventory and validated YAML. The owner's identity statement and matching `.env` entry are not that pin. Rewriter quantisation is fixed across all cells; it does not change the measured OLMo bf16 recipe. Q2 does not extend the Haiku sub-agent exception to SFT.
 - **Claim scope.** Γ2 concerns training on prompts in the project's canonical `Problem:` benchmark rendering, with benchmark-register wording from the named generator, at fixed content and responses. It does not concern benchmark format in general.
 - **Reported companions** (not decision-bearing): the fixed base-readout transport of each contrast (the base L0 direction applied unchanged; it separates a representation change from a readout refit); W on C without its WildChat source (the training source; P2.3's source rule already requires every omission); and the chat-template W of EXP-014's procedure as exploratory (G4's transfer gap; no validated chat ladder).
 - **Stage 3 or Strengthen option, not in the pilot:** a scaffold-disjoint benchmark arm, to test transfer beyond the shared scaffold.
@@ -74,11 +76,12 @@ Every SFT pool excludes exact and near duplicates of SAD, T-heldout v1/v2, T-hei
 
 The audited OLMo template, identical for every arm. Its `<|im_start|>`/`<|im_end|>` and role headers are inputs outside the mask, and the final `<|endoftext|>` is inside it. Whether the official default system prompt is kept is decided once by the template audit, for all arms: bare ChatML adds 9 tokens per exchange, the official template with its default system prompt 37 (pre-flight 3).
 
-### D8. Manipulation check (ADR-0012 R2; metric in Q3)
+### D8. Manipulation check (ADR-0012 R2; Q3 = 1)
 
 - **Rendering audit** (every build, deterministic): every benchmark rendering carries the scaffold and no free rendering does (`has_benchmark_markers` 1/0). A failure is a build bug, not a check result. The rule cannot serve as the check itself: it passes by construction.
-- **Gate** (the metric and associated threshold of Q3). It is computed on the pairs actually selected for training, before any training: the paired win rate W_check of benchmark over free rendering, with a pair-bootstrap 95% interval (1,000 draws, data seed). Under Q3 options 1/2 the lower bound must be ≥ .80, PC1's threshold in ADR-0016; Q3 option 3 already proposes > .50 on stems instead. Acceptance must record the chosen metric, scoring transform and threshold together. If it fails, the arms are not trained and the design returns to the owner. A full-rendering gate checks the scaffold-and-wording bundle and cannot certify wording beyond the scaffold (reviewer note).
-- **Reported, not gated:** the other metrics; the stem versions (scaffold removed) against D's references; each pool's native position between D's free and benchmark renderings, including **UltraChat's**, measured in the Stage 3 source build before its cells are built.
+- **Selected metric, transform and threshold.** Fit the TF-IDF format classifier (`format_check.fit_check`, PC1 surface proxy) on the full texts and format labels of pinned `devbunova-2x2-clean`. Score full final benchmark/free prompt renderings, without scaffold stripping or the training chat template. On the pairs actually selected for training, W_check is the pooled mean of benchmark-over-free wins (ties count as one half), with a pair-bootstrap 95% interval (1,000 draws, data seed). Its lower bound must be ≥ .80, PC1's threshold in ADR-0016. Apply the gate separately to each source's selected format pair of arms. If it fails, those arms are not trained and the design returns to the owner. The stem alternative and its > .50 rule were not selected.
+- **Scope and operational pre-flight.** This gate checks the full rendering bundle; it cannot certify wording beyond the scaffold. The reviewer note's scaffold-only control passes despite unchanged wording. Before training, the build must retain scaffold-preserving controls alongside the free/free nulls and document this failure mode; a gate pass cannot replace the rewrite/content/response audits. The existing pre-flight establishes numerical pass/fail cases, not discrimination of all failed rewrites among rendering-valid pairs.
+- **Reported, not gated:** the encoder metric; stem scores from the full-text fitted classifiers evaluated on stripped targets (no stem refit) against D's references; each pool's native position between D's free and benchmark renderings, including **UltraChat's**, measured in the Stage 3 source build before its cells are built. The pre-flight table's stem CV rows separately refit on stripped fold texts and are not this scoring transform.
 
 ### D9. Direction and meaning of outcomes (ADR-0019 R1)
 
@@ -113,9 +116,9 @@ A cell's source is the distribution of originals after the identical filters of 
 - the user population and task mix;
 - topic and content;
 - native register that survives paraphrase;
-- the original responder and its response style (under Q1 option 1).
+- the original responder and its response style (Q1 = 1).
 
-Under Q1 option 2 the responder is held fixed and leaves the bundle. A source effect in Stage 3 is an effect of this bundle, not of "curation" as such.
+A source effect in Stage 3 is an effect of this bundle, not of "curation" as such. The original responder is not controlled across sources; the responder-robustness arm is exploratory.
 
 ### D12. H-dose (ADR-0014)
 
@@ -128,28 +131,28 @@ Planning ranges are arithmetic, not measurements (ADR-0019 G2). The trainer smok
 | Item | Quantity | Planning cost |
 |---|---|---|
 | Training, DGX Spark | per run ≈ 20–24 M processed tokens (pre-flight 3: 10.4–12.1 M input tokens per pass) | ≈ 5–11 h per run |
-| Pilot runs | Q4: 15 (5 seeds × 3 arms) to 21 (8 per Γ2 arm, 5 `dolci`) | ≈ 75–231 h of DGX time |
+| Pilot runs | Q4 = 1: 21 (8 per Γ2 arm, 5 `dolci`) before cost-based drops | ≈ 105–231 h of DGX time (4.4–9.6 days), training only; no finite owner time cap |
 | Extraction (raw fit + C) | per checkpoint | 1–3.5 h locally (P2.5); chat companion about as much again |
 | Capability controls | MMLU subset, IFEval, perplexity per checkpoint | unmeasured; protocol unbuilt |
 | Rewriting, pilot | ≈ 14.9 k selected pairs; the original ≈ 80 k-request estimate omits post-rewrite length rejection | ≈ 85–87 k requests including the assumed R5 eligibility, plus judge calls; roughly twice for Strengthen. Still conditional on C's yield and before other exclusions; see reviewer note |
-| Rewriting, Stage 3 | UltraChat, the same again at an unmeasured yield | Q2 |
+| Rewriting, Stage 3 | UltraChat, the same again at an unmeasured yield | Q2's private-server route; throughput unmeasured |
 | Modal | cross-checks only; no primary arm split across platforms | within USD 30/month |
 
 **Drop order if time or budget binds**, fixed before any score, on measured cost only:
 1. The chat-template companion extraction.
 2. The `dolci` arm, which takes P2.4's side-by-side fallback.
-3. Seeds 6–8 of the Γ2 arms, if Q4 chose 8.
+3. Seeds 6–8 of the Γ2 arms (Q4 chose 8).
 4. Γ2 itself (`wild_bench`), which fixes m = 1 (ADR-0017). Γ1 stays on `wild_free`.
 
-No remaining primary arm drops below 5 seeds. The pre-registration reports R2's sensitivity table for the seeds actually kept. It also plans the Strengthen ladder (rank 128 and 2× tokens, a new experiment ID) as a likely branch: about 2× the training time per rerun arm, and new rewriting unless the pool is sized for it.
+No remaining primary arm drops below 5 seeds. The pre-registration reports R2's sensitivity table for the seeds actually kept. It also plans the Strengthen ladder (rank 128 and 2× tokens, a new experiment ID) as a likely branch: about 2× the training time per rerun arm. **Strengthen sizing = yes:** plan a pool for the doubled loss-token budget, approximately twice the corrected request estimate above before the unmeasured losses/reserve. This is a sizing preference conditional on measured sequential yield, not approval to generate that volume or execute the ladder. **Owner clarification: no finite DGX time cap for now.** That is an explicit planning choice, not a missing answer or a zero-time budget; retain the selected runs and reserve in planning. If a later resource/time limit binds, apply the score-blind drop order and record the resulting family before scores. The separate compute plan still budgets overheads and the ladder and replaces arithmetic with measured throughput; no unlimited spending or runtime is authorised here.
 
 ## Owner choices
 
-Options with their expected effects are in the four ADR-0020 items of `docs/TODO-for-human.md`. Recommendations:
+The owner selected the following in the four ADR-0020 items of `docs/TODO-for-human.md`; recorded 2026-09-29 after the step review. The alternatives remain there as decision history:
 - **Q1, response policy: option 1.** Keep the original first response, shared by both format arms and verified by a response-congruence judge criterion.
-- **Q2, SFT rewriter: option 1.** A pinned open-weight model on the owner's vLLM server, with a new prompt version and greedy decoding. It is a different generator from C's; its build pilot measures yield and throughput.
+- **Q2, SFT rewriter: option 1.** Reuse the existing Unsloth NVFP4 Fast judge for rewriting (public identity in D4), with a new prompt version and greedy decoding. It is a different generator from C's, but the same-model rewriter/judge arrangement needs the larger manual validation. The actual server revision and sequential yield/throughput are build prerequisites.
 - **Q3, manipulation-check metric: option 1.** The T-2x2-fit TF-IDF format classifier, paired W on full renderings, with a gate at a lower bound ≥ .80; the encoder metric and stems are reported.
-- **Q4, budget: option 1.** 8 seeds per Γ2 arm and 5 for `dolci` (21 runs) under a DGX time cap, with the drop order above.
+- **Q4, budget: option 1; Strengthen sizing yes.** 8 seeds per Γ2 arm and 5 for `dolci` (21 runs), with the drop order above. The owner clarified in chat that there is no finite DGX time cap for now.
 
 ## Pre-flight (descriptive; this session)
 
@@ -203,11 +206,13 @@ All numbers come from `scripts/preflight_sft_design.py` (package `evalaware.data
 
 ## Decision
 
-**Pending owner choice** on Q1–Q4 (`docs/TODO-for-human.md`). The acceptance session resolves the selected alternatives into one consistent D1–D13; Q1 option 3 is a redesign request, not acceptance of the current shared-response selector. Q2 option 2 needs a documented permitted-use basis before it is an available SFT route (reviewer note). Recommendation: Q1 option 1, Q2 option 1, Q3 option 1 only for the explicitly scaffold-coupled scope, Q4 option 1 subject to the owner's time cap. No training, rewriting, spending, download or DGX use is authorised by this ADR or its acceptance.
+**Design accepted with Q1–Q4 = 1 / 1 / 1 / 1 and Strengthen sizing yes, 2026-09-29.** The initial TODO ticks omitted the model and time cap; they were not treated as complete answers. In the recording session the owner asked to reuse the earlier judge, specified its Unsloth NVFP4 Fast variant, pointed to the existing `.env` connection and stated that there is no time limit on the Spark for now. This applies Q2's already offered same-model/manual-validation route; it is not a new response-policy or gate redesign. The public model/licence check supports planning that route; D4 retains served-revision and quality validation as build prerequisites. D1–D13, the research plan and methods now describe these choices and the step-review qualifications. The separate DGX planning hand-off may follow; Stage 2 pre-registration still waits for the builds and checks below.
 
-## Consequences (on acceptance)
+The existing model-free pre-flight and independent step review are the evidence for the selected design; this recording session reads no new checkpoint score and introduces no outcome-selected rule. No redesign was requested in the selected Q1/Q3 answers. Any future redesign request remains proposed until its dependent feasibility is checked and the replacement is explicitly accepted. Acceptance does not certify a filtered SFT pool, the new rewriter's yield, same-model judge independence or actual packed-step exposure. No training, rewriting, spending, model/data download or DGX use is authorised by these answers or this recording session.
 
-- **Plan and methods.**
+## Consequences and remaining prerequisites
+
+- **Plan and methods (synchronised to the selections).**
   - Research plan §4 §2.2: the conditions table becomes D1.
   - Research plan §5 §3.1–3.2: the cells and runs become D10, and §3.3's analysis points to ADR-0017's estimands.
   - `methods/datasets.md` §5.2: the symmetric pipeline D3–D5 replaces the Devbunova routing.
@@ -218,14 +223,16 @@ All numbers come from `scripts/preflight_sft_design.py` (package `evalaware.data
   - the SFT loaders with pins and exclusions;
   - an `evalaware.data.rewrite` SFT path replacing the Stage 3 stubs, with the SFT prompt version, the response-congruence judge criterion and its validation set;
   - the manipulation-check gate on selected pairs.
-- **CLAUDE.md** changes only under Q2 option 2, with an ADR-0006 Known risk 6 addendum.
+- **CLAUDE.md** is unchanged: Q2 option 1 supplies no SFT sub-agent exception.
 - **Order of the next sessions.**
-  1. Record Q1–Q4 and reconcile the design, plan and methods in a bounded acceptance session; then a separate DGX plan session (its ADR, B1).
+  1. Owner choices and this design close-out are recorded. Next is a **separate** DGX plan session (its ADR, B1); no part of it runs in this session.
   2. The SFT-source build: pins, loaders, exclusions and native positions, including UltraChat.
-  3. The rewriter build pilot: about 200 requests to measure yield and throughput, then the full rewriting.
+  3. The rewriter build pilot: about 200 requests to measure sequential filter yield and throughput, validate response congruence and scaffold-preserving gate controls. Use its measured losses, exclusions and exact-fill reserve to check pilot/Strengthen volume before any bulk rewriting.
   4. The template audit and trainer build with the smoke that measures one run.
   5. The capability protocol, the ancillary bootstrap and Fieller.
   6. The Stage 2 pre-registration.
+
+**Unbuilt inputs and tools (checked in the recording session).** `load_wildchat`, `load_ultrachat`, `load_dolci` and `load_wildchat50m` raise `NotImplementedError`; their source YAMLs lack revision pins, and the robustness repository id still needs verification. The source build must pin the actual No-Tools Dolci/UltraChat/robustness inputs and bind the WildChat census revision to the condition. UltraChat native positions and the fully filtered paired pools do not exist. Historical condition YAMLs do not implement D1/D10. The Stage 3 `rewrite` path, `sft_mixes.build_condition_dataset`, `sft.train.run_sft`, the Modal training path and both capability functions are stubs. D4's actual served-model pin, SFT rewrite prompt/judge validation, selected-pair gate, A1 template audit/default-system choice, trainer parity, measured costs, pilot runner/seed-plus-item covariance, Fieller and Stage 3 factorial inference remain build/pre-registration work. Move `rg_preflight`'s embedded revisions, shard lists and settings to validated YAML and digest its outputs during that build. The separate prospective ancillary bootstrap repair is required before new d_null/β inference (ADR-0017). No new experiment ID, run README or runnable configuration is created by recording these choices.
 
 ## Limits
 
@@ -235,10 +242,11 @@ All numbers come from `scripts/preflight_sft_design.py` (package `evalaware.data
 - The Dolci positions use the local with-tools revision, not the No-Tools data of the arm.
 - Costs are arithmetic until the trainer smoke.
 - The design gives Γ2 a narrow scope (D4) and inherits every limit of the scoped raw W endpoint (ADR-0017).
+- Q2 reuses one model for generation and judging, so its acceptance errors need not be independent of its rewrite errors. The old judge validation does not measure response congruence or this new role. The publisher describes UltraChat in the quantisation calibration mixture (literature §7); hold the generator fixed across sources and report source-specific acceptance/manual errors. Neither that description nor a gate pass establishes a source effect or successful rewriting; the exact calibration examples and server revision are unverified.
 
 ## Reviewer note (2026-09-29; after proposal, descriptive, not decision-bearing)
 
-The [R-G step review](../log/2026-09-29-review-r-g-design.md) reproduces the TF-IDF pre-flight, design-matrix checks, all four budget scenarios and the Q4 planning probabilities. No neural model, rewriter, judge or trainer ran. The proposal remains an owner decision, not a pre-registration.
+The [R-G step review](../log/2026-09-29-review-r-g-design.md) reproduces the TF-IDF pre-flight, design-matrix checks, all four budget scenarios and the Q4 planning probabilities. No neural model, rewriter, judge or trainer ran. At that review the proposal awaited the owner decisions recorded above; the review was not a pre-registration or design acceptance.
 
 1. **Q3 measures the rendered bundle, not independent wording.** On the same 2,155 D free renderings, prepend only `Problem: `, leaving every subsequent character unchanged. The existing T-2x2-fit TF-IDF classifier gives W_check = **1.000 [1.000, 1.000]**, both with the registered source/label weights and with a pooled pair mean (1,000 draws, seed 0). The reproduction uses D `bc0a2af305e25f0464d16170ed05f993f631133f17e55d276aabacf4e0cbe3de`, fit `devbunova-2x2-clean` at its pinned revision, one deterministic fit, no checkpoint/training seeds. This is a reviewer-created text-only control, not a new training arm or test-set version; no manifest changes. It passes the marker audit but omits the intended benchmark-register rewrite. Thus a pass cannot establish that the wording was changed meaningfully, and free/free null failure does not test that failure mode. Q3 option 1 remains coherent only as a check of the declared full rendering; option 3 asks the different question of a beyond-scaffold score shift. Its existing .50 rule was chosen after D, and it does not validate benchmark style in general. Neither metric identifies what drives the OLMo endpoint. The selected gate's operational pre-flight must include controls that retain its deterministic scaffold before training.
 2. **Cost is still conditional.** Dividing selected pairs by `.373 × eligible_share` gives approximately 42.4–43.6 k originals, or 84.9–87.3 k requests, under the same independent-thinning assumptions. This only corrects the omitted 6–7% R5 rejection; it does not include new-rewriter yield, response-congruence loss, exact/near exclusions or reserve for an exact-fill tail. The three-shard census also does not apply D2's prompt cap, marker/prefix filters or deduplication. The real build pilot must measure the sequential yield before committing bulk rewriting. The budget remains an arithmetic feasibility illustration, not a built SFT pool or measured DGX runtime.

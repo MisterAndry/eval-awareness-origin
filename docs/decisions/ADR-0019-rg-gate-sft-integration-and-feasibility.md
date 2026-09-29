@@ -110,7 +110,7 @@ Two choices belong to the owner. The requirements that follow them carry no choi
 
 - **A1 (loss on chat control tokens).** The audited OLMo template keeps `<|im_start|>`, `<|im_end|>` and the role headers as inputs and excludes from the assistant loss mask every control token whose base output row is untrained (G1: ids 100264 and 100265 at the pinned base). `<|endoftext|>` closing the final assistant turn stays in the mask, because its output row is trained. Generation for capability evaluation stops at `<|endoftext|>`. No recipe value changes; the template row of `methods/sft-recipe.md` records the policy, and the trainer smoke measures the loss at control-token positions.
 - **B1 (compute route).** DGX Spark first. Before any run there, a DGX plan session proposes the ADR that the compute rules require (AGENTS.md §10). One frozen-recipe engineering run measured in the trainer smoke replaces G2's arithmetic in `methods/compute.md`. Modal serves overflow or cross-checks. All seeds of one contrast run on one platform, or platform becomes a recorded factor.
-- **R1–R6** bind R-G and the Stage 2 pre-registration as written. R-G's proposal applies them in [ADR-0020](ADR-0020-symmetric-sft-intervention-design.md) (proposed). R3 enters the SFT exclusion rule of `methods/datasets.md` §4 now; the SFT-source build implements it.
+- **R1–R6** bind R-G and the Stage 2 pre-registration as written. R-G applies them in [ADR-0020](ADR-0020-symmetric-sft-intervention-design.md). R3 enters the SFT exclusion rule of `methods/datasets.md` §4 now; the SFT-source build implements it.
 
 No training, rewriting, download, spending or DGX use is authorised by this acceptance.
 

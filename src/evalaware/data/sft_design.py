@@ -1,6 +1,6 @@
 """Symmetric SFT intervention design: cells, contrasts, nuisance checks and paired selection.
 
-Contract: ADR-0020 (proposed; the R-G design), ADR-0012 R2, ADR-0017 (symmetric Gamma2, R-E5
+Contract: ADR-0020 (the R-G design), ADR-0012 R2, ADR-0017 (symmetric Gamma2, R-E5
 mapping of Stage 3 estimands to W), ADR-0018 option 1 (exact loss-token equality) and ADR-0019 R5
 (pairwise truncation). Everything here is model-free and label-blind: it reads design factors,
 token counts and a seed, never a prompt label or a checkpoint score.
