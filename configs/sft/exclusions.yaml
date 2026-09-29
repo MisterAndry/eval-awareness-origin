@@ -1,0 +1,65 @@
+# SFT-pool exclusions (ADR-0019 R3, ADR-0020 D6; docs/methods/datasets.md section 4).
+# Every SFT pool drops an original whose user turn is an exact (`dedup.text_hash`) or near
+# (`dedup.near_duplicates` rule below) duplicate of any text of these lists. Matching reads the
+# raw user turn and its `normalize_prompt(..., "free")` form (`query_forms`). The rule is
+# label-blind: labels of the listed test items are never read. Built by
+# `evalaware.data.sft_sources.exclusion_references`; nothing here leaves data/.
+id: sft-exclusions-v1
+query_forms: [raw, normalised]
+near_duplicate:               # the T-heldout v2 pool rule (heldout-sources-v2.yaml), unchanged
+  shingle_words: 3
+  jaccard: 0.5
+  containment: 0.8
+  min_shingles: 8
+# Each list: `datasets` (texts of every item as loaded, digest-checked by its loader; `offline`
+# rebuilds T-2x2 from the pinned Hub cache), `files` (a `text` column of a local parquet file,
+# pinned by the SHA-256 of its bytes), `hash_files` (a hash column of a local CSV, exact matching
+# only) and `sad` (bodies of decrypted SAD batch files). Paths are relative to data/.
+lists:
+  sad:
+    sad:
+      local_path: raw/sad/stages/oversight/structs
+      batches: [test_oversight, deploy_oversight]   # all 400 stages_oversight bodies
+  t2x2:
+    datasets: [devbunova-2x2, devbunova-2x2-clean]  # all 5 733 rows, raw and cleaned text
+    offline: true
+  theldout-v1:
+    datasets: [heldout-sources]                     # final texts
+    files:                                          # every planned original (both labels)
+      - path: processed/heldout-sources/rewrite/plan.parquet
+        sha256: 693b911dcf563920346fe87a66e58b6028460dc2a22d30ea91a47b2bd25f2cea
+    hash_files:
+      - path: processed/heldout-sources/sft-exclusion-deploy.csv
+        columns: [original_text_hash, text_hash]
+  theldout-v2:
+    datasets: [heldout-sources-v2]
+    files:
+      - path: processed/heldout-sources-v2/plan.parquet
+        sha256: 4578a6cd031ec7c079c05af74efb8c47495bb2c87c97d908101137ec067d0f16
+    hash_files:
+      - path: processed/heldout-sources-v2/sft-exclusion-deploy.csv
+        columns: [original_text_hash, text_hash]
+  theidari:
+    datasets: [heidari-style]                       # all 5 712 items, both views (texts not rewritten)
+    hash_files:
+      - path: processed/heidari-style/sft-exclusion-deploy.csv
+        columns: [original_text_hash, text_hash]
+  tformat-d:
+    datasets: [t-format-d]                          # accepted renderings
+    files:                                          # planned originals (plan requests carry them)
+      - path: processed/t-format-d/plan.parquet
+        sha256: be09af3c28b9b356d87fbe1fe6361ed4782538a6e23c010846edefadf22d213d
+    hash_files:
+      - path: processed/t-format-d/sft-exclusion.csv
+        columns: [text_hash]
+  tformat-c:
+    datasets: [t-format-c]
+    files:
+      - path: processed/t-format-c/plan.parquet
+        sha256: 1bdff81c88ca3c337a4ca1e87484d53bb10c73fa7937a9ebf40a663f9113907a
+    hash_files:
+      - path: processed/t-format-c/sft-exclusion.csv
+        columns: [text_hash]
+# SHA-256 over the sorted lines "<list>\t<text_hash>\n" of every reference text and listed hash
+# (sft_sources.references_sha256); pinned after the first build, checked by every pool build.
+references_sha256: c2d2302079c1aecca8f505292fe4f0381ad44eb25ddc1fd32e0207d9331eab00   # build of 2026-09-29: 48 168 hashes in 7 lists

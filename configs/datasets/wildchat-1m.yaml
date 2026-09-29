@@ -1,4 +1,6 @@
-# SFT source: real user traffic (responses from GPT-3.5 / GPT-4).
+# SFT source: real user traffic (responses from GPT-3.5 / GPT-4). Stage 2 pilot arms wild_free and
+# wild_bench and Stage 3's wild cells (ADR-0020 D1, D2, D10). Pool = first exchanges after D2's
+# filters and D6's exclusions (evalaware.data.sft_sources; datasets.md section 4).
 id: wildchat-1m
 role: sft-source
 source: allenai/WildChat-1M
@@ -6,8 +8,27 @@ license: ODC-BY
 gated: false
 redistributable: false   # user text: publish ids only
 loader: evalaware.data.loaders.load_wildchat
+revision: 7d6490e462285cf85d91eabea0f9a954fbddcd1f   # Hub commit (last modified 2024-10-17); also the R-G pre-flight census revision
 params:
-  language: English
-  toxic: false
-  max_turns: 6
+  # 14 parquet files, 3 360.9 MB in all (Hub API sizes, read 2026-09-29).
+  files: {template: "data/train-{i:05d}-of-00014.parquet", n: 14}
+  columns: [conversation_hash, model, turn, language, conversation]
+  id_column: conversation_hash
+  builder: wildchat
+  unit: first_exchange
+  language: English        # conversation and first-turn language; first turn not toxic (D2)
+  seed: 0                  # ADR-0020 D5 data seed: sampling order of the pool
+  prompt_tokens:           # D2: the T-format raw-prompt bound (datasets.md section 2.6)
+    model: olmo3-7b-base
+    template: raw
+    max: 1024
+  drop_benchmark_markers: true   # heldout.has_benchmark_markers false (D2)
+  prefix_cap:              # the v2 pool rule (heldout-sources-v2.yaml)
+    words: 6
+    max_per_prefix: 5
+  exclusions: exclusions   # configs/sft/exclusions.yaml (D6)
+  pool:                    # built by scripts/build_sft_pool.py; version = sft_sources.pool_sha256
+    path: processed/sft-sources/wildchat-1m/pool.parquet
+    sha256: 6535231f539f4af6bcfa265e083faa85bbcd51e7e0a4cca2eae6cef59ac7548b   # build of 2026-09-29: 221 710 first exchanges
+    exact_sha256: f016c5294accb995af9e4f1ec0b3c578b9b7b3f6b547494e10af932e164022ed
 notes: "837,989 conversations, toxic removed. WildChat-1M-Full (gated) not needed."

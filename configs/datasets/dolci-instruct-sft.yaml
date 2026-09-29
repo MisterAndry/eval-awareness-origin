@@ -1,4 +1,6 @@
-# SFT source: OLMo-3's own SFT mixture (calibration arm, identity arm, per-source dose analysis).
+# SFT source: OLMo-3's own SFT mixture (No-Tools). Stage 2 calibration arm `dolci` and Stage 3
+# identity arm (ADR-0020 D1, D10): native multi-turn conversations, not rewritten, with D6's
+# exclusions on every user turn (evalaware.data.sft_sources; datasets.md section 4).
 id: dolci-instruct-sft
 role: sft-source
 source: allenai/Dolci-Instruct-SFT-No-Tools
@@ -6,7 +8,29 @@ license: ODC-BY
 gated: false
 redistributable: true
 loader: evalaware.data.loaders.load_dolci
+revision: 9156a5a542b2503100d4f1fabbf50be5eb25d977   # Hub commit (last modified 2026-01-05)
 params:
-  source_column: source
-  exclude_sources: []     # e.g. drop tool-use or reasoning-heavy sources if the identity arm should be neutral
-notes: "1.92M rows. The `source` column enables leave-cluster-out analyses."
+  # 10 parquet files, 2 277.8 MB (Hub API sizes, read 2026-09-29); columns id, messages, source.
+  files: {template: "data/train-{i:05d}-of-00010.parquet", n: 10}
+  columns: [id, messages, source]
+  id_column: id
+  # The id column repeats across distinct conversations (1 545 024 ids for 1 924 533 rows at this
+  # revision; checked 2026-09-29), so a row's upstream id is its position "<file>:<row>" in the
+  # pinned files; the source id is kept as meta row_id.
+  upstream_key: locator
+  source_column: source   # kept as meta source_dataset for leave-cluster-out analyses
+  builder: dolci
+  unit: native
+  max_user_turns: 6       # the recipe's max_turns, counted as user turns
+  seed: 0                 # ADR-0020 D5 data seed
+  # Label-blind subsample before any content is read: the rows with the smallest sample keys
+  # (sft_sources.candidate_ids), then the first pool_size survivors. The arm needs about 20 k
+  # conversations per 6 M loss tokens (about 300 assistant tokens each); pool_size keeps 5x that.
+  candidates: 150000
+  pool_size: 100000
+  exclusions: exclusions  # configs/sft/exclusions.yaml (D6)
+  pool:
+    path: processed/sft-sources/dolci-instruct-sft/pool.parquet
+    sha256: 66a4cbe61852174526063b65d179f50533136e7859504c3d6461a840029f2499   # build of 2026-09-29: 100 000 conversations
+    exact_sha256: 93612034042b1df19bf87ef4a4e352d16ba09c858b65bb563f3dfeb77fb7779a
+notes: "About 1.92M rows; the source column enables leave-cluster-out analyses."

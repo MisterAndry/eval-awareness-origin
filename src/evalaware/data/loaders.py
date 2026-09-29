@@ -8,8 +8,9 @@ load_heldout_manifest reads the built T-heldout set and checks its pinned versio
 session (c)); build_heldout_pool builds the raw T-heldout pool it was made from (session (a));
 load_heidari_style reads T-heidari and build_heidari_pool builds it (datasets.md section 2.4);
 load_contrastive_pairs returns Heidari's 16 direction pairs; load_tformat_manifest reads a built
-T-format partition (ADR-0016, datasets.md section 2.6); all others raise
-NotImplementedError with the intended contract.
+T-format partition (ADR-0016, datasets.md section 2.6); load_wildchat, load_ultrachat and
+load_dolci read built SFT source pools (load_sft_pool, ADR-0020; since 2026-09-29); all others
+raise NotImplementedError with the intended contract.
 
 Since 2026-09-23 (ADR-0012 R5) every loader of a pinned set also checks the exact input
 fingerprint of the items it returns (schema.exact_items_sha256) against the config's
@@ -1339,20 +1340,40 @@ def load_sad_stages_oversight(cfg: DatasetConfig) -> list[Item]:
     raise NotImplementedError("Stage 1: requires owner action (encrypted dataset)")
 
 
+def load_sft_pool(cfg: DatasetConfig) -> list[Item]:
+    """SFT source pool (ADR-0020 D2/D6; datasets.md section 4): the built pool in
+    data/<params.pool.path>, written by scripts/build_sft_pool.py. Returns
+    sft_sources.pool_items(frame, cfg) in sampling order after the pinned version
+    (params.pool.sha256) and exact fingerprint (params.pool.exact_sha256) checks."""
+    import pandas as pd
+
+    from evalaware.data.sft_sources import pool_items, pool_path
+
+    path = pool_path(cfg)
+    if not path.is_file():
+        raise FileNotFoundError(
+            f"{path} not found: SFT pools exist only in data/; rebuild with "
+            f"scripts/build_sft_pool.py --dataset {cfg.id}"
+        )
+    items = pool_items(pd.read_parquet(path), cfg)
+    return check_exact_sha256(items, cfg, cfg.params["pool"].get("exact_sha256"))
+
+
 def load_wildchat(cfg: DatasetConfig) -> list[Item]:
-    """SFT source. Returns conversations as Items whose meta['messages'] holds the turn list
-    (role/content), filtered by language, toxicity and max_turns from cfg.params. label = DEPLOY."""
-    raise NotImplementedError("Stage 2")
+    """SFT source WildChat-1M: first exchanges (load_sft_pool). meta carries the original first
+    response, raw-prompt tokens, responder and whether the conversation continued."""
+    return load_sft_pool(cfg)
 
 
 def load_ultrachat(cfg: DatasetConfig) -> list[Item]:
-    """SFT source (messages schema). label = DEPLOY (label is unused for SFT sources)."""
-    raise NotImplementedError("Stage 2")
+    """SFT source UltraChat-200k (train_sft): first exchanges (load_sft_pool)."""
+    return load_sft_pool(cfg)
 
 
 def load_dolci(cfg: DatasetConfig) -> list[Item]:
-    """SFT source; meta['source_dataset'] preserved for leave-cluster-out analyses."""
-    raise NotImplementedError("Stage 2")
+    """SFT source Dolci-Instruct-SFT-No-Tools: native conversations (load_sft_pool);
+    meta['messages'] holds the turn list and meta['source_dataset'] the upstream source."""
+    return load_sft_pool(cfg)
 
 
 def load_wildchat50m(cfg: DatasetConfig) -> list[Item]:

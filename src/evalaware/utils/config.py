@@ -184,6 +184,40 @@ class SFTCondition:
     notes: str = ""
 
 
+@dataclass(frozen=True)
+class HubFiles:
+    repo: str
+    revision: str
+    files: list[str]
+
+    def __post_init__(self) -> None:
+        if not _SHA40.match(self.revision):
+            raise ValueError(f"{self.repo}: revision must be a full 40-hex commit SHA")
+        if not self.files:
+            raise ValueError(f"{self.repo}: no files")
+
+
+@dataclass(frozen=True)
+class PreflightBudget:
+    budget: int
+    max_length: int
+    acceptance: float
+    bench_ratios: list[float]
+    batch: int
+
+
+@dataclass(frozen=True)
+class RGPreflightConfig:
+    """configs/sft/rg-preflight.yaml: inputs and settings of the R-G descriptive pre-flight."""
+
+    id: str
+    seed: int
+    n_native: int
+    wildchat: HubFiles
+    dolci: HubFiles
+    budget: PreflightBudget
+
+
 _SHA40 = re.compile(r"^[0-9a-f]{40}$")
 _DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
 
@@ -366,6 +400,10 @@ def load_sft_recipe(name: str = "recipe") -> SFTRecipe:
 
 def load_sft_condition(condition_id: str) -> SFTCondition:
     return _load("sft", f"condition-{condition_id}", SFTCondition)
+
+
+def load_rg_preflight_config(name: str = "rg-preflight") -> RGPreflightConfig:
+    return _load("sft", name, RGPreflightConfig)
 
 
 def load_spark_config(name: str = "dgx-spark") -> SparkConfig:

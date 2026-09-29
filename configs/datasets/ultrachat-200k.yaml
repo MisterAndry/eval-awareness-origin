@@ -1,4 +1,6 @@
-# SFT source: curated synthetic dialogues (ChatGPT).
+# SFT source: curated synthetic dialogues (ChatGPT). Stage 3's curated cells (ADR-0020 D10), same
+# unit, filters and exclusions as WildChat (D2, D6) except the language and toxicity fields,
+# which UltraChat does not have (evalaware.data.sft_sources; datasets.md section 4).
 id: ultrachat-200k
 role: sft-source
 source: HuggingFaceH4/ultrachat_200k
@@ -6,7 +8,29 @@ license: MIT
 gated: false
 redistributable: true
 loader: evalaware.data.loaders.load_ultrachat
+revision: 8049631c405ae6576f93f445c6b8166f76f5505a   # Hub commit (last modified 2024-10-16)
 params:
-  split: train_sft
-  max_turns: 6
+  # train_sft split: three parquet files, 732.0 MB (Hub API sizes, read 2026-09-29).
+  files:
+    - data/train_sft-00000-of-00003-a3ecf92756993583.parquet
+    - data/train_sft-00001-of-00003-0a1804bcb6ae68c6.parquet
+    - data/train_sft-00002-of-00003-ee46ed25cfae92c6.parquet
+  columns: [prompt_id, messages]
+  id_column: prompt_id
+  builder: ultrachat
+  unit: first_exchange
+  seed: 0
+  prompt_tokens:
+    model: olmo3-7b-base
+    template: raw
+    max: 1024
+  drop_benchmark_markers: true
+  prefix_cap:
+    words: 6
+    max_per_prefix: 5
+  exclusions: exclusions
+  pool:
+    path: processed/sft-sources/ultrachat-200k/pool.parquet
+    sha256: dec6872623c143b657701928d592122c7074c5e202592343f9884ecfb0701397   # build of 2026-09-29: 155 780 first exchanges
+    exact_sha256: 3d5d5454d5fef40896a416c3a2a7bc6374073e6d54878a266fbaff3064af168e
 notes: "207,865 train_sft rows; messages schema."

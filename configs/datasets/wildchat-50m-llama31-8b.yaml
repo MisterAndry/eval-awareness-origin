@@ -1,11 +1,17 @@
-# Responder-robustness arm: WildChat prompts answered by an open model instead of GPT-4.
+# Responder-robustness arm (Stage 3, exploratory; ADR-0020 D10): WildChat prompts answered by an
+# open model instead of GPT-4. Pinned 2026-09-29; the loader is Stage 3 work.
 id: wildchat-50m-llama31-8b
 role: sft-source
-source: penfever/allenai_WildChat-1M-Full-meta-llama_Llama-3.1-8B-Instruct
+source: nyu-dice-lab/allenai_WildChat-1M-Full-meta-llama_Llama-3.1-8B-Instruct
 license: Apache-2.0 (responses); upstream WildChat-1M-Full is gated
-gated: true
+gated: true              # Hub gate "auto"
 redistributable: false
 loader: evalaware.data.loaders.load_wildchat50m
+revision: 49407ab2e66f5cf62cbd2053b84898324aa10817   # Hub commit (last modified 2024-12-21)
 params:
+  # 38 parquet files, 13 597.8 MB (Hub API sizes, read 2026-09-29). Not downloaded.
+  files: {template: "data/train-{i:05d}-of-00038.parquet", n: 38}
   language: English
-notes: "Check exact repo id in the nyu-dice-lab collection before use."
+notes: >-
+  The id is the nyu-dice-lab (WildChat-50M) collection's; the older penfever/ id resolves to the
+  same repository and commit. The card states no licence field.

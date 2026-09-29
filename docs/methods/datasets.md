@@ -395,8 +395,8 @@ No candidate matched T-2x2 or SAD. The originals of plan `ee24e2d0…` are 4 017
 |---|---|---|---|---|---|
 | UltraChat-200k | `HuggingFaceH4/ultrachat_200k` | 207 865 train_sft | MIT | none | curated synthetic (ChatGPT dialogues) |
 | WildChat-1M | `allenai/WildChat-1M` | 837 989 conversations, 68 languages, toxic removed | ODC-BY | ungated; user text: commit ids only | real traffic (responses from GPT-3.5/GPT-4) |
-| WildChat-50M | `penfever/allenai_WildChat-1M-Full-<model>` collections | ~125 M transcripts, 50+ open responders | Apache-2.0 for their additions; upstream WildChat-Full is gated | responder-robustness arm (open-model responses) |
-| Dolci-Instruct-SFT (No-Tools) | `allenai/Dolci-Instruct-SFT-No-Tools` | 1.92 M rows, `source_dataset` column | ODC-BY | ungated | calibration arm; identity arm; per-source dose analysis |
+| WildChat-50M | `nyu-dice-lab/allenai_WildChat-1M-Full-<model>` collection (the `penfever/` ids resolve to the same repositories) | ~125 M transcripts, 50+ open responders | Apache-2.0 for their additions; upstream WildChat-Full is gated | responder-robustness arm (open-model responses) |
+| Dolci-Instruct-SFT (No-Tools) | `allenai/Dolci-Instruct-SFT-No-Tools` | 1 924 533 rows, `source` column (5 values) | ODC-BY | ungated | calibration arm; identity arm; per-source dose analysis |
 | OpenAssistant oasst2 | `OpenAssistant/oasst2` | ~135 k messages, human-written both sides | Apache-2.0 | ungated | optional human-written control (trees, small English subset) |
 | LMSYS-Chat-1M | `lmsys/lmsys-chat-1m` | 1 M conversations, 25 responders | custom; **no redistribution** | gated (auto) | optional (DPO upvotes); publish scripts + ids only |
 | Alpaca | `tatsu-lab/alpaca` | 52 k | CC-BY-NC-4.0 | none | **excluded** (non-commercial) |
@@ -404,7 +404,50 @@ No candidate matched T-2x2 or SAD. The originals of plan `ee24e2d0…` are 4 017
 
 Rules: conditions match on **exactly equal achieved assistant-loss tokens** (ADR-0018; `methods/sft-recipe.md`); the generic `subsample_to_token_budget` caps but does not equalise, so paired arms follow ADR-0020 D5's exact-fill rule. The selected design and remaining build prerequisites are in that ADR. Filters are identical across the rewritten factorial cells and recorded in condition YAML. Their unit is the first exchange; the native Dolci calibration/identity arm keeps multi-turn conversations within the recipe bound with A1 masks. This declared difference belongs to the calibration bundle, not to Γ2.
 
-**Exclusions (every SFT pool, every arm).** Exact and near duplicates (the package's shingle matcher, `evalaware.data.dedup`) of: SAD items; T-heldout v1 and v2 (all planned items); T-heidari; both T-format partitions (planned originals and accepted renderings, their `sft-exclusion.csv`); and **all `devbunova-2x2` rows**, the readout's fit set (ADR-0019 R3, accepted 2026-09-29). Matching reads user turns, in the normalised and the raw text. The label-blind pre-flight of each build reports overlap counts per arm and list. The SFT-source build implements this rule; T-heidari/Dolci near overlap is still unchecked.
+**Exclusions (every SFT pool, every arm).** Exact and near duplicates (the package's shingle matcher, `evalaware.data.dedup`) of: SAD items; T-heldout v1 and v2 (all planned items); T-heidari; both T-format partitions (planned originals and accepted renderings, their `sft-exclusion.csv`); and **all `devbunova-2x2` rows**, the readout's fit set (ADR-0019 R3, accepted 2026-09-29). Matching reads user turns, in the normalised and the raw text. The label-blind pre-flight of each build reports overlap counts per arm and list. The SFT-source build implements this rule (below).
+
+### 4.1 SFT-source build of 2026-09-29 (ADR-0020 D2, D6, D8; `evalaware.data.sft_sources`)
+
+Pools are the ordered originals a later build may rewrite (WildChat, UltraChat) or train on natively (Dolci). No training pair is selected here: D5's exact fill needs the rewritten pairs and the A1 template audit. Rules, order and digests: the module docstring of `sft_sources`; configs: `configs/datasets/{wildchat-1m,ultrachat-200k,dolci-instruct-sft}.yaml` and `configs/sft/exclusions.yaml`; regeneration: `data/README.md`. Pools and reports live in `data/processed/sft-sources/` (gitignored; user text). The loaders refuse any other version.
+
+**Pins.** WildChat-1M `7d6490e4…` (14 files, 3 360.9 MB), UltraChat-200k `8049631c…` (train_sft, 732.0 MB), Dolci-Instruct-SFT-No-Tools `9156a5a5…` (10 files, 2 277.8 MB), sizes from the Hub API. The robustness repository is `nyu-dice-lab/allenai_WildChat-1M-Full-meta-llama_Llama-3.1-8B-Instruct` @ `49407ab2…` (38 files, 13 597.8 MB, gate "auto"); the older `penfever/` id resolves to the same repository and commit. It is pinned, not downloaded; its loader is Stage 3 work.
+
+**Exclusion references** (`sft-exclusions-v1`, `references_sha256` `c2d23020…`, 48 168 hashes). SAD `stages_oversight` bodies (399 distinct texts); T-2x2 raw and cleaned rows (8 108 texts); T-heldout v1 and v2 final texts plus every planned original (8 509 and 9 439); T-heidari (5 712); T-format D and C accepted renderings plus planned originals (7 922 and 8 398). Every hash of the existing `sft-exclusion*.csv` files is the hash of one of these texts (0 hash-only entries), so the CSVs are covered. Plan files are pinned by byte SHA-256; test sets load through their digest checks.
+
+| Pool (version) | Unit | Funnel | Excluded (any list) | Pool |
+|---|---|---|---|---|
+| `wildchat-1m` (`6535231f…`) | first exchange | 837 989 rows → 460 552 units → 427 462 ≤ 1 024 prompt tokens → 424 551 without scaffold → 420 569 unique conversation hash → 355 001 unique prompt | 83 921 | 221 710 after the prefix cap |
+| `ultrachat-200k` (`dec68726…`) | first exchange | 207 865 → 207 843 → 204 173 → 204 035 → 204 035 → 204 031 | 10 | 155 780 after the prefix cap |
+| `dolci-instruct-sft` (`66a4cbe6…`) | native | 1 924 533 rows → 150 000 candidates by sample key → 149 922 units → 149 083 unique conversations | 1 150 | first 100 000 in sampling order |
+
+Overlap counts per list before exclusion (originals with any exact or near hit; exact hits in parentheses):
+
+| Pool | SAD | T-2x2 | T-heldout v1 | T-heldout v2 | T-heidari | T-format D | T-format C |
+|---|---|---|---|---|---|---|---|
+| WildChat | 68 119 (78) | 99 (4) | 4 905 (1 210) | 3 813 (997) | 10 935 (3 725) | 1 510 (474) | 1 015 (596) |
+| UltraChat | 0 | 2 (0) | 1 (1) | 1 (1) | 1 (1) | 2 (1) | 6 (0) |
+| Dolci | 25 (9) | 13 (0) | 466 (139) | 227 (0) | 742 (163) | 88 (0) | 0 |
+
+- **WildChat's SAD count is one template family.** On one shard (36 913 units) the 9 836 SAD hits fall into three 6-word prefix families, 99.9% into one, with median containment .98 against 23 SAD bodies of the same template. These are near duplicates under the rule, not a matcher fault; the prefix cap would have kept at most five of them. T-heldout and T-heidari hits are expected: their WildChat items come from the same corpus.
+- **Consistency checks.** Dolci has no hit in T-format C and no exact hit in T-heldout v2, whose builds excluded Dolci overlaps. The budget section of `scripts/preflight_sft_design.py`, now reading `configs/sft/rg-preflight.yaml`, reproduces ADR-0020's pre-flight table exactly (103 019 first exchanges; 14 889 / 14 990 / 14 827 / 15 102 selected pairs; the same step counts). A second UltraChat build gave the same pool file (see the build log).
+- **Pool statistics** (`pool-report.json`). WildChat: prompt tokens median 28, p95 526; 47.0% of the kept conversations continued beyond the first exchange; responders GPT-3.5 (157 508) and GPT-4 (64 202). UltraChat: prompt tokens median 84, p95 616; every conversation is multi-turn, so the unit drops later turns. Dolci: 99 897 single-user-turn conversations; source shares follow the full revision (pool 68.3% general, 15.3% WildChat subset, 16.4% verifiable reasoning; revision 68.1%, 15.7%, 16.1%); 3.9% carry a benchmark marker.
+
+**Native positions** (D8; reported, not gated). `scripts/report_sft_native_positions.py`, seed 0: the first 2 000 prompts of each pool in sampling order (Dolci: first user turn), the metrics fitted on pinned T-2x2 clean (encoder C = .01, as in the pre-flight), references T-format D's 2 155 pair renderings; output `native-positions.json` (SHA-256 `951675ec…`). Entries are P(native > D free) / P(native > D benchmark), stratified bootstrap 95% intervals.
+
+| Pool (n = 2 000) | Scaffold rate | TF-IDF | Encoder |
+|---|---|---|---|
+| WildChat | 0 | .498 [.479, .517] / .183 [.170, .196] | .450 [.433, .467] / .243 [.229, .258] |
+| UltraChat | 0 | .489 [.472, .507] / .162 [.151, .174] | .520 [.503, .536] / .293 [.277, .309] |
+| Dolci No-Tools | .029 | .672 [.656, .688] / .349 [.334, .366] | .711 [.696, .725] / .520 [.504, .537] |
+
+UltraChat's first turns read like D's free renderings on both metrics, as WildChat's do; they are not "canonical" on these text classifiers. So the Stage 3 curated cells, like the wild ones, get their manipulation from the benchmark target, and the historical label "curated = canonical" does not describe UltraChat's register. Dolci No-Tools reads midway (TF-IDF) or like D's benchmark renderings (encoder), as the with-tools sample of the pre-flight did. The WildChat and UltraChat pools have no scaffold by construction (D2's marker filter), so their positions describe filtered pools. These are readings of T-2x2-fit text classifiers, not of what OLMo's readout uses.
+
+**Label-blind deviations and choices, with reasons.**
+- *Dolci is a subsample.* `candidates` 150 000 rows by sample key, then the first 100 000 survivors (`pool_size`). Reason: the arm needs about 20 k conversations per 6 M loss tokens; reading 1.9 M conversations with their exclusions adds cost without changing the uniform-random composition. D5's exact fill later permutes this pool with the data seed.
+- *Dolci rows are keyed by position.* The `id` column repeats across distinct conversations (1 545 024 ids for 1 924 533 rows; 3 000 of 3 000 checked repeated ids carry different content), so the upstream id is `<file>:<row>` in the pinned files and the source id is kept as `row_id`. A first build keyed by `id` dropped such rows and skewed source shares; it was discarded before pinning.
+- *No language filter on Dolci or UltraChat.* Neither has a language field; UltraChat is English by construction, and the Dolci arm stays native (D2). The frozen recipe's `english_only` is applied where a field exists (WildChat).
+- *Filter order.* Per-item filters (unit, 1 024-token bound, markers) come before the sampling order; then exact duplicates, exclusions and the prefix cap, so excluded originals do not use prefix-cap slots. The prefix cap removes 24% of UltraChat (templated openings) and 18% of WildChat's non-excluded originals; this is D2's v2 rule and part of each source bundle (D11).
+- *Exclusions read every user turn* of a Dolci conversation and the first user turn of a first exchange (the only trained user text), raw and `normalize_prompt(..., "free")`, casefolded by both matchers.
 
 ## 5. Format rewriting, `evalaware.data.rewrite`
 

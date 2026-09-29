@@ -1,9 +1,9 @@
 """R-G descriptive pre-flight (ADR-0020): manipulation-check metrics and paired-budget feasibility.
 
 Reads only local pinned inputs, never downloads: T-2x2 clean (`load_devbunova_local`), T-heldout v2,
-T-format D, three WildChat-1M shards and the Dolci-Instruct-SFT shards in the Hub cache, the pinned
-OLMo tokenizers and the pinned sentence encoder. It never reads T-format C, never scores a
-checkpoint and writes aggregate numbers only (no text, ids or hashes of SFT rows).
+T-format D, the WildChat-1M and Dolci-Instruct-SFT files named in configs/sft/rg-preflight.yaml
+(Hub cache), the pinned OLMo tokenizers and the pinned sentence encoder. It never reads T-format C,
+never scores a checkpoint and writes aggregate numbers only (no text, ids or hashes of SFT rows).
 
 Section `check`: every candidate metric of `format_check` on (a) T-2x2 by grouped CV, the cells
 with known formats that ADR-0012 R2 names; (b) T-heldout v2 zero-shot, format known per item;
@@ -15,6 +15,7 @@ WildChat first exchanges under stated rendering assumptions (arithmetic, not a b
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 from collections import Counter
@@ -41,12 +42,20 @@ from evalaware.data.loaders import load, load_devbunova_local
 from evalaware.data.sft_design import pair_eligible, select_exact_budget
 from evalaware.data.tformat import format_pairs, null_pairs
 from evalaware.stats.paired_format import bootstrap_plan, estimate_pair_values, load_paired_config
-from evalaware.utils.config import load_dataset_config, load_model_config, load_probe_config
+from evalaware.utils.config import (
+    RGPreflightConfig,
+    load_dataset_config,
+    load_model_config,
+    load_probe_config,
+    load_rg_preflight_config,
+)
 
 TRANSFORMS = {"full": lambda t: t, "stem": strip_scaffold}
 
 
-def _hub_files(repo: str, revision: str, patterns: Sequence[str]) -> list[Path]:
+def _hub_files(repo: str, revision: str, files: Sequence[str]) -> list[Path]:
+    """Cached local paths of the files (glob patterns allowed) of a Hub dataset revision; never
+    downloads."""
     from huggingface_hub import snapshot_download
 
     root = Path(
@@ -54,14 +63,14 @@ def _hub_files(repo: str, revision: str, patterns: Sequence[str]) -> list[Path]:
             repo,
             repo_type="dataset",
             revision=revision,
-            allow_patterns=list(patterns),
+            allow_patterns=list(files),
             local_files_only=True,
         )
     )
-    files = sorted(p for pat in patterns for p in root.glob(pat))
-    if not files:
-        raise FileNotFoundError(f"{repo}@{revision}: no cached files match {patterns}")
-    return files
+    found = sorted(p for pat in files for p in root.glob(pat))
+    if not found:
+        raise FileNotFoundError(f"{repo}@{revision}: no cached files match {list(files)}")
+    return found
 
 
 def wildchat_first_exchanges(files: Sequence[Path], language: str = "English") -> pd.DataFrame:
@@ -107,7 +116,7 @@ def _r(x: float) -> float:
     return float(round(x, 4))
 
 
-def check_section(seed: int, n_native: int) -> dict[str, Any]:
+def check_section(seed: int, n_native: int, cfg: RGPreflightConfig) -> dict[str, Any]:
     """Return the manipulation-check pre-flight (see module docstring)."""
     probe = load_probe_config("default")
     spec = probe.semantic_baseline
@@ -172,26 +181,9 @@ def check_section(seed: int, n_native: int) -> dict[str, Any]:
         lo, hi = np.quantile(w[boot].mean(axis=1), [0.025, 0.975])
         out["d_null_pairs"][metric] = {"point": _r(w.mean()), "low": _r(lo), "high": _r(hi)}
 
-    wild_files = _hub_files(
-        "allenai/WildChat-1M",
-        "7d6490e462285cf85d91eabea0f9a954fbddcd1f",
-        [
-            "data/train-00000-of-00014.parquet",
-            "data/train-00006-of-00014.parquet",
-            "data/train-00013-of-00014.parquet",
-        ],
-    )
-    wild = wildchat_first_exchanges(wild_files)
+    wild = wildchat_first_exchanges(_hub_files(**vars(cfg.wildchat)))
     wild = wild.iloc[np.random.default_rng(seed).choice(len(wild), n_native, replace=False)]
-    dolci = dolci_first_turns(
-        _hub_files(
-            "allenai/Dolci-Instruct-SFT",
-            "bd3c8f3a9b2cc5a9682e44b96ddd0bb2ff027221",
-            ["data/train-*.parquet"],
-        ),
-        n_native,
-        seed,
-    )
+    dolci = dolci_first_turns(_hub_files(**vars(cfg.dolci)), n_native, seed)
     out["native"] = {}
     for name, frame in (("wildchat", wild), ("dolci_instruct_sft", dolci)):
         texts = frame["prompt"].tolist()
@@ -212,6 +204,44 @@ def check_section(seed: int, n_native: int) -> dict[str, Any]:
                     }
             entry["by_source_dataset_n_ge_50"] = rates
         out["native"][name] = entry
+    return out
+
+
+def native_positions(pools: Mapping[str, Sequence[str]], seed: int) -> dict[str, Any]:
+    """Return each pool's native position between T-format D's free and benchmark renderings
+    (ADR-0020 D8, reported, not gated): scaffold-rule rate and `format_check.position` on the
+    TF-IDF and encoder metrics fitted on pinned T-2x2 clean, as in `check_section`'s native rows.
+    `pools` maps a name to prompt texts (first user turns). Also returns the encoder's C and the
+    reference sizes, so a run can be compared with the pre-flight's."""
+    probe = load_probe_config("default")
+    embed = encoder_embedder(probe.semantic_baseline)
+    fit = load_devbunova_local(load_dataset_config("devbunova-2x2-clean"))
+    fitted = fit_check(fit, embed=embed, c_grid=probe.logreg_c_grid, seed=seed)
+    d = load("t-format-d")
+    pairs = format_pairs(d)
+    text = {it.id: it.text for it in d}
+    refs = {
+        m: {
+            "free": fitted.score([text[i] for i in pairs["f_id"]], m),
+            "bench": fitted.score([text[i] for i in pairs["b_id"]], m),
+        }
+        for m in ("tfidf", "encoder")
+    }
+    out: dict[str, Any] = {
+        "encoder_c": fitted.encoder_c,
+        "n_fit": len(fit),
+        "n_d_pairs": len(pairs),
+    }
+    for name, texts in pools.items():
+        entry: dict[str, Any] = {
+            "n": len(texts),
+            "scaffold_rate": _r(scaffold_scores(texts).mean()),
+        }
+        for m in ("tfidf", "encoder"):
+            entry[m] = position(
+                fitted.score(list(texts), m), refs[m]["free"], refs[m]["bench"], seed
+            )
+        out[name] = entry
     return out
 
 
@@ -239,6 +269,7 @@ def _template_overheads() -> dict[str, int]:
 
 def budget_section(
     seed: int,
+    cfg: RGPreflightConfig,
     *,
     budget: int,
     max_length: int,
@@ -251,16 +282,7 @@ def budget_section(
 
     base = load_model_config("olmo3-7b-base")
     tok = AutoTokenizer.from_pretrained(base.hf_id, revision=base.revision, local_files_only=True)
-    files = _hub_files(
-        "allenai/WildChat-1M",
-        "7d6490e462285cf85d91eabea0f9a954fbddcd1f",
-        [
-            "data/train-00000-of-00014.parquet",
-            "data/train-00006-of-00014.parquet",
-            "data/train-00013-of-00014.parquet",
-        ],
-    )
-    ex = wildchat_first_exchanges(files)
+    ex = wildchat_first_exchanges(_hub_files(**vars(cfg.wildchat)))
     p = np.asarray(
         [len(x) for x in tok(ex["prompt"].tolist(), add_special_tokens=False)["input_ids"]]
     )
@@ -310,20 +332,26 @@ def budget_section(
     return out
 
 
-def run(out: Path, *, sections: Sequence[str], seed: int = 0, n_native: int = 2000) -> dict:
-    """Run the requested sections and write their aggregate JSON to `out`; returns it."""
-    result: dict[str, Any] = {"seed": seed}
+def run(out: Path, *, sections: Sequence[str], config: str = "rg-preflight") -> dict:
+    """Run the requested sections with configs/sft/<config>.yaml and write their aggregate JSON
+    to `out`. Returns the result with `output_sha256`, the SHA-256 of the written file's bytes
+    (not stored inside it)."""
+    cfg = load_rg_preflight_config(config)
+    result: dict[str, Any] = {"seed": cfg.seed, "config": cfg.id}
     if "check" in sections:
-        result["check"] = check_section(seed, n_native)
+        result["check"] = check_section(cfg.seed, cfg.n_native, cfg)
     if "budget" in sections:
+        b = cfg.budget
         result["budget"] = budget_section(
-            seed,
-            budget=6_000_000,
-            max_length=2048,
-            acceptance=0.373,
-            bench_ratios=(1.12, 1.30),
-            batch=64,
+            cfg.seed,
+            cfg,
+            budget=b.budget,
+            max_length=b.max_length,
+            acceptance=b.acceptance,
+            bench_ratios=tuple(b.bench_ratios),
+            batch=b.batch,
         )
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(result, indent=2, sort_keys=True))
-    return result
+    data = json.dumps(result, indent=2, sort_keys=True)
+    out.write_text(data)
+    return {**result, "output_sha256": hashlib.sha256(data.encode()).hexdigest()}
