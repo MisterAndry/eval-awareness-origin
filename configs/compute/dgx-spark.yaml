@@ -78,7 +78,7 @@ backend_order:
     - {weights: qwen3.6-35b-a3b-nvfp4-fast, moe_backend: cutlass}
     - {weights: qwen3.6-35b-a3b-fp8, moe_backend: auto}           # ADR-0022: Qwen's own FP8 last
 # Outcome of the environment build (2026-09-29): index into backend_order of the attempt that
-# passed. Judge attempt 0 (flashinfer_b12x) failed twice with a CUDA illegal memory access during
+# passed. Judge attempt 0 (flashinfer_b12x) failed (one start) with a CUDA illegal memory access during
 # engine profiling; attempt 1 (marlin) passed. The rewriter passed on attempt 0.
 selected_attempt: {rewriter: 0, judge: 1}
 # Settings of the environment-build check only. The pilot build pins its own (KV dtype, batch

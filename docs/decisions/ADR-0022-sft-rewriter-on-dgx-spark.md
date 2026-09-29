@@ -124,6 +124,6 @@ The Identity problem above said our build removes the served-id/pin conflict. It
 
 The environment build recorded the fallback order in `configs/compute/dgx-spark.yaml` before the first attempt (commit `55026d0`). The order is: rewriter NVFP4 `cutlass` → `marlin` → bf16 → option A; judge `flashinfer_b12x` (Unsloth's Spark command) → `marlin` → `cutlass` → Qwen FP8. On generic prompts only:
 - the rewriter passed on its first attempt, so NVFP4 Gemma is served with VLLM_CUTLASS;
-- the judge's `flashinfer_b12x` crashed twice with a CUDA illegal memory access during engine profiling (an engineering failure under the rule above), and `marlin` passed. The judge therefore runs Marlin weight-only FP4, which is NVIDIA's Spark command for Qwen NVFP4.
+- the judge's `flashinfer_b12x` crashed with a CUDA illegal memory access (one engine start in the retained log; reviewer correction of "twice", 2026-09-29) during engine profiling (an engineering failure under the rule above), and `marlin` passed. The judge therefore runs Marlin weight-only FP4, which is NVIDIA's Spark command for Qwen NVFP4.
 
 As Numerics says, the judge's arithmetic now differs from Unsloth's reference path. The switch happened before any project request. Measurements and remaining pilot duties (determinism settings: the judge's greedy repeats differed in 2 of 2) are in [`methods/compute.md`](../methods/compute.md#spark-environment-build-of-2026-09-29-measured-engineering-checks-only).

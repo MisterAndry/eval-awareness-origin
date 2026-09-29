@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-29 (Spark environment build: images, weights and serving stack pinned; both servers run at once)._
+_Last updated: 2026-09-29 (step review of the Spark environment build; owner question on overnight Spark use)._
 
 ## Where we are
 
@@ -18,13 +18,14 @@ _Last updated: 2026-09-29 (Spark environment build: images, weights and serving 
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
 1. Back up activation caches, including the seven new R-E2 caches and sidecars, legacy bindings and experiment score arrays; scope/checksums go in TODO. Include EXP-014 scores/readouts/draws; needed to preserve the archive, not a scoring prerequisite. The owner marked the T-format backup complete in a pre-existing TODO edit; the review checked the archive's critical file hashes.
+2. Owner: overnight Spark use, option 1 (order unchanged) or 2 (serving-settings characterisation on generic text); see TODO.
 
 ## Next step (one task per session)
 
 1. **SFT-source build (local; ADR-0020 order).** Pins, loaders, all filters/exclusions and native positions (incl. UltraChat) for the selected WildChat/Dolci originals; digest outputs. Only these originals, never test items, may later go to the Spark (ADR-0021 S5). No new full review is due; reassess at the first Stage 2 pre-registration or another distinct trigger.
 2. **Remaining prerequisites before Stage 2 pre-registration** (ADR-0012/0014/0017/0020):
    - **Ancillary inference:** separate prospective specification/build of shared-original resampling across format/null accepted subsets before any new d_null/β inferential use. Keep old intervals as approximations and old Results immutable; a re-analysis needs reproduction and new output version. Future independent T-format builds predefine a final-rendering audit; C remains frozen.
-   - In ADR-0020's order after item 1: pin the rewriter/judge settings on the built Spark stack (determinism settings, since the judge's greedy repeats differed in the environment build; KV dtype, batch limits, memory fractions, thinking switch, `max_tokens`), then rewriter pilot (≈ 200 requests: sequential yield/throughput incl. looping/truncated outputs and refusals, manual validation of Gemma rewrites and the Qwen judge incl. response congruence, whose n and stop criterion are fixed before any pilot output is read, scaffold-preserving controls) before bulk rewriting; template audit (A1) and trainer smoke measuring one run; capability protocol (scoring/comparators, MMLU 3–5-point gap), Fieller and pilot statistics. Move settings/pins to validated YAML and digest outputs. Explicit seeds/measured costs, at least five per primary trained arm; item precision is not seed replication.
+   - In ADR-0020's order after item 1: pin the rewriter/judge settings on the built Spark stack (determinism settings, since the judge's greedy repeats differed in the environment build, with non-identical requests and prefix caching on, so repeat byte-identical requests; KV dtype, batch limits, memory fractions, thinking switch, `max_tokens`), then rewriter pilot (≈ 200 requests: sequential yield/throughput incl. looping/truncated outputs and refusals, manual validation of Gemma rewrites and the Qwen judge incl. response congruence, whose n and stop criterion are fixed before any pilot output is read, scaffold-preserving controls) before bulk rewriting; template audit (A1) and trainer smoke measuring one run; capability protocol (scoring/comparators, MMLU 3–5-point gap), Fieller and pilot statistics. Move settings/pins to validated YAML and digest outputs. Explicit seeds/measured costs, at least five per primary trained arm; item precision is not seed replication.
 3. EXP-007/008 stay `planned`; under ADR-0016 the endpoint needs neither.
 
 ## Known gaps
