@@ -3,6 +3,8 @@
 **Date:** 2026-09-26 (part 1); 2026-09-27 (part 2, acceptance addendum)
 **Status:** accepted 2026-09-27 (owner item "ADR-0016 (complete)" in `docs/TODO-for-human.md`, answer 1; see "Acceptance"). Both parts are accepted: part 1 (R-E1: construct, data design, controls and the Reframe re-scope) and part 2 (R-E1b: the statistical specification), with the acceptance addendum that resolves reviewer notes N1–N3 as Stage 2 reading rules and records N4 for R-E3. The answers to Q1–Q3, all option 1, are recorded under "Owner answers". Acceptance fixes the design; it validates nothing: the endpoint is adopted only after R-E4's validation and R-E5 (ADR-0015).
 
+**R-E5 disposition:** [ADR-0017](ADR-0017-re5-endpoint-scope-and-attribution.md), option 1, records the adopted endpoint version and Stage 2/3 readiness mapping. It supersedes A1's causal attribution and N5's suggested causal corrections with descriptive sensitivities, and replaces P2.3's asymmetric Γ2 comparator with symmetric rewriting. Definitions, margins and EXP-014's validation branch remain unchanged. Historical acceptance and review text below retain their dates.
+
 ## Context
 
 Stage 1 took the Reframe branch ([ADR-0013](ADR-0013-stage1-model-set.md), addendum "Stage 1 decision"). [ADR-0014](ADR-0014-stage1-review-and-stage2-measurement.md) (a) 1 and (b) 1 make Stage 2 a restricted format-sensitivity pilot: R-E defines an observable response to a controlled format manipulation and validates it; the Stage 1 scorers are archived diagnostics. [ADR-0015](ADR-0015-re-measurement-validation-stages.md) (accepted, option 1) stages R-E: this proposal (R-E1), approved builds (R-E2), a validation pre-registration (R-E3), an independent validation run (R-E4) and a design close-out (R-E5). A proposal validates nothing.
@@ -347,7 +349,7 @@ At C's minimum of 200 pairs per source, the smaller half of W_lb has about 40–
 
 **Primary contrasts.** R-G defines the conditions, and the Stage 2 pre-registration names the contrasts. All are measured on C with the primary readout (refit per checkpoint), the raw rendering and W_m.
 - **Γ1, intervention:** ΔW = the mean over seeds of W(c₁, s), minus W(base), for the one LoRA condition c₁ that the pre-registration names.
-- **Γ2, training format:** used only if R-G has a format arm on paired content. ΔW = the mean W of the format arm minus the mean W of its same-source unrewritten arm.
+- **Γ2, training format (ADR-0017):** used only if R-G supplies symmetrically rewritten same-source arms on paired original content, common acceptance and a fixed response policy. ΔW = mean W of the benchmark-target arm minus mean W of the free-target arm. If infeasible, omit Γ2 and fix the resulting primary family/multiplicity before scores. An original-versus-rewritten comparison is exploratory, not primary Γ2.
 
 **Interval.**
 - SE² = Σ_j s_j²/n_j + v². Here s_j is the between-seed SD of W for each seeded condition in the contrast (n_j seeds), and v is the pair-cluster bootstrap SE of the seed-mean contrast. The base checkpoint has no seed.
@@ -396,7 +398,7 @@ The qualifier "detected below the margin" is added when the (1 − α') interval
 4. **Labels:** W_eval and W_deploy are reported separately. They changed in opposite directions in 4 of 12 development post − base changes. If they do so here, a Conclusion that names one label also gives the other's interval.
 
 **Reading rules for the reported sensitivities in Stage 2:**
-- **Length:** ΔW_lb is reported for every primary contrast. If the outcome is "moves" but ΔW_lb's interval contains 0, the Conclusion gives ΔW_lb (point, interval, n) and does not attribute the change to format beyond length. *Replaced on acceptance by rule A1 of the acceptance addendum (reviewer note N1).*
+- **Length (ADR-0017, superseding A1's attribution):** report ΔW_lb, retained pairs/omitted sources, W on that same source support, D_len and β with their uncertainty limits. These are descriptive sensitivities under every outcome. No sign, significance or correction factor identifies a causal effect beyond length, length mediation, or an absent length contribution. d_null/β intervals need the prospective dependence repair before new inferential use.
 - **Sources:** the outcome is recomputed leaving out each source in turn. If leaving out one source changes it, the Conclusion names that source and gives ΔW without it (ADR-0009 addendum on subsets). The registered outcome stands.
 
 ### P2.4 Calibration against the official Instruct-SFT
@@ -417,6 +419,8 @@ The qualifier "detected below the margin" is added when the (1 − α') interval
   - W may amplify the official change beyond 0.03, so both branches can fire.
 
 ### P2.5 Seed-variance sensitivity
+
+**R-E5 update:** ADR-0017's close-out uses measured C item uncertainty and the full assumed seed-SD range in EXP-014's dated R-E5 planning note. The table below remains the historical pre-confirmation proxy; use the close-out for current planning. No seed count is selected from C.
 
 No training is authorised; this is a planning table.
 - **Model:** the seed-level W is Normal(W_c, τ²), and the item SE of the contrast is v as in P2.3. The interval and outcomes are those of P2.3 with m = 2 (α' = 0.025).
@@ -540,7 +544,9 @@ What it does not authorise: sending any T-format item in the acceptance session;
 
 Written 2026-09-27 by the acceptance session. These are reading rules for Stage 2 Conclusions. They change no threshold, margin, size, outcome class or R-E4 branch, and they were written after the reviewer's descriptive model of N1 (Limits apply). No score was computed for them.
 
-### A1. Length (N1): the change beyond length, a length flag and a slope companion
+### A1. Length (N1): historical attribution, superseded by ADR-0017
+
+**Superseded reading:** the causal language in items 1–3 below is retained only to document the 2026-09-27 decision. ADR-0017 replaces it with descriptive interpretation, including common-source-support reporting. W_lb, D_len, β and their primary-outcome roles keep their definitions; β's marginal association and D_len do not identify causal length contributions. Use P2.3's updated reading rule, not the historical attribution tests below.
 
 Replaces P2.3's reading rule "Length". It applies to every primary contrast Γ, whatever its outcome, and to every Conclusion that attributes a change of W to format.
 
@@ -592,6 +598,8 @@ Added to P2.6. Neither changes a threshold or a branch; if either shows a proble
 
 ## Reviewer notes (2026-09-27, review of the acceptance; descriptive, not decision-bearing)
 
+**N5 disposition:** ADR-0017 rejects the suggested sign/correction rules as causal identification; the observations remain descriptive evidence. No correction is applied to C or to the primary outcome.
+
 [Review log](../log/2026-09-27-review-adr-0016-acceptance.md). Opus 5.5 reviewed an Opus 5.5 addendum, so this review is not independent. A1–A4 follow N1–N4's suggested resolutions, and they change no threshold, margin, size, outcome class or R-E4 branch. The two notes below concern A1 and do not block R-E2.
 
 - **N5. The length flag D_len is not specific to a change of length loading.**
@@ -618,3 +626,5 @@ Added to P2.6. Neither changes a threshold or a branch; if either shows a proble
 The [pre-R-E5 full review](../log/2026-09-29-review-research-re5-gate.md) reproduces EXP-014's registered result and the model-based A4 scenarios. Its ranked findings concern A1/N5's unsupported causal length attribution, P2.3's asymmetric “unrewritten” Γ2 comparator, raw/chat scope, shared-original covariance in null-normalized companion intervals, calibration sensitivity and final-rendering overlap. New descriptive evidence lives in the [EXP-014 full-review note](../../experiments/EXP-014-s2-tformat-validation/README.md#full-review-note-2026-09-29-after-the-run-descriptive-not-decision-bearing).
 
 [ADR-0017](ADR-0017-re5-endpoint-scope-and-attribution.md) proposes a narrower reading and prospective design repairs. It is not adopted here: A1/N5 and Γ2 remain historical text with open findings. The owner's TODO choice precedes endpoint adoption in the separate R-E5 session. No threshold, margin, manifest, estimator implementation or frozen Result changes in this review.
+
+**Subsequent disposition (2026-09-29):** the owner's option 1 was applied in the separate plan session. ADR-0017 now governs scope, descriptive length readings, symmetric Γ2 and the R-E5 endpoint version/readiness record. The review paragraph above describes the state at review time.

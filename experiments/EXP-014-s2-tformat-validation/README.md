@@ -269,6 +269,35 @@ A deterministic synthetic check demonstrates the issue without C score tuning: f
 
 A final-text exact/near-duplicate audit, using the package's existing shingle matcher, found no C/clean-fit hits. It found one C/D exact match (a C WildChat f1 null-only rendering against D's free rendering) and three near pairs within C across distinct originals (LongFact b/b, SimpleQA f/f and f/f1). Original-level freshness does not guarantee uniqueness of generated text. In a scratch-only sensitivity dropping all five affected C originals, 1,953 format pairs and 385 null pairs remain; all 16 controls still pass with seed 0 and 1,000 draws. Minimum PC1 lower bound is .8964; minimum L2 lower bound is .9391; minimum L2−L0 lower bound is .1728, with its point .1969. This does not change the manifest or registered result. Future independent builds should audit final renderings as well as originals; the current footprint does not overturn validation.
 
+## R-E5 planning note (2026-09-29; descriptive, not decision-bearing)
+
+[ADR-0017's close-out](../../docs/decisions/ADR-0017-re5-endpoint-scope-and-attribution.md#r-e5-design-close-out-2026-09-29) applies owner option 1. This note extends the full review's conditional planning across P2.5's pre-specified training-seed SD range; it adds no validation branch, scientific margin or seed-count decision. The frozen header, Results, Conclusion and Next above retain their original text.
+
+**Reproduction before planning.** The saved `draws.npz` SHA-256 matches `summary.json`. Subtracting the saved Instruct-SFT and base L0 W arrays and calling the package interval function reproduces the official contrast's 95% bounds in that summary exactly. Its point is read from the summary, not newly estimated. This is a check of the planning input, not a new projection/refit or a second independent confirmation. No rendering-level checkpoint scores were opened, no D checkpoint scores were computed, and no extraction, rewriting or training ran. The full review above records the broader reproduction.
+
+**Inputs.** Same C identity as Results: 1,957 format pairs, one released checkpoint per model, no training-seed replication, 1,000 shared source-stratified bootstrap draws with seed 0. Measured official-contrast item SE = .010206614893846045, with base/Instruct W-draw correlation .42799516412877303. The population and source mixture stay fixed. These are conditional item-error estimates, not future LoRA covariance or training-seed SD.
+
+**Planning model.** P2.5's independent normal seed effects with assumed SD τ, plus independent normal item error with SD v, m = 2 primary contrasts, unchanged δ_move = .03 and δ_eq = .05. For each table cell, reset `numpy.random.default_rng(0)`, draw an array of 20,000 × trained arms × seeds normal seed effects, then 20,000 item errors. Use the mean of arm 1, minus arm 2 for Γ2, plus item error and the stated true contrast. Compute P2.3's seed variances, Welch degrees of freedom and ordered outcomes. The vectorized intervals/outcomes were checked against `stage2_decision` at four replicate indices (0, 1, 100, 1000) for every cell and true contrast (0, .03, .05); item draws `[-v/√2, +v/√2]` supply variance exactly v² for this formula check. This artificial two-point input is not an empirical bootstrap.
+
+Entries are **P(moves | true ΔW = .05) / P(bounded | true ΔW = 0)**. Each is based on 20,000 simulations, RNG seed 0; the Monte Carlo 95% binomial half-width is at most .007. There is no new empirical test set. The assumed trained-arm counts are scenarios, not observed seeds.
+
+| Item-error scenario | Contrast, seeds per trained arm | τ = .005 | τ = .01 | τ = .02 | τ = .03 | τ = .05 |
+|---|---|---|---|---|---|---|
+| Measured C reference v | Γ1, 5 | .971 / .995 | .962 / .987 | .862 / .865 | .632 / .542 | .296 / .133 |
+| Measured C reference v | Γ1, 8 | .973 / .996 | .969 / .992 | .938 / .952 | .829 / .802 | .485 / .293 |
+| Measured C reference v | Γ2, 5 | .970 / .993 | .952 / .968 | .724 / .650 | .423 / .210 | .165 / .012 |
+| Measured C reference v | Γ2, 8 | .972 / .995 | .962 / .986 | .877 / .861 | .649 / .509 | .296 / .041 |
+| P2.5 stress scenario v = .0177 | Γ1, 5 | .711 / .601 | .685 / .562 | .594 / .402 | .467 / .209 | .263 / .046 |
+| P2.5 stress scenario v = .0177 | Γ1, 8 | .715 / .600 | .701 / .576 | .647 / .483 | .560 / .335 | .373 / .081 |
+| P2.5 stress scenario v = .0177 | Γ2, 5 | .704 / .583 | .659 / .509 | .498 / .239 | .336 / .054 | .158 / .002 |
+| P2.5 stress scenario v = .0177 | Γ2, 8 | .713 / .601 | .684 / .553 | .585 / .379 | .450 / .148 | .245 / .004 |
+
+Across these 40 scenarios, simulated false moves at true zero are at most .0316, bounded at true .05 at most .0276, and coverage of the nominal 97.5% interval is .9676–.9764 (same simulation sizes and Monte Carlo uncertainty). These rates condition on normality, independence and known item variance; they do not establish future error control. The larger v scenario is a covariance sensitivity, not a proven worst-case bound for future LoRA checkpoints.
+
+**Branch pre-flight.** Model-free calls to `stage2_decision`, m = 2, item draws `[-.001, .001]`, and five centred seed deviations `[-a, a, -a, a, 0]` give moves for point .06 / a = .001, bounded for point 0 / a = .001, and inconclusive for point 0 / a = .1. Thus no ordered branch is impossible by construction. EXP-014's original pre-flight remains the home for the real pair/length census and control headroom. The calibration denominator already meets P2.4 on the registered mixture; Γ1/Γ2 and the LoRA calibration numerator do not yet exist. Stage 3 rules are not pre-flighted here.
+
+**Planning consequence.** Replace the pre-confirmation item-SE proxy for current planning, retain the accepted minimum of five trained seeds per primary arm, and report the achievable sensitivity when feasible explicit seeds and measured costs are pre-registered. Neither five nor eight seeds guarantees high power over the range. The primary Γ2, if retained, is symmetric under ADR-0017. Pilot data later estimate training-seed SD; Stage 3 uses its upper 90% bound as P2.5 specifies. No fixed run count, compute purchase, stronger endpoint or inference beyond length is authorised by this note.
+
 ## Artifacts
 
 Input caches: `artifacts/activations/<checkpoint>/<dataset>/<raw|chat>.npz` with sidecars/bindings. New outputs: `artifacts/EXP-014-s2-tformat-validation/validation/{scores,readouts,draws}.npz`. Small aggregate reports: `results/validation/`. No item text or heavy array enters git.

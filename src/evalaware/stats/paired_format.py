@@ -593,19 +593,18 @@ def length_reading(
     lb_interval: tuple[float, float],
     d_len_interval: tuple[float, float],
 ) -> dict[str, bool | float]:
-    """Return A1's necessary beyond-length condition and its 95% length flag.
+    """Return descriptive sensitivity flags under methods/stats.md and ADR-0017.
 
-    W_lb is sign-balanced, not length-invariant. A flagged result cannot automatically
-    receive a beyond-length attribution; ADR-0016 reviewer note N5 remains for the Stage 2
-    pre-registration. The caller must report delta beta as a companion.
+    Neither flag identifies length mediation or an effect beyond length. The caller
+    reports retained sources/pairs and the common-source decomposition alongside them.
     """
     lb_detected = lb_interval[0] > 0 or lb_interval[1] < 0
     flag = d_len_interval[0] > 0 or d_len_interval[1] < 0
     return {
         "delta_w": delta_w,
         "delta_w_lb": delta_w_lb,
-        "beyond_length_necessary": lb_detected and np.sign(delta_w_lb) == np.sign(delta_w),
-        "length_flag": flag,
+        "same_sign_lb_detected": lb_detected and np.sign(delta_w_lb) == np.sign(delta_w),
+        "sensitivity_difference_detected": flag,
     }
 
 

@@ -383,6 +383,8 @@ No candidate matched T-2x2 or SAD. The originals of plan `ee24e2d0…` are 4 017
 
 **Estimator build resolution of N7 (2026-09-28).** `stats.paired_format` uses only symmetric null pairs for D's d_null denominator, attenuation comparison and null-W interval count, as on C. D's directional null pairs remain a separate diagnostic with arm A fixed to the v2 free rendering; their scored comparison cannot be treated as exchangeable rewrite noise. Bootstrap null resampling keeps symmetric and directional counts fixed within each source. No checkpoint score was used to make this choice. `w_lb_excluded` reports the omitted sources and half counts above for every estimate.
 
+**Prospective T-format audit (ADR-0017).** Future independent versions must predefine final-rendering exact/near audits against fit/development text and across distinct originals, in addition to original freshness. The exclusion policy is label/score-blind and versioned before confirmation scores. Current C remains frozen with the collision footprint and scratch-only omission sensitivity in EXP-014's full-review note; no cleaned replacement is adopted.
+
 ## 3. Length matching (Devbunova's recipe)
 
 `evalaware.data.matching.histogram_length_match(reference, candidates, n_bins=30)`: compute 30 percentile-based character-length bins on the reference (eval) side, sample the same number of candidates per bin without replacement, report per-bin shortfalls. Applied to every test set and to SFT conditions where the comparison could otherwise be driven by length.

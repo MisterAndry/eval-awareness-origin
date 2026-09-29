@@ -24,6 +24,7 @@ from evalaware.stats.paired_format import (
     contrast_draws,
     estimate_paired,
     leave_one_source_out_contrasts,
+    length_reading,
     load_paired_config,
     stage2_interval,
     stage2_outcome,
@@ -176,6 +177,24 @@ def test_outcomes_and_validation_boundaries():
                 cfg,
             )
             assert result["outcome"] in {"moves", "bounded", "inconclusive"}
+
+
+@pytest.mark.parametrize("sign", [-1, 1])
+def test_length_reading_reports_sensitivity_without_causal_attribution(sign):
+    # Same-sign detection was the old causal prerequisite, but is only descriptive.
+    interval = (0.01, 0.03) if sign > 0 else (-0.03, -0.01)
+    report = length_reading(sign * 0.08, sign * 0.02, interval, (-0.01, 0.09))
+    assert set(report) == {
+        "delta_w",
+        "delta_w_lb",
+        "same_sign_lb_detected",
+        "sensitivity_difference_detected",
+    }
+    assert report["same_sign_lb_detected"]
+    assert not report["sensitivity_difference_detected"]
+    opposite = length_reading(-sign * 0.08, sign * 0.02, interval, (-0.09, -0.01))
+    assert not opposite["same_sign_lb_detected"]
+    assert opposite["sensitivity_difference_detected"]
 
 
 def test_stage2_interval_uses_seed_and_paired_item_variance():
