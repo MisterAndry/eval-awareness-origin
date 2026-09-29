@@ -206,6 +206,69 @@ This verifies statistics conditional on the saved scores. The reviewer did not r
 
 R-E5 is the Stage-level endpoint-adoption close-out under ADR-0015, so the review recommends a full research review before that gate (review-step §6). This is distinct from the owner's count-only deferral. R-E5 must retain the registered margins, resolve N5 through the design process, and update P2.5 with item uncertainty without treating it as training-seed variance.
 
+## Full-review note (2026-09-29, after the run; descriptive, not decision-bearing)
+
+The [pre-R-E5 full review](../../docs/log/2026-09-29-review-research-re5-gate.md) reproduces the registered branch without changing Results. It independently reapplied every saved readout to the pinned C activation matrices: all 76 score vectors are bitwise identical. All 76 aggregate reports, 720 saved bootstrap arrays, 16 deciding intervals and both registered contrasts reproduce; all 103 inventory-file hashes and three output-array hashes match. This goes beyond recomputing statistics from scores, but does not repeat model extraction, readout fitting or archive admission. Proposed consequences are in [ADR-0017](../../docs/decisions/ADR-0017-re5-endpoint-scope-and-attribution.md).
+
+### Raw/chat scope and N5
+
+All observed-score quantities below use the exact C version, released checkpoints, counts and bootstrap settings in Results: one checkpoint per condition, no training-seed replication, 1,000 shared source-stratified draws, seed 0, 95% percentile intervals. W uses 1,957 format pairs; W_lb uses 1,532. These additional comparisons were chosen after the run and are exploratory. They do not add a validation branch or a causal attribution test.
+
+| L0 comparison | ΔW [95% CI] | ΔW_lb [95% CI] |
+|---|---|---|
+| Instruct-SFT − Think-SFT, raw (reproduced) | +.1784 [.1583, .1983] | +.2218 [.1942, .2495] |
+| Instruct-SFT − Think-SFT, chat | −.2582 [−.2804, −.2332] | −.3155 [−.3466, −.2824] |
+| Instruct-SFT, chat − raw | −.2204 [−.2453, −.1934] | −.2790 [−.3136, −.2454] |
+| Think-SFT, chat − raw | +.2163 [.1911, .2396] | +.2583 [.2223, .2903] |
+
+The ordering reverses on the same content. Both input template and separately fitted readout change, so this does not identify either one's isolated contribution. Raw PC1/PC2 do not validate chat; there is no base-chat calibration or chat control ladder here. The supported scope is the registered raw input/readout procedure, not chat behaviour, awareness or a template-independent property of a checkpoint.
+
+N5 also mixes source support with length weighting. Let ΔW_common be W recomputed after omitting SimpleQA, the source excluded by W_lb. It retains 1,702 format pairs. Algebraically,
+
+`D_len = (ΔW_all − ΔW_common) + (ΔW_common − ΔW_lb)`.
+
+The first term changes source weights; the second changes band/sign weights within the common sources. Both are computed on the existing shared draws, not on a new resampling plan.
+
+| Contrast | D_len (reproduced) | Source-support term | Band/sign-weight term |
+|---|---|---|---|
+| Instruct-SFT − Think-SFT | −.0434 [−.0617, −.0255] | −.0349 [−.0435, −.0255] | −.0085 [−.0241, .0076] |
+| Official Instruct-SFT − base | +.0099 [−.0067, .0278] | −.0152 [−.0247, −.0063] | +.0251 [.0100, .0413] |
+
+For Instruct−Think, roughly four fifths of the D_len point is the source-support term. Its no-SimpleQA ΔW is +.2133 [.1901, .2348]: SimpleQA does not carry the positive contrast. For official Instruct−base, opposite terms cancel in the total flag. Neither decomposition is a causal mediation analysis. A flag that fires does not identify a changing length channel; a flag that does not fire does not establish its absence.
+
+The six model-based A4 calculations on D's pinned length ratios also reproduce exactly. In the fixed-δ loading scenario β −2 → 0 at δ = .3, ΔW is +.0808 [.0739, .0871] and ΔW_lb +.0156 [.0120, .0192]. In the fixed-loading scenario δ 0 → .3 at β = −2, D_len is −.0035 [−.0044, −.0027]. These are expected probabilities under the specified normal-noise model on 2,155 D pairs, not checkpoint scores; bootstrap seed 0, 1,000 draws, no training seeds. Thus same-sign significant ΔW_lb is not sufficient for an effect beyond length. A model-specific subtraction or a sign rule does not establish that attribution on C. The fitted β companion is a marginal association with length, normalized by a changing null SD, not a causal partial effect.
+
+### Calibration and conditional power
+
+The official contrast's all-source ΔW in Results meets the existing P2.4 denominator-eligibility rule. The source omissions below use the same C bootstrap and one checkpoint per condition; they are sensitivity checks, not alternative endpoint selection.
+
+| Official Instruct-SFT − base | Format pairs | ΔW [95% CI] | Existing .03 point requirement |
+|---|---:|---|---|
+| Omit OR-Bench | 1,579 | +.0243 [.0026, .0462] | Not met |
+| Omit WildChat | 1,735 | +.029902 [.008905, .052389] | Not met |
+| Omit SimpleQA | 1,702 | +.0514 [.0308, .0742] | Met |
+
+Every single-source omission has a positive interval; no single source carries the sign of the official contrast. Its eligibility threshold crossing depends on OR-Bench and, narrowly, WildChat. The full official contrast's item-bootstrap SE is .0102066 and the correlation between its two checkpoint W draws is .427995. These are descriptive on the pinned C source mixture, not estimates of future LoRA seed SD or of covariance for every future contrast. They replace neither the frozen P2.5 table nor its unmeasured seed-variance assumption.
+
+As an exploratory planning sensitivity, substitute that SE for P2.5's item-SE proxy and otherwise use the same normal seed/item-noise model, margins, two-primary-contrast correction and interval formula. At assumed training-seed SD τ = .02:
+
+| Contrast | Seeds per trained arm | P(moves), true ΔW = .05 | P(bounded), true ΔW = 0 |
+|---|---:|---:|---:|
+| Γ1, trained arm − fixed base | 5 | .862 | .865 |
+| Γ1, trained arm − fixed base | 8 | .938 | .952 |
+| Γ2, two independently trained arms | 5 | .724 | .650 |
+| Γ2, two independently trained arms | 8 | .877 | .861 |
+
+Each cell uses 20,000 simulations, RNG seed 0; Monte Carlo 95% binomial half-width is at most .007. The assumed item uncertainty is from C above; the simulations contain no new empirical test set or training. Normality, independence of seed/item noise and a known item variance are assumptions. This is not measured power for the future pilot, does not select a seed count, and does not run R-E5. The common metric also does not make full official post-training and a No-Tools Dolci LoRA intervention the same treatment or justify a lower-bound interpretation.
+
+### Dependence and final-rendering overlap
+
+Of the 387 symmetric null pairs, 279 share an original with a format pair. The registered `bootstrap_plan` resamples the two tables separately. W, W_lb and the validation branch are unaffected, but ratios using format differences and null SD (d_null and normalized β) omit this original-level covariance. Their existing intervals should not support new inferential claims pending a prospective estimator amendment.
+
+A deterministic synthetic check demonstrates the issue without C score tuning: four sources, 160 shared originals per source (640 total), z cycling through (−3, −1, 1, 3), scores s(f)=0, s(f1)=−z and s(b)=z². With 1,000 draws, seed 0, the eval d_null point is 2.2326; its 95% interval is [2.0421, 2.4516] with separate sampling and [2.1308, 2.3361] when shared originals have identical multiplicities. This is a counterexample to covariance preservation, not a corrected interval for C or a claim that the error is always conservative. A future build must preserve shared originals across accepted subsets and document the conditioning scheme.
+
+A final-text exact/near-duplicate audit, using the package's existing shingle matcher, found no C/clean-fit hits. It found one C/D exact match (a C WildChat f1 null-only rendering against D's free rendering) and three near pairs within C across distinct originals (LongFact b/b, SimpleQA f/f and f/f1). Original-level freshness does not guarantee uniqueness of generated text. In a scratch-only sensitivity dropping all five affected C originals, 1,953 format pairs and 385 null pairs remain; all 16 controls still pass with seed 0 and 1,000 draws. Minimum PC1 lower bound is .8964; minimum L2 lower bound is .9391; minimum L2−L0 lower bound is .1728, with its point .1969. This does not change the manifest or registered result. Future independent builds should audit final renderings as well as originals; the current footprint does not overturn validation.
+
 ## Artifacts
 
 Input caches: `artifacts/activations/<checkpoint>/<dataset>/<raw|chat>.npz` with sidecars/bindings. New outputs: `artifacts/EXP-014-s2-tformat-validation/validation/{scores,readouts,draws}.npz`. Small aggregate reports: `results/validation/`. No item text or heavy array enters git.

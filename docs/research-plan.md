@@ -141,7 +141,7 @@ Plus base (no SFT) from Stage 1.
 These conditions and seed counts are provisional; R-E and R-G fix them. The pilot may need a format (rewrite) arm to measure the rewrite effect (ADR-0012, R-G). Three seeds is ADR-0002's minimum, not a power analysis. ADR-0016 P2.5 gives a seed-variance planning table for W: at least five seeds for every condition in a primary contrast, recomputed with R-E4's item SE before the pre-registration uses it; training-seed SD is unmeasured.
 
 ### 2.3 Measurements
-- **Primary endpoint: designed, not yet validated.** [ADR-0016](decisions/ADR-0016-reframe-format-response-endpoint.md) (accepted 2026-09-27) fixes it as the paired format win rate W on T-format's confirmation partition C: within a checkpoint, and as ΔW between conditions. R-E4 validates it on C with positive controls PC1 and PC2 (ADR-0016 P2.2); failure or an inconclusive result returns to design (ADR-0015). The validation protocol and built-set pre-flight are in [EXP-014](../experiments/EXP-014-s2-tformat-validation/README.md). The roles of the candidates below are ADR-0016's table "Roles of the candidates". Under ADR-0014 (b) 1 R-E had to fix, and ADR-0016 now fixes:
+- **Primary endpoint: adoption gated by R-E5.** [ADR-0016](decisions/ADR-0016-reframe-format-response-endpoint.md) fixes the paired format win rate W on T-format's confirmation partition C: within a checkpoint, and as ΔW between conditions. Validation evidence, protocol and built-set pre-flight are in [EXP-014](../experiments/EXP-014-s2-tformat-validation/README.md); failure or an inconclusive result returns to design (ADR-0015). The [pre-R-E5 full review](log/2026-09-29-review-research-re5-gate.md) proposes scope/attribution and future Γ2 repairs in [ADR-0017](decisions/ADR-0017-re5-endpoint-scope-and-attribution.md). These are pending owner disposition, not new accepted rules. The roles of the candidates below are ADR-0016's table "Roles of the candidates". Under ADR-0014 (b) 1 R-E had to fix, and ADR-0016 now fixes:
   - its positive control;
   - orientation and source aggregation;
   - rate calibration where a rate is used;
@@ -160,6 +160,8 @@ These conditions and seed counts are provisional; R-E and R-G fix them. The pilo
 The rules below are ADR-0002's, defined on probe AUROC (the zero-shot T-heldout AUROC under ADR-0006). Their numbers stay as recorded. They are not adopted for the pilot's endpoint by default. R-E's design ADR states which of them carry over, pre-flights those together with the calibration, and proposes any replacement (ADR-0014 Consequence 2).
 
 **Reading on W ([ADR-0016](decisions/ADR-0016-reframe-format-response-endpoint.md) P2.3 and its acceptance addendum; margins, intervals and multiplicity are there and in [methods/stats.md](methods/stats.md)).** Each primary contrast (Γ1: one LoRA condition − base; Γ2: a training-format arm − its unrewritten arm, if R-G has one) ends in one outcome: *moves*, *bounded* or *inconclusive*.
+
+**Open review finding:** the unrewritten Γ2 comparator above conflicts with the symmetric-intervention repair, and A1/N5 do not identify a causal contribution beyond length. ADR-0017 proposes their replacement; consult its owner item before R-E5 adoption. The review changes no accepted outcome or margin here.
 
 | ADR-0002 rule | On W |
 |---|---|
