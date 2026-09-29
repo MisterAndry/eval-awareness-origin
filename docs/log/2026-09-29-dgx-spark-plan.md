@@ -30,7 +30,7 @@ STATUS Next step 1: ADR-0019 B1 requires a DGX ADR before any Spark use (AGENTS.
   - GB10, sm_121, driver 580.126.09 (CUDA 13.0), toolkit 13.0;
   - 121 GiB of memory, ≈ 113.6 GiB available;
   - 583 GB free on a shared root disk that is 84% full;
-  - no torch or vLLM; our user is not in the `docker` group;
+  - no torch or vLLM; our user has `sudo` but is not in the `docker` group. Correction after the owner's question: the first version said our user "cannot use Docker". A read-only `sudo docker images/ps/info` pass fed with the `.env` password was then refused by the agent's permission layer and not retried by another route. Existing images and Docker-root caches are therefore unlisted; the TODO item asks the owner for them;
   - other users' services run on the host (≈ 3.5 GB resident).
 - **Proposal: feasible on paper, unverified in practice.** Both NVFP4 publishers give Spark `vllm serve` commands, with different MoE backends. NVIDIA's container 26.08 (vLLM 0.27.1) meets the version floors but is built on CUDA 13.4.1 against a 13.0 driver, which is unverified. The environment build must serve the pinned weights on generic prompts before any project request.
 - **Measured sizes (root safetensors, GiB):**

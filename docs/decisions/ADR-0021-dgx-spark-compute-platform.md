@@ -19,7 +19,7 @@ This plan session installed nothing, downloaded no weights and started no server
 | Memory | 127,601,388 kB total (121 GiB), 119,106,268 kB available (≈ 113.6 GiB), no swap; `nvidia-smi` does not report memory on this unified-memory system |
 | Disk | root filesystem 3.7 TB, 3.0 TB used (84%), **583 GB free**; our home directory holds 76 KB. The used space lies in paths our user cannot read |
 | Python | system Python 3.12.3 with `venv`/`ensurepip`; no `uv`; torch, vLLM, Transformers, TRL, PEFT, Accelerate, datasets and safetensors are absent |
-| Containers | Docker 29.2.1 and NVIDIA Container Toolkit 1.17.8 installed; our user is in `sudo` and `users` but not in `docker`, so the Docker API refuses it |
+| Containers | Docker 29.2.1 and NVIDIA Container Toolkit 1.17.8 installed. Our user has administrator rights (`sudo` group) but is not in `docker`, so Docker works only through `sudo`. This session ran no `sudo` command, so existing images, containers and model caches under the Docker root were not listed |
 | Network | HTTPS HEAD requests to huggingface.co and pypi.org return 200; download speed unmeasured |
 | Other use | three home directories and five login sessions; processes of other users include a Java service, four Claude Code processes, a UniFi controller and an Erlang VM (≈ 3.5 GB resident together); load average ≈ 0.1; up 13 days |
 
@@ -32,7 +32,7 @@ Statuses are in [literature §7](../literature.md#7-templates-for-a-fair-data-co
 ## Options considered
 
 **E. How the software gets onto the Spark.**
-1. **NVIDIA NGC containers pinned by image digest (recommended).** One vLLM image for serving and one PyTorch image for the trainer, with the repository installed by `uv` inside the trainer container against its own lock. NVIDIA builds these for GB10; digest pinning makes the environment reproducible and identical across runs. Needs Docker access for our user: the owner adds the user to the `docker` group (one administrative change) or runs the containers. Image sizes are unmeasured; the environment build reads them from the registry manifest before pulling.
+1. **NVIDIA NGC containers pinned by image digest (recommended).** One vLLM image for serving and one PyTorch image for the trainer, with the repository installed by `uv` inside the trainer container against its own lock. NVIDIA builds these for GB10; digest pinning makes the environment reproducible and identical across runs. Our user can run Docker through `sudo` already. Agent sessions must not pass the `sudo` password from `.env`: the coding agent's permission layer refused that in this session. So agent-run steps need the user in the `docker` group, which is one administrative change by the owner; otherwise the owner runs the container commands. Image sizes are unmeasured; the environment build reads them from the registry manifest before pulling.
 2. **User-level `uv` environments, no administrative change.** CUDA-13 aarch64 wheels of torch and vLLM installed in our home directory. No root is needed. Third-party reports build vLLM from source for sm_121, so wheels may lack the NVFP4 MoE kernels; a failure costs a build session, and a source build is harder to reproduce.
 
 Modal stays the overflow/cross-check route of ADR-0019 B1 and is not an option here.
