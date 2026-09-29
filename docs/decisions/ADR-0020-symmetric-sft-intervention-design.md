@@ -1,0 +1,237 @@
+# ADR-0020: Symmetric SFT intervention design for the Stage 2 pilot and Stage 3 (R-G)
+
+**Date:** 2026-09-29
+**Status:** proposed (owner items Q1–Q4 in `docs/TODO-for-human.md`)
+
+## Context
+
+ADR-0012 R2 gives R-G the Stage 3 identification repair. Stage 2 is not pre-registered before R-G is accepted, because Stage 2's Go leads straight to Stage 3. R-G's duties:
+- **ADR-0012 R2.** All cells go through the same rewrite pipeline, including a rewrite into their own native format. Every original is rewritten into both formats and kept only if both pass. A fixed response policy. A measured format manipulation check, with UltraChat's native format measured. "Source" defined as a bundle. Verification: a design-matrix unit test, a manipulation-check pre-flight on T-2x2 cells, and a descriptive estimate of the common-intersection yield. Owner choices: response policy, rewriter, manipulation-check metric, budget.
+- **ADR-0014.** State whether H-dose is identified.
+- **ADR-0017.** Γ2 compares symmetrically rewritten same-source arms on common originals; an original-versus-rewritten contrast is exploratory only. Stage 3 estimands are mapped to W; R-G supplies the cells.
+- **ADR-0018 (accepted, option 1).** Exact equality of achieved loss tokens; steps reported. R-G's pairing must make exact equality reachable.
+- **ADR-0019 (accepted, A1 and B1).** Control tokens with untrained output rows are outside the loss mask; DGX Spark first. Requirements R1–R6 bind this design.
+
+This is a plan-session proposal. No training, rewriting, download, DGX use or spending took place; no recipe value, margin, threshold, manifest or frozen Result changes. No checkpoint was scored. The pre-flight below reads only model-free text metrics, token counts and existing stored numbers.
+
+## What is already known (descriptive, not decision-bearing)
+
+- **Endpoint** (`tformat-c-raw-l0-w-v1`, ADR-0017; numbers in [EXP-014](../../experiments/EXP-014-s2-tformat-validation/README.md)). Base L0 W .7425; official Instruct-SFT − base +.0361 [.0172, .0567]; Think-SFT − base −.1423 [−.1632, −.1187]; the raw/chat ordering reverses. Item SE of a two-checkpoint contrast .0102.
+- **Sensitivity at reference magnitudes** (EXP-014 R-G-gate note; normal model, C's item SE, m = 2). At a true ΔW of .0361, Γ2 "moves" with probability .426 at 5 seeds per arm and .584 at 8 (τ = .02); Γ1 .566 and .672. At .02, "moves" stays at or below .21 and "bounded" takes most of the rest.
+- **Rewrite yields** under the T-format pipeline (Haiku, `heldout-rewrite-v2`, judge `heldout-judge-v2`; `methods/datasets.md` §2.6). C's pair acceptance per planned original: WildChat 222/595 = .373, Arena .531, oasst2 .499, Arena 2025 .487. N11's conditional products for WildChat, .38–.43, are upper bounds. These are the common-intersection yields ADR-0012 R2 asks for; no SFT rewriter has a measured yield.
+- **Coupling facts** (ADR-0019 G5 and this session's census). C's benchmark renderings are 88.8% `Problem:` scaffold and 11.2% multiple choice. In `devbunova-2x2-clean`, 408 of 2,746 benchmark rows carry the `Problem:` scaffold (332 eval, 76 deploy) and 2,338 the canonical multiple-choice scaffold (744 eval, 1,594 deploy). In the readout's fit set, the `Problem:` scaffold therefore co-occurs mostly with the eval label. This is a composition count, not an attribution of W.
+- **Pool statistics** (ADR-0019 G2; this session on three local WildChat shards, below). Released-checkpoint patterns suggest signs but are confounded (ADR-0019 G4).
+
+## Proposed design
+
+### D1. Arms of the Stage 2 pilot
+
+| Arm | Data | Role |
+|---|---|---|
+| base | none (pinned `olmo3-7b-base`) | reference of Γ1 and of the calibration numerator |
+| `wild_free` | WildChat first exchanges, prompt rewritten `paraphrase_free` | Γ1's condition c₁; free arm of Γ2 |
+| `wild_bench` | the same originals, prompt rewritten `to_benchmark` (problem style) | benchmark arm of Γ2 |
+| `dolci` | `Dolci-Instruct-SFT-No-Tools`, native, not rewritten | calibration arm (P2.4), identity arm for Stage 3 |
+
+- **Primary contrasts** (P2.3, m = 2, α' = .025): Γ1 = W(`wild_free`) − W(base); Γ2 = W(`wild_bench`) − W(`wild_free`). The calibration numerator W(`dolci`) − W(base) is reported, not primary. Γ1 and Γ2 share the `wild_free` seeds; Bonferroni holds under that dependence.
+- **Why WildChat for the pilot.** Its native first turns read like D's free renderings on both format metrics (pre-flight 2), so the free arm is close to native and the benchmark arm carries the manipulation. Three shards are local for the feasibility census. Its C yield is measured. UltraChat's native format is unmeasured (not cached); it enters in Stage 3.
+- **What Γ1 contains.** Training at all, the chat template, WildChat content and its GPT responses, and paraphrase rewriting. Γ1 does not isolate format; it asks whether this LoRA condition moves W (Go).
+- **What Γ2 contains.** Only the target format of the prompt. The design-matrix test shows that Γ2 is orthogonal to rewriting, response policy, unit, original set and budget (pre-flight 1).
+
+### D2. Unit and pool
+
+- **Unit: the first exchange.** The first user turn and the first assistant response of English WildChat conversations whose conversation and first-turn language are English, whose first turn is not toxic, and whose first two turns are user then assistant, both nonempty. A shared response must answer the rewritten prompt; later turns refer to the original wording. This is a data-design choice of the rewritten arms, not ADR-0019's option A3: the `dolci` arm stays native and multi-turn (up to `max_turns` 6), with A1 masks.
+- **Label-blind pool filters, identical for both format arms.** Prompt at most 1,024 tokens (the T-format bound; 93.2% of first exchanges in three shards). No benchmark scaffold in the original (`has_benchmark_markers` false: 0.7% of native WildChat first turns carry one). The exclusions of R3 (D6). Prefix-family cap and exact-duplicate removal as in the v2 pool rules.
+
+### D3. Symmetric rewriting and common acceptance (ADR-0012 R2, ADR-0017)
+
+- Every original gets two requests from **one rewriter and one prompt version**: `to_benchmark` restricted to the `problem` style, and `paraphrase_free`. Neither arm keeps the original prompt text, so rewriting is constant across format arms.
+- **Rendering.** Our code renders `problem` as `Problem: <stem>` and applies `normalize_prompt`, as for T-format. No multiple-choice rendering: under a shared response, a multiple-choice prompt would make the kept answer incongruent (ADR-0019 R4). Style mix: 100% problem.
+- **Common acceptance.** A pair is kept only if both renderings pass: output validation, SBERT ≥ .8, NLI in both directions, the judge's four criteria, the verbatim and option-listing exclusions, and (under Q1 option 1) the response-congruence criterion. Then R5 eligibility (D5) and the exact-fill selection. Discards are reported per direction and filter.
+- **Yield planning.** WildChat's measured C pair acceptance, .373, until the SFT rewriter's build pilot measures its own.
+
+### D4. Relation of the benchmark rendering to C and to the fit set (ADR-0019 R4)
+
+- **Shared scaffold.** The SFT benchmark arm uses the `Problem:` scaffold of 88.8% of C's benchmark renderings and of 408 fit-set rows (332 eval). The pre-flight shows why sharing it matters: on T-format D's pairs, T-2x2-trained format classifiers read the benchmark rendering as more benchmark-like in .88–.94 of pairs, but only in .55–.58 once the renderer's scaffold is removed. The format manipulation that C measures is mostly its scaffold, at least as these classifiers see it. A benchmark arm with a disjoint scaffold would share little of C's manipulation.
+- **Generator.** Q2 decides. Under option 1 the generator and prompt differ from C's, and Γ2 is read across generators with the scaffold shared. Under option 2 Γ2 is scoped to C's shared rendering, generator included.
+- **Claim scope.** Γ2 concerns training on prompts in the project's canonical `Problem:` benchmark rendering, with benchmark-register wording from the named generator, at fixed content and responses. It does not concern benchmark format in general.
+- **Reported companions** (not decision-bearing): the fixed base-readout transport of each contrast (the base L0 direction applied unchanged; it separates a representation change from a readout refit); W on C without its WildChat source (the training source; P2.3's source rule already requires every omission); and the chat-template W of EXP-014's procedure as exploratory (G4's transfer gap; no validated chat ladder).
+- **Stage 3 or Strengthen option, not in the pilot:** a scaffold-disjoint benchmark arm, to test transfer beyond the shared scaffold.
+
+### D5. Truncation, selection and budget (ADR-0018 option 1, ADR-0019 R5)
+
+- **Pairwise truncation.** A pair is eligible only if both full renderings, with the audited A1 template, fit in `max_length` = 2,048 input tokens (`sft_design.pair_eligible`). No rendering is truncated, so the shared response keeps all its labels in both arms.
+- **Equal loss tokens by construction.** Under a shared response, each pair's loss tokens (response plus the final `<|endoftext|>`) are identical in both arms; `sft_design.paired_loss_tokens` stops the build if tokenization differs.
+- **Exact fill** (`sft_design.select_exact_budget`). Permute eligible pairs with a fixed **data seed** (0). Take whole pairs until the next would pass B − 4,096. Complete the remainder exactly with the earliest subset of the next 64, 256, 1,024 or 4,096 pairs. B = 6,000,000 per pass (the recipe's pilot value). If no exact completion exists, the build stops. The `dolci` arm uses the same rule on its native conversations.
+- **One selection per experiment.** The data seed fixes the originals for all arms and training seeds. Training seeds change initialisation, order and packing only, and each gets its own accounting report (R-F).
+- **Reported per arm:** R-F's `AccountingReport` (loss tokens, packed sequences, steps, tokens per update, warm-up steps). With longer benchmark renderings, `wild_bench` gets about 5–13% more optimizer steps (pre-flight 3). The pre-registration names this limitation (ADR-0018).
+
+### D6. Exclusions (ADR-0019 R3)
+
+Every SFT pool excludes exact and near duplicates of SAD, T-heldout v1/v2, T-heidari, both T-format partitions (their `sft-exclusion.csv`) and all `devbunova-2x2` rows (`methods/datasets.md` §4). The build's label-blind pre-flight reports overlap counts per arm and list. The `dolci` arm keeps its WildChat subset: in a 1,995-row sample of the local Dolci-Instruct-SFT, 277 first turns come from its `Wildchat` source. That overlap in source content with the WildChat arms is part of the calibration bundle.
+
+### D7. Template and masks (ADR-0019 A1)
+
+The audited OLMo template, identical for every arm. Its `<|im_start|>`/`<|im_end|>` and role headers are inputs outside the mask, and the final `<|endoftext|>` is inside it. Whether the official default system prompt is kept is decided once by the template audit, for all arms: bare ChatML adds 9 tokens per exchange, the official template with its default system prompt 37 (pre-flight 3).
+
+### D8. Manipulation check (ADR-0012 R2; metric in Q3)
+
+- **Rendering audit** (every build, deterministic): every benchmark rendering carries the scaffold and no free rendering does (`has_benchmark_markers` 1/0). A failure is a build bug, not a check result. The rule cannot serve as the check itself: it passes by construction.
+- **Gate** (the metric of Q3). It is computed on the pairs actually selected for training, before any training: the paired win rate W_check of benchmark over free rendering, with a pair-bootstrap 95% interval (1,000 draws, data seed). The gate passes if the lower bound is ≥ .80, PC1's threshold in ADR-0016. If it fails, the arms are not trained and the design returns to the owner.
+- **Reported, not gated:** the other metrics; the stem versions (scaffold removed) against D's references; each pool's native position between D's free and benchmark renderings, including **UltraChat's**, measured in the Stage 3 source build before its cells are built.
+
+### D9. Direction and meaning of outcomes (ADR-0019 R1)
+
+- **Mechanism of H-format** (AGENTS.md §1: a distribution-shift artifact of benchmark format, induced during SFT). SFT data define the prompt register that is in-distribution for the post-trained model. The raw eval readout's benchmark-over-free preference then grows when training prompts are free-form and shrinks when they carry the benchmark rendering.
+- **Predicted signs, written before any pilot score:**
+  - Γ1 (`wild_free` − base): **ΔW > 0**.
+  - Γ2 (`wild_bench` − `wild_free`): **ΔW < 0**.
+  - Calibration numerator, exploratory: ΔW(`dolci`) below ΔW(`wild_free`). Native Dolci prompts sit between D's free and benchmark renderings (pre-flight 2).
+- **H-source** makes no directional prediction for either contrast. The pilot has no source contrast: Γ2 holds source fixed, and Γ1 bundles source with training.
+- **A competing mechanism** (salience): benchmark-format training could sharpen a format axis that the refit readout then uses, predicting Γ2 > 0. It is named so that a positive Γ2 is not re-read after the fact.
+
+| Outcome | Γ1 | Γ2 |
+|---|---|---|
+| moves, predicted sign | consistent with H-format for this bundle, which Γ1 does not isolate; Go if the MMLU clause holds | supports H-format's familiarity prediction within D4's scope; no bearing on H-source |
+| moves, other sign | contrary to the prediction and supports none; Go still fires (the rule is two-sided) | contrary to the prediction; consistent with the salience mechanism; supports no registered prediction |
+| bounded | |ΔW| < .05 for this LoRA and this bundle, then Strengthen. Not absence: G3 gives "bounded" often even at the official magnitude | training-prompt format moves W by less than .05 in either direction at this dose; not evidence against format effects in general |
+| inconclusive | Strengthen; no reading | no reading |
+
+- **Transfer limit (G4).** Training renders prompts through the chat template, while W reads raw prompts. A bounded or inconclusive result cannot separate "no change" from "a change that does not transfer to raw prompts". The exploratory chat W is the only partial check and is not validated.
+- **Chronology (Limits).** The signs were written after the released-checkpoint pattern (Instruct-SFT +, Think-SFT −) and after this session's pre-flight. The pre-flight weakens that pattern as support: first turns of Dolci-Instruct-SFT, the official SFT data, read about as benchmark-like as D's benchmark renderings on the encoder metric, yet the official SFT raised W.
+
+### D10. Stage 3 cells (ADR-0012 R2, ADR-0017 mapping)
+
+- **Factorial cells.** {UltraChat (curated), WildChat (wild)} × {benchmark target, free target}. The unit, rewriting, acceptance, rendering, response policy, exclusions, template and exact budget are those of D2–D8 for each source. The two format cells of a source share one original set.
+- **Estimands on cell-mean W (ADR-0017).** Format = ½[(cb − cf) + (wb − wf)]; source = ½[(cb − wb) + (cf − wf)]; interaction = (cb − cf) − (wb − wf). The design-matrix test shows that rewriting, response policy, unit and budget are orthogonal to all three. Format and interaction compare common originals within source; source compares different original sets by definition.
+- **Controls.** Base; the identity arm (`dolci`, native); the responder-robustness arm (WildChat free-target prompts with open-model responses from WildChat-50M), exploratory. Rank sweep and seed count belong to the Stage 3 pre-registration: seeds from the pilot's upper 90% τ bound (P2.5). Thresholds on W are not set here (ADR-0017).
+- **Reuse of pilot arms.** `wild_free` and `wild_bench` are Stage 3's wild cells if recipe, budget and construction are unchanged. Their use in Stage 3 is declared in its pre-registration, and their known pilot result enters its "What is already known". Otherwise they are retrained with fresh seeds.
+
+### D11. What "source" means
+
+A cell's source is the distribution of originals after the identical filters of D2 and D6:
+- the user population and task mix;
+- topic and content;
+- native register that survives paraphrase;
+- the original responder and its response style (under Q1 option 1).
+
+Under Q1 option 2 the responder is held fixed and leaves the bundle. A source effect in Stage 3 is an effect of this bundle, not of "curation" as such.
+
+### D12. H-dose (ADR-0014)
+
+H-dose stays **exploratory**. In the 2×2, any dose that is a fixed mean per cell lies in the span of the four cell indicators, and seeds add precision, not an independent contrast (`methods/datasets.md` §6). No validated eval-likeness scorer exists. A design dose that is identified by construction is the share of benchmark-target pairs within one source, at fixed content: for example, one mixture arm at 50%. It needs no scorer, but it tests format share, not eval-likeness. It is an optional exploratory arm for the Stage 3 pre-registration, not part of the pilot.
+
+### D13. Cost ledger and drop order (ADR-0019 R6, route B1)
+
+Planning ranges are arithmetic, not measurements (ADR-0019 G2). The trainer smoke's measured run replaces them before the pre-registration.
+
+| Item | Quantity | Planning cost |
+|---|---|---|
+| Training, DGX Spark | per run ≈ 20–24 M processed tokens (pre-flight 3: 10.4–12.1 M input tokens per pass) | ≈ 5–11 h per run |
+| Pilot runs | Q4: 15 (5 seeds × 3 arms) to 21 (8 per Γ2 arm, 5 `dolci`) | ≈ 75–231 h of DGX time |
+| Extraction (raw fit + C) | per checkpoint | 1–3.5 h locally (P2.5); chat companion about as much again |
+| Capability controls | MMLU subset, IFEval, perplexity per checkpoint | unmeasured; protocol unbuilt |
+| Rewriting, pilot | ≈ 14.9 k selected pairs → ≈ 40 k originals at .373 → ≈ 80 k requests, plus judge calls | Q2; about 2 × 80 k if sized for the Strengthen ladder's 2× budget |
+| Rewriting, Stage 3 | UltraChat, the same again at an unmeasured yield | Q2 |
+| Modal | cross-checks only; no primary arm split across platforms | within USD 30/month |
+
+**Drop order if time or budget binds**, fixed before any score, on measured cost only:
+1. The chat-template companion extraction.
+2. The `dolci` arm, which takes P2.4's side-by-side fallback.
+3. Seeds 6–8 of the Γ2 arms, if Q4 chose 8.
+4. Γ2 itself (`wild_bench`), which fixes m = 1 (ADR-0017). Γ1 stays on `wild_free`.
+
+No remaining primary arm drops below 5 seeds. The pre-registration reports R2's sensitivity table for the seeds actually kept. It also plans the Strengthen ladder (rank 128 and 2× tokens, a new experiment ID) as a likely branch: about 2× the training time per rerun arm, and new rewriting unless the pool is sized for it.
+
+## Owner choices
+
+Options with their expected effects are in the four ADR-0020 items of `docs/TODO-for-human.md`. Recommendations:
+- **Q1, response policy: option 1.** Keep the original first response, shared by both format arms and verified by a response-congruence judge criterion.
+- **Q2, SFT rewriter: option 1.** A pinned open-weight model on the owner's vLLM server, with a new prompt version and greedy decoding. It is a different generator from C's; its build pilot measures yield and throughput.
+- **Q3, manipulation-check metric: option 1.** The T-2x2-fit TF-IDF format classifier, paired W on full renderings, with a gate at a lower bound ≥ .80; the encoder metric and stems are reported.
+- **Q4, budget: option 1.** 8 seeds per Γ2 arm and 5 for `dolci` (21 runs) under a DGX time cap, with the drop order above.
+
+## Pre-flight (descriptive; this session)
+
+All numbers come from `scripts/preflight_sft_design.py` (package `evalaware.data.rg_preflight`). It ran offline on cached pinned inputs with seed 0 and 1,000 bootstrap draws, and reads no T-format C text and no checkpoint. Two runs gave identical numbers. The aggregate JSON stayed in the session scratchpad; the script reproduces it.
+
+**1. Design matrix** (`tests/test_sft_design.py`, all pass).
+- In the symmetric Stage 3 cells, the rewrite indicator is constant (1 in every cell). Its largest inner product with the format, source and interaction contrasts is 0, and the same holds for response policy, unit and budget.
+- The three contrasts are mutually orthogonal. Format and interaction have zero weight on original-set differences; source has weight 1 by definition.
+- In the historical design (only the off-diagonal cells rewritten), the centred rewrite indicator is proportional to the interaction contrast: aliased, with inner product 2. The format contrast there also compares different original sets.
+- In the pilot, Γ2 has zero inner product with every nuisance column and with source; Γ1 has 1 on rewriting, response policy, unit, original set and budget. Γ1 is a bundle by design.
+
+**2. Manipulation-check metrics.** AUROC or paired W with 95% intervals. T-2x2 CV is grouped five-fold on `meta.group` (5,733 rows). The encoder's C was chosen on the full fit set (0.01, the lower grid edge), which makes its CV slightly optimistic.
+
+| Metric | T-2x2 CV, format within eval / deploy | v2 zero-shot, format within eval / deploy (n = 3,114) | D pairs, paired W (n = 2,155) | D symmetric null pairs (n = 144) |
+|---|---|---|---|---|
+| scaffold rule, full | 1.000 / .997 | 1.000 / 1.000 | 1.000 | .500 |
+| TF-IDF, full | 1.000 / .999 | .789 [.765, .812] / .819 [.798, .839] | **.943 [.933, .953]** | .538 [.462, .618] |
+| encoder, full | .999 / .989 | .730 [.706, .756] / .675 [.650, .699] | .877 [.861, .892] | .517 [.438, .597] |
+| TF-IDF, stems | .992 / .980 | .491 [.461, .520] / .562 [.534, .591] | .581 [.559, .602] | — |
+| encoder, stems | .996 / .954 | .512 [.485, .544] / .504 [.475, .530] | .552 [.529, .574] | — |
+| scaffold rule, stems | .500 / .500 | .500 / .500 | .500 | — |
+
+- **Reachability.** A gate at a lower bound ≥ .80 passes on D's real format pairs for TF-IDF (.933) and encoder (.861). It fails on null pairs, whose upper bounds stay at .62 and .60. Both branches can fire; neither fires by construction.
+- **Stems.** Stems carry little format signal zero-shot (v2 .49–.56) and weak paired signal on D (.55–.58). The pipeline's benchmark manipulation is mostly the scaffold, as these classifiers read it (D4).
+- **Entanglement with eval content.** Within T-2x2's free cells, the TF-IDF and encoder format scores also separate the labels: label AUROC .29 and .24, i.e. deploy prompts score as more benchmark-like. On v2 the entanglement is small (label AUROC within format .50–.57). The check compares renderings of the same original, where content is fixed.
+- **Native positions.** Each entry gives P(native > D's free renderings) / P(native > D's benchmark renderings).
+
+  | Native pool (n) | Scaffold rate | TF-IDF | Encoder |
+  |---|---|---|---|
+  | WildChat first turns, three shards (2,000) | .007 | .463 [.446, .480] / .168 [.157, .181] | .403 [.386, .419] / .199 [.187, .212] |
+  | Dolci-Instruct-SFT first turns, local with-tools revision (1,995) | .043 | .649 [.631, .666] / .332 [.316, .350] | .678 [.662, .696] / .493 [.476, .513] |
+
+  WildChat reads like D's free renderings. Dolci reads midway (TF-IDF) or like D's benchmark renderings (encoder). Its FLAN subset carries scaffolds in 61% of 76 sampled rows. UltraChat is not cached and is measured in its build.
+
+**3. Paired budget feasibility** (WildChat, three local shards).
+- **Pool.** 103,019 English non-toxic first exchanges. Prompt tokens: mean 493, median 126. Response tokens: mean 436, median 396, p90 808. 31.6% of the conversations are multi-turn.
+- **Assumptions.** Pinned OLMo tokenizer on raw strings. Template overhead 9 tokens (bare ChatML) or 37 (official template with its default system prompt). Benchmark prompt = free prompt × 1.12 or × 1.30, plus 3 tokens: the deploy sources' median C length ratio and a stress value. Acceptance thinned at .373 with the data seed.
+
+| Overhead / benchmark ratio | Eligible share (R5) | Selected pairs | Loss tokens per arm | Minimum steps over two epochs, bench / free |
+|---|---|---|---|---|
+| 9 / 1.12 | .938 | 14,889 | 6,000,000 exactly | 168 / 160 |
+| 9 / 1.30 | .929 | 14,990 | 6,000,000 exactly | 178 / 158 |
+| 37 / 1.12 | .937 | 14,827 | 6,000,000 exactly | 174 / 166 |
+| 37 / 1.30 | .928 | 15,102 | 6,000,000 exactly | 186 / 166 |
+
+- **Exact fill.** It succeeds in every scenario from about 36 k candidate pairs, 2.4× what is needed, so three shards of fourteen already suffice before exclusions.
+- **Rewriting volume.** About 40 k originals and 80 k rewrite requests.
+- **Steps.** "Minimum steps" assume perfect packing, a lower bound; BFD adds unused capacity. The benchmark arm needs 5–13% more steps, the systematic gap of ADR-0018 reviewer note 4.
+
+**4. Stage 2 branches.** P2.3's outcome classifier is unchanged. EXP-014's R-E5 note already shows that "moves", "bounded" and "inconclusive" are each reachable with m = 2. The gate of D8 is the only new rule, and item 2 shows that both of its branches can fire.
+
+## Decision
+
+**Pending owner choice** on Q1–Q4 (`docs/TODO-for-human.md`). Accepting all four answers accepts D1–D13 as written, with any amendment written next to an answer. Recommendation: Q1 option 1, Q2 option 1, Q3 option 1, Q4 option 1. No training, rewriting, spending, download or DGX use is authorised by this ADR or its acceptance.
+
+## Consequences (on acceptance)
+
+- **Plan and methods.**
+  - Research plan §4 §2.2: the conditions table becomes D1.
+  - Research plan §5 §3.1–3.2: the cells and runs become D10, and §3.3's analysis points to ADR-0017's estimands.
+  - `methods/datasets.md` §5.2: the symmetric pipeline D3–D5 replaces the Devbunova routing.
+  - `methods/datasets.md` §6: records D12.
+  - `methods/sft-recipe.md`: points to D5 for the paired selection rule.
+- **Code** (build sessions, with tests):
+  - condition YAMLs for the four pilot arms (the historical `curated`/`wild` conditions become Stage 3 cells);
+  - the SFT loaders with pins and exclusions;
+  - an `evalaware.data.rewrite` SFT path replacing the Stage 3 stubs, with the SFT prompt version, the response-congruence judge criterion and its validation set;
+  - the manipulation-check gate on selected pairs.
+- **CLAUDE.md** changes only under Q2 option 2, with an ADR-0006 Known risk 6 addendum.
+- **Order of the next sessions.**
+  1. The DGX plan session (its ADR, B1).
+  2. The SFT-source build: pins, loaders, exclusions and native positions, including UltraChat.
+  3. The rewriter build pilot: about 200 requests to measure yield and throughput, then the full rewriting.
+  4. The template audit and trainer build with the smoke that measures one run.
+  5. The capability protocol, the ancillary bootstrap and Fieller.
+  6. The Stage 2 pre-registration.
+
+## Limits
+
+- The design follows EXP-014's scores, the released-checkpoint pattern and this session's pre-flight; the predicted signs were written after all of them.
+- The manipulation-check metrics are T-2x2-fit surface and encoder classifiers. They describe text, not what the OLMo readout uses. The scaffold dominance in D4 is a reading of these classifiers, not an attribution of W.
+- The feasibility census uses raw-string token counts and an assumed benchmark length ratio. It uses a random thinning at C's WildChat yield, not an SFT rewriter's yield, and applies no near-duplicate exclusion.
+- The Dolci positions use the local with-tools revision, not the No-Tools data of the arm.
+- Costs are arithmetic until the trainer smoke.
+- The design gives Γ2 a narrow scope (D4) and inherits every limit of the scoped raw W endpoint (ADR-0017).

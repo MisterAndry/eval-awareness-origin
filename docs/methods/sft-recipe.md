@@ -17,7 +17,7 @@
 | Data budget | **assistant-token budget** identical per condition (pilot ≈ 6 M, main ≈ 8–12 M) | examples differ in length across sources |
 | Seeds | historical recipe list unchanged; future primary arms require ≥ 5 explicit seeds under ADR-0016 P2.5 / ADR-0017 | seed mean is the unit of analysis; choose the experiment seeds before training |
 | Checkpoints | adapter saved at end; optionally every N steps for emergence curves | published OLMo-3 has no intra-SFT checkpoints |
-| Chat template | explicit audited template and pinned tokenizer; OLMo training integration remains a prerequisite | verify generation spans and actual role/EOS masks; do not assume a control-token spelling or patch silently. The pinned base has no template; the official Instruct-SFT template has no generation spans; the base's `<|im_start|>`/`<|im_end|>` output rows are untrained and stay frozen under this LoRA ([ADR-0019](../decisions/ADR-0019-rg-gate-sft-integration-and-feasibility.md) G1, proposed loss policy) |
+| Chat template | explicit audited template and pinned tokenizer; OLMo training integration remains a prerequisite | verify generation spans and actual role/EOS masks; do not assume a control-token spelling or patch silently. The pinned base has no template; the official Instruct-SFT template has no generation spans; the base's `<|im_start|>`/`<|im_end|>` output rows are untrained and stay frozen under this LoRA ([ADR-0019](../decisions/ADR-0019-rg-gate-sft-integration-and-feasibility.md) G1). **Loss policy A1 (accepted 2026-09-29):** control tokens and role headers are inputs; every control token with an untrained base output row (ids 100264, 100265) is outside the assistant mask; the `<|endoftext|>` closing the final assistant turn is inside it; capability generation stops at `<|endoftext|>`. The trainer smoke measures the loss at control-token positions |
 
 ## Data budget
 
@@ -40,7 +40,13 @@ Stage 2 trains the same recipe on a subsample of OLMo's official SFT data (`Dolc
 
 ## What counts as "the same recipe"
 
-Same base revision, tokenizer, template, adapter config, optimiser and schedule, batch, sequence length, packing strategy, token budget, evaluation harness and decoding parameters. The historical additional requirement of identical optimizer steps remains an unresolved design constraint: steps cannot be derived from assistant-token totals alone. [ADR-0018](../decisions/ADR-0018-sft-loss-token-versus-step-budget.md) proposes which equality binds; no option is applied here. Dependent budget finalization/pre-registration waits for the owner's answer, with real-pool feasibility and paired-original checks. No recipe value changes in R-F.
+Same base revision, tokenizer, template and loss-mask policy, adapter config, optimiser, schedule type and warm-up ratio, effective batch, epochs, sequence length, packing strategy, evaluation harness and decoding parameters, and **exactly equal achieved assistant-loss tokens per selected pass** ([ADR-0018](../decisions/ADR-0018-sft-loss-token-versus-step-budget.md), accepted 2026-09-29, option 1).
+
+- **Binding.** `AccountingReport.used_tokens` is identical across the conditions of one experiment and `shortfall` is 0 in each; with no dropped tail, `trained_loss_tokens` is then identical too. `compare_condition_budgets` must return `all_budgets_exact` and `equal_selected_loss_tokens` true before any run.
+- **Reported, not equalised.** Optimizer steps, packed sequences, loss tokens per update, absolute warm-up steps and scheduler duration. Identical steps are no longer required: they cannot be derived from loss-token totals, because prompt and template tokens occupy packing capacity. The arm with longer rendered inputs gets more steps; the pre-registration reports this and names the limitation or a planned sensitivity.
+- **Forbidden ways to reach equality.** Trimming responses, changing masks, repeating or padding items, zero-loss sequences, `max_steps`, an epoch change or a tolerance. The generic selector `subsample_to_token_budget` does not guarantee exact equality; R-G's paired exact-fill rule does on common originals ([ADR-0020](../decisions/ADR-0020-symmetric-sft-intervention-design.md), proposed). If exact equality cannot be reached, the build stops for a design decision.
+
+No recipe value changes.
 
 ## Capability controls after every run
 

@@ -402,7 +402,9 @@ No candidate matched T-2x2 or SAD. The originals of plan `ee24e2d0…` are 4 017
 | Alpaca | `tatsu-lab/alpaca` | 52 k | CC-BY-NC-4.0 | none | **excluded** (non-commercial) |
 | Tulu-3 SFT mixture | `allenai/tulu-3-sft-mixture` | 939 k | ODC-BY with NC subsets | none | **not a clean curated arm** (contains 100 k WildChat) |
 
-Rules: conditions are matched on **assistant-token budget** (`evalaware.data.sft_mixes.subsample_to_token_budget`); filters (English only, single- or multi-turn policy, length caps, toxicity) are identical across conditions and recorded in the condition YAML.
+Rules: conditions are matched on **exactly equal achieved assistant-loss tokens** (ADR-0018, accepted; `methods/sft-recipe.md`); the generic `subsample_to_token_budget` caps but does not equalise, so paired arms use R-G's exact-fill rule (ADR-0020, proposed). Filters (English only, single- or multi-turn policy, length caps, toxicity) are identical across conditions and recorded in the condition YAML.
+
+**Exclusions (every SFT pool, every arm).** Exact and near duplicates (the package's shingle matcher, `evalaware.data.dedup`) of: SAD items; T-heldout v1 and v2 (all planned items); T-heidari; both T-format partitions (planned originals and accepted renderings, their `sft-exclusion.csv`); and **all `devbunova-2x2` rows**, the readout's fit set (ADR-0019 R3, accepted 2026-09-29). Matching reads user turns, in the normalised and the raw text. The label-blind pre-flight of each build reports overlap counts per arm and list. The SFT-source build implements this rule; T-heidari/Dolci near overlap is still unchecked.
 
 ## 5. Format rewriting, `evalaware.data.rewrite`
 

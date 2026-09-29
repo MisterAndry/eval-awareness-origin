@@ -1,7 +1,7 @@
 # ADR-0019: R-G gate requirements for SFT integration and pilot feasibility
 
 **Date:** 2026-09-29
-**Status:** proposed (owner item in `docs/TODO-for-human.md`)
+**Status:** accepted 2026-09-29 (owner answers **A1** and **B1** in `docs/TODO-for-human.md`, R1–R6 as written, no amendment; recorded by the R-G plan session)
 
 ## Context
 
@@ -106,7 +106,13 @@ Two choices belong to the owner. The requirements that follow them carry no choi
 
 ## Decision
 
-**Pending owner choice.** Write the answers to A and B in the ADR-0019 item of `docs/TODO-for-human.md`. Recommendation: A1 and B1, with R1–R6 accepted as written. Any amendment to a requirement is written there as well.
+**A1 and B1, with R1–R6 as written, accepted 2026-09-29.** The owner wrote "A1 and B1" in the ADR-0019 item of `docs/TODO-for-human.md` (committed in `f8f1f16`) and no amendment; the R-G plan session records it. These were the recommendations.
+
+- **A1 (loss on chat control tokens).** The audited OLMo template keeps `<|im_start|>`, `<|im_end|>` and the role headers as inputs and excludes from the assistant loss mask every control token whose base output row is untrained (G1: ids 100264 and 100265 at the pinned base). `<|endoftext|>` closing the final assistant turn stays in the mask, because its output row is trained. Generation for capability evaluation stops at `<|endoftext|>`. No recipe value changes; the template row of `methods/sft-recipe.md` records the policy, and the trainer smoke measures the loss at control-token positions.
+- **B1 (compute route).** DGX Spark first. Before any run there, a DGX plan session proposes the ADR that the compute rules require (AGENTS.md §10). One frozen-recipe engineering run measured in the trainer smoke replaces G2's arithmetic in `methods/compute.md`. Modal serves overflow or cross-checks. All seeds of one contrast run on one platform, or platform becomes a recorded factor.
+- **R1–R6** bind R-G and the Stage 2 pre-registration as written. R-G's proposal applies them in [ADR-0020](ADR-0020-symmetric-sft-intervention-design.md) (proposed). R3 enters the SFT exclusion rule of `methods/datasets.md` §4 now; the SFT-source build implements it.
+
+No training, rewriting, download, spending or DGX use is authorised by this acceptance.
 
 ## Consequences
 

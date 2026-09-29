@@ -40,6 +40,8 @@ def run_sft(
       7. Save the adapter, the resolved config (all values), the AccountingReport, the seed and the
          git commit hash to output_dir; return output_dir.
     Verify actual role/EOS masks, not only generation markers; template integration and
-    any patch require an audited build. Budget policy awaits ADR-0018. See sft-recipe.md.
+    any patch require an audited build. Control tokens with untrained base output rows are
+    outside the loss mask (ADR-0019 A1). Conditions match on exact achieved loss tokens and
+    report steps (ADR-0018 option 1). See sft-recipe.md.
     """
     raise NotImplementedError("Stage 2")

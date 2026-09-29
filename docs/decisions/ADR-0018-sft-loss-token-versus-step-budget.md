@@ -1,7 +1,7 @@
 # ADR-0018: Binding SFT loss-token versus optimizer-step budgets
 
 **Date:** 2026-09-29
-**Status:** proposed (owner item in `docs/TODO-for-human.md`)
+**Status:** accepted 2026-09-29 (owner option 1 in `docs/TODO-for-human.md`; recorded by the R-G plan session together with research plan §2.1 and `methods/sft-recipe.md`)
 
 ## Context
 
@@ -33,7 +33,14 @@ Keeping both equalities may happen for particular pools, but is not offered as a
 
 ## Decision
 
-**Pending owner choice.** Write **1** or **2** in the ADR-0018 item in `docs/TODO-for-human.md`. Recommendation: option 1, with explicit optimization-exposure limitations. Neither option is applied by this build.
+**Option 1, accepted 2026-09-29.** The owner wrote **1** in the ADR-0018 item of `docs/TODO-for-human.md` (committed in `f8f1f16`); the R-G plan session records it. Recommendation at proposal time: option 1, with explicit optimization-exposure limitations.
+
+- **What binds.** Every trained condition of one experiment has exactly the same achieved assistant-loss tokens per selected pass (and hence, with no dropped tail, the same trained exposure over the two epochs). An equal requested cap is not enough: a shortfall in any condition is a failure of the condition build, not a tolerance.
+- **What is reported, not equalised.** Packed sequences, optimizer steps, tokens per update, absolute warm-up steps and scheduler duration per condition, from each condition's `AccountingReport`, frozen before training. The research plan's "identical warm-up/batch/schedule" now means an identical warm-up *ratio*, schedule type, effective batch, epochs and packing rule, not identical step counts (reviewer note 4 below).
+- **What stays forbidden.** Trimming targets, changing masks, repeating or padding items, zero-loss top-ups, a hidden `max_steps`, an epoch change or a tolerance. If exact equality cannot be reached while preserving R-G's pairing, the build stops for a prospective design decision.
+- **Limitation every pre-registration states.** Equal loss tokens do not equalise optimization trajectories. When the arm with longer rendered inputs gets more optimizer steps (reviewer note 4), that difference is part of the compared bundle; each pre-registration reports per-arm steps and names this limitation or a planned sensitivity.
+
+Applied in the same step: research plan §2.1 and the equality clause of [`methods/sft-recipe.md`](../methods/sft-recipe.md#what-counts-as-the-same-recipe). No recipe value changes. R-G's paired-selection rule (exact fill on common originals) is proposed in [ADR-0020](ADR-0020-symmetric-sft-intervention-design.md).
 
 ## Consequences
 

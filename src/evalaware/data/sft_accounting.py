@@ -339,7 +339,8 @@ def account_sft_condition(
 
 
 def compare_condition_budgets(reports: Sequence[AccountingReport]) -> dict[str, bool]:
-    """Return equality diagnostics, never approval of a budget policy (ADR-0018 proposal)."""
+    """Return equality diagnostics, never run approval. Under ADR-0018 option 1 (accepted) the
+    binding checks are `all_budgets_exact` and `equal_selected_loss_tokens`; steps are reported."""
     if len(reports) < 2:
         raise ValueError("comparison needs at least two conditions")
     return {

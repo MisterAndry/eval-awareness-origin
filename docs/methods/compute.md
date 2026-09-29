@@ -18,6 +18,10 @@
 - Rule: write the cost estimate in the experiment README before launching; launch one seed of every condition first.
 - Artifacts (adapters, activations of fine-tuned models) live in a Modal volume named in the experiment README; download only the small results.
 
+## Route for measured SFT (ADR-0019 B1, accepted 2026-09-29)
+
+DGX Spark first, Modal for overflow or cross-checks. Before any run on the Spark, a DGX plan session proposes its ADR (AGENTS.md §10) and the trainer smoke measures one frozen-recipe run; that measurement replaces the planning arithmetic above and in ADR-0019 G2. All seeds of one contrast run on one platform, or platform becomes a recorded factor. The machine-time budget and drop order of the pilot are proposed in [ADR-0020](../decisions/ADR-0020-symmetric-sft-intervention-design.md).
+
 ## Alternatives
 
 - RunPod / Vast.ai A100 or 4090 by the hour (≈ USD 0.35–2/h) to compress Stage 3 into days instead of months. Avoid QLoRA on 24 GB cards for measured conditions (quantisation confound).
