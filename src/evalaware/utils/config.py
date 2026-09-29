@@ -227,6 +227,8 @@ class SparkConfig:
     weights: dict[str, Any]
     backend_order: dict[str, Any]
     env_check_serving: dict[str, Any]
+    # Index into backend_order[role] of the attempt the environment build pinned; None = untried.
+    selected_attempt: dict[str, int | None] = field(default_factory=dict)
 
     SERVING_ROLES = ("rewriter", "judge")
 
@@ -278,6 +280,18 @@ class SparkConfig:
                 raise ValueError(f"{self.id}: the first {role} attempt must use the pinned weights")
             order[role] = built
         object.__setattr__(self, "backend_order", order)
+        for role, index in self.selected_attempt.items():
+            if role not in order:
+                raise ValueError(f"{self.id}: selected_attempt names unknown role {role}")
+            if index is not None and not 0 <= index < len(order[role]):
+                raise ValueError(f"{self.id}: selected_attempt.{role} is out of range")
+
+    def selected(self, role: str) -> SparkBackendAttempt:
+        """The backend attempt pinned for `role` by the environment build."""
+        index = self.selected_attempt.get(role)
+        if index is None:
+            raise ValueError(f"{self.id}: no backend pinned for {role}")
+        return self.backend_order[role][index]
 
     def pin(self, name: str) -> SparkWeightPin:
         return self.weights[name]

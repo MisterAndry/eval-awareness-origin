@@ -134,7 +134,7 @@ A session does one task: STATUS Next step 1, unless the owner names another. If 
 - SAD and the Needham dataset are encrypted by their authors to keep them out of training corpora: keep them encrypted at rest, never commit decrypted files, never paste items into docs or issues, publish only aggregates.
 - LMSYS-Chat-1M forbids redistribution: publish selection scripts and ids only.
 - WildChat and LMSYS contain user text: never commit content, only ids or hashes and aggregates.
-- Tokens live in `.env` (gitignored). Never print tokens in logs or commit them in notebooks. The same holds for private endpoints and served model ids. `make check` fails if any `.env` value appears in a file git would commit.
+- Tokens live in `.env` (gitignored). Never print tokens in logs or commit them in notebooks. The same holds for private endpoints and served model ids. `make check` fails if any `.env` value appears in a file git would commit. The one exception is a weight pin's `repo:` line in `configs/compute/*.yaml`, a public Hub id (ADR-0022 addendum of 2026-09-29).
 
 ## 10. Compute rules
 

@@ -124,3 +124,48 @@ def test_access_requires_ssh_key_and_redacts():
         c, env={c.access["ssh_command_env"]: "ssh -p 2222 bob@host.example", "X": "tok-123456"}
     )
     assert acc.redact("bob host.example 2222 tok-123456") == " ".join([spark.REDACTED] * 4)
+
+
+def test_vllm_docker_command_pins_image_revision_and_backend():
+    c = cfg.load_spark_config()
+    cmd = spark.vllm_docker_command(
+        c, "judge", 0, max_model_len=8192, max_num_seqs=8, gpu_memory_utilization=0.35
+    )
+    assert c.images["serving"]["image_id"] in cmd
+    assert "--revision 1c3f884bc99aac2524f6d49bcbac8c88401afd66" in cmd
+    assert "--moe-backend flashinfer_b12x" in cmd and "-e CUTE_DSL_ARCH=sm_121a" in cmd
+    assert "--host 127.0.0.1" in cmd and "HF_HUB_OFFLINE=1" in cmd and ":/hf:ro" in cmd
+    # port, alias and key come from the 0600 files on the Spark, never from the command
+    assert '"$PORT"' in cmd and '"$ALIAS"' in cmd and "--env-file" in cmd
+    assert "--api-key" not in cmd
+    fallback = spark.vllm_docker_command(
+        c, "rewriter", 2, max_model_len=8192, max_num_seqs=8, gpu_memory_utilization=0.3
+    )
+    assert "google/gemma-4-26B-A4B-it" in fallback and "--moe-backend auto" in fallback
+
+
+def test_trainer_freeze_matches_pinned_hash():
+    import hashlib
+
+    c = cfg.load_spark_config()
+    freeze = cfg.CONFIGS_DIR / "compute" / "trainer-freeze.txt"
+    digest = hashlib.sha256(freeze.read_bytes()).hexdigest()
+    assert digest == c.images["trainer"]["pip_freeze_sha256"]
+    lines = freeze.read_text().splitlines()
+    assert f"torch=={c.images['trainer']['versions']['torch']}" in lines
+
+
+def test_selected_attempts_are_the_ones_that_passed():
+    c = cfg.load_spark_config()
+    assert (c.selected("rewriter").weights, c.selected("rewriter").moe_backend) == (
+        "gemma-4-26b-a4b-nvfp4",
+        "cutlass",
+    )
+    assert (c.selected("judge").weights, c.selected("judge").moe_backend) == (
+        "qwen3.6-35b-a3b-nvfp4-fast",
+        "marlin",
+    )
+    d = _raw()
+    d["selected_attempt"]["judge"] = 9
+    with pytest.raises(ValueError):
+        cfg.from_dict(cfg.SparkConfig, d)

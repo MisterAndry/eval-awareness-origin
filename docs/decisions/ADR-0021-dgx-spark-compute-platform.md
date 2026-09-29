@@ -113,3 +113,7 @@ Adopt the DGX Spark for measured SFT training and, under ADR-0022 (accepted 2026
 - Compatibility of the container's CUDA 13.4.1 with driver 580.126.09, the NVFP4 MoE kernels on sm_121 and every throughput figure are unverified here. The public figures come from other hardware or second-hand reports.
 - Planning times are arithmetic from ADR-0019 G2 and D13 and from an assumed output length and serving rate. They are not measurements.
 - The host is shared. The owner's statement that the whole Spark is available cannot be checked from our account.
+
+### Addendum (2026-09-29, environment build)
+
+E1 works in practice. The pinned community image serves both ADR-0022 checkpoints and sees the GB10. The trainer image derived from it (E1's first trainer option) passed the GPU check and a tiny random-model LoRA step, so it is pinned in `configs/compute/dgx-spark.yaml`. NGC PyTorch 26.08 was not tried. The trainer choice stays provisional until the S7 tiny-model parity smoke: if that smoke fails on engineering grounds, NGC PyTorch is the next candidate, and the switch is recorded before any measured run (S1). The derived image has torch 2.13.0+cu130, whereas `uv.lock` has 2.14.0; the parity smoke checks what that difference changes. Measurements are in [`methods/compute.md`](../methods/compute.md#spark-environment-build-of-2026-09-29-measured-engineering-checks-only).
