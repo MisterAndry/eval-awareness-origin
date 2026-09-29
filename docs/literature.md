@@ -133,6 +133,10 @@ Eval-awareness is measured through behavioural questions, verbalized statements 
 
 ## 7. Templates for a fair data-composition ablation
 
+**R-G source checks (2026-09-29).** The [official OLMo Instruct-SFT template at `e1452fc572d51966ff4aaeb25118b891eb93e549`](https://huggingface.co/allenai/Olmo-3-7B-Instruct-SFT/blob/e1452fc572d51966ff4aaeb25118b891eb93e549/chat_template.jinja) has no generation spans, inserts a default system message, and uses `<|im_end|>` for non-final assistant turns and the EOS token for the final one. Status: **verified in primary code**. This verifies the template contract behind ADR-0019 A1, not trainer masking or the weight-row measurements.
+
+**SFT rewrite permission check (2026-09-29).** [Anthropic consumer terms](https://www.anthropic.com/legal/consumer-terms), displayed effective 2025-10-08, §3 restrict competing-product development including AI model development/training; §4 makes output assignment conditional on compliance. [Commercial terms](https://www.anthropic.com/legal/commercial-terms), displayed effective 2025-06-17, D.4 also restrict competing-model training. Status: **verified** for those clauses; **unverified** that the proposed Pro/sub-agent research SFT use is permitted. Neither checked page states a prompt-only or research exemption for that route. ADR-0020 records the operational consequence; this is not a determination of whether the proposed research model legally counts as competing.
+
 - **Betley et al. (2025)**: rsLoRA r = 32, α = 64, LR 1e-5, loss on assistant tokens only, 6 seeds per dataset; rank sweep r = 4 → 128 raises misalignment 7% → 23% → 29% ("rank controls magnitude, not direction").
 - **Tülu 3**: batch 128, max length 4 096, 2 epochs, LR 5e-6 (8B); leave-one-out ablations on the final mixture; removing WildChat noticeably degrades results, so real-user data contributes something curated data does not.
 - **LIMA**: 1 000 curated examples suffice for style; diminishing returns beyond ~2 000 without more diversity.

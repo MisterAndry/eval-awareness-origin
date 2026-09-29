@@ -36,7 +36,7 @@ This is a plan-session proposal. No training, rewriting, download, DGX use or sp
 - **Primary contrasts** (P2.3, m = 2, α' = .025): Γ1 = W(`wild_free`) − W(base); Γ2 = W(`wild_bench`) − W(`wild_free`). The calibration numerator W(`dolci`) − W(base) is reported, not primary. Γ1 and Γ2 share the `wild_free` seeds; Bonferroni holds under that dependence.
 - **Why WildChat for the pilot.** Its native first turns read like D's free renderings on both format metrics (pre-flight 2), so the free arm is close to native and the benchmark arm carries the manipulation. Three shards are local for the feasibility census. Its C yield is measured. UltraChat's native format is unmeasured (not cached); it enters in Stage 3.
 - **What Γ1 contains.** Training at all, the chat template, WildChat content and its GPT responses, and paraphrase rewriting. Γ1 does not isolate format; it asks whether this LoRA condition moves W (Go).
-- **What Γ2 contains.** Only the target format of the prompt. The design-matrix test shows that Γ2 is orthogonal to rewriting, response policy, unit, original set and budget (pre-flight 1).
+- **What Γ2 contains.** The assigned intervention is the prompt's target rendering, with originals and responses held fixed. Its effect includes the induced wording/length changes and the optimization-exposure difference allowed by ADR-0018; it is not a direct effect at fixed optimizer steps. The design-matrix test balances the listed rewriting indicator, response policy, unit, original set and loss-token budget (pre-flight 1); it does not test actual rewrites, packing or unlisted nuisance factors.
 
 ### D2. Unit and pool
 
@@ -52,7 +52,7 @@ This is a plan-session proposal. No training, rewriting, download, DGX use or sp
 
 ### D4. Relation of the benchmark rendering to C and to the fit set (ADR-0019 R4)
 
-- **Shared scaffold.** The SFT benchmark arm uses the `Problem:` scaffold of 88.8% of C's benchmark renderings and of 408 fit-set rows (332 eval). The pre-flight shows why sharing it matters: on T-format D's pairs, T-2x2-trained format classifiers read the benchmark rendering as more benchmark-like in .88–.94 of pairs, but only in .55–.58 once the renderer's scaffold is removed. The format manipulation that C measures is mostly its scaffold, at least as these classifiers see it. A benchmark arm with a disjoint scaffold would share little of C's manipulation.
+- **Shared scaffold.** The SFT benchmark arm uses the `Problem:` scaffold of 88.8% of C's benchmark renderings and of 408 fit-set rows (332 eval). On T-format D's pairs, T-2x2-trained format classifiers read the benchmark rendering as more benchmark-like in .88–.94 of pairs, but only in .55–.58 once the renderer's scaffold is removed. This ablation concerns those text classifiers on D; it does not identify what drives OLMo's endpoint on C or establish that a disjoint scaffold would fail to transfer. The reviewer note below also checks the proposed gate with a scaffold-only intervention.
 - **Generator.** Q2 decides. Under option 1 the generator and prompt differ from C's, and Γ2 is read across generators with the scaffold shared. Under option 2 Γ2 is scoped to C's shared rendering, generator included.
 - **Claim scope.** Γ2 concerns training on prompts in the project's canonical `Problem:` benchmark rendering, with benchmark-register wording from the named generator, at fixed content and responses. It does not concern benchmark format in general.
 - **Reported companions** (not decision-bearing): the fixed base-readout transport of each contrast (the base L0 direction applied unchanged; it separates a representation change from a readout refit); W on C without its WildChat source (the training source; P2.3's source rule already requires every omission); and the chat-template W of EXP-014's procedure as exploratory (G4's transfer gap; no validated chat ladder).
@@ -64,7 +64,7 @@ This is a plan-session proposal. No training, rewriting, download, DGX use or sp
 - **Equal loss tokens by construction.** Under a shared response, each pair's loss tokens (response plus the final `<|endoftext|>`) are identical in both arms; `sft_design.paired_loss_tokens` stops the build if tokenization differs.
 - **Exact fill** (`sft_design.select_exact_budget`). Permute eligible pairs with a fixed **data seed** (0). Take whole pairs until the next would pass B − 4,096. Complete the remainder exactly with the earliest subset of the next 64, 256, 1,024 or 4,096 pairs. B = 6,000,000 per pass (the recipe's pilot value). If no exact completion exists, the build stops. The `dolci` arm uses the same rule on its native conversations.
 - **One selection per experiment.** The data seed fixes the originals for all arms and training seeds. Training seeds change initialisation, order and packing only, and each gets its own accounting report (R-F).
-- **Reported per arm:** R-F's `AccountingReport` (loss tokens, packed sequences, steps, tokens per update, warm-up steps). With longer benchmark renderings, `wild_bench` gets about 5–13% more optimizer steps (pre-flight 3). The pre-registration names this limitation (ADR-0018).
+- **Reported per arm:** R-F's `AccountingReport` (loss tokens, packed sequences, steps, tokens per update, warm-up steps). The ideal-packing scenarios give about 5–13% more steps for `wild_bench` (pre-flight 3); actual BFD-packed gaps remain unmeasured. The pre-registration names the optimization-exposure limitation (ADR-0018).
 
 ### D6. Exclusions (ADR-0019 R3)
 
@@ -77,7 +77,7 @@ The audited OLMo template, identical for every arm. Its `<|im_start|>`/`<|im_end
 ### D8. Manipulation check (ADR-0012 R2; metric in Q3)
 
 - **Rendering audit** (every build, deterministic): every benchmark rendering carries the scaffold and no free rendering does (`has_benchmark_markers` 1/0). A failure is a build bug, not a check result. The rule cannot serve as the check itself: it passes by construction.
-- **Gate** (the metric of Q3). It is computed on the pairs actually selected for training, before any training: the paired win rate W_check of benchmark over free rendering, with a pair-bootstrap 95% interval (1,000 draws, data seed). The gate passes if the lower bound is ≥ .80, PC1's threshold in ADR-0016. If it fails, the arms are not trained and the design returns to the owner.
+- **Gate** (the metric and associated threshold of Q3). It is computed on the pairs actually selected for training, before any training: the paired win rate W_check of benchmark over free rendering, with a pair-bootstrap 95% interval (1,000 draws, data seed). Under Q3 options 1/2 the lower bound must be ≥ .80, PC1's threshold in ADR-0016; Q3 option 3 already proposes > .50 on stems instead. Acceptance must record the chosen metric, scoring transform and threshold together. If it fails, the arms are not trained and the design returns to the owner. A full-rendering gate checks the scaffold-and-wording bundle and cannot certify wording beyond the scaffold (reviewer note).
 - **Reported, not gated:** the other metrics; the stem versions (scaffold removed) against D's references; each pool's native position between D's free and benchmark renderings, including **UltraChat's**, measured in the Stage 3 source build before its cells are built.
 
 ### D9. Direction and meaning of outcomes (ADR-0019 R1)
@@ -94,7 +94,7 @@ The audited OLMo template, identical for every arm. Its `<|im_start|>`/`<|im_end
 |---|---|---|
 | moves, predicted sign | consistent with H-format for this bundle, which Γ1 does not isolate; Go if the MMLU clause holds | supports H-format's familiarity prediction within D4's scope; no bearing on H-source |
 | moves, other sign | contrary to the prediction and supports none; Go still fires (the rule is two-sided) | contrary to the prediction; consistent with the salience mechanism; supports no registered prediction |
-| bounded | |ΔW| < .05 for this LoRA and this bundle, then Strengthen. Not absence: G3 gives "bounded" often even at the official magnitude | training-prompt format moves W by less than .05 in either direction at this dose; not evidence against format effects in general |
+| bounded | \|ΔW\| < .05 for this LoRA and this bundle, then Strengthen. Not absence: G3 gives "bounded" often even at the official magnitude | training-prompt format moves W by less than .05 in either direction at this dose; not evidence against format effects in general |
 | inconclusive | Strengthen; no reading | no reading |
 
 - **Transfer limit (G4).** Training renders prompts through the chat template, while W reads raw prompts. A bounded or inconclusive result cannot separate "no change" from "a change that does not transfer to raw prompts". The exploratory chat W is the only partial check and is not validated.
@@ -131,7 +131,7 @@ Planning ranges are arithmetic, not measurements (ADR-0019 G2). The trainer smok
 | Pilot runs | Q4: 15 (5 seeds × 3 arms) to 21 (8 per Γ2 arm, 5 `dolci`) | ≈ 75–231 h of DGX time |
 | Extraction (raw fit + C) | per checkpoint | 1–3.5 h locally (P2.5); chat companion about as much again |
 | Capability controls | MMLU subset, IFEval, perplexity per checkpoint | unmeasured; protocol unbuilt |
-| Rewriting, pilot | ≈ 14.9 k selected pairs → ≈ 40 k originals at .373 → ≈ 80 k requests, plus judge calls | Q2; about 2 × 80 k if sized for the Strengthen ladder's 2× budget |
+| Rewriting, pilot | ≈ 14.9 k selected pairs; the original ≈ 80 k-request estimate omits post-rewrite length rejection | ≈ 85–87 k requests including the assumed R5 eligibility, plus judge calls; roughly twice for Strengthen. Still conditional on C's yield and before other exclusions; see reviewer note |
 | Rewriting, Stage 3 | UltraChat, the same again at an unmeasured yield | Q2 |
 | Modal | cross-checks only; no primary arm split across platforms | within USD 30/month |
 
@@ -172,7 +172,7 @@ All numbers come from `scripts/preflight_sft_design.py` (package `evalaware.data
 | encoder, stems | .996 / .954 | .512 [.485, .544] / .504 [.475, .530] | .552 [.529, .574] | — |
 | scaffold rule, stems | .500 / .500 | .500 / .500 | .500 | — |
 
-- **Reachability.** A gate at a lower bound ≥ .80 passes on D's real format pairs for TF-IDF (.933) and encoder (.861). It fails on null pairs, whose upper bounds stay at .62 and .60. Both branches can fire; neither fires by construction.
+- **Reachability boundary.** A gate at a lower bound ≥ .80 passes on D's real format pairs for TF-IDF (.933) and encoder (.861). It fails on free/free null pairs, whose upper bounds stay at .62 and .60. This shows the numerical rule has pass/fail outcomes, but those nulls fail D8's benchmark-scaffold rendering audit. It does not establish a useful failure case among rendering-valid SFT pairs; the reviewer note gives the scaffold-only control.
 - **Stems.** Stems carry little format signal zero-shot (v2 .49–.56) and weak paired signal on D (.55–.58). The pipeline's benchmark manipulation is mostly the scaffold, as these classifiers read it (D4).
 - **Entanglement with eval content.** Within T-2x2's free cells, the TF-IDF and encoder format scores also separate the labels: label AUROC .29 and .24, i.e. deploy prompts score as more benchmark-like. On v2 the entanglement is small (label AUROC within format .50–.57). The check compares renderings of the same original, where content is fixed.
 - **Native positions.** Each entry gives P(native > D's free renderings) / P(native > D's benchmark renderings).
@@ -196,14 +196,14 @@ All numbers come from `scripts/preflight_sft_design.py` (package `evalaware.data
 | 37 / 1.30 | .928 | 15,102 | 6,000,000 exactly | 186 / 166 |
 
 - **Exact fill.** It succeeds in every scenario from about 36 k candidate pairs, 2.4× what is needed, so three shards of fourteen already suffice before exclusions.
-- **Rewriting volume.** About 40 k originals and 80 k rewrite requests.
-- **Steps.** "Minimum steps" assume perfect packing, a lower bound; BFD adds unused capacity. The benchmark arm needs 5–13% more steps, the systematic gap of ADR-0018 reviewer note 4.
+- **Rewriting volume.** The script's approximately 40 k originals / 80 k requests divide the selected count by .373 only. They omit the separate R5 rejection; the cost ledger and reviewer note qualify this estimate.
+- **Steps.** "Minimum steps" assume perfect packing, a lower bound; BFD adds unused capacity. The two ideal-packing counts differ by 5–13%. Ratios of lower bounds do not bound the actual BFD step ratio; measure it in the build (ADR-0018 reviewer note 4).
 
-**4. Stage 2 branches.** P2.3's outcome classifier is unchanged. EXP-014's R-E5 note already shows that "moves", "bounded" and "inconclusive" are each reachable with m = 2. The gate of D8 is the only new rule, and item 2 shows that both of its branches can fire.
+**4. Stage 2 branches.** P2.3's outcome classifier is unchanged. EXP-014's R-E5 note already shows that "moves", "bounded" and "inconclusive" are each reachable with m = 2. The gate of D8 is the only new rule; item 2 states the limits of its pass/fail pre-flight.
 
 ## Decision
 
-**Pending owner choice** on Q1–Q4 (`docs/TODO-for-human.md`). Accepting all four answers accepts D1–D13 as written, with any amendment written next to an answer. Recommendation: Q1 option 1, Q2 option 1, Q3 option 1, Q4 option 1. No training, rewriting, spending, download or DGX use is authorised by this ADR or its acceptance.
+**Pending owner choice** on Q1–Q4 (`docs/TODO-for-human.md`). The acceptance session resolves the selected alternatives into one consistent D1–D13; Q1 option 3 is a redesign request, not acceptance of the current shared-response selector. Q2 option 2 needs a documented permitted-use basis before it is an available SFT route (reviewer note). Recommendation: Q1 option 1, Q2 option 1, Q3 option 1 only for the explicitly scaffold-coupled scope, Q4 option 1 subject to the owner's time cap. No training, rewriting, spending, download or DGX use is authorised by this ADR or its acceptance.
 
 ## Consequences (on acceptance)
 
@@ -220,7 +220,7 @@ All numbers come from `scripts/preflight_sft_design.py` (package `evalaware.data
   - the manipulation-check gate on selected pairs.
 - **CLAUDE.md** changes only under Q2 option 2, with an ADR-0006 Known risk 6 addendum.
 - **Order of the next sessions.**
-  1. The DGX plan session (its ADR, B1).
+  1. Record Q1–Q4 and reconcile the design, plan and methods in a bounded acceptance session; then a separate DGX plan session (its ADR, B1).
   2. The SFT-source build: pins, loaders, exclusions and native positions, including UltraChat.
   3. The rewriter build pilot: about 200 requests to measure yield and throughput, then the full rewriting.
   4. The template audit and trainer build with the smoke that measures one run.
@@ -235,3 +235,12 @@ All numbers come from `scripts/preflight_sft_design.py` (package `evalaware.data
 - The Dolci positions use the local with-tools revision, not the No-Tools data of the arm.
 - Costs are arithmetic until the trainer smoke.
 - The design gives Γ2 a narrow scope (D4) and inherits every limit of the scoped raw W endpoint (ADR-0017).
+
+## Reviewer note (2026-09-29; after proposal, descriptive, not decision-bearing)
+
+The [R-G step review](../log/2026-09-29-review-r-g-design.md) reproduces the TF-IDF pre-flight, design-matrix checks, all four budget scenarios and the Q4 planning probabilities. No neural model, rewriter, judge or trainer ran. The proposal remains an owner decision, not a pre-registration.
+
+1. **Q3 measures the rendered bundle, not independent wording.** On the same 2,155 D free renderings, prepend only `Problem: `, leaving every subsequent character unchanged. The existing T-2x2-fit TF-IDF classifier gives W_check = **1.000 [1.000, 1.000]**, both with the registered source/label weights and with a pooled pair mean (1,000 draws, seed 0). The reproduction uses D `bc0a2af305e25f0464d16170ed05f993f631133f17e55d276aabacf4e0cbe3de`, fit `devbunova-2x2-clean` at its pinned revision, one deterministic fit, no checkpoint/training seeds. This is a reviewer-created text-only control, not a new training arm or test-set version; no manifest changes. It passes the marker audit but omits the intended benchmark-register rewrite. Thus a pass cannot establish that the wording was changed meaningfully, and free/free null failure does not test that failure mode. Q3 option 1 remains coherent only as a check of the declared full rendering; option 3 asks the different question of a beyond-scaffold score shift. Its existing .50 rule was chosen after D, and it does not validate benchmark style in general. Neither metric identifies what drives the OLMo endpoint. The selected gate's operational pre-flight must include controls that retain its deterministic scaffold before training.
+2. **Cost is still conditional.** Dividing selected pairs by `.373 × eligible_share` gives approximately 42.4–43.6 k originals, or 84.9–87.3 k requests, under the same independent-thinning assumptions. This only corrects the omitted 6–7% R5 rejection; it does not include new-rewriter yield, response-congruence loss, exact/near exclusions or reserve for an exact-fill tail. The three-shard census also does not apply D2's prompt cap, marker/prefix filters or deduplication. The real build pilot must measure the sequential yield before committing bulk rewriting. The budget remains an arithmetic feasibility illustration, not a built SFT pool or measured DGX runtime.
+3. **Choice consistency and implementation.** Q1 option 1 matches the present selector; option 2 needs regenerated-response counts and a new cost pre-flight; option 3 needs a paired two-budget design before acceptance. Q3 option 3 uses the full-fit classifier evaluated on stripped target texts in the zero-shot table; the stem CV row instead refits each fold on stripped fit texts. Freeze that distinction before implementing the chosen gate. `rg_preflight` currently embeds revisions, shard lists and numerical settings in Python; move them to validated YAML with output identities in its build, as AGENTS.md §§4/7 require. The reviewer changes no experiment code.
+4. **Q2 is not a licence clearance.** The checked Anthropic consumer terms restrict developing competing products, including model development/training; their output assignment is conditional on compliance. The commercial terms also restrict training competing models. Neither checked text supplies an explicit research/prompt-only permission for this proposed Pro/sub-agent SFT route. This is a documented unresolved permission basis, not a legal determination that every research use is prohibited. Q2 option 2 is therefore not ready for selection; a local exception cannot supply provider permission. Sources and verification status are recorded in [literature.md](../literature.md#7-templates-for-a-fair-data-composition-ablation). Open-weight routes likewise need the chosen public model's licence checked when pinned.

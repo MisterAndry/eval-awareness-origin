@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-29 (R-G plan session: ADR-0018 and ADR-0019 accepted; ADR-0020 symmetric design proposed)._
+_Last updated: 2026-09-29 (R-G step review; owner choices and a separate design-acceptance session next)._
 
 ## Where we are
 
@@ -12,20 +12,21 @@ _Last updated: 2026-09-29 (R-G plan session: ADR-0018 and ADR-0019 accepted; ADR
 - **Source sensitivity:** IFEval determines C's v2 threshold crossings. It does not account for every change: Tulu-3's positive and Qwen3-4B's negative no-IFEval intervals exclude 0. The full-review notes of EXP-006/003/013 separate localisation, causal explanation, signed ranking and the official-SFT calibration. A source, sign or metric change requires an ADR.
 - **Repair history:** [ADR-0012](decisions/ADR-0012-retrospective-review-remediation.md) is the repair contract; R-A to R-D are done. The [latest full review](log/2026-09-29-review-research-rg-gate.md) covers changes since `d57c99d` and the R-G prerequisites; the [pre-R-E5 one](log/2026-09-29-review-research-re5-gate.md) covers `7327a0c..d57c99d`. Stage 1 decision dictionaries and primary score intervals reproduce. Failure of the semantic margin is not absence of signal beyond the encoder; balanced format does not make arbitrary label AUROC format-independent. No v2 original has both formats.
 - **R-E close-out ([ADR-0017](decisions/ADR-0017-re5-endpoint-scope-and-attribution.md), owner option 1).** Its R-E5 section records the exact scoped raw W procedure, Stage 2/3 mapping and readiness dependencies; [EXP-014](../experiments/EXP-014-s2-tformat-validation/README.md) holds validation evidence and conditional planning. Length/source diagnostics are descriptive; chat is exploratory; primary Γ2 requires symmetric rewriting. Margins, frozen Results and manifests are unchanged. No D checkpoint score was computed; A4.1 remains unestimated. No training or pilot pre-registration is authorised.
-- **R-F, R-G gate and R-G.** R-F's accounting is built. [ADR-0018](decisions/ADR-0018-sft-loss-token-versus-step-budget.md) is accepted (option 1: exact equal loss tokens, steps reported; plan §2.1 and `methods/sft-recipe.md` updated). [ADR-0019](decisions/ADR-0019-rg-gate-sft-integration-and-feasibility.md) is accepted (A1 mask untrained control tokens, B1 DGX first, R1–R6). R-G proposes [ADR-0020](decisions/ADR-0020-symmetric-sft-intervention-design.md): pilot arms base / `wild_free` / `wild_bench` (symmetric WildChat first exchanges, shared responses, `Problem:` scaffold) / native `dolci`; Γ1 = free − base (predicted +), Γ2 = bench − free (predicted −); exact paired fill; symmetric Stage 3 cells; H-dose exploratory. Its pre-flight: design-matrix tests pass, exact 6 M fill is feasible (≈ 14.9 k pairs, ≈ 80 k rewrites), and T-2x2-fit format classifiers see D's format manipulation mostly through the scaffold (stems W .55–.58).
+- **R-F and R-G.** R-F's accounting is built; [ADR-0018](decisions/ADR-0018-sft-loss-token-versus-step-budget.md) records exact loss-token equality and reported steps, [ADR-0019](decisions/ADR-0019-rg-gate-sft-integration-and-feasibility.md) the A1/B1 policy and R1–R6. [ADR-0020](decisions/ADR-0020-symmetric-sft-intervention-design.md) specifies base, paired WildChat free/benchmark arms and native Dolci, predicted Γ1 positive / Γ2 negative, symmetric Stage 3 cells and exploratory H-dose. The [step review](log/2026-09-29-review-r-g-design.md) reproduces the checked pre-flight. Its ADR note shows that Q3's full-rendering gate can pass on the scaffold alone, corrects request-volume accounting and distinguishes ideal-packing step estimates from actual training exposure. This does not attribute OLMo's W to the scaffold.
 
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
 1. Back up activation caches, including the seven new R-E2 caches and sidecars, legacy bindings and experiment score arrays; scope/checksums go in TODO. Include EXP-014 scores/readouts/draws; needed to preserve the archive, not a scoring prerequisite. The owner marked the T-format backup complete in a pre-existing TODO edit; the review checked the archive's critical file hashes.
-2. Answer [ADR-0020](decisions/ADR-0020-symmetric-sft-intervention-design.md) Q1 (response policy), Q2 (SFT rewriter), Q3 (manipulation-check metric) and Q4 (budget, DGX time cap) in TODO, after its step review. All later SFT work waits for it.
+2. Answer [ADR-0020](decisions/ADR-0020-symmetric-sft-intervention-design.md) Q1–Q4 in TODO with the step-review qualifications: Q3 full rendering versus wording; Q2 public model/revision (the Haiku route lacks a documented permitted-use basis); Q4 time cap and Strengthen sizing. All later SFT work waits for the resolved design.
 
 ## Next step (one task per session)
 
-1. **Step review of R-G** (fresh session; a Stage-level ADR written by Opus 5.5, so Codex `$review-step` with `gpt-6-astra` xhigh, fallback Opus 5.5 xhigh). Then the owner answers ADR-0020 Q1–Q4. The session after that records the answers (accept ADR-0020; plan §2.2 and §3.1–3.2, `datasets.md` §5.2/§6 per its Consequences) and then runs the **DGX plan session** (its ADR under B1).
-2. **Remaining prerequisites before Stage 2 pre-registration** (ADR-0012/0014/0017):
+1. **Plan session: record ADR-0020 answers**, after the owner completes Q1–Q4. Resolve response policy, chosen gate/transform/threshold, rewriter permissions and budget into one consistent design; apply its Consequences to the plan/methods. A redesign request remains proposed until its feasibility is checked. No DGX work in this session.
+2. **Separate DGX plan session** under ADR-0019 B1, after step 1: compute ADR, environment/access prerequisites, smoke scope and measured-cost replacement plan within the owner's cap. No new full review is due before these hand-offs; reassess at first Stage 2 pre-registration or another distinct trigger.
+3. **Remaining prerequisites before Stage 2 pre-registration** (ADR-0012/0014/0017):
    - **Ancillary inference:** separate prospective specification/build of shared-original resampling across format/null accepted subsets before any new d_null/β inferential use. Keep old intervals as approximations and old Results immutable; a re-analysis needs reproduction and new output version. Future independent T-format builds predefine a final-rendering audit; C remains frozen.
-   - In ADR-0020's order: SFT-source build (pins, loaders, exclusions incl. T-2x2, native positions incl. UltraChat); rewriter build pilot (≈ 200 requests: yield, throughput) then rewriting; template audit (A1) and trainer build with a smoke that measures one run; capability protocol (pin scoring/comparators, resolve the MMLU 3–5-point gap), Fieller for a ratio, pilot statistics. Explicit seeds and measured costs, at least five per primary trained arm; item precision is not seed replication.
-3. EXP-007/008 stay `planned`; under ADR-0016 the endpoint needs neither.
+   - In ADR-0020's order: SFT-source build (pins, loaders, all filters/exclusions, native positions incl. UltraChat); rewriter build pilot (≈ 200 requests: sequential yield/throughput, response-judge validation and scaffold-preserving gate controls) before bulk rewriting; template audit (A1) and trainer smoke measuring one run; capability protocol (scoring/comparators, MMLU 3–5-point gap), Fieller and pilot statistics. Move pre-flight settings/pins to validated YAML and digest outputs. Explicit seeds/measured costs, at least five per primary trained arm; item precision is not seed replication.
+4. EXP-007/008 stay `planned`; under ADR-0016 the endpoint needs neither.
 
 ## Known gaps
 
@@ -40,4 +41,4 @@ _Last updated: 2026-09-29 (R-G plan session: ADR-0018 and ADR-0019 accepted; ADR
 
 ## In progress
 
-- None. R-G is proposed (ADR-0020); its step review and the owner's Q1–Q4 answers come next.
+- None. R-G step review is complete; the owner's Q1–Q4 answers precede Next step 1.
