@@ -59,6 +59,7 @@ This design was proposed, independently reviewed and reconciled with the owner's
 - **Claim scope.** Γ2 concerns training on prompts in the project's canonical `Problem:` benchmark rendering, with benchmark-register wording from the named generator, at fixed content and responses. It does not concern benchmark format in general.
 - **Reported companions** (not decision-bearing): the fixed base-readout transport of each contrast (the base L0 direction applied unchanged; it separates a representation change from a readout refit); W on C without its WildChat source (the training source; P2.3's source rule already requires every omission); and the chat-template W of EXP-014's procedure as exploratory (G4's transfer gap; no validated chat ladder).
 - **Stage 3 or Strengthen option, not in the pilot:** a scaffold-disjoint benchmark arm, to test transfer beyond the shared scaffold.
+- **Proposed amendment (2026-09-29, pending owner):** [ADR-0022](ADR-0022-sft-rewriter-on-dgx-spark.md) would serve the generator and judge on the DGX Spark: the same model (A) or a different rewriter with this judge (B). Until it is accepted, the bullets above stand.
 
 ### D5. Truncation, selection and budget (ADR-0018 option 1, ADR-0019 R5)
 
