@@ -97,7 +97,8 @@ def results(p: Pilot, kind: str, pass_index: int) -> pd.DataFrame:
     path = p.path("results", f"{kind}.jsonl")
     if not path.exists():
         return pd.DataFrame(columns=["key", "status", "reply", "finish_reason", "body_sha256"])
-    rows = [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+    # JSONL lines end at "\n" only: texts may hold U+2028 or U+0085, which splitlines() splits on
+    rows = [json.loads(x) for x in path.read_text(encoding="utf-8").split("\n") if x.strip()]
     frame = pd.DataFrame([r for r in rows if r["pass"] == pass_index])
     if frame.empty:
         return frame
@@ -603,7 +604,7 @@ def reader_chunks(p: Pilot, size: int) -> list[Path]:
     item-id order (the sets stay shuffled together), for fresh reader sessions (datasets.md
     5.2.2). Write-once: an existing chunk file must already hold exactly its items, so a chunk
     is never re-split after a read. Returns the chunk paths."""
-    items = p.path("manual", "items.jsonl").read_text(encoding="utf-8").splitlines()
+    items = p.path("manual", "items.jsonl").read_text(encoding="utf-8").split("\n")
     items = [x for x in items if x.strip()]
     texts = ["\n".join(items[k : k + size]) + "\n" for k in range(0, len(items), size)]
     existing = sorted(p.path("manual", "chunks", "items-00.jsonl").parent.glob("items-*.jsonl"))
@@ -629,7 +630,7 @@ def merge_labels(p: Pilot) -> dict[str, Any]:
 
     want = [
         json.loads(x)["item"]
-        for x in p.path("manual", "items.jsonl").read_text(encoding="utf-8").splitlines()
+        for x in p.path("manual", "items.jsonl").read_text(encoding="utf-8").split("\n")
         if x.strip()
     ]
     record = br.freeze_labels(p.path("manual", "items.jsonl").parent, want)

@@ -103,17 +103,21 @@ def send_one(
     return record
 
 
+def read_jsonl(path: Path) -> list[dict[str, Any]]:
+    """The records of a JSONL file. Lines end at "\\n" only: texts written with
+    ensure_ascii=False may hold U+2028 or U+0085, on which str.splitlines() would split."""
+    return [json.loads(x) for x in path.read_text(encoding="utf-8").split("\n") if x.strip()]
+
+
 def done_keys(out_path: Path, pass_index: int) -> set[str]:
     """Keys that already have an `ok` line for this pass in the output file."""
     if not out_path.exists():
         return set()
-    keys = set()
-    for line in out_path.read_text(encoding="utf-8").splitlines():
-        if line.strip():
-            rec = json.loads(line)
-            if rec.get("pass") == pass_index and rec.get("status") == "ok":
-                keys.add(rec["key"])
-    return keys
+    return {
+        rec["key"]
+        for rec in read_jsonl(out_path)
+        if rec.get("pass") == pass_index and rec.get("status") == "ok"
+    }
 
 
 def run(
@@ -159,11 +163,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--concurrency", type=int, required=True)
     parser.add_argument("--timeout", type=float, required=True)
     args = parser.parse_args(argv)
-    requests = [
-        json.loads(line)
-        for line in args.requests.read_text(encoding="utf-8").splitlines()
-        if line.strip()
-    ]
+    requests = read_jsonl(args.requests)
     url = f"http://127.0.0.1:{os.environ['EVALAWARE_PORT']}/v1/chat/completions"
     n = run(
         requests,

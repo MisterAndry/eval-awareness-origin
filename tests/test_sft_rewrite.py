@@ -944,3 +944,17 @@ def test_bulk_config_runs_the_final_stack_on_the_bulk_frame():
     assert sr.next_n_originals(33_000, 19_198, bulk.pilot) is None
     assert sr.next_n_originals(79_000, 100, bulk.pilot) == 81_000  # the last step in the frame
     assert sr.next_n_originals(81_000, 100, bulk.pilot) is None  # 83,000 would pass its end
+
+
+def test_jsonl_lines_end_only_at_newline(tmp_path):
+    # Bulk run 2026-09-30: WildChat texts hold U+2028, on which str.splitlines() splits a JSONL
+    # line written with ensure_ascii=False; the client and the result reader split on "\n" only.
+    path = tmp_path / "x.jsonl"
+    recs = [
+        {"key": "a", "pass": 1, "status": "ok", "reply": "one two\x85three\rfour"},
+        {"key": "b", "pass": 1, "status": "error", "reply": None},
+    ]
+    path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in recs), "utf-8")
+    assert len(path.read_text(encoding="utf-8").splitlines()) > 2  # the failure mode
+    assert vc.read_jsonl(path) == recs
+    assert vc.done_keys(path, 1) == {"a"}

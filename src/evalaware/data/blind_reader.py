@@ -161,7 +161,7 @@ def read_chunk(
     if len(done_attempts) >= int(reader["max_attempts"]):
         raise FrozenLabelsError(f"chunk {chunk:02d}: {len(done_attempts)} attempts made (limit)")
     items_text = paths["items"].read_text(encoding="utf-8")
-    items = [json.loads(x) for x in items_text.splitlines() if x.strip()]
+    items = [json.loads(x) for x in items_text.split("\n") if x.strip()]
     schema = sr.reader_schema(criteria, cases)
     prompt = sr.reader_prompt(str(reader["instructions"]), items)
     cmd = reader_command(reader, schema)
