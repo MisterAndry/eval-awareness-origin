@@ -275,3 +275,48 @@ def test_locator_key_keeps_rows_that_share_an_id():
     assert len(pool) == 3 and set(pool["row_id"]) == {"5"}
     assert ss.row_key(cfg, rows[1]) == "0:1"
     assert ss.row_key(_cfg("dolci", id_column="id"), rows[1]) == "5"
+
+
+def test_response_language_reads_the_second_message():
+    conv = [
+        {"role": "user", "content": "q", "language": "English"},
+        {"role": "assistant", "content": "a", "language": "Russian"},
+    ]
+    assert ss.response_language({"conversation": conv}) == "Russian"
+    assert ss.response_language({"conversation": conv[:1]}) is None
+    assert ss.response_language({"conversation": None}) is None
+    assert ss.response_language({"conversation": [conv[0], {"role": "assistant"}]}) is None
+
+
+def test_response_language_table_order_first_row_and_missing(monkeypatch):
+    cfg = _cfg("wildchat", id_column="conversation_hash", language="English")
+
+    def conv(tag: str) -> list[dict]:
+        return [{"role": "user", "language": "English"}, {"role": "assistant", "language": tag}]
+
+    rows = [
+        {"conversation_hash": "b", "conversation": conv("Chinese")},
+        {"conversation_hash": "a", "conversation": conv("English")},
+        {"conversation_hash": "b", "conversation": conv("English")},  # later duplicate: ignored
+    ]
+    seen = {}
+
+    def fake_rows(sub, ids):
+        seen["columns"], seen["ids"] = sub.params["columns"], ids
+        return iter([r for r in rows if r["conversation_hash"] in ids])
+
+    monkeypatch.setattr(ss, "hub_rows", fake_rows)
+    pool = pd.DataFrame({"id": ["toy:a", "toy:b"], "upstream_id": ["a", "b"]})
+    table = ss.response_language_table(cfg, pool)
+    assert table.to_dict("records") == [
+        {"id": "toy:a", "response_language": "English"},
+        {"id": "toy:b", "response_language": "Chinese"},
+    ]
+    assert seen["columns"] == ["conversation_hash", "conversation"] and seen["ids"] == {"a", "b"}
+    digest = ss.language_table_sha256(table)
+    assert digest == ss.language_table_sha256(table.copy())
+    assert digest != ss.language_table_sha256(table.iloc[::-1].reset_index(drop=True))
+    with pytest.raises(ValueError, match="not in the source"):
+        ss.response_language_table(cfg, pd.DataFrame({"id": ["toy:z"], "upstream_id": ["z"]}))
+    with pytest.raises(ValueError, match="only for WildChat"):
+        ss.response_language_table(_cfg("ultrachat"), pool)

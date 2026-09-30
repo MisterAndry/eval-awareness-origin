@@ -47,7 +47,7 @@ flowchart TD
   S4 --> S5
 ```
 
-Budget summary (details in [methods/compute.md](methods/compute.md)): Stage 1 USD 0 (local); Stage 2 ~USD 15–25; Stage 3 ~USD 70–110; Stage 4 ~USD 20–60. Monthly Modal credit is USD 30, so Stage 3 spans 3–4 months unless a rented A100 (~USD 2/h) or DGX Spark is used.
+Budget: measured SFT runs on the DGX Spark (ADR-0019 B1, ADR-0021); the Stage 2 planning ledger is ADR-0020 D13 as amended by ADR-0023 S1, and the trainer smoke's measured cost replaces it before the training release. Modal (USD 30/month) is for cross-checks only; the earlier USD estimates per stage are superseded ([methods/compute.md](methods/compute.md)).
 
 ## 2. Stage 0: bootstrap (done 2026-09-17)
 
@@ -140,11 +140,11 @@ ADR-0010's proposal predates OLMo scores, but its adoption follows the known EXP
 | base | pinned OLMo base, no SFT | fixed reference |
 | `wild_free` | WildChat English first exchanges; prompt rewritten `paraphrase_free`, original first response | Γ1 condition and Γ2 free arm |
 | `wild_bench` | same originals and responses; prompt rewritten `to_benchmark`, problem style | Γ2 benchmark arm |
-| `dolci` | native `Dolci-Instruct-SFT-No-Tools`, multi-turn within the recipe bound, A1 masks | reported calibration against official Instruct-SFT on the same endpoint; Stage 3 identity arm |
+| `dolci` | native `Dolci-Instruct-SFT-No-Tools`, multi-turn within the recipe bound, A1 masks | **deferred by ADR-0023 S1** (not trained in the first measurement); Stage 3 identity arm when built |
 
 Γ1 = W(`wild_free`) − W(base); Γ2 = W(`wild_bench`) − W(`wild_free`), with the primary family/multiplicity fixed before scores. Both format arms are rewritten by the same generator/prompt version and retained on a common accepted intersection with verified shared responses. Pairwise eligibility and exact loss-token fill follow ADR-0020 D5; the measured manipulation check follows D8. Γ1 bundles training, template, content, responder and paraphrasing; Γ2 assigns prompt rendering at fixed originals/responses, including induced length and optimization-exposure differences. Its shared-`Problem:` scope and predicted signs/outcome interpretations are D4/D9, with no claim about format in general. There is no primary source contrast in this pilot.
 
-Q4's selected seed counts, Strengthen sizing and drop order live in ADR-0020 D13; explicit seed values and measured costs belong to the eventual pre-registration. At least five seeds remain required for every retained primary trained arm (ADR-0016 P2.5). R-E5 and R-G-gate conditional sensitivity planning remains in EXP-014; training-seed SD and future LoRA item covariance are unmeasured. The historical condition YAMLs still need replacement in the build; this table does not make them runnable or change the frozen recipe.
+Scope of the first measurement (ADR-0023 S1, owner 2026-09-30; ADR-0020 amendment S1): base plus **five training seeds each of `wild_free` and `wild_bench`** (ten runs); Q4's 21 runs, drop order and doubled Strengthen reserve are superseded for it, and the `dolci` arm, its Fieller ratio and the exploratory chat extraction are deferred. Calibration uses ADR-0016 P2.4's side-by-side fallback. Explicit seed values and measured costs belong to the eventual pre-registration, and training starts only on the owner's release of a packet with the measured cost (AGENTS.md §5). At least five seeds remain required for every retained primary trained arm (ADR-0016 P2.5). R-E5 and R-G-gate conditional sensitivity planning remains in EXP-014; training-seed SD and future LoRA item covariance are unmeasured. The historical condition YAMLs still need replacement in the build; this table does not make them runnable or change the frozen recipe.
 
 ### 2.3 Measurements
 - **Primary endpoint: scoped raw W.** [ADR-0017's R-E5 close-out](decisions/ADR-0017-re5-endpoint-scope-and-attribution.md#r-e5-design-close-out-2026-09-29) binds the complete measurement version to EXP-014's frozen inputs and code: ADR-0016 W on T-format C, within a checkpoint and as ΔW between conditions. Validation evidence, protocol and built-set pre-flight remain in [EXP-014](../experiments/EXP-014-s2-tformat-validation/README.md). The full-review raw/chat reversal limits the endpoint to raw/template/readout specificity; chat remains exploratory. Length sensitivities do not identify causal effects beyond length. The close-out's readiness table lists what still blocks Stage 2 pre-registration, including R-F, R-G and builds/smokes. The roles of the candidates below are ADR-0016's table "Roles of the candidates". Under ADR-0014 (b) 1 R-E had to fix, and ADR-0016 now fixes:
@@ -175,7 +175,7 @@ The rules below are ADR-0002's, defined on probe AUROC (the zero-shot T-heldout 
 | (B) Strengthen | Γ1 *bounded* or *inconclusive*; ladder unchanged; the random-direction clause is a reported comparison, not a trigger (A2); a *bounded* Conclusion states its bound (A3) |
 | (C) No source effect yet | not carried over; Γ2 is a same-source format contrast, read with the same outcomes; the selected pilot has no factorial source contrast |
 | (D) Recipe broken | unchanged (capability, not the endpoint) |
-| Calibration | ADR-0016 P2.4: a ratio only under its conditions, otherwise the side-by-side fallback; never a lower bound |
+| Calibration | ADR-0016 P2.4: a ratio only under its conditions, otherwise the side-by-side fallback; never a lower bound. Under ADR-0023 S1 no `dolci` numerator is trained, so the first measurement reports the side-by-side fallback |
 
 A change of W is a response to the full benchmark/free rewrite bundle. Report ΔW_lb, retained pairs/omitted sources, W on their common source support, D_len and the marginal normalized slope as descriptive sensitivities; none establishes a causal effect beyond length or its absence (ADR-0017). Existing d_null/β intervals require the prospective dependence repair before new inferential use. The R-E5 mapping also preserves the capability thresholds while requiring their unfinished measurement protocol and the MMLU 3–5-point gap to be resolved before pre-registration.
 

@@ -32,7 +32,7 @@ The route is therefore **feasible on paper and unverified in practice**. ADR-002
 
 **Disk.** Rewriter/judge weights: 22.0 GiB under A; 39.5 GiB under B with NVIDIA's NVFP4 Gemma, or 70.1 GiB with the bf16 fallback (ADR-0021 S4).
 
-**Schedule.** Strictly sequential, as the owner asked (ADR-0021 S2): environment build → rewriter pilot → bulk rewriting (pilot pool and Strengthen reserve) → servers stopped and free-machine check → trainer smoke → training. Serving never overlaps a measured run.
+**Schedule.** Strictly sequential, as the owner asked (ADR-0021 S2): environment build → rewriter pilot → bulk rewriting (pilot pool and Strengthen reserve; under ADR-0023 S1 the pilot budget plus the exact-fill tail, ADR-0021 addendum of 2026-09-30) → servers stopped and free-machine check → trainer smoke → training. Serving never overlaps a measured run.
 
 **Identity problem.** Our build starts the server, so it chooses a non-secret alias (`--served-model-name`) and pins the public repository and revision in YAML. No `.env` entry holds a model id, and the conflict of the TODO server item disappears. The build downloads by revision, so the served revision is known by construction.
 

@@ -8,7 +8,7 @@ We ask where *evaluation awareness* in LLMs comes from. The hypothesis is that m
 
 ## 2. Read order at the start of every session
 
-1. `docs/STATUS.md`: where we are, what is blocked, the next step. **Never start work without reading it.**
+1. `docs/STATUS.md`: where we are, what is blocked, the authorised batch and the next step. **Never start work without reading it.** Then the batch log it links, if any (§5).
 2. The relevant stage in `docs/research-plan.md`.
 3. `experiments/REGISTRY.md` if the task touches experiments.
 4. `docs/decisions/` before changing anything that looks deliberately fixed (model, recipe, metric, threshold).
@@ -34,46 +34,52 @@ The project owner reads Russian: chat messages, summaries, questions and plans f
 | raw or processed datasets | `data/` (gitignored) | `data/README.md` says how to regenerate |
 | a decision with consequences | `docs/decisions/ADR-NNNN-slug.md` | copy `docs/templates/adr.md` |
 | a method description | `docs/methods/<topic>.md` | one topic per file |
-| what you did this session | `docs/log/YYYY-MM-DD-slug.md` | copy `docs/templates/log-entry.md` |
+| what you did in a batch or session | `docs/log/YYYY-MM-DD-slug.md` | copy `docs/templates/log-entry.md`; engineering continuations append dated entries to the batch log; decisive runs and independent reviews keep their own record (§5) |
 | a literature claim | `docs/literature.md` | URL + verification status required |
 | a new term | `docs/glossary.md` | |
 | a quick exploration | `notebooks/` | outputs stripped by pre-commit; never a source of truth |
 | a unit test | `tests/test_<module>.py` | |
 | a repository-consistency check | `tests/test_repo_consistency.py` | README ↔ REGISTRY, STATUS budget, owner items, `.env` values |
-| the reviewer's procedure between sessions | `.claude/skills/review-step/SKILL.md` (Claude Code), `.agents/skills/review-step/SKILL.md` (Codex; local, gitignored) | invoke in a fresh session: `/review-step` in Claude Code, `$review-step` in Codex (ADR-0009 addenda) |
+| the reviewer's procedure for a gate or batch | `.claude/skills/review-step/SKILL.md` (Claude Code), `.agents/skills/review-step/SKILL.md` (Codex; local, gitignored) | invoke in a fresh session or a coordinator launch: `/review-step` in Claude Code, `$review-step` in Codex (ADR-0009 addenda) |
 
 Nothing else goes at the top level. A new top-level file or directory requires an ADR.
 
-## 5. Session protocol
+## 5. Work batches and session protocol
 
-**Start:** read (§2). For a long session, write one line under "In progress" in `docs/STATUS.md`.
+Adopted from [ADR-0023](docs/decisions/ADR-0023-bounded-work-batches-and-minimal-stage2.md) W1 (owner, 2026-09-30) through the ADR-0009 addendum of that date. Start by reading §2 and recording the working-tree state. STATUS names one authorised batch: objective, tasks, limits, next gate and a link to its batch log. A session may complete several dependent engineering tasks within it. A context limit checkpoints the work; it does not create a new owner decision.
 
-Launch sub-agents only for research or verification tasks that the owner asked for, with self-contained prompts that assume a cold start. The approved T-heldout and T-format rewriting exception is fixed by ADR-0006 Known risk 6 (with its ADR-0016 addendum) and `docs/methods/datasets.md`; changing coding agents does not authorise changing the dataset's rewrite model.
+### Authorisation and handoff
 
-**End, in this order, every time:**
-1. Update `docs/STATUS.md` (Where we are / Blocked / Next / Known gaps / In progress; at most 45 lines, enforced by `make check`). It is a snapshot for the next agent, not a history. Results stay in the experiment README, with a pointer to it. Delete any bullet that a newer one supersedes.
-2. Add `docs/log/YYYY-MM-DD-slug.md` (what, why, outcome, links). Several entries per day are fine.
-3. If you touched experiments, update the row(s) in `experiments/REGISTRY.md`.
-4. `make check` passes.
-5. `git status` is clean; commit with a Conventional Commits message: `feat:`, `fix:`, `docs:`, `exp:`, `chore:`, `refactor:`, `test:`.
+The owner starts a batch with an explicit scope, resource envelope and stop conditions. Within that scope, agents may plan, build, test, repair and continue without a new owner prompt. Launch fresh research/verification agents only when named in that authorisation. Preserve the dataset-rewriting model exception of ADR-0006 Known risk 6 and its ADR-0016 addendum (`docs/methods/datasets.md`); authorising coding agents never changes a dataset's rewriter. Use one writer per checkout.
 
-A session that ends without steps 1–2 has lost its work for the next agent.
+Every handoff appends to the batch log: model/role, commit range, artifacts/digests, checks and their outcome, limits, next task/prompt and disposition (continue, review, owner, done). Independent reviews name the exact range and scientific gates covered. No owner report copy is needed: the next agent reads the files. Reuse worker context where useful; independent reviewers and blind readers start fresh with scoped inputs.
 
-### Session types (ADR-0009)
+### Scientific boundaries
 
-A session does one task: STATUS Next step 1, unless the owner names another. If it cannot finish (a failure, a limit, missing access), it stops. It writes what is done and what remains under "In progress" and in the log, then commits. The owner's prompt names the task; it does not repeat these checklists.
+- **Plan:** record Question, known evidence, Metric, Decision rule, prerequisites, cost and Limits; pre-flight reachability and confounds under §6. Read no test score of a model the rule will decide on. Allowed descriptive work on other models is declared. Commit and independently review a decisive rule before use.
+- **Build:** follow the approved design, test quantities, log label-blind deviations, pin outputs. Engineering plan/build/repair may be one session. Review numerical integration before consequential use, not each implementation continuation.
+- **Run:** execute the committed, reviewed pre-registration without changing code or scientific rules. Check digests/caches and record the git hash before scoring. A re-analysis starts with exact reproduction. Report the decision table, uncertainty, Conclusion and registered Next. Stop/checkpoint on failure; a necessary code fix returns to build and version/review before resumption. No unapproved next experiment.
+- **Development:** bounded iteration on explicitly spent data is allowed when the batch fixes candidates, resources and final-check budget. Freeze one candidate before the independent fresh final check. No repeated fresh checks until one passes.
 
-- **Plan session** (a pre-registration or a proposed ADR). It writes the README, `config.yaml` and any code the run needs, with tests. It reads no score of the models under test on any test set; descriptive numbers from other models' stored scores are allowed when an owner option needs them (Owner decisions below), and a rule written after them says so in its Limits (§6). Before it commits a rule:
-  - it checks the experiment's row in `docs/research-plan.md` (its Question and the decision rule it feeds);
-  - it lists every missing prerequisite: a loader that raises `NotImplementedError`, an unpinned revision, missing data, an open owner decision;
-  - it runs the pre-flight of §6.
-- **Run session.** It runs How to run as written and changes no code; if code must change, it stops, because that needs a new pre-registration.
-  - Before the run: the data digests load, the caches exist, and the git hash is written.
-  - After the run: the Status line (§6); Results with the decision table first; a Conclusion that names the branch that fired; Next.
-  - It does not start the next experiment.
-- **Build session** (a data set or a tool). It follows the approved plan. Every deviation is label-blind and written down with its reason. Every output gets a version digest. Backups the owner must make go to `docs/TODO-for-human.md`.
-- **Owner decisions** (any session). Every owner decision gets an item in `docs/TODO-for-human.md`. A choice that constrains the future (§8) also gets an ADR with status proposed. The item gives the question, each option with what it is expected to change, a recommendation, and "write X here". Work that depends on the decision waits for the tick. Where stored scores can show whether an option achieves its aim, the session computes that descriptively (§6) before offering it; an option that cannot work must not reach the owner.
-- **Chat report to the owner** (in Russian). It starts with the branch or verdict, then gives the decision numbers, what the owner must do, and any deviation from the task. It is not a copy of the README.
+### Reviews
+
+Require a fresh review before a decisive pre-registration/design is used, after a decisive run or final data validation, and once on new numerical/training integration before use. Combine related reviews at a gate. Mechanical engineering is reviewed in that batch; owner-choice recording, monitoring and editorial-only changes need no separate review. Self-check every change; self-check is not independent review. Do not routinely review reviews. Fixes stay in the batch; re-review changed risks.
+
+A full research review covers a Stage 2/3 transition, a changed construct/endpoint/identification design, a cross-experiment contradiction, or an owner request. One combined full/pre-registration review covers one unchanged gate and all its ADRs. No count-only trigger. A weekly active-work status check reports progress and new triggers; it is not a full review. Two material defects escaping one gate prompt a targeted independent audit. Prefer another model family for scientific gates; record a same-family fallback honestly. Model defaults are advice, not a method.
+
+### Owner decisions
+
+Use TODO only for scientific/resource choices outside the approved batch, changes to fixed decisions, new external data permissions, and human-only actions. Give question, viable options/effects, recommendation and "write X here". Check options descriptively where saved evidence permits. A consequential future constraint gets one proposed ADR; implementation of an accepted constraint does not. Work depending on an unanswered choice waits; independent authorised tasks continue. Silence is not acceptance. Record an explicit answer and its adoption in the next useful batch commit, without a separate recording-only review.
+
+### Checkpoint and finish
+
+1. Update STATUS at a handoff, gate, interruption or completion: at most 45 short lines (enforced by `make check`), current state, blockers, next action and log links; no repeated result narrative.
+2. Append a dated entry to the batch log. A new engineering continuation does not require a new file. Decisive runs and independent reviews retain distinct records.
+3. Update touched experiment rows and their README status consistently.
+4. Pass `make check` on the changed deliverable; state remaining limitations. Do not repeat unchanged checks without a new risk. Preserve all frozen Results and inputs.
+5. Commit with a Conventional Commits message (`feat:`, `fix:`, `docs:`, `exp:`, `chore:`, `refactor:`, `test:`); report clean final state or explicitly preserved pre-existing edits. Leave a runnable handoff, not only chat history.
+
+The Russian owner report begins with the verdict/branch, then decision numbers, owner actions, deviations and the next gate. English repository records remain the source of truth. A batch is done only when its scoped deliverable and required independent review are complete; reaching a context limit is a checkpoint.
 
 ## 6. Experiment protocol
 
@@ -87,7 +93,7 @@ A session does one task: STATUS Next step 1, unless the owner names another. If 
   - the ceilings or floors that known baselines imply.
 
   Check that every branch can fire and that none fires by construction. EXP-011's per-source trigger fired on length alone, and the Stage 1 Go rule was unreachable on T-2x2.
-- **The header is frozen after pre-registration**, except for two lines the run session fills in:
+- **The header is frozen after pre-registration**, except for two lines the run fills in:
   - the git-hash line;
   - the Status line, which then reads `done, branch N (run YYYY-MM-DD, code <hash>)` or `abandoned (<reason>)`. `make check` compares it with REGISTRY.
 - A **re-analysis** of stored extractions or scores starts with a reproduction check against the earlier experiment's `summary.json`. Any difference stops the run without a branch.
@@ -144,7 +150,7 @@ A session does one task: STATUS Next step 1, unless the owner names another. If 
 
 ## 11. Definition of done
 
-A task is done when: the change is in the right place (§4); `make check` passes; STATUS, the log, and REGISTRY (if relevant) are updated; the commit is made; and a fresh agent reading only STATUS and the plan could continue without asking what happened.
+A batch deliverable is done when: the change is in the right place (§4); `make check` passes on it; STATUS, the batch log, and REGISTRY (if relevant) are updated; the commit is made; and a fresh agent reading only STATUS, the batch log and the plan could continue without asking what happened. A batch is done only when its scoped deliverable and required independent review are complete (§5).
 
 ## 12. Never
 

@@ -30,6 +30,7 @@ The build is deterministic: the same config gives the same ids and hashes.
 uv run python scripts/build_sft_pool.py --references-only          # exclusion references digest
 uv run python scripts/build_sft_pool.py --dataset ultrachat-200k   # likewise wildchat-1m, dolci-instruct-sft
 uv run python scripts/report_sft_native_positions.py --out data/processed/sft-sources/native-positions.json
+uv run python scripts/build_sft_language_table.py                  # response-language-v1 table (WildChat)
 ```
 
 The pool build downloads the pinned files of the dataset config into the Hugging Face cache (WildChat-1M 3.4 GB, Dolci-Instruct-SFT-No-Tools 2.3 GB, UltraChat train_sft 0.7 GB), reads the local test sets listed in `configs/sft/exclusions.yaml` and writes `processed/sft-sources/<dataset>/pool.parquet` (user text and responses: never commit) and `pool-report.json` (funnel, overlap counts per exclusion list, text-free statistics, digests). Builds are deterministic; the loaders refuse a pool whose digest differs from the pinned one. Versions and counts: `docs/methods/datasets.md` §4.

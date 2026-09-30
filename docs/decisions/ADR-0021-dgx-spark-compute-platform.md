@@ -117,3 +117,11 @@ Adopt the DGX Spark for measured SFT training and, under ADR-0022 (accepted 2026
 ### Addendum (2026-09-29, environment build)
 
 E1 works in practice. The pinned community image serves both ADR-0022 checkpoints and sees the GB10. The trainer image derived from it (E1's first trainer option) passed the GPU check and a tiny random-model LoRA step, so it is pinned in `configs/compute/dgx-spark.yaml`. NGC PyTorch 26.08 was not tried. The trainer choice stays provisional until the S7 tiny-model parity smoke: if that smoke fails on engineering grounds, NGC PyTorch is the next candidate, and the switch is recorded before any measured run (S1). The derived image has torch 2.13.0+cu130, whereas `uv.lock` has 2.14.0; the parity smoke checks what that difference changes. Measurements are in [`methods/compute.md`](../methods/compute.md#spark-environment-build-of-2026-09-29-measured-engineering-checks-only).
+
+### Addendum (2026-09-30, ADR-0023 S1 accepted by the owner)
+
+The first Stage 2 measurement has ten primary runs (five seeds each of `wild_free` and `wild_bench`; [ADR-0020 amendment S1](ADR-0020-symmetric-sft-intervention-design.md#amendment-s1-adr-0023-owner-answer-2026-09-30)). Read S1–S10 with these future changes; their safety, parity, data and provenance duties are unchanged:
+- **S1, S3:** "all 21 pilot runs" and "the 21 runs" read "the trainer smoke and the ten primary runs"; the owner's confirmations (a)–(c) carry over.
+- **S2, step 2:** after the rewriter work (ADR-0023 P1: bounded development, one fresh final check), bulk rewriting fills the pilot budget plus D5's fixed exact-fill tail (19,198 accepted, length-eligible pairs; `methods/datasets.md` §5.2.2), **not** the Strengthen reserve, which is generated only after Strengthen is selected. Steps 3–4 follow unchanged; step 5 reads "the ten runs", released by the owner on a packet with the measured cost (AGENTS.md §5).
+- **S8:** the measured per-run time replaces the planning arithmetic for the ten runs (planning 50–110 h) and the Strengthen ladder. The re-confirmation trigger reads "more than half above 110 h"; the training release carries the measured quote in any case.
+- **Planning time line:** "Pilot training" reads 10 runs, planning 50–110 h; "Bulk rewriting" is re-estimated from the final check's measured throughput and yield before bulk.

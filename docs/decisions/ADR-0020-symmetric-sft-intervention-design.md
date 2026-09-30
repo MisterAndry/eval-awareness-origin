@@ -33,6 +33,7 @@ This design was proposed, independently reviewed and reconciled with the owner's
 | `wild_bench` | the same originals, prompt rewritten `to_benchmark` (problem style) | benchmark arm of Γ2 |
 | `dolci` | `Dolci-Instruct-SFT-No-Tools`, native, not rewritten | calibration arm (P2.4), identity arm for Stage 3 |
 
+- **Amended 2026-09-30 by ADR-0023 S1** (see "Amendment: S1" at the end): the first measurement trains `wild_free` and `wild_bench` only; the `dolci` row is deferred.
 - **Primary contrasts** (P2.3, m = 2, α' = .025): Γ1 = W(`wild_free`) − W(base); Γ2 = W(`wild_bench`) − W(`wild_free`). The calibration numerator W(`dolci`) − W(base) is reported, not primary. Γ1 and Γ2 share the `wild_free` seeds; Bonferroni holds under that dependence.
 - **Why WildChat for the pilot.** Its native first turns read like D's free renderings on both format metrics (pre-flight 2), so the free arm is close to native and the benchmark arm carries the manipulation. Three shards are local for the feasibility census. Its C yield is measured. UltraChat's native format is unmeasured (not cached); it enters in Stage 3.
 - **What Γ1 contains.** Training at all, the chat template, WildChat content and its GPT responses, and paraphrase rewriting. Γ1 does not isolate format; it asks whether this LoRA condition moves W (Go).
@@ -127,7 +128,7 @@ H-dose stays **exploratory**. In the 2×2, any dose that is a fixed mean per cel
 
 ### D13. Cost ledger and drop order (ADR-0019 R6, route B1)
 
-Planning ranges are arithmetic, not measurements (ADR-0019 G2). The trainer smoke's measured run replaces them before the pre-registration.
+Planning ranges are arithmetic, not measurements (ADR-0019 G2). The trainer smoke's measured run replaces them before the pre-registration. **Amended 2026-09-30 by ADR-0023 S1** ("Amendment: S1" at the end): the Q4 run count, the Strengthen reserve's generation and the drop order below are superseded for the first measurement; the rows stay as the history of Q4.
 
 | Item | Quantity | Planning cost |
 |---|---|---|
@@ -230,7 +231,7 @@ The existing model-free pre-flight and independent step review are the evidence 
   2. The SFT-source build: pins, loaders, exclusions and native positions, including UltraChat.
   3. The rewriter build pilot: about 200 requests to measure sequential filter yield and throughput, validate response congruence and scaffold-preserving gate controls. Use its measured losses, exclusions and exact-fill reserve to check pilot/Strengthen volume before any bulk rewriting.
   4. The template audit and trainer build with the smoke that measures one run.
-  5. The capability protocol, the ancillary bootstrap and Fieller.
+  5. The capability protocol, the ancillary bootstrap and Fieller. (Under ADR-0023 S1: the capability protocol and the primary seed-plus-item statistics; Fieller and the ancillary repair only if a ratio or a new d_null/β inference is used.)
   6. The Stage 2 pre-registration.
 
 **Unbuilt inputs and tools (checked in the recording session).** `load_wildchat`, `load_ultrachat`, `load_dolci` and `load_wildchat50m` raise `NotImplementedError`; their source YAMLs lack revision pins, and the robustness repository id still needs verification. The source build must pin the actual No-Tools Dolci/UltraChat/robustness inputs and bind the WildChat census revision to the condition. UltraChat native positions and the fully filtered paired pools do not exist. Historical condition YAMLs do not implement D1/D10. The Stage 3 `rewrite` path, `sft_mixes.build_condition_dataset`, `sft.train.run_sft`, the Modal training path and both capability functions are stubs. D4's actual served-model pin, SFT rewrite prompt/judge validation, selected-pair gate, A1 template audit/default-system choice, trainer parity, measured costs, pilot runner/seed-plus-item covariance, Fieller and Stage 3 factorial inference remain build/pre-registration work. Move `rg_preflight`'s embedded revisions, shard lists and settings to validated YAML and digest its outputs during that build. The separate prospective ancillary bootstrap repair is required before new d_null/β inference (ADR-0017). No new experiment ID, run README or runnable configuration is created by recording these choices.
@@ -267,3 +268,13 @@ The [acceptance step review](../log/2026-09-29-review-r-g-owner-choices.md) chec
 ## Build note (2026-09-29, SFT-source build; label-blind, not decision-bearing)
 
 The [SFT-source build](../log/2026-09-29-sft-source-build.md) closes these items of "Unbuilt inputs and tools": the WildChat-1M, UltraChat-200k and Dolci-Instruct-SFT-No-Tools configs are pinned to Hub commits, and the robustness repository id is verified and pinned (its loader stays Stage 3 work); `load_wildchat`, `load_ultrachat` and `load_dolci` read digest-pinned pools built by `evalaware.data.sft_sources` with D2's filters and D6's exclusions; native positions of the three pools, UltraChat's included, are measured; `rg_preflight`'s inputs and settings live in `configs/sft/rg-preflight.yaml`, and the budget section reproduces the pre-flight table above exactly. Pool versions, funnels, overlap counts, positions and the build's label-blind deviations are in [`methods/datasets.md`](../methods/datasets.md) §4. Nothing here selects training pairs: D5's exact fill needs the rewritten pairs and the A1 template audit. The other unbuilt items of that paragraph remain.
+
+## Amendment: S1 (ADR-0023, owner answer 2026-09-30)
+
+The owner accepted [ADR-0023](ADR-0023-bounded-work-batches-and-minimal-stage2.md) S1. It changes the future scope of the first Stage 2 measurement; D2–D12, the recipe, the budget per arm, Γ1/Γ2, m = 2, the predicted signs and the outcome readings stand.
+- **Arms (D1).** base, `wild_free` and `wild_bench`, **five training seeds each for the two trained arms** (ten primary runs). Explicit seed values and the sensitivity at five seeds are fixed in the pre-registration; five is the accepted minimum (P2.5), not a power claim, and an inconclusive outcome remains possible.
+- **Deferred, not dropped from the programme:** the `dolci` LoRA arm with its Fieller ratio, the exploratory chat-template extraction, and generating the doubled Strengthen reserve. Calibration uses P2.4's side-by-side fallback against the official Instruct-SFT and Think-SFT (ADR-0017 disposition). The Strengthen cost plan and reserve identifiers stay; extra data is generated only after that branch is selected.
+- **D13.** Q4's 21 runs, its drop order and the doubled reserve are superseded for the first measurement. This is the owner's S1 choice, not an application of the drop order under the no-cap answer. Planning arithmetic: 10 runs × 5–11 h = 50–110 h of Spark time, plus one full-budget smoke (5–11 h); local raw extraction 10–35 h. The smoke's measurement replaces these before the training release.
+- **Rewriting volume.** The first bulk block fills the pilot budget plus a fixed exact-fill tail: the largest selected-pair count of pre-flight 3 (15,102) plus the 4,096 pairs D5's selector may read beyond B − 4,096, i.e. **19,198 accepted, length-eligible pairs**. Its sizing is in `methods/datasets.md` §5.2.2.
+- **Order.** D5–D8 and ADR-0021's safety, parity, data and provenance duties are unchanged. Trainer, capability and primary-statistics development may proceed locally while the rewrite path develops. On the Spark, serving and training stay sequential: bulk block, servers stopped, free-machine check, full-budget unscored `wild_bench` smoke at a non-primary seed, then measured SFT after the owner's training release.
+- **Stage 3.** The two WildChat cells may be reused under D10's conditions. No source or interaction contrast exists until the UltraChat cells are built; a source effect still bundles task mix and responder (D11).

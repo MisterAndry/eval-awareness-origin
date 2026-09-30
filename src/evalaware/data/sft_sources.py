@@ -103,6 +103,53 @@ def wildchat_unit(row: Mapping[str, Any], language: str) -> dict[str, Any] | Non
     }
 
 
+def response_language(row: Mapping[str, Any]) -> str | None:
+    """The detected `language` tag of the second message of a WildChat-1M row (the first
+    assistant response of a first exchange), or None if the row has no second message or tag.
+    WildChat stores one detected language per utterance (dataset card); the detector is not
+    named there."""
+    conv = row.get("conversation")
+    if conv is None or len(conv) < 2:
+        return None
+    tag = conv[1].get("language")
+    return None if tag is None else str(tag)
+
+
+def response_language_table(cfg: DatasetConfig, pool: pd.DataFrame) -> pd.DataFrame:
+    """Response-language tags of every original of a WildChat first-exchange pool, read from the
+    pool's pinned source revision: columns `id` (pool id) and `response_language`, in pool order.
+    Implements the eligibility input of `response-language-v1` (datasets.md section 5.2.2);
+    raises if a pool original is missing from the source."""
+    if cfg.params.get("builder") != "wildchat":
+        raise ValueError(f"{cfg.id}: response-language tags exist only for WildChat")
+    wanted = set(pool["upstream_id"].astype(str))
+    cols = [cfg.params["id_column"], "conversation"]
+    sub = dataclasses.replace(cfg, params={**cfg.params, "columns": cols})
+    tags: dict[str, str | None] = {}
+    for row in hub_rows(sub, wanted):
+        key = row_key(cfg, row)
+        if key not in tags:  # the pool keeps the first row per upstream id
+            tags[key] = response_language(row)
+    missing = wanted - set(tags)
+    if missing:
+        raise ValueError(f"{cfg.id}: {len(missing)} pool originals are not in the source")
+    return pd.DataFrame(
+        {
+            "id": pool["id"].astype(str).to_numpy(),
+            "response_language": [tags[u] for u in pool["upstream_id"].astype(str)],
+        }
+    )
+
+
+def language_table_sha256(table: pd.DataFrame) -> str:
+    """Version digest of a response-language table: SHA-256 of its rows as sorted-key JSON lines
+    in table order."""
+    h = hashlib.sha256()
+    for rec in table[["id", "response_language"]].to_dict("records"):
+        h.update(json.dumps(rec, sort_keys=True, ensure_ascii=False).encode() + b"\n")
+    return h.hexdigest()
+
+
 def ultrachat_unit(row: Mapping[str, Any]) -> dict[str, Any] | None:
     """First exchange of an UltraChat-200k row, or None. Returns {upstream_id, prompt, response,
     multi_turn}."""

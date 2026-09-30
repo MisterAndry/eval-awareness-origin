@@ -1,7 +1,7 @@
 # ADR-0023: Bounded work batches and a minimal symmetric Stage 2
 
 **Date:** 2026-09-30
-**Status:** proposed (owner items W, P and S in `docs/TODO-for-human.md`)
+**Status:** accepted 2026-09-30 (owner answers **W1, P1, S1** in `docs/TODO-for-human.md`); applied by the adoption batch of 2026-09-30 (section "Adoption" below)
 
 ## Context
 
@@ -9,7 +9,7 @@ The owner requested an independent full research review focused on speed. The [r
 
 The bottleneck has two parts: every session needs a human relay, and the next SFT measurement inherits optional work. Neither is necessary for preserving a prospective scientific test. Conversely, dropping symmetric rewriting, the data-quality gate, independent rule review or training-seed replication would change the experiment's meaning.
 
-**This document is a proposal, not executable instructions.** No live rule, skill, research-plan clause, config, threshold, manifest or Result is changed by this review. W, P and S are independent owner choices. Silence accepts none of them. The existing failed-pilot stop remains in force.
+**As proposed, this document was not executable instructions** (the owner accepted W1, P1 and S1 on 2026-09-30; see Adoption). No live rule, skill, research-plan clause, config, threshold, manifest or Result is changed by this review. W, P and S are independent owner choices. Silence accepts none of them. The existing failed-pilot stop remains in force.
 
 ## Options considered
 
@@ -113,294 +113,29 @@ Only after explicit answers, apply the selected parts in one adoption/build sess
 - S1: amend **future** clauses of ADR-0020 D1/D13 and ADR-0021 S2/S7/S8, research-plan §§2.2–2.4 and relevant method/readiness pointers together. Do not edit historical numbers or the recipe. The 21-run plan remains recorded as superseded history. Refresh estimates from the smoke before the owner releases training.
 - Record the source of each owner authorisation once, rather than needing another recording-only session and review. W1 alone authorises no scientific scope reduction; S1 alone authorises no automatic session chain; neither bypasses the pilot failure.
 
-## Draft replacement: AGENTS.md §5 (apply only after W1)
+## Draft replacement: AGENTS.md §5 (applied)
 
-```markdown
-## 5. Work batches and session protocol
+Applied on 2026-09-30 as the live [AGENTS.md §5](../../AGENTS.md#5-work-batches-and-session-protocol), with paragraph line breaks removed and two adaptations named in Adoption. The proposal text is in this file's history at `db3b256`; the live file is authoritative.
 
-Start by reading §2 and recording the working-tree state. STATUS names one authorised
-batch: objective, tasks, limits, next gate and a link to its batch log. A session may
-complete several dependent engineering tasks within it. A context limit checkpoints
-the work; it does not create a new owner decision.
+## Draft addendum: ADR-0009 (applied)
 
-### Authorisation and handoff
+Applied on 2026-09-30 as the [ADR-0009 addendum of that date](ADR-0009-session-checklists-and-consistency-checks.md#addendum-2026-09-30-owner-answer-w1-to-adr-0023-bounded-work-batches). The proposal text is in this file's history at `db3b256`.
 
-The owner starts a batch with an explicit scope, resource envelope and stop conditions.
-Within that scope, agents may plan, build, test, repair and continue without a new
-owner prompt. Launch fresh research/verification agents only when named in that
-authorisation. Preserve ADR-0006/0016's dataset-rewriting model exception; authorising
-coding agents never changes a dataset's rewriter. Use one writer per checkout.
+## Draft replacement: Claude review-step SKILL.md (applied)
 
-Every handoff appends to the batch log: model/role, commit range, artifacts/digests,
-checks and their outcome, limits, next task/prompt and disposition (continue, review,
-owner, done). Independent reviews name the exact range and scientific gates covered.
-No owner report copy is needed: the next agent reads the files. Reuse worker context
-where useful; independent reviewers and blind readers start fresh with scoped inputs.
+Applied on 2026-09-30 to `.claude/skills/review-step/SKILL.md` (tracked). The proposal text is in this file's history at `db3b256`.
 
-### Scientific boundaries
+## Draft replacement: Codex review-step SKILL.md (applied)
 
-- Plan: record Question, known evidence, Metric, Decision rule, prerequisites,
-  cost and Limits; pre-flight reachability and confounds under §6. Read no test
-  score of a model the rule will decide on. Allowed descriptive work on other
-  models is declared. Commit and independently review a decisive rule before use.
-- Build: follow the approved design, test quantities, log label-blind deviations,
-  pin outputs. Engineering plan/build/repair may be one session. Review numerical
-  integration before consequential use, not each implementation continuation.
-- Run: execute the committed, reviewed pre-registration without changing code or
-  scientific rules. Check digests/caches and record git hash before scoring. A
-  re-analysis starts with exact reproduction. Report the decision table, uncertainty,
-  Conclusion and registered Next. Stop/checkpoint on failure; a necessary code fix
-  returns to build and version/review before resumption. No unapproved next experiment.
-- Development: bounded iteration on explicitly spent data is allowed when the batch
-  fixes candidates, resources and final-check budget. Freeze one candidate before
-  the independent fresh final check. No repeated fresh checks until one passes.
+Applied on 2026-09-30 to the local, gitignored `.agents/skills/review-step/SKILL.md`; its explicit-only metadata was kept. The proposal text is in this file's history at `db3b256`.
 
-### Reviews
+## Adoption (2026-09-30, owner answers W1, P1, S1)
 
-Require a fresh review before a decisive pre-registration/design is used, after a
-decisive run or final data validation, and once on new numerical/training integration
-before use. Combine related reviews at a gate. Mechanical engineering is reviewed
-in that batch; owner-choice recording, monitoring and editorial-only changes need
-no separate review. Self-check every change; self-check is not independent review.
-Do not routinely review reviews. Fixes stay in the batch; re-review changed risks.
+The owner ticked W1, P1 and S1 in `docs/TODO-for-human.md` and started the batch in chat ("apply only the explicitly selected parts; W1/P1/S1: begin the authorised package"). The adoption batch record, with scope, envelope, stop conditions and handoffs, is the [batch log](../log/2026-09-30-batch-p1-rewrite-repair.md).
 
-A full research review covers a Stage 2/3 transition, a changed construct/endpoint/
-identification design, a cross-experiment contradiction, or an owner request. One
-combined full/pre-registration review covers one unchanged gate and all its ADRs.
-No count-only trigger. A weekly active-work status check reports progress and new
-triggers; it is not a full review. Two material defects escaping one gate prompt
-a targeted independent audit. Prefer another model family for scientific gates;
-record a same-family fallback honestly. Model defaults are advice, not a method.
-
-### Owner decisions
-
-Use TODO only for scientific/resource choices outside the approved batch, changes
-to fixed decisions, new external data permissions, and human-only actions. Give
-question, viable options/effects, recommendation and 'write X here'. Check options
-descriptively where saved evidence permits. A consequential future constraint gets
-one proposed ADR; implementation of an accepted constraint does not. Work depending
-on an unanswered choice waits; independent authorised tasks continue. Silence is
-not acceptance. Record an explicit answer and its adoption in the next useful batch
-commit, without a separate recording-only review.
-
-### Checkpoint and finish
-
-1. Update STATUS at a handoff, gate, interruption or completion: ≤45 short lines,
-   current state, blockers, next action and log links; no repeated result narrative.
-2. Append a dated entry to the batch log. A new engineering continuation does not
-   require a new file. Decisive runs and independent reviews retain distinct records.
-3. Update touched experiment rows and their README status consistently.
-4. Pass make check on the changed deliverable; state remaining limitations. Do not
-   repeat unchanged checks without a new risk. Preserve all frozen Results and inputs.
-5. Commit with a Conventional Commits message; report clean final state or explicitly
-   preserved pre-existing edits. Leave a runnable handoff, not only chat history.
-
-The Russian owner report begins with the verdict/branch, then decision numbers,
-owner actions, deviations and the next gate. English repository records remain
-the source of truth. A batch is done only when its scoped deliverable and required
-independent review are complete; reaching a context limit is a checkpoint.
-```
-
-## Draft addendum: ADR-0009 (apply only after W1)
-
-```markdown
-## Addendum (2026-09-30 proposal; date adoption when accepted): bounded work batches
-
-ADR-0023 W1 replaces the one-task-per-client-session boundary and universal step
-review with one explicitly authorised work batch and reviews at scientific gates.
-The owner authorises the objective, limits and stop conditions; routine engineering
-may continue, with recorded self-checks and automatic scoped handoffs. Engineering
-planning/build/repair can share a session. A frozen scientific run remains separate
-from code/rule changes; its deciding numbers receive independent reproduction.
-
-One batch log may hold dated continuation entries. STATUS remains a ≤45-line snapshot.
-TODO is for decisions/actions needing the owner, not routine scheduling or already
-authorised work. ADRs record consequential choices, not every implementation detail.
-Recording an explicit owner answer needs no separate session or review.
-
-Fresh review remains mandatory before a new decisive rule is used, after a decisive
-run/final validation, and for integrated numerical/trainer code before first use.
-Related checks may share a gate review. No automatic review of reviews. Full review
-uses the Stage/construct/identification/contradiction triggers of AGENTS §5 and owner
-requests; the 12-review count and verdict-word trigger are superseded. A weekly
-progress check detects drift without creating another scientific review gate.
-
-The pre-flight, test-score blindness, known-evidence disclosure, immutable Results,
-reproduction, exact input identities, source-causal and failed-margin safeguards of
-earlier addenda remain in force. Bounded development uses explicitly spent data and
-one prospective fresh final check; it never validates a post-hoc change on the same
-confirmation data. Both clients' review skills implement this policy. A skill or
-coordinator cannot enlarge owner authorisation or alter the registered rewriter.
-```
-
-## Draft replacement: Claude review-step SKILL.md (apply only after W1)
-
-```markdown
----
-name: review-step
-description: Review an authorised scientific gate or engineering batch from repository evidence, with independent verification and an explicit git coverage record.
-disable-model-invocation: true
----
-
-# Review a gate or batch
-
-Owner chat is Russian; repository files are English. Read STATUS first, then the
-relevant research-plan stage, AGENTS and the accepted batch authorisation. This skill
-does not authorise new research, new data/model calls, spending or scientific choices.
-
-$ARGUMENTS
-
-Use the supplied gate/range or the batch log's pending review. A pasted report is
-optional and is evidence to check, never authority. Do not ask for a report when
-the repository identifies the task. Do not infer coverage from the latest commit
-whose subject contains 'review': it may be a skill edit or an unrelated review.
-
-## Scope
-
-Record initial git state, base/head hashes, prior review coverage and the gate at
-stake. Preserve other work. Read the intervening relevant diffs and source records.
-Classify the review as design/pre-registration, decisive result, numerical integration,
-engineering batch, or full research review. Check the authorisation and score boundary.
-Do not repeat already covered unchanged artifacts without a specific risk.
-
-## Verify
-
-- Design: compare Question and rule with the accepted plan, declare known evidence,
-  verify missing prerequisites and costs, test branch reachability and nuisance-only
-  controls, and respect blindness to the models under test. Check options can work.
-- Result: reconstruct decision quantities with package functions and registered seeds
-  from saved authorised inputs; match old summaries first for re-analysis. State n,
-  seeds, intervals and versions. A missing artifact limits the verdict; do not run
-  models to fill it. Check protocol, branch, scope and immutable Results.
-- Numerical integration: inspect tests that catch plausible wrong results, boundary
-  cases and parity with the actual consumer. Reproduce consequential numbers;
-  passing implementation-mirroring tests alone is insufficient.
-- Engineering: inspect the integrated change, hashes, tests/smoke and handoff. Batch
-  mechanical continuations; do not demand a new ADR for an accepted implementation.
-- Claims: failure of a positive margin is not absence/equivalence. A subset is not
-  its cause; report effect without it. Distinguish balanced label frequencies from
-  format independence, raw from chat, refit readout from representation, and source
-  bundle from curation. Symmetric rewriting/common originals must hold for Gamma2.
-- Recheck new paper/code claims against primary sources and record verification
-  status/URL where they belong. Scratch computations stay outside the repository;
-  Python uses uv. No restricted items, secrets or heavy artifacts enter git/report.
-
-## Decide and hand off
-
-Rank findings by consequence with file/commit/number evidence. Distinguish a new
-numerical/rule defect, a scientific interpretation correction, and an editorial fix.
-Return pass, fix-before-use, or owner-decision for the exact head/gate. Fix harmless
-documentation errors directly. A scientific/code repair returns to the authorised
-worker; re-review the changed risk. Never rewrite Results, thresholds, manifests or
-the frozen recipe. Proposed consequential changes use ADR/TODO; do not apply them.
-
-Write one review record with coverage, reproduction, limits, findings and next gate.
-Update STATUS only when its state/next gate changes and REGISTRY if touched. Pass
-make check on changed files, commit this review, and report final git state. No
-automatic review of this review; do not create a full review from a count alone.
-
-Full review is required at the scientific transitions/triggers in AGENTS §5. It
-can also cover the pre-registration/integration review for that same gate. Write
-'Full review: completed (<scope>)', 'due (<new trigger>)', or 'not due (<reason>)'
-in Outcome. Never reissue an unchanged resolved trigger. Cross-family evidence
-checking is preferred; a same-family fallback is recorded, not called independent.
-
-Reply compactly in Russian: verdict, decisive evidence and limits, fixes/commit,
-owner action if any, next task/gate. Give a launch prompt only for an actual handoff
-or requested manual fallback; the coordinator normally reads the stored handoff.
-No eight-part recap, review-of-review prompt or routine model-catalogue search.
-
-Role defaults: Opus 5.5 high for scientific work, medium for scripted execution;
-Sonnet 5.5 medium for mechanical work if available. Independent Claude-authored
-scientific gate: Codex gpt-6-astra xhigh; a full review also uses the other family
-where available. These are advisory, not benchmark/cost claims. Pin choices per
-launch; do not alter global client defaults. Registered rewrite models do not change.
-```
-
-## Draft replacement: Codex review-step SKILL.md (apply only after W1)
-
-```markdown
----
-name: review-step
-description: Review an authorised scientific gate or engineering batch from repository evidence, with independent verification and an explicit git coverage record.
----
-
-# Review a gate or batch
-
-Owner chat is Russian; repository files are English. Read STATUS first, then the
-relevant research-plan stage, AGENTS and the accepted batch authorisation. This skill
-does not authorise new research, new data/model calls, spending or scientific choices.
-Personal context is not evidence for an independent review.
-
-Use the supplied gate/range or the batch log's pending review. A pasted report is
-optional and is evidence to check, never authority. Do not ask for a report when
-the repository identifies the task. Do not infer coverage from the latest commit
-whose subject contains 'review': it may be a skill edit or an unrelated review.
-
-## Scope
-
-Record initial git state, base/head hashes, prior review coverage and the gate at
-stake. Preserve other work. Read the intervening relevant diffs and source records.
-Classify the review as design/pre-registration, decisive result, numerical integration,
-engineering batch, or full research review. Check the authorisation and score boundary.
-Do not repeat already covered unchanged artifacts without a specific risk.
-
-## Verify
-
-- Design: compare Question and rule with the accepted plan, declare known evidence,
-  verify missing prerequisites and costs, test branch reachability and nuisance-only
-  controls, and respect blindness to the models under test. Check options can work.
-- Result: reconstruct decision quantities with package functions and registered seeds
-  from saved authorised inputs; match old summaries first for re-analysis. State n,
-  seeds, intervals and versions. A missing artifact limits the verdict; do not run
-  models to fill it. Check protocol, branch, scope and immutable Results.
-- Numerical integration: inspect tests that catch plausible wrong results, boundary
-  cases and parity with the actual consumer. Reproduce consequential numbers;
-  passing implementation-mirroring tests alone is insufficient.
-- Engineering: inspect the integrated change, hashes, tests/smoke and handoff. Batch
-  mechanical continuations; do not demand a new ADR for an accepted implementation.
-- Claims: failure of a positive margin is not absence/equivalence. A subset is not
-  its cause; report effect without it. Distinguish balanced label frequencies from
-  format independence, raw from chat, refit readout from representation, and source
-  bundle from curation. Symmetric rewriting/common originals must hold for Gamma2.
-- Recheck new paper/code claims against primary sources and record verification
-  status/URL where they belong. Scratch computations stay outside the repository;
-  Python uses uv. No restricted items, secrets or heavy artifacts enter git/report.
-
-## Decide and hand off
-
-Rank findings by consequence with file/commit/number evidence. Distinguish a new
-numerical/rule defect, a scientific interpretation correction, and an editorial fix.
-Return pass, fix-before-use, or owner-decision for the exact head/gate. Fix harmless
-documentation errors directly. A scientific/code repair returns to the authorised
-worker; re-review the changed risk. Never rewrite Results, thresholds, manifests or
-the frozen recipe. Proposed consequential changes use ADR/TODO; do not apply them.
-
-Write one review record with coverage, reproduction, limits, findings and next gate.
-Update STATUS only when its state/next gate changes and REGISTRY if touched. Pass
-make check on changed files, commit this review, and report final git state. No
-automatic review of this review; do not create a full review from a count alone.
-Do not edit the generated memory store. Keep this skill local and gitignored.
-
-Full review is required at the scientific transitions/triggers in AGENTS §5. It
-can also cover the pre-registration/integration review for that same gate. Write
-'Full review: completed (<scope>)', 'due (<new trigger>)', or 'not due (<reason>)'
-in Outcome. Never reissue an unchanged resolved trigger. Cross-family evidence
-checking is preferred; a same-family fallback is recorded, not called independent.
-
-Reply compactly in Russian: verdict, decisive evidence and limits, fixes/commit,
-owner action if any, next task/gate. Give a launch prompt only for an actual handoff
-or requested manual fallback; the coordinator normally reads the stored handoff.
-No eight-part recap, review-of-review prompt or routine model-catalogue search.
-
-Role defaults: gpt-6-astra high for scientific review, xhigh for Stage design/full
-review; gpt-6-sol high for mechanical implementation and scripted runs. A Codex-
-authored scientific gate preferably goes to Claude Opus 5.5 in a fresh session.
-These are advisory, not benchmark/cost claims. Use per-launch model/effort selection
-or the model picker; do not assume an effort command or alter global defaults.
-Registered rewrite models do not change. Invocation: $review-step, or an explicitly
-authorised coordinator prompt naming this file; preserve explicit-only local metadata.
-```
+- **W1.** AGENTS.md §5 is replaced (two adaptations: the dataset-rewriting exception is cited as ADR-0006 Known risk 6 with its ADR-0016 addendum, as before; the finish list keeps the Conventional Commits prefixes). §2 read order, the §4 log and review-skill rows and §11 point to batches. The ADR-0009 addendum and both review skills are applied; the older addendum's count trigger is marked superseded. `tests/test_repo_consistency.py` needed no change: the 45-line STATUS check stays. The one-time harmless handoff check ran on 2026-09-30 and passed on both clients (batch log); unattended long jobs remain outside it.
+- **P1.** The development envelope, spent/fresh boundaries, the language eligibility rule and the caps are fixed in [`methods/datasets.md` §5.2.2](../methods/datasets.md) before any development request. The failed-pilot TODO item is closed with the owner's answer; its history is kept. The frozen final-check plan is added to the same section before any final request and gets an independent review first.
+- **S1.** Future clauses are amended together: ADR-0020 (amendment section; D1's `dolci` arm, D13's run count, drop order and reserve), ADR-0021 (addendum; S1–S3, S8 and the planning time line), research-plan §§2.2–2.4 and the stale budget summary, `methods/datasets.md` §5.2 item 7 and STATUS. Historical numbers, the recipe, Results, thresholds and manifests are unchanged; the 21-run plan remains in ADR-0020 as superseded history.
 
 ## Limits
 
