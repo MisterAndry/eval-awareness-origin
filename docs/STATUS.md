@@ -25,7 +25,7 @@ _Last updated: 2026-09-30 (P1 repair re-review: fix-before-use on reader diagnos
 
 ## Next step (batch B-2026-09-30; one coherent batch objective)
 
-1. **Worker: sanitise reader failure diagnostics and test them** ([repair review R1](log/2026-09-30-review-p1-repairs.md)); commit and obtain targeted re-review of that risk. No fresh request yet. After pass and owner answer **1**: one final check, fresh isolated blind readers, frozen labels, report and independent result review. Answer 2 or 3 changes the plan first.
+1. **Targeted re-review of the R1 repair** (reader diagnostics, `de2ac30`; [repair review](log/2026-09-30-review-p1-repairs.md)) by a fresh Claude Code session (Opus 5.5; Codex limit exhausted, owner instruction; same-family fallback). No fresh request yet. After pass and owner answer **1**: one final check, fresh isolated blind readers, frozen labels, report and independent result review. Answer 2 or 3 changes the plan first.
 2. **After a passing final:** bulk block sized for 19,198 accepted length-eligible pairs (ADR-0020 amendment S1); meanwhile local template audit (A1), trainer/tiny parity, capability protocol (MMLU 3–5-point route, perplexity comparator) and primary seed-plus-item statistics. Then servers stop, free-machine check, full-budget unscored `wild_bench` smoke, Stage 2 pre-registration with its combined full review, and the owner's training release. EXP-007/008 stay `planned`.
    - Ancillary inference: repair d_null/β resampling before any new inferential use; old intervals stay approximations. Future independent T-format builds predefine a final-rendering audit; C remains frozen.
 
