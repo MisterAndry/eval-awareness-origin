@@ -574,6 +574,11 @@ def load_sft_recipe(name: str = "recipe") -> SFTRecipe:
     return _load("sft", name, SFTRecipe)
 
 
+def load_sft_accounting_config(name: str = "accounting") -> SFTAccountingConfig:
+    """configs/sft/accounting.yaml: the one-device layout the accounting and the trainer share."""
+    return _load("sft", name, SFTAccountingConfig)
+
+
 def load_sft_condition(condition_id: str) -> SFTCondition:
     return _load("sft", f"condition-{condition_id}", SFTCondition)
 
