@@ -96,3 +96,7 @@ Append-only batch log (AGENTS.md §5). Independent reviews and decisive runs kee
 ### 2026-09-30 — capability protocol proposal (Claude Code, Opus 5.5)
 
 - **Proposed ADR-0024** with owner item (C1 route for an MMLU drop of 3–5 points, C2 perplexity-rise policy, C3 measurement pins). Required by ADR-0017 before the Stage 2 pre-registration; bundled with the training-release packet, so independent batch work continues meanwhile. No capability score exists, so no option could be checked descriptively.
+
+### 2026-09-30 — seed-mean contrast for P2.3 (Claude Code, Opus 5.5)
+
+- `stats.paired_format.seed_mean_contrast` assembles Γ1/Γ2 inputs (point, pair-bootstrap draws of the seed-mean contrast, per-seed W of each seeded side) from per-checkpoint `PairedEstimate`s on shared pairs and draws, for the existing `stage2_decision` (ADR-0016 P2.3). Test: a synthetic five-condition case reproduces the expected points and a "moves" outcome at α' = .025; misaligned pairs and a one-seed arm raise. The extraction runner for adapters on C remains to build.

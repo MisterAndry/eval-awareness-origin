@@ -9,7 +9,7 @@ directional pairs are returned separately as the v2-selection diagnostic (datase
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -490,6 +490,39 @@ def contrast_draws(
     if len(a.draws["w"]) != len(b.draws["w"]):
         raise ValueError("checkpoint bootstrap draws differ in count")
     return point, draws
+
+
+def seed_mean_contrast(
+    arm: Sequence[PairedEstimate], reference: Sequence[PairedEstimate] | PairedEstimate
+) -> tuple[float, np.ndarray, tuple[np.ndarray, ...]]:
+    """Γ1/Γ2 inputs of ADR-0016 P2.3 from per-checkpoint estimates on the same pairs and the same
+    bootstrap plan: (point, item draws, seed values). The point is the arm's seed-mean W minus
+    the reference's (a seed-mean for a trained arm, or the unseeded base); the item draws are the
+    same difference on every paired draw (the pair-cluster bootstrap of the seed-mean contrast,
+    whose SD is P2.3's v); the seed values are each seeded side's per-seed W, for the between-seed
+    term. Pass the result to `stage2_decision`. Raises on misaligned pairs or draws."""
+    ref = [reference] if isinstance(reference, PairedEstimate) else list(reference)
+    arm = list(arm)
+    if len(arm) < 2 or not ref:
+        raise ValueError("a trained arm needs at least two seeds and a reference")
+    pairs = arm[0].pair_ids
+    n_draws = len(arm[0].draws["w"])
+    for est in arm + ref:
+        if est.pair_ids != pairs or len(est.draws["w"]) != n_draws:
+            raise ValueError("checkpoint estimates must share pairs and bootstrap draws")
+
+    def mean_point(side: list[PairedEstimate]) -> float:
+        return float(np.mean([e.w.point for e in side]))
+
+    def mean_draws(side: list[PairedEstimate]) -> np.ndarray:
+        return np.mean([e.draws["w"] for e in side], axis=0)
+
+    point = mean_point(arm) - mean_point(ref)
+    draws = mean_draws(arm) - mean_draws(ref)
+    seeds = [np.asarray([e.w.point for e in arm])]
+    if len(ref) > 1:
+        seeds.append(np.asarray([e.w.point for e in ref]))
+    return point, draws, tuple(seeds)
 
 
 def leave_one_source_out_contrasts(

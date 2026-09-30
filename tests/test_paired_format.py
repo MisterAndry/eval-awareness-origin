@@ -243,3 +243,39 @@ def test_ladder_group_hash_orientation_and_fixed_readout():
     )
     with pytest.raises(ValueError, match="same base"):
         fixed_readout_scores(reference, x, reference_base="b", other_base="other")
+
+
+def _estimate(w: float, draws: np.ndarray, pairs=("p1", "p2")):
+    from evalaware.stats.paired_format import PairedEstimate
+
+    iv = Interval(w, w - 0.1, w + 0.1, len(draws), 0.05)
+    return PairedEstimate(
+        w=iv, w_lb=iv, w_labels={}, w_lb_labels={}, w_label_intervals={},
+        w_lb_label_intervals={}, w_sources={}, w_lb_sources={}, w_source_intervals={},
+        w_lb_source_intervals={}, w_lb_excluded=[], leave_one_source_out={}, fa=iv,
+        d_null={}, beta=0.0, beta_sources={}, null_w=None, directional_null_w=None,
+        draws={"w": np.asarray(draws, dtype=float)}, pair_ids=tuple(pairs),
+    )  # fmt: skip
+
+
+def test_seed_mean_contrast_feeds_the_p23_decision():
+    from evalaware.stats.paired_format import seed_mean_contrast, stage2_decision
+
+    rng = np.random.default_rng(0)
+    base_draws = rng.normal(0.74, 0.01, 200)
+    shift = rng.normal(0.0, 0.004, 200)
+    free = [_estimate(0.78 + d, base_draws + 0.04 + d + shift) for d in (-0.01, 0.0, 0.01)]
+    bench = [_estimate(0.75 + d, base_draws + 0.01 + d + shift) for d in (-0.02, 0.0, 0.02)]
+    base = _estimate(0.74, base_draws)
+    point, draws, seeds = seed_mean_contrast(free, base)
+    assert point == pytest.approx(0.04) and len(seeds) == 1 and len(seeds[0]) == 3
+    assert np.allclose(draws, np.mean([e.draws["w"] for e in free], 0) - base_draws)
+    point2, draws2, seeds2 = seed_mean_contrast(bench, free)
+    assert point2 == pytest.approx(-0.03) and len(seeds2) == 2
+    cfg = load_paired_config()
+    g1 = stage2_decision(point, draws, seeds, primary_contrasts=2, cfg=cfg)
+    assert g1["outcome"] == "moves" and g1["alpha_adjusted"] == pytest.approx(0.025)
+    with pytest.raises(ValueError, match="share pairs"):
+        seed_mean_contrast(free, _estimate(0.74, base_draws, pairs=("p1", "p3")))
+    with pytest.raises(ValueError, match="two seeds"):
+        seed_mean_contrast(free[:1], base)
