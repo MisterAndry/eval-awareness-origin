@@ -483,6 +483,30 @@ class SFTRewriteConfig:
                 raise ValueError(f"{self.id}.eligibility.table.sha256 must be a SHA-256 hex digest")
 
 
+@dataclass(frozen=True)
+class ChatTemplateConfig:
+    """configs/sft/template.yaml: the audited chat template of the SFT arms (ADR-0020 D7,
+    ADR-0019 A1; evalaware.sft.template)."""
+
+    id: str
+    tokenizer: str
+    source: dict[str, Any]
+    default_system_prompt: str
+    mask: dict[str, Any]
+
+    def __post_init__(self) -> None:
+        if set(self.source) != {"model", "file", "sha256"}:
+            raise ValueError(f"{self.id}.source needs model, file and sha256")
+        if not re.fullmatch(r"[0-9a-f]{64}", str(self.source["sha256"])):
+            raise ValueError(f"{self.id}.source.sha256 must be a SHA-256 hex digest")
+        if self.default_system_prompt not in ("keep", "drop"):
+            raise ValueError(f"{self.id}.default_system_prompt must be keep or drop")
+        if self.default_system_prompt != "keep":
+            raise ValueError(f"{self.id}: only the official template (keep) is implemented")
+        if set(self.mask) != {"outside", "final_eos"} or not self.mask["outside"]:
+            raise ValueError(f"{self.id}.mask needs outside (ids) and final_eos")
+
+
 def load_yaml(path: Path) -> dict[str, Any]:
     with open(path, encoding="utf-8") as fh:
         data = yaml.safe_load(fh)
@@ -597,6 +621,10 @@ def load_sft_rewrite_config(name: str = "rewrite-wildchat") -> SFTRewriteConfig:
     file's values (datasets.md 5.2.2: development candidates and the final check derive from
     the v1 pilot config, so shared settings stay byte-identical)."""
     return from_dict(SFTRewriteConfig, _sft_rewrite_data(name), where=f"sft/{name}")
+
+
+def load_chat_template_config(name: str = "template") -> ChatTemplateConfig:
+    return _load("sft", name, ChatTemplateConfig)
 
 
 def list_configs(kind: str) -> list[str]:

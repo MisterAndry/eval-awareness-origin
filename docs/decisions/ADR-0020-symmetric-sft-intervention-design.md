@@ -76,7 +76,7 @@ Every SFT pool excludes exact and near duplicates of SAD, T-heldout v1/v2, T-hei
 
 ### D7. Template and masks (ADR-0019 A1)
 
-The audited OLMo template, identical for every arm. Its `<|im_start|>`/`<|im_end|>` and role headers are inputs outside the mask, and the final `<|endoftext|>` is inside it. Whether the official default system prompt is kept is decided once by the template audit, for all arms: bare ChatML adds 9 tokens per exchange, the official template with its default system prompt 37 (pre-flight 3).
+The audited OLMo template, identical for every arm. Its `<|im_start|>`/`<|im_end|>` and role headers are inputs outside the mask, and the final `<|endoftext|>` is inside it. Whether the official default system prompt is kept is decided once by the template audit, for all arms: bare ChatML adds 9 tokens per exchange, the official template with its default system prompt 37 (pre-flight 3). **Template audit (2026-09-30):** the official default system prompt is kept; under the pinned base tokenizer it costs 39 tokens per first exchange (pre-flight 3's 37 used the SFT tokenizer); details in `methods/sft-recipe.md` (template audit `olmo3-a1-v1`).
 
 ### D8. Manipulation check (ADR-0012 R2; Q3 = 1)
 

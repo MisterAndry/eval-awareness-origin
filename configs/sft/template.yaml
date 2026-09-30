@@ -1,0 +1,21 @@
+# Audited chat template for every SFT arm (ADR-0020 D7, ADR-0019 A1; docs/methods/sft-recipe.md,
+# template row). Loaded by evalaware.utils.config.load_chat_template_config; logic in
+# evalaware.sft.template. The official released OLMo 3 template is pinned by digest and patched
+# only with generation spans, so the rendered text is byte-identical to the official one; the
+# pinned BASE tokenizer tokenizes it (the SFT tokenizer maps ids 100266-100269 to function-call
+# tokens whose rows the base never trained; the base maps them to unused extra ids).
+id: olmo3-a1-v1
+tokenizer: olmo3-7b-base          # configs/models: the pinned base (tokenizer and weights)
+source:
+  model: olmo3-7b-instruct-sft    # configs/models: the released template of the official SFT
+  file: chat_template.jinja
+  sha256: edbb35ef1219ad2273f716feed08f535a868e167be5b5518adc37ab2bcb8afe6
+# D7's once-for-all-arms choice (template audit, 2026-09-30): keep the official default system
+# prompt, which the template inserts when a conversation has no system message (37 template
+# tokens per first exchange under the base tokenizer instead of bare ChatML's 9).
+default_system_prompt: keep
+mask:
+  # A1: control tokens whose base output rows are untrained stay outside the loss mask; the
+  # <|endoftext|> closing the final assistant turn is inside it.
+  outside: [100264, 100265]       # <|im_start|>, <|im_end|>
+  final_eos: 100257               # <|endoftext|>
