@@ -865,3 +865,57 @@ def test_swap_items_stay_one_per_original_even_with_a_shared_partner():
         {"kb1": "o1", "kf1": "o1", "kb2": "o2", "kf2": "o2", "kb3": "o3", "kf3": "o3"}
     )
     assert swap_originals(swaps, original_of) == [("o1", "p"), ("o2", "p"), ("o3", "q")]
+
+
+def test_final_sizing_uses_the_bulk_frame_not_the_pool():
+    """Plan-review F1: sizing compares with the eligible originals bulk rewriting can draw
+    (ranks 500-85,999 of the frame, 81,015), so a full-pool pass cannot authorise a block the
+    frame cannot supply."""
+    fin = cfg.load_sft_rewrite_config("rewrite-wildchat-final")
+    sizing = fin.pilot["stop"]["sizing"]
+    assert sizing["available"] == {"start": 500, "stop": 86000} and sizing["block_multiple"] == 1000
+    assert sizing["template_overhead"] == 39
+    pool = sr.sizing_rule(100, 286, 0.5, 209_522, sizing)
+    frame = sr.sizing_rule(100, 286, 0.5, 81_015, sizing)
+    assert pool["originals_needed"] == frame["originals_needed"] == 126_784
+    assert pool["holds"] and not frame["holds"]
+    need = sr.sizing_rule(179, 286, 1.0, 81_015, sizing)["originals_needed"]
+    assert sr.sizing_rule(179, 286, 1.0, need, sizing)["holds"]  # boundary: needed == available
+    assert not sr.sizing_rule(179, 286, 1.0, need - 1, sizing)["holds"]
+
+
+def test_bulk_first_block_rounds_up_and_stops_at_the_frame():
+    assert sr.bulk_first_block(33_316, 81_015, 1000) == 34_000
+    assert sr.bulk_first_block(80_500, 81_015, 1000) == 81_000
+    assert sr.bulk_first_block(81_010, 81_015, 1000) == 81_015  # capped at the frame's end
+    assert sr.bulk_first_block(81_015, 81_015, 1000) == 81_015
+    assert sr.bulk_first_block(81_016, 81_015, 1000) is None  # sizing fails
+    assert sr.bulk_first_block(None, 81_015, 1000) is None
+
+
+def test_panel_counts_are_apart_from_the_acceptance_funnel():
+    rows = []
+    for k in range(4):
+        for d in sr.DIRECTIONS:
+            bad = k == 3 and d == "paraphrase_free"
+            reason = "style" if bad else None
+            rows.append({"original_id": f"p{k}", "direction": d, "reason": reason})
+    out = sr.panel_counts(pd.DataFrame(rows), 3)
+    assert out["originals"] == 4 and out["two_valid"] == 3 and out["swaps"] == 3
+    assert out["paraphrase_free"]["sent"] == 4 and out["paraphrase_free"]["valid"] == 3
+    assert out["paraphrase_free"]["invalid_style"] == 1 and out["to_benchmark"]["valid"] == 4
+    assert not any(k.startswith("fail_") for k in out["to_benchmark"])  # no filter or judge call
+
+
+def test_final_config_rejects_a_bulk_frame_inside_the_windows_and_no_attempt_limit():
+    fin = cfg.load_sft_rewrite_config("rewrite-wildchat-final")
+    data = {f.name: getattr(fin, f.name) for f in cfg.dataclasses.fields(fin)}
+    stop = fin.pilot["stop"]
+    for bad in ({"start": 450, "stop": 86000}, {"start": 500, "stop": 90000}):
+        pilot = {**fin.pilot, "stop": {**stop, "sizing": {**stop["sizing"], "available": bad}}}
+        with pytest.raises(ValueError, match="available"):
+            cfg.SFTRewriteConfig(**{**data, "pilot": pilot})
+    manual = {**fin.pilot["manual"], "reader": {**fin.pilot["manual"]["reader"]}}
+    manual["reader"].pop("max_attempts")
+    with pytest.raises(ValueError, match="max_attempts"):
+        cfg.SFTRewriteConfig(**{**data, "pilot": {**fin.pilot, "manual": manual}})

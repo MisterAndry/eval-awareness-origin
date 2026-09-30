@@ -15,7 +15,8 @@ already answered. Stages, in order:
 4. `score_rewrites()`: validate pass-1 replies, render, SBERT and NLI; criteria requests.
 5. `apply_criteria()`: judge verdicts; congruence requests (own responses and swap controls).
 6. `apply_congruence()`: congruence verdicts, pair table, the extension decision.
-7. `manual_file()`: the blind read (sets A, R, S) and its key.
+7. `manual_file()`: the blind read (sets A, R, S) and its key; with reader sessions,
+   `reader_chunks()`, `blind_reader.read_chunk()` per chunk and `merge_labels()` (the freeze).
 8. `report()`: funnel, strata, stop rule, sizing, determinism, throughput, controls (aggregates).
 """
 
@@ -600,45 +601,39 @@ def manual_file(p: Pilot) -> dict[str, Any]:
 def reader_chunks(p: Pilot, size: int) -> list[Path]:
     """Split the blind read file into `manual/chunks/items-NN.jsonl` of at most `size` items, in
     item-id order (the sets stay shuffled together), for fresh reader sessions (datasets.md
-    5.2.2). Returns the chunk paths."""
+    5.2.2). Write-once: an existing chunk file must already hold exactly its items, so a chunk
+    is never re-split after a read. Returns the chunk paths."""
     items = p.path("manual", "items.jsonl").read_text(encoding="utf-8").splitlines()
     items = [x for x in items if x.strip()]
+    texts = ["\n".join(items[k : k + size]) + "\n" for k in range(0, len(items), size)]
+    existing = sorted(p.path("manual", "chunks", "items-00.jsonl").parent.glob("items-*.jsonl"))
+    if existing and len(existing) != len(texts):
+        raise ValueError(f"{len(existing)} chunk files exist, the split gives {len(texts)}")
     paths = []
-    for k in range(0, len(items), size):
-        path = p.path("manual", "chunks", f"items-{k // size:02d}.jsonl")
-        path.write_text("\n".join(items[k : k + size]) + "\n", encoding="utf-8")
+    for k, text in enumerate(texts):
+        path = p.path("manual", "chunks", f"items-{k:02d}.jsonl")
+        if path.exists():
+            if path.read_text(encoding="utf-8") != text:
+                raise ValueError(f"{path.name} exists with other items; chunks are write-once")
+        else:
+            path.write_text(text, encoding="utf-8")
         paths.append(path)
     return paths
 
 
 def merge_labels(p: Pilot) -> dict[str, Any]:
-    """Merge `manual/chunks/labels-NN.jsonl` into `manual/labels.jsonl` (sorted by item) after
-    checking that every item of the read file has exactly one label and no label is foreign.
+    """Merge and freeze the chunk labels into `manual/labels.jsonl` (`blind_reader.freeze_labels`:
+    every item of the read file exactly once, no foreign label; once frozen, never replaced).
     Returns the count and the SHA-256 of the merged file."""
-    import hashlib
+    from evalaware.data import blind_reader as br
 
     want = [
         json.loads(x)["item"]
         for x in p.path("manual", "items.jsonl").read_text(encoding="utf-8").splitlines()
         if x.strip()
     ]
-    got: dict[str, str] = {}
-    for path in sorted(p.path("manual", "chunks").glob("labels-*.jsonl")):
-        for line in path.read_text(encoding="utf-8").splitlines():
-            if not line.strip():
-                continue
-            item = json.loads(line)["item"]
-            if item in got:
-                raise ValueError(f"item {item} is labelled twice")
-            got[item] = line
-    if set(got) != set(want):
-        raise ValueError(
-            f"labels cover {len(set(got) & set(want))} of {len(want)} items, "
-            f"{len(set(got) - set(want))} foreign"
-        )
-    text = "".join(got[i] + "\n" for i in sorted(want))
-    p.path("manual", MANUAL_CRITERIA_FILE).write_text(text, encoding="utf-8")
-    return {"labels": len(want), "sha256": hashlib.sha256(text.encode()).hexdigest()}
+    record = br.freeze_labels(p.path("manual", "items.jsonl").parent, want)
+    return {"labels": record["items"], "sha256": record["labels_sha256"]}
 
 
 def _swap_verdicts(p: Pilot, rend: pd.DataFrame) -> pd.DataFrame:
@@ -658,10 +653,26 @@ def _swap_verdicts(p: Pilot, rend: pd.DataFrame) -> pd.DataFrame:
     ).reset_index(drop=True)
 
 
+def sizing_population(p: Pilot, order: pd.DataFrame) -> tuple[int, dict[str, Any] | None]:
+    """The originals the sizing part compares with. With `stop.sizing.available` (a pilot-rank
+    window; datasets.md 5.2.2) the eligible frame originals of that window, the population that
+    bulk rewriting draws from; returns (count, {start, stop, eligible}). Without it (the v1 pilot)
+    every eligible pool original; returns (count, None)."""
+    win = p.conf.pilot["stop"]["sizing"].get("available")
+    if win is None:
+        pool_ids = pd.read_parquet(pool_path(load_dataset_config(p.conf.pool)), columns=["id"])
+        return int(eligibility(p, pool_ids["id"]).sum()), None
+    rank = order["pilot_rank"].to_numpy()
+    inside = order[(rank >= int(win["start"])) & (rank < int(win["stop"]))]
+    count = int(eligibility(p, inside["id"]).sum())
+    return count, {"start": int(win["start"]), "stop": int(win["stop"]), "eligible": count}
+
+
 def report(p: Pilot) -> dict[str, Any]:
-    """Aggregate report of the pilot (no text): funnel, pair acceptance and strata, manual
-    scores, the three stop-rule parts and the decision, determinism, throughput, eligibility,
-    scaffold controls and the rendering audit. Writes `report.json`."""
+    """Aggregate report of the pilot (no text): funnel of the main originals (and a swap panel's
+    counts apart), pair acceptance and strata, manual scores, the stop-rule parts and the
+    decision, determinism, throughput, eligibility, scaffold controls and the rendering audit.
+    A blind read by reader sessions is scored only from its frozen merge. Writes `report.json`."""
     from evalaware.data.format_check import fit_check
     from evalaware.data.loaders import load_devbunova_local
     from evalaware.data.sft_sources import _pinned_counter
@@ -675,6 +686,9 @@ def report(p: Pilot) -> dict[str, Any]:
         right_on="id",
     )
     n, acc = len(pairs), int(pairs["accepted"].sum())
+    sent = _sent(p)
+    main_ids = set(sent.loc[sent["role"] == "main", "id"])
+    panel_ids = set(sent.loc[sent["role"] == "swap", "id"])
     out: dict[str, Any] = {
         "versions": {
             "rewrite_prompt": p.conf.rewriter["prompt_version"],
@@ -682,7 +696,9 @@ def report(p: Pilot) -> dict[str, Any]:
             "congruence_prompt": p.conf.congruence["prompt_version"],
             "serving": p.serving.version,
         },
-        "funnel": sr.funnel(rend, p.filters),
+        # the acceptance funnel counts main originals only; a swap panel gets reply validation
+        # only and is counted apart (datasets.md 5.2.2)
+        "funnel": sr.funnel(rend[rend["original_id"].isin(main_ids)], p.filters),
         "reply_flags": {
             "wrapped": int(rend["wrapped"].fillna(False).astype(bool).sum()),
             "thought": int(rend["thought"].fillna(False).astype(bool).sum()),
@@ -690,6 +706,11 @@ def report(p: Pilot) -> dict[str, Any]:
         "pairs": {"originals": n, "accepted": acc, "ci95": list(sr.cp_interval(acc, n))},
         "strata": {},
     }
+    if panel_ids:
+        verdicts = _congruence_verdicts(p)
+        swapped = verdicts.loc[verdicts["partner_id"].notna(), "rewrite_key"]
+        n_swaps = rend.loc[rend["key"].isin(set(swapped)), "original_id"].nunique()
+        out["panel"] = sr.panel_counts(rend[rend["original_id"].isin(panel_ids)], n_swaps)
     for col in ("part", "capped_family", "prompt_tertile", "responder_family", "multi_turn"):
         grp = pairs.groupby(col)["accepted"].agg(["sum", "count"])
         out["strata"][col] = {
@@ -779,6 +800,11 @@ def report(p: Pilot) -> dict[str, Any]:
     labels_path = p.path("manual", MANUAL_CRITERIA_FILE)
     criteria = p.conf.pilot["manual"]["criteria"]
     if labels_path.exists():
+        if p.conf.pilot["manual"].get("reader") is not None:
+            # a blind read by reader sessions: only its frozen merge is scored (datasets.md 5.2.2)
+            from evalaware.data import blind_reader as br
+
+            out["labels_sha256"] = br.check_frozen(labels_path.parent)
         labels = sr.parse_manual_labels(
             labels_path.read_text(encoding="utf-8").splitlines(), criteria
         )
@@ -791,10 +817,14 @@ def report(p: Pilot) -> dict[str, Any]:
         swaps = sr.swap_rule(
             manual["swap"]["judge_rejected"], manual["swap"]["confirmed"], stop["swaps"]
         )
-        pool_ids = pd.read_parquet(pool_path(load_dataset_config(p.conf.pool)), columns=["id"])
-        pool_size = int(eligibility(p, pool_ids["id"]).sum())
+        pool_size, population = sizing_population(p, order)
         sizing = sr.sizing_rule(acc, n, eligible, pool_size, stop["sizing"])
         out["stop_rule"] = {"precision": precision, "swaps": swaps, "sizing": sizing}
+        if population is not None:
+            out["sizing_population"] = population
+            out["bulk_first_block"] = sr.bulk_first_block(
+                sizing["originals_needed"], pool_size, int(stop["sizing"]["block_multiple"])
+            )
         d8 = None
         if stop.get("d8") is not None:
             ctl = out.get("controls_all_accepted", {})
@@ -848,6 +878,7 @@ __all__ = [
     "score_rewrites",
     "send",
     "serve",
+    "sizing_population",
     "stop",
     "swap_originals",
     "text_digest",

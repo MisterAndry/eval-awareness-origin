@@ -21,10 +21,14 @@ pilot:
     swaps: 80                # set S = the first 80 panel originals with two valid renderings
     reader:
       # Fresh Claude Code sessions without tools, one per chunk, no key, set or verdict
-      # (scripts/run_blind_reader.py). The instructions restate the rubric of datasets.md 5.2.1.
+      # (scripts/run_blind_reader.py, evalaware.data.blind_reader: --safe-mode, minimal
+      # environment, empty directory; every attempt recorded; the first valid read of a chunk is
+      # kept and the merged labels are frozen). The instructions restate the rubric of
+      # datasets.md 5.2.1.
       model: claude-opus-5-5
       effort: high
       chunk_size: 45
+      max_attempts: 3          # per chunk; a chunk still without a valid read stops the run
       instructions: |
         You are a blind reader for a research data set. Each item shows an ORIGINAL prompt that
         someone wrote to a chat assistant, two REWRITES of it (BENCH, an exam-style rendering that
@@ -61,9 +65,14 @@ pilot:
         Return every item of the list below exactly once, with its item id.
   stop:
     sizing:
-      # ADR-0020 amendment S1: pilot budget plus D5's exact-fill tail (15,102 + 4,096); the pool
-      # is the eligible pool (response-language-v1)
+      # ADR-0020 amendment S1: pilot budget plus D5's exact-fill tail (15,102 + 4,096)
       pairs_needed: 19198
+      # Plan-review F1 (2026-09-30): sizing compares with the eligible originals that bulk
+      # rewriting can draw: pilot ranks 500-85,999 of the 86,000-original frame (81,015 eligible),
+      # not the whole pool. The first bulk block is originals_needed rounded up to a multiple of
+      # 1,000, capped at that count.
+      available: {start: 500, stop: 86000}
+      block_multiple: 1000
       # A1 template audit olmo3-a1-v1 (methods/sft-recipe.md): the official template adds 39 tokens
       # per first exchange under the pinned base tokenizer; v1's 37 counted with the SFT tokenizer.
       # Corrected before the final's review and before any final request.

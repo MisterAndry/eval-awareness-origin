@@ -240,6 +240,26 @@ def funnel(renderings: pd.DataFrame, filters: Mapping[str, Any]) -> dict[str, di
     return out
 
 
+def panel_counts(renderings: pd.DataFrame, n_swaps: int) -> dict[str, Any]:
+    """Counts of a separate swap panel (datasets.md 5.2.2), whose originals get reply validation
+    only (no filter or judge call): per direction {sent, invalid_<reason>..., valid}, the
+    originals with two valid renderings and the swaps built from them."""
+    out: dict[str, Any] = {}
+    for direction in DIRECTIONS:
+        sub = renderings[renderings["direction"] == direction]
+        reasons = sub["reason"].dropna().value_counts()
+        out[direction] = (
+            {"sent": len(sub)}
+            | {f"invalid_{r}": int(reasons.get(r, 0)) for r in rw.SFT_REASONS}
+            | {"valid": int(sub["reason"].isna().sum())}
+        )
+    both = renderings[renderings["reason"].isna()].groupby("original_id")["direction"].nunique()
+    out["originals"] = int(renderings["original_id"].nunique())
+    out["two_valid"] = int((both == len(DIRECTIONS)).sum())
+    out["swaps"] = int(n_swaps)
+    return out
+
+
 # --------------------------------------------------------------------------------------------
 # Intervals and the stop rule
 
@@ -313,6 +333,16 @@ def sizing_rule(
         "pool_size": pool_size,
         "holds": needed is not None and needed <= pool_size,
     }
+
+
+def bulk_first_block(originals_needed: int | None, available: int, multiple: int) -> int | None:
+    """Size of the first bulk block (datasets.md 5.2.2, bulk plan): the final's
+    `originals_needed` rounded up to a multiple of `multiple`, capped at the `available` eligible
+    originals of the bulk frame. None when sizing gave no number or needs more originals than the
+    frame holds (sizing then fails)."""
+    if originals_needed is None or originals_needed > available:
+        return None
+    return min(math.ceil(originals_needed / multiple) * multiple, available)
 
 
 def d8_readiness_rule(full: Mapping[str, Any], rule: Mapping[str, Any]) -> dict[str, Any]:

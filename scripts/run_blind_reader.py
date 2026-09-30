@@ -1,23 +1,23 @@
-"""Label one chunk of a blind read with a fresh, tool-less Claude Code session (datasets.md 5.2.2).
+"""Label one chunk of a blind read with a fresh, isolated Claude Code session (datasets.md 5.2.2).
 
-Usage: uv run python scripts/run_blind_reader.py --config rewrite-wildchat-final --chunk N
-       uv run python scripts/run_blind_reader.py --config rewrite-wildchat-final --split
+Usage: uv run python scripts/run_blind_reader.py --config rewrite-wildchat-final --split
+       uv run python scripts/run_blind_reader.py --config rewrite-wildchat-final --chunk N
        uv run python scripts/run_blind_reader.py --config rewrite-wildchat-final --merge
-The session gets only the pinned reader instructions and the chunk's items on stdin; it has no
-tools, no MCP servers and runs in an empty scratch directory, so it cannot open the key, the
-verdicts or any other file. Its structured reply is checked and written to
-manual/chunks/labels-NN.jsonl (gitignored). Prints counts only, never item text.
+`--split` writes the chunks once; `--chunk N` makes one attempt (`blind_reader.read_chunk`: the
+session gets only the pinned reader instructions and the chunk's items, in --safe-mode, without
+tools or MCP servers, with a minimal environment in an empty directory; every attempt is recorded
+and only the first valid read of a chunk is kept); `--merge` merges and freezes the labels.
+Prints counts, outcomes and hashes only, never item text. Exit code 1 when an attempt is not
+valid (run --chunk N again for a new session, up to the configured attempts).
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import subprocess
-import tempfile
 
+from evalaware.data import blind_reader as br
 from evalaware.data import sft_pilot_run as run
-from evalaware.data import sft_rewrite as sr
 
 
 def main() -> int:
@@ -38,40 +38,15 @@ def main() -> int:
     if args.merge:
         print(json.dumps(run.merge_labels(p)))
         return 0
-    chunk = p.path("manual", "chunks", f"items-{args.chunk:02d}.jsonl")
-    items = [json.loads(x) for x in chunk.read_text(encoding="utf-8").splitlines() if x.strip()]
-    criteria, cases = manual["criteria"], manual["failure_cases"]
-    schema = json.dumps(sr.reader_schema(criteria, cases))
-    prompt = sr.reader_prompt(reader["instructions"], items)
-    cmd = [
-        "claude", "-p", "--model", str(reader["model"]), "--effort", str(reader["effort"]),
-        "--output-format", "json", "--json-schema", schema, "--tools", "",
-        "--strict-mcp-config", "--no-session-persistence",
-    ]  # fmt: skip
-    with tempfile.TemporaryDirectory() as empty:
-        done = subprocess.run(
-            cmd, input=prompt, capture_output=True, text=True, cwd=empty, check=False
-        )
-    if done.returncode != 0:
-        raise SystemExit(f"reader session failed with exit code {done.returncode}")
-    out = json.loads(done.stdout)
-    if out.get("is_error") or "structured_output" not in out:
-        raise SystemExit(f"reader session returned no structured output: {out.get('subtype')}")
-    labels = sr.reader_labels(out["structured_output"], [i["item"] for i in items], criteria, cases)
-    dest = p.path("manual", "chunks", f"labels-{args.chunk:02d}.jsonl")
-    dest.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in labels), "utf-8")
-    print(
-        json.dumps(
-            {
-                "chunk": args.chunk,
-                "items": len(labels),
-                "session": out.get("session_id"),
-                "cost_usd": out.get("total_cost_usd"),
-                "turns": out.get("num_turns"),
-            }
-        )
+    result = br.read_chunk(
+        p.path("manual", "items.jsonl").parent,
+        args.chunk,
+        reader,
+        manual["criteria"],
+        manual["failure_cases"],
     )
-    return 0
+    print(json.dumps(result))  # outcome, hashes, session and cost; a reason names no item text
+    return 0 if result["outcome"] == "valid" else 1
 
 
 if __name__ == "__main__":

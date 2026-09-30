@@ -478,6 +478,19 @@ class SFTRewriteConfig:
             raise ValueError(f"{self.id}.pilot.swap_window must follow the window (disjoint)")
         if p.get("swap_window") is not None and p.get("window") is None:
             raise ValueError(f"{self.id}.pilot.swap_window needs a window")
+        avail = p["stop"]["sizing"].get("available")
+        if avail is not None:  # the bulk frame of the sizing part (datasets.md 5.2.2)
+            if not 0 <= int(avail["start"]) < int(avail["stop"]) <= int(p["range"]):
+                raise ValueError(
+                    f"{self.id}.pilot.stop.sizing.available: need start < stop <= range"
+                )
+            if any(int(avail["start"]) < int(w["stop"]) for w in windows):
+                raise ValueError(f"{self.id}.pilot.stop.sizing.available must follow the windows")
+            if int(p["stop"]["sizing"].get("block_multiple", 0)) <= 0:
+                raise ValueError(f"{self.id}.pilot.stop.sizing.available needs block_multiple > 0")
+        reader = p.get("manual", {}).get("reader")
+        if reader is not None and int(reader.get("max_attempts", 0)) < 1:
+            raise ValueError(f"{self.id}.pilot.manual.reader needs max_attempts >= 1")
         e = self.eligibility
         if e is not None:
             if set(e) != {"rule", "field", "equals", "table"} or set(e["table"]) != {
