@@ -1,12 +1,15 @@
 """Stages of the SFT rewriter build pilot: files, Spark round trips and local filters.
 
-Contract: docs/methods/datasets.md section 5.2.1 (pilot plan) and the rules in
-`evalaware.data.sft_rewrite`. Each stage reads the previous stage's files under
-`data/processed/sft-rewrite/<pool>/pilot/` (gitignored: WildChat text) and writes its own, so a
-stage can be rerun or resumed; request files grow when the pilot extends, and the Spark client
-skips requests it has already answered. Stages, in order:
+Contract: docs/methods/datasets.md sections 5.2.1 (v1 pilot plan) and 5.2.2 (P1 development
+candidates and final check) and the rules in `evalaware.data.sft_rewrite`. Each stage reads the
+previous stage's files under `data/processed/sft-rewrite/<pool>/<stage>/` (gitignored: WildChat
+text; `stage` from the config, "pilot" for v1) and writes its own, so a stage can be rerun or
+resumed; request files grow when the pilot extends, and the Spark client skips requests it has
+already answered. Stages, in order:
 
-1. `plan(n)`: pilot order over the frame with strata; rewrite requests for the first n originals.
+1. `plan(n)`: pilot order over the frame with strata; rewrite requests for the first n originals
+   (with a `window`: the first n eligible originals of the window) plus, with a `swap_window`,
+   every eligible original of that separate swap panel.
 2. `serve(role)` / `stop()`: pinned servers on the Spark, with readiness and resolved settings.
 3. `send(kind, pass)`: upload the kind's requests and the client, run it, fetch the results.
 4. `score_rewrites()`: validate pass-1 replies, render, SBERT and NLI; criteria requests.
@@ -59,8 +62,9 @@ class Pilot:
         if v2["judge"]["prompt_version"] != self.conf.filters["judge_prompt_version"]:
             raise ValueError("the judge prompt version differs from the referenced filters")
         self.filters = v2
-        self.root = DATA_DIR / "processed" / "sft-rewrite" / self.conf.pool / "pilot"
-        self.remote = f"{self.spark.layout['work']}/sft-rewrite/{self.conf.pool}/pilot"
+        stage = self.conf.stage
+        self.root = DATA_DIR / "processed" / "sft-rewrite" / self.conf.pool / stage
+        self.remote = f"{self.spark.layout['work']}/sft-rewrite/{self.conf.pool}/{stage}"
 
     def path(self, *parts: str) -> Path:
         p = self.root.joinpath(*parts)
@@ -105,6 +109,56 @@ def _order(p: Pilot) -> pd.DataFrame:
     return pd.read_parquet(p.path("order.parquet"))
 
 
+def eligibility(p: Pilot, ids: pd.Series) -> np.ndarray:
+    """Boolean eligibility of the originals `ids` under the config's rule (datasets.md 5.2.2),
+    all true without one. Raises unless the table matches its pinned digest."""
+    from evalaware.data.sft_sources import language_table_sha256
+
+    e = p.conf.eligibility
+    if e is None:
+        return np.ones(len(ids), dtype=bool)
+    table = pd.read_parquet(DATA_DIR / e["table"]["path"])
+    if language_table_sha256(table) != e["table"]["sha256"]:
+        raise ValueError(f"{e['rule']}: the eligibility table is not the pinned version")
+    tag = table.set_index("id")[e["field"]]
+    missing = set(ids) - set(tag.index)
+    if missing:
+        raise ValueError(f"{e['rule']}: {len(missing)} originals have no eligibility entry")
+    return (tag.loc[list(ids)] == e["equals"]).to_numpy()
+
+
+def select_sent(order: pd.DataFrame, eligible: np.ndarray, pilot: dict, n: int) -> pd.DataFrame:
+    """The originals a stage sends, in pilot order, with column `role`: `main` (the first n
+    eligible originals, within `window` if the plan has one) and `swap` (every eligible
+    original of `swap_window`, the separate swap panel). Label-blind: reads ranks and the
+    eligibility rule only."""
+    rank = order["pilot_rank"].to_numpy()
+    ok = np.asarray(eligible, dtype=bool)
+    win = pilot.get("window")
+    in_main = ok if win is None else ok & (rank >= int(win["start"])) & (rank < int(win["stop"]))
+    main = order[in_main].head(n).assign(role="main")
+    sw = pilot.get("swap_window")
+    if sw is None:
+        return main.reset_index(drop=True)
+    in_swap = ok & (rank >= int(sw["start"])) & (rank < int(sw["stop"]))
+    return pd.concat([main, order[in_swap].assign(role="swap")], ignore_index=True)
+
+
+def _sent(p: Pilot) -> pd.DataFrame:
+    """Sent originals with their role; the v1 pilot, which stored only a count, sent the first
+    n originals of the order, all `main`."""
+    path = p.path("sent.parquet")
+    if path.exists():
+        return pd.read_parquet(path)
+    n = int(json.loads(p.path("sent.json").read_text())["n_originals"])
+    return _order(p).head(n).assign(role="main")
+
+
+def _main_ids(p: Pilot) -> set[str]:
+    sent = _sent(p)
+    return set(sent.loc[sent["role"] == "main", "id"])
+
+
 # ------------------------------------------------------------------------------------------ stages
 
 
@@ -117,17 +171,22 @@ def plan(p: Pilot, n_originals: int) -> dict[str, Any]:
     order.to_parquet(p.path("order.parquet"), index=False)
     if not 0 < n_originals <= int(p.conf.pilot["extension"]["max_originals"]):
         raise ValueError("n_originals outside the plan's bounds")
-    sent = order.head(n_originals)
+    eligible = eligibility(p, order["id"])
+    sent = select_sent(order, eligible, p.conf.pilot, n_originals)
+    main = sent[sent["role"] == "main"]
     reqs = sr.rewrite_requests(sent, p.conf.rewriter, p.serving.roles["rewriter"]["request"])
     _write_requests(p, "rewrite", reqs)
-    (p.path("sent.json")).write_text(json.dumps({"n_originals": n_originals}))
+    sent[["id", "pilot_rank", "role"]].to_parquet(p.path("sent.parquet"), index=False)
+    (p.path("sent.json")).write_text(json.dumps({"n_originals": len(main)}))
     return {
         "frame": len(order),
-        "originals": n_originals,
+        "eligible_in_frame": int(eligible.sum()),
+        "originals": len(main),
+        "swap_panel": int((sent["role"] == "swap").sum()),
         "rewrite_requests": len(reqs),
-        "capped_family_share": round(float(sent["capped_family"].mean()), 3),
-        "head_share": round(float((sent["part"] == "head").mean()), 3),
-        "median_prompt_tokens": float(sent["prompt_tokens"].median()),
+        "capped_family_share": round(float(main["capped_family"].mean()), 3),
+        "head_share": round(float((main["part"] == "head").mean()), 3),
+        "median_prompt_tokens": float(main["prompt_tokens"].median()),
     }
 
 
@@ -243,8 +302,11 @@ def score_rewrites(p: Pilot) -> dict[str, Any]:
     rend.to_parquet(old_path, index=False)
     request = p.serving.roles["judge"]["request"]
     version = p.conf.filters["judge_prompt_version"]
+    main = _main_ids(p)
     reqs = []
     for r in rend.to_dict("records"):
+        if r["original_id"] not in main:  # swap-panel originals need only valid renderings
+            continue
         if isinstance(r["reason"], str) or cf.first_failed_filter(
             {**r, "judge_same": True}, p.filters
         ):
@@ -319,14 +381,19 @@ def apply_criteria(p: Pilot) -> dict[str, Any]:
                 ),
             }
         )
-    sent = int(json.loads(p.path("sent.json").read_text())["n_originals"])
+    sent = _sent(p)
+    panel = "swap" if (sent["role"] == "swap").any() else "main"
     valid = rend[rend["reason"].isna()].groupby("original_id")["direction"].nunique()
-    both = [i for i in order["id"].head(sent) if valid.get(i, 0) == 2]
+    both = [i for i in sent.loc[sent["role"] == panel, "id"] if valid.get(i, 0) == 2]
     swaps = both[: int(p.conf.pilot["manual"]["swaps"])]
     if swaps:
         emb = _frame_embeddings(p, order)
         rank = {i: k for k, i in enumerate(order["id"])}
-        partners = sr.nearest_other([rank[i] for i in swaps], emb)
+        sw = p.conf.pilot.get("swap_window")
+        # a separate panel takes partners from ranks after it, so no response of a spent,
+        # A/R or panel original is shown again (datasets.md 5.2.2)
+        exclude = None if sw is None else order["pilot_rank"].to_numpy() < int(sw["stop"])
+        partners = sr.nearest_other([rank[i] for i in swaps], emb, exclude)
         for oid, j in zip(swaps, partners, strict=True):
             partner = order.iloc[int(j)]
             for r in rend[(rend["original_id"] == oid) & rend["reason"].isna()].to_dict("records"):
@@ -380,9 +447,10 @@ def apply_congruence(p: Pilot) -> dict[str, Any]:
     own = verdicts[verdicts["partner_id"].isna()].set_index("rewrite_key")["fits"]
     rend["response_fits"] = rend["key"].map(own)
     rend.to_parquet(p.path("renderings.parquet"), index=False)
-    pairs = sr.pair_table(rend, p.filters)
+    main = _main_ids(p)
+    pairs = sr.pair_table(rend[rend["original_id"].isin(main)], p.filters)
     pairs.to_parquet(p.path("pairs.parquet"), index=False)
-    sent = int(json.loads(p.path("sent.json").read_text())["n_originals"])
+    sent = len(main)
     accepted = int(pairs["accepted"].sum())
     return {
         "originals": sent,
@@ -395,6 +463,18 @@ def _rendered(rend: pd.DataFrame, oid: str, direction: str) -> str:
     return str(
         rend[(rend["original_id"] == oid) & (rend["direction"] == direction)]["rendered"].iloc[0]
     )
+
+
+def set_a(p: Pilot, pairs: pd.DataFrame) -> tuple[list[str], float]:
+    """Set A in pilot order: every accepted pair, or with `manual.accepted_target` = N the first
+    N accepted pairs (datasets.md 5.2.2). Returns (original ids, rank of the last one, or +inf
+    without a target); set R is drawn from ranks up to that rank. `pairs` has column `rank`."""
+    acc = pairs[pairs["accepted"]].sort_values("rank")
+    target = p.conf.pilot["manual"].get("accepted_target")
+    if target is None:
+        return list(acc["original_id"]), float("inf")
+    head = acc.head(int(target))
+    return list(head["original_id"]), float(head["rank"].max()) if len(head) else float("inf")
 
 
 def manual_file(p: Pilot) -> dict[str, Any]:
@@ -422,10 +502,12 @@ def manual_file(p: Pilot) -> dict[str, Any]:
             "response": str(by_id.loc[resp_id, "response"]),
         }
 
-    for oid in pairs.loc[pairs["accepted"], "original_id"]:
+    a_ids, last_rank = set_a(p, pairs)
+    for oid in a_ids:
         entries.append(entry("accepted", oid, None))
     n_r = int(p.conf.pilot["manual"]["rejected"])
-    for oid in pairs.loc[pairs["judged_reject"], "original_id"].head(n_r):
+    r_pool = pairs[pairs["judged_reject"] & (pairs["rank"] <= last_rank)]
+    for oid in r_pool["original_id"].head(n_r):
         entries.append(entry("rejected", oid, None))
     verdicts = _congruence_verdicts(p)
     swaps = verdicts[verdicts["partner_id"].notna()]
@@ -500,7 +582,10 @@ def report(p: Pilot) -> dict[str, Any]:
             str(k): {"accepted": int(v["sum"]), "n": int(v["count"])} for k, v in grp.iterrows()
         }
     count = _pinned_counter("olmo3-7b-base", "raw")
-    a = pairs[pairs["accepted"]]
+    pairs["rank"] = pairs["original_id"].map(order.set_index("id")["pilot_rank"])
+    a_ids, _ = set_a(p, pairs)
+    a = pairs.set_index("original_id").loc[a_ids].reset_index()
+    out["set_a"] = len(a)
     overhead = int(p.conf.pilot["stop"]["sizing"]["template_overhead"])
     max_len = int(p.conf.pilot["stop"]["sizing"]["max_length"])
     if len(a):
@@ -532,6 +617,28 @@ def report(p: Pilot) -> dict[str, Any]:
         out["length_ratio_bench_over_free"] = float(
             np.median(count(bench) / np.maximum(count(free), 1))
         )
+        if p.conf.pilot["controls"].get("valid_pairs"):
+            # reported (development): the full-rendering W on every main pair whose two
+            # renderings passed reply validation, accepted or not
+            valid = rend[rend["reason"].isna() & rend["original_id"].isin(_main_ids(p))]
+            both = valid.groupby("original_id")["direction"].nunique()
+            ids = [o for o in pairs["original_id"] if both.get(o, 0) == 2]
+            out["controls_valid_pairs"] = sr.scaffold_controls(
+                lambda t: fitted.score(t, "tfidf"),
+                [str(by_id.loc[o, "text"]) for o in ids],
+                [_rendered(rend, o, "to_benchmark") for o in ids],
+                [_rendered(rend, o, "paraphrase_free") for o in ids],
+                [
+                    str(
+                        rend[(rend["original_id"] == o) & (rend["direction"] == "paraphrase_free")][
+                            "stem"
+                        ].iloc[0]
+                    )
+                    for o in ids
+                ],
+                seed=int(p.conf.pilot["controls"]["seed"]),
+                n_boot=int(p.conf.pilot["controls"]["n_boot"]),
+            )
     else:
         eligible = 0.0
     out["eligible_share"] = eligible
@@ -551,12 +658,16 @@ def report(p: Pilot) -> dict[str, Any]:
         swaps = sr.swap_rule(
             manual["swap"]["judge_rejected"], manual["swap"]["confirmed"], stop["swaps"]
         )
-        pool_size = len(
-            pd.read_parquet(pool_path(load_dataset_config(p.conf.pool)), columns=["id"])
-        )
+        pool_ids = pd.read_parquet(pool_path(load_dataset_config(p.conf.pool)), columns=["id"])
+        pool_size = int(eligibility(p, pool_ids["id"]).sum())
         sizing = sr.sizing_rule(acc, n, eligible, pool_size, stop["sizing"])
         out["stop_rule"] = {"precision": precision, "swaps": swaps, "sizing": sizing}
-        out["decision"] = sr.pilot_decision(acc, precision, swaps, sizing, p.conf.pilot)
+        d8 = None
+        if stop.get("d8") is not None:
+            full = out.get("controls", {}).get("full", {"n": 0, "w": float("nan"), "low": 0.0})
+            d8 = sr.d8_readiness_rule(full, stop["d8"])
+            out["stop_rule"]["d8"] = d8
+        out["decision"] = sr.pilot_decision(acc, precision, swaps, sizing, p.conf.pilot, d8)
     det, thr = {}, {}
     for kind in ("rewrite", "criteria", "congruence"):
         r1, r2 = results(p, kind, 1), results(p, kind, 2)

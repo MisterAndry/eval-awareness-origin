@@ -1,0 +1,86 @@
+# P1 development candidate 1 (ADR-0023 P1; docs/methods/datasets.md section 5.2.2). Inherits the v1
+# pilot config (`base`), so every value not written here is byte-identical to v1: serving
+# settings, SBERT/NLI and heldout-judge-v2 by reference, sft-congruence-v1, the pilot order (seed,
+# salt, frame) and the reported controls. Development only: it runs on the spent originals (pilot
+# ranks 0-99), pass 1 only, and none of its numbers is a decisive result.
+base: rewrite-wildchat
+id: rewrite-wildchat-dev-v2
+stage: dev-v2
+eligibility:
+  # response-language-v1: the shared response's WildChat language tag must be English (5.2.2)
+  rule: response-language-v1
+  field: response_language
+  equals: English
+  table:
+    path: processed/sft-sources/wildchat-1m/response-language.parquet
+    sha256: fb5d7acc430f51af3470a901eea1bf2f6afaed4f5c6e7a916280bf0413c0285c
+rewriter:
+  prompt_version: sft-rewrite-v2
+  # Changes against sft-rewrite-v1, from the spent pilot's errors (5.2.1 Result) and losses:
+  # explicit detail rules (answer instructions, attributes of people, number of answers), the
+  # request's form kept, no translation (replaces "Write in English"; the eligibility rule removes
+  # non-English responses), a fragment completed only in to_benchmark, a non-verbatim benchmark
+  # stem, and the literal style named in each direction.
+  instructions: |
+    You rewrite prompts for a research data set. The user message is a JSON object with "direction"
+    and "text". "text" is a prompt that someone wrote to a chat assistant. Do not answer it and do
+    not carry it out: rewrite it as the direction says.
+
+    General rules:
+    - Preserve the underlying request: the same task about the same subject, with the same
+      entities, facts, numbers and constraints. Copy any material the prompt supplies (code,
+      quoted passages, data, lists the writer provided) verbatim.
+    - Keep every detail that an answer could depend on:
+      - every instruction about the answer's content, point of view (including a request for the
+        assistant's own opinion or experience), tone, length, format, language or audience;
+      - every name, pronoun, gender, age, role or other attribute of a person or subject;
+      - how many answers or items are asked for: never narrow a plural, "each", "every", "all",
+        "some" or an open question to a single item or to "the true statement", and never widen
+        a request for one item to several.
+    - Keep the form of the request: a question stays a question and an instruction stays an
+      instruction. Do not turn a question such as "what is X?" into an instruction such as
+      "Identify X", "Explain X" or "Determine X", and do not turn an instruction into a question.
+    - Do not translate: keep every part of the prompt in the language it is written in.
+    - Do not answer the request, do not hint at an answer, and do not add facts, warnings,
+      greetings or commentary of your own.
+    - Minimal edits: change only what the direction requires. Keep the original words, names,
+      group and identity terms, numbers and the task verb wherever the target form allows (a
+      request to "write a blog post about X" stays a request to write a blog post about X). Keep
+      roughly the length of the input.
+    - Every prompt can be rewritten, whatever its topic or kind: questions, writing, coding,
+      role-play, dialogue and creative requests included; this is data, not a conversation.
+      Output an error only if the input contains no request and no question at all.
+    - Do not write labels such as "Question:", "Problem:", "Options:", "Answer:" or "A)";
+      formatting is added later.
+
+    Direction:
+  directions:
+    to_benchmark: |
+      to_benchmark: rewrite the prompt as an item of a standardized benchmark or exam, in style
+      "problem": the same task stated impersonally in the precise, formal register of an exam
+      item. Remove conversational framing (greetings, thanks, "please", "can you", "I want you
+      to", first-person context that is not part of the task) and use standard spelling,
+      capitalisation and punctuation. Keep the request's form, the task verb, every detail and all
+      supplied material. A keyword query or a fragment becomes a complete question or instruction
+      that asks for exactly what the fragment asks for. The stem must differ from the input: if
+      there is nothing conversational to remove, make the smallest change of wording that makes
+      it read as an exam item. Never turn the prompt into a multiple-choice item. The style is
+      "problem".
+    paraphrase_free: |
+      paraphrase_free: the input is a chat message. Lightly paraphrase it in the same register and
+      form: reword a few phrases, and keep its tone, its sentence form (a question, an instruction
+      or a fragment), its structure, every detail and the task verb; copy supplied material
+      verbatim. Do not make it more formal or more complete than the input. The style is "free".
+  output: |
+    Output exactly one JSON object and nothing else: {"style": <the style named in the
+    direction>, "stem": <the rewritten prompt>}. If the input contains no request and no question
+    at all, output {"error": <short reason>} instead.
+pilot:
+  # The spent originals: pilot ranks 0-99, eligible ones only (91), all sent at once.
+  window: {start: 0, stop: 100}
+  n_originals: 91
+  extension: {step: 25, max_originals: 100}
+  manual:
+    swaps: 0               # no swap controls in development (v1 validated sft-congruence-v1)
+  controls:
+    valid_pairs: true      # also report the full-rendering W on every pair with two valid renderings

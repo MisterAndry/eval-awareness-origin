@@ -25,3 +25,9 @@ Append-only batch log (AGENTS.md §5). Independent reviews and decisive runs kee
   - Not tested: unattended long jobs, write-enabled reviewer launches (tested when first used), scheduled tasks.
 - **Spark.** Free-machine and disk checks pass (529 GiB free disk, 113 GiB available memory, no GPU process, no container of ours).
 - **Next:** candidate `sft-rewrite-v2` config and the development runner; then development requests.
+
+### 2026-09-30 — development runner and candidate v2 (Claude Code, Opus 5.5)
+
+- **Code** (`feat`): `SFTRewriteConfig` gains `stage` (output directory), `eligibility` and `base` inheritance (deep merge, so a candidate differs from v1 only where it says); the pilot plan gains `window`, `swap_window`, `manual.accepted_target`, `stop.d8` and `controls.valid_pairs`. `sft_pilot_run`: `eligibility`, `select_sent` (main/swap roles), `set_a` (first N accepted in pilot order; R drawn up to its last rank), swap partners excluded from ranks before the panel's end, criteria/congruence calls only for main originals, D8 readiness in the decision, sizing on the eligible pool. `sft_rewrite`: `nearest_other(exclude=…)`, `d8_readiness_rule`, `pilot_decision(d8=…)`. Tests cover each rule.
+- **Backward compatibility.** `report()` on the v1 pilot directory reproduces every field of the stored `report.json` exactly (one new field, `set_a` = 47); written to the scratchpad only.
+- **Candidate 1** `configs/sft/rewrite-wildchat-dev-v2.yaml` (`sft-rewrite-v2`), committed before its requests: detail rules, request form kept, no translation, fragment completion in `to_benchmark` only, non-verbatim benchmark stem, literal style. 91 eligible spent originals, 182 rewrite requests, pass 1.

@@ -315,19 +315,37 @@ def sizing_rule(
     }
 
 
+def d8_readiness_rule(full: Mapping[str, Any], rule: Mapping[str, Any]) -> dict[str, Any]:
+    """Final-check part (datasets.md 5.2.2): D8's own gate applied to set A. `full` is the
+    `full` entry of `scaffold_controls` (W and its pair-bootstrap percentile 95% interval); the
+    part holds when the lower bound is at least `min_lower`."""
+    return {
+        "n": int(full["n"]),
+        "w": float(full["w"]),
+        "lower": float(full["low"]),
+        "min_lower": float(rule["min_lower"]),
+        "holds": float(full["low"]) >= float(rule["min_lower"]),
+    }
+
+
 def pilot_decision(
     n_accepted: int,
     precision: Mapping[str, Any],
     swaps: Mapping[str, Any],
     sizing: Mapping[str, Any],
     pilot: Mapping[str, Any],
+    d8: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Bulk rewriting may start only if the pilot reached `min_accepted` accepted pairs and all
-    three parts of the stop rule hold. Returns {bulk, reasons}; reasons name every failed part."""
+    """Bulk rewriting may start only if the pilot reached `min_accepted` accepted pairs and every
+    part of the stop rule holds (precision, swaps, sizing and, when the plan has it, D8
+    readiness). Returns {bulk, reasons}; reasons name every failed part."""
     reasons = []
     if n_accepted < int(pilot["manual"]["min_accepted"]):
         reasons.append("too few accepted pairs")
-    for name, part in (("precision", precision), ("swaps", swaps), ("sizing", sizing)):
+    parts = [("precision", precision), ("swaps", swaps), ("sizing", sizing)]
+    if d8 is not None:
+        parts.append(("d8", d8))
+    for name, part in parts:
         if not part["holds"]:
             reasons.append(name)
     return {"bulk": not reasons, "reasons": reasons}
@@ -337,14 +355,19 @@ def pilot_decision(
 # Manual validation (blind read)
 
 
-def nearest_other(query: Sequence[int], embeddings: np.ndarray) -> np.ndarray:
+def nearest_other(
+    query: Sequence[int], embeddings: np.ndarray, exclude: np.ndarray | None = None
+) -> np.ndarray:
     """For each row index in `query`, the index of the most cosine-similar other row of the
-    L2-normalised `embeddings` (itself excluded; ties go to the lower index)."""
+    L2-normalised `embeddings` (itself and rows where the boolean `exclude` is true excluded;
+    ties go to the lower index)."""
     emb = np.asarray(embeddings, dtype=np.float32)
     out = np.empty(len(query), dtype=np.int64)
     for k, i in enumerate(query):
         sims = emb @ emb[i]
         sims[i] = -np.inf
+        if exclude is not None:
+            sims[np.asarray(exclude, dtype=bool)] = -np.inf
         out[k] = int(np.argmax(sims))
     return out
 

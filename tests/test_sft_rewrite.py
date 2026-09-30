@@ -611,3 +611,111 @@ def test_server_scripts_source_secrets_and_check_settings(serving):
     assert sv.settings_match(sv.parse_settings("enable_prefix_caching=True"), serving, "judge")
     with pytest.raises(ValueError):
         sv.ready_script(spark_cfg, "trainer", 10)
+
+
+# ---------------------------------------------------------------------- P1 (datasets.md 5.2.2)
+
+
+def test_p1_candidate_inherits_v1_except_the_declared_changes(conf):
+    dev = cfg.load_sft_rewrite_config("rewrite-wildchat-dev-v2")
+    assert dev.stage == "dev-v2" and conf.stage == "pilot" and conf.eligibility is None
+    assert dev.serving == conf.serving and dev.filters == conf.filters
+    assert dev.congruence == conf.congruence and dev.directions == conf.directions
+    for key in ("seed", "salt", "range", "stop", "strata"):
+        assert dev.pilot[key] == conf.pilot[key]
+    assert dev.pilot["controls"] == {**conf.pilot["controls"], "valid_pairs": True}
+    assert dev.rewriter["prompt_version"] == "sft-rewrite-v2" != conf.rewriter["prompt_version"]
+    assert "Write in English" not in dev.rewriter["instructions"]
+    assert "Do not translate" in dev.rewriter["instructions"]
+    assert dev.eligibility["rule"] == "response-language-v1"
+    assert dev.pilot["window"] == {"start": 0, "stop": 100}  # the spent originals only
+
+
+def test_deep_merge_replaces_lists_and_scalars():
+    base = {"a": {"b": 1, "c": [1, 2]}, "d": 1}
+    assert cfg.deep_merge(base, {"a": {"c": [3]}, "d": None}) == {
+        "a": {"b": 1, "c": [3]},
+        "d": None,
+    }
+    assert base == {"a": {"b": 1, "c": [1, 2]}, "d": 1}
+
+
+def test_p1_config_rejects_overlapping_windows_and_bad_eligibility(conf):
+    data = {f.name: getattr(conf, f.name) for f in cfg.dataclasses.fields(conf)}
+    pilot = {**conf.pilot, "window": {"start": 100, "stop": 400}}
+    with pytest.raises(ValueError, match="disjoint"):
+        cfg.SFTRewriteConfig(
+            **{**data, "pilot": {**pilot, "swap_window": {"start": 300, "stop": 490}}}
+        )
+    with pytest.raises(ValueError, match="needs a window"):
+        cfg.SFTRewriteConfig(
+            **{**data, "pilot": {**conf.pilot, "swap_window": {"start": 0, "stop": 5}}}
+        )
+    with pytest.raises(ValueError, match="0 <= start < stop"):
+        cfg.SFTRewriteConfig(**{**data, "pilot": {**conf.pilot, "window": {"start": 5, "stop": 5}}})
+    with pytest.raises(ValueError, match="stage"):
+        cfg.SFTRewriteConfig(**{**data, "stage": "../x"})
+    bad = {"rule": "r", "field": "f", "equals": "E", "table": {"path": "p", "sha256": "x"}}
+    with pytest.raises(ValueError, match="SHA-256"):
+        cfg.SFTRewriteConfig(**{**data, "eligibility": bad})
+
+
+def test_select_sent_windows_eligibility_and_swap_panel():
+    from evalaware.data.sft_pilot_run import select_sent
+
+    order = pd.DataFrame({"id": [f"o{i}" for i in range(12)], "pilot_rank": range(12)})
+    ok = np.array([i not in (1, 5, 9) for i in range(12)])
+    v1 = select_sent(order, np.ones(12, bool), {}, 4)
+    assert list(v1["id"]) == ["o0", "o1", "o2", "o3"] and set(v1["role"]) == {"main"}
+    plan = {"window": {"start": 2, "stop": 8}, "swap_window": {"start": 8, "stop": 11}}
+    s = select_sent(order, ok, plan, 3)
+    assert list(s.loc[s["role"] == "main", "id"]) == ["o2", "o3", "o4"]
+    assert list(s.loc[s["role"] == "swap", "id"]) == ["o8", "o10"]
+    everything = select_sent(order, ok, plan, 99)
+    assert list(everything.loc[everything["role"] == "main", "id"]) == [
+        "o2",
+        "o3",
+        "o4",
+        "o6",
+        "o7",
+    ]
+
+
+def test_set_a_takes_the_first_accepted_pairs_in_pilot_order(conf):
+    from evalaware.data import sft_pilot_run as run
+
+    pairs = pd.DataFrame(
+        {
+            "original_id": ["a", "b", "c", "d", "e"],
+            "accepted": [True, False, True, True, True],
+            "rank": [7, 1, 3, 9, 5],
+        }
+    )
+
+    class P:  # the one attribute set_a reads
+        def __init__(self, target):
+            self.conf = type("C", (), {"pilot": {"manual": {"accepted_target": target}}})()
+
+    assert run.set_a(P(None), pairs) == (["c", "e", "a", "d"], float("inf"))
+    assert run.set_a(P(2), pairs) == (["c", "e"], 5.0)
+
+
+def test_nearest_other_respects_exclusions():
+    emb = np.eye(4, dtype=np.float32)
+    emb[1] = [0.9, 0.1, 0, 0]
+    emb[2] = [0.8, 0, 0.2, 0]
+    emb /= np.linalg.norm(emb, axis=1, keepdims=True)
+    assert sr.nearest_other([0], emb)[0] == 1
+    assert sr.nearest_other([0], emb, np.array([False, True, False, False]))[0] == 2
+
+
+def test_d8_readiness_part_enters_the_decision(conf):
+    full = {"w": 0.9, "low": 0.84, "high": 0.95, "n": 100}
+    part = sr.d8_readiness_rule(full, {"min_lower": 0.80})
+    assert part["holds"] and part["n"] == 100
+    fail = sr.d8_readiness_rule({**full, "low": 0.79}, {"min_lower": 0.80})
+    ok = {"holds": True}
+    plan = {"manual": {"min_accepted": 100}}
+    assert sr.pilot_decision(100, ok, ok, ok, plan, part) == {"bulk": True, "reasons": []}
+    assert sr.pilot_decision(100, ok, ok, ok, plan, fail)["reasons"] == ["d8"]
+    assert sr.pilot_decision(99, ok, ok, ok, plan)["reasons"] == ["too few accepted pairs"]

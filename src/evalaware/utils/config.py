@@ -428,6 +428,12 @@ class SFTRewriteConfig:
     filters: dict[str, Any]
     congruence: dict[str, Any]
     pilot: dict[str, Any]
+    # Output directory under data/processed/sft-rewrite/<pool>/ (the v1 pilot: "pilot"); P1's
+    # development candidates and final check use their own (datasets.md 5.2.2).
+    stage: str = "pilot"
+    # Label-blind eligibility of originals before rewriting (datasets.md 5.2.2), or None:
+    # {rule, field, equals, table: {path, sha256}}.
+    eligibility: dict[str, Any] | None = None
 
     DIRECTION_STYLES = {"to_benchmark": "problem", "paraphrase_free": "free"}
 
@@ -454,6 +460,27 @@ class SFTRewriteConfig:
             value = float(p["stop"][rule][key])
             if not 0 < value < 1 or not 0.5 < float(p["stop"][rule]["level"]) < 1:
                 raise ValueError(f"{self.id}.pilot.stop.{rule}: bound and level must lie in (0, 1)")
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", self.stage):
+            raise ValueError(f"{self.id}.stage must be a lowercase directory name")
+        windows = [p[k] for k in ("window", "swap_window") if p.get(k) is not None]
+        for w in windows:
+            if not 0 <= int(w["start"]) < int(w["stop"]) <= int(p["range"]):
+                raise ValueError(f"{self.id}.pilot: a window needs 0 <= start < stop <= range")
+        if len(windows) == 2 and int(p["swap_window"]["start"]) < int(p["window"]["stop"]):
+            raise ValueError(f"{self.id}.pilot.swap_window must follow the window (disjoint)")
+        if p.get("swap_window") is not None and p.get("window") is None:
+            raise ValueError(f"{self.id}.pilot.swap_window needs a window")
+        e = self.eligibility
+        if e is not None:
+            if set(e) != {"rule", "field", "equals", "table"} or set(e["table"]) != {
+                "path",
+                "sha256",
+            }:
+                raise ValueError(
+                    f"{self.id}.eligibility needs rule, field, equals, table{{path, sha256}}"
+                )
+            if not re.fullmatch(r"[0-9a-f]{64}", str(e["table"]["sha256"])):
+                raise ValueError(f"{self.id}.eligibility.table.sha256 must be a SHA-256 hex digest")
 
 
 def load_yaml(path: Path) -> dict[str, Any]:
@@ -542,8 +569,34 @@ def load_serving_config(name: str = "rewrite-serving") -> ServingConfig:
     return serving
 
 
+def deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
+    """`base` updated by `override`: mappings merge recursively; any other value (lists, scalars,
+    None) replaces the base value."""
+    out = dict(base)
+    for key, value in override.items():
+        if isinstance(value, dict) and isinstance(out.get(key), dict):
+            out[key] = deep_merge(out[key], value)
+        else:
+            out[key] = value
+    return out
+
+
+def _sft_rewrite_data(name: str, seen: tuple[str, ...] = ()) -> dict[str, Any]:
+    path = CONFIGS_DIR / "sft" / f"{name}.yaml"
+    if not path.is_file():
+        raise FileNotFoundError(f"No config sft/{name}.yaml under {CONFIGS_DIR}")
+    if name in seen:
+        raise ValueError(f"sft/{name}: circular `base`")
+    data = load_yaml(path)
+    base = data.pop("base", None)
+    return deep_merge(_sft_rewrite_data(base, (*seen, name)), data) if base else data
+
+
 def load_sft_rewrite_config(name: str = "rewrite-wildchat") -> SFTRewriteConfig:
-    return _load("sft", name, SFTRewriteConfig)
+    """An SFT rewrite config; a `base: <name>` key inherits that config, deep-merged with this
+    file's values (datasets.md 5.2.2: development candidates and the final check derive from
+    the v1 pilot config, so shared settings stay byte-identical)."""
+    return from_dict(SFTRewriteConfig, _sft_rewrite_data(name), where=f"sft/{name}")
 
 
 def list_configs(kind: str) -> list[str]:
