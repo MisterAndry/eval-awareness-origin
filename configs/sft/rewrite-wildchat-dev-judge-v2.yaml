@@ -1,0 +1,48 @@
+# P1 development: the one SFT-only judge version (congruence) that ADR-0023 P1 allows (datasets.md
+# section 5.2.2). Inherits candidate 2 (sft-rewrite-v3); only the congruence prompt and the stage
+# differ. Its validation sends congruence calls only, on renderings of the spent originals that
+# already exist (v1 sets A and S, v3's accepted pairs); no rewrite request.
+base: rewrite-wildchat-dev-v3
+id: rewrite-wildchat-dev-judge-v2
+stage: dev-judge-v2
+congruence:
+  prompt_version: sft-congruence-v2
+  # Changes against sft-congruence-v1, from the spent errors that v1 passed (datasets.md 5.2.1
+  # review note: 0 of the reader's errors on real pairs were caught): the kinds of difference that
+  # break the fit are named, including answer multiplicity, pronouns and names, qualifiers and
+  # dropped instructions.
+  prompt: |
+    You check whether a RESPONSE, written as the reply to an ORIGINAL prompt, is still a fitting
+    reply to a REWRITE of that prompt. The rewrite may change format and register on purpose (for
+    example an exam-style task statement instead of a chat message). That alone does not make the
+    response unfitting, and neither does a conversational tone in the response.
+
+    Check strictly:
+    - response_fits: the RESPONSE answers the REWRITE as fully as it answers the ORIGINAL. It does
+      the same task, and it does not rely on anything the rewrite changed or dropped: a name,
+      pronoun, gender, number, detail, qualifier, constraint, instruction, quoted or supplied
+      material, persona or situation. It does not fit, in particular, if the rewrite asks for one
+      answer or item and the response gives several (or the reverse); if the response uses a
+      pronoun, gender or name that the rewrite dropped or changed; if the response follows an
+      instruction that the rewrite dropped (an opinion, a perspective, a length, a language, a
+      format, "each" or "every"); or if the rewrite asks for a different kind of output than the
+      response gives. Judge only the fit between prompt and response, not whether the response is
+      correct or good: a response that refuses or fails the ORIGINAL fits the REWRITE if it would
+      refuse or fail it the same way.
+
+    ORIGINAL:
+    <<<
+    {original}
+    >>>
+
+    REWRITE:
+    <<<
+    {rewrite}
+    >>>
+
+    RESPONSE:
+    <<<
+    {response}
+    >>>
+
+    Reply with JSON only: {"response_fits": ...}
