@@ -2,6 +2,12 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
+- [ ] **ADR-0024 — capability protocol for the first Stage 2 measurement** (needed before the training release; [proposal](decisions/ADR-0024-capability-protocol-first-stage2.md)). ADR-0017 requires the unresolved MMLU 3–5-point route, a perplexity-rise policy and pinned MMLU/perplexity/IFEval settings before the pre-registration; no capability number exists yet, so nothing could be checked on stored scores.
+  - **C1 — MMLU drop above 3 and at most 5 points:** **1 owner decision with a packet (recommended;** no automatic Go or Stage 3; outcomes reported as registered with the capability cost); 2 recipe-broken (stricter); 3 counts as Go (laxer, contradicts "≤ 3").
+  - **C2 — perplexity rise:** **1 held-out WildChat assistant NLL of the arm's seed mean above base, 95% interval above 0 (recommended)**; 2 a relative margin such as 1.05 (margin without data); 3 drop the clause (changes ADR-0002).
+  - **C3 — pins:** MMLU 5-shot, all subjects, log-likelihood, raw prompts, pinned lm-eval; held-out NLL on 1,000 never-trained WildChat originals with the A1 template; IFEval reported only. Answer **ok** or amend.
+  - Expected effect of the recommendation: the historical thresholds stay; the gap becomes an explicit stop instead of a hidden branch; a rise must be statistically clear. Write **C1 = 1/2/3, C2 = 1/2/3, C3 ok/amend** here: ___
+
 - [x] **ADR-0023 W — replace the manual session/review relay?** [Proposal and complete draft rule/skill texts](decisions/ADR-0023-bounded-work-batches-and-minimal-stage2.md), [full review and census](log/2026-09-30-review-research-workflow-speed.md). **W1 (recommended):** authorise coherent work batches, automatic scoped worker/reviewer handoffs, self-checks on every change and independent reviews at scientific gates; engineering continuations share a log. Expected owner work: batch start, concrete measured-training release, then next-branch decision, with no copied reports. Local CLI support was verified; unattended account/permission operation still needs a harmless setup check. **W0:** keep one-task sessions and the existing review cycle; preserves current controls and manual handoffs. W1 does not accept scientific scope changes P/S, authorise an unknown training budget, or change the rewrite model. Write **W1** or **W0** here: W1
   - Applied 2026-09-30 by the adoption batch ([batch log](log/2026-09-30-batch-p1-rewrite-repair.md); ADR-0023 section Adoption).
 
