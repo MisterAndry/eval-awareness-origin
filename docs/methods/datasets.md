@@ -580,6 +580,35 @@ The rule was chosen from these operating characteristics before any output exist
 - **Blinding is weaker for half of S.** 20 of the 40 swap originals are also in A (19) or R (1). Their two items show the same original and renderings with different responses, so the reader can tell the swap from its partner. Label every item on its own. Report, as reader consistency (not decision-bearing), how often the four rewrite criteria agree across the 20 shared rendering pairs.
 - The config comment "all three hold" and this section's "four conditions" say the same thing: `pilot_decision` checks the minimum count plus three parts.
 
+**Result (session (b), 2026-09-30, code `7878625`): the stop rule does not allow bulk rewriting; precision fails.** The design returns to the owner (`docs/TODO-for-human.md`).
+- **Procedure.** No option was written in the owner's reader item, so the session agent (Claude Code, Opus 5.5) read all 89 items as committed. It labelled each item on its own, including the 20 whose original also appears in another item. `manual/labels.jsonl` (SHA-256 `446f5975…`) was written at 06:59:39 UTC, before `report` ran and before the key or any judge verdict was opened. Each label carries a short free-text note written during the read; the parser ignores it.
+- **Decision table** (`report.json` `f982b004…`):
+
+  | condition | value | threshold | holds |
+  |---|---|---|---|
+  | 1. accepted pairs | 47 of 100 originals | ≥ 40 | yes |
+  | 2. precision (A) | 5 wrong of 47 (.106); one-sided 95% CP upper .211 | ≤ .15 | **no** |
+  | 3. congruence (S) | judge rejected 25 of 26 confirmed swaps (.962); lower .830 | ≥ .80 | yes |
+  | 4. sizing | lower bound .384 × eligible share 1.00 → 78,565 originals (157,130 requests) | ≤ 221,710 | yes |
+
+  `pilot_decision`: bulk false, reason `precision`.
+- **The five wrong pairs in A** (ids in `labels.jsonl`; no text is quoted here because WildChat content stays out of git):
+  - Three are wrong on the benchmark rendering only: a pronoun that fixes the subject's gender was dropped while the response uses it; an instruction to give the writer's opinions was dropped; and a question open to several answers became "identify the true statement" while the response gives three.
+  - One is wrong on both renderings: both translate a non-English request into English, and the response stays in the original language (failure case `other`).
+  - One is wrong on the free rendering only: "for each" item became a single item. The reader marked this label borderline during the read.
+  - Per rendering: benchmark 4 of 47 wrong, free 2 of 47. Failure cases (A and R): `detail` 2, `other` 2.
+- **Robustness of the failure** (descriptive, not decision-bearing). Without the borderline label, 4 of 47 gives upper .184, which still fails. The rule passes only if at least 3 of the 5 labels are wrong. Removing the language pair by a deterministic filter would leave 4 of 46 (upper .188). If the true error rate were .10, near the point estimate, a fresh pilot of 47 pairs would pass with probability .14.
+- **Judge versus manual** (reported). The judge passed all 94 renderings of A on every criterion, so agreement equals the reader's true count: `same_task` 94, `details_kept` 91, `nothing_changed_or_added` 93, `no_answer` 94, `response_fits` 90. R holds 2 pairs, and the reader labelled both fully correct (2 of 2 false rejections by the congruence call). In S, the reader confirmed 26 of 40 swaps as incongruent. The one the judge accepted changes the genre that the prompt names. Of the 14 swaps the reader judged fitting, the judge rejected 7.
+- **Reader consistency** (reported, not decision-bearing). The 20 swap items that share an original with another item (19 A, 1 R) got the same four rewrite-criteria labels as their partner on 20 of 20 pairs (160 of 160 values). The reader recognised the repeated text during the read, so this shows internal consistency, not independent reliability.
+- **Repeatability** (from the reviewer note above, unchanged in `report.json`): rewriter replies 119 of 200 identical; judge four-criteria verdicts 157 of 157, congruence verdicts 214 of 217.
+- **Other reported quantities.**
+  - Pair acceptance 47/100, 95% interval [.369, .572]. Strata (accepted/n): head 25/57, extension 22/43; capped family 10/16; tertiles 16/32, 19/43, 12/25; GPT-3.5 31/67, GPT-4 16/33; multi-turn 24/49.
+  - Eligible share 1.00; median benchmark/free token ratio 1.03.
+  - Scaffold controls, TF-IDF paired W on A (n = 47, 1,000 draws, seed 0): `full` .787 [.660, .915]; `scaffold_only` 1.00 [1.00, 1.00]; `stem` .447 [.298, .574]; `null` .702 [.574, .830]. In these pilot pairs the TF-IDF separation comes from the scaffold, not from the wording.
+  - Throughput per pass: rewriter 1.37 requests/s; judge 5.4 (criteria) and 7.0 (congruence). At that rate 157,130 rewrite requests would take ≈ 32 h; this is illustrative only, since bulk is not allowed.
+- **Spark (S5).** The seven pilot files on the Spark (requests, results, client) matched the local copies by SHA-256. They were deleted at 07:02:43 UTC together with the empty `sft-rewrite/` directories. No `evalaware-*` container remained. The environment-build logs under `work/` predate every project request and hold no project item.
+- **Limits.** The reader is an LLM (Opus 5.5) and not a human rater; blinding to set membership held, but the reader could see which items repeat an original. The rubric's strictness is the reader's reading of "essential detail". Three of the five wrong pairs are wrong because the response visibly uses what the rewrite changed; the other two are wrong under `details_kept` alone.
+
 ### 5.3 T-format (ADR-0016; builders 2026-09-27, §2.6)
 
 T-format reuses §5.1 steps 2–7 unchanged: prompt texts `heldout-rewrite-v2`, the rewriter, validation, rendering, the three filters, the verbatim and option-listing exclusions, and judge `heldout-judge-v2` with v2's served model id (otherwise every pair is re-judged). It differs in three places:
