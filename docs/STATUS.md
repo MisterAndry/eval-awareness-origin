@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-30 (ADR-0023 W1/P1/S1 accepted and applied; batch B-2026-09-30 in progress)._
+_Last updated: 2026-09-30 (P1 final-plan review: fix-before-use; batch B-2026-09-30 in progress)._
 
-**Authorised batch:** ADR-0023 adoption and P1 rewrite repair. Scope, envelope, model roles, stop conditions and handoffs: [batch log](log/2026-09-30-batch-p1-rewrite-repair.md). Next gate: independent review of the frozen final-check plan before any fresh request.
+**Authorised batch:** ADR-0023 adoption and P1 rewrite repair. Scope, envelope, model roles, stop conditions and handoffs: [batch log](log/2026-09-30-batch-p1-rewrite-repair.md). Next gate: repair and targeted re-review of [P1 plan findings F1–F5](log/2026-09-30-review-p1-final-plan.md) before any fresh request.
 
 ## Where we are
 
@@ -25,7 +25,7 @@ _Last updated: 2026-09-30 (ADR-0023 W1/P1/S1 accepted and applied; batch B-2026-
 
 ## Next step (batch B-2026-09-30; one coherent batch objective)
 
-1. **Independent review of the frozen P1 final-check plan** (candidate `sft-rewrite-v4`, `configs/sft/rewrite-wildchat-final.yaml`, `methods/datasets.md` §5.2.2) and the batch's integrated code, before any fresh request. Then the final check (ranks 100–499), fresh blind readers, report and an independent result review. A failed final or an `owner-decision` returns an owner packet.
+1. **Repair P1 plan-review findings F1–F5, then targeted independent re-review** ([record](log/2026-09-30-review-p1-final-plan.md), reviewed head `673a331`): available-frame sizing, candidate rubric adjudication, reader isolation/attempt freeze and the panel funnel. No fresh request yet. If the candidate misses the original heuristic, return an owner packet. After review passes: one final check (ranks 100–499), fresh blind readers, frozen labels/report and independent result review.
 2. **After a passing final:** bulk block sized for 19,198 accepted length-eligible pairs (ADR-0020 amendment S1); meanwhile local template audit (A1), trainer/tiny parity, capability protocol (MMLU 3–5-point route, perplexity comparator) and primary seed-plus-item statistics. Then servers stop, free-machine check, full-budget unscored `wild_bench` smoke, Stage 2 pre-registration with its combined full review, and the owner's training release. EXP-007/008 stay `planned`.
    - Ancillary inference: repair d_null/β resampling before any new inferential use; old intervals stay approximations. Future independent T-format builds predefine a final-rendering audit; C remains frozen.
 
@@ -42,4 +42,4 @@ _Last updated: 2026-09-30 (ADR-0023 W1/P1/S1 accepted and applied; batch B-2026-
 
 ## In progress
 
-- Batch B-2026-09-30 (Claude Code, Opus 5.5): adoption, P1 development (v4 frozen), A1 audit, trainer + EXP-015 done; final-check plan awaits its independent review (Codex limit reset 16:00). Handoffs in the [batch log](log/2026-09-30-batch-p1-rewrite-repair.md).
+- Batch B-2026-09-30: P1 plan/integration review completed (`fix-before-use`); worker repairs and targeted re-review next. Later training gates remain separate. Handoffs in the [batch log](log/2026-09-30-batch-p1-rewrite-repair.md).
