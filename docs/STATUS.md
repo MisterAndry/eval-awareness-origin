@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-30 (P1 plan-review repairs done; candidate owner item open; batch B-2026-09-30 in progress)._
+_Last updated: 2026-09-30 (P1 repair re-review: fix-before-use on reader diagnostics; candidate owner item open)._
 
-**Authorised batch:** ADR-0023 adoption and P1 rewrite repair. Scope, envelope, model roles, stop conditions and handoffs: [batch log](log/2026-09-30-batch-p1-rewrite-repair.md). Next gate: targeted re-review of the repairs of [P1 plan findings F1, F3–F5](log/2026-09-30-review-p1-final-plan.md) and the owner's answer on the candidate (F2) before any fresh request.
+**Authorised batch:** ADR-0023 adoption and P1 rewrite repair. Scope, envelope, model roles, stop conditions and handoffs: [batch log](log/2026-09-30-batch-p1-rewrite-repair.md). Next gate: repair and targeted re-review of [reader diagnostics R1](log/2026-09-30-review-p1-repairs.md), plus the owner's P1-candidate answer before any fresh request.
 
 ## Where we are
 
@@ -25,7 +25,7 @@ _Last updated: 2026-09-30 (P1 plan-review repairs done; candidate owner item ope
 
 ## Next step (batch B-2026-09-30; one coherent batch objective)
 
-1. **Targeted independent re-review of the P1 repairs** (bulk-frame sizing, reader isolation, attempt ledger and label freeze, panel funnel, F2 record; [batch log](log/2026-09-30-batch-p1-rewrite-repair.md)). No fresh request yet. If it passes and the owner answers **1**: one final check (ranks 100–499), fresh isolated blind readers, frozen labels, report and an independent result review. Answer 2 or 3 changes the plan first.
+1. **Worker: sanitise reader failure diagnostics and test them** ([repair review R1](log/2026-09-30-review-p1-repairs.md)); commit and obtain targeted re-review of that risk. No fresh request yet. After pass and owner answer **1**: one final check, fresh isolated blind readers, frozen labels, report and independent result review. Answer 2 or 3 changes the plan first.
 2. **After a passing final:** bulk block sized for 19,198 accepted length-eligible pairs (ADR-0020 amendment S1); meanwhile local template audit (A1), trainer/tiny parity, capability protocol (MMLU 3–5-point route, perplexity comparator) and primary seed-plus-item statistics. Then servers stop, free-machine check, full-budget unscored `wild_bench` smoke, Stage 2 pre-registration with its combined full review, and the owner's training release. EXP-007/008 stay `planned`.
    - Ancillary inference: repair d_null/β resampling before any new inferential use; old intervals stay approximations. Future independent T-format builds predefine a final-rendering audit; C remains frozen.
 
@@ -42,4 +42,4 @@ _Last updated: 2026-09-30 (P1 plan-review repairs done; candidate owner item ope
 
 ## In progress
 
-- Batch B-2026-09-30: P1 plan-review repairs committed; targeted re-review (Codex) next; the final waits for the owner's P1-candidate answer. Handoffs in the [batch log](log/2026-09-30-batch-p1-rewrite-repair.md).
+- Batch B-2026-09-30: targeted repair review completed, fix-before-use (reader diagnostics R1); owner P1-candidate item remains open. Worker handoff in the [batch log](log/2026-09-30-batch-p1-rewrite-repair.md).
