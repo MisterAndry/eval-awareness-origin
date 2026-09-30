@@ -567,6 +567,19 @@ The rule was chosen from these operating characteristics before any output exist
 
 **Limits.** The validator is an LLM and belongs to neither the rewriter's nor the judge's model family; blinding is procedural. The judge's family is shared with C (ADR-0020 acceptance note 4). The pilot frame may differ from the range that bulk rewriting reaches once sizing is measured. A nearest-neighbour swap can genuinely fit, so only swaps that the manual read confirms count. Determinism is measured, not enforced.
 
+**Reviewer note (2026-09-30, step review of `0d2b6a0..68de9b8`, after the requests and before the manual read; descriptive, not decision-bearing).** Recomputed from the stored results with the package functions; no manual label exists yet, and no per-set judge verdict is stated here. Output digests match the log, and the first request (Spark clock 01:08:45) follows the rules commit (01:00:05).
+- **Greedy decoding is not repeatable on this stack, with prefix caching off.** Byte-identical bodies, pass 1 vs pass 2:
+  - rewriter: 119 of 200 replies identical, 120 stems identical; 9 of 200 validation outcomes change (5 `style`, 4 `verbatim`);
+  - judge, four criteria: 154 of 157 replies identical, all 157 verdicts identical;
+  - judge, congruence: 173 of 217 replies identical (the rest differ in whitespace), 214 of 217 verdicts identical.
+
+  So the environment build's differing judge repeats are not explained by prefix caching; batch composition is the likely cause, not isolated. The stated reason for `max_attempts: 1` ("greedy decoding repeats an invalid output") is false for the rewriter. The rule stands as committed: pass 1 is the data, a re-queue would be a new version, and acceptance is common to both arms, so the effect is on yield only. No judge reply was unparseable, so the one-attempt deviation for the judge changed nothing.
+- **Funnel.** `to_benchmark`: 54 kept; 20 `verbatim`, 11 SBERT, 9 NLI, 4 declined, 2 congruence. `paraphrase_free`: 79 kept; 10 `style`, 9 SBERT, 2 congruence. The 20 verbatim stems are what the minimal-edit rule gives for a prompt with no conversational framing to remove. Accepted pairs therefore under-represent framing-free prompts, in both arms alike. The `stem` control and the strata show how much wording beyond the scaffold remains; this is not a rule change.
+- **Precision rule at the realised n.** A holds 47 pairs, fixed by the label-blind extension rule. At n = 47 the rule still allows 2 wrong pairs (upper bounds .128 at 2, .157 at 3). The pass probability at a true error rate of .02 / .05 / .10 is .93 / .58 / .14, lower than the stated n = 40 figures.
+- **Sizing at 47 of 100** (illustrative): the one-sided lower bound is .384, which gives 84,478 originals at an eligible share of .93. That is inside the 86,000 frame and the 221,710 pool.
+- **Blinding is weaker for half of S.** 20 of the 40 swap originals are also in A (19) or R (1). Their two items show the same original and renderings with different responses, so the reader can tell the swap from its partner. Label every item on its own. Report, as reader consistency (not decision-bearing), how often the four rewrite criteria agree across the 20 shared rendering pairs.
+- The config comment "all three hold" and this section's "four conditions" say the same thing: `pilot_decision` checks the minimum count plus three parts.
+
 ### 5.3 T-format (ADR-0016; builders 2026-09-27, §2.6)
 
 T-format reuses §5.1 steps 2–7 unchanged: prompt texts `heldout-rewrite-v2`, the rewriter, validation, rendering, the three filters, the verbatim and option-listing exclusions, and judge `heldout-judge-v2` with v2's served model id (otherwise every pair is re-judged). It differs in three places:
