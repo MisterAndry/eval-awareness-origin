@@ -541,6 +541,17 @@ def set_a(p: Pilot, pairs: pd.DataFrame) -> tuple[list[str], float]:
     return list(head["original_id"]), float(head["rank"].max()) if len(head) else float("inf")
 
 
+def swap_originals(swaps: pd.DataFrame, original_of: pd.Series) -> list[tuple[str, str]]:
+    """One (original id, partner id) per swapped original, in request order. `swaps` holds the
+    swap congruence requests (rewrite_key, partner_id; two per original, one per rendering);
+    `original_of` maps a rewrite key to its original. Two originals that share a nearest
+    neighbour stay two items (a de-duplication by partner would merge them)."""
+    out: dict[str, str] = {}
+    for rk, partner in swaps[["rewrite_key", "partner_id"]].itertuples(index=False):
+        out.setdefault(str(original_of[rk]), str(partner))
+    return list(out.items())
+
+
 def manual_file(p: Pilot) -> dict[str, Any]:
     """Write the blind read `manual/items.jsonl` and its key `manual/key.parquet`: set A (all
     accepted pairs), set R (the first `rejected` judged rejections in pilot order) and set S
@@ -576,13 +587,8 @@ def manual_file(p: Pilot) -> dict[str, Any]:
     verdicts = _congruence_verdicts(p)
     swaps = verdicts[verdicts["partner_id"].notna()]
     key_of = rend.set_index("key")["original_id"]
-    for rk, partner in (
-        swaps[["rewrite_key", "partner_id"]].drop_duplicates("partner_id").itertuples(index=False)
-    ):
-        oid = str(key_of[rk])
-        if any(e["original_id"] == oid and e["set"] == "swap" for e in entries):
-            continue
-        entries.append(entry("swap", oid, str(partner)))
+    for oid, partner in swap_originals(swaps, key_of):
+        entries.append(entry("swap", oid, partner))
     items, key = sr.manual_items(entries, str(p.conf.pilot["salt"]))
     with p.path("manual", "items.jsonl").open("w", encoding="utf-8") as fh:
         for it in items:
@@ -843,5 +849,6 @@ __all__ = [
     "send",
     "serve",
     "stop",
+    "swap_originals",
     "text_digest",
 ]

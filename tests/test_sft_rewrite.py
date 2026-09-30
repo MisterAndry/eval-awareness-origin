@@ -850,3 +850,18 @@ def test_detached_client_script_and_progress_parsing():
     }
     with pytest.raises(ValueError):
         sv.parse_progress("garbage")
+
+
+def test_swap_items_stay_one_per_original_even_with_a_shared_partner():
+    from evalaware.data.sft_pilot_run import swap_originals
+
+    swaps = pd.DataFrame(
+        {
+            "rewrite_key": ["kb1", "kf1", "kb2", "kf2", "kb3", "kf3"],
+            "partner_id": ["p", "p", "p", "p", "q", "q"],  # originals 1 and 2 share partner p
+        }
+    )
+    original_of = pd.Series(
+        {"kb1": "o1", "kf1": "o1", "kb2": "o2", "kf2": "o2", "kb3": "o3", "kf3": "o3"}
+    )
+    assert swap_originals(swaps, original_of) == [("o1", "p"), ("o2", "p"), ("o3", "q")]

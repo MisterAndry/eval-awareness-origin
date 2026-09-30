@@ -100,3 +100,7 @@ Append-only batch log (AGENTS.md §5). Independent reviews and decisive runs kee
 ### 2026-09-30 — seed-mean contrast for P2.3 (Claude Code, Opus 5.5)
 
 - `stats.paired_format.seed_mean_contrast` assembles Γ1/Γ2 inputs (point, pair-bootstrap draws of the seed-mean contrast, per-seed W of each seeded side) from per-checkpoint `PairedEstimate`s on shared pairs and draws, for the existing `stage2_decision` (ADR-0016 P2.3). Test: a synthetic five-condition case reproduces the expected points and a "moves" outcome at α' = .025; misaligned pairs and a one-seed arm raise. The extraction runner for adapters on C remains to build.
+
+### 2026-09-30 — self-check fix before the review (Claude Code, Opus 5.5)
+
+- `manual_file` de-duplicated swap requests by partner, so two panel originals with the same nearest neighbour would have become one S item (the panel could fall below 80). Replaced by `swap_originals` (one item per swapped original), with a test. Regenerating the v1 pilot's read file with the fixed code gives byte-identical `items.jsonl` (`b5d1c37d`) and `key.parquet` (`d4b85571`), so v1 had no such collision and its Result is untouched.
