@@ -189,3 +189,89 @@ def test_final_path_sets_panel_freeze_funnel_d8_and_frame_sizing(tmp_path, monke
     assert rep["stop_rule"]["sizing"]["pool_size"] == 100
     assert not rep["stop_rule"]["sizing"]["holds"] and rep["bulk_first_block"] is None
     assert rep["decision"] == {"bulk": False, "reasons": ["sizing"]}
+
+
+def test_scoring_saves_each_chunk_and_resumes_from_the_cache(tmp_path, monkeypatch):
+    """Bulk run 2026-09-30: an interrupted local SBERT/NLI pass keeps every finished chunk, and
+    the resumed pass scores only the rest, giving the uninterrupted result."""
+    from evalaware.data import content_filters as cf
+    from evalaware.data import rewrite as rw
+
+    monkeypatch.setattr(run, "DATA_DIR", tmp_path)
+    p = run.Pilot("rewrite-wildchat-bulk")
+    ids = [f"o{i}" for i in range(5)]
+    pd.DataFrame({"id": ids, "text": [f"text {i}" for i in range(5)]}).to_parquet(
+        p.path("order.parquet")
+    )
+    pd.DataFrame({"id": ids, "pilot_rank": range(5), "role": "main"}).to_parquet(
+        p.path("sent.parquet")
+    )
+    meta = [
+        {"key": f"{o}-{d}", "original_id": o, "direction": d}
+        for o in ids
+        for d in ("to_benchmark", "paraphrase_free")
+    ]
+    pd.DataFrame(meta).to_parquet(p.path("requests", "rewrite-meta.parquet"))
+    p.path("results", "rewrite.jsonl").write_text(
+        "".join(
+            json.dumps(
+                {
+                    "key": m["key"],
+                    "pass": 1,
+                    "status": "ok",
+                    "reply": m["key"],
+                    "finish_reason": "stop",
+                }
+            )
+            + "\n"
+            for m in meta
+        )
+    )
+
+    def valid(reply, finish, *, key, direction, original, looping):
+        return rw.RewriteOutput(
+            key=key, direction=direction, style="s", stem=f"stem {key}", options=None
+        )
+
+    monkeypatch.setattr(rw, "validate_sft_reply", valid)
+    monkeypatch.setattr(rw, "parse_sft_reply", lambda r: ({}, False))
+    monkeypatch.setattr(rw, "strip_thought_block", lambda r: (r, False))
+    monkeypatch.setattr(rw, "render_output", lambda out: (out.stem, None))
+    monkeypatch.setattr(rw, "is_verbatim", lambda stem, original: False)
+    monkeypatch.setattr(cf, "first_failed_filter", lambda r, f: "sbert")
+    calls = []
+
+    def sbert(a, b, spec):
+        calls.append(list(b))
+        return np.array([float(len(s)) for s in b])
+
+    def nli(a, b, spec):
+        n = len(b)
+        return {
+            "p_ab": np.full(n, 0.9),
+            "p_ba": np.full(n, 0.8),
+            "label_ab": ["entailment"] * n,
+            "label_ba": ["neutral"] * n,
+        }
+
+    monkeypatch.setattr(cf, "sbert_cosines", sbert)
+
+    def broken(a, b, spec):
+        if len(calls) > 2:
+            raise RuntimeError("interrupted")
+        return nli(a, b, spec)
+
+    monkeypatch.setattr(cf, "nli_entailment", broken)
+    with pytest.raises(RuntimeError):
+        run.score_rewrites(p, chunk=4)  # chunks of 4, 4, 2: the third is interrupted
+    saved = pd.read_parquet(p.path("renderings.parquet"))
+    assert int(saved["sbert_cos"].notna().sum()) == 8
+    monkeypatch.setattr(cf, "nli_entailment", nli)
+    calls.clear()
+    run.score_rewrites(p, chunk=4)
+    assert [len(c) for c in calls] == [2]  # only the unscored rest
+    resumed = pd.read_parquet(p.path("renderings.parquet"))
+    p.path("renderings.parquet").unlink()
+    run.score_rewrites(p, chunk=100)
+    whole = pd.read_parquet(p.path("renderings.parquet"))
+    pd.testing.assert_frame_equal(resumed, whole)

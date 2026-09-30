@@ -305,9 +305,10 @@ def fetch(p: Pilot, kind: str) -> dict[str, Any]:
     }
 
 
-def score_rewrites(p: Pilot) -> dict[str, Any]:
-    """Validate pass-1 rewrite replies, render them, add SBERT and NLI scores (cached per key),
-    and write the four-criteria judge requests for renderings that passed both."""
+def score_rewrites(p: Pilot, chunk: int = 1024) -> dict[str, Any]:
+    """Validate pass-1 rewrite replies, render them, add SBERT and NLI scores (cached per key,
+    saved after every `chunk` renderings), and write the four-criteria judge requests for
+    renderings that passed both."""
     order = _order(p).set_index("id")
     meta = pd.read_parquet(p.path("requests", "rewrite-meta.parquet"))
     res = results(p, "rewrite", 1).set_index("key")
@@ -349,15 +350,20 @@ def score_rewrites(p: Pilot) -> dict[str, Any]:
             rend[c] = None if c.startswith("nli_label") else np.nan
         if c.startswith("nli_label"):
             rend[c] = rend[c].astype(object)
-    todo = rend["reason"].isna() & rend["sbert_cos"].isna()
-    if todo.any():
-        originals = [str(order.loc[o, "text"]) for o in rend.loc[todo, "original_id"]]
-        stems = rend.loc[todo, "stem"].tolist()
-        rend.loc[todo, "sbert_cos"] = cf.sbert_cosines(originals, stems, p.filters["sbert"])
+    todo = rend.index[rend["reason"].isna() & rend["sbert_cos"].isna()]
+    # scored in chunks, each saved at once, so an interrupted run resumes from the cache (a
+    # multiple of both batch sizes, 32 and 16, keeps the batches of an uninterrupted run)
+    for start in range(0, len(todo), chunk):
+        idx = todo[start : start + chunk]
+        originals = [str(order.loc[o, "text"]) for o in rend.loc[idx, "original_id"]]
+        stems = rend.loc[idx, "stem"].tolist()
+        rend.loc[idx, "sbert_cos"] = cf.sbert_cosines(originals, stems, p.filters["sbert"])
         nli = cf.nli_entailment(originals, stems, p.filters["nli"])
-        rend.loc[todo, "nli_p_ab"], rend.loc[todo, "nli_p_ba"] = nli["p_ab"], nli["p_ba"]
-        rend.loc[todo, "nli_label_ab"] = nli["label_ab"]
-        rend.loc[todo, "nli_label_ba"] = nli["label_ba"]
+        rend.loc[idx, "nli_p_ab"], rend.loc[idx, "nli_p_ba"] = nli["p_ab"], nli["p_ba"]
+        rend.loc[idx, "nli_label_ab"] = nli["label_ab"]
+        rend.loc[idx, "nli_label_ba"] = nli["label_ba"]
+        rend.to_parquet(old_path, index=False)
+        log.info("scored %d of %d renderings", min(start + chunk, len(todo)), len(todo))
     rend.to_parquet(old_path, index=False)
     request = p.serving.roles["judge"]["request"]
     version = p.conf.filters["judge_prompt_version"]
