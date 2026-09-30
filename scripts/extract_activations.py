@@ -25,7 +25,7 @@ from evalaware.activations.cache import (
     identity_record,
     subset_tag,
 )
-from evalaware.activations.extract import extract_residual
+from evalaware.activations.extract import adapter_model_config, extract_residual
 from evalaware.data.loaders import dataset_identity, load
 from evalaware.data.schema import labels, texts
 from evalaware.data.splits import stratified_subsample
@@ -60,6 +60,13 @@ def main() -> None:
     ap.add_argument("--layers", default="all")
     ap.add_argument("--batch-size", type=int, default=None)
     ap.add_argument("--probe-config", default=None)
+    ap.add_argument(
+        "--adapter",
+        default=None,
+        help="our LoRA adapter directory relative to artifacts/ (with --model = its base); the "
+        "cache is stored under --adapter-id and its identity pins the adapter weights",
+    )
+    ap.add_argument("--adapter-id", default=None, help="model id of the adapted checkpoint")
     args = ap.parse_args()
 
     exp_cfg = load_yaml(experiment_dir(args.experiment) / "config.yaml") if args.experiment else {}
@@ -78,6 +85,10 @@ def main() -> None:
         raise SystemExit("pass --dataset or --experiment")
 
     model_cfg = load_model_config(args.model)
+    if args.adapter:
+        if not args.adapter_id or not model_cfg.is_base:
+            raise SystemExit("--adapter needs --adapter-id and a base --model")
+        model_cfg = adapter_model_config(model_cfg, args.adapter_id, args.adapter)
     if template == "chat" and model_cfg.is_base:
         raise SystemExit(
             "chat template is only applied to post-trained models (methods/datasets.md)"

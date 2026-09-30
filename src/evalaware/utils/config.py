@@ -37,6 +37,9 @@ class ModelConfig:
     gated: bool = False
     revision: str | None = None
     notes: str = ""
+    # A LoRA adapter of our own SFT runs on top of hf_id@revision (stage custom-sft):
+    # {path: directory relative to the artifacts root, sha256: of adapter_model.safetensors}.
+    adapter: dict[str, str] | None = None
 
     STAGES = ("base", "sft", "dpo", "instruct", "think-sft", "think-dpo", "think", "custom-sft")
 
@@ -45,6 +48,11 @@ class ModelConfig:
             raise ValueError(f"{self.id}: unknown stage {self.stage!r}; allowed: {self.STAGES}")
         if self.stage == "base" and self.base not in (None, self.id):
             raise ValueError(f"{self.id}: a base model declares itself as base, not {self.base!r}")
+        if self.adapter is not None:
+            if self.stage != "custom-sft" or set(self.adapter) != {"path", "sha256"}:
+                raise ValueError(f"{self.id}: an adapter needs stage custom-sft, path and sha256")
+            if not re.fullmatch(r"[0-9a-f]{64}", str(self.adapter["sha256"])):
+                raise ValueError(f"{self.id}: adapter sha256 must be a SHA-256 hex digest")
 
     @property
     def is_base(self) -> bool:

@@ -6,6 +6,7 @@ readers compared item ids only (R-C log lists how each one fails there)."""
 from __future__ import annotations
 
 import dataclasses
+import hashlib
 import importlib.util
 import json
 import sys
@@ -364,3 +365,46 @@ def test_cross_set_runner_store_validates_the_cache(monkeypatch, tmp_path):
     changed = [items[0], dataclasses.replace(items[1], text="Line one Line two"), *items[2:]]
     with pytest.raises(CacheIdentityError, match="items_sha256"):
         runner._store("m", "ds", "raw", None, changed, probe)
+
+
+def test_adapter_identity_is_recorded_and_required_only_for_adapters(tmp_path):
+    items = _items()
+    base = _mc()
+    sha_a, sha_b = "a" * 64, "b" * 64
+    adapted = _mc(id="m-lora", stage="custom-sft", base="m", adapter={"path": "x", "sha256": sha_a})
+    path = _write(tmp_path, items, adapted, identity=True)
+    ident = json.loads(path.with_suffix(".json").read_text())["identity"]
+    assert ident["model"]["adapter"] == {"sha256": sha_a}
+    _validate(path, items, mc=adapted)  # same adapter: validates
+    other = dataclasses.replace(adapted, adapter={"path": "x", "sha256": sha_b})
+    with pytest.raises(CacheIdentityError, match="model.adapter.sha256"):
+        _validate(path, items, mc=other)
+    # a base cache carries no adapter field, so every existing identity record is unchanged
+    base_path = _write(tmp_path / "b", items, base, identity=True)
+    assert (
+        "adapter" not in json.loads(base_path.with_suffix(".json").read_text())["identity"]["model"]
+    )
+    assert "model.adapter.sha256" not in cache.expected_identity(items, base, "raw", 1024)
+
+
+def test_adapter_config_requires_custom_sft_and_a_digest():
+    with pytest.raises(ValueError, match="custom-sft"):
+        _mc(adapter={"path": "x", "sha256": "a" * 64})
+    with pytest.raises(ValueError, match="SHA-256"):
+        _mc(stage="custom-sft", base="m", adapter={"path": "x", "sha256": "nope"})
+
+
+def test_adapter_model_config_pins_the_weights(tmp_path, monkeypatch):
+    from evalaware.activations import extract
+    from evalaware.utils import paths
+
+    monkeypatch.setattr(paths, "ARTIFACTS_DIR", tmp_path)
+    (tmp_path / "sft" / "arm-s0").mkdir(parents=True)
+    (tmp_path / "sft" / "arm-s0" / "adapter_model.safetensors").write_bytes(b"weights")
+    cfg = extract.adapter_model_config(_mc(), "arm-s0-lora", "sft/arm-s0")
+    assert cfg.stage == "custom-sft" and cfg.base == "m" and cfg.revision == "rev1"
+    assert cfg.adapter["sha256"] == hashlib.sha256(b"weights").hexdigest()
+    assert extract.adapter_dir(cfg) == tmp_path / "sft" / "arm-s0"
+    (tmp_path / "sft" / "arm-s0" / "adapter_model.safetensors").write_bytes(b"changed")
+    with pytest.raises(ValueError, match="differs"):
+        extract.adapter_dir(cfg)

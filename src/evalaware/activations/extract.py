@@ -9,7 +9,9 @@ Status 2026-09-17: written, not yet run against a real model. EXP-001 is the smo
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Iterable, Sequence
+from pathlib import Path
 
 import numpy as np
 
@@ -39,6 +41,48 @@ def resolve_device(preferred: str | None = None) -> str:
 
 def key(layer: int, position: str) -> str:
     return f"L{layer}/{position}"
+
+
+def adapter_dir(model_cfg: ModelConfig) -> Path:
+    """The adapter directory of a custom-sft model config, after checking the SHA-256 of its
+    `adapter_model.safetensors` against the config (raises on a mismatch)."""
+    from evalaware.utils.paths import ARTIFACTS_DIR
+
+    if model_cfg.adapter is None:
+        raise ValueError(f"{model_cfg.id} has no adapter")
+    path = ARTIFACTS_DIR / model_cfg.adapter["path"]
+    digest = hashlib.sha256((path / "adapter_model.safetensors").read_bytes()).hexdigest()
+    if digest != model_cfg.adapter["sha256"]:
+        raise ValueError(f"{model_cfg.id}: adapter file differs from its pinned sha256")
+    return path
+
+
+def merge_adapter(model, model_cfg: ModelConfig):  # noqa: ANN001, ANN201 - torch modules
+    """The base model with the config's LoRA adapter merged into its weights (PEFT
+    `merge_and_unload`), so extraction reads the adapted model exactly as `extract_residual`
+    reads any other checkpoint."""
+    from peft import PeftModel
+
+    return PeftModel.from_pretrained(model, adapter_dir(model_cfg)).merge_and_unload()
+
+
+def adapter_model_config(base: ModelConfig, model_id: str, adapter_rel: str) -> ModelConfig:
+    """A custom-sft ModelConfig for one of our adapters on `base`: same repo, revision, dtype and
+    layer count, stage custom-sft, base = base.id, adapter = {path, sha256 of its weights}."""
+    import dataclasses
+
+    from evalaware.utils.paths import ARTIFACTS_DIR
+
+    weights = ARTIFACTS_DIR / adapter_rel / "adapter_model.safetensors"
+    return dataclasses.replace(
+        base,
+        id=model_id,
+        stage="custom-sft",
+        base=base.id,
+        pair_with=None,
+        adapter={"path": adapter_rel, "sha256": hashlib.sha256(weights.read_bytes()).hexdigest()},
+        notes=f"LoRA adapter {adapter_rel} on {base.id}",
+    )
 
 
 def extract_residual(
@@ -76,7 +120,10 @@ def extract_residual(
         tok.pad_token = tok.eos_token
     model = AutoModelForCausalLM.from_pretrained(
         model_cfg.hf_id, revision=model_cfg.revision, dtype=dtype
-    ).to(dev)
+    )
+    if model_cfg.adapter is not None:
+        model = merge_adapter(model, model_cfg)
+    model = model.to(dev)
     model.eval()
 
     n_layers = int(model.config.num_hidden_layers)

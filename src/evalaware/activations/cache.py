@@ -110,6 +110,8 @@ def identity_record(
             "revision": model_cfg.revision,
             "tokenizer": {"hf_id": model_cfg.hf_id, "revision": model_cfg.revision},
             "dtype": model_cfg.dtype,
+            # only for our adapters, so the identity of every existing cache is unchanged
+            **({"adapter": {"sha256": model_cfg.adapter["sha256"]}} if model_cfg.adapter else {}),
         },
         "rendering": {
             "template": template,
@@ -211,6 +213,7 @@ def expected_identity(
         "rendering.max_length": int(max_length),
         "rendering.padding_side": PADDING_SIDE,
         "rendering.truncation_side": TRUNCATION_SIDE,
+        **({"model.adapter.sha256": model_cfg.adapter["sha256"]} if model_cfg.adapter else {}),
     }
 
 
