@@ -1,0 +1,24 @@
+# Paired selection of the WildChat format arms and D8's gate on the selected pairs (ADR-0020 D5/D8
+# as amended by ADR-0023 S1; docs/methods/datasets.md section 5.2.2 "Bulk block plan", Selection).
+# Loaded by evalaware.utils.config.load_sft_selection_config; run by
+# scripts/select_sft_pairs.py (evalaware.data.sft_selection.run_selection). Written on 2026-09-30
+# while the first bulk block ran, before any bulk pair was read (result review F1).
+id: select-wildchat-bulk
+# Candidates: the accepted pairs of the bulk stage in pilot order (both renderings and the shared
+# original response).
+rewrite: rewrite-wildchat-bulk
+# The frozen recipe; max_length and budget below must equal its values (checked on load).
+recipe: recipe
+max_length: 2048            # recipe.training.max_length: both A1 renderings must fit
+budget: 6000000             # recipe.data.assistant_token_budget: loss tokens per arm, exact fill
+# The audited A1 template and the pinned base tokenizer (configs/sft/template.yaml); the
+# tokenizer's model revision is recorded in the selection digest.
+template: template
+# Data seed: select_exact_budget's permutation, the D8 fit and its pair bootstrap (as the final's
+# condition 5).
+seed: 0
+d8:
+  fit: devbunova-2x2-clean  # format-labelled fit set of the text classifier
+  scorer: tfidf
+  n_boot: 1000
+  min_lower: 0.80           # gate: pair-bootstrap 95% lower bound of paired W

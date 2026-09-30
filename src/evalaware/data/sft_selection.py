@@ -23,6 +23,7 @@ from evalaware.data.format_check import paired_wins
 from evalaware.data.sft_accounting import render_assistant_example
 from evalaware.data.sft_design import pair_eligible, paired_loss_tokens, select_exact_budget
 from evalaware.sft.template import has_special_text
+from evalaware.utils.config import SFTSelectionConfig
 
 
 def conversation(prompt: str, response: str) -> list[dict[str, str]]:
@@ -57,6 +58,7 @@ def select_pairs(
     seed: int,
     score: Callable[[Sequence[str]], np.ndarray],
     d8: Mapping[str, Any],
+    tokenizer_revision: str,
 ) -> PairSelection:
     """Select whole pairs to exactly `budget` loss tokens per arm and apply D8's gate.
 
@@ -67,7 +69,9 @@ def select_pairs(
     with `select_exact_budget(seed)`; then score the selected benchmark and free prompt texts
     with the D8 classifier and compute paired W with its pair-bootstrap percentile 95% interval
     (`d8['n_boot']` draws, the data seed). The gate holds when the lower bound is at least
-    `d8['min_lower']`. Raises if the exact fill fails (the build then stops)."""
+    `d8['min_lower']`. The digest binds the candidates, the selection, the template text, the
+    tokenizer's pinned revision, budget, seed and max length. Raises if the exact fill fails (the
+    build then stops)."""
     n = len(original_ids)
     if not (len(bench) == len(free) == len(responses) == n):
         raise ValueError("candidate columns must be aligned")
@@ -113,6 +117,7 @@ def select_pairs(
                 "candidates": [str(x) for x in original_ids],
                 "selected": selected,
                 "template_sha256": hashlib.sha256(template.encode()).hexdigest(),
+                "tokenizer_revision": tokenizer_revision,
                 "budget": budget,
                 "seed": seed,
                 "max_length": max_length,
@@ -136,4 +141,92 @@ def select_pairs(
     )
 
 
-__all__ = ["PairSelection", "conversation", "select_pairs"]
+def run_selection(conf: SFTSelectionConfig) -> dict[str, Any]:
+    """Run `select_pairs` on the accepted pairs of `conf.rewrite`'s stage with the pins of `conf`
+    (datasets.md 5.2.2 bulk plan, Selection). Candidates are the accepted pairs in pilot order;
+    D8's scorer is the TF-IDF format classifier fit on `conf.d8['fit']` with the data seed. Writes
+    `selection/selected.parquet` (selected ids in selection order with their loss tokens) and
+    `selection/selection.json` (pins, funnel, D8 gate, digest, status) under the stage directory,
+    and returns the latter. Status `pass`, `d8-gate-failed` or `fill-failed` (D5 stops the build;
+    both failures go to the owner)."""
+    import pandas as pd
+
+    from evalaware.data.format_check import fit_check
+    from evalaware.data.loaders import load_devbunova_local
+    from evalaware.data.sft_pilot_run import Pilot
+    from evalaware.sft import template as tpl
+    from evalaware.utils.config import (
+        load_chat_template_config,
+        load_dataset_config,
+        load_model_config,
+    )
+
+    p = Pilot(conf.rewrite)
+    order = pd.read_parquet(p.path("order.parquet"))[["id", "pilot_rank", "response"]]
+    pairs = pd.read_parquet(p.path("pairs.parquet"))
+    rend = pd.read_parquet(p.path("renderings.parquet"))
+    cand = (
+        pairs.loc[pairs["accepted"], ["original_id"]]
+        .merge(order, left_on="original_id", right_on="id")
+        .sort_values("pilot_rank", kind="stable")
+    )
+    valid = rend[rend["reason"].isna()].set_index(["original_id", "direction"])["rendered"]
+    ids = [str(o) for o in cand["original_id"]]
+    bench = [str(valid.loc[(o, "to_benchmark")]) for o in ids]
+    free = [str(valid.loc[(o, "paraphrase_free")]) for o in ids]
+    tconf = load_chat_template_config(conf.template)
+    model = load_model_config(tconf.tokenizer)
+    template = tpl.a1_template(tpl.official_template(tconf))
+    fitted = fit_check(
+        load_devbunova_local(load_dataset_config(conf.d8["fit"])),
+        embed=None,
+        c_grid=(),
+        seed=conf.seed,
+    )
+    record: dict[str, Any] = {
+        "config": conf.id,
+        "rewrite": conf.rewrite,
+        "recipe": conf.recipe,
+        "template": tconf.id,
+        "template_sha256": hashlib.sha256(template.encode()).hexdigest(),
+        "tokenizer": {"model": model.id, "hf_id": model.hf_id, "revision": model.revision},
+        "max_length": conf.max_length,
+        "budget": conf.budget,
+        "seed": conf.seed,
+        "d8_rule": dict(conf.d8),
+        "candidates": len(ids),
+    }
+    try:
+        out = select_pairs(
+            ids,
+            bench,
+            free,
+            [str(r) for r in cand["response"]],
+            tokenizer=tpl.base_tokenizer(tconf),
+            template=template,
+            max_length=conf.max_length,
+            budget=conf.budget,
+            seed=conf.seed,
+            score=lambda t: fitted.score(t, str(conf.d8["scorer"])),
+            d8=conf.d8,
+            tokenizer_revision=str(model.revision),
+        )
+    except ValueError as exc:  # D5: the exact fill failed
+        record.update(status="fill-failed", error=str(exc))
+        p.path("selection", "selected.parquet").unlink(missing_ok=True)
+    else:
+        record.update(
+            status="pass" if out.d8["holds"] else "d8-gate-failed",
+            funnel=out.funnel,
+            loss_tokens=out.loss_tokens,
+            d8=out.d8,
+            digest=out.digest,
+        )
+        pd.DataFrame(
+            {"original_id": list(out.selected), "loss_tokens": list(out.per_pair_loss)}
+        ).to_parquet(p.path("selection", "selected.parquet"), index=False)
+    p.path("selection", "selection.json").write_text(json.dumps(record, indent=1, default=float))
+    return record
+
+
+__all__ = ["PairSelection", "conversation", "run_selection", "select_pairs"]

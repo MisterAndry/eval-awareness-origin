@@ -951,7 +951,7 @@ def test_jsonl_lines_end_only_at_newline(tmp_path):
     # line written with ensure_ascii=False; the client and the result reader split on "\n" only.
     path = tmp_path / "x.jsonl"
     recs = [
-        {"key": "a", "pass": 1, "status": "ok", "reply": "one two\x85three\rfour"},
+        {"key": "a", "pass": 1, "status": "ok", "reply": "one\u2028two\x85three\rfour"},
         {"key": "b", "pass": 1, "status": "error", "reply": None},
     ]
     path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in recs), "utf-8")

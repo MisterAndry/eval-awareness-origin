@@ -528,6 +528,32 @@ class ChatTemplateConfig:
             raise ValueError(f"{self.id}.mask needs outside (ids) and final_eos")
 
 
+@dataclass(frozen=True)
+class SFTSelectionConfig:
+    """configs/sft/select-<source>.yaml: the pinned inputs of the paired selection and D8's gate
+    (ADR-0020 D5/D8; datasets.md 5.2.2 bulk plan; evalaware.data.sft_selection.run_selection).
+    `max_length` and `budget` repeat the frozen recipe's values and are checked against it."""
+
+    id: str
+    rewrite: str  # the SFT rewrite config whose accepted pairs are the candidates
+    recipe: str
+    template: str
+    max_length: int
+    budget: int
+    seed: int
+    d8: dict[str, Any]
+
+    def __post_init__(self) -> None:
+        if set(self.d8) != {"fit", "scorer", "n_boot", "min_lower"}:
+            raise ValueError(f"{self.id}.d8 needs fit, scorer, n_boot and min_lower")
+        if self.d8["scorer"] != "tfidf":
+            raise ValueError(f"{self.id}.d8.scorer: only tfidf is implemented (ADR-0020 D8)")
+        if int(self.d8["n_boot"]) < 1 or not 0.0 < float(self.d8["min_lower"]) < 1.0:
+            raise ValueError(f"{self.id}.d8: n_boot >= 1 and 0 < min_lower < 1")
+        if self.max_length < 1 or self.budget < 1:
+            raise ValueError(f"{self.id}: max_length and budget must be positive")
+
+
 def load_yaml(path: Path) -> dict[str, Any]:
     with open(path, encoding="utf-8") as fh:
         data = yaml.safe_load(fh)
@@ -651,6 +677,17 @@ def load_sft_rewrite_config(name: str = "rewrite-wildchat") -> SFTRewriteConfig:
 
 def load_chat_template_config(name: str = "template") -> ChatTemplateConfig:
     return _load("sft", name, ChatTemplateConfig)
+
+
+def load_sft_selection_config(name: str = "select-wildchat-bulk") -> SFTSelectionConfig:
+    """A paired-selection config; raises if its max length or budget differs from its recipe."""
+    conf = _load("sft", name, SFTSelectionConfig)
+    recipe = load_sft_recipe(conf.recipe)
+    if conf.max_length != recipe.training.max_length:
+        raise ValueError(f"sft/{name}: max_length differs from {recipe.id}")
+    if conf.budget != recipe.data.assistant_token_budget:
+        raise ValueError(f"sft/{name}: budget differs from {recipe.id}")
+    return conf
 
 
 def list_configs(kind: str) -> list[str]:
