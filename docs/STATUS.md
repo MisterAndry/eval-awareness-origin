@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-30 (P1 fresh final check passed all five conditions; result review next)._
+_Last updated: 2026-09-30 (P1 final check passed; its result review passed; first bulk block next)._
 
-**Authorised batch:** ADR-0023 adoption and P1 rewrite repair. Scope, envelope, model roles, stop conditions and handoffs: [batch log](log/2026-09-30-batch-p1-rewrite-repair.md). Next gate: independent result review of the [P1 final check](log/2026-09-30-p1-final-check.md) (passed) and the bulk config/selection engine, before any bulk request.
+**Authorised batch:** ADR-0023 adoption and P1 rewrite repair. Scope, envelope, model roles, stop conditions and handoffs: [batch log](log/2026-09-30-batch-p1-rewrite-repair.md). Next: the first bulk block (detached), then selection and D8's gate on the selected pairs; the [result review](log/2026-09-30-review-p1-final-result.md) passed the final, the bulk config and the selection engine.
 
 ## Where we are
 
@@ -25,7 +25,7 @@ _Last updated: 2026-09-30 (P1 fresh final check passed all five conditions; resu
 
 ## Next step (batch B-2026-09-30; one coherent batch objective)
 
-1. **Independent result review** of the [P1 final check](log/2026-09-30-p1-final-check.md): all five conditions hold (`sft-rewrite-v4`; §5.2.2 Result). It reproduces the decision and covers `configs/sft/rewrite-wildchat-bulk.yaml` (33,000 originals) and `data.sft_selection` before first use. A fresh Opus 5.5 session reviews it; the Codex limit is exhausted, so this is a same-family fallback. If it passes: the bulk block runs detached, then selection and D8's gate.
+1. **First bulk block**: `rewrite-wildchat-bulk`, 33,000 originals, pass 1, detached after the free-machine check. The [result review](log/2026-09-30-review-p1-final-result.md) passed it (fresh Opus 5.5, same-family fallback): the decision reproduces exactly, and the bulk requests equal the final's. Before selection: its F1, a caller/config pinning `select_pairs`' inputs, and F2, the special-token rule text. Then selection and D8's gate.
 2. **After a passing final:** bulk block sized for 19,198 accepted length-eligible pairs (ADR-0020 amendment S1); meanwhile local template audit (A1), trainer/tiny parity, capability protocol (MMLU 3–5-point route, perplexity comparator) and primary seed-plus-item statistics. Then servers stop, free-machine check, full-budget unscored `wild_bench` smoke, Stage 2 pre-registration with its combined full review, and the owner's training release. EXP-007/008 stay `planned`.
    - Ancillary inference: repair d_null/β resampling before any new inferential use; old intervals stay approximations. Future independent T-format builds predefine a final-rendering audit; C remains frozen.
 
@@ -42,4 +42,4 @@ _Last updated: 2026-09-30 (P1 fresh final check passed all five conditions; resu
 
 ## In progress
 
-- Batch B-2026-09-30: P1 final passed; result review (fresh Opus 5.5) next, then bulk. Handoffs in the [batch log](log/2026-09-30-batch-p1-rewrite-repair.md).
+- Batch B-2026-09-30: P1 final and its result review passed; the first bulk block is next (coordinator). Handoffs in the [batch log](log/2026-09-30-batch-p1-rewrite-repair.md).

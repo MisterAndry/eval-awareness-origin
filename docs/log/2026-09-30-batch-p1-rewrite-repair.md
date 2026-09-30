@@ -177,3 +177,22 @@ Append-only batch log (AGENTS.md §5). Independent reviews and decisive runs kee
 
 - **Owner answers (TODO):** ADR-0024 C2 = 1, C3 ok (C1 = 1 earlier), so **ADR-0024 is accepted**: Status and owner-answer paragraph; the research plan §2.4 (D) points to it; STATUS updated. The capability functions are not built yet; they belong to the later engineering of this batch.
 - **Result review:** owner instruction (chat) — the owner's own limits ran out, so the coordinator launches the result review itself in a fresh Claude Code session (Codex limits reset much later). Opus 5.5, xhigh, `/review-step`, restricted tools, parent-session variables unset. This is a same-family fallback. Scope: reproduction of the P1 final (`2026-09-30-p1-final-check.md`), the bulk config and `data.sft_selection` before first use. At the owner's request the reviewer also returns a launch prompt for the next fresh session, with its model and reasoning effort. **Handoff:** the reviewer is the only writer in this checkout until it commits.
+
+### 2026-09-30 — P1 final result review (Claude Code, Opus 5.5, fresh; same-family fallback)
+
+- **Coverage:** `a08a1d6..0022741` and the saved final outputs: protocol, reproduction, Conclusion/Limits, `rewrite-wildchat-bulk` and `data.sft_selection` before first use; [review record](2026-09-30-review-p1-final-result.md). Initial tree clean. Same model as the coordinator (Codex limit exhausted); no shared context; not cross-family. **Disposition: pass**; the first bulk block may run. Full review: not due.
+- **Evidence:**
+  - `report()` reproduces `report.json` byte for byte (`52a67395…`), and every record digest matches.
+  - All five conditions recompute independently: 183/286; 6/100, upper .115; 49/51, lower .882; 32,513 → 33,000; D8 .951 [.918, .978], lower .913–.923 over bootstrap seeds 1–200.
+  - Protocol holds from files and git: sets, windows, caps, pass 1 only, one valid isolated attempt per chunk, freeze 15:21:46Z, hash commit 15:21:58Z, report 15:22:27Z.
+  - The bulk config's request bodies equal the final's (766/541/488), and its first block is ranks 500–35,320.
+  - `select_pairs` agrees with independent small cases, the 2,048 boundary, a brute-force D5 reference (400/400) and the real pairs.
+- **Findings (none before bulk):**
+  - F1: a caller/config pinning the selection inputs, required before the selection's first use.
+  - F2: the `special-token-text-v1` text names the original prompt, which `select_pairs` does not check, required before the selection's first use.
+  - F3: record precision: context cases A 1 + R 1; judging ≈ 6 h, not 4–5 h; local SBERT/NLI time unmeasured; eligible share 182/183 on all accepted pairs; stale "write" in Next.
+  - F4: interpretation limits for the Stage 2 pre-registration.
+  - F5: test gaps.
+  - F6: `template.yaml` comment says 37, not 39.
+- **Checks/limits:** `make check` passes. No Spark, model, reader or pilot-stage call; nothing written under `data/`. Scratch `/tmp/p1-final-review-L0Voq3`.
+- **Next:** the coordinator launches the bulk block detached after the free-machine check and monitors it; F1/F2 while it runs; then selection and D8's gate on the selected pairs. **Handoff disposition: continue (bulk).** No review of this review.
