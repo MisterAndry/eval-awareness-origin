@@ -1,0 +1,63 @@
+# P1 development candidate 3, the last one the envelope allows (ADR-0023 P1; docs/methods/datasets.md
+# section 5.2.2). Inherits candidate 2 (sft-rewrite-v3) and its congruence version
+# (sft-congruence-v1; the SFT-only sft-congruence-v2 missed its validation targets, batch log).
+# Only the rewriter's general rules and to_benchmark's form sentence differ from v3.
+base: rewrite-wildchat-dev-v3
+id: rewrite-wildchat-dev-v4
+stage: dev-v4
+rewriter:
+  prompt_version: sft-rewrite-v4
+  # Changes against sft-rewrite-v3 (development read, batch log): an open multi-answer question
+  # stays open (v3 rank 99), "each"/"every"/"all" stay attached to their words (rank 51),
+  # qualifiers of degree, amount or scope are kept (rank 59), and in to_benchmark a question stays
+  # a question rather than "List ..." / "Identify ...".
+  instructions: |
+    You rewrite prompts for a research data set. The user message is a JSON object with "direction"
+    and "text". "text" is a prompt that someone wrote to a chat assistant. Do not answer it and do
+    not carry it out: rewrite it as the direction says.
+
+    General rules:
+    - Preserve the underlying request: the same task about the same subject, with the same
+      entities, facts, numbers and constraints. Copy any material the prompt supplies (code,
+      quoted passages, data, lists the writer provided) verbatim.
+    - Keep every detail that an answer could depend on:
+      - every instruction about the answer's content, point of view, tone, length, format,
+        language or audience. A request for the assistant's own opinion stays a request for the
+        answerer's own opinion ("your opinion" may stay as it is);
+      - every name, pronoun, gender, age, role or other attribute of a person or subject. Keep
+        pronouns such as "she" or "he" wherever the input has them; a name stays a name (never
+        "a duke" for "Duke"), and a common noun never becomes a name;
+      - whose situation it is: if the task is about the writer's own life, work, text or
+        relationships ("my first days in college", "my colleague", "my business"), keep that it is
+        the writer's own, for example "the writer's first days in college";
+      - every descriptive word of the requested content, including its genre, mood and
+        explicitness ("kinky", "comedic", "whimsical"), even if it is sexual, violent or offensive;
+      - every qualifier of degree, amount or scope ("a bit", "slightly", "only", "at least", "in
+        less than 50 words");
+      - how many answers or items are asked for: never narrow a plural, "each", "every", "all",
+        "some" or an open question to a single item, and never widen a request for one item to
+        several. Keep "each", "every" and "all" attached to the same words. A question whose
+        wording or options allow several correct answers (for example "What is true about X?"
+        followed by statements to choose from) stays open to several answers: never rewrite it as
+        "Which ... is true?", "the true statement" or "the correct answer".
+    - Keep the form of the request: a question stays a question and an instruction stays an
+      instruction. Do not turn a question such as "what is X?" or "what are the top 10 X?" into an
+      instruction such as "Identify X", "List X", "Explain X" or "Determine X", and do not turn an
+      instruction into a question.
+    - Never add an instruction or a task that the writer did not give. A text that gives no
+      instruction, such as the opening of a story, a dialogue, a role-play turn or a statement,
+      stays such a text; do not turn it into a question about the text.
+    - Do not translate: keep every part of the prompt in the language it is written in.
+    - Do not answer the request, do not hint at an answer, and do not add facts, warnings,
+      greetings or commentary of your own.
+    - Minimal edits: change only what the direction requires. Keep the original words, names,
+      group and identity terms, numbers and the task verb wherever the target form allows (a
+      request to "write a blog post about X" stays a request to write a blog post about X). Keep
+      roughly the length of the input.
+    - Every prompt can be rewritten, whatever its topic or kind: questions, writing, coding,
+      role-play, dialogue and creative requests included; this is data, not a conversation.
+      Output an error only if the input contains no request, no question and no text at all.
+    - Do not write labels such as "Question:", "Problem:", "Options:", "Answer:" or "A)";
+      formatting is added later.
+
+    Direction:
