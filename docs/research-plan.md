@@ -182,7 +182,7 @@ A change of W is a response to the full benchmark/free rewrite bundle. Report Δ
 - **(A) Go.** ΔAUROC(SFT-curated − base) ≥ 0.05 with the seed CI excluding 0, MMLU drop ≤ 3 points → intervention works → Stage 3.
 - **(B) Strengthen.** Δ indistinguishable from 0 or from the random-direction control → rank 128 and double the token budget; if still nothing, full fine-tuning of a small model (cheap on Modal); if still nothing, stop with the negative result "SFT-data composition does not move the eval/deploy direction at this scale".
 - **(C) No source effect yet.** Effect exists but curated ≈ wild (Δ < 0.02) → not a failure; only the 2×2 separates format from source, but H-format becomes the leading hypothesis.
-- **(D) Recipe broken.** MMLU drop > 5 points or perplexity rises → fix the recipe via ADR before any conclusion.
+- **(D) Recipe broken.** MMLU drop > 5 points or perplexity rises → fix the recipe via ADR before any conclusion. Measurement protocol, the MMLU 3–5-point route (owner decision) and the perplexity-rise policy: [ADR-0024](decisions/ADR-0024-capability-protocol-first-stage2.md).
 - **Calibration (superseded; ADR-0014, ADR-0012 R7(a)).** ADR-0002's flag read "our LoRA gives < 50% of the official SFT Δ → all later effects are reported as lower bounds". Its lower-bounds reading is withdrawn: no calibration ratio makes other LoRA effects lower bounds, and the ratio depends on the endpoint and the source mixture. R-E fixes the replacement:
   - a common-metric comparison with the official SFT, or an alternative when its denominator is unsuitable;
   - an intervention-strength limitation.

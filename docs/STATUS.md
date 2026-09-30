@@ -21,7 +21,7 @@ _Last updated: 2026-09-30 (P1 fresh final check passed all five conditions; resu
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
 1. Back up activation caches, including the seven R-E2 caches and sidecars, legacy bindings and experiment score arrays (scope/checksums in TODO), and EXP-014 scores/readouts/draws; needed to preserve the archive, not a scoring prerequisite. The T-format backup is marked complete by the owner.
-2. Training is released only by the owner on a packet with data digests, both data gates, trainer parity/smoke, the reviewed pre-registration, explicit seeds and measured cost (ADR-0023 W1). Owner item: ADR-0024 capability protocol (C1 = 1 recorded; C2, C3 open), needed before that pre-registration.
+2. Training is released only by the owner on a packet with data digests, both data gates, trainer parity/smoke, the reviewed pre-registration, explicit seeds and measured cost (ADR-0023 W1). The capability protocol for that pre-registration is fixed: ADR-0024 accepted (C1 = 1, C2 = 1, C3 ok; not yet built).
 
 ## Next step (batch B-2026-09-30; one coherent batch objective)
 
