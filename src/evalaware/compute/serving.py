@@ -132,6 +132,62 @@ def client_script(
     )
 
 
+def detached_client_script(
+    spark: SparkConfig,
+    role: str,
+    client_rel: str,
+    requests_rel: str,
+    out_rel: str,
+    *,
+    pass_index: int,
+    concurrency: int,
+    timeout_s: float,
+) -> str:
+    """`client_script` started with nohup so that it outlives the SSH session (long bulk runs):
+    its log goes to `<out_rel>.log` and its process id to `<out_rel>.pid`. Refuses to start while
+    a client recorded there is still alive. Prints `started <pid>`."""
+    body = client_script(
+        spark,
+        role,
+        client_rel,
+        requests_rel,
+        out_rel,
+        pass_index=pass_index,
+        concurrency=concurrency,
+        timeout_s=timeout_s,
+    )
+    out = _remote_path(out_rel)
+    run = body.split("\n", 1)[1]  # without `set -e`: the detached shell must not stop early
+    return (
+        f'set -e\numask 077\nmkdir -p "$(dirname {out})"\n'
+        f'if [ -f "{out}.pid" ] && kill -0 "$(cat "{out}.pid")" 2>/dev/null; then\n'
+        '  echo "a client is still running" >&2; exit 3\nfi\n'
+        f'nohup bash -c {shlex.quote(run)} > "{out}.log" 2>&1 < /dev/null &\n'
+        f'echo $! > "{out}.pid"\necho "started $(cat "{out}.pid")"\n'
+    )
+
+
+def progress_script(out_rel: str) -> str:
+    """Progress of a detached client: prints `lines <n> alive <0|1>` (result lines written so far
+    and whether its process still runs) and the last line of its log."""
+    out = _remote_path(out_rel)
+    return (
+        f'n=0; [ -f "{out}" ] && n=$(wc -l < "{out}")\n'
+        f'alive=0; [ -f "{out}.pid" ] && kill -0 "$(cat "{out}.pid")" 2>/dev/null && alive=1\n'
+        'echo "lines $n alive $alive"\n'
+        f'[ -f "{out}.log" ] && tail -n 1 "{out}.log" || true\n'
+    )
+
+
+def parse_progress(text: str) -> dict[str, int | str]:
+    """Parse `progress_script` output into {lines, alive, last}."""
+    first, _, rest = text.strip().partition("\n")
+    m = re.fullmatch(r"lines\s+(\d+)\s+alive\s+([01])", first.strip())
+    if m is None:
+        raise ValueError("unexpected progress output")
+    return {"lines": int(m.group(1)), "alive": int(m.group(2)), "last": rest.strip()}
+
+
 def stop_script() -> str:
     """Stop and remove every server container of ours (label evalaware.role)."""
     return (

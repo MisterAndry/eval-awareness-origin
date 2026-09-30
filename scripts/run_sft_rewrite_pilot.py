@@ -2,8 +2,10 @@
 
 Usage: uv run python scripts/run_sft_rewrite_pilot.py <stage> [options]
 Stages, in order: plan [--originals N] | serve --role rewriter|judge | send --kind K --pass-index P
-| score | criteria | congruence | manual | report | digest | stop. Output is aggregates only; texts
-stay in data/processed/sft-rewrite/ (gitignored) and on the Spark in 0700 directories (S5).
+| score | criteria | congruence | manual | report | digest | stop; for long runs
+launch --kind K --pass-index P | progress --kind K | fetch --kind K (detached client). Output is
+aggregates only; texts stay in data/processed/sft-rewrite/ (gitignored) and on the Spark in 0700
+directories (S5).
 """
 
 from __future__ import annotations
@@ -29,6 +31,9 @@ def main() -> int:
             "report",
             "digest",
             "stop",
+            "launch",
+            "progress",
+            "fetch",
         ],
     )
     parser.add_argument("--config", default="rewrite-wildchat")
@@ -56,6 +61,12 @@ def main() -> int:
         out = run.report(p)
     elif args.stage == "digest":
         out = run.text_digest(p)
+    elif args.stage == "launch":
+        out = run.launch(p, args.kind, args.pass_index)
+    elif args.stage == "progress":
+        out = run.progress(p, args.kind)
+    elif args.stage == "fetch":
+        out = run.fetch(p, args.kind)
     else:
         out = {"containers_left": run.stop(p)}
     print(json.dumps(out, indent=1, default=str))

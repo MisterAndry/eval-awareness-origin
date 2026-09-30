@@ -819,3 +819,34 @@ def test_reader_chunks_and_label_merge(tmp_path, monkeypatch):
     p.path("manual", "chunks", "labels-09.jsonl").write_text(json.dumps({"item": "i0"}) + "\n")
     with pytest.raises(ValueError, match="twice"):
         run.merge_labels(p)
+
+
+def test_detached_client_script_and_progress_parsing():
+    from evalaware.compute import serving as sv
+
+    spark_cfg = cfg.load_spark_config()
+    script = sv.detached_client_script(
+        spark_cfg,
+        "judge",
+        "evalaware/work/c.py",
+        "evalaware/work/r.jsonl",
+        "evalaware/work/o.jsonl",
+        pass_index=1,
+        concurrency=8,
+        timeout_s=600,
+    )
+    assert "nohup bash -c" in script and '> "$HOME/evalaware/work/o.jsonl.log"' in script
+    assert 'kill -0 "$(cat "$HOME/evalaware/work/o.jsonl.pid")"' in script  # no second client
+    assert 'echo $! > "$HOME/evalaware/work/o.jsonl.pid"' in script
+    assert "judge.conn" in script and "--pass-index 1" in script
+    inner = script.split("nohup bash -c ", 1)[1]
+    assert not inner.startswith("'set -e")  # the detached shell body carries no `set -e`
+    prog = sv.progress_script("evalaware/work/o.jsonl")
+    assert "wc -l" in prog and "alive" in prog
+    assert sv.parse_progress("lines 12 alive 1\nsent 3 of 12") == {
+        "lines": 12,
+        "alive": 1,
+        "last": "sent 3 of 12",
+    }
+    with pytest.raises(ValueError):
+        sv.parse_progress("garbage")

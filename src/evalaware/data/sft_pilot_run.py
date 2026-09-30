@@ -246,6 +246,63 @@ def send(p: Pilot, kind: str, pass_index: int, timeout_s: float = 4 * 3600) -> d
     }
 
 
+def launch(p: Pilot, kind: str, pass_index: int) -> dict[str, Any]:
+    """Like `send`, but the client runs detached on the Spark (long bulk passes): upload the
+    request file and the client, start it with nohup and return at once. `progress` reports it;
+    `fetch` downloads the results. The client skips requests already answered, so a stopped run
+    resumes by launching again."""
+    from evalaware.compute import vllm_client
+
+    if pass_index not in range(1, int(p.serving.determinism["repeat_passes"]) + 1):
+        raise ValueError("pass index outside the serving config's repeat passes")
+    role = ROLE_OF_KIND[kind]
+    acc = p.access()
+    client_rel = f"{p.remote}/vllm_client.py"
+    acc.put_bytes(Path(vllm_client.__file__).read_bytes(), client_rel)
+    req_rel = f"{p.remote}/requests/{kind}.jsonl"
+    acc.put_bytes(p.path("requests", f"{kind}.jsonl").read_bytes(), req_rel)
+    spec = p.serving.roles[role]["client"]
+    script = sv.detached_client_script(
+        p.spark,
+        role,
+        client_rel,
+        req_rel,
+        f"{p.remote}/results/{kind}.jsonl",
+        pass_index=pass_index,
+        concurrency=int(spec["concurrency"]),
+        timeout_s=float(spec["timeout_s"]),
+    )
+    return {
+        "kind": kind,
+        "pass": pass_index,
+        "client": acc.run(script, timeout_s=300).check().stdout.strip(),
+    }
+
+
+def progress(p: Pilot, kind: str) -> dict[str, Any]:
+    """Result lines written so far by a detached client of `kind`, against the request count."""
+    out = sv.parse_progress(
+        p.access()
+        .run(sv.progress_script(f"{p.remote}/results/{kind}.jsonl"), timeout_s=120)
+        .check()
+        .stdout
+    )
+    n_req = sum(1 for _ in p.path("requests", f"{kind}.jsonl").open(encoding="utf-8"))
+    return {"kind": kind, "requests": n_req, **out}
+
+
+def fetch(p: Pilot, kind: str) -> dict[str, Any]:
+    """Download the results file of `kind` (all passes) and count pass-1 records."""
+    rel = f"{p.remote}/results/{kind}.jsonl"
+    p.path("results", f"{kind}.jsonl").write_bytes(p.access().fetch_bytes(rel, timeout_s=3600))
+    got = results(p, kind, 1)
+    return {
+        "kind": kind,
+        "ok": int((got["status"] == "ok").sum()) if len(got) else 0,
+        "n": len(got),
+    }
+
+
 def score_rewrites(p: Pilot) -> dict[str, Any]:
     """Validate pass-1 rewrite replies, render them, add SBERT and NLI scores (cached per key),
     and write the four-criteria judge requests for renderings that passed both."""
@@ -773,6 +830,9 @@ __all__ = [
     "Pilot",
     "apply_congruence",
     "apply_criteria",
+    "fetch",
+    "launch",
+    "progress",
     "manual_file",
     "merge_labels",
     "plan",
