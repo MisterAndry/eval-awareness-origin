@@ -630,12 +630,13 @@ def reader_labels(
 ) -> list[dict[str, Any]]:
     """Check one reader reply against its chunk: exactly the chunk's items, once each, boolean
     criteria and known failure cases. Returns the label records in `item_ids` order; raises
-    otherwise (the chunk is then read again by a fresh session)."""
+    otherwise (the chunk is then read again by a fresh session). Error messages name only the
+    chunk's own ids and counts, never a value the reader returned, which may carry item text."""
     labels = list(reply["labels"])
     by = {}
     for lab in labels:
         if lab["item"] in by:
-            raise ValueError(f"reader labelled {lab['item']} twice")
+            raise ValueError("reader labelled an item twice")
         by[lab["item"]] = lab
     if set(by) != set(item_ids):
         raise ValueError(f"reader labelled {len(set(by) & set(item_ids))} of {len(item_ids)} items")

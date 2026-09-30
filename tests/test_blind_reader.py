@@ -46,7 +46,7 @@ class FakeClaude:
         return [c for c in self.calls if c["cmd"][:2] == ["claude", "-p"]]
 
 
-def _reply(labels: list[dict], session: str = "s1") -> tuple[int, str]:
+def _reply(labels: list[dict], session: str = "aaaa-0001") -> tuple[int, str]:
     out = {
         "is_error": False,
         "session_id": session,
@@ -91,13 +91,17 @@ def test_reader_command_isolates_the_session_and_env_is_minimal():
 
 def test_invalid_then_valid_attempt_keeps_the_first_valid_read(tmp_path):
     manual = _chunks(tmp_path, [["a1", "b2"]])
-    fake = FakeClaude([_reply([_label("a1")], "s1"), _reply([_label("b2"), _label("a1")], "s2")])
+    fake = FakeClaude(
+        [_reply([_label("a1")], "aaaa-0001"), _reply([_label("b2"), _label("a1")], "aaaa-0002")]
+    )
     env = {"PATH": "/bin", "HOME": "/h", "CLAUDE_CODE_SESSION_ID": "parent"}
     first = br.read_chunk(manual, 0, READER, CRIT, CASES, run=fake, environ=env)
-    assert first["outcome"] == "invalid" and "1 of 2" in first["reason"]
+    assert first["outcome"] == "invalid" and first["reason"] == "labels-failed-checks"
     assert not (manual / "chunks" / "labels-00.jsonl").exists()
     second = br.read_chunk(manual, 0, READER, CRIT, CASES, run=fake, environ=env)
-    assert second["outcome"] == "valid" and second["session"] == "s2" and second["labels"] == 2
+    assert (
+        second["outcome"] == "valid" and second["session"] == "aaaa-0002" and second["labels"] == 2
+    )
     labels = manual / "chunks" / "labels-00.jsonl"
     assert [json.loads(x)["item"] for x in labels.read_text().splitlines()] == ["a1", "b2"]
     assert not labels.stat().st_mode & stat.S_IWUSR  # read-only
@@ -133,9 +137,56 @@ def test_errors_are_recorded_and_attempts_are_capped(tmp_path):
     )
     outcomes = [br.read_chunk(manual, 0, READER, CRIT, CASES, run=fake, environ={}) for _ in "abc"]
     assert [o["outcome"] for o in outcomes] == ["error", "error", "invalid"]
+    assert [o["reason"] for o in outcomes] == [
+        "reply-not-json",
+        "no-structured-output",
+        "labels-malformed",
+    ]
     with pytest.raises(br.FrozenLabelsError, match="3 attempts"):
         br.read_chunk(manual, 0, READER, CRIT, CASES, run=fake, environ={})
     assert len(fake.reads) == 3
+
+
+def test_invalid_replies_never_put_returned_text_into_records_or_output(tmp_path):
+    """Plan re-review R1: a reply may copy item text into any field (here into item ids, the
+    session id and the error subtype); the printable result and the result ledger carry only
+    fixed reason codes, while the raw record keeps the evidence."""
+    secret = "Toy SECRET sentence 7741 about a violet kettle"
+    manual = tmp_path / "manual"
+    (manual / "chunks").mkdir(parents=True)
+    item = {"item": "a1", "original": secret, "bench": "Problem: b", "free": "f", "response": "r"}
+    (manual / "chunks" / "items-00.jsonl").write_text(json.dumps(item) + "\n")
+    dup = [_label(secret), _label(secret)]  # a foreign id, repeated
+    foreign = [_label("a1"), _label(secret)]
+    fake = FakeClaude(
+        [
+            (0, json.dumps({"session_id": secret, "structured_output": {"labels": dup}})),
+            (
+                0,
+                json.dumps(
+                    {"session_id": "0a1b-2c3d-4e5f", "structured_output": {"labels": foreign}}
+                ),
+            ),
+            (1, json.dumps({"is_error": True, "subtype": secret, "session_id": secret})),
+        ]
+    )
+    outs = [br.read_chunk(manual, 0, READER, CRIT, CASES, run=fake, environ={}) for _ in "abc"]
+    assert [o["reason"] for o in outs] == [
+        "labels-failed-checks",
+        "labels-failed-checks",
+        "no-structured-output",
+    ]
+    assert all(o["reason"] in br.REASONS for o in outs)
+    assert outs[0]["session"] is None and outs[1]["session"] == "0a1b-2c3d-4e5f"
+    attempts = manual / "chunks" / "attempts"
+    for o in outs:  # what the script prints, and the ledger
+        assert "SECRET" not in json.dumps(o)
+    for path in attempts.glob("*.json"):
+        assert "SECRET" not in path.read_text()
+    assert all("SECRET" in p.read_text() for p in attempts.glob("*.out"))  # evidence kept
+    assert not (manual / "chunks" / "labels-00.jsonl").exists()
+    with pytest.raises(br.FrozenLabelsError, match="3 attempts"):
+        br.read_chunk(manual, 0, READER, CRIT, CASES, run=fake, environ={})
 
 
 def test_freeze_is_write_once_and_report_side_check_detects_changes(tmp_path):

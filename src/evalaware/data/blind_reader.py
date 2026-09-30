@@ -22,7 +22,9 @@ attempt of a chunk is kept: `labels-NN.jsonl` is created once and made read-only
 labels is never read again, and at most `max_attempts` attempts are made per chunk.
 `freeze_labels` merges the chunks into `labels.jsonl` once and records its SHA-256 in
 `labels-freeze.json`; `check_frozen` (called by `sft_pilot_run.report`) refuses labels that do
-not match it. Records hold hashes, counts and opaque item ids, never item text.
+not match it. Records hold hashes, counts, opaque item ids and fixed reason codes (`REASONS`),
+never item text: nothing the reader returned is copied into a record or a message, because a
+reply may repeat item text; it stays only in the raw `NN-KK.out`.
 """
 
 from __future__ import annotations
@@ -30,6 +32,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import subprocess
 import tempfile
 from collections.abc import Callable, Mapping, Sequence
@@ -54,6 +57,8 @@ ISOLATION_FLAGS = (
 ENV_KEEP = ("PATH", "HOME", "USER", "LOGNAME", "SHELL", "LANG", "LC_ALL", "LC_CTYPE", "TMPDIR")
 LABELS_FILE = "labels.jsonl"
 FREEZE_FILE = "labels-freeze.json"
+# The only reasons a result record or the script prints for an attempt that is not valid.
+REASONS = ("reply-not-json", "no-structured-output", "labels-failed-checks", "labels-malformed")
 
 Runner = Callable[..., subprocess.CompletedProcess]
 
@@ -75,6 +80,24 @@ def _write_once(path: Path, text: str, mode: int) -> None:
     with path.open("x", encoding="utf-8") as fh:
         fh.write(text)
     path.chmod(mode)
+
+
+def _cli_metadata(out: Mapping[str, Any]) -> dict[str, Any]:
+    """Session id, cost, duration and turns of a CLI reply, each kept only when it has the
+    expected form (an id of hex digits and dashes, a number); anything else becomes None."""
+    session = out.get("session_id")
+    ok_session = isinstance(session, str) and re.fullmatch(r"[0-9a-fA-F-]{8,64}", session)
+
+    def number(key: str) -> float | int | None:
+        v = out.get(key)
+        return v if isinstance(v, int | float) and not isinstance(v, bool) else None
+
+    return {
+        "session": session if ok_session else None,
+        "cost_usd": number("total_cost_usd"),
+        "duration_ms": number("duration_ms"),
+        "turns": number("num_turns"),
+    }
 
 
 def reader_command(reader: Mapping[str, Any], schema: Mapping[str, Any]) -> list[str]:
@@ -174,23 +197,27 @@ def read_chunk(
         "raw_sha256": _sha(raw),
     }
     labels = None
+    # Diagnostics are fixed codes (REASONS) and CLI metadata of checked type only: a reply's
+    # values and exception texts may carry item text, which stays in the raw record.
     try:
         out = json.loads(done.stdout)
-        result.update(
-            session=out.get("session_id"),
-            cost_usd=out.get("total_cost_usd"),
-            duration_ms=out.get("duration_ms"),
-            turns=out.get("num_turns"),
-        )
+    except ValueError:
+        out = None
+    if not isinstance(out, dict):
+        result.update(outcome="error", reason="reply-not-json")
+    else:
+        result.update(_cli_metadata(out))
         if done.returncode != 0 or out.get("is_error") or "structured_output" not in out:
-            result.update(outcome="error", reason=f"no structured output ({out.get('subtype')})")
+            result.update(outcome="error", reason="no-structured-output")
         else:
             ids = [str(i["item"]) for i in items]
-            labels = sr.reader_labels(out["structured_output"], ids, criteria, cases)
-            result["outcome"] = "valid"
-    except (ValueError, KeyError, TypeError) as exc:  # JSONDecodeError is a ValueError
-        kind = "error" if result.get("session") is None and done.returncode != 0 else "invalid"
-        result.update(outcome=kind, reason=f"{type(exc).__name__}: {exc}"[:300])
+            try:
+                labels = sr.reader_labels(out["structured_output"], ids, criteria, cases)
+                result["outcome"] = "valid"
+            except ValueError:
+                result.update(outcome="invalid", reason="labels-failed-checks")
+            except (KeyError, TypeError, AttributeError):
+                result.update(outcome="invalid", reason="labels-malformed")
     if labels is not None:
         text = "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in labels)
         _write_once(paths["labels"], text, 0o444)
@@ -210,7 +237,7 @@ def _merged(manual: Path, want: Sequence[str]) -> tuple[str, dict[str, str]]:
                 continue
             item = json.loads(line)["item"]
             if item in got:
-                raise ValueError(f"item {item} is labelled twice")
+                raise ValueError(f"{path.name}: an item is labelled twice")
             got[item] = line
     if set(got) != set(want):
         raise ValueError(
