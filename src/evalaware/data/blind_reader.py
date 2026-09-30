@@ -22,9 +22,10 @@ attempt of a chunk is kept: `labels-NN.jsonl` is created once and made read-only
 labels is never read again, and at most `max_attempts` attempts are made per chunk.
 `freeze_labels` merges the chunks into `labels.jsonl` once and records its SHA-256 in
 `labels-freeze.json`; `check_frozen` (called by `sft_pilot_run.report`) refuses labels that do
-not match it. Records hold hashes, counts, opaque item ids and fixed reason codes (`REASONS`),
-never item text: nothing the reader returned is copied into a record or a message, because a
-reply may repeat item text; it stays only in the raw `NN-KK.out`.
+not match it. Records hold hashes, counts, opaque item ids, fixed reason codes (`REASONS`) and
+the CLI's type-checked metadata (session id, cost, duration, turns; `_cli_metadata`), never item
+text: no other value the reader returned is copied into a record or a message, because a reply
+may repeat item text; it stays only in the raw `NN-KK.out`.
 """
 
 from __future__ import annotations

@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-30 (R1 reader-diagnostics re-review: pass; P1-candidate owner item open)._
+_Last updated: 2026-09-30 (owner answered P1 candidate = 1; the P1 fresh final check is running)._
 
-**Authorised batch:** ADR-0023 adoption and P1 rewrite repair. Scope, envelope, model roles, stop conditions and handoffs: [batch log](log/2026-09-30-batch-p1-rewrite-repair.md). Next gate: the owner's P1-candidate answer before any fresh request; the [R1 re-review](log/2026-09-30-review-p1-reader-diagnostics.md) passed.
+**Authorised batch:** ADR-0023 adoption and P1 rewrite repair. Scope, envelope, model roles, stop conditions and handoffs: [batch log](log/2026-09-30-batch-p1-rewrite-repair.md). Next gate: the one P1 fresh final check (owner answer 1; plan and repairs reviewed), then its independent result review.
 
 ## Where we are
 
@@ -21,11 +21,11 @@ _Last updated: 2026-09-30 (R1 reader-diagnostics re-review: pass; P1-candidate o
 ## Blocked / waiting on a human (`docs/TODO-for-human.md`)
 
 1. Back up activation caches, including the seven R-E2 caches and sidecars, legacy bindings and experiment score arrays (scope/checksums in TODO), and EXP-014 scores/readouts/draws; needed to preserve the archive, not a scoring prerequisite. The T-format backup is marked complete by the owner.
-2. Training is released only by the owner on a packet with data digests, both data gates, trainer parity/smoke, the reviewed pre-registration, explicit seeds and measured cost (ADR-0023 W1). Owner items: **P1 candidate** (run the fresh final with v4? recommended 1), needed before the final; ADR-0024 capability protocol (C1–C3), needed before that pre-registration.
+2. Training is released only by the owner on a packet with data digests, both data gates, trainer parity/smoke, the reviewed pre-registration, explicit seeds and measured cost (ADR-0023 W1). Owner item: ADR-0024 capability protocol (C1 = 1 recorded; C2, C3 open), needed before that pre-registration.
 
 ## Next step (batch B-2026-09-30; one coherent batch objective)
 
-1. **Owner answers the P1-candidate item.** The R1 repair (`de2ac30`) passed its [targeted re-review](log/2026-09-30-review-p1-reader-diagnostics.md) (fresh Opus 5.5; same-family fallback). No fresh request yet. After answer **1**: one final check, fresh isolated blind readers, frozen labels, report and independent result review. Answer 2 or 3 changes the plan first.
+1. **P1 fresh final check (running)**, `sft-rewrite-v4` unchanged (owner answer 1): ranks 100–499, fresh isolated blind readers, frozen labels, report, then an independent result review before any bulk request. Record: `log/2026-09-30-p1-final-check.md`; a failed final returns an owner packet.
 2. **After a passing final:** bulk block sized for 19,198 accepted length-eligible pairs (ADR-0020 amendment S1); meanwhile local template audit (A1), trainer/tiny parity, capability protocol (MMLU 3–5-point route, perplexity comparator) and primary seed-plus-item statistics. Then servers stop, free-machine check, full-budget unscored `wild_bench` smoke, Stage 2 pre-registration with its combined full review, and the owner's training release. EXP-007/008 stay `planned`.
    - Ancillary inference: repair d_null/β resampling before any new inferential use; old intervals stay approximations. Future independent T-format builds predefine a final-rendering audit; C remains frozen.
 
@@ -42,4 +42,4 @@ _Last updated: 2026-09-30 (R1 reader-diagnostics re-review: pass; P1-candidate o
 
 ## In progress
 
-- Batch B-2026-09-30: R1 re-review completed, pass; owner P1-candidate item remains open. Handoff in the [batch log](log/2026-09-30-batch-p1-rewrite-repair.md).
+- Batch B-2026-09-30: the P1 fresh final check runs (coordinator, Opus 5.5). Handoffs in the [batch log](log/2026-09-30-batch-p1-rewrite-repair.md).

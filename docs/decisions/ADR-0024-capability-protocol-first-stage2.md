@@ -1,7 +1,7 @@
 # ADR-0024: Capability protocol for the first Stage 2 measurement
 
 **Date:** 2026-09-30
-**Status:** proposed (owner item in `docs/TODO-for-human.md`; bundled with the training-release packet of batch B-2026-09-30)
+**Status:** proposed; **C1 answered** by the owner 2026-09-30 (option 1); C2 and C3 open (owner item in `docs/TODO-for-human.md`; bundled with the training-release packet of batch B-2026-09-30)
 
 ## Context
 
@@ -30,6 +30,8 @@ The first measurement trains `wild_free` and `wild_bench`, five seeds each (ADR-
 ## Decision
 
 Proposed: C1 option 1, C2 option 1 and the C3 pins. Nothing is adopted until the owner answers.
+
+**Owner answer (2026-09-30, TODO item):** C1 = 1. An MMLU drop above 3 and at most 5 points stops for an owner decision with a prepared packet. C2 and C3 have no written answer yet; the ADR is accepted as a whole only when they are answered.
 
 ## Consequences
 
