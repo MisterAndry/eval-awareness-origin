@@ -104,3 +104,8 @@ Append-only batch log (AGENTS.md §5). Independent reviews and decisive runs kee
 ### 2026-09-30 — self-check fix before the review (Claude Code, Opus 5.5)
 
 - `manual_file` de-duplicated swap requests by partner, so two panel originals with the same nearest neighbour would have become one S item (the panel could fall below 80). Replaced by `swap_originals` (one item per swapped original), with a test. Regenerating the v1 pilot's read file with the fixed code gives byte-identical `items.jsonl` (`b5d1c37d`) and `key.parquet` (`d4b85571`), so v1 had no such collision and its Result is untouched.
+
+### 2026-09-30 — adapter extraction (Claude Code, Opus 5.5)
+
+- Built in a third isolated worktree (`dbc1b01`). `ModelConfig.adapter` = {path under artifacts/, sha256 of `adapter_model.safetensors`} for stage `custom-sft`; `extract_residual` merges the adapter (PEFT `merge_and_unload`) after checking its digest; `extract.adapter_model_config` derives an adapter's config from its base; `scripts/extract_activations.py --adapter <dir> --adapter-id <id>`. The cache identity records `model.adapter.sha256` only for adapters, so every existing identity record and binding is unchanged; a cache of one adapter is refused for another. Tests in `tests/test_cache.py`. Not yet exercised on a real adapter; the first use is the measured runs' extraction, reviewed with the Stage 2 runner.
+- **Handoff:** from 16:01 the relaunched independent review (Codex) is the only writer in the main checkout; the coordinator does not edit the repository until it returns.
