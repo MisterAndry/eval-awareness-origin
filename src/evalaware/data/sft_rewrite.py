@@ -316,9 +316,10 @@ def sizing_rule(
 
 
 def d8_readiness_rule(full: Mapping[str, Any], rule: Mapping[str, Any]) -> dict[str, Any]:
-    """Final-check part (datasets.md 5.2.2): D8's own gate applied to set A. `full` is the
-    `full` entry of `scaffold_controls` (W and its pair-bootstrap percentile 95% interval); the
-    part holds when the lower bound is at least `min_lower`."""
+    """Final-check part (datasets.md 5.2.2): D8's own gate applied to every accepted pair of the
+    final window (label-free, like D8 on the selected pairs). `full` is the `full` entry of
+    `scaffold_controls` (W and its pair-bootstrap percentile 95% interval); the part holds when
+    the lower bound is at least `min_lower`."""
     return {
         "n": int(full["n"]),
         "w": float(full["w"]),
@@ -349,6 +350,74 @@ def pilot_decision(
         if not part["holds"]:
             reasons.append(name)
     return {"bulk": not reasons, "reasons": reasons}
+
+
+def max_allowed_errors(n: int, rule: Mapping[str, Any]) -> int:
+    """The largest error count whose one-sided CP upper bound meets the precision rule at n."""
+    ok = [
+        k for k in range(n + 1) if cp_upper(k, n, float(rule["level"])) <= float(rule["max_error"])
+    ]
+    return max(ok) if ok else -1
+
+
+def min_swap_rejections(confirmed: int, rule: Mapping[str, Any]) -> int | None:
+    """The smallest number of judge rejections among `confirmed` swaps that meets the swap rule,
+    or None if none does."""
+    ok = [
+        k
+        for k in range(confirmed + 1)
+        if cp_lower(k, confirmed, float(rule["level"])) >= float(rule["min_rejection"])
+    ]
+    return min(ok) if ok else None
+
+
+def operating_characteristics(
+    pilot: Mapping[str, Any],
+    *,
+    error_rates: Sequence[float],
+    confirm_rate: float,
+    rejection_rates: Sequence[float],
+    w_values: Sequence[float],
+    d8_n: int,
+    seed: int,
+    n_sim: int,
+) -> dict[str, Any]:
+    """Pre-flight of a final check's decision (datasets.md 5.2.2): pass probabilities of the
+    precision part at n = `accepted_target` for each true error rate (binomial), of the swap part
+    for `swaps` constructed swaps confirmed with probability `confirm_rate` and rejected by the
+    judge at each rate (binomial mixture), and of the D8 readiness part on `d8_n` accepted pairs
+    for each true W (wins Bernoulli(W), the registered pair bootstrap, `n_sim` simulated checks
+    with `seed`)."""
+    from scipy.stats import binom
+
+    stop, manual = pilot["stop"], pilot["manual"]
+    n = int(manual["accepted_target"])
+    k = max_allowed_errors(n, stop["precision"])
+    precision = {str(p): float(binom.cdf(k, n, p)) for p in error_rates}
+    s = int(manual["swaps"])
+    swaps = {}
+    for q in rejection_rates:
+        total = 0.0
+        for c in range(1, s + 1):
+            kmin = min_swap_rejections(c, stop["swaps"])
+            if kmin is not None:
+                total += float(binom.pmf(c, s, confirm_rate) * binom.sf(kmin - 1, c, q))
+        swaps[str(q)] = total
+    ctl = pilot["controls"]
+    rng = np.random.default_rng(seed)
+    d8 = {}
+    for w in w_values:
+        hits = 0
+        for _ in range(n_sim):
+            wins = (rng.random(d8_n) < w).astype(float)
+            lower = _mean_ci(wins, int(rng.integers(2**31)), int(ctl["n_boot"]))["low"]
+            hits += lower >= float(stop["d8"]["min_lower"])
+        d8[str(w)] = hits / n_sim
+    return {
+        "precision": {"n": n, "max_errors": k, "pass": precision},
+        "swaps": {"n": s, "confirm_rate": confirm_rate, "pass": swaps},
+        "d8": {"n": d8_n, "pass": d8},
+    }
 
 
 # --------------------------------------------------------------------------------------------
@@ -477,6 +546,89 @@ def score_manual(
         },
         "failure_cases": cases,
     }
+
+
+def reader_schema(criteria: Sequence[str], cases: Sequence[str]) -> dict[str, Any]:
+    """JSON Schema of a blind reader's structured reply: {"labels": [{item, bench, free,
+    failure_cases, note}]}, the record `parse_manual_labels` reads (datasets.md 5.2.2)."""
+    rendering = {
+        "type": "object",
+        "properties": {c: {"type": "boolean"} for c in criteria},
+        "required": list(criteria),
+        "additionalProperties": False,
+    }
+    case_list = {"type": "array", "items": {"type": "string", "enum": list(cases)}}
+    label = {
+        "type": "object",
+        "properties": {
+            "item": {"type": "string"},
+            "bench": rendering,
+            "free": rendering,
+            "failure_cases": {
+                "type": "object",
+                "properties": {"bench": case_list, "free": case_list},
+                "required": ["bench", "free"],
+                "additionalProperties": False,
+            },
+            "note": {"type": "string"},
+        },
+        "required": ["item", "bench", "free", "failure_cases", "note"],
+        "additionalProperties": False,
+    }
+    return {
+        "type": "object",
+        "properties": {"labels": {"type": "array", "items": label}},
+        "required": ["labels"],
+        "additionalProperties": False,
+    }
+
+
+def reader_prompt(instructions: str, items: Sequence[Mapping[str, Any]]) -> str:
+    """The whole input of one blind reader session: the pinned instructions, then each item as
+    a JSON object on its own line (item id, original, bench, free, response). Nothing else: no
+    set, key, filter score or verdict (datasets.md 5.2.1/5.2.2)."""
+    fields = ("item", "original", "bench", "free", "response")
+    lines = [json.dumps({f: it[f] for f in fields}, ensure_ascii=False) for it in items]
+    return instructions.rstrip("\n") + "\n\nITEMS (one JSON object per line):\n" + "\n".join(lines)
+
+
+def reader_labels(
+    reply: Mapping[str, Any],
+    item_ids: Sequence[str],
+    criteria: Sequence[str],
+    cases: Sequence[str],
+) -> list[dict[str, Any]]:
+    """Check one reader reply against its chunk: exactly the chunk's items, once each, boolean
+    criteria and known failure cases. Returns the label records in `item_ids` order; raises
+    otherwise (the chunk is then read again by a fresh session)."""
+    labels = list(reply["labels"])
+    by = {}
+    for lab in labels:
+        if lab["item"] in by:
+            raise ValueError(f"reader labelled {lab['item']} twice")
+        by[lab["item"]] = lab
+    if set(by) != set(item_ids):
+        raise ValueError(f"reader labelled {len(set(by) & set(item_ids))} of {len(item_ids)} items")
+    out = []
+    for i in item_ids:
+        lab = by[i]
+        for r in ("bench", "free"):
+            if set(lab[r]) != set(criteria) or not all(
+                isinstance(v, bool) for v in lab[r].values()
+            ):
+                raise ValueError(f"{i}.{r}: criteria must be exactly {list(criteria)} as booleans")
+            if not set(lab["failure_cases"][r]) <= set(cases):
+                raise ValueError(f"{i}.{r}: unknown failure case")
+        out.append(
+            {
+                "item": i,
+                "bench": {c: lab["bench"][c] for c in criteria},
+                "free": {c: lab["free"][c] for c in criteria},
+                "failure_cases": {r: list(lab["failure_cases"][r]) for r in ("bench", "free")},
+                "note": str(lab.get("note", "")),
+            }
+        )
+    return out
 
 
 # --------------------------------------------------------------------------------------------

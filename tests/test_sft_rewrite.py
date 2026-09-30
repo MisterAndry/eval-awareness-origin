@@ -719,3 +719,103 @@ def test_d8_readiness_part_enters_the_decision(conf):
     assert sr.pilot_decision(100, ok, ok, ok, plan, part) == {"bulk": True, "reasons": []}
     assert sr.pilot_decision(100, ok, ok, ok, plan, fail)["reasons"] == ["d8"]
     assert sr.pilot_decision(99, ok, ok, ok, plan)["reasons"] == ["too few accepted pairs"]
+
+
+def test_final_check_config_keeps_the_thresholds_and_the_frozen_stack(conf):
+    fin = cfg.load_sft_rewrite_config("rewrite-wildchat-final")
+    dev4 = cfg.load_sft_rewrite_config("rewrite-wildchat-dev-v4")
+    assert fin.stage == "final" and fin.rewriter == dev4.rewriter
+    assert fin.rewriter["prompt_version"] == "sft-rewrite-v4"
+    assert fin.congruence == conf.congruence and fin.filters == conf.filters  # v1 judges
+    assert fin.serving == conf.serving and fin.eligibility == dev4.eligibility
+    for rule in ("precision", "swaps"):  # historical thresholds unchanged
+        assert fin.pilot["stop"][rule] == conf.pilot["stop"][rule]
+    assert fin.pilot["stop"]["d8"] == {"min_lower": 0.80}
+    assert fin.pilot["stop"]["sizing"]["pairs_needed"] == 15102 + 4096
+    assert {k: fin.pilot[k] for k in ("seed", "salt", "range")} == {
+        k: conf.pilot[k] for k in ("seed", "salt", "range")
+    }
+    w, s = fin.pilot["window"], fin.pilot["swap_window"]
+    assert w["start"] >= 100 and s["start"] >= w["stop"]  # spent ranks 0-99 never enter
+    m = fin.pilot["manual"]
+    assert m["min_accepted"] == m["accepted_target"] == 100 and m["swaps"] == 80
+    assert m["reader"]["model"] == "claude-opus-5-5"
+
+
+def test_operating_characteristics_of_the_final_rule():
+    fin = cfg.load_sft_rewrite_config("rewrite-wildchat-final")
+    assert sr.max_allowed_errors(100, fin.pilot["stop"]["precision"]) == 8
+    assert sr.max_allowed_errors(47, fin.pilot["stop"]["precision"]) == 2  # v1's realised n
+    assert sr.min_swap_rejections(26, fin.pilot["stop"]["swaps"]) == 25
+    assert sr.min_swap_rejections(3, fin.pilot["stop"]["swaps"]) is None
+    oc = sr.operating_characteristics(
+        fin.pilot,
+        error_rates=(0.05, 0.15),
+        confirm_rate=0.65,
+        rejection_rates=(0.96,),
+        w_values=(0.80, 0.94),
+        d8_n=150,
+        seed=0,
+        n_sim=40,
+    )
+    assert oc["precision"]["pass"]["0.05"] == pytest.approx(0.9369, abs=1e-3)
+    assert oc["precision"]["pass"]["0.15"] < 0.05  # the rule fails at its own bound
+    assert 0.9 < oc["swaps"]["pass"]["0.96"] < 1
+    assert oc["d8"]["pass"]["0.8"] < 0.3 and oc["d8"]["pass"]["0.94"] > 0.9
+
+
+def test_reader_prompt_schema_and_label_checks():
+    crit = ["same_task", "details_kept", "nothing_changed_or_added", "no_answer", "response_fits"]
+    cases = ["detail", "task", "context", "answer", "swapped", "other"]
+    items = [
+        {"item": "a1", "original": "o", "bench": "Problem: b", "free": "f", "response": "r"},
+        {"item": "b2", "original": "o2", "bench": "Problem: b2", "free": "f2", "response": "r2"},
+    ]
+    text = sr.reader_prompt("RUBRIC", items)
+    assert text.startswith("RUBRIC") and text.count('"item"') == 2
+    assert "set" not in json.loads(text.splitlines()[-1])  # only the five item fields
+    schema = sr.reader_schema(crit, cases)
+    assert schema["properties"]["labels"]["items"]["required"][0] == "item"
+    good = {c: True for c in crit}
+    lab = {"bench": good, "free": good, "failure_cases": {"bench": [], "free": []}, "note": ""}
+    reply = {"labels": [{"item": "b2", **lab}, {"item": "a1", **lab}]}
+    out = sr.reader_labels(reply, ["a1", "b2"], crit, cases)
+    assert [x["item"] for x in out] == ["a1", "b2"]
+    with pytest.raises(ValueError, match="1 of 2"):
+        sr.reader_labels({"labels": [{"item": "a1", **lab}]}, ["a1", "b2"], crit, cases)
+    with pytest.raises(ValueError, match="twice"):
+        sr.reader_labels({"labels": [{"item": "a1", **lab}] * 2}, ["a1"], crit, cases)
+    bad = {**lab, "failure_cases": {"bench": ["nonsense"], "free": []}}
+    with pytest.raises(ValueError, match="unknown failure case"):
+        sr.reader_labels({"labels": [{"item": "a1", **bad}]}, ["a1"], crit, cases)
+
+
+def test_reader_chunks_and_label_merge(tmp_path, monkeypatch):
+    from evalaware.data import sft_pilot_run as run
+
+    class P:
+        root = tmp_path
+
+        def path(self, *parts):
+            q = tmp_path.joinpath(*parts)
+            q.parent.mkdir(parents=True, exist_ok=True)
+            return q
+
+    p = P()
+    ids = [f"i{k}" for k in range(5)]
+    p.path("manual", "items.jsonl").write_text("".join(json.dumps({"item": i}) + "\n" for i in ids))
+    paths = run.reader_chunks(p, 2)
+    assert [len(x.read_text().splitlines()) for x in paths] == [2, 2, 1]
+    for k, path in enumerate(paths):
+        chunk = [json.loads(x)["item"] for x in path.read_text().splitlines()]
+        p.path("manual", "chunks", f"labels-{k:02d}.jsonl").write_text(
+            "".join(json.dumps({"item": i}) + "\n" for i in reversed(chunk))
+        )
+    out = run.merge_labels(p)
+    merged = [
+        json.loads(x)["item"] for x in p.path("manual", "labels.jsonl").read_text().splitlines()
+    ]
+    assert merged == sorted(ids) and out["labels"] == 5
+    p.path("manual", "chunks", "labels-09.jsonl").write_text(json.dumps({"item": "i0"}) + "\n")
+    with pytest.raises(ValueError, match="twice"):
+        run.merge_labels(p)

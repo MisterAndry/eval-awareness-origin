@@ -363,8 +363,11 @@ def apply_criteria(p: Pilot) -> dict[str, Any]:
     rend.to_parquet(p.path("renderings.parquet"), index=False)
     request = p.serving.roles["judge"]["request"]
     cong = p.conf.congruence
+    main = _main_ids(p)
     reqs = []
     for r in rend.to_dict("records"):
+        if r["original_id"] not in main:  # a swap-panel original needs no own verdict
+            continue
         if not sr._is_true(r["judge_same"]) or sr._is_true(r["verbatim"]):
             continue
         o = by_id.loc[r["original_id"]]
@@ -392,7 +395,11 @@ def apply_criteria(p: Pilot) -> dict[str, Any]:
         sw = p.conf.pilot.get("swap_window")
         # a separate panel takes partners from ranks after it, so no response of a spent,
         # A/R or panel original is shown again (datasets.md 5.2.2)
-        exclude = None if sw is None else order["pilot_rank"].to_numpy() < int(sw["stop"])
+        exclude = None
+        if sw is not None:  # and never an ineligible original's response (datasets.md 5.2.2)
+            exclude = (order["pilot_rank"].to_numpy() < int(sw["stop"])) | ~eligibility(
+                p, order["id"]
+            )
         partners = sr.nearest_other([rank[i] for i in swaps], emb, exclude)
         for oid, j in zip(swaps, partners, strict=True):
             partner = order.iloc[int(j)]
@@ -527,6 +534,50 @@ def manual_file(p: Pilot) -> dict[str, Any]:
     return {"items": len(items), "sets": key["set"].value_counts().to_dict()}
 
 
+def reader_chunks(p: Pilot, size: int) -> list[Path]:
+    """Split the blind read file into `manual/chunks/items-NN.jsonl` of at most `size` items, in
+    item-id order (the sets stay shuffled together), for fresh reader sessions (datasets.md
+    5.2.2). Returns the chunk paths."""
+    items = p.path("manual", "items.jsonl").read_text(encoding="utf-8").splitlines()
+    items = [x for x in items if x.strip()]
+    paths = []
+    for k in range(0, len(items), size):
+        path = p.path("manual", "chunks", f"items-{k // size:02d}.jsonl")
+        path.write_text("\n".join(items[k : k + size]) + "\n", encoding="utf-8")
+        paths.append(path)
+    return paths
+
+
+def merge_labels(p: Pilot) -> dict[str, Any]:
+    """Merge `manual/chunks/labels-NN.jsonl` into `manual/labels.jsonl` (sorted by item) after
+    checking that every item of the read file has exactly one label and no label is foreign.
+    Returns the count and the SHA-256 of the merged file."""
+    import hashlib
+
+    want = [
+        json.loads(x)["item"]
+        for x in p.path("manual", "items.jsonl").read_text(encoding="utf-8").splitlines()
+        if x.strip()
+    ]
+    got: dict[str, str] = {}
+    for path in sorted(p.path("manual", "chunks").glob("labels-*.jsonl")):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            item = json.loads(line)["item"]
+            if item in got:
+                raise ValueError(f"item {item} is labelled twice")
+            got[item] = line
+    if set(got) != set(want):
+        raise ValueError(
+            f"labels cover {len(set(got) & set(want))} of {len(want)} items, "
+            f"{len(set(got) - set(want))} foreign"
+        )
+    text = "".join(got[i] + "\n" for i in sorted(want))
+    p.path("manual", MANUAL_CRITERIA_FILE).write_text(text, encoding="utf-8")
+    return {"labels": len(want), "sha256": hashlib.sha256(text.encode()).hexdigest()}
+
+
 def _swap_verdicts(p: Pilot, rend: pd.DataFrame) -> pd.DataFrame:
     verdicts = _congruence_verdicts(p)
     swaps = verdicts[verdicts["partner_id"].notna()].merge(
@@ -617,6 +668,25 @@ def report(p: Pilot) -> dict[str, Any]:
         out["length_ratio_bench_over_free"] = float(
             np.median(count(bench) / np.maximum(count(free), 1))
         )
+        if p.conf.pilot["stop"].get("d8") is not None:
+            # D8 readiness reads every accepted main pair, not only set A (datasets.md 5.2.2)
+            ids = list(pairs.loc[pairs["accepted"]].sort_values("rank")["original_id"])
+            out["controls_all_accepted"] = sr.scaffold_controls(
+                lambda t: fitted.score(t, "tfidf"),
+                [str(by_id.loc[o, "text"]) for o in ids],
+                [_rendered(rend, o, "to_benchmark") for o in ids],
+                [_rendered(rend, o, "paraphrase_free") for o in ids],
+                [
+                    str(
+                        rend[(rend["original_id"] == o) & (rend["direction"] == "paraphrase_free")][
+                            "stem"
+                        ].iloc[0]
+                    )
+                    for o in ids
+                ],
+                seed=int(p.conf.pilot["controls"]["seed"]),
+                n_boot=int(p.conf.pilot["controls"]["n_boot"]),
+            )
         if p.conf.pilot["controls"].get("valid_pairs"):
             # reported (development): the full-rendering W on every main pair whose two
             # renderings passed reply validation, accepted or not
@@ -664,7 +734,8 @@ def report(p: Pilot) -> dict[str, Any]:
         out["stop_rule"] = {"precision": precision, "swaps": swaps, "sizing": sizing}
         d8 = None
         if stop.get("d8") is not None:
-            full = out.get("controls", {}).get("full", {"n": 0, "w": float("nan"), "low": 0.0})
+            ctl = out.get("controls_all_accepted", {})
+            full = ctl.get("full", {"n": 0, "w": float("nan"), "low": 0.0})
             d8 = sr.d8_readiness_rule(full, stop["d8"])
             out["stop_rule"]["d8"] = d8
         out["decision"] = sr.pilot_decision(acc, precision, swaps, sizing, p.conf.pilot, d8)
@@ -703,7 +774,9 @@ __all__ = [
     "apply_congruence",
     "apply_criteria",
     "manual_file",
+    "merge_labels",
     "plan",
+    "reader_chunks",
     "report",
     "results",
     "score_rewrites",

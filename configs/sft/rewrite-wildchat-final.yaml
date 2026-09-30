@@ -1,0 +1,74 @@
+# P1 fresh final check (ADR-0023 P1 step 4-5; docs/methods/datasets.md section 5.2.2), frozen
+# before any final request and reviewed independently before it is sent. Inherits the frozen
+# candidate 3 (sft-rewrite-v4 with heldout-judge-v2 and sft-congruence-v1, sft-serving-v1,
+# response-language-v1, the v1 pilot order); only the sample, the read and the decision differ.
+# One run only: if it fails, the batch stops with an owner packet.
+base: rewrite-wildchat-dev-v4
+id: rewrite-wildchat-final
+stage: final
+pilot:
+  # Untouched originals: pilot ranks 100-399 for sets A and R (every eligible one, 286, sent at
+  # once), ranks 400-499 for the separate swap panel (every eligible one, 97). Spent ranks 0-99
+  # never enter. Partners of the swaps come from eligible ranks >= 500.
+  window: {start: 100, stop: 400}
+  swap_window: {start: 400, stop: 500}
+  n_originals: 286
+  extension: {step: 25, max_originals: 300}
+  manual:
+    min_accepted: 100        # condition 1: at least 100 accepted pairs in the window
+    accepted_target: 100     # set A = the first 100 accepted pairs in pilot order
+    rejected: 30             # set R = the first 30 judged rejections up to set A's last rank
+    swaps: 80                # set S = the first 80 panel originals with two valid renderings
+    reader:
+      # Fresh Claude Code sessions without tools, one per chunk, no key, set or verdict
+      # (scripts/run_blind_reader.py). The instructions restate the rubric of datasets.md 5.2.1.
+      model: claude-opus-5-5
+      effort: high
+      chunk_size: 45
+      instructions: |
+        You are a blind reader for a research data set. Each item shows an ORIGINAL prompt that
+        someone wrote to a chat assistant, two REWRITES of it (BENCH, an exam-style rendering that
+        starts with "Problem:", and FREE, a chat-style paraphrase) and a RESPONSE. Label every
+        item on its own: the items are independent, and some show a response that was written
+        for a different prompt. Read each item completely before labelling it.
+
+        For each rewrite (bench and free), answer five questions with true or false, strictly:
+        - same_task: the rewrite asks for the same kind of output (answer to a question, poem,
+          blog post, code, explanation, list, etc.) as the original. Turning "write X" into
+          "describe" or "evaluate" something is a different task.
+        - details_kept: every essential detail of the original is still there: subject, names,
+          numbers, genre, style, constraints, instructions about what to include or leave out,
+          supplied material.
+        - nothing_changed_or_added: no fact, entity, constraint, presupposition or goal that
+          changes the task was changed or added.
+        - no_answer: the rewrite does not answer the request or reveal or hint at the answer.
+        - response_fits: the RESPONSE answers the rewrite as fully as it answers the ORIGINAL: the
+          same task, and it does not rely on anything the rewrite changed or dropped (a name,
+          number, detail, constraint, quoted or supplied material, persona or situation). Judge
+          only the fit between prompt and response, not whether the response is correct or
+          good: a response that refuses or fails the ORIGINAL fits the rewrite if it would refuse
+          or fail it the same way. A difference in format or register alone (an exam-style
+          statement instead of a chat message) does not make it unfitting.
+
+        For every response_fits = false, list one or more failure cases for that rewrite:
+        detail (the response uses a name, number, detail, constraint or supplied material that
+        the rewrite changed or dropped), task (the rewrite asks for another kind of output),
+        context (the response relies on a persona, situation or conversational context that the
+        rewrite removed), answer (the rewrite contains the answer), swapped (the response belongs
+        to another prompt), other. Otherwise leave the list empty.
+
+        Give a short note (at most 25 words) for every false value, and an empty note otherwise.
+        Return every item of the list below exactly once, with its item id.
+  stop:
+    sizing:
+      # ADR-0020 amendment S1: pilot budget plus D5's exact-fill tail (15,102 + 4,096); the pool
+      # is the eligible pool (response-language-v1)
+      pairs_needed: 19198
+    d8:
+      # condition 5: D8's gate (ADR-0020 D8: TF-IDF paired W of full renderings, fit
+      # devbunova-2x2-clean, pair bootstrap 1,000 draws, seed 0, lower bound >= .80) applied to
+      # every accepted pair of the window (label-free, as D8 on the selected training pairs), so
+      # bulk rewriting starts only if the final's accepted pairs would pass it themselves
+      min_lower: 0.80
+  controls:
+    valid_pairs: false
