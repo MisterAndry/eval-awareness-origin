@@ -1,9 +1,9 @@
 # EXP-015-s2-trainer-parity-smoke: tiny-model trainer parity (smoke)
 
-**Status:** planned. Registered 2026-09-30 (engineering smoke; AGENTS.md §6: its numbers enter no claim and no pre-registered rule applies).
+**Status:** done, branch pass (run 2026-09-30, code 57eed97). Registered 2026-09-30 (engineering smoke; AGENTS.md §6: its numbers enter no claim and no pre-registered rule applies).
 **Stage / plan step:** Stage 2 readiness, ADR-0020 order step 4 (trainer build), `methods/sft-recipe.md` trainer parity gate
 **Owner / session:** Claude Code (Opus 5.5), batch B-2026-09-30 (`docs/log/2026-09-30-batch-p1-rewrite-repair.md`)
-**Git commit of the code used:** (fill in when run)
+**Git commit of the code used:** `57eed97`
 
 Above Results, only the Status line and the git-hash line change after registration (AGENTS.md §6).
 
@@ -39,4 +39,22 @@ uv run python scripts/smoke_sft_trainer.py --out experiments/EXP-015-s2-trainer-
 ```
 
 ## Results
-(after the run)
+Engineering smoke, one run of two identical trainings (weights seed 0, training seed 0), CPU float32; `results/smoke.json`.
+
+| Check | Result |
+|---|---|
+| schedule equals the accounting ledger; collated loss tokens per microbatch | held (`run_sft` raises otherwise) |
+| exposure over 32 optimizer steps equals the report's trained loss tokens (2 epochs × 12,000) | yes |
+| warm-up steps = ceil(0.03 × 32) = 1; every learning rate matches cosine with warm-up | yes |
+| identical step logs and adapter tensors across the two runs | yes |
+| adapter B matrices moved from zero | yes |
+| packed vs alone logits, most-packed row (4 constituents), trained adapter | max abs difference 3.6e-7 (< 1e-4) |
+| summed loss of the packed row = sum over constituents alone | yes |
+
+Accounting of the smoke's data: 12,000 loss tokens selected exactly, 128 packed rows, 32 optimizer steps.
+
+## Conclusion
+The explicit trainer reproduces the accounting's rows, schedule, exposure and learning-rate trajectory, isolates packed constituents with its block-causal mask and trains deterministically on CPU. This is an engineering pass on a random tiny model; it says nothing about bf16/GPU behaviour, speed or memory on the Spark.
+
+## Next
+Spark: the tiny parity run in the pinned trainer image (bf16 on the GB10), then the full-budget unscored `wild_bench` smoke of ADR-0021 S7 after bulk selection. The trainer's integrated path is reviewed at that gate before its first consequential use.

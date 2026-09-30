@@ -1,0 +1,16 @@
+{
+ "optimizer_steps": 32,
+ "packed_sequences": 128,
+ "used_tokens": 12000,
+ "exposure_equals_report": true,
+ "warmup_steps": true,
+ "learning_rates": true,
+ "deterministic_steps": true,
+ "deterministic_adapter": true,
+ "adapter_trained": true,
+ "constituents_in_row": 4,
+ "isolation_max_abs_logit_diff": 3.5762786865234375e-07,
+ "isolation": true,
+ "loss_sum_packed_equals_separate": true,
+ "passed": true
+}
