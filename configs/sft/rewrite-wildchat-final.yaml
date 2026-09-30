@@ -64,6 +64,10 @@ pilot:
       # ADR-0020 amendment S1: pilot budget plus D5's exact-fill tail (15,102 + 4,096); the pool
       # is the eligible pool (response-language-v1)
       pairs_needed: 19198
+      # A1 template audit olmo3-a1-v1 (methods/sft-recipe.md): the official template adds 39 tokens
+      # per first exchange under the pinned base tokenizer; v1's 37 counted with the SFT tokenizer.
+      # Corrected before the final's review and before any final request.
+      template_overhead: 39
     d8:
       # condition 5: D8's gate (ADR-0020 D8: TF-IDF paired W of full renderings, fit
       # devbunova-2x2-clean, pair bootstrap 1,000 draws, seed 0, lower bound >= .80) applied to
