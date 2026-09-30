@@ -245,7 +245,7 @@ def test_scoring_saves_each_chunk_and_resumes_from_the_cache(tmp_path, monkeypat
         calls.append(list(b))
         return np.array([float(len(s)) for s in b])
 
-    def nli(a, b, spec):
+    def nli(a, b, spec, **kw):
         n = len(b)
         return {
             "p_ab": np.full(n, 0.9),
@@ -256,7 +256,7 @@ def test_scoring_saves_each_chunk_and_resumes_from_the_cache(tmp_path, monkeypat
 
     monkeypatch.setattr(cf, "sbert_cosines", sbert)
 
-    def broken(a, b, spec):
+    def broken(a, b, spec, **kw):
         if len(calls) > 2:
             raise RuntimeError("interrupted")
         return nli(a, b, spec)

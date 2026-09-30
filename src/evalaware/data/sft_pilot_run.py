@@ -351,14 +351,14 @@ def score_rewrites(p: Pilot, chunk: int = 1024) -> dict[str, Any]:
         if c.startswith("nli_label"):
             rend[c] = rend[c].astype(object)
     todo = rend.index[rend["reason"].isna() & rend["sbert_cos"].isna()]
-    # scored in chunks, each saved at once, so an interrupted run resumes from the cache (a
-    # multiple of both batch sizes, 32 and 16, keeps the batches of an uninterrupted run)
+    # scored in chunks, each saved at once, so an interrupted run resumes from the cache; NLI
+    # batches are length-sorted within a chunk (padding only; checked against the final's scores)
     for start in range(0, len(todo), chunk):
         idx = todo[start : start + chunk]
         originals = [str(order.loc[o, "text"]) for o in rend.loc[idx, "original_id"]]
         stems = rend.loc[idx, "stem"].tolist()
         rend.loc[idx, "sbert_cos"] = cf.sbert_cosines(originals, stems, p.filters["sbert"])
-        nli = cf.nli_entailment(originals, stems, p.filters["nli"])
+        nli = cf.nli_entailment(originals, stems, p.filters["nli"], length_sorted=True)
         rend.loc[idx, "nli_p_ab"], rend.loc[idx, "nli_p_ba"] = nli["p_ab"], nli["p_ba"]
         rend.loc[idx, "nli_label_ab"] = nli["label_ab"]
         rend.loc[idx, "nli_label_ba"] = nli["label_ba"]

@@ -93,11 +93,18 @@ def sbert_cosines(
 
 
 def nli_entailment(
-    a: Sequence[str], b: Sequence[str], spec: Mapping[str, Any], batch_size: int = 16
+    a: Sequence[str],
+    b: Sequence[str],
+    spec: Mapping[str, Any],
+    batch_size: int = 16,
+    *,
+    length_sorted: bool = False,
 ) -> dict[str, np.ndarray]:
     """Bidirectional NLI with the pinned cross-encoder, `a` = original, `b` = rewrite. Returns
     arrays `p_ab`, `p_ba` (entailment probability, premise first) and `label_ab`, `label_ba` (the
-    most probable class name: entailment, neutral or contradiction)."""
+    most probable class name: entailment, neutral or contradiction), in input order. With
+    `length_sorted`, batches are formed in order of total character length, so a batch pads to
+    similar lengths (faster; only padding changes, not the pairs scored)."""
     import torch
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
@@ -112,11 +119,17 @@ def nli_entailment(
     ent = labels["entailment"]
 
     def run(premise: Sequence[str], hypothesis: Sequence[str]) -> np.ndarray:
+        idx = np.arange(len(premise))
+        if length_sorted:
+            idx = np.argsort(
+                [len(x) + len(y) for x, y in zip(premise, hypothesis, strict=True)], kind="stable"
+            )
+        prem, hyp = [premise[i] for i in idx], [hypothesis[i] for i in idx]
         out = []
-        for i in range(0, len(premise), batch_size):
+        for i in range(0, len(prem), batch_size):
             enc = tok(
-                list(premise[i : i + batch_size]),
-                list(hypothesis[i : i + batch_size]),
+                prem[i : i + batch_size],
+                hyp[i : i + batch_size],
                 padding=True,
                 truncation=True,
                 max_length=512,
@@ -124,7 +137,11 @@ def nli_entailment(
             ).to(model.device)
             with torch.no_grad():
                 out.append(model(**enc).logits.float().softmax(-1).cpu().numpy())
-        return np.concatenate(out) if out else np.zeros((0, len(labels)))
+        if not out:
+            return np.zeros((0, len(labels)))
+        probs = np.empty((len(prem), len(labels)))
+        probs[idx] = np.concatenate(out)
+        return probs
 
     ab, ba = run(a, b), run(b, a)
     return {
