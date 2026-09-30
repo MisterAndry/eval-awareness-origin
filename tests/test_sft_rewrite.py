@@ -919,3 +919,28 @@ def test_final_config_rejects_a_bulk_frame_inside_the_windows_and_no_attempt_lim
     manual["reader"].pop("max_attempts")
     with pytest.raises(ValueError, match="max_attempts"):
         cfg.SFTRewriteConfig(**{**data, "pilot": {**fin.pilot, "manual": manual}})
+
+
+def test_bulk_config_runs_the_final_stack_on_the_bulk_frame():
+    """The bulk block (datasets.md 5.2.2 bulk plan): the final's candidate, judges, serving and
+    eligibility; ranks 500-85,999 only; first block = the final's bulk_first_block; extension of
+    2,000 up to the frame's 81,015 eligible originals until 19,198 accepted pairs."""
+    bulk = cfg.load_sft_rewrite_config("rewrite-wildchat-bulk")
+    fin = cfg.load_sft_rewrite_config("rewrite-wildchat-final")
+    assert bulk.stage == "bulk" and bulk.rewriter == fin.rewriter
+    assert bulk.filters == fin.filters and bulk.congruence == fin.congruence
+    assert bulk.serving == fin.serving
+    assert bulk.eligibility == fin.eligibility
+    assert {k: bulk.pilot[k] for k in ("seed", "salt", "range")} == {
+        k: fin.pilot[k] for k in ("seed", "salt", "range")
+    }
+    assert bulk.pilot["window"] == fin.pilot["stop"]["sizing"]["available"]
+    assert bulk.pilot.get("swap_window") is None and bulk.pilot["manual"]["swaps"] == 0
+    assert bulk.pilot["n_originals"] == sr.bulk_first_block(32_513, 81_015, 1000) == 33_000
+    assert bulk.pilot["extension"] == {"step": 2000, "max_originals": 81_015}
+    assert bulk.pilot["manual"]["min_accepted"] == 19_198
+    assert bulk.pilot["stop"]["sizing"]["template_overhead"] == 39
+    assert sr.next_n_originals(33_000, 19_197, bulk.pilot) == 35_000
+    assert sr.next_n_originals(33_000, 19_198, bulk.pilot) is None
+    assert sr.next_n_originals(79_000, 100, bulk.pilot) == 81_000  # the last step in the frame
+    assert sr.next_n_originals(81_000, 100, bulk.pilot) is None  # 83,000 would pass its end

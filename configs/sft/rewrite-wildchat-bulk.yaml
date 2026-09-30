@@ -1,0 +1,28 @@
+# First bulk block of the WildChat SFT arms (ADR-0020 amendment S1; docs/methods/datasets.md
+# section 5.2.2 "Bulk block plan"). Written after the P1 final check passed
+# (docs/log/2026-09-30-p1-final-check.md) and before any bulk request. The rewrite stack is the
+# final's exactly: the frozen candidate 3 (sft-rewrite-v4 with heldout-judge-v2 and
+# sft-congruence-v1, sft-serving-v1, response-language-v1, the v1 pilot order). Pass 1 only; no
+# manual read and no swap controls: the final validated the process on a uniform sample of the
+# same frame.
+base: rewrite-wildchat-dev-v4
+id: rewrite-wildchat-bulk
+stage: bulk
+pilot:
+  # Eligible originals of pilot ranks 500-85,999 (81,015), disjoint from the spent (0-99), final
+  # (100-399) and panel (400-499) ranks, in pilot order.
+  window: {start: 500, stop: 86000}
+  # First block: the final report's bulk_first_block (originals_needed 32,513 rounded up to 1,000).
+  n_originals: 33000
+  # Extension, fixed now: while fewer than 19,198 pairs are accepted, the next 2,000 eligible
+  # originals, up to the frame's end. It reads only the accepted count.
+  extension: {step: 2000, max_originals: 81015}
+  manual:
+    min_accepted: 19198      # the extension target (pilot budget plus D5's exact-fill tail)
+    swaps: 0                 # no swap controls in bulk
+  stop:
+    sizing:                  # the final's length rule for the reported eligible share
+      pairs_needed: 19198
+      template_overhead: 39
+  controls:
+    valid_pairs: false
