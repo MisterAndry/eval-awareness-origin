@@ -269,25 +269,28 @@ def test_check_samples_needs_every_item_once_and_every_metric_valid():
         with pytest.raises(ValueError):
             cap.check_samples(bad, "mmlu", exp)
     ife = {"evalaware_ifeval": 4}
+    counts = [2, 1, 3, 1]
     both = _samples(
         ife,
         prompt_level_strict_acc=lambda i: True,
         prompt_level_loose_acc=lambda i: 0,
-        inst_level_strict_acc=lambda i: [True, False],
-        inst_level_loose_acc=lambda i: [1],
+        inst_level_strict_acc=lambda i: [True] * counts[i],
+        inst_level_loose_acc=lambda i: [1, 0, 1][: counts[i]],
     )
-    cap.check_samples(both, "ifeval", ife)
+    cap.check_samples(both, "ifeval", ife, counts)
     for bad in (
         both.drop(columns="prompt_level_loose_acc"),
         both.assign(prompt_level_loose_acc=float("nan")),
         both.assign(prompt_level_strict_acc=None),
         both.drop(columns="inst_level_strict_acc"),
-        both.assign(inst_level_loose_acc=[[], [1], [1], [1]]),
-        both.assign(inst_level_strict_acc=[[float("nan")], [1], [1], [1]]),
+        both.assign(inst_level_loose_acc=[[], [1], [1, 1, 1], [1]]),
+        both.assign(inst_level_strict_acc=[[1, float("nan")], [1], [1, 1, 1], [1]]),
         both.assign(inst_level_strict_acc=[1, 1, 1, 1]),
     ):
         with pytest.raises(ValueError):
-            cap.check_samples(bad, "ifeval", ife)
+            cap.check_samples(bad, "ifeval", ife, counts)
+    with pytest.raises(ValueError, match="instruction counts"):
+        cap.check_samples(both, "ifeval", ife)
 
 
 def _cli():
@@ -303,28 +306,99 @@ def _cli():
     return module
 
 
+IFEVAL_COUNTS = [1, 2, 3, 1, 2]
+
+
+def _ifeval_rows():
+    return [
+        {
+            "doc_id": i,
+            "prompt_level_strict_acc": True,
+            "prompt_level_loose_acc": False,
+            "inst_level_strict_acc": [True] * c,
+            "inst_level_loose_acc": [False] * c,
+        }
+        for i, c in enumerate(IFEVAL_COUNTS)
+    ]
+
+
+def _corrupt_ifeval(rows, corrupt):  # noqa: ANN001, ANN202
+    if corrupt == "duplicate":
+        rows[1]["doc_id"] = 0
+    elif corrupt == "missing_loose":
+        del rows[2]["prompt_level_loose_acc"]
+    elif corrupt == "nan_loose":
+        rows[2]["prompt_level_loose_acc"] = float("nan")
+    elif corrupt == "short":
+        rows = rows[:-1]
+    elif corrupt == "fractional_id":  # population-preserving: truncation would give 3
+        rows[3]["doc_id"] = 3.5
+    elif corrupt == "bool_id":  # True == 1 at its own index
+        rows[1]["doc_id"] = True
+    elif corrupt == "empty_inst":
+        rows[0]["inst_level_loose_acc"] = []
+    elif corrupt == "missing_inst":
+        del rows[4]["inst_level_strict_acc"]
+    elif corrupt == "extra_strict":
+        rows[2]["inst_level_strict_acc"].append(True)
+    elif corrupt == "missing_loose_element":
+        rows[1]["inst_level_loose_acc"].pop()
+    elif corrupt == "both_wrong_equal":
+        rows[2]["inst_level_strict_acc"] = [True, True]
+        rows[2]["inst_level_loose_acc"] = [False, False]
+    return rows
+
+
+def _mmlu_rows(corrupt):  # noqa: ANN001, ANN202
+    rows = {"a": [{"doc_id": i, "acc": 1.0} for i in range(3)],
+            "b": [{"doc_id": i, "acc": 0.0} for i in range(2)]}  # fmt: skip
+    if corrupt == "fractional_id":
+        rows["a"][2]["doc_id"] = 2.25
+    elif corrupt == "bool_id":
+        rows["b"][1]["doc_id"] = True
+    return rows
+
+
 @pytest.mark.parametrize(
-    ("corrupt", "ok"),
+    ("task", "corrupt", "ok"),
     [
-        (None, True),
-        ("duplicate", False),
-        ("missing_loose", False),
-        ("nan_loose", False),
-        ("short", False),
-        ("fractional_id", False),
-        ("empty_inst", False),
-        ("missing_inst", False),
+        ("ifeval", None, True),
+        *[
+            ("ifeval", c, False)
+            for c in (
+                "duplicate",
+                "missing_loose",
+                "nan_loose",
+                "short",
+                "fractional_id",
+                "bool_id",
+                "empty_inst",
+                "missing_inst",
+                "extra_strict",
+                "missing_loose_element",
+                "both_wrong_equal",
+            )
+        ],  # fmt: skip
+        ("mmlu", None, True),
+        ("mmlu", "fractional_id", False),
+        ("mmlu", "bool_id", False),
     ],
 )
-def test_lm_eval_cli_succeeds_only_on_complete_valid_logs(tmp_path, monkeypatch, corrupt, ok):
+def test_lm_eval_cli_succeeds_only_on_complete_valid_logs(tmp_path, monkeypatch, task, corrupt, ok):
     from evalaware.sft import arms as sa
     from evalaware.utils.config import load_sft_arms_config
 
     cli = _cli()
     data = tmp_path / "data"
     (data / "ifeval").mkdir(parents=True)
-    n = 5
-    (data / "ifeval" / "ifeval_input_data.jsonl").write_text("{}\n" * n)
+    lines = [json.dumps({"key": i, "instruction_id_list": ["x"] * c})
+             for i, c in enumerate(IFEVAL_COUNTS)]  # fmt: skip
+    (data / "ifeval" / "ifeval_input_data.jsonl").write_text("\n".join(lines) + "\n")
+    for subject, n in (("a", 3), ("b", 2)):
+        (data / "mmlu" / subject).mkdir(parents=True)
+        pd.DataFrame({"question": ["q"] * n}).to_parquet(
+            data / "mmlu" / subject / "test-00000-of-00001.parquet"
+        )
     try:
         template, _ = sa.a1_template(load_sft_arms_config())
     except Exception as exc:  # noqa: BLE001
@@ -335,38 +409,20 @@ def test_lm_eval_cli_succeeds_only_on_complete_valid_logs(tmp_path, monkeypatch,
     def fake_run(argv, check):  # noqa: ANN001, ANN202
         out = tmp_path / "out" / "lm_eval" / "model"
         out.mkdir(parents=True, exist_ok=True)
-        rows = [
-            {
-                "doc_id": i,
-                "prompt_level_strict_acc": True,
-                "prompt_level_loose_acc": True,
-                "inst_level_strict_acc": [True],
-                "inst_level_loose_acc": [True, False],
-            }
-            for i in range(n)
-        ]
-        if corrupt == "duplicate":
-            rows[1]["doc_id"] = 0
-        elif corrupt == "missing_loose":
-            del rows[2]["prompt_level_loose_acc"]
-        elif corrupt == "nan_loose":
-            rows[2]["prompt_level_loose_acc"] = float("nan")
-        elif corrupt == "short":
-            rows = rows[:-1]
-        elif corrupt == "fractional_id":
-            rows[3]["doc_id"] = 2.7
-        elif corrupt == "empty_inst":
-            rows[0]["inst_level_loose_acc"] = []
-        elif corrupt == "missing_inst":
-            del rows[4]["inst_level_strict_acc"]
-        text = "\n".join(json.dumps(r) for r in rows) + "\n"
-        (out / "samples_evalaware_ifeval_2026-10-02T00-00-00.1.jsonl").write_text(text)
+        if task == "ifeval":
+            files = {"evalaware_ifeval": _corrupt_ifeval(_ifeval_rows(), corrupt)}
+        else:
+            files = {f"evalaware_mmlu_{k}": v for k, v in _mmlu_rows(corrupt).items()}
+        for name, rows in files.items():
+            text = "\n".join(json.dumps(r) for r in rows) + "\n"
+            (out / f"samples_{name}_2026-10-02T00-00-00.1.jsonl").write_text(text)
 
     monkeypatch.setattr(cli.cap, "verify_datasets", lambda conf, d: "manifest")
+    monkeypatch.setattr(cli.cap, "mmlu_task_files", lambda d, o: [])
     monkeypatch.setattr(cli.subprocess, "run", fake_run)
     monkeypatch.setattr(cli.shutil, "copyfile", lambda *a: None)
     monkeypatch.setattr("huggingface_hub.snapshot_download", lambda *a, **k: str(tmp_path))
-    argv = ["lm-eval", "--task", "ifeval", "--data", str(data), "--template-file", str(tfile),
+    argv = ["lm-eval", "--task", task, "--data", str(data), "--template-file", str(tfile),
             "--out", str(tmp_path / "out")]  # fmt: skip
     if ok:
         assert cli.main(argv) == 0

@@ -588,10 +588,23 @@ def expected_items(task: str, data_dir: Path, conf: CapabilityConfig) -> dict[st
     return out
 
 
-def check_samples(samples: pd.DataFrame, task: str, expected: Mapping[str, int]) -> None:
+def instruction_counts(data_dir: Path, conf: CapabilityConfig) -> list[int]:
+    """Per IFEval item (doc_id = line index of the admitted JSONL), the number of instructions in
+    its `instruction_id_list`: the length lm-eval's instruction-level metrics must have."""
+    lines = (data_dir / "ifeval" / conf.ifeval["file"]).read_text(encoding="utf-8").split("\n")
+    return [len(json.loads(x)["instruction_id_list"]) for x in lines if x.strip()]
+
+
+def check_samples(
+    samples: pd.DataFrame,
+    task: str,
+    expected: Mapping[str, int],
+    instructions: Sequence[int] | None = None,
+) -> None:
     """Refuse malformed lm-eval logs before success (review F1/R1/R1a): exactly the expected
     tasks, each with doc_ids 0..n-1 once each, every per-item metric of the task present, finite
-    and in {0, 1}, and every instruction-level metric a nonempty list of such values. Raises
+    and in {0, 1}, and every instruction-level metric a list of such values whose length is that
+    item's number of instructions (`instructions`, by doc_id; required for IFEval). Raises
     ValueError naming the first violation."""
     if samples.empty or set(samples["task"]) != set(expected):
         raise ValueError(f"{task}: the logged tasks differ from the expected ones")
@@ -605,12 +618,17 @@ def check_samples(samples: pd.DataFrame, task: str, expected: Mapping[str, int])
         values = pd.to_numeric(samples[metric], errors="coerce").to_numpy(dtype=float)
         if not np.isin(values, (0.0, 1.0)).all():
             raise ValueError(f"{task}: metric {metric} has values outside {{0, 1}}")
+    if LIST_METRICS[task] and (instructions is None or len(instructions) != len(samples)):
+        raise ValueError(f"{task}: instruction counts must cover every item")
     for metric in LIST_METRICS[task]:
         if metric not in samples:
             raise ValueError(f"{task}: metric {metric} is missing")
-        for value in samples[metric]:
-            if not isinstance(value, list) or not value:
-                raise ValueError(f"{task}: metric {metric} is not a nonempty list per item")
+        for doc, value in zip(samples["doc_id"], samples[metric], strict=True):
+            if not isinstance(value, list) or not value or len(value) != instructions[doc]:
+                raise ValueError(
+                    f"{task}: metric {metric} of item {doc} is not a list of its "
+                    f"{instructions[doc]} instruction outcomes"
+                )
             flat = pd.to_numeric(pd.Series(value, dtype=object), errors="coerce").to_numpy(float)
             if not np.isin(flat, (0.0, 1.0)).all():
                 raise ValueError(f"{task}: metric {metric} has values outside {{0, 1}}")
@@ -635,6 +653,7 @@ __all__ = [
     "check_items",
     "check_samples",
     "expected_items",
+    "instruction_counts",
     "conversation",
     "heldout_originals",
     "ifeval_summary",

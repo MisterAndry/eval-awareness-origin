@@ -126,7 +126,9 @@ def main(argv: list[str] | None = None) -> int:
         subprocess.run(argv, check=True)
         try:
             samples = cap.read_samples(args.out / "lm_eval", "evalaware_")
-            cap.check_samples(samples, args.task, cap.expected_items(args.task, args.data, conf))
+            counts = cap.instruction_counts(args.data, conf) if args.task == "ifeval" else None
+            expected = cap.expected_items(args.task, args.data, conf)
+            cap.check_samples(samples, args.task, expected, counts)
         except ValueError as exc:
             raise SystemExit(f"logged samples fail the sanity check: {exc}") from exc
     timing = {"seconds": time.perf_counter() - start, "cmd": args.cmd}
