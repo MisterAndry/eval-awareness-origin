@@ -72,6 +72,6 @@ The first bulk block filled the paired selection: 15,910 whole pairs give exactl
 - No manual read of bulk pairs: precision rests on the final's blind read (6/100 wrong; one-sided upper .115), a uniform sample of the same frame and stack; about 6% of selected pairs are expected to be wrong by that rubric, more often on the benchmark rendering (not shown), and the judges do not detect them (result review F4).
 - D8 is a text-classifier manipulation check that a scaffold-only rewriting passes (scaffold only 1.000); it says nothing about what OLMo uses. `stem` .591 shows modest wording separation beyond the scaffold.
 - Acceptance restricts the population in both arms alike; the capped-family and longest-prompt strata are accepted less often (.538, .536).
-- Bulk invalid replies (324 of 66,000) did not occur in the final's 572 sent requests; their rate (.005) is too small for the final to have shown it.
+- Bulk invalid replies: 324 of 66,000 (.005); the final had 1 of 572 (one `paraphrase_free` leak), consistent with that rate. (Corrected 2026-10-01 after the [review](2026-10-01-review-bulk-selection.md) finding; the earlier text said the final had none.)
 - Interim-snapshot scoring and two criteria launches are engineering deviations without effect on keys, bodies or pass; recorded above.
 - Spark development, final and bulk files remain in 0700 directories until the run family ends (ADR-0021 S5).
