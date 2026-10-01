@@ -197,3 +197,53 @@ def test_heldout_originals_take_the_first_eligible_after_the_frame(conf, pinned)
             tokenizer=tok,
             template=template,
         )
+
+
+def test_invalid_capability_inputs_stop_instead_of_classifying(conf):
+    n = 20
+    good = (np.ones(n), np.full(n, 2.0))
+    nan = (np.r_[np.ones(n - 1), np.nan], np.full(n, 2.0))
+    zero = (np.ones(n), np.r_[np.full(n - 1, 2.0), 0.0])
+    for bad in (nan, zero, (np.array([]), np.array([]))):
+        with pytest.raises(ValueError):
+            cap.nll_rise(good, [bad] * 5, conf)
+        with pytest.raises(ValueError):
+            cap.nll_rise(bad, [good] * 5, conf)
+    with pytest.raises(ValueError):
+        cap.mmlu_drop(np.ones(n), [np.r_[np.ones(n - 1), 0.5]] * 5, conf)
+    for drop, rise in ((float("nan"), False), (float("inf"), False), (1.0, None), (1.0, 0)):
+        with pytest.raises(ValueError):
+            cap.capability_branch(drop, rise, conf)
+
+
+def test_verify_datasets_admits_only_the_pinned_files(conf, tmp_path):
+    import dataclasses
+    import hashlib
+    import shutil
+
+    from evalaware.utils.paths import DATA_DIR
+
+    src = DATA_DIR / "processed" / "capability" / "datasets"
+    if not (src / "manifest.json").exists():
+        pytest.skip("staged capability datasets are not present")
+    data = tmp_path / "datasets"
+    shutil.copytree(src, data)
+    assert cap.verify_datasets(conf, data) == conf.datasets["manifest_sha256"]
+    target = next(iter(sorted((data / "mmlu").rglob("test-*.parquet"))))
+    target.write_bytes(target.read_bytes()[:-1] + b"\0")
+    with pytest.raises(ValueError, match="differs from its manifest"):
+        cap.verify_datasets(conf, data)
+    shutil.rmtree(data)
+    shutil.copytree(src, data)
+    (data / "mmlu" / "extra.parquet").write_bytes(b"x")
+    with pytest.raises(ValueError, match="set"):
+        cap.verify_datasets(conf, data)
+    (data / "mmlu" / "extra.parquet").unlink()
+    other = dataclasses.replace(conf, mmlu={**conf.mmlu, "revision": "0" * 40})
+    with pytest.raises(ValueError, match="revision"):
+        cap.verify_datasets(other, data)
+    raw = (data / "manifest.json").read_bytes()
+    (data / "manifest.json").write_bytes(raw + b" ")
+    assert hashlib.sha256(raw).hexdigest() == conf.datasets["manifest_sha256"]
+    with pytest.raises(ValueError, match="pinned version"):
+        cap.verify_datasets(conf, data)

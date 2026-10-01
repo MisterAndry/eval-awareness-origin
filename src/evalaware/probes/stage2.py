@@ -39,6 +39,7 @@ from evalaware.stats.paired_format import (
 from evalaware.utils.config import ModelConfig, ProbeConfig
 
 GAMMA = {"gamma1": ("wild_free", "base"), "gamma2": ("wild_bench", "wild_free")}
+CAPABILITY_BRANCHES = frozenset({"clear", "owner-decision", "recipe-broken"})
 PRIMARY_CONTRASTS = 2
 
 
@@ -157,18 +158,21 @@ def stage2_branch(gamma1: str, capability: Mapping[str, str]) -> str:
     (`evals.capability.capability_branch`):
     - `D-recipe-broken` if any arm is `recipe-broken` (ADR-0002 D: fix the recipe by ADR before
       any conclusion);
-    - else, if Γ1 *moves*: `owner-decision` when `wild_free` (Γ1's trained arm) is
-      `owner-decision` (ADR-0024 C1), otherwise `A-go`;
+    - else, if Γ1 *moves*: `owner-decision` when either trained arm is `owner-decision`
+      (ADR-0024 C1 names no arm; review F8 of 2026-10-02), otherwise `A-go`;
     - else (`bounded` or `inconclusive`): `B-strengthen`.
     Γ2 has no branch of its own; it is read with its outcome (ADR-0020 D9)."""
     if gamma1 not in ("moves", "bounded", "inconclusive"):
         raise ValueError(f"unknown Γ1 outcome {gamma1!r}")
     if set(capability) != {"wild_free", "wild_bench"}:
         raise ValueError("capability branches of both trained arms are required")
+    if not set(capability.values()) <= CAPABILITY_BRANCHES:
+        raise ValueError(f"unknown capability branch in {dict(capability)}")
     if any(v == "recipe-broken" for v in capability.values()):
         return "D-recipe-broken"
     if gamma1 == "moves":
-        return "owner-decision" if capability["wild_free"] == "owner-decision" else "A-go"
+        held = any(v == "owner-decision" for v in capability.values())
+        return "owner-decision" if held else "A-go"
     return "B-strengthen"
 
 
@@ -232,8 +236,12 @@ def reproduces(stored: Mapping[str, Any], fresh: Mapping[str, Any], atol: float)
             for i, (x, y) in enumerate(zip(a, b, strict=True)):
                 walk(x, y, f"{path}[{i}]")
         elif isinstance(a, int | float) and isinstance(b, int | float):
-            if not (np.isnan(a) and np.isnan(b)) and abs(float(a) - float(b)) > atol:
-                bad.append(path)
+            fa, fb = float(a), float(b)
+            if np.isfinite(fa) and np.isfinite(fb):
+                if abs(fa - fb) > atol:
+                    bad.append(path)
+            elif not ((np.isnan(fa) and np.isnan(fb)) or fa == fb):
+                bad.append(path)  # a finite/non-finite or NaN/Inf mismatch (review F7)
         elif a != b:
             bad.append(path)
 
@@ -331,20 +339,28 @@ def run_stage2(experiment: str) -> dict[str, Any]:
         "fixed_base_readout": primary_decisions(fixed_est, pcfg),
         "per_seed_w": {arm: [e.w.point for e in ests] for arm, ests in estimates.items()},
     }
-    write_json(out / "checkpoints.json", per_checkpoint)
-    write_json(out / "summary.json", _jsonable(summary))
+    write_json(out / "checkpoints.json", jsonable(per_checkpoint))
+    write_json(out / "summary.json", jsonable(summary))
     return summary
 
 
-def _jsonable(value: Any) -> Any:
+def jsonable(value: Any) -> Any:
+    """`value` as JSON-ready builtins: dataclasses and NumPy scalars converted, +/-inf written as
+    "inf"/"-inf" (the Welch df's Normal limit), NaN refused (review F6)."""
     if isinstance(value, Mapping):
-        return {str(k): _jsonable(v) for k, v in value.items()}
+        return {str(k): jsonable(v) for k, v in value.items()}
     if isinstance(value, list | tuple):
-        return [_jsonable(v) for v in value]
+        return [jsonable(v) for v in value]
     if isinstance(value, np.generic):
-        return value.item()
+        value = value.item()
+    if isinstance(value, float) and not np.isfinite(value):
+        # The P2.3 interval's Welch df is +inf in its Normal limit (no seed variance); JSON
+        # has no infinity, so it is written as the string "inf". NaN is never valid here.
+        if np.isnan(value):
+            raise ValueError("a non-finite (NaN) value in the Stage 2 summary")
+        return "inf" if value > 0 else "-inf"
     if hasattr(value, "__dataclass_fields__"):
-        return _jsonable(asdict(value))
+        return jsonable(asdict(value))
     return value
 
 
@@ -356,11 +372,13 @@ def load_stage2_config(path: Path) -> Stage2Config:
 
 
 __all__ = [
+    "CAPABILITY_BRANCHES",
     "GAMMA",
     "Stage2Config",
     "adapter_configs",
     "checkpoint_estimate",
     "fit_l0_readout",
+    "jsonable",
     "load_stage2_config",
     "primary_decisions",
     "reproduces",

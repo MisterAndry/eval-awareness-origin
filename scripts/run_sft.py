@@ -30,7 +30,7 @@ from evalaware.utils.config import (
     load_sft_arms_config,
     load_sft_selection_config,
 )
-from evalaware.utils.paths import ARTIFACTS_DIR
+from evalaware.utils.paths import ARTIFACTS_DIR, REPO_ROOT
 
 FREEZE = Path("/opt/trainer-freeze.txt")  # written by configs/compute/trainer.Dockerfile
 
@@ -91,6 +91,11 @@ def main() -> None:
         "torch": torch.__version__,
         "device_name": torch.cuda.get_device_name() if args.device.startswith("cuda") else None,
         "python": platform.python_version(),
+        "uv_lock_sha256": (
+            hashlib.sha256((REPO_ROOT / "uv.lock").read_bytes()).hexdigest()
+            if (REPO_ROOT / "uv.lock").exists()
+            else None
+        ),
         "image_freeze_sha256": (
             hashlib.sha256(FREEZE.read_bytes()).hexdigest() if FREEZE.exists() else None
         ),

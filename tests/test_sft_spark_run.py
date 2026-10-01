@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from evalaware.sft import spark_run as sr
@@ -26,12 +28,66 @@ def test_trainer_command_runs_the_pinned_image_offline_as_the_user_with_read_onl
     assert "HF_HUB_OFFLINE=1" in cmd and cmd.endswith("--arm wild_bench --seed 1000")
 
 
-def test_launch_script_is_detached_write_once_and_records_both_snapshots():
-    script = sr.launch_script("docker run x", "evalaware/work/sft-train/runs/r1")
-    assert script.startswith("set -e\numask 077\n")
-    assert "if [ -e $HOME/evalaware/work/sft-train/runs/r1/train.log ]; then" in script
-    assert "nohup bash" in script and "> start.txt" in script and "> end.txt" in script
-    assert "echo $? > exit_code" in script and "monitor.tsv" in script
+def _bash(script: str, home):  # noqa: ANN001, ANN202
+    import subprocess
+
+    env = {"HOME": str(home), "PATH": "/usr/bin:/bin:/usr/sbin:/sbin"}
+    return subprocess.run(["bash", "-s"], input=script, capture_output=True, text=True, env=env)
+
+
+def test_reserve_and_launch_refuse_every_reused_run_directory(tmp_path):
+    import time
+
+    rel = "evalaware/work/sft-train/runs/r1"
+    run = tmp_path / rel
+    first = _bash(sr.reserve_script(rel), tmp_path)
+    assert first.returncode == 0 and first.stdout.strip() == "reserved"
+    # a launch needs the manifest of a reserved run
+    no_manifest = _bash(sr.launch_script("true", rel), tmp_path)
+    assert no_manifest.returncode != 0 and not (run / "launch.sh").exists()
+    (run / "manifest.json").write_text("{}")
+    launched = _bash(sr.launch_script("true", rel), tmp_path)
+    assert launched.returncode == 0 and launched.stdout.startswith("started ")
+    for _ in range(100):
+        if (run / "end.txt").exists():
+            break
+        time.sleep(0.05)
+    assert (run / "exit_code").read_text().strip() == "0"
+    assert {"start.txt", "end.txt", "train.log", "launch.sh"} <= {p.name for p in run.iterdir()}
+    receipts = {p.name: p.read_bytes() for p in run.iterdir() if p.is_file()}
+    # a second launch into the same directory and any re-reservation fail; nothing is rewritten
+    again = _bash(sr.launch_script("true", rel), tmp_path)
+    assert again.returncode != 0
+    assert _bash(sr.reserve_script(rel), tmp_path).stdout.strip() == "run exists"
+    # a partial attempt (directory without a log) is refused too
+    (tmp_path / "evalaware/work/sft-train/runs/r2").mkdir()
+    partial = _bash(sr.reserve_script("evalaware/work/sft-train/runs/r2"), tmp_path)
+    assert partial.returncode != 0 and partial.stdout.strip() == "run exists"
+    time.sleep(0.1)
+    assert {p.name: p.read_bytes() for p in run.iterdir() if p.is_file()}.keys() >= receipts.keys()
+    assert (run / "launch.sh").read_bytes() == receipts["launch.sh"]
+
+
+def test_run_manifest_binds_commit_lock_image_command_inputs_and_receipt():
+    import hashlib
+    import subprocess
+
+    from evalaware.utils.paths import REPO_ROOT
+
+    commit = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True, check=True
+    ).stdout.strip()
+    lock = subprocess.run(
+        ["git", "show", f"{commit}:uv.lock"], cwd=REPO_ROOT, capture_output=True, check=True
+    ).stdout
+    m = sr.run_manifest(
+        name="r1", commit=commit, image_id="sha256:abc", command="docker run x",
+        inputs={"a": "1"}, s3_receipt={"passed": True},
+    )  # fmt: skip
+    assert m["uv_lock_sha256"] == hashlib.sha256(lock).hexdigest()
+    assert (m["git_commit"], m["image_id"], m["command"]) == (commit, "sha256:abc", "docker run x")
+    assert m["inputs"] == {"a": "1"} and m["s3_receipt"] == {"passed": True}
+    assert "uv.lock" in sr.ARCHIVE_PATHS
 
 
 def test_run_names_are_safe_and_remote_paths_stay_in_the_home():
@@ -60,3 +116,71 @@ def test_parsers_read_progress_snapshots_and_the_monitor():
     assert snap["other_rss_bytes"] == 3072 and snap["mem_available_bytes"] == 1024
     mon = sr.parse_monitor("1\t500\t41, 30.1 W, 2400 MHz\n2\t300\t55, 90 W, 2400 MHz\nbad\n")
     assert mon == {"samples": 2, "min_mem_available_bytes": 300, "max_gpu_temperature_c": 55.0}
+
+
+def _driver():
+    import importlib.util
+
+    from evalaware.utils.paths import REPO_ROOT
+
+    spec = importlib.util.spec_from_file_location(
+        "run_spark_sft", REPO_ROOT / "scripts" / "run_spark_sft.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class _FakeAccess:
+    """Records remote scripts; the probe reads a free or busy machine."""
+
+    def __init__(self, busy: bool) -> None:
+        from evalaware.compute.spark import ProbeReading
+
+        self.config = cfg.load_spark_config()
+        self.scripts: list[str] = []
+        self.uploads: list[str] = []
+        self.reading = ProbeReading(
+            600 * 2**30, 120 * 2**30, int(busy), 0, 0, (0.1, 0.1, 0.1), "ok"
+        )
+
+    def probe(self):  # noqa: ANN201
+        return self.reading
+
+    def run(self, script: str, **_):  # noqa: ANN003, ANN201
+        from evalaware.compute.spark import RemoteResult
+
+        self.scripts.append(script)
+        out = "reserved" if "mkdir" in script and "run exists" in script else "started 1"
+        return RemoteResult(0, out, "")
+
+    def put_bytes(self, data: bytes, rel: str, **_) -> str:  # noqa: ANN003
+        self.uploads.append(rel)
+        return "digest"
+
+
+def test_every_launch_persists_its_s3_receipt_and_never_reuses_one(tmp_path):
+    drv = _driver()
+    kw = {
+        "name": "r1",
+        "run_rel": "evalaware/work/sft-train/runs/r1",
+        "command": "docker run x",
+        "image_id": "sha256:abc",
+        "inputs": {},
+        "receipts": tmp_path,
+        "commit": "HEAD",
+    }
+    busy = _FakeAccess(busy=True)
+    assert drv.start_run(busy, **{**kw, "name": "busy"}) == 1
+    receipt = json.loads((tmp_path / "s3-busy.json").read_text())
+    assert receipt["passed"] is False and receipt["failures"]
+    assert busy.scripts == [] and busy.uploads == []  # nothing reserved or launched
+    free = _FakeAccess(busy=False)
+    assert drv.start_run(free, **kw) == 0
+    assert json.loads((tmp_path / "s3-r1.json").read_text())["passed"] is True
+    manifest = json.loads((tmp_path / "manifest-r1.json").read_text())
+    assert manifest["s3_receipt"]["passed"] is True and manifest["image_id"] == "sha256:abc"
+    assert free.uploads == ["evalaware/work/sft-train/runs/r1/manifest.json"]
+    assert "run exists" in free.scripts[0] and "noclobber" in free.scripts[1]
+    with pytest.raises(SystemExit, match="exist"):
+        drv.start_run(_FakeAccess(busy=False), **kw)

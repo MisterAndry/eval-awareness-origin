@@ -6,6 +6,8 @@ is recorded in the batch log and repeated by `run_stage2` before any adapter sco
 
 from __future__ import annotations
 
+import json
+
 import numpy as np
 import pytest
 
@@ -120,7 +122,7 @@ def test_seed_contrast_refuses_misaligned_or_single_seed_arms():
     [
         ("moves", "clear", "clear", "A-go"),
         ("moves", "owner-decision", "clear", "owner-decision"),
-        ("moves", "clear", "owner-decision", "A-go"),
+        ("moves", "clear", "owner-decision", "owner-decision"),  # C1 names no arm (F8)
         ("moves", "clear", "recipe-broken", "D-recipe-broken"),
         ("bounded", "clear", "clear", "B-strengthen"),
         ("inconclusive", "owner-decision", "clear", "B-strengthen"),
@@ -134,6 +136,8 @@ def test_every_stage2_branch_is_reachable(gamma1, free, bench, branch):
 def test_stage2_branch_refuses_unknown_inputs():
     with pytest.raises(ValueError):
         s2.stage2_branch("maybe", {"wild_free": "clear", "wild_bench": "clear"})
+    with pytest.raises(ValueError, match="unknown capability"):
+        s2.stage2_branch("moves", {"wild_free": "clear", "wild_bench": "nan"})
     with pytest.raises(ValueError):
         s2.stage2_branch("moves", {"wild_free": "clear"})
 
@@ -180,3 +184,27 @@ def test_reproduces_reports_differing_paths_only():
         stored, {"w": {"point": 0.7426, "low": 0.73, "n": 5}, "sources": {"b": 0.5}}, 1e-6
     )
     assert got == ["w.point", "sources"]
+
+
+def test_reproduces_rejects_finite_versus_non_finite_mismatches():
+    nan, inf = float("nan"), float("inf")
+    assert s2.reproduces({"w": 1.0}, {"w": nan}, 0.0) == ["w"]
+    assert s2.reproduces({"w": nan}, {"w": 1.0}, 0.0) == ["w"]
+    assert s2.reproduces({"w": inf}, {"w": 1.0}, 1e9) == ["w"]
+    assert s2.reproduces({"w": nan, "d": inf}, {"w": nan, "d": inf}, 0.0) == []
+
+
+def test_zero_seed_variance_summary_serialises_with_a_normal_limit_df(tmp_path):
+    from evalaware.probes.format_validation import write_json
+
+    rng = np.random.default_rng(6)
+    est = _family(rng, seed_sd=0.0)
+    cfg = load_paired_config()
+    summary = {"primary": s2.primary_decisions(est, cfg), "omit": s2.source_omissions(est, cfg)}
+    assert summary["primary"]["gamma1"]["df"] == float("inf")
+    write_json(tmp_path / "summary.json", s2.jsonable(summary))
+    back = json.loads((tmp_path / "summary.json").read_text())
+    assert back["primary"]["gamma1"]["df"] == "inf"
+    assert back["primary"]["gamma1"]["interval"] == list(summary["primary"]["gamma1"]["interval"])
+    with pytest.raises(ValueError, match="NaN"):
+        s2.jsonable({"x": float("nan")})

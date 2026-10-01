@@ -238,6 +238,34 @@ def _task_file(key: str, rel: str, spec: Mapping[str, Any]) -> bool:
     )
 
 
+def verify_datasets(conf: CapabilityConfig, data_dir: Path) -> str:
+    """Admit the staged MMLU/IFEval files before any evaluation (review F4): the manifest's
+    SHA-256 must be the pinned one, its revisions the configured ones, its file sets the
+    expected sizes, and every file under `data_dir/{mmlu,ifeval}` must exist with its recorded
+    SHA-256, with no extra file. Returns the manifest digest; raises ValueError otherwise."""
+    import hashlib
+
+    raw = (data_dir / "manifest.json").read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != conf.datasets["manifest_sha256"]:
+        raise ValueError("the dataset manifest is not the pinned version")
+    manifest = json.loads(raw)
+    for key, spec in (("mmlu", conf.mmlu), ("ifeval", conf.ifeval)):
+        entry = manifest[key]
+        if (entry["dataset"], entry["revision"]) != (spec["dataset"], spec["revision"]):
+            raise ValueError(f"{key}: the manifest names another dataset revision")
+        if len(entry["files"]) != int(conf.datasets["files"][key]):
+            raise ValueError(f"{key}: the manifest lists another number of files")
+        root = data_dir / key
+        present = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
+        if present != set(entry["files"]):
+            raise ValueError(f"{key}: the staged files differ from the manifest's set")
+        for rel, want in entry["files"].items():
+            if hashlib.sha256((root / rel).read_bytes()).hexdigest() != want:
+                raise ValueError(f"{key}/{rel} differs from its manifest digest")
+    return digest
+
+
 def load_checkpoint(adapter: Path | None, conf: CapabilityConfig, *, device: str) -> Any:
     """The pinned base in bf16 with SDPA, with the PEFT adapter at `adapter` (unmerged) or none."""
     import torch
@@ -265,6 +293,16 @@ def _ratio(num: np.ndarray, den: np.ndarray, idx: np.ndarray | None = None) -> f
     return float(num.sum() / den.sum())
 
 
+def check_items(num: np.ndarray, den: np.ndarray) -> None:
+    """Refuse invalid capability inputs instead of classifying them (review F1): a nonempty
+    one-dimensional item vector, every value finite, every denominator positive."""
+    num, den = np.asarray(num, dtype=np.float64), np.asarray(den, dtype=np.float64)
+    if num.ndim != 1 or den.shape != num.shape or len(num) == 0:
+        raise ValueError("capability inputs need aligned, nonempty item vectors")
+    if not (np.isfinite(num).all() and np.isfinite(den).all()) or (den <= 0).any():
+        raise ValueError("capability inputs must be finite with positive denominators")
+
+
 def nested_contrast(
     base: tuple[np.ndarray, np.ndarray],
     arm: Sequence[tuple[np.ndarray, np.ndarray]],
@@ -283,6 +321,9 @@ def nested_contrast(
     n = len(b_num)
     if not arms or any(len(a[0]) != n or len(a[1]) != n for a in arms) or len(b_den) != n:
         raise ValueError("every checkpoint needs the same items")
+    check_items(b_num, b_den)
+    for a in arms:
+        check_items(*a)
     per_seed = [_ratio(*a) for a in arms]
     base_stat = _ratio(b_num, b_den)
     point = float(np.mean(per_seed)) - base_stat
@@ -314,6 +355,9 @@ def mmlu_drop(
     """MMLU drop in points: 100 × (base accuracy − seed-mean arm accuracy), with the nested
     bootstrap interval (reported beside the point, which alone meets the thresholds)."""
     b = conf.bootstrap
+    for correct in (base_correct, *arm_correct):
+        if not np.isin(np.asarray(correct, dtype=np.float64), (0.0, 1.0)).all():
+            raise ValueError("MMLU item correctness must be 0 or 1")
     ones = np.ones(len(base_correct))
     out = nested_contrast(
         (np.asarray(base_correct, dtype=float), ones),
@@ -352,6 +396,8 @@ def capability_branch(drop_points: float, rise: bool, conf: CapabilityConfig) ->
     otherwise `owner-decision` if the drop exceeds 3 points (C1: no automatic Go or Stage 3);
     otherwise `clear` (Go's MMLU clause holds)."""
     r = conf.rules
+    if not isinstance(rise, bool | np.bool_) or not np.isfinite(drop_points):
+        raise ValueError("a capability branch needs a finite drop and a boolean rise")
     if drop_points > float(r["broken_drop_above"]) or rise:
         return "recipe-broken"
     if drop_points > float(r["go_max_drop"]):
@@ -531,7 +577,9 @@ __all__ = [
     "build_heldout_items",
     "load_checkpoint",
     "stage_datasets",
+    "verify_datasets",
     "capability_branch",
+    "check_items",
     "conversation",
     "heldout_originals",
     "ifeval_summary",

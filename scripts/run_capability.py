@@ -26,6 +26,8 @@ import sys
 import time
 from pathlib import Path
 
+import numpy as np
+
 from evalaware.evals import capability as cap
 from evalaware.utils.config import (
     load_capability_config,
@@ -86,10 +88,12 @@ def main() -> int:
             max_length=int(conf.heldout_nll["max_length"]),
             autocast_bf16=True,
         )
+        cap.check_items(sums, counts)  # a non-finite or empty result stops the run (review F1)
         (args.out / "nll.json").write_text(
-            json.dumps({"sum": sums.tolist(), "tokens": counts.tolist()}) + "\n"
+            json.dumps({"sum": sums.tolist(), "tokens": counts.tolist()}, allow_nan=False) + "\n"
         )
     else:
+        data_manifest = cap.verify_datasets(conf, args.data)
         base = load_model_config(conf.model["base"])
         tasks = args.out / "tasks"
         tasks.mkdir(exist_ok=True)
@@ -122,7 +126,15 @@ def main() -> int:
         )
         (args.out / "argv.json").write_text(json.dumps(argv, indent=1) + "\n")
         subprocess.run(argv, check=True)
+        samples = cap.read_samples(args.out / "lm_eval", "evalaware_")
+        metric = "acc" if args.task == "mmlu" else "prompt_level_strict_acc"
+        want = 14042 if args.task == "mmlu" else 541
+        values = samples[metric].to_numpy(dtype=float) if metric in samples else np.array([])
+        if len(values) != want or not np.isin(values, (0.0, 1.0)).all():
+            raise SystemExit(f"{args.task}: logged samples fail the sanity check (review F1)")
     timing = {"seconds": time.perf_counter() - start, "cmd": args.cmd}
+    if args.cmd == "lm-eval":
+        timing["datasets_manifest_sha256"] = data_manifest
     (args.out / "timing.json").write_text(json.dumps(timing, indent=1) + "\n")
     print(json.dumps(timing))
     return 0

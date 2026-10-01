@@ -26,7 +26,7 @@ from evalaware.compute.spark import _remote_path
 from evalaware.utils.config import SparkConfig
 from evalaware.utils.paths import REPO_ROOT
 
-ARCHIVE_PATHS = ("pyproject.toml", "src", "scripts", "configs")
+ARCHIVE_PATHS = ("pyproject.toml", "uv.lock", "src", "scripts", "configs")
 _RUN = re.compile(r"[a-z0-9][a-z0-9._-]*")
 
 # Host snapshot of ADR-0021 S3 (counts only, no names): load, other users' processes and their
@@ -52,8 +52,8 @@ def sft_root(spark: SparkConfig) -> str:
 
 
 def code_archive(commit: str) -> bytes:
-    """A gzipped `git archive` of `commit` (pyproject, src, scripts, configs). Raises unless the
-    working tree is clean and `commit` is HEAD, so the archive is exactly the recorded code."""
+    """A gzipped `git archive` of `commit` (pyproject, uv.lock, src, scripts, configs). Raises
+    unless the working tree is clean and `commit` is HEAD, so the archive is the recorded code."""
     head = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True, check=True
     ).stdout.strip()
@@ -170,17 +170,32 @@ def eval_image_build_script(dockerfile_rel: str, tag: str, trainer_image_id: str
     )
 
 
+def reserve_script(run_rel: str) -> str:
+    """Reserve a fresh run directory atomically (`mkdir` without -p on the run itself): fails
+    with `run exists` if any earlier attempt, complete or partial, used the name; a retry
+    needs a new run name, so no receipt is ever overwritten (review F3)."""
+    run = _remote_path(run_rel)
+    return (
+        "umask 077\n"
+        f'mkdir -p "$(dirname {run})"\n'
+        f'if ! mkdir {run} 2>/dev/null; then echo "run exists"; exit 1; fi\n'
+        'echo "reserved"\n'
+    )
+
+
 def launch_script(command: str, run_rel: str, *, monitor_s: int = 60) -> str:
-    """Start `command` detached (nohup) for one run: write `start.txt` (host snapshot), sample
-    `monitor.tsv` every `monitor_s` seconds (time, available memory, GPU temperature, power and
-    clocks), run the command into `train.log`, then write `exit_code` and `end.txt`. Refuses a
-    run directory that already holds a log. Prints `started <pid>`."""
+    """Start `command` detached (nohup) in a run directory reserved by `reserve_script` that
+    holds the run's `manifest.json` and no `launch.sh` yet: write `start.txt` (host snapshot),
+    sample `monitor.tsv` every `monitor_s` seconds (time, available memory, GPU temperature,
+    power and clocks), run the command into `train.log`, then write `exit_code` and `end.txt`.
+    `launch.sh` is created with noclobber, so a second launch into the same directory fails.
+    Prints `started <pid>`."""
     run = _remote_path(run_rel)
     body = f"{SNAPSHOT_SCRIPT}\n"
     inner = (
         f"cd {run}\n"
         f"( {body} ) > start.txt 2>&1\n"
-        "( while true; do\n"
+        "( while [ ! -e exit_code ]; do\n"
         "    printf '%s\\t%s\\t%s\\n' \"$(date -u +%s)\" "
         "\"$(awk '/MemAvailable/ {print $2*1024}' /proc/meminfo)\" "
         '"$(nvidia-smi --query-gpu=temperature.gpu,power.draw,clocks.sm '
@@ -194,13 +209,41 @@ def launch_script(command: str, run_rel: str, *, monitor_s: int = 60) -> str:
         f"( {body} ) > end.txt 2>&1\n"
     )
     return (
-        "set -e\numask 077\n"
-        f"mkdir -p {run}\n"
-        f'if [ -e {run}/train.log ]; then echo "run exists"; exit 1; fi\n'
+        "set -e\numask 077\nset -o noclobber\n"
+        f'[ -f {run}/manifest.json ] || {{ echo "no reserved run with a manifest"; exit 1; }}\n'
         f"cat > {run}/launch.sh <<'EVALAWARE_EOF'\n{inner}EVALAWARE_EOF\n"
         f"nohup bash {run}/launch.sh > {run}/launch.out 2>&1 < /dev/null &\n"
         'echo "started $!"\n'
     )
+
+
+def run_manifest(
+    *,
+    name: str,
+    commit: str,
+    image_id: str,
+    command: str,
+    inputs: dict[str, str],
+    s3_receipt: dict[str, object],
+) -> dict[str, object]:
+    """The per-run provenance of ADR-0021 S1 (review F5): run name, git commit, SHA-256 of the
+    committed `uv.lock`, the image id, the exact container command, input digests and the
+    pre-launch S3 receipt. Uploaded into the reserved run directory before launch and fetched
+    with the run."""
+    import hashlib
+
+    lock = subprocess.run(
+        ["git", "show", f"{commit}:uv.lock"], cwd=REPO_ROOT, capture_output=True, check=True
+    ).stdout
+    return {
+        "run": name,
+        "git_commit": commit,
+        "uv_lock_sha256": hashlib.sha256(lock).hexdigest(),
+        "image_id": image_id,
+        "command": command,
+        "inputs": dict(inputs),
+        "s3_receipt": s3_receipt,
+    }
 
 
 def progress_script(run_rel: str, container: str) -> str:
@@ -289,6 +332,8 @@ __all__ = [
     "parse_progress",
     "parse_snapshot",
     "progress_script",
+    "reserve_script",
+    "run_manifest",
     "run_name",
     "sft_root",
     "trainer_command",

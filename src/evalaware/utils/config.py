@@ -628,6 +628,7 @@ class CapabilityConfig:
     mmlu: dict[str, Any]
     ifeval: dict[str, Any]
     heldout_nll: dict[str, Any]
+    datasets: dict[str, Any]
     bootstrap: dict[str, Any]
     rules: dict[str, float]
 
@@ -641,6 +642,8 @@ class CapabilityConfig:
         b = self.bootstrap
         if int(b["n_boot"]) < 1000 or not 0.5 < float(b["level"]) < 1:
             raise ValueError(f"{self.id}.bootstrap: at least 1,000 draws and a level in (0.5, 1)")
+        if not _SHA256.fullmatch(str(self.datasets.get("manifest_sha256", ""))):
+            raise ValueError(f"{self.id}.datasets.manifest_sha256 must be a SHA-256 digest")
         if int(self.heldout_nll["n"]) < 1 or int(self.heldout_nll["max_length"]) < 1:
             raise ValueError(f"{self.id}.heldout_nll: positive n and max_length")
 

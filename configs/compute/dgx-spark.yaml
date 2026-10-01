@@ -39,7 +39,7 @@ images:
     # lm-eval and IFEval's dependencies (configs/compute/eval.Dockerfile), built on the Spark.
     base_image_id: sha256:9a170f7225cb7c7db30a6eb83d260fc5ffad54e6a2d2c7bf97b3200597eccd2e
     dockerfile: configs/compute/eval.Dockerfile
-    dockerfile_sha256: febffdc04c97b68d601a72c5210a6c9d99d0b420ba8e284fb3d6954dff8cfdf4
+    dockerfile_sha256: aed86f5b13cb77c3c96036a444d0a983ee89ad1209beda989f82d3bc75a96cc6
     tag: evalaware/eval:capability-v1
     image_id: null                         # pinned after the build, before any capability run
 weights:

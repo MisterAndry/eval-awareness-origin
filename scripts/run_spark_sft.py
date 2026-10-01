@@ -1,18 +1,22 @@
-"""Stage, launch, follow and fetch SFT runs on the DGX Spark (evalaware.sft.spark_run).
+"""Stage, launch, follow and fetch SFT and capability runs on the DGX Spark (sft.spark_run).
 
 Usage (the code must be committed; every command prints redacted output only, ADR-0021 S6):
-  uv run python scripts/run_spark_sft.py check --record <file.json>   # S3/S4, persisted
+  uv run python scripts/run_spark_sft.py check [--record <file.json>]       # S3/S4 only
   uv run python scripts/run_spark_sft.py stage [--config arms-wildchat]
-  uv run python scripts/run_spark_sft.py launch --arm wild_bench --seed 1000 [--tag repeat20]
-      [--stop-after 20] [--control-rows 8]
-  uv run python scripts/run_spark_sft.py parity                        # tiny parity smoke
+  uv run python scripts/run_spark_sft.py parity --receipts <dir>
+  uv run python scripts/run_spark_sft.py launch --arm wild_bench --seed 1000 --receipts <dir>
+      [--tag repeat20 --stop-after 20] [--control-rows 8]
   uv run python scripts/run_spark_sft.py build-eval-image | stage-capability
-  uv run python scripts/run_spark_sft.py capability --what nll|mmlu|ifeval [--run <name>]
+  uv run python scripts/run_spark_sft.py capability --what nll|mmlu|ifeval --receipts <dir>
+      [--run <training run name>]
   uv run python scripts/run_spark_sft.py progress --run <name>
   uv run python scripts/run_spark_sft.py fetch --run <name> --dest <dir> [--adapter]
-`launch` and `parity` refuse to start unless the free-machine check passes (S3). Measured
-(primary-seed) runs additionally need `--released`, which only the owner's training release
-authorises (ADR-0023 W1); the smoke seed and the parity smoke do not.
+Every `parity`, `launch` and `capability` writes, before anything starts, a non-overwritable
+S3 receipt `<receipts>/s3-<run>.json` (ADR-0021 S3; review F2) and refuses to start if the check
+fails; it then reserves a fresh run directory (a used name is refused; review F3), uploads and
+keeps the run manifest `<receipts>/manifest-<run>.json` (commit, uv.lock digest, image id,
+command, input digests, S3 receipt; ADR-0021 S1, review F5) and launches detached. Primary
+seeds need `--released`, which only the owner's training release authorises (ADR-0023 W1).
 """
 
 from __future__ import annotations
@@ -20,9 +24,11 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import hashlib
+import io
 import json
 import subprocess
 import sys
+import tarfile
 from pathlib import Path
 
 from evalaware.compute.spark import GIB, SparkAccess, disk_guard, free_machine_failures
@@ -35,11 +41,12 @@ from evalaware.utils.config import (
 )
 from evalaware.utils.paths import DATA_DIR
 
-DATA_PROCESSED = DATA_DIR / "processed"
-
 RESULT_FILES = ("run.json", "steps.json", "timing.json", "accounting.json")
 ADAPTER_FILES = ("adapter/adapter_model.safetensors", "adapter/adapter_config.json")
-RUN_FILES = ("start.txt", "end.txt", "monitor.tsv", "train.log", "exit_code")
+RUN_FILES = (
+    "manifest.json", "launch.sh", "launch.out", "start.txt", "end.txt", "monitor.tsv",
+    "train.log", "exit_code",
+)  # fmt: skip
 
 
 def head() -> str:
@@ -48,11 +55,11 @@ def head() -> str:
     ).stdout.strip()
 
 
-def free_check(acc: SparkAccess, record: Path | None = None) -> list[str]:
-    """S3/S4 reading and failures; written to `record` (JSON) when given."""
+def free_check(acc: SparkAccess) -> dict:
+    """The S3/S4 reading, thresholds and failures as a receipt (printed)."""
     cfg = acc.config
     reading = acc.probe()
-    ok_disk, left = disk_guard(reading.free_disk_bytes, 0, cfg.thresholds["min_free_disk_gib"])
+    ok_disk, _ = disk_guard(reading.free_disk_bytes, 0, cfg.thresholds["min_free_disk_gib"])
     failures = free_machine_failures(reading, cfg.thresholds["min_available_memory_gib"])
     if not ok_disk:
         failures.append("S4: free disk below the threshold")
@@ -70,10 +77,53 @@ def free_check(acc: SparkAccess, record: Path | None = None) -> list[str]:
         "passed": not failures,
     }
     print(json.dumps(out, indent=1))
-    if record is not None:
-        record.parent.mkdir(parents=True, exist_ok=True)
-        record.write_text(json.dumps(out, indent=1) + "\n")
-    return failures
+    return out
+
+
+def write_once(path: Path, data: dict) -> None:
+    """Write JSON to a new file; an existing file is never overwritten."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x") as handle:
+        handle.write(json.dumps(data, indent=1) + "\n")
+
+
+def start_run(
+    acc: SparkAccess,
+    *,
+    name: str,
+    run_rel: str,
+    command: str,
+    image_id: str,
+    inputs: dict[str, str],
+    receipts: Path,
+    commit: str,
+) -> int:
+    """Receipt, reservation, manifest and detached launch of one run (module docstring)."""
+    receipt_path, manifest_path = receipts / f"s3-{name}.json", receipts / f"manifest-{name}.json"
+    if receipt_path.exists() or manifest_path.exists():
+        raise SystemExit(f"receipts for {name} exist: a retry needs a new run name")
+    receipt = free_check(acc)
+    write_once(receipt_path, receipt)
+    if not receipt["passed"]:
+        print("free-machine check failed: the run waits (ADR-0021 S3)")
+        return 1
+    out = acc.run(sr.reserve_script(run_rel)).stdout.strip()
+    if out != "reserved":
+        raise SystemExit(f"{name}: {out or 'reservation failed'}")
+    manifest = sr.run_manifest(
+        name=name, commit=commit, image_id=image_id, command=command, inputs=inputs,
+        s3_receipt=receipt,
+    )  # fmt: skip
+    write_once(manifest_path, manifest)
+    acc.put_bytes((json.dumps(manifest, indent=1) + "\n").encode(), f"{run_rel}/manifest.json")
+    print(acc.run(sr.launch_script(command, run_rel)).check().stdout.strip(), name)
+    return 0
+
+
+def remote_sha256(acc: SparkAccess, rel: str) -> str:
+    """SHA-256 of a file on the Spark (relative to the home)."""
+    path = sr._remote_path(rel)
+    return acc.run(f"set -e\nsha256sum {path} | cut -c1-64\n").check().stdout.strip()
 
 
 def main() -> int:
@@ -91,17 +141,16 @@ def main() -> int:
     la.add_argument("--stop-after", type=int, default=None)
     la.add_argument("--control-rows", type=int, default=8)
     la.add_argument("--released", action="store_true", help="owner's training release only")
-    la.add_argument("--record", type=Path, default=None, help="persist the S3 check here")
     pa = sub.add_parser("parity")
-    pa.add_argument("--record", type=Path, default=None)
-    pr = sub.add_parser("progress")
-    pr.add_argument("--run", required=True)
     sub.add_parser("build-eval-image")
     sub.add_parser("stage-capability")
     ca = sub.add_parser("capability")
     ca.add_argument("--what", choices=("nll", "mmlu", "ifeval"), required=True)
     ca.add_argument("--run", default=None, help="the training run whose adapter is evaluated")
-    ca.add_argument("--record", type=Path, default=None)
+    for p in (la, pa, ca):
+        p.add_argument("--receipts", type=Path, required=True, help="local receipt directory")
+    pr = sub.add_parser("progress")
+    pr.add_argument("--run", required=True)
     fe = sub.add_parser("fetch")
     fe.add_argument("--run", required=True)
     fe.add_argument("--dest", type=Path, required=True)
@@ -114,24 +163,29 @@ def main() -> int:
     root = sr.sft_root(spark)
 
     if args.cmd == "check":
-        return 1 if free_check(acc, args.record) else 0
+        receipt = free_check(acc)
+        if args.record is not None:
+            write_once(args.record, receipt)
+        return 0 if receipt["passed"] else 1
 
     commit = head()
     code_rel = f"{root}/code/{commit}"
+    arms_conf = load_sft_arms_config(getattr(args, "config", "arms-wildchat"))
+    arms_rel = f"{root}/arms/{arms_conf.id}"
+    cap_rel = f"{root}/capability"
+    template_sha = arms_conf.identity["a1_template_sha256"]
 
     if args.cmd == "stage":
-        conf = load_sft_arms_config(args.config)
         archive = sr.code_archive(commit)
         acc.put_bytes(archive, f"{root}/code/{commit}.tar.gz")
         print(acc.run(sr.unpack_script(f"{root}/code/{commit}.tar.gz", code_rel)).check().stdout)
-        manifest = json.loads((sa.arms_dir(conf) / "manifest.json").read_text())
-        arms_rel = f"{root}/arms/{conf.id}"
+        manifest = json.loads((sa.arms_dir(arms_conf) / "manifest.json").read_text())
         for arm, spec in manifest["arms"].items():
-            data = (sa.arms_dir(conf) / spec["path"]).read_bytes()
+            data = (sa.arms_dir(arms_conf) / spec["path"]).read_bytes()
             if acc.put_bytes(data, f"{arms_rel}/{spec['path']}", timeout_s=3600) != spec["sha256"]:
                 raise SystemExit(f"{arm}: uploaded digest differs from the manifest")
             print(f"staged {arm} ({len(data)} bytes)")
-        template, _ = sa.a1_template(conf)
+        template, _ = sa.a1_template(arms_conf)
         acc.put_bytes(template.encode(), f"{arms_rel}/a1-template.jinja")
         print(f"staged code {commit[:12]} and the A1 template")
         return 0
@@ -148,11 +202,7 @@ def main() -> int:
         print(acc.run(script, timeout_s=3600).check().stdout)
         return 0
 
-    cap_rel = f"{root}/capability"
     if args.cmd == "stage-capability":
-        import io
-        import tarfile
-
         buf = io.BytesIO()
         with tarfile.open(fileobj=buf, mode="w:gz") as tar:
             tar.add(DATA_DIR / "processed" / "capability", arcname=".")
@@ -160,82 +210,84 @@ def main() -> int:
         print(acc.run(sr.unpack_script(f"{root}/capability.tar.gz", cap_rel)).check().stdout)
         return 0
 
+    inputs = {"code_archive": commit, "a1_template_sha256": template_sha}
+    if args.cmd == "parity":
+        name = "parity-tiny"
+        run_rel = f"{root}/runs/{name}"
+        image = spark.images["trainer"]["image_id"]
+        command = sr.trainer_command(
+            spark, code_rel=code_rel, arms_rel=arms_rel, run_rel=run_rel,
+            container=f"evalaware-train-{name}", script="scripts/smoke_sft_trainer.py",
+            script_args=["--out", "/out/result/smoke.json", "--device", "cuda",
+                         "--template-file", "/arms/a1-template.jinja"],
+        )  # fmt: skip
+        return start_run(
+            acc, name=name, run_rel=run_rel, command=command, image_id=image, inputs=inputs,
+            receipts=args.receipts, commit=commit,
+        )  # fmt: skip
+
+    if args.cmd == "launch":
+        if args.seed in arms_conf.seeds and not args.released:
+            raise SystemExit("a primary seed needs the owner's training release (--released)")
+        if args.seed not in [*arms_conf.seeds, arms_conf.smoke_seed]:
+            raise SystemExit("the seed is neither primary nor the smoke seed")
+        spec = json.loads((sa.arms_dir(arms_conf) / "manifest.json").read_text())["arms"][args.arm]
+        name = sr.run_name(args.arm, args.seed, args.tag)
+        run_rel = f"{root}/runs/{name}"
+        script_args = [
+            "--config", arms_conf.id, "--arm", args.arm, "--seed", str(args.seed),
+            "--conversations", f"/arms/{spec['path']}", "--sha256", spec["sha256"],
+            "--template-file", "/arms/a1-template.jinja", "--commit", commit,
+            "--device", "cuda", "--control-rows", str(args.control_rows), "--out", "/out/result",
+        ]  # fmt: skip
+        if args.stop_after is not None:
+            script_args += ["--stop-after", str(args.stop_after)]
+        command = sr.trainer_command(
+            spark, code_rel=code_rel, arms_rel=arms_rel, run_rel=run_rel,
+            container=f"evalaware-train-{name}", script_args=script_args,
+        )  # fmt: skip
+        inputs["conversations_sha256"] = spec["sha256"]
+        return start_run(
+            acc, name=name, run_rel=run_rel, command=command,
+            image_id=spark.images["trainer"]["image_id"], inputs=inputs,
+            receipts=args.receipts, commit=commit,
+        )  # fmt: skip
+
     if args.cmd == "capability":
-        if free_check(acc, args.record):
-            print("free-machine check failed: the run waits (ADR-0021 S3)")
-            return 1
         conf = load_capability_config()
-        arms = load_sft_arms_config()
-        mounts = [(code_rel, "/code"), (cap_rel, "/cap"), (f"{root}/arms/{arms.id}", "/arms")]
+        image = spark.images["eval"]["image_id"]
+        if image is None:
+            raise SystemExit("pin the eval image id in dgx-spark.yaml before capability runs")
+        mounts = [(code_rel, "/code"), (cap_rel, "/cap"), (arms_rel, "/arms")]
         script_args = ["--template-file", "/arms/a1-template.jinja", "--out", "/out/result"]
+        inputs["datasets_manifest_sha256"] = conf.datasets["manifest_sha256"]
         if args.run is not None:
-            mounts.append((f"{root}/runs/{args.run}/result/adapter", "/adapter"))
+            adapter_rel = f"{root}/runs/{args.run}/result/adapter"
+            mounts.append((adapter_rel, "/adapter"))
             script_args += ["--adapter", "/adapter"]
+            weights = f"{adapter_rel}/adapter_model.safetensors"
+            inputs["adapter_sha256"] = remote_sha256(acc, weights)
         if args.what == "nll":
-            m = json.loads((DATA_PROCESSED / "capability" / conf.id / "manifest.json").read_text())
-            script_args = ["nll", "--items", f"/cap/{conf.id}/{m['file']}", "--sha256", m["sha256"],
-                           *script_args]  # fmt: skip
+            items = DATA_DIR / "processed" / "capability" / conf.id / "manifest.json"
+            m = json.loads(items.read_text())
+            script_args = [
+                "nll", "--items", f"/cap/{conf.id}/{m['file']}", "--sha256", m["sha256"],
+                *script_args,
+            ]  # fmt: skip
+            inputs["heldout_nll_sha256"] = m["sha256"]
         else:
             script_args = ["lm-eval", "--task", args.what, "--data", "/cap/datasets", *script_args]
         name = f"cap-{args.what}-{args.run or 'base'}".replace("_", "-")
         run_rel = f"{root}/runs/{name}"
         command = sr.container_command(
-            spark,
-            image_id=spark.images["eval"]["image_id"],
-            role="eval",
-            container=f"evalaware-train-{name}",
-            mounts=mounts,
-            run_rel=run_rel,
-            script="scripts/run_capability.py",
+            spark, image_id=image, role="eval", container=f"evalaware-train-{name}",
+            mounts=mounts, run_rel=run_rel, script="scripts/run_capability.py",
             script_args=script_args,
-        )
-        print(acc.run(sr.launch_script(command, run_rel)).check().stdout.strip(), name)
-        return 0
-
-    if args.cmd in ("launch", "parity"):
-        if free_check(acc, args.record):
-            print("free-machine check failed: the run waits (ADR-0021 S3)")
-            return 1
-        if args.cmd == "parity":
-            name = "parity-tiny"
-            script = "scripts/smoke_sft_trainer.py"
-            script_args = [
-                "--out", "/out/result/smoke.json", "--device", "cuda",
-                "--template-file", "/arms/a1-template.jinja",
-            ]  # fmt: skip
-            arms_rel = f"{root}/arms/{load_sft_arms_config().id}"
-        else:
-            conf = load_sft_arms_config(args.config)
-            if args.seed in conf.seeds and not args.released:
-                raise SystemExit("a primary seed needs the owner's training release (--released)")
-            if args.seed not in [*conf.seeds, conf.smoke_seed]:
-                raise SystemExit("the seed is neither primary nor the smoke seed")
-            manifest = json.loads((sa.arms_dir(conf) / "manifest.json").read_text())
-            spec = manifest["arms"][args.arm]
-            name = sr.run_name(args.arm, args.seed, args.tag)
-            script = "scripts/run_sft.py"
-            arms_rel = f"{root}/arms/{conf.id}"
-            script_args = [
-                "--config", conf.id, "--arm", args.arm, "--seed", str(args.seed),
-                "--conversations", f"/arms/{spec['path']}", "--sha256", spec["sha256"],
-                "--template-file", "/arms/a1-template.jinja", "--commit", commit,
-                "--device", "cuda", "--control-rows", str(args.control_rows),
-                "--out", "/out/result",
-            ]  # fmt: skip
-            if args.stop_after is not None:
-                script_args += ["--stop-after", str(args.stop_after)]
-        run_rel = f"{root}/runs/{name}"
-        command = sr.trainer_command(
-            spark,
-            code_rel=code_rel,
-            arms_rel=arms_rel,
-            run_rel=run_rel,
-            container=f"evalaware-train-{name}",
-            script_args=script_args,
-            script=script,
-        )
-        print(acc.run(sr.launch_script(command, run_rel)).check().stdout.strip(), name)
-        return 0
+        )  # fmt: skip
+        return start_run(
+            acc, name=name, run_rel=run_rel, command=command, image_id=image, inputs=inputs,
+            receipts=args.receipts, commit=commit,
+        )  # fmt: skip
 
     run_rel = f"{root}/runs/{args.run}"
     if args.cmd == "progress":

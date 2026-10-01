@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-02 (integration review: repairs required before EXP-016)._
+_Last updated: 2026-10-02 (integration review repairs committed; targeted re-review next)._
 
 **Authorised batch:** B-2026-09-30, ADR-0023 W1/P1/S1. Scope, resources, stop conditions and handoffs: [batch log](log/2026-09-30-batch-p1-rewrite-repair.md).
 
@@ -22,7 +22,7 @@ _Last updated: 2026-10-02 (integration review: repairs required before EXP-016).
 
 ## Next step (B-2026-09-30)
 
-1. **Worker repair and targeted re-review:** integration `ae8ba58..3bf3bdf` is `fix-before-use`; repair the affected launch/capability/provenance paths ([review and findings](log/2026-10-02-review-release-integration.md)).
+1. **Targeted re-review** of repairs F1–F8 (`03c170b..` HEAD) of the [integration review](log/2026-10-02-review-release-integration.md) (`fix-before-use` at `3bf3bdf`).
 2. Then EXP-016: Spark tiny parity, full-budget **unscored** `wild_bench` smoke (seed 1000) after a persisted free-machine check, 20-step repeat, eval image and capability cost; replace planning cost with measurements.
 3. Assemble Stage 2 pre-registration/readiness packet with explicit five-seed arms and inherited interpretation limits; combined full independent review, then owner training release. EXP-007/008 stay planned.
 4. Bulk/selection review limits to carry into the packet: [review](log/2026-10-01-review-bulk-selection.md).
@@ -38,4 +38,4 @@ _Last updated: 2026-10-02 (integration review: repairs required before EXP-016).
 
 ## In progress
 
-- B-2026-09-30: integration reviewed; EXP-016 waits for repairs/re-review; primary-run edge fixes and explicit C1 routing belong to the release packet.
+- B-2026-09-30: repairs F1–F8 committed; EXP-016 waits for their targeted re-review; the pre-registration states the C1 arm × Γ1 routing.

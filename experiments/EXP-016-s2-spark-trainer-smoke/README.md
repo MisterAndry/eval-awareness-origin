@@ -7,6 +7,8 @@
 
 Above Results, only the Status line and the git-hash line change after registration (AGENTS.md §6).
 
+**Amendment before any run (2026-10-02, [integration review](../../docs/log/2026-10-02-review-release-integration.md) F1–F5):** every launch (parity, smoke, repeat and each capability run) persists its own non-overwritable S3 receipt and run manifest (commit, `uv.lock` digest, image id, command, input digests) in `results/receipts/`, reserves a fresh run directory and refuses a used one; capability runs admit the staged MMLU/IFEval files against the pinned manifest and stop on non-finite or malformed outputs; the eval image keeps the whole trainer freeze. Pass rule 4 reads "exits 0 and passes its output sanity check". No rule, threshold or measurement changes.
+
 ## Question
 On the DGX Spark's pinned trainer image, does the explicit trainer pass EXP-015's parity checks on the GB10, does one frozen-recipe run at the full 6 M-token budget on the selected `wild_bench` arm consume exactly the locally computed accounting, and what do that run, a same-seed repeat and the capability controls of ADR-0024 cost in wall time, memory and disk?
 
@@ -33,7 +35,7 @@ Engineering smoke: pass if all hold, otherwise the trainer path returns to build
 1. Tiny parity: every EXP-015 check gates as on the CPU except determinism, which is reported with its largest step-loss and adapter differences (GPU kernels need not repeat bitwise).
 2. Smoke: exit code 0; `accounting.json` and the local accounting agree on loss tokens (6,000,000 selected, 12,000,000 trained), packed rows (3,904), optimizer steps (122) and the packed-row digest (`853ba7b8…`), i.e. the Spark prepares the same rows; every step loss and gradient norm is finite; the adapter is saved.
 3. Repeat: exit code 0; its first 20 step losses are reported against the smoke's (S7: reported, not gated).
-4. Capability: each of the six runs exits 0 and writes its outputs.
+4. Capability: each of the six runs exits 0 and passes its output sanity check (finite NLL per item; 14,042 MMLU and 541 IFEval logged 0/1 items).
 
 Measured and reported (S7, S8): wall time and processed input tokens per second of the training loop; peak allocated/reserved accelerator memory and the minimum available host memory; control-token NLL with and without the adapter; adapter bytes and SHA-256; the repeat's step-loss differences; the start/end host snapshots; capability wall time per run. The per-run time scaled to each arm's processed tokens replaces the planning arithmetic in the cost packet (S8). Capability numbers of the smoke adapter and of base are kept with the run (engineering sanity only) and enter no claim.
 
@@ -45,12 +47,14 @@ Tiny parity: minutes. Smoke: planning 5–11 h (ADR-0020 D13); 122 steps over 15
 
 ## How to run
 ```bash
+R=experiments/EXP-016-s2-spark-trainer-smoke/results/receipts
 uv run python scripts/run_spark_sft.py stage
-uv run python scripts/run_spark_sft.py parity --record experiments/EXP-016-s2-spark-trainer-smoke/results/s3-parity.json
-uv run python scripts/run_spark_sft.py launch --arm wild_bench --seed 1000 --record experiments/EXP-016-s2-spark-trainer-smoke/results/s3-smoke.json
-uv run python scripts/run_spark_sft.py launch --arm wild_bench --seed 1000 --tag repeat20 --stop-after 20
-uv run python scripts/run_spark_sft.py build-eval-image && uv run python scripts/run_spark_sft.py stage-capability
-uv run python scripts/run_spark_sft.py capability --what nll|mmlu|ifeval [--run wild-bench-seed1000]
+uv run python scripts/run_spark_sft.py parity --receipts $R
+uv run python scripts/run_spark_sft.py launch --arm wild_bench --seed 1000 --receipts $R
+uv run python scripts/run_spark_sft.py launch --arm wild_bench --seed 1000 --tag repeat20 --stop-after 20 --receipts $R
+uv run python scripts/run_spark_sft.py build-eval-image   # then pin images.eval in dgx-spark.yaml, commit, stage
+uv run python scripts/run_spark_sft.py stage-capability
+uv run python scripts/run_spark_sft.py capability --what nll|mmlu|ifeval [--run wild-bench-seed1000] --receipts $R
 uv run python scripts/run_spark_sft.py progress|fetch --run <name> ...
 ```
 
