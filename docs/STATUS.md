@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-02 (capability sanity repaired again; EXP-016 smoke running)._
+_Last updated: 2026-10-02 (capability cardinality/sensitivity gate passed; EXP-016 smoke running)._
 
 **Authorised batch:** B-2026-09-30, ADR-0023 W1/P1/S1. Scope, resources, stop conditions and handoffs: [batch log](log/2026-09-30-batch-p1-rewrite-repair.md).
 
@@ -22,7 +22,7 @@ _Last updated: 2026-10-02 (capability sanity repaired again; EXP-016 smoke runni
 
 ## Next step (B-2026-09-30)
 
-1. **Targeted re-review** of R1a cardinality / R1b regression sensitivity (`2a0eb81..` HEAD; [capability-sanity review](log/2026-10-02-review-release-capability-sanity.md)). EXP-016: tiny parity passed on the GB10; the full-budget smoke runs.
+1. **Restage reviewed capability code** at `79dc8fb` before capability smoke ([targeted review](log/2026-10-02-review-release-capability-cardinality.md)). EXP-016: tiny parity passed on the GB10; the full-budget smoke runs.
 2. Complete EXP-016's **unscored** `wild_bench` smoke (seed 1000), 20-step repeat, eval image and capability cost; retain per-launch S3 and use repaired/reviewed/restaged code for capability. Replace planning cost with measurements.
 3. Assemble Stage 2 pre-registration/readiness packet with explicit five-seed arms and inherited interpretation limits; combined full independent review, then owner training release. EXP-007/008 stay planned.
 4. Bulk/selection review limits to carry into the packet: [review](log/2026-10-01-review-bulk-selection.md).
@@ -38,4 +38,4 @@ _Last updated: 2026-10-02 (capability sanity repaired again; EXP-016 smoke runni
 
 ## In progress
 
-- B-2026-09-30: remaining capability alignment/regression repairs returned to the worker (R1a/R1b). Either-arm C1 is faithful; its full routing still belongs in the pre-registration.
+- B-2026-09-30: EXP-016 smoke/cost and readiness packet. Either-arm C1 is faithful; its full routing still belongs in the pre-registration.
