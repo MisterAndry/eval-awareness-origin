@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-02 (release-packet integration built; its independent review next)._
+_Last updated: 2026-10-02 (integration review: repairs required before EXP-016)._
 
 **Authorised batch:** B-2026-09-30, ADR-0023 W1/P1/S1. Scope, resources, stop conditions and handoffs: [batch log](log/2026-09-30-batch-p1-rewrite-repair.md).
 
@@ -22,7 +22,7 @@ _Last updated: 2026-10-02 (release-packet integration built; its independent rev
 
 ## Next step (B-2026-09-30)
 
-1. **Independent review** (Codex `gpt-6.1-sol` xhigh) of the integration build `ae8ba58..` HEAD before first consequential use.
+1. **Worker repair and targeted re-review:** integration `ae8ba58..3bf3bdf` is `fix-before-use`; repair the affected launch/capability/provenance paths ([review and findings](log/2026-10-02-review-release-integration.md)).
 2. Then EXP-016: Spark tiny parity, full-budget **unscored** `wild_bench` smoke (seed 1000) after a persisted free-machine check, 20-step repeat, eval image and capability cost; replace planning cost with measurements.
 3. Assemble Stage 2 pre-registration/readiness packet with explicit five-seed arms and inherited interpretation limits; combined full independent review, then owner training release. EXP-007/008 stay planned.
 4. Bulk/selection review limits to carry into the packet: [review](log/2026-10-01-review-bulk-selection.md).
@@ -38,4 +38,4 @@ _Last updated: 2026-10-02 (release-packet integration built; its independent rev
 
 ## In progress
 
-- B-2026-09-30: integration build committed; review of `ae8ba58..` HEAD pending; EXP-016 waits for it.
+- B-2026-09-30: integration reviewed; EXP-016 waits for repairs/re-review; primary-run edge fixes and explicit C1 routing belong to the release packet.
