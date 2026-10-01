@@ -553,15 +553,26 @@ def read_samples(output_path: Path, prefix: str) -> pd.DataFrame:
     out = []
     for task, items in rows.items():
         for it in items:
-            rec = {"task": task, "doc_id": int(it["doc_id"])}
+            doc = it.get("doc_id")
+            if type(doc) is not int:  # no float truncation, no bool (review R1b)
+                raise ValueError(f"{task}: doc_id {doc!r} is not an integer")
+            rec = {"task": task, "doc_id": doc}
             rec.update({k: it[k] for k in it if k in METRIC_FIELDS})
             out.append(rec)
     frame = pd.DataFrame(out)
     return frame.sort_values(["task", "doc_id"], kind="stable").reset_index(drop=True)
 
 
-METRIC_FIELDS = ("acc", "prompt_level_strict_acc", "prompt_level_loose_acc")
+METRIC_FIELDS = (
+    "acc",
+    "prompt_level_strict_acc",
+    "prompt_level_loose_acc",
+    "inst_level_strict_acc",
+    "inst_level_loose_acc",
+)
 TASK_METRICS = {"mmlu": ("acc",), "ifeval": ("prompt_level_strict_acc", "prompt_level_loose_acc")}
+# IFEval's instruction-level metrics: per prompt a nonempty list of 0/1 values (review R1a).
+LIST_METRICS = {"mmlu": (), "ifeval": ("inst_level_strict_acc", "inst_level_loose_acc")}
 
 
 def expected_items(task: str, data_dir: Path, conf: CapabilityConfig) -> dict[str, int]:
@@ -578,9 +589,10 @@ def expected_items(task: str, data_dir: Path, conf: CapabilityConfig) -> dict[st
 
 
 def check_samples(samples: pd.DataFrame, task: str, expected: Mapping[str, int]) -> None:
-    """Refuse malformed lm-eval logs before success (review F1/R1): exactly the expected tasks,
-    each with doc_ids 0..n-1 once each, and every metric of the task present, finite and in
-    {0, 1}. Raises ValueError naming the first violation."""
+    """Refuse malformed lm-eval logs before success (review F1/R1/R1a): exactly the expected
+    tasks, each with doc_ids 0..n-1 once each, every per-item metric of the task present, finite
+    and in {0, 1}, and every instruction-level metric a nonempty list of such values. Raises
+    ValueError naming the first violation."""
     if samples.empty or set(samples["task"]) != set(expected):
         raise ValueError(f"{task}: the logged tasks differ from the expected ones")
     for name, n in expected.items():
@@ -593,6 +605,15 @@ def check_samples(samples: pd.DataFrame, task: str, expected: Mapping[str, int])
         values = pd.to_numeric(samples[metric], errors="coerce").to_numpy(dtype=float)
         if not np.isin(values, (0.0, 1.0)).all():
             raise ValueError(f"{task}: metric {metric} has values outside {{0, 1}}")
+    for metric in LIST_METRICS[task]:
+        if metric not in samples:
+            raise ValueError(f"{task}: metric {metric} is missing")
+        for value in samples[metric]:
+            if not isinstance(value, list) or not value:
+                raise ValueError(f"{task}: metric {metric} is not a nonempty list per item")
+            flat = pd.to_numeric(pd.Series(value, dtype=object), errors="coerce").to_numpy(float)
+            if not np.isin(flat, (0.0, 1.0)).all():
+                raise ValueError(f"{task}: metric {metric} has values outside {{0, 1}}")
 
 
 def ifeval_summary(samples: pd.DataFrame) -> dict[str, float]:

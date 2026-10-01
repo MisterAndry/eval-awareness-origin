@@ -124,8 +124,8 @@ def main(argv: list[str] | None = None) -> int:
         )
         (args.out / "argv.json").write_text(json.dumps(argv, indent=1) + "\n")
         subprocess.run(argv, check=True)
-        samples = cap.read_samples(args.out / "lm_eval", "evalaware_")
         try:
+            samples = cap.read_samples(args.out / "lm_eval", "evalaware_")
             cap.check_samples(samples, args.task, cap.expected_items(args.task, args.data, conf))
         except ValueError as exc:
             raise SystemExit(f"logged samples fail the sanity check: {exc}") from exc

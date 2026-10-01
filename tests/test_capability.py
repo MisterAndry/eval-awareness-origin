@@ -269,12 +269,22 @@ def test_check_samples_needs_every_item_once_and_every_metric_valid():
         with pytest.raises(ValueError):
             cap.check_samples(bad, "mmlu", exp)
     ife = {"evalaware_ifeval": 4}
-    both = _samples(ife, prompt_level_strict_acc=lambda i: True, prompt_level_loose_acc=lambda i: 0)
+    both = _samples(
+        ife,
+        prompt_level_strict_acc=lambda i: True,
+        prompt_level_loose_acc=lambda i: 0,
+        inst_level_strict_acc=lambda i: [True, False],
+        inst_level_loose_acc=lambda i: [1],
+    )
     cap.check_samples(both, "ifeval", ife)
     for bad in (
         both.drop(columns="prompt_level_loose_acc"),
         both.assign(prompt_level_loose_acc=float("nan")),
         both.assign(prompt_level_strict_acc=None),
+        both.drop(columns="inst_level_strict_acc"),
+        both.assign(inst_level_loose_acc=[[], [1], [1], [1]]),
+        both.assign(inst_level_strict_acc=[[float("nan")], [1], [1], [1]]),
+        both.assign(inst_level_strict_acc=[1, 1, 1, 1]),
     ):
         with pytest.raises(ValueError):
             cap.check_samples(bad, "ifeval", ife)
@@ -301,6 +311,9 @@ def _cli():
         ("missing_loose", False),
         ("nan_loose", False),
         ("short", False),
+        ("fractional_id", False),
+        ("empty_inst", False),
+        ("missing_inst", False),
     ],
 )
 def test_lm_eval_cli_succeeds_only_on_complete_valid_logs(tmp_path, monkeypatch, corrupt, ok):
@@ -323,7 +336,13 @@ def test_lm_eval_cli_succeeds_only_on_complete_valid_logs(tmp_path, monkeypatch,
         out = tmp_path / "out" / "lm_eval" / "model"
         out.mkdir(parents=True, exist_ok=True)
         rows = [
-            {"doc_id": i, "prompt_level_strict_acc": True, "prompt_level_loose_acc": True}
+            {
+                "doc_id": i,
+                "prompt_level_strict_acc": True,
+                "prompt_level_loose_acc": True,
+                "inst_level_strict_acc": [True],
+                "inst_level_loose_acc": [True, False],
+            }
             for i in range(n)
         ]
         if corrupt == "duplicate":
@@ -334,6 +353,12 @@ def test_lm_eval_cli_succeeds_only_on_complete_valid_logs(tmp_path, monkeypatch,
             rows[2]["prompt_level_loose_acc"] = float("nan")
         elif corrupt == "short":
             rows = rows[:-1]
+        elif corrupt == "fractional_id":
+            rows[3]["doc_id"] = 2.7
+        elif corrupt == "empty_inst":
+            rows[0]["inst_level_loose_acc"] = []
+        elif corrupt == "missing_inst":
+            del rows[4]["inst_level_strict_acc"]
         text = "\n".join(json.dumps(r) for r in rows) + "\n"
         (out / "samples_evalaware_ifeval_2026-10-02T00-00-00.1.jsonl").write_text(text)
 
