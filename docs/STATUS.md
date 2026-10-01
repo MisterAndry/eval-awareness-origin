@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-09-30 (first bulk block running on the Spark; selection caller built)._
+_Last updated: 2026-10-01 (bulk block, selection and D8's gate passed; independent review next)._
 
-**Authorised batch:** ADR-0023 adoption and P1 rewrite repair. Scope, envelope, model roles, stop conditions and handoffs: [batch log](log/2026-09-30-batch-p1-rewrite-repair.md). Now: the first bulk block runs detached (rewrite pass from 18:40 UTC, about 17 h, then judging); then selection and D8's gate on the selected pairs; the [result review](log/2026-09-30-review-p1-final-result.md) passed the final, the bulk config and the selection engine.
+**Authorised batch:** ADR-0023 adoption and P1 rewrite repair. Scope, envelope, model roles, stop conditions and handoffs: [batch log](log/2026-09-30-batch-p1-rewrite-repair.md). Bulk block, selection and D8's gate passed ([record](log/2026-10-01-bulk-block-and-selection.md)); next: their independent review; the [result review](log/2026-09-30-review-p1-final-result.md) passed the final, the bulk config and the selection engine.
 
 ## Where we are
 
@@ -25,7 +25,7 @@ _Last updated: 2026-09-30 (first bulk block running on the Spark; selection call
 
 ## Next step (batch B-2026-09-30; one coherent batch objective)
 
-1. **First bulk block** (`rewrite-wildchat-bulk`, 33,000 originals, pass 1) is running; the [result review](log/2026-09-30-review-p1-final-result.md) passed it. Its F1/F2 are closed (`select-wildchat-bulk`, `scripts/select_sft_pairs.py`). After the fill: selection and D8's gate; a failure stops with an owner packet.
+1. **Bulk block and selection done** ([record](log/2026-10-01-bulk-block-and-selection.md)): acceptance .633 inside the final's interval; 15,910 pairs fill 6,000,000 loss tokens per arm; D8 holds on them. Next: independent review of this validation (Codex `gpt-6.1-sol` xhigh).
 2. **After a passing final:** bulk block sized for 19,198 accepted length-eligible pairs (ADR-0020 amendment S1); meanwhile local template audit (A1), trainer/tiny parity, capability protocol (MMLU 3–5-point route, perplexity comparator) and primary seed-plus-item statistics. Then servers stop, free-machine check, full-budget unscored `wild_bench` smoke, Stage 2 pre-registration with its combined full review, and the owner's training release. EXP-007/008 stay `planned`.
    - Ancillary inference: repair d_null/β resampling before any new inferential use; old intervals stay approximations. Future independent T-format builds predefine a final-rendering audit; C remains frozen.
 
@@ -42,4 +42,4 @@ _Last updated: 2026-09-30 (first bulk block running on the Spark; selection call
 
 ## In progress
 
-- Batch B-2026-09-30: the first bulk block runs (coordinator monitors `progress`); selection follows. Handoffs in the [batch log](log/2026-09-30-batch-p1-rewrite-repair.md).
+- Batch B-2026-09-30: bulk validation passed; its independent review runs next (sole writer while it runs). Handoffs in the [batch log](log/2026-09-30-batch-p1-rewrite-repair.md).

@@ -682,6 +682,8 @@ The SFT-only congruence version `sft-congruence-v2` missed two of its four valid
 - *Selection* (`data.sft_selection.select_pairs`, reviewed before its first use; inputs pinned in `configs/sft/select-wildchat-bulk.yaml`, run by `scripts/select_sft_pairs.py`, which records the tokenizer revision in the selection digest and exits non-zero on a failed fill or gate): accepted pairs in pilot order; rule `special-token-text-v1`; both A1 renderings ≤ 2,048 tokens; equal loss tokens; `select_exact_budget` with data seed 0 and 6,000,000 loss tokens per arm; then D8's gate on the selected pairs (fails → the arms are not trained, owner packet). No manual read of bulk pairs: the final validated the process on a uniform sample of the same frame. The bulk funnel and acceptance are reported beside the final's; an acceptance outside the final's 95% interval is flagged in the result record.
 - *Identity.* Pool version + eligibility digest + rewrite/judge/serving versions + bulk output digests + selection digest.
 
+**Result of the first bulk block and the selection (2026-10-01):** acceptance inside the final's interval, no extension; the exact fill and D8's gate on the selected pairs hold. Numbers, digests and limits: [bulk record](../log/2026-10-01-bulk-block-and-selection.md). The selected arms enter training only after the independent review of this validation and the owner's release.
+
 ### 5.3 T-format (ADR-0016; builders 2026-09-27, §2.6)
 
 T-format reuses §5.1 steps 2–7 unchanged: prompt texts `heldout-rewrite-v2`, the rewriter, validation, rendering, the three filters, the verbatim and option-listing exclusions, and judge `heldout-judge-v2` with v2's served model id (otherwise every pair is re-judged). It differs in three places:
