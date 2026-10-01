@@ -220,3 +220,28 @@ def test_zero_seed_variance_summary_serialises_with_a_normal_limit_df(tmp_path):
     ):
         with pytest.raises(ValueError, match="non-finite"):
             s2.jsonable(bad)
+
+
+def test_checkpoint_arrays_store_scores_readout_and_draws_write_once(tmp_path):
+    from evalaware.probes.linear import Probe
+
+    rng = np.random.default_rng(7)
+    x = rng.standard_normal((4, 3)).astype(np.float32)
+    readout = Probe(np.asarray([1.0, 0.0, 0.0], np.float32), 0.5, "logreg", {"C": 0.01})
+    ref = Probe(np.asarray([0.0, 1.0, 0.0], np.float32), 0.0, "logreg", {"C": 0.1})
+    est = _estimate(
+        0.7, rng.normal(0.7, 0.01, 50), lo={"wildchat": (0.69, rng.normal(0.69, 0.01, 50))}
+    )
+    digest = s2.save_checkpoint_arrays(
+        tmp_path / "m.npz", item_ids=["a", "b", "c", "d"], readout=readout, x_c=x,
+        estimate=est, fixed=est, reference=ref,
+    )  # fmt: skip
+    data = np.load(tmp_path / "m.npz")
+    assert np.allclose(data["scores"], x[:, 0] + 0.5) and np.allclose(data["fixed/scores"], x[:, 1])
+    assert list(data["item_ids"]) == ["a", "b", "c", "d"] and float(data["c"]) == 0.01
+    assert np.array_equal(data["draws/w"], est.draws["w"])
+    assert "draws/without:wildchat" in data and len(digest) == 64
+    with pytest.raises(FileExistsError):
+        s2.save_checkpoint_arrays(
+            tmp_path / "m.npz", item_ids=["a", "b", "c", "d"], readout=readout, x_c=x, estimate=est
+        )

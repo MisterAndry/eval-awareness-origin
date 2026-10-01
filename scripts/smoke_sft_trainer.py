@@ -81,12 +81,60 @@ def tiny_model(seed: int):
     return AutoModelForCausalLM.from_config(cfg, attn_implementation="sdpa", dtype=torch.float32)
 
 
+def instrumentation_checks(recipe, convs, tok, template, layout, args, steps) -> dict:  # noqa: ANN001
+    """Run once more with every recorded-data option (configs/sft/run-logging.yaml semantics)
+    and check that recording changes no training computation and is complete: identical step
+    log to the plain run; steps.jsonl one record per step; per-constituent losses summing to each
+    step's loss × loss tokens; every constituent mapped to a conversation; the checkpoints of
+    `checkpoint_steps`; held-out evaluation before, every N steps and after training."""
+    held_out = conversations(6, seed=7)
+    with tempfile.TemporaryDirectory() as tmp:
+        out = train.run_sft(
+            recipe, convs, args.seed, Path(tmp) / "c", tokenizer=tok, chat_template=template,
+            layout=layout, model=tiny_model(0), device=args.device, checkpoints_per_epoch=4,
+            eval_conversations=held_out, eval_every=5, record_constituents=True, progress=True,
+        )  # fmt: skip
+        logged = json.loads((out / "steps.json").read_text())
+        stream = [json.loads(x) for x in (out / "steps.jsonl").read_text().splitlines()]
+        evals = [json.loads(x) for x in (out / "eval.jsonl").read_text().splitlines()]
+        cons = np.load(out / "constituents.npz")
+        mapping = json.loads((out / "row_examples.json").read_text())
+        run = json.loads((out / "run.json").read_text())
+        per_step = np.bincount(cons["step"], weights=cons["loss_sum"])[1:]
+        want = np.asarray([s["loss"] * s["loss_tokens"] for s in steps])
+        ckpts = sorted(p.name for p in (out / "checkpoints").iterdir())
+        n = len(steps)
+        expected_evals = [0, *range(5, n, 5), n]
+        return {
+            "instrumented_steps_equal": logged == steps,
+            "instrumented_max_step_loss_diff": max(
+                abs(a["loss"] - b["loss"]) for a, b in zip(logged, steps, strict=True)
+            ),
+            "steps_jsonl_complete": [r["step"] for r in stream] == list(range(1, n + 1)),
+            "constituent_losses_sum_to_steps": bool(np.allclose(per_step, want, rtol=1e-5)),
+            "constituent_tokens_sum_to_steps": bool(
+                np.array_equal(
+                    np.bincount(cons["step"], weights=cons["loss_tokens"])[1:],
+                    [s["loss_tokens"] for s in steps],
+                )
+            ),
+            "constituents_mapped": all(i >= 0 for row in mapping for i in row),
+            "checkpoints_saved": ckpts
+            == [f"step-{k:04d}" for k in run["measurements"]["checkpoint_steps"]]
+            and len(ckpts) > 0,
+            "eval_schedule": [e["step"] for e in evals] == expected_evals,
+        }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--template-file", type=Path, default=None, help="A1 text (Spark)")
+    parser.add_argument(
+        "--instrumentation", action="store_true", help="also check the recorded-data options"
+    )
     args = parser.parse_args()
     frozen = load_sft_recipe()
     recipe = dataclasses.replace(
@@ -204,6 +252,8 @@ def main() -> int:
         checks["isolation_max_abs_logit_diff"] = max(diffs)
         checks["isolation"] = max(diffs) < 1e-4
         checks["loss_sum_packed_equals_separate"] = bool(abs(whole - sum(sums)) < 1e-3)
+        if args.instrumentation:
+            checks.update(instrumentation_checks(recipe, convs, tok, template, layout, args, steps))
     reported = () if args.device == "cpu" else ("deterministic_steps", "deterministic_adapter")
     checks["passed"] = all(
         v for k, v in checks.items() if isinstance(v, bool) and k not in reported

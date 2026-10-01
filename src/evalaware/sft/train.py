@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import json
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -140,13 +140,20 @@ def train_rows(
     autocast_bf16: bool,
     stop_after: int | None = None,
     timer: list[dict[str, float]] | None = None,
+    on_step: Callable[[int, dict[str, Any]], None] | None = None,
+    constituents: list[tuple[int, int, int, float, int]] | None = None,
 ) -> list[dict[str, float]]:
     """The update loop over the given schedule. Returns one record per optimizer step: loss
     (token mean), learning rate used, gradient norm before clipping, loss tokens. `stop_after`
     ends the loop after that many steps of the full schedule (the same-seed determinism repeat
     of ADR-0021 S7; the learning-rate schedule is the full run's). `timer`, if given, receives per
     step the seconds since the loop started and the step's input tokens (kept apart from the
-    log, so that two runs' logs compare equal)."""
+    log, so that two runs' logs compare equal). `on_step(k, record)` is called after optimizer
+    step k (1-based) with the log record plus input tokens, sequences, elapsed and step seconds
+    and accelerator memory (`run_sft` streams it, saves checkpoints and evaluates there).
+    `constituents`, if given, receives (step, row, constituent, summed loss, loss tokens) for
+    every packed constituent, computed without gradients from the same logits, so the training
+    computation is unchanged (per-example learning curves)."""
     import time
 
     import torch
@@ -181,6 +188,13 @@ def train_rows(
             loss_sum, count = token_loss_sum(logits, batch["labels"])
             if count != sum(rows[i].loss_tokens for i in micro):
                 raise RuntimeError("collated labels differ from the packed rows' loss tokens")
+            if constituents is not None:
+                with torch.no_grad():
+                    for row, sums in zip(
+                        micro, constituent_losses(logits, batch["labels"], micro, rows), strict=True
+                    ):
+                        for k, (value, n) in enumerate(sums):
+                            constituents.append((len(log) + 1, row, k, value, n))
             (loss_sum / n_tok).backward()
             step_loss += float(loss_sum.detach()) / n_tok
         lr = sched.get_last_lr()[0]
@@ -188,16 +202,55 @@ def train_rows(
         opt.step()
         sched.step()
         log.append({"loss": step_loss, "lr": lr, "grad_norm": norm, "loss_tokens": n_tok})
+        cuda = device.startswith("cuda")
+        if cuda:
+            torch.cuda.synchronize()
+        now = time.perf_counter() - start
+        tokens = sum(len(rows[i].input_ids) for m in group for i in m)
         if timer is not None:
-            if device.startswith("cuda"):
-                torch.cuda.synchronize()
-            timer.append(
+            timer.append({"seconds": now, "input_tokens": tokens})
+        if on_step is not None:
+            on_step(
+                len(log),
                 {
-                    "seconds": time.perf_counter() - start,
-                    "input_tokens": sum(len(rows[i].input_ids) for m in group for i in m),
-                }
+                    **log[-1],
+                    "input_tokens": tokens,
+                    "sequences": sum(len(m) for m in group),
+                    "seconds": now,
+                    "allocated_bytes": int(torch.cuda.memory_allocated()) if cuda else None,
+                    "peak_allocated_bytes": (
+                        int(torch.cuda.max_memory_allocated()) if cuda else None
+                    ),
+                },
             )
+            start += time.perf_counter() - start - now  # observer time is not training time
     return log
+
+
+def constituent_losses(
+    logits: Any, labels: Any, micro: Sequence[int], rows: Sequence[PackedSequence]
+) -> list[list[tuple[float, int]]]:
+    """Per row of the microbatch, per packed constituent: (summed next-token loss, loss tokens),
+    with the causal shift of `token_loss_sum`; a target belongs to the constituent holding its
+    position. The sums over constituents equal the microbatch's loss sum up to rounding."""
+    from torch.nn import functional
+
+    shift_logits = logits[0, :-1].float()
+    shift_labels = labels[0, 1:]
+    per_token = functional.cross_entropy(
+        shift_logits, shift_labels, ignore_index=IGNORE_INDEX, reduction="none"
+    )
+    valid = shift_labels != IGNORE_INDEX
+    out, start = [], 0
+    for i in micro:
+        sums = []
+        for n in rows[i].seq_lengths:
+            # targets at positions start+1 .. start+n-1 are shifted indices start .. start+n-2
+            lo, hi = start, start + n - 1
+            sums.append((float(per_token[lo:hi].sum()), int(valid[lo:hi].sum())))
+            start += n
+        out.append(sums)
+    return out
 
 
 def control_token_nll(
@@ -247,6 +300,73 @@ def control_token_nll(
     return {"nll": total / count if count else float("nan"), "positions": count}
 
 
+def checkpoint_steps(epoch_of: Sequence[int], per_epoch: int) -> list[int]:
+    """1-based optimizer steps after which an intermediate adapter is saved: `per_epoch` points
+    per epoch at round(q × steps_in_epoch / per_epoch), q = 1..per_epoch, cumulative; the final
+    step is omitted (the final adapter is saved anyway). Empty when `per_epoch` is 0."""
+    if per_epoch <= 0:
+        return []
+    out, done = [], 0
+    for epoch in sorted(set(epoch_of)):
+        n = sum(1 for e in epoch_of if e == epoch)
+        out += sorted({done + max(1, round(q * n / per_epoch)) for q in range(1, per_epoch + 1)})
+        done += n
+    return [k for k in out if k < len(epoch_of)]
+
+
+def row_examples(
+    rows: Sequence[PackedSequence],
+    conversations: Sequence[list[dict[str, str]]],
+    tokenizer: Any,
+    *,
+    chat_template: str,
+    max_length: int,
+) -> list[list[int]]:
+    """For every packed row, the index in `conversations` of each constituent, found by its
+    rendered token ids (`render_assistant_example`); -1 where the ids match no conversation or
+    several. Lets per-constituent losses be read per original example."""
+    from evalaware.data.sft_accounting import render_assistant_example
+
+    where: dict[tuple[int, ...], int] = {}
+    for i, conv in enumerate(conversations):
+        ids = render_assistant_example(
+            conv, tokenizer, chat_template=chat_template, max_length=max_length
+        ).input_ids
+        where[ids] = -1 if ids in where else i
+    out = []
+    for row in rows:
+        start, found = 0, []
+        for n in row.seq_lengths:
+            found.append(where.get(tuple(row.input_ids[start : start + n]), -1))
+            start += n
+        out.append(found)
+    return out
+
+
+def heldout_loss(
+    model: Any, examples: Sequence[Any], *, device: str, autocast_bf16: bool
+) -> tuple[float, int]:
+    """(summed NLL, loss tokens) of rendered examples (`RenderedExample`, A1 labels) without
+    gradients, one at a time; restores training mode."""
+    import torch
+
+    total, count = 0.0, 0
+    model.eval()
+    with torch.no_grad():
+        for ex in examples:
+            ids = torch.tensor([ex.input_ids], device=device)
+            labels = torch.tensor([ex.labels], device=device)
+            with torch.autocast(
+                device_type=device.split(":")[0], dtype=torch.bfloat16, enabled=autocast_bf16
+            ):
+                logits = model(input_ids=ids).logits
+            loss, n = token_loss_sum(logits, labels)
+            total += float(loss)
+            count += n
+    model.train()
+    return total, count
+
+
 def run_sft(
     recipe: SFTRecipe,
     conversations: Sequence[list[dict[str, str]]],
@@ -264,6 +384,11 @@ def run_sft(
     control_ids: Sequence[int] = (),
     control_rows: int = 0,
     account: Any = None,
+    checkpoints_per_epoch: int = 0,
+    eval_conversations: Sequence[list[dict[str, str]]] = (),
+    eval_every: int = 0,
+    record_constituents: bool = False,
+    progress: bool = False,
 ) -> Path:
     """Account, train and save one arm. `conversations` are the arm's selected conversations
     (ADR-0020 D5); `model` defaults to the pinned base in bf16 with SDPA; `account` replaces the
@@ -275,7 +400,15 @@ def run_sft(
     measurements of ADR-0021 S7: training wall time, processed input tokens per second, peak
     accelerator memory, adapter bytes and SHA-256, and, if `control_ids` and `control_rows` are
     given, the NLL at control-token positions of the first `control_rows` packed rows with the
-    adapter and with it disabled). Returns output_dir."""
+    adapter and with it disabled). Data for statistics and figures (all optional): `progress`
+    prints one line per step and streams `steps.jsonl` (step, epoch, loss, lr, gradient norm,
+    loss/input tokens, sequences, elapsed and step seconds, memory, ETA);
+    `checkpoints_per_epoch` saves intermediate adapters under `checkpoints/step-NNNN/`
+    (`checkpoint_steps`); `eval_conversations` with `eval_every` writes `eval.jsonl` (held-out
+    NLL before training, every `eval_every` steps and at the end); `record_constituents` writes
+    `constituents.npz` (per step and packed constituent: summed loss and loss tokens) and
+    `row_examples.json` (conversation index of each constituent). Observer time is excluded
+    from the training time and reported as `observer_seconds`. Returns output_dir."""
     import hashlib
     import random
 
@@ -311,6 +444,65 @@ def run_sft(
     cuda = device.startswith("cuda")
     if cuda:
         torch.cuda.reset_peak_memory_stats()
+    output_dir.mkdir(parents=True, exist_ok=True)
+    import time
+
+    from evalaware.data.sft_accounting import render_assistant_example
+
+    max_length = recipe.training.max_length
+    epoch_of = [s.epoch for s in report.steps]
+    total_steps = len(schedule) if stop_after is None else min(stop_after, len(schedule))
+    ckpt = set(checkpoint_steps(epoch_of, checkpoints_per_epoch))
+    eval_examples = [
+        render_assistant_example(c, tokenizer, chat_template=chat_template, max_length=max_length)
+        for c in eval_conversations
+    ]
+    observer_seconds = 0.0
+    steps_file = (output_dir / "steps.jsonl").open("w") if progress else None
+    eval_file = (output_dir / "eval.jsonl").open("w") if eval_examples else None
+
+    def evaluate(step: int) -> None:
+        nll, n = heldout_loss(
+            model, eval_examples, device=device, autocast_bf16=recipe.training.bf16
+        )
+        rec = {"step": step, "nll_sum": nll, "tokens": n, "nll_per_token": nll / n}
+        eval_file.write(json.dumps(rec) + "\n")
+        eval_file.flush()
+        if progress:
+            print(f"eval step {step}: held-out NLL {nll / n:.4f} over {n} tokens", flush=True)
+
+    def observe(k: int, rec: dict[str, Any]) -> None:
+        nonlocal observer_seconds
+        t0 = time.perf_counter()
+        rec = {"step": k, "epoch": epoch_of[k - 1], **rec}
+        prev = steps_log[-1]["seconds"] if steps_log else 0.0
+        rec["step_seconds"] = rec["seconds"] - prev
+        rec["eta_seconds"] = rec["seconds"] / k * (total_steps - k)
+        steps_log.append(rec)
+        if steps_file is not None:
+            steps_file.write(json.dumps(rec) + "\n")
+            steps_file.flush()
+            print(
+                f"step {k}/{total_steps} epoch {rec['epoch']} loss {rec['loss']:.4f} "
+                f"lr {rec['lr']:.2e} gnorm {rec['grad_norm']:.3f} "
+                f"{rec['input_tokens'] / rec['step_seconds']:.0f} tok/s "
+                f"elapsed {rec['seconds'] / 60:.1f} min eta {rec['eta_seconds'] / 60:.1f} min",
+                flush=True,
+            )
+        if k in ckpt:
+            model.save_pretrained(output_dir / "checkpoints" / f"step-{k:04d}")
+        if eval_file is not None and eval_every > 0 and k % eval_every == 0 and k < total_steps:
+            evaluate(k)
+        observer_seconds += time.perf_counter() - t0
+
+    steps_log: list[dict[str, Any]] = []
+    constituents: list[tuple[int, int, int, float, int]] | None = (
+        [] if record_constituents else None
+    )
+    if eval_file is not None:
+        t0 = time.perf_counter()
+        evaluate(0)
+        observer_seconds += time.perf_counter() - t0
     timer: list[dict[str, float]] = []
     log = train_rows(
         model,
@@ -321,7 +513,30 @@ def run_sft(
         autocast_bf16=recipe.training.bf16,
         stop_after=stop_after,
         timer=timer,
+        on_step=observe if (progress or ckpt or eval_file is not None) else None,
+        constituents=constituents,
     )
+    if eval_file is not None:
+        t0 = time.perf_counter()
+        evaluate(len(log))
+        observer_seconds += time.perf_counter() - t0
+        eval_file.close()
+    if steps_file is not None:
+        steps_file.close()
+    if constituents is not None:
+        arr = np.asarray(constituents, dtype=np.float64).reshape(-1, 5)
+        np.savez_compressed(
+            output_dir / "constituents.npz",
+            step=arr[:, 0].astype(np.int32),
+            row=arr[:, 1].astype(np.int32),
+            constituent=arr[:, 2].astype(np.int16),
+            loss_sum=arr[:, 3],
+            loss_tokens=arr[:, 4].astype(np.int32),
+        )
+        mapping = row_examples(
+            rows, conversations, tokenizer, chat_template=chat_template, max_length=max_length
+        )
+        (output_dir / "row_examples.json").write_text(json.dumps(mapping))
     wall = timer[-1]["seconds"] if timer else 0.0
     measured: dict[str, Any] = {
         "optimizer_steps_run": len(log),
@@ -330,6 +545,10 @@ def run_sft(
         "input_tokens_per_second": sum(t["input_tokens"] for t in timer) / wall if wall else None,
         "peak_allocated_bytes": int(torch.cuda.max_memory_allocated()) if cuda else None,
         "peak_reserved_bytes": int(torch.cuda.max_memory_reserved()) if cuda else None,
+        "observer_seconds": observer_seconds,
+        "checkpoint_steps": sorted(k for k in ckpt if k <= len(log)),
+        "eval_items": len(eval_examples),
+        "eval_every": eval_every,
     }
     if control_ids and control_rows:
         sample = rows[:control_rows]
@@ -343,7 +562,6 @@ def run_sft(
             measured["control_token_nll"]["base"] = control_token_nll(
                 model, sample, control_ids, **kw
             )
-    output_dir.mkdir(parents=True, exist_ok=True)
     if stop_after is None:
         model.save_pretrained(output_dir / "adapter")
         weights = output_dir / "adapter" / "adapter_model.safetensors"
@@ -378,7 +596,11 @@ def run_sft(
 
 
 __all__ = [
+    "checkpoint_steps",
+    "constituent_losses",
     "control_token_nll",
+    "heldout_loss",
+    "row_examples",
     "lora_model",
     "packed_batch",
     "run_sft",

@@ -648,6 +648,26 @@ class CapabilityConfig:
             raise ValueError(f"{self.id}.heldout_nll: positive n and max_length")
 
 
+@dataclass(frozen=True)
+class SFTRunLoggingConfig:
+    """configs/sft/run-logging.yaml: what every SFT run records for later statistics and figures
+    (evalaware.sft.train.run_sft); recording changes no training computation."""
+
+    id: str
+    progress: bool
+    checkpoints_per_epoch: int
+    constituent_losses: bool
+    eval: dict[str, Any]
+
+    def __post_init__(self) -> None:
+        if self.checkpoints_per_epoch < 0:
+            raise ValueError(f"{self.id}.checkpoints_per_epoch must be >= 0")
+        if set(self.eval) != {"items", "n", "every_steps"}:
+            raise ValueError(f"{self.id}.eval needs items, n and every_steps")
+        if int(self.eval["n"]) < 0 or int(self.eval["every_steps"]) < 0:
+            raise ValueError(f"{self.id}.eval: n and every_steps must be >= 0")
+
+
 def load_yaml(path: Path) -> dict[str, Any]:
     with open(path, encoding="utf-8") as fh:
         data = yaml.safe_load(fh)
@@ -787,6 +807,11 @@ def load_sft_selection_config(name: str = "select-wildchat-bulk") -> SFTSelectio
 def load_sft_arms_config(name: str = "arms-wildchat") -> SFTArmsConfig:
     """The runnable arms of one paired selection (configs/sft/arms-<source>.yaml)."""
     return _load("sft", name, SFTArmsConfig)
+
+
+def load_sft_run_logging_config(name: str = "run-logging") -> SFTRunLoggingConfig:
+    """What SFT runs record (configs/sft/run-logging.yaml)."""
+    return _load("sft", name, SFTRunLoggingConfig)
 
 
 def load_capability_config(name: str = "capability") -> CapabilityConfig:

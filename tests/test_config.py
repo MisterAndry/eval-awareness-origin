@@ -80,3 +80,9 @@ def test_unknown_key_is_rejected():
 def test_bad_stage_is_rejected():
     with pytest.raises(ValueError, match="unknown stage"):
         cfg.ModelConfig(id="x", hf_id="y", family="f", size_b=1, stage="nope")
+
+
+def test_run_logging_config_records_data_without_changing_training():
+    c = cfg.load_sft_run_logging_config()
+    assert c.progress and c.constituent_losses and c.checkpoints_per_epoch == 4
+    assert c.eval["items"] == cfg.load_capability_config().id and c.eval["n"] > 0

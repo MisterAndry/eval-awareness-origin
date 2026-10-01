@@ -28,9 +28,10 @@ from evalaware.utils.config import (
     load_chat_template_config,
     load_sft_accounting_config,
     load_sft_arms_config,
+    load_sft_run_logging_config,
     load_sft_selection_config,
 )
-from evalaware.utils.paths import ARTIFACTS_DIR, REPO_ROOT
+from evalaware.utils.paths import ARTIFACTS_DIR, DATA_DIR, REPO_ROOT
 
 FREEZE = Path("/opt/trainer-freeze.txt")  # written by configs/compute/trainer.Dockerfile
 
@@ -49,6 +50,9 @@ def main() -> None:
     ap.add_argument("--control-rows", type=int, default=0)
     ap.add_argument("--lora-r", type=int, default=None, help="rank sweep only; record in README")
     ap.add_argument("--out", type=Path, default=None)
+    ap.add_argument("--logging", default="run-logging", help="configs/sft: recorded data")
+    ap.add_argument("--eval-items", type=Path, default=None, help="held-out NLL JSONL (Spark)")
+    ap.add_argument("--eval-sha256", default=None, help="expected digest of --eval-items")
     args = ap.parse_args()
 
     conf = load_sft_arms_config(args.config)
@@ -100,6 +104,18 @@ def main() -> None:
             hashlib.sha256(FREEZE.read_bytes()).hexdigest() if FREEZE.exists() else None
         ),
     }
+    rec = load_sft_run_logging_config(args.logging)
+    eval_convs: list = []
+    if int(rec.eval["n"]) > 0:
+        if args.eval_items is None:
+            folder = DATA_DIR / "processed" / "capability" / str(rec.eval["items"])
+            manifest = json.loads((folder / "manifest.json").read_text())
+            items, items_sha = folder / manifest["file"], manifest["sha256"]
+        else:
+            items, items_sha = args.eval_items, args.eval_sha256
+        eval_convs = sa.load_arm(items, items_sha)[: int(rec.eval["n"])]
+        provenance["eval_items_sha256"] = items_sha
+    provenance["logging"] = rec.id
     out = args.out or ARTIFACTS_DIR / "sft" / conf.id / f"{args.arm}-seed{args.seed}"
     print(
         run_sft(
@@ -117,6 +133,11 @@ def main() -> None:
             control_ids=tconf.mask["outside"],
             control_rows=args.control_rows,
             account=sa.account_arm,
+            checkpoints_per_epoch=rec.checkpoints_per_epoch,
+            eval_conversations=eval_convs,
+            eval_every=int(rec.eval["every_steps"]),
+            record_constituents=rec.constituent_losses,
+            progress=rec.progress,
         )
     )
 

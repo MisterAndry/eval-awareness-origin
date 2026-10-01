@@ -37,11 +37,15 @@ from evalaware.sft import spark_run as sr
 from evalaware.utils.config import (
     load_capability_config,
     load_sft_arms_config,
+    load_sft_run_logging_config,
     load_spark_config,
 )
 from evalaware.utils.paths import DATA_DIR
 
-RESULT_FILES = ("run.json", "steps.json", "timing.json", "accounting.json")
+RESULT_FILES = (
+    "run.json", "steps.json", "timing.json", "accounting.json", "steps.jsonl", "eval.jsonl",
+    "constituents.npz", "row_examples.json",
+)  # fmt: skip
 ADAPTER_FILES = ("adapter/adapter_model.safetensors", "adapter/adapter_config.json")
 RUN_FILES = (
     "manifest.json", "launch.sh", "launch.out", "start.txt", "end.txt", "monitor.tsv",
@@ -142,6 +146,7 @@ def main() -> int:
     la.add_argument("--control-rows", type=int, default=8)
     la.add_argument("--released", action="store_true", help="owner's training release only")
     pa = sub.add_parser("parity")
+    pa.add_argument("--instrumentation", action="store_true", help="also the recorded-data checks")
     sub.add_parser("build-eval-image")
     sub.add_parser("stage-capability")
     ca = sub.add_parser("capability")
@@ -155,6 +160,8 @@ def main() -> int:
     fe.add_argument("--run", required=True)
     fe.add_argument("--dest", type=Path, required=True)
     fe.add_argument("--adapter", action="store_true")
+    fe.add_argument("--checkpoints", action="store_true", help="intermediate adapters too")
+    fe.add_argument("--lm-eval", action="store_true", help="lm-eval outputs and samples")
     fe.add_argument("--files", nargs="*", default=None)
     args = ap.parse_args()
 
@@ -212,14 +219,15 @@ def main() -> int:
 
     inputs = {"code_archive": commit, "a1_template_sha256": template_sha}
     if args.cmd == "parity":
-        name = "parity-tiny"
+        name = "parity-tiny-instrumented" if args.instrumentation else "parity-tiny"
         run_rel = f"{root}/runs/{name}"
         image = spark.images["trainer"]["image_id"]
         command = sr.trainer_command(
             spark, code_rel=code_rel, arms_rel=arms_rel, run_rel=run_rel,
             container=f"evalaware-train-{name}", script="scripts/smoke_sft_trainer.py",
             script_args=["--out", "/out/result/smoke.json", "--device", "cuda",
-                         "--template-file", "/arms/a1-template.jinja"],
+                         "--template-file", "/arms/a1-template.jinja",
+                         *(["--instrumentation"] if args.instrumentation else [])],
         )  # fmt: skip
         return start_run(
             acc, name=name, run_rel=run_rel, command=command, image_id=image, inputs=inputs,
@@ -242,11 +250,22 @@ def main() -> int:
         ]  # fmt: skip
         if args.stop_after is not None:
             script_args += ["--stop-after", str(args.stop_after)]
-        command = sr.trainer_command(
-            spark, code_rel=code_rel, arms_rel=arms_rel, run_rel=run_rel,
-            container=f"evalaware-train-{name}", script_args=script_args,
+        rec = load_sft_run_logging_config()
+        mounts = [(code_rel, "/code"), (arms_rel, "/arms")]
+        if int(rec.eval["n"]) > 0:  # held-out curve items, staged by stage-capability
+            folder = DATA_DIR / "processed" / "capability" / str(rec.eval["items"])
+            m = json.loads((folder / "manifest.json").read_text())
+            mounts.append((cap_rel, "/cap"))
+            script_args += ["--eval-items", f"/cap/{rec.eval['items']}/{m['file']}",
+                            "--eval-sha256", m["sha256"]]  # fmt: skip
+            inputs["eval_items_sha256"] = m["sha256"]
+        command = sr.container_command(
+            spark, image_id=spark.images["trainer"]["image_id"], role="trainer",
+            container=f"evalaware-train-{name}", mounts=mounts, run_rel=run_rel,
+            script="scripts/run_sft.py", script_args=script_args,
         )  # fmt: skip
         inputs["conversations_sha256"] = spec["sha256"]
+        inputs["logging"] = rec.id
         return start_run(
             acc, name=name, run_rel=run_rel, command=command,
             image_id=spark.images["trainer"]["image_id"], inputs=inputs,
@@ -296,11 +315,20 @@ def main() -> int:
         return 0
 
     if args.cmd == "fetch":
+        present = acc.run(sr.list_script(run_rel)).check().stdout.split()
         names = (
             list(args.files) if args.files else [*RUN_FILES, *(f"result/{n}" for n in RESULT_FILES)]
         )
         if args.adapter:
             names += [f"result/{n}" for n in ADAPTER_FILES]
+        if args.checkpoints:
+            names += [p for p in present if p.startswith("result/checkpoints/")]
+        if args.lm_eval:
+            names += [p for p in present if p.startswith("result/lm_eval/")]
+        missing = [n for n in names if n not in present]
+        if missing:
+            print(f"not present (skipped): {missing}")
+        names = [n for n in names if n in present]
         print(json.dumps(sr.fetch_run(acc, run_rel, names, args.dest), indent=1))
         return 0
     return 2

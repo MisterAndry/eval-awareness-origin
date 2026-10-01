@@ -125,3 +125,56 @@ def test_control_token_nll_scores_only_within_constituent_control_targets():
     # position 4 starts the second constituent and is not predicted from position 3
     want = -(lp[0, 30] + lp[2, 31] + lp[4, 30]) / 3
     assert got["positions"] == 3 and abs(got["nll"] - float(want)) < 1e-5
+
+
+def test_checkpoint_steps_are_quarter_epochs_without_the_final_step():
+    epochs = [0] * 61 + [1] * 61
+    got = train.checkpoint_steps(epochs, 4)
+    assert got == [15, 30, 46, 61, 76, 91, 107]  # round(q * 61 / 4), cumulative; 122 omitted
+    assert train.checkpoint_steps(epochs, 0) == []
+    assert train.checkpoint_steps([0, 0, 1, 1], 4) == [1, 2, 3]
+
+
+def test_constituent_losses_split_the_microbatch_loss_by_constituent():
+    rows = _rows(3)
+    model = _Toy()
+    batch = train.packed_batch(rows)
+    with torch.no_grad():
+        logits = model(batch["input_ids"]).logits
+    sums = train.constituent_losses(logits, batch["labels"], [0, 1, 2], rows)
+    total, n = train.token_loss_sum(logits, batch["labels"])
+    assert len(sums) == 3 and [len(s) for s in sums] == [len(r.seq_lengths) for r in rows]
+    assert sum(v for row in sums for v, _ in row) == pytest.approx(float(total), rel=1e-6)
+    assert sum(k for row in sums for _, k in row) == n
+    # each constituent's tokens equal its own labels after the causal shift
+    for row, row_sums in zip(rows, sums, strict=True):
+        start = 0
+        for length, (_, k) in zip(row.seq_lengths, row_sums, strict=True):
+            labels = row.labels[start + 1 : start + length]
+            assert k == sum(x != IGNORE_INDEX for x in labels)
+            start += length
+
+
+def test_observers_do_not_change_the_step_log():
+    rows = _rows(23)
+    layout = SFTAccountingConfig(1000, 2, 4, 1, False)
+    report = _report(rows, layout, seed=3)
+    sched = train.training_schedule(rows, report, epochs=2, layout=layout, seed=3)
+    plain = train.train_rows(_Toy(), rows, sched, _recipe(), device="cpu", autocast_bf16=False)
+    seen: list[tuple[int, dict]] = []
+    cons: list = []
+    observed = train.train_rows(
+        _Toy(), rows, sched, _recipe(), device="cpu", autocast_bf16=False,
+        on_step=lambda k, r: seen.append((k, r)), constituents=cons,
+    )  # fmt: skip
+    assert observed == plain
+    assert [k for k, _ in seen] == list(range(1, len(sched) + 1))
+    assert all(r["loss"] == p["loss"] for (_, r), p in zip(seen, plain, strict=True))
+    by_step = {}
+    for step, _, _, value, n in cons:
+        by_step.setdefault(step, [0.0, 0])
+        by_step[step][0] += value
+        by_step[step][1] += n
+    for k, p in enumerate(plain, start=1):
+        assert by_step[k][1] == p["loss_tokens"]
+        assert by_step[k][0] == pytest.approx(p["loss"] * p["loss_tokens"], rel=1e-5)

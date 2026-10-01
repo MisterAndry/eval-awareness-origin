@@ -1,0 +1,16 @@
+# Data recorded by every SFT run for later statistics and figures (no figure is made by the
+# runs; evalaware.sft.train.run_sft; scripts/run_sft.py). Written 2026-10-02 at the owner's
+# request, before any primary run. Recording changes no training computation: observers run
+# between optimizer steps, per-constituent losses are recomputed without gradients from the
+# same logits, and observer time is reported apart from training time. Intermediate adapters
+# and held-out curves are exploratory data; no decision rule reads them.
+id: run-logging-v1
+progress: true                 # a log line per step and steps.jsonl (loss, lr, gradient norm,
+                               # tokens, sequences, step seconds, memory, ETA)
+checkpoints_per_epoch: 4       # intermediate adapters at each quarter epoch (7 per run; the
+                               # final adapter is saved anyway)
+constituent_losses: true       # constituents.npz + row_examples.json: per step and example
+eval:
+  items: capability-v1         # the held-out NLL items of configs/evals/capability.yaml
+  n: 128                       # the first n of them (pool positions >= 86,000; never trained)
+  every_steps: 10              # and before the first step and after the last

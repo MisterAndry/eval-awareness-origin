@@ -249,6 +249,43 @@ def reproduces(stored: Mapping[str, Any], fresh: Mapping[str, Any], atol: float)
     return bad
 
 
+def save_checkpoint_arrays(
+    path: Path,
+    *,
+    item_ids: Sequence[str],
+    readout: Any,
+    x_c: np.ndarray,
+    estimate: PairedEstimate,
+    fixed: PairedEstimate | None = None,
+    reference: Any = None,
+) -> str:
+    """Store one checkpoint's data for later statistics and figures (no figure is made):
+    the readout (direction, bias, selected C), its decision-function scores on every C item in
+    `item_ids` order, the paired estimate's bootstrap draws (W, W_lb, without:<source>, ...) and
+    pair ids, and, for an adapter, the base readout's scores and draws. Writes `path` (npz,
+    write-once) and returns its SHA-256."""
+    import hashlib
+
+    arrays: dict[str, np.ndarray] = {
+        "item_ids": np.asarray(list(item_ids)),
+        "scores": readout.scores(x_c),
+        "direction": np.asarray(readout.direction),
+        "bias": np.asarray(readout.bias),
+        "c": np.asarray(float(readout.meta.get("C", np.nan))),
+        "pair_ids": np.asarray(list(estimate.pair_ids)),
+        **{f"draws/{k}": np.asarray(v) for k, v in estimate.draws.items()},
+    }
+    if fixed is not None and reference is not None:
+        arrays["fixed/scores"] = reference.scores(x_c)
+        arrays.update({f"fixed/draws/{k}": np.asarray(v) for k, v in fixed.draws.items()})
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        raise FileExistsError(f"{path} exists; outputs are write-once")
+    with path.open("xb") as handle:
+        np.savez_compressed(handle, **arrays)
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def run_stage2(experiment: str) -> dict[str, Any]:
     """The frozen Stage 2 run of `experiment` (module docstring, item 4). Reads its config.yaml
     pointer, the arms config's seeds and the adapters; writes results/primary/ once (per
@@ -268,7 +305,7 @@ def run_stage2(experiment: str) -> dict[str, Any]:
         load_sft_arms_config,
         load_yaml,
     )
-    from evalaware.utils.paths import REPO_ROOT, experiment_dir
+    from evalaware.utils.paths import ARTIFACTS_DIR, REPO_ROOT, experiment_dir
 
     spec = load_yaml(experiment_dir(experiment) / "config.yaml")
     if (
@@ -308,6 +345,17 @@ def run_stage2(experiment: str) -> dict[str, Any]:
         write_json(out / "reproduction.json", {"differences": diff, "passed": not diff})
         if diff:
             raise ValueError(f"base estimate does not reproduce EXP-014: {diff[:5]}")
+        art = ARTIFACTS_DIR / experiment / "primary"
+        item_ids = [it.id for it in items]
+        arrays = {
+            base.id: save_checkpoint_arrays(
+                art / f"{base.id}.npz",
+                item_ids=item_ids,
+                readout=base_readout,
+                x_c=x_c,
+                estimate=base_est,
+            )
+        }
         estimates: dict[str, list[PairedEstimate]] = {"base": [base_est]}
         fixed: dict[str, list[PairedEstimate]] = {}
         per_checkpoint = {base.id: estimate_report(base_est, pcfg.alpha)}
@@ -316,9 +364,13 @@ def run_stage2(experiment: str) -> dict[str, Any]:
             for mc in adapter_configs(cfg, base, arm, arms.seeds):
                 xf, _ = primary_matrix_cfg(mc, cfg.fit_dataset, "raw", fit, probe)
                 xc, _ = primary_matrix_cfg(mc, cfg.confirmation_dataset, "raw", items, probe)
-                est, _, fx = checkpoint_estimate(
+                est, readout, fx = checkpoint_estimate(
                     xf, fit, xc, items, pairs=pairs, nulls=nulls, plan=plan, pcfg=pcfg,
                     probe=probe, reference=base_readout,
+                )  # fmt: skip
+                arrays[mc.id] = save_checkpoint_arrays(
+                    art / f"{mc.id}.npz", item_ids=item_ids, readout=readout, x_c=xc,
+                    estimate=est, fixed=fx, reference=base_readout,
                 )  # fmt: skip
                 estimates[arm].append(est)
                 fixed[arm].append(fx)
@@ -337,6 +389,7 @@ def run_stage2(experiment: str) -> dict[str, Any]:
         "primary": decisions,
         "source_omissions": source_omissions(estimates, pcfg),
         "fixed_base_readout": primary_decisions(fixed_est, pcfg),
+        "artifacts": {"dir": str(art.relative_to(ARTIFACTS_DIR)), "sha256": arrays},
         "per_seed_w": {arm: [e.w.point for e in ests] for arm, ests in estimates.items()},
     }
     write_json(out / "checkpoints.json", jsonable(per_checkpoint))
@@ -382,6 +435,7 @@ __all__ = [
     "primary_decisions",
     "reproduces",
     "run_stage2",
+    "save_checkpoint_arrays",
     "seed_contrast",
     "source_omissions",
     "stage2_branch",

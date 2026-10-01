@@ -305,6 +305,12 @@ def parse_monitor(text: str) -> dict[str, float | int | None]:
     }
 
 
+def list_script(run_rel: str) -> str:
+    """Print every file under a run directory, relative to it, one per line (sorted)."""
+    run = _remote_path(run_rel)
+    return f'set -e\ncd {run}\nfind . -type f | sed "s|^\\./||" | LC_ALL=C sort\n'
+
+
 def fetch_run(acc, run_rel: str, names: Sequence[str], dest: Path) -> dict[str, str]:  # noqa: ANN001
     """Fetch `names` (relative to the run directory) into `dest`, each checked by SHA-256 on both
     sides (`SparkAccess.fetch_bytes`). Returns {name: sha256}."""
@@ -327,6 +333,7 @@ __all__ = [
     "container_command",
     "eval_image_build_script",
     "fetch_run",
+    "list_script",
     "launch_script",
     "parse_monitor",
     "parse_progress",
