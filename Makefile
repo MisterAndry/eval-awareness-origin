@@ -27,8 +27,8 @@ extract:          ## Cache activations for one model. Usage: make extract MODEL=
 probe:            ## Train/evaluate probes from cached activations. Usage: make probe EXP=EXP-001-...
 	uv run python scripts/run_probe_experiment.py --experiment $(EXP)
 
-sft:              ## Launch a LoRA-SFT run. Usage: make sft CONDITION=curated SEED=0
-	uv run python scripts/run_sft.py --condition $(CONDITION) --seed $(SEED)
+sft:              ## Train one SFT arm and seed. Usage: make sft ARM=wild_bench SEED=1000
+	uv run python scripts/run_sft.py --arm $(ARM) --seed $(SEED)
 
 report:           ## Print a Markdown table from results/summary.json for the README
 	uv run python scripts/make_report.py --experiment $(EXP)

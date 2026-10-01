@@ -1,0 +1,296 @@
+"""SFT runs on the DGX Spark: staging, detached launch, progress and fetch (ADR-0021 S1–S7).
+
+Contract: ADR-0021 (accepted with E1; S1 one platform per contrast with recorded image, lock,
+driver and OS; S2 serving and training never overlap; S3 free-machine check and host snapshots
+at the start and end of a run; S4 0700 directories; S5 only the selected rows go to the Spark;
+S6 no host, port, user or key in a tracked file or log; S7 trainer smoke scope) and
+docs/methods/compute.md. The script builders below are pure functions (tested without the host);
+`SparkAccess` (evalaware.compute.spark) runs them.
+
+Layout under `<layout.work>/sft-train/`: `code/<commit>/` (a `git archive` of the committed
+repository), `arms/<config>/` (the prepared arm files and the A1 template text) and
+`runs/<run>/` (`start.txt`, `end.txt`, `monitor.tsv`, `train.log`, `exit_code` and the trainer's
+output under `result/`). The trainer container runs the pinned trainer image by id, as the
+calling user, with the pinned weights read-only and the network unused (offline Hub).
+"""
+
+from __future__ import annotations
+
+import re
+import shlex
+import subprocess
+from collections.abc import Sequence
+from pathlib import Path
+
+from evalaware.compute.spark import _remote_path
+from evalaware.utils.config import SparkConfig
+from evalaware.utils.paths import REPO_ROOT
+
+ARCHIVE_PATHS = ("pyproject.toml", "src", "scripts", "configs")
+_RUN = re.compile(r"[a-z0-9][a-z0-9._-]*")
+
+# Host snapshot of ADR-0021 S3 (counts only, no names): load, other users' processes and their
+# resident memory, available memory, GPU temperature/power/clocks, driver, DGX OS and kernel.
+SNAPSHOT_SCRIPT = r"""
+echo "time $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+echo "load $(cut -d' ' -f1-3 /proc/loadavg)"
+ps -eo user=,rss= | awk -v me="$(id -un)" \
+  '$1 != me {n++; r += $2} END {print "others", n+0, r*1024}'
+echo "mem_available_bytes $(awk '/MemAvailable/ {print $2*1024}' /proc/meminfo)"
+echo "gpu $(nvidia-smi --query-gpu=driver_version,temperature.gpu,power.draw,clocks.sm \
+  --format=csv,noheader 2>/dev/null)"
+echo "gpu_processes $(nvidia-smi --query-compute-apps=pid --format=csv,noheader 2>/dev/null \
+  | grep -c . )"
+echo "dgx_os $(grep -h DGX_SWBUILD_VERSION /etc/dgx-release 2>/dev/null | tail -1 | cut -d= -f2)"
+echo "kernel $(uname -r)"
+"""
+
+
+def sft_root(spark: SparkConfig) -> str:
+    """`<layout.work>/sft-train`, relative to the remote home."""
+    return f"{spark.layout['work']}/sft-train"
+
+
+def code_archive(commit: str) -> bytes:
+    """A gzipped `git archive` of `commit` (pyproject, src, scripts, configs). Raises unless the
+    working tree is clean and `commit` is HEAD, so the archive is exactly the recorded code."""
+    head = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True, check=True
+    ).stdout.strip()
+    dirty = subprocess.run(
+        ["git", "status", "--porcelain"], cwd=REPO_ROOT, capture_output=True, text=True, check=True
+    ).stdout.strip()
+    if head != commit or dirty:
+        raise ValueError("commit the code first: the archive must equal a clean HEAD")
+    return subprocess.run(
+        ["git", "archive", "--format=tar.gz", commit, *ARCHIVE_PATHS],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        check=True,
+    ).stdout
+
+
+def unpack_script(archive_rel: str, dest_rel: str) -> str:
+    """Unpack an uploaded archive into a fresh 0700 directory (refuses an existing one)."""
+    src, dest = _remote_path(archive_rel), _remote_path(dest_rel)
+    return (
+        f"set -e\numask 077\n"
+        f"if [ -e {dest} ]; then echo exists; exit 0; fi\n"
+        f"mkdir -p {dest}\ntar -xzf {src} -C {dest}\necho unpacked\n"
+    )
+
+
+def run_name(arm: str, seed: int, tag: str = "") -> str:
+    """Directory/container name of one run: `<arm>-seed<seed>[-<tag>]`, lowercase."""
+    name = f"{arm}-seed{seed}" + (f"-{tag}" if tag else "")
+    name = name.replace("_", "-")
+    if not _RUN.fullmatch(name):
+        raise ValueError(f"unsafe run name {name!r}")
+    return name
+
+
+def container_command(
+    spark: SparkConfig,
+    *,
+    image_id: str,
+    role: str,
+    container: str,
+    mounts: Sequence[tuple[str, str]],
+    run_rel: str,
+    script: str,
+    script_args: Sequence[str],
+) -> str:
+    """`docker run` of a pinned image (by id) as the calling user, offline (`--network none`):
+    the pinned weights read-only at /hf, each `(remote_rel, target)` of `mounts` read-only, the
+    run directory writable at /out (also the datasets cache); labelled `evalaware.role=<role>` so
+    the free-machine check (S3) sees it. Returns the command string; it runs nothing."""
+    parts = [
+        "docker run --rm",
+        f"--name {shlex.quote(container)}",
+        f"--label evalaware.role={role}",
+        '--user "$(id -u):$(id -g)"',
+        "--gpus all --ipc=host --network none",
+        f"-v {_remote_path(spark.layout['hf_home'])}:/hf:ro",
+        *(f"-v {_remote_path(rel)}:{target}:ro" for rel, target in mounts),
+        f"-v {_remote_path(run_rel)}:/out",
+        "-e HF_HOME=/hf -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1",
+        "-e HF_DATASETS_OFFLINE=1 -e HF_DATASETS_CACHE=/out/datasets-cache",
+        "-e HOME=/tmp -e PYTHONPATH=/code/src -e PYTHONUNBUFFERED=1",
+        "-w /code",
+        image_id,
+        "python3",
+        script,
+        *(shlex.quote(a) for a in script_args),
+    ]
+    return " ".join(parts)
+
+
+def trainer_command(
+    spark: SparkConfig,
+    *,
+    code_rel: str,
+    arms_rel: str,
+    run_rel: str,
+    container: str,
+    script_args: Sequence[str],
+    script: str = "scripts/run_sft.py",
+) -> str:
+    """`container_command` of the pinned trainer image with the code archive at /code and the arm
+    files at /arms (role `trainer`)."""
+    return container_command(
+        spark,
+        image_id=spark.images["trainer"]["image_id"],
+        role="trainer",
+        container=container,
+        mounts=[(code_rel, "/code"), (arms_rel, "/arms")],
+        run_rel=run_rel,
+        script=script,
+        script_args=script_args,
+    )
+
+
+def eval_image_build_script(dockerfile_rel: str, tag: str, trainer_image_id: str) -> str:
+    """Build the eval image from the pinned trainer image: tag that id locally (checking the tag
+    resolves to it), build, print the new image id, its size and its pip-freeze SHA-256."""
+    df = _remote_path(dockerfile_rel)
+    t = shlex.quote(tag)
+    return "\n".join(
+        [
+            "set -e",
+            f"docker tag {trainer_image_id} evalaware/trainer:pinned",
+            'got=$(docker image inspect --format "{{.Id}}" evalaware/trainer:pinned)',
+            f'[ "$got" = "{trainer_image_id}" ] || {{ echo "tag mismatch"; exit 1; }}',
+            f'docker build -q -f {df} -t {t} "$(dirname {df})" > /dev/null',
+            f'echo "image $(docker image inspect --format "{{{{.Id}}}}" {t})"',
+            f'echo "size $(docker image inspect --format "{{{{.Size}}}}" {t})"',
+            f"freeze=$(docker run --rm {t} cat /opt/eval-freeze.txt | sha256sum | cut -c1-64)",
+            'echo "freeze $freeze"',
+            "",
+        ]
+    )
+
+
+def launch_script(command: str, run_rel: str, *, monitor_s: int = 60) -> str:
+    """Start `command` detached (nohup) for one run: write `start.txt` (host snapshot), sample
+    `monitor.tsv` every `monitor_s` seconds (time, available memory, GPU temperature, power and
+    clocks), run the command into `train.log`, then write `exit_code` and `end.txt`. Refuses a
+    run directory that already holds a log. Prints `started <pid>`."""
+    run = _remote_path(run_rel)
+    body = f"{SNAPSHOT_SCRIPT}\n"
+    inner = (
+        f"cd {run}\n"
+        f"( {body} ) > start.txt 2>&1\n"
+        "( while true; do\n"
+        "    printf '%s\\t%s\\t%s\\n' \"$(date -u +%s)\" "
+        "\"$(awk '/MemAvailable/ {print $2*1024}' /proc/meminfo)\" "
+        '"$(nvidia-smi --query-gpu=temperature.gpu,power.draw,clocks.sm '
+        '--format=csv,noheader 2>/dev/null)" >> monitor.tsv\n'
+        f"    sleep {int(monitor_s)}\n"
+        "  done ) &\n"
+        "mon=$!\n"
+        f"{command} > train.log 2>&1\n"
+        "echo $? > exit_code\n"
+        "kill $mon 2>/dev/null || true\n"
+        f"( {body} ) > end.txt 2>&1\n"
+    )
+    return (
+        "set -e\numask 077\n"
+        f"mkdir -p {run}\n"
+        f'if [ -e {run}/train.log ]; then echo "run exists"; exit 1; fi\n'
+        f"cat > {run}/launch.sh <<'EVALAWARE_EOF'\n{inner}EVALAWARE_EOF\n"
+        f"nohup bash {run}/launch.sh > {run}/launch.out 2>&1 < /dev/null &\n"
+        'echo "started $!"\n'
+    )
+
+
+def progress_script(run_rel: str, container: str) -> str:
+    """Prints `done <exit code>` or `running <0|1>` (whether the container is up), then the
+    last line of train.log and of monitor.tsv."""
+    run = _remote_path(run_rel)
+    return (
+        f'if [ -f {run}/exit_code ]; then echo "done $(cat {run}/exit_code)"; else\n'
+        f'  n=$(docker ps -q --filter name=^/{container}$ | grep -c .); echo "running $n"; fi\n'
+        f'tail -n 1 {run}/train.log 2>/dev/null | tr "\\r" "\\n" | tail -n 1 || true\n'
+        f"tail -n 1 {run}/monitor.tsv 2>/dev/null || true\n"
+    )
+
+
+def parse_progress(text: str) -> dict[str, int | str | None]:
+    """Parse `progress_script`: {state: done|running, code: exit code or containers up, rest}."""
+    first, _, rest = text.strip().partition("\n")
+    m = re.fullmatch(r"(done|running)\s+(-?\d+)", first.strip())
+    if m is None:
+        raise ValueError("unexpected progress output")
+    return {"state": m.group(1), "code": int(m.group(2)), "rest": rest.strip()}
+
+
+def parse_snapshot(text: str) -> dict[str, object]:
+    """Parse a SNAPSHOT_SCRIPT block into a dict (numbers where the line holds numbers)."""
+    out: dict[str, object] = {}
+    for line in text.splitlines():
+        key, _, value = line.strip().partition(" ")
+        if not key:
+            continue
+        if key == "load":
+            out[key] = [float(x) for x in value.split()]
+        elif key == "others":
+            n, rss = value.split()
+            out["other_processes"], out["other_rss_bytes"] = int(n), int(float(rss))
+        elif key in ("mem_available_bytes", "gpu_processes"):
+            out[key] = int(float(value))
+        else:
+            out[key] = value
+    return out
+
+
+def parse_monitor(text: str) -> dict[str, float | int | None]:
+    """Summary of monitor.tsv: samples, minimum available memory, maximum GPU temperature."""
+    mem, temp = [], []
+    for line in text.splitlines():
+        cols = line.split("\t")
+        if len(cols) < 3:
+            continue
+        if cols[1].strip():
+            mem.append(int(float(cols[1])))
+        fields = [x.strip() for x in cols[2].split(",")]
+        if fields and fields[0].replace(".", "", 1).isdigit():
+            temp.append(float(fields[0]))
+    return {
+        "samples": len(mem),
+        "min_mem_available_bytes": min(mem) if mem else None,
+        "max_gpu_temperature_c": max(temp) if temp else None,
+    }
+
+
+def fetch_run(acc, run_rel: str, names: Sequence[str], dest: Path) -> dict[str, str]:  # noqa: ANN001
+    """Fetch `names` (relative to the run directory) into `dest`, each checked by SHA-256 on both
+    sides (`SparkAccess.fetch_bytes`). Returns {name: sha256}."""
+    import hashlib
+
+    out = {}
+    for name in names:
+        data = acc.fetch_bytes(f"{run_rel}/{name}", timeout_s=3600)
+        path = dest / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        out[name] = hashlib.sha256(data).hexdigest()
+    return out
+
+
+__all__ = [
+    "ARCHIVE_PATHS",
+    "SNAPSHOT_SCRIPT",
+    "code_archive",
+    "container_command",
+    "eval_image_build_script",
+    "fetch_run",
+    "launch_script",
+    "parse_monitor",
+    "parse_progress",
+    "parse_snapshot",
+    "progress_script",
+    "run_name",
+    "sft_root",
+    "trainer_command",
+    "unpack_script",
+]

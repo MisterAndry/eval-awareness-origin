@@ -1,0 +1,20 @@
+# Stage 2 primary run on the WildChat format arms (evalaware.probes.stage2.run_stage2). The
+# measurement version is EXP-014's (ADR-0017 R-E5 close-out): raw primary cell, the L0 readout
+# refit on devbunova-2x2-clean per checkpoint, W on frozen T-format C with the estimators of
+# t-format-estimators.yaml (1,000 pair-cluster draws, seed 0). Written 2026-10-02 before any
+# adapter exists; checked by reproducing EXP-014's base L0 estimate exactly (batch log).
+fit_dataset: devbunova-2x2-clean
+confirmation_dataset: t-format-c
+probe_config: default
+paired_config: configs/probe/t-format-estimators.yaml
+base_model: olmo3-7b-base
+arms_config: arms-wildchat          # configs/sft: arms and the five primary seeds
+# Adapters fetched from the Spark (ADR-0021 S5), relative to artifacts/; the cache identity of
+# each adapted checkpoint pins the SHA-256 of its weights.
+adapters: sft/arms-wildchat/{arm}-seed{seed}/adapter
+adapter_ids: olmo3-7b-{arm}-seed{seed}
+# Before any adapter score: the base estimate must equal EXP-014's stored L0 report exactly.
+reproduction:
+  file: experiments/EXP-014-s2-tformat-validation/results/validation/olmo3-7b-base.json
+  readout: L0
+  atol: 0.0

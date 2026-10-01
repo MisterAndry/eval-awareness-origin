@@ -138,9 +138,17 @@ def train_rows(
     *,
     device: str,
     autocast_bf16: bool,
+    stop_after: int | None = None,
+    timer: list[dict[str, float]] | None = None,
 ) -> list[dict[str, float]]:
     """The update loop over the given schedule. Returns one record per optimizer step: loss
-    (token mean), learning rate used, gradient norm before clipping, loss tokens."""
+    (token mean), learning rate used, gradient norm before clipping, loss tokens. `stop_after`
+    ends the loop after that many steps of the full schedule (the same-seed determinism repeat
+    of ADR-0021 S7; the learning-rate schedule is the full run's). `timer`, if given, receives per
+    step the seconds since the loop started and the step's input tokens (kept apart from the
+    log, so that two runs' logs compare equal)."""
+    import time
+
     import torch
     from transformers import get_cosine_schedule_with_warmup
 
@@ -155,7 +163,8 @@ def train_rows(
     sched = get_cosine_schedule_with_warmup(opt, math.ceil(t.warmup_ratio * total), total)
     model.train()
     log = []
-    for group in schedule:
+    start = time.perf_counter()
+    for group in schedule[:stop_after] if stop_after is not None else schedule:
         n_tok = sum(rows[i].loss_tokens for micro in group for i in micro)
         opt.zero_grad(set_to_none=True)
         step_loss = 0.0
@@ -179,7 +188,63 @@ def train_rows(
         opt.step()
         sched.step()
         log.append({"loss": step_loss, "lr": lr, "grad_norm": norm, "loss_tokens": n_tok})
+        if timer is not None:
+            if device.startswith("cuda"):
+                torch.cuda.synchronize()
+            timer.append(
+                {
+                    "seconds": time.perf_counter() - start,
+                    "input_tokens": sum(len(rows[i].input_ids) for m in group for i in m),
+                }
+            )
     return log
+
+
+def control_token_nll(
+    model: Any,
+    rows: Sequence[PackedSequence],
+    control_ids: Sequence[int],
+    *,
+    device: str,
+    autocast_bf16: bool,
+) -> dict[str, float]:
+    """Mean next-token NLL at the positions whose target is a control token of `control_ids`
+    (outside the A1 loss mask), within each packed constituent only (the first token of a
+    constituent is not predicted across the boundary). Returns {"nll", "positions"}; ADR-0019 A1,
+    ADR-0021 S7 (reported, not a gate)."""
+    import torch
+    from torch.nn import functional
+
+    wanted = torch.tensor(sorted(set(control_ids)))
+    total, count = 0.0, 0
+    model.eval()
+    with torch.no_grad():
+        for row in rows:
+            batch = {k: v.to(device) for k, v in packed_batch([row]).items()}
+            with torch.autocast(
+                device_type=device.split(":")[0], dtype=torch.bfloat16, enabled=autocast_bf16
+            ):
+                logits = (
+                    model(
+                        input_ids=batch["input_ids"],
+                        position_ids=batch["position_ids"],
+                        attention_mask=batch["attention_mask"],
+                    )
+                    .logits[0]
+                    .float()
+                )
+            ids = batch["input_ids"][0]
+            begin = 0
+            for n in row.seq_lengths:
+                target = ids[begin + 1 : begin + n]
+                keep = torch.isin(target.cpu(), wanted).to(target.device)
+                if keep.any():
+                    lp = functional.log_softmax(logits[begin : begin + n - 1][keep], dim=-1)
+                    total -= float(lp.gather(1, target[keep].unsqueeze(1)).sum())
+                    count += int(keep.sum())
+                begin += n
+    model.train()
+    return {"nll": total / count if count else float("nan"), "positions": count}
 
 
 def run_sft(
@@ -195,12 +260,23 @@ def run_sft(
     device: str = "cuda",
     lora_r: int | None = None,
     provenance: dict[str, Any] | None = None,
+    stop_after: int | None = None,
+    control_ids: Sequence[int] = (),
+    control_rows: int = 0,
+    account: Any = None,
 ) -> Path:
     """Account, train and save one arm. `conversations` are the arm's selected conversations
-    (ADR-0020 D5); `model` defaults to the pinned base in bf16 with SDPA. Writes to
-    `output_dir`: adapter/, accounting.json (the AccountingReport), steps.json (per-step log) and
-    run.json (seed, rank, layout, choices, provenance such as the git commit). Returns
-    output_dir."""
+    (ADR-0020 D5); `model` defaults to the pinned base in bf16 with SDPA; `account` replaces the
+    default accounting call (`account_sft_condition`) with one of the same signature, such as
+    `arms.account_arm`, which refuses reselection. Writes to `output_dir`: adapter/ (unless
+    `stop_after` cuts the run short: a diagnostic repeat saves no adapter), accounting.json (the
+    AccountingReport), steps.json (per-step log), timing.json (per-step seconds and input tokens)
+    and run.json (seed, rank, layout, choices, provenance such as the git commit, and the
+    measurements of ADR-0021 S7: training wall time, processed input tokens per second, peak
+    accelerator memory, adapter bytes and SHA-256, and, if `control_ids` and `control_rows` are
+    given, the NLL at control-token positions of the first `control_rows` packed rows with the
+    adapter and with it disabled). Returns output_dir."""
+    import hashlib
     import random
 
     import torch
@@ -210,7 +286,7 @@ def run_sft(
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
-    rows, report = account_sft_condition(
+    rows, report = (account or account_sft_condition)(
         conversations, tokenizer, recipe, layout, chat_template=chat_template, seed=seed
     )
     if report.shortfall != 0:
@@ -232,13 +308,51 @@ def run_sft(
         model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
         model.enable_input_require_grads()
     model = lora_model(model, recipe, lora_r=lora_r).to(device)
+    cuda = device.startswith("cuda")
+    if cuda:
+        torch.cuda.reset_peak_memory_stats()
+    timer: list[dict[str, float]] = []
     log = train_rows(
-        model, rows, schedule, recipe, device=device, autocast_bf16=recipe.training.bf16
+        model,
+        rows,
+        schedule,
+        recipe,
+        device=device,
+        autocast_bf16=recipe.training.bf16,
+        stop_after=stop_after,
+        timer=timer,
     )
+    wall = timer[-1]["seconds"] if timer else 0.0
+    measured: dict[str, Any] = {
+        "optimizer_steps_run": len(log),
+        "train_seconds": wall,
+        "input_tokens_processed": sum(t["input_tokens"] for t in timer),
+        "input_tokens_per_second": sum(t["input_tokens"] for t in timer) / wall if wall else None,
+        "peak_allocated_bytes": int(torch.cuda.max_memory_allocated()) if cuda else None,
+        "peak_reserved_bytes": int(torch.cuda.max_memory_reserved()) if cuda else None,
+    }
+    if control_ids and control_rows:
+        sample = rows[:control_rows]
+        kw = {"device": device, "autocast_bf16": recipe.training.bf16}
+        measured["control_token_nll"] = {
+            "adapter": control_token_nll(model, sample, control_ids, **kw),
+            "base": None,
+            "rows": len(sample),
+        }
+        with model.disable_adapter():
+            measured["control_token_nll"]["base"] = control_token_nll(
+                model, sample, control_ids, **kw
+            )
     output_dir.mkdir(parents=True, exist_ok=True)
-    model.save_pretrained(output_dir / "adapter")
+    if stop_after is None:
+        model.save_pretrained(output_dir / "adapter")
+        weights = output_dir / "adapter" / "adapter_model.safetensors"
+        measured["adapter_bytes"] = weights.stat().st_size
+        with weights.open("rb") as handle:
+            measured["adapter_sha256"] = hashlib.file_digest(handle, "sha256").hexdigest()
     (output_dir / "accounting.json").write_text(json.dumps(asdict(report), indent=1))
     (output_dir / "steps.json").write_text(json.dumps(log, indent=1))
+    (output_dir / "timing.json").write_text(json.dumps(timer, indent=1))
     run = {
         "seed": seed,
         "lora_r": lora_r or recipe.lora.r,
@@ -250,9 +364,13 @@ def run_sft(
             "max_grad_norm": MAX_GRAD_NORM,
             "warmup_steps": math.ceil(recipe.training.warmup_ratio * len(schedule)),
             "optimizer_steps": len(schedule),
+            "stop_after": stop_after,
             "loss": "token mean per optimizer step",
             "attention": "sdpa, block-causal 4D mask, position ids per constituent",
         },
+        "accounting_digest": report.digest,
+        "packed_sha256": report.provenance["packed_sha256"],
+        "measurements": measured,
         "provenance": provenance or {},
     }
     (output_dir / "run.json").write_text(json.dumps(run, indent=1, default=str))
@@ -260,6 +378,7 @@ def run_sft(
 
 
 __all__ = [
+    "control_token_nll",
     "lora_model",
     "packed_batch",
     "run_sft",

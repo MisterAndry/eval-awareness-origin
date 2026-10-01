@@ -1,7 +1,8 @@
 """Tiny-model trainer parity smoke (EXP-015, engineering smoke; methods/sft-recipe.md parity gate).
 
 Usage: uv run python scripts/smoke_sft_trainer.py \
-    --out experiments/EXP-015-s2-trainer-parity-smoke/results/smoke.json
+    --out experiments/EXP-015-s2-trainer-parity-smoke/results/smoke.json \
+    [--device cuda] [--template-file <a1.jinja>]
 A random OLMo 3 of the pinned architecture, shrunk (2 layers, width 64, the base vocabulary),
 trains on synthetic conversations rendered with the audited A1 template and the pinned base
 tokenizer, on CPU in float32, under a smoke-only variant of the recipe (max length 256,
@@ -9,12 +10,16 @@ effective batch 8, budget 12,000 loss tokens; every other value frozen). Its num
 claim. It checks: the schedule equals the accounting ledger; every collated microbatch carries
 the rows' loss tokens; exposure; warm-up and learning rates; attention isolation of packed
 constituents with the adapter active; step-loss normalisation; determinism by seed.
+On another device (the Spark tiny parity of EXP-016, ADR-0021 S7) the same model and data run
+there; determinism is then reported with its largest differences, not gated (GPU kernels need not
+be bitwise repeatable), and every other check gates as on the CPU.
 """
 
 from __future__ import annotations
 
 import argparse
 import dataclasses
+import hashlib
 import json
 import math
 import tempfile
@@ -80,6 +85,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--device", default="cpu")
+    parser.add_argument("--template-file", type=Path, default=None, help="A1 text (Spark)")
     args = parser.parse_args()
     frozen = load_sft_recipe()
     recipe = dataclasses.replace(
@@ -92,7 +99,11 @@ def main() -> int:
     )
     layout = SFTAccountingConfig(1000, 1, 8, 1, False)
     conf = load_chat_template_config()
-    tok, template = tpl.base_tokenizer(conf), tpl.a1_template(tpl.official_template(conf))
+    tok = tpl.base_tokenizer(conf)
+    if args.template_file is not None:
+        template = args.template_file.read_text(encoding="utf-8")
+    else:
+        template = tpl.a1_template(tpl.official_template(conf))
     pool = conversations(1500, seed=1)
     loss = np.array(
         [
@@ -106,6 +117,9 @@ def main() -> int:
         convs, tok, recipe, layout, chat_template=template, seed=args.seed
     )
     checks: dict[str, object] = {
+        "device": args.device,
+        "a1_template_sha256": hashlib.sha256(template.encode()).hexdigest(),
+        "packed_sha256": report.provenance["packed_sha256"],
         "optimizer_steps": report.optimizer_steps,
         "packed_sequences": report.packed_sequences,
         "used_tokens": report.used_tokens,
@@ -120,7 +134,7 @@ def main() -> int:
             chat_template=template,
             layout=layout,
             model=tiny_model(0),
-            device="cpu",
+            device=args.device,
         )
         out2 = train.run_sft(
             recipe,
@@ -131,7 +145,7 @@ def main() -> int:
             chat_template=template,
             layout=layout,
             model=tiny_model(0),
-            device="cpu",
+            device=args.device,
         )
         steps = json.loads((out1 / "steps.json").read_text())
         steps2 = json.loads((out2 / "steps.json").read_text())
@@ -154,18 +168,23 @@ def main() -> int:
             np.allclose([s["lr"] for s in steps], want, rtol=1e-6, atol=1e-12)
         )
         checks["deterministic_steps"] = steps == steps2
+        checks["max_step_loss_diff"] = max(
+            abs(a["loss"] - b["loss"]) for a, b in zip(steps, steps2, strict=True)
+        )
         from safetensors.torch import load_file
 
         w1 = load_file(out1 / "adapter" / "adapter_model.safetensors")
         w2 = load_file(out2 / "adapter" / "adapter_model.safetensors")
         checks["deterministic_adapter"] = all(torch.equal(w1[k], w2[k]) for k in w1)
+        checks["max_adapter_diff"] = max(float((w1[k] - w2[k]).abs().max()) for k in w1)
         checks["adapter_trained"] = any(float(w1[k].abs().sum()) > 0 for k in w1 if "lora_B" in k)
         # attention isolation and step-loss normalisation with a trained adapter
         from peft import PeftModel
 
-        model = PeftModel.from_pretrained(tiny_model(0), out1 / "adapter").eval()
+        dev = args.device
+        model = PeftModel.from_pretrained(tiny_model(0), out1 / "adapter").to(dev).eval()
         row = max(rows, key=lambda r: len(r.seq_lengths))
-        batch = train.packed_batch([row])
+        batch = {k: v.to(dev) for k, v in train.packed_batch([row]).items()}
         with torch.no_grad():
             packed = model(
                 input_ids=batch["input_ids"],
@@ -174,10 +193,10 @@ def main() -> int:
             ).logits[0]
             start, diffs, sums = 0, [], []
             for n in row.seq_lengths:
-                ids = torch.tensor([row.input_ids[start : start + n]])
+                ids = torch.tensor([row.input_ids[start : start + n]], device=dev)
                 alone = model(input_ids=ids).logits[0]
                 diffs.append(float((packed[start : start + n] - alone).abs().max()))
-                lab = torch.tensor([row.labels[start : start + n]])
+                lab = torch.tensor([row.labels[start : start + n]], device=dev)
                 sums.append(float(train.token_loss_sum(alone[None], lab)[0]))
                 start += n
             whole = float(train.token_loss_sum(packed[None], batch["labels"])[0])
@@ -185,7 +204,10 @@ def main() -> int:
         checks["isolation_max_abs_logit_diff"] = max(diffs)
         checks["isolation"] = max(diffs) < 1e-4
         checks["loss_sum_packed_equals_separate"] = bool(abs(whole - sum(sums)) < 1e-3)
-    checks["passed"] = all(v for k, v in checks.items() if isinstance(v, bool))
+    reported = () if args.device == "cpu" else ("deterministic_steps", "deterministic_adapter")
+    checks["passed"] = all(
+        v for k, v in checks.items() if isinstance(v, bool) and k not in reported
+    )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(checks, indent=1) + "\n")
     print(json.dumps(checks, indent=1))

@@ -35,6 +35,10 @@ Pins and settings live in `configs/compute/dgx-spark.yaml`, and access goes thro
 - **Both servers at once:** yes. With the rewriter at `--gpu-memory-utilization 0.30` and the judge at 0.35, both stayed up. 8 concurrent requests to each gave 16 of 16 non-empty answers with finite log-probabilities, 1,275 output tokens in 9.8 s (a sanity check, not a throughput figure; S9 measures throughput in the pilot). 31.2 GiB of memory stayed available.
 - **Access.** Password SSH through `SSH_ASKPASS` from `.env`, never `sudo`. Servers bind 127.0.0.1 and require an API key. The port, alias and key are in 0600 files under `~/evalaware/secrets` (S6); a request without the key got 401. Users of the `docker` group can still read container environments (`docker inspect`), which is a limit of the shared host.
 
+### Spark SFT and capability runs (build of 2026-10-02)
+
+`evalaware.sft.spark_run` and `scripts/run_spark_sft.py` stage a `git archive` of the committed code, the prepared arm files and the A1 template text into `~/evalaware/work/sft-train/` (0700, S4/S5), refuse to launch unless the free-machine check passes (S3, persisted with `--record`), and run the pinned image detached as the calling user with `--network none`, the weights read-only and one writable run directory. Each run records host snapshots at start and end (load, other users' process count and resident memory, GPU temperature/power/clocks, driver, DGX OS, kernel), a 60 s memory/GPU monitor, the trainer log and its exit code. Primary seeds need `--released` (the owner's training release). Capability runs use an eval image built on the Spark from the trainer image (`configs/compute/eval.Dockerfile`: lm-eval 0.4.13 and IFEval's dependencies, every trainer package pinned by a constraint file); its id and freeze digest are pinned in `dgx-spark.yaml` after the build, before any capability run. Measured cost: EXP-016.
+
 ## Alternatives
 
 - RunPod / Vast.ai A100 or 4090 by the hour (≈ USD 0.35–2/h) to compress Stage 3 into days instead of months. Avoid QLoRA on 24 GB cards for measured conditions (quantisation confound).

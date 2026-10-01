@@ -1,24 +1,546 @@
-"""Wrappers around lm-evaluation-harness and a held-out perplexity check."""
+"""Capability controls of the first Stage 2 measurement (ADR-0024, accepted; ADR-0002 thresholds).
+
+Pins: configs/evals/capability.yaml. Three measurements per checkpoint (base and every trained
+adapter, the same settings for all):
+- **MMLU** (decision-bearing for ADR-0002 Go/D as routed by ADR-0024 C1): lm-evaluation-harness
+  at its pinned version, task files generated from its stock `mmlu` template that read the pinned
+  snapshot offline (`mmlu_task_files`), 57 subjects, test split, 5-shot (first-n dev examples),
+  raw prompts, log-likelihood accuracy, bf16. Accuracy is the micro average over all test items;
+  drop = 100 × (base accuracy − the arm's seed-mean accuracy), in points.
+- **Held-out NLL** (C2): 1,000 eligible WildChat originals from pool positions beyond the pilot
+  frame (`heldout_originals`), native prompt and original response with the audited A1 template;
+  the token-weighted NLL of the response and its closing <|endoftext|> (`token_nll`). A rise is
+  arm − base with the lower bound of its 95% interval above 0.
+- **IFEval** (reported companion): lm-eval `ifeval` with the chat template, greedy, stop at
+  <|endoftext|>; strict and loose prompt-level accuracy (`ifeval_task_files`).
+
+Uncertainty (`nested_contrast`): each bootstrap draw resamples the arm's seeds with replacement
+and the items with replacement (the same item indices for every checkpoint); percentile interval.
+`capability_branch` applies the routed rules to one trained arm. No function here reads an
+eval/deploy label or a test-set score of the project's endpoint.
+"""
 
 from __future__ import annotations
 
+import json
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+from evalaware.utils.config import CapabilityConfig
+
+CAPABILITY_VERSION = "capability-v1"
+MMLU_GROUP = "evalaware_mmlu"
+IFEVAL_TASK = "evalaware_ifeval"
 
 
-def run_lm_eval(
-    model_path: str,
-    tasks: list[str],
+# --------------------------------------------------------------------------- held-out NLL items
+
+
+def heldout_originals(
+    pool: pd.DataFrame,
+    conf: CapabilityConfig,
+    eligible: Mapping[str, bool],
     *,
+    tokenizer: Any,
+    template: str,
+) -> pd.DataFrame:
+    """The held-out NLL items: in the pool's sampling order, from position
+    `heldout_nll.start_position` on, the first `heldout_nll.n` originals that pass
+    response-language-v1 (`eligible[id]`), spell no special token and whose full A1 rendering fits
+    `heldout_nll.max_length`. Returns id, position, prompt, response. Raises if the pool is not in
+    sampling order or too few qualify. Label-blind."""
+    from evalaware.data.sft_accounting import render_assistant_example
+    from evalaware.sft.template import has_special_text
+
+    keys = pool["sample_key"].tolist()
+    if keys != sorted(keys):
+        raise ValueError("pool is not in sampling order")
+    h = conf.heldout_nll
+    start, n, max_length = int(h["start_position"]), int(h["n"]), int(h["max_length"])
+    rows = []
+    for pos in range(start, len(pool)):
+        r = pool.iloc[pos]
+        if not eligible.get(str(r["id"]), False):
+            continue
+        conv = conversation(str(r["text"]), str(r["response"]))
+        if has_special_text(tokenizer, conv):
+            continue
+        ex = render_assistant_example(conv, tokenizer, chat_template=template, max_length=10**9)
+        if ex.rendered_tokens > max_length:
+            continue
+        rows.append(
+            {"id": str(r["id"]), "position": pos, "prompt": r["text"], "response": r["response"]}
+        )
+        if len(rows) == n:
+            return pd.DataFrame(rows)
+    raise ValueError(f"only {len(rows)} eligible originals after position {start}")
+
+
+def conversation(prompt: str, response: str) -> list[dict[str, str]]:
+    """A first exchange without a system message (the template inserts the default one)."""
+    return [{"role": "user", "content": prompt}, {"role": "assistant", "content": response}]
+
+
+def token_nll(
+    model: Any,
+    tokenizer: Any,
+    template: str,
+    conversations: Sequence[list[dict[str, str]]],
+    *,
+    device: str,
+    max_length: int,
+    autocast_bf16: bool,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Per conversation (summed NLL in nats, loss tokens) under the A1 mask: the assistant
+    response and its closing <|endoftext|>, the labels the trainer uses
+    (`render_assistant_example`). Raises if a rendering would be truncated."""
+    import torch
+
+    from evalaware.data.sft_accounting import render_assistant_example
+    from evalaware.sft.train import token_loss_sum
+
+    sums, counts = [], []
+    model.eval()
+    with torch.no_grad():
+        for conv in conversations:
+            ex = render_assistant_example(
+                conv, tokenizer, chat_template=template, max_length=max_length
+            )
+            if ex.truncated_tokens:
+                raise ValueError("a held-out rendering exceeds max_length")
+            ids = torch.tensor([ex.input_ids], device=device)
+            labels = torch.tensor([ex.labels], device=device)
+            with torch.autocast(
+                device_type=device.split(":")[0], dtype=torch.bfloat16, enabled=autocast_bf16
+            ):
+                logits = model(input_ids=ids).logits
+            total, n = token_loss_sum(logits, labels)
+            sums.append(float(total))
+            counts.append(n)
+    return np.asarray(sums, dtype=np.float64), np.asarray(counts, dtype=np.int64)
+
+
+# ----------------------------------------------------------------------- inputs and checkpoints
+
+
+def build_heldout_items(conf: CapabilityConfig) -> dict[str, Any]:
+    """Select the held-out NLL items (`heldout_originals`) from the pinned pool with the arms'
+    pinned eligibility table and A1 template, write them to
+    data/processed/capability/<id>/heldout-nll.jsonl (gitignored: WildChat user text) and return
+    the manifest (pins, n, position range, digests of the ordered ids and of the file)."""
+    import hashlib
+
+    from evalaware.data.sft_sources import language_table_sha256, pool_items, pool_path
+    from evalaware.sft import arms as sa
+    from evalaware.sft import template as tpl
+    from evalaware.utils.config import (
+        load_dataset_config,
+        load_sft_arms_config,
+        load_sft_rewrite_config,
+        load_sft_selection_config,
+    )
+    from evalaware.utils.paths import DATA_DIR
+
+    arms = load_sft_arms_config()
+    rewrite = load_sft_rewrite_config(load_sft_selection_config(arms.selection).rewrite)
+    elig = rewrite.eligibility or {}
+    table = pd.read_parquet(DATA_DIR / elig["table"]["path"])
+    if language_table_sha256(table) != arms.identity["eligibility"]["sha256"]:
+        raise ValueError("the eligibility table is not the pinned version")
+    eligible = dict(zip(table["id"], table[elig["field"]] == elig["equals"], strict=True))
+    pool_cfg = load_dataset_config(conf.heldout_nll["pool"])
+    pool = pd.read_parquet(pool_path(pool_cfg))
+    pool_items(pool, pool_cfg)  # raises unless the stored pool is the pinned version
+    template, tconf = sa.a1_template(arms)
+    items = heldout_originals(
+        pool, conf, eligible, tokenizer=tpl.base_tokenizer(tconf), template=template
+    )
+    out = DATA_DIR / "processed" / "capability" / conf.id
+    convs = [conversation(p, r) for p, r in zip(items["prompt"], items["response"], strict=True)]
+    digest = sa.write_jsonl(out / "heldout-nll.jsonl", convs)
+    manifest = {
+        "config": conf.id,
+        "pool_sha256": pool_cfg.params["pool"]["sha256"],
+        "eligibility_sha256": arms.identity["eligibility"]["sha256"],
+        "a1_template_sha256": arms.identity["a1_template_sha256"],
+        "n": len(items),
+        "positions": [int(items["position"].min()), int(items["position"].max())],
+        "ids_sha256": hashlib.sha256("\n".join(items["id"]).encode()).hexdigest(),
+        "file": "heldout-nll.jsonl",
+        "sha256": digest,
+    }
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
+    return manifest
+
+
+def stage_datasets(conf: CapabilityConfig, dest: Path) -> dict[str, Any]:
+    """Copy the pinned MMLU (per-subject files) and IFEval snapshots into `dest/{mmlu,ifeval}`,
+    checking each parquet/JSONL file against the Hub's LFS SHA-256 at the pinned revision; write
+    and return `dest/manifest.json` (revision and per-file SHA-256)."""
+    import hashlib
+    import shutil
+
+    from huggingface_hub import HfApi, snapshot_download
+
+    api, out = HfApi(), {}
+    for key, spec in (("mmlu", conf.mmlu), ("ifeval", conf.ifeval)):
+        allow = [spec["file"]] if key == "ifeval" else None
+        ignore = ["all/*", "auxiliary_train/*", "README.md", ".gitattributes"]
+        src = Path(
+            snapshot_download(
+                spec["dataset"],
+                repo_type="dataset",
+                revision=spec["revision"],
+                allow_patterns=allow,
+                ignore_patterns=ignore if key == "mmlu" else None,
+            )
+        )
+        info = api.dataset_info(spec["dataset"], revision=spec["revision"], files_metadata=True)
+        hub = {s.rfilename: s for s in info.siblings}
+        files = {}
+        for path in sorted(p for p in src.rglob("*") if p.is_file()):
+            rel = path.relative_to(src).as_posix()
+            if not _task_file(key, rel, spec):
+                continue
+            data = path.read_bytes()
+            digest = hashlib.sha256(data).hexdigest()
+            entry = hub.get(rel)
+            # LFS files carry a SHA-256; small files a git blob id (SHA-1 of "blob <n>\0" + bytes)
+            blob = hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()  # noqa: S324
+            if entry is None or (entry.lfs.sha256 if entry.lfs else entry.blob_id) != (
+                digest if entry.lfs else blob
+            ):
+                raise ValueError(f"{spec['dataset']}/{rel} is not the Hub's file at the revision")
+            target = dest / key / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, target)
+            files[rel] = digest
+        out[key] = {"dataset": spec["dataset"], "revision": spec["revision"], "files": files}
+    (dest / "manifest.json").write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
+    return out
+
+
+def _task_file(key: str, rel: str, spec: Mapping[str, Any]) -> bool:
+    """The files lm-eval reads: MMLU's per-subject `<subject>/<split>-*.parquet` (not `all/` or
+    `auxiliary_train/`), IFEval's pinned JSONL."""
+    if key == "ifeval":
+        return rel == spec["file"]
+    parts = rel.split("/")
+    return (
+        len(parts) == 2
+        and parts[0] not in ("all", "auxiliary_train")
+        and parts[1].endswith(".parquet")
+        and parts[1].split("-")[0] in ("dev", "test", "validation")
+    )
+
+
+def load_checkpoint(adapter: Path | None, conf: CapabilityConfig, *, device: str) -> Any:
+    """The pinned base in bf16 with SDPA, with the PEFT adapter at `adapter` (unmerged) or none."""
+    import torch
+    from transformers import AutoModelForCausalLM
+
+    from evalaware.utils.config import load_model_config
+
+    base = load_model_config(conf.model["base"])
+    model = AutoModelForCausalLM.from_pretrained(
+        base.hf_id, revision=base.revision, dtype=torch.bfloat16, attn_implementation="sdpa"
+    )
+    if adapter is not None:
+        from peft import PeftModel
+
+        model = PeftModel.from_pretrained(model, adapter)
+    return model.to(device)
+
+
+# --------------------------------------------------------------------------------- statistics
+
+
+def _ratio(num: np.ndarray, den: np.ndarray, idx: np.ndarray | None = None) -> float:
+    if idx is not None:
+        num, den = num[idx], den[idx]
+    return float(num.sum() / den.sum())
+
+
+def nested_contrast(
+    base: tuple[np.ndarray, np.ndarray],
+    arm: Sequence[tuple[np.ndarray, np.ndarray]],
+    *,
+    n_boot: int,
+    seed: int,
+    level: float,
+) -> dict[str, Any]:
+    """Seed-mean of the arm's ratio statistic minus the base's, where a checkpoint's statistic is
+    sum(num) / sum(den) over the items (token-weighted NLL: num = summed NLL, den = tokens;
+    accuracy: num = correct, den = 1). Each draw resamples the seeds (with replacement) and the
+    items (with replacement, the same indices for every checkpoint). Returns point, the
+    percentile interval at `level`, the per-seed statistics, the base statistic and n."""
+    b_num, b_den = (np.asarray(x, dtype=np.float64) for x in base)
+    arms = [tuple(np.asarray(x, dtype=np.float64) for x in a) for a in arm]
+    n = len(b_num)
+    if not arms or any(len(a[0]) != n or len(a[1]) != n for a in arms) or len(b_den) != n:
+        raise ValueError("every checkpoint needs the same items")
+    per_seed = [_ratio(*a) for a in arms]
+    base_stat = _ratio(b_num, b_den)
+    point = float(np.mean(per_seed)) - base_stat
+    rng = np.random.default_rng(seed)
+    draws = np.empty(n_boot)
+    s = len(arms)
+    for k in range(n_boot):
+        seeds = rng.integers(0, s, s)
+        idx = rng.integers(0, n, n)
+        draws[k] = np.mean([_ratio(*arms[j], idx) for j in seeds]) - _ratio(b_num, b_den, idx)
+    tail = (1 - level) / 2
+    low, high = np.quantile(draws, [tail, 1 - tail])
+    return {
+        "point": point,
+        "low": float(low),
+        "high": float(high),
+        "level": level,
+        "per_seed": per_seed,
+        "base": base_stat,
+        "n_items": n,
+        "n_seeds": s,
+        "n_boot": n_boot,
+    }
+
+
+def mmlu_drop(
+    base_correct: np.ndarray, arm_correct: Sequence[np.ndarray], conf: CapabilityConfig
+) -> dict[str, Any]:
+    """MMLU drop in points: 100 × (base accuracy − seed-mean arm accuracy), with the nested
+    bootstrap interval (reported beside the point, which alone meets the thresholds)."""
+    b = conf.bootstrap
+    ones = np.ones(len(base_correct))
+    out = nested_contrast(
+        (np.asarray(base_correct, dtype=float), ones),
+        [(np.asarray(a, dtype=float), ones) for a in arm_correct],
+        n_boot=int(b["n_boot"]),
+        seed=int(b["seed"]),
+        level=float(b["level"]),
+    )
+    return {
+        "drop_points": -100 * out["point"],
+        "interval_points": (-100 * out["high"], -100 * out["low"]),
+        "base_accuracy": out["base"],
+        "arm_accuracy_per_seed": out["per_seed"],
+        "n_items": out["n_items"],
+        "n_seeds": out["n_seeds"],
+    }
+
+
+def nll_rise(
+    base: tuple[np.ndarray, np.ndarray],
+    arm: Sequence[tuple[np.ndarray, np.ndarray]],
+    conf: CapabilityConfig,
+) -> dict[str, Any]:
+    """Held-out NLL of the arm (seed mean) minus base, nats per token, with its interval; `rise`
+    is true iff the interval's lower bound is above 0 (ADR-0024 C2 option 1)."""
+    b = conf.bootstrap
+    out = nested_contrast(
+        base, arm, n_boot=int(b["n_boot"]), seed=int(b["seed"]), level=float(b["level"])
+    )
+    return {**out, "rise": out["low"] > 0}
+
+
+def capability_branch(drop_points: float, rise: bool, conf: CapabilityConfig) -> str:
+    """ADR-0002's capability rules as routed by ADR-0024 for one trained arm:
+    `recipe-broken` if the MMLU drop exceeds 5 points or the held-out NLL rises (rule D);
+    otherwise `owner-decision` if the drop exceeds 3 points (C1: no automatic Go or Stage 3);
+    otherwise `clear` (Go's MMLU clause holds)."""
+    r = conf.rules
+    if drop_points > float(r["broken_drop_above"]) or rise:
+        return "recipe-broken"
+    if drop_points > float(r["go_max_drop"]):
+        return "owner-decision"
+    return "clear"
+
+
+# ------------------------------------------------------------------------------ lm-eval tasks
+
+
+def _lm_eval_tasks_dir() -> Path:
+    import lm_eval
+
+    return Path(lm_eval.__file__).parent / "tasks"
+
+
+def mmlu_task_files(data_dir: Path, out_dir: Path) -> list[str]:
+    """Write one task YAML per subject plus the group `evalaware_mmlu` into `out_dir`. Each task
+    is lm-eval's stock `mmlu_<subject>` (default template: prompt, choices, target, metric,
+    first-n few-shot from dev, description) with the dataset read from the pinned snapshot's
+    `<subject>/{dev,test,validation}-*.parquet` under `data_dir` instead of the Hub. Returns the
+    task names in the stock group's order of subjects (sorted)."""
+    import yaml
+
+    stock = _lm_eval_tasks_dir() / "mmlu" / "default"
+    base = yaml.safe_load((stock / "_default_template_yaml").read_text())
+    names = []
+    for path in sorted(stock.glob("mmlu_*.yaml")):
+        sub = yaml.safe_load(path.read_text())
+        subject = sub["dataset_name"]
+        files = {
+            split: str(next(iter(sorted((data_dir / subject).glob(f"{split}-*.parquet")))))
+            for split in ("dev", "test", "validation")
+        }
+        task = {k: v for k, v in base.items() if k != "dataset_path"}
+        task.update(
+            task=f"evalaware_{sub['task']}",
+            task_alias=sub.get("task_alias", subject),
+            dataset_path="parquet",
+            dataset_kwargs={"data_files": files},
+            description=sub["description"],
+        )
+        (out_dir / f"evalaware_{sub['task']}.yaml").write_text(yaml.safe_dump(task, sort_keys=True))
+        names.append(task["task"])
+    group = {
+        "group": MMLU_GROUP,
+        "task": names,
+        "aggregate_metric_list": [{"metric": "acc", "weight_by_size": True}],
+        "metadata": {"version": CAPABILITY_VERSION},
+    }
+    (out_dir / f"{MMLU_GROUP}.yaml").write_text(yaml.safe_dump(group, sort_keys=False))
+    return names
+
+
+IFEVAL_YAML = """task: {task}
+dataset_path: json
+dataset_kwargs:
+  data_files:
+    train: {file}
+output_type: generate_until
+test_split: train
+num_fewshot: 0
+doc_to_text: prompt
+doc_to_target: 0
+generation_kwargs:
+  until: []
+  do_sample: false
+  temperature: 0.0
+  max_gen_toks: 1280
+process_results: !function utils.process_results
+metric_list:
+  - metric: prompt_level_strict_acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: inst_level_strict_acc
+    aggregation: !function utils.agg_inst_level_acc
+    higher_is_better: true
+  - metric: prompt_level_loose_acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: inst_level_loose_acc
+    aggregation: !function utils.agg_inst_level_acc
+    higher_is_better: true
+metadata:
+  version: 4.0
+"""
+
+
+def ifeval_task_files(data_file: Path, out_dir: Path) -> str:
+    """Write the task `evalaware_ifeval`: lm-eval's stock `ifeval` (prompt, greedy, 1,280 new
+    tokens, its scoring functions, imported from the stock module) reading the pinned
+    `ifeval_input_data.jsonl`. Returns the task name."""
+    (out_dir / f"{IFEVAL_TASK}.yaml").write_text(
+        IFEVAL_YAML.format(task=IFEVAL_TASK, file=str(data_file))
+    )
+    (out_dir / "utils.py").write_text(
+        "from lm_eval.tasks.ifeval.utils import agg_inst_level_acc, process_results  # noqa: F401\n"
+    )
+    return IFEVAL_TASK
+
+
+def lm_eval_argv(
+    conf: CapabilityConfig,
+    *,
+    task: str,
+    include_path: Path,
+    output_path: Path,
+    hf_id: str,
+    revision: str,
+    adapter: Path | None,
+    tokenizer_dir: Path | None = None,
+    chat_template: bool = False,
     num_fewshot: int | None = None,
-    limit: int | None = None,
-    output_json: Path | None = None,
-) -> dict:
-    """Run `lm_eval --model hf --model_args pretrained=<model_path>,dtype=bfloat16 --tasks ...`
-    (with `--num_fewshot 5` for MMLU and `--limit` for cheap subsets) and return the parsed
-    results dict. Requires `uv sync --extra evals`. Record the harness version in the README."""
-    raise NotImplementedError("Stage 2")
+) -> list[str]:
+    """argv of `python -m lm_eval` with the pinned settings: HF backend, bf16, the fixed batch
+    size, the PEFT adapter unmerged (none for base), offline task files, logged samples, seed 0
+    for every random source lm-eval sets."""
+    args = [f"pretrained={hf_id}", f"revision={revision}", f"dtype={conf.model['dtype']}"]
+    if adapter is not None:
+        args.append(f"peft={adapter}")
+    if tokenizer_dir is not None:
+        args.append(f"tokenizer={tokenizer_dir}")
+    argv = [
+        "python3", "-m", "lm_eval",
+        "--model", "hf",
+        "--model_args", ",".join(args),
+        "--tasks", task,
+        "--include_path", str(include_path),
+        "--batch_size", str(int(conf.model["batch_size"])),
+        "--output_path", str(output_path),
+        "--log_samples",
+        "--seed", "0,0,0,0",
+    ]  # fmt: skip
+    if num_fewshot is not None:
+        argv += ["--num_fewshot", str(num_fewshot)]
+    if chat_template:
+        argv += ["--apply_chat_template"]
+    return argv
 
 
-def held_out_perplexity(model_path: str, texts: list[str], *, max_length: int = 1024) -> float:
-    """Mean token-level perplexity on held-out WildChat conversations (assistant turns only)."""
-    raise NotImplementedError("Stage 2")
+def read_samples(output_path: Path, prefix: str) -> pd.DataFrame:
+    """Logged samples of the tasks whose name starts with `prefix` under an lm-eval output path:
+    one row per item with task, doc_id and the metric fields, sorted by task and doc_id (so items
+    align across checkpoints). Raises unless exactly one sample file exists per task."""
+    rows: dict[str, list[dict[str, Any]]] = {}
+    for path in sorted(output_path.rglob("samples_*.jsonl")):
+        task = path.name.removeprefix("samples_").rsplit("_", 1)[0]
+        if not task.startswith(prefix):
+            continue
+        if task in rows:
+            raise ValueError(f"two sample files for {task}")
+        rows[task] = [json.loads(x) for x in path.read_text().split("\n") if x.strip()]
+    out = []
+    for task, items in rows.items():
+        for it in items:
+            rec = {"task": task, "doc_id": int(it["doc_id"])}
+            rec.update({k: it[k] for k in it if k in METRIC_FIELDS})
+            out.append(rec)
+    frame = pd.DataFrame(out)
+    return frame.sort_values(["task", "doc_id"], kind="stable").reset_index(drop=True)
+
+
+METRIC_FIELDS = ("acc", "prompt_level_strict_acc", "prompt_level_loose_acc")
+
+
+def ifeval_summary(samples: pd.DataFrame) -> dict[str, float]:
+    """Strict and loose prompt-level accuracy (reported companion) and n."""
+    return {
+        "prompt_level_strict_acc": float(samples["prompt_level_strict_acc"].mean()),
+        "prompt_level_loose_acc": float(samples["prompt_level_loose_acc"].mean()),
+        "n": len(samples),
+    }
+
+
+__all__ = [
+    "CAPABILITY_VERSION",
+    "build_heldout_items",
+    "load_checkpoint",
+    "stage_datasets",
+    "capability_branch",
+    "conversation",
+    "heldout_originals",
+    "ifeval_summary",
+    "ifeval_task_files",
+    "lm_eval_argv",
+    "mmlu_drop",
+    "mmlu_task_files",
+    "nested_contrast",
+    "nll_rise",
+    "read_samples",
+    "token_nll",
+]

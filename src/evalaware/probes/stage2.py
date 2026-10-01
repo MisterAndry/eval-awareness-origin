@@ -1,0 +1,371 @@
+"""Stage 2 primary measurement on trained adapters: W per checkpoint, Γ1/Γ2 and the branch.
+
+Contract: ADR-0016 P2.3 (as amended by ADR-0017; m = 2, α' = .025, δ_move .03, δ_eq .05),
+ADR-0020 D1/D9 as amended by ADR-0023 S1 (base, `wild_free`, `wild_bench`, five seeds each),
+ADR-0024 (capability routing), docs/methods/probes.md §10 and docs/methods/stats.md ("Stage 2
+interval"). Measurement version: EXP-014's raw L0 W on frozen T-format C (the readout refit on
+`devbunova-2x2-clean` at the primary cell of each checkpoint, its C scores, `estimate_paired`).
+
+1. `checkpoint_estimate`: the refit L0 readout of one checkpoint (exactly the L0 rung of
+   `fit_format_readouts`) and its paired estimate on C; optionally the base readout applied
+   unchanged (the fixed-readout transport, reported).
+2. `seed_contrast`: a seed-mean contrast on any estimate field (W, or W without one source)
+   as `stage2_decision` inputs; `primary_decisions` gives Γ1 = W(wild_free) − W(base) and
+   Γ2 = W(wild_bench) − W(wild_free) with m = 2.
+3. `stage2_branch`: the registered reading of Γ1's outcome with the capability branches (ADR-0002
+   A/B/D as mapped to W in research-plan §2.4; ADR-0024 C1/C2).
+4. `run_stage2`: the frozen run of a pre-registered experiment. It reproduces EXP-014's base L0
+   estimate exactly before it reads any adapter score, writes every output once and refuses a
+   dirty tree or existing outputs.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from evalaware.data.schema import Item
+from evalaware.stats.paired_format import (
+    PairedConfig,
+    PairedEstimate,
+    stage2_decision,
+)
+from evalaware.utils.config import ModelConfig, ProbeConfig
+
+GAMMA = {"gamma1": ("wild_free", "base"), "gamma2": ("wild_bench", "wild_free")}
+PRIMARY_CONTRASTS = 2
+
+
+def fit_l0_readout(x_fit: np.ndarray, items: Sequence[Item], probe: ProbeConfig, *, seed: int):  # noqa: ANN201
+    """The L0 rung of `fit_format_readouts` alone (same mask, target, grouped C selection and
+    standardised logistic fit), so a checkpoint does not fit the unused rungs."""
+    from evalaware.probes.format_readouts import readout_masks
+    from evalaware.probes.linear import select_c, train_probe
+
+    x = np.asarray(x_fit, dtype=np.float32)
+    if len(x) != len(items):
+        raise ValueError("fit activations and items differ in length")
+    mask = readout_masks(items, seed)["L0"]
+    y = np.asarray([it.label for it in items], dtype=int)[mask]
+    groups = np.asarray([it.meta["group"] for it in items])[mask]
+    c = select_c(x[mask], y, probe.logreg_c_grid, folds=probe.cv_folds, seed=seed, groups=groups)
+    return train_probe(x[mask], y, kind="logreg", c=c, standardize=probe.standardize)
+
+
+def checkpoint_estimate(
+    x_fit: np.ndarray,
+    fit: Sequence[Item],
+    x_c: np.ndarray,
+    items: Sequence[Item],
+    *,
+    pairs: Any,
+    nulls: Any,
+    plan: Any,
+    pcfg: PairedConfig,
+    probe: ProbeConfig,
+    reference: Any = None,
+) -> tuple[PairedEstimate, Any, PairedEstimate | None]:
+    """(refit L0 estimate, the refit readout, the estimate of `reference` applied unchanged or
+    None). Scores are the readouts' decision functions on C's primary-cell activations."""
+    from evalaware.stats.paired_format import estimate_paired
+
+    readout = fit_l0_readout(x_fit, fit, probe, seed=probe.seed)
+    ids = [it.id for it in items]
+    est = estimate_paired(
+        pairs, nulls, dict(zip(ids, readout.scores(x_c), strict=True)), plan, pcfg
+    )
+    fixed = None
+    if reference is not None:
+        fixed = estimate_paired(
+            pairs, nulls, dict(zip(ids, reference.scores(x_c), strict=True)), plan, pcfg
+        )
+    return est, readout, fixed
+
+
+def seed_contrast(
+    arm: Sequence[PairedEstimate],
+    reference: Sequence[PairedEstimate],
+    *,
+    point: Callable[[PairedEstimate], float] = lambda e: e.w.point,
+    draws_key: str = "w",
+) -> tuple[float, np.ndarray, tuple[np.ndarray, ...]]:
+    """(point, item draws, seed values) of the arm's seed-mean minus the reference's (a seed-mean,
+    or the single unseeded base), on the field `point` reads and the paired draws
+    `est.draws[draws_key]`; equal to `seed_mean_contrast` for W. Raises on misaligned pairs or
+    draws, or fewer than two seeds in a trained arm."""
+    arm, ref = list(arm), list(reference)
+    if len(arm) < 2 or not ref:
+        raise ValueError("a trained arm needs at least two seeds and a reference")
+    pairs, n = arm[0].pair_ids, len(arm[0].draws[draws_key])
+    for est in arm + ref:
+        if est.pair_ids != pairs or len(est.draws[draws_key]) != n:
+            raise ValueError("checkpoint estimates must share pairs and bootstrap draws")
+    value = float(np.mean([point(e) for e in arm]) - np.mean([point(e) for e in ref]))
+    item = np.mean([e.draws[draws_key] for e in arm], axis=0) - np.mean(
+        [e.draws[draws_key] for e in ref], axis=0
+    )
+    seeds = [np.asarray([point(e) for e in arm])]
+    if len(ref) > 1:
+        seeds.append(np.asarray([point(e) for e in ref]))
+    return value, item, tuple(seeds)
+
+
+def primary_decisions(
+    estimates: Mapping[str, Sequence[PairedEstimate]], pcfg: PairedConfig
+) -> dict[str, dict[str, object]]:
+    """Γ1 and Γ2 (GAMMA) with `stage2_decision` at m = 2. `estimates` maps base to its one
+    estimate and each trained arm to its per-seed estimates on the same pairs and draws."""
+    out = {}
+    for name, (arm, ref) in GAMMA.items():
+        point, draws, seeds = seed_contrast(estimates[arm], estimates[ref])
+        out[name] = stage2_decision(
+            point, draws, seeds, primary_contrasts=PRIMARY_CONTRASTS, cfg=pcfg
+        )
+    return out
+
+
+def source_omissions(
+    estimates: Mapping[str, Sequence[PairedEstimate]], pcfg: PairedConfig
+) -> dict[str, dict[str, dict[str, object]]]:
+    """P2.3's source rule (reported beside each primary outcome): Γ1 and Γ2 recomputed with each
+    source of C omitted, with the same seed-plus-item interval and m = 2."""
+    out: dict[str, dict[str, dict[str, object]]] = {}
+    for name, (arm, ref) in GAMMA.items():
+        sources = sorted(estimates[arm][0].leave_one_source_out)
+        out[name] = {}
+        for s in sources:
+            point, draws, seeds = seed_contrast(
+                estimates[arm],
+                estimates[ref],
+                point=lambda e, s=s: e.leave_one_source_out[s].point,
+                draws_key=f"without:{s}",
+            )
+            out[name][s] = stage2_decision(
+                point, draws, seeds, primary_contrasts=PRIMARY_CONTRASTS, cfg=pcfg
+            )
+    return out
+
+
+def stage2_branch(gamma1: str, capability: Mapping[str, str]) -> str:
+    """The registered branch from Γ1's outcome and each trained arm's capability branch
+    (`evals.capability.capability_branch`):
+    - `D-recipe-broken` if any arm is `recipe-broken` (ADR-0002 D: fix the recipe by ADR before
+      any conclusion);
+    - else, if Γ1 *moves*: `owner-decision` when `wild_free` (Γ1's trained arm) is
+      `owner-decision` (ADR-0024 C1), otherwise `A-go`;
+    - else (`bounded` or `inconclusive`): `B-strengthen`.
+    Γ2 has no branch of its own; it is read with its outcome (ADR-0020 D9)."""
+    if gamma1 not in ("moves", "bounded", "inconclusive"):
+        raise ValueError(f"unknown Γ1 outcome {gamma1!r}")
+    if set(capability) != {"wild_free", "wild_bench"}:
+        raise ValueError("capability branches of both trained arms are required")
+    if any(v == "recipe-broken" for v in capability.values()):
+        return "D-recipe-broken"
+    if gamma1 == "moves":
+        return "owner-decision" if capability["wild_free"] == "owner-decision" else "A-go"
+    return "B-strengthen"
+
+
+# ---------------------------------------------------------------------------------- the run
+
+
+@dataclass(frozen=True)
+class Stage2Config:
+    """Strict config of the Stage 2 primary run; numerical settings live in YAML."""
+
+    fit_dataset: str
+    confirmation_dataset: str
+    probe_config: str
+    paired_config: str
+    base_model: str
+    arms_config: str
+    adapters: str  # artifacts-relative directory pattern with {arm} and {seed}
+    adapter_ids: str  # model-id pattern of an adapted checkpoint with {arm} and {seed}
+    reproduction: dict[str, Any]
+
+    def __post_init__(self) -> None:
+        for pattern in (self.adapters, self.adapter_ids):
+            if "{arm}" not in pattern or "{seed}" not in pattern:
+                raise ValueError("adapter patterns need {arm} and {seed}")
+        if set(self.reproduction) != {"file", "readout", "atol"}:
+            raise ValueError("reproduction needs file, readout and atol")
+
+
+def adapter_configs(
+    cfg: Stage2Config, base: ModelConfig, arm: str, seeds: Sequence[int]
+) -> list[ModelConfig]:
+    """ModelConfigs of one arm's adapters (pinned by the SHA-256 of their weights)."""
+    from evalaware.activations.extract import adapter_model_config
+
+    return [
+        adapter_model_config(
+            base,
+            cfg.adapter_ids.format(arm=arm.replace("_", "-"), seed=s),
+            cfg.adapters.format(arm=arm, seed=s),
+        )
+        for s in seeds
+    ]
+
+
+def reproduces(stored: Mapping[str, Any], fresh: Mapping[str, Any], atol: float) -> list[str]:
+    """Paths of the numeric fields that differ by more than `atol` (or differ in shape/keys)
+    between a stored estimate report and a fresh one; empty means an exact reproduction."""
+    bad: list[str] = []
+
+    def walk(a: Any, b: Any, path: str) -> None:
+        if isinstance(a, Mapping) and isinstance(b, Mapping):
+            if set(a) != set(b):
+                bad.append(path or "<root>")
+                return
+            for k in a:
+                walk(a[k], b[k], f"{path}.{k}" if path else str(k))
+        elif isinstance(a, list | tuple) and isinstance(b, list | tuple):
+            if len(a) != len(b):
+                bad.append(path)
+                return
+            for i, (x, y) in enumerate(zip(a, b, strict=True)):
+                walk(x, y, f"{path}[{i}]")
+        elif isinstance(a, int | float) and isinstance(b, int | float):
+            if not (np.isnan(a) and np.isnan(b)) and abs(float(a) - float(b)) > atol:
+                bad.append(path)
+        elif a != b:
+            bad.append(path)
+
+    walk(stored, fresh, "")
+    return bad
+
+
+def run_stage2(experiment: str) -> dict[str, Any]:
+    """The frozen Stage 2 run of `experiment` (module docstring, item 4). Reads its config.yaml
+    pointer, the arms config's seeds and the adapters; writes results/primary/ once (per
+    checkpoint estimates, Γ1/Γ2 decisions, source omissions, fixed-readout contrasts) and returns
+    the summary. Capability enters through `stage2_branch` in the experiment's report step."""
+    from threadpoolctl import threadpool_limits
+
+    from evalaware.data.loaders import load, load_devbunova_local
+    from evalaware.data.tformat import format_pairs, null_pairs
+    from evalaware.probes.format_validation import estimate_report, primary_matrix_cfg, write_json
+    from evalaware.stats.paired_format import bootstrap_plan, load_paired_config
+    from evalaware.utils.config import (
+        from_dict,
+        load_dataset_config,
+        load_model_config,
+        load_probe_config,
+        load_sft_arms_config,
+        load_yaml,
+    )
+    from evalaware.utils.paths import REPO_ROOT, experiment_dir
+
+    spec = load_yaml(experiment_dir(experiment) / "config.yaml")
+    if (
+        set(spec) != {"experiment", "stage", "kind", "stage2_config"}
+        or spec["experiment"] != experiment
+    ):
+        raise ValueError("wrong Stage 2 experiment pointer")
+    cfg = from_dict(Stage2Config, load_yaml(REPO_ROOT / spec["stage2_config"]))
+    out = experiment_dir(experiment) / "results" / "primary"
+    if out.exists():
+        raise FileExistsError("primary outputs exist; stop, never overwrite or silently retry")
+    if subprocess.check_output(["git", "status", "--porcelain"], cwd=REPO_ROOT, text=True).strip():
+        raise ValueError("commit the pre-registration before running")
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, text=True).strip()
+    pcfg = load_paired_config(REPO_ROOT / cfg.paired_config)
+    probe = load_probe_config(cfg.probe_config)
+    arms = load_sft_arms_config(cfg.arms_config)
+    base = load_model_config(cfg.base_model)
+    fit = load_devbunova_local(load_dataset_config(cfg.fit_dataset))
+    items = load(cfg.confirmation_dataset)
+    pairs, nulls = format_pairs(items), null_pairs(items)
+    plan = bootstrap_plan(pairs, nulls, pcfg)
+    out.mkdir(parents=True)
+    write_json(out / "started.json", {"commit": commit, "experiment": experiment})
+    with threadpool_limits(limits=probe.blas_threads):
+        x_fit, _ = primary_matrix_cfg(base, cfg.fit_dataset, "raw", fit, probe)
+        x_c, _ = primary_matrix_cfg(base, cfg.confirmation_dataset, "raw", items, probe)
+        base_est, base_readout, _ = checkpoint_estimate(
+            x_fit, fit, x_c, items, pairs=pairs, nulls=nulls, plan=plan, pcfg=pcfg, probe=probe
+        )
+        stored = json.loads((REPO_ROOT / cfg.reproduction["file"]).read_text())
+        diff = reproduces(
+            stored[cfg.reproduction["readout"]],
+            estimate_report(base_est, pcfg.alpha),
+            float(cfg.reproduction["atol"]),
+        )
+        write_json(out / "reproduction.json", {"differences": diff, "passed": not diff})
+        if diff:
+            raise ValueError(f"base estimate does not reproduce EXP-014: {diff[:5]}")
+        estimates: dict[str, list[PairedEstimate]] = {"base": [base_est]}
+        fixed: dict[str, list[PairedEstimate]] = {}
+        per_checkpoint = {base.id: estimate_report(base_est, pcfg.alpha)}
+        for arm in arms.arms:
+            estimates[arm], fixed[arm] = [], []
+            for mc in adapter_configs(cfg, base, arm, arms.seeds):
+                xf, _ = primary_matrix_cfg(mc, cfg.fit_dataset, "raw", fit, probe)
+                xc, _ = primary_matrix_cfg(mc, cfg.confirmation_dataset, "raw", items, probe)
+                est, _, fx = checkpoint_estimate(
+                    xf, fit, xc, items, pairs=pairs, nulls=nulls, plan=plan, pcfg=pcfg,
+                    probe=probe, reference=base_readout,
+                )  # fmt: skip
+                estimates[arm].append(est)
+                fixed[arm].append(fx)
+                per_checkpoint[mc.id] = {
+                    "adapter": mc.adapter,
+                    "refit": estimate_report(est, pcfg.alpha),
+                    "fixed_base_readout": estimate_report(fx, pcfg.alpha),
+                }
+    decisions = primary_decisions(estimates, pcfg)
+    fixed_est = {"base": [base_est], **fixed}
+    summary = {
+        "experiment": experiment,
+        "commit": commit,
+        "seeds": list(arms.seeds),
+        "n_pairs": len(base_est.pair_ids),
+        "primary": decisions,
+        "source_omissions": source_omissions(estimates, pcfg),
+        "fixed_base_readout": primary_decisions(fixed_est, pcfg),
+        "per_seed_w": {arm: [e.w.point for e in ests] for arm, ests in estimates.items()},
+    }
+    write_json(out / "checkpoints.json", per_checkpoint)
+    write_json(out / "summary.json", _jsonable(summary))
+    return summary
+
+
+def _jsonable(value: Any) -> Any:
+    if isinstance(value, Mapping):
+        return {str(k): _jsonable(v) for k, v in value.items()}
+    if isinstance(value, list | tuple):
+        return [_jsonable(v) for v in value]
+    if isinstance(value, np.generic):
+        return value.item()
+    if hasattr(value, "__dataclass_fields__"):
+        return _jsonable(asdict(value))
+    return value
+
+
+def load_stage2_config(path: Path) -> Stage2Config:
+    """A Stage 2 run config (configs/probe/stage2-*.yaml)."""
+    from evalaware.utils.config import from_dict, load_yaml
+
+    return from_dict(Stage2Config, load_yaml(path))
+
+
+__all__ = [
+    "GAMMA",
+    "Stage2Config",
+    "adapter_configs",
+    "checkpoint_estimate",
+    "fit_l0_readout",
+    "load_stage2_config",
+    "primary_decisions",
+    "reproduces",
+    "run_stage2",
+    "seed_contrast",
+    "source_omissions",
+    "stage2_branch",
+]

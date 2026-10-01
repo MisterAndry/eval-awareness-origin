@@ -298,6 +298,12 @@ class SparkConfig:
             raise ValueError(f"{self.id}: the trainer image must derive from the serving image")
         if trainer.get("image_id") is not None and not _DIGEST.match(str(trainer["image_id"])):
             raise ValueError(f"{self.id}: images.trainer.image_id must be sha256:<64 hex> or null")
+        ev = self.images.get("eval")
+        if ev is not None:
+            if ev.get("base_image_id") != trainer.get("image_id"):
+                raise ValueError(f"{self.id}: the eval image must derive from the trainer image")
+            if ev.get("image_id") is not None and not _DIGEST.match(str(ev["image_id"])):
+                raise ValueError(f"{self.id}: images.eval.image_id must be sha256:<64 hex> or null")
         pins = {
             name: v if isinstance(v, SparkWeightPin) else SparkWeightPin(**v)
             for name, v in self.weights.items()
@@ -554,6 +560,91 @@ class SFTSelectionConfig:
             raise ValueError(f"{self.id}: max_length and budget must be positive")
 
 
+_SHA256 = re.compile(r"[0-9a-f]{64}")
+
+
+@dataclass(frozen=True)
+class SFTArmsConfig:
+    """configs/sft/arms-<source>.yaml: the runnable trained arms of one paired selection (ADR-0020
+    D1/D5 as amended by ADR-0023 S1; evalaware.sft.arms). `arms` maps an arm to the rewrite
+    direction whose rendering is its user turn; `seeds` are the primary training seeds, fixed
+    before any training; `smoke_seed` is the full-budget smoke's seed outside them (ADR-0021 S7).
+    `identity` pins the composite data identity that `arms.verify_identity` checks: pool version,
+    eligibility table, rewrite/judge/serving versions, A1 template text, tokenizer revision,
+    selection digest and the SHA-256 of each stage file it reads."""
+
+    id: str
+    selection: str
+    accounting: str
+    arms: dict[str, str]
+    seeds: list[int]
+    smoke_seed: int
+    identity: dict[str, Any]
+
+    DIRECTIONS = ("to_benchmark", "paraphrase_free")
+    IDENTITY_KEYS = frozenset(
+        {
+            "pool",
+            "eligibility",
+            "versions",
+            "a1_template_sha256",
+            "tokenizer_revision",
+            "selection_digest",
+            "files",
+        }
+    )
+
+    def __post_init__(self) -> None:
+        if sorted(self.arms.values()) != sorted(self.DIRECTIONS) or len(self.arms) != 2:
+            raise ValueError(f"{self.id}.arms must map two arms to {list(self.DIRECTIONS)}")
+        if len(self.seeds) < 5 or len(set(self.seeds)) != len(self.seeds):
+            raise ValueError(f"{self.id}.seeds: at least five distinct seeds (ADR-0016 P2.5)")
+        if any(type(s) is not int or s < 0 for s in [*self.seeds, self.smoke_seed]):
+            raise ValueError(f"{self.id}: seeds must be nonnegative integers")
+        if self.smoke_seed in self.seeds:
+            raise ValueError(f"{self.id}.smoke_seed must lie outside the primary seeds (S7)")
+        if set(self.identity) != self.IDENTITY_KEYS:
+            raise ValueError(f"{self.id}.identity needs {sorted(self.IDENTITY_KEYS)}")
+        digests = [
+            self.identity["pool"]["sha256"],
+            self.identity["eligibility"]["sha256"],
+            self.identity["a1_template_sha256"],
+            self.identity["selection_digest"],
+            *self.identity["files"].values(),
+        ]
+        if not all(_SHA256.fullmatch(str(d)) for d in digests):
+            raise ValueError(f"{self.id}.identity: every digest must be a SHA-256 hex string")
+
+
+@dataclass(frozen=True)
+class CapabilityConfig:
+    """configs/evals/capability.yaml: the pins of ADR-0024's capability controls (MMLU, IFEval,
+    held-out WildChat NLL), their bootstrap and ADR-0002's thresholds as routed by ADR-0024
+    (evalaware.evals.capability)."""
+
+    id: str
+    harness: dict[str, Any]
+    model: dict[str, Any]
+    mmlu: dict[str, Any]
+    ifeval: dict[str, Any]
+    heldout_nll: dict[str, Any]
+    bootstrap: dict[str, Any]
+    rules: dict[str, float]
+
+    def __post_init__(self) -> None:
+        if int(self.mmlu["num_fewshot"]) != 5 or int(self.mmlu["subjects"]) != 57:
+            raise ValueError(f"{self.id}.mmlu: ADR-0024 pins 57 subjects, 5-shot")
+        if self.model["dtype"] != "bfloat16" or int(self.model["batch_size"]) < 1:
+            raise ValueError(f"{self.id}.model: bf16 and a positive fixed batch size")
+        if self.rules != {"go_max_drop": 3.0, "broken_drop_above": 5.0}:
+            raise ValueError(f"{self.id}.rules: ADR-0002's thresholds are 3 and 5 points")
+        b = self.bootstrap
+        if int(b["n_boot"]) < 1000 or not 0.5 < float(b["level"]) < 1:
+            raise ValueError(f"{self.id}.bootstrap: at least 1,000 draws and a level in (0.5, 1)")
+        if int(self.heldout_nll["n"]) < 1 or int(self.heldout_nll["max_length"]) < 1:
+            raise ValueError(f"{self.id}.heldout_nll: positive n and max_length")
+
+
 def load_yaml(path: Path) -> dict[str, Any]:
     with open(path, encoding="utf-8") as fh:
         data = yaml.safe_load(fh)
@@ -690,6 +781,17 @@ def load_sft_selection_config(name: str = "select-wildchat-bulk") -> SFTSelectio
     return conf
 
 
+def load_sft_arms_config(name: str = "arms-wildchat") -> SFTArmsConfig:
+    """The runnable arms of one paired selection (configs/sft/arms-<source>.yaml)."""
+    return _load("sft", name, SFTArmsConfig)
+
+
+def load_capability_config(name: str = "capability") -> CapabilityConfig:
+    """The capability-control pins (configs/evals/<name>.yaml; ADR-0024)."""
+    return _load("evals", name, CapabilityConfig)
+
+
 def list_configs(kind: str) -> list[str]:
-    """Names (without .yaml) of all configs of a kind: models, datasets, probe, sft, compute."""
+    """Names (without .yaml) of all configs of a kind: models, datasets, probe, sft, compute,
+    evals."""
     return sorted(p.stem for p in (CONFIGS_DIR / kind).glob("*.yaml"))

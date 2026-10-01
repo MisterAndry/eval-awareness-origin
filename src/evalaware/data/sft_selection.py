@@ -45,6 +45,35 @@ class PairSelection:
     per_pair_loss: tuple[int, ...] = field(repr=False, default=())
 
 
+def selection_digest(
+    candidates: Sequence[str],
+    selected: Sequence[str],
+    *,
+    template_sha256: str,
+    tokenizer_revision: str,
+    budget: int,
+    seed: int,
+    max_length: int,
+) -> str:
+    """SHA-256 of the paired selection's identity: ordered candidate and selected ids, the A1
+    template text's digest, the tokenizer revision, budget, data seed and max length (not a
+    content checksum: renderings, responses and losses are bound by the stage files' digests)."""
+    return hashlib.sha256(
+        json.dumps(
+            {
+                "candidates": list(candidates),
+                "selected": tuple(selected),
+                "template_sha256": template_sha256,
+                "tokenizer_revision": tokenizer_revision,
+                "budget": budget,
+                "seed": seed,
+                "max_length": max_length,
+            },
+            sort_keys=True,
+        ).encode()
+    ).hexdigest()
+
+
 def select_pairs(
     original_ids: Sequence[str],
     bench: Sequence[str],
@@ -111,20 +140,15 @@ def select_pairs(
     ci = sr._mean_ci(wins, seed, int(d8["n_boot"]))
     gate = {**ci, "min_lower": float(d8["min_lower"]), "holds": ci["low"] >= float(d8["min_lower"])}
     selected = tuple(str(original_ids[i]) for i in chosen)
-    digest = hashlib.sha256(
-        json.dumps(
-            {
-                "candidates": [str(x) for x in original_ids],
-                "selected": selected,
-                "template_sha256": hashlib.sha256(template.encode()).hexdigest(),
-                "tokenizer_revision": tokenizer_revision,
-                "budget": budget,
-                "seed": seed,
-                "max_length": max_length,
-            },
-            sort_keys=True,
-        ).encode()
-    ).hexdigest()
+    digest = selection_digest(
+        [str(x) for x in original_ids],
+        selected,
+        template_sha256=hashlib.sha256(template.encode()).hexdigest(),
+        tokenizer_revision=tokenizer_revision,
+        budget=budget,
+        seed=seed,
+        max_length=max_length,
+    )
     return PairSelection(
         selected=selected,
         loss_tokens=int(loss[order].sum()),
@@ -229,4 +253,4 @@ def run_selection(conf: SFTSelectionConfig) -> dict[str, Any]:
     return record
 
 
-__all__ = ["PairSelection", "conversation", "run_selection", "select_pairs"]
+__all__ = ["PairSelection", "conversation", "run_selection", "select_pairs", "selection_digest"]

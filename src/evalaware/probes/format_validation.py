@@ -116,7 +116,15 @@ def primary_matrix(
     model: str, dataset: str, template: str, items: list[Item], probe: Any
 ) -> tuple[np.ndarray, str]:
     """Load only the registered primary cell, checking exact cache identity (probes.md 1)."""
-    mc = load_model_config(model)
+    return primary_matrix_cfg(load_model_config(model), dataset, template, items, probe)
+
+
+def primary_matrix_cfg(
+    mc: Any, dataset: str, template: str, items: list[Item], probe: Any
+) -> tuple[np.ndarray, str]:
+    """`primary_matrix` for a ModelConfig, such as an adapter's (`adapter_model_config`), whose
+    cache identity also pins the adapter weights."""
+    model = mc.id
     layer = round(mc.n_layers * probe.primary["relative_depth"])
     key = f"L{layer}/{probe.primary['position']}"
     store = load_validated(
