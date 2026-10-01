@@ -26,8 +26,6 @@ import sys
 import time
 from pathlib import Path
 
-import numpy as np
-
 from evalaware.evals import capability as cap
 from evalaware.utils.config import (
     load_capability_config,
@@ -36,7 +34,7 @@ from evalaware.utils.config import (
 )
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("prepare-heldout")
@@ -52,7 +50,7 @@ def main() -> int:
     n.add_argument("--sha256", required=True)
     le.add_argument("--task", choices=("mmlu", "ifeval"), required=True)
     le.add_argument("--data", type=Path, required=True)
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     conf = load_capability_config()
 
     if args.cmd == "prepare-heldout":
@@ -127,11 +125,10 @@ def main() -> int:
         (args.out / "argv.json").write_text(json.dumps(argv, indent=1) + "\n")
         subprocess.run(argv, check=True)
         samples = cap.read_samples(args.out / "lm_eval", "evalaware_")
-        metric = "acc" if args.task == "mmlu" else "prompt_level_strict_acc"
-        want = 14042 if args.task == "mmlu" else 541
-        values = samples[metric].to_numpy(dtype=float) if metric in samples else np.array([])
-        if len(values) != want or not np.isin(values, (0.0, 1.0)).all():
-            raise SystemExit(f"{args.task}: logged samples fail the sanity check (review F1)")
+        try:
+            cap.check_samples(samples, args.task, cap.expected_items(args.task, args.data, conf))
+        except ValueError as exc:
+            raise SystemExit(f"logged samples fail the sanity check: {exc}") from exc
     timing = {"seconds": time.perf_counter() - start, "cmd": args.cmd}
     if args.cmd == "lm-eval":
         timing["datasets_manifest_sha256"] = data_manifest

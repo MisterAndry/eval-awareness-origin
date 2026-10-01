@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-02 (targeted re-review: residual validation repairs required)._
+_Last updated: 2026-10-02 (R1–R3 repaired; EXP-016 smoke running)._
 
 **Authorised batch:** B-2026-09-30, ADR-0023 W1/P1/S1. Scope, resources, stop conditions and handoffs: [batch log](log/2026-09-30-batch-p1-rewrite-repair.md).
 
@@ -22,7 +22,7 @@ _Last updated: 2026-10-02 (targeted re-review: residual validation repairs requi
 
 ## Next step (B-2026-09-30)
 
-1. **Repair R1–R3** of the [targeted re-review](log/2026-10-02-review-release-repairs.md) (`fix-before-use` at `485ea8c`), commit and re-review changed risks: R1 before capability smoke; R2–R3 before primary measurement. No owner choice needed.
+1. **Targeted re-review** of residual repairs R1–R3 (`d759fef..` HEAD; [re-review](log/2026-10-02-review-release-repairs.md)). EXP-016: tiny parity passed on the GB10; the full-budget smoke runs.
 2. Then EXP-016: Spark tiny parity, full-budget **unscored** `wild_bench` smoke (seed 1000) after a persisted free-machine check, 20-step repeat, eval image and capability cost; replace planning cost with measurements.
 3. Assemble Stage 2 pre-registration/readiness packet with explicit five-seed arms and inherited interpretation limits; combined full independent review, then owner training release. EXP-007/008 stay planned.
 4. Bulk/selection review limits to carry into the packet: [review](log/2026-10-01-review-bulk-selection.md).

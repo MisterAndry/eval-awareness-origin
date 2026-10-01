@@ -218,8 +218,9 @@ def adapter_configs(
 
 
 def reproduces(stored: Mapping[str, Any], fresh: Mapping[str, Any], atol: float) -> list[str]:
-    """Paths of the numeric fields that differ by more than `atol` (or differ in shape/keys)
-    between a stored estimate report and a fresh one; empty means an exact reproduction."""
+    """Paths of the numeric fields that differ by more than `atol`, are non-finite on either side,
+    or differ in shape/keys between a stored estimate report and a fresh one; empty means an
+    exact reproduction."""
     bad: list[str] = []
 
     def walk(a: Any, b: Any, path: str) -> None:
@@ -237,11 +238,10 @@ def reproduces(stored: Mapping[str, Any], fresh: Mapping[str, Any], atol: float)
                 walk(x, y, f"{path}[{i}]")
         elif isinstance(a, int | float) and isinstance(b, int | float):
             fa, fb = float(a), float(b)
-            if np.isfinite(fa) and np.isfinite(fb):
-                if abs(fa - fb) > atol:
-                    bad.append(path)
-            elif not ((np.isnan(fa) and np.isnan(fb)) or fa == fb):
-                bad.append(path)  # a finite/non-finite or NaN/Inf mismatch (review F7)
+            # the stored and fresh reports have a finite numeric contract: any NaN or infinity,
+            # even on both sides, is not a reproduction (review F7/R3)
+            if not (np.isfinite(fa) and np.isfinite(fb)) or abs(fa - fb) > atol:
+                bad.append(path)
         elif a != b:
             bad.append(path)
 
@@ -344,21 +344,20 @@ def run_stage2(experiment: str) -> dict[str, Any]:
     return summary
 
 
-def jsonable(value: Any) -> Any:
-    """`value` as JSON-ready builtins: dataclasses and NumPy scalars converted, +/-inf written as
-    "inf"/"-inf" (the Welch df's Normal limit), NaN refused (review F6)."""
+def jsonable(value: Any, key: str | None = None) -> Any:
+    """`value` as JSON-ready builtins (dataclasses and NumPy scalars converted). The one admitted
+    non-finite value is a field named `df` equal to +inf, the Welch df's Normal limit (no seed
+    variance), written as the string "inf"; any other infinity or NaN raises (review F6/R2)."""
     if isinstance(value, Mapping):
-        return {str(k): jsonable(v) for k, v in value.items()}
+        return {str(k): jsonable(v, str(k)) for k, v in value.items()}
     if isinstance(value, list | tuple):
         return [jsonable(v) for v in value]
     if isinstance(value, np.generic):
         value = value.item()
     if isinstance(value, float) and not np.isfinite(value):
-        # The P2.3 interval's Welch df is +inf in its Normal limit (no seed variance); JSON
-        # has no infinity, so it is written as the string "inf". NaN is never valid here.
-        if np.isnan(value):
-            raise ValueError("a non-finite (NaN) value in the Stage 2 summary")
-        return "inf" if value > 0 else "-inf"
+        if key == "df" and value == float("inf"):
+            return "inf"
+        raise ValueError(f"a non-finite value ({value}) in the Stage 2 output field {key!r}")
     if hasattr(value, "__dataclass_fields__"):
         return jsonable(asdict(value))
     return value

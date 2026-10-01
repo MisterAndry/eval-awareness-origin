@@ -247,3 +247,106 @@ def test_verify_datasets_admits_only_the_pinned_files(conf, tmp_path):
     assert hashlib.sha256(raw).hexdigest() == conf.datasets["manifest_sha256"]
     with pytest.raises(ValueError, match="pinned version"):
         cap.verify_datasets(conf, data)
+
+
+def _samples(tasks: dict[str, int], **metric):
+    rows = []
+    for t, n in tasks.items():
+        for i in range(n):
+            rows.append({"task": t, "doc_id": i, **{k: v(i) for k, v in metric.items()}})
+    return pd.DataFrame(rows)
+
+
+def test_check_samples_needs_every_item_once_and_every_metric_valid():
+    exp = {"evalaware_mmlu_a": 3, "evalaware_mmlu_b": 2}
+    good = _samples(exp, acc=lambda i: float(i % 2))
+    cap.check_samples(good, "mmlu", exp)
+    dup = good.assign(doc_id=0)
+    short = good.iloc[:-1]
+    other = _samples({"evalaware_mmlu_a": 3, "evalaware_mmlu_c": 2}, acc=lambda i: 1.0)
+    half = good.assign(acc=0.5)
+    for bad in (dup, short, other, half, good.drop(columns="acc")):
+        with pytest.raises(ValueError):
+            cap.check_samples(bad, "mmlu", exp)
+    ife = {"evalaware_ifeval": 4}
+    both = _samples(ife, prompt_level_strict_acc=lambda i: True, prompt_level_loose_acc=lambda i: 0)
+    cap.check_samples(both, "ifeval", ife)
+    for bad in (
+        both.drop(columns="prompt_level_loose_acc"),
+        both.assign(prompt_level_loose_acc=float("nan")),
+        both.assign(prompt_level_strict_acc=None),
+    ):
+        with pytest.raises(ValueError):
+            cap.check_samples(bad, "ifeval", ife)
+
+
+def _cli():
+    import importlib.util
+
+    from evalaware.utils.paths import REPO_ROOT
+
+    spec = importlib.util.spec_from_file_location(
+        "run_capability", REPO_ROOT / "scripts" / "run_capability.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.parametrize(
+    ("corrupt", "ok"),
+    [
+        (None, True),
+        ("duplicate", False),
+        ("missing_loose", False),
+        ("nan_loose", False),
+        ("short", False),
+    ],
+)
+def test_lm_eval_cli_succeeds_only_on_complete_valid_logs(tmp_path, monkeypatch, corrupt, ok):
+    from evalaware.sft import arms as sa
+    from evalaware.utils.config import load_sft_arms_config
+
+    cli = _cli()
+    data = tmp_path / "data"
+    (data / "ifeval").mkdir(parents=True)
+    n = 5
+    (data / "ifeval" / "ifeval_input_data.jsonl").write_text("{}\n" * n)
+    try:
+        template, _ = sa.a1_template(load_sft_arms_config())
+    except Exception as exc:  # noqa: BLE001
+        pytest.skip(f"pinned template not cached: {exc}")
+    tfile = tmp_path / "a1.jinja"
+    tfile.write_text(template, encoding="utf-8")
+
+    def fake_run(argv, check):  # noqa: ANN001, ANN202
+        out = tmp_path / "out" / "lm_eval" / "model"
+        out.mkdir(parents=True, exist_ok=True)
+        rows = [
+            {"doc_id": i, "prompt_level_strict_acc": True, "prompt_level_loose_acc": True}
+            for i in range(n)
+        ]
+        if corrupt == "duplicate":
+            rows[1]["doc_id"] = 0
+        elif corrupt == "missing_loose":
+            del rows[2]["prompt_level_loose_acc"]
+        elif corrupt == "nan_loose":
+            rows[2]["prompt_level_loose_acc"] = float("nan")
+        elif corrupt == "short":
+            rows = rows[:-1]
+        text = "\n".join(json.dumps(r) for r in rows) + "\n"
+        (out / "samples_evalaware_ifeval_2026-10-02T00-00-00.1.jsonl").write_text(text)
+
+    monkeypatch.setattr(cli.cap, "verify_datasets", lambda conf, d: "manifest")
+    monkeypatch.setattr(cli.subprocess, "run", fake_run)
+    monkeypatch.setattr(cli.shutil, "copyfile", lambda *a: None)
+    monkeypatch.setattr("huggingface_hub.snapshot_download", lambda *a, **k: str(tmp_path))
+    argv = ["lm-eval", "--task", "ifeval", "--data", str(data), "--template-file", str(tfile),
+            "--out", str(tmp_path / "out")]  # fmt: skip
+    if ok:
+        assert cli.main(argv) == 0
+        assert json.loads((tmp_path / "out" / "timing.json").read_text())["cmd"] == "lm-eval"
+    else:
+        with pytest.raises(SystemExit, match="sanity"):
+            cli.main(argv)
+        assert not (tmp_path / "out" / "timing.json").exists()

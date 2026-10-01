@@ -561,6 +561,38 @@ def read_samples(output_path: Path, prefix: str) -> pd.DataFrame:
 
 
 METRIC_FIELDS = ("acc", "prompt_level_strict_acc", "prompt_level_loose_acc")
+TASK_METRICS = {"mmlu": ("acc",), "ifeval": ("prompt_level_strict_acc", "prompt_level_loose_acc")}
+
+
+def expected_items(task: str, data_dir: Path, conf: CapabilityConfig) -> dict[str, int]:
+    """{generated task name: number of evaluated items} from the admitted staged files: one
+    `evalaware_mmlu_<subject>` per subject with its test rows, or `evalaware_ifeval` with the
+    JSONL's lines."""
+    if task == "ifeval":
+        lines = (data_dir / "ifeval" / conf.ifeval["file"]).read_text(encoding="utf-8")
+        return {IFEVAL_TASK: sum(1 for x in lines.split("\n") if x.strip())}
+    out = {}
+    for path in sorted((data_dir / "mmlu").glob("*/test-*.parquet")):
+        out[f"evalaware_mmlu_{path.parent.name}"] = len(pd.read_parquet(path))
+    return out
+
+
+def check_samples(samples: pd.DataFrame, task: str, expected: Mapping[str, int]) -> None:
+    """Refuse malformed lm-eval logs before success (review F1/R1): exactly the expected tasks,
+    each with doc_ids 0..n-1 once each, and every metric of the task present, finite and in
+    {0, 1}. Raises ValueError naming the first violation."""
+    if samples.empty or set(samples["task"]) != set(expected):
+        raise ValueError(f"{task}: the logged tasks differ from the expected ones")
+    for name, n in expected.items():
+        ids = samples.loc[samples["task"] == name, "doc_id"].tolist()
+        if sorted(ids) != list(range(n)):
+            raise ValueError(f"{name}: doc ids are not 0..{n - 1} exactly once")
+    for metric in TASK_METRICS[task]:
+        if metric not in samples:
+            raise ValueError(f"{task}: metric {metric} is missing")
+        values = pd.to_numeric(samples[metric], errors="coerce").to_numpy(dtype=float)
+        if not np.isin(values, (0.0, 1.0)).all():
+            raise ValueError(f"{task}: metric {metric} has values outside {{0, 1}}")
 
 
 def ifeval_summary(samples: pd.DataFrame) -> dict[str, float]:
@@ -580,6 +612,8 @@ __all__ = [
     "verify_datasets",
     "capability_branch",
     "check_items",
+    "check_samples",
+    "expected_items",
     "conversation",
     "heldout_originals",
     "ifeval_summary",

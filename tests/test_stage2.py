@@ -186,12 +186,17 @@ def test_reproduces_reports_differing_paths_only():
     assert got == ["w.point", "sources"]
 
 
-def test_reproduces_rejects_finite_versus_non_finite_mismatches():
+def test_reproduces_rejects_every_non_finite_field_even_when_equal():
     nan, inf = float("nan"), float("inf")
     assert s2.reproduces({"w": 1.0}, {"w": nan}, 0.0) == ["w"]
     assert s2.reproduces({"w": nan}, {"w": 1.0}, 0.0) == ["w"]
     assert s2.reproduces({"w": inf}, {"w": 1.0}, 1e9) == ["w"]
-    assert s2.reproduces({"w": nan, "d": inf}, {"w": nan, "d": inf}, 0.0) == []
+    assert s2.reproduces({"w": nan, "d": inf, "e": -inf}, {"w": nan, "d": inf, "e": -inf}, 0.0) == [
+        "w",
+        "d",
+        "e",
+    ]
+    assert s2.reproduces({"w": 0.5}, {"w": 0.5}, 0.0) == []
 
 
 def test_zero_seed_variance_summary_serialises_with_a_normal_limit_df(tmp_path):
@@ -206,5 +211,12 @@ def test_zero_seed_variance_summary_serialises_with_a_normal_limit_df(tmp_path):
     back = json.loads((tmp_path / "summary.json").read_text())
     assert back["primary"]["gamma1"]["df"] == "inf"
     assert back["primary"]["gamma1"]["interval"] == list(summary["primary"]["gamma1"]["interval"])
-    with pytest.raises(ValueError, match="NaN"):
-        s2.jsonable({"x": float("nan")})
+    for bad in (
+        {"x": float("nan")},
+        {"point": float("inf")},
+        {"interval": (float("inf"), float("inf"))},
+        {"df": float("-inf")},
+        {"per_seed_w": [0.7, float("-inf")]},
+    ):
+        with pytest.raises(ValueError, match="non-finite"):
+            s2.jsonable(bad)

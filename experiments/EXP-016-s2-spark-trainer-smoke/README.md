@@ -23,7 +23,7 @@ On the DGX Spark's pinned trainer image, does the explicit trainer pass EXP-015'
 The parity checks pass on the GPU; the smoke run's rows and steps equal the local accounting; its cost lies within the planning range.
 
 ## Design
-- **Free-machine check (S3)** before each launch, persisted in `results/` (`run_spark_sft.py check|launch --record`); host snapshots at the start and end of every run and a 60 s monitor of available memory and GPU state.
+- **Free-machine check (S3)** before each launch, persisted in `results/receipts/` (`run_spark_sft.py ... --receipts`); host snapshots at the start and end of every run and a 60 s monitor of available memory and GPU state.
 - **1. Tiny parity** (`run_spark_sft.py parity`): `scripts/smoke_sft_trainer.py --device cuda` in the trainer image, same random tiny model, data and smoke-only recipe as EXP-015, fp32 on the GB10.
 - **2. Full-budget smoke** (`launch --arm wild_bench --seed 1000`): the frozen recipe on the prepared `wild_bench` arm (manifest digest checked in the container), the arms config's smoke seed 1000 (outside the primary seeds 0–4), bf16, gradient checkpointing, the accounting layout, `arms.account_arm` (no reselection). Control-token NLL on the first 8 packed rows with and without the adapter.
 - **3. Same-seed repeat** (`--tag repeat20 --stop-after 20`): the same run stopped after 20 steps; no adapter saved.
