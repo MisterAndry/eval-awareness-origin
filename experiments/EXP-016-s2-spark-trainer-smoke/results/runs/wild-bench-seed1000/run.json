@@ -1,0 +1,61 @@
+{
+ "seed": 1000,
+ "lora_r": 32,
+ "layout": {
+  "packing_map_batch_size": 1000,
+  "per_device_batch_size": 1,
+  "gradient_accumulation_steps": 64,
+  "world_size": 1,
+  "dataloader_drop_last": false
+ },
+ "choices": {
+  "optimizer": "AdamW",
+  "betas": [
+   0.9,
+   0.999
+  ],
+  "eps": 1e-08,
+  "max_grad_norm": 1.0,
+  "warmup_steps": 4,
+  "optimizer_steps": 122,
+  "stop_after": null,
+  "loss": "token mean per optimizer step",
+  "attention": "sdpa, block-causal 4D mask, position ids per constituent"
+ },
+ "accounting_digest": "bd16329e8910b296bb247b1dae8befd75cbeae90ae236c805c4245973c7a918d",
+ "packed_sha256": "853ba7b81d4d6db4480b21128833dfcf4dd5ddf23228d25185ead244bc53e242",
+ "measurements": {
+  "optimizer_steps_run": 122,
+  "train_seconds": 27984.735920164036,
+  "input_tokens_processed": 15936082,
+  "input_tokens_per_second": 569.4562223300261,
+  "peak_allocated_bytes": 19421187072,
+  "peak_reserved_bytes": 21982347264,
+  "control_token_nll": {
+   "adapter": {
+    "nll": 22.68969416618347,
+    "positions": 64
+   },
+   "base": {
+    "nll": 22.285679578781128,
+    "positions": 64
+   },
+   "rows": 8
+  },
+  "adapter_bytes": 319876032,
+  "adapter_sha256": "04124241ea682241e3d2bf6426dadc9fbd5773ff67f12d84e30227dab3688d01"
+ },
+ "provenance": {
+  "arm": "wild_bench",
+  "config": "arms-wildchat",
+  "conversations_sha256": "c4084522597971ab05045e5484f78a4acced99ca1beccb3715791f3aa8847321",
+  "git_commit": "d759fef6fd0b9f8f5b52c4f697d5502ae954fef5",
+  "template": "olmo3-a1-v1",
+  "template_sha256": "e35fb403ac1a526fff72426bb0d70ded8c250f08251a21e70ac9cebff5ff0e36",
+  "torch": "2.13.0+cu130",
+  "device_name": "NVIDIA GB10",
+  "python": "3.12.3",
+  "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+  "image_freeze_sha256": "0030e3d0f1f20820883cb94a85e622f85e81f9eadc5c72b3c0cc906a9eceb268"
+ }
+}

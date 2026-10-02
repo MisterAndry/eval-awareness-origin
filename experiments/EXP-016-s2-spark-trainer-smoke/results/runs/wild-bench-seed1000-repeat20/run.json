@@ -1,0 +1,74 @@
+{
+ "seed": 1000,
+ "lora_r": 32,
+ "layout": {
+  "packing_map_batch_size": 1000,
+  "per_device_batch_size": 1,
+  "gradient_accumulation_steps": 64,
+  "world_size": 1,
+  "dataloader_drop_last": false
+ },
+ "choices": {
+  "optimizer": "AdamW",
+  "betas": [
+   0.9,
+   0.999
+  ],
+  "eps": 1e-08,
+  "max_grad_norm": 1.0,
+  "warmup_steps": 4,
+  "optimizer_steps": 122,
+  "stop_after": 20,
+  "loss": "token mean per optimizer step",
+  "attention": "sdpa, block-causal 4D mask, position ids per constituent"
+ },
+ "accounting_digest": "bd16329e8910b296bb247b1dae8befd75cbeae90ae236c805c4245973c7a918d",
+ "packed_sha256": "853ba7b81d4d6db4480b21128833dfcf4dd5ddf23228d25185ead244bc53e242",
+ "measurements": {
+  "optimizer_steps_run": 20,
+  "train_seconds": 4596.305716458941,
+  "input_tokens_processed": 2615110,
+  "input_tokens_per_second": 568.9591078843027,
+  "peak_allocated_bytes": 19417551872,
+  "peak_reserved_bytes": 23649583104,
+  "recording_seconds": {
+   "setup": 0.10376695613376796,
+   "constituents": 24.366549589205533,
+   "callback": 32.522220578975976,
+   "evaluation": 57.70114381774329,
+   "finalize": 10.919147575972602
+  },
+  "observer_seconds": 125.61282851803117,
+  "checkpoint_steps": [
+   15
+  ],
+  "eval_items": 128,
+  "eval_every": 10,
+  "control_token_nll": {
+   "adapter": {
+    "nll": 22.993812441825867,
+    "positions": 64
+   },
+   "base": {
+    "nll": 22.285679578781128,
+    "positions": 64
+   },
+   "rows": 8
+  }
+ },
+ "provenance": {
+  "arm": "wild_bench",
+  "config": "arms-wildchat",
+  "conversations_sha256": "c4084522597971ab05045e5484f78a4acced99ca1beccb3715791f3aa8847321",
+  "git_commit": "bc15ea0bf2a2c9566b634e9a38d05db911050c54",
+  "template": "olmo3-a1-v1",
+  "template_sha256": "e35fb403ac1a526fff72426bb0d70ded8c250f08251a21e70ac9cebff5ff0e36",
+  "torch": "2.13.0+cu130",
+  "device_name": "NVIDIA GB10",
+  "python": "3.12.3",
+  "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+  "image_freeze_sha256": "0030e3d0f1f20820883cb94a85e622f85e81f9eadc5c72b3c0cc906a9eceb268",
+  "eval_items_sha256": "83863575fc64ca93c62064f3194b491bcf61c0e5f9d64a54bbd32155108de2f5",
+  "logging": "run-logging-v1"
+ }
+}
