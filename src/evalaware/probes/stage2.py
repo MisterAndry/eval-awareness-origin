@@ -27,7 +27,9 @@ interval"). Measurement version: EXP-014's raw L0 W on frozen T-format C (the re
 
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 import subprocess
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass
@@ -547,37 +549,86 @@ def _stage2_spec(experiment: str) -> tuple[Stage2Config, Path]:
     return cfg, experiment_dir(experiment) / "results" / "primary"
 
 
+_RETRY = re.compile(r"(?P<head>cap-[a-z]+-[a-z0-9-]+?)(?:-retry\d+)?-(?P<tag>[a-z0-9]+)(?:-r\d+)?")
+CONTRACT_FILES = ("configs/evals/capability.yaml", "configs/compute/dgx-spark.yaml")
+
+
 def capability_runs(
-    canonical: Mapping[tuple[str, str], str], retries: Mapping[str, Mapping[str, str]]
+    canonical: Mapping[tuple[str, str], str],
+    retries: Mapping[str, Mapping[str, str]],
+    tag: str,
 ) -> dict[tuple[str, str], tuple[str, str | None]]:
-    """{(checkpoint, measure): (actual run name, commit or None)} from the canonical capability
-    run names and the experiment's recorded retries (`results/capability-retries.json`:
-    {canonical name: {"run": actual name, "reason": ..., optional "commit": ...}}). A retry keeps
-    the local canonical directory and names the run its manifest must carry; an entry for an
-    unknown name or without a reason is refused."""
+    """{(checkpoint, measure): (actual run name, retry commit or None)} from the canonical
+    capability run names `cap-<measure>-<base|arm-seedK>-<tag>` and the experiment's recorded
+    retries (`results/capability-retries.json`: {canonical name: {"run": actual name, "reason":
+    ..., and, for another code version, "commit" and "review" (its review record)}}). An actual
+    name keeps the canonical measure, checkpoint and tag and may only add a training retry
+    (`-retry<N>` before the tag) and a capability retry (`-r<N>` after it), so a reason cannot
+    map a slot to another arm, seed or measure (review F1b)."""
     names = set(canonical.values())
     for name, entry in retries.items():
         if name not in names:
             raise ValueError(f"retry entry {name!r} names no capability run of this experiment")
-        if not entry.get("run") or not str(entry.get("reason", "")).strip():
+        actual = str(entry.get("run", ""))
+        if not actual or not str(entry.get("reason", "")).strip():
             raise ValueError(f"retry entry {name!r} needs the actual run and a reason")
+        m = _RETRY.fullmatch(actual)
+        if not m or m["head"] != name.removesuffix(f"-{tag}") or m["tag"] != tag:
+            raise ValueError(f"retry {actual!r} is not a retry of {name!r}")
+        if "commit" in entry and not entry.get("review"):
+            raise ValueError(f"retry {actual!r} at another commit needs its review record")
     return {
         key: (str(retries[n]["run"]), retries[n].get("commit")) if n in retries else (n, None)
         for key, n in canonical.items()
     }
 
 
+def _git(*args: str) -> bytes:
+    """`git <args>` in the repository (a separate function so tests can substitute it)."""
+    from evalaware.utils.paths import REPO_ROOT
+
+    return subprocess.run(["git", *args], cwd=REPO_ROOT, capture_output=True, check=True).stdout
+
+
+def _lock_sha256(commit: str) -> str:
+    return hashlib.sha256(_git("show", f"{commit}:uv.lock")).hexdigest()
+
+
+def evaluation_contract(experiment: str) -> dict[str, str]:
+    """The declared evaluation version of `experiment` (review F1b): `results/evaluation.json`
+    {"commit": <40-hex>}, committed before the first capability launch. The commit must be an
+    ancestor of HEAD whose capability and Spark configs (CONTRACT_FILES) equal HEAD's; returns
+    the commit and its uv.lock SHA-256, which every capability run's manifest must carry."""
+    from evalaware.utils.paths import REPO_ROOT, experiment_dir
+
+    path = experiment_dir(experiment) / "results" / "evaluation.json"
+    if not path.exists():
+        raise ValueError("declare the evaluation commit (results/evaluation.json) first")
+    commit = str(json.loads(path.read_text()).get("commit", ""))
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise ValueError("the evaluation commit must be a full hash")
+    try:
+        _git("merge-base", "--is-ancestor", commit, "HEAD")
+    except subprocess.CalledProcessError as exc:
+        raise ValueError("the evaluation commit is not an ancestor of HEAD") from exc
+    for rel in CONTRACT_FILES:
+        if _git("show", f"{commit}:{rel}") != (REPO_ROOT / rel).read_bytes():
+            raise ValueError(f"{rel} changed since the evaluation commit")
+    return {"commit": commit, "uv_lock_sha256": _lock_sha256(commit)}
+
+
 def decide_stage2(experiment: str) -> dict[str, Any]:
     """The report step of `experiment` (module docstring, item 5). Needs `run_stage2`'s
-    committed summary and per-checkpoint report; reads each capability run fetched to
-    `artifacts/<capability.root>/<canonical run name>/` (`sft.spark_run.capability_run_name` with
-    the config's tag: base and every arm × seed; retries via `capability_runs`). Every run is
-    admitted first (`evals.capability.admit_run`: exit 0, its own run name, the pinned eval
-    image, datasets and held-out file, base without an adapter and each adapter exactly the one
-    W scored), all runs share one uv.lock and image and one code commit (or a recorded retry's),
-    and NLL token counts equal the pinned items' (`heldout_token_counts`). Writes
-    `capability.json` (report and provenance) and `decision.json` once and returns the decision.
-    Refuses a dirty tree."""
+    committed summary and per-checkpoint report and the declared evaluation version
+    (`evaluation_contract`); reads each capability run fetched to
+    `artifacts/<capability.root>/<canonical run name>/` (`sft.spark_run.capability_run_name`
+    with the config's tag: base and every arm × seed; retries via `capability_runs`). Every run
+    is admitted first (`evals.capability.admit_run`: exit 0, its own run name, the declared
+    commit (or a recorded, reviewed retry's) and its uv.lock, the pinned eval image, datasets and
+    held-out file, the contracted lm-eval argv, base without an adapter and each adapter mounted,
+    used and exactly the one W scored); NLL rows must be the pinned items in order with their
+    token counts (`heldout_expectations`). Writes `capability.json` (report, contract and
+    provenance) and `decision.json` once and returns the decision. Refuses a dirty tree."""
     from evalaware.evals import capability as cap
     from evalaware.probes.format_validation import write_json
     from evalaware.sft.spark_run import capability_run_name, run_name
@@ -600,12 +651,10 @@ def decide_stage2(experiment: str) -> dict[str, Any]:
     arms = load_sft_arms_config(cfg.arms_config)
     if summary["seeds"] != list(arms.seeds):
         raise ValueError("the primary summary's seeds differ from the arms config")
+    contract = evaluation_contract(experiment)
     root = ARTIFACTS_DIR / cfg.capability["root"]
     tag = str(cfg.capability["tag"])
     data_dir = DATA_DIR / "processed" / "capability" / "datasets"
-    heldout = json.loads(
-        (DATA_DIR / "processed" / "capability" / conf.id / "manifest.json").read_text()
-    )
     image = load_spark_config().images["eval"]["image_id"]
     retry_file = experiment_dir(experiment) / "results" / "capability-retries.json"
     retries = json.loads(retry_file.read_text()) if retry_file.exists() else {}
@@ -624,34 +673,26 @@ def decide_stage2(experiment: str) -> dict[str, Any]:
         for ck, (train_run, _) in checkpoints.items()
         for w in cap.CAPABILITY_MEASURES
     }
-    actual = capability_runs(canonical, retries)
-    tokens = cap.heldout_token_counts(conf)
+    actual = capability_runs(canonical, retries, tag)
+    tokens, items = cap.heldout_expectations(conf)
+    locks = {contract["commit"]: contract["uv_lock_sha256"]}
     provenance: dict[str, dict[str, Any]] = {}
     outputs: dict[str, Any] = {}
     for ck, (_, adapter) in checkpoints.items():
         dirs = {w: root / canonical[(ck, w)] for w in cap.CAPABILITY_MEASURES}
-        provenance[ck] = {
-            w: cap.admit_run(
-                dirs[w],
-                measure=w,
-                run=actual[(ck, w)][0],
-                adapter_sha256=adapter,
-                conf=conf,
-                eval_image_id=image,
-                heldout_sha256=heldout["sha256"],
+        provenance[ck] = {}
+        for w in cap.CAPABILITY_MEASURES:
+            run, retry_commit = actual[(ck, w)]
+            version = retry_commit or contract["commit"]
+            if version not in locks:
+                locks[version] = _lock_sha256(version)
+            provenance[ck][w] = cap.admit_run(
+                dirs[w], measure=w, run=run, adapter_sha256=adapter, conf=conf,
+                eval_image_id=image, commit=version, uv_lock_sha256=locks[version],
             )  # fmt: skip
-            for w in cap.CAPABILITY_MEASURES
-        }
-        outputs[ck] = cap.checkpoint_outputs(dirs, data_dir, conf, expected_tokens=tokens)
-    runs = [(actual[(ck, w)], p) for ck, by in provenance.items() for w, p in by.items()]
-    if len({(p["uv_lock_sha256"], p["image_id"]) for _, p in runs}) != 1:
-        raise ValueError("capability runs differ in uv.lock or image")
-    plain = {p["git_commit"] for (_, retry_commit), p in runs if retry_commit is None}
-    if len(plain) != 1:
-        raise ValueError(f"capability runs span several commits without a recorded retry: {plain}")
-    for (name, retry_commit), p in runs:
-        if retry_commit is not None and p["git_commit"] != retry_commit:
-            raise ValueError(f"{name}: commit differs from its recorded retry")
+        outputs[ck] = cap.checkpoint_outputs(
+            dirs, data_dir, conf, expected_tokens=tokens, expected_ids=items
+        )
     report = cap.capability_report(outputs, names, conf)
     gamma = {k: summary["primary"][k]["outcome"] for k in GAMMA}
     branches = {arm: report["arms"][arm]["branch"] for arm in arms.arms}
@@ -659,15 +700,19 @@ def decide_stage2(experiment: str) -> dict[str, Any]:
         "experiment": experiment,
         "commit": commit,
         "primary_commit": summary["commit"],
-        "capability_commit": plain.pop(),
+        "evaluation_contract": contract,
         "outcomes": gamma,
         "capability": branches,
         "branch": stage2_branch(gamma["gamma1"], branches),
     }
-    write_json(
-        out / "capability.json",
-        jsonable({"commit": commit, "provenance": provenance, "retries": retries, **report}),
-    )
+    record = {
+        "commit": commit,
+        "evaluation_contract": contract,
+        "provenance": provenance,
+        "retries": retries,
+        **report,
+    }
+    write_json(out / "capability.json", jsonable(record))
     write_json(out / "decision.json", jsonable(decision))
     return decision
 
@@ -703,7 +748,9 @@ __all__ = [
     "GAMMA",
     "Stage2Config",
     "adapter_configs",
+    "CONTRACT_FILES",
     "capability_runs",
+    "evaluation_contract",
     "checkpoint_estimate",
     "decide_stage2",
     "fit_l0_readout",

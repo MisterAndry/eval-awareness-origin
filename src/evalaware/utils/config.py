@@ -652,6 +652,9 @@ class CapabilityConfig:
             raise ValueError(f"{self.id}.datasets.manifest_sha256 must be a SHA-256 digest")
         if int(self.heldout_nll["n"]) < 1 or int(self.heldout_nll["max_length"]) < 1:
             raise ValueError(f"{self.id}.heldout_nll: positive n and max_length")
+        for key in ("file_sha256", "ids_sha256"):
+            if not re.fullmatch(r"[0-9a-f]{64}", str(self.heldout_nll.get(key, ""))):
+                raise ValueError(f"{self.id}.heldout_nll.{key}: a pinned SHA-256")
 
 
 @dataclass(frozen=True)

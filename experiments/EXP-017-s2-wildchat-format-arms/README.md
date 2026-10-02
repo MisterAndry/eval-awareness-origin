@@ -101,7 +101,9 @@ for k in 0 1 2 3 4; do for arm in wild_free wild_bench; do
   uv run python scripts/run_spark_sft.py fetch --run ${arm//_/-}-seed$k \
       --dest artifacts/EXP-017/runs/${arm}-seed$k --adapter --checkpoints
 done; done
-# 2. Capability, after all training (eval image pinned in dgx-spark.yaml):
+# 2. Capability, after all training (eval image pinned in dgx-spark.yaml). First declare the
+#    evaluation version: commit results/evaluation.json = {"commit": "<full HEAD hash>"}, then
+#    `stage` that commit; every capability run must be launched at it (or a recorded retry's).
 for what in nll mmlu ifeval; do
   uv run python scripts/run_spark_sft.py capability --what $what --tag exp017 --receipts $R
   for k in 0 1 2 3 4; do for arm in wild-free wild-bench; do
@@ -119,7 +121,7 @@ uv run python scripts/run_stage2.py --experiment EXP-017-s2-wildchat-format-arms
 git add experiments/EXP-017-s2-wildchat-format-arms/results && git commit -m "exp: EXP-017 primary"
 uv run python scripts/decide_stage2.py --experiment EXP-017-s2-wildchat-format-arms  # capability report and branch
 ```
-A failed run (non-zero exit, a host failure) is relaunched after any engineering repair with the same arm and seed and `--tag retry<N>`; it is fetched to the same local directory. A capability run on a retried training run, or a retried capability run, keeps its canonical local directory (`artifacts/EXP-017/capability/cap-<measure>-<base|arm-seedK>-exp017/`) and is entered in `results/capability-retries.json` as `{canonical name: {"run": actual run name, "reason": …, "commit": … if it differs}}` before the report step; `decide_stage2` admits every capability run only with exit 0, its own manifest's run name, the pinned eval image, datasets and held-out file, base without an adapter, each adapter exactly the one W scored, one uv.lock/image and one commit (or the recorded retry's), and NLL token counts equal to the pinned items'. Failed runs and receipts are kept. Every failure and retry is recorded in Results. No run is repeated or dropped because of a loss, curve or score.
+A failed run (non-zero exit, a host failure) is relaunched after any engineering repair with the same arm and seed and `--tag retry<N>`; it is fetched to the same local directory. A capability run on a retried training run, or a retried capability run, keeps its canonical local directory (`artifacts/EXP-017/capability/cap-<measure>-<base|arm-seedK>-exp017/`) and is entered in `results/capability-retries.json` as `{canonical name: {"run": actual run name, "reason": …, "commit": … if it differs}}` before the report step; A retry name may only add `-retry<N>` (training) before the tag or `-r<N>` (capability) after it; a retry at another commit also names its review record. `decide_stage2` admits every capability run only with exit 0, its own manifest's run name, the declared evaluation commit (or a recorded retry's) with that commit's uv.lock, the pinned eval image, datasets and held-out file (`capability.yaml` pins), the contracted lm-eval argv, base without an adapter and each adapter mounted, used and exactly the one W scored, and NLL rows that are the pinned items (per-row digests) in order with their token counts. Failed runs and receipts are kept. Every failure and retry is recorded in Results. No run is repeated or dropped because of a loss, curve or score.
 
 ## Results
 

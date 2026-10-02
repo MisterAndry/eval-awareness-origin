@@ -678,11 +678,20 @@ def ifeval_summary(samples: pd.DataFrame) -> dict[str, float]:
 CAPABILITY_MEASURES = ("nll", "mmlu", "ifeval")
 
 
-def heldout_token_counts(conf: CapabilityConfig) -> np.ndarray:
-    """Per held-out item, in the pinned file's order, the number of loss tokens `token_nll`
-    counts (the A1 mask after the causal shift): the admitted file (`manifest.json` digest), the
-    pinned tokenizer and A1 template. Binds an NLL output's order and denominators (review F1 of
-    2026-10-02, Stage 2 pre-registration)."""
+def item_digest(conversation: Sequence[Mapping[str, str]]) -> str:
+    """SHA-256 of one held-out conversation's canonical JSON (sorted keys, UTF-8): the item
+    identity an NLL output carries per row (no text leaves the run)."""
+    import hashlib
+
+    text = json.dumps(list(conversation), sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def heldout_expectations(conf: CapabilityConfig) -> tuple[np.ndarray, list[str]]:
+    """(loss-token count, item digest) per held-out item in the pinned order: the file admitted
+    against `heldout_nll.file_sha256` (the committed pin), the pinned tokenizer and A1 template,
+    the A1 mask after the causal shift as `token_nll` counts. Binds an NLL output's order and
+    denominators (review F1/F1a of 2026-10-02)."""
     from evalaware.data.sft_accounting import IGNORE_INDEX, render_assistant_example
     from evalaware.sft import arms as sa
     from evalaware.sft import template as tpl
@@ -691,7 +700,7 @@ def heldout_token_counts(conf: CapabilityConfig) -> np.ndarray:
 
     folder = DATA_DIR / "processed" / "capability" / conf.id
     manifest = json.loads((folder / "manifest.json").read_text())
-    convs = sa.load_arm(folder / manifest["file"], manifest["sha256"])
+    convs = sa.load_arm(folder / manifest["file"], conf.heldout_nll["file_sha256"])
     template, _ = sa.a1_template(load_sft_arms_config())
     tok = tpl.base_tokenizer(load_chat_template_config())
     counts = []
@@ -700,7 +709,29 @@ def heldout_token_counts(conf: CapabilityConfig) -> np.ndarray:
             conv, tok, chat_template=template, max_length=int(conf.heldout_nll["max_length"])
         )
         counts.append(sum(1 for label in ex.labels[1:] if label != IGNORE_INDEX))
-    return np.asarray(counts, dtype=np.float64)
+    return np.asarray(counts, dtype=np.float64), [item_digest(c) for c in convs]
+
+
+def expected_lm_eval_argv(conf: CapabilityConfig, measure: str, *, adapter: bool) -> list[str]:
+    """The exact lm-eval argv `scripts/run_capability.py lm-eval` writes to `result/argv.json` in
+    the Spark container (run directory /out/result, adapter mounted at /adapter): the evaluator
+    settings an admitted run must have used (review F1b)."""
+    from evalaware.utils.config import load_model_config
+
+    base = load_model_config(conf.model["base"])
+    out = Path("/out/result")
+    return lm_eval_argv(
+        conf,
+        task=MMLU_GROUP if measure == "mmlu" else IFEVAL_TASK,
+        include_path=out / "tasks",
+        output_path=out / "lm_eval",
+        hf_id=base.hf_id,
+        revision=base.revision,
+        adapter=Path("/adapter") if adapter else None,
+        tokenizer_dir=out / "tokenizer" if measure == "ifeval" else None,
+        chat_template=measure == "ifeval",
+        num_fewshot=int(conf.mmlu["num_fewshot"]) if measure == "mmlu" else None,
+    )
 
 
 def _sha256_file(path: Path) -> str:
@@ -717,14 +748,17 @@ def admit_run(
     adapter_sha256: str | None,
     conf: CapabilityConfig,
     eval_image_id: str,
-    heldout_sha256: str,
+    commit: str,
+    uv_lock_sha256: str,
 ) -> dict[str, Any]:
     """Admit one fetched capability run directory (`run_spark_sft.py fetch`: manifest.json,
-    exit_code, result/) before its outputs are read (review F1): exit code 0; its manifest names
-    `run`, the pinned eval image and the pinned datasets manifest; the measure is `measure` (NLL:
-    the pinned held-out file; lm-eval: `--task <measure>`); the adapter is exactly
-    `adapter_sha256` (None = base: no adapter). Returns its provenance (run, commit, uv.lock,
-    image, manifest and output digests)."""
+    exit_code, result/) against the evaluation contract before its outputs are read (review
+    F1/F1b): exit code 0; its manifest names `run`, the declared code `commit` (mounted as /code)
+    and that commit's `uv_lock_sha256`, the pinned eval image and datasets manifest; NLL: the
+    pinned held-out file; lm-eval: `result/argv.json` equals `expected_lm_eval_argv` (task,
+    evaluator settings, base revision and adapter use); base: no adapter; adapter slot: the
+    adapter mounted and used, with exactly `adapter_sha256`. Returns its provenance (run, commit,
+    uv.lock, image, manifest, argv and output digests)."""
     if measure not in CAPABILITY_MEASURES:
         raise ValueError(f"unknown capability measure {measure!r}")
     where = f"{run_dir.name}"
@@ -736,19 +770,30 @@ def admit_run(
     problems = []
     if manifest.get("run") != run:
         problems.append(f"run {manifest.get('run')!r} is not {run!r}")
+    if manifest.get("git_commit") != commit or f"/code/{commit}:/code:ro" not in command:
+        problems.append("not the declared evaluation commit")
+    if manifest.get("uv_lock_sha256") != uv_lock_sha256:
+        problems.append("not the evaluation commit's uv.lock")
     if manifest.get("image_id") != eval_image_id:
         problems.append("not the pinned eval image")
     if inputs.get("datasets_manifest_sha256") != conf.datasets["manifest_sha256"]:
         problems.append("not the pinned datasets manifest")
+    argv = None
     if measure == "nll":
-        if inputs.get("heldout_nll_sha256") != heldout_sha256 or " nll " not in f" {command} ":
+        pinned = conf.heldout_nll["file_sha256"]
+        if inputs.get("heldout_nll_sha256") != pinned or f"--sha256 {pinned}" not in command:
             problems.append("not the pinned held-out NLL run")
-    elif f"--task {measure}" not in command:
-        problems.append(f"not an lm-eval {measure} run")
+    else:
+        path = run_dir / "result" / "argv.json"
+        argv = json.loads(path.read_text()) if path.exists() else None
+        expected = expected_lm_eval_argv(conf, measure, adapter=adapter_sha256 is not None)
+        if argv != expected:
+            problems.append(f"not the contracted lm-eval {measure} settings (argv)")
+    uses_adapter = "--adapter /adapter" in command and ":/adapter:ro" in command
     if adapter_sha256 is None:
-        if "adapter_sha256" in inputs or "--adapter" in command:
+        if "adapter_sha256" in inputs or uses_adapter:
             problems.append("base expected, but an adapter was evaluated")
-    elif inputs.get("adapter_sha256") != adapter_sha256:
+    elif inputs.get("adapter_sha256") != adapter_sha256 or not uses_adapter:
         problems.append("the evaluated adapter is not the scored checkpoint's")
     if problems:
         raise ValueError(f"{where}: " + "; ".join(problems))
@@ -763,10 +808,11 @@ def admit_run(
     )
     return {
         "run": run,
-        "git_commit": manifest.get("git_commit"),
-        "uv_lock_sha256": manifest.get("uv_lock_sha256"),
-        "image_id": manifest.get("image_id"),
+        "git_commit": commit,
+        "uv_lock_sha256": uv_lock_sha256,
+        "image_id": eval_image_id,
         "manifest_sha256": _sha256_file(run_dir / "manifest.json"),
+        "argv_sha256": None if argv is None else _sha256_file(result / "argv.json"),
         "outputs": outputs,
     }
 
@@ -777,13 +823,14 @@ def checkpoint_outputs(
     conf: CapabilityConfig,
     *,
     expected_tokens: np.ndarray,
+    expected_ids: Sequence[str],
 ) -> dict[str, Any]:
     """One checkpoint's capability outputs, each read only from an admitted run (`admit_run`
     first; `run_dirs` maps nll, mmlu and ifeval to fetched run directories). Returns {"nll":
     (summed NLL, tokens) per item, "mmlu": samples, "ifeval": samples}: the NLL vectors are
-    finite, cover every item and carry exactly `expected_tokens` (`heldout_token_counts`: order
-    and denominators); the lm-eval logs pass `check_samples` against the admitted staged datasets
-    (`verify_datasets`)."""
+    finite, cover every item and carry exactly `expected_ids` and `expected_tokens`
+    (`heldout_expectations`: identity, order and denominators); the lm-eval logs pass
+    `check_samples` against the admitted staged datasets (`verify_datasets`)."""
     if set(run_dirs) != set(CAPABILITY_MEASURES):
         raise ValueError(f"a checkpoint needs exactly {CAPABILITY_MEASURES}")
     verify_datasets(conf, data_dir)
@@ -792,6 +839,8 @@ def checkpoint_outputs(
     check_items(*nll)
     if len(nll[0]) != int(conf.heldout_nll["n"]):
         raise ValueError("the held-out NLL output does not cover every item")
+    if d.get("items") != list(expected_ids):
+        raise ValueError("held-out NLL rows are not the pinned items in the pinned order")
     if not np.array_equal(nll[1], np.asarray(expected_tokens, dtype=np.float64)):
         raise ValueError("held-out NLL token counts differ from the pinned items' (order or mask)")
     out: dict[str, Any] = {"nll": nll}
@@ -867,7 +916,9 @@ __all__ = [
     "CAPABILITY_VERSION",
     "admit_run",
     "capability_report",
-    "heldout_token_counts",
+    "expected_lm_eval_argv",
+    "heldout_expectations",
+    "item_digest",
     "checkpoint_outputs",
     "build_heldout_items",
     "load_checkpoint",

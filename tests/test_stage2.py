@@ -288,7 +288,23 @@ def _decide_fixture(tmp_path, monkeypatch):
     held = data / "processed" / "capability" / conf.id
     held.mkdir(parents=True)
     (held / "manifest.json").write_text(json.dumps({"sha256": "h" * 64}))
-    tokens = np.arange(1, N_NLL + 1, dtype=float)
+    tokens = np.full(N_NLL, 5.0)  # equal counts: only item identities can catch a permutation
+    items = [f"{i:064x}" for i in range(N_NLL)]
+    exp = tmp_path / "exp" / "results"
+    exp.mkdir(parents=True)
+    declared = "c" * 40
+    (exp / "evaluation.json").write_text(json.dumps({"commit": declared}))
+
+    def fake_git(*args):
+        if args[0] == "merge-base":
+            return b""
+        rev, rel = args[1].split(":", 1)
+        if rel == "uv.lock":
+            return f"lock-{rev}".encode()
+        return (paths.REPO_ROOT / rel).read_bytes()
+
+    monkeypatch.setattr(s2, "_git", fake_git)
+    lock = {c: s2.hashlib.sha256(f"lock-{c}".encode()).hexdigest() for c in ("c" * 40, "e" * 40)}
     monkeypatch.setattr(s2, "_stage2_spec", lambda e: (cfg, out))
     git = {"status": "", "rev-parse": "def\n"}
     monkeypatch.setattr(s2.subprocess, "check_output", lambda argv, **k: git[argv[1]])
@@ -296,7 +312,7 @@ def _decide_fixture(tmp_path, monkeypatch):
     monkeypatch.setattr(paths, "DATA_DIR", data)
     monkeypatch.setattr(paths, "experiment_dir", lambda e: tmp_path / "exp")
     monkeypatch.setattr(cap, "verify_datasets", lambda c, d: "digest")
-    monkeypatch.setattr(cap, "heldout_token_counts", lambda c: tokens)
+    monkeypatch.setattr(cap, "heldout_expectations", lambda c: (tokens, items))
     monkeypatch.setattr(
         cap,
         "expected_items",
@@ -304,28 +320,36 @@ def _decide_fixture(tmp_path, monkeypatch):
     )
     monkeypatch.setattr(cap, "instruction_counts", lambda d, c: [1, 1])
 
-    def write(train_run, what, *, name=None, adapter="same", exit_code="0", commit="c" * 40,
-              tokens_out=None, acc=1.0):  # fmt: skip
+    def write(train_run, what, *, name=None, adapter="same", exit_code="0", commit=declared,
+              items_out=None, acc=1.0, argv=None, mount=True, lock_of=None):  # fmt: skip
         run = capability_run_name(what, train_run, cfg.capability["tag"])
         d = root / run
         (d / "result").mkdir(parents=True, exist_ok=True)
         sha = adapters.get(train_run) if adapter == "same" else adapter
         inputs = {"datasets_manifest_sha256": conf.datasets["manifest_sha256"]}
-        command = f"python3 scripts/run_capability.py lm-eval --task {what} --data /cap"
+        pin = conf.heldout_nll["file_sha256"]
+        mounts = f"-v ~/code/{commit}:/code:ro" + (" -v ~/a:/adapter:ro" if sha and mount else "")
+        script = f"python3 scripts/run_capability.py lm-eval --task {what} --data /cap"
         if what == "nll":
-            inputs["heldout_nll_sha256"] = "h" * 64
-            command = "python3 scripts/run_capability.py nll --items x"
+            inputs["heldout_nll_sha256"] = pin
+            script = f"python3 scripts/run_capability.py nll --items x --sha256 {pin}"
+        command = f"docker run {mounts} img {script}"
         if sha is not None:
             inputs["adapter_sha256"] = sha
-            command += " --adapter /adapter"
-        manifest = {"run": name or run, "git_commit": commit, "uv_lock_sha256": "u" * 64,
-                    "image_id": image, "command": command, "inputs": inputs}  # fmt: skip
+            if mount:
+                command += " --adapter /adapter"
+        manifest = {"run": name or run, "git_commit": commit,
+                    "uv_lock_sha256": lock[lock_of or commit], "image_id": image,
+                    "command": command, "inputs": inputs}  # fmt: skip
         (d / "manifest.json").write_text(json.dumps(manifest))
         (d / "exit_code").write_text(exit_code + "\n")
         if what == "nll":
-            t = tokens if tokens_out is None else tokens_out
-            (d / "result" / "nll.json").write_text(json.dumps({"sum": list(t), "tokens": list(t)}))
+            body = {"items": items if items_out is None else items_out,
+                    "sum": list(range(N_NLL)), "tokens": tokens.tolist()}  # fmt: skip
+            (d / "result" / "nll.json").write_text(json.dumps(body))
         else:
+            expected = cap.expected_lm_eval_argv(conf, what, adapter=sha is not None)
+            (d / "result" / "argv.json").write_text(json.dumps(argv or expected))
             lm = d / "result" / "lm_eval" / "m"
             lm.mkdir(parents=True, exist_ok=True)
             if what == "mmlu":
@@ -348,7 +372,8 @@ def _decide_fixture(tmp_path, monkeypatch):
 def test_decide_stage2_admits_only_successful_runs_of_the_scored_checkpoints(tmp_path, monkeypatch):
     out, write = _decide_fixture(tmp_path, monkeypatch)
     decision = s2.decide_stage2("EXP-999-s2-test")
-    assert decision["branch"] == "A-go" and decision["capability_commit"] == "c" * 40
+    assert decision["branch"] == "A-go"
+    assert decision["evaluation_contract"]["commit"] == "c" * 40
     assert decision["outcomes"] == {"gamma1": "moves", "gamma2": "bounded"}
     rep = json.loads((out / "capability.json").read_text())
     assert set(rep["provenance"]) == {"base", *(f"wild-{a}-seed{k}" for a in ("free", "bench")
@@ -365,8 +390,16 @@ def test_decide_stage2_admits_only_successful_runs_of_the_scored_checkpoints(tmp
         ("wild-free-seed3", "ifeval", {"adapter": None}, "scored checkpoint"),  # base output
         (None, "mmlu", {"adapter": "a" * 64}, "base expected"),
         ("wild-bench-seed4", "nll", {"name": "cap-nll-other"}, "is not"),
-        ("wild-free-seed1", "nll", {"tokens_out": list(range(N_NLL, 0, -1))}, "token counts"),
-        ("wild-bench-seed0", "ifeval", {"commit": "d" * 40}, "several commits"),
+        (
+            "wild-free-seed1",
+            "nll",
+            {"items_out": [f"{i:064x}" for i in range(N_NLL)][::-1]},
+            "pinned items",
+        ),  # fmt: skip
+        ("wild-bench-seed0", "ifeval", {"commit": "e" * 40}, "declared evaluation commit"),
+        ("wild-bench-seed1", "mmlu", {"lock_of": "e" * 40}, "uv.lock"),
+        ("wild-free-seed4", "ifeval", {"argv": ["python3", "-m", "lm_eval"]}, "argv"),
+        ("wild-free-seed2", "nll", {"mount": False}, "scored checkpoint"),  # adapter unused
     ],
 )
 def test_decide_stage2_refuses_failed_stale_swapped_or_mixed_runs(
@@ -386,17 +419,54 @@ def test_decide_stage2_accepts_a_recorded_same_seed_retry_only(tmp_path, monkeyp
     with pytest.raises(ValueError, match="is not"):
         s2.decide_stage2("EXP-999-s2-test")
     canonical = "cap-mmlu-wild-free-seed2-exp017"
-    (tmp_path / "exp" / "results").mkdir(parents=True)
     retry_file = tmp_path / "exp" / "results" / "capability-retries.json"
-    retry_file.write_text(json.dumps({canonical: {"run": retried, "reason": ""}}))
+
+    def retry(entry):
+        retry_file.write_text(json.dumps({canonical: entry}))
+
+    retry({"run": retried, "reason": ""})
     with pytest.raises(ValueError, match="reason"):
         s2.decide_stage2("EXP-999-s2-test")
-    entry = {"run": retried, "reason": "host failure", "commit": "e" * 40}
-    retry_file.write_text(json.dumps({canonical: entry}))
+    others = (
+        "cap-mmlu-wild-free-seed3-retry1-exp017",
+        "cap-nll-wild-free-seed2-exp017",
+        "cap-mmlu-wild-bench-seed2-exp017",
+        "cap-mmlu-wild-free-seed2-other",
+    )
+    for other in others:
+        retry({"run": other, "reason": "host failure"})
+        with pytest.raises(ValueError, match="not a retry"):
+            s2.decide_stage2("EXP-999-s2-test")
+    retry({"run": retried, "reason": "host failure", "commit": "e" * 40})
+    with pytest.raises(ValueError, match="review record"):
+        s2.decide_stage2("EXP-999-s2-test")
+    review = "docs/log/2026-10-0X-review-retry.md"
+    retry({"run": retried, "reason": "host failure", "commit": "e" * 40, "review": review})
     assert s2.decide_stage2("EXP-999-s2-test")["branch"] == "A-go"
     rep = json.loads((out / "capability.json").read_text())
     assert rep["retries"][canonical]["run"] == retried
     assert rep["provenance"]["wild-free-seed2"]["mmlu"]["run"] == retried
+    assert rep["provenance"]["wild-free-seed2"]["mmlu"]["git_commit"] == "e" * 40
+
+
+def test_decide_stage2_needs_the_declared_evaluation_contract(tmp_path, monkeypatch):
+    out, write = _decide_fixture(tmp_path, monkeypatch)
+    contract = tmp_path / "exp" / "results" / "evaluation.json"
+    contract.write_text(json.dumps({"commit": "short"}))
+    with pytest.raises(ValueError, match="full hash"):
+        s2.decide_stage2("EXP-999-s2-test")
+    contract.unlink()
+    with pytest.raises(ValueError, match="declare"):
+        s2.decide_stage2("EXP-999-s2-test")
+    contract.write_text(json.dumps({"commit": "c" * 40}))
+    real_git = s2._git
+    monkeypatch.setattr(
+        s2,
+        "_git",
+        lambda *a: b"old: 1" if a[0] == "show" and "capability" in a[1] else real_git(*a),
+    )
+    with pytest.raises(ValueError, match="changed since"):
+        s2.decide_stage2("EXP-999-s2-test")
 
 
 def test_decide_stage2_routes_the_measured_bench_drop_through_the_real_report(

@@ -489,8 +489,9 @@ def test_checkpoint_outputs_admit_every_measure_before_use(conf, tmp_path, monke
     dirs = {m: tmp_path / m for m in cap.CAPABILITY_MEASURES}
     (dirs["nll"] / "result").mkdir(parents=True)
     tokens = np.arange(1, n + 1, dtype=float)
+    ids = [f"{i:064x}" for i in range(n)]
     nll = dirs["nll"] / "result" / "nll.json"
-    nll.write_text(json.dumps({"sum": [1.0] * n, "tokens": tokens.tolist()}))
+    nll.write_text(json.dumps({"items": ids, "sum": [1.0] * n, "tokens": tokens.tolist()}))
     rows = {
         "mmlu": [{"doc_id": i, "acc": 1.0} for i in range(2)],
         "ifeval": [
@@ -508,17 +509,21 @@ def test_checkpoint_outputs_admit_every_measure_before_use(conf, tmp_path, monke
         d.mkdir(parents=True)
         text = "\n".join(json.dumps(r) for r in rows[task])
         (d / f"samples_{task_name}_2026-10-02T00.jsonl").write_text(text)
-    out = cap.checkpoint_outputs(dirs, tmp_path, conf, expected_tokens=tokens)
+    out = cap.checkpoint_outputs(dirs, tmp_path, conf, expected_tokens=tokens, expected_ids=ids)
     assert len(out["nll"][0]) == n and len(out["mmlu"]) == 2 and len(out["ifeval"]) == 1
     with pytest.raises(ValueError, match="token counts"):  # permuted or doubled denominators
-        cap.checkpoint_outputs(dirs, tmp_path, conf, expected_tokens=tokens[::-1])
+        cap.checkpoint_outputs(dirs, tmp_path, conf, expected_tokens=tokens[::-1], expected_ids=ids)
     with pytest.raises(ValueError, match="token counts"):
-        cap.checkpoint_outputs(dirs, tmp_path, conf, expected_tokens=2 * tokens)
+        cap.checkpoint_outputs(dirs, tmp_path, conf, expected_tokens=2 * tokens, expected_ids=ids)
+    with pytest.raises(ValueError, match="pinned items"):  # same counts, swapped rows
+        cap.checkpoint_outputs(dirs, tmp_path, conf, expected_tokens=tokens, expected_ids=ids[::-1])
     nll.write_text(json.dumps({"sum": [1.0], "tokens": [2]}))
     with pytest.raises(ValueError, match="every item"):
-        cap.checkpoint_outputs(dirs, tmp_path, conf, expected_tokens=tokens)
+        cap.checkpoint_outputs(dirs, tmp_path, conf, expected_tokens=tokens, expected_ids=ids)
     with pytest.raises(ValueError, match="exactly"):
-        cap.checkpoint_outputs({"nll": dirs["nll"]}, tmp_path, conf, expected_tokens=tokens)
+        cap.checkpoint_outputs(
+            {"nll": dirs["nll"]}, tmp_path, conf, expected_tokens=tokens, expected_ids=ids
+        )
 
 
 def test_process_memory_ceiling_is_a_fraction_of_the_device(monkeypatch):

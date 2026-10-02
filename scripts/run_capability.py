@@ -88,8 +88,12 @@ def main(argv: list[str] | None = None) -> int:
             autocast_bf16=True,
         )
         cap.check_items(sums, counts)  # a non-finite or empty result stops the run (review F1)
+        items = [cap.item_digest(c) for c in convs]  # row identities (review F1a)
         (args.out / "nll.json").write_text(
-            json.dumps({"sum": sums.tolist(), "tokens": counts.tolist()}, allow_nan=False) + "\n"
+            json.dumps(
+                {"items": items, "sum": sums.tolist(), "tokens": counts.tolist()}, allow_nan=False
+            )
+            + "\n"
         )
     else:
         data_manifest = cap.verify_datasets(conf, args.data)

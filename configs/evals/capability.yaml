@@ -40,6 +40,10 @@ heldout_nll:
   start_position: 86000
   n: 1000
   max_length: 2048
+  # The built item file (data/processed/capability/capability-v1/, gitignored: WildChat text),
+  # pinned so every NLL run and the report step admit exactly it (review F1b of 2026-10-02).
+  file_sha256: 83863575fc64ca93c62064f3194b491bcf61c0e5f9d64a54bbd32155108de2f5
+  ids_sha256: 78363bff80eea0100c1b4232858c3744ebc1b636999593051ca01891e3ff5d69
 # The staged task files (scripts/run_capability.py prepare-datasets): their manifest, checked
 # against the Hub's LFS/blob digests at the pinned revisions when written, is pinned here; every
 # capability run re-hashes all files against it before evaluating (review F4 of 2026-10-02).
