@@ -44,7 +44,7 @@ from evalaware.utils.paths import DATA_DIR
 
 RESULT_FILES = (
     "run.json", "steps.json", "timing.json", "accounting.json", "steps.jsonl", "eval.jsonl",
-    "constituents.npz", "row_examples.json",
+    "constituents.npz", "row_examples.json", "nll.json", "argv.json",
 )  # fmt: skip
 ADAPTER_FILES = ("adapter/adapter_model.safetensors", "adapter/adapter_config.json")
 RUN_FILES = (
