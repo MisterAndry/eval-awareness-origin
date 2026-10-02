@@ -785,6 +785,39 @@ def _option(args: Sequence[str], name: str) -> list[str]:
 
 
 _ADAPTER_SOURCE = re.compile(r".*/runs/[a-z0-9][a-z0-9._-]*/result/adapter")
+# The exact options `scripts/run_capability.py` gives each producer subcommand in a contracted
+# run (no abbreviation, no `=` form, no smoke-only `--limit`; review F1b.1).
+PRODUCER_OPTIONS = {
+    "nll": frozenset({"--items", "--sha256", "--template-file", "--out", "--adapter"}),
+    "lm-eval": frozenset({"--task", "--data", "--template-file", "--out", "--adapter"}),
+}
+
+
+def producer_option_problems(args: Sequence[str]) -> list[str]:
+    """Problems of a producer argument list against PRODUCER_OPTIONS: an unknown subcommand,
+    any option outside its exact set (abbreviations, `--name=value`, `--limit`), an option
+    without a value or repeated."""
+    if not args or args[0] not in PRODUCER_OPTIONS:
+        return [f"unknown producer subcommand {args[0] if args else ''!r}"]
+    allowed, seen, problems = PRODUCER_OPTIONS[args[0]], set(), []
+    k = 1
+    while k < len(args):
+        a = args[k]
+        if not a.startswith("-"):
+            problems.append(f"stray argument {a!r}")
+            k += 1
+            continue
+        if a not in allowed:
+            problems.append(f"option {a!r} is not a contracted producer option")
+        elif a in seen:
+            problems.append(f"option {a!r} repeated")
+        seen.add(a)
+        if k + 1 >= len(args) or args[k + 1].startswith("-"):
+            problems.append(f"option {a!r} has no value")
+            k += 1
+        else:
+            k += 2
+    return problems
 
 
 def admit_run(
@@ -835,6 +868,7 @@ def admit_run(
     if inputs.get("datasets_manifest_sha256") != conf.datasets["manifest_sha256"]:
         problems.append("not the pinned datasets manifest")
     argv = None
+    problems += producer_option_problems(args)
     sub = args[0] if args else ""
     if measure == "nll":
         pinned = conf.heldout_nll["file_sha256"]
@@ -991,6 +1025,7 @@ __all__ = [
     "heldout_expectations",
     "item_digest",
     "parse_container_command",
+    "producer_option_problems",
     "checkpoint_outputs",
     "build_heldout_items",
     "load_checkpoint",

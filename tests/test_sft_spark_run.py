@@ -260,3 +260,18 @@ def test_capability_commands_parse_by_word_boundaries():
     assert cap._option(["--adapter=/x", "--adapter", "/y"], "--adapter") == ["/x", "/y"]
     with pytest.raises(ValueError, match="not a run_capability"):
         cap.parse_container_command("docker run img python3 scripts/run_sft.py")
+
+
+def test_a_fetched_adapter_must_be_the_trained_one(tmp_path):
+    import hashlib
+
+    adapter = tmp_path / "result" / "adapter"
+    adapter.mkdir(parents=True)
+    (adapter / "adapter_model.safetensors").write_bytes(b"weights")
+    digest = hashlib.sha256(b"weights").hexdigest()
+    run = tmp_path / "result" / "run.json"
+    run.write_text(json.dumps({"measurements": {"adapter_sha256": digest}}))
+    assert sr.check_fetched_adapter(tmp_path) == digest
+    run.write_text(json.dumps({"measurements": {"adapter_sha256": "0" * 64}}))
+    with pytest.raises(ValueError, match="differs"):
+        sr.check_fetched_adapter(tmp_path)

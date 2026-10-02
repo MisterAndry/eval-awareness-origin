@@ -35,13 +35,14 @@ from evalaware.utils.config import (
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    # no option abbreviations: the report step admits only exact option names (review F1b.1)
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("prepare-heldout")
-    pd_ = sub.add_parser("prepare-datasets")
+    sub.add_parser("prepare-heldout", allow_abbrev=False)
+    pd_ = sub.add_parser("prepare-datasets", allow_abbrev=False)
     pd_.add_argument("--dest", type=Path, required=True)
-    n = sub.add_parser("nll")
-    le = sub.add_parser("lm-eval")
+    n = sub.add_parser("nll", allow_abbrev=False)
+    le = sub.add_parser("lm-eval", allow_abbrev=False)
     for p in (n, le):
         p.add_argument("--adapter", type=Path, default=None)
         p.add_argument("--template-file", type=Path, required=True)

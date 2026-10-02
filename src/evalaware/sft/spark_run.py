@@ -374,10 +374,26 @@ def fetch_run(acc, run_rel: str, names: Sequence[str], dest: Path) -> dict[str, 
     return out
 
 
+def check_fetched_adapter(dest: Path) -> str:
+    """The SHA-256 of a fetched run's final adapter weights, after checking it equals the digest
+    the trainer recorded in the run's own `result/run.json` (`measurements.adapter_sha256`): a
+    copy that is not the trained adapter is refused. Returns the digest."""
+    import hashlib
+    import json
+
+    recorded = json.loads((dest / "result" / "run.json").read_text())["measurements"]
+    weights = dest / "result" / "adapter" / "adapter_model.safetensors"
+    digest = hashlib.sha256(weights.read_bytes()).hexdigest()
+    if digest != recorded.get("adapter_sha256"):
+        raise ValueError(f"{dest.name}: fetched adapter differs from the trained one (run.json)")
+    return digest
+
+
 __all__ = [
     "ARCHIVE_PATHS",
     "SNAPSHOT_SCRIPT",
     "capability_run_name",
+    "check_fetched_adapter",
     "staged_code_script",
     "code_archive",
     "resolve_commit",

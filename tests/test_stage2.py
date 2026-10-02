@@ -424,6 +424,10 @@ def test_decide_stage2_admits_only_successful_runs_of_the_scored_checkpoints(tmp
             "base expected",
         ),
         ("wild-free-seed0", "ifeval", {"extra": " --limit 54"}, "full lm-eval"),
+        ("wild-free-seed1", "nll", {"extra": " --adap /other"}, "contracted producer option"),
+        (None, "mmlu", {"extra": " --adap /other"}, "contracted producer option"),
+        ("wild-bench-seed2", "ifeval", {"extra": " --task ifeval"}, "repeated"),
+        (None, "nll", {"extra": " --out=/elsewhere"}, "contracted producer option"),
     ],
 )
 def test_decide_stage2_refuses_failed_stale_swapped_or_mixed_runs(

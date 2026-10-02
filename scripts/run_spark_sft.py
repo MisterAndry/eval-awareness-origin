@@ -336,6 +336,8 @@ def main() -> int:
             print(f"not present (skipped): {missing}")
         names = [n for n in names if n in present]
         print(json.dumps(sr.fetch_run(acc, run_rel, names, args.dest), indent=1))
+        if args.adapter:
+            print(f"adapter matches run.json: {sr.check_fetched_adapter(args.dest)}")
         return 0
     return 2
 

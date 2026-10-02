@@ -572,3 +572,15 @@ def test_process_memory_ceiling_is_a_fraction_of_the_device(monkeypatch):
         limit=54,
     )
     assert smoke[-2:] == ["--limit", "54"]
+
+
+def test_the_producer_refuses_abbreviated_options():
+    cli = _cli()
+    with pytest.raises(SystemExit):
+        cli.main(["nll", "--items", "x", "--sha256", "y", "--template-file", "t", "--out", "o",
+                  "--adap", "/other"])  # fmt: skip
+    assert cap.producer_option_problems(["lm-eval", "--task", "mmlu", "--limit", "5"])
+    assert not cap.producer_option_problems(
+        ["lm-eval", "--task", "mmlu", "--data", "/cap/datasets", "--template-file", "t",
+         "--out", "/out/result", "--adapter", "/adapter"]
+    )  # fmt: skip
