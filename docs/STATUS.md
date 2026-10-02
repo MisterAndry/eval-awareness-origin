@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-02 (EXP-016 done; EXP-017 pre-registration and release packet reviewed: pass; owner training release open)._
+_Last updated: 2026-10-02 (owner released EXP-017 as registered; batch B-2026-10-03 running it)._
 
-**Authorised batch:** B-2026-09-30, ADR-0023 W1/P1/S1. Scope, resources, stop conditions and handoffs: [batch log](log/2026-09-30-batch-p1-rewrite-repair.md).
+**Authorised batch:** B-2026-10-03 "EXP-017 run" (owner release, TODO answer 1). Scope, resources, stop conditions and handoffs: [batch log](log/2026-10-03-batch-exp017-run.md). Previous: B-2026-09-30 (done; [log](log/2026-09-30-batch-p1-rewrite-repair.md)).
 
 ## Where we are
 
@@ -17,13 +17,12 @@ _Last updated: 2026-10-02 (EXP-016 done; EXP-017 pre-registration and release pa
 
 ## Blocked / waiting on a human
 
-- **Measured training:** the packet is complete and reviewed; waits only for the owner's release (TODO). No primary training or OLMo endpoint/test scoring is released now.
-- **Archive backup:** remaining activation/score backups in [TODO](TODO-for-human.md); not a scoring prerequisite. T-format backup is owner-confirmed.
+- **Archive backup:** remaining activation/score backups in [TODO](TODO-for-human.md); not a scoring prerequisite. T-format backup is owner-confirmed. A backup of `artifacts/EXP-017/` off this Mac is recommended after the runs.
 
-## Next step (B-2026-09-30)
+## Next step (B-2026-10-03)
 
-1. **Owner:** answer the EXP-017 training-release item in [TODO](TODO-for-human.md) (1 release / 2 without IFEval / 3 not now). The packet is complete and reviewed: [EXP-017](../experiments/EXP-017-s2-wildchat-format-arms/README.md), [EXP-016](../experiments/EXP-016-s2-spark-trainer-smoke/README.md), [combined review](log/2026-10-02-review-stage2-preregistration.md) and its targeted re-reviews (last: [F1b.1 pass](log/2026-10-02-review-stage2-f1b1.md)).
-2. After a release: a new run batch with the prompt in the batch log's final handoff (EXP-017 exactly as registered). EXP-007/008 stay planned.
+1. EXP-017 exactly as registered at code P `e5cda1d`: ten trainings in the fixed order, each fetched and checked; then the evaluation version, 33 capability runs, local extraction, `run_stage2`, `decide_stage2`, Results and an independent result review. Progress per run in the batch log.
+2. After the result review: the owner chooses the next branch (no Strengthen, Stage 3 or new experiment before that). EXP-007/008 stay planned.
 
 ## Known gaps / limits to carry forward
 
@@ -36,4 +35,4 @@ _Last updated: 2026-10-02 (EXP-016 done; EXP-017 pre-registration and release pa
 
 ## In progress
 
-- B-2026-09-30: EXP-017 waits for the owner's explicit training release; the reviewed packet is ready to present.
+- B-2026-10-03: EXP-017 training (see the batch log for the current run).
