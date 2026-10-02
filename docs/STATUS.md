@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-02 (capability admission re-review: F1a passes; residual F1b repairs next)._
+_Last updated: 2026-10-02 (final targeted admission review: F1b.1 abbreviation repair remains)._
 
 **Authorised batch:** B-2026-09-30, ADR-0023 W1/P1/S1. Scope, resources, stop conditions and handoffs: [batch log](log/2026-09-30-batch-p1-rewrite-repair.md).
 
@@ -10,10 +10,10 @@ _Last updated: 2026-10-02 (capability admission re-review: F1a passes; residual 
 - **Stage 2 scope:** restricted format-sensitivity pilot; raw W on frozen T-format C ([ADR-0017](decisions/ADR-0017-re5-endpoint-scope-and-attribution.md)). First measurement: base and five seeds each of `wild_free`/`wild_bench`; Dolci, Fieller, chat and Strengthen reserve deferred ([ADR-0023](decisions/ADR-0023-bounded-work-batches-and-minimal-stage2.md)).
 - **Data gates:** P1 final validated by the [final record](log/2026-09-30-p1-final-check.md) and [result review](log/2026-09-30-review-p1-final-result.md). Bulk, exact paired selection and selected-pair D8 validated by the [bulk record](log/2026-10-01-bulk-block-and-selection.md) and [independent review](log/2026-10-01-review-bulk-selection.md). No extension or fresh manual check is needed.
 - **Data identity:** composite identity pinned in `configs/sft/arms-wildchat.yaml` and verified 2026-10-02; both arms prepared and accounted without reselection (batch log). Selection digest alone is not a content checksum.
-- **Trainer:** EXP-015 parity; GB10 parity, full-budget smoke and 20-step repeat passed in [EXP-016](../experiments/EXP-016-s2-spark-trainer-smoke/README.md) (measured cost there); smoke adapter capability runs finishing.
+- **Trainer:** EXP-015 parity; GB10 parity, full-budget smoke, repeat and capability cost in [EXP-016](../experiments/EXP-016-s2-spark-trainer-smoke/README.md); owner-requested subset deviation recorded there. EXP-017 cost filled.
 - **Capability / runner:** ADR-0024 functions, eval image (pinned) and the Stage 2 runner with NC2 and the report step (`decide_stage2`) built; capability processes run under a 48 GB memory ceiling after a host-memory incident (batch log).
 - **Spark:** images/weights pinned; engineering inventory in [compute](methods/compute.md). Every launch persists its S3 receipt and run manifest (EXP-016 `results/receipts/`). Serving and training stay sequential; S5 cleanup after the run family.
-- **Workflow:** sole writer per checkout; engineering continuations append to the batch log. [Combined full review](log/2026-10-02-review-stage2-preregistration.md) completed; [capability admission re-review](log/2026-10-02-review-stage2-capability-admission.md) passes F1a and leaves F1b for repair and targeted verification; F2/F3/E1 retain their pass.
+- **Workflow:** sole writer per checkout; engineering continuations append to the batch log. [Combined full review](log/2026-10-02-review-stage2-preregistration.md) completed; [final targeted review](log/2026-10-02-review-stage2-admission-final.md) passes F1b.2/F1b.3/E2, limit and F4 adoption; F1b.1 abbreviation remains. F1a/F2/F3/E1 retain their pass.
 
 ## Blocked / waiting on a human
 
@@ -22,9 +22,8 @@ _Last updated: 2026-10-02 (capability admission re-review: F1a passes; residual 
 
 ## Next step (B-2026-09-30)
 
-1. Repair residual F1b: exact NLL adapter argument/mount admission, reviewed retry-version admission and EXP-017's evaluation-version handoff; self-check/commit, then targeted changed-risk verification. F1a/F2/F3/E1 pass.
-2. Complete F4 independently: fill EXP-017's adapter capability cost from EXP-016's smoke-adapter runs; self-check editorial adoption, close EXP-016 and the release packet.
-3. After the residual F1b targeted pass and F4 closure, owner training-release TODO with the complete packet; then EXP-017 only after release (`--released`). EXP-007/008 stay planned.
+1. Repair F1b.1: producer/admission must agree on abbreviated and duplicate adapter arguments; real CLI selects `/other` while report accepts `--adap /other`. Self-check/commit, then targeted verification of this changed risk only.
+2. After that pass, owner training-release TODO with the complete packet (F4 closed); then EXP-017 only after explicit release (`--released`). EXP-007/008 stay planned.
 
 ## Known gaps / limits to carry forward
 
@@ -37,4 +36,4 @@ _Last updated: 2026-10-02 (capability admission re-review: F1a passes; residual 
 
 ## In progress
 
-- B-2026-09-30: EXP-016 smoke-adapter capability (coordinator); EXP-017 release waits for residual F1b/F4 and targeted verification.
+- B-2026-09-30: EXP-017 release waits for F1b.1 repair and targeted verification; remaining packet components covered.
