@@ -1,0 +1,31 @@
+{
+ "run": "parity-tiny-instrumented",
+ "git_commit": "3b65070674c6c7b57032bf4de6cc47a11d706778",
+ "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+ "image_id": "sha256:9a170f7225cb7c7db30a6eb83d260fc5ffad54e6a2d2c7bf97b3200597eccd2e",
+ "command": "docker run --rm --name evalaware-train-parity-tiny-instrumented --label evalaware.role=trainer --user \"$(id -u):$(id -g)\" --gpus all --ipc=host --network none -v $HOME/evalaware/hf:/hf:ro -v $HOME/evalaware/work/sft-train/code/3b65070674c6c7b57032bf4de6cc47a11d706778:/code:ro -v $HOME/evalaware/work/sft-train/arms/arms-wildchat:/arms:ro -v $HOME/evalaware/work/sft-train/runs/parity-tiny-instrumented:/out -e HF_HOME=/hf -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1 -e HF_DATASETS_OFFLINE=1 -e HF_DATASETS_CACHE=/out/datasets-cache -e HOME=/tmp -e PYTHONPATH=/code/src -e PYTHONUNBUFFERED=1 -w /code sha256:9a170f7225cb7c7db30a6eb83d260fc5ffad54e6a2d2c7bf97b3200597eccd2e python3 scripts/smoke_sft_trainer.py --out /out/result/smoke.json --device cuda --template-file /arms/a1-template.jinja --instrumentation",
+ "inputs": {
+  "code_archive": "3b65070674c6c7b57032bf4de6cc47a11d706778",
+  "a1_template_sha256": "e35fb403ac1a526fff72426bb0d70ded8c250f08251a21e70ac9cebff5ff0e36"
+ },
+ "s3_receipt": {
+  "time": "2026-10-02T06:38:23Z",
+  "free_disk_gib": 527.9,
+  "available_memory_gib": 113.4,
+  "gpu_compute_processes": 0,
+  "our_vllm_processes": 0,
+  "our_containers": 0,
+  "load_average": [
+   0.21,
+   0.26,
+   0.6
+  ],
+  "gpu_status": "580.126.09, 40, 4.00 W, 208 MHz",
+  "thresholds": {
+   "min_free_disk_gib": 100,
+   "min_available_memory_gib": 100
+  },
+  "failures": [],
+  "passed": true
+ }
+}
