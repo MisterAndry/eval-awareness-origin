@@ -41,7 +41,10 @@ images:
     dockerfile: configs/compute/eval.Dockerfile
     dockerfile_sha256: aed86f5b13cb77c3c96036a444d0a983ee89ad1209beda989f82d3bc75a96cc6
     tag: evalaware/eval:capability-v1
-    image_id: null                         # pinned after the build, before any capability run
+    image_id: sha256:1336794463209c774a3c8ddafcb42eef9bc277b3cb87af56b6cc1f2d135ba4b9  # built 2026-10-02 (EXP-016)
+    size_bytes: 25045448034
+    pip_freeze_sha256: a64a0343e308eac69d31a91e65654d6d555f37876f8f81b4915b2bb47f6fd396  # every trainer package unchanged, 29 added
+    versions: {lm_eval: 0.4.13, torch: 2.13.0+cu130, transformers: 5.17.0, peft: 0.21.0}
 weights:
   olmo3-7b-base:
     repo: allenai/Olmo-3-1025-7B
