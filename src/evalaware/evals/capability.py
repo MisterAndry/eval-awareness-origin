@@ -643,8 +643,99 @@ def ifeval_summary(samples: pd.DataFrame) -> dict[str, float]:
     }
 
 
+# --------------------------------------------------------------------------- the arm report
+
+CAPABILITY_MEASURES = ("nll", "mmlu", "ifeval")
+
+
+def checkpoint_outputs(
+    result_dirs: Mapping[str, Path], data_dir: Path, conf: CapabilityConfig
+) -> dict[str, Any]:
+    """One checkpoint's capability outputs, each admitted before use: `result_dirs` maps nll,
+    mmlu and ifeval to the fetched `result/` directory of that run. Returns {"nll": (summed NLL,
+    tokens) per item, "mmlu": samples, "ifeval": samples}; the lm-eval logs pass `check_samples`
+    against the admitted staged datasets (`verify_datasets`) and NLL `check_items`."""
+    if set(result_dirs) != set(CAPABILITY_MEASURES):
+        raise ValueError(f"a checkpoint needs exactly {CAPABILITY_MEASURES}")
+    verify_datasets(conf, data_dir)
+    d = json.loads((result_dirs["nll"] / "nll.json").read_text())
+    nll = (np.asarray(d["sum"], dtype=np.float64), np.asarray(d["tokens"], dtype=np.float64))
+    check_items(*nll)
+    if len(nll[0]) != int(conf.heldout_nll["n"]):
+        raise ValueError("the held-out NLL output does not cover every item")
+    out: dict[str, Any] = {"nll": nll}
+    for task in ("mmlu", "ifeval"):
+        samples = read_samples(result_dirs[task] / "lm_eval", "evalaware_")
+        counts = instruction_counts(data_dir, conf) if task == "ifeval" else None
+        check_samples(samples, task, expected_items(task, data_dir, conf), counts)
+        out[task] = samples
+    return out
+
+
+def _aligned(column: str, base: pd.DataFrame, other: pd.DataFrame) -> np.ndarray:
+    keys = ["task", "doc_id"]
+    if not base[keys].equals(other[keys]):
+        raise ValueError("capability items differ between checkpoints")
+    return other[column].to_numpy(dtype=np.float64)
+
+
+def capability_report(
+    outputs: Mapping[str, Mapping[str, Any]],
+    arms: Mapping[str, Sequence[str]],
+    conf: CapabilityConfig,
+) -> dict[str, Any]:
+    """ADR-0024's per-arm capability report. `outputs` maps "base" and every trained checkpoint
+    to `checkpoint_outputs`; `arms` maps each trained arm to its checkpoints (one per seed).
+    Per arm: the MMLU drop (`mmlu_drop`), the held-out NLL rise (`nll_rise`), the routed branch
+    (`capability_branch`) and, reported only, IFEval strict/loose prompt-level accuracy as
+    arm − base with the same nested interval. Per checkpoint: MMLU accuracy, NLL per token and
+    the IFEval summary. Items are aligned by (task, doc_id) and must agree across checkpoints."""
+    b = conf.bootstrap
+    base = outputs["base"]
+    report: dict[str, Any] = {"checkpoints": {}, "arms": {}}
+    for name, o in outputs.items():
+        report["checkpoints"][name] = {
+            "mmlu_accuracy": float(o["mmlu"]["acc"].mean()),
+            "mmlu_items": len(o["mmlu"]),
+            "nll_per_token": _ratio(*o["nll"]),
+            "nll_tokens": int(o["nll"][1].sum()),
+            "ifeval": ifeval_summary(o["ifeval"]),
+        }
+    for arm, names in arms.items():
+        if not names or any(n not in outputs or n == "base" for n in names):
+            raise ValueError(f"{arm}: every seed's checkpoint outputs are required")
+        ck = [outputs[n] for n in names]
+        mmlu = mmlu_drop(
+            _aligned("acc", base["mmlu"], base["mmlu"]),
+            [_aligned("acc", base["mmlu"], o["mmlu"]) for o in ck],
+            conf,
+        )
+        rise = nll_rise(base["nll"], [o["nll"] for o in ck], conf)
+        ifeval = {}
+        for metric in ("prompt_level_strict_acc", "prompt_level_loose_acc"):
+            ones = np.ones(len(base["ifeval"]))
+            ifeval[metric] = nested_contrast(
+                (_aligned(metric, base["ifeval"], base["ifeval"]), ones),
+                [(_aligned(metric, base["ifeval"], o["ifeval"]), ones) for o in ck],
+                n_boot=int(b["n_boot"]),
+                seed=int(b["seed"]),
+                level=float(b["level"]),
+            )
+        report["arms"][arm] = {
+            "checkpoints": list(names),
+            "mmlu": mmlu,
+            "nll": rise,
+            "branch": capability_branch(mmlu["drop_points"], bool(rise["rise"]), conf),
+            "ifeval_reported": ifeval,
+        }
+    return report
+
+
 __all__ = [
+    "CAPABILITY_MEASURES",
     "CAPABILITY_VERSION",
+    "capability_report",
+    "checkpoint_outputs",
     "build_heldout_items",
     "load_checkpoint",
     "stage_datasets",

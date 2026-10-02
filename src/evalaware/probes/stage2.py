@@ -17,6 +17,9 @@ interval"). Measurement version: EXP-014's raw L0 W on frozen T-format C (the re
 4. `run_stage2`: the frozen run of a pre-registered experiment. It reproduces EXP-014's base L0
    estimate exactly before it reads any adapter score, writes every output once and refuses a
    dirty tree or existing outputs.
+5. `decide_stage2`: the report step. It admits every checkpoint's fetched capability outputs,
+   computes ADR-0024's per-arm report (`evals.capability.capability_report`) and the branch
+   from Γ1's stored outcome (`stage2_branch`), and writes them once.
 """
 
 from __future__ import annotations
@@ -192,6 +195,7 @@ class Stage2Config:
     adapters: str  # artifacts-relative directory pattern with {arm} and {seed}
     adapter_ids: str  # model-id pattern of an adapted checkpoint with {arm} and {seed}
     reproduction: dict[str, Any]
+    capability: dict[str, Any]  # fetched capability runs: artifacts-relative root, run-name tag
 
     def __post_init__(self) -> None:
         for pattern in (self.adapters, self.adapter_ids):
@@ -199,6 +203,8 @@ class Stage2Config:
                 raise ValueError("adapter patterns need {arm} and {seed}")
         if set(self.reproduction) != {"file", "readout", "atol"}:
             raise ValueError("reproduction needs file, readout and atol")
+        if set(self.capability) != {"root", "tag"} or not self.capability["tag"]:
+            raise ValueError("capability needs root and a nonempty tag")
 
 
 def adapter_configs(
@@ -298,23 +304,14 @@ def run_stage2(experiment: str) -> dict[str, Any]:
     from evalaware.probes.format_validation import estimate_report, primary_matrix_cfg, write_json
     from evalaware.stats.paired_format import bootstrap_plan, load_paired_config
     from evalaware.utils.config import (
-        from_dict,
         load_dataset_config,
         load_model_config,
         load_probe_config,
         load_sft_arms_config,
-        load_yaml,
     )
-    from evalaware.utils.paths import ARTIFACTS_DIR, REPO_ROOT, experiment_dir
+    from evalaware.utils.paths import ARTIFACTS_DIR, REPO_ROOT
 
-    spec = load_yaml(experiment_dir(experiment) / "config.yaml")
-    if (
-        set(spec) != {"experiment", "stage", "kind", "stage2_config"}
-        or spec["experiment"] != experiment
-    ):
-        raise ValueError("wrong Stage 2 experiment pointer")
-    cfg = from_dict(Stage2Config, load_yaml(REPO_ROOT / spec["stage2_config"]))
-    out = experiment_dir(experiment) / "results" / "primary"
+    cfg, out = _stage2_spec(experiment)
     if out.exists():
         raise FileExistsError("primary outputs exist; stop, never overwrite or silently retry")
     if subprocess.check_output(["git", "status", "--porcelain"], cwd=REPO_ROOT, text=True).strip():
@@ -397,6 +394,76 @@ def run_stage2(experiment: str) -> dict[str, Any]:
     return summary
 
 
+def _stage2_spec(experiment: str) -> tuple[Stage2Config, Path]:
+    """The experiment's Stage 2 config through its config.yaml pointer, and its primary dir."""
+    from evalaware.utils.config import from_dict, load_yaml
+    from evalaware.utils.paths import REPO_ROOT, experiment_dir
+
+    spec = load_yaml(experiment_dir(experiment) / "config.yaml")
+    if (
+        set(spec) != {"experiment", "stage", "kind", "stage2_config"}
+        or spec["experiment"] != experiment
+    ):
+        raise ValueError("wrong Stage 2 experiment pointer")
+    cfg = from_dict(Stage2Config, load_yaml(REPO_ROOT / spec["stage2_config"]))
+    return cfg, experiment_dir(experiment) / "results" / "primary"
+
+
+def decide_stage2(experiment: str) -> dict[str, Any]:
+    """The report step of `experiment` (module docstring, item 5). Needs `run_stage2`'s
+    summary; reads the capability runs fetched under `artifacts/<capability.root>/` as
+    `<run name>/result/` (`sft.spark_run.capability_run_name` with the config's tag: base and
+    every arm × seed), admits them (`evals.capability.checkpoint_outputs`), writes
+    `capability.json` and `decision.json` once and returns the decision. Refuses a dirty tree."""
+    from evalaware.evals import capability as cap
+    from evalaware.probes.format_validation import write_json
+    from evalaware.sft.spark_run import capability_run_name, run_name
+    from evalaware.utils.config import load_capability_config, load_sft_arms_config
+    from evalaware.utils.paths import ARTIFACTS_DIR, DATA_DIR, REPO_ROOT
+
+    cfg, out = _stage2_spec(experiment)
+    summary = json.loads((out / "summary.json").read_text())
+    if (out / "decision.json").exists() or (out / "capability.json").exists():
+        raise FileExistsError("decision outputs exist; stop, never overwrite or silently retry")
+    if subprocess.check_output(["git", "status", "--porcelain"], cwd=REPO_ROOT, text=True).strip():
+        raise ValueError("commit the primary outputs before the report step")
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, text=True).strip()
+    conf = load_capability_config()
+    arms = load_sft_arms_config(cfg.arms_config)
+    if summary["seeds"] != list(arms.seeds):
+        raise ValueError("the primary summary's seeds differ from the arms config")
+    root = ARTIFACTS_DIR / cfg.capability["root"]
+    tag = str(cfg.capability["tag"])
+    data_dir = DATA_DIR / "processed" / "capability" / "datasets"
+
+    def outputs_of(run: str | None) -> dict[str, Any]:
+        dirs = {
+            w: root / capability_run_name(w, run, tag) / "result" for w in cap.CAPABILITY_MEASURES
+        }
+        return cap.checkpoint_outputs(dirs, data_dir, conf)
+
+    outputs = {"base": outputs_of(None)}
+    names: dict[str, list[str]] = {}
+    for arm in arms.arms:
+        names[arm] = [run_name(arm, s) for s in arms.seeds]
+        for n in names[arm]:
+            outputs[n] = outputs_of(n)
+    report = cap.capability_report(outputs, names, conf)
+    gamma = {k: summary["primary"][k]["outcome"] for k in GAMMA}
+    branches = {arm: report["arms"][arm]["branch"] for arm in arms.arms}
+    decision = {
+        "experiment": experiment,
+        "commit": commit,
+        "primary_commit": summary["commit"],
+        "outcomes": gamma,
+        "capability": branches,
+        "branch": stage2_branch(gamma["gamma1"], branches),
+    }
+    write_json(out / "capability.json", jsonable({"commit": commit, **report}))
+    write_json(out / "decision.json", jsonable(decision))
+    return decision
+
+
 def jsonable(value: Any, key: str | None = None) -> Any:
     """`value` as JSON-ready builtins (dataclasses and NumPy scalars converted). The one admitted
     non-finite value is a field named `df` equal to +inf, the Welch df's Normal limit (no seed
@@ -429,6 +496,7 @@ __all__ = [
     "Stage2Config",
     "adapter_configs",
     "checkpoint_estimate",
+    "decide_stage2",
     "fit_l0_readout",
     "jsonable",
     "load_stage2_config",

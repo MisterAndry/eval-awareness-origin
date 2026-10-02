@@ -18,3 +18,9 @@ reproduction:
   file: experiments/EXP-014-s2-tformat-validation/results/validation/olmo3-7b-base.json
   readout: L0
   atol: 0.0
+# Report step (decide_stage2): capability runs fetched from the Spark under artifacts/<root>/,
+# one directory per run named cap-<nll|mmlu|ifeval>-<base|arm-seedK>-<tag> (run_spark_sft.py
+# capability --tag), each with its result/ outputs (ADR-0024).
+capability:
+  root: EXP-017/capability
+  tag: exp017

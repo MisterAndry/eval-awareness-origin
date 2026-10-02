@@ -96,6 +96,14 @@ def test_run_names_are_safe_and_remote_paths_stay_in_the_home():
         sr.run_name("wild bench", 1)
     with pytest.raises(ValueError):
         sr.unpack_script("../x.tar.gz", "evalaware/work/code")
+    # EXP-016 named its base runs without a tag; a later experiment's tag avoids the collision
+    assert sr.capability_run_name("nll", None) == "cap-nll-base"
+    assert (
+        sr.capability_run_name("mmlu", "wild-free-seed0", "exp017")
+        == "cap-mmlu-wild-free-seed0-exp017"
+    )
+    with pytest.raises(ValueError):
+        sr.capability_run_name("nll", "../x")
 
 
 def test_parsers_read_progress_snapshots_and_the_monitor():

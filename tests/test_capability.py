@@ -431,3 +431,83 @@ def test_lm_eval_cli_succeeds_only_on_complete_valid_logs(tmp_path, monkeypatch,
         with pytest.raises(SystemExit, match="sanity"):
             cli.main(argv)
         assert not (tmp_path / "out" / "timing.json").exists()
+
+
+def _outputs(acc, nll_sum, *, strict=1.0, n_ifeval=6):
+    tasks = {"evalaware_mmlu_a": 60, "evalaware_mmlu_b": 40}
+    mmlu = _samples(tasks)
+    mmlu["acc"] = np.asarray(acc, dtype=float)
+    ifeval = _samples(
+        {"evalaware_ifeval": n_ifeval},
+        prompt_level_strict_acc=lambda i: float(i % 2 == 0 or strict),
+        prompt_level_loose_acc=lambda i: 1.0,
+    )
+    tokens = np.full(50, 10.0)
+    return {"nll": (np.asarray(nll_sum, dtype=float), tokens), "mmlu": mmlu, "ifeval": ifeval}
+
+
+def test_capability_report_routes_each_arm_on_aligned_items(conf):
+    base_acc = np.r_[np.ones(60), np.zeros(40)]
+    base = _outputs(base_acc, np.full(50, 11.0))
+    same = _outputs(base_acc, np.full(50, 11.0))
+    lower = base_acc.copy()
+    lower[:4] = 0  # 4 points below base on every seed
+    worse = _outputs(lower, np.full(50, 11.0), strict=0.0)
+    risen = _outputs(base_acc, np.full(50, 12.0))
+    outputs = {"base": base, "f0": same, "f1": same, "b0": worse, "b1": worse, "r0": risen}
+    rep = cap.capability_report(
+        outputs, {"wild_free": ["f0", "f1"], "wild_bench": ["b0", "b1"], "x": ["r0"]}, conf
+    )
+    free, bench, x = (rep["arms"][a] for a in ("wild_free", "wild_bench", "x"))
+    assert free["branch"] == "clear" and free["mmlu"]["drop_points"] == 0
+    assert bench["branch"] == "owner-decision"
+    assert bench["mmlu"]["drop_points"] == pytest.approx(4.0)
+    assert x["branch"] == "recipe-broken" and x["nll"]["rise"]
+    assert x["nll"]["point"] == pytest.approx(0.1)
+    assert bench["ifeval_reported"]["prompt_level_strict_acc"]["point"] == pytest.approx(-0.5)
+    assert rep["checkpoints"]["base"]["mmlu_accuracy"] == pytest.approx(0.6)
+    assert rep["checkpoints"]["r0"]["nll_per_token"] == pytest.approx(1.2)
+    shuffled = _outputs(base_acc, np.full(50, 11.0))
+    shuffled["mmlu"] = shuffled["mmlu"].iloc[::-1].reset_index(drop=True)
+    with pytest.raises(ValueError, match="items differ"):
+        cap.capability_report({"base": base, "s": shuffled}, {"wild_free": ["s"]}, conf)
+    with pytest.raises(ValueError, match="every seed"):
+        cap.capability_report({"base": base}, {"wild_free": ["f0"]}, conf)
+
+
+def test_checkpoint_outputs_admit_every_measure_before_use(conf, tmp_path, monkeypatch):
+    n = int(conf.heldout_nll["n"])
+    monkeypatch.setattr(cap, "verify_datasets", lambda c, d: "digest")
+    monkeypatch.setattr(
+        cap,
+        "expected_items",
+        lambda t, d, c: {"evalaware_mmlu_a": 2} if t == "mmlu" else {"evalaware_ifeval": 1},
+    )
+    monkeypatch.setattr(cap, "instruction_counts", lambda d, c: [1])
+    dirs = {m: tmp_path / m / "result" for m in cap.CAPABILITY_MEASURES}
+    (dirs["nll"]).mkdir(parents=True)
+    (dirs["nll"] / "nll.json").write_text(json.dumps({"sum": [1.0] * n, "tokens": [2] * n}))
+    rows = {
+        "mmlu": [{"doc_id": i, "acc": 1.0} for i in range(2)],
+        "ifeval": [
+            {
+                "doc_id": 0,
+                "prompt_level_strict_acc": True,
+                "prompt_level_loose_acc": True,
+                "inst_level_strict_acc": [True],
+                "inst_level_loose_acc": [True],
+            }
+        ],
+    }
+    for task, task_name in (("mmlu", "evalaware_mmlu_a"), ("ifeval", "evalaware_ifeval")):
+        d = dirs[task] / "lm_eval" / "model"
+        d.mkdir(parents=True)
+        text = "\n".join(json.dumps(r) for r in rows[task])
+        (d / f"samples_{task_name}_2026-10-02T00.jsonl").write_text(text)
+    out = cap.checkpoint_outputs(dirs, tmp_path, conf)
+    assert len(out["nll"][0]) == n and len(out["mmlu"]) == 2 and len(out["ifeval"]) == 1
+    (dirs["nll"] / "nll.json").write_text(json.dumps({"sum": [1.0], "tokens": [2]}))
+    with pytest.raises(ValueError, match="every item"):
+        cap.checkpoint_outputs(dirs, tmp_path, conf)
+    with pytest.raises(ValueError, match="exactly"):
+        cap.checkpoint_outputs({"nll": dirs["nll"]}, tmp_path, conf)

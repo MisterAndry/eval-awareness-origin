@@ -8,7 +8,7 @@ Usage (the code must be committed; every command prints redacted output only, AD
       [--tag repeat20 --stop-after 20] [--control-rows 8]
   uv run python scripts/run_spark_sft.py build-eval-image | stage-capability
   uv run python scripts/run_spark_sft.py capability --what nll|mmlu|ifeval --receipts <dir>
-      [--run <training run name>]
+      [--run <training run name>] [--tag <suffix>]
   uv run python scripts/run_spark_sft.py progress --run <name>
   uv run python scripts/run_spark_sft.py fetch --run <name> --dest <dir> [--adapter]
 Every `parity`, `launch` and `capability` writes, before anything starts, a non-overwritable
@@ -152,6 +152,7 @@ def main() -> int:
     ca = sub.add_parser("capability")
     ca.add_argument("--what", choices=("nll", "mmlu", "ifeval"), required=True)
     ca.add_argument("--run", default=None, help="the training run whose adapter is evaluated")
+    ca.add_argument("--tag", default="", help="suffix of the run name (e.g. the experiment)")
     for p in (la, pa, ca):
         p.add_argument("--receipts", type=Path, required=True, help="local receipt directory")
     pr = sub.add_parser("progress")
@@ -296,7 +297,7 @@ def main() -> int:
             inputs["heldout_nll_sha256"] = m["sha256"]
         else:
             script_args = ["lm-eval", "--task", args.what, "--data", "/cap/datasets", *script_args]
-        name = f"cap-{args.what}-{args.run or 'base'}".replace("_", "-")
+        name = sr.capability_run_name(args.what, args.run, args.tag)
         run_rel = f"{root}/runs/{name}"
         command = sr.container_command(
             spark, image_id=image, role="eval", container=f"evalaware-train-{name}",

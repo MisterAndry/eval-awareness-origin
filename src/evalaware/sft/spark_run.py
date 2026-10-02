@@ -89,6 +89,16 @@ def run_name(arm: str, seed: int, tag: str = "") -> str:
     return name
 
 
+def capability_run_name(what: str, run: str | None, tag: str = "") -> str:
+    """Directory/container name of one capability run: `cap-<what>-<run or base>[-<tag>]`, so a
+    later experiment's base runs (a tag) never collide with an earlier one's."""
+    name = f"cap-{what}-{run or 'base'}" + (f"-{tag}" if tag else "")
+    name = name.replace("_", "-").lower()
+    if not _RUN.fullmatch(name):
+        raise ValueError(f"unsafe run name {name!r}")
+    return name
+
+
 def container_command(
     spark: SparkConfig,
     *,
@@ -329,6 +339,7 @@ def fetch_run(acc, run_rel: str, names: Sequence[str], dest: Path) -> dict[str, 
 __all__ = [
     "ARCHIVE_PATHS",
     "SNAPSHOT_SCRIPT",
+    "capability_run_name",
     "code_archive",
     "container_command",
     "eval_image_build_script",

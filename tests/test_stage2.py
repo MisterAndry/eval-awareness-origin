@@ -245,3 +245,56 @@ def test_checkpoint_arrays_store_scores_readout_and_draws_write_once(tmp_path):
         s2.save_checkpoint_arrays(
             tmp_path / "m.npz", item_ids=["a", "b", "c", "d"], readout=readout, x_c=x, estimate=est
         )
+
+
+def test_decide_stage2_routes_stored_gamma1_with_both_arms_capability_once(tmp_path, monkeypatch):
+    from evalaware.evals import capability as cap
+    from evalaware.utils import paths
+
+    cfg = s2.load_stage2_config(paths.REPO_ROOT / "configs/probe/stage2-wildchat.yaml")
+    out = tmp_path / "primary"
+    out.mkdir()
+    seeds = [0, 1, 2, 3, 4]
+    summary = {
+        "commit": "abc",
+        "seeds": seeds,
+        "primary": {"gamma1": {"outcome": "moves"}, "gamma2": {"outcome": "bounded"}},
+    }
+    (out / "summary.json").write_text(json.dumps(summary))
+    monkeypatch.setattr(s2, "_stage2_spec", lambda e: (cfg, out))
+    git = {"status": "", "rev-parse": "def\n"}
+    monkeypatch.setattr(s2.subprocess, "check_output", lambda argv, **k: git[argv[1]])
+    monkeypatch.setattr(paths, "ARTIFACTS_DIR", tmp_path / "artifacts")
+    seen = []
+
+    def fake_outputs(dirs, data_dir, conf):
+        seen.append(sorted(p.parent.name for p in dirs.values()))
+        name = dirs["mmlu"].parent.name
+        acc = np.ones(10)
+        if "wild-bench" in name:
+            acc[:4] = 0  # 40-point drop on the bench arm only
+        return {"name": name, "acc": acc}
+
+    def fake_report(outputs, arms, conf):
+        assert set(outputs) == {"base", *arms["wild_free"], *arms["wild_bench"]}
+        branch = {"wild_free": "clear", "wild_bench": "owner-decision"}
+        return {"arms": {a: {"branch": branch[a]} for a in arms}, "checkpoints": {}}
+
+    monkeypatch.setattr(cap, "checkpoint_outputs", fake_outputs)
+    monkeypatch.setattr(cap, "capability_report", fake_report)
+    decision = s2.decide_stage2("EXP-999-s2-test")
+    assert decision["branch"] == "owner-decision"
+    assert decision["outcomes"] == {"gamma1": "moves", "gamma2": "bounded"}
+    assert decision["primary_commit"] == "abc" and decision["commit"] == "def"
+    assert ["cap-ifeval-base-exp017", "cap-mmlu-base-exp017", "cap-nll-base-exp017"] in seen
+    assert [f"cap-{w}-wild-free-seed4-exp017" for w in ("ifeval", "mmlu", "nll")] in seen
+    assert len(seen) == 11
+    assert json.loads((out / "decision.json").read_text())["branch"] == "owner-decision"
+    with pytest.raises(FileExistsError):
+        s2.decide_stage2("EXP-999-s2-test")
+    (out / "decision.json").unlink()
+    (out / "capability.json").unlink()
+    summary["seeds"] = [0, 1]
+    (out / "summary.json").write_text(json.dumps(summary))
+    with pytest.raises(ValueError, match="seeds"):
+        s2.decide_stage2("EXP-999-s2-test")
