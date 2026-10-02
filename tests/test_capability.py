@@ -384,6 +384,8 @@ def _mmlu_rows(corrupt):  # noqa: ANN001, ANN202
         ("mmlu", None, True),
         ("mmlu", "fractional_id", False),
         ("mmlu", "bool_id", False),
+        ("mmlu", "limit2", True),  # smoke-only --limit: the first 2 items of each subject
+        ("ifeval", "limit3", True),
     ],
 )
 def test_lm_eval_cli_succeeds_only_on_complete_valid_logs(tmp_path, monkeypatch, task, corrupt, ok):
@@ -408,6 +410,8 @@ def test_lm_eval_cli_succeeds_only_on_complete_valid_logs(tmp_path, monkeypatch,
     tfile = tmp_path / "a1.jinja"
     tfile.write_text(template, encoding="utf-8")
 
+    limit = int(corrupt[5:]) if corrupt and corrupt.startswith("limit") else None
+
     def fake_run(argv, check):  # noqa: ANN001, ANN202
         out = tmp_path / "out" / "lm_eval" / "model"
         out.mkdir(parents=True, exist_ok=True)
@@ -415,6 +419,9 @@ def test_lm_eval_cli_succeeds_only_on_complete_valid_logs(tmp_path, monkeypatch,
             files = {"evalaware_ifeval": _corrupt_ifeval(_ifeval_rows(), corrupt)}
         else:
             files = {f"evalaware_mmlu_{k}": v for k, v in _mmlu_rows(corrupt).items()}
+        if limit is not None:
+            assert argv[argv.index("--limit") + 1] == str(limit)
+            files = {k: v[:limit] for k, v in files.items()}
         for name, rows in files.items():
             text = "\n".join(json.dumps(r) for r in rows) + "\n"
             (out / f"samples_{name}_2026-10-02T00-00-00.1.jsonl").write_text(text)
@@ -426,6 +433,8 @@ def test_lm_eval_cli_succeeds_only_on_complete_valid_logs(tmp_path, monkeypatch,
     monkeypatch.setattr("huggingface_hub.snapshot_download", lambda *a, **k: str(tmp_path))
     argv = ["lm-eval", "--task", task, "--data", str(data), "--template-file", str(tfile),
             "--out", str(tmp_path / "out")]  # fmt: skip
+    if limit is not None:
+        argv += ["--limit", str(limit)]
     if ok:
         assert cli.main(argv) == 0
         assert json.loads((tmp_path / "out" / "timing.json").read_text())["cmd"] == "lm-eval"

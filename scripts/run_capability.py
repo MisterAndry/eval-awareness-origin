@@ -146,7 +146,7 @@ def main(argv: list[str] | None = None) -> int:
             expected = cap.expected_items(args.task, args.data, conf)
             if limit is not None:  # the first `limit` items of each task, doc ids 0..limit-1
                 expected = {k: min(v, limit) for k, v in expected.items()}
-                counts = counts[: min(len(counts), limit)]
+                counts = None if counts is None else counts[:limit]
             cap.check_samples(samples, args.task, expected, counts)
         except ValueError as exc:
             raise SystemExit(f"logged samples fail the sanity check: {exc}") from exc
