@@ -169,6 +169,22 @@ def _length_halves(
     return halves, excluded
 
 
+def w_lb_support(pairs: pd.DataFrame, cfg: PairedConfig) -> dict[str, object]:
+    """Pair counts behind W and W_lb (reported with their sensitivities): all format pairs, the
+    pairs in W_lb's length halves, and the label × source groups W_lb excludes (`_length_halves`;
+    each with its pair count)."""
+    groups = _groups(pairs)
+    halves, excluded = _length_halves(pairs, cfg)
+    for entry in excluded:
+        key = (1 if entry["label"] == "eval" else 0, str(entry["source"]))
+        entry["pairs"] = len(groups[key])
+    return {
+        "pairs": len(pairs),
+        "w_lb_pairs": int(sum(len(a) + len(b) for a, b in halves.values())),
+        "excluded": excluded,
+    }
+
+
 def _balanced(
     win: np.ndarray,
     halves: Mapping[tuple[int, str], tuple[np.ndarray, np.ndarray]],

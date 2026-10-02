@@ -21,6 +21,7 @@ from evalaware.stats.paired_format import (
     seed_mean_contrast,
     stage2_decision,
 )
+from evalaware.utils import config as cfg_mod
 from evalaware.utils.config import load_probe_config
 
 
@@ -247,57 +248,166 @@ def test_checkpoint_arrays_store_scores_readout_and_draws_write_once(tmp_path):
         )
 
 
-def test_decide_stage2_routes_stored_gamma1_with_both_arms_capability_once(tmp_path, monkeypatch):
+SEEDS = [0, 1, 2, 3, 4]
+N_NLL = 1000
+
+
+def _decide_fixture(tmp_path, monkeypatch):
+    """A synthetic EXP-017-shaped report step: committed primary outputs, eleven checkpoints'
+    fetched capability runs (manifest, exit code, outputs) and patched dataset expectations;
+    returns (out dir, run root, write(run, **change)) for mutations."""
     from evalaware.evals import capability as cap
+    from evalaware.sft.spark_run import capability_run_name, run_name
     from evalaware.utils import paths
 
     cfg = s2.load_stage2_config(paths.REPO_ROOT / "configs/probe/stage2-wildchat.yaml")
-    out = tmp_path / "primary"
-    out.mkdir()
-    seeds = [0, 1, 2, 3, 4]
+    conf = cfg_mod.load_capability_config()
+    image = cfg_mod.load_spark_config().images["eval"]["image_id"]
+    out, root = tmp_path / "primary", tmp_path / "artifacts" / cfg.capability["root"]
+    out.mkdir(parents=True)
     summary = {
         "commit": "abc",
-        "seeds": seeds,
+        "seeds": SEEDS,
         "primary": {"gamma1": {"outcome": "moves"}, "gamma2": {"outcome": "bounded"}},
     }
     (out / "summary.json").write_text(json.dumps(summary))
+    adapters = {
+        run_name(arm, k): f"{arm}-{k}".encode().hex().ljust(64, "0")[:64]
+        for arm in ("wild_free", "wild_bench")
+        for k in SEEDS
+    }
+    scored = {
+        cfg.adapter_ids.format(arm=arm.replace("_", "-"), seed=k): {
+            "adapter": {"sha256": adapters[run_name(arm, k)]}
+        }
+        for arm in ("wild_free", "wild_bench")
+        for k in SEEDS
+    }
+    (out / "checkpoints.json").write_text(json.dumps(scored))
+    data = tmp_path / "data"
+    held = data / "processed" / "capability" / conf.id
+    held.mkdir(parents=True)
+    (held / "manifest.json").write_text(json.dumps({"sha256": "h" * 64}))
+    tokens = np.arange(1, N_NLL + 1, dtype=float)
     monkeypatch.setattr(s2, "_stage2_spec", lambda e: (cfg, out))
     git = {"status": "", "rev-parse": "def\n"}
     monkeypatch.setattr(s2.subprocess, "check_output", lambda argv, **k: git[argv[1]])
     monkeypatch.setattr(paths, "ARTIFACTS_DIR", tmp_path / "artifacts")
-    seen = []
+    monkeypatch.setattr(paths, "DATA_DIR", data)
+    monkeypatch.setattr(paths, "experiment_dir", lambda e: tmp_path / "exp")
+    monkeypatch.setattr(cap, "verify_datasets", lambda c, d: "digest")
+    monkeypatch.setattr(cap, "heldout_token_counts", lambda c: tokens)
+    monkeypatch.setattr(
+        cap,
+        "expected_items",
+        lambda t, d, c: {"evalaware_mmlu_a": 4} if t == "mmlu" else {"evalaware_ifeval": 2},
+    )
+    monkeypatch.setattr(cap, "instruction_counts", lambda d, c: [1, 1])
 
-    def fake_outputs(dirs, data_dir, conf):
-        seen.append(sorted(p.parent.name for p in dirs.values()))
-        name = dirs["mmlu"].parent.name
-        acc = np.ones(10)
-        if "wild-bench" in name:
-            acc[:4] = 0  # 40-point drop on the bench arm only
-        return {"name": name, "acc": acc}
+    def write(train_run, what, *, name=None, adapter="same", exit_code="0", commit="c" * 40,
+              tokens_out=None, acc=1.0):  # fmt: skip
+        run = capability_run_name(what, train_run, cfg.capability["tag"])
+        d = root / run
+        (d / "result").mkdir(parents=True, exist_ok=True)
+        sha = adapters.get(train_run) if adapter == "same" else adapter
+        inputs = {"datasets_manifest_sha256": conf.datasets["manifest_sha256"]}
+        command = f"python3 scripts/run_capability.py lm-eval --task {what} --data /cap"
+        if what == "nll":
+            inputs["heldout_nll_sha256"] = "h" * 64
+            command = "python3 scripts/run_capability.py nll --items x"
+        if sha is not None:
+            inputs["adapter_sha256"] = sha
+            command += " --adapter /adapter"
+        manifest = {"run": name or run, "git_commit": commit, "uv_lock_sha256": "u" * 64,
+                    "image_id": image, "command": command, "inputs": inputs}  # fmt: skip
+        (d / "manifest.json").write_text(json.dumps(manifest))
+        (d / "exit_code").write_text(exit_code + "\n")
+        if what == "nll":
+            t = tokens if tokens_out is None else tokens_out
+            (d / "result" / "nll.json").write_text(json.dumps({"sum": list(t), "tokens": list(t)}))
+        else:
+            lm = d / "result" / "lm_eval" / "m"
+            lm.mkdir(parents=True, exist_ok=True)
+            if what == "mmlu":
+                rows = [{"doc_id": i, "acc": acc} for i in range(4)]
+                task = "evalaware_mmlu_a"
+            else:
+                one = {"prompt_level_strict_acc": 1, "prompt_level_loose_acc": 1,
+                       "inst_level_strict_acc": [1], "inst_level_loose_acc": [1]}  # fmt: skip
+                rows = [{"doc_id": i, **one} for i in range(2)]
+                task = "evalaware_ifeval"
+            (lm / f"samples_{task}_2026.jsonl").write_text("\n".join(map(json.dumps, rows)))
+        return d
 
-    def fake_report(outputs, arms, conf):
-        assert set(outputs) == {"base", *arms["wild_free"], *arms["wild_bench"]}
-        branch = {"wild_free": "clear", "wild_bench": "owner-decision"}
-        return {"arms": {a: {"branch": branch[a]} for a in arms}, "checkpoints": {}}
+    for train_run in [None, *adapters]:
+        for what in ("nll", "mmlu", "ifeval"):
+            write(train_run, what)
+    return out, write
 
-    monkeypatch.setattr(cap, "checkpoint_outputs", fake_outputs)
-    monkeypatch.setattr(cap, "capability_report", fake_report)
+
+def test_decide_stage2_admits_only_successful_runs_of_the_scored_checkpoints(tmp_path, monkeypatch):
+    out, write = _decide_fixture(tmp_path, monkeypatch)
     decision = s2.decide_stage2("EXP-999-s2-test")
-    assert decision["branch"] == "owner-decision"
+    assert decision["branch"] == "A-go" and decision["capability_commit"] == "c" * 40
     assert decision["outcomes"] == {"gamma1": "moves", "gamma2": "bounded"}
-    assert decision["primary_commit"] == "abc" and decision["commit"] == "def"
-    assert ["cap-ifeval-base-exp017", "cap-mmlu-base-exp017", "cap-nll-base-exp017"] in seen
-    assert [f"cap-{w}-wild-free-seed4-exp017" for w in ("ifeval", "mmlu", "nll")] in seen
-    assert len(seen) == 11
-    assert json.loads((out / "decision.json").read_text())["branch"] == "owner-decision"
+    rep = json.loads((out / "capability.json").read_text())
+    assert set(rep["provenance"]) == {"base", *(f"wild-{a}-seed{k}" for a in ("free", "bench")
+                                                for k in SEEDS)}  # fmt: skip
     with pytest.raises(FileExistsError):
         s2.decide_stage2("EXP-999-s2-test")
-    (out / "decision.json").unlink()
-    (out / "capability.json").unlink()
-    summary["seeds"] = [0, 1]
-    (out / "summary.json").write_text(json.dumps(summary))
-    with pytest.raises(ValueError, match="seeds"):
+
+
+@pytest.mark.parametrize(
+    ("train_run", "what", "change", "message"),
+    [
+        ("wild-bench-seed2", "mmlu", {"exit_code": "1"}, "exit 0"),
+        ("wild-free-seed0", "nll", {"adapter": "f" * 64}, "scored checkpoint"),
+        ("wild-free-seed3", "ifeval", {"adapter": None}, "scored checkpoint"),  # base output
+        (None, "mmlu", {"adapter": "a" * 64}, "base expected"),
+        ("wild-bench-seed4", "nll", {"name": "cap-nll-other"}, "is not"),
+        ("wild-free-seed1", "nll", {"tokens_out": list(range(N_NLL, 0, -1))}, "token counts"),
+        ("wild-bench-seed0", "ifeval", {"commit": "d" * 40}, "several commits"),
+    ],
+)
+def test_decide_stage2_refuses_failed_stale_swapped_or_mixed_runs(
+    tmp_path, monkeypatch, train_run, what, change, message
+):
+    out, write = _decide_fixture(tmp_path, monkeypatch)
+    write(train_run, what, **change)
+    with pytest.raises(ValueError, match=message):
         s2.decide_stage2("EXP-999-s2-test")
+    assert not (out / "decision.json").exists()
+
+
+def test_decide_stage2_accepts_a_recorded_same_seed_retry_only(tmp_path, monkeypatch):
+    out, write = _decide_fixture(tmp_path, monkeypatch)
+    retried = "cap-mmlu-wild-free-seed2-retry1-exp017"
+    write("wild-free-seed2", "mmlu", name=retried, commit="e" * 40)
+    with pytest.raises(ValueError, match="is not"):
+        s2.decide_stage2("EXP-999-s2-test")
+    canonical = "cap-mmlu-wild-free-seed2-exp017"
+    (tmp_path / "exp" / "results").mkdir(parents=True)
+    retry_file = tmp_path / "exp" / "results" / "capability-retries.json"
+    retry_file.write_text(json.dumps({canonical: {"run": retried, "reason": ""}}))
+    with pytest.raises(ValueError, match="reason"):
+        s2.decide_stage2("EXP-999-s2-test")
+    entry = {"run": retried, "reason": "host failure", "commit": "e" * 40}
+    retry_file.write_text(json.dumps({canonical: entry}))
+    assert s2.decide_stage2("EXP-999-s2-test")["branch"] == "A-go"
+    rep = json.loads((out / "capability.json").read_text())
+    assert rep["retries"][canonical]["run"] == retried
+    assert rep["provenance"]["wild-free-seed2"]["mmlu"]["run"] == retried
+
+
+def test_decide_stage2_routes_the_measured_bench_drop_through_the_real_report(
+    tmp_path, monkeypatch
+):
+    out, write = _decide_fixture(tmp_path, monkeypatch)
+    for k in SEEDS:  # every bench item wrong: a 100-point MMLU drop on that arm only
+        write(f"wild-bench-seed{k}", "mmlu", acc=0.0)
+    decision = s2.decide_stage2("EXP-999-s2-test")
+    assert decision["capability"] == {"wild_free": "clear", "wild_bench": "recipe-broken"}
+    assert decision["branch"] == "D-recipe-broken"
 
 
 def test_random_direction_contrasts_compare_each_gamma_with_the_same_contrast_per_direction():
@@ -314,3 +424,52 @@ def test_random_direction_contrasts_compare_each_gamma_with_the_same_contrast_pe
     assert out["gamma2"]["primary_rank"] == 4 and not out["gamma2"]["primary_inside_range"]
     with pytest.raises(ValueError, match="same random directions"):
         s2.random_direction_contrasts({**random_w, "base": [[0.5, 0.6]]}, decisions)
+
+
+def _with_length(est: PairedEstimate, shift: float, beta: float) -> PairedEstimate:
+    """`est` with W_lb = W − shift and a slope, on matching draws (synthetic)."""
+    import dataclasses
+
+    lb = Interval(est.w.point - shift, 0, 1, len(est.draws["w"]), 0.05)
+    draws = {
+        **est.draws,
+        "w_lb": est.draws["w"] - shift,
+        "beta": est.draws["w"] * 0 + beta,
+        "without:1:wildchat": est.draws["without:wildchat"],  # label:source key form
+    }
+    lo = {**est.leave_one_source_out, "1:wildchat": est.leave_one_source_out["wildchat"]}
+    return dataclasses.replace(est, w_lb=lb, beta=beta, draws=draws, leave_one_source_out=lo)
+
+
+def test_sensitivity_report_decomposes_d_len_and_bounds_the_seed_sd():
+    rng = np.random.default_rng(0)
+    fam = _family(rng)
+    fam = {
+        "base": [_with_length(fam["base"][0], 0.01, 0.1)],
+        "wild_free": [_with_length(e, 0.03, 0.2) for e in fam["wild_free"]],
+        "wild_bench": [_with_length(e, 0.02, 0.2) for e in fam["wild_bench"]],
+    }
+    support = {
+        "pairs": 2,
+        "w_lb_pairs": 1,
+        "excluded": [{"label": "eval", "source": "wildchat", "pairs": 1}],
+    }
+    with pytest.raises(ValueError, match="exactly one"):
+        s2.sensitivity_report(fam, {**support, "excluded": []})
+    rep = s2.sensitivity_report(fam, support)
+    g1, g2 = rep["gamma1"], rep["gamma2"]
+    w1 = s2.seed_contrast(fam["wild_free"], fam["base"])[0]
+    assert g1["d_len"]["point"] == pytest.approx(0.02)  # (W − W_lb) moved from .01 to .03
+    assert g2["d_len"]["point"] == pytest.approx(-0.01)
+    assert g1["w_lb"]["point"] == pytest.approx(w1 - 0.02)
+    for g in (g1, g2):
+        assert g["source_term"]["point"] + g["band_term"]["point"] == pytest.approx(
+            g["d_len"]["point"]
+        )
+        assert g["d_len"]["interval"][0] <= g["d_len"]["point"] <= g["d_len"]["interval"][1]
+    assert g1["beta"]["point"] == pytest.approx(0.1) and "historical" in g1["beta"]["note"]
+    sd = rep["seed_sd"]["wild_free"]
+    w = [e.w.point for e in fam["wild_free"]]
+    assert sd["n"] == 5 and sd["sd"] == pytest.approx(np.std(w, ddof=1))
+    assert sd["multiplier"] == pytest.approx(1.9392602312251999)
+    assert sd["upper"] == pytest.approx(sd["sd"] * sd["multiplier"])

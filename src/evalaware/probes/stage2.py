@@ -152,26 +152,100 @@ def seed_contrast(
     *,
     point: Callable[[PairedEstimate], float] = lambda e: e.w.point,
     draws_key: str = "w",
+    draws: Callable[[PairedEstimate], np.ndarray] | None = None,
 ) -> tuple[float, np.ndarray, tuple[np.ndarray, ...]]:
     """(point, item draws, seed values) of the arm's seed-mean minus the reference's (a seed-mean,
     or the single unseeded base), on the field `point` reads and the paired draws
-    `est.draws[draws_key]`; equal to `seed_mean_contrast` for W. Raises on misaligned pairs or
-    draws, or fewer than two seeds in a trained arm."""
+    `est.draws[draws_key]` (or `draws(est)` for a derived quantity); equal to
+    `seed_mean_contrast` for W. Raises on misaligned pairs or draws, or fewer than two seeds in
+    a trained arm."""
     arm, ref = list(arm), list(reference)
     if len(arm) < 2 or not ref:
         raise ValueError("a trained arm needs at least two seeds and a reference")
-    pairs, n = arm[0].pair_ids, len(arm[0].draws[draws_key])
+    get = draws or (lambda e: e.draws[draws_key])
+    pairs, n = arm[0].pair_ids, len(get(arm[0]))
     for est in arm + ref:
-        if est.pair_ids != pairs or len(est.draws[draws_key]) != n:
+        if est.pair_ids != pairs or len(get(est)) != n:
             raise ValueError("checkpoint estimates must share pairs and bootstrap draws")
     value = float(np.mean([point(e) for e in arm]) - np.mean([point(e) for e in ref]))
-    item = np.mean([e.draws[draws_key] for e in arm], axis=0) - np.mean(
-        [e.draws[draws_key] for e in ref], axis=0
-    )
+    item = np.mean([get(e) for e in arm], axis=0) - np.mean([get(e) for e in ref], axis=0)
     seeds = [np.asarray([point(e) for e in arm])]
     if len(ref) > 1:
         seeds.append(np.asarray([point(e) for e in ref]))
     return value, item, tuple(seeds)
+
+
+SEED_SD_LEVEL = 0.90  # one-sided upper bound of a trained arm's training-seed SD (P2.5)
+SENSITIVITY_ALPHA = 0.05  # reported two-sided 95% intervals of the companions
+
+
+def sensitivity_report(
+    estimates: Mapping[str, Sequence[PairedEstimate]], support: Mapping[str, Any]
+) -> dict[str, Any]:
+    """Reported, not decision-bearing companions of Γ1 and Γ2 (ADR-0016 P2.5 and slope addendum,
+    ADR-0017 common-support boundary; EXP-017 pre-registration), on the primary pairs and draws:
+    - per Γ, the seed-mean contrast with the P2.3 seed-plus-item interval (`stage2_interval`,
+      95%, no multiplicity) of W_lb; common-source W (W without the label × source groups W_lb
+      excludes: their `without:` draws; exactly one such group is supported); D_len = W − W_lb
+      and its split into a source term (W − common-source W) and a band term (common-source W −
+      W_lb); and β (its interval is a historical approximation pending the ancillary repair,
+      ADR-0017);
+    - per trained arm, the per-seed W, their SD (ddof 1) and its one-sided 90% upper bound
+      s·sqrt((n−1)/χ²_{0.10, n−1}) under a normal model of seed effects;
+    - `support`: `paired_format.w_lb_support` (pair counts and exclusions).
+    Descriptive: no causal length share, no branch."""
+    from scipy import stats as sps
+
+    from evalaware.stats.paired_format import stage2_interval
+
+    excluded = list(support["excluded"])
+    if len(excluded) != 1:
+        raise ValueError("common-source W needs exactly one excluded label × source group")
+    key = f"{1 if excluded[0]['label'] == 'eval' else 0}:{excluded[0]['source']}"
+
+    def common(e: PairedEstimate) -> tuple[float, np.ndarray]:
+        return e.leave_one_source_out[key].point, e.draws[f"without:{key}"]
+
+    quantities: dict[str, tuple[Callable, Callable]] = {
+        "w_lb": (lambda e: e.w_lb.point, lambda e: e.draws["w_lb"]),
+        "common_source_w": (lambda e: common(e)[0], lambda e: common(e)[1]),
+        "d_len": (lambda e: e.w.point - e.w_lb.point, lambda e: e.draws["w"] - e.draws["w_lb"]),
+        "source_term": (
+            lambda e: e.w.point - common(e)[0],
+            lambda e: e.draws["w"] - common(e)[1],
+        ),
+        "band_term": (
+            lambda e: common(e)[0] - e.w_lb.point,
+            lambda e: common(e)[1] - e.draws["w_lb"],
+        ),
+        "beta": (lambda e: e.beta, lambda e: e.draws["beta"]),
+    }
+    out: dict[str, Any] = {"support": dict(support), "alpha": SENSITIVITY_ALPHA}
+    for name, (arm, ref) in GAMMA.items():
+        out[name] = {}
+        for q, (point, draws) in quantities.items():
+            value, item, seeds = seed_contrast(
+                estimates[arm], estimates[ref], point=point, draws=draws
+            )
+            low, high, se, df = stage2_interval(value, item, seeds, SENSITIVITY_ALPHA)
+            out[name][q] = {"point": value, "interval": (low, high), "se": se, "df": df}
+        out[name]["beta"]["note"] = "historical approximation pending the ancillary repair"
+    seed_sd = {}
+    for arm in {a for a, _ in GAMMA.values()}:
+        w = np.asarray([e.w.point for e in estimates[arm]], dtype=float)
+        n = len(w)
+        multiplier = float(np.sqrt((n - 1) / sps.chi2.ppf(1 - SEED_SD_LEVEL, n - 1)))
+        sd = float(np.std(w, ddof=1))
+        seed_sd[arm] = {
+            "per_seed_w": w.tolist(),
+            "sd": sd,
+            "upper": sd * multiplier,
+            "level": SEED_SD_LEVEL,
+            "multiplier": multiplier,
+            "n": n,
+        }
+    out["seed_sd"] = dict(sorted(seed_sd.items()))
+    return out
 
 
 def primary_decisions(
@@ -356,7 +430,7 @@ def run_stage2(experiment: str) -> dict[str, Any]:
     from evalaware.data.loaders import load, load_devbunova_local
     from evalaware.data.tformat import format_pairs, null_pairs
     from evalaware.probes.format_validation import estimate_report, primary_matrix_cfg, write_json
-    from evalaware.stats.paired_format import bootstrap_plan, load_paired_config
+    from evalaware.stats.paired_format import bootstrap_plan, load_paired_config, w_lb_support
     from evalaware.utils.config import (
         load_dataset_config,
         load_model_config,
@@ -445,6 +519,7 @@ def run_stage2(experiment: str) -> dict[str, Any]:
         "primary": decisions,
         "source_omissions": source_omissions(estimates, pcfg),
         "fixed_base_readout": primary_decisions(fixed_est, pcfg),
+        "sensitivities": sensitivity_report(estimates, w_lb_support(pairs, pcfg)),
         "random_directions": {
             "w": random_w,
             "contrasts": random_direction_contrasts(random_w, decisions),
@@ -472,20 +547,50 @@ def _stage2_spec(experiment: str) -> tuple[Stage2Config, Path]:
     return cfg, experiment_dir(experiment) / "results" / "primary"
 
 
+def capability_runs(
+    canonical: Mapping[tuple[str, str], str], retries: Mapping[str, Mapping[str, str]]
+) -> dict[tuple[str, str], tuple[str, str | None]]:
+    """{(checkpoint, measure): (actual run name, commit or None)} from the canonical capability
+    run names and the experiment's recorded retries (`results/capability-retries.json`:
+    {canonical name: {"run": actual name, "reason": ..., optional "commit": ...}}). A retry keeps
+    the local canonical directory and names the run its manifest must carry; an entry for an
+    unknown name or without a reason is refused."""
+    names = set(canonical.values())
+    for name, entry in retries.items():
+        if name not in names:
+            raise ValueError(f"retry entry {name!r} names no capability run of this experiment")
+        if not entry.get("run") or not str(entry.get("reason", "")).strip():
+            raise ValueError(f"retry entry {name!r} needs the actual run and a reason")
+    return {
+        key: (str(retries[n]["run"]), retries[n].get("commit")) if n in retries else (n, None)
+        for key, n in canonical.items()
+    }
+
+
 def decide_stage2(experiment: str) -> dict[str, Any]:
     """The report step of `experiment` (module docstring, item 5). Needs `run_stage2`'s
-    summary; reads the capability runs fetched under `artifacts/<capability.root>/` as
-    `<run name>/result/` (`sft.spark_run.capability_run_name` with the config's tag: base and
-    every arm × seed), admits them (`evals.capability.checkpoint_outputs`), writes
-    `capability.json` and `decision.json` once and returns the decision. Refuses a dirty tree."""
+    committed summary and per-checkpoint report; reads each capability run fetched to
+    `artifacts/<capability.root>/<canonical run name>/` (`sft.spark_run.capability_run_name` with
+    the config's tag: base and every arm × seed; retries via `capability_runs`). Every run is
+    admitted first (`evals.capability.admit_run`: exit 0, its own run name, the pinned eval
+    image, datasets and held-out file, base without an adapter and each adapter exactly the one
+    W scored), all runs share one uv.lock and image and one code commit (or a recorded retry's),
+    and NLL token counts equal the pinned items' (`heldout_token_counts`). Writes
+    `capability.json` (report and provenance) and `decision.json` once and returns the decision.
+    Refuses a dirty tree."""
     from evalaware.evals import capability as cap
     from evalaware.probes.format_validation import write_json
     from evalaware.sft.spark_run import capability_run_name, run_name
-    from evalaware.utils.config import load_capability_config, load_sft_arms_config
-    from evalaware.utils.paths import ARTIFACTS_DIR, DATA_DIR, REPO_ROOT
+    from evalaware.utils.config import (
+        load_capability_config,
+        load_sft_arms_config,
+        load_spark_config,
+    )
+    from evalaware.utils.paths import ARTIFACTS_DIR, DATA_DIR, REPO_ROOT, experiment_dir
 
     cfg, out = _stage2_spec(experiment)
     summary = json.loads((out / "summary.json").read_text())
+    scored = json.loads((out / "checkpoints.json").read_text())
     if (out / "decision.json").exists() or (out / "capability.json").exists():
         raise FileExistsError("decision outputs exist; stop, never overwrite or silently retry")
     if subprocess.check_output(["git", "status", "--porcelain"], cwd=REPO_ROOT, text=True).strip():
@@ -498,19 +603,55 @@ def decide_stage2(experiment: str) -> dict[str, Any]:
     root = ARTIFACTS_DIR / cfg.capability["root"]
     tag = str(cfg.capability["tag"])
     data_dir = DATA_DIR / "processed" / "capability" / "datasets"
+    heldout = json.loads(
+        (DATA_DIR / "processed" / "capability" / conf.id / "manifest.json").read_text()
+    )
+    image = load_spark_config().images["eval"]["image_id"]
+    retry_file = experiment_dir(experiment) / "results" / "capability-retries.json"
+    retries = json.loads(retry_file.read_text()) if retry_file.exists() else {}
 
-    def outputs_of(run: str | None) -> dict[str, Any]:
-        dirs = {
-            w: root / capability_run_name(w, run, tag) / "result" for w in cap.CAPABILITY_MEASURES
-        }
-        return cap.checkpoint_outputs(dirs, data_dir, conf)
-
-    outputs = {"base": outputs_of(None)}
+    checkpoints: dict[str, tuple[str | None, str | None]] = {"base": (None, None)}
     names: dict[str, list[str]] = {}
     for arm in arms.arms:
-        names[arm] = [run_name(arm, s) for s in arms.seeds]
-        for n in names[arm]:
-            outputs[n] = outputs_of(n)
+        names[arm] = []
+        for s in arms.seeds:
+            run = run_name(arm, s)
+            model_id = cfg.adapter_ids.format(arm=arm.replace("_", "-"), seed=s)
+            checkpoints[run] = (run, scored[model_id]["adapter"]["sha256"])
+            names[arm].append(run)
+    canonical = {
+        (ck, w): capability_run_name(w, train_run, tag)
+        for ck, (train_run, _) in checkpoints.items()
+        for w in cap.CAPABILITY_MEASURES
+    }
+    actual = capability_runs(canonical, retries)
+    tokens = cap.heldout_token_counts(conf)
+    provenance: dict[str, dict[str, Any]] = {}
+    outputs: dict[str, Any] = {}
+    for ck, (_, adapter) in checkpoints.items():
+        dirs = {w: root / canonical[(ck, w)] for w in cap.CAPABILITY_MEASURES}
+        provenance[ck] = {
+            w: cap.admit_run(
+                dirs[w],
+                measure=w,
+                run=actual[(ck, w)][0],
+                adapter_sha256=adapter,
+                conf=conf,
+                eval_image_id=image,
+                heldout_sha256=heldout["sha256"],
+            )  # fmt: skip
+            for w in cap.CAPABILITY_MEASURES
+        }
+        outputs[ck] = cap.checkpoint_outputs(dirs, data_dir, conf, expected_tokens=tokens)
+    runs = [(actual[(ck, w)], p) for ck, by in provenance.items() for w, p in by.items()]
+    if len({(p["uv_lock_sha256"], p["image_id"]) for _, p in runs}) != 1:
+        raise ValueError("capability runs differ in uv.lock or image")
+    plain = {p["git_commit"] for (_, retry_commit), p in runs if retry_commit is None}
+    if len(plain) != 1:
+        raise ValueError(f"capability runs span several commits without a recorded retry: {plain}")
+    for (name, retry_commit), p in runs:
+        if retry_commit is not None and p["git_commit"] != retry_commit:
+            raise ValueError(f"{name}: commit differs from its recorded retry")
     report = cap.capability_report(outputs, names, conf)
     gamma = {k: summary["primary"][k]["outcome"] for k in GAMMA}
     branches = {arm: report["arms"][arm]["branch"] for arm in arms.arms}
@@ -518,11 +659,15 @@ def decide_stage2(experiment: str) -> dict[str, Any]:
         "experiment": experiment,
         "commit": commit,
         "primary_commit": summary["commit"],
+        "capability_commit": plain.pop(),
         "outcomes": gamma,
         "capability": branches,
         "branch": stage2_branch(gamma["gamma1"], branches),
     }
-    write_json(out / "capability.json", jsonable({"commit": commit, **report}))
+    write_json(
+        out / "capability.json",
+        jsonable({"commit": commit, "provenance": provenance, "retries": retries, **report}),
+    )
     write_json(out / "decision.json", jsonable(decision))
     return decision
 
@@ -558,6 +703,7 @@ __all__ = [
     "GAMMA",
     "Stage2Config",
     "adapter_configs",
+    "capability_runs",
     "checkpoint_estimate",
     "decide_stage2",
     "fit_l0_readout",
@@ -570,6 +716,7 @@ __all__ = [
     "run_stage2",
     "save_checkpoint_arrays",
     "seed_contrast",
+    "sensitivity_report",
     "source_omissions",
     "stage2_branch",
 ]
