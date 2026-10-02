@@ -1,9 +1,9 @@
 # EXP-016-s2-spark-trainer-smoke: Spark tiny parity, full-budget `wild_bench` smoke and capability cost (smoke)
 
-**Status:** planned. Registered 2026-10-02 (engineering smoke; AGENTS.md §6: its numbers enter no claim and no pre-registered rule applies).
+**Status:** done, branch pass (run 2026-10-02, code d759fef for training, 63b7b1b for the last capability run; deviation in Results 4). Registered 2026-10-02 (engineering smoke; AGENTS.md §6: its numbers enter no claim and no pre-registered rule applies).
 **Stage / plan step:** Stage 2 readiness: ADR-0021 S7 (trainer smoke scope) and S8 (measured cost), ADR-0023 S1 readiness list, ADR-0024 Consequences (capability exercised on the smoke adapter)
 **Owner / session:** Claude Code (Opus 5.5), batch B-2026-09-30 (`docs/log/2026-09-30-batch-p1-rewrite-repair.md`)
-**Git commit of the code used:** `<hash>` (fill in when run)
+**Git commit of the code used:** training `d759fef` (smoke), `bc15ea0` (instrumented parity, repeat); capability `307b318`–`63b7b1b` (per run in `results/receipts/`)
 
 Above Results, only the Status line and the git-hash line change after registration (AGENTS.md §6).
 
@@ -77,11 +77,15 @@ Engineering smoke numbers (AGENTS.md §6): they enter no claim. One run per conf
 - `cap-nll-base` (code `307b318`): exit 0, 264.4 s; 1,000 finite items, 352,327 response tokens, 1.1212 nats per token.
 - `cap-mmlu-base` (code `60b1982`): exit 0, 3,283.6 s for 56,168 log-likelihood requests (batch 8); admitted against the pinned datasets manifest `cf541aa2…`: 14,042 items over 57 subjects, each once, accuracy 0.6465 (micro).
 - `cap-ifeval-base` (code `60b1982`, batch 8, no memory ceiling): **stopped by the coordinator** after the process grew to about 72 GB of accelerator memory and the host's available memory reached 31 MB at one 60 s sample (CUDA allocation failure logged); repaired by the eval-process ceiling (48 GB) and expandable segments (batch log). `cap-ifeval-base-capped` (code `cc49b03`, batch 8, ceiling): within limits (minimum available host memory 86.3 GiB) but 18 s per item; stopped after 41 of 541 items for the batch change. `cap-ifeval-base-b16` (code `67006d2`, batch 16, ceiling): exit 0, 6,747.6 s (12.5 s per item); 541 items with every instruction list admitted; prompt-level strict 0.290, loose 0.336; minimum available host memory 79.9 GiB (watchdog). No output of a stopped run was read.
-- Smoke adapter (`--run wild-bench-seed1000`): [ADAPTER].
+- Smoke adapter (`--run wild-bench-seed1000`, ceiling, watchdog): three launches at unstaged commits (`cap-*-wild-bench-seed1000`) exited 2 with an empty `/code` (repaired: launches refuse unstaged code). `cap-nll-wild-bench-seed1000-r1` (code `c7c9b10`): exit 0, 301.5 s (× 1.14 base); 1,000 finite items, token counts equal to the pinned items', 1.0830 nats per token. `cap-mmlu-wild-bench-seed1000-r1`: stopped at 33,261 of 56,168 requests at the owner's request once its speed was clear: 4,194 s against the base's 2,401 s at the same request (× 1.747, ≈ 5,740 s for a full run). `cap-ifeval-wild-bench-seed1000-r1`: stopped at 65 of 541 items: 776 s against the base's 1,043 s (× 0.74; the tuned model ends answers sooner). End-to-end on subsets (smoke-only `--limit`, never admitted by EXP-017's report step): `cap-mmlu-…-lim5` exited 1 (a slicing bug of the new limit, fixed); `cap-mmlu-wild-bench-seed1000-lim5b` (code `63b7b1b`, first 5 items of each subject): exit 0, 200 s, 285 items over 57 subjects admitted, accuracy 0.709; `cap-ifeval-wild-bench-seed1000-lim54` (first 54 items): exit 0, 695 s, 54 items with every instruction list admitted, strict 0.278, loose 0.278.
+- **Deviation from rule 4** (owner, 2026-10-02): the smoke adapter's MMLU and IFEval were not run on all items; their pipeline was exercised end to end on 285 and 54 items and their speed measured against the base's on the same request order. Rule 4 holds for the base's three runs and the adapter's NLL.
+- **Host-memory incident:** the first base IFEval run (no ceiling) left the shared host with 31 MB available at one sample and was stopped; every later capability run had the 48 GB ceiling and a 20 s watchdog (minimum available host memory 73.7–95.5 GiB).
 
 ## Conclusion
+On the DGX Spark's pinned trainer image, the explicit trainer passes EXP-015's parity checks on the GB10, deterministically and with recording on; one frozen-recipe run at the full 6 M-token budget on `wild_bench` (seed 1000) consumed exactly the locally accounted rows and steps (122 steps, packed digest equal) with finite losses, in 7.77 h of training at 569.5 input tokens/s and 19.4 GB peak allocated memory; a same-seed repeat reproduced the first two steps bitwise and then differed by GPU-kernel noise (≤ 8.5e-4 in step loss). The ADR-0024 capability pipeline runs on base and on an adapter: per checkpoint about 0.07–0.08 h (NLL), 0.91 h (MMLU, base) to ≈ 1.6 h (adapter), and ≈ 1.4–1.9 h (IFEval). All pass rules hold except rule 4's full-population adapter MMLU/IFEval, replaced at the owner's request by subset end-to-end runs and speed ratios (Results 4). An unbounded lm-eval generation starved the shared host's memory; capability runs now carry a 48 GB ceiling. These are engineering numbers on one machine; they enter no claim.
 
 ## Next
+The measured costs replace the planning arithmetic in EXP-017's cost estimate (ADR-0021 S8). The smoke adapter and its outputs stay smoke artifacts: never extracted or scored on the fit set, C or a test set. Remote run directories are deleted after the EXP-017 run family (S5).
 
 ## Artifacts
 `artifacts/EXP-016/` (smoke adapter, logs, capability outputs; gitignored). Remote: `~/evalaware/work/sft-train/` on the Spark (0700), deleted after the run family (S5).
