@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-02 (final targeted admission review: F1b.1 abbreviation repair remains)._
+_Last updated: 2026-10-02 (targeted F1b.1 re-review passed; owner training-release packet is next)._
 
 **Authorised batch:** B-2026-09-30, ADR-0023 W1/P1/S1. Scope, resources, stop conditions and handoffs: [batch log](log/2026-09-30-batch-p1-rewrite-repair.md).
 
@@ -13,7 +13,7 @@ _Last updated: 2026-10-02 (final targeted admission review: F1b.1 abbreviation r
 - **Trainer:** EXP-015 parity; GB10 parity, full-budget smoke, repeat and capability cost in [EXP-016](../experiments/EXP-016-s2-spark-trainer-smoke/README.md); owner-requested subset deviation recorded there. EXP-017 cost filled.
 - **Capability / runner:** ADR-0024 functions, eval image (pinned) and the Stage 2 runner with NC2 and the report step (`decide_stage2`) built; capability processes run under a 48 GB memory ceiling after a host-memory incident (batch log).
 - **Spark:** images/weights pinned; engineering inventory in [compute](methods/compute.md). Every launch persists its S3 receipt and run manifest (EXP-016 `results/receipts/`). Serving and training stay sequential; S5 cleanup after the run family.
-- **Workflow:** sole writer per checkout; engineering continuations append to the batch log. [Combined full review](log/2026-10-02-review-stage2-preregistration.md) completed; [final targeted review](log/2026-10-02-review-stage2-admission-final.md) passes F1b.2/F1b.3/E2, limit and F4 adoption; F1b.1 abbreviation remains. F1a/F2/F3/E1 retain their pass.
+- **Workflow:** sole writer per checkout; engineering continuations append to the batch log. [Combined full review](log/2026-10-02-review-stage2-preregistration.md) completed; [final admission review](log/2026-10-02-review-stage2-admission-final.md) and [F1b.1 re-review](log/2026-10-02-review-stage2-f1b1.md) close the remaining release-packet repairs. Previously passed components retain coverage.
 
 ## Blocked / waiting on a human
 
@@ -22,8 +22,8 @@ _Last updated: 2026-10-02 (final targeted admission review: F1b.1 abbreviation r
 
 ## Next step (B-2026-09-30)
 
-1. Repair F1b.1: producer/admission must agree on abbreviated and duplicate adapter arguments; real CLI selects `/other` while report accepts `--adap /other`. Self-check/commit, then targeted verification of this changed risk only.
-2. After that pass, owner training-release TODO with the complete packet (F4 closed); then EXP-017 only after explicit release (`--released`). EXP-007/008 stay planned.
+1. Present the owner training-release TODO with the complete EXP-017 packet; F1b.1 and F4 are closed for this gate. Include both data gates/identities, trainer parity/smoke and the subset deviation, cost/limits, explicit seeds and reviewed pre-registration/admission.
+2. EXP-017 only after explicit owner release (`--released`). EXP-007/008 stay planned.
 
 ## Known gaps / limits to carry forward
 
@@ -36,4 +36,4 @@ _Last updated: 2026-10-02 (final targeted admission review: F1b.1 abbreviation r
 
 ## In progress
 
-- B-2026-09-30: EXP-017 release waits for F1b.1 repair and targeted verification; remaining packet components covered.
+- B-2026-09-30: EXP-017 waits for the owner's explicit training release; the reviewed packet is ready to present.
