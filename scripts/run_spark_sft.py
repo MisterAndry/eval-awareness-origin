@@ -158,7 +158,7 @@ def main() -> int:
     ca.add_argument("--what", choices=("nll", "mmlu", "ifeval"), required=True)
     ca.add_argument("--run", default=None, help="the training run whose adapter is evaluated")
     ca.add_argument("--tag", default="", help="suffix of the run name (e.g. the experiment)")
-    ca.add_argument("--limit", type=int, default=None, help="IFEval engineering smoke only")
+    ca.add_argument("--limit", type=int, default=None, help="engineering smoke only (lm-eval)")
     for p in (la, pa, ca):
         p.add_argument("--receipts", type=Path, required=True, help="local receipt directory")
     pr = sub.add_parser("progress")

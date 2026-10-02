@@ -54,7 +54,8 @@ def main(argv: list[str] | None = None) -> int:
         "--limit",
         type=int,
         default=None,
-        help="engineering smoke only: the first N IFEval items (the report step never admits it)",
+        help="engineering smoke only: the first N items of each task (IFEval, or each MMLU "
+        "subject); the report step never admits such a run",
     )
     args = ap.parse_args(argv)
     conf = load_capability_config()
@@ -122,8 +123,8 @@ def main(argv: list[str] | None = None) -> int:
                     shutil.copyfile(f, tok_dir / f.name)
             (tok_dir / "chat_template.jinja").write_text(template, encoding="utf-8")
         limit = getattr(args, "limit", None)
-        if limit is not None and (args.task != "ifeval" or limit < 1):
-            raise SystemExit("--limit is for an IFEval engineering smoke only (N >= 1)")
+        if limit is not None and limit < 1:
+            raise SystemExit("--limit needs N >= 1 (engineering smoke only)")
         argv = cap.lm_eval_argv(
             conf,
             task=name,
@@ -143,7 +144,7 @@ def main(argv: list[str] | None = None) -> int:
             samples = cap.read_samples(args.out / "lm_eval", "evalaware_")
             counts = cap.instruction_counts(args.data, conf) if args.task == "ifeval" else None
             expected = cap.expected_items(args.task, args.data, conf)
-            if limit is not None:  # the first `limit` items, doc ids 0..limit-1
+            if limit is not None:  # the first `limit` items of each task, doc ids 0..limit-1
                 expected = {k: min(v, limit) for k, v in expected.items()}
                 counts = counts[: min(len(counts), limit)]
             cap.check_samples(samples, args.task, expected, counts)
