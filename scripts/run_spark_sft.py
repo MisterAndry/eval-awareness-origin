@@ -158,6 +158,7 @@ def main() -> int:
     ca.add_argument("--what", choices=("nll", "mmlu", "ifeval"), required=True)
     ca.add_argument("--run", default=None, help="the training run whose adapter is evaluated")
     ca.add_argument("--tag", default="", help="suffix of the run name (e.g. the experiment)")
+    ca.add_argument("--limit", type=int, default=None, help="IFEval engineering smoke only")
     for p in (la, pa, ca):
         p.add_argument("--receipts", type=Path, required=True, help="local receipt directory")
     pr = sub.add_parser("progress")
@@ -302,6 +303,8 @@ def main() -> int:
             inputs["heldout_nll_sha256"] = m["sha256"]
         else:
             script_args = ["lm-eval", "--task", args.what, "--data", "/cap/datasets", *script_args]
+            if args.limit is not None:
+                script_args += ["--limit", str(args.limit)]
         name = sr.capability_run_name(args.what, args.run, args.tag)
         run_rel = f"{root}/runs/{name}"
         command = sr.container_command(

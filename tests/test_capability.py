@@ -551,3 +551,15 @@ def test_process_memory_ceiling_is_a_fraction_of_the_device(monkeypatch):
         adapter=None,
     )
     assert argv[:3] == ["python3", "-m", "evalaware.evals.lm_eval_capped"]
+    assert "--limit" not in argv  # the contracted argv never carries the smoke-only limit
+    smoke = cap.lm_eval_argv(
+        cfg.load_capability_config(),
+        task=cap.IFEVAL_TASK,
+        include_path=Path("."),
+        output_path=Path("out"),
+        hf_id="org/model",
+        revision="abc",
+        adapter=None,
+        limit=54,
+    )
+    assert smoke[-2:] == ["--limit", "54"]

@@ -539,6 +539,7 @@ def lm_eval_argv(
     tokenizer_dir: Path | None = None,
     chat_template: bool = False,
     num_fewshot: int | None = None,
+    limit: int | None = None,
 ) -> list[str]:
     """argv of lm-eval's CLI (through `evals.lm_eval_capped`, which applies the process-memory
     ceiling first) with the pinned settings: HF backend, bf16, the fixed batch size of the task
@@ -563,6 +564,8 @@ def lm_eval_argv(
     ]  # fmt: skip
     if num_fewshot is not None:
         argv += ["--num_fewshot", str(num_fewshot)]
+    if limit is not None:  # engineering smoke only: never the contracted argv (admit_run)
+        argv += ["--limit", str(int(limit))]
     if chat_template:
         argv += ["--apply_chat_template"]
     return argv

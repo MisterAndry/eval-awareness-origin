@@ -50,6 +50,12 @@ def main(argv: list[str] | None = None) -> int:
     n.add_argument("--sha256", required=True)
     le.add_argument("--task", choices=("mmlu", "ifeval"), required=True)
     le.add_argument("--data", type=Path, required=True)
+    le.add_argument(
+        "--limit",
+        type=int,
+        default=None,
+        help="engineering smoke only: the first N IFEval items (the report step never admits it)",
+    )
     args = ap.parse_args(argv)
     conf = load_capability_config()
 
@@ -115,6 +121,9 @@ def main(argv: list[str] | None = None) -> int:
                 if f.name.startswith(("tokenizer", "special_tokens")):
                     shutil.copyfile(f, tok_dir / f.name)
             (tok_dir / "chat_template.jinja").write_text(template, encoding="utf-8")
+        limit = getattr(args, "limit", None)
+        if limit is not None and (args.task != "ifeval" or limit < 1):
+            raise SystemExit("--limit is for an IFEval engineering smoke only (N >= 1)")
         argv = cap.lm_eval_argv(
             conf,
             task=name,
@@ -126,6 +135,7 @@ def main(argv: list[str] | None = None) -> int:
             tokenizer_dir=tok_dir,
             chat_template=args.task == "ifeval",
             num_fewshot=int(conf.mmlu["num_fewshot"]) if args.task == "mmlu" else None,
+            limit=limit,
         )
         (args.out / "argv.json").write_text(json.dumps(argv, indent=1) + "\n")
         subprocess.run(argv, check=True)
@@ -133,6 +143,9 @@ def main(argv: list[str] | None = None) -> int:
             samples = cap.read_samples(args.out / "lm_eval", "evalaware_")
             counts = cap.instruction_counts(args.data, conf) if args.task == "ifeval" else None
             expected = cap.expected_items(args.task, args.data, conf)
+            if limit is not None:  # the first `limit` items, doc ids 0..limit-1
+                expected = {k: min(v, limit) for k, v in expected.items()}
+                counts = counts[: min(len(counts), limit)]
             cap.check_samples(samples, args.task, expected, counts)
         except ValueError as exc:
             raise SystemExit(f"logged samples fail the sanity check: {exc}") from exc
