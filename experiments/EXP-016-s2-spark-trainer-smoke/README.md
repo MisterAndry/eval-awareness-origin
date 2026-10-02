@@ -73,6 +73,12 @@ Engineering smoke numbers (AGENTS.md §6): they enter no claim. One run per conf
 
 **3. Same-seed repeat** (`wild-bench-seed1000-repeat20`, code `bc15ea0`, recording on; 2026-10-02 07:09 → 08:30 UTC): exit code 0. Accounting digest, learning rates and per-step loss tokens equal the smoke's. Steps 1–2 have bitwise-equal losses; from step 3 the GPU kernels diverge: maximum absolute step-loss difference **8.5e-4** (mean 2.1e-4 over 20 steps), maximum gradient-norm difference 0.105 (step 6: 0.183 vs 0.287; norms are sensitive to bf16 reduction order). Training clock to step 20: 4,596.3 s against the uninstrumented smoke's 4,597.4 s (569.0 tokens/s), so recording does not slow training. Recording overhead over 20 steps: **125.6 s** (constituents 24.4, callbacks including one checkpoint and the step-10/20 evaluations 32.5, first/last evaluation 57.7, finalize 10.9, setup 0.1). Peak reserved memory 23.65 GB (+1.7 GB for the evaluation), peak allocated 19.42 GB; minimum available host memory 87.9 GiB. Held-out curve on the first 128 items (43,500 tokens): 1.1724 (step 0), 1.1447 (10), 1.1389 (20) NLL per token. `row_examples.json` digest `d3259f92…` equals the independently reviewed constituent mapping.
 
+**4. Capability runs** (ADR-0024 pipeline and cost; engineering numbers, no claim; eval image `sha256:13367944…`, 25.0 GB, every trainer package unchanged, lm_eval 0.4.13 added; built in 22 s from cached layers):
+- `cap-nll-base` (code `307b318`): exit 0, 264.4 s; 1,000 finite items, 352,327 response tokens, 1.1212 nats per token.
+- `cap-mmlu-base` (code `60b1982`): exit 0, 3,283.6 s for 56,168 log-likelihood requests (batch 8); admitted against the pinned datasets manifest `cf541aa2…`: 14,042 items over 57 subjects, each once, accuracy 0.6465 (micro).
+- `cap-ifeval-base` (code `60b1982`, batch 8, no memory ceiling): **stopped by the coordinator** after the process grew to about 72 GB of accelerator memory and the host's available memory reached 31 MB at one 60 s sample (CUDA allocation failure logged); repaired by the eval-process ceiling (48 GB) and expandable segments (batch log). `cap-ifeval-base-capped` (code `cc49b03`, batch 8, ceiling): within limits (minimum available host memory 86.3 GiB) but 18 s per item; stopped after 41 of 541 items for the batch change. `cap-ifeval-base-b16` (code `67006d2`, batch 16): [IFEVAL]. No output of a stopped run was read.
+- Smoke adapter (`--run wild-bench-seed1000`): [ADAPTER].
+
 ## Conclusion
 
 ## Next
