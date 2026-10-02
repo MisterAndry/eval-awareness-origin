@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-02 (targeted F1b.1 re-review passed; owner training-release packet is next)._
+_Last updated: 2026-10-02 (EXP-016 done; EXP-017 pre-registration and release packet reviewed: pass; owner training release open)._
 
 **Authorised batch:** B-2026-09-30, ADR-0023 W1/P1/S1. Scope, resources, stop conditions and handoffs: [batch log](log/2026-09-30-batch-p1-rewrite-repair.md).
 
@@ -17,13 +17,13 @@ _Last updated: 2026-10-02 (targeted F1b.1 re-review passed; owner training-relea
 
 ## Blocked / waiting on a human
 
-- **Measured training:** owner release only after the packet with data identities/both gates, trainer parity/smoke, measured cost, explicit seeds and reviewed pre-registration (ADR-0023 W1). No primary training or OLMo endpoint/test scoring is released now.
+- **Measured training:** the packet is complete and reviewed; waits only for the owner's release (TODO). No primary training or OLMo endpoint/test scoring is released now.
 - **Archive backup:** remaining activation/score backups in [TODO](TODO-for-human.md); not a scoring prerequisite. T-format backup is owner-confirmed.
 
 ## Next step (B-2026-09-30)
 
-1. Present the owner training-release TODO with the complete EXP-017 packet; F1b.1 and F4 are closed for this gate. Include both data gates/identities, trainer parity/smoke and the subset deviation, cost/limits, explicit seeds and reviewed pre-registration/admission.
-2. EXP-017 only after explicit owner release (`--released`). EXP-007/008 stay planned.
+1. **Owner:** answer the EXP-017 training-release item in [TODO](TODO-for-human.md) (1 release / 2 without IFEval / 3 not now). The packet is complete and reviewed: [EXP-017](../experiments/EXP-017-s2-wildchat-format-arms/README.md), [EXP-016](../experiments/EXP-016-s2-spark-trainer-smoke/README.md), [combined review](log/2026-10-02-review-stage2-preregistration.md) and its targeted re-reviews (last: [F1b.1 pass](log/2026-10-02-review-stage2-f1b1.md)).
+2. After a release: a new run batch with the prompt in the batch log's final handoff (EXP-017 exactly as registered). EXP-007/008 stay planned.
 
 ## Known gaps / limits to carry forward
 

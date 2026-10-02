@@ -144,6 +144,9 @@ def main() -> int:
     la.add_argument("--stop-after", type=int, default=None)
     la.add_argument("--control-rows", type=int, default=8)
     la.add_argument("--released", action="store_true", help="owner's training release only")
+    la.add_argument(
+        "--code", default=None, help="launch this staged ancestor of HEAD (the registered version)"
+    )
     pa = sub.add_parser("parity")
     pa.add_argument("--instrumentation", action="store_true", help="also the recorded-data checks")
     sub.add_parser("build-eval-image")

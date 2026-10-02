@@ -1,6 +1,6 @@
 # EXP-017-s2-wildchat-format-arms: LoRA SFT on symmetric WildChat format arms, raw W on T-format C
 
-**Status:** planned. Pre-registered 2026-10-02 (version 2: repaired before any use after the [combined review](../../docs/log/2026-10-02-review-stage2-preregistration.md) F1–F4/E1); training waits for the owner's release (ADR-0023 W1).
+**Status:** planned. Pre-registered 2026-10-02 (final version: repaired before any use after the [combined review](../../docs/log/2026-10-02-review-stage2-preregistration.md) F1–F4/E1; targeted re-reviews passed, last [F1b.1](../../docs/log/2026-10-02-review-stage2-f1b1.md)); training waits for the owner's release (ADR-0023 W1).
 **Stage / plan step:** Stage 2, research-plan §4 (§§2.1–2.4); the first measurement of ADR-0023 S1 (ADR-0020 amendment S1)
 **Owner / session:** Claude Code (Opus 5.5), batch B-2026-09-30 (`docs/log/2026-09-30-batch-p1-rewrite-repair.md`)
 **Git commit of the code used:** `<hash>` (fill in when run)
@@ -93,10 +93,11 @@ Measured in EXP-016 (one machine; others' processes present), scaled by each run
 Only after the owner's training release (`docs/TODO-for-human.md`); `--released` is refused otherwise for seeds 0–4. Every launch persists its own S3 receipt and run manifest in `results/receipts/` and refuses a used run name.
 ```bash
 R=experiments/EXP-017-s2-wildchat-format-arms/results/receipts
-uv run python scripts/run_spark_sft.py stage            # this commit's code, arms, A1 template
+P=<the commit of this pre-registration>  # later commits (release record, receipts) are docs only
+uv run python scripts/run_spark_sft.py stage --commit $P   # its code, the arms, the A1 template
 # 1. Training, sequential, in this order (one at a time; progress/fetch between runs):
 for k in 0 1 2 3 4; do for arm in wild_free wild_bench; do
-  uv run python scripts/run_spark_sft.py launch --arm $arm --seed $k --released --receipts $R
+  uv run python scripts/run_spark_sft.py launch --arm $arm --seed $k --released --code $P --receipts $R
   # wait for exit 0, then:
   uv run python scripts/run_spark_sft.py fetch --run ${arm//_/-}-seed$k \
       --dest artifacts/EXP-017/runs/${arm}-seed$k --adapter --checkpoints
