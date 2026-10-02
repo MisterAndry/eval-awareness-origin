@@ -1,0 +1,4 @@
+experiment: EXP-017-s2-wildchat-format-arms
+stage: 2
+kind: measured
+stage2_config: configs/probe/stage2-wildchat.yaml

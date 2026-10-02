@@ -9,9 +9,10 @@ probe_config: default
 paired_config: configs/probe/t-format-estimators.yaml
 base_model: olmo3-7b-base
 arms_config: arms-wildchat          # configs/sft: arms and the five primary seeds
-# Adapters fetched from the Spark (ADR-0021 S5), relative to artifacts/; the cache identity of
+# Adapters fetched from the Spark (ADR-0021 S5; run_spark_sft.py fetch --dest
+# artifacts/EXP-017/runs/<arm>-seed<k> --adapter), relative to artifacts/; the cache identity of
 # each adapted checkpoint pins the SHA-256 of its weights.
-adapters: sft/arms-wildchat/{arm}-seed{seed}/adapter
+adapters: EXP-017/runs/{arm}-seed{seed}/result/adapter
 adapter_ids: olmo3-7b-{arm}-seed{seed}
 # Before any adapter score: the base estimate must equal EXP-014's stored L0 report exactly.
 reproduction:
