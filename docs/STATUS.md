@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-02 (recording-time F1 re-review passed; EXP-016 smoke running)._
+_Last updated: 2026-10-02 (EXP-016 smoke/repeat/base capability done; EXP-017 pre-registration drafted; combined review next)._
 
 **Authorised batch:** B-2026-09-30, ADR-0023 W1/P1/S1. Scope, resources, stop conditions and handoffs: [batch log](log/2026-09-30-batch-p1-rewrite-repair.md).
 
@@ -10,9 +10,9 @@ _Last updated: 2026-10-02 (recording-time F1 re-review passed; EXP-016 smoke run
 - **Stage 2 scope:** restricted format-sensitivity pilot; raw W on frozen T-format C ([ADR-0017](decisions/ADR-0017-re5-endpoint-scope-and-attribution.md)). First measurement: base and five seeds each of `wild_free`/`wild_bench`; Dolci, Fieller, chat and Strengthen reserve deferred ([ADR-0023](decisions/ADR-0023-bounded-work-batches-and-minimal-stage2.md)).
 - **Data gates:** P1 final validated by the [final record](log/2026-09-30-p1-final-check.md) and [result review](log/2026-09-30-review-p1-final-result.md). Bulk, exact paired selection and selected-pair D8 validated by the [bulk record](log/2026-10-01-bulk-block-and-selection.md) and [independent review](log/2026-10-01-review-bulk-selection.md). No extension or fresh manual check is needed.
 - **Data identity:** composite identity pinned in `configs/sft/arms-wildchat.yaml` and verified 2026-10-02; both arms prepared and accounted without reselection (batch log). Selection digest alone is not a content checksum.
-- **Trainer:** EXP-015 parity; arms config with seeds 0–4 (smoke 1000), S7 measurements and the Spark launch path built; Spark parity and full-budget smoke registered as [EXP-016](../experiments/EXP-016-s2-spark-trainer-smoke/README.md).
-- **Capability / runner:** ADR-0024 functions and pins (`configs/evals/capability.yaml`) and the Stage 2 runner (`probes.stage2`, reproduces EXP-014's base exactly) built; the eval image is built on the Spark in EXP-016.
-- **Spark:** images/weights pinned; engineering inventory in [compute](methods/compute.md). Coordinator reports servers stopped; review cannot independently verify a stop receipt. Persist a fresh S3 check before the smoke. Serving and training stay sequential; S5 cleanup after the run family.
+- **Trainer:** EXP-015 parity; GB10 parity, full-budget smoke and 20-step repeat passed in [EXP-016](../experiments/EXP-016-s2-spark-trainer-smoke/README.md) (measured cost there); smoke adapter capability runs finishing.
+- **Capability / runner:** ADR-0024 functions, eval image (pinned) and the Stage 2 runner with NC2 and the report step (`decide_stage2`) built; capability processes run under a 48 GB memory ceiling after a host-memory incident (batch log).
+- **Spark:** images/weights pinned; engineering inventory in [compute](methods/compute.md). Every launch persists its S3 receipt and run manifest (EXP-016 `results/receipts/`). Serving and training stay sequential; S5 cleanup after the run family.
 - **Workflow:** sole writer per checkout; engineering continuations append to the batch log. Fresh review before new consequential numerical/training use. Combined full review remains due at the first Stage 2 pre-registration, not at this unchanged data gate.
 
 ## Blocked / waiting on a human
@@ -22,10 +22,9 @@ _Last updated: 2026-10-02 (recording-time F1 re-review passed; EXP-016 smoke run
 
 ## Next step (B-2026-09-30)
 
-1. **Restage reviewed recording code** (`e15b753`; [F1 re-review](log/2026-10-02-review-recording-time.md)) and complete instrumented GB10 tiny parity before the repeat. The ongoing uninstrumented full-budget smoke may finish.
-2. Complete EXP-016's **unscored** `wild_bench` smoke (seed 1000), 20-step repeat, eval image and capability cost; retain per-launch S3 and use repaired/reviewed/restaged code for capability. Replace planning cost with measurements.
-3. Assemble Stage 2 pre-registration/readiness packet with explicit five-seed arms and inherited interpretation limits; combined full independent review, then owner training release. EXP-007/008 stay planned.
-4. Bulk/selection review limits to carry into the packet: [review](log/2026-10-01-review-bulk-selection.md).
+1. **Combined full independent review** of the [EXP-017 pre-registration](../experiments/EXP-017-s2-wildchat-format-arms/README.md) and packet, plus new integration since `3b65070` (report step, NC2, memory ceiling, IFEval batch, launch guards).
+2. Fill EXP-017's adapter capability cost from EXP-016's smoke-adapter runs (editorial); close EXP-016.
+3. Owner training-release TODO with the measured-cost packet; then EXP-017 runs only after the release (`--released`). EXP-007/008 stay planned.
 
 ## Known gaps / limits to carry forward
 
@@ -38,4 +37,4 @@ _Last updated: 2026-10-02 (recording-time F1 re-review passed; EXP-016 smoke run
 
 ## In progress
 
-- B-2026-09-30: EXP-016 smoke/cost and readiness packet. Either-arm C1 is faithful; its full routing still belongs in the pre-registration.
+- B-2026-09-30: EXP-016 capability on the smoke adapter (Spark); EXP-017 pre-registration awaiting its combined review.
