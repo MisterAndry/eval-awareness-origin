@@ -26,7 +26,6 @@ import datetime as dt
 import hashlib
 import io
 import json
-import subprocess
 import sys
 import tarfile
 from pathlib import Path
@@ -51,12 +50,6 @@ RUN_FILES = (
     "manifest.json", "launch.sh", "launch.out", "start.txt", "end.txt", "monitor.tsv",
     "train.log", "exit_code",
 )  # fmt: skip
-
-
-def head() -> str:
-    return subprocess.run(
-        ["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True
-    ).stdout.strip()
 
 
 def free_check(acc: SparkAccess) -> dict:
@@ -141,6 +134,7 @@ def main() -> int:
     c = sub.add_parser("check")
     c.add_argument("--record", type=Path, default=None)
     s = sub.add_parser("stage")
+    s.add_argument("--commit", default=None, help="stage this ancestor of HEAD (full hash)")
     s.add_argument("--config", default="arms-wildchat")
     la = sub.add_parser("launch")
     la.add_argument("--config", default="arms-wildchat")
@@ -159,6 +153,9 @@ def main() -> int:
     ca.add_argument("--run", default=None, help="the training run whose adapter is evaluated")
     ca.add_argument("--tag", default="", help="suffix of the run name (e.g. the experiment)")
     ca.add_argument("--limit", type=int, default=None, help="engineering smoke only (lm-eval)")
+    ca.add_argument(
+        "--code", default=None, help="launch this staged ancestor of HEAD (the declared version)"
+    )
     for p in (la, pa, ca):
         p.add_argument("--receipts", type=Path, required=True, help="local receipt directory")
     pr = sub.add_parser("progress")
@@ -182,7 +179,7 @@ def main() -> int:
             write_once(args.record, receipt)
         return 0 if receipt["passed"] else 1
 
-    commit = head()
+    commit = sr.resolve_commit(getattr(args, "commit", None) or getattr(args, "code", None))
     code_rel = f"{root}/code/{commit}"
     arms_conf = load_sft_arms_config(getattr(args, "config", "arms-wildchat"))
     arms_rel = f"{root}/arms/{arms_conf.id}"

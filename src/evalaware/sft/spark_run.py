@@ -52,17 +52,34 @@ def sft_root(spark: SparkConfig) -> str:
     return f"{spark.layout['work']}/sft-train"
 
 
-def code_archive(commit: str) -> bytes:
-    """A gzipped `git archive` of `commit` (pyproject, uv.lock, src, scripts, configs). Raises
-    unless the working tree is clean and `commit` is HEAD, so the archive is the recorded code."""
+def resolve_commit(requested: str | None = None) -> str:
+    """The code version a Spark command uses: HEAD, or `requested` (a full hash that is HEAD or
+    an ancestor of it: a declared evaluation version launched from a later checkout; review
+    F1b.3). Raises otherwise."""
     head = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True, check=True
     ).stdout.strip()
+    if requested is None:
+        return head
+    if not re.fullmatch(r"[0-9a-f]{40}", requested):
+        raise ValueError("a requested code version must be a full commit hash")
+    ancestor = subprocess.run(
+        ["git", "merge-base", "--is-ancestor", requested, head], cwd=REPO_ROOT, check=False
+    )
+    if ancestor.returncode != 0:
+        raise ValueError(f"{requested[:12]} is not HEAD or an ancestor of it")
+    return requested
+
+
+def code_archive(commit: str) -> bytes:
+    """A gzipped `git archive` of `commit` (pyproject, uv.lock, src, scripts, configs). Raises
+    unless the working tree is clean and `commit` is HEAD or an ancestor of it
+    (`resolve_commit`), so the archive is recorded, committed code."""
     dirty = subprocess.run(
         ["git", "status", "--porcelain"], cwd=REPO_ROOT, capture_output=True, text=True, check=True
     ).stdout.strip()
-    if head != commit or dirty:
-        raise ValueError("commit the code first: the archive must equal a clean HEAD")
+    if dirty or resolve_commit(commit) != commit:
+        raise ValueError("commit the code first: the archive must equal a clean committed version")
     return subprocess.run(
         ["git", "archive", "--format=tar.gz", commit, *ARCHIVE_PATHS],
         cwd=REPO_ROOT,
@@ -363,6 +380,7 @@ __all__ = [
     "capability_run_name",
     "staged_code_script",
     "code_archive",
+    "resolve_commit",
     "container_command",
     "eval_image_build_script",
     "fetch_run",

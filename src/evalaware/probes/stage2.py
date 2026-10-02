@@ -577,6 +577,8 @@ def capability_runs(
             raise ValueError(f"retry {actual!r} is not a retry of {name!r}")
         if "commit" in entry and not entry.get("review"):
             raise ValueError(f"retry {actual!r} at another commit needs its review record")
+        if "review" in entry and "commit" not in entry:
+            raise ValueError(f"retry {actual!r} names a review but no commit")
     return {
         key: (str(retries[n]["run"]), retries[n].get("commit")) if n in retries else (n, None)
         for key, n in canonical.items()
@@ -594,27 +596,53 @@ def _lock_sha256(commit: str) -> str:
     return hashlib.sha256(_git("show", f"{commit}:uv.lock")).hexdigest()
 
 
+def version_contract(commit: str) -> dict[str, str]:
+    """One evaluation version's contract (review F1b): a full-hash ancestor of HEAD whose
+    capability and Spark configs (CONTRACT_FILES) equal HEAD's; returns the commit and its
+    uv.lock SHA-256."""
+    from evalaware.utils.paths import REPO_ROOT
+
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise ValueError("an evaluation commit must be a full hash")
+    try:
+        _git("merge-base", "--is-ancestor", commit, "HEAD")
+    except subprocess.CalledProcessError as exc:
+        raise ValueError(f"evaluation commit {commit[:12]} is not an ancestor of HEAD") from exc
+    for rel in CONTRACT_FILES:
+        if _git("show", f"{commit}:{rel}") != (REPO_ROOT / rel).read_bytes():
+            raise ValueError(f"{rel} changed since evaluation commit {commit[:12]}")
+    return {"commit": commit, "uv_lock_sha256": _lock_sha256(commit)}
+
+
+_PASS = re.compile(r"^\*\*Disposition: pass (?:for|at) `([0-9a-f]{7,40})`", re.MULTILINE)
+
+
+def retry_review(review: str, commit: str) -> dict[str, str]:
+    """Admit the review record that releases a retry at another code version (review F1b.2):
+    a file under docs/log/ committed at HEAD whose disposition line reads `**Disposition: pass
+    for|at `<hash>`` with a prefix (≥ 7) of `commit`. Returns the record path and its blob."""
+    if not re.fullmatch(r"docs/log/[0-9A-Za-z._-]+\.md", review):
+        raise ValueError(f"retry review {review!r} is not a docs/log record")
+    try:
+        text = _git("show", f"HEAD:{review}").decode("utf-8")
+    except subprocess.CalledProcessError as exc:
+        raise ValueError(f"retry review {review!r} is not committed") from exc
+    if not any(commit.startswith(m) for m in _PASS.findall(text)):
+        raise ValueError(f"{review} does not pass evaluation version {commit[:12]}")
+    blob = _git("rev-parse", f"HEAD:{review}").decode().strip()
+    return {"review": review, "blob": blob}
+
+
 def evaluation_contract(experiment: str) -> dict[str, str]:
     """The declared evaluation version of `experiment` (review F1b): `results/evaluation.json`
-    {"commit": <40-hex>}, committed before the first capability launch. The commit must be an
-    ancestor of HEAD whose capability and Spark configs (CONTRACT_FILES) equal HEAD's; returns
-    the commit and its uv.lock SHA-256, which every capability run's manifest must carry."""
-    from evalaware.utils.paths import REPO_ROOT, experiment_dir
+    {"commit": <40-hex>}, committed before the first capability launch; `version_contract` of
+    it, whose commit and uv.lock every capability run's manifest must carry."""
+    from evalaware.utils.paths import experiment_dir
 
     path = experiment_dir(experiment) / "results" / "evaluation.json"
     if not path.exists():
         raise ValueError("declare the evaluation commit (results/evaluation.json) first")
-    commit = str(json.loads(path.read_text()).get("commit", ""))
-    if not re.fullmatch(r"[0-9a-f]{40}", commit):
-        raise ValueError("the evaluation commit must be a full hash")
-    try:
-        _git("merge-base", "--is-ancestor", commit, "HEAD")
-    except subprocess.CalledProcessError as exc:
-        raise ValueError("the evaluation commit is not an ancestor of HEAD") from exc
-    for rel in CONTRACT_FILES:
-        if _git("show", f"{commit}:{rel}") != (REPO_ROOT / rel).read_bytes():
-            raise ValueError(f"{rel} changed since the evaluation commit")
-    return {"commit": commit, "uv_lock_sha256": _lock_sha256(commit)}
+    return version_contract(str(json.loads(path.read_text()).get("commit", "")))
 
 
 def decide_stage2(experiment: str) -> dict[str, Any]:
@@ -675,7 +703,13 @@ def decide_stage2(experiment: str) -> dict[str, Any]:
     }
     actual = capability_runs(canonical, retries, tag)
     tokens, items = cap.heldout_expectations(conf)
-    locks = {contract["commit"]: contract["uv_lock_sha256"]}
+    versions = {contract["commit"]: contract}
+    for entry in retries.values():
+        if "commit" in entry and entry["commit"] not in versions:
+            versions[entry["commit"]] = {
+                **version_contract(str(entry["commit"])),
+                **retry_review(str(entry["review"]), str(entry["commit"])),
+            }
     provenance: dict[str, dict[str, Any]] = {}
     outputs: dict[str, Any] = {}
     for ck, (_, adapter) in checkpoints.items():
@@ -683,12 +717,11 @@ def decide_stage2(experiment: str) -> dict[str, Any]:
         provenance[ck] = {}
         for w in cap.CAPABILITY_MEASURES:
             run, retry_commit = actual[(ck, w)]
-            version = retry_commit or contract["commit"]
-            if version not in locks:
-                locks[version] = _lock_sha256(version)
+            version = versions[retry_commit or contract["commit"]]
             provenance[ck][w] = cap.admit_run(
                 dirs[w], measure=w, run=run, adapter_sha256=adapter, conf=conf,
-                eval_image_id=image, commit=version, uv_lock_sha256=locks[version],
+                eval_image_id=image, commit=version["commit"],
+                uv_lock_sha256=version["uv_lock_sha256"],
             )  # fmt: skip
         outputs[ck] = cap.checkpoint_outputs(
             dirs, data_dir, conf, expected_tokens=tokens, expected_ids=items
@@ -708,6 +741,7 @@ def decide_stage2(experiment: str) -> dict[str, Any]:
     record = {
         "commit": commit,
         "evaluation_contract": contract,
+        "evaluation_versions": versions,
         "provenance": provenance,
         "retries": retries,
         **report,
@@ -751,6 +785,8 @@ __all__ = [
     "CONTRACT_FILES",
     "capability_runs",
     "evaluation_contract",
+    "retry_review",
+    "version_contract",
     "checkpoint_estimate",
     "decide_stage2",
     "fit_l0_readout",

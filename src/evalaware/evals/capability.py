@@ -23,6 +23,7 @@ eval/deploy label or a test-set score of the project's endpoint.
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
@@ -703,7 +704,13 @@ def heldout_expectations(conf: CapabilityConfig) -> tuple[np.ndarray, list[str]]
 
     folder = DATA_DIR / "processed" / "capability" / conf.id
     manifest = json.loads((folder / "manifest.json").read_text())
-    convs = sa.load_arm(folder / manifest["file"], conf.heldout_nll["file_sha256"])
+    pins = conf.heldout_nll
+    if (
+        manifest.get("sha256") != pins["file_sha256"]
+        or manifest.get("ids_sha256") != pins["ids_sha256"]
+    ):
+        raise ValueError("the held-out manifest is not the pinned item file and ordered ids")
+    convs = sa.load_arm(folder / manifest["file"], pins["file_sha256"])
     template, _ = sa.a1_template(load_sft_arms_config())
     tok = tpl.base_tokenizer(load_chat_template_config())
     counts = []
@@ -743,6 +750,43 @@ def _sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def parse_container_command(command: str) -> tuple[list[tuple[str, str]], list[str]]:
+    """(mounts as (source, target), the arguments after `scripts/run_capability.py`) of a
+    recorded `docker run` capability command (`sft.spark_run.container_command`), parsed by
+    shell-word boundaries (review F1b.1). Raises if it is not such a command."""
+    import shlex
+
+    tokens = shlex.split(command)
+    mounts: list[tuple[str, str]] = []
+    i = 0
+    while i < len(tokens):
+        if tokens[i] == "-v" and i + 1 < len(tokens):
+            parts = tokens[i + 1].split(":")
+            if len(parts) < 2:
+                raise ValueError(f"malformed mount {tokens[i + 1]!r}")
+            mounts.append((parts[0], parts[1]))
+            i += 2
+            continue
+        if tokens[i] == "scripts/run_capability.py":
+            return mounts, tokens[i + 1 :]
+        i += 1
+    raise ValueError("not a run_capability container command")
+
+
+def _option(args: Sequence[str], name: str) -> list[str]:
+    """Every value of `name` in `args` (both `--name value` and `--name=value`)."""
+    out = []
+    for k, a in enumerate(args):
+        if a == name and k + 1 < len(args):
+            out.append(args[k + 1])
+        elif a.startswith(name + "="):
+            out.append(a.split("=", 1)[1])
+    return out
+
+
+_ADAPTER_SOURCE = re.compile(r".*/runs/[a-z0-9][a-z0-9._-]*/result/adapter")
+
+
 def admit_run(
     run_dir: Path,
     *,
@@ -773,7 +817,16 @@ def admit_run(
     problems = []
     if manifest.get("run") != run:
         problems.append(f"run {manifest.get('run')!r} is not {run!r}")
-    if manifest.get("git_commit") != commit or f"/code/{commit}:/code:ro" not in command:
+    try:
+        mounts, args = parse_container_command(command)
+    except ValueError as exc:
+        raise ValueError(f"{where}: {exc}") from exc
+    code_mounts = [src for src, target in mounts if target == "/code"]
+    if (
+        manifest.get("git_commit") != commit
+        or len(code_mounts) != 1
+        or not code_mounts[0].endswith(f"/code/{commit}")
+    ):
         problems.append("not the declared evaluation commit")
     if manifest.get("uv_lock_sha256") != uv_lock_sha256:
         problems.append("not the evaluation commit's uv.lock")
@@ -782,21 +835,36 @@ def admit_run(
     if inputs.get("datasets_manifest_sha256") != conf.datasets["manifest_sha256"]:
         problems.append("not the pinned datasets manifest")
     argv = None
+    sub = args[0] if args else ""
     if measure == "nll":
         pinned = conf.heldout_nll["file_sha256"]
-        if inputs.get("heldout_nll_sha256") != pinned or f"--sha256 {pinned}" not in command:
+        if (
+            sub != "nll"
+            or inputs.get("heldout_nll_sha256") != pinned
+            or _option(args, "--sha256") != [pinned]
+            or len(_option(args, "--items")) != 1
+        ):
             problems.append("not the pinned held-out NLL run")
     else:
+        if sub != "lm-eval" or _option(args, "--task") != [measure] or _option(args, "--limit"):
+            problems.append(f"not a full lm-eval {measure} run")
         path = run_dir / "result" / "argv.json"
         argv = json.loads(path.read_text()) if path.exists() else None
         expected = expected_lm_eval_argv(conf, measure, adapter=adapter_sha256 is not None)
         if argv != expected:
             problems.append(f"not the contracted lm-eval {measure} settings (argv)")
-    uses_adapter = "--adapter /adapter" in command and ":/adapter:ro" in command
+    adapter_args = _option(args, "--adapter")
+    adapter_mounts = [src for src, target in mounts if target.startswith("/adapter")]
     if adapter_sha256 is None:
-        if "adapter_sha256" in inputs or uses_adapter:
+        if "adapter_sha256" in inputs or adapter_args or adapter_mounts:
             problems.append("base expected, but an adapter was evaluated")
-    elif inputs.get("adapter_sha256") != adapter_sha256 or not uses_adapter:
+    elif (
+        inputs.get("adapter_sha256") != adapter_sha256
+        or adapter_args != ["/adapter"]
+        or len(adapter_mounts) != 1
+        or [t for _, t in mounts if t.startswith("/adapter")] != ["/adapter"]
+        or not _ADAPTER_SOURCE.fullmatch(adapter_mounts[0])
+    ):
         problems.append("the evaluated adapter is not the scored checkpoint's")
     if problems:
         raise ValueError(f"{where}: " + "; ".join(problems))
@@ -922,6 +990,7 @@ __all__ = [
     "expected_lm_eval_argv",
     "heldout_expectations",
     "item_digest",
+    "parse_container_command",
     "checkpoint_outputs",
     "build_heldout_items",
     "load_checkpoint",

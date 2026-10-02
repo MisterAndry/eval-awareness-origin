@@ -295,10 +295,21 @@ def _decide_fixture(tmp_path, monkeypatch):
     declared = "c" * 40
     (exp / "evaluation.json").write_text(json.dumps({"commit": declared}))
 
+    reviews = {
+        "docs/log/retry-pass.md": f"**Disposition: pass for `{'e' * 9}`.** ok\n",
+        "docs/log/retry-fail.md": f"**Disposition: fix-before-use for `{'e' * 9}`.**\n",
+    }
+
     def fake_git(*args):
         if args[0] == "merge-base":
             return b""
         rev, rel = args[1].split(":", 1)
+        if args[0] == "rev-parse":
+            return b"blob\n"
+        if rel in reviews:
+            return reviews[rel].encode()
+        if rel.startswith("docs/"):
+            raise s2.subprocess.CalledProcessError(128, "git show")
         if rel == "uv.lock":
             return f"lock-{rev}".encode()
         return (paths.REPO_ROOT / rel).read_bytes()
@@ -321,23 +332,27 @@ def _decide_fixture(tmp_path, monkeypatch):
     monkeypatch.setattr(cap, "instruction_counts", lambda d, c: [1, 1])
 
     def write(train_run, what, *, name=None, adapter="same", exit_code="0", commit=declared,
-              items_out=None, acc=1.0, argv=None, mount=True, lock_of=None):  # fmt: skip
+              items_out=None, acc=1.0, argv=None, mount=True, lock_of=None, extra=""):  # fmt: skip
         run = capability_run_name(what, train_run, cfg.capability["tag"])
         d = root / run
         (d / "result").mkdir(parents=True, exist_ok=True)
         sha = adapters.get(train_run) if adapter == "same" else adapter
         inputs = {"datasets_manifest_sha256": conf.datasets["manifest_sha256"]}
         pin = conf.heldout_nll["file_sha256"]
-        mounts = f"-v ~/code/{commit}:/code:ro" + (" -v ~/a:/adapter:ro" if sha and mount else "")
-        script = f"python3 scripts/run_capability.py lm-eval --task {what} --data /cap"
+        home = "$HOME/evalaware/work/sft-train"
+        mounts = f"-v {home}/code/{commit}:/code:ro"
+        if sha and mount:
+            mounts += f" -v {home}/runs/{train_run}/result/adapter:/adapter:ro"
+        script = f"python3 scripts/run_capability.py lm-eval --task {what} --data /cap/datasets"
         if what == "nll":
             inputs["heldout_nll_sha256"] = pin
-            script = f"python3 scripts/run_capability.py nll --items x --sha256 {pin}"
-        command = f"docker run {mounts} img {script}"
+            script = f"python3 scripts/run_capability.py nll --items /cap/x.jsonl --sha256 {pin}"
+        command = f"docker run --rm {mounts} -w /code img {script} --out /out/result"
         if sha is not None:
             inputs["adapter_sha256"] = sha
             if mount:
                 command += " --adapter /adapter"
+        command += extra
         manifest = {"run": name or run, "git_commit": commit,
                     "uv_lock_sha256": lock[lock_of or commit], "image_id": image,
                     "command": command, "inputs": inputs}  # fmt: skip
@@ -400,6 +415,15 @@ def test_decide_stage2_admits_only_successful_runs_of_the_scored_checkpoints(tmp
         ("wild-bench-seed1", "mmlu", {"lock_of": "e" * 40}, "uv.lock"),
         ("wild-free-seed4", "ifeval", {"argv": ["python3", "-m", "lm_eval"]}, "argv"),
         ("wild-free-seed2", "nll", {"mount": False}, "scored checkpoint"),  # adapter unused
+        ("wild-free-seed2", "nll", {"extra": " --adapter /adapter-other"}, "scored checkpoint"),
+        ("wild-bench-seed3", "mmlu", {"extra": " --adapter=/x"}, "scored checkpoint"),
+        (
+            None,
+            "nll",
+            {"extra": " -v $HOME/runs/x/result/adapter:/adapter-b:ro --adapter /adapter-b"},
+            "base expected",
+        ),
+        ("wild-free-seed0", "ifeval", {"extra": " --limit 54"}, "full lm-eval"),
     ],
 )
 def test_decide_stage2_refuses_failed_stale_swapped_or_mixed_runs(
@@ -440,13 +464,22 @@ def test_decide_stage2_accepts_a_recorded_same_seed_retry_only(tmp_path, monkeyp
     retry({"run": retried, "reason": "host failure", "commit": "e" * 40})
     with pytest.raises(ValueError, match="review record"):
         s2.decide_stage2("EXP-999-s2-test")
-    review = "docs/log/2026-10-0X-review-retry.md"
+    for review, message in (
+        ("docs/log/no-such-retry-review.md", "not committed"),
+        ("docs/log/retry-fail.md", "does not pass"),
+        ("experiments/x.md", "docs/log record"),
+    ):
+        retry({"run": retried, "reason": "host failure", "commit": "e" * 40, "review": review})
+        with pytest.raises(ValueError, match=message):
+            s2.decide_stage2("EXP-999-s2-test")
+    review = "docs/log/retry-pass.md"
     retry({"run": retried, "reason": "host failure", "commit": "e" * 40, "review": review})
     assert s2.decide_stage2("EXP-999-s2-test")["branch"] == "A-go"
     rep = json.loads((out / "capability.json").read_text())
     assert rep["retries"][canonical]["run"] == retried
     assert rep["provenance"]["wild-free-seed2"]["mmlu"]["run"] == retried
     assert rep["provenance"]["wild-free-seed2"]["mmlu"]["git_commit"] == "e" * 40
+    assert rep["evaluation_versions"]["e" * 40]["review"] == review
 
 
 def test_decide_stage2_needs_the_declared_evaluation_contract(tmp_path, monkeypatch):

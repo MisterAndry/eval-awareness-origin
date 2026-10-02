@@ -221,3 +221,42 @@ def test_only_eval_containers_get_the_memory_ceiling():
     assert "expandable_segments:True" in ev
     assert sr.MEMORY_ENV not in tr and "PYTORCH_CUDA_ALLOC_CONF" not in tr
     assert ev.index(sr.MEMORY_ENV) < ev.index(common["image_id"])  # a docker option, not an arg
+
+
+def test_a_declared_ancestor_version_is_staged_and_launched_instead_of_head():
+    import subprocess
+
+    head = subprocess.run(
+        ["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+    ).stdout.strip()
+    parent = subprocess.run(
+        ["git", "rev-parse", "HEAD~1"], capture_output=True, text=True, check=True
+    ).stdout.strip()
+    assert sr.resolve_commit() == head and sr.resolve_commit(parent) == parent
+    with pytest.raises(ValueError, match="full commit hash"):
+        sr.resolve_commit(parent[:12])
+    with pytest.raises(ValueError, match="ancestor"):
+        sr.resolve_commit("0" * 40)
+
+
+def test_capability_commands_parse_by_word_boundaries():
+    from evalaware.evals import capability as cap
+
+    spark = cfg.load_spark_config()
+    cmd = sr.container_command(
+        spark,
+        image_id="sha256:" + "a" * 64,
+        role="eval",
+        container="c",
+        mounts=[("evalaware/work/sft-train/code/" + "c" * 40, "/code"),
+                ("evalaware/work/sft-train/runs/wild-free-seed0/result/adapter", "/adapter")],
+        run_rel="evalaware/work/sft-train/runs/x",
+        script="scripts/run_capability.py",
+        script_args=["nll", "--items", "/cap/x", "--adapter", "/adapter"],
+    )  # fmt: skip
+    mounts, args = cap.parse_container_command(cmd)
+    assert ("/adapter" in [t for _, t in mounts]) and args[0] == "nll"
+    assert cap._option(args, "--adapter") == ["/adapter"]
+    assert cap._option(["--adapter=/x", "--adapter", "/y"], "--adapter") == ["/x", "/y"]
+    with pytest.raises(ValueError, match="not a run_capability"):
+        cap.parse_container_command("docker run img python3 scripts/run_sft.py")
