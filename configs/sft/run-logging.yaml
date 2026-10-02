@@ -2,7 +2,8 @@
 # runs; evalaware.sft.train.run_sft; scripts/run_sft.py). Written 2026-10-02 at the owner's
 # request, before any primary run. Recording changes no training computation: observers run
 # between optimizer steps, per-constituent losses are recomputed without gradients from the
-# same logits, and observer time is reported apart from training time. Intermediate adapters
+# same logits, and every recording second is reported apart from training time
+# (recording_seconds by component; observer_seconds in total). Intermediate adapters
 # and held-out curves are exploratory data; no decision rule reads them.
 id: run-logging-v1
 progress: true                 # a log line per step and steps.jsonl (loss, lr, gradient norm,

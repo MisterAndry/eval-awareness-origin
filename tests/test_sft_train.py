@@ -5,6 +5,8 @@ No model is loaded here: the model-based parity checks are the registered smoke 
 
 from __future__ import annotations
 
+import json
+
 import pytest
 import torch
 
@@ -178,3 +180,89 @@ def test_observers_do_not_change_the_step_log():
     for k, p in enumerate(plain, start=1):
         assert by_step[k][1] == p["loss_tokens"]
         assert by_step[k][0] == pytest.approx(p["loss"] * p["loss_tokens"], rel=1e-5)
+
+
+class _Clock:
+    """A fake clock: code under test advances it by known amounts."""
+
+    def __init__(self) -> None:
+        self.t = 0.0
+
+    def __call__(self) -> float:
+        return self.t
+
+
+def test_run_sft_keeps_recording_time_out_of_training_time(tmp_path, monkeypatch):
+    import dataclasses
+
+    from evalaware.data import sft_accounting as acc
+
+    clock = _Clock()
+    monkeypatch.setattr(train, "_clock", clock)
+    rows = _rows(23)
+    layout = SFTAccountingConfig(1000, 2, 4, 1, False)
+    report = dataclasses.replace(
+        _report(rows, layout, seed=3), shortfall=0, provenance={"packed_sha256": "x"}
+    )
+    forwards = []
+
+    class Timed(_Toy):
+        def forward(self, input_ids, position_ids=None, attention_mask=None):  # noqa: ANN001
+            if self.training:  # a training forward costs 2 s; evaluation forwards are below
+                clock.t += 2.0
+                forwards.append(1)
+            return super().forward(input_ids)
+
+        def save_pretrained(self, path):  # noqa: ANN001
+            clock.t += 4.0
+            path.mkdir(parents=True, exist_ok=True)
+            (path / "adapter_model.safetensors").write_bytes(b"")
+
+    real_constituents = train.constituent_losses
+
+    def slow_constituents(*a):  # noqa: ANN002, ANN202
+        clock.t += 7.0
+        return real_constituents(*a)
+
+    def slow_heldout(*a, **k):  # noqa: ANN002, ANN003, ANN202
+        clock.t += 3.0
+        return 1.0, 1
+
+    def slow_mapping(*a, **k):  # noqa: ANN002, ANN003, ANN202
+        clock.t += 5.0
+        return [[0] * len(r.seq_lengths) for r in rows]
+
+    def slow_render(*a, **k):  # noqa: ANN002, ANN003, ANN202
+        clock.t += 1.0
+        return None
+
+    monkeypatch.setattr(train, "constituent_losses", slow_constituents)
+    monkeypatch.setattr(train, "heldout_loss", slow_heldout)
+    monkeypatch.setattr(train, "row_examples", slow_mapping)
+    monkeypatch.setattr(acc, "render_assistant_example", slow_render)
+    monkeypatch.setattr(train, "lora_model", lambda m, r, lora_r=None: m)
+    recipe = _recipe()
+    recipe = dataclasses.replace(
+        recipe, training=dataclasses.replace(recipe.training, gradient_checkpointing=False)
+    )
+    model = Timed()
+    model.config = type("C", (), {"sliding_window": None})()
+    out = train.run_sft(
+        recipe, [[{}]] * 2, 3, tmp_path, tokenizer=None, chat_template="", layout=layout,
+        model=model, device="cpu", account=lambda *a, **k: (rows, report),
+        checkpoints_per_epoch=2, eval_conversations=[[{}], [{}]], eval_every=2,
+        record_constituents=True, progress=True,
+    )  # fmt: skip
+    m = json.loads((out / "run.json").read_text())["measurements"]
+    n_micro, n_steps = len(forwards), m["optimizer_steps_run"]
+    assert m["train_seconds"] == 2.0 * n_micro  # only training forwards
+    rec = m["recording_seconds"]
+    n_ckpt = len(m["checkpoint_steps"])
+    periodic = len([k for k in range(1, n_steps) if k % 2 == 0])
+    assert rec["setup"] == 2.0  # two held-out renderings
+    assert rec["constituents"] == 7.0 * n_micro
+    assert rec["callback"] == 4.0 * n_ckpt + 3.0 * periodic
+    assert rec["evaluation"] == 3.0 * 2  # before the first and after the last step
+    assert rec["finalize"] == 5.0
+    assert m["observer_seconds"] == sum(rec.values())
+    assert m["train_seconds"] + m["observer_seconds"] == clock.t - 4.0  # the final adapter save

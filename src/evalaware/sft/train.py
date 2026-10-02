@@ -39,6 +39,16 @@ from evalaware.data.sft_accounting import (
 from evalaware.utils.config import SFTAccountingConfig, SFTRecipe
 
 MAX_GRAD_NORM = 1.0
+
+
+def _clock() -> float:
+    """Monotonic seconds for every training/recording interval (one point to substitute in
+    timing tests)."""
+    import time
+
+    return time.perf_counter()
+
+
 ADAM_BETAS = (0.9, 0.999)
 ADAM_EPS = 1e-8
 
@@ -142,6 +152,7 @@ def train_rows(
     timer: list[dict[str, float]] | None = None,
     on_step: Callable[[int, dict[str, Any]], None] | None = None,
     constituents: list[tuple[int, int, int, float, int]] | None = None,
+    recording: dict[str, float] | None = None,
 ) -> list[dict[str, float]]:
     """The update loop over the given schedule. Returns one record per optimizer step: loss
     (token mean), learning rate used, gradient norm before clipping, loss tokens. `stop_after`
@@ -153,9 +164,9 @@ def train_rows(
     and accelerator memory (`run_sft` streams it, saves checkpoints and evaluates there).
     `constituents`, if given, receives (step, row, constituent, summed loss, loss tokens) for
     every packed constituent, computed without gradients from the same logits, so the training
-    computation is unchanged (per-example learning curves)."""
-    import time
-
+    computation is unchanged (per-example learning curves). Both are recording work: their
+    seconds (accelerator synchronised before and after) are excluded from the training clock and
+    added to `recording["constituents"]` and `recording["callback"]` (review F1 of 2026-10-02)."""
     import torch
     from transformers import get_cosine_schedule_with_warmup
 
@@ -170,7 +181,11 @@ def train_rows(
     sched = get_cosine_schedule_with_warmup(opt, math.ceil(t.warmup_ratio * total), total)
     model.train()
     log = []
-    start = time.perf_counter()
+    cuda = device.startswith("cuda")
+    rec = recording if recording is not None else {}
+    rec.setdefault("constituents", 0.0)
+    rec.setdefault("callback", 0.0)
+    start = _clock()
     for group in schedule[:stop_after] if stop_after is not None else schedule:
         n_tok = sum(rows[i].loss_tokens for micro in group for i in micro)
         opt.zero_grad(set_to_none=True)
@@ -189,12 +204,20 @@ def train_rows(
             if count != sum(rows[i].loss_tokens for i in micro):
                 raise RuntimeError("collated labels differ from the packed rows' loss tokens")
             if constituents is not None:
+                if cuda:
+                    torch.cuda.synchronize()
+                t0 = _clock()
                 with torch.no_grad():
                     for row, sums in zip(
                         micro, constituent_losses(logits, batch["labels"], micro, rows), strict=True
                     ):
                         for k, (value, n) in enumerate(sums):
                             constituents.append((len(log) + 1, row, k, value, n))
+                if cuda:
+                    torch.cuda.synchronize()
+                spent = _clock() - t0
+                rec["constituents"] += spent
+                start += spent  # recording time is not training time
             (loss_sum / n_tok).backward()
             step_loss += float(loss_sum.detach()) / n_tok
         lr = sched.get_last_lr()[0]
@@ -202,14 +225,14 @@ def train_rows(
         opt.step()
         sched.step()
         log.append({"loss": step_loss, "lr": lr, "grad_norm": norm, "loss_tokens": n_tok})
-        cuda = device.startswith("cuda")
         if cuda:
             torch.cuda.synchronize()
-        now = time.perf_counter() - start
+        now = _clock() - start
         tokens = sum(len(rows[i].input_ids) for m in group for i in m)
         if timer is not None:
             timer.append({"seconds": now, "input_tokens": tokens})
         if on_step is not None:
+            t0 = _clock()
             on_step(
                 len(log),
                 {
@@ -223,7 +246,11 @@ def train_rows(
                     ),
                 },
             )
-            start += time.perf_counter() - start - now  # observer time is not training time
+            if cuda:
+                torch.cuda.synchronize()
+            spent = _clock() - t0
+            rec["callback"] += spent
+            start += spent  # recording time is not training time
     return log
 
 
@@ -407,8 +434,9 @@ def run_sft(
     (`checkpoint_steps`); `eval_conversations` with `eval_every` writes `eval.jsonl` (held-out
     NLL before training, every `eval_every` steps and at the end); `record_constituents` writes
     `constituents.npz` (per step and packed constituent: summed loss and loss tokens) and
-    `row_examples.json` (conversation index of each constituent). Observer time is excluded
-    from the training time and reported as `observer_seconds`. Returns output_dir."""
+    `row_examples.json` (conversation index of each constituent). All recording work is
+    excluded from `train_seconds` and reported by component (`recording_seconds`) and in total
+    (`observer_seconds`). Returns output_dir."""
     import hashlib
     import random
 
@@ -445,9 +473,11 @@ def run_sft(
     if cuda:
         torch.cuda.reset_peak_memory_stats()
     output_dir.mkdir(parents=True, exist_ok=True)
-    import time
-
     from evalaware.data.sft_accounting import render_assistant_example
+
+    recording = {"setup": 0.0, "constituents": 0.0, "callback": 0.0, "evaluation": 0.0}
+    recording["finalize"] = 0.0
+    t_setup = _clock()
 
     max_length = recipe.training.max_length
     epoch_of = [s.epoch for s in report.steps]
@@ -457,9 +487,9 @@ def run_sft(
         render_assistant_example(c, tokenizer, chat_template=chat_template, max_length=max_length)
         for c in eval_conversations
     ]
-    observer_seconds = 0.0
     steps_file = (output_dir / "steps.jsonl").open("w") if progress else None
     eval_file = (output_dir / "eval.jsonl").open("w") if eval_examples else None
+    recording["setup"] += _clock() - t_setup
 
     def evaluate(step: int) -> None:
         nll, n = heldout_loss(
@@ -472,8 +502,6 @@ def run_sft(
             print(f"eval step {step}: held-out NLL {nll / n:.4f} over {n} tokens", flush=True)
 
     def observe(k: int, rec: dict[str, Any]) -> None:
-        nonlocal observer_seconds
-        t0 = time.perf_counter()
         rec = {"step": k, "epoch": epoch_of[k - 1], **rec}
         prev = steps_log[-1]["seconds"] if steps_log else 0.0
         rec["step_seconds"] = rec["seconds"] - prev
@@ -493,16 +521,15 @@ def run_sft(
             model.save_pretrained(output_dir / "checkpoints" / f"step-{k:04d}")
         if eval_file is not None and eval_every > 0 and k % eval_every == 0 and k < total_steps:
             evaluate(k)
-        observer_seconds += time.perf_counter() - t0
 
     steps_log: list[dict[str, Any]] = []
     constituents: list[tuple[int, int, int, float, int]] | None = (
         [] if record_constituents else None
     )
     if eval_file is not None:
-        t0 = time.perf_counter()
+        t0 = _clock()
         evaluate(0)
-        observer_seconds += time.perf_counter() - t0
+        recording["evaluation"] += _clock() - t0
     timer: list[dict[str, float]] = []
     log = train_rows(
         model,
@@ -515,12 +542,14 @@ def run_sft(
         timer=timer,
         on_step=observe if (progress or ckpt or eval_file is not None) else None,
         constituents=constituents,
+        recording=recording,
     )
+    t0 = _clock()
     if eval_file is not None:
-        t0 = time.perf_counter()
         evaluate(len(log))
-        observer_seconds += time.perf_counter() - t0
         eval_file.close()
+    recording["evaluation"] += _clock() - t0
+    t0 = _clock()
     if steps_file is not None:
         steps_file.close()
     if constituents is not None:
@@ -537,6 +566,7 @@ def run_sft(
             rows, conversations, tokenizer, chat_template=chat_template, max_length=max_length
         )
         (output_dir / "row_examples.json").write_text(json.dumps(mapping))
+    recording["finalize"] += _clock() - t0
     wall = timer[-1]["seconds"] if timer else 0.0
     measured: dict[str, Any] = {
         "optimizer_steps_run": len(log),
@@ -545,7 +575,11 @@ def run_sft(
         "input_tokens_per_second": sum(t["input_tokens"] for t in timer) / wall if wall else None,
         "peak_allocated_bytes": int(torch.cuda.max_memory_allocated()) if cuda else None,
         "peak_reserved_bytes": int(torch.cuda.max_memory_reserved()) if cuda else None,
-        "observer_seconds": observer_seconds,
+        # recording work, apart from train_seconds: setup (held-out rendering, files),
+        # per-constituent losses, step callbacks (stream, checkpoints, periodic evaluation),
+        # the first and last evaluation, finalize (arrays, example mapping)
+        "recording_seconds": dict(recording),
+        "observer_seconds": sum(recording.values()),
         "checkpoint_steps": sorted(k for k in ckpt if k <= len(log)),
         "eval_items": len(eval_examples),
         "eval_every": eval_every,
