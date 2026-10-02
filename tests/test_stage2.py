@@ -298,3 +298,19 @@ def test_decide_stage2_routes_stored_gamma1_with_both_arms_capability_once(tmp_p
     (out / "summary.json").write_text(json.dumps(summary))
     with pytest.raises(ValueError, match="seeds"):
         s2.decide_stage2("EXP-999-s2-test")
+
+
+def test_random_direction_contrasts_compare_each_gamma_with_the_same_contrast_per_direction():
+    random_w = {
+        "base": [[0.50, 0.60, 0.40]],
+        "wild_free": [[0.52, 0.60, 0.50], [0.54, 0.62, 0.50]],  # mean .53 .61 .50
+        "wild_bench": [[0.53, 0.61, 0.40], [0.53, 0.61, 0.40]],  # mean .53 .61 .40
+    }
+    decisions = {"gamma1": {"point": 0.05}, "gamma2": {"point": -0.2}}
+    out = s2.random_direction_contrasts(random_w, decisions)
+    assert np.allclose(out["gamma1"]["random_values"], [0.03, 0.01, 0.10])
+    assert out["gamma1"]["primary_rank"] == 2 and out["gamma1"]["primary_inside_range"]
+    assert np.allclose(out["gamma2"]["random_values"], [0.0, 0.0, -0.10], atol=1e-12)
+    assert out["gamma2"]["primary_rank"] == 4 and not out["gamma2"]["primary_inside_range"]
+    with pytest.raises(ValueError, match="same random directions"):
+        s2.random_direction_contrasts({**random_w, "base": [[0.5, 0.6]]}, decisions)

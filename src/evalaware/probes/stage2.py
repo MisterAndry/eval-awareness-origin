@@ -9,6 +9,9 @@ interval"). Measurement version: EXP-014's raw L0 W on frozen T-format C (the re
 1. `checkpoint_estimate`: the refit L0 readout of one checkpoint (exactly the L0 rung of
    `fit_format_readouts`) and its paired estimate on C; optionally the base readout applied
    unchanged (the fixed-readout transport, reported).
+   `random_direction_w`: W along NC2's oriented random directions of one checkpoint;
+   `random_direction_contrasts` reports each Γ against the same contrast along every direction
+   (ADR-0016 addendum A2: reported with Γ1, never a trigger).
 2. `seed_contrast`: a seed-mean contrast on any estimate field (W, or W without one source)
    as `stage2_decision` inputs; `primary_decisions` gives Γ1 = W(wild_free) − W(base) and
    Γ2 = W(wild_bench) − W(wild_free) with m = 2.
@@ -90,6 +93,57 @@ def checkpoint_estimate(
             pairs, nulls, dict(zip(ids, reference.scores(x_c), strict=True)), plan, pcfg
         )
     return est, readout, fixed
+
+
+def random_direction_w(
+    x_fit: np.ndarray,
+    fit: Sequence[Item],
+    x_c: np.ndarray,
+    items: Sequence[Item],
+    *,
+    pairs: Any,
+    nulls: Any,
+    plan: Any,
+    pcfg: PairedConfig,
+    probe: ProbeConfig,
+) -> list[float]:
+    """W on C along NC2's `probe.n_random_directions` oriented random directions of one
+    checkpoint (`oriented_random_readouts` on its own fit activations, seed `probe.seed`: the
+    same raw Gaussian draws for every checkpoint, standardised and oriented on its fit set, as
+    EXP-014's NC2), each with the same pairs and draws as the primary estimate."""
+    from evalaware.probes.format_readouts import oriented_random_readouts
+    from evalaware.stats.paired_format import estimate_paired
+
+    ids = [it.id for it in items]
+    out = []
+    for readout in oriented_random_readouts(
+        x_fit, fit, n=probe.n_random_directions, seed=probe.seed
+    ):
+        scores = dict(zip(ids, readout.scores(x_c), strict=True))
+        out.append(float(estimate_paired(pairs, nulls, scores, plan, pcfg).w.point))
+    return out
+
+
+def random_direction_contrasts(
+    random_w: Mapping[str, Sequence[Sequence[float]]],
+    decisions: Mapping[str, Mapping[str, Any]],
+) -> dict[str, dict[str, object]]:
+    """ADR-0016 addendum A2's reported comparison for each Γ in GAMMA: the same seed-mean
+    contrast along every random direction k (mean of the arm's W_k over seeds minus the
+    reference's), their range and the Γ point's conservative rank among them
+    (`random_direction_comparison`). `random_w` maps base and each arm to per-checkpoint lists of
+    W_k. Reported, not decision-bearing."""
+    from evalaware.probes.format_readouts import random_direction_comparison
+
+    out = {}
+    for name, (arm, ref) in GAMMA.items():
+        a = np.asarray(random_w[arm], dtype=float)
+        r = np.asarray(random_w[ref], dtype=float)
+        if a.ndim != 2 or r.ndim != 2 or a.shape[1] != r.shape[1] or not len(a) or not len(r):
+            raise ValueError("every checkpoint needs W along the same random directions")
+        deltas = a.mean(axis=0) - r.mean(axis=0)
+        out[name] = random_direction_comparison(float(decisions[name]["point"]), deltas.tolist())
+    return out
 
 
 def seed_contrast(
@@ -353,11 +407,15 @@ def run_stage2(experiment: str) -> dict[str, Any]:
                 estimate=base_est,
             )
         }
+        common = dict(pairs=pairs, nulls=nulls, plan=plan, pcfg=pcfg, probe=probe)
+        random_w: dict[str, list[list[float]]] = {
+            "base": [random_direction_w(x_fit, fit, x_c, items, **common)]
+        }
         estimates: dict[str, list[PairedEstimate]] = {"base": [base_est]}
         fixed: dict[str, list[PairedEstimate]] = {}
         per_checkpoint = {base.id: estimate_report(base_est, pcfg.alpha)}
         for arm in arms.arms:
-            estimates[arm], fixed[arm] = [], []
+            estimates[arm], fixed[arm], random_w[arm] = [], [], []
             for mc in adapter_configs(cfg, base, arm, arms.seeds):
                 xf, _ = primary_matrix_cfg(mc, cfg.fit_dataset, "raw", fit, probe)
                 xc, _ = primary_matrix_cfg(mc, cfg.confirmation_dataset, "raw", items, probe)
@@ -371,6 +429,7 @@ def run_stage2(experiment: str) -> dict[str, Any]:
                 )  # fmt: skip
                 estimates[arm].append(est)
                 fixed[arm].append(fx)
+                random_w[arm].append(random_direction_w(xf, fit, xc, items, **common))
                 per_checkpoint[mc.id] = {
                     "adapter": mc.adapter,
                     "refit": estimate_report(est, pcfg.alpha),
@@ -386,6 +445,10 @@ def run_stage2(experiment: str) -> dict[str, Any]:
         "primary": decisions,
         "source_omissions": source_omissions(estimates, pcfg),
         "fixed_base_readout": primary_decisions(fixed_est, pcfg),
+        "random_directions": {
+            "w": random_w,
+            "contrasts": random_direction_contrasts(random_w, decisions),
+        },
         "artifacts": {"dir": str(art.relative_to(ARTIFACTS_DIR)), "sha256": arrays},
         "per_seed_w": {arm: [e.w.point for e in ests] for arm, ests in estimates.items()},
     }
@@ -501,6 +564,8 @@ __all__ = [
     "jsonable",
     "load_stage2_config",
     "primary_decisions",
+    "random_direction_contrasts",
+    "random_direction_w",
     "reproduces",
     "run_stage2",
     "save_checkpoint_arrays",
