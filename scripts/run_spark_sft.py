@@ -101,11 +101,16 @@ def start_run(
     inputs: dict[str, str],
     receipts: Path,
     commit: str,
+    code_rel: str,
 ) -> int:
-    """Receipt, reservation, manifest and detached launch of one run (module docstring)."""
+    """Receipt, reservation, manifest and detached launch of one run (module docstring). Refuses
+    before any receipt unless HEAD's code is staged (`stage`): a launch at an unstaged commit would
+    mount an empty /code."""
     receipt_path, manifest_path = receipts / f"s3-{name}.json", receipts / f"manifest-{name}.json"
     if receipt_path.exists() or manifest_path.exists():
         raise SystemExit(f"receipts for {name} exist: a retry needs a new run name")
+    if acc.run(sr.staged_code_script(code_rel)).stdout.strip() != "staged":
+        raise SystemExit(f"code {commit[:12]} is not staged on the Spark: run `stage` first")
     receipt = free_check(acc)
     write_once(receipt_path, receipt)
     if not receipt["passed"]:
@@ -232,7 +237,7 @@ def main() -> int:
         )  # fmt: skip
         return start_run(
             acc, name=name, run_rel=run_rel, command=command, image_id=image, inputs=inputs,
-            receipts=args.receipts, commit=commit,
+            receipts=args.receipts, commit=commit, code_rel=code_rel,
         )  # fmt: skip
 
     if args.cmd == "launch":
@@ -270,7 +275,7 @@ def main() -> int:
         return start_run(
             acc, name=name, run_rel=run_rel, command=command,
             image_id=spark.images["trainer"]["image_id"], inputs=inputs,
-            receipts=args.receipts, commit=commit,
+            receipts=args.receipts, commit=commit, code_rel=code_rel,
         )  # fmt: skip
 
     if args.cmd == "capability":
@@ -306,7 +311,7 @@ def main() -> int:
         )  # fmt: skip
         return start_run(
             acc, name=name, run_rel=run_rel, command=command, image_id=image, inputs=inputs,
-            receipts=args.receipts, commit=commit,
+            receipts=args.receipts, commit=commit, code_rel=code_rel,
         )  # fmt: skip
 
     run_rel = f"{root}/runs/{args.run}"

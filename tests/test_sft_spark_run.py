@@ -142,8 +142,10 @@ def _driver():
 class _FakeAccess:
     """Records remote scripts; the probe reads a free or busy machine."""
 
-    def __init__(self, busy: bool) -> None:
+    def __init__(self, busy: bool, staged: bool = True) -> None:
         from evalaware.compute.spark import ProbeReading
+
+        self.staged = staged
 
         self.config = cfg.load_spark_config()
         self.scripts: list[str] = []
@@ -158,6 +160,8 @@ class _FakeAccess:
     def run(self, script: str, **_):  # noqa: ANN003, ANN201
         from evalaware.compute.spark import RemoteResult
 
+        if "echo staged" in script:
+            return RemoteResult(0, "staged" if self.staged else "missing", "")
         self.scripts.append(script)
         out = "reserved" if "mkdir" in script and "run exists" in script else "started 1"
         return RemoteResult(0, out, "")
@@ -177,6 +181,7 @@ def test_every_launch_persists_its_s3_receipt_and_never_reuses_one(tmp_path):
         "inputs": {},
         "receipts": tmp_path,
         "commit": "HEAD",
+        "code_rel": "evalaware/work/sft-train/code/HEAD",
     }
     busy = _FakeAccess(busy=True)
     assert drv.start_run(busy, **{**kw, "name": "busy"}) == 1
@@ -192,6 +197,11 @@ def test_every_launch_persists_its_s3_receipt_and_never_reuses_one(tmp_path):
     assert "run exists" in free.scripts[0] and "noclobber" in free.scripts[1]
     with pytest.raises(SystemExit, match="exist"):
         drv.start_run(_FakeAccess(busy=False), **kw)
+    # an unstaged commit is refused before any receipt (EXP-016: an empty /code on 2026-10-02)
+    unstaged = _FakeAccess(busy=False, staged=False)
+    with pytest.raises(SystemExit, match="not staged"):
+        drv.start_run(unstaged, **{**kw, "name": "r2"})
+    assert not (tmp_path / "s3-r2.json").exists() and unstaged.scripts == []
 
 
 def test_only_eval_containers_get_the_memory_ceiling():

@@ -191,6 +191,16 @@ def eval_image_build_script(dockerfile_rel: str, tag: str, trainer_image_id: str
     )
 
 
+def staged_code_script(code_rel: str) -> str:
+    """Print `staged` iff the unpacked code archive `code_rel` (`<root>/code/<commit>`, made by
+    `stage`) holds the scripts every container runs, else `missing`."""
+    code = _remote_path(code_rel)
+    return (
+        f"test -f {code}/scripts/run_sft.py && test -f {code}/scripts/run_capability.py "
+        "&& echo staged || echo missing\n"
+    )
+
+
 def reserve_script(run_rel: str) -> str:
     """Reserve a fresh run directory atomically (`mkdir` without -p on the run itself): fails
     with `run exists` if any earlier attempt, complete or partial, used the name; a retry
@@ -351,6 +361,7 @@ __all__ = [
     "ARCHIVE_PATHS",
     "SNAPSHOT_SCRIPT",
     "capability_run_name",
+    "staged_code_script",
     "code_archive",
     "container_command",
     "eval_image_build_script",
