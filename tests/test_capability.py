@@ -117,6 +117,7 @@ def test_lm_eval_argv_pins_backend_dtype_batch_adapter_and_logging(conf, tmp_pat
         chat_template=True,
     )
     assert "peft=" not in base[base.index("--model_args") + 1]
+    assert base[base.index("--batch_size") + 1] == str(conf.ifeval["batch_size"]) == "16"
     assert "--apply_chat_template" in base and "--num_fewshot" not in base
 
 

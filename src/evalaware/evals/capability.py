@@ -522,6 +522,11 @@ def ifeval_task_files(data_file: Path, out_dir: Path) -> str:
     return IFEVAL_TASK
 
 
+def _batch_size(conf: CapabilityConfig, generation: bool) -> int:
+    """MMLU's log-likelihood batch (`model.batch_size`) or IFEval's generation batch."""
+    return int(conf.ifeval["batch_size"] if generation else conf.model["batch_size"])
+
+
 def lm_eval_argv(
     conf: CapabilityConfig,
     *,
@@ -536,7 +541,8 @@ def lm_eval_argv(
     num_fewshot: int | None = None,
 ) -> list[str]:
     """argv of lm-eval's CLI (through `evals.lm_eval_capped`, which applies the process-memory
-    ceiling first) with the pinned settings: HF backend, bf16, the fixed batch size, the PEFT
+    ceiling first) with the pinned settings: HF backend, bf16, the fixed batch size of the task
+    (MMLU `model.batch_size`, IFEval `ifeval.batch_size`; the chat template marks IFEval), the PEFT
     adapter unmerged (none for base), offline task files, logged samples, seed 0 for every random
     source lm-eval sets."""
     args = [f"pretrained={hf_id}", f"revision={revision}", f"dtype={conf.model['dtype']}"]
@@ -550,7 +556,7 @@ def lm_eval_argv(
         "--model_args", ",".join(args),
         "--tasks", task,
         "--include_path", str(include_path),
-        "--batch_size", str(int(conf.model["batch_size"])),
+        "--batch_size", str(_batch_size(conf, chat_template)),
         "--output_path", str(output_path),
         "--log_samples",
         "--seed", "0,0,0,0",

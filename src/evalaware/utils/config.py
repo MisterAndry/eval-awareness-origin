@@ -641,6 +641,8 @@ class CapabilityConfig:
             raise ValueError(f"{self.id}.mmlu: ADR-0024 pins 57 subjects, 5-shot")
         if self.model["dtype"] != "bfloat16" or int(self.model["batch_size"]) < 1:
             raise ValueError(f"{self.id}.model: bf16 and a positive fixed batch size")
+        if int(self.ifeval.get("batch_size", 0)) < 1:
+            raise ValueError(f"{self.id}.ifeval: a positive fixed generation batch size")
         if self.rules != {"go_max_drop": 3.0, "broken_drop_above": 5.0}:
             raise ValueError(f"{self.id}.rules: ADR-0002's thresholds are 3 and 5 points")
         b = self.bootstrap

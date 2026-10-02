@@ -27,6 +27,10 @@ ifeval:
   dataset: google/IFEval
   revision: 966cd89545d6b6acfd7638bc708b98261ca58e84
   file: ifeval_input_data.jsonl
+  # Generation batch for every checkpoint (EXP-016, 2026-10-02, before any EXP-017 score): at 8 the
+  # base generated ~20 s per item on the GB10 (memory-bandwidth-bound decoding, ~3 h per
+  # checkpoint); 16 keeps the ~30 GB footprint under the eval process ceiling (dgx-spark.yaml).
+  batch_size: 16
 heldout_nll:
   # 1,000 eligible WildChat originals from pool positions beyond the pilot frame (sampling-order
   # positions >= 86,000; never rewritten or trained), first in sampling order; eligible =
