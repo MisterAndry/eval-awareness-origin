@@ -27,6 +27,7 @@ from evalaware.utils.config import SparkConfig
 from evalaware.utils.paths import REPO_ROOT
 
 ARCHIVE_PATHS = ("pyproject.toml", "uv.lock", "src", "scripts", "configs")
+MEMORY_ENV = "EVALAWARE_PROCESS_MEMORY_GIB"
 _RUN = re.compile(r"[a-z0-9][a-z0-9._-]*")
 
 # Host snapshot of ADR-0021 S3 (counts only, no names): load, other users' processes and their
@@ -113,7 +114,16 @@ def container_command(
     """`docker run` of a pinned image (by id) as the calling user, offline (`--network none`):
     the pinned weights read-only at /hf, each `(remote_rel, target)` of `mounts` read-only, the
     run directory writable at /out (also the datasets cache); labelled `evalaware.role=<role>` so
-    the free-machine check (S3) sees it. Returns the command string; it runs nothing."""
+    the free-machine check (S3) sees it. The eval role also gets the allocator's expandable
+    segments and its process-memory ceiling (`thresholds.eval_process_memory_gib`, read by
+    `evals.capability.limit_process_memory`). Returns the command string; it runs nothing."""
+    env = []
+    if role == "eval":
+        gib = spark.thresholds["eval_process_memory_gib"]
+        env = [
+            "-e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True",
+            f"-e {MEMORY_ENV}={float(gib):g}",
+        ]
     parts = [
         "docker run --rm",
         f"--name {shlex.quote(container)}",
@@ -126,6 +136,7 @@ def container_command(
         "-e HF_HOME=/hf -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1",
         "-e HF_DATASETS_OFFLINE=1 -e HF_DATASETS_CACHE=/out/datasets-cache",
         "-e HOME=/tmp -e PYTHONPATH=/code/src -e PYTHONUNBUFFERED=1",
+        *env,
         "-w /code",
         image_id,
         "python3",

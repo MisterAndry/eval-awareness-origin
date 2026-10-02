@@ -405,6 +405,29 @@ def capability_branch(drop_points: float, rise: bool, conf: CapabilityConfig) ->
     return "clear"
 
 
+# ------------------------------------------------------------------------------ host safety
+
+
+def limit_process_memory(env: Mapping[str, str] | None = None) -> float | None:
+    """Cap this process's accelerator memory at `EVALAWARE_PROCESS_MEMORY_GIB` (set by the Spark
+    container for the eval role) with `torch.cuda.set_per_process_memory_fraction`, so the caching
+    allocator frees its cache before it grows past the ceiling on the GB10's unified memory.
+    Returns the fraction set, or None without the variable or a CUDA device. Changes no number."""
+    import os
+
+    gib = (os.environ if env is None else env).get("EVALAWARE_PROCESS_MEMORY_GIB")
+    if not gib:
+        return None
+    import torch
+
+    if not torch.cuda.is_available():
+        return None
+    total = torch.cuda.get_device_properties(0).total_memory
+    fraction = min(1.0, float(gib) * 2**30 / total)
+    torch.cuda.set_per_process_memory_fraction(fraction, 0)
+    return fraction
+
+
 # ------------------------------------------------------------------------------ lm-eval tasks
 
 
@@ -512,16 +535,17 @@ def lm_eval_argv(
     chat_template: bool = False,
     num_fewshot: int | None = None,
 ) -> list[str]:
-    """argv of `python -m lm_eval` with the pinned settings: HF backend, bf16, the fixed batch
-    size, the PEFT adapter unmerged (none for base), offline task files, logged samples, seed 0
-    for every random source lm-eval sets."""
+    """argv of lm-eval's CLI (through `evals.lm_eval_capped`, which applies the process-memory
+    ceiling first) with the pinned settings: HF backend, bf16, the fixed batch size, the PEFT
+    adapter unmerged (none for base), offline task files, logged samples, seed 0 for every random
+    source lm-eval sets."""
     args = [f"pretrained={hf_id}", f"revision={revision}", f"dtype={conf.model['dtype']}"]
     if adapter is not None:
         args.append(f"peft={adapter}")
     if tokenizer_dir is not None:
         args.append(f"tokenizer={tokenizer_dir}")
     argv = [
-        "python3", "-m", "lm_eval",
+        "python3", "-m", "evalaware.evals.lm_eval_capped",
         "--model", "hf",
         "--model_args", ",".join(args),
         "--tasks", task,
@@ -749,6 +773,7 @@ __all__ = [
     "heldout_originals",
     "ifeval_summary",
     "ifeval_task_files",
+    "limit_process_memory",
     "lm_eval_argv",
     "mmlu_drop",
     "mmlu_task_files",

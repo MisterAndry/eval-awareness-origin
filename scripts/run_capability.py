@@ -75,6 +75,7 @@ def main(argv: list[str] | None = None) -> int:
         from evalaware.sft import arms as sa
         from evalaware.sft import template as tpl
 
+        print(f"process memory fraction: {cap.limit_process_memory()}", flush=True)
         convs = sa.load_arm(args.items, args.sha256)
         tconf = load_chat_template_config()
         sums, counts = cap.token_nll(

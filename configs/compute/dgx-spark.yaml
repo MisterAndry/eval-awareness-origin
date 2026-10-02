@@ -14,6 +14,10 @@ layout:                                    # relative to the remote home; create
 thresholds:
   min_free_disk_gib: 100                   # S4: stop a download that would leave less free
   min_available_memory_gib: 100            # S3: free-machine check before the smoke and every run
+  # Ceiling of one capability process's accelerator memory on the GB10's unified memory: lm-eval
+  # generation grew the caching allocator to ~120 GB and left the shared host ~0 GB on 2026-10-02
+  # (EXP-016 IFEval, stopped); the allocator now frees its cache before exceeding this.
+  eval_process_memory_gib: 48
 images:
   serving:
     # Existing Spark-built community image (ADR-0021 E1); run by image id, never by a tag.

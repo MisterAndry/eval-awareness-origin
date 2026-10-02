@@ -286,7 +286,11 @@ class SparkConfig:
                 raise ValueError(f"{self.id}: layout.{key} must be relative to the remote home")
             if key != "root" and not rel.startswith(self.layout["root"] + "/"):
                 raise ValueError(f"{self.id}: layout.{key} must lie under layout.root")
-        missing = {"min_free_disk_gib", "min_available_memory_gib"} - set(self.thresholds)
+        missing = {
+            "min_free_disk_gib",
+            "min_available_memory_gib",
+            "eval_process_memory_gib",
+        } - set(self.thresholds)
         if missing:
             raise ValueError(f"{self.id}: thresholds lack {sorted(missing)}")
         serving = self.images.get("serving", {})

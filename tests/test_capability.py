@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -511,3 +512,30 @@ def test_checkpoint_outputs_admit_every_measure_before_use(conf, tmp_path, monke
         cap.checkpoint_outputs(dirs, tmp_path, conf)
     with pytest.raises(ValueError, match="exactly"):
         cap.checkpoint_outputs({"nll": dirs["nll"]}, tmp_path, conf)
+
+
+def test_process_memory_ceiling_is_a_fraction_of_the_device(monkeypatch):
+    import sys
+    import types
+
+    calls = []
+    cuda = types.SimpleNamespace(
+        is_available=lambda: True,
+        get_device_properties=lambda i: types.SimpleNamespace(total_memory=128 * 2**30),
+        set_per_process_memory_fraction=lambda f, d: calls.append((f, d)),
+    )
+    monkeypatch.setitem(sys.modules, "torch", types.SimpleNamespace(cuda=cuda))
+    assert cap.limit_process_memory({}) is None and not calls
+    assert cap.limit_process_memory({"EVALAWARE_PROCESS_MEMORY_GIB": "48"}) == 48 / 128
+    assert calls == [(48 / 128, 0)]
+    assert cap.limit_process_memory({"EVALAWARE_PROCESS_MEMORY_GIB": "500"}) == 1.0
+    argv = cap.lm_eval_argv(
+        cfg.load_capability_config(),
+        task=cap.MMLU_GROUP,
+        include_path=Path("."),
+        output_path=Path("out"),
+        hf_id="org/model",
+        revision="abc",
+        adapter=None,
+    )
+    assert argv[:3] == ["python3", "-m", "evalaware.evals.lm_eval_capped"]

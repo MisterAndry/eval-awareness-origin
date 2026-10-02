@@ -192,3 +192,22 @@ def test_every_launch_persists_its_s3_receipt_and_never_reuses_one(tmp_path):
     assert "run exists" in free.scripts[0] and "noclobber" in free.scripts[1]
     with pytest.raises(SystemExit, match="exist"):
         drv.start_run(_FakeAccess(busy=False), **kw)
+
+
+def test_only_eval_containers_get_the_memory_ceiling():
+    spark = cfg.load_spark_config()
+    common = dict(
+        image_id="sha256:" + "a" * 64,
+        container="c",
+        mounts=[],
+        run_rel="evalaware/work/sft-train/runs/x",
+        script="scripts/run_capability.py",
+        script_args=[],
+    )
+    ev = sr.container_command(spark, role="eval", **common)
+    tr = sr.container_command(spark, role="trainer", **common)
+    gib = spark.thresholds["eval_process_memory_gib"]
+    assert f"-e {sr.MEMORY_ENV}={float(gib):g}" in ev
+    assert "expandable_segments:True" in ev
+    assert sr.MEMORY_ENV not in tr and "PYTORCH_CUDA_ALLOC_CONF" not in tr
+    assert ev.index(sr.MEMORY_ENV) < ev.index(common["image_id"])  # a docker option, not an arg
