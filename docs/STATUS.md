@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-02 (owner released EXP-017 as registered; batch B-2026-10-03 running it)._
+_Last updated: 2026-10-04 (Codex took over B-2026-10-03; owner release retained)._
 
 **Authorised batch:** B-2026-10-03 "EXP-017 run" (owner release, TODO answer 1). Scope, resources, stop conditions and handoffs: [batch log](log/2026-10-03-batch-exp017-run.md). Previous: B-2026-09-30 (done; [log](log/2026-09-30-batch-p1-rewrite-repair.md)).
 
@@ -35,4 +35,4 @@ _Last updated: 2026-10-02 (owner released EXP-017 as registered; batch B-2026-10
 
 ## In progress
 
-- B-2026-10-03: EXP-017 training (see the batch log for the current run).
+- B-2026-10-03: three trainings fetched/verified and six extraction caches validated; owner-launched `wild-bench-seed1` running at P. Codex is the sole writer; current progress and continuation in the batch log.
