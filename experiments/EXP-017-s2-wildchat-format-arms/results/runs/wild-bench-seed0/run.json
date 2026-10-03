@@ -1,0 +1,82 @@
+{
+ "seed": 0,
+ "lora_r": 32,
+ "layout": {
+  "packing_map_batch_size": 1000,
+  "per_device_batch_size": 1,
+  "gradient_accumulation_steps": 64,
+  "world_size": 1,
+  "dataloader_drop_last": false
+ },
+ "choices": {
+  "optimizer": "AdamW",
+  "betas": [
+   0.9,
+   0.999
+  ],
+  "eps": 1e-08,
+  "max_grad_norm": 1.0,
+  "warmup_steps": 4,
+  "optimizer_steps": 124,
+  "stop_after": null,
+  "loss": "token mean per optimizer step",
+  "attention": "sdpa, block-causal 4D mask, position ids per constituent"
+ },
+ "accounting_digest": "d898749b4efbdf58134e0e24dfdf1bf2fe823f564c3bffcd91d45b64c616c620",
+ "packed_sha256": "a026fca9bfcad63c55f5e5a8311f790908edf14440b840dc00b7b1fad40d38bb",
+ "measurements": {
+  "optimizer_steps_run": 124,
+  "train_seconds": 28114.937970580067,
+  "input_tokens_processed": 15936082,
+  "input_tokens_per_second": 566.8190346596452,
+  "peak_allocated_bytes": 19415623680,
+  "peak_reserved_bytes": 26117931008,
+  "recording_seconds": {
+   "setup": 0.09332321700640023,
+   "constituents": 147.60156226693653,
+   "callback": 372.63964265724644,
+   "evaluation": 58.0958515771199,
+   "finalize": 11.321403987007216
+  },
+  "observer_seconds": 589.7517837053165,
+  "checkpoint_steps": [
+   16,
+   31,
+   46,
+   62,
+   78,
+   93,
+   108
+  ],
+  "eval_items": 128,
+  "eval_every": 10,
+  "control_token_nll": {
+   "adapter": {
+    "nll": 22.851332545280457,
+    "positions": 64
+   },
+   "base": {
+    "nll": 22.051193714141846,
+    "positions": 64
+   },
+   "rows": 8
+  },
+  "adapter_bytes": 319876032,
+  "adapter_sha256": "aba7cde496983d6baebc66f2362691007e4036dbd505a6ff73ba0337d79bea8e"
+ },
+ "provenance": {
+  "arm": "wild_bench",
+  "config": "arms-wildchat",
+  "conversations_sha256": "c4084522597971ab05045e5484f78a4acced99ca1beccb3715791f3aa8847321",
+  "git_commit": "e5cda1d383b45a26b49084d99bfa66b88642ed88",
+  "template": "olmo3-a1-v1",
+  "template_sha256": "e35fb403ac1a526fff72426bb0d70ded8c250f08251a21e70ac9cebff5ff0e36",
+  "torch": "2.13.0+cu130",
+  "device_name": "NVIDIA GB10",
+  "python": "3.12.3",
+  "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+  "image_freeze_sha256": "0030e3d0f1f20820883cb94a85e622f85e81f9eadc5c72b3c0cc906a9eceb268",
+  "eval_items_sha256": "83863575fc64ca93c62064f3194b491bcf61c0e5f9d64a54bbd32155108de2f5",
+  "logging": "run-logging-v1"
+ }
+}
