@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-03 (B-2026-10-03 command queue; result review pending)._
+_Last updated: 2026-10-04 (B-2026-10-03 command queue; result review pending)._
 
 **Authorised batch:** B-2026-10-03 "EXP-017 run" (owner release, TODO answer 1). Scope, resources, stop conditions and handoffs: [batch log](log/2026-10-03-batch-exp017-run.md). Previous: B-2026-09-30 (done; [log](log/2026-09-30-batch-p1-rewrite-repair.md)).
 
@@ -35,4 +35,4 @@ _Last updated: 2026-10-03 (B-2026-10-03 command queue; result review pending)._
 
 ## In progress
 
-- B-2026-10-03: three trainings/caches verified; wild-bench-seed1 running at P. Detached registered queue active; heartbeat/stop instructions and next gate: batch log.
+- B-2026-10-03: 4/10 trainings fetched and checked; registered queue continues. Progress/logs and stop conditions: batch log.
