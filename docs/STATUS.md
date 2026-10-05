@@ -35,4 +35,4 @@ _Last updated: 2026-10-05 (B-2026-10-03 command queue; result review pending)._
 
 ## In progress
 
-- B-2026-10-03: 8/10 trainings fetched/checked; wild-free-seed4 running at P. Registered queue/logs: batch log.
+- B-2026-10-03: 9/10 trainings fetched and checked; registered queue continues. Progress/logs and stop conditions: batch log.
