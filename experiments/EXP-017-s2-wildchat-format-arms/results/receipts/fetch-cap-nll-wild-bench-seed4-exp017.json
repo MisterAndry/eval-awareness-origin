@@ -1,0 +1,16 @@
+{
+  "run": "cap-nll-wild-bench-seed4-exp017",
+  "evaluation_commit": "03d3833a785ae334310308f4d6dfd2824ce18cb4",
+  "files": {
+    "end.txt": "a6a0e767a9951105501e8510b4a1789e80e671441df4860cf2389bb91c3438af",
+    "exit_code": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "launch.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "launch.sh": "19f3cf9b7ba34088f9cb0597ea83cc1f58ea1ade01980fef6515c528c4051c84",
+    "manifest.json": "c574d49ff63b8388d9b0bd53dcbe4e04ccbd7e04b8ed92aed7f7f27f82feaaa8",
+    "monitor.tsv": "5e1f54867e28d0aedb516816672a4beb31c54be08b064454d5a078180dc923eb",
+    "result/nll.json": "c27f9d6cff293425f98338297a9a9197af93da137819056f2424121e7ea0ecac",
+    "result/timing.json": "81b719c4be46ec815f1043a17868fae232856e9760a5229d3fb46bfbfe878786",
+    "start.txt": "6e709c5a9c39e0e7e3aa6070a4dc5aad0c23ebdba6bf129d1375fe36ae5821c6",
+    "train.log": "7be92a171e7b7f78bedcca6d51f949fd04d63ec94f32d732edf2431277ca187b"
+  }
+}
