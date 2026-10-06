@@ -35,4 +35,4 @@ _Last updated: 2026-10-06 (B-2026-10-03 command queue; result review pending)._
 
 ## In progress
 
-- B-2026-10-03: all ten trainings and adapter extractions complete; sequential capability runs at declared C. Batch log has the queue state.
+- B-2026-10-03: capability cap-nll-base-exp017 running at declared C with memory watchdog; all trainings fetched. See batch log.
