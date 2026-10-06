@@ -35,4 +35,4 @@ _Last updated: 2026-10-06 (B-2026-10-03 command queue; result review pending)._
 
 ## In progress
 
-- B-2026-10-03: capability cap-nll-wild-bench-seed4-exp017 running at declared C with memory watchdog; all trainings fetched. See batch log.
+- B-2026-10-03: capability cap-mmlu-base-exp017 running at declared C with memory watchdog; all trainings fetched. See batch log.
