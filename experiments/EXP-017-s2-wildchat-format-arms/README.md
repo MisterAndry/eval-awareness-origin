@@ -3,7 +3,7 @@
 **Status:** running. Pre-registered 2026-10-02 (final version: repaired before any use after the [combined review](../../docs/log/2026-10-02-review-stage2-preregistration.md) F1–F4/E1; targeted re-reviews passed, last [F1b.1](../../docs/log/2026-10-02-review-stage2-f1b1.md)); owner release 2026-10-02 (TODO answer 1), run in batch B-2026-10-03.
 **Stage / plan step:** Stage 2, research-plan §4 (§§2.1–2.4); the first measurement of ADR-0023 S1 (ADR-0020 amendment S1)
 **Owner / session:** Claude Code (Opus 5.5), batch B-2026-09-30 (`docs/log/2026-09-30-batch-p1-rewrite-repair.md`)
-**Git commit of the code used:** training `e5cda1d383b45a26b49084d99bfa66b88642ed88` (P); evaluation version pending, declared before capability runs
+**Git commit of the code used:** training `e5cda1d383b45a26b49084d99bfa66b88642ed88` (P); evaluation `03d3833a785ae334310308f4d6dfd2824ce18cb4` (C, declared in `results/evaluation.json`)
 
 Above Results, only the Status line and the git-hash line change after pre-registration (AGENTS.md §6).
 
