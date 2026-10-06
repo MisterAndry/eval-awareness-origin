@@ -1,0 +1,34 @@
+{
+  "run": "cap-mmlu-wild-free-seed2-exp017",
+  "git_commit": "03d3833a785ae334310308f4d6dfd2824ce18cb4",
+  "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+  "image_id": "sha256:1336794463209c774a3c8ddafcb42eef9bc277b3cb87af56b6cc1f2d135ba4b9",
+  "command": "docker run --rm --name evalaware-train-cap-mmlu-wild-free-seed2-exp017 --label evalaware.role=eval --user \"$(id -u):$(id -g)\" --gpus all --ipc=host --network none -v $HOME/evalaware/hf:/hf:ro -v $HOME/evalaware/work/sft-train/code/03d3833a785ae334310308f4d6dfd2824ce18cb4:/code:ro -v $HOME/evalaware/work/sft-train/capability:/cap:ro -v $HOME/evalaware/work/sft-train/arms/arms-wildchat:/arms:ro -v $HOME/evalaware/work/sft-train/runs/wild-free-seed2/result/adapter:/adapter:ro -v $HOME/evalaware/work/sft-train/runs/cap-mmlu-wild-free-seed2-exp017:/out -e HF_HOME=/hf -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1 -e HF_DATASETS_OFFLINE=1 -e HF_DATASETS_CACHE=/out/datasets-cache -e HOME=/tmp -e PYTHONPATH=/code/src -e PYTHONUNBUFFERED=1 -e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True -e EVALAWARE_PROCESS_MEMORY_GIB=48 -w /code sha256:1336794463209c774a3c8ddafcb42eef9bc277b3cb87af56b6cc1f2d135ba4b9 python3 scripts/run_capability.py lm-eval --task mmlu --data /cap/datasets --template-file /arms/a1-template.jinja --out /out/result --adapter /adapter",
+  "inputs": {
+    "code_archive": "03d3833a785ae334310308f4d6dfd2824ce18cb4",
+    "a1_template_sha256": "e35fb403ac1a526fff72426bb0d70ded8c250f08251a21e70ac9cebff5ff0e36",
+    "datasets_manifest_sha256": "cf541aa2ca48d4c8ccfed712eba69f693cfdf6f8bca91774ffcf16213ced1b6a",
+    "adapter_sha256": "a79d9b681a7d9c858efbe3c9c3d43dcce3ae899ec70652cedeead9168e096e8b"
+  },
+  "s3_receipt": {
+    "time": "2026-10-06T11:51:25Z",
+    "free_disk_gib": 501.8,
+    "available_memory_gib": 113.2,
+    "gpu_compute_processes": 0,
+    "our_vllm_processes": 0,
+    "our_containers": 0,
+    "load_average": [
+      0.91,
+      1.06,
+      1.08
+    ],
+    "gpu_status": "580.126.09, 61, 5.35 W, 208 MHz",
+    "thresholds": {
+      "min_free_disk_gib": 100,
+      "min_available_memory_gib": 100,
+      "eval_process_memory_gib": 48
+    },
+    "failures": [],
+    "passed": true
+  }
+}
