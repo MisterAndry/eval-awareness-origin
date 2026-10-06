@@ -1,0 +1,10 @@
+{
+  "time": "2026-10-06T09:36:13Z",
+  "remote_rel": "evalaware/work/sft-train/control/exp017-offline-20261006",
+  "remote_pid": 635639,
+  "remote_phase": "waiting",
+  "adopted_run": "cap-mmlu-wild-free-seed1-exp017",
+  "future_launch_gate": "ACTIVATE present",
+  "handoff_commit": "5ae0382",
+  "old_local_writer_retired": true
+}

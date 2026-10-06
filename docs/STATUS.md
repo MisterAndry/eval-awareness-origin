@@ -35,4 +35,4 @@ _Last updated: 2026-10-06 (B-2026-10-03 offline-capable control handoff; result 
 
 ## In progress
 
-- B-2026-10-03: 14/33 capabilities fetched; offline-capable Spark control adopts MMLU wild-free seed1 at C. Local bridge/handoff: batch log.
+- B-2026-10-03: 14/33 capabilities fetched; autonomous Spark queue at C with host watchdog. Mac sync bridge/handoff: batch log.
