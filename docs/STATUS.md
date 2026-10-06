@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-06 (B-2026-10-03 offline-capable control handoff; result review pending)._
+_Last updated: 2026-10-06 (B-2026-10-03 command queue; result review pending)._
 
 **Authorised batch:** B-2026-10-03 "EXP-017 run" (owner release, TODO answer 1). Scope, resources, stop conditions and handoffs: [batch log](log/2026-10-03-batch-exp017-run.md). Previous: B-2026-09-30 (done; [log](log/2026-09-30-batch-p1-rewrite-repair.md)).
 
@@ -35,4 +35,4 @@ _Last updated: 2026-10-06 (B-2026-10-03 offline-capable control handoff; result 
 
 ## In progress
 
-- B-2026-10-03: 14/33 capabilities fetched; autonomous Spark queue at C with host watchdog. Mac sync bridge/handoff: batch log.
+- B-2026-10-03: 15/33 capability runs fetched; offline-capable Spark queue continues at C. Batch log has control/transport state.
