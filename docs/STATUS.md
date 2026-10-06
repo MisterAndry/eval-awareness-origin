@@ -35,4 +35,4 @@ _Last updated: 2026-10-06 (B-2026-10-03 command queue; result review pending)._
 
 ## In progress
 
-- B-2026-10-03: offline-capable Spark queue at C; cap-mmlu-wild-bench-seed2-exp017; receipts/results sync locally when connected. Batch log has control handoff.
+- B-2026-10-03: 18/33 capability runs fetched; offline-capable Spark queue continues at C. Batch log has control/transport state.
