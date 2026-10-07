@@ -1,0 +1,18 @@
+{
+  "run": "cap-ifeval-base-exp017",
+  "evaluation_commit": "03d3833a785ae334310308f4d6dfd2824ce18cb4",
+  "files": {
+    "end.txt": "99ed1d0f6fec282f646709ac8589591a0ae0cb4978e1682c70fd737b95eb9ffe",
+    "exit_code": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "launch.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "launch.sh": "b74fe8b4f8116e000a9f3ff057b70ac7f12336ca0523017d9f8a57212c9ac32e",
+    "manifest.json": "5ede4eeb1a2c88e3745e5c201cbf5a330b991e222a8cb66156ffe19c10ff47db",
+    "monitor.tsv": "c476a0edd5ebb8fee1692b49e4b2864089ad3e5aa85ed05a93986602a3eed71e",
+    "result/argv.json": "e68f1b1c55a172c6d70552cdbde47ad5c433898f1643ed6c351d266a562d9aed",
+    "result/lm_eval/allenai__Olmo-3-1025-7B/results_2026-10-06T23-03-32.225684.json": "b7b55aa2a1eefb7c6d62a969149f8154c50d2d28e042a81fbb86a12feff2b895",
+    "result/lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_ifeval_2026-10-06T23-03-32.225684.jsonl": "21644b047ad8cd0d4bcbdc3c949e4dbf976bb7226af3f7b28ed395cb8540e30a",
+    "result/timing.json": "ba1a3ad9f9ae89aba063f50ce9db2c6770957e93e54cd2be5ff2cb916f623704",
+    "start.txt": "72cbdefb8f0ff0f01625e120d6217beb7340eca69c777fbec9e9914958ca81d3",
+    "train.log": "189f5c81c02d97600d2b03f1017bdaa3d2e0039ff8be8ff90e783c077fce83c8"
+  }
+}
