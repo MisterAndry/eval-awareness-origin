@@ -1,0 +1,111 @@
+{
+  "time": "2026-10-07T23:53:57Z",
+  "start_commit": "e2608215ec23e4c5a4609e5b96842d8e16bcf029",
+  "training_commit": "e5cda1d383b45a26b49084d99bfa66b88642ed88",
+  "evaluation_commit": "03d3833a785ae334310308f4d6dfd2824ce18cb4",
+  "scratch": "/private/tmp/exp017-recovery-20261008-DLw4rQ",
+  "old_scratch": "/private/tmp/exp017-offline-20261006-Fapkxm",
+  "original_bridge_sha256": "2a58955f22a0586353b9fc8e651e541e8c583805875450aa49a1327f8f68a365",
+  "fixed_bridge_sha256": "368f91674a2044b8ec63a58c7dc077819bf27b5d677a4297c19134864faf2c09",
+  "controller_sha256": "55663d4ed94fc4483636317e6b00a5a6e83459c7e217523a152911b2ad7a832d",
+  "controller_unchanged": true,
+  "remote_rel": "evalaware/work/sft-train/control/exp017-recovery-20261008",
+  "adopt_completed": "cap-ifeval-wild-bench-seed3-exp017",
+  "remaining_unstarted": [
+    "cap-ifeval-wild-free-seed4-exp017",
+    "cap-ifeval-wild-bench-seed4-exp017"
+  ],
+  "remote_completed": 31,
+  "local_fetched": 31,
+  "scientific_source_config_lock_unchanged": true,
+  "baseline": {
+    "baseline_reproduced": true,
+    "cases": [
+      {
+        "case": "receipt-timeout",
+        "continued_after_transport": false,
+        "failure_remains_fail_closed": false,
+        "no_real_launch_or_repository_write": true
+      }
+    ]
+  },
+  "regression": {
+    "baseline_reproduced": false,
+    "cases": [
+      {
+        "case": "metadata-timeout",
+        "continued_after_transport": true,
+        "failure_remains_fail_closed": false,
+        "fresh_completion_gate": false,
+        "no_real_launch_or_repository_write": true
+      },
+      {
+        "case": "receipt-timeout",
+        "continued_after_transport": true,
+        "failure_remains_fail_closed": false,
+        "fresh_completion_gate": false,
+        "no_real_launch_or_repository_write": true
+      },
+      {
+        "case": "fetch-timeout",
+        "continued_after_transport": true,
+        "failure_remains_fail_closed": false,
+        "fresh_completion_gate": false,
+        "no_real_launch_or_repository_write": true
+      },
+      {
+        "case": "receipt-checksum",
+        "continued_after_transport": false,
+        "failure_remains_fail_closed": true,
+        "fresh_completion_gate": false,
+        "no_real_launch_or_repository_write": true
+      },
+      {
+        "case": "manifest-mismatch",
+        "continued_after_transport": false,
+        "failure_remains_fail_closed": true,
+        "fresh_completion_gate": false,
+        "no_real_launch_or_repository_write": true
+      },
+      {
+        "case": "metadata-malformed",
+        "continued_after_transport": false,
+        "failure_remains_fail_closed": true,
+        "fresh_completion_gate": false,
+        "no_real_launch_or_repository_write": true
+      },
+      {
+        "case": "complete-snapshot-race",
+        "continued_after_transport": false,
+        "failure_remains_fail_closed": false,
+        "fresh_completion_gate": true,
+        "no_real_launch_or_repository_write": true
+      }
+    ]
+  },
+  "bridge_checks": {
+    "offline_then_reconnect": true,
+    "no_launch_or_model_work": true,
+    "repository_unchanged": true
+  },
+  "controller_checks": {
+    "s3_parity_cases": 8,
+    "behavioral_cases": [
+      "success",
+      "low-memory",
+      "s3-failed",
+      "used-name",
+      "nonzero-exit",
+      "locked",
+      "restart"
+    ],
+    "no_real_launches": true
+  },
+  "review": "pending; no corrected process or new numerical run launched",
+  "make_check": {
+    "tests_passed": 604,
+    "seconds": 44.45,
+    "ruff": "pass",
+    "format_files": 170
+  }
+}
