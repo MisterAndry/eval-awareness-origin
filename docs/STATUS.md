@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-08 (B-2026-10-03 command queue; result review pending)._
+_Last updated: 2026-10-08 (B-2026-10-03 result wording repaired; targeted re-check pending)._
 
 **Authorised batch:** B-2026-10-03 "EXP-017 run" (owner release, TODO answer 1). Scope, resources, stop conditions and handoffs: [batch log](log/2026-10-03-batch-exp017-run.md). Previous: B-2026-09-30 (done; [log](log/2026-09-30-batch-p1-rewrite-repair.md)).
 
@@ -35,4 +35,4 @@ _Last updated: 2026-10-08 (B-2026-10-03 command queue; result review pending)._
 
 ## In progress
 
-- B-2026-10-03: all registered numerical outputs and result write-up complete; fresh Claude Opus result review follows. No next branch; batch not done.
+- B-2026-10-03: numerical reproduction/admission passed fresh Claude Opus review; Conclusion/Next repaired for A3/D9. [Review](log/2026-10-08-review-exp017-result.md); targeted wording re-check next, then verified S5 cleanup and owner choice. No next branch; batch not done.
