@@ -1,0 +1,18 @@
+{
+  "experiment": "EXP-017-s2-wildchat-format-arms",
+  "commit": "321472b0064c3455db3acfa1e4cc1a982ac40a67",
+  "primary_commit": "780a314346ab1e44fe4acb008177db685cfb41fe",
+  "evaluation_contract": {
+    "commit": "03d3833a785ae334310308f4d6dfd2824ce18cb4",
+    "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4"
+  },
+  "outcomes": {
+    "gamma1": "bounded",
+    "gamma2": "moves"
+  },
+  "capability": {
+    "wild_free": "clear",
+    "wild_bench": "clear"
+  },
+  "branch": "B-strengthen"
+}

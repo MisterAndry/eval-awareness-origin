@@ -35,4 +35,4 @@ _Last updated: 2026-10-08 (B-2026-10-03 command queue; result review pending)._
 
 ## In progress
 
-- B-2026-10-03: primary outputs written; capability admission/report follows their commit. Result write-up and fresh review pending.
+- B-2026-10-03: primary and capability/decision outputs committed; coordinator writes EXP-017 Results/Conclusion/Next and obtains the fresh result review. Batch not done.
