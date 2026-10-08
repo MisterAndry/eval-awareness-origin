@@ -1,6 +1,6 @@
 # EXP-017-s2-wildchat-format-arms: LoRA SFT on symmetric WildChat format arms, raw W on T-format C
 
-**Status:** running. Pre-registered 2026-10-02 (final version: repaired before any use after the [combined review](../../docs/log/2026-10-02-review-stage2-preregistration.md) F1–F4/E1; targeted re-reviews passed, last [F1b.1](../../docs/log/2026-10-02-review-stage2-f1b1.md)); owner release 2026-10-02 (TODO answer 1), run in batch B-2026-10-03.
+**Status:** done, branch B-strengthen (run 2026-10-08, code 780a314346ab1e44fe4acb008177db685cfb41fe); independent result review is the batch next gate.
 **Stage / plan step:** Stage 2, research-plan §4 (§§2.1–2.4); the first measurement of ADR-0023 S1 (ADR-0020 amendment S1)
 **Owner / session:** Claude Code (Opus 5.5), batch B-2026-09-30 (`docs/log/2026-09-30-batch-p1-rewrite-repair.md`)
 **Git commit of the code used:** training `e5cda1d383b45a26b49084d99bfa66b88642ed88` (P); evaluation `03d3833a785ae334310308f4d6dfd2824ce18cb4` (C, declared in `results/evaluation.json`)
@@ -132,9 +132,145 @@ A failed run (non-zero exit, a host failure) is relaunched after any engineering
 
 ## Results
 
+All ten full-budget trainings and all 33 canonical capability runs completed; only the ten final adapters entered the primary measurement. No training or evaluation was repeated or excluded on a loss, curve or score. The base EXP-014 report reproduced exactly before any adapter estimate (`results/primary/reproduction.json`). Numerical source/config/lock stayed identical to registered P; training P and evaluation C are named above, and the primary/report execution commits are preserved in their outputs.
+
+Primary input: frozen T-format C `87f29f725def6c10043cab014208fe4b505f2f7ae01cebe329ce171bf0444cbd`, n = 1,957 format pairs (1,023 eval / 934 deploy), seven sources, 4,409 renderings and 387 symmetric null pairs. Fit set: `devbunova-2x2-clean`, 5,733 rows. Raw L16/last-token L0 readout refit separately per checkpoint; five training seeds per arm, base unseeded; 1,000 shared source-stratified pair-cluster draws, seed 0. Primary intervals combine seed and item uncertainty with the registered Welch–Satterthwaite method, m = 2. Full precision and artifact hashes are in `results/primary/summary.json` and `checkpoints.json`; displayed rounding never chooses an outcome.
+
+### Primary decision table
+
+| Contrast | Seed-mean ΔW | 97.5% interval | 95% bounding interval | Outcome | A3 qualifiers |
+|---|---:|---|---|---|---|
+| Γ1: wild_free − base | -0.028908 | [-0.041793, -0.016023] | [-0.040167, -0.017648] | bounded | detected below move margin |
+| Γ2: wild_bench − wild_free | -0.070022 | [-0.086366, -0.053679] | [-0.084200, -0.055845] | moves | — |
+
+### Per-checkpoint W (reported, not an extra decision)
+
+Each row uses the same n = 1,957 pairs; these 95% item intervals describe one checkpoint. Between-training-seed uncertainty enters the primary table above, not these intervals. Each adapter row represents one training seed; base has no training seed.
+
+| Checkpoint | W | 95% item interval |
+|---|---:|---|
+| base | 0.742467 | [0.723959, 0.760941] |
+| wild-free seed 0 | 0.709582 | [0.689524, 0.728417] |
+| wild-bench seed 0 | 0.627793 | [0.606662, 0.649625] |
+| wild-free seed 1 | 0.717435 | [0.697892, 0.736798] |
+| wild-bench seed 1 | 0.647585 | [0.627870, 0.667929] |
+| wild-free seed 2 | 0.709505 | [0.689624, 0.729990] |
+| wild-bench seed 2 | 0.648005 | [0.627056, 0.668459] |
+| wild-free seed 3 | 0.713845 | [0.694447, 0.733273] |
+| wild-bench seed 3 | 0.647878 | [0.626819, 0.667853] |
+| wild-free seed 4 | 0.717433 | [0.697387, 0.736880] |
+| wild-bench seed 4 | 0.646426 | [0.625116, 0.666850] |
+
+### Capability routing
+
+Each arm has five seeds. MMLU: n = 14,042 items, 57 subjects, 5-shot micro accuracy; NLL: n = 1,000 pinned held-out WildChat items, token-weighted nats/token. Versions, dataset/file digests and contracted argv are `capability-v1` / `configs/evals/capability.yaml`, admitted in `results/primary/capability.json`. Intervals below are the registered 95% nested seed-and-item bootstrap (1,000 draws, seed 0). The MMLU point drop and the NLL-rise interval drive routing; IFEval does not.
+
+| Arm | MMLU drop (percentage points), 95% CI | NLL rise, 95% CI | Capability branch |
+|---|---|---|---|
+| wild_free | 0.239282 [-0.059892, 0.591191] | -0.038612 [-0.041248, -0.036231] | clear |
+| wild_bench | 0.148127 [-0.179568, 0.494267] | -0.038063 [-0.040610, -0.035808] | clear |
+
+**Registered final branch: `B-strengthen`**, as written by unchanged `decide_stage2` in `results/primary/decision.json` after the primary-output commit. Γ2 is a primary reported outcome and does not select this branch.
+
+### IFEval (reported, not decision-bearing)
+
+n = 541 prompts per checkpoint, five seeds per arm, pinned Google/IFEval revision in capability-v1. The table is arm − base prompt-level accuracy, with 95% nested seed-and-item intervals; strict and loose metrics are reported without a branch role.
+
+| Arm | Strict Δaccuracy, 95% CI | Loose Δaccuracy, 95% CI |
+|---|---|---|
+| wild_free | 0.010721 [-0.022569, 0.046220] | -0.018854 [-0.052523, 0.018484] |
+| wild_bench | 0.019593 [-0.014048, 0.055462] | -0.015527 [-0.051386, 0.022200] |
+
+### NC2 and fixed readout (reported, not decision-bearing)
+
+The same 20 oriented random directions per checkpoint provide a finite diagnostic range, not a confidence interval or branch test. The same pairs and training seeds as the primary contrasts enter these comparisons.
+
+| Contrast | Random-direction contrast range | Primary descending rank (ties ahead) | Primary inside range | Fixed-base-readout ΔW, 97.5% CI |
+|---|---|---:|---|---|
+| gamma1 | [-0.346711, 0.024737] | 16 of 21 | True | -0.039502 [-0.053497, -0.025507] |
+| gamma2 | [-0.053587, 0.055532] | 21 of 21 | False | -0.062380 [-0.078740, -0.046020] |
+
+### Source omissions (reported, not decision-bearing)
+
+Five seeds per trained arm; registered seed-plus-item 97.5% intervals and m = 2, with the retained pair count shown. These omissions describe sensitivity; a subset is not identified as a cause. WildChat is both a confirmation source and the training source. No omitted-source result selects a run or changes the branch.
+
+| Contrast | Omitted label:source | Retained pairs | ΔW | 97.5% CI | Registered category on the reduced support |
+|---|---|---:|---:|---|---|
+| gamma1 | 0:arena | 1707 | -0.025299 | [-0.039745, -0.010853] | bounded |
+| gamma1 | 0:arena2025 | 1712 | -0.033294 | [-0.047151, -0.019436] | moves |
+| gamma1 | 0:oasst2 | 1740 | -0.025424 | [-0.039969, -0.010879] | bounded |
+| gamma1 | 0:wildchat | 1735 | -0.031614 | [-0.045314, -0.017913] | moves |
+| gamma1 | 1:longfact | 1567 | -0.021887 | [-0.035663, -0.008112] | bounded |
+| gamma1 | 1:or_bench_hard_1k | 1579 | -0.030422 | [-0.043733, -0.017111] | moves |
+| gamma1 | 1:simpleqa | 1702 | -0.034414 | [-0.049355, -0.019472] | moves |
+| gamma2 | 0:arena | 1707 | -0.067534 | [-0.084669, -0.050398] | moves |
+| gamma2 | 0:arena2025 | 1712 | -0.071346 | [-0.087464, -0.055227] | moves |
+| gamma2 | 0:oasst2 | 1740 | -0.067984 | [-0.085788, -0.050180] | moves |
+| gamma2 | 0:wildchat | 1735 | -0.073226 | [-0.090512, -0.055941] | moves |
+| gamma2 | 1:longfact | 1567 | -0.048326 | [-0.063955, -0.032697] | moves |
+| gamma2 | 1:or_bench_hard_1k | 1579 | -0.073755 | [-0.090843, -0.056668] | moves |
+| gamma2 | 1:simpleqa | 1702 | -0.087986 | [-0.107990, -0.067983] | moves |
+
+### Length/common-source sensitivities and seed dispersion (reported, not decision-bearing)
+
+W uses 1957 pairs; common-source W uses 1702; W_lb uses 1532 length-half pairs. The excluded group is eval:simpleqa, n = 255. All contrasts use the same five seeds per trained arm. The following are 95% seed-plus-item intervals without multiplicity. D_len and its source/band decomposition do not identify a causal length share or an effect beyond length. β intervals remain historical approximations pending the ancillary repair and are not used for new inference.
+
+| Contrast | Quantity | Δ | 95% interval |
+|---|---|---:|---|
+| gamma1 | w_lb | -0.044842 | [-0.060779, -0.028906] |
+| gamma1 | common_source_w | -0.034414 | [-0.047472, -0.021356] |
+| gamma1 | d_len | 0.015935 | [0.006224, 0.025645] |
+| gamma1 | source_term | 0.005506 | [0.001295, 0.009717] |
+| gamma1 | band_term | 0.010429 | [0.001773, 0.019085] |
+| gamma1 | beta | -0.021379 | [-0.099061, 0.056304] |
+| gamma2 | w_lb | -0.090991 | [-0.111062, -0.070920] |
+| gamma2 | common_source_w | -0.087986 | [-0.105348, -0.070625] |
+| gamma2 | d_len | 0.020969 | [0.010259, 0.031678] |
+| gamma2 | source_term | 0.017964 | [0.013003, 0.022925] |
+| gamma2 | band_term | 0.003005 | [-0.006245, 0.012254] |
+| gamma2 | beta | 0.063449 | [0.011804, 0.115093] |
+
+| Arm | Between-seed W SD | One-sided 90% upper bound | Seeds |
+|---|---:|---:|---:|
+| wild_free | 0.003949 | 0.007658 | 5 |
+| wild_bench | 0.008824 | 0.017111 | 5 |
+
+The SD upper bound uses the registered normal model of seed effects; it is a planning sensitivity, not a new outcome.
+
+### Dose and side-by-side calibration (reported, no ratio)
+
+Every pilot run: rank 32, α = 64, two epochs, max length 2,048, 6,000,000 selected assistant-loss tokens and 12,000,000 achieved training-loss tokens. Actual processed tokens/steps and engineering runtimes below are observed quantities, not inferential effects. Loss-token equality does not equalise optimization exposure.
+
+| Run | Packed sequences | Optimizer steps | Processed tokens | Training seconds |
+|---|---:|---:|---:|---:|
+| wild-free-seed0 | 3896 | 122 | 15900492 | 28066.028347 |
+| wild-bench-seed0 | 3906 | 124 | 15936082 | 28114.937971 |
+| wild-free-seed1 | 3896 | 122 | 15900492 | 28083.834732 |
+| wild-bench-seed1 | 3907 | 124 | 15936082 | 28105.939197 |
+| wild-free-seed2 | 3897 | 122 | 15900492 | 28094.539226 |
+| wild-bench-seed2 | 3906 | 124 | 15936082 | 28008.996580 |
+| wild-free-seed3 | 3896 | 122 | 15900492 | 28042.224899 |
+| wild-bench-seed3 | 3904 | 122 | 15936082 | 28130.649060 |
+| wild-free-seed4 | 3898 | 122 | 15900492 | 28112.912528 |
+| wild-bench-seed4 | 3904 | 122 | 15936082 | 28140.930963 |
+
+The registered calibration is side-by-side: compare Γ1 and its seed-plus-item interval with EXP-014’s released Instruct-SFT − base +0.0361 [0.0172, 0.0567] and Think-SFT − base −0.1423 [−0.1632, −0.1187] (same C, n = 1,957, one checkpoint per release, 95% item intervals; no released training-seed replication). No ratio or lower-bound interpretation is used.
+
+Published exposure: [Olmo 3 report](https://arxiv.org/html/2512.13961), Table 30 and Appendix A.6.1/Table 47, reports 2,152,112 Instruct-SFT prompts, 3.4 B Instruct-SFT total tokens and 45.4 B Think-SFT total tokens, with two epochs. Instruct starts from Think-SFT (§5.2.2). These full-training totals are not assistant-loss tokens; initialization, full-weight training, mixture, context and checkpoint selection differ from this LoRA. Verification and qualifications are in `docs/literature.md`.
+
+### Protocol deviations and admission
+
+The prior Claude session’s launch permission denial preceded the owner’s successful fourth training launch; no failed numerical run was created by the denial. A later Mac SSH timeout was misclassified by its control bridge, which halted after 31 capability completions and before the two seed-4 IFEval names were reserved. The control repair and exact residual order passed a fresh independent mechanical review (`docs/log/2026-10-08-review-exp017-control-recovery.md`); the two previously absent evaluations then used their original canonical names at unchanged C. This pause adds wall time, not a retried or selected scientific score. All originals and receipts remain preserved. No EXP-016 smoke or intermediate adapter was scored. Full capability identity/output admission and primary reproduction are preserved in the package outputs.
+
+Independent scientific result-review coverage and disposition are recorded in STATUS and the batch log; no next experiment is released by these results.
+
 ## Conclusion
 
+Γ1 is bounded within ±0.05 at this dose and on this scoped endpoint (-0.028908; 95% bounding CI [-0.040167, -0.017648]; five seeds, n = 1,957 C pairs). This does not establish absent awareness or absence of every training effect. Γ2 is moves (-0.070022; 97.5% CI [-0.086366, -0.053679]; five seeds per arm on the same pairs). Its sign is consistent with the familiarity prediction for this shared-Problem rewrite bundle. The capability gate yields B-strengthen. Γ2 does not choose the branch. The result is raw/template/refitted-readout-specific; it does not identify the origin or general presence of evaluation awareness, a causal effect beyond length, or a source contrast.
+
 ## Next
+
+Registered B: Strengthen. The owner chooses whether to authorise the registered rank-128 / 2×-token strengthening design as a new experiment, or to stop with this bounded/inconclusive result. No strengthening run is released here. First complete the fresh independent scientific result review; the next scientific/resource choice stays with the owner.
 
 ## Artifacts
 `artifacts/EXP-017/` (gitignored): `runs/<arm>-seed<k>/` (logs, final and quarter-epoch adapters, recorded data), `capability/<run name>/`, `primary/` (per-checkpoint arrays); caches under `artifacts/activations/olmo3-7b-<arm>-seed<k>/`. Remote: `~/evalaware/work/sft-train/runs/` on the Spark (0700), deleted after the run family (ADR-0021 S5) once local copies are verified.

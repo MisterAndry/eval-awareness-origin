@@ -35,4 +35,4 @@ _Last updated: 2026-10-08 (B-2026-10-03 command queue; result review pending)._
 
 ## In progress
 
-- B-2026-10-03: primary and capability/decision outputs committed; coordinator writes EXP-017 Results/Conclusion/Next and obtains the fresh result review. Batch not done.
+- B-2026-10-03: all registered numerical outputs and result write-up complete; fresh Claude Opus result review follows. No next branch; batch not done.
