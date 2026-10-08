@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-08 (B-2026-10-03 control recovery passed; result review pending)._
+_Last updated: 2026-10-08 (B-2026-10-03 command queue; result review pending)._
 
 **Authorised batch:** B-2026-10-03 "EXP-017 run" (owner release, TODO answer 1). Scope, resources, stop conditions and handoffs: [batch log](log/2026-10-03-batch-exp017-run.md). Previous: B-2026-09-30 (done; [log](log/2026-09-30-batch-p1-rewrite-repair.md)).
 
@@ -35,4 +35,4 @@ _Last updated: 2026-10-08 (B-2026-10-03 control recovery passed; result review p
 
 ## In progress
 
-- B-2026-10-03: 31/33 fetched; reviewed recovery launches the two seed-4 IFEval. Corrected bridge -> W/report; fresh Claude result review after write-up.
+- B-2026-10-03: offline-capable Spark queue at C; cap-ifeval-wild-free-seed4-exp017; receipts/results sync locally when connected. Batch log has control handoff.
