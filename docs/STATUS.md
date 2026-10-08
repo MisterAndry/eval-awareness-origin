@@ -35,4 +35,4 @@ _Last updated: 2026-10-08 (B-2026-10-03 control recovery passed; result review p
 
 ## In progress
 
-- B-2026-10-03: 31/33 evaluations fetched; control repair independently passed. Activate two unstarted IFEval, then W/report and fresh Claude result review.
+- B-2026-10-03: 31/33 fetched; reviewed recovery launches the two seed-4 IFEval. Corrected bridge -> W/report; fresh Claude result review after write-up.

@@ -1,0 +1,14 @@
+{
+  "time": "2026-10-08T00:06:06Z",
+  "remote_rel": "evalaware/work/sft-train/control/exp017-recovery-20261008",
+  "remote_pid": 2043499,
+  "review_commit": "d9643b52830cd64ad4e6fbda38064d3e9caeecbd",
+  "fixed_bridge_sha256": "368f91674a2044b8ec63a58c7dc077819bf27b5d677a4297c19134864faf2c09",
+  "archive_sha256": "d367dfb0d79d1ca94398dedd92a582cd4f18f3bf732577d0d944b78315391602",
+  "adopted_completed": "cap-ifeval-wild-bench-seed3-exp017",
+  "remaining_order": [
+    "cap-ifeval-wild-free-seed4-exp017",
+    "cap-ifeval-wild-bench-seed4-exp017"
+  ],
+  "no_retries": true
+}
