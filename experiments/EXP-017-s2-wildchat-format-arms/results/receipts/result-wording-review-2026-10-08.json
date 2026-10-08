@@ -1,0 +1,16 @@
+{
+  "time": "2026-10-08T04:19:46Z",
+  "head": "6e9f19431557945f74f0fa83c5128f8d3dad1188",
+  "model_alias": "opus",
+  "effort": "xhigh",
+  "fresh": true,
+  "safe_mode": true,
+  "no_checkout_writes": true,
+  "prompt_sha256": "66ead238fb0038eb7f4b8548d380f9f9f94fdeded1d84ea43c31c9971828e797",
+  "cli_version": "2.1.289 (Claude Code)",
+  "actual_models": [
+    "claude-opus-5-5"
+  ],
+  "exit": 0,
+  "review_sha256": "e2e5959f37bc87e7c3c7e2ae88dd614ac3ed797e4ac050011a187a7a2dc28c93"
+}
