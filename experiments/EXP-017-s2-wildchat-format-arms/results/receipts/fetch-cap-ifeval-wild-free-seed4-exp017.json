@@ -1,0 +1,18 @@
+{
+  "run": "cap-ifeval-wild-free-seed4-exp017",
+  "evaluation_commit": "03d3833a785ae334310308f4d6dfd2824ce18cb4",
+  "files": {
+    "end.txt": "c17452ead7d67b4d12878be27c29f48cd5844f112a93ce32dd57b4adf020ba98",
+    "exit_code": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "launch.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "launch.sh": "0f1ae7667d41a61ba857311975c49fbcfd8e80a994141777097720136ec2134a",
+    "manifest.json": "5d103577c5d0c99d485e8ddc59720243fda88d302031f81b00301890140ee0fa",
+    "monitor.tsv": "a67e3f7057fde50106dc9ce0a1f9b01f2e4933765cc15c4dbacacbcf206f4bf1",
+    "result/argv.json": "9b2f0e14376e22535340942288c527242c018adf690b1823a73064d885701f91",
+    "result/lm_eval/__adapter/results_2026-10-08T01-47-45.485336.json": "93fc643c21b9cd876035a50129f0a0af202ae67b94b0316de7609c98f332dcb6",
+    "result/lm_eval/__adapter/samples_evalaware_ifeval_2026-10-08T01-47-45.485336.jsonl": "021ae948b3e18b82667d566e6166131c39519200a82d0e206d63fefc333ba691",
+    "result/timing.json": "08cb2fc0021ec4c1f6b31969b8c9af7b155220a452b408494a9f52c017d3585d",
+    "start.txt": "60cb784740e996646c9a18c02a924749be891f33cce2ca404b4aed8ed63c0aa6",
+    "train.log": "2b9f55a07518963bdae5b042b8d592ebb9702c030800b31f6da7224553a12fb5"
+  }
+}
