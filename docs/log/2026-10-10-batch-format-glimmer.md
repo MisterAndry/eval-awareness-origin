@@ -12,7 +12,7 @@
 - **What this answer does not change.** Options 1 and 2 are deferred, not rejected. EXP-017's Results and registered branch (B-strengthen) are unchanged. No decision rule, threshold, recipe, endpoint, test set or data source changes. The answer releases no batch; authorisation is the open TODO item for B-2026-10-10.
 - **Context from the same conversation (descriptive, no decision).**
   - The owner asked whether one training seed would suffice. Decisive contrasts keep at least five seeds (ADR-0016 P2.5, ADR-0023 S1); changing that needs an ADR.
-  - In EXP-017's per-seed table, the single-seed Γ1 points are −.0329, −.0250, −.0330, −.0286 and −.0250 (seeds 0–4; base − each `wild_free` seed). Two of the five cross .03, so a single seed could have changed the category. This is arithmetic on the README's per-checkpoint W, not a re-analysis.
+  - In EXP-017's per-seed table, the single-seed Γ1 points are −.0329, −.0250, −.0330, −.0286 and −.0250 (seeds 0–4; each `wild_free` seed − base). Two of the five cross .03, so a single seed could have changed the category. This is arithmetic on the README's per-checkpoint W, not a re-analysis.
   - Exploratory checks may use fewer seeds, labelled as such.
 
 ## Why
@@ -117,3 +117,16 @@ The owner asked which local files will never be needed again. Lists were given i
   - *Launch:* the coordinator runs Codex `gpt-6.1-sol` at xhigh, fresh and ephemeral, with no checkout writes. Its record is kept verbatim as `docs/log/2026-10-10-review-format-glimmer-authorisation.md`.
   - *Not done:* no compute, extraction, ID reservation or code change.
   - **Disposition: review** (owner-requested packet review), then task 1.
+- **2026-10-10 (Claude Code, Opus 5.5 xhigh; owner-requested packet review adopted).**
+  - *Review:* Codex CLI 0.162.1, header model `gpt-6.1-sol`, xhigh, fresh and ephemeral (session `01a122e3-…`), 2026-10-09T22:58:47Z → 23:07:02Z UTC, exit 0. HEAD `ef8c68e` and a clean tree before and after; the reviewer wrote nothing in the checkout.
+  - *Hashes (SHA-256):* prompt `c5d2aab6…4fc5f`; full output `e91781a4…faa4d`.
+  - *Record:* the English review record (Part A) is kept verbatim as [the packet review](2026-10-10-review-format-glimmer-authorisation.md), SHA-256 `f3476c3b…0c1db`. Part B, the Russian launch prompt for the next cold session (`a00270c5…25c6`), went to the owner in chat; it stays out of the repository under the one-language rule. Its English substance is the next task below.
+  - *Verdict:* **fix-before-use for `ef8c68e`**. Recording fidelity, EXP-017 immutability and L16-only cache feasibility pass. Task 1 must resolve F1–F5 before use:
+    - F1: a black-box scoring contract and a sanity panel fixed before outputs;
+    - F2: admission of the derived arms kept separate from D8, plus one additive design addendum and a research-plan note recording this authorised exploratory extension;
+    - F3: the curve read as a fixed-readout trajectory, with seeds 0–1 kept through the endpoint;
+    - F4: the 3-versus-5-seed historical reference and operational predictions;
+    - F5: exploratory configs/orchestration with the listed tests, accounting-based costs and the added stops, including routine repair inside the design rather than an owner return.
+  - *E1 (editorial):* fixed here. The Γ1 parenthetical now reads "each `wild_free` seed − base"; the numbers are unchanged.
+  - *Next task:* task 1 as amended by F1–F5, then build/test, the task-4 Codex review before any new score or training, EXP-018, EXP-019, write-up and the result review.
+  - **Disposition: continue** (task 1).

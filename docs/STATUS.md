@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-10 (B-2026-10-10 authorised, owner answer 1; owner-requested Codex review of the packet next)._
+_Last updated: 2026-10-10 (B-2026-10-10 authorised; packet review fix-before-use, findings go to task 1)._
 
 **Authorised batch:** B-2026-10-10 "format glimmer" (owner answer 1, 2026-10-10): exploratory EXP-018/019 before the Strengthen/close choice. Scope, envelope, stop conditions and handoff: [batch log](log/2026-10-10-batch-format-glimmer.md). B-2026-10-03 "EXP-017 run" is completed ([batch log](log/2026-10-03-batch-exp017-run.md)).
 
@@ -22,8 +22,8 @@ _Last updated: 2026-10-10 (B-2026-10-10 authorised, owner answer 1; owner-reques
 
 ## Next step
 
-1. Owner-requested Codex review of the B-2026-10-10 authorisation packet; its record and next-session prompt go to the batch log.
-2. Batch task 1: plan/pre-register EXP-018/019 (IDs reserved then) per the [batch log](log/2026-10-10-batch-format-glimmer.md#proposed-batch); preserve immutable EXP-017 inputs/results and all local artifacts. EXP-007/008 remain outside.
+1. Batch task 1: reserve EXP-018/019 and pre-register them, resolving F1–F5 of the [packet review](log/2026-10-10-review-format-glimmer-authorisation.md) (fix-before-use); then build/test and the task-4 Codex review before any new score or training.
+2. Preserve immutable EXP-017 inputs/results and all local artifacts. EXP-007/008 remain outside.
 
 ## Known gaps / limits to carry forward
 
@@ -36,4 +36,4 @@ _Last updated: 2026-10-10 (B-2026-10-10 authorised, owner answer 1; owner-reques
 
 ## Handoff
 
-- B-2026-10-10 authorised 2026-10-10 ([batch log](log/2026-10-10-batch-format-glimmer.md#handoff)). No compute has started. **Disposition: review** (owner-requested Codex review of the packet), then continue with task 1.
+- B-2026-10-10 authorised; packet review adopted 2026-10-10 ([batch log](log/2026-10-10-batch-format-glimmer.md#handoff)). No compute has started. **Disposition: continue** (task 1).
