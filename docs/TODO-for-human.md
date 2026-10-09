@@ -2,19 +2,19 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
-- [ ] **B-2026-10-10: EXP-019 on the new Spark. Answer Q1–Q3 before EXP-019's pre-registration and Spark build.** Your instruction (chat, 2026-10-10) and its consequences are in the [batch log](log/2026-10-10-batch-format-glimmer.md#handoff): about 50–70 GiB available memory, a dedicated work directory, no driver or infrastructure changes, and only Docker images and models downloaded into the work directory. EXP-018 (Mac only) proceeds without these answers.
+- [x] **B-2026-10-10: EXP-019 on the new Spark. Answer Q1–Q3 before EXP-019's pre-registration and Spark build.** Your instruction (chat, 2026-10-10) and its consequences are in the [batch log](log/2026-10-10-batch-format-glimmer.md#handoff): about 50–70 GiB available memory, a dedicated work directory, no driver or infrastructure changes, and only Docker images and models downloaded into the work directory. EXP-018 (Mac only) proceeds without these answers.
   - **Q1 — trainer image.** Docker keeps images in its own storage, outside any user directory; moving that storage would need a daemon setting, which is infrastructure. The pinned trainer image was built on the old Spark (`docker build` of the pinned serving image plus pip packages).
     - **1 — pull the pinned base by digest and `docker build` the trainer image on the new machine (recommended).** It gets a new image id, and a tiny GB10 parity check runs before measured training.
     - **2 — export the pinned trainer image from the old Spark** (`docker save` to a tar in the work directory, then `docker load`). The image id stays identical; this needs the old machine (Q2).
     - **3 — no image build:** install the training libraries at run time into an environment inside the work directory on top of the pulled base image. The environment then differs from the pinned trainer, and parity runs first.
-    - Write 1/2/3 here:
-  - **Q2 — is the old Spark still reachable** (for exporting the pinned images)? Write yes/no here:
+    - Write 1/2/3 here: 1
+  - **Q2 — is the old Spark still reachable** (for exporting the pinned images)? Write yes/no here: no
   - **Q3 — EXP-019 reference arm.** Comparing new-machine arms with EXP-017's old-machine `wild_free` confounds platform with rendering (ADR-0021 S1). Planning arithmetic below uses EXP-017's measured SDs and assumes the new arm's seed SD equals `wild_bench`'s. Half-widths are of the 97.5% interval.
     - **1 — `wild_free` and `wild_stem`, 3 seeds each, both on the new Spark (6 runs, within the envelope; recommended).** It tests the central question on one platform: does benchmark wording without the `Problem:` scaffold move W? Contrast half-width is about ±.02. The scaffold-only arm is dropped. The new `wild_free` against EXP-017's describes the platform shift.
     - **2 — `wild_free`, `wild_stem` and `wild_scaffold`, 2 seeds each (6 runs).** Every component is on one platform, but half-widths are about ±.03, so only large components are readable.
     - **3 — the three arms at 3 seeds (9 runs).** About 70 h of training at EXP-017's speed; the Spark ceiling must rise to about 90 h.
     - **4 — keep the authorised design** (two new arms × 3 seeds against the old-machine reference) with platform recorded as a confounded factor. Not recommended.
-    - Write 1/2/3/4 here:
+    - Write 1/2/3/4 here: 1
 
 - [x] **B-2026-10-10: authorise the exploratory "format glimmer" batch?** It follows your answer 3 to the EXP-017 item below. Scope, resource envelope, stop conditions and draft predictions: [batch log](log/2026-10-10-batch-format-glimmer.md#proposed-batch).
   - **What it runs:**

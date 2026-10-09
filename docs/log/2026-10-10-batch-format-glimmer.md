@@ -146,3 +146,7 @@ The owner asked which local files will never be needed again. Lists were given i
     - **Unknowns.** GPU sharing may lengthen runs beyond EXP-017's ≈ 7.8 h, and free disk in the work directory and Docker storage is unmeasured.
   - *Open owner questions* Q1–Q3 are in TODO. EXP-018 (Mac only) is unaffected. EXP-019's pre-registration waits for Q3; its Spark build waits for Q1–Q2.
   - **Disposition: owner** (Q1–Q3; independent tasks continue).
+- **2026-10-10 (Claude Code, Opus 5.5; owner answers Q1–Q3 recorded).**
+  - *Owner answers (TODO edit, uncommitted at session start, committed here unchanged):* **Q1 = 1** (pull the pinned base image by digest and `docker build` the trainer image on the new Spark; new image id; a GB10 parity check before any measured run). **Q2 = no** (the old Spark is unreachable; no image export). **Q3 = 1** (EXP-019 trains `wild_free` and `wild_stem`, seeds 0–2 each, both on the new Spark: six runs within the envelope; the scaffold-only arm is dropped; the new `wild_free` against EXP-017's describes the platform shift).
+  - *Consequences:* Q3 = 1 leaves the Spark ceiling at 60 h and the six-run/six-NLL envelope unchanged. EXP-019's pre-registration and the new-Spark build may proceed under the owner's 2026-10-10 platform instruction (read-only inventory first, an ADR-0021 addendum and a separate compute config with a measured-basis S3 threshold, GB10 parity before any measured run, S5 cleanup after the runs).
+  - **Disposition: continue** (task 1).
