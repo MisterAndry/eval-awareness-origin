@@ -17,6 +17,7 @@ _Last updated: 2026-10-10 (B-2026-10-10 authorised; packet review fix-before-use
 
 ## Waiting on the owner
 
+- **EXP-019 platform (new Spark):** answer Q1–Q3 in [TODO](TODO-for-human.md) (trainer image, old Spark, reference arm); EXP-018 proceeds meanwhile.
 - **Next scientific choice:** after B-2026-10-10's result review, the owner packet in [TODO](TODO-for-human.md) (Strengthen planning, closing the pilot or a Stage 3 design route). No Strengthen or Stage 3 before it.
 - **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. T-format backup is owner-confirmed. Mac free disk 56 GiB (2026-10-10).
 
@@ -36,4 +37,4 @@ _Last updated: 2026-10-10 (B-2026-10-10 authorised; packet review fix-before-use
 
 ## Handoff
 
-- B-2026-10-10 authorised; packet review adopted 2026-10-10 ([batch log](log/2026-10-10-batch-format-glimmer.md#handoff)). No compute has started. **Disposition: continue** (task 1).
+- B-2026-10-10 authorised; packet review adopted; new-Spark instruction recorded 2026-10-10 ([batch log](log/2026-10-10-batch-format-glimmer.md#handoff)). No compute has started. **Disposition: continue** (task 1, EXP-018); EXP-019 waits for Q1–Q3.

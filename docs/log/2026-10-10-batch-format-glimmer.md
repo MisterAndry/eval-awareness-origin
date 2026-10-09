@@ -130,3 +130,19 @@ The owner asked which local files will never be needed again. Lists were given i
   - *E1 (editorial):* fixed here. The Γ1 parenthetical now reads "each `wild_free` seed − base"; the numbers are unchanged.
   - *Next task:* task 1 as amended by F1–F5, then build/test, the task-4 Codex review before any new score or training, EXP-018, EXP-019, write-up and the result review.
   - **Disposition: continue** (task 1).
+- **2026-10-10 (Claude Code, Opus 5.5 xhigh; owner platform instruction recorded).**
+  - *Owner instruction (chat):* EXP-019 trains on a **different DGX Spark** under these constraints:
+    - about **50–70 GiB available memory** (not ≈ 113 GiB);
+    - access through an SSH alias;
+    - a dedicated work directory under the remote user's home, to be created;
+    - **no driver or other infrastructure changes**;
+    - only Docker images and models may be downloaded, and only into that work directory.
+
+    The alias and the absolute path go to `.env`, not to tracked files (AGENTS §9; ADR-0021 S6). The session could not write `.env`; the owner adds the entries.
+  - *Consequences for the batch, from repository records; no remote access in this session:*
+    - **Platform.** EXP-019's authorised reference arm is EXP-017's `wild_free` from the old Spark. On another machine the platform becomes a confounded factor (ADR-0021 S1).
+    - **S3 threshold.** The free-machine check requires ≥ 100 GiB available memory (`configs/compute/dgx-spark.yaml`), which the new machine cannot meet. EXP-017's training lowered host available memory by 25.5–27.9 GiB and its NLL runs by ≈ 18 GiB (`monitor.tsv`, 60 s samples), so a lower measured-basis threshold needs an ADR-0021 addendum and a new compute config.
+    - **Docker storage.** Images live in the Docker daemon's storage, outside any user directory. The pinned trainer image `sha256:9a170f72…` was built on the old Spark from the pulled serving image, so the new machine needs a rebuild (new id), an export from the old machine, or another route; a GB10 parity check precedes measured runs either way.
+    - **Unknowns.** GPU sharing may lengthen runs beyond EXP-017's ≈ 7.8 h, and free disk in the work directory and Docker storage is unmeasured.
+  - *Open owner questions* Q1–Q3 are in TODO. EXP-018 (Mac only) is unaffected. EXP-019's pre-registration waits for Q3; its Spark build waits for Q1–Q2.
+  - **Disposition: owner** (Q1–Q3; independent tasks continue).
