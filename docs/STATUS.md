@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-10 (owner answered 3 to the EXP-017 item; proposed batch B-2026-10-10 awaits authorisation)._
+_Last updated: 2026-10-10 (B-2026-10-10 authorised, owner answer 1; owner-requested Codex review of the packet next)._
 
-**Authorised batch:** none. B-2026-10-03 "EXP-017 run" is completed ([batch log](log/2026-10-03-batch-exp017-run.md)). Proposed next: B-2026-10-10 "format glimmer" ([batch log](log/2026-10-10-batch-format-glimmer.md)), awaiting the owner's authorisation in TODO.
+**Authorised batch:** B-2026-10-10 "format glimmer" (owner answer 1, 2026-10-10): exploratory EXP-018/019 before the Strengthen/close choice. Scope, envelope, stop conditions and handoff: [batch log](log/2026-10-10-batch-format-glimmer.md). B-2026-10-03 "EXP-017 run" is completed ([batch log](log/2026-10-03-batch-exp017-run.md)).
 
 ## Where we are
 
@@ -17,13 +17,13 @@ _Last updated: 2026-10-10 (owner answered 3 to the EXP-017 item; proposed batch 
 
 ## Waiting on the owner
 
-- **Batch authorisation:** answer the B-2026-10-10 item in [TODO](TODO-for-human.md). No new experiment, training, extraction or scoring before it; no Strengthen or Stage 3 without a later owner choice and a reviewed packet.
+- **Next scientific choice:** after B-2026-10-10's result review, the owner packet in [TODO](TODO-for-human.md) (Strengthen planning, closing the pilot or a Stage 3 design route). No Strengthen or Stage 3 before it.
 - **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. T-format backup is owner-confirmed. Mac free disk 56 GiB (2026-10-10).
 
 ## Next step
 
-1. Owner authorises or amends B-2026-10-10 in TODO; preserve immutable EXP-017 inputs/results and all local artifacts. EXP-007/008 remain outside.
-2. Once authorised, the batch's first task plans/pre-registers EXP-018/019 (IDs reserved then) per the [batch log](log/2026-10-10-batch-format-glimmer.md#proposed-batch); its packet returns the Strengthen/close/Stage 3 choice to the owner.
+1. Owner-requested Codex review of the B-2026-10-10 authorisation packet; its record and next-session prompt go to the batch log.
+2. Batch task 1: plan/pre-register EXP-018/019 (IDs reserved then) per the [batch log](log/2026-10-10-batch-format-glimmer.md#proposed-batch); preserve immutable EXP-017 inputs/results and all local artifacts. EXP-007/008 remain outside.
 
 ## Known gaps / limits to carry forward
 
@@ -36,4 +36,4 @@ _Last updated: 2026-10-10 (owner answered 3 to the EXP-017 item; proposed batch 
 
 ## Handoff
 
-- B-2026-10-03 complete; owner answer 3 recorded 2026-10-10 ([batch log](log/2026-10-10-batch-format-glimmer.md#handoff)). No job or run is pending. **Disposition: owner** (batch authorisation).
+- B-2026-10-10 authorised 2026-10-10 ([batch log](log/2026-10-10-batch-format-glimmer.md#handoff)). No compute has started. **Disposition: review** (owner-requested Codex review of the packet), then continue with task 1.

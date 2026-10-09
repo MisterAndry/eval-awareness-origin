@@ -111,3 +111,9 @@ The owner asked which local files will never be needed again. Lists were given i
   - *Not done:* no compute, extraction, deletion, ID reservation or code change.
   - *Next:* the owner answers the B-2026-10-10 item. Once authorised, the first task is item 1 above.
   - **Disposition: owner** (batch authorisation).
+- **2026-10-10 (Claude Code, Opus 5.5 xhigh; authorisation recording).**
+  - *Owner answer (chat):* **1**. B-2026-10-10 is authorised as proposed above: scope, envelope, stop conditions and the two Codex reviews (before use, after results).
+  - *Additional request (chat):* a Codex review of this authorisation packet now, whose output includes the launch prompt for the next cold session. This review is owner-requested. It does not replace task 4, the combined review before any new score or training.
+  - *Launch:* the coordinator runs Codex `gpt-6.1-sol` at xhigh, fresh and ephemeral, with no checkout writes. Its record is kept verbatim as `docs/log/2026-10-10-review-format-glimmer-authorisation.md`.
+  - *Not done:* no compute, extraction, ID reservation or code change.
+  - **Disposition: review** (owner-requested packet review), then task 1.

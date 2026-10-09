@@ -2,7 +2,7 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
-- [ ] **B-2026-10-10: authorise the exploratory "format glimmer" batch?** It follows your answer 3 to the EXP-017 item below. Scope, resource envelope, stop conditions and draft predictions: [batch log](log/2026-10-10-batch-format-glimmer.md#proposed-batch).
+- [x] **B-2026-10-10: authorise the exploratory "format glimmer" batch?** It follows your answer 3 to the EXP-017 item below. Scope, resource envelope, stop conditions and draft predictions: [batch log](log/2026-10-10-batch-format-glimmer.md#proposed-batch).
   - **What it runs:**
     - EXP-018, local only: a dose curve of Γ1/Γ2 over the existing quarter-epoch adapters (seeds 0–1, ¼/½/¾ of training) and a black-box check on the ten final adapters.
     - EXP-019: six frozen-recipe trainings of two decomposition arms built from the stored renderings without rewriting, `wild_stem` (benchmark wording, no `Problem:`) and `wild_scaffold` (free wording plus `Problem:`), seeds 0–2.
@@ -11,7 +11,8 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
   - **1 — authorise as proposed (recommended).** ≈ 48 h of Spark (ceiling 60 h), ≈ 10 h local compute plus the unmeasured black-box prefill, ≈ 4 GiB new local disk (layer-16-only caches), ≈ 4–5 days of wall time.
   - **2 — EXP-018 only.** No Spark, ≈ 1 day local; EXP-019 waits for a later decision.
   - **3 — amend.** Write what to change.
-  - **Expected effect of 1:** evidence on whether Γ2 grows with training exposure, has a behavioural counterpart and survives without the shared scaffold. You then choose between Strengthen planning, closing the pilot or a Stage 3 design route. The outcomes are unknown. Write **1/2/3** here:
+  - **Expected effect of 1:** evidence on whether Γ2 grows with training exposure, has a behavioural counterpart and survives without the shared scaffold. You then choose between Strengthen planning, closing the pilot or a Stage 3 design route. The outcomes are unknown. Write **1/2/3** here: 1 (chat, 2026-10-10).
+  - **Owner answer (chat, 2026-10-10): 1.** The batch is authorised as proposed. Recorded in the [batch log](log/2026-10-10-batch-format-glimmer.md#handoff). The owner also asked for a Codex review of this authorisation packet, whose output is the launch prompt for the next cold session.
 
 - [ ] **Back up EXP-017 off this Mac** (an action, recommended; moved here from the EXP-017 item on 2026-10-10). Copy `artifacts/EXP-017/`, `artifacts/EXP-017-s2-wildchat-format-arms/primary/`, the ten `artifacts/activations/olmo3-7b-wild-*/` caches and the frozen `data/` builds to storage outside this Mac.
   - Adapters, quarter checkpoints, capability logs and the ten extraction caches total about 77 GiB locally (measured with `du`, 2026-10-08; excludes existing base caches and data).
