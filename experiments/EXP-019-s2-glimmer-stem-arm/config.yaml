@@ -1,0 +1,4 @@
+experiment: EXP-019-s2-glimmer-stem-arm
+stage: 2
+kind: exploratory
+glimmer_config: glimmer-exp019

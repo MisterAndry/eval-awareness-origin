@@ -1,0 +1,4 @@
+experiment: EXP-018-s2-glimmer-trajectory-blackbox
+stage: 2
+kind: exploratory
+glimmer_config: glimmer-exp018

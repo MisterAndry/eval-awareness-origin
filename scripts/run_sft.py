@@ -27,9 +27,9 @@ from evalaware.sft.train import run_sft
 from evalaware.utils.config import (
     load_chat_template_config,
     load_sft_accounting_config,
-    load_sft_arms_config,
     load_sft_run_logging_config,
     load_sft_selection_config,
+    load_trainable_arms_config,
 )
 from evalaware.utils.paths import ARTIFACTS_DIR, DATA_DIR, REPO_ROOT
 
@@ -55,7 +55,7 @@ def main() -> None:
     ap.add_argument("--eval-sha256", default=None, help="expected digest of --eval-items")
     args = ap.parse_args()
 
-    conf = load_sft_arms_config(args.config)
+    conf = load_trainable_arms_config(args.config)
     if args.arm not in conf.arms:
         raise SystemExit(f"unknown arm {args.arm}; the config has {sorted(conf.arms)}")
     if args.seed not in [*conf.seeds, conf.smoke_seed]:

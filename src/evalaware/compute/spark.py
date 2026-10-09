@@ -72,23 +72,45 @@ class ProbeReading:
     gpu_status: str
 
 
-def ssh_argv(ssh_command: str, connect_timeout_s: int) -> list[str]:
-    """Split `ssh [options] <user>@<host>` and insert non-interactive options before the target.
+def ssh_argv(ssh_command: str, connect_timeout_s: int, *, alias: bool = False) -> list[str]:
+    """Split `ssh [options] <user>@<host>` (or, with `alias`, `ssh <alias>` of the user's SSH
+    config with key authentication; ADR-0021 addendum of 2026-10-10) and insert non-interactive
+    options before the target. An alias never prompts: BatchMode fails instead of asking.
 
     Returns the argv that ends with the target and `bash -s`, so the script goes on stdin.
     """
     toks = shlex.split(ssh_command)
-    if not toks or Path(toks[0]).name != "ssh" or len(toks) < 2 or "@" not in toks[-1]:
-        raise ValueError("the SSH command must look like `ssh [options] <user>@<host>`")
+    if not toks or Path(toks[0]).name != "ssh" or len(toks) < 2:
+        raise ValueError("the SSH command must look like `ssh [options] <target>`")
+    if alias:
+        if "@" in toks[-1] or not all(c.isalnum() or c in "._-" for c in toks[-1]):
+            raise ValueError("an alias target must be a bare SSH config host name")
+        auth = ["-o", "BatchMode=yes"]
+    else:
+        if "@" not in toks[-1]:
+            raise ValueError("the SSH command must look like `ssh [options] <user>@<host>`")
+        auth = ["-o", "NumberOfPasswordPrompts=1"]
     extra = [
         "-o",
         f"ConnectTimeout={int(connect_timeout_s)}",
-        "-o",
-        "NumberOfPasswordPrompts=1",
+        *auth,
         "-o",
         "ServerAliveInterval=30",
     ]
     return [*toks[:-1], *extra, toks[-1], "bash -s"]
+
+
+def anchor_prologue(work_root: str | None) -> str:
+    """Shell lines that make `$HOME` the work directory for one remote script (a machine whose
+    layout lives under a dedicated work directory; ADR-0021 addendum of 2026-10-10), or "" for
+    the first Spark (layout under the real home). The path must be absolute and exist; the
+    script stops otherwise. The value comes from `.env` and is sent only on stdin."""
+    if not work_root:
+        return ""
+    if not work_root.startswith("/") or ".." in work_root.split("/"):
+        raise ValueError("the work root must be an absolute path without '..'")
+    q = shlex.quote(work_root)
+    return f'[ -d {q} ] || {{ echo "work root missing"; exit 1; }}\nexport HOME={q}\ncd "$HOME"\n'
 
 
 def redaction_terms(env: Mapping[str, str | None], ssh_command: str) -> list[str]:
@@ -153,15 +175,23 @@ def disk_guard(free_bytes: int, planned_bytes: int, min_free_gib: float) -> tupl
 
 
 def free_machine_failures(
-    reading: ProbeReading, min_available_memory_gib: float, *, allow_our_servers: bool = False
+    reading: ProbeReading,
+    min_available_memory_gib: float,
+    *,
+    allow_our_servers: bool = False,
+    max_other_gpu_processes: int = 0,
 ) -> list[str]:
     """Rule S3: reasons the machine is not free (empty list = free).
 
     `allow_our_servers` relaxes the "no vLLM of ours" and GPU-process conditions for serving
     sessions, which start their own servers; training checks never pass it.
+    `max_other_gpu_processes` tolerates that many GPU compute processes while none of ours runs
+    (a shared second machine, ADR-0021 addendum of 2026-10-10; 0 = the first Spark's rule).
     """
     failures = []
-    if not allow_our_servers and reading.gpu_compute_processes > 0:
+    ours = reading.our_vllm_processes or reading.our_containers
+    allowed = 0 if ours else int(max_other_gpu_processes)
+    if not allow_our_servers and reading.gpu_compute_processes > allowed:
         failures.append(f"{reading.gpu_compute_processes} GPU compute process(es) running")
     mem_gib = reading.available_memory_bytes / GIB
     if mem_gib < min_available_memory_gib:
@@ -180,31 +210,46 @@ class SparkAccess:
         cmd = self._env.get(config.access["ssh_command_env"])
         if not cmd:
             raise KeyError(f"`.env` lacks {config.access['ssh_command_env']}")
-        self._argv = ssh_argv(cmd, config.access["connect_timeout_s"])
+        self._alias = config.access.get("password_env") is None
+        self._argv = ssh_argv(cmd, config.access["connect_timeout_s"], alias=self._alias)
         self._terms = redaction_terms(self._env, cmd)
+        root_env = config.access.get("work_root_env")
+        self._work_root = None
+        if root_env:
+            self._work_root = self._env.get(root_env)
+            if not self._work_root:
+                raise KeyError(f"`.env` lacks {root_env}")
+        self._prologue = anchor_prologue(self._work_root)
+        self._identity_terms_loaded = not self._alias
 
     def redact(self, text: str) -> str:
         return redact(text, self._terms)
 
-    def run(
-        self, script: str, *, timeout_s: float = 600, redact_stdout: bool = True
-    ) -> RemoteResult:
-        """Run `script` with bash on the Spark; returns the RemoteResult, redacted unless
-        `redact_stdout` is False (only for `fetch_bytes`, whose stdout is base64 data that is
-        never printed; redaction could corrupt it). stderr is always redacted."""
-        password = self._env.get(self.config.access["password_env"]) or ""
+    def _load_identity_terms(self) -> None:
+        """With an alias, the remote user, home and host names are not in `.env`: read them once
+        (never printed) and add them to the redaction terms (S6)."""
+        self._identity_terms_loaded = True
+        out = self._raw('id -un; printf "%s\\n" "$HOME"; hostname; hostname -f 2>/dev/null\n', 60)
+        extra = {t for t in out.stdout.split() if len(t) >= _MIN_SECRET_LEN}
+        self._terms = sorted(set(self._terms) | extra, key=len, reverse=True)
+
+    def _raw(self, script: str, timeout_s: float) -> subprocess.CompletedProcess:
+        password = "" if self._alias else (self._env.get(self.config.access["password_env"]) or "")
         with tempfile.TemporaryDirectory() as tmp:
-            askpass = Path(tmp) / "askpass.sh"
-            askpass.write_text('#!/bin/sh\nprintf "%s\\n" "$EVALAWARE_SSH_PASSWORD"\n')
-            askpass.chmod(stat.S_IRWXU)
-            child_env = {
-                **os.environ,
-                "EVALAWARE_SSH_PASSWORD": password,
-                "SSH_ASKPASS": str(askpass),
-                "SSH_ASKPASS_REQUIRE": "force",
-                "DISPLAY": os.environ.get("DISPLAY", ":0"),
-            }
-            proc = subprocess.run(
+            child_env = dict(os.environ)
+            if not self._alias:
+                askpass = Path(tmp) / "askpass.sh"
+                askpass.write_text('#!/bin/sh\nprintf "%s\\n" "$EVALAWARE_SSH_PASSWORD"\n')
+                askpass.chmod(stat.S_IRWXU)
+                child_env.update(
+                    {
+                        "EVALAWARE_SSH_PASSWORD": password,
+                        "SSH_ASKPASS": str(askpass),
+                        "SSH_ASKPASS_REQUIRE": "force",
+                        "DISPLAY": os.environ.get("DISPLAY", ":0"),
+                    }
+                )
+            return subprocess.run(
                 self._argv,
                 input=script,
                 capture_output=True,
@@ -213,6 +258,17 @@ class SparkAccess:
                 env=child_env,
                 check=False,
             )
+
+    def run(
+        self, script: str, *, timeout_s: float = 600, redact_stdout: bool = True
+    ) -> RemoteResult:
+        """Run `script` with bash on the Spark (after the work-root prologue, if any); returns
+        the RemoteResult, redacted unless `redact_stdout` is False (only for `fetch_bytes`, whose
+        stdout is base64 data that is never printed; redaction could corrupt it). stderr is
+        always redacted."""
+        if not self._identity_terms_loaded:
+            self._load_identity_terms()
+        proc = self._raw(self._prologue + script, timeout_s)
         stdout = self.redact(proc.stdout) if redact_stdout else proc.stdout
         return RemoteResult(proc.returncode, stdout, self.redact(proc.stderr))
 

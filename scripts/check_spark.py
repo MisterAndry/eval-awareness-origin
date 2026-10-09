@@ -26,7 +26,10 @@ def main() -> int:
         reading.free_disk_bytes, int(args.planned_gib * GIB), cfg.thresholds["min_free_disk_gib"]
     )
     failures = free_machine_failures(
-        reading, cfg.thresholds["min_available_memory_gib"], allow_our_servers=args.serving
+        reading,
+        cfg.thresholds["min_available_memory_gib"],
+        allow_our_servers=args.serving,
+        max_other_gpu_processes=int(cfg.thresholds.get("max_other_gpu_processes", 0)),
     )
     print(f"free disk {reading.free_disk_bytes / GIB:.1f} GiB; after plan {left:.1f} GiB")
     print(f"available memory {reading.available_memory_bytes / GIB:.1f} GiB")

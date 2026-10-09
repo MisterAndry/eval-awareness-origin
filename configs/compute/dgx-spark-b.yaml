@@ -1,0 +1,54 @@
+# Second DGX Spark (ADR-0021 addendum of 2026-10-10; owner instruction and answers Q1 = 1, Q2 = no,
+# Q3 = 1): training of EXP-019 only, no serving. Non-secret settings only. Access is an SSH alias
+# with key authentication (`.env` key below; no password) and every path is relative to a
+# dedicated work directory named by another `.env` key, which acts as the remote home of each
+# script (evalaware.compute.spark.anchor_prologue). The alias, the work directory, the user and
+# the host appear in no tracked file or log (S6). No sudo, no driver, daemon or system change;
+# only Docker images (into Docker's storage, Q1 = 1) and model weights (into the work directory)
+# are downloaded. Loaded by evalaware.utils.config.load_spark_config("dgx-spark-b").
+id: dgx-spark-b
+access:
+  ssh_command_env: SPARK6711_SSH_COMMAND   # `ssh <alias>`
+  password_env: null                       # key authentication; BatchMode, never a prompt
+  work_root_env: SPARK6711_WORK_ROOT       # absolute work directory under the remote home
+  connect_timeout_s: 15
+layout:                                    # relative to the work directory; created 0700 (S4)
+  root: evalaware
+  hf_home: evalaware/hf
+  secrets: evalaware/secrets
+  work: evalaware/work
+thresholds:
+  min_free_disk_gib: 100                   # S4, measured on the work directory's file system
+  # S3 on a shared machine with about 50-70 GiB available (owner): EXP-017's training lowered
+  # host available memory by 25.5-27.9 GiB and its NLL runs by about 18 GiB (60 s monitor), so a
+  # run starts only with at least 40 GiB available (largest measured drop + 12 GiB for others).
+  min_available_memory_gib: 40
+  # Allocator ceiling of an NLL process (eval role): the measured ~18 GiB plus margin.
+  eval_process_memory_gib: 24
+  # Other users' GPU compute processes tolerated at launch (one resident vLLM server, ~49 GiB, at
+  # the 2026-10-10 inventory); recorded in every receipt. Ours: none, ever.
+  max_other_gpu_processes: 2
+images:
+  serving:
+    # The first Spark's pinned base image, pulled by registry digest (Q1 = 1); its local id must
+    # equal the first Spark's (checked after the pull, before the trainer build).
+    repository: ghcr.io/spark-arena/dgx-vllm-eugr-nightly
+    repo_digest: sha256:b94ac8ac47603f9c3d14f88c12b90eacbc37c7a42f922631cb8c9ac80f7b37c3
+    image_id: sha256:1e6901494c15c9f46435cac6d0a5b32e9c4706612f7226482faf1b20c730f2ae
+    size_bytes: 24493249045
+  trainer:
+    base_image_id: sha256:1e6901494c15c9f46435cac6d0a5b32e9c4706612f7226482faf1b20c730f2ae
+    dockerfile: configs/compute/trainer-b.Dockerfile
+    dockerfile_sha256: 5c690d1dfc99db4046ee133b7a2cbc9bfbdfe9a23fa418857207167813ed51d1
+    freeze: configs/compute/trainer-freeze.txt
+    pip_freeze_sha256: 0030e3d0f1f20820883cb94a85e622f85e81f9eadc5c72b3c0cc906a9eceb268  # must equal
+    tag: evalaware/trainer:b
+    image_id: null                         # pinned after the build, before the GB10 parity check
+weights:
+  olmo3-7b-base:
+    repo: allenai/Olmo-3-1025-7B
+    revision: a81bae42db3975be1671e27b9c9a56da1a9f980f
+    role: trainer-base
+    bytes: 14605881703
+backend_order: {}                          # no serving on this machine
+env_check_serving: {}

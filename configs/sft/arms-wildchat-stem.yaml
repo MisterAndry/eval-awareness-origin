@@ -1,0 +1,22 @@
+# Exploratory arms of EXP-019 (B-2026-10-10; owner answer Q3 = 1, 2026-10-10), derived from the
+# prepared files of `arms-wildchat` with no rewriting or reselection (ADR-0020 addendum of
+# 2026-10-10; evalaware.sft.derived). `wild_free` is EXP-017's free arm byte for byte, retrained on
+# the second Spark; `wild_stem` is EXP-017's benchmark arm with exactly the leading `Problem: `
+# removed from every user turn (the benchmark stem without the scaffold shared with C). Same
+# 15,910 originals, order and shared responses, so loss tokens are equal pair by pair (6,000,000
+# per arm). Loaded by evalaware.utils.config.load_trainable_arms_config, which fills in the
+# parent's selection, accounting and identity. Seeds fixed 2026-10-10 before any training.
+id: arms-wildchat-stem
+kind: exploratory
+parent: arms-wildchat
+prefix: "Problem: "
+arms:
+  wild_free: {from: wild_free, transform: identity}
+  wild_stem: {from: wild_bench, transform: strip_prefix}
+seeds: [0, 1, 2]
+# SHA-256 of the parent's prepared files (data/processed/sft-arms/arms-wildchat/manifest.json,
+# prepared 2026-10-02) and of its ordered ids.
+parent_files:
+  wild_free: 4f3c44165593af926400e935e46f46e976239dc1517295c5f77dafba17916d61
+  wild_bench: c4084522597971ab05045e5484f78a4acced99ca1beccb3715791f3aa8847321
+  ids: 01fce89745f2874815a17062096ea37cd009228fb66c374183ffd7e570601a8b

@@ -278,6 +278,17 @@ class SparkConfig:
         missing = {"ssh_command_env", "password_env", "connect_timeout_s"} - set(self.access)
         if missing:
             raise ValueError(f"{self.id}: access lacks {sorted(missing)}")
+        # A second machine (ADR-0021 addendum of 2026-10-10) is reached through an SSH alias with
+        # key authentication (password_env null) and anchors the layout at a work directory named
+        # by a `.env` key (work_root_env) instead of the remote home.
+        unknown = set(self.access) - {
+            "ssh_command_env",
+            "password_env",
+            "connect_timeout_s",
+            "work_root_env",
+        }
+        if unknown:
+            raise ValueError(f"{self.id}: access has unknown keys {sorted(unknown)}")
         missing = {"root", "hf_home", "secrets", "work"} - set(self.layout)
         if missing:
             raise ValueError(f"{self.id}: layout lacks {sorted(missing)}")
@@ -293,6 +304,10 @@ class SparkConfig:
         } - set(self.thresholds)
         if missing:
             raise ValueError(f"{self.id}: thresholds lack {sorted(missing)}")
+        # Optional: other users' GPU compute processes tolerated by S3 (absent = none, the first
+        # Spark's rule); our own containers and servers are never tolerated by a training check.
+        if float(self.thresholds.get("max_other_gpu_processes", 0)) < 0:
+            raise ValueError(f"{self.id}: thresholds.max_other_gpu_processes must be >= 0")
         serving = self.images.get("serving", {})
         for key in ("repo_digest", "image_id"):
             if not _DIGEST.match(str(serving.get(key, ""))):
@@ -313,7 +328,8 @@ class SparkConfig:
             for name, v in self.weights.items()
         }
         object.__setattr__(self, "weights", pins)
-        if set(self.backend_order) != set(self.SERVING_ROLES):
+        # A training-only machine serves nothing: an empty backend_order (no serving roles).
+        if self.backend_order and set(self.backend_order) != set(self.SERVING_ROLES):
             raise ValueError(f"{self.id}: backend_order must cover exactly {self.SERVING_ROLES}")
         order: dict[str, list[SparkBackendAttempt]] = {}
         for role, attempts in self.backend_order.items():
@@ -618,6 +634,75 @@ class SFTArmsConfig:
         ]
         if not all(_SHA256.fullmatch(str(d)) for d in digests):
             raise ValueError(f"{self.id}.identity: every digest must be a SHA-256 hex string")
+
+
+@dataclass(frozen=True)
+class SFTDerivedArmsConfig:
+    """configs/sft/arms-<source>-<name>.yaml: exploratory arms derived deterministically from a
+    parent arms config's prepared files, with no rewriting or reselection (ADR-0020 addendum of
+    2026-10-10; evalaware.sft.derived). `arms` maps an arm to {from: parent arm, transform: one of
+    TRANSFORMS}; `parent_files` pins the SHA-256 of the parent's prepared arm files and ordered
+    ids; `seeds` are this experiment's training seeds (exploratory: at least two, ADR-0016 P2.5's
+    five-seed minimum binds primary contrasts only). `selection` and `identity` are the parent's
+    (filled by `load_trainable_arms_config`), so the trainer, template and accounting code read a
+    derived config like a parent one. The primary validator `SFTArmsConfig` is unchanged."""
+
+    id: str
+    kind: str
+    parent: str
+    prefix: str
+    arms: dict[str, dict[str, str]]
+    seeds: list[int]
+    parent_files: dict[str, str]
+    smoke_seed: int | None = None
+    selection: str = ""
+    accounting: str = ""
+    identity: dict[str, Any] = field(default_factory=dict)
+
+    TRANSFORMS = ("identity", "strip_prefix")
+
+    def __post_init__(self) -> None:
+        if self.kind != "exploratory":
+            raise ValueError(f"{self.id}: a derived arms config is exploratory")
+        if not self.prefix or self.prefix != self.prefix.lstrip():
+            raise ValueError(f"{self.id}.prefix must be nonempty without leading whitespace")
+        if len(self.arms) < 2:
+            raise ValueError(f"{self.id}.arms needs at least two arms")
+        for arm, spec in self.arms.items():
+            if set(spec) != {"from", "transform"} or spec["transform"] not in self.TRANSFORMS:
+                raise ValueError(f"{self.id}.arms.{arm}: from and a transform in {self.TRANSFORMS}")
+        if len(self.seeds) < 2 or len(set(self.seeds)) != len(self.seeds):
+            raise ValueError(f"{self.id}.seeds: at least two distinct seeds")
+        if any(type(s) is not int or s < 0 for s in self.seeds):
+            raise ValueError(f"{self.id}: seeds must be nonnegative integers")
+        if self.smoke_seed is not None:
+            raise ValueError(f"{self.id}: no full-budget smoke for a derived config")
+        sources = {spec["from"] for spec in self.arms.values()}
+        if set(self.parent_files) != sources | {"ids"}:
+            raise ValueError(f"{self.id}.parent_files must pin {sorted(sources | {'ids'})}")
+        if not all(_SHA256.fullmatch(str(d)) for d in self.parent_files.values()):
+            raise ValueError(f"{self.id}.parent_files: every digest must be a SHA-256 hex string")
+
+
+def load_trainable_arms_config(name: str) -> SFTArmsConfig | SFTDerivedArmsConfig:
+    """A primary arms config (`SFTArmsConfig`) or a derived exploratory one, whose parent's
+    selection, accounting and identity are filled in from the parent (a primary config)."""
+    import dataclasses as _dc
+
+    raw = load_yaml(CONFIGS_DIR / "sft" / f"{name}.yaml")
+    if "parent" not in raw:
+        return load_sft_arms_config(name)
+    derived = from_dict(SFTDerivedArmsConfig, raw, where=f"sft/{name}")
+    parent = load_sft_arms_config(derived.parent)
+    unknown = {spec["from"] for spec in derived.arms.values()} - set(parent.arms)
+    if unknown:
+        raise ValueError(f"{name}: arms derive from unknown parent arms {sorted(unknown)}")
+    return _dc.replace(
+        derived,
+        selection=parent.selection,
+        accounting=parent.accounting,
+        identity=dict(parent.identity),
+    )
 
 
 @dataclass(frozen=True)

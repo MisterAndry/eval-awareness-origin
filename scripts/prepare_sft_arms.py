@@ -3,7 +3,9 @@
 Usage: uv run python scripts/prepare_sft_arms.py [--config arms-wildchat] [--seeds 0 1 2 3 4 1000]
 Writes data/processed/sft-arms/<config>/{<arm>.jsonl, manifest.json} (gitignored; WildChat user
 text) and, for each requested training seed, accounting/<arm>-seed<k>.json: the aggregate
-AccountingReport without per-step rows (evalaware.sft.arms). No model is loaded; no training.
+AccountingReport without per-step rows (evalaware.sft.arms). A derived exploratory config
+(`--config arms-wildchat-stem`) is admitted and written by evalaware.sft.derived from its
+parent's prepared files instead. No model is loaded; no training.
 """
 
 from __future__ import annotations
@@ -14,7 +16,12 @@ import json
 from evalaware.data.sft_accounting import compare_condition_budgets
 from evalaware.sft import arms as sa
 from evalaware.sft import template as tpl
-from evalaware.utils.config import load_sft_accounting_config, load_sft_arms_config
+from evalaware.sft.derived import prepare_derived_arms
+from evalaware.utils.config import (
+    SFTDerivedArmsConfig,
+    load_sft_accounting_config,
+    load_trainable_arms_config,
+)
 
 
 def main() -> int:
@@ -22,8 +29,11 @@ def main() -> int:
     ap.add_argument("--config", default="arms-wildchat")
     ap.add_argument("--seeds", type=int, nargs="*", default=[], help="training seeds to account")
     args = ap.parse_args()
-    conf = load_sft_arms_config(args.config)
-    manifest = sa.prepare_arms(conf)
+    conf = load_trainable_arms_config(args.config)
+    if isinstance(conf, SFTDerivedArmsConfig):
+        manifest = prepare_derived_arms(conf)
+    else:
+        manifest = sa.prepare_arms(conf)
     print(json.dumps({k: manifest[k] for k in ("ids_sha256", "arms")}, indent=1))
     if not args.seeds:
         return 0

@@ -1,6 +1,7 @@
 """Stage, launch, follow and fetch SFT and capability runs on the DGX Spark (sft.spark_run).
 
 Usage (the code must be committed; every command prints redacted output only, ADR-0021 S6):
+  uv run python scripts/run_spark_sft.py [--spark dgx-spark-b] <command> ...  # default dgx-spark
   uv run python scripts/run_spark_sft.py check [--record <file.json>]       # S3/S4 only
   uv run python scripts/run_spark_sft.py stage [--config arms-wildchat]
   uv run python scripts/run_spark_sft.py parity --receipts <dir>
@@ -16,7 +17,10 @@ S3 receipt `<receipts>/s3-<run>.json` (ADR-0021 S3; review F2) and refuses to st
 fails; it then reserves a fresh run directory (a used name is refused; review F3), uploads and
 keeps the run manifest `<receipts>/manifest-<run>.json` (commit, uv.lock digest, image id,
 command, input digests, S3 receipt; ADR-0021 S1, review F5) and launches detached. Primary
-seeds need `--released`, which only the owner's training release authorises (ADR-0023 W1).
+seeds need `--released`, which only the owner's training release authorises (ADR-0023 W1); the
+seeds of a derived exploratory config (`--config arms-wildchat-stem`) need it too, given by the
+owner's batch authorisation. On a machine without an eval image (`dgx-spark-b`), `capability
+--what nll` runs in the pinned trainer image with the eval role's memory ceiling.
 """
 
 from __future__ import annotations
@@ -35,9 +39,9 @@ from evalaware.sft import arms as sa
 from evalaware.sft import spark_run as sr
 from evalaware.utils.config import (
     load_capability_config,
-    load_sft_arms_config,
     load_sft_run_logging_config,
     load_spark_config,
+    load_trainable_arms_config,
 )
 from evalaware.utils.paths import DATA_DIR
 
@@ -57,7 +61,11 @@ def free_check(acc: SparkAccess) -> dict:
     cfg = acc.config
     reading = acc.probe()
     ok_disk, _ = disk_guard(reading.free_disk_bytes, 0, cfg.thresholds["min_free_disk_gib"])
-    failures = free_machine_failures(reading, cfg.thresholds["min_available_memory_gib"])
+    failures = free_machine_failures(
+        reading,
+        cfg.thresholds["min_available_memory_gib"],
+        max_other_gpu_processes=int(cfg.thresholds.get("max_other_gpu_processes", 0)),
+    )
     if not ok_disk:
         failures.append("S4: free disk below the threshold")
     out = {
@@ -130,6 +138,7 @@ def remote_sha256(acc: SparkAccess, rel: str) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--spark", default="dgx-spark", help="configs/compute: the machine")
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("check")
     c.add_argument("--record", type=Path, default=None)
@@ -172,7 +181,7 @@ def main() -> int:
     fe.add_argument("--files", nargs="*", default=None)
     args = ap.parse_args()
 
-    spark = load_spark_config()
+    spark = load_spark_config(args.spark)
     acc = SparkAccess(spark)
     root = sr.sft_root(spark)
 
@@ -184,7 +193,7 @@ def main() -> int:
 
     commit = sr.resolve_commit(getattr(args, "commit", None) or getattr(args, "code", None))
     code_rel = f"{root}/code/{commit}"
-    arms_conf = load_sft_arms_config(getattr(args, "config", "arms-wildchat"))
+    arms_conf = load_trainable_arms_config(getattr(args, "config", "arms-wildchat"))
     arms_rel = f"{root}/arms/{arms_conf.id}"
     cap_rel = f"{root}/capability"
     template_sha = arms_conf.identity["a1_template_sha256"]
@@ -281,9 +290,15 @@ def main() -> int:
 
     if args.cmd == "capability":
         conf = load_capability_config()
-        image = spark.images["eval"]["image_id"]
+        ev = spark.images.get("eval")
+        if ev is None and args.what == "nll":
+            image = spark.images["trainer"]["image_id"]  # NLL needs no lm-eval (run_capability)
+        elif ev is None:
+            raise SystemExit(f"{spark.id} has no eval image: only --what nll runs there")
+        else:
+            image = ev["image_id"]
         if image is None:
-            raise SystemExit("pin the eval image id in dgx-spark.yaml before capability runs")
+            raise SystemExit(f"pin the image id in {spark.id}.yaml before capability runs")
         mounts = [(code_rel, "/code"), (cap_rel, "/cap"), (arms_rel, "/arms")]
         script_args = ["--template-file", "/arms/a1-template.jinja", "--out", "/out/result"]
         inputs["datasets_manifest_sha256"] = conf.datasets["manifest_sha256"]

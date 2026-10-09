@@ -169,3 +169,82 @@ def test_selected_attempts_are_the_ones_that_passed():
     d["selected_attempt"]["judge"] = 9
     with pytest.raises(ValueError):
         cfg.from_dict(cfg.SparkConfig, d)
+
+
+# ---- second Spark (ADR-0021 addendum of 2026-10-10): alias access, work-root anchor, shared GPU
+
+
+def test_alias_argv_never_prompts_and_rejects_user_host_targets():
+    argv = spark.ssh_argv("ssh spark-b", 15, alias=True)
+    assert argv[-2:] == ["spark-b", "bash -s"] and "BatchMode=yes" in argv
+    assert "NumberOfPasswordPrompts=1" not in argv
+    for bad in ("ssh bob@host", "ssh 'a b'", "ssh a;b"):
+        with pytest.raises(ValueError):
+            spark.ssh_argv(bad, 15, alias=True)
+    with pytest.raises(ValueError):
+        spark.ssh_argv("ssh spark-b", 15)  # the password route still needs user@host
+
+
+def test_anchor_prologue_makes_the_work_root_home_or_stops():
+    assert spark.anchor_prologue(None) == ""
+    pro = spark.anchor_prologue("/home/u/work dir")
+    assert "export HOME='/home/u/work dir'" in pro and 'cd "$HOME"' in pro and "exit 1" in pro
+    for bad in ("relative/path", "/home/u/../etc"):
+        with pytest.raises(ValueError):
+            spark.anchor_prologue(bad)
+
+
+def test_shared_gpu_rule_tolerates_others_but_never_ours():
+    r = spark.parse_probe(PROBE_OUT)
+    other = dataclasses.replace(r, gpu_compute_processes=1)
+    assert spark.free_machine_failures(other, 40) != []  # first Spark's rule: none at all
+    assert spark.free_machine_failures(other, 40, max_other_gpu_processes=2) == []
+    three = dataclasses.replace(r, gpu_compute_processes=3)
+    assert spark.free_machine_failures(three, 40, max_other_gpu_processes=2) != []
+    ours = dataclasses.replace(r, gpu_compute_processes=1, our_containers=1)
+    fails = spark.free_machine_failures(ours, 40, max_other_gpu_processes=2)
+    assert any("GPU" in f for f in fails) and any("ours" in f for f in fails)
+    low = dataclasses.replace(r, available_memory_bytes=39 * spark.GIB)
+    assert spark.free_machine_failures(low, 40, max_other_gpu_processes=2) != []
+
+
+def test_second_spark_config_is_training_only_and_keeps_the_first_unchanged():
+    b = cfg.load_spark_config("dgx-spark-b")
+    assert b.access["password_env"] is None and b.access["work_root_env"]
+    assert b.backend_order == {} and b.thresholds["min_available_memory_gib"] == 40
+    assert (
+        b.images["trainer"]["base_image_id"]
+        == cfg.load_spark_config().images["serving"]["image_id"]
+    )
+    a = cfg.load_spark_config()
+    assert set(a.backend_order) == set(cfg.SparkConfig.SERVING_ROLES)
+    assert "max_other_gpu_processes" not in a.thresholds
+    raw = cfg.load_yaml(cfg.CONFIGS_DIR / "compute" / "dgx-spark-b.yaml")
+    with pytest.raises(ValueError, match="unknown keys"):
+        cfg.from_dict(cfg.SparkConfig, raw | {"access": raw["access"] | {"sudo_env": "X"}})
+    with pytest.raises(ValueError, match="backend_order"):
+        cfg.from_dict(cfg.SparkConfig, raw | {"backend_order": {"rewriter": []}})
+
+
+def test_alias_access_runs_the_prologue_and_redacts_identity(monkeypatch):
+    import subprocess as sp
+
+    c = cfg.load_spark_config("dgx-spark-b")
+    env = {c.access["ssh_command_env"]: "ssh spark-b", c.access["work_root_env"]: "/home/zed/wk1"}
+    calls = []
+
+    def fake_run(argv, input, **kwargs):  # noqa: A002, ANN001
+        calls.append((argv, input, kwargs["env"]))
+        if input.startswith("id -un"):
+            return sp.CompletedProcess(argv, 0, "zed\n/home/zed\nboxname\nboxname.lan\n", "")
+        return sp.CompletedProcess(argv, 0, "zed at boxname in /home/zed/wk1 ok\n", "")
+
+    monkeypatch.setattr(spark.subprocess, "run", fake_run)
+    acc = spark.SparkAccess(c, env=env)
+    out = acc.run("echo hi\n")
+    r = spark.REDACTED
+    assert out.stdout.strip() == f"{r} at {r} in {r} ok"  # user, host and work root
+    script = calls[-1][1]
+    assert script.startswith("[ -d /home/zed/wk1 ]") and "export HOME=/home/zed/wk1" in script
+    assert script.endswith("echo hi\n") and "SSH_ASKPASS" not in calls[-1][2]
+    assert "BatchMode=yes" in calls[-1][0]

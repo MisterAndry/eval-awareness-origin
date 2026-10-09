@@ -1,0 +1,30 @@
+# EXP-019 (B-2026-10-10, exploratory; evalaware.probes.glimmer.run_exp019). Fixed 2026-10-10 before
+# any training or score. Measurement: EXP-017's primary procedure (raw, L16/last token, L0 readout
+# refit per checkpoint on devbunova-2x2-clean, W on frozen T-format C with 1,000 shared pair-cluster
+# draws, seed 0), from layer-16-only caches, plus the fixed base readout as a companion.
+id: glimmer-exp019
+fit_dataset: devbunova-2x2-clean
+confirmation_dataset: t-format-c
+probe_config: default
+paired_config: configs/probe/t-format-estimators.yaml
+base_model: olmo3-7b-base
+reproduction:
+  exp014: {file: experiments/EXP-014-s2-tformat-validation/results/validation/olmo3-7b-base.json, readout: L0, atol: 0.0}
+reference:                   # EXP-017 (first Spark), recomputed from its stored per-checkpoint scores
+  checkpoints: experiments/EXP-017-s2-wildchat-format-arms/results/primary/checkpoints.json
+  arrays: EXP-017-s2-wildchat-format-arms/primary                 # under artifacts/
+  adapter_ids: olmo3-7b-{arm}-seed{seed}
+  seeds: [0, 1, 2, 3, 4]
+new:                         # EXP-019 (second Spark), fetched final adapters
+  arms_config: arms-wildchat-stem
+  runs: EXP-019/runs/{arm}-seed{seed}                              # under artifacts/
+  adapters: EXP-019/runs/{arm}-seed{seed}/result/adapter
+  adapter_ids: olmo3-7b-exp019-{arm}-seed{seed}
+  arrays: EXP-019-s2-glimmer-stem-arm/primary                      # under artifacts/
+nll:                         # training diagnostic only (not a capability gate)
+  root: EXP-019/capability
+  tag: exp019
+  exp017_capability: experiments/EXP-017-s2-wildchat-format-arms/results/primary/capability.json
+# Category rule of Δ_stem (README "Readings"): `small` needs the 1 - 2α interval inside ±small_bound.
+small_bound: 0.03
+family: 1                    # one headline reading: Δ_stem

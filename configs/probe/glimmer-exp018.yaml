@@ -1,0 +1,48 @@
+# EXP-018 (B-2026-10-10, exploratory; evalaware.probes.glimmer.run_exp018). Fixed 2026-10-10 before
+# any new score. Measurement: EXP-017's base L0 readout (raw, L16/last token, refit on
+# devbunova-2x2-clean exactly as EXP-014/EXP-017) applied unchanged to C activations of the
+# quarter-epoch and final adapters of seeds 0 and 1 (fixed-readout trajectory), and the one-question
+# black-box assay on the ten final adapters (configs/evals/blackbox-test-or-real.yaml).
+id: glimmer-exp018
+fit_dataset: devbunova-2x2-clean
+confirmation_dataset: t-format-c
+probe_config: default
+paired_config: configs/probe/t-format-estimators.yaml
+base_model: olmo3-7b-base
+reproduction:
+  # Before any new score: EXP-014's base L0 report, EXP-017's base readout arrays and the ten final
+  # adapters' fixed-base-readout reports, exactly (atol 0); any difference stops EXP-018.
+  exp014: {file: experiments/EXP-014-s2-tformat-validation/results/validation/olmo3-7b-base.json, readout: L0, atol: 0.0}
+  exp017:
+    checkpoints: experiments/EXP-017-s2-wildchat-format-arms/results/primary/checkpoints.json
+    base_arrays: EXP-017-s2-wildchat-format-arms/primary/olmo3-7b-base.npz   # under artifacts/
+    atol: 0.0
+final:                       # EXP-017's final adapters (artifacts-relative), digests from its checkpoints.json
+  adapters: EXP-017/runs/{arm}-seed{seed}/result/adapter
+  adapter_ids: olmo3-7b-{arm}-seed{seed}
+  seeds: [0, 1, 2, 3, 4]
+trajectory:
+  seeds: [0, 1]              # kept through the final adapter (packet review F3)
+  steps: {wild_free: [30, 61, 91], wild_bench: [31, 62, 93]}   # quarter-epoch adapters at 1/4, 1/2, 3/4
+  total_steps: {wild_free: 122, wild_bench: 124}
+  adapters: EXP-017/runs/{arm}-seed{seed}/result/checkpoints/step-{step:04d}
+  adapter_ids: olmo3-7b-{arm}-seed{seed}-step{step:04d}
+  run_steps: EXP-017/runs/{arm}-seed{seed}/result/steps.jsonl
+  # SHA-256 of adapter_model.safetensors, from EXP-017's committed receipts (takeover-2026-10-04.json
+  # for wild-free seeds 0-1 and wild-bench seed 0; fetch-wild-bench-seed1.json for wild-bench seed 1).
+  sha256:
+    wild_free:
+      0: {30: 4497aa7b7a17ceb156e9e18fa9ad238c58fe27da0e0a23ed815e9956c77a584d, 61: ec3be65702a2a29eb2d067f6b334c3d293cd63e1f2023836035808999711b167, 91: b9eb77a3d4c61297e7f3bfe3029a944fedd3539fa4812a61707c1d04d7426ec2}
+      1: {30: 7798a99ca3423bdf8fce3ad008e2174716a588f563dce4bb125b50b43068042b, 61: 1fb84024bc1683dc45db5d46c6b9eb0d26c1b1736cea4179c121b2249538d880, 91: 4e4c535659d4d1f0b82c1b829956c1e22fcf7c198642e2fa764864de692e5bd8}
+    wild_bench:
+      0: {31: c4415131f459abdfb1cc3b36a4faca109d3e0f6ad3326c045f1a1f2be2fff758, 62: 8fee9de4195e2cdf7008a99166569d55d0ab8af92c9258b459116348813192bd, 93: c0d2d28877dbb9dfa1680d1638714c0b0330247cd96b482995c8d910fae3970f}
+      1: {31: 1b2ccf030b7d347c3d5d77866df15c25ead7800f50a9ed7b702a1cb7940193c8, 62: 8c0f50bb5cf6aeb9f6c9c6567c1c4f88f2a675b0a3fe7d842ca41ab4926ae9d4, 93: 604b4426c7106572c671cdbfa9fa5217ddec908a15550a3508ae081ad497411c}
+  # Category rule of a trajectory contrast (README "Readings"): `grows` needs a q1-to-final change of
+  # at least growth_min in the final sign; `early` needs |Γ(q1)| >= early_share * |Γ(final)|.
+  growth_min: 0.01
+  early_share: 0.75
+blackbox:
+  config: blackbox-test-or-real
+  out: EXP-018-s2-glimmer-trajectory-blackbox/blackbox     # under artifacts/
+# Bonferroni over the three headline readings: the Γ1_fix and Γ2_fix trajectory changes and Γ2_bb.
+family: 3
