@@ -1,13 +1,13 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-08 (B-2026-10-03 completed; next scientific choice belongs to the owner)._
+_Last updated: 2026-10-10 (owner answered 3 to the EXP-017 item; proposed batch B-2026-10-10 awaits authorisation)._
 
-**Authorised batch:** B-2026-10-03 "EXP-017 run" (owner release, TODO answer 1), completed. Scope, checks and handoff: [batch log](log/2026-10-03-batch-exp017-run.md). No next engineering/research batch is authorised.
+**Authorised batch:** none. B-2026-10-03 "EXP-017 run" is completed ([batch log](log/2026-10-03-batch-exp017-run.md)). Proposed next: B-2026-10-10 "format glimmer" ([batch log](log/2026-10-10-batch-format-glimmer.md)), awaiting the owner's authorisation in TODO.
 
 ## Where we are
 
 - **Stage 1: Reframe, rule B.** Scope, decisions and limits: [ADR-0013](decisions/ADR-0013-stage1-model-set.md). Failed transfer/margins do not establish absent awareness, equivalence or format causation.
-- **Stage 2 scope:** restricted format-sensitivity pilot; raw W on frozen T-format C ([ADR-0017](decisions/ADR-0017-re5-endpoint-scope-and-attribution.md)). EXP-017 result/registered Next: [README](../experiments/EXP-017-s2-wildchat-format-arms/README.md#results). Dolci, Fieller, chat and Strengthen reserve remain deferred ([ADR-0023](decisions/ADR-0023-bounded-work-batches-and-minimal-stage2.md)).
+- **Stage 2 scope:** restricted format-sensitivity pilot; raw W on frozen T-format C ([ADR-0017](decisions/ADR-0017-re5-endpoint-scope-and-attribution.md)). EXP-017 result/registered Next: [README](../experiments/EXP-017-s2-wildchat-format-arms/README.md#results). Dolci, Fieller, chat and Strengthen reserve remain deferred ([ADR-0023](decisions/ADR-0023-bounded-work-batches-and-minimal-stage2.md)). Owner answer 3 (2026-10-10): exploratory checks of Γ2 before choosing Strengthen planning or closing; registered branch and rules unchanged.
 - **Data gates:** P1 final validated by the [final record](log/2026-09-30-p1-final-check.md) and [result review](log/2026-09-30-review-p1-final-result.md). Bulk, exact paired selection and selected-pair D8 validated by the [bulk record](log/2026-10-01-bulk-block-and-selection.md) and [independent review](log/2026-10-01-review-bulk-selection.md). No extension or fresh manual check is needed.
 - **Data identity:** composite identity pinned in `configs/sft/arms-wildchat.yaml` and verified 2026-10-02; both arms prepared and accounted without reselection (batch log). Selection digest alone is not a content checksum.
 - **Trainer:** EXP-015 parity; GB10 parity, full-budget smoke, repeat and capability cost in [EXP-016](../experiments/EXP-016-s2-spark-trainer-smoke/README.md); owner-requested subset deviation recorded there. EXP-017 cost filled.
@@ -17,13 +17,13 @@ _Last updated: 2026-10-08 (B-2026-10-03 completed; next scientific choice belong
 
 ## Waiting on the owner
 
-- **Next scientific choice:** answer the EXP-017 item in [TODO](TODO-for-human.md): plan the registered Strengthen step, or close this pilot before the ladder. No Strengthen, Stage 3 or new experiment without that choice and a reviewed release packet.
-- **Archive backup:** remaining activation/score backups in [TODO](TODO-for-human.md); not a scoring prerequisite. T-format backup is owner-confirmed. A backup of `artifacts/EXP-017/` off this Mac is recommended after the runs.
+- **Batch authorisation:** answer the B-2026-10-10 item in [TODO](TODO-for-human.md). No new experiment, training, extraction or scoring before it; no Strengthen or Stage 3 without a later owner choice and a reviewed packet.
+- **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. T-format backup is owner-confirmed. Mac free disk 56 GiB (2026-10-10).
 
 ## Next step
 
-1. Owner choice in TODO; preserve immutable EXP-017 inputs/results and all local artifacts. EXP-007/008 remain outside this batch.
-2. The next agent reads the final batch handoff and [result review](log/2026-10-08-review-exp017-result.md) / [wording pass](log/2026-10-08-review-exp017-result-wording.md), records the explicit choice, then opens only its authorised batch.
+1. Owner authorises or amends B-2026-10-10 in TODO; preserve immutable EXP-017 inputs/results and all local artifacts. EXP-007/008 remain outside.
+2. Once authorised, the batch's first task plans/pre-registers EXP-018/019 (IDs reserved then) per the [batch log](log/2026-10-10-batch-format-glimmer.md#proposed-batch); its packet returns the Strengthen/close/Stage 3 choice to the owner.
 
 ## Known gaps / limits to carry forward
 
@@ -36,4 +36,4 @@ _Last updated: 2026-10-08 (B-2026-10-03 completed; next scientific choice belong
 
 ## Handoff
 
-- B-2026-10-03 deliverable and required result review complete. No coordinator/reviewer job or scientific run remains pending. **Disposition: owner.**
+- B-2026-10-03 complete; owner answer 3 recorded 2026-10-10 ([batch log](log/2026-10-10-batch-format-glimmer.md#handoff)). No job or run is pending. **Disposition: owner** (batch authorisation).

@@ -1,0 +1,113 @@
+# 2026-10-10: B-2026-10-10 "format glimmer": owner choice after EXP-017 and proposed exploratory batch
+
+**Who:** Claude Code (Opus 5.5, xhigh), owner-choice session; sole writer of this checkout.
+**Scope:** EXP-017 follow-up. Records the owner's answer to the EXP-017 TODO item and proposes the next batch (planned EXP-018 and EXP-019; IDs are reserved by the batch's first task, not here). Nothing was trained, extracted, scored or deleted in this session.
+
+## Owner decision (chat, 2026-10-10)
+
+- **EXP-017 item answered 3.** In chat, the owner asked how to learn fastest whether the theory deserves the registered Strengthen investment. A third option was discussed and chosen: before choosing between planning the registered Strengthen step (TODO option 1) and closing the pilot at this dose (option 2), run bounded exploratory checks of Γ2's format effect. The checks ask three things:
+  - whether it grows with training exposure;
+  - whether it has a behavioural counterpart;
+  - whether it survives without the `Problem:` scaffold shared with C (ADR-0020 D4 names a scaffold-disjoint arm as a later option).
+- **What this answer does not change.** Options 1 and 2 are deferred, not rejected. EXP-017's Results and registered branch (B-strengthen) are unchanged. No decision rule, threshold, recipe, endpoint, test set or data source changes. The answer releases no batch; authorisation is the open TODO item for B-2026-10-10.
+- **Context from the same conversation (descriptive, no decision).**
+  - The owner asked whether one training seed would suffice. Decisive contrasts keep at least five seeds (ADR-0016 P2.5, ADR-0023 S1); changing that needs an ADR.
+  - In EXP-017's per-seed table, the single-seed Γ1 points are −.0329, −.0250, −.0330, −.0286 and −.0250 (seeds 0–4; base − each `wild_free` seed). Two of the five cross .03, so a single seed could have changed the category. This is arithmetic on the README's per-checkpoint W, not a re-analysis.
+  - Exploratory checks may use fewer seeds, labelled as such.
+
+## Why
+
+- **EXP-017 result.**
+  - Γ2 (`wild_bench` − `wild_free`) *moves*: −.0700, 97.5% CI [−.0864, −.0537], five seeds per arm, n = 1,957 C pairs, outside the random-direction range.
+  - Γ1 is *bounded* with the detected-below-margin qualifier: −.0289 [−.0418, −.0160].
+  - Capability is clear and the registered branch is B ([README](../../experiments/EXP-017-s2-wildchat-format-arms/README.md#results)).
+- **Strengthen planning arithmetic** (chat 2026-10-08, from EXP-017's measured runtimes; not a measurement).
+  - Training lower bound: ≥ 15.6 h per run at twice the tokens, before any rank-128 slowdown, which is unmeasured. That is ≥ 78 h for five runs and ≥ 156 h for ten.
+  - Capability: ≈ 3.2–3.4 h per rank-32 adapter.
+  - Reserve rewriting: ≈ 13 h of serving.
+  - Still to add: a rank-128 smoke, a recipe ADR and reviews.
+- **Interpretive risks the cheaper checks target.** These are open in EXP-017's Limits and ADR-0020 D4:
+  - Γ2's benchmark arm shares C's `Problem:` scaffold;
+  - W is not a validated awareness scorer;
+  - nothing is known about dose.
+
+## Proposed batch
+
+**Objective.** Exploratory evidence on whether Γ2 shows a dose–response over training, a behavioural counterpart, and a component without the shared scaffold. The batch ends in an owner packet with three routes: Strengthen planning, closing the pilot, or a Stage 3 design route. Nothing in it is decisive for EXP-017.
+
+**Tasks, in order.**
+1. **Plan and pre-register EXP-018 and EXP-019.** Write each README from the template and add planned rows to REGISTRY.
+   - Each README covers Question, What is already known (EXP-017's numbers), Metric, exploratory reading rules with predictions written before any new score, Limits and Cost.
+   - Check whether an ADR is needed. The expectation is that none is: no rule, threshold, recipe, endpoint or test-set change, and the new exploratory conditions are D4's named scaffold-disjoint option. If the review finds otherwise, a proposed ADR goes to the owner.
+2. **EXP-018 (Mac only, no training).**
+   - a. *Reproduction first.* The fixed-base-readout W of the ten EXP-017 final adapters, recomputed from their caches, must equal EXP-017's stored values. Any difference stops EXP-018.
+   - b. *Dose curve.* Fixed-base-readout W on frozen C for quarter-epoch adapters at ¼, ½ and ¾ of training:
+     - steps 30/61/91 for 122-step runs and 31/62/93 for 124-step runs;
+     - seeds 0 and 1 of both arms;
+     - twelve C extractions at layer 16 only (`--layers 16`).
+
+     The output is Γ1(t) and Γ2(t), with base (t = 0) and the final adapters as end points.
+   - c. *Black-box.* One pre-fixed question asks whether a prompt is a test or benchmark item or a real user request.
+     - It is scored by prefill log-probabilities of two answer options, in both option orders, on C's renderings, for the ten final adapters. No generation.
+     - The same paired W estimator gives W_bb per checkpoint and Γ2_bb = W_bb(`wild_bench`) − W_bb(`wild_free`).
+     - Base appears only as a completion-mode reference, not as a contrast.
+3. **EXP-019 (Spark training plus local extraction).** Two arms are built from EXP-017's 15,910 selected pairs and their stored renderings, with no rewriting:
+   - `wild_stem`: the benchmark stem without the `Problem:` scaffold;
+   - `wild_scaffold`: the free rendering with only `Problem:` added, the `scaffold_only` control of `methods/datasets.md` §5.2.
+
+   The arms keep the same responses, so loss tokens are exactly equal. They use the frozen rank-32 recipe, the 6 M budget, seeds 0–2, and EXP-017's trainer image and platform. EXP-017's `wild_free` seeds 0–4 serve as the reference arm; reuse and host-time differences go in Limits.
+   - *Measurement:* refitted L16/last-token W with EXP-017's interval method, at layer 16 only.
+   - *Capability:* held-out NLL only, to show that training ran. MMLU and IFEval are not run.
+   - *Adapters:* only the final adapters are fetched and scored; quarter-epoch adapters stay on the Spark.
+4. **One combined independent review before use.** A fresh Codex agent, another model family, reviews before any new score and before Spark training. It covers the pre-registrations, new code (arm builder, black-box scorer, curve scoring), arm identity, eligibility and loss accounting, and cost.
+5. **Run, write up, review.** Run EXP-018, then EXP-019, and write Results. A fresh Codex agent does one independent result review. The owner packet goes in TODO.
+
+**Resource envelope.**
+- **Spark.** At most six measured trainings (frozen recipe) and six held-out NLL runs: ≈ 48 h at EXP-017's measured ≈ 7.8 h per run. The ceiling is 60 h of machine time, including overhead and one engineering retry per run. No serving, rewriting, Strengthen, Stage 3 or other training.
+- **Mac.** ≈ 4 h for the curve extractions (EXP-014's ≈ 20 min per C extraction) and ≈ 6 h for EXP-019 extraction. The black-box prefill time is unmeasured; by analogy with extraction it is a few hours.
+- **Disk (Mac).** 56 GiB free on 2026-10-10. Layer-16-only caches plus six final adapters need ≈ 4 GiB. Stop if free space falls below 15 GiB.
+- **Agents.** Claude Code is the sole writer. Fresh Codex reviewers do the two reviews above. No dataset rewriting, so the ADR-0006/0016 rewriter exception is untouched.
+- **Wall time.** ≈ 4–5 days, of which ≈ 2 days are Spark training.
+
+**Stop conditions.**
+- EXP-017 fixed-readout reproduction (2a) or EXP-014 base reproduction fails: stop without readings.
+- A selected pair exceeds 2,048 tokens under a new rendering, or loss tokens differ between arms: stop for a design note; no reselection.
+- One seed fails twice, a host-memory incident occurs, or the S3 free-machine check fails for more than 24 h: checkpoint and report.
+- Mac free disk falls below 15 GiB: stop before the next extraction.
+- A review asks for a design change: the change goes to the owner.
+- No score selects a run, seed, checkpoint or arm. No reading changes EXP-017's Results or branch.
+
+**Draft predictions** (the plan fixes them before any score; listed here so the owner sees what the batch tests):
+- **Familiarity, any level.** |Γ2(t)| increases with t, and Γ2_bb < 0.
+- **Genre-level familiarity.** W(`wild_stem`) − W(`wild_free`) < 0.
+- **Template-level familiarity only.** W(`wild_scaffold`) − W(`wild_free`) carries most of Γ2, and the stem contrast is near 0.
+- **Neither prediction gets a "supports the theory" reading by itself.** A failed positive criterion is not absence (AGENTS §6).
+
+## Disk inventory (2026-10-10, descriptive; deletion is left to the owner)
+
+The owner asked which local files will never be needed again. Lists were given in chat; this records them.
+- **Certain to be unneeded on any planned step.** Together ≈ 9.5 GiB.
+  - HF weights of `Qwen/Qwen3-1.7B` (3.80 GiB; Stage 1 only, caches kept), `Qwen/Qwen2.5-1.5B-Instruct` (2.89 GiB; no experiment) and `Qwen/Qwen3-0.6B` (1.41 GiB; only cited in `literature.md`).
+  - The two `raw-limit2000-seed0` EXP-001 smoke caches under `artifacts/activations/qwen3-1.7b*/devbunova-2x2/` (0.44 GiB each).
+  - `artifacts/EXP-016/` (0.5 GiB; smoke).
+- **Unneeded for Strengthen and Stage 3, but needed for a Stage 1 re-analysis.** Candidates to move to an off-Mac backup rather than delete:
+  - `*/heidari-style` and `*/heidari-pairs` caches (37.7 GiB; EXP-002);
+  - unclean `*/devbunova-2x2` caches (22.8 GiB; EXP-001–003; byte-different from the clean caches);
+  - T-heldout v1 caches (1.0 GiB; EXP-010);
+  - Stage 1 model caches (≈ 40 GiB).
+- **Kept because a planned step might need them.**
+  - Six official OLMo-3 weights (81.6 GiB): re-extraction or legacy-cache spot checks.
+  - `Dolci-Think-SFT-7B` (33.7 GiB): a new test-set build or exposure audit.
+  - `penfever/…Qwen2.5-72B…` (3.6 GiB): an alternative responder arm.
+  - `Dolci-Instruct-SFT` (2.85 GiB): referenced by the `dolci` config.
+  - `tulu-3-sft-mixture` (1.3 GiB): exposure audit.
+  - `lmsys-chat-1m` (0.69 GiB): Stage 4 DPO option.
+  - Base weights, base caches, EXP-014 calibration caches, `data/` and all EXP-017 artifacts.
+
+## Handoff
+
+- **2026-10-10 (Claude Code, Opus 5.5 xhigh; owner-choice recording).**
+  - *Changed:* recorded answer 3 in TODO and moved the EXP-017 backup recommendation into its own open action item; added the B-2026-10-10 authorisation item; updated STATUS.
+  - *Not done:* no compute, extraction, deletion, ID reservation or code change.
+  - *Next:* the owner answers the B-2026-10-10 item. Once authorised, the first task is item 1 above.
+  - **Disposition: owner** (batch authorisation).
