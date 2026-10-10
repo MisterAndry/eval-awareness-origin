@@ -9,7 +9,8 @@ Usage:
 `pull` stops unless the pulled image's id equals the pinned id; `build-trainer` stops unless the
 built image's pip freeze equals the committed freeze (its id is then pinned in dgx-spark-b.yaml by
 a commit); `download` stops unless at least the S4 threshold of disk stays free and every file of
-the snapshot equals the Mac's copy of the same revision (SHA-256).
+the snapshot matches the Hub's record of the pinned revision (LFS SHA-256 or git blob SHA-1, bytes)
+and every file the Mac holds of that revision (SHA-256).
 """
 
 from __future__ import annotations
@@ -38,11 +39,24 @@ def now() -> str:
     return dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def local_snapshot(repo: str, revision: str) -> dict[str, str]:
-    """{relative file: SHA-256} of the Mac's cached snapshot of `repo` at `revision`."""
-    from huggingface_hub import snapshot_download
+def hub_record(repo: str, revision: str) -> dict[str, tuple[str | None, str, int]]:
+    """{file: (LFS sha256 or None, git blob sha1, bytes)} of `repo` at `revision` (Hub API)."""
+    from huggingface_hub import HfApi
 
-    root = Path(snapshot_download(repo, revision=revision, local_files_only=True))
+    info = HfApi().model_info(repo, revision=revision, files_metadata=True)
+    if info.sha != revision:
+        raise SystemExit("the Hub answered for another revision")
+    return {
+        s.rfilename: (s.lfs.sha256 if s.lfs else None, s.blob_id, int(s.size))
+        for s in info.siblings
+    }
+
+
+def local_digests(repo: str, revision: str) -> dict[str, str]:
+    """{file: sha256} of the files of `repo` at `revision` present in the Mac's HF cache."""
+    from huggingface_hub.constants import HF_HUB_CACHE
+
+    root = Path(HF_HUB_CACHE) / f"models--{repo.replace('/', '--')}" / "snapshots" / revision
     out = {}
     for path in sorted(p for p in root.rglob("*") if p.is_file()):
         with path.open("rb") as handle:
@@ -109,15 +123,18 @@ def main() -> int:
             timeout_s=7200,
         ).check()
         remote, total = se.parse_snapshot(out.stdout)
-        local = local_snapshot(pin.repo, pin.revision)
+        hub = hub_record(pin.repo, pin.revision)
+        local = local_digests(pin.repo, pin.revision)
         record.update(
             repo=pin.repo,
             revision=pin.revision,
             files=len(remote),
             bytes=total,
-            equal_to_local=remote == local,
-            differing=sorted(k for k in set(remote) | set(local) if remote.get(k) != local.get(k)),
+            hub_mismatches=se.hub_mismatches(remote, hub),
+            local_files_compared=len(local),
+            local_mismatches=sorted(k for k in local if remote.get(k, ("",))[0] != local[k]),
         )
+        record["equal_to_local"] = not record["hub_mismatches"] and not record["local_mismatches"]
     else:
         image = cfg.images["trainer"]["image_id"]
         if image is None:

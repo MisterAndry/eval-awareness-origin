@@ -33,11 +33,39 @@ def test_download_mounts_the_work_dir_cache_and_lists_file_digests():
 def test_parsers_read_key_values_and_snapshots():
     assert se.parse_lines("image sha256:x\nsize 12\n") == {"image": "sha256:x", "size": "12"}
     files, total = se.parse_snapshot(
-        "snapshot config.json abc\nsnapshot m.safetensors def\nbytes 9\n"
+        "snapshot config.json abc s1 4\nsnapshot m.safetensors def s2 5\nbytes 9\n"
     )
-    assert files == {"config.json": "abc", "m.safetensors": "def"} and total == 9
+    assert files == {"config.json": ("abc", "s1", 4), "m.safetensors": ("def", "s2", 5)}
+    assert total == 9
     with pytest.raises(ValueError):
         se.parse_snapshot("bytes 9\n")
+
+
+def test_hub_check_uses_lfs_sha256_for_weights_and_git_blob_for_the_rest():
+    hub = {"config.json": (None, "s1", 4), "m.safetensors": ("def", "pointer", 5)}
+    good = {"config.json": ("abc", "s1", 4), "m.safetensors": ("def", "s2", 5)}
+    assert se.hub_mismatches(good, hub) == []
+    assert se.hub_mismatches({**good, "config.json": ("abc", "zz", 4)}, hub) == ["config.json"]
+    assert se.hub_mismatches({**good, "m.safetensors": ("bad", "s2", 5)}, hub) == ["m.safetensors"]
+    assert se.hub_mismatches({**good, "m.safetensors": ("def", "s2", 6)}, hub) == ["m.safetensors"]
+    assert se.hub_mismatches({"config.json": good["config.json"]}, hub) == ["m.safetensors"]
+    assert se.hub_mismatches({**good, "extra": ("a", "b", 1)}, hub) == ["extra"]
+
+
+def test_download_script_hashes_git_blobs_like_git(tmp_path):
+    import re
+    import subprocess
+    import sys
+
+    s = se.download_script("sha256:" + "b" * 64, "evalaware/hf", "org/r", "a" * 40)
+    code = re.search(r"python3 -c '([^']*)' \"\$f\"", s).group(1)
+    f = tmp_path / "x"
+    f.write_bytes(b"hello")
+    out = subprocess.run([sys.executable, "-c", code, str(f)], capture_output=True, text=True)
+    assert out.stdout.split() == [
+        "b6fc4c620b67d95f953a5c1c1230aaab5db5a1b0",
+        "5",
+    ]  # git hash-object
 
 
 def test_trainer_b_dockerfile_constrains_to_the_committed_freeze():

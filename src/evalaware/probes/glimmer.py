@@ -679,37 +679,19 @@ def extraction_plan(experiment: str) -> list[dict[str, Any]]:
 # ------------------------------------------------------------------------------- EXP-019
 
 
-def run_exp019(experiment: str) -> dict[str, Any]:
-    """EXP-019 (module docstring): writes results/glimmer/{reproduction,checkpoints,summary}.json
-    once and returns the summary. The EXP-017 reference estimates are recomputed from its stored
-    per-checkpoint scores and must equal its stored reports exactly; EXP-014's base report too."""
-    from threadpoolctl import threadpool_limits
+def _exp017_reference(ctx: Mapping[str, Any], cfg: StemConfig) -> tuple[dict, dict, dict]:
+    """EXP-017's refit and fixed-readout estimates per arm, recomputed from its stored
+    per-checkpoint scores, and the paths of any report field that differs from its stored
+    `checkpoints.json` (exact, atol 0)."""
+    from evalaware.probes.format_validation import estimate_report
+    from evalaware.probes.stage2 import reproduces
+    from evalaware.utils.paths import ARTIFACTS_DIR, REPO_ROOT
 
-    from evalaware.probes.format_validation import (
-        estimate_report,
-        primary_matrix_cfg,
-        write_json,
-    )
-    from evalaware.probes.stage2 import (
-        checkpoint_estimate,
-        jsonable,
-        reproduces,
-        save_checkpoint_arrays,
-    )
-    from evalaware.utils.config import load_trainable_arms_config
-    from evalaware.utils.paths import ARTIFACTS_DIR, REPO_ROOT, experiment_dir
-
-    cfg = _exp_config(experiment, "glimmer-exp019", StemConfig)
-    out = experiment_dir(experiment) / "results" / "glimmer"
-    if out.exists():
-        raise FileExistsError("glimmer outputs exist; outputs are write-once")
-    commit = _clean_tree()
-    ctx = _setup(cfg)
     ref = cfg.reference
     stored = json.loads((REPO_ROOT / ref["checkpoints"]).read_text())
     old: dict[str, list[PairedEstimate]] = {}
     old_fixed: dict[str, list[PairedEstimate]] = {}
-    ref_diff: dict[str, list[str]] = {}
+    diff: dict[str, list[str]] = {}
     for arm in ("wild_free", "wild_bench"):
         old[arm], old_fixed[arm] = [], []
         for s in ref["seeds"]:
@@ -721,20 +703,67 @@ def run_exp019(experiment: str) -> dict[str, Any]:
             for key, est in (("refit", e), ("fixed_base_readout", f)):
                 d = reproduces(stored[mid][key], estimate_report(est, ctx["pcfg"].alpha), 0.0)
                 if d:
-                    ref_diff[f"{mid}/{key}"] = d[:5]
+                    diff[f"{mid}/{key}"] = d[:5]
             old[arm].append(e)
             old_fixed[arm].append(f)
-    out.mkdir(parents=True)
+    return old, old_fixed, diff
+
+
+def reproduce_exp019(experiment: str) -> dict[str, Any]:
+    """EXP-019's reproduction step, before any new adapter is read: EXP-014's base L0 report and
+    EXP-017's ten stored refit and fixed-readout reports recomputed exactly (`_exp017_reference`).
+    Writes results/reproduction.json once; `passed` is False on any difference."""
+    from evalaware.probes.format_validation import write_json
+    from evalaware.utils.paths import experiment_dir
+
+    cfg = _exp_config(experiment, "glimmer-exp019", StemConfig)
+    out = experiment_dir(experiment) / "results" / "reproduction.json"
+    if out.exists():
+        raise FileExistsError("the reproduction record exists; outputs are write-once")
+    commit = _clean_tree()
+    ctx = _setup(cfg)
+    _, _, diff = _exp017_reference(ctx, cfg)
     record = {
         "experiment": experiment,
         "commit": commit,
         "exp014_differences": ctx["exp014_differences"],
-        "exp017_differences": ref_diff,
+        "exp017_differences": diff,
+        "checked_reference_checkpoints": 2 * len(cfg.reference["seeds"]),
     }
-    record["passed"] = not (ctx["exp014_differences"] or ref_diff)
-    write_json(out / "reproduction.json", record)
-    if not record["passed"]:
-        raise ValueError("EXP-014/EXP-017 reproduction failed: stop without a reading")
+    record["passed"] = not (ctx["exp014_differences"] or diff)
+    write_json(out, record)
+    return record
+
+
+def run_exp019(experiment: str) -> dict[str, Any]:
+    """EXP-019's analysis after a passed reproduction (module docstring): the EXP-017 reference
+    is recomputed and checked again, the new adapters are measured, and results/glimmer/
+    {checkpoints,summary}.json and the per-checkpoint arrays are written once at the end."""
+    from threadpoolctl import threadpool_limits
+
+    from evalaware.probes.format_validation import (
+        estimate_report,
+        primary_matrix_cfg,
+        write_json,
+    )
+    from evalaware.probes.stage2 import (
+        checkpoint_estimate,
+        jsonable,
+        save_checkpoint_arrays,
+    )
+    from evalaware.utils.config import load_trainable_arms_config
+    from evalaware.utils.paths import ARTIFACTS_DIR, experiment_dir
+
+    _require_reproduction(experiment)
+    cfg = _exp_config(experiment, "glimmer-exp019", StemConfig)
+    out = experiment_dir(experiment) / "results" / "glimmer"
+    if out.exists():
+        raise FileExistsError("glimmer outputs exist; outputs are write-once")
+    commit = _clean_tree()
+    ctx = _setup(cfg)
+    old, old_fixed, diff = _exp017_reference(ctx, cfg)
+    if ctx["exp014_differences"] or diff:
+        raise ValueError("EXP-014/EXP-017 no longer reproduce: stop without a reading")
 
     new = cfg.new
     arms_conf = load_trainable_arms_config(new["arms_config"])
@@ -742,6 +771,7 @@ def run_exp019(experiment: str) -> dict[str, Any]:
     est: dict[str, list[PairedEstimate]] = {}
     fixed: dict[str, list[PairedEstimate]] = {}
     per_ck: dict[str, Any] = {}
+    pending: dict[str, tuple] = {}
     common = dict(pairs=ctx["pairs"], nulls=ctx["nulls"], plan=ctx["plan"], pcfg=ctx["pcfg"])
     for arm in arms_conf.arms:
         est[arm], fixed[arm] = [], []
@@ -766,10 +796,7 @@ def run_exp019(experiment: str) -> dict[str, Any]:
                     xf, ctx["fit"], xc, ctx["items"], probe=ctx["probe"],
                     reference=ctx["readout"], **common,
                 )  # fmt: skip
-            save_checkpoint_arrays(
-                art / f"{mid}.npz", item_ids=[it.id for it in ctx["items"]], readout=readout,
-                x_c=xc, estimate=e, fixed=f, reference=ctx["readout"],
-            )  # fmt: skip
+            pending[mid] = (readout, xc, e, f)
             est[arm].append(e)
             fixed[arm].append(f)
             per_ck[mid] = {
@@ -828,7 +855,7 @@ def run_exp019(experiment: str) -> dict[str, Any]:
         "alpha": alpha,
         "n_pairs": len(ctx["base_est"].pair_ids),
         "seeds": list(arms_conf.seeds),
-        "reference_seeds": list(ref["seeds"]),
+        "reference_seeds": list(cfg.reference["seeds"]),
         "delta_stem": {
             **strip(stem),
             "tost_interval": tost,
@@ -856,6 +883,22 @@ def run_exp019(experiment: str) -> dict[str, Any]:
             "per_seed_w": {a: [e.w.point for e in v] for a, v in est.items()},
             "seed_sd": {a: float(np.std([e.w.point for e in v], ddof=1)) for a, v in est.items()},
             "nll": _exp019_nll(cfg, arms_conf),
+        },
+    }
+    ids = [it.id for it in ctx["items"]]
+    summary["artifacts"] = {
+        "dir": new["arrays"],
+        "sha256": {
+            mid: save_checkpoint_arrays(
+                art / f"{mid}.npz",
+                item_ids=ids,
+                readout=r,
+                x_c=xc,
+                estimate=e,
+                fixed=f,
+                reference=ctx["readout"],
+            )  # fmt: skip
+            for mid, (r, xc, e, f) in pending.items()
         },
     }
     write_json(out / "checkpoints.json", jsonable(per_ck))
@@ -922,6 +965,7 @@ __all__ = [
     "load_glimmer_config",
     "nll_diagnostic",
     "reproduce_exp018",
+    "reproduce_exp019",
     "run_exp018",
     "run_exp019",
     "schedule_point",

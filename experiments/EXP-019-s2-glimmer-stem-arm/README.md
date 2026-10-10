@@ -39,7 +39,7 @@ Neither prediction gets a "supports the theory" reading by itself.
 - **Fetch:** each run's records and final adapter (digest checked against the run's `run.json`); quarter-epoch adapters stay on the Spark.
 - **Held-out NLL** (training diagnostic only): the 1,000 pinned held-out WildChat items (`capability-v1`) per adapter, in the pinned trainer image with the eval role's 24 GiB allocator ceiling (`run_spark_sft.py --spark dgx-spark-b capability --what nll`). Reported: each adapter's token NLL and whether it lies below EXP-017's base NLL 1.1212 (first Spark), beside EXP-017's per-seed values. No MMLU or IFEval; no capability-clear claim and no branch.
 - **Extraction** (local, MPS): each adapter on `devbunova-2x2-clean` and C, `--layers 16`, raw, both positions, probe config `default`, bf16, batch 8 (`scripts/extract_glimmer.py`; ≥ 15 GiB free checked first).
-- **Measurement** (`probes.glimmer.run_exp019`): EXP-017's primary procedure per checkpoint: the L0 readout refit on the checkpoint's own fit activations at L16/last token, its C scores, `estimate_paired` with the 1,000 shared pair-cluster draws (seed 0); the base readout transported unchanged as a companion. **Reproduction first:** EXP-014's base L0 report and EXP-017's ten stored refit and fixed-readout reports, recomputed from EXP-017's stored scores, must match exactly, or the run stops without a reading.
+- **Measurement** (`probes.glimmer.run_exp019`): EXP-017's primary procedure per checkpoint: the L0 readout refit on the checkpoint's own fit activations at L16/last token, its C scores, `estimate_paired` with the 1,000 shared pair-cluster draws (seed 0); the base readout transported unchanged as a companion. **Reproduction first** (`scripts/run_glimmer.py reproduce`, its own committed record before the analysis reads any new adapter): EXP-014's base L0 report and EXP-017's ten stored refit and fixed-readout reports, recomputed from EXP-017's stored scores, must match exactly, or the run stops without a reading; the analysis repeats the check.
 
 ## Metric and reading rules (exploratory)
 
@@ -108,6 +108,7 @@ for k in 0 1 2; do for arm in wild-free wild-stem; do
 done; done                               # fetch each to artifacts/EXP-019/capability/<run name>/
 uv run python scripts/run_spark_sft.py $S cleanup --config $C --receipts $R   # S5
 uv run python scripts/extract_glimmer.py --experiment EXP-019-s2-glimmer-stem-arm
+uv run python scripts/run_glimmer.py reproduce --experiment EXP-019-s2-glimmer-stem-arm  # then commit
 uv run python scripts/run_glimmer.py analyse --experiment EXP-019-s2-glimmer-stem-arm
 ```
 A failed run is relaunched once with the same arm and seed (`--tag retry1`) after an engineering repair, within the time ceiling; a second failure of one seed stops the batch. No run is repeated, dropped or reordered because of a loss, curve or score.

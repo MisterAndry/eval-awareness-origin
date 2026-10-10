@@ -1,0 +1,20 @@
+{
+ "spark": "dgx-spark-b",
+ "command": "download",
+ "start": "2026-10-10T00:21:45Z",
+ "repo": "allenai/Olmo-3-1025-7B",
+ "revision": "a81bae42db3975be1671e27b9c9a56da1a9f980f",
+ "files": 15,
+ "bytes": 14605881703,
+ "hub_mismatches": [],
+ "local_files_compared": 9,
+ "local_mismatches": [],
+ "equal_to_local": true,
+ "end": "2026-10-10T00:22:24Z",
+ "after": {
+  "free_disk_gib": 2675.5,
+  "available_memory_gib": 63.0,
+  "gpu_compute_processes": 1,
+  "our_containers": 0
+ }
+}

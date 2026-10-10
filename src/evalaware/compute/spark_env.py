@@ -63,12 +63,17 @@ def build_trainer_script(context_rel: str, tag: str, base_image_id: str) -> str:
 
 def download_script(image_id: str, hf_rel: str, repo: str, revision: str) -> str:
     """Download `repo` at `revision` into `$HOME/<hf_rel>` (HF_HOME) inside `image_id` as the
-    calling user, then print `snapshot <relative file> <sha256>` for every file of the snapshot
-    (symlinks resolved) and `bytes <total>`."""
+    calling user, then print `snapshot <relative file> <sha256> <git blob sha1> <bytes>` for every
+    file of the snapshot (symlinks resolved; the git blob digest by the host's python3) and
+    `bytes <total>`."""
     hf = _remote_path(hf_rel)
     code = (
         "from huggingface_hub import snapshot_download; "
         f"print(snapshot_download({repo!r}, revision={revision!r}))"
+    )
+    blob = (
+        'import hashlib, sys; d = open(sys.argv[1], "rb").read(); '
+        'print(hashlib.sha1(b"blob %d\\0" % len(d) + d).hexdigest(), len(d))'
     )
     return "\n".join(
         [
@@ -80,7 +85,8 @@ def download_script(image_id: str, hf_rel: str, repo: str, revision: str) -> str
             "rel=${snap#/hf/}",
             f'cd {hf}/"$rel"',
             "find -L . -type f | LC_ALL=C sort | while read -r f; do "
-            'echo "snapshot ${f#./} $(sha256sum -b "$f" | cut -c1-64)"; done',
+            'echo "snapshot ${f#./} $(sha256sum -b "$f" | cut -c1-64) '
+            f'$(python3 -c {shlex.quote(blob)} "$f")"; done',
             'echo "bytes $(find -L . -type f -printf "%s\\n" | awk \'{s+=$1} END {print s}\')"',
             "",
         ]
@@ -117,13 +123,13 @@ def parse_lines(text: str) -> dict[str, str]:
     return out
 
 
-def parse_snapshot(text: str) -> tuple[dict[str, str], int]:
-    """({relative file: sha256}, total bytes) from `download_script`'s output."""
+def parse_snapshot(text: str) -> tuple[dict[str, tuple[str, str, int]], int]:
+    """({relative file: (sha256, git blob sha1, bytes)}, total bytes) from `download_script`."""
     files, total = {}, -1
     for line in text.splitlines():
         parts = line.split()
-        if len(parts) == 3 and parts[0] == "snapshot":
-            files[parts[1]] = parts[2]
+        if len(parts) == 5 and parts[0] == "snapshot":
+            files[parts[1]] = (parts[2], parts[3], int(parts[4]))
         elif len(parts) == 2 and parts[0] == "bytes":
             total = int(parts[1])
     if not files or total < 0:
@@ -131,10 +137,31 @@ def parse_snapshot(text: str) -> tuple[dict[str, str], int]:
     return files, total
 
 
+def hub_mismatches(
+    remote: dict[str, tuple[str, str, int]], hub: dict[str, tuple[str | None, str, int]]
+) -> list[str]:
+    """Files whose remote copy differs from the Hub's record at the pinned revision (`hub` maps a
+    file to (LFS sha256 or None, git blob sha1, bytes)): an LFS file must match the LFS SHA-256,
+    any other file its git blob SHA-1, and both must have the same bytes; a file on one side
+    only is a mismatch too."""
+    bad = sorted(set(remote) ^ set(hub))
+    for name in sorted(set(remote) & set(hub)):
+        sha256, sha1, size = remote[name]
+        lfs, blob, hub_size = hub[name]
+        if (
+            size != hub_size
+            or (lfs is not None and sha256 != lfs)
+            or (lfs is None and sha1 != blob)
+        ):
+            bad.append(name)
+    return bad
+
+
 __all__ = [
     "build_trainer_script",
     "download_script",
     "gpu_check_script",
+    "hub_mismatches",
     "parse_lines",
     "parse_snapshot",
     "pull_script",

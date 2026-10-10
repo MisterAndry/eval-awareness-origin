@@ -1,0 +1,13 @@
+{
+ "spark": "dgx-spark-b",
+ "command": "gpu-check",
+ "start": "2026-10-10T00:22:34Z",
+ "output": "cuda True\ndevice NVIDIA GB10\ntorch 2.13.0+cu130 13.0\ntflops 85.0\nfinite True\n",
+ "end": "2026-10-10T00:22:41Z",
+ "after": {
+  "free_disk_gib": 2675.5,
+  "available_memory_gib": 62.4,
+  "gpu_compute_processes": 1,
+  "our_containers": 0
+ }
+}
