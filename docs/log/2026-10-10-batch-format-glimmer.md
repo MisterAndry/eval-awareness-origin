@@ -238,3 +238,8 @@ The owner asked which local files will never be needed again. Lists were given i
   - *EXP-018:* the eleven black-box checkpoints finished 18:00Z; scoring paused once (13:23Z) on a dirty tree from uncommitted launch receipts and resumed after their commit, with no partial output used. Analysis at `f211da6` (outputs committed `96d964d`); Results, Conclusion and Next written; Status `done` with categories Γ2_fix `early`, Γ1_fix `grows`, Γ2_bb `negative` (panel passed on all ten adapters). Code identity: extraction `f6b4b05`; black-box scoring `f6b4b05`/`cae301d`/`f211da6`, between which only Spark-coordinator code and records changed. Mac free disk 151 GiB.
   - *Limit carried:* EXP-018's result review is combined with EXP-019's at the result gate (one fresh Codex review of both).
   - **Disposition: continue** (EXP-019 runs; then EXP-019 extraction and analysis, the combined result review and the owner packet).
+- **2026-10-10 (Claude Code, Opus 5.5; EXP-019 second run admitted, third launched).**
+  - *Transient outage:* status polls at 20:55, 21:15 and 21:36Z found the second Spark unreachable (the Mac's internet was up); each deferred with the ledger unchanged, as designed. The 21:56Z step reached it and proceeded.
+  - *`wild-stem-seed0`:* ended 20:54:21Z, exit 0, 122 steps, 28,068 s of training, 7,937,212 input tokens (pre-registered range 7.937–7.950 M), 12,000,000 trained loss tokens; monitor minimum 36.8 GiB available; fetched and admitted at the 21:56Z step; overhead 0.06 h. The idle time after the run's end is not charged to the ledger.
+  - *`wild-free-seed1`:* launched 22:20:15Z (S3: 42.3 GiB available, one other GPU process); receipts committed with this entry. Spark time used 16.8 h of 60 (ledger).
+  - **Disposition: continue** (runs).
