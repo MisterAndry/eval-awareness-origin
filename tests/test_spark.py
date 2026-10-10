@@ -334,3 +334,17 @@ def test_unreachable_spark_is_a_distinct_transient_error(monkeypatch):
     acc = spark.SparkAccess(c, env=env)
     with pytest.raises(spark.SparkUnreachableError):
         acc.run("sleep 999\n", timeout_s=1)
+
+
+def test_the_first_spark_keeps_timeout_expired(monkeypatch):
+    import subprocess as sp
+
+    c = cfg.load_spark_config()
+    acc = spark.SparkAccess(c, env={c.access["ssh_command_env"]: "ssh -p 2222 bob@host.example"})
+
+    def slow(argv, input, **kw):
+        raise sp.TimeoutExpired(argv, kw.get("timeout", 1))
+
+    monkeypatch.setattr(spark.subprocess, "run", slow)
+    with pytest.raises(sp.TimeoutExpired):
+        acc.run("sleep 999\n", timeout_s=1)

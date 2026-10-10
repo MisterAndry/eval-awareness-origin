@@ -13,6 +13,8 @@ Usage (the code must be committed; every command prints redacted output only, AD
   uv run python scripts/run_spark_sft.py progress --run <name>
   uv run python scripts/run_spark_sft.py fetch --run <name> --dest <dir> [--adapter]
   uv run python scripts/run_spark_sft.py cleanup --config <arms> --receipts <dir>  # S5, after runs
+A transport failure (`SparkUnreachableError`: ssh exit 255, or a timeout on the alias-accessed
+second Spark) exits 75, distinct from every other failure, so a coordinator can defer it.
 Every `parity`, `launch` and `capability` writes, before anything starts, a non-overwritable
 S3 receipt `<receipts>/s3-<run>.json` (ADR-0021 S3; review F2) and refuses to start if the check
 fails; it then reserves a fresh run directory (a used name is refused; review F3), uploads and
@@ -35,7 +37,14 @@ import sys
 import tarfile
 from pathlib import Path
 
-from evalaware.compute.spark import GIB, SparkAccess, disk_guard, free_machine_failures
+from evalaware.compute.spark import (
+    GIB,
+    TRANSPORT_EXIT,
+    SparkAccess,
+    SparkUnreachableError,
+    disk_guard,
+    free_machine_failures,
+)
 from evalaware.sft import arms as sa
 from evalaware.sft import spark_run as sr
 from evalaware.utils.config import (
@@ -417,5 +426,15 @@ def main() -> int:
     return 2
 
 
+def cli() -> int:
+    """`main` with a transport failure (`SparkUnreachableError`) mapped to TRANSPORT_EXIT (75),
+    distinct from every other outcome."""
+    try:
+        return main()
+    except SparkUnreachableError:
+        print("spark unreachable (transport failure)")
+        return TRANSPORT_EXIT
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(cli())

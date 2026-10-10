@@ -46,12 +46,14 @@ echo "@@end"
 
 
 class SparkUnreachableError(RuntimeError):
-    """ssh exited 255 or timed out: the Spark could not be reached (or refused the connection).
+    """ssh exited 255 (or, for an alias-accessed machine, timed out): the Spark could not be
+    reached (or refused the connection).
     A coordinator treats it as transient and retries at its next step. Carries no remote output
     (S6)."""
 
 
 SSH_UNREACHABLE = 255  # ssh's exit status for connection, authentication and transport errors
+TRANSPORT_EXIT = 75  # exit status of a CLI that stopped on SparkUnreachableError (EX_TEMPFAIL)
 
 
 @dataclass(frozen=True)
@@ -252,7 +254,7 @@ class SparkAccess:
         later call (task-4 review R4 and re-review F3 of 2026-10-10)."""
         try:
             out = self._raw(self.IDENTITY_SCRIPT, 60)
-        except subprocess.TimeoutExpired as exc:
+        except subprocess.TimeoutExpired as exc:  # identity discovery exists only for an alias
             raise SparkUnreachableError("the remote identity query timed out") from exc
         if out.returncode == SSH_UNREACHABLE:  # still closed: the next call queries again
             raise SparkUnreachableError("ssh could not reach the Spark (exit 255)")
@@ -305,6 +307,8 @@ class SparkAccess:
         try:
             proc = self._raw(self._prologue + script, timeout_s)
         except subprocess.TimeoutExpired as exc:
+            if not self._alias:  # the first Spark's callers keep TimeoutExpired (review 2026-10-10)
+                raise
             msg = f"the remote command timed out after {timeout_s:g} s"
             raise SparkUnreachableError(msg) from exc
         stdout = self.redact(proc.stdout) if redact_stdout else proc.stdout

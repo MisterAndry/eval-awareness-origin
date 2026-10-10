@@ -713,13 +713,18 @@ def test_an_unreachable_spark_never_changes_the_ledger(tmp_path, monkeypatch):
     assert mod.poll(_DownAcc(SPARK, ""), led, job, job.attempts[-1], COMMIT) == 0
     assert mod.LEDGER.read_text() == before  # no stop, attempt still open
     # an ended run whose fetch fails because the Spark went away: nothing recorded yet
-    monkeypatch.setattr(mod, "fetch", lambda *a, **k: False)
-    monkeypatch.setattr(mod, "reachable", lambda acc: False)
+    monkeypatch.setattr(mod, "fetch", lambda *a, **k: 75)  # the child reports a transport failure
     ended = ENDED_OOM.replace("oom_end 4", "oom_end 3").replace("exit 137", "exit 0")
     assert mod.poll(_FakeAcc(SPARK, ended), led, job, job.attempts[-1], COMMIT) == 0
     again = co.Ledger.from_json(mod.LEDGER.read_text())
     assert again.stopped is None and again.jobs[0].attempts[-1].ended is None
     assert again.jobs[0].attempts[-1].exit_code is None
+    # a fetch that fails for another reason (the Spark reachable) keeps its closed handling
+    monkeypatch.setattr(mod, "fetch", lambda *a, **k: 1)
+    assert mod.poll(_FakeAcc(SPARK, ended), again, again.jobs[0], again.jobs[0].attempts[-1],
+                    COMMIT) == 3  # fmt: skip
+    closed = co.Ledger.from_json(mod.LEDGER.read_text())
+    assert closed.stopped and closed.jobs[0].attempts[-1].exit_code == 0
 
 
 def test_an_unreachable_spark_keeps_a_pending_stop_and_retries_it(tmp_path, monkeypatch):
@@ -741,7 +746,10 @@ def test_an_unreachable_spark_keeps_a_pending_stop_and_retries_it(tmp_path, monk
     assert again.jobs[0].attempts[-1].ended is None
     assert mod.reconcile(_DownAcc(SPARK, ""), again) == 0  # still down: kept
     assert co.Ledger.from_json(mod.LEDGER.read_text()).pending_stop == "wild-free-seed0"
-    monkeypatch.setattr(mod, "fetch", lambda *a, **k: True)
+    monkeypatch.setattr(mod, "fetch", lambda *a, **k: 75)  # back, but the record fetch drops
+    assert mod.reconcile(_FakeAcc(SPARK, running_oom), again) == 0
+    assert co.Ledger.from_json(mod.LEDGER.read_text()).pending_stop == "wild-free-seed0"
+    monkeypatch.setattr(mod, "fetch", lambda *a, **k: 0)
     assert mod.reconcile(_FakeAcc(SPARK, running_oom), again) == 3  # back: stopped, verified
     final = co.Ledger.from_json(mod.LEDGER.read_text())
     assert final.pending_stop is None and final.jobs[0].failures == 1 and final.stopped
@@ -766,15 +774,61 @@ def test_an_unreachable_spark_at_launch_defers_or_keeps_the_intent(tmp_path, mon
                 "@@ours\n0\n@@load\n0.1 0.1 0.1\n@@driver\n610.57.04, 38, 10 W, 2411 MHz\n@@end\n"
             )
 
-    monkeypatch.setattr(mod, "uv", lambda *a: sp.CompletedProcess(a, 1, "", "ssh: timed out"))
-    monkeypatch.setattr(mod, "reachable", lambda acc: False)
+    # the child CLI reported a transport failure (75): the intent is kept, whatever the
+    # connectivity is now (the job may have started before the acknowledgement was lost)
+    monkeypatch.setattr(mod, "uv", lambda *a: sp.CompletedProcess(a, 75, "", ""))
     assert mod.launch(Up(SPARK, ""), led, job, "wild-free-seed0", COMMIT) == 0
     after = co.Ledger.from_json(mod.LEDGER.read_text())
     att = after.jobs[0].attempts[-1]
     assert after.stopped is None and att.ended is None and "outcome unknown" in att.note
     kind, _ = co.next_action(after, "2026-10-10T09:00:00Z", ceiling_hours=60, defaults=D)
     assert kind == "poll"  # the intent is reconciled by polling, never launched twice
-    monkeypatch.setattr(mod, "reachable", lambda acc: True)  # reachable but refused: closed
+    monkeypatch.setattr(mod, "uv", lambda *a: sp.CompletedProcess(a, 1, "", "refused"))
     led2 = co.new_ledger(0.0)
     mod.save(led2)
     assert mod.launch(Up(SPARK, ""), led2, led2.jobs[0], "wild-free-seed0", COMMIT) == 3
+
+
+def test_reachable_but_failing_remote_calls_keep_their_closed_handling(tmp_path, monkeypatch):
+    mod = _coordinator(tmp_path, monkeypatch)
+    led, job = _open(mod)
+    led.pending_stop = "wild-free-seed0"
+    led.stopped = "host-memory incident during wild-free-seed0: x"
+    mod.save(led)
+
+    class Fails(_FakeAcc):
+        def run(self, script, **kw):
+            raise RuntimeError("remote command failed (1): work root missing")
+
+        def probe(self):
+            raise RuntimeError("remote command failed (1): work root missing")
+
+    assert mod.reconcile(Fails(SPARK, ""), led) == 3
+    again = co.Ledger.from_json(mod.LEDGER.read_text())
+    assert again.pending_stop == "wild-free-seed0" and again.jobs[0].attempts[-1].ended is None
+    led2 = co.new_ledger(0.0)
+    mod.save(led2)
+    assert mod.launch(Fails(SPARK, ""), led2, led2.jobs[0], "wild-free-seed0", COMMIT) == 3
+    after = co.Ledger.from_json(mod.LEDGER.read_text())
+    assert after.stopped and "S3 check" in after.stopped and after.jobs[0].attempts == []
+
+
+def test_the_child_cli_maps_only_transport_failures_to_75(monkeypatch):
+    from evalaware.compute.spark import SparkUnreachableError
+
+    mod = _rss()
+
+    def down():
+        raise SparkUnreachableError("ssh could not reach the Spark (exit 255)")
+
+    monkeypatch.setattr(mod, "main", down)
+    assert mod.cli() == 75
+
+    def other():
+        raise RuntimeError("remote command failed (1)")
+
+    monkeypatch.setattr(mod, "main", other)
+    with pytest.raises(RuntimeError):
+        mod.cli()
+    monkeypatch.setattr(mod, "main", lambda: 0)
+    assert mod.cli() == 0
