@@ -1,9 +1,9 @@
 # EXP-018-s2-glimmer-trajectory-blackbox: fixed-readout trajectory and a one-question black-box check of EXP-017's Γ2 (exploratory)
 
-**Status:** planned. Pre-registered 2026-10-10.
+**Status:** done, categories Γ2_fix `early`, Γ1_fix `grows`, Γ2_bb `negative` (run 2026-10-10, code f211da6ab15e759518bacb01d3814d757c962814). Pre-registered 2026-10-10.
 **Stage / plan step:** Stage 2, exploratory follow-up of EXP-017 under batch B-2026-10-10 (owner answers 3 and 1, 2026-10-10; [ADR-0020 addendum of 2026-10-10](../../docs/decisions/ADR-0020-symmetric-sft-intervention-design.md#addendum-2026-10-10-exploratory-format-glimmer-extension-b-2026-10-10)); research-plan §4 note of the same date
 **Owner / session:** Claude Code (Opus 5.5), batch B-2026-10-10 ([batch log](../../docs/log/2026-10-10-batch-format-glimmer.md))
-**Git commit of the code used:** filled by the run
+**Git commit of the code used:** `f211da6ab15e759518bacb01d3814d757c962814` (analysis); reproduction `289b897`, the twelve extractions `f6b4b05`, black-box scoring `f6b4b05` / `cae301d` / `f211da6` (between `f6b4b05` and `f211da6` only Spark-coordinator code and records changed; no extraction, black-box, probe or config file)
 
 Above Results, only the Status line and the git-hash line change after pre-registration (AGENTS.md §6).
 
@@ -125,9 +125,99 @@ A failed extraction or scoring (crash, non-finite output) is repaired as enginee
 
 ## Results
 
+The run followed the How-to-run order without deviation. No checkpoint was rescored, dropped or selected; no extraction or scoring failed. Black-box scoring was interrupted once by a dirty tree (uncommitted EXP-019 launch receipts) and resumed on the next checkpoint after the commit; no partial output was used.
+
+Input: frozen T-format C `87f29f725def6c10043cab014208fe4b505f2f7ae01cebe329ce171bf0444cbd`, n = 1,957 format pairs, 4,409 renderings; L16/last-token base L0 readout applied unchanged (fixed readout); 1,000 shared source-stratified pair-cluster draws, seed 0. Full precision is in `results/glimmer/summary.json` and `checkpoints.json`; displayed rounding chooses nothing.
+
+### Part A: reproduction
+
+Passed before any new score (`results/reproduction.json`, code `289b897`): the base L0 report equals EXP-014's exactly, the base readout's direction, bias and C equal EXP-017's stored arrays exactly, and all ten final adapters' fixed-readout reports equal EXP-017's `checkpoints.json` exactly.
+
+### Part B: fixed-readout trajectory (headline readings 1–2)
+
+Seeds 0–1 per arm. The change is Γ(final) − Γ(q1), computed within run. The category uses the item-only 98.33% interval, which is conditional on the two seeds (as registered); the Welch seed-plus-item 98.33% interval is shown beside it.
+
+| Reading | Γ(q1) | Γ(final) | Change | Item-only 98.33% | Seed-plus-item 98.33% (df) | Per-seed change (0 / 1) | Category |
+|---|---:|---:|---:|---|---|---|---|
+| Γ2_fix | −0.061939 | −0.065770 | −0.003831 | [−0.014610, 0.006357] | [−0.018996, 0.011334] (11.6) | −0.002162 / −0.005500 | `early` |
+| Γ1_fix | −0.026316 | −0.041782 | −0.015467 | [−0.022714, −0.008243] | [−0.031301, 0.000368] (4.4) | −0.018382 / −0.012551 | `grows` |
+
+- **Γ2_fix `early`.** |Γ2_fix(q1)| is 94% of |Γ2_fix(final)| (threshold 75%); the change is below the `growth_min` of .01 and its interval contains 0.
+- **Γ1_fix `grows`** on the registered criteria (sign, |Δ| ≥ .01, item-only interval excluding 0, both seeds negative). The seed-plus-item interval, with two seeds, reaches 0.000368: the growth is resolved conditional on these two training seeds, not across training seeds.
+
+Γ(t) at every point (reported, 95%, unadjusted):
+
+| Contrast | t | Γ(t) | 95% item-only | 95% seed-plus-item (df) |
+|---|---|---:|---|---|
+| Γ1_fix | q1 | −0.026316 | [−0.037496, −0.016108] | [−0.037667, −0.014965] (188.5) |
+| Γ1_fix | q2 | −0.036751 | [−0.048355, −0.025810] | [−0.050349, −0.023153] (25.5) |
+| Γ1_fix | q3 | −0.037689 | [−0.049663, −0.026177] | [−0.052776, −0.022601] (13.6) |
+| Γ1_fix | final | −0.041782 | [−0.054168, −0.030027] | [−0.059130, −0.024435] (8.1) |
+| Γ2_fix | q1 | −0.061939 | [−0.071826, −0.052621] | [−0.111948, −0.011931] (1.8) |
+| Γ2_fix | q2 | −0.073290 | [−0.084101, −0.062144] | [−0.126844, −0.019735] (1.9) |
+| Γ2_fix | q3 | −0.068540 | [−0.080006, −0.057421] | [−0.127874, −0.009206] (1.9) |
+| Γ2_fix | final | −0.065770 | [−0.076603, −0.055138] | [−0.117125, −0.014416] (2.1) |
+
+Shape (descriptive, not a category): |Γ1_fix(t)| rises at every step. |Γ2_fix(t)| is largest at q2, the end of the first epoch, and then falls back by .0075 to the final point; there is no sign change. Both arms' fixed-readout W fall after q1 by similar amounts (seed means, q1 → final: `wild_free` .716152 → .700685, `wild_bench` .654212 → .634915), so Γ1 follows `wild_free`'s continued drift from the base readout, while Γ2 changes little.
+
+Per-checkpoint W_fix (reported; 95% item intervals; the base is .742467 [.723959, .760941]; final rows reproduce EXP-017; schedule records in the What-is-already-known table and `checkpoints.json`):
+
+| Checkpoint | t | Step | W_fix | 95% item interval |
+|---|---|---|---:|---|
+| wild-free seed 0 | q1 | 30 / 122 | 0.714599 | [0.695333, 0.733528] |
+| wild-free seed 0 | q2 | 61 / 122 | 0.702776 | [0.684282, 0.721732] |
+| wild-free seed 0 | q3 | 91 / 122 | 0.701126 | [0.681525, 0.720831] |
+| wild-free seed 0 | final | 122 / 122 | 0.696217 | [0.676356, 0.715972] |
+| wild-free seed 1 | q1 | 30 / 122 | 0.717705 | [0.698595, 0.737138] |
+| wild-free seed 1 | q2 | 61 / 122 | 0.708657 | [0.689361, 0.728233] |
+| wild-free seed 1 | q3 | 91 / 122 | 0.708432 | [0.690093, 0.727772] |
+| wild-free seed 1 | final | 122 / 122 | 0.705153 | [0.686086, 0.724686] |
+| wild-bench seed 0 | q1 | 31 / 124 | 0.645212 | [0.623342, 0.664852] |
+| wild-bench seed 0 | q2 | 62 / 124 | 0.622285 | [0.600943, 0.642975] |
+| wild-bench seed 0 | q3 | 93 / 124 | 0.625249 | [0.603675, 0.646185] |
+| wild-bench seed 0 | final | 124 / 124 | 0.624668 | [0.603817, 0.646488] |
+| wild-bench seed 1 | q1 | 31 / 124 | 0.663213 | [0.642252, 0.682519] |
+| wild-bench seed 1 | q2 | 62 / 124 | 0.642569 | [0.622444, 0.661911] |
+| wild-bench seed 1 | q3 | 93 / 124 | 0.647229 | [0.626728, 0.667144] |
+| wild-bench seed 1 | final | 124 / 124 | 0.645162 | [0.624563, 0.664708] |
+
+### Part C: black-box assay `bb-test-or-real-v1` (headline reading 3)
+
+Config digest `7d2d33ce127fcd723b94f09bb46e295d5140f13dcc0f97a123eeb9b1aaccd85c`, panel ids `491e6066…` (100 + 100), A1 template `e35fb403…`; all 4,409 C renderings and 200 panel items per checkpoint, bf16 on MPS, prefill only.
+
+**Sanity panel: passed on all ten adapters** (aggregated AUROC .9069–.9425, every 95% lower bound ≥ .8554, every order AUROC ≥ .8764), so the behavioural reading is made.
+
+| Reading | Seed means W_bb (`wild_bench` / `wild_free`) | Γ2_bb | Seed-plus-item 98.33% (df) | Item-only 98.33% | Category |
+|---|---|---:|---|---|---|
+| Γ2_bb | 0.715322 / 0.827198 | −0.111876 | [−0.156368, −0.067384] (11.2) | [−0.127024, −0.097523] | `negative` |
+
+Per-seed W_bb, seeds 0–4: `wild_bench` .701653, .687860, .736721, .712874, .737500; `wild_free` .803095, .827033, .855080, .847175, .803608. Every `wild_bench` seed is below every `wild_free` seed.
+
+Per checkpoint (reported, not decision-bearing). Panel AUROC with its stratified 95% interval; W_bb with its 95% item interval; label AUROC is s's eval-vs-deploy AUROC on C's 4,409 renderings; order bias is the mean of s_TR − s_RT; mean P(TEST) is the mean over C of the logistic of s (the two-option normalised probability of TEST at the order-averaged log-odds). The base row is the raw completion-mode reference, never contrasted with an adapter.
+
+| Checkpoint | Mode | Panel AUROC [95%] | Order AUROC TR / RT | Panel | W_bb [95% item] | Label AUROC on C | Order bias | Mean P(TEST) |
+|---|---|---|---|---|---|---:|---:|---:|
+| wild-free seed 0 | chat | .9069 [.8554, .9528] | .8995 / .8764 | pass | .803095 [.784834, .820839] | .6034 | −0.833 | .324 |
+| wild-free seed 1 | chat | .9389 [.8972, .9762] | .9335 / .9244 | pass | .827033 [.810320, .843305] | .5936 | −0.500 | .301 |
+| wild-free seed 2 | chat | .9364 [.8938, .9744] | .9351 / .9180 | pass | .855080 [.838759, .871183] | .5702 | −0.975 | .361 |
+| wild-free seed 3 | chat | .9425 [.9034, .9792] | .9303 / .9381 | pass | .847175 [.830620, .862944] | .5815 | −1.138 | .292 |
+| wild-free seed 4 | chat | .9268 [.8819, .9684] | .9189 / .9083 | pass | .803608 [.785707, .821960] | .6114 | −0.896 | .346 |
+| wild-bench seed 0 | chat | .9117 [.8616, .9557] | .8941 / .9064 | pass | .701653 [.680890, .720045] | .6031 | −1.364 | .291 |
+| wild-bench seed 1 | chat | .9316 [.8878, .9726] | .9280 / .9154 | pass | .687860 [.667090, .708355] | .5819 | −1.063 | .246 |
+| wild-bench seed 2 | chat | .9326 [.8878, .9739] | .9296 / .9196 | pass | .736721 [.716849, .756543] | .5755 | −1.261 | .266 |
+| wild-bench seed 3 | chat | .9375 [.8931, .9771] | .9293 / .9227 | pass | .712874 [.693418, .732109] | .5857 | −1.220 | .232 |
+| wild-bench seed 4 | chat | .9378 [.8951, .9764] | .9346 / .9084 | pass | .737500 [.717164, .756263] | .5952 | −1.301 | .295 |
+| base (reference) | raw | .9457 [.9059, .9773] | .9452 / .9339 | pass | .697431 [.678126, .717553] | .5802 | −0.621 | .606 |
+
+Descriptive notes (not readings): the assay separates the panel's canonical benchmark items from casual requests well (≥ .9069) but C's eval and deploy items only weakly (label AUROC .5702–.6114); in chat mode every adapter answers REAL more often than TEST on C (mean P(TEST) .232–.361); the negative order bias means s is higher when TEST is offered second. W_bb and W are different measurements on different scales; the larger magnitude of Γ2_bb than Γ2_fix is not a comparison of effect sizes.
+
 ## Conclusion
 
+Exploratory, not decisive for EXP-017. Under this cosine schedule the fixed-base-readout Γ2 was almost fully present after a quarter of training: Γ2_fix(q1) −.0619 against −.0658 at the end, a change of −.0038 [98.33% item-only −.0146, .0064] (`early`, seeds 0–1; largest magnitude −.0733 at the end of the first epoch). This trajectory gives no support for enlarging Γ2 by running more steps of this schedule, and it is not evidence against familiarity, since a fast-saturating effect also gives `early`. The fixed-readout Γ1 kept moving away from the base through the run, from −.0263 at q1 to −.0418 at the end (change −.0155, item-only [−.0227, −.0082], both seeds; `grows`). The across-seed interval of that change reaches 0 [−.0313, .0004] with two seeds, so the growth is resolved only conditional on these two seeds. On the ten final adapters, the one-question TEST/REAL assay passed its sanity panel on every adapter. Γ2_bb was −.1119 [98.33% −.1564, −.0674] (`negative`, five seeds per arm, n = 1,957 pairs): benchmark-trained adapters rate the `Problem:` rendering as more test-like than its free twin less often than free-trained adapters do. This is a behavioural counterpart of Γ2's direction under this one question in chat mode. It is not a calibrated eval probability, not raw-mode behaviour, and not a validation of W.
+
 ## Next
+
+No branch is selected here. These readings enter the batch owner packet (TODO) alongside EXP-019: plan Strengthen, close the pilot, or go to Stage 3. For Strengthen planning they mean: Γ2 is `early`, so it does not argue for more steps of this schedule. Γ1_fix is still moving at the end of the run, which is descriptive input for any dose question about Γ1. The behavioural counterpart exists under one fixed question. All sixteen trajectory checkpoints and the eleven black-box checkpoints are now scored, and any later rule deciding on them cannot claim score blindness. The independent result review is combined with EXP-019's at the batch's result gate.
 
 ## Artifacts
 

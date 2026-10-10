@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-10 (B-2026-10-10 task 1: EXP-018/019 pre-registered, build in progress; no new score or training)._
+_Last updated: 2026-10-10 (B-2026-10-10: EXP-018 done; EXP-019 training on the second Spark, 1 of 6 runs admitted)._
 
 **Authorised batch:** B-2026-10-10 "format glimmer" (owner answer 1, 2026-10-10): exploratory EXP-018/019 before the Strengthen/close choice. Scope, envelope, stop conditions and handoff: [batch log](log/2026-10-10-batch-format-glimmer.md). B-2026-10-03 "EXP-017 run" is completed ([batch log](log/2026-10-03-batch-exp017-run.md)).
 
@@ -18,11 +18,11 @@ _Last updated: 2026-10-10 (B-2026-10-10 task 1: EXP-018/019 pre-registered, buil
 ## Waiting on the owner
 
 - **Next scientific choice:** after B-2026-10-10's result review, the owner packet in [TODO](TODO-for-human.md) (Strengthen planning, closing the pilot or a Stage 3 design route). No Strengthen or Stage 3 before it.
-- **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. T-format backup is owner-confirmed. Mac free disk 56 GiB (2026-10-10).
+- **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. T-format backup is owner-confirmed. Mac free disk 151 GiB (2026-10-10).
 
 ## Next step
 
-1. Task-4 gate passed ([task-4 review](log/2026-10-10-review-format-glimmer-preregistration.md), last [re-review](log/2026-10-10-review-format-glimmer-repairs-6.md) pass for `93bb757`). Run EXP-018 on the Mac (reproduction first) and EXP-019 on the second Spark through `scripts/coordinate_exp019.py` (declared training version, step every ≤ 30 min); then Results and the Codex result review.
+1. EXP-018 done ([README](../experiments/EXP-018-s2-glimmer-trajectory-blackbox/README.md#results)). EXP-019 runs through `scripts/coordinate_exp019.py` (step every 20 min; ledger `artifacts/EXP-019/coordinator-ledger.json`); commit each launch's receipts at once (the Mac jobs need a clean tree). Then S5 cleanup, EXP-019 extraction, reproduction and analysis, one combined Codex result review of EXP-018/019 and the owner packet.
 2. Preserve immutable EXP-017 inputs/results and all local artifacts. EXP-007/008 remain outside.
 
 ## Known gaps / limits to carry forward
@@ -36,4 +36,4 @@ _Last updated: 2026-10-10 (B-2026-10-10 task 1: EXP-018/019 pre-registered, buil
 
 ## Handoff
 
-- EXP-018/019 pre-registered and reviewed (pass); second Spark built, parity passed; runs starting ([batch log](log/2026-10-10-batch-format-glimmer.md#handoff)). **Disposition: continue** (runs).
+- EXP-018 done; EXP-019 `wild-free-seed0` admitted, `wild-stem-seed0` running ([batch log](log/2026-10-10-batch-format-glimmer.md)). **Disposition: continue** (runs).
