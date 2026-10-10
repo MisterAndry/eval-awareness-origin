@@ -304,3 +304,33 @@ def test_partial_identity_output_fails_closed(monkeypatch, out):
 def test_identity_script_checks_each_field_separately():
     s = spark.SparkAccess.IDENTITY_SCRIPT
     assert "exit 11" in s and "exit 12" in s and "exit 13" in s and "user=%s" in s
+
+
+def test_unreachable_spark_is_a_distinct_transient_error(monkeypatch):
+    import subprocess as sp
+
+    assert issubclass(spark.SparkUnreachableError, RuntimeError)
+    with pytest.raises(spark.SparkUnreachableError):
+        spark.RemoteResult(255, "", "ssh: connect to host x port 22: timed out").check()
+    with pytest.raises(RuntimeError) as err:
+        spark.RemoteResult(1, "", "boom").check()
+    assert not isinstance(err.value, spark.SparkUnreachableError)
+    c = cfg.load_spark_config("dgx-spark-b")
+    env = {c.access["ssh_command_env"]: "ssh spark-b", c.access["work_root_env"]: "/home/zed/wk1"}
+    monkeypatch.setattr(
+        spark.subprocess, "run", lambda argv, input, **kw: sp.CompletedProcess(argv, 255, "", "x")
+    )
+    acc = spark.SparkAccess(c, env=env)
+    with pytest.raises(spark.SparkUnreachableError):  # identity discovery, still closed
+        acc.run("echo hi\n")
+    assert not acc._identity_terms_loaded
+
+    def slow(argv, input, **kw):
+        if input.startswith("u=$(id -un)"):
+            return sp.CompletedProcess(argv, 0, "user=zed\nhome=/home/zed\nhost=b\nfqdn=\n", "")
+        raise sp.TimeoutExpired(argv, kw.get("timeout", 1))
+
+    monkeypatch.setattr(spark.subprocess, "run", slow)
+    acc = spark.SparkAccess(c, env=env)
+    with pytest.raises(spark.SparkUnreachableError):
+        acc.run("sleep 999\n", timeout_s=1)

@@ -681,3 +681,100 @@ def test_a_lasting_no_container_state_is_reread_once_then_closed(tmp_path, monke
     assert mod.poll(_SeqAcc(SPARK, [gap, gap]), led, job, job.attempts[-1], COMMIT) == 3
     again = co.Ledger.from_json(mod.LEDGER.read_text())
     assert again.stopped and again.jobs[0].attempts[-1].ended is None  # closed, no retry
+
+
+class _DownAcc(_FakeAcc):
+    """Every remote call fails as if the network were down."""
+
+    def run(self, script, **kw):
+        from evalaware.compute.spark import SparkUnreachableError
+
+        self.scripts.append(script)
+        raise SparkUnreachableError("ssh could not reach the Spark (exit 255)")
+
+    def probe(self):
+        from evalaware.compute.spark import SparkUnreachableError
+
+        raise SparkUnreachableError("ssh could not reach the Spark (exit 255)")
+
+
+def _open(mod, launched="2026-10-10T00:00:00Z"):
+    led = co.new_ledger(0.0)
+    job = led.jobs[0]
+    job.attempts.append(co.Attempt(run="wild-free-seed0", launched=launched))
+    mod.save(led)
+    return led, job
+
+
+def test_an_unreachable_spark_never_changes_the_ledger(tmp_path, monkeypatch):
+    mod = _coordinator(tmp_path, monkeypatch)
+    led, job = _open(mod)
+    before = mod.LEDGER.read_text()
+    assert mod.poll(_DownAcc(SPARK, ""), led, job, job.attempts[-1], COMMIT) == 0
+    assert mod.LEDGER.read_text() == before  # no stop, attempt still open
+    # an ended run whose fetch fails because the Spark went away: nothing recorded yet
+    monkeypatch.setattr(mod, "fetch", lambda *a, **k: False)
+    monkeypatch.setattr(mod, "reachable", lambda acc: False)
+    ended = ENDED_OOM.replace("oom_end 4", "oom_end 3").replace("exit 137", "exit 0")
+    assert mod.poll(_FakeAcc(SPARK, ended), led, job, job.attempts[-1], COMMIT) == 0
+    again = co.Ledger.from_json(mod.LEDGER.read_text())
+    assert again.stopped is None and again.jobs[0].attempts[-1].ended is None
+    assert again.jobs[0].attempts[-1].exit_code is None
+
+
+def test_an_unreachable_spark_keeps_a_pending_stop_and_retries_it(tmp_path, monkeypatch):
+    mod = _coordinator(tmp_path, monkeypatch)
+    led, job = _open(mod)
+    running_oom = ENDED_OOM.replace("exit 137", "exit none").replace("up 0", "up 1")
+
+    class StopDown(_FakeAcc):
+        def run(self, script, **kw):
+            from evalaware.compute.spark import RemoteResult
+
+            if "docker stop" in script:
+                return RemoteResult(255, "", "")
+            return super().run(script, **kw)
+
+    assert mod.poll(StopDown(SPARK, running_oom), led, job, job.attempts[-1], COMMIT) == 0
+    again = co.Ledger.from_json(mod.LEDGER.read_text())
+    assert again.pending_stop == "wild-free-seed0" and again.stopped  # incident kept, no retry
+    assert again.jobs[0].attempts[-1].ended is None
+    assert mod.reconcile(_DownAcc(SPARK, ""), again) == 0  # still down: kept
+    assert co.Ledger.from_json(mod.LEDGER.read_text()).pending_stop == "wild-free-seed0"
+    monkeypatch.setattr(mod, "fetch", lambda *a, **k: True)
+    assert mod.reconcile(_FakeAcc(SPARK, running_oom), again) == 3  # back: stopped, verified
+    final = co.Ledger.from_json(mod.LEDGER.read_text())
+    assert final.pending_stop is None and final.jobs[0].failures == 1 and final.stopped
+
+
+def test_an_unreachable_spark_at_launch_defers_or_keeps_the_intent(tmp_path, monkeypatch):
+    import subprocess as sp
+
+    mod = _coordinator(tmp_path, monkeypatch)
+    led = co.new_ledger(0.0)
+    mod.save(led)
+    job = led.jobs[0]
+    assert mod.launch(_DownAcc(SPARK, ""), led, job, "wild-free-seed0", COMMIT) == 0
+    assert co.Ledger.from_json(mod.LEDGER.read_text()).jobs[0].attempts == []  # nothing submitted
+
+    class Up(_FakeAcc):
+        def probe(self):
+            from evalaware.compute.spark import parse_probe
+
+            return parse_probe(
+                "@@df\n625623633920\n@@mem\nMemAvailable:   67000000 kB\n@@gpu\n@@vllm\n0\n"
+                "@@ours\n0\n@@load\n0.1 0.1 0.1\n@@driver\n610.57.04, 38, 10 W, 2411 MHz\n@@end\n"
+            )
+
+    monkeypatch.setattr(mod, "uv", lambda *a: sp.CompletedProcess(a, 1, "", "ssh: timed out"))
+    monkeypatch.setattr(mod, "reachable", lambda acc: False)
+    assert mod.launch(Up(SPARK, ""), led, job, "wild-free-seed0", COMMIT) == 0
+    after = co.Ledger.from_json(mod.LEDGER.read_text())
+    att = after.jobs[0].attempts[-1]
+    assert after.stopped is None and att.ended is None and "outcome unknown" in att.note
+    kind, _ = co.next_action(after, "2026-10-10T09:00:00Z", ceiling_hours=60, defaults=D)
+    assert kind == "poll"  # the intent is reconciled by polling, never launched twice
+    monkeypatch.setattr(mod, "reachable", lambda acc: True)  # reachable but refused: closed
+    led2 = co.new_ledger(0.0)
+    mod.save(led2)
+    assert mod.launch(Up(SPARK, ""), led2, led2.jobs[0], "wild-free-seed0", COMMIT) == 3

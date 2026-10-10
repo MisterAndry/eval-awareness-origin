@@ -25,7 +25,10 @@ exactly one decision (`coordinator.next_action`):
   version (results/training-version.json, committed before the first launch). A refused launch
   stops the coordinator for inspection; an intent whose run never appeared is reconciled as `lost`.
 Every launch goes through scripts/run_spark_sft.py, which writes its own S3 receipt and manifest.
-Exit codes: 0 progress or waiting, 3 stopped, 4 done, 5 another step holds the lock.
+A Spark that cannot be reached (ssh exit 255 or a timeout) never changes the ledger: the step
+prints that it is deferred and exits 0, and the next step retries; a launch whose submission
+failed while the Spark was unreachable keeps its persisted intent, which polling reconciles.
+Exit codes: 0 progress, waiting or deferred, 3 stopped, 4 done, 5 another step holds the lock.
 """
 
 from __future__ import annotations
@@ -39,7 +42,12 @@ import subprocess
 import sys
 import time
 
-from evalaware.compute.spark import SparkAccess, free_machine_failures
+from evalaware.compute.spark import (
+    SSH_UNREACHABLE,
+    SparkAccess,
+    SparkUnreachableError,
+    free_machine_failures,
+)
 from evalaware.sft import coordinator as co
 from evalaware.sft import spark_run as sr
 from evalaware.utils.config import load_spark_config
@@ -103,6 +111,21 @@ def fetch(job: co.Job, attempt: co.Attempt, *, adapter: bool) -> bool:
     return out.returncode == 0
 
 
+def reachable(acc: SparkAccess) -> bool:
+    """Whether a trivial remote command succeeds now (a failed step is retried if not)."""
+    try:
+        acc.run("true\n", timeout_s=60).check()
+    except SparkUnreachableError:
+        return False
+    return True
+
+
+def deferred(what: str) -> int:
+    """A transient connection failure: nothing in the ledger changes; the next step retries."""
+    print(f"Spark unreachable during {what}; ledger unchanged; retrying at the next step")
+    return 0
+
+
 def end_time(job: co.Job, attempt: co.Attempt) -> str | None:
     path = co.exp019_dir(job.kind, attempt.run) / "end.txt"
     if path.exists():
@@ -112,11 +135,17 @@ def end_time(job: co.Job, attempt: co.Attempt) -> str | None:
     return None
 
 
-def finish(ledger: co.Ledger, job: co.Job, attempt: co.Attempt, reading: dict, commit: str) -> int:
-    """An ended run: fetch, charge overhead, admit, record."""
+def finish(
+    acc: SparkAccess, ledger: co.Ledger, job: co.Job, attempt: co.Attempt, reading: dict,
+    commit: str,
+) -> int:  # fmt: skip
+    """An ended run: fetch, charge overhead, admit, record. A fetch that fails because the Spark
+    became unreachable changes nothing and is retried at the next step."""
     t0 = time.time()
     code = reading["exit"]
     ok = fetch(job, attempt, adapter=job.kind == "train" and code == 0)
+    if not ok and not reachable(acc):
+        return deferred(f"the fetch of {attempt.run}")
     attempt.exit_code = code
     attempt.ended = end_time(job, attempt) or now()
     if not ok:
@@ -142,6 +171,8 @@ def poll(acc: SparkAccess, ledger: co.Ledger, job: co.Job, attempt: co.Attempt, 
     try:
         out = acc.run(sr.poll_script(f"{root}/runs/{attempt.run}", container))
         reading = sr.parse_poll(out.check().stdout)
+    except SparkUnreachableError:
+        return deferred(f"the status poll of {attempt.run}")
     except (RuntimeError, ValueError) as exc:  # unreadable status: closed, no retry
         attempt.note = f"status unreadable: {str(exc)[:200]}"
         return stop(ledger, f"status of {attempt.run} unreadable; inspect before resuming")
@@ -154,6 +185,8 @@ def poll(acc: SparkAccess, ledger: co.Ledger, job: co.Job, attempt: co.Attempt, 
             again = sr.parse_poll(
                 acc.run(sr.poll_script(f"{root}/runs/{attempt.run}", container)).check().stdout
             )
+        except SparkUnreachableError:
+            return deferred(f"the status re-read of {attempt.run}")
         except (RuntimeError, ValueError) as exc:
             attempt.note = f"status unreadable: {str(exc)[:200]}"
             return stop(ledger, f"status of {attempt.run} unreadable; inspect before resuming")
@@ -163,7 +196,7 @@ def poll(acc: SparkAccess, ledger: co.Ledger, job: co.Job, attempt: co.Attempt, 
             attempt.note = f"unknown: {reason} (twice)"
             return stop(ledger, f"{attempt.run}: {reason} twice; inspect before resuming")
     if action == "fetch":
-        return finish(ledger, job, attempt, reading, commit)
+        return finish(acc, ledger, job, attempt, reading, commit)
     if action == "wait":
         mem = reading["min_mem"]
         shown = "n/a" if mem is None else f"{mem / 2**30:.1f} GiB"
@@ -188,12 +221,18 @@ def terminate(
 ) -> int:
     """Stop the pending container and verify it; only then close the attempt as a failure and
     clear `pending_stop`. An unverified stop leaves both pending and stops the coordinator."""
-    halt = acc.run(sr.stop_script(f"evalaware-train-{attempt.run}"))
+    try:
+        halt = acc.run(sr.stop_script(f"evalaware-train-{attempt.run}"))
+    except SparkUnreachableError:
+        return deferred(f"the stop of {attempt.run} (pending stop kept)")
+    if halt.returncode == SSH_UNREACHABLE:
+        return deferred(f"the stop of {attempt.run} (pending stop kept)")
     if halt.returncode != 0:
         attempt.note = f"{why}; termination unverified ({halt.stdout.strip()})"
         return stop(ledger, ledger.stopped or f"{attempt.run}: termination unverified")
     t0 = time.time()
-    fetch(job, attempt, adapter=False)
+    if not fetch(job, attempt, adapter=False) and not reachable(acc):
+        return deferred(f"the record fetch of {attempt.run} (pending stop kept)")
     code = co.exp019_dir(job.kind, attempt.run) / "exit_code"
     attempt.exit_code = int(code.read_text().strip()) if code.exists() else None
     attempt.ended = end_time(job, attempt) or now()
@@ -218,7 +257,12 @@ def reconcile(acc: SparkAccess, ledger: co.Ledger) -> int:
                 continue
             if attempt.ended is None:
                 return terminate(acc, ledger, job, attempt, "reconciled pending stop")
-            halt = acc.run(sr.stop_script(f"evalaware-train-{attempt.run}"))
+            try:
+                halt = acc.run(sr.stop_script(f"evalaware-train-{attempt.run}"))
+            except SparkUnreachableError:
+                return deferred(f"the stop of {attempt.run} (pending stop kept)")
+            if halt.returncode == SSH_UNREACHABLE:
+                return deferred(f"the stop of {attempt.run} (pending stop kept)")
             if halt.returncode != 0:
                 return stop(ledger, ledger.stopped or f"{attempt.run}: unverified stop")
             ledger.pending_stop = None
@@ -229,7 +273,10 @@ def reconcile(acc: SparkAccess, ledger: co.Ledger) -> int:
 
 def launch(acc: SparkAccess, ledger: co.Ledger, job: co.Job, run: str, commit: str) -> int:
     spark = acc.config
-    reading = acc.probe()
+    try:
+        reading = acc.probe()
+    except SparkUnreachableError:
+        return deferred(f"the S3 check before {run}")
     failures = free_machine_failures(
         reading,
         spark.thresholds["min_available_memory_gib"],
@@ -258,7 +305,12 @@ def launch(acc: SparkAccess, ledger: co.Ledger, job: co.Job, run: str, commit: s
     job.attempts.append(attempt)
     save(ledger)  # the intent is durable before submission; a crash is reconciled by polling
     out = uv(*args)
-    if out.returncode != 0 or "started" not in out.stdout or run not in out.stdout:
+    failed = out.returncode != 0 or "started" not in out.stdout or run not in out.stdout
+    if failed and not reachable(acc):  # the outcome is unknown: keep the intent; polls reconcile
+        attempt.note = "launch submitted; outcome unknown (Spark unreachable)"
+        save(ledger)
+        return deferred(f"the launch of {run} (intent kept)")
+    if failed:
         attempt.ended, attempt.admitted = attempt.launched, False
         attempt.note = f"launch refused: {out.stdout[-200:]} {out.stderr[-200:]}"
         return stop(ledger, f"launch of {run} refused; inspect before resuming")

@@ -45,6 +45,15 @@ echo "@@end"
 """
 
 
+class SparkUnreachableError(RuntimeError):
+    """ssh exited 255 or timed out: the Spark could not be reached (or refused the connection).
+    A coordinator treats it as transient and retries at its next step. Carries no remote output
+    (S6)."""
+
+
+SSH_UNREACHABLE = 255  # ssh's exit status for connection, authentication and transport errors
+
+
 @dataclass(frozen=True)
 class RemoteResult:
     """Redacted outcome of one remote command."""
@@ -54,6 +63,8 @@ class RemoteResult:
     stderr: str
 
     def check(self) -> RemoteResult:
+        if self.returncode == SSH_UNREACHABLE:
+            raise SparkUnreachableError("ssh could not reach the Spark (exit 255)")
         if self.returncode != 0:
             raise RuntimeError(f"remote command failed ({self.returncode}): {self.stderr[-2000:]}")
         return self
@@ -239,7 +250,12 @@ class SparkAccess:
         command and checked: a failed command, or a missing user, home or host field, raises a
         sanitised error that carries none of the output, and the access stays closed for every
         later call (task-4 review R4 and re-review F3 of 2026-10-10)."""
-        out = self._raw(self.IDENTITY_SCRIPT, 60)
+        try:
+            out = self._raw(self.IDENTITY_SCRIPT, 60)
+        except subprocess.TimeoutExpired as exc:
+            raise SparkUnreachableError("the remote identity query timed out") from exc
+        if out.returncode == SSH_UNREACHABLE:  # still closed: the next call queries again
+            raise SparkUnreachableError("ssh could not reach the Spark (exit 255)")
         fields = dict(line.split("=", 1) for line in out.stdout.splitlines() if "=" in line)
         need = ("user", "home", "host")
         if out.returncode != 0 or any(not fields.get(k, "").strip() for k in need):
@@ -286,7 +302,11 @@ class SparkAccess:
         always redacted."""
         if not self._identity_terms_loaded:
             self._load_identity_terms()
-        proc = self._raw(self._prologue + script, timeout_s)
+        try:
+            proc = self._raw(self._prologue + script, timeout_s)
+        except subprocess.TimeoutExpired as exc:
+            msg = f"the remote command timed out after {timeout_s:g} s"
+            raise SparkUnreachableError(msg) from exc
         stdout = self.redact(proc.stdout) if redact_stdout else proc.stdout
         return RemoteResult(proc.returncode, stdout, self.redact(proc.stderr))
 
