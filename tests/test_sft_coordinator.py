@@ -1,50 +1,117 @@
-"""EXP-019 run admission and sequential coordination (evalaware.sft.coordinator; review R1–R3).
+"""EXP-019 run admission and sequential coordination (evalaware.sft.coordinator; task-4 review
+R1–R3 and re-review F1, F2, F4, F5).
 
-Synthetic run directories only. Each case is a plausible wrong input that admission must refuse.
+The recorded container commands come from the real `scripts/run_spark_sft.py` (`launch` and
+`capability --what nll`) with the Spark access replaced by a fake, so the admission contract is
+checked against what the orchestration actually launches. Run directories are synthetic. Each
+negative case is a plausible wrong input that admission or coordination must refuse.
 """
 
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
+import shlex
 
 import numpy as np
 import pytest
 
 from evalaware.sft import coordinator as co
+from evalaware.utils.config import load_capability_config, load_spark_config
+from evalaware.utils.paths import DATA_DIR, REPO_ROOT
 
-IMAGE = "sha256:" + "e" * 64
+SPARK = load_spark_config("dgx-spark-b")
+IMAGE = SPARK.images["trainer"]["image_id"]
 COMMIT = "c" * 40
-CONV = "f" * 64
+LOCK = "l" * 64
 ACC = {"optimizer_steps": 3, "packed_sha256": "p" * 64}
+CAP = load_capability_config()
+HELD = CAP.heldout_nll["file_sha256"]
 
 
-def _train_dir(tmp_path, *, name="wild-stem-seed0", arm="wild_stem", seed=0, steps=3, **change):
+def _rss():
+    spec = importlib.util.spec_from_file_location("rss", REPO_ROOT / "scripts" / "run_spark_sft.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.fixture(scope="module")
+def commands():
+    """{"train": manifest command of `launch` (wild_stem seed 0), "nll": of `capability --what
+    nll --run wild-stem-seed0 --tag exp019`, "conv": the arm's prepared digest} from the real
+    orchestration (needs the local prepared arms and held-out manifest)."""
+    import sys
+
+    arms = DATA_DIR / "processed" / "sft-arms" / "arms-wildchat-stem" / "manifest.json"
+    if not arms.exists() or not (DATA_DIR / "processed" / "capability").exists():
+        pytest.skip("local prepared arms or capability items absent")
+    mod = _rss()
+    captured = {}
+
+    class FakeAcc:
+        def __init__(self, cfg):
+            self.config = cfg
+
+        def run(self, script, **kw):
+            from evalaware.compute.spark import RemoteResult
+
+            return RemoteResult(0, "a" * 64 + "\n", "")
+
+    def fake_start(acc, **kw):
+        captured[kw["name"]] = kw
+        return 0
+
+    mod.SparkAccess = FakeAcc
+    mod.start_run = fake_start
+    mod.sr.resolve_commit = lambda requested=None: COMMIT
+    old = sys.argv
+    try:
+        sys.argv = ["x", "--spark", "dgx-spark-b", "launch", "--config", "arms-wildchat-stem",
+                    "--arm", "wild_stem", "--seed", "0", "--released", "--code", COMMIT,
+                    "--receipts", "/tmp/unused"]  # fmt: skip
+        assert mod.main() == 0
+        sys.argv = ["x", "--spark", "dgx-spark-b", "capability", "--what", "nll", "--run",
+                    "wild-stem-seed0", "--tag", "exp019", "--config", "arms-wildchat-stem",
+                    "--code", COMMIT, "--receipts", "/tmp/unused"]  # fmt: skip
+        assert mod.main() == 0
+    finally:
+        sys.argv = old
+    train, nll = captured["wild-stem-seed0"], captured["cap-nll-wild-stem-seed0-exp019"]
+    return {
+        "train": train["command"],
+        "train_inputs": train["inputs"],
+        "nll": nll["command"],
+        "nll_inputs": nll["inputs"],
+        "conv": json.loads(arms.read_text())["arms"]["wild_stem"]["sha256"],
+    }
+
+
+def _train_dir(tmp_path, commands, *, name="wild-stem-seed0", steps=3, **change):
     d = tmp_path / name
     (d / "result" / "adapter").mkdir(parents=True)
-    weights = change.pop("weights", b"adapter-weights")
-    (d / "result" / "adapter" / "adapter_model.safetensors").write_bytes(weights)
+    (d / "result" / "adapter" / "adapter_model.safetensors").write_bytes(
+        change.pop("weights", b"adapter-weights")
+    )
     (d / "exit_code").write_text(change.pop("exit_code", "0") + "\n")
-    man = {
-        "run": name, "image_id": IMAGE, "git_commit": COMMIT,
-        "inputs": {"code_archive": COMMIT, "conversations_sha256": CONV},
-    }  # fmt: skip
+    man = {"run": name, "image_id": IMAGE, "git_commit": COMMIT, "uv_lock_sha256": LOCK,
+           "command": change.pop("command", commands["train"]),
+           "inputs": dict(commands["train_inputs"])}  # fmt: skip
     rec = {
-        "seed": seed,
+        "seed": 0,
         "packed_sha256": ACC["packed_sha256"],
         "choices": {"optimizer_steps": 3, "stop_after": None},
         "measurements": {
             "optimizer_steps_run": steps,
             "adapter_sha256": hashlib.sha256(b"adapter-weights").hexdigest(),
-            "train_seconds": 10.0,
         },
-        "provenance": {"arm": arm, "config": "arms-wildchat-stem",
-                       "conversations_sha256": CONV, "git_commit": COMMIT},
+        "provenance": {"arm": "wild_stem", "config": "arms-wildchat-stem",
+                       "conversations_sha256": commands["conv"], "git_commit": COMMIT},
     }  # fmt: skip
     for key, value in change.items():
-        target, _, field = key.partition("__")
+        target, *path = key.split("__")
         obj = {"man": man, "rec": rec}[target]
-        path = field.split("__")
         for k in path[:-1]:
             obj = obj[k]
         obj[path[-1]] = value
@@ -55,161 +122,248 @@ def _train_dir(tmp_path, *, name="wild-stem-seed0", arm="wild_stem", seed=0, ste
     return d
 
 
-def _admit(d, name="wild-stem-seed0", arm="wild_stem", seed=0):
+def _admit(d, commands, name="wild-stem-seed0"):
     return co.admit_training_run(
-        d, run=name, arm=arm, seed=seed, config_id="arms-wildchat-stem",
-        conversations_sha256=CONV, accounting=ACC, image_id=IMAGE, commit=COMMIT,
+        d, run=name, arm="wild_stem", seed=0, config_id="arms-wildchat-stem",
+        conversations_sha256=commands["conv"], eval_items_sha256=HELD, accounting=ACC,
+        image_id=IMAGE, commit=COMMIT, uv_lock_sha256=LOCK,
     )  # fmt: skip
 
 
-def test_a_complete_matching_run_is_admitted(tmp_path):
-    out = _admit(_train_dir(tmp_path))
-    assert (
-        out["optimizer_steps"] == 3
-        and out["adapter_sha256"] == hashlib.sha256(b"adapter-weights").hexdigest()
-    )
+def test_the_orchestrations_own_command_is_admitted(tmp_path, commands):
+    assert co.training_command_problems(
+        commands["train"], image_id=IMAGE, commit=COMMIT, config_id="arms-wildchat-stem",
+        arm="wild_stem", seed=0, conversations_sha256=commands["conv"], eval_items_sha256=HELD,
+    ) == []  # fmt: skip
+    out = _admit(_train_dir(tmp_path, commands), commands)
+    assert out["optimizer_steps"] == 3
+
+
+def _edit(command: str, old: str, new: str) -> str:
+    assert old in command
+    return command.replace(old, new, 1)
 
 
 @pytest.mark.parametrize(
-    ("change", "msg"),
+    ("make", "msg"),
     [
-        ({"rec__provenance__arm": "wild_free"}, "run arm"),  # a swapped arm
-        ({"rec__seed": 1}, "run seed"),
-        ({"man__inputs__conversations_sha256": "0" * 64}, "manifest conversations"),
-        ({"rec__provenance__conversations_sha256": "0" * 64}, "run conversations"),
-        ({"man__git_commit": "d" * 40}, "manifest commit"),
-        ({"man__image_id": "sha256:" + "0" * 64}, "manifest image"),
-        ({"rec__choices__stop_after": 2}, "stop_after"),
-        ({"steps": 2, "rec__measurements__optimizer_steps_run": 2}, "steps run"),  # partial run
-        ({"rec__packed_sha256": "q" * 64}, "packed rows"),
-        ({"weights": b"another adapter"}, "fetched adapter"),
-        ({"exit_code": "1"}, "exit code"),
-        ({"man__run": "wild-free-seed0"}, "manifest run"),
+        (lambda c: {"rec__provenance__arm": "wild_free"}, "run arm"),
+        (lambda c: {"rec__seed": 1}, "run seed"),
+        (lambda c: {"man__inputs__conversations_sha256": "0" * 64}, "manifest conversations"),
+        (lambda c: {"man__git_commit": "d" * 40}, "manifest commit"),
+        (lambda c: {"man__uv_lock_sha256": "0" * 64}, "uv.lock"),
+        (lambda c: {"man__image_id": "sha256:" + "0" * 64}, "manifest image"),
+        (lambda c: {"rec__choices__stop_after": 2}, "stop_after"),
+        (lambda c: {"steps": 2, "rec__measurements__optimizer_steps_run": 2}, "steps run"),
+        (lambda c: {"rec__packed_sha256": "q" * 64}, "packed rows"),
+        (lambda c: {"weights": b"another adapter"}, "fetched adapter"),
+        (lambda c: {"exit_code": "1"}, "exit code"),
+        (lambda c: {"command": c["train"] + " --stop-after 20"}, "contracted"),
+        (lambda c: {"command": c["train"] + " --lora-r 128"}, "contracted"),
+        (lambda c: {"command": _edit(c["train"], "--arm wild_stem", "--arm wild_free")}, "--arm"),
+        (lambda c: {"command": _edit(c["train"], f"/code/{COMMIT}", "/code/" + "d" * 40)}, "/code"),
+        (
+            lambda c: {
+                "command": _edit(c["train"], "/arms/arms-wildchat-stem", "/arms/arms-wildchat")
+            },
+            "/arms",
+        ),
+        (lambda c: {"command": _edit(c["train"], IMAGE, "sha256:" + "0" * 64)}, "image"),
+        (lambda c: {"command": _edit(c["train"], "--seed 0", "--seed 1")}, "--seed"),
     ],
 )
-def test_wrong_or_incomplete_runs_are_refused(tmp_path, change, msg):
-    d = _train_dir(tmp_path, **change)
+def test_wrong_or_incomplete_runs_are_refused(tmp_path, commands, make, msg):
     with pytest.raises(ValueError, match=msg):
-        _admit(d)
+        _admit(_train_dir(tmp_path, commands, **make(commands)), commands)
 
 
-def test_a_non_finite_or_truncated_step_log_is_refused(tmp_path):
-    d = _train_dir(tmp_path)
+def test_a_non_finite_or_truncated_step_log_is_refused(tmp_path, commands):
+    d = _train_dir(tmp_path, commands)
     rows = [{"step": 1, "loss": 1.0, "grad_norm": 0.1}, {"step": 2, "loss": float("nan"),
             "grad_norm": 0.1}, {"step": 3, "loss": 1.0, "grad_norm": 0.1}]  # fmt: skip
     (d / "result" / "steps.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     with pytest.raises(ValueError, match="non-finite"):
-        _admit(d)
+        _admit(d, commands)
     (d / "result" / "steps.jsonl").write_text(json.dumps(rows[0]) + "\n")
     with pytest.raises(ValueError, match="complete run"):
-        _admit(d)
+        _admit(d, commands)
 
 
-def _nll_dir(tmp_path, *, sums, tokens, items, adapter="a" * 64, exit_code="0", run="cap-nll-x"):
+def _nll_dir(tmp_path, commands, *, run="cap-nll-wild-stem-seed0-exp019", sums=(4.0, 6.0),
+             tokens=(10, 10), items=("i1", "i2"), adapter="a" * 64, exit_code="0",
+             command=None):  # fmt: skip
     d = tmp_path / run
     (d / "result").mkdir(parents=True)
     (d / "exit_code").write_text(exit_code)
-    man = {"run": run, "image_id": IMAGE, "git_commit": COMMIT,
-           "inputs": {"heldout_nll_sha256": "h" * 64, "adapter_sha256": adapter}}  # fmt: skip
+    inputs = dict(commands["nll_inputs"]) | {"adapter_sha256": adapter}
+    man = {"run": run, "image_id": IMAGE, "git_commit": COMMIT, "uv_lock_sha256": LOCK,
+           "command": command or commands["nll"], "inputs": inputs}  # fmt: skip
     (d / "manifest.json").write_text(json.dumps(man))
-    (d / "result" / "nll.json").write_text(json.dumps({"items": items, "sum": sums,
-                                                       "tokens": tokens}))  # fmt: skip
+    (d / "result" / "nll.json").write_text(
+        json.dumps({"items": list(items), "sum": list(sums), "tokens": list(tokens)})
+    )
     return d
 
 
-def _nll(d, ids=("i1", "i2"), tokens=(10.0, 10.0), adapter="a" * 64, run="cap-nll-x"):
+def _nll(d, *, run="cap-nll-wild-stem-seed0-exp019", train_run="wild-stem-seed0",
+         adapter="a" * 64):  # fmt: skip
     return co.admit_nll_run(
-        d, run=run, adapter_sha256=adapter, image_id=IMAGE, commit=COMMIT,
-        heldout_sha256="h" * 64, expected_ids=list(ids), expected_tokens=np.asarray(tokens),
+        d, run=run, train_run=train_run, adapter_sha256=adapter, conf=CAP, image_id=IMAGE,
+        commit=COMMIT, uv_lock_sha256=LOCK, expected_ids=["i1", "i2"],
+        expected_tokens=np.asarray([10.0, 10.0]),
     )  # fmt: skip
 
 
-def test_nll_admission_binds_the_adapter_and_every_item(tmp_path):
-    good = _nll_dir(tmp_path, sums=[4.0, 6.0], tokens=[10, 10], items=["i1", "i2"])
-    assert _nll(good) == pytest.approx(0.5)
-    # the review's R2 case: two items, one sum -> refused, not 0.2
-    short = _nll_dir(tmp_path, sums=[4.0], tokens=[10, 10], items=["i1", "i2"], run="r2")
-    with pytest.raises(ValueError, match="aligned|one summed"):
-        _nll(short, run="r2")
-    nan = _nll_dir(tmp_path, sums=[4.0, float("nan")], tokens=[10, 10], items=["i1", "i2"],
-                   run="r3")  # fmt: skip
-    with pytest.raises(ValueError, match="finite"):
-        _nll(nan, run="r3")
-    other = _nll_dir(tmp_path, sums=[4.0, 6.0], tokens=[10, 10], items=["i1", "i2"],
-                     adapter="b" * 64, run="r4")  # fmt: skip
-    with pytest.raises(ValueError, match="adapter"):
-        _nll(other, run="r4")
-    order = _nll_dir(tmp_path, sums=[4.0, 6.0], tokens=[10, 10], items=["i2", "i1"], run="r5")
-    with pytest.raises(ValueError, match="in order"):
-        _nll(order, run="r5")
-    counts = _nll_dir(tmp_path, sums=[4.0, 6.0], tokens=[10, 11], items=["i1", "i2"], run="r6")
-    with pytest.raises(ValueError, match="token counts"):
-        _nll(counts, run="r6")
-    failed = _nll_dir(tmp_path, sums=[4.0, 6.0], tokens=[10, 10], items=["i1", "i2"],
-                      exit_code="1", run="r7")  # fmt: skip
-    with pytest.raises(ValueError, match="exit code"):
-        _nll(failed, run="r7")
+def test_nll_admission_uses_the_capability_contract_and_binds_the_training_run(tmp_path, commands):
+    assert _nll(_nll_dir(tmp_path / "ok", commands)) == pytest.approx(0.5)
+    cases = [
+        (dict(sums=(4.0,)), "aligned|one summed"),  # the review's two-items-one-sum case
+        (dict(sums=(4.0, float("nan"))), "finite"),
+        (dict(items=("i2", "i1")), "in order"),
+        (dict(tokens=(10, 11)), "token counts"),
+        (dict(exit_code="1"), "exit 0"),
+        (dict(adapter="b" * 64), "adapter"),
+        (dict(command=commands["nll"].replace(f"/code/{COMMIT}", "/code/" + "d" * 40)), "commit"),
+        (dict(command=commands["nll"].replace(" --adapter /adapter", "")), "adapter"),
+        (dict(command=commands["nll"].replace(f"--sha256 {HELD}", "--sha256 " + "0" * 64)),
+         "held-out"),
+    ]  # fmt: skip
+    for k, (kw, msg) in enumerate(cases):
+        with pytest.raises(ValueError, match=msg):
+            _nll(_nll_dir(tmp_path / f"c{k}", commands, **kw))
+    # an adapter mounted from another training run is refused even with the right digest
+    other = commands["nll"].replace("runs/wild-stem-seed0/", "runs/wild-free-seed0/")
+    with pytest.raises(ValueError, match="admitted training run"):
+        _nll(_nll_dir(tmp_path / "other", commands, command=other))
 
 
-def _done(job, run, start, end, ok=True):
+# ------------------------------------------------------------------------------ coordination
+
+
+def _done(job, run, start, end, ok=True, overhead=0.0):
     job.attempts.append(co.Attempt(run=run, launched=start, ended=end, exit_code=0 if ok else 1,
-                                   admitted=ok))  # fmt: skip
+                                   admitted=ok, overhead_hours=overhead))  # fmt: skip
+
+
+D = {"train": 8, "nll": 0.2}
 
 
 def test_next_action_follows_the_fixed_order_and_waits_for_running_jobs():
     led = co.new_ledger(0.5)
-    kind, (job, run) = co.next_action(led, "2026-10-10T01:00:00Z", ceiling_hours=60,
-                                      defaults={"train": 8, "nll": 0.2})  # fmt: skip
+    kind, (job, run) = co.next_action(led, "2026-10-10T01:00:00Z", ceiling_hours=60, defaults=D)
     assert kind == "launch" and job.key == "train:wild_free:0" and run == "wild-free-seed0"
     job.attempts.append(co.Attempt(run=run, launched="2026-10-10T01:00:00Z"))
-    kind, (job2, att) = co.next_action(led, "2026-10-10T02:00:00Z", ceiling_hours=60,
-                                       defaults={"train": 8, "nll": 0.2})  # fmt: skip
+    kind, (job2, att) = co.next_action(led, "2026-10-10T02:00:00Z", ceiling_hours=60, defaults=D)
     assert kind == "poll" and job2 is job
-    att.ended, att.exit_code, att.admitted = "2026-10-10T09:00:00Z", 0, True
-    kind, (job3, run3) = co.next_action(led, "2026-10-10T09:01:00Z", ceiling_hours=60,
-                                        defaults={"train": 8, "nll": 0.2})  # fmt: skip
+    att.ended, att.exit_code, att.admitted, att.overhead_hours = (
+        "2026-10-10T09:00:00Z",
+        0,
+        True,
+        0.1,
+    )
+    kind, (job3, run3) = co.next_action(led, "2026-10-10T09:01:00Z", ceiling_hours=60, defaults=D)
     assert job3.key == "train:wild_stem:0" and run3 == "wild-stem-seed0"
-    assert co.used_hours(led, "2026-10-10T09:01:00Z") == pytest.approx(8.5)
-    assert co.estimate_hours(led, "train", {"train": 8, "nll": 0.2}) == pytest.approx(8.0)
+    assert co.used_hours(led, "2026-10-10T09:01:00Z") == pytest.approx(8.6)  # env + run + fetch
+    assert co.estimate_hours(led, "train", D) == pytest.approx(8.1)
 
 
 def test_one_retry_then_stop_and_nll_needs_its_admitted_training_run():
     led = co.new_ledger(0.0)
     first = led.jobs[0]
     _done(first, "wild-free-seed0", "2026-10-10T00:00:00Z", "2026-10-10T01:00:00Z", ok=False)
-    kind, (job, run) = co.next_action(led, "2026-10-10T01:00:00Z", ceiling_hours=60,
-                                      defaults={"train": 8, "nll": 0.2})  # fmt: skip
+    kind, (job, run) = co.next_action(led, "2026-10-10T01:00:00Z", ceiling_hours=60, defaults=D)
     assert kind == "launch" and run == "wild-free-seed0-retry1"
     _done(first, run, "2026-10-10T01:00:00Z", "2026-10-10T02:00:00Z", ok=False)
-    kind, reason = co.next_action(led, "2026-10-10T02:00:00Z", ceiling_hours=60,
-                                  defaults={"train": 8, "nll": 0.2})  # fmt: skip
+    kind, reason = co.next_action(led, "2026-10-10T02:00:00Z", ceiling_hours=60, defaults=D)
     assert kind == "stopped" and "failed 2 times" in reason
     led = co.new_ledger(0.0)
     for job in led.jobs[:6]:
         _done(job, co.run_name_for(job), "2026-10-10T00:00:00Z", "2026-10-10T01:00:00Z")
-    kind, (job, run) = co.next_action(led, "2026-10-10T07:00:00Z", ceiling_hours=60,
-                                      defaults={"train": 8, "nll": 0.2})  # fmt: skip
-    assert job.key == "nll:wild_free:0" and run == "cap-nll-wild-free-seed0-exp019"
-    led.jobs[0].attempts[-1].admitted = False  # the training run is no longer admitted
-    kind, reason = co.next_action(led, "2026-10-10T07:00:00Z", ceiling_hours=60,
-                                  defaults={"train": 8, "nll": 0.2})  # fmt: skip
-    assert kind == "launch" and reason[0].key == "train:wild_free:0"
+    led.jobs[0].attempts.insert(0, co.Attempt("wild-free-seed0", "2026-10-09T23:00:00Z",
+                                              "2026-10-09T23:10:00Z", 1, False))  # fmt: skip
+    led.jobs[0].attempts[-1].run = "wild-free-seed0-retry1"
+    kind, (job, run) = co.next_action(led, "2026-10-10T07:00:00Z", ceiling_hours=60, defaults=D)
+    assert job.key == "nll:wild_free:0" and run == "cap-nll-wild-free-seed0-retry1-exp019"
+    led.jobs[0].attempts[-1].admitted = False
+    kind, what = co.next_action(led, "2026-10-10T07:00:00Z", ceiling_hours=60, defaults=D)
+    assert kind == "stopped" and "failed 2 times" in what
 
 
-def test_the_time_ceiling_stops_before_a_run_that_would_exceed_it():
+def test_the_time_ceiling_counts_overheads_and_the_cleanup_reserve():
     led = co.new_ledger(1.0)
     for job in led.jobs[:5]:
-        _done(job, co.run_name_for(job), "2026-10-10T00:00:00Z", "2026-10-10T10:00:00Z")
-    # used 1 + 5 x 10 = 51 h; the next training's estimate is the longest finished one, 10 h
-    kind, reason = co.next_action(led, "2026-10-12T00:00:00Z", ceiling_hours=60,
-                                  defaults={"train": 8, "nll": 0.2})  # fmt: skip
+        _done(
+            job, co.run_name_for(job), "2026-10-10T00:00:00Z", "2026-10-10T09:00:00Z", overhead=0.4
+        )
+    # used 1 + 5 x 9.4 = 48; the next training's estimate 9.4; with the 0.5 h reserve 57.9 h
+    kind, _ = co.next_action(led, "2026-10-12T00:00:00Z", ceiling_hours=60, defaults=D)
+    assert kind == "launch"
+    kind, reason = co.next_action(led, "2026-10-12T00:00:00Z", ceiling_hours=57.5, defaults=D)
     assert kind == "stopped" and "Spark time" in reason
     led.stopped = "x"
-    assert co.next_action(led, "2026-10-12T00:00:00Z", ceiling_hours=60,
-                          defaults={"train": 8, "nll": 0.2}) == ("stopped", "x")  # fmt: skip
+    assert co.next_action(led, "2026-10-12T00:00:00Z", ceiling_hours=60, defaults=D) == (
+        "stopped",
+        "x",
+    )
 
 
-def test_s3_waits_and_memory_incidents_stop_and_the_ledger_roundtrips():
+def test_ledger_rejects_non_finite_or_negative_hours_and_roundtrips():
+    for bad in (float("nan"), float("inf"), -0.1):
+        with pytest.raises(ValueError):
+            co.new_ledger(bad)
+    led = co.new_ledger(0.0)
+    _done(
+        led.jobs[0], "wild-free-seed0", "2026-10-10T00:00:00Z", "2026-10-10T01:00:00Z", overhead=0.1
+    )
+    again = co.Ledger.from_json(led.to_json())
+    assert again.jobs[0].done and co.admitted_run(again, "train", "wild_free", 0) == (
+        "wild-free-seed0"
+    )
+    raw = json.loads(led.to_json())
+    raw["jobs"][0]["attempts"][0]["overhead_hours"] = float("nan")
+    with pytest.raises(ValueError):
+        co.Ledger.from_json(json.dumps(raw))
+    raw["jobs"][0]["attempts"][0].update(overhead_hours=0.0, admitted=0.1)
+    with pytest.raises(ValueError, match="admitted"):
+        co.Ledger.from_json(json.dumps(raw))
+    raw["jobs"][0]["attempts"][0].update(admitted=True, ended="2026-10-09T00:00:00Z")
+    with pytest.raises(ValueError, match="before"):
+        co.Ledger.from_json(json.dumps(raw))
+
+
+def _reading(**kw):
+    base = {"present": 1, "exit": None, "up": 1, "now": 10_000, "samples": 100,
+            "last_sample": 9_990, "min_mem": 30 * 2**30, "oom_now": 3, "oom_start": 3}  # fmt: skip
+    return base | kw
+
+
+@pytest.mark.parametrize(
+    ("kw", "expected"),
+    [
+        ({}, "wait"),
+        ({"exit": 0}, "fetch"),
+        ({"exit": 137, "min_mem": 2**30}, "fetch"),  # ended: its exit code records the failure
+        ({"min_mem": 7 * 2**30}, "incident"),
+        ({"oom_now": 4}, "incident"),
+        ({"present": 0}, "lost"),
+        ({"up": 0}, "lost"),
+        ({"samples": 0, "last_sample": None, "min_mem": None}, "lost"),
+        ({"last_sample": 9_000}, "lost"),  # stale monitor
+        ({"oom_start": None}, "lost"),  # unreadable counters fail closed
+    ],
+)
+def test_poll_decision_fails_closed(kw, expected):
+    assert co.poll_decision(_reading(**kw), launched_epoch=1_000)[0] == expected
+
+
+def test_poll_decision_grants_a_startup_grace_but_not_to_incidents():
+    early = _reading(now=1_500, present=0, up=0, samples=0, last_sample=None, min_mem=None,
+                     oom_start=None)  # fmt: skip
+    assert co.poll_decision(early, launched_epoch=1_000)[0] == "wait"
+    assert co.poll_decision(_reading(now=1_500, oom_now=5), launched_epoch=1_000)[0] == "incident"
+
+
+def test_s3_wait_and_memory_incident():
     led = co.new_ledger(0.0)
     assert co.s3_wait(led, False, "2026-10-10T00:00:00Z") is None
     assert co.s3_wait(led, False, "2026-10-10T23:00:00Z") is None
@@ -217,8 +371,18 @@ def test_s3_waits_and_memory_incidents_stop_and_the_ledger_roundtrips():
     assert co.s3_wait(led, True, "2026-10-11T00:31:00Z") is None and led.s3_wait_since is None
     assert co.memory_incident(7 * 2**30) and not co.memory_incident(9 * 2**30)
     assert not co.memory_incident(None)
-    _done(led.jobs[0], "wild-free-seed0", "2026-10-10T00:00:00Z", "2026-10-10T01:00:00Z")
-    again = co.Ledger.from_json(led.to_json())
-    assert again.jobs[0].done and again.jobs[0].attempts[0].run == "wild-free-seed0"
-    assert co.admitted_run(again, "train", "wild_free", 0) == "wild-free-seed0"
-    assert co.nll_tag(again.jobs[6]) == "exp019"
+
+
+def test_poll_and_stop_scripts_parse_and_guard():
+    from evalaware.sft import spark_run as sr
+
+    text = "present 1\nexit none\nup 1\nnow 100\nsamples 2\nlast_sample 90\nmin_mem 5\n"
+    r = sr.parse_poll(text + "oom_now 3\noom_start 3\n")
+    assert r["exit"] is None and r["min_mem"] == 5 and r["oom_start"] == 3
+    with pytest.raises(ValueError):
+        sr.parse_poll("present 1\n")
+    s = sr.stop_script("evalaware-train-wild-stem-seed0")
+    assert "--filter label=evalaware.role" in s and "docker stop" in s and "still running" in s
+    assert shlex.split(s.splitlines()[2])[:2] == ["docker", "stop"]
+    with pytest.raises(ValueError):
+        sr.stop_script("evalaware-train-x; rm -rf /")
