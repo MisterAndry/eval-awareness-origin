@@ -225,18 +225,29 @@ class SparkAccess:
     def redact(self, text: str) -> str:
         return redact(text, self._terms)
 
+    IDENTITY_SCRIPT = (
+        'u=$(id -un) || exit 11; [ -n "$u" ] || exit 11\n'
+        '[ -n "$HOME" ] || exit 12\n'
+        's=$(hostname) || exit 13; [ -n "$s" ] || exit 13\n'
+        "f=$(hostname -f 2>/dev/null || true)\n"
+        'printf "user=%s\\nhome=%s\\nhost=%s\\nfqdn=%s\\n" "$u" "$HOME" "$s" "$f"\n'
+    )
+
     def _load_identity_terms(self) -> None:
         """With an alias, the remote user, home and host names are not in `.env`: read them once
-        (never printed) and add them to the redaction terms (S6). Fails closed: if the query
-        fails or returns too few lines, raise a sanitised error that carries none of its output,
-        and no later command runs unredacted (review R4 of 2026-10-10)."""
-        out = self._raw('id -un; printf "%s\\n" "$HOME"; hostname; hostname -f 2>/dev/null\n', 60)
-        lines = [x.strip() for x in out.stdout.splitlines() if x.strip()]
-        if out.returncode != 0 or len(lines) < 3:
+        (never printed) and add them to the redaction terms (S6). Each field is read by its own
+        command and checked: a failed command, or a missing user, home or host field, raises a
+        sanitised error that carries none of the output, and the access stays closed for every
+        later call (task-4 review R4 and re-review F3 of 2026-10-10)."""
+        out = self._raw(self.IDENTITY_SCRIPT, 60)
+        fields = dict(line.split("=", 1) for line in out.stdout.splitlines() if "=" in line)
+        need = ("user", "home", "host")
+        if out.returncode != 0 or any(not fields.get(k, "").strip() for k in need):
             raise RuntimeError(
                 f"remote identity query failed (exit {out.returncode}); output withheld (S6)"
             )
-        extra = {t for t in lines if len(t) >= _MIN_SECRET_LEN}
+        values = {fields[k].strip() for k in (*need, "fqdn") if fields.get(k, "").strip()}
+        extra = {v for v in values if len(v) >= _MIN_SECRET_LEN}
         self._terms = sorted(set(self._terms) | extra, key=len, reverse=True)
         self._identity_terms_loaded = True
 

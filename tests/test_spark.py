@@ -235,8 +235,9 @@ def test_alias_access_runs_the_prologue_and_redacts_identity(monkeypatch):
 
     def fake_run(argv, input, **kwargs):  # noqa: A002, ANN001
         calls.append((argv, input, kwargs["env"]))
-        if input.startswith("id -un"):
-            return sp.CompletedProcess(argv, 0, "zed\n/home/zed\nboxname\nboxname.lan\n", "")
+        if input.startswith("u=$(id -un)"):
+            out = "user=zed\nhome=/home/zed\nhost=boxname\nfqdn=boxname.lan\n"
+            return sp.CompletedProcess(argv, 0, out, "")
         return sp.CompletedProcess(argv, 0, "zed at boxname in /home/zed/wk1 ok\n", "")
 
     monkeypatch.setattr(spark.subprocess, "run", fake_run)
@@ -269,4 +270,37 @@ def test_alias_identity_discovery_fails_closed(monkeypatch):
     assert len(calls) == 1  # the command itself never ran
     with pytest.raises(RuntimeError):  # and stays closed on the next call
         acc.run("echo hi\n")
-    assert len(calls) == 2 and all(c.startswith("id -un") for c in calls)
+    assert len(calls) == 2 and all(c.startswith("u=$(id -un)") for c in calls)
+
+
+@pytest.mark.parametrize(
+    "out",
+    [
+        "user=\nhome=/home/zed\nhost=boxname\nfqdn=\n",  # the user command failed silently
+        "home=/home/zed\nhost=boxname\n",  # no user field
+        "user=zed\nhome=\nhost=boxname\n",
+        "user=zed\nhome=/home/zed\nhost=\n",
+        "zed\n/home/zed\nboxname\n",  # unstructured lines
+    ],
+)
+def test_partial_identity_output_fails_closed(monkeypatch, out):
+    import subprocess as sp
+
+    c = cfg.load_spark_config("dgx-spark-b")
+    env = {c.access["ssh_command_env"]: "ssh spark-b", c.access["work_root_env"]: "/home/zed/wk1"}
+    calls = []
+
+    def fake(argv, input, **kwargs):  # noqa: A002, ANN001
+        calls.append(input)
+        return sp.CompletedProcess(argv, 0, out, "zed at boxname")
+
+    monkeypatch.setattr(spark.subprocess, "run", fake)
+    acc = spark.SparkAccess(c, env=env)
+    with pytest.raises(RuntimeError) as err:
+        acc.run("echo hi\n")
+    assert "zed" not in str(err.value) and len(calls) == 1
+
+
+def test_identity_script_checks_each_field_separately():
+    s = spark.SparkAccess.IDENTITY_SCRIPT
+    assert "exit 11" in s and "exit 12" in s and "exit 13" in s and "user=%s" in s

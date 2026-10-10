@@ -22,7 +22,7 @@ _Last updated: 2026-10-10 (B-2026-10-10 task 1: EXP-018/019 pre-registered, buil
 
 ## Next step
 
-1. Second-Spark environment build (trainer image, weights, GPU check, GB10 parity; [ADR-0021 addendum](decisions/ADR-0021-dgx-spark-compute-platform.md#addendum-2026-10-10-second-dgx-spark-for-exp-019)), then the task-4 Codex review of [EXP-018](../experiments/EXP-018-s2-glimmer-trajectory-blackbox/README.md), [EXP-019](../experiments/EXP-019-s2-glimmer-stem-arm/README.md), the [ADR-0020 addendum](decisions/ADR-0020-symmetric-sft-intervention-design.md#addendum-2026-10-10-exploratory-format-glimmer-extension-b-2026-10-10) and the new code before any new score or training.
+1. Repair the open findings F1, F2, F4, F5 of the [repair re-review](log/2026-10-10-review-format-glimmer-repairs.md) (EXP-019 coordinator and admission; F3 fixed), then a targeted Codex re-review; environment and GB10 parity are done. No new score or training before it passes.
 2. Preserve immutable EXP-017 inputs/results and all local artifacts. EXP-007/008 remain outside.
 
 ## Known gaps / limits to carry forward
@@ -36,4 +36,4 @@ _Last updated: 2026-10-10 (B-2026-10-10 task 1: EXP-018/019 pre-registered, buil
 
 ## Handoff
 
-- Owner answers Q1 = 1, Q2 = no, Q3 = 1 recorded; EXP-018/019 pre-registered; build in progress ([batch log](log/2026-10-10-batch-format-glimmer.md#handoff)). No new score or training. **Disposition: continue** (environment build, then task-4 review).
+- EXP-018/019 pre-registered; second Spark built and parity passed; task-4 review and re-review fix-before-use; checkpoint at a usage limit ([batch log](log/2026-10-10-batch-format-glimmer.md#handoff)). **Disposition: continue** (repairs, re-review).

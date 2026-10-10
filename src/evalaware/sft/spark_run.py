@@ -44,6 +44,7 @@ echo "gpu_processes $(nvidia-smi --query-compute-apps=pid --format=csv,noheader 
   | grep -c . )"
 echo "dgx_os $(grep -h DGX_SWBUILD_VERSION /etc/dgx-release 2>/dev/null | tail -1 | cut -d= -f2)"
 echo "kernel $(uname -r)"
+echo "oom_kill $(awk '/^oom_kill / {print $2}' /proc/vmstat)"
 """
 
 
@@ -306,6 +307,61 @@ def progress_script(run_rel: str, container: str) -> str:
     )
 
 
+def poll_script(run_rel: str, container: str) -> str:
+    """One read-only status call of a run for the coordinator: whether its directory exists, its
+    exit code (or `none`), how many containers of that name run, the remote epoch, the number of
+    monitor samples, the last sample's epoch and the minimum available memory over the monitor,
+    the kernel's current OOM-kill count and the count in the run's start snapshot."""
+    run = _remote_path(run_rel)
+    return (
+        f'if [ -d {run} ]; then echo "present 1"; else echo "present 0"; fi\n'
+        f'if [ -f {run}/exit_code ]; then echo "exit $(cat {run}/exit_code)"; '
+        'else echo "exit none"; fi\n'
+        f'echo "up $(docker ps -q --filter name=^/{container}$ | grep -c .)"\n'
+        'echo "now $(date -u +%s)"\n'
+        f"if [ -s {run}/monitor.tsv ]; then\n"
+        f'  awk -F\'\\t\' \'NF >= 2 && $2 != "" {{n++; t = $1; if (min == "" || $2 < min) '
+        f'min = $2}} END {{print "samples", n + 0; print "last_sample", (n ? t : "none"); '
+        f'print "min_mem", (n ? min : "none")}}\' {run}/monitor.tsv\n'
+        'else echo "samples 0"; echo "last_sample none"; echo "min_mem none"; fi\n'
+        "echo \"oom_now $(awk '/^oom_kill / {print $2}' /proc/vmstat)\"\n"
+        f"echo \"oom_start $(awk '/^oom_kill / {{print $2}}' {run}/start.txt 2>/dev/null "
+        '| head -1)"\n'
+    )
+
+
+def parse_poll(text: str) -> dict[str, int | None]:
+    """`poll_script`'s output as integers (None for `none` or an empty value)."""
+    out: dict[str, int | None] = {}
+    for line in text.splitlines():
+        key, _, value = line.strip().partition(" ")
+        if key:
+            value = value.strip()
+            out[key] = None if value in ("", "none") else int(float(value))
+    need = {"present", "exit", "up", "now", "samples", "last_sample", "min_mem", "oom_now"}
+    if not need <= set(out):
+        raise ValueError(f"poll output lacks {sorted(need - set(out))}")
+    out.setdefault("oom_start", None)
+    return out
+
+
+def stop_script(container: str) -> str:
+    """Stop exactly our labelled container `container` (ADR-0021 addendum: a host-memory
+    incident or lost monitoring) and verify it no longer runs. Prints `stopped`, `absent`, or
+    exits 1 if it still runs. Never touches another container."""
+    if not _RUN.fullmatch(container.removeprefix("evalaware-train-")):
+        raise ValueError(f"unsafe container name {container!r}")
+    c = shlex.quote(container)
+    return (
+        f"id=$(docker ps -q --filter name=^/{container}$ --filter label=evalaware.role)\n"
+        'if [ -z "$id" ]; then echo absent; exit 0; fi\n'
+        f"docker stop -t 60 {c} > /dev/null\n"
+        f'[ -z "$(docker ps -q --filter name=^/{container}$)" ] '
+        '|| { echo "still running"; exit 1; }\n'
+        "echo stopped\n"
+    )
+
+
 def parse_progress(text: str) -> dict[str, int | str | None]:
     """Parse `progress_script`: {state: done|running, code: exit code or containers up, rest}."""
     first, _, rest = text.strip().partition("\n")
@@ -419,6 +475,7 @@ __all__ = [
     "check_fetched_adapter",
     "cleanup_script",
     "staged_code_script",
+    "stop_script",
     "code_archive",
     "resolve_commit",
     "container_command",
@@ -428,7 +485,9 @@ __all__ = [
     "launch_script",
     "parse_monitor",
     "parse_progress",
+    "parse_poll",
     "parse_snapshot",
+    "poll_script",
     "progress_script",
     "reserve_script",
     "run_manifest",
