@@ -832,3 +832,36 @@ def test_the_child_cli_maps_only_transport_failures_to_75(monkeypatch):
         mod.cli()
     monkeypatch.setattr(mod, "main", lambda: 0)
     assert mod.cli() == 0
+
+
+@pytest.mark.parametrize("stdout", ["", "staged\n", "reserved\n"])
+def test_launch_preflight_transport_failures_exit_75(tmp_path, stdout):
+    """The staged-code check and the reservation of `start_run`: ssh exit 255 is a transport
+    failure (75 through `cli`) whatever the output; a reachable refusal keeps its handling."""
+    from evalaware.compute.spark import RemoteResult, SparkUnreachableError
+
+    mod = _rss()
+
+    class Acc:
+        config = SPARK
+
+        def __init__(self, codes):
+            self.codes = list(codes)
+
+        def run(self, script, **kw):
+            code, out = self.codes.pop(0)
+            return RemoteResult(code, out, "")
+
+    common = dict(name="wild-free-seed0", run_rel="x/runs/wild-free-seed0", command="true",
+                  image_id=IMAGE, inputs={}, receipts=tmp_path / "r", commit=COMMIT,
+                  code_rel="x/code/c")  # fmt: skip
+    with pytest.raises(SparkUnreachableError):  # the staged-code check
+        mod.start_run(Acc([(255, stdout)]), **common)
+    mod.free_check = lambda acc: {"passed": True}
+    with pytest.raises(SparkUnreachableError):  # the reservation, after a passing check
+        mod.start_run(
+            Acc([(0, "staged\n"), (255, stdout)]), **common | {"receipts": tmp_path / "s"}
+        )
+    with pytest.raises(SystemExit, match="run exists"):  # reachable refusal: unchanged handling
+        mod.start_run(Acc([(0, "staged\n"), (1, "run exists\n")]),
+                      **common | {"receipts": tmp_path / "t"})  # fmt: skip

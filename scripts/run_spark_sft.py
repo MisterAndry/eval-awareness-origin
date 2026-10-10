@@ -39,7 +39,9 @@ from pathlib import Path
 
 from evalaware.compute.spark import (
     GIB,
+    SSH_UNREACHABLE,
     TRANSPORT_EXIT,
+    RemoteResult,
     SparkAccess,
     SparkUnreachableError,
     disk_guard,
@@ -102,6 +104,15 @@ def write_once(path: Path, data: dict) -> None:
         handle.write(json.dumps(data, indent=1) + "\n")
 
 
+def transport_checked(res: RemoteResult) -> RemoteResult:
+    """`res` unless ssh failed to reach the Spark (exit 255): then raise SparkUnreachableError,
+    which `cli` maps to TRANSPORT_EXIT, whatever the output; other exit codes are left to the
+    caller's own handling."""
+    if res.returncode == SSH_UNREACHABLE:
+        raise SparkUnreachableError("ssh could not reach the Spark (exit 255)")
+    return res
+
+
 def start_run(
     acc: SparkAccess,
     *,
@@ -120,14 +131,14 @@ def start_run(
     receipt_path, manifest_path = receipts / f"s3-{name}.json", receipts / f"manifest-{name}.json"
     if receipt_path.exists() or manifest_path.exists():
         raise SystemExit(f"receipts for {name} exist: a retry needs a new run name")
-    if acc.run(sr.staged_code_script(code_rel)).stdout.strip() != "staged":
+    if transport_checked(acc.run(sr.staged_code_script(code_rel))).stdout.strip() != "staged":
         raise SystemExit(f"code {commit[:12]} is not staged on the Spark: run `stage` first")
     receipt = free_check(acc)
     write_once(receipt_path, receipt)
     if not receipt["passed"]:
         print("free-machine check failed: the run waits (ADR-0021 S3)")
         return 1
-    out = acc.run(sr.reserve_script(run_rel)).stdout.strip()
+    out = transport_checked(acc.run(sr.reserve_script(run_rel))).stdout.strip()
     if out != "reserved":
         raise SystemExit(f"{name}: {out or 'reservation failed'}")
     manifest = sr.run_manifest(
