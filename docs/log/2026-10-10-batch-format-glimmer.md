@@ -192,5 +192,5 @@ The owner asked which local files will never be needed again. Lists were given i
   - *F2:* `poll_decision` with `sft.spark_run.poll_script` (exit code, container, monitor sample count/age/minimum, kernel OOM-kill count against the run's start snapshot, which now records it): an incident stops exactly our container (`stop_script`, verified) and the coordinator; after a 15 min grace, a missing directory/container, unreadable counters or a missing/stale monitor are `lost` (container stopped, failure recorded).
   - *F4:* a failed run is fetched without its adapter and recorded as a failure eligible for the retry; the launch intent is saved before submission (a crash is reconciled by polling); a refused launch stops for inspection; the ledger is locked per step (`fcntl`).
   - *F5:* fetch and admission time is charged per attempt (`overhead_hours`), a 0.5 h cleanup reserve enters the launch check, and the ledger refuses non-finite or negative hours, attempts ending before launch and non-boolean admission.
-  - *Checks:* `test_sft_coordinator` 38 passed; `make check` passes.
+  - *Checks:* `test_sft_coordinator` 38 passed; `make check` passes after a follow-up fix (the test fixture first leaked a patched `spark_run.resolve_commit` into another test; it is now scoped and undone).
   - **Disposition: review** (targeted re-review of F1, F2, F4, F5 and the F3 fix).

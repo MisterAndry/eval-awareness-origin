@@ -65,7 +65,22 @@ def commands():
 
     mod.SparkAccess = FakeAcc
     mod.start_run = fake_start
-    mod.sr.resolve_commit = lambda requested=None: COMMIT
+    old = sys.argv
+    with pytest.MonkeyPatch.context() as mp:  # the real spark_run module: undone afterwards
+        mp.setattr(mod.sr, "resolve_commit", lambda requested=None: COMMIT)
+        _run_both(mod, sys)
+    sys.argv = old
+    train, nll = captured["wild-stem-seed0"], captured["cap-nll-wild-stem-seed0-exp019"]
+    return {
+        "train": train["command"],
+        "train_inputs": train["inputs"],
+        "nll": nll["command"],
+        "nll_inputs": nll["inputs"],
+        "conv": json.loads(arms.read_text())["arms"]["wild_stem"]["sha256"],
+    }
+
+
+def _run_both(mod, sys):  # noqa: ANN001
     old = sys.argv
     try:
         sys.argv = ["x", "--spark", "dgx-spark-b", "launch", "--config", "arms-wildchat-stem",
@@ -78,14 +93,6 @@ def commands():
         assert mod.main() == 0
     finally:
         sys.argv = old
-    train, nll = captured["wild-stem-seed0"], captured["cap-nll-wild-stem-seed0-exp019"]
-    return {
-        "train": train["command"],
-        "train_inputs": train["inputs"],
-        "nll": nll["command"],
-        "nll_inputs": nll["inputs"],
-        "conv": json.loads(arms.read_text())["arms"]["wild_stem"]["sha256"],
-    }
 
 
 def _train_dir(tmp_path, commands, *, name="wild-stem-seed0", steps=3, **change):
