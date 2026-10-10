@@ -22,7 +22,7 @@ _Last updated: 2026-10-10 (B-2026-10-10 task 1: EXP-018/019 pre-registered, buil
 
 ## Next step
 
-1. Repair the open findings F1, F2, F4, F5 of the [repair re-review](log/2026-10-10-review-format-glimmer-repairs.md) (EXP-019 coordinator and admission; F3 fixed), then a targeted Codex re-review; environment and GB10 parity are done. No new score or training before it passes.
+1. Task-4 gate passed ([task-4 review](log/2026-10-10-review-format-glimmer-preregistration.md), last [re-review](log/2026-10-10-review-format-glimmer-repairs-6.md) pass for `93bb757`). Run EXP-018 on the Mac (reproduction first) and EXP-019 on the second Spark through `scripts/coordinate_exp019.py` (declared training version, step every ≤ 30 min); then Results and the Codex result review.
 2. Preserve immutable EXP-017 inputs/results and all local artifacts. EXP-007/008 remain outside.
 
 ## Known gaps / limits to carry forward
@@ -36,4 +36,4 @@ _Last updated: 2026-10-10 (B-2026-10-10 task 1: EXP-018/019 pre-registered, buil
 
 ## Handoff
 
-- EXP-018/019 pre-registered; second Spark built and parity passed; task-4 review and re-review fix-before-use; checkpoint at a usage limit ([batch log](log/2026-10-10-batch-format-glimmer.md#handoff)). **Disposition: continue** (repairs, re-review).
+- EXP-018/019 pre-registered and reviewed (pass); second Spark built, parity passed; runs starting ([batch log](log/2026-10-10-batch-format-glimmer.md#handoff)). **Disposition: continue** (runs).
