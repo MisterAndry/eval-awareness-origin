@@ -49,6 +49,7 @@ EXP = "EXP-019-s2-glimmer-stem-arm"
 LEDGER = ARTIFACTS_DIR / "EXP-019" / "coordinator-ledger.json"
 CEILING_HOURS = 60.0
 RESERVE_HOURS = 0.5  # S5 cleanup and the last fetch
+REPOLL_S = 20
 DEFAULTS = {"train": 8.0, "nll": 0.2}  # EXP-017: ≈ 7.8 h + recording; NLL ≈ 0.08 h
 RUN_FILES = ["manifest.json", "launch.sh", "launch.out", "start.txt", "end.txt", "monitor.tsv",
              "train.log", "exit_code"]  # fmt: skip
@@ -145,6 +146,22 @@ def poll(acc: SparkAccess, ledger: co.Ledger, job: co.Job, attempt: co.Attempt, 
         attempt.note = f"status unreadable: {str(exc)[:200]}"
         return stop(ledger, f"status of {attempt.run} unreadable; inspect before resuming")
     action, reason = co.poll_decision(reading, launched_epoch=co.epoch(attempt.launched))
+    if action == "wait" and reason.startswith("wrapper alive without a container"):
+        # legitimate only for seconds (container start, or exit before the finalising file):
+        # read once more after a pause; the same state again is closed (no retry)
+        time.sleep(REPOLL_S)
+        try:
+            again = sr.parse_poll(
+                acc.run(sr.poll_script(f"{root}/runs/{attempt.run}", container)).check().stdout
+            )
+        except (RuntimeError, ValueError) as exc:
+            attempt.note = f"status unreadable: {str(exc)[:200]}"
+            return stop(ledger, f"status of {attempt.run} unreadable; inspect before resuming")
+        reading = again
+        action, reason = co.poll_decision(reading, launched_epoch=co.epoch(attempt.launched))
+        if action == "wait" and reason.startswith("wrapper alive without a container"):
+            attempt.note = f"unknown: {reason} (twice)"
+            return stop(ledger, f"{attempt.run}: {reason} twice; inspect before resuming")
     if action == "fetch":
         return finish(ledger, job, attempt, reading, commit)
     if action == "wait":

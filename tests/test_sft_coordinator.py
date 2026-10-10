@@ -380,7 +380,7 @@ def test_ledger_rejects_non_finite_or_negative_hours_and_roundtrips():
 def _reading(**kw):
     base = {"present": 1, "exit": None, "up": 1, "now": 10_000, "samples": 100,
             "last_sample": 9_990, "min_mem": 30 * 2**30, "oom_now": 3, "oom_start": 3,
-            "oom_end": None, "finalising": None}  # fmt: skip
+            "oom_end": None, "finalising": None, "wrapper": 1}  # fmt: skip
     return base | kw
 
 
@@ -396,8 +396,11 @@ def _reading(**kw):
         ({"exit": 0, "up": None, "oom_end": 3}, "unknown"),
         ({"min_mem": 7 * 2**30}, "incident"),
         ({"oom_now": 4}, "incident"),
-        ({"present": 0}, "lost"),
-        ({"up": 0}, "lost"),
+        ({"present": 0, "wrapper": 0}, "lost"),
+        ({"up": 0, "wrapper": 0}, "lost"),  # the wrapper ended without an exit code
+        ({"up": 0}, "wait"),  # wrapper alive: container starting or finalising (re-read once)
+        ({"wrapper": None}, "unknown"),
+        ({"up": 0, "wrapper": 0, "exit": 0, "oom_end": 3}, "fetch"),  # published meanwhile
         ({"up": None}, "unknown"),  # Docker could not be inspected: never read as absent
         ({"samples": 0, "last_sample": None, "min_mem": None}, "lost"),
         ({"last_sample": 9_000}, "lost"),  # stale monitor
@@ -434,8 +437,8 @@ def test_poll_and_stop_scripts_parse_and_fail_closed(tmp_path):
     from evalaware.sft import spark_run as sr
 
     text = (
-        "present 1\nexit none\nfinalising none\nup 1\nnow 100\nsamples 2\nlast_sample 90\n"
-        "min_mem 5\n"
+        "present 1\nwrapper 1\nexit none\nfinalising none\nup 1\nnow 100\nsamples 2\n"
+        "last_sample 90\nmin_mem 5\n"
     )
     r = sr.parse_poll(text + "oom_now 3\noom_start 3\noom_end \n")
     assert r["exit"] is None and r["min_mem"] == 5 and r["oom_start"] == 3 and r["oom_end"] is None
@@ -511,7 +514,7 @@ class _FakeAcc:
 
 
 ENDED_OOM = (
-    "present 1\nexit 137\nfinalising none\nup 0\nnow 99999999\nsamples 5\n"
+    "present 1\nwrapper 0\nexit 137\nfinalising none\nup 0\nnow 99999999\nsamples 5\n"
     "last_sample 99999990\nmin_mem 32000000000\noom_now 5\noom_start 3\noom_end 4\n"
 )
 
@@ -567,7 +570,7 @@ def test_an_unverified_stop_keeps_the_attempt_open_and_stops(tmp_path, monkeypat
     job.attempts.append(co.Attempt(run="wild-free-seed0", launched="2026-10-10T00:00:00Z"))
     mod.save(led)
     lost = (
-        "present 0\nexit none\nfinalising none\nup 0\nnow 1791600000\nsamples 0\n"
+        "present 0\nwrapper 0\nexit none\nfinalising none\nup 0\nnow 1791600000\nsamples 0\n"
         "last_sample none\nmin_mem none\noom_now 3\noom_start\noom_end\n"
     )
     assert mod.poll(_FakeAcc(SPARK, lost, stop_rc=1), led, job, job.attempts[-1], COMMIT) == 3
@@ -586,3 +589,95 @@ def test_a_non_finite_status_is_persisted_as_unreadable(tmp_path, monkeypatch):
     assert mod.poll(_FakeAcc(SPARK, bad), led, job, job.attempts[-1], COMMIT) == 3
     again = co.Ledger.from_json(mod.LEDGER.read_text())
     assert "unreadable" in again.stopped and again.jobs[0].attempts[-1].ended is None
+
+
+def _poll_env(tmp_path, *, pgrep: str, stat: str, docker: str = "exit 0"):
+    """A run directory and fake `pgrep`/`stat`/`docker` for running the generated poll script."""
+    fake = tmp_path / "bin"
+    fake.mkdir(parents=True, exist_ok=True)
+    for name, body in (("pgrep", pgrep), ("stat", stat), ("docker", docker)):
+        (fake / name).write_text(f"#!/bin/sh\n{body}\n")
+        (fake / name).chmod(0o755)
+    run = tmp_path / "home" / "evalaware" / "work" / "sft-train" / "runs" / "wild-free-seed0"
+    run.mkdir(parents=True, exist_ok=True)
+    (run / "start.txt").write_text("time t\noom_kill 3\n")
+    env = {"HOME": str(tmp_path / "home"), "PATH": f"{fake}:/usr/bin:/bin"}
+    return run, env
+
+
+def _poll_now(env):
+    import subprocess
+
+    from evalaware.sft import spark_run as sr
+
+    script = sr.poll_script(
+        "evalaware/work/sft-train/runs/wild-free-seed0", "evalaware-train-wild-free-seed0"
+    )
+    out = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True).stdout
+    return sr.parse_poll(out)
+
+
+def test_completion_handoff_interleavings_never_read_as_lost(tmp_path):
+    # the temporary file vanishes between its test and `stat` (renamed): published exit read next
+    run, env = _poll_env(tmp_path / "a", pgrep="exit 1", stat="exit 1")
+    (run / "exit_code.tmp").write_text("0\n")  # present for the test, `stat` fails as if renamed
+    (run / "exit_code").write_text("0\n")
+    (run / "end.txt").write_text("time t\noom_kill 3\n")
+    r = _poll_now(env)
+    assert r["exit"] == 0 and co.poll_decision(r, launched_epoch=0)[0] == "fetch"
+    # published before the poll: wrapper gone, no temporary file, exit code present
+    run, env = _poll_env(tmp_path / "b", pgrep="exit 1", stat="exit 1")
+    (run / "exit_code").write_text("7\n")
+    (run / "end.txt").write_text("time t\noom_kill 3\n")
+    r = _poll_now(env)
+    assert r["exit"] == 7 and r["wrapper"] == 0
+    assert co.poll_decision(r, launched_epoch=0)[0] == "fetch"  # a failure, never `lost`
+    # wrapper alive, container gone, nothing published yet: wait (and the coordinator re-reads)
+    run, env = _poll_env(tmp_path / "c", pgrep="echo 4242", stat="exit 1")
+    r = _poll_now(env)
+    assert r["wrapper"] == 1 and r["up"] == 0 and r["exit"] is None and r["finalising"] is None
+    assert co.poll_decision(r, launched_epoch=0)[0] == "wait"
+    # the wrapper ended without publishing an exit code: lost
+    run, env = _poll_env(tmp_path / "d", pgrep="exit 1", stat="exit 1")
+    r = _poll_now(env)
+    assert co.poll_decision(r, launched_epoch=0) == (
+        "lost",
+        "the run wrapper ended without an exit code",
+    )
+    # an unreadable process table is not read as a dead wrapper
+    run, env = _poll_env(tmp_path / "e", pgrep="exit 3", stat="exit 1")
+    r = _poll_now(env)
+    assert r["wrapper"] is None and co.poll_decision(r, launched_epoch=0)[0] == "unknown"
+
+
+class _SeqAcc(_FakeAcc):
+    def __init__(self, cfg, texts):
+        super().__init__(cfg, texts[0])
+        self.texts = list(texts)
+
+    def run(self, script, **kw):
+        from evalaware.compute.spark import RemoteResult
+
+        if "docker stop" in script:
+            return RemoteResult(0, "stopped\n", "")
+        self.scripts.append(script)
+        return RemoteResult(0, self.texts.pop(0), "")
+
+
+def test_a_lasting_no_container_state_is_reread_once_then_closed(tmp_path, monkeypatch):
+    mod = _coordinator(tmp_path, monkeypatch)
+    monkeypatch.setattr(mod, "REPOLL_S", 0)
+    gap = (
+        "present 1\nwrapper 1\nexit none\nfinalising none\nup 0\nnow 1791600000\nsamples 5\n"
+        "last_sample 1791599990\nmin_mem 32000000000\noom_now 3\noom_start 3\noom_end\n"
+    )
+    led = co.new_ledger(0.0)
+    job = led.jobs[0]
+    job.attempts.append(co.Attempt(run="wild-free-seed0", launched="2026-10-01T00:00:00Z"))
+    mod.save(led)
+    finalising = gap.replace("finalising none", "finalising 2")
+    assert mod.poll(_SeqAcc(SPARK, [gap, finalising]), led, job, job.attempts[-1], COMMIT) == 0
+    assert co.Ledger.from_json(mod.LEDGER.read_text()).stopped is None  # resolved on the re-read
+    assert mod.poll(_SeqAcc(SPARK, [gap, gap]), led, job, job.attempts[-1], COMMIT) == 3
+    again = co.Ledger.from_json(mod.LEDGER.read_text())
+    assert again.stopped and again.jobs[0].attempts[-1].ended is None  # closed, no retry

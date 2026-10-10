@@ -24,8 +24,8 @@ Contract: EXP-019's pre-registration ("How to run", "Cost estimate") and the ADR
    below the floor or the kernel's OOM-kill count rose between the run's start snapshot and its
    end snapshot (or now, while it runs); `unknown` when the reading is incomplete (container
    state or OOM counters unreadable); then `fetch` for an ended run, `wait` for a finalising
-   one (bounded; then `unknown`); after a grace period
-   `lost` for a vanished directory or container or a missing or stale monitor; else `wait`.
+   one (bounded; then `unknown`); after a grace period `lost` for a vanished directory, a
+   wrapper that ended without an exit code, or a missing or stale monitor; else `wait`.
 4. `next_action`: wait for a running job; relaunch a failed job once (`-retry1`), stop at its
    second failure; stop if used Spark time (environment, every attempt's wall time and its
    charged fetch/admission overhead) plus the next job's estimate (the longest admitted run of
@@ -468,7 +468,9 @@ def poll_decision(
 ) -> tuple[str, str]:
     """(action, reason) from one `poll_script` reading (module docstring, item 3): `incident`,
     `unknown`, `fetch`, `lost` or `wait`. A finalising run (exit status recorded, end snapshot
-    not yet published) waits up to `finalise_s` and is then `unknown`, never `lost`."""
+    not yet published) waits up to `finalise_s` and is then `unknown`, never `lost`; a run is
+    `lost` only when its wrapper ended without publishing an exit code (the wrapper publishes
+    before it exits, and `poll_script` reads liveness before the published files)."""
     now = int(reading["now"] or 0)
     ended = reading["exit"] is not None
     if memory_incident(reading["min_mem"], floor_gib):
@@ -487,12 +489,16 @@ def poll_decision(
         if int(reading["finalising"]) <= finalise_s:
             return "wait", "finalising"
         return "unknown", "finalisation stalled"
+    if reading.get("wrapper") is None:
+        return "unknown", "the run wrapper's state could not be read"
     if now - launched_epoch <= grace_s:
         return "wait", "starting"
     if not reading["present"]:
         return "lost", "the run directory does not exist"
+    if not reading["wrapper"]:
+        return "lost", "the run wrapper ended without an exit code"
     if not reading["up"]:
-        return "lost", "no container and no exit code"
+        return "wait", "wrapper alive without a container (starting or finalising)"
     if start is None or reading.get("oom_now") is None:
         return "unknown", "the OOM-kill counters are unreadable"
     if not reading["samples"] or reading["last_sample"] is None:

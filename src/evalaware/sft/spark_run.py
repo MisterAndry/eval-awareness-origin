@@ -388,8 +388,9 @@ def progress_script(run_rel: str, container: str) -> str:
 
 def poll_script(run_rel: str, container: str) -> str:
     """One read-only status call of a run for the coordinator: whether its directory exists, its
-    exit code (or `none`), the age in seconds of a finalising run's `exit_code.tmp` (or `none`),
-    how many containers of that name run (`up none` if Docker cannot be
+    exit code (or `none`), how many wrapper processes (`launch.sh`) of the run are alive (`none`
+    if unreadable), the age in seconds of a finalising run's `exit_code.tmp` (or `none`), how
+    many containers of that name run (`up none` if Docker cannot be
     inspected: never read as zero), the remote epoch, the number of monitor samples, the last
     sample's epoch and the minimum available memory over the monitor, and the kernel's OOM-kill
     count now, in the run's start snapshot and in its end snapshot (`none` when absent)."""
@@ -405,10 +406,16 @@ def poll_script(run_rel: str, container: str) -> str:
 
     return (
         f'if [ -d {run} ]; then echo "present 1"; else echo "present 0"; fi\n'
+        # read order matters: the wrapper's liveness first, then its finalising file, then the
+        # published exit code; the wrapper renames exit_code.tmp to exit_code before exiting, so
+        # a vanished temporary file implies a published exit code at the later read
+        f'w=$(pgrep -u "$(id -u)" -f "bash {run}/launch.sh"); rc=$?\n'
+        'if [ "$rc" -le 1 ]; then echo "wrapper $(printf \'%s\' "$w" | grep -c .)"; '
+        'else echo "wrapper none"; fi\n'
+        f"if t=$(stat -c %Y {run}/exit_code.tmp 2>/dev/null); then "
+        'echo "finalising $(( $(date -u +%s) - t ))"; else echo "finalising none"; fi\n'
         f'if [ -f {run}/exit_code ]; then echo "exit $(cat {run}/exit_code)"; '
         'else echo "exit none"; fi\n'
-        f'if [ -f {run}/exit_code.tmp ]; then echo "finalising $(( $(date -u +%s) - '
-        f'$(stat -c %Y {run}/exit_code.tmp) ))"; else echo "finalising none"; fi\n'
         f"if ids=$(docker ps -q --filter name=^/{container}$); then "
         'echo "up $(printf \'%s\' "$ids" | grep -c .)"; else echo "up none"; fi\n'
         'echo "now $(date -u +%s)"\n'
@@ -438,8 +445,8 @@ def parse_poll(text: str) -> dict[str, int | None]:
                 raise ValueError(f"poll value {key} is not finite")
             out[key] = int(number)
     need = {
-        "present", "exit", "finalising", "up", "now", "samples", "last_sample", "min_mem",
-        "oom_now", "oom_start", "oom_end",
+        "present", "wrapper", "exit", "finalising", "up", "now", "samples", "last_sample",
+        "min_mem", "oom_now", "oom_start", "oom_end",
     }  # fmt: skip
     if not need <= set(out):
         raise ValueError(f"poll output lacks {sorted(need - set(out))}")
