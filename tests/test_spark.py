@@ -248,3 +248,25 @@ def test_alias_access_runs_the_prologue_and_redacts_identity(monkeypatch):
     assert script.startswith("[ -d /home/zed/wk1 ]") and "export HOME=/home/zed/wk1" in script
     assert script.endswith("echo hi\n") and "SSH_ASKPASS" not in calls[-1][2]
     assert "BatchMode=yes" in calls[-1][0]
+
+
+def test_alias_identity_discovery_fails_closed(monkeypatch):
+    import subprocess as sp
+
+    c = cfg.load_spark_config("dgx-spark-b")
+    env = {c.access["ssh_command_env"]: "ssh spark-b", c.access["work_root_env"]: "/home/zed/wk1"}
+    calls = []
+
+    def failing(argv, input, **kwargs):  # noqa: A002, ANN001
+        calls.append(input)
+        return sp.CompletedProcess(argv, 255, "", "Permission denied for zed@realhost.lan")
+
+    monkeypatch.setattr(spark.subprocess, "run", failing)
+    acc = spark.SparkAccess(c, env=env)
+    with pytest.raises(RuntimeError) as err:
+        acc.run("echo hi\n")
+    assert "zed" not in str(err.value) and "realhost" not in str(err.value)
+    assert len(calls) == 1  # the command itself never ran
+    with pytest.raises(RuntimeError):  # and stays closed on the next call
+        acc.run("echo hi\n")
+    assert len(calls) == 2 and all(c.startswith("id -un") for c in calls)

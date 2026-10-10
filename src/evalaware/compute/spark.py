@@ -227,11 +227,18 @@ class SparkAccess:
 
     def _load_identity_terms(self) -> None:
         """With an alias, the remote user, home and host names are not in `.env`: read them once
-        (never printed) and add them to the redaction terms (S6)."""
-        self._identity_terms_loaded = True
+        (never printed) and add them to the redaction terms (S6). Fails closed: if the query
+        fails or returns too few lines, raise a sanitised error that carries none of its output,
+        and no later command runs unredacted (review R4 of 2026-10-10)."""
         out = self._raw('id -un; printf "%s\\n" "$HOME"; hostname; hostname -f 2>/dev/null\n', 60)
-        extra = {t for t in out.stdout.split() if len(t) >= _MIN_SECRET_LEN}
+        lines = [x.strip() for x in out.stdout.splitlines() if x.strip()]
+        if out.returncode != 0 or len(lines) < 3:
+            raise RuntimeError(
+                f"remote identity query failed (exit {out.returncode}); output withheld (S6)"
+            )
+        extra = {t for t in lines if len(t) >= _MIN_SECRET_LEN}
         self._terms = sorted(set(self._terms) | extra, key=len, reverse=True)
+        self._identity_terms_loaded = True
 
     def _raw(self, script: str, timeout_s: float) -> subprocess.CompletedProcess:
         password = "" if self._alias else (self._env.get(self.config.access["password_env"]) or "")

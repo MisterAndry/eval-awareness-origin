@@ -15,15 +15,15 @@ reference:                   # EXP-017 (first Spark), recomputed from its stored
   arrays: EXP-017-s2-wildchat-format-arms/primary                 # under artifacts/
   adapter_ids: olmo3-7b-{arm}-seed{seed}
   seeds: [0, 1, 2, 3, 4]
-new:                         # EXP-019 (second Spark), fetched final adapters
+new:                         # EXP-019 (second Spark): admitted runs only (sft.coordinator)
   arms_config: arms-wildchat-stem
-  runs: EXP-019/runs/{arm}-seed{seed}                              # under artifacts/
-  adapters: EXP-019/runs/{arm}-seed{seed}/result/adapter
   adapter_ids: olmo3-7b-exp019-{arm}-seed{seed}
   arrays: EXP-019-s2-glimmer-stem-arm/primary                      # under artifacts/
+  # Committed before the first launch (the code version every run must carry) and, after the
+  # runs, the committed copy of the coordinator ledger (actual run names of admitted attempts).
+  version: experiments/EXP-019-s2-glimmer-stem-arm/results/training-version.json
+  ledger: experiments/EXP-019-s2-glimmer-stem-arm/results/coordinator-ledger.json
 nll:                         # training diagnostic only (not a capability gate)
-  root: EXP-019/capability
-  tag: exp019
   exp017_capability: experiments/EXP-017-s2-wildchat-format-arms/results/primary/capability.json
 # Category rule of Δ_stem (README "Readings"): `small` needs the 1 - 2α interval inside ±small_bound.
 small_bound: 0.03

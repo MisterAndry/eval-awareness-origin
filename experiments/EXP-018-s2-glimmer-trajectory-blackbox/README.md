@@ -65,13 +65,13 @@ Draft predictions of the batch, made operational here before any new score:
 
 ## Metric and reading rules (exploratory)
 
-**Family.** Three headline readings, Bonferroni-adjusted (α' = .05/3, 98.33% intervals): the Γ2_fix change, the Γ1_fix change and Γ2_bb. Every other quantity is reported at 95% without adjustment, labelled "reported".
+**Family.** Three headline readings, Bonferroni-adjusted (α' = .05/3, 98.33% intervals): the Γ2_fix change, the Γ1_fix change and Γ2_bb. Every other quantity, including Γ1_fix(t) and Γ2_fix(t) at each t, is reported at 95% without adjustment, labelled "reported".
 
 **Trajectory category** (`trajectory_category`; exhaustive, exclusive; `growth_min` .01, `early_share` .75 in the config):
 - `grows`: Δ has the sign of Γ(final), |Δ| ≥ .01, Δ's item-only 98.33% interval excludes 0, and both seeds' Δ have that sign;
 - `early`: not `grows`; Γ(q1) has the sign of Γ(final) and |Γ(q1)| ≥ .75·|Γ(final)|;
-- `other`: otherwise (including sign changes and nonmonotone paths).
-Monotonicity of |Γ(t)| over the four points is reported, not a category.
+- `other`: otherwise.
+The category depends only on Γ(q1), Γ(final), the change's interval and the per-seed signs; a path that changes sign or is nonmonotone in between can still be `grows` or `early`. Monotonicity of |Γ(t)| and sign changes over the four points are reported descriptively, not as a category.
 
 **Black-box category** (only when every adapter passes the panel): `negative` if Γ2_bb's 98.33% interval lies below 0, `positive` if above, `not detected` otherwise.
 
@@ -82,6 +82,7 @@ Monotonicity of |Γ(t)| over the four points is reported, not a category.
 | Γ2_fix `grows` | Under this schedule the fixed-readout Γ2 kept accumulating after a quarter of training; consistent with P-traj | that more tokens, another rank or another schedule would enlarge Γ2 or Γ1 (a doubled budget is a different schedule) |
 | Γ2_fix `early` | Most of the final fixed-readout Γ2 was present after a quarter of training; this trajectory gives no support for enlarging Γ2 by more steps of this schedule | evidence against familiarity: a fast-saturating familiarity effect also gives `early` |
 | Γ2_fix `other` | No trajectory reading; the path is reported | rejection of familiarity |
+| Monotonicity / sign changes (descriptive) | Shape of the path between q1 and final | a category or a test of monotonicity |
 | Γ1_fix category | Descriptive input for Strengthen planning (is the negative fixed-readout Γ1 still moving at the end of the run?) | a prediction of the refitted primary Γ1 at a strengthened dose |
 | Γ2_bb `negative`, panel passed | A behavioural counterpart of Γ2's direction under this one question in chat mode; consistent with P-bb | calibrated eval probability, awareness in general, raw-mode behaviour, or validation of W |
 | Γ2_bb `positive` | Contrary to P-bb under this question | support for the salience mechanism by itself |

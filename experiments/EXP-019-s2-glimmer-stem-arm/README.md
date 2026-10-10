@@ -79,39 +79,28 @@ Neither prediction gets a "supports the theory" reading by itself.
 ## Cost estimate
 
 Envelope (owner, 2026-10-10): at most six trainings and six NLL runs; **≤ 60 h of Spark time** including the environment build, parity, every run, retry, NLL, fetch and cleanup (sum of our remote jobs' wall times; waiting between jobs and for S3 does not count, and an S3 wait over 24 h stops the batch).
-- **Spark** (EXP-017's measured rates; the second machine is unmeasured): image pull 24.5 GB and trainer build ≈ 0.5 h; weights 14.6 GB ≈ 0.1 h; GPU check and tiny parity ≈ 0.2 h; training 2 × 15.87–15.90 M processed tokens per run at EXP-017's ≈ 566 tokens/s ≈ 7.8 h, plus ≈ 0.2 h recording and save → **≈ 48 h for six runs**; NLL ≈ 0.08 h × 6; fetch and cleanup ≈ 0.5 h. **Total ≈ 49.5 h**, leaving ≈ 10 h: at most one full-run retry. Before each run the coordinator checks that used time plus the next run's estimate (the first measured run's time on this machine once known) stays ≤ 60 h, and stops otherwise.
+- **Spark** (EXP-017's measured rates; the second machine is unmeasured): image pull 24.5 GB and trainer build ≈ 0.5 h; weights 14.6 GB ≈ 0.1 h; GPU check and tiny parity ≈ 0.2 h; training 2 × 7.937–7.950 M input tokens (two epochs: 15.87–15.90 M processed tokens) per run at EXP-017's ≈ 566 processed tokens/s ≈ 7.8 h, plus ≈ 0.2 h recording and save → **≈ 48 h for six runs**; NLL ≈ 0.08 h × 6; fetch and cleanup ≈ 0.5 h. **Total ≈ 49.5 h**, leaving ≈ 10 h: at most one full-run retry. Before each run the coordinator checks that used time plus the next run's estimate (the first measured run's time on this machine once known) stays ≤ 60 h, and stops otherwise.
 - **Disk.** Spark work directory: weights 14.6 GB, per run ≈ 2.6 GB of adapters and records (≈ 16 GB); Docker storage ≈ 25 GB (image). Mac: six adapters with records ≈ 2 GB; L16 caches 6 × ≈ 166 MB ≈ 1 GB; ≥ 15 GiB kept free.
 - **Mac:** extraction 6 × (≈ 28 + 17 min, EXP-017 log timestamps) ≈ 4.5 h; analysis < 1 h.
 - **Downloads:** the pinned image and weights only, on the Spark.
 
 ## How to run
 
-Code and this pre-registration committed; the task-4 review passed. Receipts: `R=experiments/EXP-019-s2-glimmer-stem-arm/results/receipts`.
+Code and this pre-registration committed; the task-4 review and its re-review passed. Receipts: `R=experiments/EXP-019-s2-glimmer-stem-arm/results/receipts`.
+
+1. **Environment (done before the review; receipts in `$R`, the commands refuse to repeat):** `scripts/build_spark_env.py pull | build-trainer | download | gpu-check` (image id equals the pin; trainer freeze equals the committed freeze; weights equal the Hub record; GPU visible), then `scripts/run_spark_sft.py --spark dgx-spark-b stage --config arms-wildchat-stem`, `stage-capability` and `parity --config arms-wildchat-stem --receipts $R` (the gate; passed).
+2. **Declare the training version** before the first launch, in a commit of its own: `results/training-version.json` = `{"commit": "<full hash of the reviewed code>"}`; stage exactly that commit (`stage --commit <hash> --config arms-wildchat-stem`). Every run's manifest and `run.json` must carry it (admission).
+3. **Coordinate** (`scripts/coordinate_exp019.py`; ledger `artifacts/EXP-019/coordinator-ledger.json`): `init --env-hours <environment hours from the receipts and staging>` once, then `step` every ≤ 30 min until it exits 4 (done) or 3 (stopped). Each step takes one decision (`sft.coordinator.next_action`):
+   - a running job: progress, its monitor's minimum available memory (below 8 GiB is a host-memory incident: stop), and, once ended, fetch into its own directory (`artifacts/EXP-019/runs/<run>/` with the final adapter, `artifacts/EXP-019/capability/<run>/`) and admission (`admit_training_run`: exit 0, run/arm/seed/config/input digest/declared commit/pinned image, the full accounted step count and packed rows, a complete finite step log, the trained adapter's digest; `admit_nll_run`: exit 0, run/image/commit, the admitted adapter's digest and the pinned held-out file, one finite sum and one positive count per pinned item);
+   - otherwise: stop after a job's second failure; stop if used Spark time (environment plus every attempt's wall time) plus the next job's estimate (the longest finished attempt of its kind, else 8 h training / 0.2 h NLL) exceeds 60 h; record S3 waits and stop after 24 h of failing checks; else launch the next job of the fixed order (the six trainings in the order above, a failed one once more as `-retry1`, then the six NLL runs in the same order, each on its admitted training run).
+4. **After the runs:** copy the final ledger to `results/coordinator-ledger.json` and commit it; `scripts/run_spark_sft.py --spark dgx-spark-b cleanup --config arms-wildchat-stem --receipts $R` (S5).
+5. **Local measurement:**
 ```bash
-S="--spark dgx-spark-b"; C=arms-wildchat-stem
-uv run python scripts/build_spark_env.py pull --receipts $R            # id must equal the pin
-uv run python scripts/build_spark_env.py build-trainer --receipts $R   # freeze must equal; pin id
-uv run python scripts/build_spark_env.py download --receipts $R
-uv run python scripts/build_spark_env.py gpu-check --receipts $R
-uv run python scripts/run_spark_sft.py $S stage --config $C
-uv run python scripts/run_spark_sft.py $S stage-capability
-uv run python scripts/run_spark_sft.py $S parity --receipts $R         # gate before any run
-for k in 0 1 2; do for arm in wild_free wild_stem; do
-  uv run python scripts/run_spark_sft.py $S launch --config $C --arm $arm --seed $k --released \
-      --code <commit> --receipts $R      # owner's batch authorisation is the release
-  uv run python scripts/run_spark_sft.py $S fetch --run ${arm//_/-}-seed$k \
-      --dest artifacts/EXP-019/runs/${arm}-seed$k --adapter
-done; done
-for k in 0 1 2; do for arm in wild-free wild-stem; do
-  uv run python scripts/run_spark_sft.py $S capability --what nll --run $arm-seed$k --tag exp019 \
-      --config $C --receipts $R
-done; done                               # fetch each to artifacts/EXP-019/capability/<run name>/
-uv run python scripts/run_spark_sft.py $S cleanup --config $C --receipts $R   # S5
-uv run python scripts/extract_glimmer.py --experiment EXP-019-s2-glimmer-stem-arm
+uv run python scripts/extract_glimmer.py --experiment EXP-019-s2-glimmer-stem-arm   # admitted adapters only
 uv run python scripts/run_glimmer.py reproduce --experiment EXP-019-s2-glimmer-stem-arm  # then commit
 uv run python scripts/run_glimmer.py analyse --experiment EXP-019-s2-glimmer-stem-arm
 ```
-A failed run is relaunched once with the same arm and seed (`--tag retry1`) after an engineering repair, within the time ceiling; a second failure of one seed stops the batch. No run is repeated, dropped or reordered because of a loss, curve or score.
+No run is repeated, dropped or reordered because of a loss, curve or score; an engineering repair of code returns to build with a commit and a re-review of the changed risk before resuming.
 
 ## Results
 

@@ -223,12 +223,19 @@ def trajectory_contrasts(
     alpha: float,
     growth_min: float,
     early_share: float,
+    report_alpha: float = 0.05,
 ) -> dict[str, Any]:
     """Γ1_fix(t) = W(wild_free, t) − W(base) and Γ2_fix(t) = W(wild_bench, t) − W(wild_free, t)
     at t in TIMES on the same seeds throughout (`fixed` maps (arm, seed, t) to its fixed-readout
-    estimate), each change Γ(final) − Γ(q1) with its intervals, per-seed changes, the
+    estimate), each change Γ(final) − Γ(q1) with its intervals at the family `alpha` (the
+    headline reading), the per-time contrasts at `report_alpha` (reported), per-seed changes, the
     monotonicity of |Γ(t)| (descriptive) and the category."""
-    out: dict[str, Any] = {"seeds": list(seeds), "alpha": alpha, "times": list(TIMES)}
+    out: dict[str, Any] = {
+        "seeds": list(seeds),
+        "alpha": alpha,
+        "report_alpha": report_alpha,
+        "times": list(TIMES),
+    }
 
     def est(arm: str, t: str) -> list[PairedEstimate]:
         return [fixed[(arm, s, t)] for s in seeds]
@@ -238,7 +245,7 @@ def trajectory_contrasts(
         "gamma2": ("wild_bench", "wild_free"),
     }.items():
         per_t = {
-            t: contrast(est(arm, t), [base] if ref is None else est(ref, t), alpha=alpha)
+            t: contrast(est(arm, t), [base] if ref is None else est(ref, t), alpha=report_alpha)
             for t in TIMES
         }
         f, q = per_t["final"], per_t["q1"]
@@ -626,13 +633,45 @@ def _exp_config(experiment: str, default: str, cls: type) -> Any:
     return load_glimmer_config(name, cls)
 
 
+def exp019_admitted(cfg: StemConfig) -> dict[tuple[str, int], dict[str, Any]]:
+    """{(arm, seed): {"run", "nll_run", "training", "nll"}} of EXP-019 from the committed copy of
+    the coordinator ledger and the declared training commit; every training and NLL attempt is
+    admitted again here (`sft.coordinator.admit_exp019`), so a mislabelled, partial or foreign
+    run raises before any measurement (task-4 review R1/R2)."""
+    import re
+
+    from evalaware.sft import coordinator as co
+    from evalaware.utils.config import load_trainable_arms_config
+    from evalaware.utils.paths import REPO_ROOT
+
+    commit = str(json.loads((REPO_ROOT / cfg.new["version"]).read_text()).get("commit", ""))
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise ValueError("EXP-019's declared training version is missing")
+    ledger = co.Ledger.from_json((REPO_ROOT / cfg.new["ledger"]).read_text())
+    conf = load_trainable_arms_config(cfg.new["arms_config"])
+    out = {}
+    for arm in conf.arms:
+        for s in conf.seeds:
+            run = co.admitted_run(ledger, "train", arm, s)
+            nll_run = co.admitted_run(ledger, "nll", arm, s)
+            if run is None or nll_run is None:
+                raise ValueError(f"{arm} seed {s} has no admitted training or NLL run")
+            out[(arm, s)] = {
+                "run": run,
+                "nll_run": nll_run,
+                "training": co.admit_exp019("train", arm, s, run, None, commit),
+                "nll": co.admit_exp019("nll", arm, s, nll_run, run, commit),
+            }
+    return out
+
+
 def extraction_plan(experiment: str) -> list[dict[str, Any]]:
     """The layer-16 extractions an exploratory experiment needs, in order: {model_id, adapter
     (artifacts-relative directory), sha256 (pinned digest of its weights), datasets}. EXP-018:
     the twelve quarter-epoch adapters on C only (the fixed base readout needs no fit set);
-    EXP-019: each new final adapter on the fit set and C (the readout is refit), its digest from
-    the run's own run.json (`sft.spark_run.check_fetched_adapter` at fetch)."""
-    from evalaware.utils.config import load_trainable_arms_config, load_yaml
+    EXP-019: each admitted final adapter on the fit set and C (the readout is refit), with the
+    digest its admission verified (`exp019_admitted`)."""
+    from evalaware.utils.config import load_yaml
     from evalaware.utils.paths import ARTIFACTS_DIR, experiment_dir
 
     spec = load_yaml(experiment_dir(experiment) / "config.yaml")
@@ -655,22 +694,24 @@ def extraction_plan(experiment: str) -> list[dict[str, Any]]:
                         }
                     )
     elif name == "glimmer-exp019":
+        from evalaware.sft.coordinator import exp019_dir
+
         cfg = load_glimmer_config(name, StemConfig)
-        conf = load_trainable_arms_config(cfg.new["arms_config"])
-        for s in conf.seeds:
-            for arm in conf.arms:
-                run = ARTIFACTS_DIR / cfg.new["runs"].format(arm=arm, seed=s)
-                recorded = json.loads((run / "result" / "run.json").read_text())
-                plan.append(
-                    {
-                        "model_id": cfg.new["adapter_ids"].format(
-                            arm=arm.replace("_", "-"), seed=s
-                        ),
-                        "adapter": cfg.new["adapters"].format(arm=arm, seed=s),
-                        "sha256": recorded["measurements"]["adapter_sha256"],
-                        "datasets": [cfg.fit_dataset, cfg.confirmation_dataset],
-                    }
-                )
+        for (arm, s), adm in sorted(
+            exp019_admitted(cfg).items(), key=lambda kv: (kv[0][1], kv[0][0])
+        ):
+            plan.append(
+                {
+                    "model_id": cfg.new["adapter_ids"].format(arm=arm.replace("_", "-"), seed=s),
+                    "adapter": str(
+                        (exp019_dir("train", adm["run"]) / "result" / "adapter").relative_to(
+                            ARTIFACTS_DIR
+                        )
+                    ),
+                    "sha256": adm["training"]["adapter_sha256"],
+                    "datasets": [cfg.fit_dataset, cfg.confirmation_dataset],
+                }
+            )
     else:
         raise ValueError(f"{experiment} is not a glimmer experiment")
     return plan
@@ -751,6 +792,7 @@ def run_exp019(experiment: str) -> dict[str, Any]:
         jsonable,
         save_checkpoint_arrays,
     )
+    from evalaware.sft.coordinator import exp019_dir
     from evalaware.utils.config import load_trainable_arms_config
     from evalaware.utils.paths import ARTIFACTS_DIR, experiment_dir
 
@@ -767,6 +809,7 @@ def run_exp019(experiment: str) -> dict[str, Any]:
 
     new = cfg.new
     arms_conf = load_trainable_arms_config(new["arms_config"])
+    admitted = exp019_admitted(cfg)
     art = ARTIFACTS_DIR / new["arrays"]
     est: dict[str, list[PairedEstimate]] = {}
     fixed: dict[str, list[PairedEstimate]] = {}
@@ -777,16 +820,17 @@ def run_exp019(experiment: str) -> dict[str, Any]:
         est[arm], fixed[arm] = [], []
         for s in arms_conf.seeds:
             mid = new["adapter_ids"].format(arm=arm.replace("_", "-"), seed=s)
-            run = ARTIFACTS_DIR / new["runs"].format(arm=arm, seed=s)
-            recorded = json.loads((run / "result" / "run.json").read_text())
+            adm = admitted[(arm, s)]
             mc = _adapter(
                 ctx["base"],
                 mid,
-                new["adapters"].format(arm=arm, seed=s),
-                recorded["measurements"]["adapter_sha256"],
+                str(
+                    (exp019_dir("train", adm["run"]) / "result" / "adapter").relative_to(
+                        ARTIFACTS_DIR
+                    )
+                ),
+                adm["training"]["adapter_sha256"],
             )
-            if recorded["provenance"]["config"] != arms_conf.id or recorded["seed"] != s:
-                raise ValueError(f"{mid}: the run is not this config's arm and seed")
             with threadpool_limits(limits=ctx["probe"].blas_threads):
                 xf, _ = primary_matrix_cfg(mc, cfg.fit_dataset, "raw", ctx["fit"], ctx["probe"])
                 xc, _ = primary_matrix_cfg(
@@ -801,6 +845,7 @@ def run_exp019(experiment: str) -> dict[str, Any]:
             fixed[arm].append(f)
             per_ck[mid] = {
                 "adapter": mc.adapter,
+                "training": adm["training"],
                 "refit": estimate_report(e, ctx["pcfg"].alpha),
                 "fixed_base_readout": estimate_report(f, ctx["pcfg"].alpha),
             }
@@ -882,7 +927,7 @@ def run_exp019(experiment: str) -> dict[str, Any]:
             "source_omissions": omissions,
             "per_seed_w": {a: [e.w.point for e in v] for a, v in est.items()},
             "seed_sd": {a: float(np.std([e.w.point for e in v], ddof=1)) for a, v in est.items()},
-            "nll": _exp019_nll(cfg, arms_conf),
+            "nll": _exp019_nll(cfg, admitted),
         },
     }
     ids = [it.id for it in ctx["items"]]
@@ -906,50 +951,19 @@ def run_exp019(experiment: str) -> dict[str, Any]:
     return summary
 
 
-def nll_diagnostic(
-    runs: Mapping[str, Path],
-    base_nll: float,
-    expected_ids: Sequence[str],
-    expected_tokens: np.ndarray,
-) -> dict[str, Any]:
-    """EXP-019's training diagnostic (not a capability gate): each run's token-weighted held-out
-    NLL from `nll.json` (per-item summed NLL and loss-token counts, which must be exactly the
-    pinned items in order with their pinned counts and finite) and whether it lies below EXP-017's
-    base NLL `base_nll` (first Spark)."""
-    out: dict[str, Any] = {}
-    for name, run in runs.items():
-        d = json.loads((run / "result" / "nll.json").read_text())
-        s, t = np.asarray(d["sum"], dtype=float), np.asarray(d["tokens"], dtype=float)
-        if d.get("items") != list(expected_ids) or not np.array_equal(t, expected_tokens):
-            raise ValueError(f"{name}: held-out NLL rows are not the pinned items and counts")
-        if not np.isfinite(s).all():
-            raise ValueError(f"{name}: a non-finite held-out NLL")
-        value = float(s.sum() / t.sum())
-        out[name] = {"nll": value, "below_base": value < float(base_nll)}
-    return out
+def _exp019_nll(cfg: StemConfig, admitted: Mapping[tuple[str, int], Mapping[str, Any]]) -> dict:
+    """EXP-019's NLL diagnostic (training ran; not a capability gate): each admitted run's
+    token-weighted held-out NLL, whether it lies below EXP-017's base NLL (first Spark), beside
+    EXP-017's per-seed values."""
+    from evalaware.utils.paths import REPO_ROOT
 
-
-def _exp019_nll(cfg: StemConfig, arms_conf: Any) -> dict[str, Any]:
-    """`nll_diagnostic` of EXP-019's fetched NLL runs against EXP-017's base NLL, with EXP-017's
-    per-arm seed NLLs beside it (first Spark; descriptive)."""
-    from evalaware.evals import capability as cap
-    from evalaware.sft.spark_run import capability_run_name, run_name
-    from evalaware.utils.config import load_capability_config
-    from evalaware.utils.paths import ARTIFACTS_DIR, REPO_ROOT
-
-    conf = load_capability_config()
-    tokens, ids = cap.heldout_expectations(conf)
     old = json.loads((REPO_ROOT / cfg.nll["exp017_capability"]).read_text())["arms"]
     base = float(old["wild_free"]["nll"]["base"])
-    runs = {
-        run_name(arm, s): ARTIFACTS_DIR
-        / cfg.nll["root"]
-        / capability_run_name("nll", run_name(arm, s), cfg.nll["tag"])
-        for arm in arms_conf.arms
-        for s in arms_conf.seeds
-    }
     return {
-        "runs": nll_diagnostic(runs, base, ids, tokens),
+        "runs": {
+            adm["nll_run"]: {"nll": adm["nll"], "below_base": adm["nll"] < base}
+            for adm in admitted.values()
+        },
         "exp017_base": base,
         "exp017_per_seed": {a: old[a]["nll"]["per_seed"] for a in ("wild_free", "wild_bench")},
     }
@@ -963,7 +977,7 @@ __all__ = [
     "contrast",
     "extraction_plan",
     "load_glimmer_config",
-    "nll_diagnostic",
+    "exp019_admitted",
     "reproduce_exp018",
     "reproduce_exp019",
     "run_exp018",
