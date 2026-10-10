@@ -12,6 +12,7 @@ Usage (the code must be committed; every command prints redacted output only, AD
       [--run <training run name>] [--tag <suffix>]
   uv run python scripts/run_spark_sft.py progress --run <name>
   uv run python scripts/run_spark_sft.py fetch --run <name> --dest <dir> [--adapter]
+  uv run python scripts/run_spark_sft.py cleanup --config <arms> --receipts <dir>  # S5, after runs
 Every `parity`, `launch` and `capability` writes, before anything starts, a non-overwritable
 S3 receipt `<receipts>/s3-<run>.json` (ADR-0021 S3; review F2) and refuses to start if the check
 fails; it then reserves a fresh run directory (a used name is refused; review F3), uploads and
@@ -136,6 +137,56 @@ def remote_sha256(acc: SparkAccess, rel: str) -> str:
     return acc.run(f"set -e\nsha256sum {path} | cut -c1-64\n").check().stdout.strip()
 
 
+def cleanup(acc: SparkAccess, args, arms_conf, root: str, arms_rel: str, cap_rel: str) -> int:  # noqa: ANN001
+    """ADR-0021 S5 after a run family: the staged arm files, the held-out NLL items and the
+    staged capability archive (fetched first, digest-checked, into data/processed/spark-s5-<date>/)
+    are removed only if each remote file is our regular file equal to its local copy
+    (`sft.spark_run.cleanup_script`). Writes the receipt `<receipts>/s5-cleanup-<date>.json`."""
+    from evalaware.utils.config import load_capability_config
+
+    day = dt.datetime.now(dt.UTC).strftime("%Y-%m-%d")
+    receipt = args.receipts / f"s5-cleanup-{day}.json"
+    if receipt.exists():
+        raise SystemExit(f"{receipt} exists")
+    if int(acc.probe().our_containers):
+        raise SystemExit("a container of ours is running: no cleanup during a run")
+    targets, local = {}, {}
+    manifest = json.loads((sa.arms_dir(arms_conf) / "manifest.json").read_text())
+    for spec in manifest["arms"].values():
+        targets[f"{arms_rel}/{spec['path']}"] = spec["sha256"]
+        local[f"{arms_rel}/{spec['path']}"] = str(sa.arms_dir(arms_conf) / spec["path"])
+    conf = load_capability_config()
+    held = DATA_DIR / "processed" / "capability" / conf.id
+    m = json.loads((held / "manifest.json").read_text())
+    targets[f"{cap_rel}/{conf.id}/{m['file']}"] = m["sha256"]
+    local[f"{cap_rel}/{conf.id}/{m['file']}"] = str(held / m["file"])
+    tar_rel = f"{root}/capability.tar.gz"
+    data = acc.fetch_bytes(tar_rel, timeout_s=3600)
+    keep = DATA_DIR / "processed" / f"spark-s5-{day}" / "capability.tar.gz"
+    keep.parent.mkdir(parents=True, exist_ok=True)
+    keep.write_bytes(data)
+    targets[tar_rel] = hashlib.sha256(data).hexdigest()
+    local[tar_rel] = str(keep)
+    for rel, path in local.items():
+        if hashlib.sha256(Path(path).read_bytes()).hexdigest() != targets[rel]:
+            raise SystemExit(f"local copy of {rel} differs from its digest")
+    out = acc.run(sr.cleanup_script(targets), timeout_s=600).check().stdout.strip()
+    record = {
+        "time": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "contract": "ADR-0021 S5 (addendum of 2026-10-10); local copies verified first",
+        "spark": acc.config.id,
+        "removed": out,
+        "targets": [
+            {"path": rel, "sha256": d, "local": str(Path(local[rel]).relative_to(DATA_DIR.parent))}
+            for rel, d in sorted(targets.items())
+        ],
+        "script_sha256": hashlib.sha256(sr.cleanup_script(targets).encode()).hexdigest(),
+    }
+    write_once(receipt, record)
+    print(json.dumps(record, indent=1))
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--spark", default="dgx-spark", help="configs/compute: the machine")
@@ -170,6 +221,9 @@ def main() -> int:
     )
     for p in (la, pa, ca):
         p.add_argument("--receipts", type=Path, required=True, help="local receipt directory")
+    cl = sub.add_parser("cleanup", help="S5: remove staged private text after local checks")
+    cl.add_argument("--config", default="arms-wildchat")
+    cl.add_argument("--receipts", type=Path, required=True)
     pr = sub.add_parser("progress")
     pr.add_argument("--run", required=True)
     fe = sub.add_parser("fetch")
@@ -232,6 +286,9 @@ def main() -> int:
         acc.put_bytes(buf.getvalue(), f"{root}/capability.tar.gz", timeout_s=3600)
         print(acc.run(sr.unpack_script(f"{root}/capability.tar.gz", cap_rel)).check().stdout)
         return 0
+
+    if args.cmd == "cleanup":
+        return cleanup(acc, args, arms_conf, root, arms_rel, cap_rel)
 
     inputs = {"code_archive": commit, "a1_template_sha256": template_sha}
     if args.cmd == "parity":

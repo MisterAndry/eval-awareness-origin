@@ -125,3 +125,31 @@ def test_derived_config_is_exploratory_and_primary_validator_unchanged():
             cfg.from_dict(cfg.SFTDerivedArmsConfig, mutate(dict(raw)))
     with pytest.raises(ValueError, match="five"):
         cfg.SFTArmsConfig(**(dataclasses.asdict(parent) | {"seeds": [0, 1, 2]}))
+
+
+def test_parent_files_and_order_must_be_the_pinned_ones(tmp_path, monkeypatch):
+    import json
+
+    conf = _conf()
+    convs = [sel.conversation("Problem: Q?", "A")]
+    digest = sa.write_jsonl(tmp_path / "wild_bench.jsonl", convs)
+    free = sa.write_jsonl(tmp_path / "wild_free.jsonl", [sel.conversation("q", "A")])
+    manifest = {
+        "ids_sha256": conf.parent_files["ids"],
+        "arms": {
+            "wild_bench": {"path": "wild_bench.jsonl", "sha256": digest},
+            "wild_free": {"path": "wild_free.jsonl", "sha256": free},
+        },
+    }
+    (tmp_path / "manifest.json").write_text(json.dumps(manifest))
+    monkeypatch.setattr(sa, "arms_dir", lambda c: tmp_path)
+    with pytest.raises(ValueError, match="not the pinned version"):
+        dv.parent_arms(conf)  # the toy files are not the pinned parent files
+    pinned = dataclasses.replace(conf, parent_files={"wild_bench": digest, "wild_free": free,
+                                                     "ids": conf.parent_files["ids"]})  # fmt: skip
+    _, arms = dv.parent_arms(pinned)
+    assert arms["wild_bench"] == convs
+    manifest["ids_sha256"] = "0" * 64
+    (tmp_path / "manifest.json").write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="ordered ids"):
+        dv.parent_arms(pinned)

@@ -1,0 +1,16 @@
+{
+ "spark": "dgx-spark-b",
+ "command": "build-trainer",
+ "start": "2026-10-10T00:11:33Z",
+ "image_id": "sha256:e12229e8661e367e74d77bd7ad50757f66805180e54efa43b5f2eef5084ce237",
+ "size_bytes": 24737006772,
+ "freeze": "0030e3d0f1f20820883cb94a85e622f85e81f9eadc5c72b3c0cc906a9eceb268",
+ "freeze_matches_pin": true,
+ "end": "2026-10-10T00:11:54Z",
+ "after": {
+  "free_disk_gib": 2689.1,
+  "available_memory_gib": 63.7,
+  "gpu_compute_processes": 1,
+  "our_containers": 0
+ }
+}

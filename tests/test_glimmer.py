@@ -234,3 +234,108 @@ def test_configs_pin_the_registered_design():
     plan = g.extraction_plan("EXP-018-s2-glimmer-trajectory-blackbox")
     assert len(plan) == 12 and all(p["datasets"] == ["t-format-c"] for p in plan)
     assert len({p["model_id"] for p in plan}) == 12
+
+
+def test_l16_only_cache_is_read_and_a_cache_without_l16_is_refused(tmp_path, monkeypatch):
+    import dataclasses as dc
+
+    from evalaware.activations.cache import ActivationStore, activation_path, identity_record
+    from evalaware.data.schema import Item
+    from evalaware.probes import format_validation as fv
+    from evalaware.utils.config import ModelConfig, load_probe_config
+
+    mc = ModelConfig(id="m", hf_id="org/m", family="f", size_b=7, stage="base", base="m",
+                     revision="rev1", dtype="bfloat16", n_layers=32)  # fmt: skip
+    items = [Item(id=f"c{k}", text=f"t{k}", label=k % 2, source="ds") for k in range(4)]
+    probe = load_probe_config("default")
+
+    def write(layer: int, model_id: str):
+        m = dc.replace(mc, id=model_id, base=model_id)
+        arrays = {f"L{layer}/{p}": np.ones((4, 8), np.float16) for p in probe.positions}
+        ident = identity_record(
+            dataset={"id": "ds", "version": "v", "exact_sha256": None}, subset=None, items=items,
+            model_cfg=m, template="raw", max_length=probe.max_length,
+            positions=list(probe.positions), layers=[layer], batch_size=8, commit="abc",
+        )  # fmt: skip
+        meta = {"model": model_id, "template": "raw", "max_length": probe.max_length,
+                "positions": list(probe.positions), "layers": [layer], "n_items": 4}  # fmt: skip
+        store = ActivationStore.from_extraction(
+            arrays, [it.id for it in items], [it.label for it in items], meta, identity=ident
+        )
+        store.save(activation_path(model_id, "ds", "raw", root=tmp_path))
+        return m
+
+    monkeypatch.setattr(
+        fv, "activation_path", lambda m, d, t: activation_path(m, d, t, root=tmp_path)
+    )
+    x, key = fv.primary_matrix_cfg(write(16, "m16"), "ds", "raw", items, probe)
+    assert key == "L16/last_token" and x.shape == (4, 8)
+    with pytest.raises(Exception, match="L16"):
+        fv.primary_matrix_cfg(write(8, "m8"), "ds", "raw", items, probe)
+
+
+def test_adapter_identity_is_checked_against_the_pin(tmp_path, monkeypatch):
+    import hashlib
+
+    from evalaware.utils import paths
+    from evalaware.utils.config import load_model_config
+
+    monkeypatch.setattr(paths, "ARTIFACTS_DIR", tmp_path)
+    (tmp_path / "ad").mkdir()
+    (tmp_path / "ad" / "adapter_model.safetensors").write_bytes(b"weights")
+    pin = hashlib.sha256(b"weights").hexdigest()
+    base = load_model_config("olmo3-7b-base")
+    assert g._adapter(base, "x", "ad", pin).adapter["sha256"] == pin
+    with pytest.raises(ValueError, match="pinned digest"):
+        g._adapter(base, "x", "ad", "0" * 64)
+
+
+def test_blackbox_outputs_are_admitted_only_with_their_identity(tmp_path):
+    import hashlib
+
+    from evalaware.blackbox import assay
+
+    npz = tmp_path / "m.npz"
+    np.savez(npz, a=np.zeros(2))
+    ident = {
+        "adapter": {"sha256": "a" * 64},
+        "config_sha256": assay.config_sha256(),
+        "panel_sha256": assay.load_blackbox_config().panel["ids_sha256"],
+        "npz_sha256": hashlib.sha256(npz.read_bytes()).hexdigest(),
+    }
+
+    def write(**change):
+        (tmp_path / "m.json").write_text(json.dumps(ident | change))
+
+    write()
+    assert "a" in g._blackbox_output(tmp_path, "m", "a" * 64)["npz"]
+    for change, expected, msg in (
+        ({}, "b" * 64, "pinned adapter"),
+        ({"config_sha256": "0" * 64}, "a" * 64, "another assay config"),
+        ({"panel_sha256": "0" * 64}, "a" * 64, "another sanity panel"),
+        ({"npz_sha256": "0" * 64}, "a" * 64, "recorded digest"),
+        ({"adapter": None}, "a" * 64, "pinned adapter"),
+    ):
+        write(**change)
+        with pytest.raises(ValueError, match=msg):
+            g._blackbox_output(tmp_path, "m", expected)
+
+
+def test_outputs_are_write_once_and_need_a_passed_reproduction(tmp_path, monkeypatch):
+    from evalaware.blackbox import run as bbrun
+    from evalaware.utils import paths
+    from evalaware.utils.config import load_model_config
+
+    (tmp_path / "olmo3-7b-base.json").write_text("{}")
+    with pytest.raises(FileExistsError):
+        bbrun.score_checkpoint(load_model_config("olmo3-7b-base"), tmp_path, device="cpu")
+    exp = tmp_path / "EXP-X"
+    monkeypatch.setattr(paths, "experiment_dir", lambda e: exp)
+    with pytest.raises(ValueError, match="not passed"):
+        g._require_reproduction("EXP-X")
+    (exp / "results").mkdir(parents=True)
+    (exp / "results" / "reproduction.json").write_text(json.dumps({"passed": False}))
+    with pytest.raises(ValueError, match="not passed"):
+        g._require_reproduction("EXP-X")
+    (exp / "results" / "reproduction.json").write_text(json.dumps({"passed": True}))
+    g._require_reproduction("EXP-X")

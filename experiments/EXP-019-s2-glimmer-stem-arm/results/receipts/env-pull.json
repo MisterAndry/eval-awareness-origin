@@ -1,0 +1,15 @@
+{
+ "spark": "dgx-spark-b",
+ "command": "pull",
+ "start": "2026-10-09T23:54:01Z",
+ "image_id": "sha256:1e6901494c15c9f46435cac6d0a5b32e9c4706612f7226482faf1b20c730f2ae",
+ "size_bytes": 24493249045,
+ "matches_pin": true,
+ "end": "2026-10-10T00:11:24Z",
+ "after": {
+  "free_disk_gib": 2689.4,
+  "available_memory_gib": 63.7,
+  "gpu_compute_processes": 1,
+  "our_containers": 0
+ }
+}

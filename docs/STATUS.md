@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-10 (B-2026-10-10 authorised; packet review fix-before-use, findings go to task 1)._
+_Last updated: 2026-10-10 (B-2026-10-10 task 1: EXP-018/019 pre-registered, build in progress; no new score or training)._
 
 **Authorised batch:** B-2026-10-10 "format glimmer" (owner answer 1, 2026-10-10): exploratory EXP-018/019 before the Strengthen/close choice. Scope, envelope, stop conditions and handoff: [batch log](log/2026-10-10-batch-format-glimmer.md). B-2026-10-03 "EXP-017 run" is completed ([batch log](log/2026-10-03-batch-exp017-run.md)).
 
@@ -12,18 +12,17 @@ _Last updated: 2026-10-10 (B-2026-10-10 authorised; packet review fix-before-use
 - **Data identity:** composite identity pinned in `configs/sft/arms-wildchat.yaml` and verified 2026-10-02; both arms prepared and accounted without reselection (batch log). Selection digest alone is not a content checksum.
 - **Trainer:** EXP-015 parity; GB10 parity, full-budget smoke, repeat and capability cost in [EXP-016](../experiments/EXP-016-s2-spark-trainer-smoke/README.md); owner-requested subset deviation recorded there. EXP-017 cost filled.
 - **Capability / runner:** ADR-0024 functions, eval image (pinned) and the Stage 2 runner with NC2 and the report step (`decide_stage2`) built; capability processes run under a 48 GB memory ceiling after a host-memory incident (batch log).
-- **Spark:** images/weights pinned; inventory in [compute](methods/compute.md). Family finished; no GPU/container job of ours. S5 private-text cleanup completed after digest-verified local copies; scientific artifacts retained ([receipt](../experiments/EXP-017-s2-wildchat-format-arms/results/receipts/s5-cleanup-2026-10-08.json)).
+- **Spark:** images/weights pinned; inventory in [compute](methods/compute.md). Second Spark for EXP-019 only (ADR-0021 addendum of 2026-10-10). Family finished; no GPU/container job of ours. S5 private-text cleanup completed after digest-verified local copies; scientific artifacts retained ([receipt](../experiments/EXP-017-s2-wildchat-format-arms/results/receipts/s5-cleanup-2026-10-08.json)).
 - **Workflow:** sole writer per checkout; engineering continuations append to the batch log. [Combined full review](log/2026-10-02-review-stage2-preregistration.md) completed; [final admission review](log/2026-10-02-review-stage2-admission-final.md) and [F1b.1 re-review](log/2026-10-02-review-stage2-f1b1.md) close the remaining release-packet repairs. Previously passed components retain coverage.
 
 ## Waiting on the owner
 
-- **EXP-019 platform (new Spark):** answer Q1–Q3 in [TODO](TODO-for-human.md) (trainer image, old Spark, reference arm); EXP-018 proceeds meanwhile.
 - **Next scientific choice:** after B-2026-10-10's result review, the owner packet in [TODO](TODO-for-human.md) (Strengthen planning, closing the pilot or a Stage 3 design route). No Strengthen or Stage 3 before it.
 - **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. T-format backup is owner-confirmed. Mac free disk 56 GiB (2026-10-10).
 
 ## Next step
 
-1. Batch task 1: reserve EXP-018/019 and pre-register them, resolving F1–F5 of the [packet review](log/2026-10-10-review-format-glimmer-authorisation.md) (fix-before-use); then build/test and the task-4 Codex review before any new score or training.
+1. Second-Spark environment build (trainer image, weights, GPU check, GB10 parity; [ADR-0021 addendum](decisions/ADR-0021-dgx-spark-compute-platform.md#addendum-2026-10-10-second-dgx-spark-for-exp-019)), then the task-4 Codex review of [EXP-018](../experiments/EXP-018-s2-glimmer-trajectory-blackbox/README.md), [EXP-019](../experiments/EXP-019-s2-glimmer-stem-arm/README.md), the [ADR-0020 addendum](decisions/ADR-0020-symmetric-sft-intervention-design.md#addendum-2026-10-10-exploratory-format-glimmer-extension-b-2026-10-10) and the new code before any new score or training.
 2. Preserve immutable EXP-017 inputs/results and all local artifacts. EXP-007/008 remain outside.
 
 ## Known gaps / limits to carry forward
@@ -37,4 +36,4 @@ _Last updated: 2026-10-10 (B-2026-10-10 authorised; packet review fix-before-use
 
 ## Handoff
 
-- B-2026-10-10 authorised; packet review adopted; new-Spark instruction recorded 2026-10-10 ([batch log](log/2026-10-10-batch-format-glimmer.md#handoff)). No compute has started. **Disposition: continue** (task 1, EXP-018); EXP-019 waits for Q1–Q3.
+- Owner answers Q1 = 1, Q2 = no, Q3 = 1 recorded; EXP-018/019 pre-registered; build in progress ([batch log](log/2026-10-10-batch-format-glimmer.md#handoff)). No new score or training. **Disposition: continue** (environment build, then task-4 review).

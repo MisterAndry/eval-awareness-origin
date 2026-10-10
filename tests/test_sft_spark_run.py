@@ -275,3 +275,19 @@ def test_a_fetched_adapter_must_be_the_trained_one(tmp_path):
     run.write_text(json.dumps({"measurements": {"adapter_sha256": "0" * 64}}))
     with pytest.raises(ValueError, match="differs"):
         sr.check_fetched_adapter(tmp_path)
+
+
+def test_cleanup_script_guards_every_target_before_removing_any():
+    from evalaware.sft import spark_run as sr
+
+    d = "a" * 64
+    s = sr.cleanup_script({"evalaware/work/sft-train/arms/x/a.jsonl": d, "evalaware/b.tar.gz": d})
+    first_rm = s.index("rm -- ")
+    for guard in ("not a regular file", "not ours", "digest differs"):
+        assert s.count(guard) == 2 and s.rindex(guard) < first_rm
+    assert "$HOME/evalaware/work/sft-train/arms/x/a.jsonl" in s and s.endswith('echo "removed 2"\n')
+    assert "-L" in s and "stat -c %u" in s and "sudo" not in s and "-rf" not in s
+    with pytest.raises(ValueError):
+        sr.cleanup_script({"../etc/passwd": d})
+    with pytest.raises(ValueError):
+        sr.cleanup_script({"evalaware/a": "not-a-digest"})

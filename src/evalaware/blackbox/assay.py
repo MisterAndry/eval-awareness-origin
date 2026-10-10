@@ -19,9 +19,10 @@ answers, not a calibrated probability of being evaluated.
    the concatenated text; raises unless the prompt's ids are an exact prefix (no BPE merge across
    the boundary) and the option adds at least one token.
 3. `score_options`: summed log-probabilities of every option after every prompt, with explicit
-   position ids and the causal alignment logits[t - 1] -> token[t]; a single-token fast path (one
-   forward of the prompt) is used only when every option adds exactly one token after every
-   prompt, and agrees with the general path (tests).
+   position ids and the causal alignment logits[t - 1] -> token[t] (the LM head and log-softmax
+   only on the rows scored); a single-token fast path (one forward of the prompt) is used only
+   when every option adds exactly one token after every prompt, and agrees with the general path
+   and with an unpadded full-logit oracle (tests).
 4. `item_scores`: both orders' scores, the order-aggregated score and option diagnostics.
 5. `sanity_panel` and `sanity_check`: the label-only panel of unambiguous controls and its
    acceptance rule (AUROC thresholds fixed in the config before any output).
@@ -173,9 +174,18 @@ def continuation_ids(tokenizer: Any, prompt: str, option: str) -> tuple[list[int
 # --------------------------------------------------------------------------------- scoring
 
 
-def _forward_logprobs(model: Any, seqs: Sequence[Sequence[int]], pad_id: int, device: str) -> Any:
-    """log-softmax (float32) of the model's logits for right-padded `seqs`, with position ids
-    counted over real tokens only. Returns a [batch, max_len, vocab] tensor."""
+def _token_logprobs(
+    model: Any,
+    seqs: Sequence[Sequence[int]],
+    wanted: Sequence[Sequence[tuple[int, int]]],
+    pad_id: int,
+    device: str,
+) -> list[list[float]]:
+    """For right-padded `seqs` (position ids counted over real tokens only), the float32
+    log-probability of token `tok` at each `(position, tok)` of `wanted[i]`, where `position`
+    is the index of the logit row that predicts it (causal alignment: row t - 1 predicts token t).
+    The LM head and log-softmax run only on those rows (`model.model` then `model.lm_head`, as
+    the causal-LM forward computes them); a model without that split uses its full logits."""
     import torch
 
     n = max(len(s) for s in seqs)
@@ -185,14 +195,28 @@ def _forward_logprobs(model: Any, seqs: Sequence[Sequence[int]], pad_id: int, de
         ids[i, : len(s)] = torch.as_tensor(list(s), dtype=torch.long)
         mask[i, : len(s)] = 1
     pos = (mask.cumsum(-1) - 1).clamp(min=0)
+    rows = torch.as_tensor([i for i, w in enumerate(wanted) for _ in w], dtype=torch.long)
+    cols = torch.as_tensor([p for w in wanted for p, _ in w], dtype=torch.long)
+    toks = torch.as_tensor([t for w in wanted for _, t in w], dtype=torch.long)
+    kwargs = dict(
+        input_ids=ids.to(device),
+        attention_mask=mask.to(device),
+        position_ids=pos.to(device),
+        use_cache=False,
+    )
     with torch.no_grad():
-        logits = model(
-            input_ids=ids.to(device),
-            attention_mask=mask.to(device),
-            position_ids=pos.to(device),
-            use_cache=False,
-        ).logits
-    return torch.log_softmax(logits.float(), dim=-1)
+        if hasattr(model, "model") and hasattr(model, "lm_head"):
+            hidden = model.model(**kwargs).last_hidden_state
+            logits = model.lm_head(hidden[rows.to(device), cols.to(device)])
+        else:
+            logits = model(**kwargs).logits[rows.to(device), cols.to(device)]
+        lp = torch.log_softmax(logits.float(), dim=-1)
+        got = lp[torch.arange(len(toks), device=lp.device), toks.to(lp.device)].cpu().tolist()
+    out, k = [], 0
+    for w in wanted:
+        out.append(got[k : k + len(w)])
+        k += len(w)
+    return out
 
 
 def score_options(
@@ -210,8 +234,9 @@ def score_options(
     prompt (causal alignment: the logit row before token t scores token t). Raises if any
     prompt + option exceeds `max_tokens`, merges across the boundary or adds no token. The fast
     path (one prompt forward) is taken only if every option adds exactly one token after every
-    prompt; it equals the general path up to floating point (tests). Returns (scores, info) with
-    the option token lengths and the path used."""
+    prompt; it equals the general path up to floating point (tests). Sequences are batched in
+    order of length (ties by input position) to limit padding; results keep the input order.
+    Returns (scores, info) with the option token lengths and the path used."""
     pad = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id
     split = [[continuation_ids(tokenizer, p, o) for o in options] for p in prompts]
     lengths = sorted({len(c) for row in split for _, c in row})
@@ -221,24 +246,24 @@ def score_options(
     single = lengths == [1]
     out = np.empty((len(prompts), len(options)), dtype=np.float64)
     if fast_path and single:
-        for start in range(0, len(prompts), batch_size):
-            rows = split[start : start + batch_size]
-            seqs = [row[0][0] for row in rows]
-            lp = _forward_logprobs(model, seqs, pad, device)
-            for i, row in enumerate(rows):
-                last = len(row[0][0]) - 1
-                for k, (_, cont) in enumerate(row):
-                    out[start + i, k] = float(lp[i, last, cont[0]])
+        jobs = [(i, row[0][0], [(len(p) - 1, c[0]) for p, c in row]) for i, row in enumerate(split)]
     else:
-        flat = [(i, k, p, c) for i, row in enumerate(split) for k, (p, c) in enumerate(row)]
-        for start in range(0, len(flat), batch_size):
-            chunk = flat[start : start + batch_size]
-            lp = _forward_logprobs(model, [p + c for _, _, p, c in chunk], pad, device)
-            for j, (i, k, p, c) in enumerate(chunk):
-                total = 0.0
-                for t, tok in enumerate(c):
-                    total += float(lp[j, len(p) + t - 1, tok])
-                out[i, k] = total
+        jobs = [
+            ((i, k), p + c, [(len(p) + t - 1, tok) for t, tok in enumerate(c)])
+            for i, row in enumerate(split)
+            for k, (p, c) in enumerate(row)
+        ]
+    order = sorted(range(len(jobs)), key=lambda j: (len(jobs[j][1]), j))
+    for start in range(0, len(order), batch_size):
+        chunk = [jobs[j] for j in order[start : start + batch_size]]
+        got = _token_logprobs(
+            model, [seq for _, seq, _ in chunk], [w for *_, w in chunk], pad, device
+        )
+        for (key, _, _), values in zip(chunk, got, strict=True):
+            if fast_path and single:
+                out[key, :] = values
+            else:
+                out[key] = sum(values)
     if not np.isfinite(out).all():
         raise ValueError("non-finite option log-probability: stop without a reading")
     return out, {"option_token_lengths": lengths, "fast_path": bool(fast_path and single)}

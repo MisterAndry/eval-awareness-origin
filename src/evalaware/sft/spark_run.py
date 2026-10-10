@@ -374,6 +374,29 @@ def fetch_run(acc, run_rel: str, names: Sequence[str], dest: Path) -> dict[str, 
     return out
 
 
+def cleanup_script(targets: dict[str, str]) -> str:
+    """ADR-0021 S5 removal of private-text files from the Spark after their local copies are
+    verified: `targets` maps a remote path (relative to the home) to the SHA-256 of the local copy.
+    Every target is first checked to be a regular file (not a symlink) owned by the calling user
+    whose SHA-256 equals its local copy's; only if all pass are they removed, and each one's
+    absence is then checked. Prints `removed <n>`; any failed guard exits 1 before any removal."""
+    lines = ["set -e", 'me="$(id -u)"']
+    for rel, digest in sorted(targets.items()):
+        path = _remote_path(rel)
+        if not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError(f"{rel}: the local digest must be a SHA-256 hex string")
+        lines += [
+            f'[ -f {path} ] && [ ! -L {path} ] || {{ echo "not a regular file: {rel}"; exit 1; }}',
+            f'[ "$(stat -c %u {path})" = "$me" ] || {{ echo "not ours: {rel}"; exit 1; }}',
+            f'[ "$(sha256sum {path} | cut -c1-64)" = "{digest}" ] '
+            f'|| {{ echo "digest differs: {rel}"; exit 1; }}',
+        ]
+    paths = " ".join(_remote_path(rel) for rel in sorted(targets))
+    lines += [f"rm -- {paths}", f'for f in {paths}; do [ ! -e "$f" ] || exit 1; done']
+    lines.append(f'echo "removed {len(targets)}"')
+    return "\n".join(lines) + "\n"
+
+
 def check_fetched_adapter(dest: Path) -> str:
     """The SHA-256 of a fetched run's final adapter weights, after checking it equals the digest
     the trainer recorded in the run's own `result/run.json` (`measurements.adapter_sha256`): a
@@ -394,6 +417,7 @@ __all__ = [
     "SNAPSHOT_SCRIPT",
     "capability_run_name",
     "check_fetched_adapter",
+    "cleanup_script",
     "staged_code_script",
     "code_archive",
     "resolve_commit",
