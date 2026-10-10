@@ -6,10 +6,13 @@ Usage:
   uv run python scripts/coordinate_exp019.py status
 `step` holds an exclusive lock on the ledger (artifacts/EXP-019/coordinator-ledger.json) and takes
 exactly one decision (`coordinator.next_action`):
-- a running job: one `poll_script` reading and `poll_decision`. `wait` prints progress. `incident`
-  (monitor below 8 GiB available, or new kernel OOM kills) and `lost` (no run directory, no
-  container, unreadable counters, missing or stale monitor after the grace period) stop exactly
-  that job's container, fetch its records and record the failure; an incident also stops the
+- a running job: one `poll_script` reading and `poll_decision`. `wait` prints progress. An
+  unreadable reading or `unknown` (container state or OOM counters unreadable) stops the
+  coordinator with the attempt left open (no retry). `incident` (monitor below 8 GiB available,
+  or kernel OOM kills between the run's start and end snapshots, for running and ended runs) and
+  `lost` (no run directory or container without an exit code, missing or stale monitor after
+  the grace period) stop exactly that job's container; only a verified stop records the failure
+  (else the attempt stays open and the coordinator stops); an incident also stops the
   coordinator. `fetch` (an exit code exists) fetches the run into its own directory
   (artifacts/EXP-019/{runs,capability}/<run>/; a training run's final adapter only after exit 0),
   charges the fetch and admission time to the Spark budget and admits it
@@ -133,9 +136,12 @@ def finish(ledger: co.Ledger, job: co.Job, attempt: co.Attempt, reading: dict, c
 def poll(acc: SparkAccess, ledger: co.Ledger, job: co.Job, attempt: co.Attempt, commit: str) -> int:
     root = sr.sft_root(acc.config)
     container = f"evalaware-train-{attempt.run}"
-    reading = sr.parse_poll(
-        acc.run(sr.poll_script(f"{root}/runs/{attempt.run}", container)).check().stdout
-    )
+    try:
+        out = acc.run(sr.poll_script(f"{root}/runs/{attempt.run}", container))
+        reading = sr.parse_poll(out.check().stdout)
+    except (RuntimeError, ValueError) as exc:  # unreadable status: closed, no retry
+        attempt.note = f"status unreadable: {str(exc)[:200]}"
+        return stop(ledger, f"status of {attempt.run} unreadable; inspect before resuming")
     action, reason = co.poll_decision(reading, launched_epoch=co.epoch(attempt.launched))
     if action == "fetch":
         return finish(ledger, job, attempt, reading, commit)
@@ -144,20 +150,27 @@ def poll(acc: SparkAccess, ledger: co.Ledger, job: co.Job, attempt: co.Attempt, 
         shown = "n/a" if mem is None else f"{mem / 2**30:.1f} GiB"
         print(f"{attempt.run}: {reason}; min available {shown}; samples {reading['samples']}")
         return 0
-    # incident or lost: stop exactly this job's container and record the failure
-    out = acc.run(sr.stop_script(container))
+    if action == "unknown":
+        attempt.note = f"unknown: {reason}"
+        return stop(ledger, f"{attempt.run}: {reason}; inspect before resuming")
+    # incident or lost: stop exactly this job's container; a failure is recorded only after the
+    # stop is verified, otherwise the attempt stays open and the coordinator stops (no retry)
+    halt = acc.run(sr.stop_script(container))
+    if halt.returncode != 0:
+        attempt.note = f"{action}: {reason}; termination unverified ({halt.stdout.strip()})"
+        return stop(ledger, f"{action} during {attempt.run}; container termination unverified")
     t0 = time.time()
     if reading["present"]:
         fetch(job, attempt, adapter=False)
-    attempt.ended = now()
+    attempt.ended = end_time(job, attempt) or now()
     attempt.exit_code = reading["exit"]
     attempt.admitted = False
-    attempt.note = f"{action}: {reason}; container {out.stdout.strip() or out.returncode}"
+    attempt.note = f"{action}: {reason}; container {halt.stdout.strip()}"
     attempt.overhead_hours = (time.time() - t0) / 3600
     save(ledger)
-    if action == "incident" or out.returncode != 0:
-        return stop(ledger, f"{action} during {attempt.run}: {reason}")
-    print(f"{attempt.run}: {action} ({reason}); recorded as a failure")
+    if action == "incident":
+        return stop(ledger, f"host-memory incident during {attempt.run}: {reason}")
+    print(f"{attempt.run}: lost ({reason}); recorded as a failure")
     return 0
 
 

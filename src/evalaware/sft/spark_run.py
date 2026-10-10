@@ -188,6 +188,79 @@ def trainer_command(
     )
 
 
+def training_launch_command(
+    spark: SparkConfig,
+    *,
+    name: str,
+    config_id: str,
+    arm: str,
+    seed: int,
+    conversations_path: str,
+    conversations_sha256: str,
+    commit: str,
+    control_rows: int,
+    eval_items: tuple[str, str] | None,
+    stop_after: int | None = None,
+) -> str:
+    """The exact container command of one training run (`run_spark_sft.py launch`), built from
+    its parameters only: the trainer image, /code from `code/<commit>`, /arms from
+    `arms/<config_id>`, /cap when held-out curve items `(path, sha256)` are given, and
+    `scripts/run_sft.py` with its options in a fixed order. Admission rebuilds it from the
+    expected parameters and requires byte equality with the recorded command."""
+    root = sft_root(spark)
+    script_args = [
+        "--config", config_id, "--arm", arm, "--seed", str(seed),
+        "--conversations", conversations_path, "--sha256", conversations_sha256,
+        "--template-file", "/arms/a1-template.jinja", "--commit", commit,
+        "--device", "cuda", "--control-rows", str(control_rows), "--out", "/out/result",
+    ]  # fmt: skip
+    if stop_after is not None:
+        script_args += ["--stop-after", str(stop_after)]
+    mounts = [(f"{root}/code/{commit}", "/code"), (f"{root}/arms/{config_id}", "/arms")]
+    if eval_items is not None:
+        mounts.append((f"{root}/capability", "/cap"))
+        script_args += ["--eval-items", eval_items[0], "--eval-sha256", eval_items[1]]
+    return container_command(
+        spark, image_id=spark.images["trainer"]["image_id"], role="trainer",
+        container=f"evalaware-train-{name}", mounts=mounts, run_rel=f"{root}/runs/{name}",
+        script="scripts/run_sft.py", script_args=script_args,
+    )  # fmt: skip
+
+
+def nll_capability_command(
+    spark: SparkConfig,
+    *,
+    name: str,
+    image_id: str,
+    commit: str,
+    config_id: str,
+    train_run: str,
+    items_path: str,
+    items_sha256: str,
+) -> str:
+    """The exact container command of one adapter's held-out NLL run (`run_spark_sft.py
+    capability --what nll --run <train_run>`): the given image in the eval role, /code, /cap,
+    /arms and the adapter of `runs/<train_run>`, and `scripts/run_capability.py nll` with its
+    options in a fixed order. Admission rebuilds it and requires byte equality."""
+    root = sft_root(spark)
+    mounts = [
+        (f"{root}/code/{commit}", "/code"),
+        (f"{root}/capability", "/cap"),
+        (f"{root}/arms/{config_id}", "/arms"),
+        (f"{root}/runs/{train_run}/result/adapter", "/adapter"),
+    ]
+    script_args = [
+        "nll", "--items", items_path, "--sha256", items_sha256,
+        "--template-file", "/arms/a1-template.jinja", "--out", "/out/result",
+        "--adapter", "/adapter",
+    ]  # fmt: skip
+    return container_command(
+        spark, image_id=image_id, role="eval", container=f"evalaware-train-{name}",
+        mounts=mounts, run_rel=f"{root}/runs/{name}", script="scripts/run_capability.py",
+        script_args=script_args,
+    )  # fmt: skip
+
+
 def eval_image_build_script(dockerfile_rel: str, tag: str, trainer_image_id: str) -> str:
     """Build the eval image from the pinned trainer image: tag that id locally (checking the tag
     resolves to it), build, print the new image id, its size and its pip-freeze SHA-256."""
@@ -309,15 +382,26 @@ def progress_script(run_rel: str, container: str) -> str:
 
 def poll_script(run_rel: str, container: str) -> str:
     """One read-only status call of a run for the coordinator: whether its directory exists, its
-    exit code (or `none`), how many containers of that name run, the remote epoch, the number of
-    monitor samples, the last sample's epoch and the minimum available memory over the monitor,
-    the kernel's current OOM-kill count and the count in the run's start snapshot."""
+    exit code (or `none`), how many containers of that name run (`up none` if Docker cannot be
+    inspected: never read as zero), the remote epoch, the number of monitor samples, the last
+    sample's epoch and the minimum available memory over the monitor, and the kernel's OOM-kill
+    count now, in the run's start snapshot and in its end snapshot (`none` when absent)."""
+    if not _RUN.fullmatch(container.removeprefix("evalaware-train-")):
+        raise ValueError(f"unsafe container name {container!r}")
     run = _remote_path(run_rel)
+
+    def oom(path: str) -> str:
+        return (
+            f"echo \"oom_{path.split('.')[0]} $(awk '/^oom_kill / {{print $2}}' {run}/{path} "
+            '2>/dev/null | head -1)"\n'
+        )
+
     return (
         f'if [ -d {run} ]; then echo "present 1"; else echo "present 0"; fi\n'
         f'if [ -f {run}/exit_code ]; then echo "exit $(cat {run}/exit_code)"; '
         'else echo "exit none"; fi\n'
-        f'echo "up $(docker ps -q --filter name=^/{container}$ | grep -c .)"\n'
+        f"if ids=$(docker ps -q --filter name=^/{container}$); then "
+        'echo "up $(printf \'%s\' "$ids" | grep -c .)"; else echo "up none"; fi\n'
         'echo "now $(date -u +%s)"\n'
         f"if [ -s {run}/monitor.tsv ]; then\n"
         f'  awk -F\'\\t\' \'NF >= 2 && $2 != "" {{n++; t = $1; if (min == "" || $2 < min) '
@@ -325,8 +409,8 @@ def poll_script(run_rel: str, container: str) -> str:
         f'print "min_mem", (n ? min : "none")}}\' {run}/monitor.tsv\n'
         'else echo "samples 0"; echo "last_sample none"; echo "min_mem none"; fi\n'
         "echo \"oom_now $(awk '/^oom_kill / {print $2}' /proc/vmstat)\"\n"
-        f"echo \"oom_start $(awk '/^oom_kill / {{print $2}}' {run}/start.txt 2>/dev/null "
-        '| head -1)"\n'
+        + oom("start.txt")
+        + oom("end.txt")
     )
 
 
@@ -338,26 +422,34 @@ def parse_poll(text: str) -> dict[str, int | None]:
         if key:
             value = value.strip()
             out[key] = None if value in ("", "none") else int(float(value))
-    need = {"present", "exit", "up", "now", "samples", "last_sample", "min_mem", "oom_now"}
+    need = {
+        "present", "exit", "up", "now", "samples", "last_sample", "min_mem", "oom_now",
+        "oom_start", "oom_end",
+    }  # fmt: skip
     if not need <= set(out):
         raise ValueError(f"poll output lacks {sorted(need - set(out))}")
-    out.setdefault("oom_start", None)
+    if out["present"] is None or out["now"] is None or out["samples"] is None:
+        raise ValueError("poll output has no directory state, time or sample count")
     return out
 
 
 def stop_script(container: str) -> str:
     """Stop exactly our labelled container `container` (ADR-0021 addendum: a host-memory
-    incident or lost monitoring) and verify it no longer runs. Prints `stopped`, `absent`, or
-    exits 1 if it still runs. Never touches another container."""
+    incident or a lost run) and verify it no longer runs. Prints `stopped` or `absent` (exit 0)
+    only after a successful Docker inspection; an inspection or stop failure, or a container
+    still running afterwards, exits 1 (never certified as absent). Never touches another
+    container."""
     if not _RUN.fullmatch(container.removeprefix("evalaware-train-")):
         raise ValueError(f"unsafe container name {container!r}")
     c = shlex.quote(container)
     return (
-        f"id=$(docker ps -q --filter name=^/{container}$ --filter label=evalaware.role)\n"
-        'if [ -z "$id" ]; then echo absent; exit 0; fi\n'
-        f"docker stop -t 60 {c} > /dev/null\n"
-        f'[ -z "$(docker ps -q --filter name=^/{container}$)" ] '
-        '|| { echo "still running"; exit 1; }\n'
+        f"if ! ids=$(docker ps -q --filter name=^/{container}$ --filter label=evalaware.role); "
+        'then echo "inspection failed"; exit 1; fi\n'
+        'if [ -z "$ids" ]; then echo absent; exit 0; fi\n'
+        f'docker stop -t 60 {c} > /dev/null || {{ echo "stop failed"; exit 1; }}\n'
+        f"if ! left=$(docker ps -q --filter name=^/{container}$); "
+        'then echo "verification failed"; exit 1; fi\n'
+        '[ -z "$left" ] || { echo "still running"; exit 1; }\n'
         "echo stopped\n"
     )
 
@@ -482,6 +574,7 @@ __all__ = [
     "eval_image_build_script",
     "fetch_run",
     "list_script",
+    "nll_capability_command",
     "launch_script",
     "parse_monitor",
     "parse_progress",
@@ -494,5 +587,6 @@ __all__ = [
     "run_name",
     "sft_root",
     "trainer_command",
+    "training_launch_command",
     "unpack_script",
 ]

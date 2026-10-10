@@ -7,25 +7,28 @@ Contract: EXP-019's pre-registration ("How to run", "Cost estimate") and the ADR
 
 1. `admit_training_run`: a fetched training run is measured only if its exit code is 0; its
    manifest names the expected run, the declared commit and that commit's uv.lock, the pinned
-   trainer image and input digests, and its recorded container command is exactly the
-   contracted one (`training_command_problems`: code, arms and held-out mounts, the trainer
-   script and its exact options; no `--stop-after`, `--lora-r` or other option); `run.json`
-   names the arm, seed, derived config, input digest and commit, trained the full accounted
-   budget with packed rows equal to the local accounting, and the fetched adapter is the one
-   the trainer recorded; the step log is complete and finite.
+   trainer image and input digests, and its recorded container command is byte-identical to
+   the one `sft.spark_run.training_launch_command` builds from the expected parameters (the
+   orchestration launches exactly that builder's output, so image, mounts, working directory,
+   environment, script and options are all fixed); `run.json` names the arm, seed, derived
+   config, input digest and commit, trained the full accounted budget with packed rows equal to
+   the local accounting, and the fetched adapter is the one the trainer recorded; the step log
+   is complete and finite.
 2. `admit_nll_run`: the capability contract (`evals.capability.admit_run`, with the pinned
-   trainer image as the evaluation image) plus binding to the admitted training attempt (the
-   mounted adapter's source is exactly that run's adapter directory, and its digest the
-   admitted one) and coverage (one finite sum and one positive count per pinned item, in order,
-   with the pinned counts).
-3. `poll_decision`: from one `sft.spark_run.poll_script` reading: `fetch` an ended run;
-   `incident` (stop the job) when the monitor's minimum available memory falls below the floor
-   or the kernel's OOM-kill count rose since the run's start snapshot; `lost` when, after a
-   grace period, the run directory or the container vanished without an exit code or the
-   monitor is missing or stale; otherwise `wait`.
+   trainer image as the evaluation image), a recorded command byte-identical to
+   `sft.spark_run.nll_capability_command` for the admitted training run (its adapter mount),
+   and coverage (one finite sum and one positive count per pinned item, in order, with the
+   pinned counts).
+3. `poll_decision`: from one `sft.spark_run.poll_script` reading, incident evidence first, for
+   running and ended runs alike: `incident` when the monitor's minimum available memory fell
+   below the floor or the kernel's OOM-kill count rose between the run's start snapshot and its
+   end snapshot (or now, while it runs); `unknown` when the reading is incomplete (container
+   state or OOM counters unreadable); then `fetch` for an ended run; after a grace period
+   `lost` for a vanished directory or container or a missing or stale monitor; else `wait`.
 4. `next_action`: wait for a running job; relaunch a failed job once (`-retry1`), stop at its
    second failure; stop if used Spark time (environment, every attempt's wall time and its
-   charged fetch/admission overhead) plus the next job's estimate plus the cleanup reserve would
+   charged fetch/admission overhead) plus the next job's estimate (the longest admitted run of
+   its kind, else the default; a short failure never lowers it) plus the cleanup reserve would
    exceed the ceiling; else launch the next job of the fixed order (six trainings, then six NLL
    runs on their admitted training runs).
 """
@@ -54,13 +57,6 @@ TRAIN_ORDER = (
 )
 EXP019_CONFIG = "arms-wildchat-stem"
 EXP019_SPARK = "dgx-spark-b"
-SFT_RUNS_REL = "evalaware/work/sft-train/runs"  # `sft.spark_run.sft_root` of dgx-spark-b + /runs
-TRAINER_OPTIONS = frozenset(
-    {
-        "--config", "--arm", "--seed", "--conversations", "--sha256", "--template-file",
-        "--commit", "--device", "--control-rows", "--out", "--eval-items", "--eval-sha256",
-    }
-)  # fmt: skip
 
 
 def _sha256(path: Path) -> str:
@@ -85,77 +81,21 @@ def lock_sha256(commit: str) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def training_command_problems(
-    command: str,
-    *,
-    image_id: str,
-    commit: str,
-    config_id: str,
-    arm: str,
-    seed: int,
-    conversations_sha256: str,
-    eval_items_sha256: str,
-) -> list[str]:
-    """Problems of a recorded training container command (`run_spark_sft.py launch`) against
-    the contract: the pinned image; /code mounted from `code/<commit>`, /arms from
-    `arms/<config_id>`, /cap present; `python3 scripts/run_sft.py` with exactly TRAINER_OPTIONS,
-    each once, with the expected values (the arm's prepared file and digest, the staged A1
-    template, the commit, cuda, eight control rows, /out/result and the pinned held-out curve
-    items). An empty list means the command is the contracted one."""
+def command_mismatch(recorded: str, expected: str) -> str | None:
+    """None if the recorded container command is byte-identical to the expected one, else a short
+    description of the first differing shell word (re-review of 2026-10-10, finding 1: every
+    execution-affecting setting — image, mount sources and targets, working directory,
+    environment, script and options — is part of the compared string)."""
+    if recorded == expected:
+        return None
     try:
-        tokens = shlex.split(command)
+        a, b = shlex.split(recorded), shlex.split(expected)
     except ValueError:
-        return ["the recorded command does not parse"]
-    problems: list[str] = []
-    mounts: dict[str, str] = {}
-    k = 0
-    while k < len(tokens):
-        if tokens[k] == "-v" and k + 1 < len(tokens):
-            src, _, rest = tokens[k + 1].partition(":")
-            mounts[rest.split(":")[0]] = src
-            k += 2
-            continue
-        k += 1
-    if not mounts.get("/code", "").endswith(f"/code/{commit}"):
-        problems.append("/code is not the declared commit's archive")
-    if not mounts.get("/arms", "").endswith(f"/arms/{config_id}"):
-        problems.append("/arms is not the derived config's staged arms")
-    if "/cap" not in mounts:
-        problems.append("the held-out curve items are not mounted")
-    if image_id not in tokens or tokens.index(image_id) + 2 >= len(tokens):
-        return [*problems, "not the pinned trainer image"]
-    after = tokens[tokens.index(image_id) + 1 :]
-    if after[:2] != ["python3", "scripts/run_sft.py"]:
-        return [*problems, "not the trainer script"]
-    args = after[2:]
-    opts: dict[str, list[str]] = {}
-    k = 0
-    while k < len(args):
-        if not args[k].startswith("--") or k + 1 >= len(args) or args[k + 1].startswith("--"):
-            problems.append(f"malformed option {args[k]!r}")
-            k += 1
-            continue
-        opts.setdefault(args[k], []).append(args[k + 1])
-        k += 2
-    if set(opts) != TRAINER_OPTIONS or any(len(v) != 1 for v in opts.values()):
-        problems.append(f"options are not exactly the contracted ones: {sorted(opts)}")
-    expected = {
-        "--config": config_id,
-        "--arm": arm,
-        "--seed": str(seed),
-        "--conversations": f"/arms/{arm}.jsonl",
-        "--sha256": conversations_sha256,
-        "--template-file": "/arms/a1-template.jinja",
-        "--commit": commit,
-        "--device": "cuda",
-        "--control-rows": "8",
-        "--out": "/out/result",
-        "--eval-sha256": eval_items_sha256,
-    }
-    problems += [f"{k} {opts.get(k)} != {v}" for k, v in expected.items() if opts.get(k) != [v]]
-    if not (opts.get("--eval-items") or [""])[0].startswith("/cap/"):
-        problems.append("held-out curve items are not the staged ones")
-    return problems
+        return "the recorded command does not parse"
+    for k, (x, y) in enumerate(zip(a, b, strict=False)):
+        if x != y:
+            return f"word {k}: {x!r} != {y!r}"
+    return f"{len(a)} words recorded, {len(b)} expected"
 
 
 def admit_training_run(
@@ -171,6 +111,7 @@ def admit_training_run(
     image_id: str,
     commit: str,
     uv_lock_sha256: str,
+    expected_command: str,
 ) -> dict[str, Any]:
     """Item 1 of the module docstring. `accounting` is the local per-seed accounting summary
     (`prepare_sft_arms.py`: optimizer_steps, packed_sha256). Returns the admitted identity;
@@ -206,11 +147,9 @@ def admit_training_run(
         "packed rows": (rec.get("packed_sha256"), accounting["packed_sha256"]),
     }
     problems += [f"{k}: {got!r} != {want!r}" for k, (got, want) in checks.items() if got != want]
-    problems += training_command_problems(
-        str(man.get("command", "")), image_id=image_id, commit=commit, config_id=config_id,
-        arm=arm, seed=seed, conversations_sha256=conversations_sha256,
-        eval_items_sha256=eval_items_sha256,
-    )  # fmt: skip
+    differs = command_mismatch(str(man.get("command", "")), expected_command)
+    if differs:
+        problems.append(f"the recorded command is not the contracted one ({differs})")
     weights = run_dir / "result" / "adapter" / "adapter_model.safetensors"
     digest = _sha256(weights) if weights.exists() else None
     if digest is None or digest != meas.get("adapter_sha256"):
@@ -249,9 +188,10 @@ def admit_nll_run(
     uv_lock_sha256: str,
     expected_ids: Sequence[str],
     expected_tokens: np.ndarray,
+    expected_command: str,
 ) -> float:
     """Item 2 of the module docstring; returns the token-weighted held-out NLL."""
-    from evalaware.evals.capability import admit_run, check_items, parse_container_command
+    from evalaware.evals.capability import admit_run, check_items
 
     admit_run(
         cap_dir, measure="nll", run=run, adapter_sha256=adapter_sha256, conf=conf,
@@ -259,10 +199,11 @@ def admit_nll_run(
     )  # fmt: skip
     problems: list[str] = []
     man = json.loads((cap_dir / "manifest.json").read_text())
-    mounts, _ = parse_container_command(str(man.get("command", "")))
-    sources = [src for src, target in mounts if target == "/adapter"]
-    if sources != [f"$HOME/{SFT_RUNS_REL}/{train_run}/result/adapter"]:
-        problems.append("the mounted adapter is not the admitted training run's")
+    differs = command_mismatch(str(man.get("command", "")), expected_command)
+    if differs:
+        problems.append(f"the recorded command is not the contracted one ({differs})")
+    if f"/runs/{train_run}/result/adapter:/adapter" not in expected_command:
+        problems.append("the expected command does not mount the admitted training run")
     d = json.loads((cap_dir / "result" / "nll.json").read_text())
     s = np.asarray(d.get("sum", []), dtype=np.float64)
     t = np.asarray(d.get("tokens", []), dtype=np.float64)
@@ -298,33 +239,49 @@ def admit_exp019(
     raises ValueError."""
     from evalaware.evals import capability as cap
     from evalaware.sft import arms as sa
+    from evalaware.sft import spark_run as sr
     from evalaware.utils.config import (
         load_capability_config,
         load_spark_config,
         load_trainable_arms_config,
     )
+    from evalaware.utils.paths import DATA_DIR
 
     conf = load_trainable_arms_config(EXP019_CONFIG)
-    image = load_spark_config(EXP019_SPARK).images["trainer"]["image_id"]
+    spark = load_spark_config(EXP019_SPARK)
+    image = spark.images["trainer"]["image_id"]
     cconf = load_capability_config()
     lock = lock_sha256(commit)
+    held = json.loads(
+        (DATA_DIR / "processed" / "capability" / cconf.id / "manifest.json").read_text()
+    )
+    items = (f"/cap/{cconf.id}/{held['file']}", held["sha256"])
     if kind == "train":
         manifest = json.loads((sa.arms_dir(conf) / "manifest.json").read_text())
+        spec = manifest["arms"][arm]
         acc = json.loads((sa.arms_dir(conf) / "accounting" / f"{arm}-seed{seed}.json").read_text())
+        command = sr.training_launch_command(
+            spark, name=run, config_id=conf.id, arm=arm, seed=seed,
+            conversations_path=f"/arms/{spec['path']}", conversations_sha256=spec["sha256"],
+            commit=commit, control_rows=8, eval_items=items,
+        )  # fmt: skip
         return admit_training_run(
             exp019_dir("train", run), run=run, arm=arm, seed=seed, config_id=conf.id,
-            conversations_sha256=manifest["arms"][arm]["sha256"],
-            eval_items_sha256=cconf.heldout_nll["file_sha256"], accounting=acc, image_id=image,
-            commit=commit, uv_lock_sha256=lock,
+            conversations_sha256=spec["sha256"], eval_items_sha256=items[1], accounting=acc,
+            image_id=image, commit=commit, uv_lock_sha256=lock, expected_command=command,
         )  # fmt: skip
     if train_run is None:
         raise ValueError("an NLL attempt needs its admitted training run")
     trained = admit_exp019("train", arm, seed, train_run, None, commit)
     tokens, ids = cap.heldout_expectations(cconf)
+    command = sr.nll_capability_command(
+        spark, name=run, image_id=image, commit=commit, config_id=conf.id, train_run=train_run,
+        items_path=items[0], items_sha256=items[1],
+    )  # fmt: skip
     return admit_nll_run(
         exp019_dir("nll", run), run=run, train_run=train_run,
         adapter_sha256=trained["adapter_sha256"], conf=cconf, image_id=image, commit=commit,
-        uv_lock_sha256=lock, expected_ids=ids, expected_tokens=tokens,
+        uv_lock_sha256=lock, expected_ids=ids, expected_tokens=tokens, expected_command=command,
     )  # fmt: skip
 
 
@@ -420,16 +377,17 @@ def used_hours(ledger: Ledger, now: str) -> float:
 
 
 def estimate_hours(ledger: Ledger, kind: str, defaults: Mapping[str, float]) -> float:
-    """The next job's estimate: the longest completed attempt of that kind (with its overhead),
-    else the default."""
+    """The next job's estimate: the longest admitted (complete) attempt of that kind, with its
+    overhead, but never below the default; failed attempts are spent time (`used_hours`) and
+    never lower the estimate of a retry (re-review of 2026-10-10, finding 4)."""
     done = [
         (_t(a.ended) - _t(a.launched)).total_seconds() / 3600 + a.overhead_hours
         for j in ledger.jobs
         if j.kind == kind
         for a in j.attempts
-        if a.ended is not None
+        if a.ended is not None and a.admitted is True
     ]
-    value = max(done) if done else float(defaults[kind])
+    value = max([float(defaults[kind]), *done])
     if not math.isfinite(value) or value < 0:
         raise ValueError("a job estimate must be finite and nonnegative")
     return value
@@ -502,24 +460,30 @@ def poll_decision(
     stale_s: int = 600,
     floor_gib: float = 8.0,
 ) -> tuple[str, str]:
-    """(action, reason) from one `poll_script` reading (module docstring, item 3): `fetch`,
-    `incident`, `lost` or `wait`. An ended run is fetched (its exit code records a failure)."""
+    """(action, reason) from one `poll_script` reading (module docstring, item 3): `incident`,
+    `unknown`, `fetch`, `lost` or `wait`."""
     now = int(reading["now"] or 0)
-    if reading["exit"] is not None:
-        return "fetch", f"exit {reading['exit']}"
+    ended = reading["exit"] is not None
     if memory_incident(reading["min_mem"], floor_gib):
         return "incident", f"min available memory {reading['min_mem']} B < {floor_gib} GiB"
-    start, current = reading.get("oom_start"), reading.get("oom_now")
-    if start is not None and current is not None and current > start:
-        return "incident", f"kernel OOM kills rose from {start} to {current}"
+    start = reading.get("oom_start")
+    last = reading.get("oom_end") if ended else reading.get("oom_now")
+    if start is not None and last is not None and last > start:
+        return "incident", f"kernel OOM kills rose from {start} to {last}"
+    if reading.get("up") is None:
+        return "unknown", "the container state could not be read"
+    if ended:
+        if start is None or last is None:
+            return "unknown", "the run's OOM-kill counters are unreadable"
+        return "fetch", f"exit {reading['exit']}"
     if now - launched_epoch <= grace_s:
         return "wait", "starting"
     if not reading["present"]:
         return "lost", "the run directory does not exist"
     if not reading["up"]:
         return "lost", "no container and no exit code"
-    if start is None or current is None:
-        return "lost", "the OOM-kill counters are unreadable"
+    if start is None or reading.get("oom_now") is None:
+        return "unknown", "the OOM-kill counters are unreadable"
     if not reading["samples"] or reading["last_sample"] is None:
         return "lost", "monitoring missing"
     if now - int(reading["last_sample"]) > stale_s:
@@ -566,6 +530,6 @@ __all__ = [
     "poll_decision",
     "run_name_for",
     "s3_wait",
-    "training_command_problems",
+    "command_mismatch",
     "used_hours",
 ]

@@ -12,7 +12,6 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
-import shlex
 
 import numpy as np
 import pytest
@@ -133,15 +132,27 @@ def _admit(d, commands, name="wild-stem-seed0"):
     return co.admit_training_run(
         d, run=name, arm="wild_stem", seed=0, config_id="arms-wildchat-stem",
         conversations_sha256=commands["conv"], eval_items_sha256=HELD, accounting=ACC,
-        image_id=IMAGE, commit=COMMIT, uv_lock_sha256=LOCK,
+        image_id=IMAGE, commit=COMMIT, uv_lock_sha256=LOCK, expected_command=commands["train"],
     )  # fmt: skip
 
 
-def test_the_orchestrations_own_command_is_admitted(tmp_path, commands):
-    assert co.training_command_problems(
-        commands["train"], image_id=IMAGE, commit=COMMIT, config_id="arms-wildchat-stem",
-        arm="wild_stem", seed=0, conversations_sha256=commands["conv"], eval_items_sha256=HELD,
-    ) == []  # fmt: skip
+def test_the_orchestration_launches_exactly_the_builders_commands(tmp_path, commands):
+    from evalaware.sft import spark_run as sr
+
+    held = json.loads(
+        (DATA_DIR / "processed" / "capability" / CAP.id / "manifest.json").read_text()
+    )
+    items = (f"/cap/{CAP.id}/{held['file']}", held["sha256"])
+    assert commands["train"] == sr.training_launch_command(
+        SPARK, name="wild-stem-seed0", config_id="arms-wildchat-stem", arm="wild_stem", seed=0,
+        conversations_path="/arms/wild_stem.jsonl", conversations_sha256=commands["conv"],
+        commit=COMMIT, control_rows=8, eval_items=items,
+    )  # fmt: skip
+    assert commands["nll"] == sr.nll_capability_command(
+        SPARK, name="cap-nll-wild-stem-seed0-exp019", image_id=IMAGE, commit=COMMIT,
+        config_id="arms-wildchat-stem", train_run="wild-stem-seed0", items_path=items[0],
+        items_sha256=items[1],
+    )  # fmt: skip
     out = _admit(_train_dir(tmp_path, commands), commands)
     assert out["optimizer_steps"] == 3
 
@@ -167,7 +178,10 @@ def _edit(command: str, old: str, new: str) -> str:
         (lambda c: {"exit_code": "1"}, "exit code"),
         (lambda c: {"command": c["train"] + " --stop-after 20"}, "contracted"),
         (lambda c: {"command": c["train"] + " --lora-r 128"}, "contracted"),
-        (lambda c: {"command": _edit(c["train"], "--arm wild_stem", "--arm wild_free")}, "--arm"),
+        (
+            lambda c: {"command": _edit(c["train"], "--arm wild_stem", "--arm wild_free")},
+            "contracted",
+        ),
         (lambda c: {"command": _edit(c["train"], f"/code/{COMMIT}", "/code/" + "d" * 40)}, "/code"),
         (
             lambda c: {
@@ -175,8 +189,23 @@ def _edit(command: str, old: str, new: str) -> str:
             },
             "/arms",
         ),
-        (lambda c: {"command": _edit(c["train"], IMAGE, "sha256:" + "0" * 64)}, "image"),
-        (lambda c: {"command": _edit(c["train"], "--seed 0", "--seed 1")}, "--seed"),
+        (lambda c: {"command": _edit(c["train"], IMAGE, "sha256:" + "0" * 64)}, "contracted"),
+        (lambda c: {"command": _edit(c["train"], "--seed 0", "--seed 1")}, "contracted"),
+        (
+            lambda c: {"command": _edit(c["train"], "$HOME/evalaware/work", "$HOME/other/work")},
+            "contracted",
+        ),
+        (lambda c: {"command": _edit(c["train"], "-w /code", "-w /tmp")}, "contracted"),
+        (
+            lambda c: {
+                "command": _edit(c["train"], "-w /code", "-v $HOME/x:/code/scripts:ro -w /code")
+            },
+            "contracted",
+        ),
+        (
+            lambda c: {"command": _edit(c["train"], "PYTHONPATH=/code/src", "PYTHONPATH=/x")},
+            "contracted",
+        ),
     ],
 )
 def test_wrong_or_incomplete_runs_are_refused(tmp_path, commands, make, msg):
@@ -212,17 +241,17 @@ def _nll_dir(tmp_path, commands, *, run="cap-nll-wild-stem-seed0-exp019", sums=(
     return d
 
 
-def _nll(d, *, run="cap-nll-wild-stem-seed0-exp019", train_run="wild-stem-seed0",
+def _nll(d, commands_nll, *, run="cap-nll-wild-stem-seed0-exp019", train_run="wild-stem-seed0",
          adapter="a" * 64):  # fmt: skip
     return co.admit_nll_run(
         d, run=run, train_run=train_run, adapter_sha256=adapter, conf=CAP, image_id=IMAGE,
         commit=COMMIT, uv_lock_sha256=LOCK, expected_ids=["i1", "i2"],
-        expected_tokens=np.asarray([10.0, 10.0]),
+        expected_tokens=np.asarray([10.0, 10.0]), expected_command=commands_nll,
     )  # fmt: skip
 
 
 def test_nll_admission_uses_the_capability_contract_and_binds_the_training_run(tmp_path, commands):
-    assert _nll(_nll_dir(tmp_path / "ok", commands)) == pytest.approx(0.5)
+    assert _nll(_nll_dir(tmp_path / "ok", commands), commands["nll"]) == pytest.approx(0.5)
     cases = [
         (dict(sums=(4.0,)), "aligned|one summed"),  # the review's two-items-one-sum case
         (dict(sums=(4.0, float("nan"))), "finite"),
@@ -237,11 +266,21 @@ def test_nll_admission_uses_the_capability_contract_and_binds_the_training_run(t
     ]  # fmt: skip
     for k, (kw, msg) in enumerate(cases):
         with pytest.raises(ValueError, match=msg):
-            _nll(_nll_dir(tmp_path / f"c{k}", commands, **kw))
+            _nll(_nll_dir(tmp_path / f"c{k}", commands, **kw), commands["nll"])
     # an adapter mounted from another training run is refused even with the right digest
     other = commands["nll"].replace("runs/wild-stem-seed0/", "runs/wild-free-seed0/")
-    with pytest.raises(ValueError, match="admitted training run"):
-        _nll(_nll_dir(tmp_path / "other", commands, command=other))
+    with pytest.raises(ValueError, match="contracted"):
+        _nll(_nll_dir(tmp_path / "other", commands, command=other), commands["nll"])
+    for k, bad in enumerate(
+        [
+            commands["nll"].replace(IMAGE, "sha256:" + "0" * 64),  # another image in the command
+            commands["nll"].replace(" --template-file /arms/a1-template.jinja", ""),
+            commands["nll"].replace("-w /code", "-w /tmp"),
+            commands["nll"].replace("PYTHONPATH=/code/src", "PYTHONPATH=/tmp/src"),
+        ]
+    ):
+        with pytest.raises(ValueError, match="contracted"):
+            _nll(_nll_dir(tmp_path / f"d{k}", commands, command=bad), commands["nll"])
 
 
 # ------------------------------------------------------------------------------ coordination
@@ -340,7 +379,8 @@ def test_ledger_rejects_non_finite_or_negative_hours_and_roundtrips():
 
 def _reading(**kw):
     base = {"present": 1, "exit": None, "up": 1, "now": 10_000, "samples": 100,
-            "last_sample": 9_990, "min_mem": 30 * 2**30, "oom_now": 3, "oom_start": 3}  # fmt: skip
+            "last_sample": 9_990, "min_mem": 30 * 2**30, "oom_now": 3, "oom_start": 3,
+            "oom_end": None}  # fmt: skip
     return base | kw
 
 
@@ -348,15 +388,20 @@ def _reading(**kw):
     ("kw", "expected"),
     [
         ({}, "wait"),
-        ({"exit": 0}, "fetch"),
-        ({"exit": 137, "min_mem": 2**30}, "fetch"),  # ended: its exit code records the failure
+        ({"exit": 0, "up": 0, "oom_end": 3}, "fetch"),
+        ({"exit": 1, "up": 0, "oom_end": 3}, "fetch"),  # an ordinary failure, retry-eligible
+        ({"exit": 137, "up": 0, "oom_end": 3, "min_mem": 2**30}, "incident"),  # ended + low memory
+        ({"exit": 0, "up": 0, "oom_end": 4}, "incident"),  # OOM kill during an ended run
+        ({"exit": 0, "up": 0, "oom_end": None}, "unknown"),
+        ({"exit": 0, "up": None, "oom_end": 3}, "unknown"),
         ({"min_mem": 7 * 2**30}, "incident"),
         ({"oom_now": 4}, "incident"),
         ({"present": 0}, "lost"),
         ({"up": 0}, "lost"),
+        ({"up": None}, "unknown"),  # Docker could not be inspected: never read as absent
         ({"samples": 0, "last_sample": None, "min_mem": None}, "lost"),
         ({"last_sample": 9_000}, "lost"),  # stale monitor
-        ({"oom_start": None}, "lost"),  # unreadable counters fail closed
+        ({"oom_start": None}, "unknown"),
     ],
 )
 def test_poll_decision_fails_closed(kw, expected):
@@ -380,16 +425,47 @@ def test_s3_wait_and_memory_incident():
     assert not co.memory_incident(None)
 
 
-def test_poll_and_stop_scripts_parse_and_guard():
+def test_poll_and_stop_scripts_parse_and_fail_closed(tmp_path):
+    import subprocess
+
     from evalaware.sft import spark_run as sr
 
     text = "present 1\nexit none\nup 1\nnow 100\nsamples 2\nlast_sample 90\nmin_mem 5\n"
-    r = sr.parse_poll(text + "oom_now 3\noom_start 3\n")
-    assert r["exit"] is None and r["min_mem"] == 5 and r["oom_start"] == 3
-    with pytest.raises(ValueError):
-        sr.parse_poll("present 1\n")
-    s = sr.stop_script("evalaware-train-wild-stem-seed0")
-    assert "--filter label=evalaware.role" in s and "docker stop" in s and "still running" in s
-    assert shlex.split(s.splitlines()[2])[:2] == ["docker", "stop"]
+    r = sr.parse_poll(text + "oom_now 3\noom_start 3\noom_end \n")
+    assert r["exit"] is None and r["min_mem"] == 5 and r["oom_start"] == 3 and r["oom_end"] is None
+    for bad in (
+        "present 1\n",
+        text.replace("now 100", "now x") + "oom_now 3\noom_start\noom_end\n",
+    ):
+        with pytest.raises(ValueError):
+            sr.parse_poll(bad)
     with pytest.raises(ValueError):
         sr.stop_script("evalaware-train-x; rm -rf /")
+    # without a working Docker, polling reports `up none` and stopping fails (never `absent`)
+    fake = tmp_path / "bin"
+    fake.mkdir()
+    (fake / "docker").write_text("#!/bin/sh\nexit 1\n")
+    (fake / "docker").chmod(0o755)
+    run = tmp_path / "home" / "evalaware" / "work" / "sft-train" / "runs" / "wild-stem-seed0"
+    run.mkdir(parents=True)
+    (run / "start.txt").write_text("time t\noom_kill 3\n")
+    env = {"HOME": str(tmp_path / "home"), "PATH": f"{fake}:/usr/bin:/bin"}
+    poll = sr.poll_script("evalaware/work/sft-train/runs/wild-stem-seed0",
+                          "evalaware-train-wild-stem-seed0")  # fmt: skip
+    out = subprocess.run(["bash", "-c", poll], env=env, capture_output=True, text=True).stdout
+    assert "up none" in out and "oom_start 3" in out
+    stop = sr.stop_script("evalaware-train-wild-stem-seed0")
+    res = subprocess.run(["bash", "-c", stop], env=env, capture_output=True, text=True)
+    assert res.returncode == 1 and "inspection failed" in res.stdout
+    # a stop whose verification still sees the container fails too
+    (fake / "docker").write_text('#!/bin/sh\n[ "$1" = ps ] && echo abc123\nexit 0\n')
+    res = subprocess.run(["bash", "-c", stop], env=env, capture_output=True, text=True)
+    assert res.returncode == 1 and "still running" in res.stdout
+
+
+def test_a_short_failure_never_lowers_the_retry_estimate():
+    led = co.new_ledger(51.5)
+    _done(led.jobs[0], "wild-free-seed0", "2026-10-10T00:00:00Z", "2026-10-10T00:05:00Z", ok=False)
+    assert co.estimate_hours(led, "train", D) == 8
+    kind, reason = co.next_action(led, "2026-10-10T00:06:00Z", ceiling_hours=60, defaults=D)
+    assert kind == "stopped" and "Spark time" in reason  # 51.58 + 8 + 0.5 > 60

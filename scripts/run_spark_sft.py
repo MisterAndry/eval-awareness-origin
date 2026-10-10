@@ -317,27 +317,18 @@ def main() -> int:
         spec = json.loads((sa.arms_dir(arms_conf) / "manifest.json").read_text())["arms"][args.arm]
         name = sr.run_name(args.arm, args.seed, args.tag)
         run_rel = f"{root}/runs/{name}"
-        script_args = [
-            "--config", arms_conf.id, "--arm", args.arm, "--seed", str(args.seed),
-            "--conversations", f"/arms/{spec['path']}", "--sha256", spec["sha256"],
-            "--template-file", "/arms/a1-template.jinja", "--commit", commit,
-            "--device", "cuda", "--control-rows", str(args.control_rows), "--out", "/out/result",
-        ]  # fmt: skip
-        if args.stop_after is not None:
-            script_args += ["--stop-after", str(args.stop_after)]
         rec = load_sft_run_logging_config()
-        mounts = [(code_rel, "/code"), (arms_rel, "/arms")]
+        eval_items = None
         if int(rec.eval["n"]) > 0:  # held-out curve items, staged by stage-capability
             folder = DATA_DIR / "processed" / "capability" / str(rec.eval["items"])
             m = json.loads((folder / "manifest.json").read_text())
-            mounts.append((cap_rel, "/cap"))
-            script_args += ["--eval-items", f"/cap/{rec.eval['items']}/{m['file']}",
-                            "--eval-sha256", m["sha256"]]  # fmt: skip
+            eval_items = (f"/cap/{rec.eval['items']}/{m['file']}", m["sha256"])
             inputs["eval_items_sha256"] = m["sha256"]
-        command = sr.container_command(
-            spark, image_id=spark.images["trainer"]["image_id"], role="trainer",
-            container=f"evalaware-train-{name}", mounts=mounts, run_rel=run_rel,
-            script="scripts/run_sft.py", script_args=script_args,
+        command = sr.training_launch_command(
+            spark, name=name, config_id=arms_conf.id, arm=args.arm, seed=args.seed,
+            conversations_path=f"/arms/{spec['path']}", conversations_sha256=spec["sha256"],
+            commit=commit, control_rows=args.control_rows, eval_items=eval_items,
+            stop_after=args.stop_after,
         )  # fmt: skip
         inputs["conversations_sha256"] = spec["sha256"]
         inputs["logging"] = rec.id
@@ -386,6 +377,13 @@ def main() -> int:
             mounts=mounts, run_rel=run_rel, script="scripts/run_capability.py",
             script_args=script_args,
         )  # fmt: skip
+        if args.what == "nll" and args.run is not None:  # the builder admission rebuilds
+            built = sr.nll_capability_command(
+                spark, name=name, image_id=image, commit=commit, config_id=arms_conf.id,
+                train_run=args.run, items_path=script_args[2], items_sha256=script_args[4],
+            )  # fmt: skip
+            if built != command:
+                raise SystemExit("internal: the NLL command differs from its builder")
         return start_run(
             acc, name=name, run_rel=run_rel, command=command, image_id=image, inputs=inputs,
             receipts=args.receipts, commit=commit, code_rel=code_rel,
