@@ -469,3 +469,77 @@ def test_a_short_failure_never_lowers_the_retry_estimate():
     assert co.estimate_hours(led, "train", D) == 8
     kind, reason = co.next_action(led, "2026-10-10T00:06:00Z", ceiling_hours=60, defaults=D)
     assert kind == "stopped" and "Spark time" in reason  # 51.58 + 8 + 0.5 > 60
+
+
+def _coordinator(tmp_path, monkeypatch):
+    spec = importlib.util.spec_from_file_location(
+        "coord", REPO_ROOT / "scripts" / "coordinate_exp019.py"
+    )
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    monkeypatch.setattr(mod, "LEDGER", tmp_path / "ledger.json")
+    monkeypatch.setattr(co, "exp019_dir", lambda kind, run: tmp_path / kind / run)
+    return mod
+
+
+class _FakeAcc:
+    def __init__(self, cfg, poll_text, stop_rc=0):
+        self.config, self.poll_text, self.stop_rc, self.scripts = cfg, poll_text, stop_rc, []
+
+    def run(self, script, **kw):
+        from evalaware.compute.spark import RemoteResult
+
+        self.scripts.append(script)
+        if "docker stop" in script:
+            return RemoteResult(self.stop_rc, "stopped\n" if self.stop_rc == 0 else "x\n", "")
+        return RemoteResult(0, self.poll_text, "")
+
+
+ENDED_OOM = ("present 1\nexit 137\nup 0\nnow 99999999\nsamples 5\nlast_sample 99999990\n"
+             "min_mem 32000000000\noom_now 5\noom_start 3\noom_end 4\n")  # fmt: skip
+
+
+def test_an_interrupted_incident_step_never_leaves_a_retry_eligible_ledger(tmp_path, monkeypatch):
+    mod = _coordinator(tmp_path, monkeypatch)
+    led = co.new_ledger(0.0)
+    job = led.jobs[0]
+    job.attempts.append(co.Attempt(run="wild-free-seed0", launched="2026-10-10T00:00:00Z"))
+    mod.save(led)
+
+    def interrupted(*a, **k):
+        raise KeyboardInterrupt  # the step dies after the stop, during the fetch
+
+    monkeypatch.setattr(mod, "fetch", interrupted)
+    acc = _FakeAcc(SPARK, ENDED_OOM)
+    with pytest.raises(KeyboardInterrupt):
+        mod.poll(acc, led, job, job.attempts[-1], COMMIT)
+    again = co.Ledger.from_json(mod.LEDGER.read_text())
+    assert again.stopped and "incident" in again.stopped
+    kind, _ = co.next_action(again, "2026-10-10T09:00:00Z", ceiling_hours=60, defaults=D)
+    assert kind == "stopped"  # a restart neither retries nor relaunches
+
+
+def test_an_unverified_stop_keeps_the_attempt_open_and_stops(tmp_path, monkeypatch):
+    mod = _coordinator(tmp_path, monkeypatch)
+    led = co.new_ledger(0.0)
+    job = led.jobs[0]
+    job.attempts.append(co.Attempt(run="wild-free-seed0", launched="2026-10-10T00:00:00Z"))
+    mod.save(led)
+    lost = ("present 0\nexit none\nup 0\nnow 1791600000\nsamples 0\nlast_sample none\n"
+            "min_mem none\noom_now 3\noom_start\noom_end\n")  # fmt: skip
+    assert mod.poll(_FakeAcc(SPARK, lost, stop_rc=1), led, job, job.attempts[-1], COMMIT) == 3
+    again = co.Ledger.from_json(mod.LEDGER.read_text())
+    assert again.stopped and again.jobs[0].attempts[-1].ended is None
+    assert again.jobs[0].failures == 0
+
+
+def test_a_non_finite_status_is_persisted_as_unreadable(tmp_path, monkeypatch):
+    mod = _coordinator(tmp_path, monkeypatch)
+    led = co.new_ledger(0.0)
+    job = led.jobs[0]
+    job.attempts.append(co.Attempt(run="wild-free-seed0", launched="2026-10-10T00:00:00Z"))
+    mod.save(led)
+    bad = ENDED_OOM.replace("min_mem 32000000000", "min_mem inf")
+    assert mod.poll(_FakeAcc(SPARK, bad), led, job, job.attempts[-1], COMMIT) == 3
+    again = co.Ledger.from_json(mod.LEDGER.read_text())
+    assert "unreadable" in again.stopped and again.jobs[0].attempts[-1].ended is None

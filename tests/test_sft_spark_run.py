@@ -49,10 +49,14 @@ def test_reserve_and_launch_refuse_every_reused_run_directory(tmp_path):
     launched = _bash(sr.launch_script("true", rel), tmp_path)
     assert launched.returncode == 0 and launched.stdout.startswith("started ")
     for _ in range(100):
-        if (run / "end.txt").exists():
+        if (run / "exit_code").exists():
             break
         time.sleep(0.05)
     assert (run / "exit_code").read_text().strip() == "0"
+    # the end snapshot is complete before the exit code is published (re-review 3, finding 2)
+    script = (run / "launch.sh").read_text()
+    assert script.index("> end.txt") < script.index("mv exit_code.tmp exit_code")
+    assert "kernel " in (run / "end.txt").read_text() and not (run / "exit_code.tmp").exists()
     assert {"start.txt", "end.txt", "train.log", "launch.sh"} <= {p.name for p in run.iterdir()}
     receipts = {p.name: p.read_bytes() for p in run.iterdir() if p.is_file()}
     # a second launch into the same directory and any re-reservation fail; nothing is rewritten

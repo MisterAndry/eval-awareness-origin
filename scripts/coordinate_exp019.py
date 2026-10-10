@@ -154,11 +154,19 @@ def poll(acc: SparkAccess, ledger: co.Ledger, job: co.Job, attempt: co.Attempt, 
         attempt.note = f"unknown: {reason}"
         return stop(ledger, f"{attempt.run}: {reason}; inspect before resuming")
     # incident or lost: stop exactly this job's container; a failure is recorded only after the
-    # stop is verified, otherwise the attempt stays open and the coordinator stops (no retry)
+    # stop is verified, otherwise the attempt stays open and the coordinator stops (no retry).
+    # An incident's batch stop is persisted first, before any fallible stop/fetch work and before
+    # the attempt is closed, so an interrupted step can never leave a retry-eligible ledger.
+    if action == "incident":
+        ledger.stopped = f"host-memory incident during {attempt.run}: {reason}"
+        attempt.note = f"incident: {reason}; stopping the container"
+        save(ledger)
     halt = acc.run(sr.stop_script(container))
     if halt.returncode != 0:
         attempt.note = f"{action}: {reason}; termination unverified ({halt.stdout.strip()})"
-        return stop(ledger, f"{action} during {attempt.run}; container termination unverified")
+        return stop(
+            ledger, ledger.stopped or f"{action} during {attempt.run}; termination unverified"
+        )
     t0 = time.time()
     if reading["present"]:
         fetch(job, attempt, adapter=False)
@@ -169,7 +177,8 @@ def poll(acc: SparkAccess, ledger: co.Ledger, job: co.Job, attempt: co.Attempt, 
     attempt.overhead_hours = (time.time() - t0) / 3600
     save(ledger)
     if action == "incident":
-        return stop(ledger, f"host-memory incident during {attempt.run}: {reason}")
+        print(f"stopped: {ledger.stopped}")
+        return 3
     print(f"{attempt.run}: lost ({reason}); recorded as a failure")
     return 0
 
