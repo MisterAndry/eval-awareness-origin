@@ -11,9 +11,11 @@ exactly one decision (`coordinator.next_action`):
   coordinator with the attempt left open (no retry). `incident` (monitor below 8 GiB available,
   or kernel OOM kills between the run's start and end snapshots, for running and ended runs) and
   `lost` (no run directory or container without an exit code, missing or stale monitor after
-  the grace period) stop exactly that job's container; only a verified stop records the failure
-  (else the attempt stays open and the coordinator stops); an incident also stops the
-  coordinator. `fetch` (an exit code exists) fetches the run into its own directory
+  the grace period; a finalising run waits up to 10 min) first persist a pending stop (and, for
+  an incident, the batch stop), then stop exactly that job's container; only a verified stop
+  records the failure and clears the pending stop (else both stay and the coordinator stops);
+  the next step completes any pending stop before anything else, even in a stopped batch.
+  `fetch` (an exit code exists) fetches the run into its own directory
   (artifacts/EXP-019/{runs,capability}/<run>/; a training run's final adapter only after exit 0),
   charges the fetch and admission time to the Spark budget and admits it
   (`coordinator.admit_exp019`); a failed admission is a failure eligible for the one retry.
@@ -153,34 +155,59 @@ def poll(acc: SparkAccess, ledger: co.Ledger, job: co.Job, attempt: co.Attempt, 
     if action == "unknown":
         attempt.note = f"unknown: {reason}"
         return stop(ledger, f"{attempt.run}: {reason}; inspect before resuming")
-    # incident or lost: stop exactly this job's container; a failure is recorded only after the
-    # stop is verified, otherwise the attempt stays open and the coordinator stops (no retry).
-    # An incident's batch stop is persisted first, before any fallible stop/fetch work and before
-    # the attempt is closed, so an interrupted step can never leave a retry-eligible ledger.
+    # incident or lost: the pending termination (and an incident's batch stop) is persisted
+    # first, so an interrupted step is completed by the next one (`reconcile`) and can never
+    # leave a retry-eligible ledger or a running container behind.
+    ledger.pending_stop = attempt.run
     if action == "incident":
         ledger.stopped = f"host-memory incident during {attempt.run}: {reason}"
-        attempt.note = f"incident: {reason}; stopping the container"
-        save(ledger)
-    halt = acc.run(sr.stop_script(container))
-    if halt.returncode != 0:
-        attempt.note = f"{action}: {reason}; termination unverified ({halt.stdout.strip()})"
-        return stop(
-            ledger, ledger.stopped or f"{action} during {attempt.run}; termination unverified"
-        )
-    t0 = time.time()
-    if reading["present"]:
-        fetch(job, attempt, adapter=False)
-    attempt.ended = end_time(job, attempt) or now()
-    attempt.exit_code = reading["exit"]
-    attempt.admitted = False
-    attempt.note = f"{action}: {reason}; container {halt.stdout.strip()}"
-    attempt.overhead_hours = (time.time() - t0) / 3600
+    attempt.note = f"{action}: {reason}; stopping the container"
     save(ledger)
-    if action == "incident":
+    return terminate(acc, ledger, job, attempt, f"{action}: {reason}")
+
+
+def terminate(
+    acc: SparkAccess, ledger: co.Ledger, job: co.Job, attempt: co.Attempt, why: str
+) -> int:
+    """Stop the pending container and verify it; only then close the attempt as a failure and
+    clear `pending_stop`. An unverified stop leaves both pending and stops the coordinator."""
+    halt = acc.run(sr.stop_script(f"evalaware-train-{attempt.run}"))
+    if halt.returncode != 0:
+        attempt.note = f"{why}; termination unverified ({halt.stdout.strip()})"
+        return stop(ledger, ledger.stopped or f"{attempt.run}: termination unverified")
+    t0 = time.time()
+    fetch(job, attempt, adapter=False)
+    code = co.exp019_dir(job.kind, attempt.run) / "exit_code"
+    attempt.exit_code = int(code.read_text().strip()) if code.exists() else None
+    attempt.ended = end_time(job, attempt) or now()
+    attempt.admitted = False
+    attempt.note = f"{why}; container {halt.stdout.strip()}"
+    attempt.overhead_hours = (time.time() - t0) / 3600
+    ledger.pending_stop = None
+    save(ledger)
+    if ledger.stopped:
         print(f"stopped: {ledger.stopped}")
         return 3
-    print(f"{attempt.run}: lost ({reason}); recorded as a failure")
+    print(f"{attempt.run}: {why}; recorded as a failure")
     return 0
+
+
+def reconcile(acc: SparkAccess, ledger: co.Ledger) -> int:
+    """Complete a pending termination left by an interrupted step, before any other decision
+    and even when the batch is stopped."""
+    for job in ledger.jobs:
+        for attempt in job.attempts:
+            if attempt.run != ledger.pending_stop:
+                continue
+            if attempt.ended is None:
+                return terminate(acc, ledger, job, attempt, "reconciled pending stop")
+            halt = acc.run(sr.stop_script(f"evalaware-train-{attempt.run}"))
+            if halt.returncode != 0:
+                return stop(ledger, ledger.stopped or f"{attempt.run}: unverified stop")
+            ledger.pending_stop = None
+            save(ledger)
+            return 3 if ledger.stopped else 0
+    return stop(ledger, f"pending stop names unknown run {ledger.pending_stop}")
 
 
 def launch(acc: SparkAccess, ledger: co.Ledger, job: co.Job, run: str, commit: str) -> int:
@@ -256,6 +283,8 @@ def main() -> int:
             }, indent=1))  # fmt: skip
             return 0
         commit = declared_commit()
+        if ledger.pending_stop:
+            return reconcile(SparkAccess(load_spark_config(co.EXP019_SPARK)), ledger)
         action, what = co.next_action(
             ledger, t, ceiling_hours=CEILING_HOURS, defaults=DEFAULTS, reserve_hours=RESERVE_HOURS
         )

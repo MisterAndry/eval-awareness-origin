@@ -380,7 +380,7 @@ def test_ledger_rejects_non_finite_or_negative_hours_and_roundtrips():
 def _reading(**kw):
     base = {"present": 1, "exit": None, "up": 1, "now": 10_000, "samples": 100,
             "last_sample": 9_990, "min_mem": 30 * 2**30, "oom_now": 3, "oom_start": 3,
-            "oom_end": None}  # fmt: skip
+            "oom_end": None, "finalising": None}  # fmt: skip
     return base | kw
 
 
@@ -402,6 +402,9 @@ def _reading(**kw):
         ({"samples": 0, "last_sample": None, "min_mem": None}, "lost"),
         ({"last_sample": 9_000}, "lost"),  # stale monitor
         ({"oom_start": None}, "unknown"),
+        ({"up": 0, "finalising": 30}, "wait"),  # exited, end snapshot being written
+        ({"up": 0, "finalising": 700}, "unknown"),  # finalisation stalled: closed, not lost
+        ({"up": 0, "finalising": 30, "oom_now": 5}, "incident"),
     ],
 )
 def test_poll_decision_fails_closed(kw, expected):
@@ -430,7 +433,10 @@ def test_poll_and_stop_scripts_parse_and_fail_closed(tmp_path):
 
     from evalaware.sft import spark_run as sr
 
-    text = "present 1\nexit none\nup 1\nnow 100\nsamples 2\nlast_sample 90\nmin_mem 5\n"
+    text = (
+        "present 1\nexit none\nfinalising none\nup 1\nnow 100\nsamples 2\nlast_sample 90\n"
+        "min_mem 5\n"
+    )
     r = sr.parse_poll(text + "oom_now 3\noom_start 3\noom_end \n")
     assert r["exit"] is None and r["min_mem"] == 5 and r["oom_start"] == 3 and r["oom_end"] is None
     for bad in (
@@ -457,6 +463,15 @@ def test_poll_and_stop_scripts_parse_and_fail_closed(tmp_path):
     stop = sr.stop_script("evalaware-train-wild-stem-seed0")
     res = subprocess.run(["bash", "-c", stop], env=env, capture_output=True, text=True)
     assert res.returncode == 1 and "inspection failed" in res.stdout
+    # a finalising run (exit status recorded, end snapshot pending) is reported as such
+    (fake / "stat").write_text("#!/bin/sh\necho $(( $(date -u +%s) - 5 ))\n")
+    (fake / "stat").chmod(0o755)
+    (fake / "docker").write_text("#!/bin/sh\nexit 0\n")  # inspection works, no container
+    (run / "exit_code.tmp").write_text("0\n")
+    out = subprocess.run(["bash", "-c", poll], env=env, capture_output=True, text=True).stdout
+    r = sr.parse_poll(out)
+    assert r["exit"] is None and 0 <= r["finalising"] <= 60 and r["up"] == 0
+    assert co.poll_decision(r, launched_epoch=0)[0] == "wait"
     # a stop whose verification still sees the container fails too
     (fake / "docker").write_text('#!/bin/sh\n[ "$1" = ps ] && echo abc123\nexit 0\n')
     res = subprocess.run(["bash", "-c", stop], env=env, capture_output=True, text=True)
@@ -495,8 +510,10 @@ class _FakeAcc:
         return RemoteResult(0, self.poll_text, "")
 
 
-ENDED_OOM = ("present 1\nexit 137\nup 0\nnow 99999999\nsamples 5\nlast_sample 99999990\n"
-             "min_mem 32000000000\noom_now 5\noom_start 3\noom_end 4\n")  # fmt: skip
+ENDED_OOM = (
+    "present 1\nexit 137\nfinalising none\nup 0\nnow 99999999\nsamples 5\n"
+    "last_sample 99999990\nmin_mem 32000000000\noom_now 5\noom_start 3\noom_end 4\n"
+)
 
 
 def test_an_interrupted_incident_step_never_leaves_a_retry_eligible_ledger(tmp_path, monkeypatch):
@@ -505,18 +522,42 @@ def test_an_interrupted_incident_step_never_leaves_a_retry_eligible_ledger(tmp_p
     job = led.jobs[0]
     job.attempts.append(co.Attempt(run="wild-free-seed0", launched="2026-10-10T00:00:00Z"))
     mod.save(led)
+    running_oom = ENDED_OOM.replace("exit 137", "exit none").replace("up 0", "up 1")
 
-    def interrupted(*a, **k):
-        raise KeyboardInterrupt  # the step dies after the stop, during the fetch
+    class Dies(_FakeAcc):
+        def run(self, script, **kw):
+            if "docker stop" in script:
+                raise KeyboardInterrupt  # the step dies after the save, before the stop
+            return super().run(script, **kw)
 
-    monkeypatch.setattr(mod, "fetch", interrupted)
-    acc = _FakeAcc(SPARK, ENDED_OOM)
     with pytest.raises(KeyboardInterrupt):
-        mod.poll(acc, led, job, job.attempts[-1], COMMIT)
+        mod.poll(Dies(SPARK, running_oom), led, job, job.attempts[-1], COMMIT)
     again = co.Ledger.from_json(mod.LEDGER.read_text())
     assert again.stopped and "incident" in again.stopped
+    assert again.pending_stop == "wild-free-seed0" and again.jobs[0].attempts[-1].ended is None
     kind, _ = co.next_action(again, "2026-10-10T09:00:00Z", ceiling_hours=60, defaults=D)
-    assert kind == "stopped"  # a restart neither retries nor relaunches
+    assert kind == "stopped"  # no retry or launch
+    # the restarted step completes the pending stop first, then stays stopped
+    monkeypatch.setattr(mod, "fetch", lambda *a, **k: True)
+    acc = _FakeAcc(SPARK, running_oom)
+    assert mod.reconcile(acc, again) == 3
+    assert any("docker stop" in x for x in acc.scripts)
+    final = co.Ledger.from_json(mod.LEDGER.read_text())
+    assert final.pending_stop is None and final.stopped and final.jobs[0].failures == 1
+    # an interruption during the later fetch also stays stopped
+    led2 = co.new_ledger(0.0)
+    job2 = led2.jobs[0]
+    job2.attempts.append(co.Attempt(run="wild-free-seed0", launched="2026-10-10T00:00:00Z"))
+    mod.save(led2)
+
+    def interrupted(*a, **k):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(mod, "fetch", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        mod.poll(_FakeAcc(SPARK, ENDED_OOM), led2, job2, job2.attempts[-1], COMMIT)
+    again2 = co.Ledger.from_json(mod.LEDGER.read_text())
+    assert again2.stopped and again2.pending_stop == "wild-free-seed0"
 
 
 def test_an_unverified_stop_keeps_the_attempt_open_and_stops(tmp_path, monkeypatch):
@@ -525,12 +566,14 @@ def test_an_unverified_stop_keeps_the_attempt_open_and_stops(tmp_path, monkeypat
     job = led.jobs[0]
     job.attempts.append(co.Attempt(run="wild-free-seed0", launched="2026-10-10T00:00:00Z"))
     mod.save(led)
-    lost = ("present 0\nexit none\nup 0\nnow 1791600000\nsamples 0\nlast_sample none\n"
-            "min_mem none\noom_now 3\noom_start\noom_end\n")  # fmt: skip
+    lost = (
+        "present 0\nexit none\nfinalising none\nup 0\nnow 1791600000\nsamples 0\n"
+        "last_sample none\nmin_mem none\noom_now 3\noom_start\noom_end\n"
+    )
     assert mod.poll(_FakeAcc(SPARK, lost, stop_rc=1), led, job, job.attempts[-1], COMMIT) == 3
     again = co.Ledger.from_json(mod.LEDGER.read_text())
     assert again.stopped and again.jobs[0].attempts[-1].ended is None
-    assert again.jobs[0].failures == 0
+    assert again.jobs[0].failures == 0 and again.pending_stop == "wild-free-seed0"
 
 
 def test_a_non_finite_status_is_persisted_as_unreadable(tmp_path, monkeypatch):

@@ -23,7 +23,8 @@ Contract: EXP-019's pre-registration ("How to run", "Cost estimate") and the ADR
    running and ended runs alike: `incident` when the monitor's minimum available memory fell
    below the floor or the kernel's OOM-kill count rose between the run's start snapshot and its
    end snapshot (or now, while it runs); `unknown` when the reading is incomplete (container
-   state or OOM counters unreadable); then `fetch` for an ended run; after a grace period
+   state or OOM counters unreadable); then `fetch` for an ended run, `wait` for a finalising
+   one (bounded; then `unknown`); after a grace period
    `lost` for a vanished directory or container or a missing or stale monitor; else `wait`.
 4. `next_action`: wait for a running job; relaunch a failed job once (`-retry1`), stop at its
    second failure; stop if used Spark time (environment, every attempt's wall time and its
@@ -322,6 +323,7 @@ class Ledger:
     jobs: list[Job]
     s3_wait_since: str | None = None
     stopped: str | None = None
+    pending_stop: str | None = None  # run whose container must be stopped and verified first
 
     def __post_init__(self) -> None:
         if isinstance(self.env_hours, bool) or not isinstance(self.env_hours, int | float):
@@ -346,7 +348,10 @@ class Ledger:
         jobs = [
             Job(**{**j, "attempts": [Attempt(**a) for a in j["attempts"]]}) for j in raw["jobs"]
         ]
-        return cls(raw["env_hours"], jobs, raw.get("s3_wait_since"), raw.get("stopped"))
+        return cls(
+            raw["env_hours"], jobs, raw.get("s3_wait_since"), raw.get("stopped"),
+            raw.get("pending_stop"),
+        )  # fmt: skip
 
 
 def new_ledger(env_hours: float) -> Ledger:
@@ -459,9 +464,11 @@ def poll_decision(
     grace_s: int = 900,
     stale_s: int = 600,
     floor_gib: float = 8.0,
+    finalise_s: int = 600,
 ) -> tuple[str, str]:
     """(action, reason) from one `poll_script` reading (module docstring, item 3): `incident`,
-    `unknown`, `fetch`, `lost` or `wait`."""
+    `unknown`, `fetch`, `lost` or `wait`. A finalising run (exit status recorded, end snapshot
+    not yet published) waits up to `finalise_s` and is then `unknown`, never `lost`."""
     now = int(reading["now"] or 0)
     ended = reading["exit"] is not None
     if memory_incident(reading["min_mem"], floor_gib):
@@ -476,6 +483,10 @@ def poll_decision(
         if start is None or last is None:
             return "unknown", "the run's OOM-kill counters are unreadable"
         return "fetch", f"exit {reading['exit']}"
+    if reading.get("finalising") is not None:  # exited; the end snapshot is being written
+        if int(reading["finalising"]) <= finalise_s:
+            return "wait", "finalising"
+        return "unknown", "finalisation stalled"
     if now - launched_epoch <= grace_s:
         return "wait", "starting"
     if not reading["present"]:
