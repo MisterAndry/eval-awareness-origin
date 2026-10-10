@@ -208,10 +208,12 @@ def main() -> int:
         "--code", default=None, help="launch this staged ancestor of HEAD (the registered version)"
     )
     pa = sub.add_parser("parity")
+    pa.add_argument("--config", default="arms-wildchat", help="whose staged A1 template to mount")
     pa.add_argument("--instrumentation", action="store_true", help="also the recorded-data checks")
     sub.add_parser("build-eval-image")
     sub.add_parser("stage-capability")
     ca = sub.add_parser("capability")
+    ca.add_argument("--config", default="arms-wildchat", help="whose staged A1 template to mount")
     ca.add_argument("--what", choices=("nll", "mmlu", "ifeval"), required=True)
     ca.add_argument("--run", default=None, help="the training run whose adapter is evaluated")
     ca.add_argument("--tag", default="", help="suffix of the run name (e.g. the experiment)")
