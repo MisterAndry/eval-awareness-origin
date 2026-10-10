@@ -1,0 +1,9 @@
+{
+  "experiment": "EXP-018-s2-glimmer-trajectory-blackbox",
+  "commit": "289b89766c3661c0ee77fdc1cf45bf2712545885",
+  "exp014_differences": [],
+  "exp017_base_readout_differences": [],
+  "exp017_fixed_readout_differences": {},
+  "checked_final_adapters": 10,
+  "passed": true
+}
