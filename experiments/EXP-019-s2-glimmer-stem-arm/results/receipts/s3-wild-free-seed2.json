@@ -1,0 +1,22 @@
+{
+ "time": "2026-10-11T21:37:03Z",
+ "free_disk_gib": 2665.9,
+ "available_memory_gib": 40.0,
+ "gpu_compute_processes": 1,
+ "our_vllm_processes": 0,
+ "our_containers": 0,
+ "load_average": [
+  0.2,
+  0.09,
+  0.08
+ ],
+ "gpu_status": "610.57.04, 37, 10.00 W, 2411 MHz",
+ "thresholds": {
+  "min_free_disk_gib": 100,
+  "min_available_memory_gib": 40,
+  "eval_process_memory_gib": 24,
+  "max_other_gpu_processes": 2
+ },
+ "failures": [],
+ "passed": true
+}
