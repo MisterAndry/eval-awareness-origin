@@ -243,3 +243,9 @@ The owner asked which local files will never be needed again. Lists were given i
   - *`wild-stem-seed0`:* ended 20:54:21Z, exit 0, 122 steps, 28,068 s of training, 7,937,212 input tokens (pre-registered range 7.937–7.950 M), 12,000,000 trained loss tokens; monitor minimum 36.8 GiB available; fetched and admitted at the 21:56Z step; overhead 0.06 h. The idle time after the run's end is not charged to the ledger.
   - *`wild-free-seed1`:* launched 22:20:15Z (S3: 42.3 GiB available, one other GPU process); receipts committed with this entry. Spark time used 16.8 h of 60 (ledger).
   - **Disposition: continue** (runs).
+- **2026-10-11 (Claude Code, Opus 5.5; EXP-019 third run admitted, fourth launched; Spark outages).**
+  - *`wild-free-seed1`:* ended 06:23:11Z, exit 0; fetched and admitted at the 06:42Z step; overhead 0.08 h.
+  - *Outage 1:* the S3 checks before `wild-stem-seed1` found the second Spark unreachable from 07:07Z to 11:28Z (14 steps; the Mac's internet up). Each step deferred with the ledger unchanged; the S3 wait clock did not start (unreachability is not an S3 failure).
+  - *`wild-stem-seed1`:* launched 11:48:22Z (S3: 42.3 GiB available, one other GPU process); receipts committed with this entry (late: the receipt watcher's window had ended at 08:21Z; no Mac job needed a clean tree meanwhile).
+  - *Outage 2:* status polls from 13:28Z to 14:29Z found the Spark unreachable (four steps, deferred, ledger unchanged); a direct reachability probe succeeded at 14:35Z. Spark time used 27.7 h of 60 (ledger; idle gaps between runs are not charged).
+  - **Disposition: continue** (runs).

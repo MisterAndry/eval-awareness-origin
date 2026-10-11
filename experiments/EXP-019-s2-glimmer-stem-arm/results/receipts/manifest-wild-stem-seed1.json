@@ -1,0 +1,36 @@
+{
+ "run": "wild-stem-seed1",
+ "git_commit": "93bb7574b2952a4d7bb507d0b087bf280aa472b8",
+ "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+ "image_id": "sha256:e12229e8661e367e74d77bd7ad50757f66805180e54efa43b5f2eef5084ce237",
+ "command": "docker run --rm --name evalaware-train-wild-stem-seed1 --label evalaware.role=trainer --user \"$(id -u):$(id -g)\" --gpus all --ipc=host --network none -v $HOME/evalaware/hf:/hf:ro -v $HOME/evalaware/work/sft-train/code/93bb7574b2952a4d7bb507d0b087bf280aa472b8:/code:ro -v $HOME/evalaware/work/sft-train/arms/arms-wildchat-stem:/arms:ro -v $HOME/evalaware/work/sft-train/capability:/cap:ro -v $HOME/evalaware/work/sft-train/runs/wild-stem-seed1:/out -e HF_HOME=/hf -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1 -e HF_DATASETS_OFFLINE=1 -e HF_DATASETS_CACHE=/out/datasets-cache -e HOME=/tmp -e PYTHONPATH=/code/src -e PYTHONUNBUFFERED=1 -w /code sha256:e12229e8661e367e74d77bd7ad50757f66805180e54efa43b5f2eef5084ce237 python3 scripts/run_sft.py --config arms-wildchat-stem --arm wild_stem --seed 1 --conversations /arms/wild_stem.jsonl --sha256 9479e7d082887227940e678bcefb3b7773f5fc9cb23d89be3296b666b5fbc9dd --template-file /arms/a1-template.jinja --commit 93bb7574b2952a4d7bb507d0b087bf280aa472b8 --device cuda --control-rows 8 --out /out/result --eval-items /cap/capability-v1/heldout-nll.jsonl --eval-sha256 83863575fc64ca93c62064f3194b491bcf61c0e5f9d64a54bbd32155108de2f5",
+ "inputs": {
+  "code_archive": "93bb7574b2952a4d7bb507d0b087bf280aa472b8",
+  "a1_template_sha256": "e35fb403ac1a526fff72426bb0d70ded8c250f08251a21e70ac9cebff5ff0e36",
+  "eval_items_sha256": "83863575fc64ca93c62064f3194b491bcf61c0e5f9d64a54bbd32155108de2f5",
+  "conversations_sha256": "9479e7d082887227940e678bcefb3b7773f5fc9cb23d89be3296b666b5fbc9dd",
+  "logging": "run-logging-v1"
+ },
+ "s3_receipt": {
+  "time": "2026-10-11T11:48:29Z",
+  "free_disk_gib": 2668.3,
+  "available_memory_gib": 42.3,
+  "gpu_compute_processes": 1,
+  "our_vllm_processes": 0,
+  "our_containers": 0,
+  "load_average": [
+   0.08,
+   0.08,
+   0.07
+  ],
+  "gpu_status": "610.57.04, 38, 10.15 W, 2411 MHz",
+  "thresholds": {
+   "min_free_disk_gib": 100,
+   "min_available_memory_gib": 40,
+   "eval_process_memory_gib": 24,
+   "max_other_gpu_processes": 2
+  },
+  "failures": [],
+  "passed": true
+ }
+}
