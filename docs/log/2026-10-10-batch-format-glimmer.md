@@ -254,3 +254,7 @@ The owner asked which local files will never be needed again. Lists were given i
   - *`wild-stem-seed1`:* ended 19:48:47Z, exit 0, 122 steps, 28,055 s of training, 7,937,212 input tokens, 12,000,000 trained loss tokens; fetched and admitted at the 21:12Z step.
   - *`wild-free-seed2`:* launched 21:36:57Z; receipts committed with this entry. Spark time used 33.0 h of 60 at admission of the fourth run.
   - **Disposition: continue** (runs).
+- **2026-10-12 (Claude Code, Opus 5.5; EXP-019 fifth run admitted, last training launched).**
+  - *`wild-free-seed2`:* ended 05:39:48Z, exit 0, 122 steps, 28,200 s of training, 7,950,246 input tokens, 12,000,000 trained loss tokens; fetched and admitted at the 05:59Z step. No outage overnight.
+  - *`wild-stem-seed2`:* launched 06:24:38Z (S3: 40.0 GiB available, one other GPU process); receipts committed with this entry. Spark time used 41.2 h of 60 (ledger).
+  - **Disposition: continue** (last training, then the six NLL runs).
