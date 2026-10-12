@@ -258,3 +258,8 @@ The owner asked which local files will never be needed again. Lists were given i
   - *`wild-free-seed2`:* ended 05:39:48Z, exit 0, 122 steps, 28,200 s of training, 7,950,246 input tokens, 12,000,000 trained loss tokens; fetched and admitted at the 05:59Z step. No outage overnight.
   - *`wild-stem-seed2`:* launched 06:24:38Z (S3: 40.0 GiB available, one other GPU process); receipts committed with this entry. Spark time used 41.2 h of 60 (ledger).
   - **Disposition: continue** (last training, then the six NLL runs).
+- **2026-10-12 (Claude Code, Opus 5.5; EXP-019 trainings complete, NLL runs started).**
+  - *Outages 4–5:* status polls found the second Spark unreachable 07:45–08:25Z and 11:26–11:46Z (deferred, ledger unchanged; the monitor kept its one-minute samples).
+  - *`wild-stem-seed2`:* ended 14:26:15Z, exit 0, 122 steps, input and loss tokens as its arm's other seeds; fetched and admitted at the 14:27Z step. All six trainings admitted at first attempt (no failure, no retry).
+  - *NLL:* `cap-nll-wild-free-seed0-exp019` launched 14:53:41Z; receipts committed with this entry. Spark time used 49.3 h of 60 (ledger).
+  - **Disposition: continue** (the remaining NLL runs).
