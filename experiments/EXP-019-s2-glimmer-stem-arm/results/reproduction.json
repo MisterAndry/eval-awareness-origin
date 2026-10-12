@@ -1,0 +1,8 @@
+{
+  "experiment": "EXP-019-s2-glimmer-stem-arm",
+  "commit": "62a4318e76c2278c97dbea9d6557353e0ee63781",
+  "exp014_differences": [],
+  "exp017_differences": {},
+  "checked_reference_checkpoints": 10,
+  "passed": true
+}
