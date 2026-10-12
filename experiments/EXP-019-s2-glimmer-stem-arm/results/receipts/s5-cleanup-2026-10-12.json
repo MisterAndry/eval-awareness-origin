@@ -1,0 +1,29 @@
+{
+ "time": "2026-10-12T16:22:46Z",
+ "contract": "ADR-0021 S5 (addendum of 2026-10-10); local copies verified first",
+ "spark": "dgx-spark-b",
+ "removed": "removed 4",
+ "targets": [
+  {
+   "path": "evalaware/work/sft-train/arms/arms-wildchat-stem/wild_free.jsonl",
+   "sha256": "4f3c44165593af926400e935e46f46e976239dc1517295c5f77dafba17916d61",
+   "local": "data/processed/sft-arms/arms-wildchat-stem/wild_free.jsonl"
+  },
+  {
+   "path": "evalaware/work/sft-train/arms/arms-wildchat-stem/wild_stem.jsonl",
+   "sha256": "9479e7d082887227940e678bcefb3b7773f5fc9cb23d89be3296b666b5fbc9dd",
+   "local": "data/processed/sft-arms/arms-wildchat-stem/wild_stem.jsonl"
+  },
+  {
+   "path": "evalaware/work/sft-train/capability.tar.gz",
+   "sha256": "96bec1f214f6f908a181ba95be3d2a1d7acab9b3ffcbf1ce6ea51823c069ea17",
+   "local": "data/processed/spark-s5-2026-10-12/capability.tar.gz"
+  },
+  {
+   "path": "evalaware/work/sft-train/capability/capability-v1/heldout-nll.jsonl",
+   "sha256": "83863575fc64ca93c62064f3194b491bcf61c0e5f9d64a54bbd32155108de2f5",
+   "local": "data/processed/capability/capability-v1/heldout-nll.jsonl"
+  }
+ ],
+ "script_sha256": "40b7781a0ac7f28bff66f38704729cd9adce86726c21252e3105b506eb18c017"
+}
