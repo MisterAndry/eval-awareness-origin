@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-13 (B-2026-10-10: EXP-018 and EXP-019 done; combined result review next)._
+_Last updated: 2026-10-13 (B-2026-10-10: EXP-018/019 results reviewed, fixes adopted; owner packet open)._
 
 **Authorised batch:** B-2026-10-10 "format glimmer" (owner answer 1, 2026-10-10): exploratory EXP-018/019 before the Strengthen/close choice. Scope, envelope, stop conditions and handoff: [batch log](log/2026-10-10-batch-format-glimmer.md). B-2026-10-03 "EXP-017 run" is completed ([batch log](log/2026-10-03-batch-exp017-run.md)).
 
@@ -17,12 +17,12 @@ _Last updated: 2026-10-13 (B-2026-10-10: EXP-018 and EXP-019 done; combined resu
 
 ## Waiting on the owner
 
-- **Next scientific choice:** after B-2026-10-10's result review, the owner packet in [TODO](TODO-for-human.md) (Strengthen planning, closing the pilot or a Stage 3 design route). No Strengthen or Stage 3 before it.
+- **Next scientific choice:** the B-2026-10-10 owner packet, first item in [TODO](TODO-for-human.md) (1 Strengthen planning, 2 close the pilot, 3 Stage 3 design route). No Strengthen or Stage 3 before an answer.
 - **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. T-format backup is owner-confirmed. Mac free disk 146 GiB (2026-10-13).
 
 ## Next step
 
-1. EXP-018 and EXP-019 done ([EXP-018](../experiments/EXP-018-s2-glimmer-trajectory-blackbox/README.md#results), [EXP-019](../experiments/EXP-019-s2-glimmer-stem-arm/README.md#results)). Next: one combined fresh Codex result review of both (range from `72ccf8d`), adoption of its findings, then the owner packet in TODO.
+1. EXP-018 and EXP-019 done ([EXP-018](../experiments/EXP-018-s2-glimmer-trajectory-blackbox/README.md#results), [EXP-019](../experiments/EXP-019-s2-glimmer-stem-arm/README.md#results)). Their [combined result review](log/2026-10-13-review-format-glimmer-results.md) reproduced every number; its three wording findings are adopted; a targeted re-review of the fixes and the owner packet follows. Then the owner's answer to the TODO packet.
 2. Preserve immutable EXP-017 inputs/results and all local artifacts. EXP-007/008 remain outside.
 
 ## Known gaps / limits to carry forward
@@ -36,4 +36,4 @@ _Last updated: 2026-10-13 (B-2026-10-10: EXP-018 and EXP-019 done; combined resu
 
 ## Handoff
 
-- EXP-018 and EXP-019 done ([batch log](log/2026-10-10-batch-format-glimmer.md)). **Disposition: review** (combined result review, then the owner packet).
+- B-2026-10-10 deliverables complete; owner packet open ([batch log](log/2026-10-10-batch-format-glimmer.md)). **Disposition: review** (targeted re-review of the fixes and the packet; then owner).
