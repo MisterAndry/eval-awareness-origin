@@ -263,3 +263,8 @@ The owner asked which local files will never be needed again. Lists were given i
   - *`wild-stem-seed2`:* ended 14:26:15Z, exit 0, 122 steps, input and loss tokens as its arm's other seeds; fetched and admitted at the 14:27Z step. All six trainings admitted at first attempt (no failure, no retry).
   - *NLL:* `cap-nll-wild-free-seed0-exp019` launched 14:53:41Z; receipts committed with this entry. Spark time used 49.3 h of 60 (ledger).
   - **Disposition: continue** (the remaining NLL runs).
+- **2026-10-12 (Claude Code, Opus 5.5; EXP-019 coordination complete).**
+  - *Loop interval:* from 15:41Z the coordinator loop stepped every 2 min instead of 20 for the short NLL runs (owner question about idle wall time; How to run allows any interval ≤ 30 min; restarted between steps; idle time is not charged).
+  - *NLL:* six runs, each 5.7–6.2 min, all exit 0 and admitted at first attempt (14:53Z–16:18Z). The coordinator reported `all jobs admitted` (exit 4) at 16:21:52Z.
+  - *Totals:* twelve jobs, no failure, no retry, no stop; Spark time used 49.92 h of 60 (ledger, including 0.6 h of environment time). Final ledger copied to `results/coordinator-ledger.json` (SHA-256 `3b20a223…`); NLL receipts committed with this entry.
+  - **Disposition: continue** (S5 cleanup, then local extraction, reproduction and analysis).
