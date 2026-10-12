@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-13 (B-2026-10-10: EXP-018/019 results reviewed, fixes adopted; owner packet open)._
+_Last updated: 2026-10-13 (B-2026-10-10 complete: EXP-018/019 results reviewed; owner packet open)._
 
 **Authorised batch:** B-2026-10-10 "format glimmer" (owner answer 1, 2026-10-10): exploratory EXP-018/019 before the Strengthen/close choice. Scope, envelope, stop conditions and handoff: [batch log](log/2026-10-10-batch-format-glimmer.md). B-2026-10-03 "EXP-017 run" is completed ([batch log](log/2026-10-03-batch-exp017-run.md)).
 
@@ -22,7 +22,7 @@ _Last updated: 2026-10-13 (B-2026-10-10: EXP-018/019 results reviewed, fixes ado
 
 ## Next step
 
-1. EXP-018 and EXP-019 done ([EXP-018](../experiments/EXP-018-s2-glimmer-trajectory-blackbox/README.md#results), [EXP-019](../experiments/EXP-019-s2-glimmer-stem-arm/README.md#results)). Their [combined result review](log/2026-10-13-review-format-glimmer-results.md) reproduced every number; its three wording findings are adopted; a targeted re-review of the fixes and the owner packet follows. Then the owner's answer to the TODO packet.
+1. EXP-018 and EXP-019 done ([EXP-018](../experiments/EXP-018-s2-glimmer-trajectory-blackbox/README.md#results), [EXP-019](../experiments/EXP-019-s2-glimmer-stem-arm/README.md#results)). Their [combined result review](log/2026-10-13-review-format-glimmer-results.md) reproduced every number; its three wording findings are adopted and a [targeted re-review](log/2026-10-13-review-format-glimmer-results-2.md) passed. Next: the owner's answer to the TODO packet.
 2. Preserve immutable EXP-017 inputs/results and all local artifacts. EXP-007/008 remain outside.
 
 ## Known gaps / limits to carry forward
@@ -36,4 +36,4 @@ _Last updated: 2026-10-13 (B-2026-10-10: EXP-018/019 results reviewed, fixes ado
 
 ## Handoff
 
-- B-2026-10-10 deliverables complete; owner packet open ([batch log](log/2026-10-10-batch-format-glimmer.md)). **Disposition: review** (targeted re-review of the fixes and the packet; then owner).
+- B-2026-10-10 deliverables complete; owner packet open ([batch log](log/2026-10-10-batch-format-glimmer.md)). **Disposition: owner.**
