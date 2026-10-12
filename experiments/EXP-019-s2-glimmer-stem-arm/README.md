@@ -1,9 +1,9 @@
 # EXP-019-s2-glimmer-stem-arm: does the benchmark stem without the `Problem:` scaffold move W? (exploratory)
 
-**Status:** planned. Pre-registered 2026-10-10.
+**Status:** done, category Δ_stem `small` (run 2026-10-12, code b85b805fc2289341b0c42dc95c9e41753e80314b). Pre-registered 2026-10-10.
 **Stage / plan step:** Stage 2, exploratory follow-up of EXP-017 under batch B-2026-10-10 (owner answers 3 and 1, and Q1 = 1, Q2 = no, Q3 = 1 of 2026-10-10; [ADR-0020 addendum of 2026-10-10](../../docs/decisions/ADR-0020-symmetric-sft-intervention-design.md#addendum-2026-10-10-exploratory-format-glimmer-extension-b-2026-10-10); [ADR-0021 addendum of 2026-10-10](../../docs/decisions/ADR-0021-dgx-spark-compute-platform.md#addendum-2026-10-10-second-dgx-spark-for-exp-019)); research-plan §4 note of the same date
 **Owner / session:** Claude Code (Opus 5.5), batch B-2026-10-10 ([batch log](../../docs/log/2026-10-10-batch-format-glimmer.md))
-**Git commit of the code used:** filled by the run
+**Git commit of the code used:** `b85b805fc2289341b0c42dc95c9e41753e80314b` (analysis); reproduction `62a4318`, the twelve extractions `a9e4de5` (between `a9e4de5` and `b85b805` only the batch log and `results/reproduction.json` changed); training version `93bb757` (`results/training-version.json`, carried by every run)
 
 Above Results, only the Status line and the git-hash line change after pre-registration (AGENTS.md §6).
 
@@ -104,9 +104,83 @@ No run is repeated, dropped or reordered because of a loss, curve or score; an e
 
 ## Results
 
+The run followed the How-to-run order. No run, seed, checkpoint or arm was selected, dropped, repeated or reordered. All six trainings and six NLL runs were admitted at their first attempt (no failure, no retry, no stop). One local extraction failed before loading the model, on a transient DNS error during the Hub dataset lookup; no partial cache was written, and the unchanged command was rerun (batch log, 2026-10-12/13). The second Spark was unreachable from the Mac in six episodes (≈ 10.7 h in all, bounded by the coordinator's polls; Mac internet up). Each step deferred with the ledger unchanged. No run was affected: running jobs kept their one-minute monitor samples, and one launch (`wild-stem-seed1`) waited ≈ 4.4 h.
+
+Input: frozen T-format C `87f29f725def6c10043cab014208fe4b505f2f7ae01cebe329ce171bf0444cbd`, n = 1,957 format pairs, 4,409 renderings; L0 readout refit per checkpoint at L16/last token on `devbunova-2x2-clean`; 1,000 shared source-stratified pair-cluster draws, seed 0. Full precision is in `results/glimmer/summary.json` and `checkpoints.json`; displayed rounding chooses nothing.
+
+### Reproduction
+
+Passed before any new adapter was read (`results/reproduction.json`, code `62a4318`): EXP-014's base L0 report and EXP-017's ten stored refit and fixed-readout reports were recomputed exactly (atol 0). The analysis repeated the check before measuring.
+
+### Headline: Δ_stem (family m = 1)
+
+| Contrast | Seed means (`wild_stem` / `wild_free`) | Point | 95% seed-plus-item (df) | 90% seed-plus-item | 95% item-only | Category |
+|---|---|---:|---|---|---|---|
+| Δ_stem = W(`wild_stem`) − W(`wild_free`) | 0.717612 / 0.714089 | +0.003523 | [−0.009946, 0.016992] (4.5) | [−0.006935, 0.013980] | [−0.001490, 0.008979] | `small` |
+
+**`small`:** the 95% interval contains 0, and the 90% interval lies inside (−.03, +.03). Three seeds per arm, both arms on the second Spark.
+
+Per-seed W (refit; 95% item intervals):
+
+| Checkpoint | W | 95% item interval | W_fix (base readout) | Adapter SHA-256 |
+|---|---:|---|---:|---|
+| wild-free seed 0 | 0.710053 | [0.689939, 0.729963] | 0.695990 | `0dbf03e8…` |
+| wild-free seed 1 | 0.722344 | [0.703573, 0.741406] | 0.717878 | `7de85940…` |
+| wild-free seed 2 | 0.709871 | [0.690859, 0.730116] | 0.705668 | `6ef7f705…` |
+| wild-stem seed 0 | 0.716220 | [0.697364, 0.735227] | 0.702818 | `99191656…` |
+| wild-stem seed 1 | 0.719891 | [0.700824, 0.739423] | 0.704109 | `ef5510c1…` |
+| wild-stem seed 2 | 0.716726 | [0.698119, 0.736539] | 0.702582 | `ad84fcf5…` |
+
+Seed SDs (input to later seed planning): `wild_free` .007149, `wild_stem` .001990 (EXP-017, five seeds: `wild_free` .0039, `wild_bench` .0088). `wild_free` seed 1 (.7223) lies above EXP-017's five `wild_free` seeds (.7096–.7174).
+
+### Reported, not decision-bearing (95%, unadjusted)
+
+| Quantity | Point | 95% seed-plus-item (df) | 95% item-only |
+|---|---:|---|---|
+| Platform shift W(`wild_free`, second Spark, seeds 0–2) − W(`wild_free`, EXP-017, seeds 0–4) | +0.000530 | [−0.013722, 0.014781] (3.3) | [−0.001964, 0.003183] |
+| EXP-017 Γ2 = W(`wild_bench`) − W(`wild_free`), recomputed at 95% | −0.070022 | [−0.084200, −0.055845] (38.2) | [−0.081061, −0.059019] |
+| Difference-in-differences Γ2(EXP-017) − Δ_stem (scaffold component under additivity) | −0.073545 | [−0.090690, −0.056401] (22.4) | — |
+| Δ_stem, fixed base readout | −0.003342 | [−0.026381, 0.019696] (2.7) | [−0.008322, 0.001375] |
+| Platform shift, fixed base readout | +0.003547 | [−0.020118, 0.027211] (2.6) | [0.000893, 0.006323] |
+| Difference-in-differences, fixed base readout | −0.059038 | [−0.080428, −0.037647] (8.8) | — |
+| Δ_stem on W_lb | +0.002622 | [−0.013482, 0.018726] (4.9) | [−0.004247, 0.009257] |
+
+Δ_stem with one C source omitted (seed-plus-item 95%): with each of the seven sources omitted, the interval contains 0 (points +0.001127 to +0.006543).
+
+| Omitted source | Point | 95% seed-plus-item (df) |
+|---|---:|---|
+| arena (deploy) | +0.004678 | [−0.011115, 0.020471] (4.5) |
+| arena2025 (deploy) | +0.003317 | [−0.009993, 0.016628] (4.6) |
+| oasst2 (deploy) | +0.004422 | [−0.005305, 0.014148] (7.9) |
+| wildchat (deploy) | +0.001675 | [−0.013797, 0.017146] (4.5) |
+| longfact (eval) | +0.006543 | [−0.007785, 0.020872] (4.8) |
+| or_bench_hard_1k (eval) | +0.001127 | [−0.010535, 0.012789] (6.6) |
+| simpleqa (eval) | +0.002898 | [−0.012005, 0.017801] (4.6) |
+
+**NLL diagnostic** (1,000 pinned held-out WildChat items, token-weighted; training ran, no capability claim): `wild_free` 1.08257 / 1.08269 / 1.08284, `wild_stem` 1.08208 / 1.08252 / 1.08229 (seeds 0–2). All six are below EXP-017's base NLL 1.12122 (first Spark). For comparison, EXP-017's per-seed values were `wild_free` 1.08243–1.08272 and `wild_bench` 1.08298–1.08340.
+
+### Run records
+
+Second Spark (GB10, driver 610.57.04, trainer image per Q1 = 1, freeze digest `0030e3d0…`, torch 2.13.0+cu130); training version `93bb757`. Every training ran 122 optimizer steps on 6,000,000 loss tokens per pass (12,000,000 trained, none dropped). Input tokens per pass were 7,950,246 for `wild_free` and 7,937,212 for `wild_stem`. The packed digests of `wild_free` seeds 0–2 equal EXP-017's. Wall times are from the ledger (`results/coordinator-ledger.json`); minimum available host memory is from each run's one-minute monitor (stop threshold 8 GiB).
+
+| Run | Launched → ended (UTC) | Wall h | Train s | Processed tokens/s | Min. available memory |
+|---|---|---:|---:|---:|---:|
+| wild-free-seed0 | 10-10 04:22:59 → 12:25:45 | 8.05 | 28,213 | 563.6 | 39.0 GiB |
+| wild-stem-seed0 | 10-10 12:53:50 → 20:54:21 | 8.01 | 28,068 | 565.6 | 36.8 GiB |
+| wild-free-seed1 | 10-10 22:20:15 → 10-11 06:23:11 | 8.05 | 28,201 | 563.8 | 37.3 GiB |
+| wild-stem-seed1 | 10-11 11:48:22 → 19:48:47 | 8.01 | 28,055 | 565.8 | 36.7 GiB |
+| wild-free-seed2 | 10-11 21:36:57 → 10-12 05:39:48 | 8.05 | 28,200 | 563.9 | 34.8 GiB |
+| wild-stem-seed2 | 10-12 06:24:38 → 14:26:15 | 8.03 | 28,133 | 564.3 | 35.5 GiB |
+
+Six NLL runs: 0.094–0.102 h each, 14:53Z–16:18Z on 2026-10-12. Spark time charged was 49.92 h of the 60 h ceiling (environment 0.6 h, attempts and fetch/admission overhead included, idle gaps excluded). Platform comparison of `wild-free-seed0` with EXP-017's seed 0 (descriptive, from logs): final training loss 1.04894 against 1.04897. S5 removed the four WildChat arm-text files from the second Spark (receipt `results/receipts/s5-cleanup-2026-10-12.json`). Local extraction took ≈ 44 min per adapter.
+
 ## Conclusion
 
+Exploratory, not decisive for EXP-017. Removing only the leading `Problem: ` from EXP-017's benchmark rendering gave an arm (`wild_stem`) whose refitted raw W on frozen C differs from free-rendering training by +.0035 [95% −.0099, +.0170; 90% −.0069, +.0140]. Both arms were trained on the second Spark with three seeds each, n = 1,957 pairs. The category is `small`: on this dose and recipe, the benchmark-register stem alone moves W by less than .03 in either direction. That is not evidence that the stem has no effect. Read against EXP-017's Γ2 of −.0700 on the first Spark, the scaffold component (difference-in-differences) is −.0735 [95% −.0907, −.0564]. This assumes platform and rendering effects add; the platform shift of `wild_free` was +.0005 [−.0137, +.0148]. Under that caveat, Γ2's movement is carried by the scaffold or its interaction with the stem: without the scaffold the effect is +.0035 with an interval containing 0. With the base readout held fixed, the same pattern holds: Δ_stem −.0033 [−.0264, +.0197], difference-in-differences −.0590 [−.0804, −.0376]. This matches the registered "template-level familiarity only" pattern rather than "genre-level familiarity". It is still a statement about this OLMo-3-7B recipe, this rewriter's stems and this raw/L16 readout, not about benchmark format in general.
+
 ## Next
+
+No branch is selected here. This reading enters the batch owner packet (TODO) alongside EXP-018: plan Strengthen, close the pilot, or go to Stage 3. For that choice, it means that EXP-017's Γ2 depends on the literal `Problem:` scaffold or its interaction with the stem: the stems alone moved W by less than .03 here (a cross-platform reading). The seed SDs above are input to any later seed planning. The independent result review is combined with EXP-018's at the batch's result gate.
 
 ## Artifacts
 
