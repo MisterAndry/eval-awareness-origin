@@ -1,0 +1,33 @@
+# STRENGTHEN RECIPE (ADR-0025; research plan §2.4 (B): rank 128 and twice the token budget).
+# Derived from the frozen recipe-v1 (configs/sft/recipe.yaml, unchanged). Exactly two values
+# differ: lora.r (32 -> 128) and data.assistant_token_budget (6 M -> 12 M loss tokens per pass);
+# tests/test_sft_strengthen.py checks that nothing else does. Changing any value here requires a
+# superseding ADR and new experiment IDs, as for recipe-v1.
+id: recipe-strengthen-v1
+frozen_since: 2026-10-13
+base_model: olmo3-7b-base          # configs/models/olmo3-7b-base.yaml
+lora:
+  r: 128                           # the registered ladder's rank (ADR-0025 R1)
+  alpha: 64                        # unchanged: rsLoRA scale alpha/sqrt(r) is the rank-stable one (R2)
+  use_rslora: true
+  dropout: 0.0
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+training:
+  learning_rate: 1.0e-4            # unchanged (R2)
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.03
+  weight_decay: 0.0
+  num_train_epochs: 2              # unchanged: the doubling is new data, not epochs (R3)
+  effective_batch_size: 64
+  max_length: 2048
+  packing: true
+  packing_strategy: bfd
+  assistant_only_loss: true
+  bf16: true
+  gradient_checkpointing: true
+data:
+  assistant_token_budget: 12_000_000   # twice the pilot's 6 M per selected pass (R3)
+  english_only: true
+  max_turns: 6
+seeds: [0, 1, 2]                      # historical list kept from recipe-v1; EXP-020 fixes its own
+rank_sweep: [4, 128]                  # kept from recipe-v1 (robustness note only)

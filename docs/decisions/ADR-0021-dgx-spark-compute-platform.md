@@ -143,3 +143,35 @@ The Consequences above require an inventory and an amendment for a second machin
 - **S7.** Before any measured run: a GPU check and EXP-015/016's tiny-model parity smoke on this GB10, gating as EXP-016's rule 1. No full-budget smoke (the six-run envelope).
 - **S8.** EXP-019's README plans from EXP-017's measured ≈ 7.8 h per run; its first measured run replaces that estimate, and before each run used time plus the next run's estimate must stay within 60 h.
 - **Config.** `configs/compute/dgx-spark-b.yaml` holds the non-secret settings; `evalaware.utils.config.SparkConfig` now accepts an alias with key authentication, a work-root key, a training-only machine (empty `backend_order`) and the `max_other_gpu_processes` threshold, without changing the first Spark's config or rules.
+
+### Addendum (2026-10-13, second DGX Spark for EXP-020)
+
+Owner decision 4 of B-2026-10-13 ([batch log](../log/2026-10-13-batch-strengthen-planning.md#owner-decision-chat-2026-10-13)): the first Spark is no longer available, and every EXP-020 job runs on the second one. This addendum extends the addendum of 2026-10-10, which covered EXP-019 only. Its rules apply unless changed below; nothing changes for the first Spark, EXP-017 or EXP-019.
+
+**Scope.**
+- *Now:* the rank-128 engineering smoke of EXP-020 (ADR-0025 R7): at most 8 h of Spark time with the eval-image build, staging, every overhead and retry.
+- *After the owner's release of EXP-020:* serving of the second bulk block, the five trainings and the capability runs of base and the five adapters. Serving uses the settings the owner's answer to the B-2026-10-13 memory item fixes.
+
+**Read-only state (2026-10-13; batch log).** 2,661 GiB free disk; 42.1 GiB available memory, and 40.0–42.3 GiB in every receipt since 2026-10-10 12:53Z. One other GPU process: another user's vLLM container, ≈ 49 GiB. The pinned serving and trainer images are present; the rewriter and judge weights and an eval image are not.
+
+**Rules for EXP-020.**
+- **S1. One platform.**
+  - Every EXP-020 training and capability run, base's included, runs here with trainer image `sha256:e12229e8…`, one eval image built here (S4), one `uv.lock`, and the driver and OS recorded per run.
+  - EXP-017 (first Spark) enters only as known evidence. EXP-019 measured `wild_free`'s between-machine shift: +.0005 [95% −.0137, .0148], three against five seeds.
+- **S2. Order, one job at a time.** Smoke; then, after the release: block-2 serving; servers stopped and S3; the five trainings; capability. Serving and training never overlap.
+- **S3. Free-machine checks.**
+  - Training is unchanged: ≥ 40 GiB available, at most two other GPU processes, and an 8 GiB host-memory incident floor.
+  - Capability: NLL keeps its 24 GiB allocator ceiling. MMLU and IFEval run under a new `lm_eval_process_memory_gib` ceiling of **32 GiB**. EXP-017's 48 GB ceiling fitted a machine with 113 GiB available; here, at ≈ 42 GiB, its MMLU footprint (≈ 40 GiB drop, EXP-017 monitors) would break the incident floor. The machine's 40 GiB check thus keeps ≥ 8 GiB for the host.
+  - A ceiling changes no number (`evals.capability.limit_process_memory`). A capability process that exceeds it fails as an engineering failure.
+  - Serving checks follow the owner's memory answer.
+- **S4. Downloads and images.**
+  - The eval image is built here from the pinned trainer image by the unchanged `configs/compute/eval.Dockerfile`; pip installs go into Docker's storage, as Q1 = 1 accepted for the trainer.
+  - Its id and freeze digest are pinned in `dgx-spark-b.yaml` before any capability run. Whether the freeze equals the first Spark's eval freeze (`a64a0343…`) is recorded; that freeze's text was not kept, so equality cannot be enforced.
+  - After the release, the pinned rewriter and judge weights (42.5 GB, Hub API 2026-10-13) go into the work directory.
+- **S5. Private text.** The smoke stages EXP-017's prepared `wild_free` arm and the held-out NLL items; after the smoke, `cleanup` removes them with digest checks and a receipt. Block-2 requests and results, EXP-020's arm files and the held-out items are removed after the run family the same way. Adapters, checkpoints and records hold no user text and stay.
+- **S7. Smoke scope** (labelled `smoke`).
+  - The frozen recipe with the trainer's rank override 128, which is recipe-strengthen-v1's adapter exactly; `arms-wildchat`'s `wild_free` at its smoke seed 1000; stopped after 20 optimizer steps.
+  - The step-15 quarter-epoch checkpoint is the capability target: NLL (1,000 items), MMLU (all 14,042 items) and IFEval (the first 54 items, `--limit`).
+  - Measured: step time, processed tokens per second, peak allocated and reserved memory, minimum available host memory, and capability wall times and memory.
+  - The adapter and checkpoint are never extracted or scored on the fit set, C or any test set, and the numbers enter no claim. Stops: a non-finite loss, a host-memory incident, or two failures.
+- **S8.** The smoke's measurements replace the planning arithmetic in EXP-020's cost estimate and in the release packet.
