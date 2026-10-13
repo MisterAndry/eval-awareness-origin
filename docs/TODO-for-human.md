@@ -2,6 +2,25 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
+- [ ] **B-2026-10-13: how should the agent flush's findings 1–2 be handled before EXP-020's release?** The targeted re-review returned fix-before-use ([review](log/2026-10-13-review-strengthen-planning-fixes.md)); its findings 3–6 are fixed ([batch log](log/2026-10-13-batch-strengthen-planning.md)). Findings 1–2 (high) concern the agent page-cache flush you authorised (ADR-0021 addendum of 2026-10-13). Their code is unchanged. The re-review, the release packet (task 8) and the automated chain wait for this answer.
+  - **What the review found** (scratch fixtures; no Spark, no real flush):
+    - *Finding 1:* the state check before a flush masks failed `docker`/`nvidia-smi` queries (pipelines, and a final `echo` that exits 0). In a fixture a failed `docker ps` read as "no container of ours". A GPU process of ours could then be counted among the two other users' processes the guard allows, and the flush would not be refused.
+    - *Finding 2:* the receipt is written only after the flush. A disconnect right after the flush left no receipt, so the next step could flush again. After a coordinator restart, a receipt recording a changed state of the other server was ignored and a training launched. Other failures after the flush (not exit 3) have no durable stop either.
+  - **How often the chain needs a flush.** EXP-020's coordinator runs 23 jobs: five trainings, then NLL, MMLU and IFEval for base and each adapter, so 22 job boundaries.
+    - MMLU and IFEval start only at ≥ 56 GiB available. On this machine that has been seen only after a flush, and in EXP-021 every job ended below it ([Conclusion](../experiments/EXP-021-s2-strengthen-r128-smoke/README.md#conclusion)). So each of the 12 MMLU/IFEval launches probably needs one.
+    - The 40 GiB launches (training, NLL) passed without a flush in EXP-019 at 40.0–42.3 GiB, narrowly; EXP-021's training ended at 39.3 GiB.
+  - **1 — fix both as the review requires (recommended).**
+    - Finding 1: every query of the state check must succeed. An unreadable value refuses the flush and is reported apart from a real zero, with sanitised messages (no ids or hosts). Tests with failing commands, not only parsed output.
+    - Finding 2: a write-once intent receipt before the flush, completed after the post-check. A pending receipt, or one with problems, stops the coordinator before any launch, also after a restart, until you decide; there is no automatic second flush. Tests: a disconnect after the flush, a malformed post-check, a crash after the receipt, across consecutive steps.
+    - Cost: one engineering session, no Spark time; the targeted re-review that is already due covers it. If a permission rule or the classifier blocks a step, the agent stops and reports.
+    - Effect: the chain runs with the agent flush. You are asked only when a flush is refused, unverified or changes another user's state, or when S3 keeps waiting.
+  - **2 — no agent flush in EXP-020's chain.** The coordinator only waits for S3 (`Plan.flush` off, with a test). You flush as root, or approve each agent flush in chat, as twice in EXP-021. The flush code stays unused, with findings 1–2 open against it.
+    - Cost: the smaller change; the re-review checks that the chain never calls `flush`.
+    - Effect: about 12 or more contacts over ≈ 5 days of Spark time, nights included. The Spark idles until you act, and S3 failing for more than 24 h stops the chain. Wall time is ≈ 6 days plus your response times.
+  - **3 — not now.** The findings stay open; no re-review and no release packet; nothing runs.
+  - Recommendation: **1**. It keeps your authorisation usable without a dozen or more contacts, costs no Spark time, and its review is already due. Choose 2 if you prefer every whole-node action to stay in your hands.
+  - Write **1**, **2** or **3** here:
+
 - [x] **B-2026-10-13: how should the second bulk block be served on the second Spark?** The data plan's serving step and the parts of EXP-020 that depend on it wait for this answer; everything else continues. Evidence: [batch log](log/2026-10-13-batch-strengthen-planning.md#read-only-machine-check-2026-10-13).
   - **What was measured.**
     - At ≈ 07:20Z (10:20 the Spark's local time) the machine had 42.1 GiB available (40.0–42.3 GiB in every receipt since 2026-10-10 12:53Z). At that level the frozen `sft-serving-v1` stack did not fit.

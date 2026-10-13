@@ -249,3 +249,8 @@ First computed by scratch scripts, then reproduced exactly by the committed `scr
   3. One targeted Codex re-review of `0113078..` that commit, covering R3–R6 and the choice.
   4. The release packet in TODO (task 8), from the draft, with Operations filled in by the choice.
 - **Disposition: owner.**
+
+## 2026-10-13 21:10Z: owner item for findings 1–2 (Claude Code Opus 5.5, writer)
+
+- On the owner's request (chat), the choice on the re-review's findings 1–2 is the first TODO item: 1 fix both as the review requires (recommended), 2 no agent flush in EXP-020's chain, 3 not now. Its flush count is descriptive: EXP-020's plan has 23 jobs (22 boundaries), 12 of them MMLU/IFEval launches at the 56 GiB S3 threshold, a level seen on this machine only after a flush. No code changed.
+- **Disposition: owner.**

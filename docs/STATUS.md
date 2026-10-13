@@ -17,7 +17,7 @@ _Last updated: 2026-10-13 (B-2026-10-13: targeted re-review fix-before-use; R3�
 
 ## Waiting on the owner
 
-- **Re-review findings 1–2** (flush preflight fails open; flush recovery not durable; [review](log/2026-10-13-review-strengthen-planning-fixes.md)): your choice of how to proceed. Their code is unchanged; the re-review, the release packet and the automated chain wait for it.
+- **Re-review findings 1–2** (agent flush: preflight fails open; recovery not durable): first [TODO](TODO-for-human.md) item. Their code is unchanged; the re-review, the release packet and the automated chain wait for it.
 - **`.env`:** the agent flush reads the other server's health URL from `SPARK6711_SHARED_HEALTH_URL` (asked in chat); without it `flush` refuses.
 - **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 141 GiB (2026-10-13).
 
