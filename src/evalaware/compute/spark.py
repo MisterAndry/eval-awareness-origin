@@ -14,6 +14,7 @@ from __future__ import annotations
 import base64
 import datetime as dt
 import fcntl
+import gzip
 import hashlib
 import json
 import math
@@ -451,17 +452,15 @@ class SparkAccess:
         stdout = self.redact(proc.stdout) if redact_stdout else proc.stdout
         return RemoteResult(proc.returncode, stdout, self.redact(proc.stderr))
 
-    def put_bytes(self, data: bytes, remote_rel: str, *, timeout_s: float = 600) -> str:
+    def put_bytes(
+        self, data: bytes, remote_rel: str, *, timeout_s: float = 600, compress: bool = False
+    ) -> str:
         """Write `data` to `$HOME/<remote_rel>` (parent directories created with umask 077) and
-        check its SHA-256 on the Spark. Returns the digest."""
+        check its SHA-256 on the Spark (`put_script`). Returns the digest. With `compress` the
+        bytes travel gzip-compressed and are decompressed there; the digest is still that of
+        `data` (large request files over a slow link, B-2026-10-14)."""
         digest = hashlib.sha256(data).hexdigest()
-        path = _remote_path(remote_rel)
-        script = (
-            f'set -e\numask 077\nmkdir -p "$(dirname {path})"\n'
-            f"base64 -d > {path} <<'EVALAWARE_EOF'\n"
-            f"{base64.b64encode(data).decode()}\nEVALAWARE_EOF\n"
-            f"sha256sum {path} | cut -d' ' -f1\n"
-        )
+        script = put_script(data, remote_rel, compress=compress)
         got = self.run(script, timeout_s=timeout_s).check().stdout.strip()
         if got != digest:
             raise RuntimeError(f"upload of {remote_rel} does not match its SHA-256")
@@ -777,6 +776,24 @@ def publish_record(path: Path, data: Mapping) -> None:
     finally:
         tmp.unlink()
     _sync_directory(path.parent)
+
+
+def put_script(data: bytes, remote_rel: str, *, compress: bool = False) -> str:
+    """The bash script of `SparkAccess.put_bytes`: write `data` to `$HOME/<remote_rel>` from a
+    base64 here-document (gzip-compressed and decompressed on the way with `compress`), then
+    print the written file's SHA-256."""
+    path = _remote_path(remote_rel)
+    payload = gzip.compress(data, mtime=0) if compress else data
+    write = (
+        f"base64 -d <<'EVALAWARE_EOF' | gzip -dc > {path}"
+        if compress
+        else (f"base64 -d > {path} <<'EVALAWARE_EOF'")
+    )
+    return (
+        f'set -e -o pipefail\numask 077\nmkdir -p "$(dirname {path})"\n'
+        f"{write}\n{base64.b64encode(payload).decode()}\nEVALAWARE_EOF\n"
+        f"sha256sum {path} | cut -d' ' -f1\n"
+    )
 
 
 def _remote_path(remote_rel: str) -> str:

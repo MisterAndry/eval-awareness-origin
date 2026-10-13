@@ -1,0 +1,20 @@
+{
+ "spark": "dgx-spark-b",
+ "command": "download",
+ "start": "2026-10-13T22:54:30Z",
+ "repo": "withheld (a .env value, AGENTS.md section 9): pin qwen3.6-35b-a3b-nvfp4-fast of dgx-spark-b.yaml; unredacted receipt in artifacts/EXP-020/receipts-private/",
+ "revision": "1c3f884bc99aac2524f6d49bcbac8c88401afd66",
+ "files": 18,
+ "bytes": 23690102658,
+ "hub_mismatches": [],
+ "local_files_compared": 4,
+ "local_mismatches": [],
+ "equal_to_local": true,
+ "end": "2026-10-13T23:05:41Z",
+ "after": {
+  "free_disk_gib": 2619.8,
+  "available_memory_gib": 65.2,
+  "gpu_compute_processes": 1,
+  "our_containers": 0
+ }
+}

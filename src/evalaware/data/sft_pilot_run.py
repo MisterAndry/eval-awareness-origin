@@ -244,7 +244,9 @@ def send(p: Pilot, kind: str, pass_index: int, timeout_s: float = 4 * 3600) -> d
     client_rel = f"{p.remote}/vllm_client.py"
     acc.put_bytes(Path(vllm_client.__file__).read_bytes(), client_rel)
     req_rel = f"{p.remote}/requests/{kind}.jsonl"
-    acc.put_bytes(p.path("requests", f"{kind}.jsonl").read_bytes(), req_rel)
+    acc.put_bytes(  # compressed: request files are hundreds of MB (B-2026-10-14)
+        p.path("requests", f"{kind}.jsonl").read_bytes(), req_rel, timeout_s=1800, compress=True
+    )
     out_rel = f"{p.remote}/results/{kind}.jsonl"
     spec = p.serving.roles[role]["client"]
     script = sv.client_script(
@@ -283,7 +285,9 @@ def launch(p: Pilot, kind: str, pass_index: int) -> dict[str, Any]:
     client_rel = f"{p.remote}/vllm_client.py"
     acc.put_bytes(Path(vllm_client.__file__).read_bytes(), client_rel)
     req_rel = f"{p.remote}/requests/{kind}.jsonl"
-    acc.put_bytes(p.path("requests", f"{kind}.jsonl").read_bytes(), req_rel)
+    acc.put_bytes(  # compressed: request files are hundreds of MB (B-2026-10-14)
+        p.path("requests", f"{kind}.jsonl").read_bytes(), req_rel, timeout_s=1800, compress=True
+    )
     spec = p.serving.roles[role]["client"]
     script = sv.detached_client_script(
         p.spark,

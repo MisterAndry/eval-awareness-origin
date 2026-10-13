@@ -871,3 +871,37 @@ def test_full_sync_is_required_where_the_platform_has_it(tmp_path, monkeypatch):
     with pytest.raises(OSError):
         spark.replace_durably(path, "new")
     assert path.read_text() == "new"
+
+
+@pytest.mark.parametrize("compress", [False, True])
+def test_put_script_writes_the_exact_bytes_and_prints_their_digest(tmp_path, compress):
+    """B-2026-10-14: `put_bytes` may send a large request file gzip-compressed; run by bash, the
+    script writes the original bytes (with U+2028 and a missing final newline) and prints the
+    SHA-256 of those bytes, so the caller's digest check is unchanged."""
+    import hashlib
+    import subprocess
+
+    data = ('{"key": "a", "body": "x y"}\n' * 5000 + "tail").encode()
+    script = spark.put_script(data, "w/sub/requests.jsonl", compress=compress)
+    out = subprocess.run(
+        ["bash"], input=script, capture_output=True, text=True, check=True,
+        env={"HOME": str(tmp_path), "PATH": "/usr/bin:/bin:/usr/sbin:/sbin"},
+    )  # fmt: skip
+    assert (tmp_path / "w/sub/requests.jsonl").read_bytes() == data
+    assert out.stdout.strip() == hashlib.sha256(data).hexdigest()
+    assert (len(script) < len(data) / 10) is compress
+
+
+def test_put_script_fails_on_a_corrupt_compressed_payload(tmp_path):
+    """A broken gzip stream fails the script (pipefail), so no digest is printed."""
+    import subprocess
+
+    script = spark.put_script(b"abc" * 1000, "w/f.jsonl", compress=True)
+    lines = script.split("\n")
+    i = next(k for k, line in enumerate(lines) if line.startswith("base64 -d")) + 1
+    lines[i] = lines[i][:20] + "AAAA" + lines[i][24:]
+    out = subprocess.run(
+        ["bash"], input="\n".join(lines), capture_output=True, text=True,
+        env={"HOME": str(tmp_path), "PATH": "/usr/bin:/bin:/usr/sbin:/sbin"},
+    )  # fmt: skip
+    assert out.returncode != 0 and out.stdout.strip() == ""

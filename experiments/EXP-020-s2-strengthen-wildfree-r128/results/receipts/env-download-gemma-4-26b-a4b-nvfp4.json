@@ -1,0 +1,20 @@
+{
+ "spark": "dgx-spark-b",
+ "command": "download",
+ "start": "2026-10-13T22:46:21Z",
+ "repo": "nvidia/Gemma-4-26B-A4B-NVFP4",
+ "revision": "a19cfe00be84568a6867111c9a68c9c44fdcffe6",
+ "files": 12,
+ "bytes": 18825679760,
+ "hub_mismatches": [],
+ "local_files_compared": 5,
+ "local_mismatches": [],
+ "equal_to_local": true,
+ "end": "2026-10-13T22:54:16Z",
+ "after": {
+  "free_disk_gib": 2641.9,
+  "available_memory_gib": 65.9,
+  "gpu_compute_processes": 1,
+  "our_containers": 0
+ }
+}
