@@ -1,39 +1,36 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-13 (B-2026-10-10 complete: EXP-018/019 results reviewed; owner packet open)._
+_Last updated: 2026-10-13 (B-2026-10-13 opened: Strengthen planning, owner answer 1)._
 
-**Authorised batch:** B-2026-10-10 "format glimmer" (owner answer 1, 2026-10-10): exploratory EXP-018/019 before the Strengthen/close choice. Scope, envelope, stop conditions and handoff: [batch log](log/2026-10-10-batch-format-glimmer.md). B-2026-10-03 "EXP-017 run" is completed ([batch log](log/2026-10-03-batch-exp017-run.md)).
+**Authorised batch:** B-2026-10-13 "strengthen planning" (owner answer 1 and design decisions 1–4, 2026-10-13): EXP-020 (rank 128, twice the loss tokens) to a release-ready packet; a rank-128 smoke; no measured training or rewriting. Scope, envelope, stops and handoff: [batch log](log/2026-10-13-batch-strengthen-planning.md). B-2026-10-10 is completed ([batch log](log/2026-10-10-batch-format-glimmer.md)).
 
 ## Where we are
 
 - **Stage 1: Reframe, rule B.** Scope, decisions and limits: [ADR-0013](decisions/ADR-0013-stage1-model-set.md). Failed transfer/margins do not establish absent awareness, equivalence or format causation.
-- **Stage 2 scope:** restricted format-sensitivity pilot; raw W on frozen T-format C ([ADR-0017](decisions/ADR-0017-re5-endpoint-scope-and-attribution.md)). EXP-017 result/registered Next: [README](../experiments/EXP-017-s2-wildchat-format-arms/README.md#results). Dolci, Fieller, chat and Strengthen reserve remain deferred ([ADR-0023](decisions/ADR-0023-bounded-work-batches-and-minimal-stage2.md)). Owner answer 3 (2026-10-10): exploratory checks of Γ2 before choosing Strengthen planning or closing; registered branch and rules unchanged.
-- **Data gates:** P1 final validated by the [final record](log/2026-09-30-p1-final-check.md) and [result review](log/2026-09-30-review-p1-final-result.md). Bulk, exact paired selection and selected-pair D8 validated by the [bulk record](log/2026-10-01-bulk-block-and-selection.md) and [independent review](log/2026-10-01-review-bulk-selection.md). No extension or fresh manual check is needed.
-- **Data identity:** composite identity pinned in `configs/sft/arms-wildchat.yaml` and verified 2026-10-02; both arms prepared and accounted without reselection (batch log). Selection digest alone is not a content checksum.
-- **Trainer:** EXP-015 parity; GB10 parity, full-budget smoke, repeat and capability cost in [EXP-016](../experiments/EXP-016-s2-spark-trainer-smoke/README.md); owner-requested subset deviation recorded there. EXP-017 cost filled.
-- **Capability / runner:** ADR-0024 functions, eval image (pinned) and the Stage 2 runner with NC2 and the report step (`decide_stage2`) built; capability processes run under a 48 GB memory ceiling after a host-memory incident (batch log).
-- **Spark:** images/weights pinned; inventory in [compute](methods/compute.md). Second Spark for EXP-019 only (ADR-0021 addendum of 2026-10-10); its twelve jobs are finished (49.92 h of 60). No GPU/container job of ours on either Spark. S5 private-text cleanup completed on both after digest-verified local copies; scientific artifacts retained ([first](../experiments/EXP-017-s2-wildchat-format-arms/results/receipts/s5-cleanup-2026-10-08.json), [second](../experiments/EXP-019-s2-glimmer-stem-arm/results/receipts/s5-cleanup-2026-10-12.json)).
-- **Workflow:** sole writer per checkout; engineering continuations append to the batch log. [Combined full review](log/2026-10-02-review-stage2-preregistration.md) completed; [final admission review](log/2026-10-02-review-stage2-admission-final.md) and [F1b.1 re-review](log/2026-10-02-review-stage2-f1b1.md) close the remaining release-packet repairs. Previously passed components retain coverage.
+- **Stage 2 scope:** restricted format-sensitivity pilot; raw W on frozen T-format C ([ADR-0017](decisions/ADR-0017-re5-endpoint-scope-and-attribution.md)). EXP-017 registered B-strengthen ([README](../experiments/EXP-017-s2-wildchat-format-arms/README.md#results)); exploratory EXP-018/019 done and reviewed. Dolci, Fieller and chat remain deferred ([ADR-0023](decisions/ADR-0023-bounded-work-batches-and-minimal-stage2.md)).
+- **Strengthen (this batch):** EXP-020 reserved (`planned`). Owner decisions: one primary contrast Γ1 on a strengthened `wild_free`; five seeds; the doubled budget from a second bulk block of the same frame (12 M exact fill, D8, data review); every run on the second Spark.
+- **Data gates (EXP-017):** P1 final, bulk block, exact selection and selected-pair D8 validated ([final](log/2026-09-30-p1-final-check.md), [bulk](log/2026-10-01-bulk-block-and-selection.md), [review](log/2026-10-01-review-bulk-selection.md)). EXP-017's composite identity (`configs/sft/arms-wildchat.yaml`) is never reselected.
+- **Trainer / capability / runner:** EXP-015/016 parity and smoke; ADR-0024 functions, eval image and the Stage 2 runner (`decide_stage2`) built; capability processes under memory ceilings (EXP-016 incident).
+- **Spark:** the first Spark is no longer available (owner, 2026-10-13); its config and records stay ([compute](methods/compute.md)). The second Spark is authorised for EXP-019 only until this batch's ADR-0021 addendum. No GPU/container job of ours runs.
+- **Workflow:** sole writer per checkout; engineering continuations append to the batch log.
 
 ## Waiting on the owner
 
-- **Next scientific choice:** the B-2026-10-10 owner packet, first item in [TODO](TODO-for-human.md) (1 Strengthen planning, 2 close the pilot, 3 Stage 3 design route). No Strengthen or Stage 3 before an answer.
-- **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. T-format backup is owner-confirmed. Mac free disk 146 GiB (2026-10-13).
+- **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 143 GiB (2026-10-13).
 
 ## Next step
 
-1. EXP-018 and EXP-019 done ([EXP-018](../experiments/EXP-018-s2-glimmer-trajectory-blackbox/README.md#results), [EXP-019](../experiments/EXP-019-s2-glimmer-stem-arm/README.md#results)). Their [combined result review](log/2026-10-13-review-format-glimmer-results.md) reproduced every number; its three wording findings are adopted and a [targeted re-review](log/2026-10-13-review-format-glimmer-results-2.md) passed. Next: the owner's answer to the TODO packet.
-2. Preserve immutable EXP-017 inputs/results and all local artifacts. EXP-007/008 remain outside.
+1. B-2026-10-13 tasks 2–5: recipe ADR, ADR-0021 addendum, data plan, EXP-020 pre-registration, build and tests; then the smoke (task 6), the Codex review (task 7) and the release packet (task 8).
+2. Preserve immutable EXP-017/018/019 inputs/results and all local artifacts.
 
 ## Known gaps / limits to carry forward
 
-- No validated awareness/dose scorer. W is specific to raw/template/refitted-readout procedure; raw/chat reversal and length/source sensitivities limit interpretation. Historical scorer/covariance limitations: [ADR-0017](decisions/ADR-0017-re5-endpoint-scope-and-attribution.md), [stats](methods/stats.md).
-- Precision transports from the final, not a bulk manual read; acceptance agreement does not validate selected-pair precision. D8 also passes scaffold-only rewriting. CPU score parity is checked, but every bulk argmax margin and interim snapshot history are not pinned; see the [review](log/2026-10-01-review-bulk-selection.md).
-- Exact loss equality does not equalize packed steps/optimization exposure ([ADR-0018](decisions/ADR-0018-sft-loss-token-versus-step-budget.md)); EXP-017 reports accounting and measured runtimes.
-- Ancillary d_null/β resampling must be repaired before new inferential use; old intervals stay approximations. Future independent T-format builds predefine final-rendering audits; C stays frozen.
-- Legacy-cache reuse needs admission/spot checks; refitted objects/LPO baseline item scores are incomplete. Historical source/exposure and instrument-development caveats remain in experiment records; [research plan](research-plan.md) and ADR-0013/0017 govern interpretation.
-- Needham/SAD/WildChat-50M, Stage 3 factorial tools and optional robustness remain deferred/unbuilt. No unapproved new experiment or source/endpoint/recipe change.
+- No validated awareness/dose scorer. W is specific to raw/template/refitted-readout procedure; raw/chat reversal and length/source sensitivities limit interpretation ([ADR-0017](decisions/ADR-0017-re5-endpoint-scope-and-attribution.md), [stats](methods/stats.md)).
+- Precision transports from the P1 final, not a bulk manual read; D8 also passes scaffold-only rewriting ([review](log/2026-10-01-review-bulk-selection.md)).
+- Exact loss equality does not equalize packed steps/optimization exposure ([ADR-0018](decisions/ADR-0018-sft-loss-token-versus-step-budget.md)).
+- Ancillary d_null/β resampling must be repaired before new inferential use; future independent T-format builds predefine final-rendering audits; C stays frozen.
+- Every EXP-018/019 score is known evidence for EXP-020's pre-registration. Needham/SAD/WildChat-50M and Stage 3 tools remain deferred/unbuilt.
 
 ## Handoff
 
-- B-2026-10-10 deliverables complete; owner packet open ([batch log](log/2026-10-10-batch-format-glimmer.md)). **Disposition: owner.**
+- B-2026-10-13 task 1 recorded ([batch log](log/2026-10-13-batch-strengthen-planning.md)). **Disposition: continue.**
