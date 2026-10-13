@@ -4,8 +4,8 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
 
 - [x] **B-2026-10-13: how should the second bulk block be served on the second Spark?** The data plan's serving step and the parts of EXP-020 that depend on it wait for this answer; everything else continues. Evidence: [batch log](log/2026-10-13-batch-strengthen-planning.md#read-only-machine-check-2026-10-13).
   - **What was measured.**
-    - At 10:20Z the machine had 42.1 GiB available (40.0–42.3 GiB in every receipt since 2026-10-10 12:53Z). At that level the frozen `sft-serving-v1` stack did not fit.
-    - Your root cache flush (`drop_caches`, NVIDIA's documented workaround for unified-memory reporting) then brought it to **64.7 GiB**, confirmed by our read-only check the same morning (≈ 08:00Z). The memory held since EXP-019's first training was cache that `MemAvailable` did not count.
+    - At ≈ 07:20Z (10:20 the Spark's local time) the machine had 42.1 GiB available (40.0–42.3 GiB in every receipt since 2026-10-10 12:53Z). At that level the frozen `sft-serving-v1` stack did not fit.
+    - Your root cache flush (`drop_caches`, NVIDIA's documented workaround for unified-memory reporting) then brought it to **64.7 GiB**, confirmed by our read-only check the same morning (≈ 08:00Z). Available memory had stayed at 40–42 GiB since EXP-019's first training; why the flush returned it is not established (NVIDIA's page describes a reporting gap, not memory held after a process exits).
     - The pinned vLLM checks `MemAvailable` (`psutil`) against the requested fraction of 121.7 GiB: 36.5 GiB for the rewriter (0.30) and 42.6 GiB for the judge (0.35). Both at once used ≈ 82 GiB on the first Spark.
   - **Consequence at 64.7 GiB.**
     - One server at a time fits with the stack exactly frozen: the rewriter leaves ≈ 27 GiB and the judge ≈ 21 GiB, above the 8 GiB incident floor.

@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-13 (B-2026-10-13 opened: Strengthen planning, owner answer 1)._
+_Last updated: 2026-10-13 (B-2026-10-13: review fixes F1–F6 done; smoke capability waiting on S3)._
 
 **Authorised batch:** B-2026-10-13 "strengthen planning" (owner answer 1 and design decisions 1–4, 2026-10-13): EXP-020 (rank 128, twice the loss tokens) to a release-ready packet; a rank-128 smoke; no measured training or rewriting. Scope, envelope, stops and handoff: [batch log](log/2026-10-13-batch-strengthen-planning.md). B-2026-10-10 is completed ([batch log](log/2026-10-10-batch-format-glimmer.md)).
 
@@ -11,17 +11,17 @@ _Last updated: 2026-10-13 (B-2026-10-13 opened: Strengthen planning, owner answe
 - **Strengthen (this batch):** EXP-020 reserved (`planned`). Owner decisions: one primary contrast Γ1 on a strengthened `wild_free`; five seeds; the doubled budget from a second bulk block of the same frame (12 M exact fill, D8, data review); every run on the second Spark.
 - **Data gates (EXP-017):** P1 final, bulk block, exact selection and selected-pair D8 validated ([final](log/2026-09-30-p1-final-check.md), [bulk](log/2026-10-01-bulk-block-and-selection.md), [review](log/2026-10-01-review-bulk-selection.md)). EXP-017's composite identity (`configs/sft/arms-wildchat.yaml`) is never reselected.
 - **Trainer / capability / runner:** EXP-015/016 parity and smoke; ADR-0024 functions, eval image and the Stage 2 runner (`decide_stage2`) built; capability processes under memory ceilings (EXP-016 incident).
-- **Spark:** the first Spark is no longer available (owner, 2026-10-13); its config and records stay ([compute](methods/compute.md)). The second Spark serves EXP-020 under the ADR-0021 addendum of 2026-10-13; the EXP-021 smoke runs there.
+- **Spark:** the first Spark is no longer available (owner, 2026-10-13); its config and records stay ([compute](methods/compute.md)). The second Spark serves EXP-020 under the ADR-0021 addendum of 2026-10-13. EXP-021's training ended (exit 0); its capability timing waits for S3.
 - **Workflow:** sole writer per checkout; engineering continuations append to the batch log.
 
 ## Waiting on the owner
 
-- **Serving of the second bulk block:** first TODO item (options 1–4). After the owner's cache flush 64.7 GiB is available, so the frozen stack fits one server at a time (option 1, recommended). The data plan's serving step waits; other B-2026-10-13 tasks continue.
+- **Spark memory:** after the smoke training, available memory stayed at 39.3 GiB (< 40 GiB, S3). The owner's root cache flush is asked for in chat; the smoke's capability runs wait.
 - **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 143 GiB (2026-10-13).
 
 ## Next step
 
-1. B-2026-10-13: the [combined review](log/2026-10-13-review-strengthen-planning.md) returned fix-before-use for `91eda7d`. F1 and F3 are fixed; F2 and F4–F6, the smoke's capability timing, EXP-020's cost and a targeted re-review are open (handoff in the [batch log](log/2026-10-13-batch-strengthen-planning.md#handoff)). Then the release packet (task 8).
+1. B-2026-10-13: the [combined review](log/2026-10-13-review-strengthen-planning.md) returned fix-before-use for `91eda7d`; F1–F6 are fixed. Open: the smoke's capability timing (NLL, MMLU, IFEval on step 15), S5 cleanup, EXP-021 Results, EXP-020's cost, a targeted re-review, then the release packet (task 8). Handoff: [batch log](log/2026-10-13-batch-strengthen-planning.md#handoff).
 2. Preserve immutable EXP-017/018/019 inputs/results and all local artifacts.
 
 ## Known gaps / limits to carry forward
@@ -34,4 +34,4 @@ _Last updated: 2026-10-13 (B-2026-10-13 opened: Strengthen planning, owner answe
 
 ## Handoff
 
-- B-2026-10-13 task 1 recorded ([batch log](log/2026-10-13-batch-strengthen-planning.md)). **Disposition: continue.**
+- B-2026-10-13 review fixes committed; owner serving answer 1 recorded ([batch log](log/2026-10-13-batch-strengthen-planning.md)). **Disposition: continue.**

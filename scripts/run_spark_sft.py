@@ -441,6 +441,8 @@ def main() -> int:
             args.run is None or not re.fullmatch(r"step-\d{4}", args.checkpoint)
         ):
             raise SystemExit("--checkpoint needs --run and a name like step-0015")
+        if args.checkpoint is not None and not sr.is_smoke_run(args.run, arms_conf.smoke_seed):
+            raise SystemExit("--checkpoint is for the smoke seed's run only (review F4)")
         if args.run is not None:
             sub = "adapter" if args.checkpoint is None else f"checkpoints/{args.checkpoint}"
             weights = f"{root}/runs/{args.run}/result/{sub}/adapter_model.safetensors"

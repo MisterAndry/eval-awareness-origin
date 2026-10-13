@@ -47,7 +47,7 @@
 
 ## Read-only machine check (2026-10-13)
 
-Second Spark, 10:20Z; output redacted (ADR-0021 S6). No server, no write, no job of ours; one one-shot GPU query in the pinned trainer image (`torch.cuda.mem_get_info`, as EXP-019's `gpu-check`).
+Second Spark, ≈ 07:20Z (10:20 the Spark's local time); output redacted (ADR-0021 S6). No server, no write, no job of ours; one one-shot GPU query in the pinned trainer image (`torch.cuda.mem_get_info`, as EXP-019's `gpu-check`).
 - **S3/S4:** passed for training (threshold 40 GiB): 2,661 GiB free disk, 42.1 GiB available memory, one GPU compute process of another user, none of ours, load ≈ 0.1.
 - **Memory.**
   - `MemTotal` 121.7 GiB; `MemAvailable` 42.1 GiB; `MemFree` 7.3 GiB; file cache 34.8 GiB.
@@ -153,3 +153,23 @@ First computed by scratch scripts, then reproduced exactly by the committed `scr
 - The owner answered **1** to the TODO item "how should the second bulk block be served on the second Spark?": the frozen `sft-serving-v1` stack, one server at a time, with the owner's root cache flush when the read-only memory check fails (thresholds of the ADR-0021 addendum of 2026-10-13). The data plan's serving step is unblocked for the release packet; no serving runs in this batch.
 - EXP-021 smoke still training at 09:06Z (expected end ≈ 09:30Z); a background progress watcher is running.
 - Next, unchanged: fetch the smoke with `--checkpoints`, capability timing on step 15 (NLL, MMLU, IFEval `--limit 54`), S5 cleanup, EXP-021 Results; fix review F2, F4, F5, F6; EXP-020 cost; targeted Codex re-review; release packet in TODO (task 8). Disposition: continue.
+
+## 2026-10-13 12:10Z: review fixes F2, F4, F5, F6; smoke training ended (Claude Code Opus 5.5, writer)
+
+- *Fixes* (commit below; tests in `test_sft_coordinator.py` and `test_sft_spark_run.py`):
+  - **F2:** EXP-020's coordinator fetches every attempt to `artifacts/EXP-020/attempts/{runs,capability}/<run>/` (`coordinator.job_dir`), never to a path the runner reads. After each admission, `coordinate_exp019.py` (`sync_runner_inputs`) links the admitted attempt to the runner's canonical input (`runs/wild_free-seed<k>`, `capability/cap-<w>-<base|wild-free-seed<k>>-exp020`; `coordinator.runner_inputs`, `link_runner_inputs`; an occupied path is never replaced). It also rewrites `results/capability-retries.json` from the ledger, with a reason per retry.
+    - The model-free handoff test covers first tries, a training retry, a capability retry and a running job. It checks that the runner's adapter paths resolve to the admitted attempts and that `stage2.capability_runs` accepts the retries record.
+    - Writing the test exposed that a failed first capability attempt would have occupied the canonical directory under the old layout; the attempts tree removes that case.
+  - **F4:** `capability --checkpoint` is refused unless the training run used the arms config's smoke seed (`spark_run.is_smoke_run`).
+  - **F5:** EXP-020's training fetch adds `result/constituents.npz`, `result/row_examples.json` and `--checkpoints` (`Plan.fetch_recorded`); EXP-019's fetch arguments are unchanged (tested). The EXP-020 README's How to run (steps 3–4: the coordinator) and Artifacts say so.
+  - **F6:** the first read-only check was at ≈ 07:20Z (10:20 Spark local time), corrected in this log and the TODO item. The TODO wording no longer asserts why the flush returned memory. STATUS is updated.
+- *Smoke (EXP-021):* the training ended 09:28:34Z, exit 0.
+  - The local accounting's 22 shared fields and packed digest `96679044…` are equal; `adapter_config.json` has r 128, α 64 and rsLoRA; all 20 losses and gradient norms are finite.
+  - Measured: median step 236.2 s (steps 2–20); 553.7 processed tokens/s; peak 23.32 GB allocated and 27.04 GB reserved.
+  - Available host memory: 64.7 GiB at launch, 35.0 GiB minimum during the run, and 39.3 GiB at the end and after it.
+  - Registration slip: EXP-021's criterion 2 names the local accounting file's own `digest` (`7929770f…`). The trainer's `accounting.json` is a different record whose `digest` never equals it (EXP-019 seed 0: trainer `d878685e…`, local `10ea18e3…`). Admission compares the packed digest and fields, and those hold. EXP-021's Results will state this.
+  - The checkpoint fetch: `step-0015/adapter_model.safetensors` is 1,279,323,952 bytes (fp32, SHA-256 `f83b274d…`). It took 11:42 → 12:07Z (≈ 25 min, ≈ 0.85 MB/s, with a short window in which the Spark refused new connections).
+    - EXP-019's 320 MB adapters took 3.8–5.9 min per run with records (≈ 1 MB/s).
+    - At that rate EXP-020's eight adapters per run (final plus seven quarter-epoch, ≈ 10.2 GB) take ≈ 3 h of fetching per run. This goes into the cost and the release options.
+- *S3 wait:* the NLL capability launch at 12:03:03Z failed S3 (39.3 GiB < 40 GiB; no container of ours; one other GPU process). The receipt is kept, and a later attempt takes a new run name (`--tag s15-r1`). The owner is asked in chat for the root cache flush (owner procedure of 2026-10-13); a background check waits for S3 to pass.
+- **Disposition: continue** (smoke capability after S3 passes; then EXP-021 Results, cost, re-review, release packet).

@@ -173,10 +173,11 @@ Only after the owner's release of the whole run family (`docs/TODO-for-human.md`
    - Write the identity into `arms-wildchat-strengthen.yaml`; `scripts/prepare_sft_arms.py --config arms-wildchat-strengthen --seeds 0 1 2 3 4` (identity check, both arms, accounting of seeds 0–4).
    - Commit; independent data review; owner release confirmed.
 2. **Training version.** Declare it in a commit of its own (`results/training-version.json` = `{"commit": <reviewed code>}`). Then `$S stage --commit <hash> --config arms-wildchat-strengthen --arms wild_free` and `$S stage-capability`.
-3. **Training**, sequential, seeds 0–4: `$S launch --config arms-wildchat-strengthen --arm wild_free --seed <k> --released --code <hash> --receipts results/receipts`. After exit 0: `$S fetch --run wild-free-seed<k> --dest artifacts/EXP-020/runs/wild_free-seed<k> --adapter --checkpoints`.
-4. **Capability version and runs.**
-   - Declare the evaluation commit (`results/evaluation.json`) in its own commit.
-   - Then for base and each `wild-free-seed<k>`: `$S capability --config arms-wildchat-strengthen --what nll|mmlu|ifeval [--run wild-free-seed<k>] --tag exp020 --code <C> --receipts results/receipts`, fetched to `artifacts/EXP-020/capability/<run name>/` with `--lm-eval`.
+3. **Evaluation version.** Declare the evaluation commit (`results/evaluation.json`) in its own commit.
+4. **Training and capability**, one job at a time, by the coordinator: `uv run python scripts/coordinate_exp019.py --plan exp020 init --env-hours <h>`, then `... --plan exp020 step` every ≤ 30 min until it exits 4 (done) or 3 (stopped).
+   - Order: seeds 0–4 trained (`launch --config arms-wildchat-strengthen --arm wild_free --seed <k> --released`), then NLL, MMLU and IFEval for base and each `wild-free-seed<k>` (`capability ... --tag exp020` at the evaluation version). One retry per job; a second failure stops.
+   - Each attempt is fetched to `artifacts/EXP-020/attempts/{runs,capability}/<run>/`; a training run with its final and quarter-epoch adapters and per-example losses, an lm-eval run with its samples.
+   - On admission the coordinator links the admitted attempt to the path the runner reads (`artifacts/EXP-020/runs/wild_free-seed<k>`, `artifacts/EXP-020/capability/cap-<w>-<base|wild-free-seed<k>>-exp020`) and records any retry in `results/capability-retries.json`.
 5. **S5:** `$S cleanup --config arms-wildchat-strengthen --arms wild_free --receipts results/receipts`, plus the block-2 private files of the data build.
 6. **Extraction** (local), each adapter on the fit set and C, exactly as EXP-017's How to run, with `--adapter EXP-020/runs/wild_free-seed<k>/result/adapter --adapter-id olmo3-7b-exp020-wild-free-seed<k>`.
 7. **Primary run.** Commit (clean tree), then `uv run python scripts/run_stage2.py --experiment EXP-020-s2-strengthen-wildfree-r128`. It reproduces EXP-014's and EXP-017's base first. Commit its outputs.
@@ -192,4 +193,4 @@ Only after the owner's release of the whole run family (`docs/TODO-for-human.md`
 (Filled by the run: A → Stage 3 design route; B-next-rung → full fine-tuning of a small model as a registered Next, not launched; D → recipe ADR; owner stop → packet.)
 
 ## Artifacts
-`artifacts/EXP-020/` (gitignored): `runs/wild_free-seed<k>/` (logs, final and quarter-epoch adapters, recorded data) and `capability/<run name>/`. Per-checkpoint arrays: `artifacts/EXP-020-s2-strengthen-wildfree-r128/primary/`. Caches: `artifacts/activations/olmo3-7b-exp020-wild-free-seed<k>/`.
+`artifacts/EXP-020/` (gitignored): `attempts/{runs,capability}/<run>/` (every fetched attempt: logs, final and quarter-epoch adapters, per-example losses, capability outputs), with the runner's inputs `runs/wild_free-seed<k>` and `capability/<canonical run name>` as links to the admitted attempts; `coordinator-ledger.json`. Per-checkpoint arrays: `artifacts/EXP-020-s2-strengthen-wildfree-r128/primary/`. Caches: `artifacts/activations/olmo3-7b-exp020-wild-free-seed<k>/`.

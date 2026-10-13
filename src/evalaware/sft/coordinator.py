@@ -82,6 +82,12 @@ class Plan:
     ceiling_hours: float
     defaults: tuple[tuple[str, float], ...]
     capability_version: str = "training-version.json"
+    # the Stage 2 runner config whose canonical input paths admitted attempts are linked to
+    # (`runner_inputs`, review F2 of 2026-10-13); None for a plan without a registered runner
+    stage2_config: str | None = None
+    # also fetch the registered exploratory training outputs: per-example losses and the
+    # quarter-epoch adapters (review F5 of 2026-10-13); EXP-019 fetches neither
+    fetch_recorded: bool = False
 
     def default_hours(self) -> dict[str, float]:
         return dict(self.defaults)
@@ -101,7 +107,8 @@ EXP020_PLAN = Plan(
     measures=("nll", "mmlu", "ifeval"), base_capability=True, tag="exp020", artifacts="EXP-020",
     ceiling_hours=125.0,
     defaults=(("train", 16.5), ("nll", 0.2), ("mmlu", 2.0), ("ifeval", 2.2)),
-    capability_version="evaluation.json",
+    capability_version="evaluation.json", stage2_config="configs/probe/stage2-strengthen.yaml",
+    fetch_recorded=True,
 )  # fmt: skip
 PLANS = {"exp019": EXP019_PLAN, "exp020": EXP020_PLAN}
 
@@ -333,10 +340,14 @@ def admit_exp019(
 
 
 def job_dir(plan: Plan, kind: str, run: str) -> Path:
-    """Local directory of one fetched attempt of `plan` (never shared between attempts)."""
+    """Local directory of one fetched attempt of `plan` (never shared between attempts):
+    `<artifacts>/attempts/{runs,capability}/<run>`. It is never a path the Stage 2 runner reads,
+    so a failed first attempt cannot occupy a canonical input; `runner_inputs` links the admitted
+    attempt there (review F2 of 2026-10-13)."""
     from evalaware.utils.paths import ARTIFACTS_DIR
 
-    return ARTIFACTS_DIR / plan.artifacts / ("runs" if kind == "train" else "capability") / run
+    sub = "runs" if kind == "train" else "capability"
+    return ARTIFACTS_DIR / plan.artifacts / "attempts" / sub / run
 
 
 def training_adapter(plan: Plan, arm: str, seed: int, train_run: str, commit: str) -> str:
@@ -582,6 +593,82 @@ def run_name_for(job: Job, train_run: str | None = None, plan: Plan = EXP019_PLA
     if train_run is None:
         raise ValueError(f"a {job.kind} job needs its admitted training run")
     return capability_run_name(job.kind, train_run, nll_tag(job, plan))
+
+
+def runner_inputs(
+    plan: Plan, ledger: Ledger, artifacts: Path
+) -> tuple[dict[Path, Path], dict[str, dict[str, str]]]:
+    """Review F2 of 2026-10-13: where the Stage 2 runner (`plan.stage2_config`) reads each
+    admitted job. Returns ({canonical path: admitted attempt directory (`job_dir`)} for every
+    admitted job, all under `artifacts`) and the capability retries record
+    (`results/capability-retries.json`, read by `probes.stage2.capability_runs`): {canonical
+    capability run name: {"run": admitted run, "reason": ...}} for every admitted
+    capability attempt not named canonically (its own retry `-r<N>`, or a retried training run's
+    `-retry<N>`). Canonical paths: training, `adapters` without `/result/adapter` (e.g.
+    `EXP-020/runs/wild_free-seed0`); capability, `capability.root` plus
+    `cap-<measure>-<base|arm-seedK>-<tag>`."""
+    from evalaware.probes.stage2 import Stage2Config
+    from evalaware.sft.spark_run import capability_run_name, run_name
+    from evalaware.utils.config import from_dict, load_yaml
+    from evalaware.utils.paths import ARTIFACTS_DIR, REPO_ROOT
+
+    if plan.stage2_config is None:
+        return {}, {}
+    cfg = from_dict(Stage2Config, load_yaml(REPO_ROOT / plan.stage2_config))
+    suffix = "/result/adapter"
+    if not cfg.adapters.endswith(suffix):
+        raise ValueError(f"{plan.stage2_config}: adapters must end with {suffix}")
+    tag = str(cfg.capability["tag"])
+    if tag != plan.tag:
+        raise ValueError(f"{plan.stage2_config}: capability tag {tag!r} is not the plan's")
+    links: dict[Path, Path] = {}
+    retries: dict[str, dict[str, str]] = {}
+    for job in ledger.jobs:
+        if not job.done:
+            continue
+        actual = job.attempts[-1].run
+        failed = [f"{a.run} (exit {a.exit_code}; {a.note or 'not admitted'})"
+                  for a in job.attempts[:-1]]  # fmt: skip
+        if job.kind == "train":
+            canonical = artifacts / cfg.adapters.removesuffix(suffix).format(
+                arm=job.arm, seed=job.seed
+            )
+        else:
+            train = None if job.arm == BASE else run_name(job.arm, job.seed)
+            name = capability_run_name(job.kind, train, tag)
+            canonical = artifacts / str(cfg.capability["root"]) / name
+            if actual != name:
+                why = [f"earlier attempts not admitted: {', '.join(failed)}"] if failed else []
+                admitted = admitted_run(ledger, "train", job.arm, job.seed)
+                if train is not None and admitted != train:
+                    why.append(f"its training run was retried ({admitted} admitted)")
+                retries[name] = {"run": actual, "reason": "coordinator: " + "; ".join(why)}
+        target = artifacts / job_dir(plan, job.kind, actual).relative_to(ARTIFACTS_DIR)
+        if target == canonical or canonical in target.parents or target in canonical.parents:
+            raise ValueError(f"{plan.stage2_config} reads the attempt tree itself ({canonical})")
+        links[canonical] = target
+    return links, retries
+
+
+def link_runner_inputs(links: dict[Path, Path]) -> list[Path]:
+    """Create each canonical path as a relative symlink to its admitted attempt directory
+    (`runner_inputs`). A link that already points there is kept; any other existing path raises
+    ValueError and is never replaced. Returns the links created."""
+    import os
+
+    made = []
+    for canonical, target in sorted(links.items()):
+        if not target.is_dir():
+            raise ValueError(f"{target} is not a fetched attempt directory")
+        rel = Path(os.path.relpath(target, canonical.parent))
+        if canonical.is_symlink() and canonical.readlink() == rel:
+            continue
+        if canonical.exists() or canonical.is_symlink():
+            raise ValueError(f"{canonical} exists and is not the link to {target}")
+        canonical.parent.mkdir(parents=True, exist_ok=True)
+        canonical.symlink_to(rel, target_is_directory=True)
+        made.append(canonical)
+    return made
 
 
 def admitted_run(ledger: Ledger, kind: str, arm: str, seed: int) -> str | None:

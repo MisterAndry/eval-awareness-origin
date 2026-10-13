@@ -10,8 +10,13 @@ Usage:
 plan coordinates five rank-128 trainings and then NLL, MMLU and IFEval for base and each adapter
 (ADR-0025, ADR-0021 addendum of 2026-10-13), admitted by `coordinator.admit_plan_job`; its
 capability launches use the declared evaluation version (`results/evaluation.json`), its
-trainings the training version. The description below names EXP-019's paths; a plan's own
-artifacts directory, ledger, ceiling and estimates replace them.
+trainings the training version. Its attempts are fetched to `artifacts/EXP-020/attempts/
+{runs,capability}/<run>/` (training runs with per-example losses and quarter-epoch adapters,
+review F5); after each admission `sync_runner_inputs` links the admitted attempt to the path the
+Stage 2 runner reads (`runs/wild_free-seed<k>`, `capability/cap-<w>-<base|run>-exp020`) and
+rewrites `results/capability-retries.json` from the ledger (`coordinator.runner_inputs`, review
+F2). The description below names EXP-019's paths; a plan's own artifacts directory, ledger,
+ceiling and estimates replace them.
 `step` holds an exclusive lock on the ledger (artifacts/EXP-019/coordinator-ledger.json) and takes
 exactly one decision (`coordinator.next_action`):
 - a running job: one `poll_script` reading and `poll_decision`. `wait` prints progress. An
@@ -77,6 +82,7 @@ TRAIN_RESULTS = ["result/run.json", "result/steps.json", "result/steps.jsonl", "
                  "result/accounting.json", "result/eval.jsonl"]  # fmt: skip
 NLL_RESULTS = ["result/nll.json", "result/timing.json"]
 LM_EVAL_RESULTS = ["result/argv.json", "result/timing.json"]  # plus result/lm_eval/ (--lm-eval)
+RECORDED = ["result/constituents.npz", "result/row_examples.json"]  # plus --checkpoints (F5)
 
 
 def run_dir(kind: str, run: str):  # noqa: ANN201
@@ -121,14 +127,17 @@ def fetch(job: co.Job, attempt: co.Attempt, *, adapter: bool) -> int:
     fetch; nothing is concluded) or another failure."""
     dest = run_dir(job.kind, attempt.run)
     results = {"train": TRAIN_RESULTS, "nll": NLL_RESULTS}.get(job.kind, LM_EVAL_RESULTS)
-    files = RUN_FILES + results
+    recorded = PLAN.fetch_recorded and job.kind == "train"
+    files = RUN_FILES + results + (RECORDED if recorded else [])
     args = ["scripts/run_spark_sft.py", "--spark", PLAN.spark, "fetch", "--run", attempt.run,
-            "--dest", str(dest.relative_to(REPO_ROOT)), "--files", *files]  # fmt: skip
+            "--dest", str(dest.relative_to(REPO_ROOT))]  # fmt: skip
     if adapter:
-        args.insert(-len(files) - 1, "--adapter")
+        args.append("--adapter")
+        if recorded:
+            args.append("--checkpoints")
     if job.kind in ("mmlu", "ifeval"):
-        args.insert(-len(files) - 1, "--lm-eval")
-    out = uv(*args)
+        args.append("--lm-eval")
+    out = uv(*args, "--files", *files)
     if out.returncode != 0:
         print(f"fetch of {attempt.run} failed ({out.returncode}): {out.stdout[-300:]}")
     return out.returncode
@@ -181,7 +190,24 @@ def finish(
     save(ledger)
     print(f"{attempt.run}: ended {attempt.ended}, exit {code}, admitted {attempt.admitted} "
           f"{attempt.note}")  # fmt: skip
+    if attempt.admitted:
+        try:
+            sync_runner_inputs(ledger)
+        except ValueError as exc:
+            return stop(ledger, f"runner inputs of {attempt.run}: {str(exc)[:300]}")
     return 0
+
+
+def sync_runner_inputs(ledger: co.Ledger) -> None:
+    """Review F2: link every admitted attempt to the Stage 2 runner's canonical input path and
+    rewrite the experiment's capability retries record from the ledger (`co.runner_inputs`).
+    A plan without a runner config does nothing (EXP-019)."""
+    links, retries = co.runner_inputs(PLAN, ledger, ARTIFACTS_DIR)
+    for made in co.link_runner_inputs(links):
+        print(f"linked {made.relative_to(ARTIFACTS_DIR)} -> {made.readlink()}")
+    if retries:
+        path = experiment_dir(EXP) / "results" / "capability-retries.json"
+        path.write_text(json.dumps(retries, indent=1, sort_keys=True) + "\n")
 
 
 def poll(acc: SparkAccess, ledger: co.Ledger, job: co.Job, attempt: co.Attempt, commit: str) -> int:

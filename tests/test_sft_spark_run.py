@@ -364,3 +364,15 @@ def test_remote_exists_reads_only_yes_or_no():
         drv.remote_exists(_Acc(""), "evalaware/a")
     with pytest.raises(drv.SparkUnreachableError):
         drv.remote_exists(_Acc("", 255), "evalaware/a")
+
+
+def test_checkpoint_capability_is_for_the_smoke_seed_only():
+    assert sr.is_smoke_run("wild-free-seed1000-r128smoke", 1000)
+    assert sr.is_smoke_run("wild-free-seed1000", 1000)
+    assert sr.is_smoke_run("wild-bench-seed1000-repeat20", 1000)
+    assert not sr.is_smoke_run("wild-free-seed0", 1000)
+    assert not sr.is_smoke_run("wild-free-seed0-seed1000", 1000)
+    assert not sr.is_smoke_run("wild-free-seed10000", 1000)
+    assert not sr.is_smoke_run("wild-free-seed100", 1000)
+    assert not sr.is_smoke_run("cap-nll-base", 1000)
+    assert not sr.is_smoke_run("", 1000)

@@ -109,6 +109,15 @@ def run_name(arm: str, seed: int, tag: str = "") -> str:
     return name
 
 
+def is_smoke_run(run: str, smoke_seed: int) -> bool:
+    """Whether the training run named `run` (a `run_name`) used the smoke seed outside the
+    primary list (ADR-0021 S7). Capability on a quarter-epoch checkpoint (`capability
+    --checkpoint`) is refused for any other run, so it never reaches a primary seed (review F4
+    of 2026-10-13)."""
+    m = re.fullmatch(r"[a-z0-9-]+?-seed(\d+)(?:-[a-z0-9-]+)?", run)
+    return m is not None and int(m.group(1)) == smoke_seed
+
+
 def capability_run_name(what: str, run: str | None, tag: str = "") -> str:
     """Directory/container name of one capability run: `cap-<what>-<run or base>[-<tag>]`, so a
     later experiment's base runs (a tag) never collide with an earlier one's."""

@@ -1049,3 +1049,113 @@ def test_exp020_lm_eval_admission_needs_every_item(tmp_path, monkeypatch, rows, 
     else:
         with pytest.raises(ValueError, match="incomplete mmlu samples"):
             co.admit_plan_job(plan, "mmlu", co.BASE, co.BASE_SEED, run, None, COMMIT)
+
+
+def _tries(job, *runs):  # noqa: ANN001
+    """Attempts `runs` on `job`: all but the last failed, the last admitted."""
+    for k, run in enumerate(runs):
+        last = k == len(runs) - 1
+        job.attempts.append(co.Attempt(
+            run, "2026-10-20T00:00:00Z", "2026-10-20T01:00:00Z", 0 if last else 1, last,
+            note="" if last else "exit 1",
+        ))  # fmt: skip
+
+
+def test_admitted_attempts_reach_the_runners_canonical_inputs(tmp_path, monkeypatch):
+    """Review F2: a model-free coordinator-to-runner handoff. Admitted attempts (first tries,
+    a training retry, a capability retry) are linked where `probes.stage2` reads them, and the
+    retries record is the one `capability_runs` accepts."""
+    from evalaware.probes import stage2 as s2
+    from evalaware.sft.spark_run import capability_run_name, run_name
+    from evalaware.utils.config import from_dict, load_yaml
+    from evalaware.utils.paths import REPO_ROOT
+
+    plan = co.EXP020_PLAN
+    monkeypatch.setattr("evalaware.utils.paths.ARTIFACTS_DIR", tmp_path)
+    led = co.new_ledger(0.0, plan)
+    jobs = {j.key: j for j in led.jobs}
+    _tries(jobs["train:wild_free:0"], "wild-free-seed0")
+    _tries(jobs["train:wild_free:1"], "wild-free-seed1", "wild-free-seed1-retry1")
+    _tries(jobs["nll:base:-1"], "cap-nll-base-exp020", "cap-nll-base-exp020-r1")
+    _tries(jobs["mmlu:base:-1"], "cap-mmlu-base-exp020")
+    _tries(jobs["mmlu:wild_free:1"], "cap-mmlu-wild-free-seed1-retry1-exp020")
+    _tries(jobs["ifeval:wild_free:0"], "cap-ifeval-wild-free-seed0-exp020")
+    jobs["nll:wild_free:0"].attempts.append(
+        co.Attempt("cap-nll-wild-free-seed0-exp020", "2026-10-20T00:00:00Z")
+    )  # running, not admitted: never linked
+    for job in led.jobs:
+        for a in job.attempts:
+            co.job_dir(plan, job.kind, a.run).mkdir(parents=True, exist_ok=True)
+
+    links, retries = co.runner_inputs(plan, led, tmp_path)
+    cfg = from_dict(s2.Stage2Config, load_yaml(REPO_ROOT / plan.stage2_config))
+    runs, cap = tmp_path / "EXP-020" / "runs", tmp_path / cfg.capability["root"]
+    att, acap = tmp_path / "EXP-020" / "attempts", tmp_path / "EXP-020" / "attempts" / "capability"
+    assert links == {
+        runs / "wild_free-seed0": att / "runs" / "wild-free-seed0",
+        runs / "wild_free-seed1": att / "runs" / "wild-free-seed1-retry1",
+        cap / "cap-nll-base-exp020": acap / "cap-nll-base-exp020-r1",
+        cap / "cap-mmlu-base-exp020": acap / "cap-mmlu-base-exp020",
+        cap / "cap-mmlu-wild-free-seed1-exp020": acap / "cap-mmlu-wild-free-seed1-retry1-exp020",
+        cap / "cap-ifeval-wild-free-seed0-exp020": acap / "cap-ifeval-wild-free-seed0-exp020",
+    }
+    assert set(retries) == {"cap-nll-base-exp020", "cap-mmlu-wild-free-seed1-exp020"}
+    assert "earlier attempts not admitted" in retries["cap-nll-base-exp020"]["reason"]
+    assert "training run was retried" in retries["cap-mmlu-wild-free-seed1-exp020"]["reason"]
+
+    made = co.link_runner_inputs(links)
+    assert len(made) == 6 and co.link_runner_inputs(links) == []  # idempotent
+    for k, attempt in ((0, "wild-free-seed0"), (1, "wild-free-seed1-retry1")):
+        # the runner's adapter path resolves to the admitted attempt's adapter
+        path = tmp_path / cfg.adapters.format(arm="wild_free", seed=k)
+        assert path.parent.parent.resolve() == (att / "runs" / attempt).resolve()
+    # the failed first attempt keeps its own directory and is not what the runner reads
+    assert (cap / "cap-nll-base-exp020").resolve().name == "cap-nll-base-exp020-r1"
+    tag = str(cfg.capability["tag"])
+    canonical = {
+        (ck, w): capability_run_name(w, None if ck == "base" else run_name("wild_free", ck), tag)
+        for ck in ("base", 0, 1) for w in ("nll", "mmlu", "ifeval")
+    }  # fmt: skip
+    actual = s2.capability_runs(canonical, retries, tag)
+    assert actual[("base", "nll")] == ("cap-nll-base-exp020-r1", None)
+    assert actual[(1, "mmlu")] == ("cap-mmlu-wild-free-seed1-retry1-exp020", None)
+    assert actual[(0, "ifeval")] == ("cap-ifeval-wild-free-seed0-exp020", None)
+    admitted = {j.attempts[-1].run for j in led.jobs if j.done}
+    for key, name in canonical.items():  # an admitted slot's canonical directory is its attempt
+        if actual[key][0] in admitted:
+            assert (cap / name).resolve() == (att / "capability" / actual[key][0]).resolve()
+    assert not (cap / "cap-nll-wild-free-seed0-exp020").exists()  # running: never linked
+
+    # an occupied canonical path is never replaced
+    (runs / "wild_free-seed0").unlink()
+    (runs / "wild_free-seed0").mkdir()
+    with pytest.raises(ValueError, match="exists"):
+        co.link_runner_inputs(links)
+    # EXP-019 has no runner inputs
+    assert co.runner_inputs(co.EXP019_PLAN, co.new_ledger(0.0), tmp_path) == ({}, {})
+
+
+def test_exp020_fetches_recorded_outputs_and_exp019_does_not(tmp_path, monkeypatch):
+    """Review F5: EXP-020's training fetch adds per-example losses and the quarter-epoch
+    adapters; EXP-019's fetch arguments are unchanged; capability fetches never add them."""
+    import subprocess as sp
+
+    mod = _coordinator(tmp_path, monkeypatch)
+    monkeypatch.setattr(mod, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(mod, "run_dir", lambda kind, run: tmp_path / kind / run)
+    calls = []
+    monkeypatch.setattr(mod, "uv", lambda *a: calls.append(list(a)) or sp.CompletedProcess(a, 0))
+    job = co.Job("train:wild_free:0", "train", "wild_free", 0)
+    attempt = co.Attempt("wild-free-seed0", "2026-10-20T00:00:00Z")
+    for plan in (co.EXP019_PLAN, co.EXP020_PLAN):
+        monkeypatch.setattr(mod, "PLAN", plan)
+        mod.fetch(job, attempt, adapter=True)
+    old, new = calls
+    files = old[old.index("--files") + 1 :]
+    assert files == mod.RUN_FILES + mod.TRAIN_RESULTS
+    assert "--adapter" in old and "--checkpoints" not in old
+    assert "--checkpoints" in new and new[new.index("--files") + 1 :] == files + mod.RECORDED
+    cap = co.Job("mmlu:base:-1", "mmlu", "base", -1)
+    mod.fetch(cap, co.Attempt("cap-mmlu-base-exp020", "2026-10-20T00:00:00Z"), adapter=False)
+    assert "--checkpoints" not in calls[-1] and "--lm-eval" in calls[-1]
+    assert calls[-1][calls[-1].index("--files") + 1 :] == mod.RUN_FILES + mod.LM_EVAL_RESULTS
