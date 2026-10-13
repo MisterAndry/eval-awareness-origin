@@ -1135,6 +1135,52 @@ def test_admitted_attempts_reach_the_runners_canonical_inputs(tmp_path, monkeypa
     assert co.runner_inputs(co.EXP019_PLAN, co.new_ledger(0.0), tmp_path) == ({}, {})
 
 
+def test_an_interrupted_final_handoff_is_completed_before_done(tmp_path, monkeypatch):
+    """Targeted re-review R3: the final job's admission was saved, then the step died before its
+    link and the retries record. The next step completes the handoff before it reports done; an
+    occupied canonical path still stops the coordinator and is never replaced."""
+    import sys
+
+    mod = _coordinator(tmp_path, monkeypatch)
+    plan = co.EXP020_PLAN
+    monkeypatch.setattr("evalaware.utils.paths.ARTIFACTS_DIR", tmp_path)
+    monkeypatch.setattr(mod, "ARTIFACTS_DIR", tmp_path)
+    exp = tmp_path / "exp"
+    (exp / "results").mkdir(parents=True)
+    monkeypatch.setattr(mod, "experiment_dir", lambda e: exp)
+    monkeypatch.setattr(mod, "declared_commit", lambda name="training-version.json": COMMIT)
+    monkeypatch.setattr(sys, "argv", ["coordinate_exp019.py", "--plan", "exp020", "step"])
+    led = co.new_ledger(0.0, plan)
+    final = led.jobs[-1]
+    for job in led.jobs:
+        train = co.admitted_run(led, "train", job.arm, job.seed) if job.kind != "train" else None
+        names = [co.run_name_for(job, train, plan)]
+        if job is final:  # a failed first attempt, then the admitted retry
+            job.attempts.append(co.Attempt(
+                names[0], "2026-10-20T00:00:00Z", "2026-10-20T01:00:00Z", 1, False, note="exit 1"
+            ))  # fmt: skip
+            names = [co.run_name_for(job, train, plan)]
+        _tries(job, *names)
+        co.job_dir(plan, job.kind, job.attempts[-1].run).mkdir(parents=True)
+    links, retries = co.runner_inputs(plan, led, tmp_path)
+    canonical = next(c for c, t in links.items() if t.name == final.attempts[-1].run)
+    co.link_runner_inputs({c: t for c, t in links.items() if c != canonical})
+    ledger = tmp_path / plan.artifacts / "coordinator-ledger.json"
+    ledger.write_text(led.to_json())  # durable: every job admitted; the last link never made
+
+    assert mod.main() == 4
+    assert canonical.resolve() == links[canonical].resolve()
+    record = exp / "results" / "capability-retries.json"
+    assert json.loads(record.read_text()) == retries and canonical.name in retries
+    assert not record.with_suffix(".tmp").exists()
+
+    canonical.unlink()
+    canonical.mkdir()  # occupied by a real directory: refused, kept, stopped
+    assert mod.main() == 3
+    assert canonical.is_dir() and not canonical.is_symlink()
+    assert "runner inputs" in co.Ledger.from_json(ledger.read_text()).stopped
+
+
 def test_exp020_fetches_recorded_outputs_and_exp019_does_not(tmp_path, monkeypatch):
     """Review F5: EXP-020's training fetch adds per-example losses (quarter-epoch adapters only
     where a plan fetches them in the chain); EXP-019's fetch arguments are unchanged; capability

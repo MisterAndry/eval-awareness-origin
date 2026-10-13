@@ -229,3 +229,23 @@ First computed by scratch scripts, then reproduced exactly by the committed `scr
   - Available memory 64.7 GiB at start, 26.1 GiB minimum (a drop of ≈ 38.6 GiB under the 44 GiB ceiling), 29.7 GiB at the end. The rerun is the smoke's first failure and its retry, not a second failure.
 - *Second agent flush, 16:59:57Z,* on the owner's explicit "yes" for this instance. Same guards: none of ours, the other server running with 0 restarts and health 200. Available 29.78 → 66.83 GiB; afterwards unchanged and healthy. Receipt `flush-2026-10-13T16-59Z.json`.
 - *Smoke IFEval:* `cap-ifeval-wild-free-seed1000-r128smoke-s15` (`--limit 54`) started 17:00:22Z; S3 passed at 66.8 GiB.
+
+## 2026-10-13 20:50Z: targeted re-review received; R3–R6 fixed; findings 1–2 wait for the owner (Claude Code Opus 5.5, writer)
+
+- *Review:* Codex `gpt-6.1-sol` xhigh, fresh, cross-family, session `session-56be3ffbf955fbec`, 17:36:45Z → 18:05:18Z. Range `91eda7d..0113078` (seven commits). SHA-256: prompt `55fbabc99929c401…`, output `00964800769e1fb4…` (kept verbatim as [the review](2026-10-13-review-strengthen-planning-fixes.md); stored `4f369c7bc6f5ca14…` after the pre-commit hook added the final newline, the only difference), `codex.log` `1f18b5e0798019b4…`.
+  - It ran on a detached worktree of `0113078` in the previous session's scratchpad. That worktree was clean and is now removed (`git worktree remove`).
+  - **Disposition: fix-before-use for `0113078`.** The smoke measurements and the cost arithmetic reproduce; F1 and F3–F6 are substantially addressed. Findings 1–6 are R1–R6 below.
+- *Fixed in this commit:*
+  - **R3 (medium):** every coordinator step re-derives the runner's inputs from the ledger before its decision (`runner_handoff` → `sync_runner_inputs`). An admission saved before its links is completed at the next step, even one that would report done; an occupied canonical path still stops the coordinator and is never replaced. `capability-retries.json` is written atomically. Test: `test_an_interrupted_final_handoff_is_completed_before_done`.
+  - **R4 (low):** the second-Spark paragraph of `methods/compute.md` separates EXP-019's environment (no agent flush, no eval image) from EXP-020's (44/56 GiB, serving answer 1, the owner's flush authorisation, whose implementation is not cleared: findings 1–2).
+  - **R5 (low):** EXP-021's Conclusion (an explicit Correction quoting the first wording) and EXP-020's "What is already known" give the start-to-end drop of available memory per job: training 25.4, NLL 17.5, MMLU 35.0 (failed attempt 14.6), IFEval 30.2 GiB, checked against each run's `start.txt`/`end.txt`. The need for a flush is stated against the next job's S3 threshold.
+  - **R6 (low):** EXP-020's Mac disk is ≈ 82 GB, with caches at 5 × 5.48 GB (EXP-017's seed-0 cache re-measured: 5,484,204,279 bytes = 5.11 GiB).
+- *Open, the owner's choice:* finding **1** (the flush preflight's diagnostic queries do not fail closed) and finding **2** (flush recovery: no intent recorded before the mutation; a restart ignores a problem receipt). Their code is unchanged in this commit: the state script in `compute.spark`, `run_spark_sft.py flush` and the coordinator's flush path. Per the review's Outcome, the automated chain is not cleared for use until they are resolved and re-reviewed.
+- *Checks:* `make check` passes (786).
+- *Release-packet draft:* `scratchpad/review2/packet.md` of session `0542ddb7-…` (outside the repository, not authoritative; if lost, rebuild it from EXP-020's README and this log). Its Mac disk line now reads ≈ 82 GB; its Operations section waits for the owner's choice on findings 1–2.
+- *Next:*
+  1. The owner's choice on findings 1–2.
+  2. Implement it, if it calls for changes.
+  3. One targeted Codex re-review of `0113078..` that commit, covering R3–R6 and the choice.
+  4. The release packet in TODO (task 8), from the draft, with Operations filled in by the choice.
+- **Disposition: owner.**

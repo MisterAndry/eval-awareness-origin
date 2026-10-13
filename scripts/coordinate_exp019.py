@@ -15,7 +15,8 @@ trainings the training version. Its attempts are fetched to `artifacts/EXP-020/a
 adapters are fetched after the chain, `Plan.fetch_checkpoints`). After each admission,
 `sync_runner_inputs` links the admitted attempt to the path the Stage 2 runner reads
 (`runs/wild_free-seed<k>`, `capability/cap-<w>-<base|run>-exp020`) and rewrites
-`results/capability-retries.json` from the ledger (`coordinator.runner_inputs`, review F2).
+`results/capability-retries.json` from the ledger (`coordinator.runner_inputs`, review F2); every
+step repeats it before its decision, so an interrupted handoff is completed (`runner_handoff`).
 When the S3 check fails on memory alone, EXP-020's plan (`Plan.flush`) runs one agent page-cache
 flush per job boundary (`run_spark_sft.py flush`, owner authorisation of 2026-10-13); a changed
 state of another user's server after it stops the coordinator. The description below names
@@ -218,9 +219,24 @@ def sync_runner_inputs(ledger: co.Ledger) -> None:
     links, retries = co.runner_inputs(PLAN, ledger, ARTIFACTS_DIR)
     for made in co.link_runner_inputs(links):
         print(f"linked {made.relative_to(ARTIFACTS_DIR)} -> {made.readlink()}")
-    if retries:
+    if retries:  # atomic: an interrupted write never leaves a partial record (re-review R3)
         path = experiment_dir(EXP) / "results" / "capability-retries.json"
-        path.write_text(json.dumps(retries, indent=1, sort_keys=True) + "\n")
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(retries, indent=1, sort_keys=True) + "\n")
+        tmp.replace(path)
+
+
+def runner_handoff(ledger: co.Ledger) -> int | None:
+    """Targeted re-review R3 of 2026-10-13: every step re-derives the runner's inputs from the
+    durable ledger before any decision (`sync_runner_inputs`), so an admission saved before its
+    links (a step interrupted between them) is completed at the next step, even when that step
+    would report `done`. Returns None, or the stop status if a link is refused (an occupied
+    canonical path; an existing stop reason is kept)."""
+    try:
+        sync_runner_inputs(ledger)
+    except ValueError as exc:
+        return stop(ledger, ledger.stopped or f"runner inputs: {str(exc)[:300]}")
+    return None
 
 
 def poll(acc: SparkAccess, ledger: co.Ledger, job: co.Job, attempt: co.Attempt, commit: str) -> int:
@@ -446,6 +462,9 @@ def main() -> int:
         commit = declared_commit()
         if ledger.pending_stop:
             return reconcile(SparkAccess(load_spark_config(PLAN.spark)), ledger)
+        halted = runner_handoff(ledger)
+        if halted is not None:
+            return halted
         action, what = co.next_action(
             ledger, t, ceiling_hours=CEILING_HOURS, defaults=DEFAULTS, reserve_hours=RESERVE_HOURS,
             plan=PLAN,

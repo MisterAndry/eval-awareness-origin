@@ -36,7 +36,7 @@ Every number below is stored evidence from earlier experiments or a model-free c
 - **Rank-128 smoke** (EXP-021, engineering; its numbers enter no claim; [Results](../EXP-021-s2-strengthen-r128-smoke/README.md#results)), on the second Spark, at `wild_free` seed 1000 with recipe-v1's 6 M schedule and 20 steps:
   - median step 236.2 s (× 1.018 EXP-019's rank 32 there), 553.7 processed tokens/s, 23.3 GB peak allocated;
   - on the step-15 checkpoint: NLL 0.10 h, MMLU 1.61 h under a 44 GiB ceiling (the registered 32 GiB ran out of memory), IFEval 14.9 s per item on the first 54 items;
-  - available memory stayed 25–35 GiB lower after each job until the page cache was flushed.
+  - from start to end of each job, available memory fell by 25.4 GiB (training), 17.5 GiB (NLL), 35.0 GiB (MMLU; 14.6 GiB for the failed attempt) and 30.2 GiB (IFEval), and stayed there until the page cache was flushed: every job ended below MMLU/IFEval's 56 GiB S3 threshold, and all but NLL (47.3 GiB) below the 40 GiB of the others (corrected after the targeted re-review, R5; it first read "25–35 GiB lower after each job").
   - No score of the checkpoint was read.
 - **Planning sensitivity** (model-free pre-flight below): with the measured item SE of EXP-017's Γ1, a true Γ1 equal to EXP-017's point (−.0289) *moves* with probability ≈ .42–.44 at five seeds; a true .05 moves with ≥ .96 for τ ≤ .02.
 
@@ -190,7 +190,7 @@ Sequential on the second Spark, one job at a time; the measured inputs are EXP-0
   - probe/W run ≈ 1 h;
   - the data review and the result review (Codex), each ≈ 0.5 h.
 - **Disk.**
-  - Mac: ≈ 80 GB (final adapters 6.4 GB, quarter-epoch adapters 44.8 GB, five extraction caches ≈ 25.5 GB at EXP-017's 5.1 GB each, capability outputs ≈ 1.5 GB, block-2 data ≈ 2 GB), against 141 GiB free.
+  - Mac: ≈ 82 GB (final adapters 6.4 GB, quarter-epoch adapters 44.8 GB, five extraction caches ≈ 27.4 GB at EXP-017's seed-0 5.48 GB = 5.11 GiB each, capability outputs ≈ 1.5 GB, block-2 data ≈ 2 GB), against 141 GiB free (units corrected after the targeted re-review, R6).
   - Spark: ≈ 100 GB (weights 42.5 GB and 10.4 GB per run directory), against 2,659 GiB free.
 - **Wall time:** ≈ 6 days from the release to the branch. That is the Spark total, plus the data review before the first training, plus the last adapter's extraction, the primary run and the result review.
 
