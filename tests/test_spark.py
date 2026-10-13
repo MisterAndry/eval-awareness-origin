@@ -825,3 +825,49 @@ def test_the_first_spark_keeps_timeout_expired(monkeypatch):
     monkeypatch.setattr(spark.subprocess, "run", slow)
     with pytest.raises(sp.TimeoutExpired):
         acc.run("sleep 999\n", timeout_s=1)
+
+
+def test_full_sync_is_required_where_the_platform_has_it(tmp_path, monkeypatch):
+    """Fifth targeted re-review, finding 1: with `F_FULLFSYNC` a failure raises and never falls
+    back to `fsync`; an interrupted call is retried; without it `fsync` is used. A failed
+    directory sync after the rename raises with the new content visible (documented)."""
+    import errno
+
+    fsyncs, calls = [], []
+    monkeypatch.setattr(spark.os, "fsync", lambda fd: fsyncs.append(fd))
+    monkeypatch.setattr(spark.fcntl, "F_FULLFSYNC", 51, raising=False)
+    results = [OSError(errno.EIO, "io")]
+
+    def fake_fcntl(fd, op, *a):  # noqa: ANN001, ANN002, ANN202
+        calls.append(op)
+        if results:
+            raise results.pop(0)
+        return 0
+
+    monkeypatch.setattr(spark.fcntl, "fcntl", fake_fcntl)
+    with pytest.raises(OSError):
+        spark.sync_fd(3)
+    assert fsyncs == [] and calls == [51]
+    results[:] = [InterruptedError(errno.EINTR, "intr")]
+    spark.sync_fd(3)
+    assert calls == [51, 51, 51] and fsyncs == []
+    monkeypatch.delattr(spark.fcntl, "F_FULLFSYNC")
+    spark.sync_fd(3)
+    assert fsyncs == [3]
+
+    # the directory sync after the rename fails: raised, new content visible
+    monkeypatch.setattr(spark.fcntl, "F_FULLFSYNC", 51, raising=False)
+    path = tmp_path / "ledger.json"
+    path.write_text("old")
+    results[:] = [None, OSError(errno.EIO, "io")]  # the file syncs; the directory fails
+
+    def file_then_dir(fd, op, *a):  # noqa: ANN001, ANN002, ANN202
+        r = results.pop(0)
+        if r is not None:
+            raise r
+        return 0
+
+    monkeypatch.setattr(spark.fcntl, "fcntl", file_then_dir)
+    with pytest.raises(OSError):
+        spark.replace_durably(path, "new")
+    assert path.read_text() == "new"

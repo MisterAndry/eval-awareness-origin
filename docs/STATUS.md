@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-13 (B-2026-10-13: fourth targeted re-review, one material finding fixed (durable ledger saves); re-review next)._
+_Last updated: 2026-10-13 (B-2026-10-13: fifth targeted re-review, one material finding fixed (full sync required); re-review next; release packet in TODO)._
 
 **Authorised batch:** B-2026-10-13 "strengthen planning" (owner answer 1 and design decisions 1–4, 2026-10-13): EXP-020 (rank 128, twice the loss tokens) to a release-ready packet; a rank-128 smoke; no measured training or rewriting. Scope, envelope, stops and handoff: [batch log](log/2026-10-13-batch-strengthen-planning.md). B-2026-10-10 is completed ([batch log](log/2026-10-10-batch-format-glimmer.md)).
 
@@ -22,7 +22,7 @@ _Last updated: 2026-10-13 (B-2026-10-13: fourth targeted re-review, one material
 
 ## Next step
 
-1. B-2026-10-13: a targeted Codex re-review of `a4f94a8..HEAD` ([fourth re-review](log/2026-10-13-review-strengthen-flush-fixes-3.md) U1–U2: durable ledger saves, pgrep and load checks); then the release packet in TODO (task 8). Handoff: [batch log](log/2026-10-13-batch-strengthen-planning.md).
+1. B-2026-10-13: a targeted Codex re-review of `e5532f8..HEAD` ([fifth re-review](log/2026-10-13-review-strengthen-flush-fixes-4.md) V1–V2: `F_FULLFSYNC` required, the pending flag kept on a failed clearing save); the release takes effect after it passes. Handoff: [batch log](log/2026-10-13-batch-strengthen-planning.md).
 2. Preserve immutable EXP-017/018/019 inputs/results and all local artifacts.
 
 ## Known gaps / limits to carry forward
@@ -35,4 +35,4 @@ _Last updated: 2026-10-13 (B-2026-10-13: fourth targeted re-review, one material
 
 ## Handoff
 
-- B-2026-10-13: fourth re-review's U1–U2 fixed; targeted re-review next ([batch log](log/2026-10-13-batch-strengthen-planning.md)). **Disposition: review.**
+- B-2026-10-13: fifth re-review's V1–V2 fixed; targeted re-review next; release answer open ([batch log](log/2026-10-13-batch-strengthen-planning.md)). **Disposition: review.**

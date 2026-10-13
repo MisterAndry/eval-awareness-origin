@@ -407,10 +407,16 @@ def launch(acc: SparkAccess, ledger: co.Ledger, job: co.Job, run: str, commit: s
         if out.returncode not in (0, FLUSH_NOTHING_DONE):
             why = "another user's state changed or the flush was not verified"
             return stop(ledger, f"agent flush before {run}: exit {out.returncode}; {why}")
+        pending = ledger.flush_pending
         ledger.flush_pending = None
         if out.returncode == FLUSH_NOTHING_DONE:
             ledger.last_flush = previous  # nothing was attempted at this boundary
-        save(ledger)
+        try:
+            save(ledger)
+        except BaseException:  # not known to be durable: keep the block (fifth re-review)
+            ledger.flush_pending, ledger.last_flush = pending, pending
+            save(ledger)
+            raise
         if out.returncode == 0:
             try:
                 reading = acc.probe()

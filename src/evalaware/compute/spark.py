@@ -713,15 +713,18 @@ def new_flush_id(time: str) -> str:
 
 
 def sync_fd(fd: int) -> None:
-    """Force a file descriptor's data to stable storage: `F_FULLFSYNC` where the platform has it
-    (macOS, whose plain `fsync` leaves the drive cache unflushed), else `fsync`. Raises OSError
-    if neither succeeds, so a caller fails closed."""
+    """Force a file descriptor's data to stable storage. Where the platform has `F_FULLFSYNC`
+    (macOS, whose plain `fsync` leaves the drive cache unflushed) only it counts: an interrupted
+    call is retried and any other failure raises, never falling back to `fsync` (fifth targeted
+    re-review of 2026-10-13, finding 1). Elsewhere `fsync`. Raises OSError on failure, so a
+    caller fails closed."""
     if hasattr(fcntl, "F_FULLFSYNC"):
-        try:
-            fcntl.fcntl(fd, fcntl.F_FULLFSYNC)
-            return
-        except OSError:
-            pass
+        while True:
+            try:
+                fcntl.fcntl(fd, fcntl.F_FULLFSYNC)
+                return
+            except InterruptedError:
+                continue
     os.fsync(fd)
 
 
@@ -750,9 +753,10 @@ def _synced_temporary(path: Path, text: str) -> Path:
 
 def replace_durably(path: Path, text: str) -> None:
     """Replace `path` with `text` atomically and durably before returning: a synced temporary
-    file, an atomic rename over `path`, then a synced directory. Any failure raises (the old
-    content stays), so a caller that publishes state before acting fails closed (fourth targeted
-    re-review of 2026-10-13, finding 1)."""
+    file, an atomic rename over `path`, then a synced directory. Any failure raises, so a caller
+    that publishes state before acting fails closed (fourth targeted re-review of 2026-10-13,
+    finding 1). A failure before the rename leaves the old content; a failed directory sync
+    after it leaves the new content visible but not known to be durable."""
     tmp = _synced_temporary(path, text)
     try:
         tmp.replace(path)

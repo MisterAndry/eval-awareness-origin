@@ -321,3 +321,14 @@ First computed by scratch scripts, then reproduced exactly by the committed `scr
 - On the owner's request (chat) the EXP-020 release packet is the first TODO item now, so the owner can answer while the targeted re-review of `a4f94a8..e5532f8` runs. The answer takes effect only after that review passes; any finding is fixed in the batch and re-reviewed first.
 - The packet is the draft checked against EXP-020's Cost estimate (unchanged numbers), with: Mac disk ≈ 82 GB against 142 GiB free; the flush-path re-reviews listed; Operations per the owner's answer 1 (coordinator flushes, fail-closed checks, `resolve-flush`; block-2 serving flushes stay with the owner, one or two contacts expected); the branch effects as in EXP-020's Next.
 - **Disposition: owner** (release answer) and **review** (running).
+
+## 2026-10-13 22:50Z: fifth targeted re-review (fix-before-use, one material finding); full sync required (Claude Code Opus 5.5, writer)
+
+- *Review:* Codex `gpt-6.1-sol` xhigh, fresh, cross-family, session `session-ddbf28e986632197`, 22:16:15Z → 22:21:55Z, exit 0, on a detached worktree of `e5532f8` (left clean, then removed). Range `a4f94a8..e5532f8`. SHA-256: prompt `508c9c1b0dba177a…`, output `6716ef6ed20c42fe…`, `codex.log` `58c64dea3e7ca3c4…`; stored verbatim as [the review](2026-10-13-review-strengthen-flush-fixes-4.md) (`4d25a4bf33aad10b…` with the final newline added, the only difference).
+  - **Disposition: fix-before-use for `e5532f8`.** U2 repaired; the successful publication order is right (native `F_FULLFSYNC` worked on file and directory descriptors; publication failures at three stages ran no flush). One material finding (V1) and one low (V2).
+- *Fixed (this commit):*
+  - **V1 (high):** `sync_fd` fell back to plain `fsync` when `F_FULLFSYNC` failed, a weaker guarantee on the coordinator's Mac. Where the platform has `F_FULLFSYNC`, only it counts now: an interrupted call is retried, any other failure raises; elsewhere `fsync`. Receipts use the same function. Tests: no fallback, the retry, the platform without it, and coordinator steps where the full sync of the pending file or of its directory fails: no flush runs.
+  - **V2 (low):** a failed directory sync after the rename leaves the new ledger visible. The save that clears the pending flag now puts the flag back (and saves again) when it fails, so a restart stops; the docstring no longer claims the old content always stays. The 22:25Z entry's "a failed sync raises and leaves the old ledger" holds only for failures before the rename. Test: the clearing save's directory sync fails after its rename; the flag is back on disk and the next step stops.
+- *Checks:* `make check` passes (825).
+- *Next:* a targeted Codex re-review of `e5532f8..HEAD` (V1–V2); the release packet is already the first TODO item and takes effect only after the flush path passes.
+- **Disposition: review** (and owner for the release answer).

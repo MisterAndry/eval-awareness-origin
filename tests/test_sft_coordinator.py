@@ -1526,3 +1526,45 @@ def test_the_pending_flush_is_on_stable_storage_before_the_flush_runs(tmp_path, 
     monkeypatch.setattr(mod, "save", real_save)
     calls.clear()
     assert mod.main() == 3 and calls == []
+
+
+def test_failed_full_syncs_never_let_a_flush_run_or_clear_its_block(tmp_path, monkeypatch):
+    """Fifth targeted re-review: on a platform with `F_FULLFSYNC`, a failed full sync of the
+    pending ledger file or of its directory raises before the flush command runs. If the
+    directory sync of the save that clears the flag fails after its rename, the flag is put back
+    and the next step stops before any flush or launch."""
+    import errno
+
+    from evalaware.compute import spark as spark_mod
+
+    monkeypatch.setattr(spark_mod.fcntl, "F_FULLFSYNC", 51, raising=False)
+    plan = []  # per F_FULLFSYNC call: None succeeds, an exception fails
+
+    def fake_fcntl(fd, op, *a):  # noqa: ANN001, ANN002, ANN202
+        outcome = plan.pop(0) if plan else None
+        if outcome is not None:
+            raise outcome
+        return 0
+
+    monkeypatch.setattr(spark_mod.fcntl, "fcntl", fake_fcntl)
+    io = OSError(errno.EIO, "io")
+    for name, fails in (("file", [io]), ("directory", [None, io])):
+        mod, ledger, calls = _step_fixture(
+            tmp_path / name, monkeypatch, lambda: _mem_probe(30_000_000)
+        )
+        plan[:] = list(fails)
+        with pytest.raises(OSError):
+            mod.main()
+        assert not any("flush" in c for c in calls), name
+
+    # the clearing save's directory sync fails after its rename: the block is put back
+    mod, ledger, calls = _step_fixture(
+        tmp_path / "clear", monkeypatch, lambda: _mem_probe(30_000_000)
+    )
+    plan[:] = [None, None, None, io]  # pending: file, dir; clearing: file, dir (fails)
+    with pytest.raises(OSError):
+        mod.main()
+    assert [c for c in calls if "flush" in c]
+    assert co.Ledger.from_json(ledger.read_text()).flush_pending is not None
+    calls.clear()
+    assert mod.main() == 3 and calls == []

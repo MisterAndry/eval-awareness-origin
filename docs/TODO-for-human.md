@@ -2,7 +2,7 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
-- [ ] **EXP-020 release: run the whole Strengthen chain on the second Spark?** (ADR-0023 W1; B-2026-10-13 task 8. The block-2 build and every primary training need it: `--released` is refused otherwise.) **Your answer takes effect only after the running targeted re-review of the flush path passes;** any finding it returns is fixed in the batch and re-reviewed first, and nothing starts before that. Packet:
+- [x] **EXP-020 release: run the whole Strengthen chain on the second Spark?** (ADR-0023 W1; B-2026-10-13 task 8. The block-2 build and every primary training need it: `--released` is refused otherwise.) **Your answer takes effect only after the running targeted re-review of the flush path passes;** any finding it returns is fixed in the batch and re-reviewed first, and nothing starts before that. Packet:
   - the [EXP-020 pre-registration](../experiments/EXP-020-s2-strengthen-wildfree-r128/README.md), with its Cost estimate;
   - [ADR-0025](decisions/ADR-0025-strengthen-recipe-and-exp020-design.md) (recipe and design; your decisions 1–4), the [ADR-0021 addendum of 2026-10-13](decisions/ADR-0021-dgx-spark-compute-platform.md) and the data plan ([`datasets.md` §5.2.3](methods/datasets.md));
   - the reviews: [combined](log/2026-10-13-review-strengthen-planning.md), [targeted](log/2026-10-13-review-strengthen-planning-fixes.md), and the flush-path re-reviews [2](log/2026-10-13-review-strengthen-flush-fixes.md), [3](log/2026-10-13-review-strengthen-flush-fixes-2.md), [4](log/2026-10-13-review-strengthen-flush-fixes-3.md) (none changed a number, threshold, the metric, C or the recipe);
@@ -33,7 +33,7 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
     4. **Quarter-epoch adapters fetched inside the chain** (review F5's original form): adds ≈ 6–15 h of chain time on your link; nothing scientific changes.
     5. **Do not release now.**
   - **Backup (an action, recommended with 1–4):** after the runs, copy `artifacts/EXP-020/` (≈ 52 GB of adapters and records) to storage that is not this Mac.
-  - Expected effect of 1: EXP-020's branch (A → Stage 3 design route; B-next-rung → full fine-tuning of a small model as a registered Next, not launched; D → recipe ADR) about 6 days after the start. No later step runs without a new decision. Write **1/2/3/4/5** here:
+  - Expected effect of 1: EXP-020's branch (A → Stage 3 design route; B-next-rung → full fine-tuning of a small model as a registered Next, not launched; D → recipe ADR) about 6 days after the start. No later step runs without a new decision. Write **1/2/3/4/5** here: 1
 
 - [x] **B-2026-10-13: how should the agent flush's findings 1–2 be handled before EXP-020's release?** The targeted re-review returned fix-before-use ([review](log/2026-10-13-review-strengthen-planning-fixes.md)); its findings 3–6 are fixed ([batch log](log/2026-10-13-batch-strengthen-planning.md)). Findings 1–2 (high) concern the agent page-cache flush you authorised (ADR-0021 addendum of 2026-10-13). Their code is unchanged. The re-review, the release packet (task 8) and the automated chain wait for this answer.
   - **What the review found** (scratch fixtures; no Spark, no real flush):
