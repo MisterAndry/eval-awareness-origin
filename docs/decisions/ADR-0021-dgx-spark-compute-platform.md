@@ -172,6 +172,10 @@ Owner decision 4 of B-2026-10-13 ([batch log](../log/2026-10-13-batch-strengthen
     - It runs only when the S3 check for the next run fails on memory alone, no container of ours runs, the GPU-process limit holds, and every other running container is up with the other user's server returning HTTP 200 (its URL is a `.env` value).
     - After the flush, the other containers, their status and restart counts, and the health code must be unchanged; otherwise the batch stops and asks the owner.
     - Each flush writes a receipt with memory and counts only. EXP-020's coordinator runs at most one flush per job boundary.
+    - *Amended 2026-10-13 after the [targeted re-review](../log/2026-10-13-review-strengthen-planning-fixes.md) (findings 1–2; owner answer 1 in TODO):*
+      - Every state query fails closed: a failed or malformed query is unreadable and refuses the flush, never a zero count.
+      - A write-once intent precedes the mutation. A flush that does not end `ok` (no outcome, `unverified` or `problems`) blocks every further flush and EXP-020's launches, also after a restart.
+      - The block holds until `run_spark_sft.py flush-resolve` records the owner's decision; the stopped coordinator is resumed separately.
     - The owner added the Claude Code permission rules this needs; the auto-mode classifier had refused it without them.
 - **S4. Downloads and images.**
   - The eval image is built here from the pinned trainer image by the unchanged `configs/compute/eval.Dockerfile`; pip installs go into Docker's storage, as Q1 = 1 accepted for the trainer.

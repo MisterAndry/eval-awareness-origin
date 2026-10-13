@@ -254,3 +254,22 @@ First computed by scratch scripts, then reproduced exactly by the committed `scr
 
 - On the owner's request (chat), the choice on the re-review's findings 1–2 is the first TODO item: 1 fix both as the review requires (recommended), 2 no agent flush in EXP-020's chain, 3 not now. Its flush count is descriptive: EXP-020's plan has 23 jobs (22 boundaries), 12 of them MMLU/IFEval launches at the 56 GiB S3 threshold, a level seen on this machine only after a flush. No code changed.
 - **Disposition: owner.**
+
+## 2026-10-13 21:25Z: owner answer 1; findings 1–2 fixed (Claude Code Opus 5.5, writer)
+
+- *Owner (TODO, 2026-10-13):* answer **1**, fix findings 1–2 as the review requires. The owner also reports adding `SPARK6711_SHARED_HEALTH_URL` to `.env`; the agent did not read it (a permission rule denies reading `.env`).
+- *Finding 1 (fail closed), `compute.spark`:*
+  - `FLUSH_STATE_SCRIPT`: each query prints `!unreadable <query>` when its command fails: `docker ps` (ours and all), `docker inspect` per container, `nvidia-smi` and meminfo. The commands' error output is discarded. A real zero stays a readable zero.
+  - `parse_flush_state` adds `unreadable` (failed or malformed queries; their values None). `flush_refusal` refuses on any; `flush_problems` reports an unreadable post-check as a problem.
+  - Test: the real script run by bash with stub `docker`, `nvidia-smi` and `curl` that fail on request, including the review's fixture (a failed filtered `docker ps` with two GPU processes).
+- *Finding 2 (durable outcome):*
+  - `run_spark_sft.py flush` writes a write-once intent `flush-intent-<stamp>.json` before the mutation, then the outcome `flush-<stamp>.json` with `status` `ok`, `problems` or `unverified`. Any failure after the intent (lost connection, failed flush, malformed post-check) records `unverified` and exits 3. A process killed after the intent leaves no outcome.
+  - `compute.spark.unresolved_flush`: an intent without an outcome, a non-`ok` outcome or an unreadable record blocks, unless `flush-resolved-<stamp>.json` exists. `flush` refuses while one is unresolved (exit 3, no remote call).
+  - Coordinator (`flush_block`): every step checks before its decision, also after a restart, and `launch` checks right after the flush command whatever its exit code, so an exit 75 after the intent stops instead of deferring. An existing stop reason is kept. `last_flush` reads intents and outcomes (`last_flush_time`).
+  - `run_spark_sft.py flush-resolve --receipts <dir> --time <T> --note <text>` writes a write-once record of the owner's decision; it runs only on that decision. The coordinator's stop is cleared separately, as for any stop.
+  - Tests: the CLI (lost connection, malformed and unreadable post-check, killed after the intent, resolution once only, an unreadable record) and the coordinator across three consecutive `main()` steps for five outcomes (killed, `unverified`, unreadable record, exit 75 after the intent, `problems`). Step 1 stops without a launch; a restart whose stop was cleared without the owner's decision stops again with no flush or launch; after `flush-resolve` and a cleared stop the training launches with no second flush.
+- *Docs:* the ADR-0021 addendum's amendment, `methods/compute.md`, the TODO answer. The release-packet draft's Operations section now describes this behaviour.
+- *Not changed, for the re-review:* the S3 probe (`PROBE_SCRIPT`) still counts `docker ps` and `nvidia-smi` lines through pipelines, so a failed query there reads as zero. It lies outside findings 1–2 and is shared with EXP-019's orchestration; a flush no longer depends on it alone, because the flush's own state check fails closed.
+- *Checks:* `make check` passes (793).
+- *Next:* one targeted Codex re-review of `0113078..HEAD` covering R3–R6, the fixes of findings 1–2 and the ADR amendment; then the release packet in TODO (task 8) from the draft.
+- **Disposition: review.**

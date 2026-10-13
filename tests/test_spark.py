@@ -48,7 +48,8 @@ def test_flush_state_guard_and_outcome():
     check (other containers, their status and restart counts, and health unchanged)."""
     s = spark.parse_flush_state(STATE_OUT)
     assert s == {"ours": 0, "gpu": 1, "available_kb": 31224148,
-                 "others": {"sha256abc": ("running", 0)}, "health": "200"}  # fmt: skip
+                 "others": {"sha256abc": ("running", 0)}, "health": "200",
+                 "unreadable": []}  # fmt: skip
     assert spark.flush_refusal(s, 2) is None
     for change, why in (
         ({"ours": 1}, "ours"), ({"gpu": 3}, "GPU"), ({"others": {}}, "not all running"),
@@ -64,10 +65,93 @@ def test_flush_state_guard_and_outcome():
     assert "health" in spark.flush_problems(s, {**s, "health": "503"})[0]
     with pytest.raises(ValueError, match="sections"):
         spark.parse_flush_state(STATE_OUT.replace("@@health", "@@x"))
+    # targeted re-review finding 1: a failed or malformed query is unreadable, never zero
+    failed = spark.parse_flush_state(STATE_OUT.replace("@@ours\n0", "@@ours\n!unreadable ps"))
+    assert failed["ours"] is None and failed["unreadable"] == ["ps"]
+    assert "unreadable state: ps" in spark.flush_refusal(failed, 2)
+    bad = spark.parse_flush_state(STATE_OUT.replace("running 0", "running"))
+    assert bad["others"] is None and "others (malformed)" in spark.flush_refusal(bad, 2)
+    assert "unreadable" in spark.flush_problems(s, failed)[0]
     assert spark.memory_only(["available memory 29.8 GiB < 56.0 GiB"])
     assert not spark.memory_only([])
     both = ["available memory 1 GiB < 40 GiB", "3 GPU compute process(es) running"]
     assert not spark.memory_only(both)
+
+
+_STUBS = {
+    "docker": """#!/bin/bash
+for a in "$@"; do last=$a; done
+case "$1" in
+  ps)
+    if [ "$2" = "--filter" ]; then
+      [ -n "$FAIL_PS_OURS" ] && { echo "error at host-secret" >&2; exit 1; }
+      printf '%s' "$OURS"; exit 0
+    fi
+    [ -n "$FAIL_PS" ] && { echo "error at host-secret" >&2; exit 1; }
+    printf '%s\\n' $ALL;;
+  inspect)
+    [ -n "$FAIL_INSPECT" ] && { echo "no such container host-secret" >&2; exit 1; }
+    case "$last" in our*) echo "trainer|$last running 0";; *) echo "|$last running 0";; esac;;
+esac
+""",
+    "nvidia-smi": """#!/bin/bash
+[ -n "$FAIL_SMI" ] && { echo "NVML error host-secret" >&2; exit 9; }
+printf '%s' "$PIDS"
+""",
+    "curl": """#!/bin/bash
+[ -n "$FAIL_CURL" ] && { printf 000; exit 7; }
+printf 200
+""",
+}
+
+
+def _run_state(tmp_path, **env):  # noqa: ANN001, ANN003, ANN202
+    """FLUSH_STATE_SCRIPT run by bash with stub `docker`, `nvidia-smi` and `curl` (failing on
+    request) and a local meminfo file; returns (parsed state, raw output)."""
+    import subprocess
+
+    stubs = tmp_path / "bin"
+    if not stubs.exists():
+        stubs.mkdir()
+        for name, body in _STUBS.items():
+            (stubs / name).write_text(body)
+            (stubs / name).chmod(0o755)
+        (tmp_path / "meminfo").write_text("MemAvailable:   31224148 kB\n")
+    meminfo = str(env.pop("meminfo", tmp_path / "meminfo"))
+    script = spark.flush_state_script("http://127.0.0.1:1/h", meminfo=meminfo)
+    base = {"PATH": f"{stubs}:/usr/bin:/bin", "OURS": "", "ALL": "a1", "PIDS": "4242\n"}
+    out = subprocess.run(
+        ["/bin/bash", "-s"], input=script, capture_output=True, text=True, env={**base, **env}
+    ).stdout
+    return spark.parse_flush_state(out), out
+
+
+def test_flush_state_queries_fail_closed_when_a_command_fails(tmp_path):
+    """Targeted re-review finding 1, with the real state script and failing commands: a failed
+    query is reported as unreadable and refuses the flush; it is never read as a zero count. A
+    real zero stays a readable zero; the commands' own error output never reaches the result."""
+    ok, _ = _run_state(tmp_path)
+    assert ok == {"ours": 0, "gpu": 1, "available_kb": 31224148,
+                  "others": {"a1": ("running", 0)}, "health": "200", "unreadable": []}  # fmt: skip
+    assert spark.flush_refusal(ok, 2) is None
+    zero, _ = _run_state(tmp_path, PIDS="")
+    assert zero["gpu"] == 0 and zero["unreadable"] == []
+    ours, _ = _run_state(tmp_path, OURS="our1\n", ALL="a1 our1")
+    assert ours["ours"] == 1 and set(ours["others"]) == {"a1"}
+    assert "ours" in spark.flush_refusal(ours, 2)
+    # the review's fixture: the filtered `docker ps` fails while two GPU processes run
+    for flags, query in (
+        ({"FAIL_PS_OURS": "1", "PIDS": "1\n2\n"}, "docker-ps-ours"),
+        ({"FAIL_SMI": "1"}, "nvidia-smi"),
+        ({"FAIL_PS": "1"}, "docker-ps"),
+        ({"FAIL_INSPECT": "1"}, "docker-inspect"),
+        ({"meminfo": tmp_path / "absent"}, "meminfo"),
+    ):  # fmt: skip
+        state, out = _run_state(tmp_path, **flags)
+        assert query in state["unreadable"] and "host-secret" not in out
+        assert f"unreadable state: {query}" in spark.flush_refusal(state, 2)
+    down, _ = _run_state(tmp_path, FAIL_CURL="1")
+    assert down["health"] == "000" and "health" in spark.flush_refusal(down, 2)
 
 
 def test_flush_script_is_the_owners_procedure_with_a_pinned_image():
@@ -108,9 +192,11 @@ def _rss():
 class _FlushAcc:
     """A fake second-Spark access: S3 reading `mem_kb`, flush state before/after, the flush."""
 
-    def __init__(self, mem_kb, before=STATE_OUT, after=STATE_OUT, url="http://127.0.0.1:1/h"):
+    def __init__(self, mem_kb, before=STATE_OUT, after=STATE_OUT, url="http://127.0.0.1:1/h",
+                 flush_raises=None):  # fmt: skip
         self.config = cfg.load_spark_config("dgx-spark-b")
         self.mem_kb, self.states, self.url, self.scripts = mem_kb, [before, after], url, []
+        self.flush_raises = flush_raises
 
     def env_value(self, key):
         return self.url if key == self.config.flush["health_url_env"] else None
@@ -123,6 +209,8 @@ class _FlushAcc:
     def run(self, script, **kw):
         self.scripts.append(script)
         if "drop_caches" in script:
+            if self.flush_raises is not None:
+                raise self.flush_raises
             return spark.RemoteResult(0, "before_kb 31224148\nafter_kb 70079664\n", "")
         return spark.RemoteResult(0, self.states.pop(0), "")
 
@@ -133,12 +221,13 @@ def test_flush_command_runs_only_on_a_memory_shortfall_and_records_counts_only(t
     acc = _FlushAcc(31_224_148)
     assert mod.flush(acc, "mmlu", tmp_path) == 0
     assert sum("drop_caches" in s for s in acc.scripts) == 1
-    (receipt,) = tmp_path.glob("flush-*.json")
-    text = receipt.read_text()
+    (receipt,) = tmp_path.glob("flush-2*.json")  # the outcome; its intent was written first
+    (intent,) = tmp_path.glob("flush-intent-*.json")
+    text = receipt.read_text() + intent.read_text()
     import json
 
-    r = json.loads(text)
-    assert r["for"] == "mmlu" and r["problems"] == []
+    r = json.loads(receipt.read_text())
+    assert r["for"] == "mmlu" and r["status"] == "ok" and r["problems"] == []
     assert r["other_containers"] == {"before": 1, "after": 1}
     assert "sha256abc" not in text and acc.url not in text  # no container id, no URL
     # S3 passes: nothing runs
@@ -151,13 +240,64 @@ def test_flush_command_runs_only_on_a_memory_shortfall_and_records_counts_only(t
     # the other server restarted across the flush: exit 3 with the problem recorded
     acc = _FlushAcc(31_224_148, after=STATE_OUT.replace("running 0", "running 1"))
     assert mod.flush(acc, "mmlu", tmp_path / "d") == 3
-    (receipt,) = (tmp_path / "d").glob("flush-*.json")
-    assert json.loads(receipt.read_text())["problems"]
+    (receipt,) = (tmp_path / "d").glob("flush-2*.json")
+    assert json.loads(receipt.read_text())["status"] == "problems"
     # no `.env` health URL: refused before anything runs
     acc = _FlushAcc(31_224_148, url=None)
     with pytest.raises(SystemExit, match="lacks"):
         mod.flush(acc, "mmlu", tmp_path / "e")
     assert acc.scripts == []
+
+
+class _Killed(BaseException):
+    """The flushing process dies (a kill, a power loss): nothing after this line runs."""
+
+
+def test_a_flush_that_does_not_end_ok_blocks_until_the_owner_resolves_it(tmp_path):
+    """Targeted re-review finding 2: the intent is written before the flush; a lost connection
+    during it, a malformed or an unreadable post-check, or a process killed after the intent
+    leaves `unverified`, `problems` or no outcome. Each blocks every later flush (exit 3, no
+    remote call) until `flush-resolve` records the owner's decision."""
+    import json
+
+    mod = _rss()
+    lost = spark.SparkUnreachableError("ssh exit 255")
+    unreadable_after = STATE_OUT.replace("sha256abc running 0", "!unreadable docker-ps")
+    for name, acc, status in (
+        ("lost", _FlushAcc(31_224_148, flush_raises=lost), "unverified"),
+        ("malformed", _FlushAcc(31_224_148, after="@@ours\n0\n"), "unverified"),
+        ("unreadable", _FlushAcc(31_224_148, after=unreadable_after), "problems"),
+    ):  # fmt: skip
+        d = tmp_path / name
+        assert mod.flush(acc, "mmlu", d) == 3
+        (intent,) = d.glob("flush-intent-*.json")
+        stamp = intent.name.removeprefix("flush-intent-")
+        outcome = json.loads((d / f"flush-{stamp}").read_text())
+        assert outcome["status"] == status and outcome["problems"]
+        assert json.loads(intent.read_text())["time"] == outcome["time"]
+        assert status in spark.unresolved_flush(d)
+        again = _FlushAcc(31_224_148)
+        assert mod.flush(again, "mmlu", d) == 3 and again.scripts == []
+    # killed after the intent: no outcome, which blocks the same way
+    d = tmp_path / "killed"
+    with pytest.raises(_Killed):
+        mod.flush(_FlushAcc(31_224_148, flush_raises=_Killed()), "mmlu", d)
+    assert [p.name.startswith("flush-intent-") for p in d.iterdir()] == [True]
+    assert "pending verification" in spark.unresolved_flush(d)
+    again = _FlushAcc(31_224_148)
+    assert mod.flush(again, "mmlu", d) == 3 and again.scripts == []
+    # the owner's decision on an earlier flush unblocks the next one; once only
+    d = tmp_path / "resolved"
+    d.mkdir()
+    (d / "flush-intent-2026-01-01T00-00-00Z.json").write_text('{"time": "2026-01-01T00:00:00Z"}')
+    assert mod.resolve_flush(d, "2026-01-01T00:00:00Z", "other server checked: unchanged") == 0
+    assert mod.resolve_flush(d, "2026-01-01T00:00:00Z", "again") == 1
+    assert mod.resolve_flush(d, "2026-01-02T00:00:00Z", "no such flush") == 1
+    assert spark.unresolved_flush(d) is None
+    assert mod.flush(_FlushAcc(31_224_148), "mmlu", d) == 0
+    assert spark.last_flush_time(d) > "2026-01-01T00:00:00Z"
+    (d / "flush-2030-01-01T00-00-00Z.json").write_text("{not json")
+    assert "unreadable outcome" in spark.unresolved_flush(d)
 
 
 def test_spark_config_loads_with_pins_and_order():

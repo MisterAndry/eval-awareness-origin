@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import json
 import os
+import re
 import shlex
 import stat
 import subprocess
@@ -354,17 +356,40 @@ class SparkAccess:
 # Agent page-cache flush (ADR-0021 addendum of 2026-10-13, owner authorisation in chat): the
 # owner's procedure with read-only state checks before and after. Other users' containers are
 # identified only as running containers without our `evalaware.role` label; their ids are
-# compared, never recorded.
+# compared, never recorded. Every query fails closed (targeted re-review finding 1): a command
+# that fails prints `!unreadable <query>` instead of a count, so a failure is never read as zero;
+# its own error output is discarded (it could name hosts or containers).
 FLUSH_STATE_SCRIPT = r"""
-echo "@@ours"; docker ps --filter label=evalaware.role --format '{{.ID}}' | wc -l
-echo "@@gpu"; nvidia-smi --query-compute-apps=pid --format=csv,noheader | grep -c . || true
-echo "@@mem"; grep MemAvailable /proc/meminfo
+echo "@@ours"
+if ids=$(docker ps --filter label=evalaware.role --format '{{.ID}}' 2>/dev/null); then
+  printf '%s\n' "$ids" | awk 'NF' | wc -l
+else
+  echo "!unreadable docker-ps-ours"
+fi
+echo "@@gpu"
+if pids=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader 2>/dev/null); then
+  printf '%s\n' "$pids" | awk 'NF' | wc -l
+else
+  echo "!unreadable nvidia-smi"
+fi
+echo "@@mem"
+grep MemAvailable "$MEMINFO" 2>/dev/null || echo "!unreadable meminfo"
 echo "@@others"
-for id in $(docker ps -q --no-trunc); do
-  [ -z "$(docker inspect --format '{{index .Config.Labels "evalaware.role"}}' "$id")" ] || continue
-  docker inspect --format '{{.Id}} {{.State.Status}} {{.RestartCount}}' "$id"
-done
-echo "@@health"; curl -sS --max-time 15 -o /dev/null -w '%{http_code}\n' "$HEALTH_URL" || echo 000
+if ids=$(docker ps -q --no-trunc 2>/dev/null); then
+  for id in $ids; do
+    fmt='{{index .Config.Labels "evalaware.role"}}|{{.Id}} {{.State.Status}} {{.RestartCount}}'
+    if line=$(docker inspect --format "$fmt" "$id" 2>/dev/null); then
+      [ -n "${line%%|*}" ] || echo "${line#*|}"
+    else
+      echo "!unreadable docker-inspect"
+    fi
+  done
+else
+  echo "!unreadable docker-ps"
+fi
+echo "@@health"
+code=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "$HEALTH_URL" 2>/dev/null) || code=000
+echo "$code"
 echo "@@end"
 """
 
@@ -385,17 +410,24 @@ print("after_kb", available_kb(), flush=True)
 """
 
 
-def flush_state_script(health_url: str) -> str:
+def flush_state_script(health_url: str, meminfo: str = "/proc/meminfo") -> str:
     """The read-only state around an agent cache flush: our containers (label `evalaware.role`),
     GPU compute processes, MemAvailable, every other running container as `<id> <status>
     <restart count>`, and the HTTP code of the other user's server health URL (from `.env`).
-    Parsed by `parse_flush_state`."""
-    return f"HEALTH_URL={shlex.quote(health_url)}\n" + FLUSH_STATE_SCRIPT
+    `meminfo` is only replaced by tests that run the script locally. Parsed by
+    `parse_flush_state`."""
+    return (
+        f"HEALTH_URL={shlex.quote(health_url)}\nMEMINFO={shlex.quote(meminfo)}\n"
+        + FLUSH_STATE_SCRIPT
+    )
 
 
 def parse_flush_state(text: str) -> dict:
-    """{'ours', 'gpu', 'available_kb', 'others': {id: (status, restarts)}, 'health': code} from
-    FLUSH_STATE_SCRIPT output; raises ValueError on a missing section."""
+    """{'ours', 'gpu', 'available_kb', 'others': {id: (status, restarts)}, 'health': code,
+    'unreadable': [query, ...]} from FLUSH_STATE_SCRIPT output. A query that failed
+    (`!unreadable <query>`) or printed something malformed is listed in 'unreadable' and its
+    value is None, never zero (targeted re-review finding 1). Raises ValueError on a missing
+    section (the script did not run to its end)."""
     sections: dict[str, list[str]] = {}
     current: str | None = None
     for line in text.splitlines():
@@ -407,16 +439,38 @@ def parse_flush_state(text: str) -> dict:
     missing = [k for k in ("ours", "gpu", "mem", "others", "health", "end") if k not in sections]
     if missing:
         raise ValueError(f"flush state lacks sections {missing}")
-    others = {}
-    for line in sections["others"]:
-        cid, status, restarts = line.split()
-        others[cid] = (status, int(restarts))
+    unreadable: list[str] = []
+
+    def read(key: str, parse):  # noqa: ANN001, ANN202
+        lines = sections[key]
+        failed = [line.split(maxsplit=1)[-1] for line in lines if line.startswith("!unreadable")]
+        if failed:
+            unreadable.extend(failed)
+            return None
+        try:
+            return parse(lines)
+        except (ValueError, IndexError):
+            unreadable.append(f"{key} (malformed)")
+            return None
+
+    def count(lines: list[str]) -> int:
+        (line,) = lines
+        return int(line)
+
+    def others(lines: list[str]) -> dict:
+        found = {}
+        for line in lines:
+            cid, status, restarts = line.split()
+            found[cid] = (status, int(restarts))
+        return found
+
     return {
-        "ours": int(sections["ours"][0]),
-        "gpu": int(sections["gpu"][0]),
-        "available_kb": int(sections["mem"][0].split()[1]),
-        "others": others,
+        "ours": read("ours", count),
+        "gpu": read("gpu", count),
+        "available_kb": read("mem", lambda lines: int(lines[0].split()[1])),
+        "others": read("others", others),
         "health": sections["health"][0] if sections["health"] else "000",
+        "unreadable": unreadable,
     }
 
 
@@ -427,9 +481,12 @@ def memory_only(failures: Sequence[str]) -> bool:
 
 
 def flush_refusal(state: Mapping, max_other_gpu_processes: int) -> str | None:
-    """Why an agent flush must not run now (None = it may): a container of ours, more GPU
-    compute processes than other users may hold, no other running container or one not
-    running, or a health code other than 200 (the owner's procedure checks that server)."""
+    """Why an agent flush must not run now (None = it may): an unreadable query (finding 1), a
+    container of ours, more GPU compute processes than other users may hold, no other running
+    container or one not running, or a health code other than 200 (the owner's procedure checks
+    that server)."""
+    if state["unreadable"]:
+        return f"unreadable state: {', '.join(state['unreadable'])}"
     if state["ours"]:
         return "a container of ours is running"
     if state["gpu"] > max_other_gpu_processes:
@@ -468,8 +525,11 @@ def parse_flush_result(text: str) -> tuple[int, int]:
 
 
 def flush_problems(before: Mapping, after: Mapping) -> list[str]:
-    """What changed for other users across a flush (empty = nothing): the set of other running
-    containers, any status or restart count, or the health code leaving 200."""
+    """What changed for other users across a flush (empty = nothing): an unreadable state after
+    it (finding 1; nothing can be compared), the set of other running containers, any status or
+    restart count, or the health code leaving 200."""
+    if after["unreadable"]:
+        return [f"the state after the flush is unreadable: {', '.join(after['unreadable'])}"]
     problems = []
     if set(before["others"]) != set(after["others"]):
         problems.append("the set of other running containers changed")
@@ -478,6 +538,66 @@ def flush_problems(before: Mapping, after: Mapping) -> list[str]:
     if after["health"] != "200":
         problems.append(f"the other server's health is HTTP {after['health']}")
     return problems
+
+
+# Durable flush records in a receipts directory (targeted re-review finding 2). Each agent flush
+# writes `flush-intent-<stamp>.json` before the mutation and `flush-<stamp>.json` (its outcome)
+# after the post-check; `flush-resolved-<stamp>.json` records the owner's decision on a flush
+# that did not end `ok`. The stamp is the flush's time with `-` for `:`.
+_FLUSH_RECORD = re.compile(
+    r"flush-(intent-|resolved-)?(\d{4}-\d\d-\d\dT\d\d-\d\d(?:-\d\d)?Z)\.json"
+)
+
+
+def flush_stamp(time: str) -> str:
+    """The file stamp of a flush time (`2026-10-13T13:39:37Z` -> `2026-10-13T13-39-37Z`)."""
+    return time.replace(":", "-")
+
+
+def flush_records(receipts: Path) -> dict[str, dict[str, Path]]:
+    """{stamp: {'intent' | 'outcome' | 'resolved': path}} of the flush records in `receipts`
+    (empty if the directory does not exist)."""
+    records: dict[str, dict[str, Path]] = {}
+    for path in sorted(receipts.glob("flush-*.json")) if receipts.is_dir() else []:
+        m = _FLUSH_RECORD.fullmatch(path.name)
+        if m:
+            kind = {"intent-": "intent", "resolved-": "resolved"}.get(m.group(1) or "", "outcome")
+            records.setdefault(m.group(2), {})[kind] = path
+    return records
+
+
+def unresolved_flush(receipts: Path) -> str | None:
+    """Why an earlier agent flush blocks any further flush and launch (None = none does; the
+    re-review's finding 2): an intent without an outcome (the flush may have run: pending
+    verification), an outcome whose status is not `ok` or that lists problems, or a record that
+    cannot be read, unless the owner's resolution record for that flush exists."""
+    for stamp, kinds in sorted(flush_records(receipts).items()):
+        if "resolved" in kinds:
+            continue
+        if "outcome" not in kinds:
+            return f"flush {stamp} has no outcome (pending verification)"
+        try:
+            outcome = json.loads(kinds["outcome"].read_text())
+            status, problems = outcome.get("status", "ok"), list(outcome["problems"])
+        except (ValueError, KeyError, TypeError, AttributeError):
+            return f"flush {stamp}: unreadable outcome"
+        if status != "ok" or problems:
+            return f"flush {stamp}: {status}: {'; '.join(problems)}"[:300]
+    return None
+
+
+def last_flush_time(receipts: Path) -> str | None:
+    """The newest agent flush's time (`time` of its intent or outcome), or None if there is
+    none or none can be read (an unreadable record is `unresolved_flush`'s concern)."""
+    times = []
+    for kinds in flush_records(receipts).values():
+        for kind in ("intent", "outcome"):
+            if kind in kinds:
+                try:
+                    times.append(str(json.loads(kinds[kind].read_text())["time"]))
+                except (ValueError, KeyError, TypeError):  # unresolved_flush reports it
+                    pass
+    return max(times) if times else None
 
 
 def _remote_path(remote_rel: str) -> str:

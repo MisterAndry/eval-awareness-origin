@@ -2,7 +2,7 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
-- [ ] **B-2026-10-13: how should the agent flush's findings 1–2 be handled before EXP-020's release?** The targeted re-review returned fix-before-use ([review](log/2026-10-13-review-strengthen-planning-fixes.md)); its findings 3–6 are fixed ([batch log](log/2026-10-13-batch-strengthen-planning.md)). Findings 1–2 (high) concern the agent page-cache flush you authorised (ADR-0021 addendum of 2026-10-13). Their code is unchanged. The re-review, the release packet (task 8) and the automated chain wait for this answer.
+- [x] **B-2026-10-13: how should the agent flush's findings 1–2 be handled before EXP-020's release?** The targeted re-review returned fix-before-use ([review](log/2026-10-13-review-strengthen-planning-fixes.md)); its findings 3–6 are fixed ([batch log](log/2026-10-13-batch-strengthen-planning.md)). Findings 1–2 (high) concern the agent page-cache flush you authorised (ADR-0021 addendum of 2026-10-13). Their code is unchanged. The re-review, the release packet (task 8) and the automated chain wait for this answer.
   - **What the review found** (scratch fixtures; no Spark, no real flush):
     - *Finding 1:* the state check before a flush masks failed `docker`/`nvidia-smi` queries (pipelines, and a final `echo` that exits 0). In a fixture a failed `docker ps` read as "no container of ours". A GPU process of ours could then be counted among the two other users' processes the guard allows, and the flush would not be refused.
     - *Finding 2:* the receipt is written only after the flush. A disconnect right after the flush left no receipt, so the next step could flush again. After a coordinator restart, a receipt recording a changed state of the other server was ignored and a training launched. Other failures after the flush (not exit 3) have no durable stop either.
@@ -19,7 +19,8 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
     - Effect: about 12 or more contacts over ≈ 5 days of Spark time, nights included. The Spark idles until you act, and S3 failing for more than 24 h stops the chain. Wall time is ≈ 6 days plus your response times.
   - **3 — not now.** The findings stay open; no re-review and no release packet; nothing runs.
   - Recommendation: **1**. It keeps your authorisation usable without a dozen or more contacts, costs no Spark time, and its review is already due. Choose 2 if you prefer every whole-node action to stay in your hands.
-  - Write **1**, **2** or **3** here:
+  - Write **1**, **2** or **3** here: 1
+  - **Owner answer (2026-10-13): 1.** Fixed in the batch; the targeted re-review covers it ([batch log](log/2026-10-13-batch-strengthen-planning.md)). The owner also reports adding `SPARK6711_SHARED_HEALTH_URL` to `.env`.
 
 - [x] **B-2026-10-13: how should the second bulk block be served on the second Spark?** The data plan's serving step and the parts of EXP-020 that depend on it wait for this answer; everything else continues. Evidence: [batch log](log/2026-10-13-batch-strengthen-planning.md#read-only-machine-check-2026-10-13).
   - **What was measured.**

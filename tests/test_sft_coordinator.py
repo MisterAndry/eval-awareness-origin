@@ -1288,6 +1288,8 @@ def test_a_memory_only_s3_failure_runs_one_flush_before_waiting(
     monkeypatch.setattr(mod, "EXP", co.EXP020_PLAN.experiment)
     monkeypatch.setattr(mod, "declared_commit", lambda name="training-version.json": COMMIT)
     monkeypatch.setattr(mod, "last_flush", lambda: None)
+    monkeypatch.setattr(mod, "REPO_ROOT", tmp_path)  # no flush record: nothing unresolved
+    monkeypatch.setattr(mod, "experiment_dir", lambda e: tmp_path / "exp")
     calls = []
 
     def fake_uv(*a):
@@ -1332,3 +1334,83 @@ def test_a_memory_only_s3_failure_runs_one_flush_before_waiting(
     job3 = next(j for j in led3.jobs if j.key == "mmlu:base:-1")
     assert mod.launch(Acc(SPARK, ""), led3, job3, "cap-mmlu-base-exp020", COMMIT) == 0
     assert calls == []
+
+
+@pytest.mark.parametrize("outcome", ["killed", "unverified", "unreadable", "transport", "problems"])
+def test_an_unresolved_flush_stops_every_step_until_the_owner_resolves_it(
+    tmp_path, monkeypatch, outcome
+):
+    """Targeted re-review finding 2 across consecutive coordinator steps. The flush before the
+    first launch ends without `ok`: killed after its intent (no outcome), lost connection or a
+    malformed post-check (`unverified`), an unreadable outcome, exit 75 after the intent, or a
+    changed state of the other server (`problems`). That step stops before any launch. A
+    restarted step whose stop was cleared without the owner's decision stops again, with no
+    flush and no launch. After `flush-resolve` and the cleared stop, the next step launches."""
+    import importlib.util
+    import subprocess as sp
+    import sys
+
+    mod = _coordinator(tmp_path, monkeypatch)
+    plan = co.EXP020_PLAN
+    monkeypatch.setattr("evalaware.utils.paths.ARTIFACTS_DIR", tmp_path)
+    monkeypatch.setattr(mod, "ARTIFACTS_DIR", tmp_path)
+    monkeypatch.setattr(mod, "REPO_ROOT", tmp_path)
+    exp = tmp_path / "exp"
+    receipts = exp / "results" / "receipts"
+    receipts.mkdir(parents=True)
+    monkeypatch.setattr(mod, "experiment_dir", lambda e: exp)
+    monkeypatch.setattr(mod, "declared_commit", lambda name="training-version.json": COMMIT)
+    monkeypatch.setattr(sys, "argv", ["coordinate_exp019.py", "--plan", "exp020", "step"])
+    readings = [_mem_probe(30_000_000)]  # below training's 40 GiB on memory alone
+
+    class Acc(_FakeAcc):
+        def probe(self):
+            return readings[0]
+
+    monkeypatch.setattr(mod, "SparkAccess", lambda cfg: Acc(cfg, ""))
+    led = co.new_ledger(0.0, plan)
+    run = co.run_name_for(led.jobs[0], None, plan)
+    ledger = tmp_path / plan.artifacts / "coordinator-ledger.json"
+    ledger.parent.mkdir(parents=True)
+    ledger.write_text(led.to_json())
+    time, stamp = "2026-01-01T00:00:00Z", "2026-01-01T00-00-00Z"
+    calls = []
+
+    def fake_uv(*a):
+        calls.append(a)
+        if "flush" not in a:
+            return sp.CompletedProcess(a, 0, f"started 1 {run}", "")
+        (receipts / f"flush-intent-{stamp}.json").write_text(json.dumps({"time": time}))
+        if outcome in ("unverified", "problems"):
+            record = {"time": time, "status": outcome, "problems": ["x"]}
+            (receipts / f"flush-{stamp}.json").write_text(json.dumps(record))
+        if outcome == "unreadable":
+            (receipts / f"flush-{stamp}.json").write_text("{not json")
+        rc = {"killed": -9, "transport": 75, "unreadable": 1}.get(outcome, 3)
+        return sp.CompletedProcess(a, rc, "", "")
+
+    monkeypatch.setattr(mod, "uv", fake_uv)
+
+    def stopped() -> str | None:
+        return co.Ledger.from_json(ledger.read_text()).stopped
+
+    assert mod.main() == 3  # step 1: one flush, then the stop; no launch
+    assert [c for c in calls if "flush" in c] and not any("launch" in c for c in calls)
+    assert "agent flush unresolved" in stopped()
+    resumed = co.Ledger.from_json(ledger.read_text())
+    resumed.stopped = None  # cleared without the owner's decision on the flush
+    ledger.write_text(resumed.to_json())
+    calls.clear()
+    assert mod.main() == 3 and calls == []  # step 2 (restart): stopped again, nothing runs
+    assert "agent flush unresolved at this step" in stopped()
+
+    spec = importlib.util.spec_from_file_location("rss", REPO_ROOT / "scripts" / "run_spark_sft.py")
+    rss = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rss)
+    assert rss.resolve_flush(receipts, time, "other server checked: unchanged") == 0
+    resumed = co.Ledger.from_json(ledger.read_text())
+    resumed.stopped = None  # the owner resumes the coordinator
+    ledger.write_text(resumed.to_json())
+    readings[0] = _mem_probe(67_000_000)
+    assert mod.main() == 0  # step 3: the training launches; no second flush at this boundary
+    assert [c for c in calls if "launch" in c] and not any("flush" in c for c in calls)

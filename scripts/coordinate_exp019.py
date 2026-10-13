@@ -19,7 +19,10 @@ adapters are fetched after the chain, `Plan.fetch_checkpoints`). After each admi
 step repeats it before its decision, so an interrupted handoff is completed (`runner_handoff`).
 When the S3 check fails on memory alone, EXP-020's plan (`Plan.flush`) runs one agent page-cache
 flush per job boundary (`run_spark_sft.py flush`, owner authorisation of 2026-10-13); a changed
-state of another user's server after it stops the coordinator. The description below names
+state of another user's server after it stops the coordinator. A flush that did not end `ok`
+(an intent without an outcome, `unverified` or `problems`) stops it before any launch, at every
+step and after a restart, until the owner's decision is recorded (`flush_block`, targeted
+re-review finding 2). The description below names
 EXP-019's paths; a plan's own artifacts directory, ledger, ceiling and estimates replace them.
 `step` holds an exclusive lock on the ledger (artifacts/EXP-019/coordinator-ledger.json) and takes
 exactly one decision (`coordinator.next_action`):
@@ -67,7 +70,9 @@ from evalaware.compute.spark import (
     SparkAccess,
     SparkUnreachableError,
     free_machine_failures,
+    last_flush_time,
     memory_only,
+    unresolved_flush,
 )
 from evalaware.sft import coordinator as co
 from evalaware.sft import spark_run as sr
@@ -148,13 +153,26 @@ def fetch(job: co.Job, attempt: co.Attempt, *, adapter: bool) -> int:
     return out.returncode
 
 
+def receipts_dir():  # noqa: ANN201
+    return experiment_dir(EXP) / "results" / "receipts"
+
+
 def last_flush() -> str | None:
-    """Time of the plan's newest agent flush receipt (`results/receipts/flush-*.json`), or None."""
-    times = [
-        json.loads(p.read_text())["time"]
-        for p in (experiment_dir(EXP) / "results" / "receipts").glob("flush-*.json")
-    ]
-    return max(times) if times else None
+    """Time of the plan's newest agent flush (its intent or outcome in `results/receipts/`), or
+    None."""
+    return last_flush_time(receipts_dir())
+
+
+def flush_block(ledger: co.Ledger, where: str) -> int | None:
+    """Targeted re-review finding 2: an earlier agent flush that did not end `ok` (pending,
+    `unverified` or `problems`, and not resolved by the owner) stops the coordinator before any
+    launch, at every step and after a restart (`unresolved_flush`); an existing stop reason is
+    kept. Returns None (nothing unresolved, or a plan without the agent flush) or the stop
+    status."""
+    why = unresolved_flush(receipts_dir()) if PLAN.flush else None
+    if why:
+        return stop(ledger, ledger.stopped or f"agent flush unresolved {where}: {why}")
+    return None
 
 
 def deferred(what: str) -> int:
@@ -367,6 +385,9 @@ def launch(acc: SparkAccess, ledger: co.Ledger, job: co.Job, run: str, commit: s
         # one agent flush per job boundary (owner authorisation, ADR-0021 addendum of 2026-10-13)
         out = uv("scripts/run_spark_sft.py", "--spark", PLAN.spark, "flush", "--for", job.kind,
                  "--receipts", receipts)  # fmt: skip
+        blocked = flush_block(ledger, f"before {run}")  # any exit: an intent may exist
+        if blocked is not None:
+            return blocked
         if out.returncode == TRANSPORT_EXIT:
             return deferred(f"the flush before {run}")
         if out.returncode == 3:
@@ -463,6 +484,8 @@ def main() -> int:
         if ledger.pending_stop:
             return reconcile(SparkAccess(load_spark_config(PLAN.spark)), ledger)
         halted = runner_handoff(ledger)
+        if halted is None:
+            halted = flush_block(ledger, "at this step")
         if halted is not None:
             return halted
         action, what = co.next_action(

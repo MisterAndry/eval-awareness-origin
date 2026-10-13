@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-13 (B-2026-10-13: targeted re-review fix-before-use; R3–R6 fixed; findings 1–2 wait for the owner)._
+_Last updated: 2026-10-13 (B-2026-10-13: owner answer 1; re-review findings 1–2 fixed; targeted re-review next)._
 
 **Authorised batch:** B-2026-10-13 "strengthen planning" (owner answer 1 and design decisions 1–4, 2026-10-13): EXP-020 (rank 128, twice the loss tokens) to a release-ready packet; a rank-128 smoke; no measured training or rewriting. Scope, envelope, stops and handoff: [batch log](log/2026-10-13-batch-strengthen-planning.md). B-2026-10-10 is completed ([batch log](log/2026-10-10-batch-format-glimmer.md)).
 
@@ -12,18 +12,16 @@ _Last updated: 2026-10-13 (B-2026-10-13: targeted re-review fix-before-use; R3�
 - **Smoke:** EXP-021 passed after one repair (MMLU/IFEval ceiling 32 → 44 GiB, S3 56 GiB for them); EXP-020's cost estimate is filled from it ([README](../experiments/EXP-021-s2-strengthen-r128-smoke/README.md#results)).
 - **Data gates (EXP-017):** P1 final, bulk block, exact selection and selected-pair D8 validated ([final](log/2026-09-30-p1-final-check.md), [bulk](log/2026-10-01-bulk-block-and-selection.md), [review](log/2026-10-01-review-bulk-selection.md)). EXP-017's composite identity (`configs/sft/arms-wildchat.yaml`) is never reselected.
 - **Trainer / capability / runner:** EXP-015/016 parity and smoke; ADR-0024 functions, eval image and the Stage 2 runner (`decide_stage2`) built; capability processes under memory ceilings.
-- **Spark:** the first Spark is no longer available (owner, 2026-10-13). The second Spark serves EXP-020 under the ADR-0021 addendum of 2026-10-13; available memory needs a page-cache flush after most jobs. The owner authorised the agent flush (`run_spark_sft.py flush`, guarded; one per job boundary in EXP-020's coordinator); its implementation is not cleared for use (re-review findings 1–2).
+- **Spark:** the first Spark is no longer available (owner, 2026-10-13). The second Spark serves EXP-020 under the ADR-0021 addendum of 2026-10-13; available memory needs a page-cache flush after most jobs. The owner authorised the agent flush (`run_spark_sft.py flush`, guarded; one per job boundary in EXP-020's coordinator); findings 1–2 against it are fixed (owner answer 1) and wait for the targeted re-review.
 - **Workflow:** sole writer per checkout; engineering continuations append to the batch log.
 
 ## Waiting on the owner
 
-- **Re-review findings 1–2** (agent flush: preflight fails open; recovery not durable): first [TODO](TODO-for-human.md) item. Their code is unchanged; the re-review, the release packet and the automated chain wait for it.
-- **`.env`:** the agent flush reads the other server's health URL from `SPARK6711_SHARED_HEALTH_URL` (asked in chat); without it `flush` refuses.
 - **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 141 GiB (2026-10-13).
 
 ## Next step
 
-1. B-2026-10-13: after the owner's choice on findings 1–2 (and its implementation, if any), one targeted Codex re-review of `0113078..` covering R3–R6 and the choice; then the release packet in TODO (task 8). Handoff: [batch log](log/2026-10-13-batch-strengthen-planning.md).
+1. B-2026-10-13: one targeted Codex re-review of `0113078..HEAD`: R3–R6 and the fixes of findings 1–2 (fail-closed queries, flush intent, `flush-resolve`); then the release packet in TODO (task 8). Handoff: [batch log](log/2026-10-13-batch-strengthen-planning.md).
 2. Preserve immutable EXP-017/018/019 inputs/results and all local artifacts.
 
 ## Known gaps / limits to carry forward
@@ -36,4 +34,4 @@ _Last updated: 2026-10-13 (B-2026-10-13: targeted re-review fix-before-use; R3�
 
 ## Handoff
 
-- B-2026-10-13: targeted re-review [fix-before-use](log/2026-10-13-review-strengthen-planning-fixes.md); R3–R6 fixed; findings 1–2 open ([batch log](log/2026-10-13-batch-strengthen-planning.md)). **Disposition: owner.**
+- B-2026-10-13: findings 1–2 and R3–R6 fixed; targeted re-review next ([batch log](log/2026-10-13-batch-strengthen-planning.md)). **Disposition: review.**
