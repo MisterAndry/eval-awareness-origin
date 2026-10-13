@@ -45,9 +45,53 @@
 - The review objects in substance to decisions 1–4: an owner packet; dependent work waits.
 - Never: measured training, rewriting or Stage 3; a change to `recipe.yaml`, thresholds, the metric or C; a choice made by score; deletion of an existing artifact; restricted text in git. An out-of-scope change becomes a concrete owner proposal in TODO; independent tasks continue.
 
+## Read-only machine check (2026-10-13)
+
+Second Spark, 10:20Z; output redacted (ADR-0021 S6). No server, no write, no job of ours; one one-shot GPU query in the pinned trainer image (`torch.cuda.mem_get_info`, as EXP-019's `gpu-check`).
+- **S3/S4:** passed for training (threshold 40 GiB): 2,661 GiB free disk, 42.1 GiB available memory, one GPU compute process of another user, none of ours, load ≈ 0.1.
+- **Memory.**
+  - `MemTotal` 121.7 GiB; `MemAvailable` 42.1 GiB; `MemFree` 7.3 GiB; file cache 34.8 GiB.
+  - The other user's vLLM container (NVIDIA `vllm:26.06`, up 3 days) reports 48.9 GiB.
+  - CUDA reports 6.9 GiB free of 121.7 GiB, because `cudaMemGetInfo` excludes reclaimable cache on this unified-memory machine.
+  - Every EXP-019 S3 receipt since 2026-10-10 12:53Z read 40.0–42.3 GiB; before then, 62.9–63.7 GiB.
+  - EXP-019's later trainings started near 42 GiB and lowered `MemAvailable` by only 3–7 GiB (the first one by 24 GiB). The cause is not identified, and the serving estimate does not rely on it.
+- **How the pinned vLLM checks memory** (source of the pinned serving image, read with `grep`/`sed` in a no-network container; no engine start). `MemorySnapshot` replaces `cudaMemGetInfo` with `psutil.virtual_memory().available` on integrated GPUs such as the DGX Spark. `request_memory` raises unless that value is at least `gpu_memory_utilization × total`.
+- **Serving fit of the frozen `sft-serving-v1`.** Requests are 36.5 GiB (rewriter, 0.30) and 42.6 GiB (judge, 0.35). Both at once used ≈ 82 GiB on the first Spark (environment build: 31 of 113.6 GiB left).
+  - At 42.1 GiB the judge cannot start.
+  - The rewriter starts but leaves ≈ 4 GiB, below the 8 GiB incident floor.
+  - Both at once: no.
+  - One at a time fits only with ≈ 49 GiB (rewriter) or ≈ 55 GiB (judge) available: request, ≈ 1.5 GiB of process overhead and a 10 GiB margin.
+- **Stop condition fired** ("the serving stack does not fit without changing frozen settings"). Owner packet: first item in TODO. The data plan's serving step and the dependent parts of EXP-020 wait; everything else continues.
+- **Arithmetic behind option 3** (planning, not measured), with fp8 KV and model configs from the Hub at the pinned revisions:
+  - *Gemma rewriter.* 25 sliding-window layers × 8 KV heads × 256 and 5 global layers × 2 × 512 give ≤ 112,640 B per token even without a sliding-window saving. Eight sequences of 8,192 tokens take ≤ 6.9 GiB; with weights 17.1 GiB and ≈ 3 GiB of activations and graphs, ≈ 27 GiB < 0.24 × 121.7 = 29.2 GiB.
+  - *Qwen judge.* 10 full-attention layers × 2 KV heads × 256 give 10,240 B per token, so eight sequences of 16,384 tokens take 1.25 GiB; the 30 linear-attention layers add < 0.5 GiB of state. With weights 19.8 GiB and ≈ 3 GiB of activations, ≈ 24.5 GiB < 0.23 × 121.7 = 28.0 GiB.
+
+## Data plan census (label-blind, 2026-10-13)
+
+Scratch scripts on local `data/` (gitignored); they read pilot ranks, the eligibility table, block-1 stage files and token counts, and no label, verdict text or score.
+- **Frame.** The bulk window holds 81,015 eligible originals (pilot ranks 500–85,999). Block 1 sent the first 33,000 (ranks up to 35,320), verified equal to the first 33,000 eligible of the window. **48,015 eligible originals remain** (ranks 35,321–85,999).
+- **Block 1 measured.**
+  - Acceptance 20,887 / 33,000 = .633; one-sided 95% Clopper–Pearson lower bound .6286.
+  - Eligible pairs 20,835 (1 special-token pair and 51 over-length pairs dropped), share .99751.
+  - Per-pair loss tokens: mean 375.6, SD 275.6, maximum 1,956. Mean A1 input tokens: free 497.8, benchmark 499.0.
+- **Pairs needed for 12,000,000 loss tokens.** Pairs taken in random order before passing 12 M − 4,096 (10,000 bootstrap pools from block 1's eligible losses, seed 0): mean 31,941, SD 131, 99.9% quantile 32,335, maximum 32,487. Adding the 4,096-pair completion window, the union needs 36,431 eligible pairs, so block 2 needs 15,596 eligible pairs (15,635 accepted; union target 36,522 accepted).
+- **Block-2 size** by the first block's rule: ⌈15,596 / (.6286 × .99751)⌉ = 24,875 originals, rounded up to **25,000** (50,000 rewrite requests). Extension: while union accepted pairs < 36,522, the next 2,000 eligible originals, up to the frame's end.
+- **Selector check.** The real `select_exact_budget` (seed 0, 12 M) filled the budget exactly in 200 of 200 simulated unions with block-2 yield drawn at the lower bound.
+- **EXP-017's 15,910 pairs are not a subset of the new selection.** The selector permutes the union's eligible pairs with data seed 0, and the permutation depends on the pool size, so EXP-017's pairs are selected again only by chance. Expected: ≈ 31,941 of ≈ 36,600 eligible pairs, i.e. ≈ 87% of EXP-017's pairs (≈ 13,900); the exact count is known only after block 2.
+- **Cost of block 2 at block 1's pass-1 throughput.** These are rate × request arithmetic; criteria and congruence counts per rewrite request are block 1's .927 and .833.
+  - Rewriting: 50,000 requests at 1.006/s = 13.8 h.
+  - Criteria: ≈ 46,300 at 3.98/s = 3.2 h. Congruence: ≈ 41,700 at 6.25/s = 1.9 h.
+  - Server starts and checks: ≈ 0.3 h. Total **≈ 19.2 h** of Spark, plus 1.5 h per 2,000-original extension.
+  - Local SBERT/NLI: ≈ 50,000 renderings at 2.4/s ≈ 5.8 h, overlapping the rewriting through interim snapshots as in block 1.
+- **Downloads.** The pinned rewriter weights (`gemma-4-26b-a4b-nvfp4` in `dgx-spark.yaml`, revision `a19cfe00`) are 18,825,679,760 bytes and the pinned judge weights (`qwen3.6-35b-a3b-nvfp4-fast`, revision `1c3f884b`) 23,690,102,658 bytes (Hub API, 2026-10-13, equal to the pins). Together 42.5 GB, ≈ 15 min at the first Spark's measured 47 MB/s; the second Spark fetched OLMo's 14.6 GB in 39 s (EXP-019 receipt). The serving image is present on the second Spark (id equal to the pin), so no pull is needed.
+
 ## Handoff
 
 - **2026-10-13 (Claude Code, Opus 5.5; batch opened, task 1).**
   - *Start state:* HEAD `c90120e`; working tree with one uncommitted change, the owner's mark "1" in `docs/TODO-for-human.md`; Mac free disk 143 GiB.
   - *Changed:* TODO records the answer and the decisions; this log; STATUS; `methods/compute.md` (first Spark unavailable); REGISTRY reserves EXP-020 (`planned`).
   - **Disposition: continue** (task 1 read-only Spark state, then tasks 2–5).
+- **2026-10-13 (Claude Code, Opus 5.5; read-only check, census, serving stop).**
+  - *Done:* the read-only machine check and the label-blind census above; owner packet "how should the second bulk block be served?" (first TODO item).
+  - *Stop fired:* the frozen serving stack does not fit today's memory. Waiting for the answer: the serving step of the data plan and the dependent parts of EXP-020 (data identity, cost of block 2). Continuing meanwhile: recipe ADR, ADR-0021 addendum, the data-independent pre-registration, build, smoke and review.
+  - **Disposition: continue** (task 2), owner item open.

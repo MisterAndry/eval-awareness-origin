@@ -2,6 +2,30 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
+- [ ] **B-2026-10-13: the frozen serving stack does not fit the second Spark's memory now. How should the second bulk block be served?** This is the batch's stop condition for the data plan; the recipe ADR, the build, the rank-128 smoke and the parts of EXP-020's pre-registration that do not depend on the data continue. Evidence: [batch log](log/2026-10-13-batch-strengthen-planning.md#read-only-machine-check-2026-10-13).
+  - **What was measured (read-only, 2026-10-13).**
+    - Available memory (`MemAvailable`) is 42.1 GiB. Every S3 receipt since 2026-10-10 12:53Z read 40.0–42.3 GiB; it was 63 GiB only before that. Another user's vLLM container holds ≈ 49 GiB of GPU memory.
+    - The pinned vLLM image starts a server only if the available memory is at least the requested fraction of total memory (121.7 GiB). It reads the same figure as `MemAvailable` on this machine (read from the image's source).
+    - The frozen `sft-serving-v1` fractions request 36.5 GiB (rewriter, 0.30) and 42.6 GiB (judge, 0.35). Both at once used ≈ 82 GiB on the first Spark.
+  - **Consequence at today's memory.**
+    - The judge cannot start (42.6 > 42.1 GiB).
+    - The rewriter starts but leaves the host ≈ 4 GiB, below our 8 GiB host-memory incident floor.
+    - Both servers at once need about twice what is available.
+    - One server at a time fits once ≈ 55 GiB is available (judge 42.6 GiB plus overhead plus a 10 GiB margin).
+  - **What the block costs, whichever option:** 25,000 originals (50,000 rewrite requests, plus an extension of 2,000 originals at a time only if acceptance falls short), from the 48,015 eligible originals left in the frame. At the first block's measured throughput: rewriting 13.8 h, judging 5.1 h, server starts and checks ≈ 0.3 h, so ≈ 19–20 h of Spark. Downloading both models takes under 0.3 h (42.5 GB, sizes from the Hub API). Local SBERT/NLI scoring takes ≈ 6 h and overlaps the rewriting.
+  - **1 — a serving window with the other user's vLLM server stopped (recommended).** You arrange with its owner a window of about one day. That frees ≈ 49 GiB, so both servers run as on the first Spark, at once or one after the other. The stack stays exactly frozen.
+    - Cost: ≈ 19–20 h of Spark plus your arrangement.
+    - Effect: the selected-pair precision carries over from the P1 final as it did for the first block. The machine (driver) differs, so a comparison with the first block's acceptance is reported.
+  - **2 — wait for memory, one server at a time.** Each server starts only when ≥ 49 GiB (rewriter) or ≥ 55 GiB (judge) is available. After 24 h of waiting the batch returns to you.
+    - Cost: as option 1 once windows appear. Such windows have not appeared since 2026-10-10.
+  - **3 — a new serving version that lowers only the two memory fractions.** Rewriter 0.24 (29.2 GiB), judge 0.23 (28.0 GiB), one server at a time at today's memory, leaving ≈ 11–12 GiB.
+    - By the models' configs, each server's KV cache still holds the 8 longest allowed sequences at once; the server start would check this in vLLM's log. Batch limits, decoding and every other setting stay.
+    - It is still a change to a frozen setting. Before the block, a replay check runs: about 500 first-block originals are re-sent and their outcomes compared with the first block's, under a pass rule fixed before any request. It adds ≈ 1 h and a review.
+    - Cost: ≈ 20–21 h of Spark. Effect: the precision transfer then also rests on that check.
+  - **4 — no new data: four epochs over EXP-017's 6 M selection.** No serving at all, but this reverses your decision 3: the dose doubles repeated exposure, not data. Not recommended.
+  - Recommendation: **1** if the other user can pause their server for about a day within a week; otherwise **3**.
+  - Write **1**, **2**, **3** or **4** here:
+
 - [x] **After B-2026-10-10: plan Strengthen, close the pilot, or open a Stage 3 design route?** This is the choice your answer 3 to the EXP-017 item below deferred. Evidence: [EXP-018](../experiments/EXP-018-s2-glimmer-trajectory-blackbox/README.md#conclusion), [EXP-019](../experiments/EXP-019-s2-glimmer-stem-arm/README.md#conclusion), [combined result review](log/2026-10-13-review-format-glimmer-results.md). EXP-017's Results and registered branch (B-strengthen) are unchanged; these exploratory results neither decide nor revise it.
   - **What the batch found** (exploratory; numbers with intervals are in the READMEs):
     - Γ2 (benchmark vs free rendering), with the base readout held fixed, was almost fully present after a quarter of training (`early`, seeds 0–1). This concerns one cosine schedule and cannot predict a doubled budget or rank 128. A fast-saturating effect also gives `early`, so it is not evidence against familiarity.
