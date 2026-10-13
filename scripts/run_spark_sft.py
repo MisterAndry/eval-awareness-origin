@@ -14,13 +14,14 @@ Usage (the code must be committed; every command prints redacted output only, AD
   uv run python scripts/run_spark_sft.py fetch --run <name> --dest <dir> [--adapter]
   uv run python scripts/run_spark_sft.py cleanup --config <arms> [--arms ...] --receipts <dir>  # S5
   uv run python scripts/run_spark_sft.py --spark dgx-spark-b flush --for mmlu --receipts <dir>
-  uv run python scripts/run_spark_sft.py flush-resolve --receipts <dir> --time <T> --note <text>
+  uv run python scripts/run_spark_sft.py flush-resolve --receipts <dir> --flush <id> --note <text>
 `flush` (second Spark; owner authorisation of 2026-10-13, ADR-0021 addendum) runs the owner's
 page-cache flush only when the S3 check for the named run kind fails on memory alone, no container
 of ours runs and the other user's server is up (health 200); it checks that server again after.
-Every state query fails closed, and an intent record precedes the flush; a flush that does not end
-`ok` blocks further flushes and EXP-020's launches until `flush-resolve` records the owner's
-decision (targeted re-review findings 1-2, 2026-10-13).
+Every state query fails closed, and an intent record precedes the flush; records are published
+atomically under collision-free identifiers and validated; a flush that does not end `ok` blocks
+further flushes and EXP-020's launches until `flush-resolve` records the owner's decision
+(targeted re-reviews of 2026-10-13, findings 1-2 and their follow-up).
 A transport failure (`SparkUnreachableError`: ssh exit 255, or a timeout on the alias-accessed
 second Spark) exits 75, distinct from every other failure, so a coordinator can defer it.
 Every `parity`, `launch` and `capability` writes, before anything starts, a non-overwritable
@@ -59,16 +60,18 @@ from evalaware.compute.spark import (
     SparkAccess,
     SparkUnreachableError,
     disk_guard,
+    flush_id_time,
     flush_problems,
     flush_records,
     flush_refusal,
     flush_script,
-    flush_stamp,
     flush_state_script,
     free_machine_failures,
     memory_only,
+    new_flush_id,
     parse_flush_result,
     parse_flush_state,
+    publish_record,
     unresolved_flush,
 )
 from evalaware.sft import arms as sa
@@ -142,14 +145,17 @@ def flush(acc: SparkAccess, what: str, receipts: Path) -> int:
     """The agent page-cache flush (ADR-0021 addendum of 2026-10-13; owner authorisation): only
     when no earlier flush in `receipts` is unresolved (`unresolved_flush`), the S3 check for a
     run of kind `what` fails on memory alone and `flush_refusal` finds no reason against it.
-    Then, durably before the mutation, a write-once intent `<receipts>/flush-intent-<stamp>.json`
-    (targeted re-review finding 2); the owner's procedure (`flush_script`); the state read again;
-    and a write-once outcome `<receipts>/flush-<stamp>.json` with status `ok`, `problems` or
-    `unverified` (memory, counts and problems only; no names, hosts or ports). Any failure after
-    the intent, a lost connection included, records `unverified`, never permission to flush again.
-    Exit 0: flushed and nothing changed for other users; 1: not needed or refused (nothing done);
-    3: stop and ask (an earlier flush is unresolved, or this one is `problems` or `unverified`).
-    A process killed after the intent leaves it without an outcome, which blocks the same way."""
+    Then, under a fresh collision-free identifier (`new_flush_id`; refused if any record of it
+    exists) and before the mutation, the intent `<receipts>/flush-intent-<id>.json`; the owner's
+    procedure (`flush_script`); the state read again; and the outcome `<receipts>/flush-<id>.json`
+    with status `ok`, `problems` or `unverified` (memory, counts and fixed-word problems only; no
+    names, hosts or ports). Records are published atomically and never overwritten
+    (`publish_record`). Any failure after the intent, a lost connection included, records
+    `unverified`, never permission to flush again; a process killed after the intent leaves it
+    without an outcome, which blocks the same way (targeted re-reviews of 2026-10-13, finding 2
+    and its follow-up). Exit 0: flushed and nothing changed for other users; 1: not needed or
+    refused (nothing done); 3: stop and ask (an earlier flush is unresolved, or this one is
+    `problems` or `unverified`)."""
     cfg = acc.config
     if not cfg.flush:
         raise SystemExit(f"{cfg.id} has no agent flush")
@@ -158,7 +164,7 @@ def flush(acc: SparkAccess, what: str, receipts: Path) -> int:
         raise SystemExit(f"`.env` lacks {cfg.flush['health_url_env']}")
     why = unresolved_flush(receipts)
     if why:
-        print(f"no flush: {why}; the owner decides (`flush-resolve`)")
+        print(f"no flush: {why}; the owner decides (`flush-resolve --flush <id>`)")
         return 3
     check = free_check(acc, what)
     if check["passed"] or not memory_only(check["failures"]):
@@ -171,10 +177,18 @@ def flush(acc: SparkAccess, what: str, receipts: Path) -> int:
         print(f"no flush: {why}")
         return 1
     time = dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-    stamp = flush_stamp(time)
-    head = {"time": time, "for": what, "s3_memory_gib": sr.s3_memory_gib(cfg, what),
-            "image_id": cfg.flush["image_id"]}  # fmt: skip
-    write_once(receipts / f"flush-intent-{stamp}.json", {
+    flush_id = new_flush_id(time)
+    if flush_id in flush_records(receipts):
+        print("no flush: its record identifier is in use")
+        return 1
+    head = {
+        "id": flush_id,
+        "time": time,
+        "for": what,
+        "s3_memory_gib": sr.s3_memory_gib(cfg, what),
+        "image_id": cfg.flush["image_id"],
+    }
+    publish_record(receipts / f"flush-intent-{flush_id}.json", {
         **head,
         "available_gib_before_check": round(before["available_kb"] / 2**20, 2),
         "our_containers": before["ours"],
@@ -189,7 +203,7 @@ def flush(acc: SparkAccess, what: str, receipts: Path) -> int:
     except (RuntimeError, ValueError) as exc:  # SparkUnreachableError included
         failed = f"the flush or its post-check failed ({type(exc).__name__})"
         receipt = {**head, "status": "unverified", "problems": [failed]}
-        write_once(receipts / f"flush-{stamp}.json", receipt)
+        publish_record(receipts / f"flush-{flush_id}.json", receipt)
         print(json.dumps(receipt, indent=1))
         return 3
     problems = flush_problems(before, after)
@@ -211,26 +225,28 @@ def flush(acc: SparkAccess, what: str, receipts: Path) -> int:
         "health_http": {"before": before["health"], "after": after["health"]},
         "problems": problems,
     }  # fmt: skip
-    write_once(receipts / f"flush-{stamp}.json", receipt)
+    publish_record(receipts / f"flush-{flush_id}.json", receipt)
     print(json.dumps(receipt, indent=1))
     return 3 if problems else 0
 
 
-def resolve_flush(receipts: Path, time: str, note: str) -> int:
-    """Record the owner's decision on an unresolved agent flush (`unresolved_flush`): a
-    write-once `<receipts>/flush-resolved-<stamp>.json` with the flush's time, the time of the
-    record and the owner's note (no names, hosts or ports). Run only on the owner's explicit
-    decision; a coordinator stopped by that flush is resumed separately. Returns 0, or 1 if that
-    flush has no record or is already resolved."""
-    stamp = flush_stamp(time)
-    kinds = flush_records(receipts).get(stamp, {})
-    if not kinds or "resolved" in kinds:
-        print(f"flush {time}: {'already resolved' if kinds else 'no record'}")
+def resolve_flush(receipts: Path, flush_id: str, note: str) -> int:
+    """Record the owner's decision on an agent flush that did not end `ok` (`unresolved_flush`):
+    `<receipts>/flush-resolved-<id>.json` with the flush's time, the time of the record and the
+    owner's note (1-300 characters; no names, hosts or ports), published atomically and never
+    over an existing record (`publish_record`). Run only on the owner's explicit decision; a
+    coordinator stopped by that flush is resumed separately. Returns 0, or 1 if that flush has no
+    intent or outcome record or already has a resolution record."""
+    kinds = flush_records(receipts).get(flush_id, {})
+    if not {"intent", "outcome"} & set(kinds) or "resolved" in kinds:
+        print(f"flush {flush_id}: {'already has a resolution' if kinds else 'no record'}")
         return 1
+    if not note.strip() or len(note) > 300:
+        raise SystemExit("the note must have 1-300 characters")
     now = dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-    write_once(receipts / f"flush-resolved-{stamp}.json", {"time": time, "resolved": now,
-                                                            "note": note})  # fmt: skip
-    print(f"flush {time} resolved")
+    record = {"time": flush_id_time(flush_id), "resolved": now, "note": note}
+    publish_record(receipts / f"flush-resolved-{flush_id}.json", record)
+    print(f"flush {flush_id} resolved")
     return 0
 
 
@@ -415,12 +431,12 @@ def main() -> int:
     fl.add_argument("--receipts", type=Path, required=True)
     fr = sub.add_parser("flush-resolve", help="the owner's decision on an unresolved agent flush")
     fr.add_argument("--receipts", type=Path, required=True)
-    fr.add_argument("--time", required=True, help="the flush's time, as in its intent")
+    fr.add_argument("--flush", required=True, help="the flush's identifier, as in its records")
     fr.add_argument("--note", required=True, help="the owner's decision (no names or hosts)")
     args = ap.parse_args()
 
     if args.cmd == "flush-resolve":  # local records only; no Spark access
-        return resolve_flush(args.receipts, args.time, args.note)
+        return resolve_flush(args.receipts, args.flush, args.note)
     spark = load_spark_config(args.spark)
     acc = SparkAccess(spark)
     root = sr.sft_root(spark)

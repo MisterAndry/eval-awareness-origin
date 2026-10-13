@@ -176,6 +176,8 @@ Owner decision 4 of B-2026-10-13 ([batch log](../log/2026-10-13-batch-strengthen
       - Every state query fails closed: a failed or malformed query is unreadable and refuses the flush, never a zero count.
       - A write-once intent precedes the mutation. A flush that does not end `ok` (no outcome, `unverified` or `problems`) blocks every further flush and EXP-020's launches, also after a restart.
       - The block holds until `run_spark_sft.py flush-resolve` records the owner's decision; the stopped coordinator is resumed separately.
+      - *Follow-up after the [second targeted re-review](../log/2026-10-13-review-strengthen-flush-fixes.md):* the state script prints raw identifiers and the parser validates and counts them (no pipeline stage can fail silently), naming failures by fixed words only. Records use collision-free identifiers (time plus random digits), are published atomically and never overwritten, and count only when complete and consistent with their names; a record that is not, including an incomplete resolution, keeps the block, which the owner then inspects by hand.
+      - The S3 probe of both machines fails closed the same way: a failed or malformed query refuses the launch instead of reading zero. Valid readings and the thresholds are unchanged.
     - The owner added the Claude Code permission rules this needs; the auto-mode classifier had refused it without them.
 - **S4. Downloads and images.**
   - The eval image is built here from the pinned trainer image by the unchanged `configs/compute/eval.Dockerfile`; pip installs go into Docker's storage, as Q1 = 1 accepted for the trainer.

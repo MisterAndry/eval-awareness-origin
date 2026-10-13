@@ -16,6 +16,7 @@ import hashlib
 import json
 import os
 import re
+import secrets
 import shlex
 import stat
 import subprocess
@@ -33,18 +34,64 @@ GIB = 2**30
 REDACTED = "<redacted>"
 _MIN_SECRET_LEN = 3
 
-# One remote call that prints what the S3/S4 checks need; parsed by parse_probe().
-PROBE_SCRIPT = r"""
-echo "@@df"; df -B1 --output=avail "$HOME" | tail -1
-echo "@@mem"; grep MemAvailable /proc/meminfo
-echo "@@gpu"; nvidia-smi --query-compute-apps=pid --format=csv,noheader
-echo "@@vllm"; pgrep -u "$(id -u)" -f "vllm serve" | wc -l
-echo "@@ours"; docker ps --filter label=evalaware.role --format '{{.ID}}' | wc -l
-echo "@@load"; cut -d' ' -f1-3 /proc/loadavg
-echo "@@driver"; nvidia-smi --query-gpu=driver_version,temperature.gpu,power.draw,clocks.sm \
-  --format=csv,noheader
+# One remote call that prints what the S3/S4 checks need; parsed by parse_probe(). Every query
+# fails closed (second targeted re-review of 2026-10-13, finding 3): a failed command prints
+# `!unreadable <query>`, counting uses shell builtins only (no pipeline stage can fail silently),
+# and the commands' own error output is discarded.
+_PROBE_BODY = r"""
+echo "@@df"
+if out=$(df -B1 --output=avail "$HOME" 2>/dev/null); then
+  last=""; for word in $out; do last=$word; done; echo "$last"
+else
+  echo "!unreadable df"
+fi
+echo "@@mem"
+grep MemAvailable "$MEMINFO" 2>/dev/null || echo "!unreadable meminfo"
+echo "@@gpu"
+if out=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader 2>/dev/null); then
+  [ -z "$out" ] || printf '%s\n' "$out"
+else
+  echo "!unreadable nvidia-smi"
+fi
+echo "@@vllm"
+out=$(pgrep -u "$(id -u)" -f "vllm serve" 2>/dev/null); rc=$?
+if [ "$rc" -le 1 ]; then
+  n=0; for pid in $out; do n=$((n + 1)); done; echo "$n"
+else
+  echo "!unreadable pgrep"
+fi
+echo "@@ours"
+if out=$(docker ps --filter label=evalaware.role --format '{{.ID}}' 2>/dev/null); then
+  n=0; for cid in $out; do n=$((n + 1)); done; echo "$n"
+else
+  echo "!unreadable docker-ps-ours"
+fi
+echo "@@load"
+if read -r one five fifteen rest 2>/dev/null < "$LOADAVG"; then
+  echo "$one $five $fifteen"
+else
+  echo "!unreadable loadavg"
+fi
+echo "@@driver"
+if out=$(nvidia-smi --query-gpu=driver_version,temperature.gpu,power.draw,clocks.sm \
+    --format=csv,noheader 2>/dev/null); then
+  printf '%s\n' "$out"
+else
+  echo "!unreadable nvidia-smi-gpu"
+fi
 echo "@@end"
 """
+_PROBE_QUERIES = (
+    "df", "meminfo", "nvidia-smi", "pgrep", "docker-ps-ours", "loadavg", "nvidia-smi-gpu"
+)  # fmt: skip
+
+
+def probe_script(meminfo: str = "/proc/meminfo", loadavg: str = "/proc/loadavg") -> str:
+    """The S3/S4 probe with its two `/proc` paths; only tests that run it locally replace them."""
+    return f"MEMINFO={shlex.quote(meminfo)}\nLOADAVG={shlex.quote(loadavg)}\n" + _PROBE_BODY
+
+
+PROBE_SCRIPT = probe_script()
 
 
 class SparkUnreachableError(RuntimeError):
@@ -150,32 +197,75 @@ def redact(text: str, terms: list[str]) -> str:
     return text
 
 
-def parse_probe(text: str) -> ProbeReading:
-    """Parse PROBE_SCRIPT output into a ProbeReading; raises ValueError on a missing section."""
+_INT = re.compile(r"[0-9]+")
+
+
+def _sections(text: str, names: Sequence[str]) -> dict[str, list[str]]:
+    """{name: stripped non-empty lines} of the `@@name` sections of a probe or state script's
+    output. Raises ValueError (a fixed message) on a missing, repeated or unknown section; lines
+    before the first section and after `@@end` are ignored."""
     sections: dict[str, list[str]] = {}
     current: str | None = None
     for line in text.splitlines():
         if line.startswith("@@"):
-            current = line[2:].strip()
-            sections[current] = []
+            if current == "end":
+                break
+            name = line[2:].strip()
+            if name not in names or name in sections:
+                raise ValueError("repeated or unknown output section")
+            current = name
+            sections[name] = []
         elif current is not None and line.strip():
             sections[current].append(line.strip())
-    need = ("df", "mem", "gpu", "vllm", "ours", "load", "driver", "end")
-    missing = [k for k in need if k not in sections]
+    missing = [k for k in names if k not in sections]
     if missing:
-        raise ValueError(f"probe output lacks sections {missing}")
-    mem_fields = sections["mem"][0].split()
-    if mem_fields[-1] != "kB":
-        raise ValueError("MemAvailable is not in kB")
+        raise ValueError(f"output lacks sections {missing}")
+    return sections
+
+
+def _failed_queries(sections: Mapping[str, list[str]], known: Sequence[str]) -> list[str]:
+    """The queries a script reported as failed (`!unreadable <query>`), by fixed name only (any
+    other name becomes `unknown query`), in order of appearance."""
+    failed: list[str] = []
+    for lines in sections.values():
+        for line in lines:
+            if line.startswith("!unreadable"):
+                query = line.removeprefix("!unreadable").strip()
+                name = query if query in known else "unknown query"
+                if name not in failed:
+                    failed.append(name)
+    return failed
+
+
+def parse_probe(text: str) -> ProbeReading:
+    """Parse PROBE_SCRIPT output into a ProbeReading. Raises ValueError, naming only fixed queries
+    or sections, on a missing, repeated or unknown section, a failed query or a malformed value,
+    so a failure is never read as zero (second targeted re-review of 2026-10-13, finding 3)."""
+    sections = _sections(text, ("df", "mem", "gpu", "vllm", "ours", "load", "driver", "end"))
+    failed = _failed_queries(sections, _PROBE_QUERIES)
+    if failed:
+        raise ValueError(f"probe queries failed: {', '.join(failed)}")
     gpu = [x for x in sections["gpu"] if not x.lower().startswith("no running")]
-    load = tuple(float(x) for x in sections["load"][0].split()[:3])
+    try:
+        (df,), (mem,), (vllm,), (ours,), (load,) = (
+            sections[k] for k in ("df", "mem", "vllm", "ours", "load")
+        )
+        memory = re.fullmatch(r"MemAvailable:\s+([0-9]+) kB", mem)
+        average = tuple(float(x) for x in load.split())
+        counts = (df, vllm, ours, *gpu)
+        if not (memory and all(_INT.fullmatch(x) for x in counts) and len(average) == 3):
+            raise ValueError
+        if not sections["driver"]:
+            raise ValueError
+    except ValueError:
+        raise ValueError("probe output malformed") from None
     return ProbeReading(
-        free_disk_bytes=int(sections["df"][0]),
-        available_memory_bytes=int(mem_fields[1]) * 1024,
+        free_disk_bytes=int(df),
+        available_memory_bytes=int(memory.group(1)) * 1024,
         gpu_compute_processes=len(gpu),
-        our_vllm_processes=int(sections["vllm"][0]),
-        our_containers=int(sections["ours"][0]),
-        load_average=load,  # type: ignore[arg-type]
+        our_vllm_processes=int(vllm),
+        our_containers=int(ours),
+        load_average=average,  # type: ignore[arg-type]
         gpu_status=" ".join(sections["driver"]),
     )
 
@@ -356,42 +446,51 @@ class SparkAccess:
 # Agent page-cache flush (ADR-0021 addendum of 2026-10-13, owner authorisation in chat): the
 # owner's procedure with read-only state checks before and after. Other users' containers are
 # identified only as running containers without our `evalaware.role` label; their ids are
-# compared, never recorded. Every query fails closed (targeted re-review finding 1): a command
-# that fails prints `!unreadable <query>` instead of a count, so a failure is never read as zero;
-# its own error output is discarded (it could name hosts or containers).
+# compared, never recorded. The state script prints raw identifiers, never counts, and
+# `parse_flush_state` validates and counts them; a failed command prints `!unreadable <query>`
+# and its own error output is discarded (targeted re-reviews of 2026-10-13, finding 1 and its
+# follow-up).
 FLUSH_STATE_SCRIPT = r"""
 echo "@@ours"
-if ids=$(docker ps --filter label=evalaware.role --format '{{.ID}}' 2>/dev/null); then
-  printf '%s\n' "$ids" | awk 'NF' | wc -l
+if out=$(docker ps --filter label=evalaware.role --format '{{.ID}}' 2>/dev/null); then
+  [ -z "$out" ] || printf '%s\n' "$out"
 else
   echo "!unreadable docker-ps-ours"
 fi
 echo "@@gpu"
-if pids=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader 2>/dev/null); then
-  printf '%s\n' "$pids" | awk 'NF' | wc -l
+if out=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader 2>/dev/null); then
+  [ -z "$out" ] || printf '%s\n' "$out"
 else
   echo "!unreadable nvidia-smi"
 fi
 echo "@@mem"
 grep MemAvailable "$MEMINFO" 2>/dev/null || echo "!unreadable meminfo"
-echo "@@others"
+echo "@@all"
 if ids=$(docker ps -q --no-trunc 2>/dev/null); then
+  [ -z "$ids" ] || printf '%s\n' "$ids"
+  echo "@@inspect"
+  fmt='{{index .Config.Labels "evalaware.role"}}|{{.Id}} {{.State.Status}} {{.RestartCount}}'
   for id in $ids; do
-    fmt='{{index .Config.Labels "evalaware.role"}}|{{.Id}} {{.State.Status}} {{.RestartCount}}'
-    if line=$(docker inspect --format "$fmt" "$id" 2>/dev/null); then
-      [ -n "${line%%|*}" ] || echo "${line#*|}"
-    else
-      echo "!unreadable docker-inspect"
-    fi
+    docker inspect --format "$fmt" "$id" 2>/dev/null || echo "!unreadable docker-inspect"
   done
 else
   echo "!unreadable docker-ps"
+  echo "@@inspect"
 fi
 echo "@@health"
-code=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "$HEALTH_URL" 2>/dev/null) || code=000
-echo "$code"
+if code=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "$HEALTH_URL" 2>/dev/null); then
+  echo "$code"
+else
+  echo "!unreadable health"
+fi
 echo "@@end"
 """
+_FLUSH_QUERIES = (
+    "docker-ps-ours", "nvidia-smi", "meminfo", "docker-ps", "docker-inspect", "health"
+)  # fmt: skip
+_SHORT_ID = re.compile(r"[0-9a-f]{12,64}")
+_FULL_ID = re.compile(r"[0-9a-f]{64}")
+_INSPECTED = re.compile(r"([A-Za-z0-9_.-]*)\|([0-9a-f]{64}) ([a-z]+) ([0-9]+)")
 
 _FLUSH_PY = """import os
 from pathlib import Path
@@ -411,11 +510,11 @@ print("after_kb", available_kb(), flush=True)
 
 
 def flush_state_script(health_url: str, meminfo: str = "/proc/meminfo") -> str:
-    """The read-only state around an agent cache flush: our containers (label `evalaware.role`),
-    GPU compute processes, MemAvailable, every other running container as `<id> <status>
-    <restart count>`, and the HTTP code of the other user's server health URL (from `.env`).
-    `meminfo` is only replaced by tests that run the script locally. Parsed by
-    `parse_flush_state`."""
+    """The read-only state around an agent cache flush, as raw lines: our containers' ids (label
+    `evalaware.role`), GPU compute process ids, MemAvailable, every running container's full id
+    and its inspection `<role label>|<id> <status> <restart count>`, and the HTTP code of the
+    other user's server health URL (from `.env`). `meminfo` is only replaced by tests that run
+    the script locally. Parsed and validated by `parse_flush_state`."""
     return (
         f"HEALTH_URL={shlex.quote(health_url)}\nMEMINFO={shlex.quote(meminfo)}\n"
         + FLUSH_STATE_SCRIPT
@@ -424,54 +523,64 @@ def flush_state_script(health_url: str, meminfo: str = "/proc/meminfo") -> str:
 
 def parse_flush_state(text: str) -> dict:
     """{'ours', 'gpu', 'available_kb', 'others': {id: (status, restarts)}, 'health': code,
-    'unreadable': [query, ...]} from FLUSH_STATE_SCRIPT output. A query that failed
-    (`!unreadable <query>`) or printed something malformed is listed in 'unreadable' and its
-    value is None, never zero (targeted re-review finding 1). Raises ValueError on a missing
-    section (the script did not run to its end)."""
-    sections: dict[str, list[str]] = {}
-    current: str | None = None
-    for line in text.splitlines():
-        if line.startswith("@@"):
-            current = line[2:].strip()
-            sections[current] = []
-        elif current is not None and line.strip():
-            sections[current].append(line.strip())
-    missing = [k for k in ("ours", "gpu", "mem", "others", "health", "end") if k not in sections]
-    if missing:
-        raise ValueError(f"flush state lacks sections {missing}")
-    unreadable: list[str] = []
-
-    def read(key: str, parse):  # noqa: ANN001, ANN202
-        lines = sections[key]
-        failed = [line.split(maxsplit=1)[-1] for line in lines if line.startswith("!unreadable")]
-        if failed:
-            unreadable.extend(failed)
-            return None
-        try:
-            return parse(lines)
-        except (ValueError, IndexError):
-            unreadable.append(f"{key} (malformed)")
-            return None
-
-    def count(lines: list[str]) -> int:
-        (line,) = lines
-        return int(line)
-
-    def others(lines: list[str]) -> dict:
-        found = {}
-        for line in lines:
-            cid, status, restarts = line.split()
-            found[cid] = (status, int(restarts))
-        return found
-
-    return {
-        "ours": read("ours", count),
-        "gpu": read("gpu", count),
-        "available_kb": read("mem", lambda lines: int(lines[0].split()[1])),
-        "others": read("others", others),
-        "health": sections["health"][0] if sections["health"] else "000",
-        "unreadable": unreadable,
-    }
+    'unreadable': [name, ...]} from FLUSH_STATE_SCRIPT output. Every value is validated: our
+    containers and the GPU processes are counted from well-formed identifiers; MemAvailable is
+    one `kB` line; every listed container has exactly one well-formed inspection naming it, and
+    the labelled ones agree with our count; health is one three-digit code. A failed or
+    malformed query, or a missing, repeated or unknown section, is listed in 'unreadable' by a
+    fixed name only and leaves its value None, never zero (targeted re-reviews of 2026-10-13,
+    finding 1 and its follow-up)."""
+    state: dict = {"ours": None, "gpu": None, "available_kb": None, "others": None,
+                   "health": None, "unreadable": []}  # fmt: skip
+    try:
+        sections = _sections(text, ("ours", "gpu", "mem", "all", "inspect", "health", "end"))
+    except ValueError:
+        state["unreadable"] = ["state sections"]
+        return state
+    unreadable = _failed_queries(sections, _FLUSH_QUERIES)
+    failed = set(unreadable)
+    if "docker-ps-ours" not in failed:
+        if all(_SHORT_ID.fullmatch(x) for x in sections["ours"]):
+            state["ours"] = len(sections["ours"])
+        else:
+            unreadable.append("docker-ps-ours (malformed)")
+    if "nvidia-smi" not in failed:
+        pids = [x for x in sections["gpu"] if not x.lower().startswith("no running")]
+        if all(_INT.fullmatch(x) for x in pids):
+            state["gpu"] = len(pids)
+        else:
+            unreadable.append("nvidia-smi (malformed)")
+    if "meminfo" not in failed:
+        mem = sections["mem"]
+        m = re.fullmatch(r"MemAvailable:\s+([0-9]+) kB", mem[0]) if len(mem) == 1 else None
+        if m:
+            state["available_kb"] = int(m.group(1))
+        else:
+            unreadable.append("meminfo (malformed)")
+    if not failed & {"docker-ps", "docker-inspect"}:
+        ids = sections["all"]
+        rows = [_INSPECTED.fullmatch(x) for x in sections["inspect"]]
+        named = len(rows) == len(ids) and all(
+            r is not None and r.group(2) == i for r, i in zip(rows, ids, strict=False)
+        )
+        if named and all(_FULL_ID.fullmatch(x) for x in ids):
+            found = [r for r in rows if r is not None]
+            state["others"] = {r.group(2): (r.group(3), int(r.group(4))) for r in found
+                               if not r.group(1)}  # fmt: skip
+            labelled = sum(1 for r in found if r.group(1))
+            if state["ours"] is not None and labelled != state["ours"]:
+                state["ours"] = None
+                unreadable.append("docker-ps-ours (inconsistent)")
+        else:
+            unreadable.append("docker-inspect (malformed)")
+    if "health" not in failed:
+        lines = sections["health"]
+        if len(lines) == 1 and re.fullmatch(r"[0-9]{3}", lines[0]):
+            state["health"] = lines[0]
+        else:
+            unreadable.append("health (malformed)")
+    state["unreadable"] = unreadable
+    return state
 
 
 def memory_only(failures: Sequence[str]) -> bool:
@@ -481,10 +590,10 @@ def memory_only(failures: Sequence[str]) -> bool:
 
 
 def flush_refusal(state: Mapping, max_other_gpu_processes: int) -> str | None:
-    """Why an agent flush must not run now (None = it may): an unreadable query (finding 1), a
-    container of ours, more GPU compute processes than other users may hold, no other running
-    container or one not running, or a health code other than 200 (the owner's procedure checks
-    that server)."""
+    """Why an agent flush must not run now (None = it may): an unreadable or malformed query
+    (finding 1; fixed names only), a container of ours, more GPU compute processes than other
+    users may hold, no other running container or one not running, or a health code other than
+    200 (the owner's procedure checks that server)."""
     if state["unreadable"]:
         return f"unreadable state: {', '.join(state['unreadable'])}"
     if state["ours"]:
@@ -540,23 +649,59 @@ def flush_problems(before: Mapping, after: Mapping) -> list[str]:
     return problems
 
 
-# Durable flush records in a receipts directory (targeted re-review finding 2). Each agent flush
-# writes `flush-intent-<stamp>.json` before the mutation and `flush-<stamp>.json` (its outcome)
-# after the post-check; `flush-resolved-<stamp>.json` records the owner's decision on a flush
-# that did not end `ok`. The stamp is the flush's time with `-` for `:`.
+# Durable flush records in a receipts directory (targeted re-reviews of 2026-10-13, finding 2 and
+# its follow-up). A flush has a collision-free identifier `<time with - for :>-<8 hex digits>`
+# (`new_flush_id`) from which its time is read (`flush_id_time`). It publishes
+# `flush-intent-<id>.json` before the mutation and `flush-<id>.json` (its outcome) after the
+# post-check; `flush-resolved-<id>.json` records the owner's decision on a flush that did not end
+# `ok`. Records are published atomically and never overwritten (`publish_record`), and each is
+# validated against its name before it counts (`unresolved_flush`).
+_ISO_TIME = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
 _FLUSH_RECORD = re.compile(
-    r"flush-(intent-|resolved-)?(\d{4}-\d\d-\d\dT\d\d-\d\d(?:-\d\d)?Z)\.json"
+    r"flush-(intent-|resolved-)?([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}-[0-9]{2}-[0-9]{2}Z-[0-9a-f]{8})"
+    r"\.json"
 )
+FLUSH_KINDS = ("train", "nll", "mmlu", "ifeval")
 
 
-def flush_stamp(time: str) -> str:
-    """The file stamp of a flush time (`2026-10-13T13:39:37Z` -> `2026-10-13T13-39-37Z`)."""
-    return time.replace(":", "-")
+def new_flush_id(time: str) -> str:
+    """A collision-free identifier for a flush at `time` (`YYYY-MM-DDTHH:MM:SSZ`): the time with
+    `-` for `:` and eight random hex digits, e.g. `2026-10-13T13-39-37Z-1f3a9c0b`."""
+    if not _ISO_TIME.fullmatch(time):
+        raise ValueError("a flush time is YYYY-MM-DDTHH:MM:SSZ")
+    return f"{time.replace(':', '-')}-{secrets.token_hex(4)}"
+
+
+def flush_id_time(flush_id: str) -> str:
+    """The time encoded in a flush identifier (`new_flush_id`)."""
+    return f"{flush_id[:10]}T{flush_id[11:19].replace('-', ':')}Z"
+
+
+def publish_record(path: Path, data: Mapping) -> None:
+    """Publish `data` as JSON at `path` atomically and never over an existing file: a synced
+    temporary file in the same directory is hard-linked to `path` (FileExistsError if `path`
+    exists) and removed, then the directory is synced. A reader sees the whole record or none."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.parent / f".{path.name}.{secrets.token_hex(4)}.tmp"
+    with tmp.open("x") as handle:
+        handle.write(json.dumps(dict(data), indent=1) + "\n")
+        handle.flush()
+        os.fsync(handle.fileno())
+    try:
+        os.link(tmp, path)
+    finally:
+        tmp.unlink()
+    directory = os.open(path.parent, os.O_RDONLY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
 
 
 def flush_records(receipts: Path) -> dict[str, dict[str, Path]]:
-    """{stamp: {'intent' | 'outcome' | 'resolved': path}} of the flush records in `receipts`
-    (empty if the directory does not exist)."""
+    """{id: {'intent' | 'outcome' | 'resolved': path}} of the flush records in `receipts` (empty
+    if the directory does not exist); other `flush-*.json` names are not listed
+    (`unresolved_flush` reports them)."""
     records: dict[str, dict[str, Path]] = {}
     for path in sorted(receipts.glob("flush-*.json")) if receipts.is_dir() else []:
         m = _FLUSH_RECORD.fullmatch(path.name)
@@ -566,38 +711,71 @@ def flush_records(receipts: Path) -> dict[str, dict[str, Path]]:
     return records
 
 
+def _valid_record(path: Path, flush_id: str, kind: str) -> dict | None:
+    """The record at `path` if it is complete and agrees with its name (its `time` is the
+    identifier's), else None. An intent names the run kind; an outcome has status `ok` with no
+    problems, or `problems` or `unverified` with at least one; a resolution has the time it was
+    made and a note of 1-300 characters."""
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+    if not isinstance(data, dict) or data.get("time") != flush_id_time(flush_id):
+        return None
+    if kind == "intent":
+        ok = data.get("for") in FLUSH_KINDS
+    elif kind == "outcome":
+        status, problems = data.get("status"), data.get("problems")
+        ok = (
+            status in ("ok", "problems", "unverified")
+            and isinstance(problems, list)
+            and all(isinstance(p, str) for p in problems)
+            and (status == "ok") == (not problems)
+        )
+    else:
+        note, made = data.get("note"), data.get("resolved")
+        ok = (
+            isinstance(made, str)
+            and _ISO_TIME.fullmatch(made) is not None
+            and isinstance(note, str)
+            and 0 < len(note.strip())
+            and len(note) <= 300
+        )
+    return data if ok else None
+
+
 def unresolved_flush(receipts: Path) -> str | None:
-    """Why an earlier agent flush blocks any further flush and launch (None = none does; the
-    re-review's finding 2): an intent without an outcome (the flush may have run: pending
-    verification), an outcome whose status is not `ok` or that lists problems, or a record that
-    cannot be read, unless the owner's resolution record for that flush exists."""
-    for stamp, kinds in sorted(flush_records(receipts).items()):
+    """Why an earlier agent flush blocks any further flush and EXP-020's launches (None = none
+    does): a `flush-*.json` file that is not a record name; or, for a flush without a valid
+    owner resolution, an incomplete resolution, a missing or incomplete intent, no outcome (the
+    flush may have run: pending verification), or an incomplete outcome or one that is not
+    `ok`. The reason names only the identifier and fixed words."""
+    if receipts.is_dir() and any(
+        not _FLUSH_RECORD.fullmatch(p.name) for p in receipts.glob("flush-*.json")
+    ):
+        return "a flush-*.json file that is not a flush record"
+    for flush_id, kinds in sorted(flush_records(receipts).items()):
         if "resolved" in kinds:
-            continue
+            if _valid_record(kinds["resolved"], flush_id, "resolved") is not None:
+                continue
+            return f"flush {flush_id}: incomplete resolution record"
+        if "intent" not in kinds or _valid_record(kinds["intent"], flush_id, "intent") is None:
+            return f"flush {flush_id}: missing or incomplete intent record"
         if "outcome" not in kinds:
-            return f"flush {stamp} has no outcome (pending verification)"
-        try:
-            outcome = json.loads(kinds["outcome"].read_text())
-            status, problems = outcome.get("status", "ok"), list(outcome["problems"])
-        except (ValueError, KeyError, TypeError, AttributeError):
-            return f"flush {stamp}: unreadable outcome"
-        if status != "ok" or problems:
-            return f"flush {stamp}: {status}: {'; '.join(problems)}"[:300]
+            return f"flush {flush_id}: no outcome (pending verification)"
+        outcome = _valid_record(kinds["outcome"], flush_id, "outcome")
+        if outcome is None:
+            return f"flush {flush_id}: incomplete outcome record"
+        if outcome["status"] != "ok":
+            return f"flush {flush_id}: {outcome['status']}"
     return None
 
 
 def last_flush_time(receipts: Path) -> str | None:
-    """The newest agent flush's time (`time` of its intent or outcome), or None if there is
-    none or none can be read (an unreadable record is `unresolved_flush`'s concern)."""
-    times = []
-    for kinds in flush_records(receipts).values():
-        for kind in ("intent", "outcome"):
-            if kind in kinds:
-                try:
-                    times.append(str(json.loads(kinds[kind].read_text())["time"]))
-                except (ValueError, KeyError, TypeError):  # unresolved_flush reports it
-                    pass
-    return max(times) if times else None
+    """The newest agent flush's time, read from its identifier (never from a record's contents),
+    or None if there is none."""
+    ids = list(flush_records(receipts))
+    return flush_id_time(max(ids)) if ids else None
 
 
 def _remote_path(remote_rel: str) -> str:

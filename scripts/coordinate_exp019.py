@@ -373,7 +373,7 @@ def launch(acc: SparkAccess, ledger: co.Ledger, job: co.Job, run: str, commit: s
         reading = acc.probe()
     except SparkUnreachableError:
         return deferred(f"the S3 check before {run}")
-    except (RuntimeError, ValueError) as exc:  # reachable but failing: closed
+    except (RuntimeError, ValueError) as exc:  # reachable but failing, or a failed query: closed
         return stop(ledger, f"S3 check before {run} failed: {str(exc)[:160]}")
     failures = free_machine_failures(
         reading,
@@ -398,6 +398,10 @@ def launch(acc: SparkAccess, ledger: co.Ledger, job: co.Job, run: str, commit: s
                 reading = acc.probe()
             except SparkUnreachableError:
                 return deferred(f"the S3 check after the flush before {run}")
+            except (RuntimeError, ValueError) as exc:  # a failed or malformed query: closed
+                return stop(
+                    ledger, f"S3 check after the flush before {run} failed: {str(exc)[:160]}"
+                )
             failures = free_machine_failures(
                 reading,
                 sr.s3_memory_gib(spark, job.kind),

@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-13 (B-2026-10-13: owner answer 1; re-review findings 1–2 fixed; targeted re-review next)._
+_Last updated: 2026-10-13 (B-2026-10-13: second targeted re-review fix-before-use; its findings S1–S4 fixed; re-review next)._
 
 **Authorised batch:** B-2026-10-13 "strengthen planning" (owner answer 1 and design decisions 1–4, 2026-10-13): EXP-020 (rank 128, twice the loss tokens) to a release-ready packet; a rank-128 smoke; no measured training or rewriting. Scope, envelope, stops and handoff: [batch log](log/2026-10-13-batch-strengthen-planning.md). B-2026-10-10 is completed ([batch log](log/2026-10-10-batch-format-glimmer.md)).
 
@@ -12,7 +12,7 @@ _Last updated: 2026-10-13 (B-2026-10-13: owner answer 1; re-review findings 1–
 - **Smoke:** EXP-021 passed after one repair (MMLU/IFEval ceiling 32 → 44 GiB, S3 56 GiB for them); EXP-020's cost estimate is filled from it ([README](../experiments/EXP-021-s2-strengthen-r128-smoke/README.md#results)).
 - **Data gates (EXP-017):** P1 final, bulk block, exact selection and selected-pair D8 validated ([final](log/2026-09-30-p1-final-check.md), [bulk](log/2026-10-01-bulk-block-and-selection.md), [review](log/2026-10-01-review-bulk-selection.md)). EXP-017's composite identity (`configs/sft/arms-wildchat.yaml`) is never reselected.
 - **Trainer / capability / runner:** EXP-015/016 parity and smoke; ADR-0024 functions, eval image and the Stage 2 runner (`decide_stage2`) built; capability processes under memory ceilings.
-- **Spark:** the first Spark is no longer available (owner, 2026-10-13). The second Spark serves EXP-020 under the ADR-0021 addendum of 2026-10-13; available memory needs a page-cache flush after most jobs. The owner authorised the agent flush (`run_spark_sft.py flush`, guarded; one per job boundary in EXP-020's coordinator); findings 1–2 against it are fixed (owner answer 1) and wait for the targeted re-review.
+- **Spark:** the first Spark is no longer available (owner, 2026-10-13). The second Spark serves EXP-020 under the ADR-0021 addendum of 2026-10-13; available memory needs a page-cache flush after most jobs. The owner authorised the agent flush (`run_spark_sft.py flush`, guarded; one per job boundary in EXP-020's coordinator); the flush and S3 checks fail closed after two re-reviews and wait for one more.
 - **Workflow:** sole writer per checkout; engineering continuations append to the batch log.
 
 ## Waiting on the owner
@@ -21,7 +21,7 @@ _Last updated: 2026-10-13 (B-2026-10-13: owner answer 1; re-review findings 1–
 
 ## Next step
 
-1. B-2026-10-13: one targeted Codex re-review of `0113078..HEAD`: R3–R6 and the fixes of findings 1–2 (fail-closed queries, flush intent, `flush-resolve`); then the release packet in TODO (task 8). Handoff: [batch log](log/2026-10-13-batch-strengthen-planning.md).
+1. B-2026-10-13: one targeted Codex re-review of `e72eeb9..HEAD` ([second re-review](log/2026-10-13-review-strengthen-flush-fixes.md) findings S1–S4: fail-closed state check and S3 probe, validated flush records); then the release packet in TODO (task 8). Handoff: [batch log](log/2026-10-13-batch-strengthen-planning.md).
 2. Preserve immutable EXP-017/018/019 inputs/results and all local artifacts.
 
 ## Known gaps / limits to carry forward
@@ -34,4 +34,4 @@ _Last updated: 2026-10-13 (B-2026-10-13: owner answer 1; re-review findings 1–
 
 ## Handoff
 
-- B-2026-10-13: findings 1–2 and R3–R6 fixed; targeted re-review next ([batch log](log/2026-10-13-batch-strengthen-planning.md)). **Disposition: review.**
+- B-2026-10-13: second re-review's S1–S4 fixed; targeted re-review next ([batch log](log/2026-10-13-batch-strengthen-planning.md)). **Disposition: review.**

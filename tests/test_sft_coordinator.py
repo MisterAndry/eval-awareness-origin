@@ -1373,19 +1373,20 @@ def test_an_unresolved_flush_stops_every_step_until_the_owner_resolves_it(
     ledger = tmp_path / plan.artifacts / "coordinator-ledger.json"
     ledger.parent.mkdir(parents=True)
     ledger.write_text(led.to_json())
-    time, stamp = "2026-01-01T00:00:00Z", "2026-01-01T00-00-00Z"
+    time, fid = "2026-01-01T00:00:00Z", "2026-01-01T00-00-00Z-0123abcd"
     calls = []
 
     def fake_uv(*a):
         calls.append(a)
         if "flush" not in a:
             return sp.CompletedProcess(a, 0, f"started 1 {run}", "")
-        (receipts / f"flush-intent-{stamp}.json").write_text(json.dumps({"time": time}))
+        intent = {"time": time, "for": "train"}
+        (receipts / f"flush-intent-{fid}.json").write_text(json.dumps(intent))
         if outcome in ("unverified", "problems"):
             record = {"time": time, "status": outcome, "problems": ["x"]}
-            (receipts / f"flush-{stamp}.json").write_text(json.dumps(record))
+            (receipts / f"flush-{fid}.json").write_text(json.dumps(record))
         if outcome == "unreadable":
-            (receipts / f"flush-{stamp}.json").write_text("{not json")
+            (receipts / f"flush-{fid}.json").write_text("{not json")
         rc = {"killed": -9, "transport": 75, "unreadable": 1}.get(outcome, 3)
         return sp.CompletedProcess(a, rc, "", "")
 
@@ -1407,10 +1408,84 @@ def test_an_unresolved_flush_stops_every_step_until_the_owner_resolves_it(
     spec = importlib.util.spec_from_file_location("rss", REPO_ROOT / "scripts" / "run_spark_sft.py")
     rss = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(rss)
-    assert rss.resolve_flush(receipts, time, "other server checked: unchanged") == 0
+    assert rss.resolve_flush(receipts, fid, "other server checked: unchanged") == 0
     resumed = co.Ledger.from_json(ledger.read_text())
     resumed.stopped = None  # the owner resumes the coordinator
     ledger.write_text(resumed.to_json())
     readings[0] = _mem_probe(67_000_000)
     assert mod.main() == 0  # step 3: the training launches; no second flush at this boundary
     assert [c for c in calls if "launch" in c] and not any("flush" in c for c in calls)
+
+
+def _step_fixture(tmp_path, monkeypatch, probe):  # noqa: ANN001, ANN202
+    """A coordinator module set up for `main()` steps of EXP-020's plan on a fresh ledger: the
+    Spark access returns `probe()`'s reading; `uv` calls are recorded and launches succeed.
+    Returns (module, receipts directory, calls)."""
+    import subprocess as sp
+    import sys
+
+    mod = _coordinator(tmp_path, monkeypatch)
+    plan = co.EXP020_PLAN
+    monkeypatch.setattr("evalaware.utils.paths.ARTIFACTS_DIR", tmp_path)
+    monkeypatch.setattr(mod, "ARTIFACTS_DIR", tmp_path)
+    monkeypatch.setattr(mod, "REPO_ROOT", tmp_path)
+    exp = tmp_path / "exp"
+    receipts = exp / "results" / "receipts"
+    receipts.mkdir(parents=True)
+    monkeypatch.setattr(mod, "experiment_dir", lambda e: exp)
+    monkeypatch.setattr(mod, "declared_commit", lambda name="training-version.json": COMMIT)
+    monkeypatch.setattr(sys, "argv", ["coordinate_exp019.py", "--plan", "exp020", "step"])
+
+    class Acc(_FakeAcc):
+        def probe(self):
+            return probe()
+
+    monkeypatch.setattr(mod, "SparkAccess", lambda cfg: Acc(cfg, ""))
+    led = co.new_ledger(0.0, plan)
+    run = co.run_name_for(led.jobs[0], None, plan)
+    ledger = tmp_path / plan.artifacts / "coordinator-ledger.json"
+    ledger.parent.mkdir(parents=True)
+    ledger.write_text(led.to_json())
+    calls = []
+    monkeypatch.setattr(
+        mod, "uv", lambda *a: calls.append(a) or sp.CompletedProcess(a, 0, f"started 1 {run}", "")
+    )
+    return mod, receipts, calls
+
+
+def test_an_incomplete_resolution_or_outcome_never_clears_a_flush(tmp_path, monkeypatch):
+    """Second targeted re-review, finding 2: with a zero-byte resolution, or an outcome that
+    lacks its status, a fresh step stops before any flush or launch (the review's fixture had
+    submitted one training)."""
+    fid, time = "2026-01-01T00-00-00Z-0123abcd", "2026-01-01T00:00:00Z"
+    for name, outcome, resolution in (
+        ("zero-byte", {"time": time, "status": "problems", "problems": ["x"]}, ""),
+        ("no status", {"time": time, "problems": []}, None),
+    ):  # fmt: skip
+        mod, receipts, calls = _step_fixture(
+            tmp_path / name, monkeypatch, lambda: _mem_probe(67_000_000)
+        )
+        (receipts / f"flush-intent-{fid}.json").write_text(
+            json.dumps({"time": time, "for": "train"})
+        )
+        (receipts / f"flush-{fid}.json").write_text(json.dumps(outcome))
+        if resolution is not None:
+            (receipts / f"flush-resolved-{fid}.json").write_text(resolution)
+        assert mod.main() == 3 and calls == [], name
+
+
+def test_a_failed_s3_query_stops_the_launch_without_a_flush(tmp_path, monkeypatch):
+    """Second targeted re-review, finding 3: when the probe's Docker and NVIDIA queries fail, the
+    S3 check raises instead of reading zero processes and containers, and the step stops with
+    no flush and no launch (the review's fixture had submitted one training at 64 GiB)."""
+    from evalaware.compute.spark import parse_probe
+
+    failed = (
+        "@@df\n625623633920\n@@mem\nMemAvailable:   67108864 kB\n@@gpu\n!unreadable nvidia-smi\n"
+        "@@vllm\n0\n@@ours\n!unreadable docker-ps-ours\n@@load\n0.1 0.1 0.1\n"
+        "@@driver\n610.57.04, 38, 10 W, 2411 MHz\n@@end\n"
+    )
+    mod, _, calls = _step_fixture(tmp_path, monkeypatch, lambda: parse_probe(failed))
+    assert mod.main() == 3 and calls == []
+    stopped = co.Ledger.from_json(mod.LEDGER.read_text()).stopped
+    assert "probe queries failed: nvidia-smi, docker-ps-ours" in stopped
