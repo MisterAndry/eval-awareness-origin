@@ -147,3 +147,9 @@ First computed by scratch scripts, then reproduced exactly by the committed `scr
     - Then EXP-021 Results and Status; EXP-020 "What is already known" (smoke line) and Cost (`scratchpad/plan/cost.py` arithmetic, or the same by hand: per run ≈ 2 × 31,941 × 497.8 processed tokens at the measured tokens/s plus overhead, five runs; capability; serving 19.2 h; downloads ≤ 0.3 h).
   - *Next after F2/F4–F6 and the smoke:* commit, then one targeted Codex re-review of the fixes plus the smoke numbers and the cost arithmetic. Same launch, but create the worktree and replace the tracked `data`/`artifacts` directories, or point `DATA_DIR`/`ARTIFACTS_DIR` at the live ones. Then the release packet in TODO (task 8).
   - **Disposition: continue** (checkpoint; owner serving item still open).
+
+## 2026-10-13 09:10Z: owner answer on serving recorded (Claude Code Opus 5.5, writer)
+
+- The owner answered **1** to the TODO item "how should the second bulk block be served on the second Spark?": the frozen `sft-serving-v1` stack, one server at a time, with the owner's root cache flush when the read-only memory check fails (thresholds of the ADR-0021 addendum of 2026-10-13). The data plan's serving step is unblocked for the release packet; no serving runs in this batch.
+- EXP-021 smoke still training at 09:06Z (expected end ≈ 09:30Z); a background progress watcher is running.
+- Next, unchanged: fetch the smoke with `--checkpoints`, capability timing on step 15 (NLL, MMLU, IFEval `--limit 54`), S5 cleanup, EXP-021 Results; fix review F2, F4, F5, F6; EXP-020 cost; targeted Codex re-review; release packet in TODO (task 8). Disposition: continue.

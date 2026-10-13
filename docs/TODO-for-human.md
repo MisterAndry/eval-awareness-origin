@@ -2,7 +2,7 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
-- [ ] **B-2026-10-13: how should the second bulk block be served on the second Spark?** The data plan's serving step and the parts of EXP-020 that depend on it wait for this answer; everything else continues. Evidence: [batch log](log/2026-10-13-batch-strengthen-planning.md#read-only-machine-check-2026-10-13).
+- [x] **B-2026-10-13: how should the second bulk block be served on the second Spark?** The data plan's serving step and the parts of EXP-020 that depend on it wait for this answer; everything else continues. Evidence: [batch log](log/2026-10-13-batch-strengthen-planning.md#read-only-machine-check-2026-10-13).
   - **What was measured.**
     - At 10:20Z the machine had 42.1 GiB available (40.0–42.3 GiB in every receipt since 2026-10-10 12:53Z). At that level the frozen `sft-serving-v1` stack did not fit.
     - Your root cache flush (`drop_caches`, NVIDIA's documented workaround for unified-memory reporting) then brought it to **64.7 GiB**, confirmed by our read-only check the same morning (≈ 08:00Z). The memory held since EXP-019's first training was cache that `MemAvailable` did not count.
@@ -26,7 +26,7 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
     - It changes a frozen setting, so a replay check of ≈ 500 first-block originals (≈ 1 h) and a review come first. Cost: ≈ 20–21 h of Spark.
   - **4 — no new data: four epochs over EXP-017's 6 M selection.** This reverses your decision 3; not recommended.
   - Recommendation: **1**. It keeps the stack frozen and needs at most a few minutes of your time at known points.
-  - Write **1**, **2**, **3** or **4** here:
+  - Write **1**, **2**, **3** or **4** here: 1
 
 - [x] **After B-2026-10-10: plan Strengthen, close the pilot, or open a Stage 3 design route?** This is the choice your answer 3 to the EXP-017 item below deferred. Evidence: [EXP-018](../experiments/EXP-018-s2-glimmer-trajectory-blackbox/README.md#conclusion), [EXP-019](../experiments/EXP-019-s2-glimmer-stem-arm/README.md#conclusion), [combined result review](log/2026-10-13-review-format-glimmer-results.md). EXP-017's Results and registered branch (B-strengthen) are unchanged; these exploratory results neither decide nor revise it.
   - **What the batch found** (exploratory; numbers with intervals are in the READMEs):
