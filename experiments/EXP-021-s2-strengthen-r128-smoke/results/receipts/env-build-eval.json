@@ -1,0 +1,9 @@
+{
+ "spark": "dgx-spark-b",
+ "command": "build-eval-image",
+ "start": "2026-10-13T07:44:14Z",
+ "end": "2026-10-13T07:44:49Z",
+ "dockerfile_sha256": "aed86f5b13cb77c3c96036a444d0a983ee89ad1209beda989f82d3bc75a96cc6",
+ "trainer_image_id": "sha256:e12229e8661e367e74d77bd7ad50757f66805180e54efa43b5f2eef5084ce237",
+ "output": "image sha256:f6a278f5a4f3e6f9ce775410b5ca4a7aad0f28d190cd726b89c5e904cdc986ed\nsize 25045527693\nfreeze b3d4cc4906ad2693cfb6caa76139aebd167c750a42ea648503ef520cff45<redacted>\n"
+}

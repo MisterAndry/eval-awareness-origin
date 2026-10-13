@@ -1,0 +1,11 @@
+{
+ "spark": "dgx-spark-b",
+ "command": "eval-image freeze (fetched from /opt/eval-freeze.txt, 2026-10-13)",
+ "image_id": "sha256:f6a278f5a4f3e6f9ce775410b5ca4a7aad0f28d190cd726b89c5e904cdc986ed",
+ "freeze_sha256": "b3d4cc4906ad2693cfb6caa76139aebd167c750a42ea648503ef520cff454862",
+ "freeze_lines": 258,
+ "trainer_packages_missing": 0,
+ "added_packages": 29,
+ "equals_first_spark_eval_freeze": false,
+ "note": "env-build-eval.json's printed freeze digest is cut by the access helper's redaction; this receipt holds the digest of the fetched freeze text"
+}

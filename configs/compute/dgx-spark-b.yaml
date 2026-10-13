@@ -63,9 +63,11 @@ images:
     # Held-out NLL keeps EXP-019's trainer image on this machine (run_capability's NLL imports no
     # lm-eval); this image serves MMLU and IFEval only.
     nll: false
-    image_id: null
-    size_bytes: null
-    pip_freeze_sha256: null
+    image_id: sha256:f6a278f5a4f3e6f9ce775410b5ca4a7aad0f28d190cd726b89c5e904cdc986ed  # built 2026-10-13
+    size_bytes: 25045527693
+    # = eval-b-freeze.txt (committed): every trainer package unchanged, 29 added; not the first
+    # Spark's a64a0343... (that text was not kept, so the differing versions cannot be named)
+    pip_freeze_sha256: b3d4cc4906ad2693cfb6caa76139aebd167c750a42ea648503ef520cff454862
 weights:
   olmo3-7b-base:
     repo: allenai/Olmo-3-1025-7B
