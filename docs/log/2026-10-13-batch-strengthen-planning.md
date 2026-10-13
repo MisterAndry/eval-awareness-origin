@@ -98,3 +98,12 @@ Scratch scripts on local `data/` (gitignored); they read pilot ranks, the eligib
 - **2026-10-13 (Claude Code, Opus 5.5; task 2).**
   - *Done:* [ADR-0025](../decisions/ADR-0025-strengthen-recipe-and-exp020-design.md) (owner decisions 1–4; rank 128 and 12 M per pass; α, LR, epochs and the rest unchanged, justified from Kalajdzievski 2023, literature source 41, verified from the PDF); `configs/sft/recipe-strengthen.yaml` with `tests/test_sft_strengthen.py`; the [ADR-0021 addendum of 2026-10-13](../decisions/ADR-0021-dgx-spark-compute-platform.md#addendum-2026-10-13-second-dgx-spark-for-exp-020) (smoke now; serving and training after the release; a 32 GiB MMLU/IFEval ceiling); pointers in research plan §2.4, `methods/sft-recipe.md` and `methods/compute.md`.
   - **Disposition: continue** (task 5 build for the smoke; then the pre-registration).
+- **2026-10-13 (Claude Code, Opus 5.5; task 5, smoke build; task 6 registered).**
+  - *Build (Spark path):*
+    - `training_launch_command(lora_r=…)` appends `--lora-r`; refused for a primary seed.
+    - `capability --checkpoint step-NNNN` mounts a quarter-epoch adapter; smoke only, never admitted.
+    - `lm_eval_memory_gib` gives MMLU/IFEval a 32 GiB ceiling on the second Spark, where NLL keeps 24 GiB and EXP-019's trainer image (`images.eval.nll: false`); the first Spark's commands are unchanged.
+    - `stage`/`cleanup --arms` take an arm subset; `stage-capability` re-uploads only missing files; `build-eval-image --record`; an eval-image entry for `dgx-spark-b` (id null until built).
+    - Tests in `test_sft_spark_run.py`; EXP-019's orchestration-equality tests still pass.
+  - *Registered:* EXP-021 (smoke) README and REGISTRY row: the smoke as its own engineering record, as EXP-016 was.
+  - **Disposition: continue** (task 6: eval image, staging, smoke run).

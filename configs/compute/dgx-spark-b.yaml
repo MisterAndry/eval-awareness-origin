@@ -1,5 +1,6 @@
 # Second DGX Spark (ADR-0021 addendum of 2026-10-10; owner instruction and answers Q1 = 1, Q2 = no,
-# Q3 = 1): training of EXP-019 only, no serving. Non-secret settings only. Access is an SSH alias
+# Q3 = 1): training of EXP-019; extended to EXP-020 by the addendum of 2026-10-13 (smoke now; serving,
+# training and capability after the owner's release). Non-secret settings only. Access is an SSH alias
 # with key authentication (`.env` key below; no password) and every path is relative to a
 # dedicated work directory named by another `.env` key, which acts as the remote home of each
 # script (evalaware.compute.spark.anchor_prologue). The alias, the work directory, the user and
@@ -25,6 +26,11 @@ thresholds:
   min_available_memory_gib: 40
   # Allocator ceiling of an NLL process (eval role): the measured ~18 GiB plus margin.
   eval_process_memory_gib: 24
+  # Allocator ceiling of an MMLU or IFEval process (EXP-020; ADR-0021 addendum of 2026-10-13):
+  # EXP-017's 48 GB ceiling suited a machine with ~113 GiB available; here ~42 GiB are, and its
+  # MMLU runs lowered available memory by ~40 GiB, so 32 GiB keeps the 40 GiB S3 check >= 8 GiB
+  # above the host-memory incident floor. NLL keeps eval_process_memory_gib (EXP-019's commands).
+  lm_eval_process_memory_gib: 32
   # Other users' GPU compute processes tolerated at launch (one resident vLLM server, ~49 GiB, at
   # the 2026-10-10 inventory); recorded in every receipt. Ours: none, ever.
   max_other_gpu_processes: 2
@@ -45,6 +51,21 @@ images:
     tag: evalaware/trainer:b
     image_id: sha256:e12229e8661e367e74d77bd7ad50757f66805180e54efa43b5f2eef5084ce237  # built 2026-10-10; freeze = pin
     size_bytes: 24737006772
+  eval:
+    # Capability image for EXP-020 (ADR-0021 addendum of 2026-10-13): the unchanged
+    # eval.Dockerfile on this machine's trainer image; id, size and freeze digest pinned here after
+    # the build and before any capability run. The first Spark's eval freeze was a64a0343...;
+    # whether this one equals it is recorded with the build.
+    base_image_id: sha256:e12229e8661e367e74d77bd7ad50757f66805180e54efa43b5f2eef5084ce237
+    dockerfile: configs/compute/eval.Dockerfile
+    dockerfile_sha256: aed86f5b13cb77c3c96036a444d0a983ee89ad1209beda989f82d3bc75a96cc6
+    tag: evalaware/eval:capability-v1
+    # Held-out NLL keeps EXP-019's trainer image on this machine (run_capability's NLL imports no
+    # lm-eval); this image serves MMLU and IFEval only.
+    nll: false
+    image_id: null
+    size_bytes: null
+    pip_freeze_sha256: null
 weights:
   olmo3-7b-base:
     repo: allenai/Olmo-3-1025-7B

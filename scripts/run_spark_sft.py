@@ -3,16 +3,16 @@
 Usage (the code must be committed; every command prints redacted output only, ADR-0021 S6):
   uv run python scripts/run_spark_sft.py [--spark dgx-spark-b] <command> ...  # default dgx-spark
   uv run python scripts/run_spark_sft.py check [--record <file.json>]       # S3/S4 only
-  uv run python scripts/run_spark_sft.py stage [--config arms-wildchat]
+  uv run python scripts/run_spark_sft.py stage [--config arms-wildchat] [--arms wild_free ...]
   uv run python scripts/run_spark_sft.py parity --receipts <dir>
   uv run python scripts/run_spark_sft.py launch --arm wild_bench --seed 1000 --receipts <dir>
-      [--tag repeat20 --stop-after 20] [--control-rows 8]
-  uv run python scripts/run_spark_sft.py build-eval-image | stage-capability
+      [--tag repeat20 --stop-after 20] [--control-rows 8] [--lora-r 128]  # rank: smoke seed only
+  uv run python scripts/run_spark_sft.py build-eval-image [--record <file.json>] | stage-capability
   uv run python scripts/run_spark_sft.py capability --what nll|mmlu|ifeval --receipts <dir>
-      [--run <training run name>] [--tag <suffix>]
+      [--run <training run name> [--checkpoint step-0015]] [--tag <suffix>]
   uv run python scripts/run_spark_sft.py progress --run <name>
   uv run python scripts/run_spark_sft.py fetch --run <name> --dest <dir> [--adapter]
-  uv run python scripts/run_spark_sft.py cleanup --config <arms> --receipts <dir>  # S5, after runs
+  uv run python scripts/run_spark_sft.py cleanup --config <arms> [--arms ...] --receipts <dir>  # S5
 A transport failure (`SparkUnreachableError`: ssh exit 255, or a timeout on the alias-accessed
 second Spark) exits 75, distinct from every other failure, so a coordinator can defer it.
 Every `parity`, `launch` and `capability` writes, before anything starts, a non-overwritable
@@ -22,8 +22,13 @@ keeps the run manifest `<receipts>/manifest-<run>.json` (commit, uv.lock digest,
 command, input digests, S3 receipt; ADR-0021 S1, review F5) and launches detached. Primary
 seeds need `--released`, which only the owner's training release authorises (ADR-0023 W1); the
 seeds of a derived exploratory config (`--config arms-wildchat-stem`) need it too, given by the
-owner's batch authorisation. On a machine without an eval image (`dgx-spark-b`), `capability
---what nll` runs in the pinned trainer image with the eval role's memory ceiling.
+owner's batch authorisation. On a machine without an eval image, `capability --what nll` runs
+in the pinned trainer image with the eval role's memory ceiling. `--lora-r` (the trainer's rank
+override) and `capability --checkpoint` (a quarter-epoch adapter instead of the final one) serve
+EXP-020's rank-128 engineering smoke only (ADR-0025 R7, ADR-0021 addendum of 2026-10-13): the
+first is refused for a primary seed, the second is never an admitted capability run. MMLU and
+IFEval processes get `thresholds.lm_eval_process_memory_gib` where the machine sets one; a machine
+whose eval image says `nll: false` runs NLL in the trainer image.
 """
 
 from __future__ import annotations
@@ -33,6 +38,7 @@ import datetime as dt
 import hashlib
 import io
 import json
+import re
 import sys
 import tarfile
 from pathlib import Path
@@ -157,11 +163,32 @@ def remote_sha256(acc: SparkAccess, rel: str) -> str:
     return acc.run(f"set -e\nsha256sum {path} | cut -c1-64\n").check().stdout.strip()
 
 
+def remote_exists(acc: SparkAccess, rel: str) -> bool:
+    """Whether a regular file exists on the Spark (relative to the home)."""
+    path = sr._remote_path(rel)
+    out = transport_checked(acc.run(f"test -f {path} && echo yes || echo no\n")).stdout.strip()
+    if out not in ("yes", "no"):
+        raise SystemExit(f"cannot read whether {rel} exists")
+    return out == "yes"
+
+
+def staged_arms(manifest: dict, selected: list[str] | None) -> dict:
+    """The manifest's arms to stage or clean up: all, or the `--arms` subset (each must exist)."""
+    arms = manifest["arms"]
+    if not selected:
+        return dict(arms)
+    unknown = sorted(set(selected) - set(arms))
+    if unknown:
+        raise SystemExit(f"unknown arms {unknown}; the config has {sorted(arms)}")
+    return {a: arms[a] for a in selected}
+
+
 def cleanup(acc: SparkAccess, args, arms_conf, root: str, arms_rel: str, cap_rel: str) -> int:  # noqa: ANN001
-    """ADR-0021 S5 after a run family: the staged arm files, the held-out NLL items and the
-    staged capability archive (fetched first, digest-checked, into data/processed/spark-s5-<date>/)
-    are removed only if each remote file is our regular file equal to its local copy
-    (`sft.spark_run.cleanup_script`). Writes the receipt `<receipts>/s5-cleanup-<date>.json`."""
+    """ADR-0021 S5 after a run family: the staged arm files (all, or `--arms`), the held-out NLL
+    items and, if present, the staged capability archive (fetched first, digest-checked, into
+    data/processed/spark-s5-<date>/) are removed only if each remote file is our regular file
+    equal to its local copy (`sft.spark_run.cleanup_script`). Writes the receipt
+    `<receipts>/s5-cleanup-<date>.json`."""
     from evalaware.utils.config import load_capability_config
 
     day = dt.datetime.now(dt.UTC).strftime("%Y-%m-%d")
@@ -172,7 +199,7 @@ def cleanup(acc: SparkAccess, args, arms_conf, root: str, arms_rel: str, cap_rel
         raise SystemExit("a container of ours is running: no cleanup during a run")
     targets, local = {}, {}
     manifest = json.loads((sa.arms_dir(arms_conf) / "manifest.json").read_text())
-    for spec in manifest["arms"].values():
+    for spec in staged_arms(manifest, getattr(args, "arms", None)).values():
         targets[f"{arms_rel}/{spec['path']}"] = spec["sha256"]
         local[f"{arms_rel}/{spec['path']}"] = str(sa.arms_dir(arms_conf) / spec["path"])
     conf = load_capability_config()
@@ -181,12 +208,13 @@ def cleanup(acc: SparkAccess, args, arms_conf, root: str, arms_rel: str, cap_rel
     targets[f"{cap_rel}/{conf.id}/{m['file']}"] = m["sha256"]
     local[f"{cap_rel}/{conf.id}/{m['file']}"] = str(held / m["file"])
     tar_rel = f"{root}/capability.tar.gz"
-    data = acc.fetch_bytes(tar_rel, timeout_s=3600)
-    keep = DATA_DIR / "processed" / f"spark-s5-{day}" / "capability.tar.gz"
-    keep.parent.mkdir(parents=True, exist_ok=True)
-    keep.write_bytes(data)
-    targets[tar_rel] = hashlib.sha256(data).hexdigest()
-    local[tar_rel] = str(keep)
+    if remote_exists(acc, tar_rel):
+        data = acc.fetch_bytes(tar_rel, timeout_s=3600)
+        keep = DATA_DIR / "processed" / f"spark-s5-{day}" / "capability.tar.gz"
+        keep.parent.mkdir(parents=True, exist_ok=True)
+        keep.write_bytes(data)
+        targets[tar_rel] = hashlib.sha256(data).hexdigest()
+        local[tar_rel] = str(keep)
     for rel, path in local.items():
         if hashlib.sha256(Path(path).read_bytes()).hexdigest() != targets[rel]:
             raise SystemExit(f"local copy of {rel} differs from its digest")
@@ -216,6 +244,7 @@ def main() -> int:
     s = sub.add_parser("stage")
     s.add_argument("--commit", default=None, help="stage this ancestor of HEAD (full hash)")
     s.add_argument("--config", default="arms-wildchat")
+    s.add_argument("--arms", nargs="*", default=None, help="stage only these arms (S5)")
     la = sub.add_parser("launch")
     la.add_argument("--config", default="arms-wildchat")
     la.add_argument("--arm", required=True)
@@ -224,18 +253,23 @@ def main() -> int:
     la.add_argument("--stop-after", type=int, default=None)
     la.add_argument("--control-rows", type=int, default=8)
     la.add_argument("--released", action="store_true", help="owner's training release only")
+    la.add_argument("--lora-r", type=int, default=None, help="rank override: smoke seed only")
     la.add_argument(
         "--code", default=None, help="launch this staged ancestor of HEAD (the registered version)"
     )
     pa = sub.add_parser("parity")
     pa.add_argument("--config", default="arms-wildchat", help="whose staged A1 template to mount")
     pa.add_argument("--instrumentation", action="store_true", help="also the recorded-data checks")
-    sub.add_parser("build-eval-image")
+    be = sub.add_parser("build-eval-image")
+    be.add_argument("--record", type=Path, default=None, help="write-once JSON receipt")
     sub.add_parser("stage-capability")
     ca = sub.add_parser("capability")
     ca.add_argument("--config", default="arms-wildchat", help="whose staged A1 template to mount")
     ca.add_argument("--what", choices=("nll", "mmlu", "ifeval"), required=True)
     ca.add_argument("--run", default=None, help="the training run whose adapter is evaluated")
+    ca.add_argument(
+        "--checkpoint", default=None, help="a quarter-epoch adapter (step-NNNN): smoke only"
+    )
     ca.add_argument("--tag", default="", help="suffix of the run name (e.g. the experiment)")
     ca.add_argument("--limit", type=int, default=None, help="engineering smoke only (lm-eval)")
     ca.add_argument(
@@ -245,6 +279,7 @@ def main() -> int:
         p.add_argument("--receipts", type=Path, required=True, help="local receipt directory")
     cl = sub.add_parser("cleanup", help="S5: remove staged private text after local checks")
     cl.add_argument("--config", default="arms-wildchat")
+    cl.add_argument("--arms", nargs="*", default=None, help="only these staged arms")
     cl.add_argument("--receipts", type=Path, required=True)
     pr = sub.add_parser("progress")
     pr.add_argument("--run", required=True)
@@ -279,7 +314,7 @@ def main() -> int:
         acc.put_bytes(archive, f"{root}/code/{commit}.tar.gz")
         print(acc.run(sr.unpack_script(f"{root}/code/{commit}.tar.gz", code_rel)).check().stdout)
         manifest = json.loads((sa.arms_dir(arms_conf) / "manifest.json").read_text())
-        for arm, spec in manifest["arms"].items():
+        for arm, spec in staged_arms(manifest, args.arms).items():
             data = (sa.arms_dir(arms_conf) / spec["path"]).read_bytes()
             if acc.put_bytes(data, f"{arms_rel}/{spec['path']}", timeout_s=3600) != spec["sha256"]:
                 raise SystemExit(f"{arm}: uploaded digest differs from the manifest")
@@ -298,15 +333,41 @@ def main() -> int:
         script = sr.eval_image_build_script(
             f"{root}/eval/eval.Dockerfile", ev["tag"], spark.images["trainer"]["image_id"]
         )
-        print(acc.run(script, timeout_s=3600).check().stdout)
+        start = dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+        out = acc.run(script, timeout_s=3600).check().stdout
+        print(out)
+        if args.record is not None:
+            write_once(
+                args.record,
+                {
+                    "spark": spark.id, "command": "build-eval-image", "start": start,
+                    "end": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "dockerfile_sha256": ev["dockerfile_sha256"],
+                    "trainer_image_id": spark.images["trainer"]["image_id"], "output": out,
+                },
+            )  # fmt: skip
         return 0
 
     if args.cmd == "stage-capability":
         buf = io.BytesIO()
         with tarfile.open(fileobj=buf, mode="w:gz") as tar:
             tar.add(DATA_DIR / "processed" / "capability", arcname=".")
-        acc.put_bytes(buf.getvalue(), f"{root}/capability.tar.gz", timeout_s=3600)
-        print(acc.run(sr.unpack_script(f"{root}/capability.tar.gz", cap_rel)).check().stdout)
+        if not remote_exists(acc, f"{cap_rel}/datasets/manifest.json"):
+            acc.put_bytes(buf.getvalue(), f"{root}/capability.tar.gz", timeout_s=3600)
+            print(acc.run(sr.unpack_script(f"{root}/capability.tar.gz", cap_rel)).check().stdout)
+            return 0
+        # staged before: upload only files an S5 cleanup removed (never replace a different one)
+        local_root = DATA_DIR / "processed" / "capability"
+        for path in sorted(p for p in local_root.rglob("*") if p.is_file()):
+            rel = f"{cap_rel}/{path.relative_to(local_root).as_posix()}"
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            if remote_exists(acc, rel):
+                if remote_sha256(acc, rel) != digest:
+                    raise SystemExit(f"{rel} differs from its local copy: not replaced")
+                continue
+            if acc.put_bytes(path.read_bytes(), rel, timeout_s=3600) != digest:
+                raise SystemExit(f"{rel}: uploaded digest differs")
+            print(f"restaged {path.relative_to(local_root).as_posix()}")
         return 0
 
     if args.cmd == "cleanup":
@@ -334,6 +395,8 @@ def main() -> int:
             raise SystemExit("a primary seed needs the owner's training release (--released)")
         if args.seed not in [*arms_conf.seeds, arms_conf.smoke_seed]:
             raise SystemExit("the seed is neither primary nor the smoke seed")
+        if args.lora_r is not None and args.seed != arms_conf.smoke_seed:
+            raise SystemExit("a rank override is for the smoke seed only (ADR-0025 R7)")
         spec = json.loads((sa.arms_dir(arms_conf) / "manifest.json").read_text())["arms"][args.arm]
         name = sr.run_name(args.arm, args.seed, args.tag)
         run_rel = f"{root}/runs/{name}"
@@ -348,9 +411,11 @@ def main() -> int:
             spark, name=name, config_id=arms_conf.id, arm=args.arm, seed=args.seed,
             conversations_path=f"/arms/{spec['path']}", conversations_sha256=spec["sha256"],
             commit=commit, control_rows=args.control_rows, eval_items=eval_items,
-            stop_after=args.stop_after,
+            stop_after=args.stop_after, lora_r=args.lora_r,
         )  # fmt: skip
         inputs["conversations_sha256"] = spec["sha256"]
+        if args.lora_r is not None:
+            inputs["lora_r"] = str(args.lora_r)
         inputs["logging"] = rec.id
         return start_run(
             acc, name=name, run_rel=run_rel, command=command,
@@ -361,8 +426,10 @@ def main() -> int:
     if args.cmd == "capability":
         conf = load_capability_config()
         ev = spark.images.get("eval")
-        if ev is None and args.what == "nll":
-            image = spark.images["trainer"]["image_id"]  # NLL needs no lm-eval (run_capability)
+        if args.what == "nll" and (ev is None or ev.get("nll") is False):
+            # NLL needs no lm-eval (run_capability); on the second Spark it keeps EXP-019's
+            # trainer image (`images.eval.nll: false`, ADR-0021 addendum of 2026-10-13)
+            image = spark.images["trainer"]["image_id"]
         elif ev is None:
             raise SystemExit(f"{spark.id} has no eval image: only --what nll runs there")
         else:
@@ -372,8 +439,16 @@ def main() -> int:
         mounts = [(code_rel, "/code"), (cap_rel, "/cap"), (arms_rel, "/arms")]
         script_args = ["--template-file", "/arms/a1-template.jinja", "--out", "/out/result"]
         inputs["datasets_manifest_sha256"] = conf.datasets["manifest_sha256"]
+        if args.checkpoint is not None and (
+            args.run is None or not re.fullmatch(r"step-\d{4}", args.checkpoint)
+        ):
+            raise SystemExit("--checkpoint needs --run and a name like step-0015")
         if args.run is not None:
-            adapter_rel = f"{root}/runs/{args.run}/result/adapter"
+            adapter_rel = f"{root}/runs/{args.run}/result/" + (
+                "adapter" if args.checkpoint is None else f"checkpoints/{args.checkpoint}"
+            )
+            if args.checkpoint is not None:
+                inputs["adapter_checkpoint"] = args.checkpoint
             mounts.append((adapter_rel, "/adapter"))
             script_args += ["--adapter", "/adapter"]
             weights = f"{adapter_rel}/adapter_model.safetensors"
@@ -396,8 +471,9 @@ def main() -> int:
             spark, image_id=image, role="eval", container=f"evalaware-train-{name}",
             mounts=mounts, run_rel=run_rel, script="scripts/run_capability.py",
             script_args=script_args,
+            memory_gib=None if args.what == "nll" else sr.lm_eval_memory_gib(spark),
         )  # fmt: skip
-        if args.what == "nll" and args.run is not None:  # the builder admission rebuilds
+        if args.what == "nll" and args.run is not None and args.checkpoint is None:
             built = sr.nll_capability_command(
                 spark, name=name, image_id=image, commit=commit, config_id=arms_conf.id,
                 train_run=args.run, items_path=script_args[2], items_sha256=script_args[4],

@@ -129,16 +129,18 @@ def container_command(
     run_rel: str,
     script: str,
     script_args: Sequence[str],
+    memory_gib: float | None = None,
 ) -> str:
     """`docker run` of a pinned image (by id) as the calling user, offline (`--network none`):
     the pinned weights read-only at /hf, each `(remote_rel, target)` of `mounts` read-only, the
     run directory writable at /out (also the datasets cache); labelled `evalaware.role=<role>` so
     the free-machine check (S3) sees it. The eval role also gets the allocator's expandable
-    segments and its process-memory ceiling (`thresholds.eval_process_memory_gib`, read by
-    `evals.capability.limit_process_memory`). Returns the command string; it runs nothing."""
+    segments and its process-memory ceiling (`memory_gib`, by default
+    `thresholds.eval_process_memory_gib`; read by `evals.capability.limit_process_memory`).
+    Returns the command string; it runs nothing."""
     env = []
     if role == "eval":
-        gib = spark.thresholds["eval_process_memory_gib"]
+        gib = spark.thresholds["eval_process_memory_gib"] if memory_gib is None else memory_gib
         env = [
             "-e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True",
             f"-e {MEMORY_ENV}={float(gib):g}",
@@ -202,12 +204,15 @@ def training_launch_command(
     control_rows: int,
     eval_items: tuple[str, str] | None,
     stop_after: int | None = None,
+    lora_r: int | None = None,
 ) -> str:
     """The exact container command of one training run (`run_spark_sft.py launch`), built from
     its parameters only: the trainer image, /code from `code/<commit>`, /arms from
     `arms/<config_id>`, /cap when held-out curve items `(path, sha256)` are given, and
     `scripts/run_sft.py` with its options in a fixed order. Admission rebuilds it from the
-    expected parameters and requires byte equality with the recorded command."""
+    expected parameters and requires byte equality with the recorded command. `lora_r` is the
+    trainer's rank override (ADR-0025 R7: the rank-128 smoke only); without it the command is
+    unchanged."""
     root = sft_root(spark)
     script_args = [
         "--config", config_id, "--arm", arm, "--seed", str(seed),
@@ -217,6 +222,8 @@ def training_launch_command(
     ]  # fmt: skip
     if stop_after is not None:
         script_args += ["--stop-after", str(stop_after)]
+    if lora_r is not None:
+        script_args += ["--lora-r", str(lora_r)]
     mounts = [(f"{root}/code/{commit}", "/code"), (f"{root}/arms/{config_id}", "/arms")]
     if eval_items is not None:
         mounts.append((f"{root}/capability", "/cap"))
@@ -226,6 +233,14 @@ def training_launch_command(
         container=f"evalaware-train-{name}", mounts=mounts, run_rel=f"{root}/runs/{name}",
         script="scripts/run_sft.py", script_args=script_args,
     )  # fmt: skip
+
+
+def lm_eval_memory_gib(spark: SparkConfig) -> float:
+    """The allocator ceiling of an lm-eval (MMLU, IFEval) process: `thresholds.
+    lm_eval_process_memory_gib` where a machine sets one (the second Spark for EXP-020, ADR-0021
+    addendum of 2026-10-13), else the eval role's `eval_process_memory_gib`."""
+    t = spark.thresholds
+    return float(t.get("lm_eval_process_memory_gib", t["eval_process_memory_gib"]))
 
 
 def nll_capability_command(
@@ -596,6 +611,7 @@ __all__ = [
     "eval_image_build_script",
     "fetch_run",
     "list_script",
+    "lm_eval_memory_gib",
     "nll_capability_command",
     "launch_script",
     "parse_monitor",

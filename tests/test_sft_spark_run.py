@@ -295,3 +295,72 @@ def test_cleanup_script_guards_every_target_before_removing_any():
         sr.cleanup_script({"../etc/passwd": d})
     with pytest.raises(ValueError):
         sr.cleanup_script({"evalaware/a": "not-a-digest"})
+
+
+def test_rank_override_is_appended_only_when_given():
+    """ADR-0025 R7: the smoke's `--lora-r` is the last option of the training command; without
+    it the command is byte-identical to the one EXP-017/019 admission rebuilds."""
+    spark = cfg.load_spark_config("dgx-spark-b")
+    kw = dict(
+        name="wild-free-seed1000-r128smoke", config_id="arms-wildchat", arm="wild_free",
+        seed=1000, conversations_path="/arms/wild_free.jsonl", conversations_sha256="a" * 64,
+        commit="c" * 40, control_rows=8, eval_items=("/cap/x.jsonl", "b" * 64), stop_after=20,
+    )  # fmt: skip
+    plain = sr.training_launch_command(spark, **kw)
+    ranked = sr.training_launch_command(spark, **kw, lora_r=128)
+    assert ranked == plain.replace("--stop-after 20", "--stop-after 20 --lora-r 128")
+    assert ranked.endswith("--eval-sha256 " + "b" * 64)  # the options keep a fixed order
+    assert "--lora-r" not in plain
+
+
+def test_lm_eval_ceiling_only_where_a_machine_sets_one():
+    """ADR-0021 addendum of 2026-10-13: MMLU/IFEval on the second Spark run under 32 GiB; the first
+    Spark keeps its eval ceiling (EXP-017's commands unchanged) and NLL keeps 24 GiB."""
+    first, second = cfg.load_spark_config("dgx-spark"), cfg.load_spark_config("dgx-spark-b")
+    assert sr.lm_eval_memory_gib(first) == first.thresholds["eval_process_memory_gib"] == 48
+    assert sr.lm_eval_memory_gib(second) == 32
+    assert second.thresholds["eval_process_memory_gib"] == 24
+    common = dict(
+        image_id="sha256:" + "a" * 64, role="eval", container="c", mounts=[],
+        run_rel="evalaware/work/sft-train/runs/x", script="scripts/run_capability.py",
+        script_args=[],
+    )  # fmt: skip
+    assert sr.container_command(first, **common) == sr.container_command(
+        first, **common, memory_gib=sr.lm_eval_memory_gib(first)
+    )
+    assert f"-e {sr.MEMORY_ENV}=32" in sr.container_command(second, **common, memory_gib=32)
+    assert f"-e {sr.MEMORY_ENV}=24" in sr.container_command(second, **common)
+    ev = second.images["eval"]
+    assert ev["base_image_id"] == second.images["trainer"]["image_id"]
+    assert ev["dockerfile_sha256"] == first.images["eval"]["dockerfile_sha256"]
+    assert ev["nll"] is False and "nll" not in first.images["eval"]  # NLL: EXP-019's image
+
+
+def test_stage_and_cleanup_can_name_an_arm_subset():
+    drv = _driver()
+    manifest = {"arms": {"wild_free": {"path": "f"}, "wild_bench": {"path": "b"}}}
+    assert set(drv.staged_arms(manifest, None)) == {"wild_free", "wild_bench"}
+    assert drv.staged_arms(manifest, ["wild_free"]) == {"wild_free": {"path": "f"}}
+    with pytest.raises(SystemExit, match="unknown arms"):
+        drv.staged_arms(manifest, ["wild_stem"])
+
+
+def test_remote_exists_reads_only_yes_or_no():
+    from evalaware.compute.spark import RemoteResult
+
+    drv = _driver()
+
+    class _Acc:
+        def __init__(self, out: str, code: int = 0) -> None:
+            self.out, self.code = out, code
+
+        def run(self, script: str, **_):  # noqa: ANN003, ANN201
+            assert "test -f $HOME/evalaware/a" in script
+            return RemoteResult(self.code, self.out, "")
+
+    assert drv.remote_exists(_Acc("yes"), "evalaware/a") is True
+    assert drv.remote_exists(_Acc("no"), "evalaware/a") is False
+    with pytest.raises(SystemExit, match="cannot read"):
+        drv.remote_exists(_Acc(""), "evalaware/a")
+    with pytest.raises(drv.SparkUnreachableError):
+        drv.remote_exists(_Acc("", 255), "evalaware/a")
