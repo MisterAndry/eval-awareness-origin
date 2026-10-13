@@ -105,14 +105,16 @@ EXP019_PLAN = Plan(
     artifacts="EXP-019", ceiling_hours=60.0, defaults=(("train", 8.0), ("nll", 0.2)),
 )  # fmt: skip
 # EXP-020 (ADR-0025, ADR-0021 addendum of 2026-10-13): five rank-128 trainings of the
-# strengthened wild_free, then NLL/MMLU/IFEval for base and each adapter. Defaults are planning
-# values that EXP-021's measurements replace in the release packet; the ceiling is the release's.
+# strengthened wild_free, then NLL/MMLU/IFEval for base and each adapter. Defaults from EXP-021
+# (EXP-020 README, Cost estimate): a 246-248-step run 16.4-16.5 h; NLL 0.10 h, MMLU 1.61 h,
+# IFEval 1.60-2.24 h per adapter, rounded up. Ceiling: the chain's 103-109 h plus one training
+# retry and its reserve.
 EXP020_PLAN = Plan(
     experiment="EXP-020-s2-strengthen-wildfree-r128", arms_config="arms-wildchat-strengthen",
     spark="dgx-spark-b", train_order=tuple(("wild_free", k) for k in range(5)),
     measures=("nll", "mmlu", "ifeval"), base_capability=True, tag="exp020", artifacts="EXP-020",
-    ceiling_hours=125.0,
-    defaults=(("train", 16.5), ("nll", 0.2), ("mmlu", 2.0), ("ifeval", 2.2)),
+    ceiling_hours=130.0,
+    defaults=(("train", 16.5), ("nll", 0.15), ("mmlu", 1.8), ("ifeval", 2.4)),
     capability_version="evaluation.json", stage2_config="configs/probe/stage2-strengthen.yaml",
     fetch_recorded=True, flush=True,
 )  # fmt: skip

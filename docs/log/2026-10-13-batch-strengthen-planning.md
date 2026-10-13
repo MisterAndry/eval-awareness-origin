@@ -207,6 +207,24 @@ First computed by scratch scripts, then reproduced exactly by the committed `scr
   - Tests: state, guards, outcome, script and config in `test_spark.py`; the command (counts-only receipt, no ids or URL; refusals; exit codes) and the coordinator cases in `test_sft_coordinator.py`. `make check` passes (785).
   - ADR-0021's addendum states the rule. The targeted re-review covers it.
 - *Quarter-epoch adapters:* EXP-020 fetches them after the chain (`Plan.fetch_checkpoints` false). The chain fetches each final adapter with per-example losses. README How to run, step 4.
+
+## 2026-10-13 18:30Z: smoke done; EXP-020 cost; handoff to the targeted re-review (Claude Code Opus 5.5, writer)
+
+- *Commits:* `d82532d` (F2, F4–F6), `8f16920` (ceiling repair), `b23a0d1` (agent flush), `906f472` (EXP-021 Results), and this one (EXP-020 cost and smoke line, plan defaults and ceiling).
+- *EXP-021:* done, pass after one repair ([Results](../../experiments/EXP-021-s2-strengthen-r128-smoke/README.md#results)). About 3.4 h of our Spark jobs, within the 8 h envelope; one failure (MMLU at 32 GiB), short of the stop.
+- *EXP-020:* "What is already known" carries the smoke line. The Cost estimate puts the Spark total at ≈ 122–128 h:
+  - block 2 ≈ 19.2 h;
+  - five trainings 82.0–82.7 h (246–248 steps × 236.24 s plus overhead);
+  - capability 19.5–22.7 h;
+  - fetches 1.3–3.1 h on the Mac's link;
+  - flushes ≈ 0.3 h.
+  - Quarter-epoch adapters follow after the chain (≈ 6–15 h on the Mac's link); wall time is ≈ 6 days.
+  - `EXP020_PLAN`: ceiling 130 h, defaults train 16.5, NLL 0.15, MMLU 1.8, IFEval 2.4.
+- *Checks:* `make check` passes (785).
+- *Next:* a targeted Codex re-review of `46c525f..HEAD`.
+  - Scope: the fixes F1–F6, the lm-eval ceiling and S3 threshold, the agent flush (rule, guards, coordinator, tests), EXP-021's Results and EXP-020's cost arithmetic, the quarter-adapter deferral and the F2 attempt tree.
+  - The workflow is unchanged: a fresh worktree whose tracked `data`/`artifacts` are replaced by links, or `DATA_DIR`/`ARTIFACTS_DIR` set. Then the release packet (task 8).
+- **Disposition: review.**
 - *Smoke MMLU rerun:* `cap-mmlu-wild-free-seed1000-r128smoke-s15-r1`, 13:40:36 → 15:17:06Z, exit 0, lm-eval 5,789 s (1.61 h). All 57 subjects and 14,042 items logged; no score was read.
   - Available memory 64.7 GiB at start, 26.1 GiB minimum (a drop of ≈ 38.6 GiB under the 44 GiB ceiling), 29.7 GiB at the end. The rerun is the smoke's first failure and its retry, not a second failure.
 - *Second agent flush, 16:59:57Z,* on the owner's explicit "yes" for this instance. Same guards: none of ours, the other server running with 0 restarts and health 200. Available 29.78 → 66.83 GiB; afterwards unchanged and healthy. Receipt `flush-2026-10-13T16-59Z.json`.
