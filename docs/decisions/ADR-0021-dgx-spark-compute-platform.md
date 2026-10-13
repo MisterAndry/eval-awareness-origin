@@ -163,7 +163,7 @@ Owner decision 4 of B-2026-10-13 ([batch log](../log/2026-10-13-batch-strengthen
   - Training is unchanged: ≥ 40 GiB available, at most two other GPU processes, and an 8 GiB host-memory incident floor.
   - Capability: NLL keeps its 24 GiB allocator ceiling. MMLU and IFEval run under a new `lm_eval_process_memory_gib` ceiling of **32 GiB**. EXP-017's 48 GB ceiling fitted a machine with 113 GiB available; here, at ≈ 42 GiB, its MMLU footprint (≈ 40 GiB drop, EXP-017 monitors) would break the incident floor. The machine's 40 GiB check thus keeps ≥ 8 GiB for the host.
   - A ceiling changes no number (`evals.capability.limit_process_memory`). A capability process that exceeds it fails as an engineering failure.
-  - Serving checks follow the owner's memory answer.
+  - Serving, with the frozen stack: a server starts only with ≥ 49 GiB (rewriter) or ≥ 55 GiB (judge) available (`thresholds.serving_min_available_gib`: the request, ≈ 1.5 GiB of overhead and a 10 GiB margin). Below that the batch stops and asks the owner, who may flush the page cache as root; agents never do. Which serving option runs is the owner's answer to the B-2026-10-13 serving item.
 - **S4. Downloads and images.**
   - The eval image is built here from the pinned trainer image by the unchanged `configs/compute/eval.Dockerfile`; pip installs go into Docker's storage, as Q1 = 1 accepted for the trainer.
   - Its id and freeze digest are pinned in `dgx-spark-b.yaml` before any capability run. Whether the freeze equals the first Spark's eval freeze (`a64a0343…`) is recorded; that freeze's text was not kept, so equality cannot be enforced.
