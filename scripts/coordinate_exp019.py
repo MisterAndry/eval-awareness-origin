@@ -75,6 +75,7 @@ from evalaware.compute.spark import (
     SparkUnreachableError,
     free_machine_failures,
     memory_only,
+    replace_durably,
 )
 from evalaware.sft import coordinator as co
 from evalaware.sft import spark_run as sr
@@ -107,9 +108,10 @@ def now() -> str:
 
 
 def save(ledger: co.Ledger) -> None:
-    tmp = LEDGER.with_suffix(".tmp")
-    tmp.write_text(ledger.to_json())
-    tmp.replace(LEDGER)
+    """Publish the ledger atomically and durably before returning (`replace_durably`): the
+    pending-flush flag must be on stable storage before the flush command runs (fourth targeted
+    re-review of 2026-10-13, finding 1). A failure raises and nothing after it runs."""
+    replace_durably(LEDGER, ledger.to_json())
 
 
 def stop(ledger: co.Ledger, reason: str) -> int:

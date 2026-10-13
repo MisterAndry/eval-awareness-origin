@@ -171,6 +171,7 @@ printf '     Avail\\n625623633920\\n'
     "pgrep": """#!/bin/bash
 [ -n "$FAIL_PGREP" ] && exit 2
 [ "$2" = "1000" ] || exit 2
+[ -n "$PGREP_EMPTY_OK" ] && exit 0
 [ -n "$VLLM" ] && { printf '%s\\n' $VLLM; exit "${PGREP_RC:-0}"; }
 exit 1
 """,
@@ -269,6 +270,7 @@ def test_probe_queries_fail_closed_when_a_command_fails(tmp_path):
         ({"FAIL_PGREP": "1"}, "failed: pgrep"),
         ({"VLLM": "11 x"}, "failed: pgrep"),
         ({"VLLM": "11", "PGREP_RC": "1"}, "failed: pgrep"),
+        ({"PGREP_EMPTY_OK": "1"}, "failed: pgrep"),  # exit 0 must list a pid
         ({"OURS": "not-hex"}, "failed: docker-ps-ours"),
         ({"FAIL_SMI_GPU": "1"}, "failed: nvidia-smi-gpu"),
         ({"DF_OUT": "1\ngarbage\n625623633920"}, "malformed"),
@@ -283,10 +285,11 @@ def test_probe_queries_fail_closed_when_a_command_fails(tmp_path):
     absent = spark.probe_script(str(tmp_path / "none"), str(tmp_path / "none"))
     with pytest.raises(ValueError, match="meminfo, loadavg"):
         spark.parse_probe(_run_script(tmp_path, absent))
-    (tmp_path / "load2").write_text("-1.00 nan 0.09 1/234 5678\n")
-    odd = spark.probe_script(str(tmp_path / "meminfo"), str(tmp_path / "load2"))
-    with pytest.raises(ValueError, match="malformed"):
-        spark.parse_probe(_run_script(tmp_path, odd))
+    for load in ("-1.00 nan 0.09", f"1{'0' * 400}.0 0.12 0.09"):  # negative, nan, infinite
+        (tmp_path / "load2").write_text(f"{load} 1/234 5678\n")
+        odd = spark.probe_script(str(tmp_path / "meminfo"), str(tmp_path / "load2"))
+        with pytest.raises(ValueError, match="malformed"):
+            spark.parse_probe(_run_script(tmp_path, odd))
 
 
 def test_parse_probe_rejects_malformed_output_without_copying_it():
@@ -469,6 +472,32 @@ def test_flush_identifiers_and_atomic_publication(tmp_path):
         spark.publish_record(path, {"a": 2})
     assert json.loads(path.read_text()) == {"a": 1}
     assert [p.name for p in path.parent.iterdir()] == ["flush-x.json"]
+
+
+def test_durable_replacement_syncs_the_file_and_its_directory_or_fails_closed(
+    tmp_path, monkeypatch
+):
+    """Fourth targeted re-review, finding 1: `replace_durably` (the coordinator's ledger) and
+    `publish_record` sync the temporary file and the directory before returning; a failed sync
+    raises, leaves the old content and no temporary file."""
+    synced = []
+    real = spark.sync_fd
+    monkeypatch.setattr(spark, "sync_fd", lambda fd: synced.append(fd) or real(fd))
+    path = tmp_path / "ledger.json"
+    path.write_text("old")
+    spark.replace_durably(path, "new")
+    assert path.read_text() == "new" and len(synced) == 2  # the file, then the directory
+    spark.publish_record(tmp_path / "flush-y.json", {"a": 1})
+    assert len(synced) == 4
+
+    def fail(fd):  # noqa: ANN001, ANN202
+        raise OSError("no sync")
+
+    monkeypatch.setattr(spark, "sync_fd", fail)
+    with pytest.raises(OSError):
+        spark.replace_durably(path, "newer")
+    assert path.read_text() == "new"
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["flush-y.json", "ledger.json"]
 
 
 def test_spark_config_loads_with_pins_and_order():

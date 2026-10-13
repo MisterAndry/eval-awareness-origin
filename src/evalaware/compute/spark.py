@@ -13,8 +13,10 @@ from __future__ import annotations
 
 import base64
 import datetime as dt
+import fcntl
 import hashlib
 import json
+import math
 import os
 import re
 import secrets
@@ -62,7 +64,10 @@ if uid=$(id -u 2>/dev/null) && [ -n "$uid" ]; then
     case "$pid" in *[!0-9]*) bad=1;; esac
     n=$((n + 1))
   done
-  if [ "$rc" -le 1 ] && [ -z "$bad" ] && { [ "$rc" -eq 0 ] || [ "$n" -eq 0 ]; }; then
+  ok=""  # exit 0 lists pids, exit 1 lists none; anything else is a failed query
+  { [ "$rc" -eq 0 ] && [ "$n" -gt 0 ]; } && ok=1
+  { [ "$rc" -eq 1 ] && [ "$n" -eq 0 ]; } && ok=1
+  if [ -z "$bad" ] && [ -n "$ok" ]; then
     echo "$n"
   else
     echo "!unreadable pgrep"
@@ -285,12 +290,14 @@ def parse_probe(text: str) -> ProbeReading:
         (mem,), (vllm,), (ours,), (load,) = (sections[k] for k in ("mem", "vllm", "ours", "load"))
         *header, df = sections["df"]  # `Avail` and the bytes (or the bytes alone)
         memory, average = _MEM.fullmatch(mem), _LOAD.fullmatch(load)
+        loads = tuple(float(x) for x in average.groups()) if average else ()
         drivers = [_DRIVER.fullmatch(x) for x in sections["driver"]]
         gpu = gpu_process_count(sections["gpu"])
         valid = (
             len(header) <= 1 and all(h.isalpha() and h.isascii() for h in header)
             and all(_INT.fullmatch(x) for x in (df, vllm, ours))
-            and memory and average and gpu is not None
+            and memory and len(loads) == 3 and all(math.isfinite(x) for x in loads)
+            and gpu is not None
             and drivers and all(drivers)
         )  # fmt: skip
         if not valid:
@@ -303,7 +310,7 @@ def parse_probe(text: str) -> ProbeReading:
         gpu_compute_processes=gpu,
         our_vllm_processes=int(vllm),
         our_containers=int(ours),
-        load_average=tuple(float(x) for x in average.groups()),  # type: ignore[arg-type]
+        load_average=loads,  # type: ignore[arg-type]
         gpu_status=" ".join(", ".join(d.groups()) for d in drivers),
     )
 
@@ -705,25 +712,67 @@ def new_flush_id(time: str) -> str:
     return f"{time.replace(':', '-')}-{secrets.token_hex(4)}"
 
 
-def publish_record(path: Path, data: Mapping) -> None:
-    """Publish `data` as JSON at `path` atomically and never over an existing file: a synced
-    temporary file in the same directory is hard-linked to `path` (FileExistsError if `path`
-    exists) and removed, then the directory is synced. A reader sees the whole record or none."""
+def sync_fd(fd: int) -> None:
+    """Force a file descriptor's data to stable storage: `F_FULLFSYNC` where the platform has it
+    (macOS, whose plain `fsync` leaves the drive cache unflushed), else `fsync`. Raises OSError
+    if neither succeeds, so a caller fails closed."""
+    if hasattr(fcntl, "F_FULLFSYNC"):
+        try:
+            fcntl.fcntl(fd, fcntl.F_FULLFSYNC)
+            return
+        except OSError:
+            pass
+    os.fsync(fd)
+
+
+def _sync_directory(directory: Path) -> None:
+    fd = os.open(directory, os.O_RDONLY)
+    try:
+        sync_fd(fd)
+    finally:
+        os.close(fd)
+
+
+def _synced_temporary(path: Path, text: str) -> Path:
+    """A new temporary file beside `path` holding `text`, synced to stable storage."""
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.parent / f".{path.name}.{secrets.token_hex(4)}.tmp"
-    with tmp.open("x") as handle:
-        handle.write(json.dumps(dict(data), indent=1) + "\n")
-        handle.flush()
-        os.fsync(handle.fileno())
+    try:
+        with tmp.open("x") as handle:
+            handle.write(text)
+            handle.flush()
+            sync_fd(handle.fileno())
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+    return tmp
+
+
+def replace_durably(path: Path, text: str) -> None:
+    """Replace `path` with `text` atomically and durably before returning: a synced temporary
+    file, an atomic rename over `path`, then a synced directory. Any failure raises (the old
+    content stays), so a caller that publishes state before acting fails closed (fourth targeted
+    re-review of 2026-10-13, finding 1)."""
+    tmp = _synced_temporary(path, text)
+    try:
+        tmp.replace(path)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+    _sync_directory(path.parent)
+
+
+def publish_record(path: Path, data: Mapping) -> None:
+    """Publish `data` as JSON at `path` atomically, durably and never over an existing file: a
+    synced temporary file in the same directory is hard-linked to `path` (FileExistsError if
+    `path` exists) and removed, then the directory is synced. A reader sees the whole record or
+    none."""
+    tmp = _synced_temporary(path, json.dumps(dict(data), indent=1) + "\n")
     try:
         os.link(tmp, path)
     finally:
         tmp.unlink()
-    directory = os.open(path.parent, os.O_RDONLY)
-    try:
-        os.fsync(directory)
-    finally:
-        os.close(directory)
+    _sync_directory(path.parent)
 
 
 def _remote_path(remote_rel: str) -> str:

@@ -1469,3 +1469,60 @@ def test_a_failed_s3_query_stops_the_launch_without_a_flush(tmp_path, monkeypatc
     assert mod.main() == 3 and calls == []
     stopped = co.Ledger.from_json(ledger.read_text()).stopped
     assert "probe queries failed: nvidia-smi, docker-ps-ours" in stopped
+
+
+def test_the_pending_flush_is_on_stable_storage_before_the_flush_runs(tmp_path, monkeypatch):
+    """Fourth targeted re-review, finding 1: the ledger publication that sets `flush_pending`
+    syncs the file and its directory before the flush command runs. If that publication fails,
+    no flush runs; if the publication after the command fails, the pending flag stays on disk
+    and the next step stops before any flush or launch."""
+    from evalaware.compute import spark as spark_mod
+
+    events = []
+    real = spark_mod.sync_fd
+    monkeypatch.setattr(spark_mod, "sync_fd", lambda fd: events.append("sync") or real(fd))
+    mod, ledger, calls = _step_fixture(tmp_path, monkeypatch, lambda: _mem_probe(30_000_000))
+    inner = mod.uv
+
+    def uv(*a):  # noqa: ANN002, ANN202
+        if "flush" in a:
+            events.append(("flush", co.Ledger.from_json(ledger.read_text()).flush_pending))
+        return inner(*a)
+
+    monkeypatch.setattr(mod, "uv", uv)
+    assert mod.main() == 0  # flushed (exit 0); S3 still fails afterwards, so it waits
+    i = next(k for k, e in enumerate(events) if isinstance(e, tuple))
+    assert events[i - 2 : i] == ["sync", "sync"] and events[i][1] is not None
+
+    # the publication before the command fails: no flush runs, the ledger is unchanged
+    mod, ledger, calls = _step_fixture(tmp_path / "b", monkeypatch, lambda: _mem_probe(30_000_000))
+    before = ledger.read_text()
+
+    def fail(fd):  # noqa: ANN001, ANN202
+        raise OSError("no sync")
+
+    monkeypatch.setattr(spark_mod, "sync_fd", fail)
+    with pytest.raises(OSError):
+        mod.main()
+    assert not any("flush" in c for c in calls) and ledger.read_text() == before
+
+    # the publication after the command fails: the flag stays on disk; the next step stops
+    monkeypatch.setattr(spark_mod, "sync_fd", real)
+    mod, ledger, calls = _step_fixture(tmp_path / "c", monkeypatch, lambda: _mem_probe(30_000_000))
+    saves = []
+    real_save = mod.save
+
+    def save_once(led):  # noqa: ANN001, ANN202
+        saves.append(1)
+        if len(saves) > 1:
+            raise OSError("disk gone")
+        real_save(led)
+
+    monkeypatch.setattr(mod, "save", save_once)
+    with pytest.raises(OSError):
+        mod.main()
+    assert [c for c in calls if "flush" in c]
+    assert co.Ledger.from_json(ledger.read_text()).flush_pending is not None
+    monkeypatch.setattr(mod, "save", real_save)
+    calls.clear()
+    assert mod.main() == 3 and calls == []

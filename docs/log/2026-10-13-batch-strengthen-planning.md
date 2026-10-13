@@ -304,3 +304,14 @@ First computed by scratch scripts, then reproduced exactly by the committed `scr
 - *Checks:* `make check` passes (821).
 - *Next:* one targeted Codex re-review of `a37688a..HEAD`. If it again finds material defects in these paths, the owner's option 2 (no agent flush in the chain) becomes the cheaper route; that is an owner choice for TODO, and it would not change the S3 probe's fail-closed fixes.
 - **Disposition: review.**
+
+## 2026-10-13 22:25Z: fourth targeted re-review (fix-before-use, one material finding); durable ledger saves (Claude Code Opus 5.5, writer)
+
+- *Review:* Codex `gpt-6.1-sol` xhigh, fresh, cross-family, session `session-29da36fbe8d2ab87`, 22:03:07Z → 22:11:46Z, exit 0, on a detached worktree of `a4f94a8` (left clean, then removed). Range `a37688a..a4f94a8`. SHA-256: prompt `0cb3fffc071a54cc…`, output `4d14285de3696afd…`, `codex.log` `82ba459e7ba19dee…`; stored verbatim as [the review](2026-10-13-review-strengthen-flush-fixes-3.md) (`0c8128cf6f16bf25…` with the final newline added, the only difference). The prompt stated the threat model: plausible machine output and failures rank high; tampering with files only the coordinator writes ranks at most low.
+  - **Disposition: fix-before-use for `a4f94a8`.** The third review's fixtures are repaired; process-restart recovery held under eight injected interruptions around the pending and outcome saves and two around resolution saves; all 19 stored S3 receipts (EXP-019, EXP-021) parse under the new grammar; EXP-019's ledger loads. One material finding (U1) and one low (U2).
+- *Fixed (this commit):*
+  - **U1 (high), the ledger save was atomic but not durable:** `save` now uses `compute.spark.replace_durably` (synced temporary file, atomic rename, synced directory; `sync_fd` uses `F_FULLFSYNC` on macOS, whose `fsync` leaves the drive cache unflushed). A failed sync raises and leaves the old ledger, so no flush runs after a failed pending publication. `publish_record` (audit receipts) uses the same syncs. Tests: the two syncs precede the flush command with the flag on disk; a failed sync before the command runs no flush and leaves the ledger unchanged; a failed save after the command keeps the flag on disk and the next step stops.
+  - **U2 (low):** pgrep exit 0 must list a pid; load values must be finite (a 400-digit decimal was read as infinity). Tests for both.
+- *Checks:* `make check` passes (823).
+- *Next:* a targeted Codex re-review of `a4f94a8..HEAD` (U1–U2); then the release packet in TODO (task 8).
+- **Disposition: review.**
