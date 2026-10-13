@@ -21,7 +21,7 @@ _Last updated: 2026-10-13 (B-2026-10-13 opened: Strengthen planning, owner answe
 
 ## Next step
 
-1. B-2026-10-13 tasks 2–5: recipe ADR, ADR-0021 addendum, data plan, EXP-020 pre-registration, build and tests; then the smoke (task 6), the Codex review (task 7) and the release packet (task 8).
+1. B-2026-10-13: ADR-0025, the ADR-0021 addendum, the data plan (`methods/datasets.md` §5.2.3), the EXP-020 pre-registration draft and the build are committed. EXP-021 (rank-128 smoke) runs on the second Spark. Next: smoke capability timing, cost, the Codex review (task 7), the release packet (task 8).
 2. Preserve immutable EXP-017/018/019 inputs/results and all local artifacts.
 
 ## Known gaps / limits to carry forward
