@@ -2,6 +2,39 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
+- [ ] **EXP-020 release: run the whole Strengthen chain on the second Spark?** (ADR-0023 W1; B-2026-10-13 task 8. The block-2 build and every primary training need it: `--released` is refused otherwise.) **Your answer takes effect only after the running targeted re-review of the flush path passes;** any finding it returns is fixed in the batch and re-reviewed first, and nothing starts before that. Packet:
+  - the [EXP-020 pre-registration](../experiments/EXP-020-s2-strengthen-wildfree-r128/README.md), with its Cost estimate;
+  - [ADR-0025](decisions/ADR-0025-strengthen-recipe-and-exp020-design.md) (recipe and design; your decisions 1–4), the [ADR-0021 addendum of 2026-10-13](decisions/ADR-0021-dgx-spark-compute-platform.md) and the data plan ([`datasets.md` §5.2.3](methods/datasets.md));
+  - the reviews: [combined](log/2026-10-13-review-strengthen-planning.md), [targeted](log/2026-10-13-review-strengthen-planning-fixes.md), and the flush-path re-reviews [2](log/2026-10-13-review-strengthen-flush-fixes.md), [3](log/2026-10-13-review-strengthen-flush-fixes-2.md), [4](log/2026-10-13-review-strengthen-flush-fixes-3.md) (none changed a number, threshold, the metric, C or the recipe);
+  - measured cost: [EXP-021](../experiments/EXP-021-s2-strengthen-r128-smoke/README.md#results).
+  - **What runs (one decision for the whole chain).** Each step starts only if the previous one passed; a failed gate stops the chain and comes back to you.
+    1. Download the pinned rewriter and judge weights (42.5 GB, sizes from the Hub API) into the work directory.
+    2. Block 2: 25,000 new originals of EXP-017's frame through the frozen stack (`sft-serving-v1`), one server at a time (your serving answer 1). An acceptance outside the P1 final's 95% interval [.581, .696] stops for you.
+    3. Selection of 12 M loss tokens per pass by exact fill over blocks 1 and 2, then D8 (lower bound ≥ .80) and arm preparation with seeds 0–4.
+    4. An independent data review (Codex); a failure stops before any training.
+    5. Five trainings of the strengthened `wild_free` (rank 128, seeds 0–4), one at a time, by the coordinator: one retry per job, a second failure stops.
+    6. Capability: held-out NLL, MMLU and IFEval for base and the five adapters (ADR-0024 routing).
+    7. Locally: extraction of each adapter, the primary run (EXP-014's and EXP-017's base reproduced first), the branch (`decide_stage2`) and an independent result review.
+  - **Measured cost** (EXP-020 README table):
+    - **Spark ≈ 122–128 h ≈ 5.1–5.3 days** of sequential machine time: block 2 ≈ 19.2 h (+1.5 h per extension step; none expected), five trainings 82.0–82.7 h, capability 19.5–22.7 h, fetches 1.3–3.1 h on your link, flushes ≈ 0.3 h.
+    - Downloads: 42.5 GB of weights, minutes on the Spark (≈ 375 MB/s measured).
+    - After the chain, quarter-epoch adapters (44.8 GB) come to the Mac in ≈ 6 h at 2 MB/s or ≈ 15 h at 0.85 MB/s, overlapping extraction.
+    - Local: ≈ 5.8 h SBERT/NLI (overlapping serving), ≈ 5 h extraction, ≈ 1 h primary run.
+    - Disk: ≈ 82 GB on the Mac (142 GiB free on 2026-10-13), ≈ 100 GB on the Spark.
+    - **Wall time ≈ 6 days** from the release to the branch, plus the time of any stop that waits for you.
+  - **Operations.**
+    - Trainings and capability: the coordinator flushes the page cache at job boundaries as you authorised (at most one per boundary), with the `.env` key `SPARK6711_SHARED_HEALTH_URL` you added. Its state and S3 checks fail closed. A flush that is not verified clean (unreadable state, lost connection, a changed state of the other user's server, a crash) stops the chain until you decide; `uv run python scripts/coordinate_exp019.py --plan exp020 resolve-flush --note <text>` records your decision and resumes it.
+    - Block-2 serving is not run by the coordinator: when a server's memory check fails (≥ 49 GiB for the rewriter, ≥ 55 GiB for the judge), the agent asks you for a flush, as your serving answer 1 set out; expect one or two such contacts.
+    - The Mac must stay awake and online: the coordinator steps every ≤ 30 min. A dropped link idles the Spark but loses nothing.
+  - **Options:**
+    1. **Release as registered (recommended).**
+    2. **Release without IFEval:** saves ≈ 10–13 h. It needs an amendment of ADR-0024 C3 for EXP-020 and a short targeted review before any run. IFEval is reported only, so no decision changes.
+    3. **Add the Γ2 arm** (strengthened `wild_bench` from the same selection; no new data): adds ≈ 100–105 h (≈ 4.2–4.4 days). It reverses your decision 1 and needs m = 2, a pre-registration amendment and its review before the release.
+    4. **Quarter-epoch adapters fetched inside the chain** (review F5's original form): adds ≈ 6–15 h of chain time on your link; nothing scientific changes.
+    5. **Do not release now.**
+  - **Backup (an action, recommended with 1–4):** after the runs, copy `artifacts/EXP-020/` (≈ 52 GB of adapters and records) to storage that is not this Mac.
+  - Expected effect of 1: EXP-020's branch (A → Stage 3 design route; B-next-rung → full fine-tuning of a small model as a registered Next, not launched; D → recipe ADR) about 6 days after the start. No later step runs without a new decision. Write **1/2/3/4/5** here:
+
 - [x] **B-2026-10-13: how should the agent flush's findings 1–2 be handled before EXP-020's release?** The targeted re-review returned fix-before-use ([review](log/2026-10-13-review-strengthen-planning-fixes.md)); its findings 3–6 are fixed ([batch log](log/2026-10-13-batch-strengthen-planning.md)). Findings 1–2 (high) concern the agent page-cache flush you authorised (ADR-0021 addendum of 2026-10-13). Their code is unchanged. The re-review, the release packet (task 8) and the automated chain wait for this answer.
   - **What the review found** (scratch fixtures; no Spark, no real flush):
     - *Finding 1:* the state check before a flush masks failed `docker`/`nvidia-smi` queries (pipelines, and a final `echo` that exits 0). In a fixture a failed `docker ps` read as "no container of ours". A GPU process of ours could then be counted among the two other users' processes the guard allows, and the flush would not be refused.

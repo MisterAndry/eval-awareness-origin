@@ -17,6 +17,7 @@ _Last updated: 2026-10-13 (B-2026-10-13: fourth targeted re-review, one material
 
 ## Waiting on the owner
 
+- **EXP-020 release** (task 8): first [TODO](TODO-for-human.md) item; effective only after the running flush-path re-review passes.
 - **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 141 GiB (2026-10-13).
 
 ## Next step

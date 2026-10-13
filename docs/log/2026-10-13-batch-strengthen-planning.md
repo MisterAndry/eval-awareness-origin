@@ -315,3 +315,9 @@ First computed by scratch scripts, then reproduced exactly by the committed `scr
 - *Checks:* `make check` passes (823).
 - *Next:* a targeted Codex re-review of `a4f94a8..HEAD` (U1–U2); then the release packet in TODO (task 8).
 - **Disposition: review.**
+
+## 2026-10-13 22:40Z: release packet in TODO (task 8) while the fifth re-review runs (Claude Code Opus 5.5, writer)
+
+- On the owner's request (chat) the EXP-020 release packet is the first TODO item now, so the owner can answer while the targeted re-review of `a4f94a8..e5532f8` runs. The answer takes effect only after that review passes; any finding is fixed in the batch and re-reviewed first.
+- The packet is the draft checked against EXP-020's Cost estimate (unchanged numbers), with: Mac disk ≈ 82 GB against 142 GiB free; the flush-path re-reviews listed; Operations per the owner's answer 1 (coordinator flushes, fail-closed checks, `resolve-flush`; block-2 serving flushes stay with the owner, one or two contacts expected); the branch effects as in EXP-020's Next.
+- **Disposition: owner** (release answer) and **review** (running).
