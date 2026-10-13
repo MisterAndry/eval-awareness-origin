@@ -5,6 +5,8 @@ Usage:
   uv run python scripts/build_spark_env.py pull --receipts <dir>           # pinned base image
   uv run python scripts/build_spark_env.py build-trainer --receipts <dir>  # trainer-b image
   uv run python scripts/build_spark_env.py download --receipts <dir>       # pinned OLMo base
+  uv run python scripts/build_spark_env.py download --pin gemma-4-26b-a4b-nvfp4 --receipts <dir>
+      # EXP-020's rewriter or judge pin (ADR-0021 addendum of 2026-10-13), after the release
   uv run python scripts/build_spark_env.py gpu-check --receipts <dir>      # trainer image on GPU
 `pull` stops unless the pulled image's id equals the pinned id; `build-trainer` stops unless the
 built image's pip freeze equals the committed freeze (its id is then pinned in dgx-spark-b.yaml by
@@ -68,10 +70,14 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("cmd", choices=("pull", "build-trainer", "download", "gpu-check"))
     ap.add_argument("--receipts", type=Path, required=True)
+    ap.add_argument(
+        "--pin", default="olmo3-7b-base", help="download: the weight pin (EXP-020: rewriter, judge)"
+    )
     args = ap.parse_args()
     cfg = load_spark_config(SPARK)
     acc = SparkAccess(cfg)
-    receipt = args.receipts / f"env-{args.cmd}.json"
+    suffix = "" if args.pin == "olmo3-7b-base" else f"-{args.pin}"
+    receipt = args.receipts / f"env-{args.cmd}{suffix if args.cmd == 'download' else ''}.json"
     if receipt.exists():
         raise SystemExit(f"{receipt} exists: receipts are write-once")
     start = now()
@@ -109,7 +115,9 @@ def main() -> int:
         record.update(image_id=got["image"], size_bytes=int(got["size"]), freeze=got["freeze"])
         record["freeze_matches_pin"] = got["freeze"] == tr["pip_freeze_sha256"]
     elif args.cmd == "download":
-        pin = cfg.pin("olmo3-7b-base")
+        pin = cfg.pin(args.pin)
+        if pin.bytes is None:
+            raise SystemExit(f"{args.pin}: a fallback pin is downloaded only after a failure")
         reading = acc.probe()
         ok, left = disk_guard(
             reading.free_disk_bytes, int(pin.bytes or 0), cfg.thresholds["min_free_disk_gib"]

@@ -31,6 +31,10 @@ thresholds:
   # MMLU runs lowered available memory by ~40 GiB, so 32 GiB keeps the 40 GiB S3 check >= 8 GiB
   # above the host-memory incident floor. NLL keeps eval_process_memory_gib (EXP-019's commands).
   lm_eval_process_memory_gib: 32
+  # A vLLM server of the frozen sft-serving-v1 stack starts only above its request (0.30 / 0.35
+  # of 121.7 GiB = 36.5 / 42.6 GiB) plus ~1.5 GiB of process overhead plus a 10 GiB margin for
+  # other users (B-2026-10-13 serving item); below it the owner is asked (no agent cache flush).
+  serving_min_available_gib: {rewriter: 49, judge: 55}
   # Other users' GPU compute processes tolerated at launch (one resident vLLM server, ~49 GiB, at
   # the 2026-10-10 inventory); recorded in every receipt. Ours: none, ever.
   max_other_gpu_processes: 2
@@ -74,5 +78,42 @@ weights:
     revision: a81bae42db3975be1671e27b9c9a56da1a9f980f
     role: trainer-base
     bytes: 14605881703
-backend_order: {}                          # no serving on this machine
+  # EXP-020's second bulk block (ADR-0021 addendum of 2026-10-13): the first Spark's pins
+  # (ADR-0022), sizes re-read from the Hub API on 2026-10-13; downloaded only after the owner's
+  # release and serving answer.
+  gemma-4-26b-a4b-nvfp4:
+    repo: nvidia/Gemma-4-26B-A4B-NVFP4
+    revision: a19cfe00be84568a6867111c9a68c9c44fdcffe6
+    role: rewriter
+    bytes: 18825679760
+  qwen3.6-35b-a3b-nvfp4-fast:
+    repo: unsloth/Qwen3.6-35B-A3B-NVFP4-Fast
+    revision: 1c3f884bc99aac2524f6d49bcbac8c88401afd66
+    role: judge
+    bytes: 23690102658
+  gemma-4-26b-a4b-it-bf16:
+    repo: google/gemma-4-26B-A4B-it
+    revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+    role: rewriter-fallback
+    bytes: null
+  qwen3.6-35b-a3b-fp8:
+    repo: Qwen/Qwen3.6-35B-A3B-FP8
+    revision: 95a723d08a9490559dae23d0cff1d9466213d989
+    role: judge-fallback
+    bytes: null
+# The first Spark's backend order and selected attempts, copied so the frozen `sft-serving-v1`
+# settings name the same attempts (rewriter cutlass, judge marlin). They are the first Spark's
+# environment-build outcome; on this machine the first server start checks the resolved settings
+# (`serving.settings_match`) before any request, and a crash there returns to the owner.
+backend_order:
+  rewriter:
+    - {weights: gemma-4-26b-a4b-nvfp4, moe_backend: cutlass}
+    - {weights: gemma-4-26b-a4b-nvfp4, moe_backend: marlin}
+    - {weights: gemma-4-26b-a4b-it-bf16, moe_backend: auto}
+  judge:
+    - {weights: qwen3.6-35b-a3b-nvfp4-fast, moe_backend: flashinfer_b12x, env: {CUTE_DSL_ARCH: sm_121a}}
+    - {weights: qwen3.6-35b-a3b-nvfp4-fast, moe_backend: marlin}
+    - {weights: qwen3.6-35b-a3b-nvfp4-fast, moe_backend: cutlass}
+    - {weights: qwen3.6-35b-a3b-fp8, moe_backend: auto}
+selected_attempt: {rewriter: 0, judge: 1}
 env_check_serving: {}

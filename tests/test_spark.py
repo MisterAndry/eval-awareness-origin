@@ -208,10 +208,14 @@ def test_shared_gpu_rule_tolerates_others_but_never_ours():
     assert spark.free_machine_failures(low, 40, max_other_gpu_processes=2) != []
 
 
-def test_second_spark_config_is_training_only_and_keeps_the_first_unchanged():
+def test_second_spark_config_keeps_the_first_unchanged():
+    """The second Spark trained EXP-019 without serving; the addendum of 2026-10-13 adds the frozen
+    serving stack's pins for EXP-020 (the first Spark's attempts), used only after the owner's
+    release and serving answer."""
     b = cfg.load_spark_config("dgx-spark-b")
     assert b.access["password_env"] is None and b.access["work_root_env"]
-    assert b.backend_order == {} and b.thresholds["min_available_memory_gib"] == 40
+    assert b.thresholds["min_available_memory_gib"] == 40
+    assert b.selected_attempt == cfg.load_spark_config().selected_attempt
     assert (
         b.images["trainer"]["base_image_id"]
         == cfg.load_spark_config().images["serving"]["image_id"]

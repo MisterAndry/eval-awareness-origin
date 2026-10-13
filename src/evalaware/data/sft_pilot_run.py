@@ -192,10 +192,31 @@ def plan(p: Pilot, n_originals: int) -> dict[str, Any]:
     }
 
 
+def serving_memory_failure(spark: SparkConfig, role: str, available_bytes: int) -> str | None:
+    """On a shared machine whose config sets `thresholds.serving_min_available_gib` (the second
+    Spark, ADR-0021 addendum of 2026-10-13): why the role's server may not start now (available
+    memory below its request plus overhead and margin), else None. The agent never frees memory
+    itself; a failure goes to the owner (B-2026-10-13 serving item)."""
+    need = spark.thresholds.get("serving_min_available_gib", {}).get(role)
+    if need is None:
+        return None
+    have = available_bytes / 2**30
+    if have < float(need):
+        return (
+            f"{role}: {have:.1f} GiB available < {float(need):g} GiB needed; ask the owner to "
+            "flush the page cache (root) or wait, then serve again"
+        )
+    return None
+
+
 def serve(p: Pilot, role: str, timeout_s: int = 900) -> dict[str, Any]:
     """Start the role's pinned server, wait until it answers, and check its resolved settings
-    (prefix caching, KV dtype) against the serving config; raises on a mismatch."""
+    (prefix caching, KV dtype) against the serving config; raises on a mismatch. On a machine
+    with a serving memory threshold, refuses to start below it (`serving_memory_failure`)."""
     acc = p.access()
+    failure = serving_memory_failure(p.spark, role, acc.probe().available_memory_bytes)
+    if failure:
+        raise RuntimeError(failure)
     acc.run(sv.start_script(p.spark, p.serving, role), timeout_s=300).check()
     ready = acc.run(sv.ready_script(p.spark, role, timeout_s), timeout_s=timeout_s + 60).check()
     found = sv.parse_settings(acc.run(sv.settings_script(role), timeout_s=120).check().stdout)

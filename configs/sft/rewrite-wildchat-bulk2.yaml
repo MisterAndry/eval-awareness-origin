@@ -1,0 +1,21 @@
+# Second bulk block of the WildChat SFT arms, for EXP-020 (ADR-0025 R4; docs/methods/datasets.md
+# section 5.2.3). Block 1's stack exactly (base rewrite-wildchat-bulk: sft-rewrite-v4,
+# heldout-judge-v2, sft-congruence-v1, response-language-v1, the v1 pilot order and frame), pass 1
+# only, on the second Spark with rewrite-serving-b (the frozen sft-serving-v1 settings). Written
+# 2026-10-13 before any block-2 request; used only after the owner's release and serving answer.
+base: rewrite-wildchat-bulk
+id: rewrite-wildchat-bulk2
+stage: bulk2
+serving: rewrite-serving-b
+pilot:
+  # The frame's eligible originals after block 1 (block 1 ended at rank 35,320): ranks
+  # 35,321-85,999 hold 48,015 eligible originals, disjoint from block 1 by rank.
+  window: {start: 35321, stop: 86000}
+  # 25,000 = ceil(15,596 / (.6286 x .99751)) rounded up to 1,000 (batch log census).
+  n_originals: 25000
+  extension: {step: 2000, max_originals: 48015}
+  manual:
+    min_accepted: 15635      # block 2's accepted target (union 36,522 minus block 1's 20,887)
+  stop:
+    sizing:
+      pairs_needed: 15596

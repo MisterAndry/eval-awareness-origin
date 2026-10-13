@@ -77,3 +77,53 @@ def test_strengthen_stage2_config_is_exp017s_version_with_one_contrast():
         arm="wild-free", seed=0
     )
     assert (REPO_ROOT / new.reference["checkpoints"]).exists()
+
+
+def test_second_spark_serving_is_the_frozen_stack_on_another_platform():
+    """rewrite-serving-b = rewrite-serving (sft-serving-v1) except id and platform; the second
+    Spark pins the same weights and selected attempts as the first."""
+    from evalaware.utils.config import load_yaml
+    from evalaware.utils.paths import CONFIGS_DIR
+
+    a = load_yaml(CONFIGS_DIR / "compute" / "rewrite-serving.yaml")
+    b = load_yaml(CONFIGS_DIR / "compute" / "rewrite-serving-b.yaml")
+    assert b.pop("id") == "rewrite-serving-b" and b.pop("platform") == "dgx-spark-b"
+    a.pop("id"), a.pop("platform")
+    assert a == b and b["version"] == "sft-serving-v1"
+    first, second = cfg.load_spark_config("dgx-spark"), cfg.load_spark_config("dgx-spark-b")
+    for role in ("rewriter", "judge"):
+        assert first.selected(role) == second.selected(role)
+        pin = second.selected(role).weights
+        assert second.pin(pin) == first.pin(pin)
+    assert cfg.load_serving_config("rewrite-serving-b").platform == "dgx-spark-b"
+
+
+def test_block2_is_block1s_stack_on_the_rest_of_the_frame():
+    one = cfg.load_sft_rewrite_config("rewrite-wildchat-bulk")
+    two = cfg.load_sft_rewrite_config("rewrite-wildchat-bulk2")
+    assert two.stage == "bulk2" and two.serving == "rewrite-serving-b"
+    for key in ("pool", "directions", "rewriter", "filters", "congruence", "eligibility"):
+        assert getattr(two, key) == getattr(one, key)
+    for key in ("seed", "salt", "range", "strata", "controls"):
+        assert two.pilot.get(key) == one.pilot.get(key)
+    assert one.pilot["window"] == {"start": 500, "stop": 86000}
+    assert two.pilot["window"] == {"start": 35321, "stop": 86000}
+    assert two.pilot["n_originals"] == 25000
+    assert two.pilot["extension"] == {"step": 2000, "max_originals": 48015}
+
+
+def test_a_server_starts_only_above_its_memory_threshold_on_the_second_spark():
+    from evalaware.data.sft_pilot_run import serving_memory_failure
+
+    b, a = cfg.load_spark_config("dgx-spark-b"), cfg.load_spark_config("dgx-spark")
+    gib = 2**30
+    assert serving_memory_failure(b, "rewriter", int(49 * gib)) is None
+    assert "owner" in serving_memory_failure(b, "rewriter", int(42.1 * gib))
+    assert serving_memory_failure(b, "judge", int(54.9 * gib)) is not None
+    assert serving_memory_failure(b, "judge", int(64.7 * gib)) is None
+    assert serving_memory_failure(a, "judge", int(1 * gib)) is None  # first Spark: no such rule
+    serving = cfg.load_serving_config("rewrite-serving-b").roles
+    total = 130_663_165_952 / gib  # CUDA's total on the second Spark (batch log)
+    for role, need in b.thresholds["serving_min_available_gib"].items():
+        request = serving[role]["server"]["gpu_memory_utilization"] * total
+        assert need >= request + 1.5 + 10 - 0.5 and need <= request + 1.5 + 10 + 1
