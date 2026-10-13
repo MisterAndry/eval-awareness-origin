@@ -1568,3 +1568,15 @@ def test_failed_full_syncs_never_let_a_flush_run_or_clear_its_block(tmp_path, mo
     assert co.Ledger.from_json(ledger.read_text()).flush_pending is not None
     calls.clear()
     assert mod.main() == 3 and calls == []
+
+    # sixth re-review, the stated residual: the restoring save also fails, before its own
+    # rename. The step raises after the flush and launches nothing, but the cleared flag stays
+    # on disk: the block holds only when the restoring save is published (two storage failures)
+    mod, ledger, calls = _step_fixture(
+        tmp_path / "restore", monkeypatch, lambda: _mem_probe(30_000_000)
+    )
+    plan[:] = [None, None, None, io, io]  # ... clearing dir (fails); restoring file (fails)
+    with pytest.raises(OSError):
+        mod.main()
+    assert [c for c in calls if "flush" in c] and not [c for c in calls if "launch" in c]
+    assert co.Ledger.from_json(ledger.read_text()).flush_pending is None

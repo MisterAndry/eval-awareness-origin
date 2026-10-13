@@ -1,6 +1,6 @@
 # EXP-020-s2-strengthen-wildfree-r128: the registered Strengthen step (rank 128, twice the loss tokens) on `wild_free`, raw W on T-format C
 
-**Status:** planned. Pre-registered 2026-10-13 (after the combined review of B-2026-10-13); no run before the owner's release.
+**Status:** running (owner release 2026-10-14, B-2026-10-14). Pre-registered 2026-10-13 (after the combined review of B-2026-10-13).
 **Stage / plan step:** Stage 2, research plan §2.4 (B), the first rung of the strengthening ladder after EXP-017's B-strengthen; [ADR-0025](../../docs/decisions/ADR-0025-strengthen-recipe-and-exp020-design.md) (recipe and owner decisions 1–4), [ADR-0021 addendum of 2026-10-13](../../docs/decisions/ADR-0021-dgx-spark-compute-platform.md#addendum-2026-10-13-second-dgx-spark-for-exp-020)
 **Owner / session:** Claude Code (Opus 5.5), batch B-2026-10-13 ([batch log](../../docs/log/2026-10-13-batch-strengthen-planning.md))
 **Git commit of the code used:** (filled by the run)

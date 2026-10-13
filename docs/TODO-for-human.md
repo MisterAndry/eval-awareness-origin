@@ -2,10 +2,10 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
-- [x] **EXP-020 release: run the whole Strengthen chain on the second Spark?** (ADR-0023 W1; B-2026-10-13 task 8. The block-2 build and every primary training need it: `--released` is refused otherwise.) **Your answer takes effect only after the running targeted re-review of the flush path passes;** any finding it returns is fixed in the batch and re-reviewed first, and nothing starts before that. Packet:
+- [x] **EXP-020 release: run the whole Strengthen chain on the second Spark?** (ADR-0023 W1; B-2026-10-13 task 8. The block-2 build and every primary training need it: `--released` is refused otherwise.) **Your answer takes effect only after the running targeted re-review of the flush path passes;** any finding it returns is fixed in the batch and re-reviewed first, and nothing starts before that. *(2026-10-14: the sixth targeted re-review passed `a17b89d`; your answer 1 is in force, recorded below.)* Packet:
   - the [EXP-020 pre-registration](../experiments/EXP-020-s2-strengthen-wildfree-r128/README.md), with its Cost estimate;
   - [ADR-0025](decisions/ADR-0025-strengthen-recipe-and-exp020-design.md) (recipe and design; your decisions 1–4), the [ADR-0021 addendum of 2026-10-13](decisions/ADR-0021-dgx-spark-compute-platform.md) and the data plan ([`datasets.md` §5.2.3](methods/datasets.md));
-  - the reviews: [combined](log/2026-10-13-review-strengthen-planning.md), [targeted](log/2026-10-13-review-strengthen-planning-fixes.md), and the flush-path re-reviews [2](log/2026-10-13-review-strengthen-flush-fixes.md), [3](log/2026-10-13-review-strengthen-flush-fixes-2.md), [4](log/2026-10-13-review-strengthen-flush-fixes-3.md) (none changed a number, threshold, the metric, C or the recipe);
+  - the reviews: [combined](log/2026-10-13-review-strengthen-planning.md), [targeted](log/2026-10-13-review-strengthen-planning-fixes.md), and the flush-path re-reviews [2](log/2026-10-13-review-strengthen-flush-fixes.md), [3](log/2026-10-13-review-strengthen-flush-fixes-2.md), [4](log/2026-10-13-review-strengthen-flush-fixes-3.md), [5](log/2026-10-13-review-strengthen-flush-fixes-4.md), [6](log/2026-10-13-review-strengthen-flush-fixes-5.md) (pass; none changed a number, threshold, the metric, C or the recipe);
   - measured cost: [EXP-021](../experiments/EXP-021-s2-strengthen-r128-smoke/README.md#results).
   - **What runs (one decision for the whole chain).** Each step starts only if the previous one passed; a failed gate stops the chain and comes back to you.
     1. Download the pinned rewriter and judge weights (42.5 GB, sizes from the Hub API) into the work directory.
@@ -20,11 +20,13 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
     - Downloads: 42.5 GB of weights, minutes on the Spark (≈ 375 MB/s measured).
     - After the chain, quarter-epoch adapters (44.8 GB) come to the Mac in ≈ 6 h at 2 MB/s or ≈ 15 h at 0.85 MB/s, overlapping extraction.
     - Local: ≈ 5.8 h SBERT/NLI (overlapping serving), ≈ 5 h extraction, ≈ 1 h primary run.
-    - Disk: ≈ 82 GB on the Mac (142 GiB free on 2026-10-13), ≈ 100 GB on the Spark.
+    - Disk: ≈ 82 GB on the Mac (141 GiB free on 2026-10-13, as in EXP-020's Cost estimate; 144 GiB on 2026-10-14), ≈ 100 GB on the Spark.
     - **Wall time ≈ 6 days** from the release to the branch, plus the time of any stop that waits for you.
   - **Operations.**
-    - Trainings and capability: the coordinator flushes the page cache at job boundaries as you authorised (at most one per boundary), with the `.env` key `SPARK6711_SHARED_HEALTH_URL` you added. Its state and S3 checks fail closed. A flush that is not verified clean (unreadable state, lost connection, a changed state of the other user's server, a crash) stops the chain until you decide; `uv run python scripts/coordinate_exp019.py --plan exp020 resolve-flush --note <text>` records your decision and resumes it.
-    - Block-2 serving is not run by the coordinator: when a server's memory check fails (≥ 49 GiB for the rewriter, ≥ 55 GiB for the judge), the agent asks you for a flush, as your serving answer 1 set out; expect one or two such contacts.
+    - Trainings and capability: the coordinator flushes the page cache at job boundaries as you authorised (at most one per boundary), with the `.env` key `SPARK6711_SHARED_HEALTH_URL` you added. Its state and S3 checks fail closed.
+      - Exit 10 means nothing was done: the guard refused before any mutation (for example an unreadable state or a lost connection before the flush). The coordinator then waits for S3 as usual, without you.
+      - A flush that may have run and is not verified clean (lost connection or a crash after the intent, a changed state of the other user's server, any exit other than 0 or 10) stops the chain until you decide; `uv run python scripts/coordinate_exp019.py --plan exp020 resolve-flush --note <text>` records your decision and resumes it.
+    - Block-2 serving is not run by the coordinator: when a server's memory check fails (≥ 49 GiB for the rewriter, ≥ 55 GiB for the judge), the agent asks you for a flush, as your serving answer 1 set out; expect one or two such contacts. *(2026-10-14: you authorised the agent to run the guarded flush itself before each server start, at most one per start; [batch log](log/2026-10-13-batch-strengthen-planning.md).)*
     - The Mac must stay awake and online: the coordinator steps every ≤ 30 min. A dropped link idles the Spark but loses nothing.
   - **Options:**
     1. **Release as registered (recommended).**
@@ -34,6 +36,7 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
     5. **Do not release now.**
   - **Backup (an action, recommended with 1–4):** after the runs, copy `artifacts/EXP-020/` (≈ 52 GB of adapters and records) to storage that is not this Mac.
   - Expected effect of 1: EXP-020's branch (A → Stage 3 design route; B-next-rung → full fine-tuning of a small model as a registered Next, not launched; D → recipe ADR) about 6 days after the start. No later step runs without a new decision. Write **1/2/3/4/5** here: 1
+  - **Owner answer (2026-10-14): 1, release as registered.** The flush path passed its sixth targeted re-review ([review](log/2026-10-13-review-strengthen-flush-fixes-5.md), pass for `a17b89d`), so the answer is in force. The run batch follows EXP-020's How to run ([batch log](log/2026-10-13-batch-strengthen-planning.md)).
 
 - [x] **B-2026-10-13: how should the agent flush's findings 1–2 be handled before EXP-020's release?** The targeted re-review returned fix-before-use ([review](log/2026-10-13-review-strengthen-planning-fixes.md)); its findings 3–6 are fixed ([batch log](log/2026-10-13-batch-strengthen-planning.md)). Findings 1–2 (high) concern the agent page-cache flush you authorised (ADR-0021 addendum of 2026-10-13). Their code is unchanged. The re-review, the release packet (task 8) and the automated chain wait for this answer.
   - **What the review found** (scratch fixtures; no Spark, no real flush):

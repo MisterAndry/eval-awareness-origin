@@ -413,7 +413,8 @@ def launch(acc: SparkAccess, ledger: co.Ledger, job: co.Job, run: str, commit: s
             ledger.last_flush = previous  # nothing was attempted at this boundary
         try:
             save(ledger)
-        except BaseException:  # not known to be durable: keep the block (fifth re-review)
+        except BaseException:  # not known to be durable: put the block back (fifth re-review);
+            # it holds only if this second save is published (sixth re-review, low)
             ledger.flush_pending, ledger.last_flush = pending, pending
             save(ledger)
             raise
