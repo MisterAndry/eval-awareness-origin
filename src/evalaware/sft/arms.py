@@ -372,9 +372,14 @@ def read_jsonl(path: Path) -> list[Messages]:
 def prepare_arms(conf: SFTArmsConfig, out_dir: Path | None = None) -> dict[str, Any]:
     """Verify the identity, build and check both arms (module docstring, item 2) and write
     `<arm>.jsonl` plus `manifest.json` (identity record, per-arm file digests and totals, the
-    digest of the ordered ids) under `out_dir` (default `arms_dir(conf)`). Returns the manifest."""
+    digest of the ordered ids) under `out_dir` (default `arms_dir(conf)`), which must not hold a
+    manifest yet (write-once). Returns the manifest."""
     from evalaware.sft import template as tpl
 
+    out = out_dir or arms_dir(conf)
+    if (out / "manifest.json").exists():
+        # write-once: prepared arms are never rebuilt over their manifest (EXP-017's stay pinned)
+        raise FileExistsError(f"{out}/manifest.json exists; prepared arms are never rebuilt")
     identity = verify_identity(conf)
     sel_conf = load_sft_selection_config(conf.selection)
     template, tconf = a1_template(conf)
@@ -389,7 +394,6 @@ def prepare_arms(conf: SFTArmsConfig, out_dir: Path | None = None) -> dict[str, 
         template=template,
         max_length=sel_conf.max_length,
     )
-    out = out_dir or arms_dir(conf)
     files = {}
     for arm, convs in arms.items():
         files[arm] = {"path": f"{arm}.jsonl", "sha256": write_jsonl(out / f"{arm}.jsonl", convs)}

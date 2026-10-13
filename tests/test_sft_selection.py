@@ -239,6 +239,9 @@ def test_run_selection_on_a_synthetic_stage(pinned, tmp_path, monkeypatch):
     chosen = pd.read_parquet(p.path("selection", "selected.parquet"))
     assert int(chosen["loss_tokens"].sum()) == 8000
     assert not {ids[i] for i in range(len(ids)) if not accepted[i]} & set(chosen["original_id"])
+    with pytest.raises(FileExistsError, match="never re-run"):  # write-once
+        sel.run_selection(small)
+    p.path("selection", "selection.json").unlink()
     failed = sel.run_selection(dataclasses.replace(small, budget=10**8))
     assert failed["status"] == "fill-failed" and "digest" not in failed
     assert not p.path("selection", "selected.parquet").exists()

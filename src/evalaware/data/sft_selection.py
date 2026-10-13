@@ -219,8 +219,9 @@ def run_selection(conf: SFTSelectionConfig) -> dict[str, Any]:
     D8's scorer is the TF-IDF format classifier fit on `conf.d8['fit']` with the data seed. Writes
     `selection/selected.parquet` (selected ids in selection order with their loss tokens) and
     `selection/selection.json` (pins, funnel, D8 gate, digest, status) under `selection_dir`, and
-    returns the latter. Status `pass`, `d8-gate-failed` or `fill-failed` (D5 stops the build;
-    both failures go to the owner)."""
+    returns the latter. Refuses to run where a `selection.json` exists (write-once). Status
+    `pass`, `d8-gate-failed` or `fill-failed` (D5 stops the build; both failures go to the
+    owner)."""
     import pandas as pd
 
     from evalaware.data.format_check import fit_check
@@ -232,8 +233,12 @@ def run_selection(conf: SFTSelectionConfig) -> dict[str, Any]:
         load_model_config,
     )
 
-    cand = stage_candidates(conf.rewrites())
     out_dir = selection_dir(conf)
+    if (out_dir / "selection.json").exists():
+        # write-once: a selection is never re-run over its own outputs (EXP-017's stays pinned;
+        # B-2026-10-13 stop "reselection of EXP-017's pairs")
+        raise FileExistsError(f"{out_dir}/selection.json exists; a selection is never re-run")
+    cand = stage_candidates(conf.rewrites())
     out_dir.mkdir(parents=True, exist_ok=True)
     ids = [str(o) for o in cand["original_id"]]
     bench = [str(b) for b in cand["to_benchmark"]]
