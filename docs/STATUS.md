@@ -11,7 +11,7 @@ _Last updated: 2026-10-13 (B-2026-10-13 opened: Strengthen planning, owner answe
 - **Strengthen (this batch):** EXP-020 reserved (`planned`). Owner decisions: one primary contrast Γ1 on a strengthened `wild_free`; five seeds; the doubled budget from a second bulk block of the same frame (12 M exact fill, D8, data review); every run on the second Spark.
 - **Data gates (EXP-017):** P1 final, bulk block, exact selection and selected-pair D8 validated ([final](log/2026-09-30-p1-final-check.md), [bulk](log/2026-10-01-bulk-block-and-selection.md), [review](log/2026-10-01-review-bulk-selection.md)). EXP-017's composite identity (`configs/sft/arms-wildchat.yaml`) is never reselected.
 - **Trainer / capability / runner:** EXP-015/016 parity and smoke; ADR-0024 functions, eval image and the Stage 2 runner (`decide_stage2`) built; capability processes under memory ceilings (EXP-016 incident).
-- **Spark:** the first Spark is no longer available (owner, 2026-10-13); its config and records stay ([compute](methods/compute.md)). The second Spark is authorised for EXP-019 only until this batch's ADR-0021 addendum. No GPU/container job of ours runs.
+- **Spark:** the first Spark is no longer available (owner, 2026-10-13); its config and records stay ([compute](methods/compute.md)). The second Spark serves EXP-020 under the ADR-0021 addendum of 2026-10-13; the EXP-021 smoke runs there.
 - **Workflow:** sole writer per checkout; engineering continuations append to the batch log.
 
 ## Waiting on the owner
@@ -21,7 +21,7 @@ _Last updated: 2026-10-13 (B-2026-10-13 opened: Strengthen planning, owner answe
 
 ## Next step
 
-1. B-2026-10-13: ADR-0025, the ADR-0021 addendum, the data plan (`methods/datasets.md` §5.2.3), the EXP-020 pre-registration draft and the build are committed. EXP-021 (rank-128 smoke) runs on the second Spark. Next: smoke capability timing, cost, the Codex review (task 7), the release packet (task 8).
+1. B-2026-10-13: the [combined review](log/2026-10-13-review-strengthen-planning.md) returned fix-before-use for `91eda7d`. F1 and F3 are fixed; F2 and F4–F6, the smoke's capability timing, EXP-020's cost and a targeted re-review are open (handoff in the [batch log](log/2026-10-13-batch-strengthen-planning.md#handoff)). Then the release packet (task 8).
 2. Preserve immutable EXP-017/018/019 inputs/results and all local artifacts.
 
 ## Known gaps / limits to carry forward

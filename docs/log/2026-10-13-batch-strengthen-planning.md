@@ -131,3 +131,19 @@ First computed by scratch scripts, then reproduced exactly by the committed `scr
   - *Pre-registration:* EXP-020 README drafted. Cost, the smoke numbers and the serving-dependent parts are filled before the review.
   - *Checks:* `make check` passes (tests for each piece).
   - **Disposition: continue** (smoke capability timing, then cost, then review).
+- **2026-10-13 (Claude Code, Opus 5.5; combined review received; fixes in progress; checkpoint before a usage limit).**
+  - *Review:* Codex `gpt-6.1-sol` xhigh, fresh, cross-family, session `01a13467-…`, 08:35:47Z → 08:51:08Z, exit 0. It ran in a scratch workspace on a detached worktree of `91eda7d` with `data`/`artifacts` linked read-only. Prompt SHA-256 `896332fe…`, output `08de3678…`; stored verbatim as [the review](2026-10-13-review-strengthen-planning.md).
+    - The links landed nested (`data/data`), so the reviewer used environment overrides. Its census attempt created empty directories inside the scratch worktree only; the live checkout and data are unchanged.
+    - **Disposition: fix-before-use for `91eda7d`.** Census, sizing, pre-flight, EXP-017 decisions and identity reproduced exactly. No substantive objection to owner decisions 1–4. Full review not due.
+  - *Findings and state:*
+    - **F1 (high) fixed:** capability admission re-admits the training run at the training version and the capability run at the evaluation version (`admit_plan_job(..., evaluation_commit)`, `training_adapter`; the script passes both). Test with distinct versions.
+    - **F3 (medium) fixed:** MMLU/IFEval admission checks complete samples (`check_samples`); missing or partial samples are refused as `ValueError`. Tests for complete versus partial.
+    - **F2 (high) open:** a mapping from admitted attempts to the runner's canonical inputs: training `EXP-020/runs/wild_free-seed<k>/` (underscore, `stage2-strengthen.yaml`) and capability `EXP-020/capability/cap-<w>-<run|base>-exp020/`, with `results/capability-retries.json` for retries. Planned: the coordinator links the admitted attempt to the canonical path on admission, plus a model-free handoff test.
+    - **F4 (medium) open:** `capability --checkpoint` must refuse a non-smoke training run (require the arms config's smoke seed in the run name), with tests.
+    - **F5 (low) open:** EXP-020's coordinator fetch adds `result/constituents.npz` and `result/row_examples.json`. The quarter-epoch adapters (≈ 9 GB per run) stay on the Spark, as in EXP-019; the EXP-020 README says so.
+    - **F6 (low) open:** the first read-only check was at ≈ 07:20Z (10:20 is the Spark's local time), so fix "10:20Z" in this log and the TODO serving item. STATUS's "no job of ours runs" is stale. The cache-flush wording must not assert the mechanism.
+  - *Smoke (EXP-021):* running since 08:05Z at code `4183d9a` (`wild-free-seed1000-r128smoke`, stop after 20 steps; step 10 reached at ≈ 08:45Z; 553–554 processed tokens/s).
+    - Next steps: fetch with `--checkpoints`; NLL, MMLU (full) and IFEval (`--limit 54`) on `--checkpoint step-0015 --tag s15` with `--config arms-wildchat --code 4183d9af838737e957ac514e265862c2549cf761`, one at a time; fetch each with `--lm-eval`; S5 `cleanup --config arms-wildchat --arms wild_free`.
+    - Then EXP-021 Results and Status; EXP-020 "What is already known" (smoke line) and Cost (`scratchpad/plan/cost.py` arithmetic, or the same by hand: per run ≈ 2 × 31,941 × 497.8 processed tokens at the measured tokens/s plus overhead, five runs; capability; serving 19.2 h; downloads ≤ 0.3 h).
+  - *Next after F2/F4–F6 and the smoke:* commit, then one targeted Codex re-review of the fixes plus the smoke numbers and the cost arithmetic. Same launch, but create the worktree and replace the tracked `data`/`artifacts` directories, or point `DATA_DIR`/`ARTIFACTS_DIR` at the live ones. Then the release packet in TODO (task 8).
+  - **Disposition: continue** (checkpoint; owner serving item still open).

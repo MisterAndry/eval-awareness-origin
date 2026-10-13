@@ -955,3 +955,97 @@ def test_exp020_launches_name_the_plan_config_and_the_evaluation_version(tmp_pat
     assert cap_args[cap_args.index("--code") + 1] == evaluation
     assert cap_args[cap_args.index("--tag") + 1] == "exp020"
     assert mod.run_dir("mmlu", "x") == co.job_dir(co.EXP020_PLAN, "mmlu", "x")
+
+
+def _plan20_on_existing_arms():
+    """EXP-020's plan on an arms config that exists before block 2 (the builders only need its
+    id and staged template); data of EXP-020's own arms do not exist yet."""
+    import dataclasses
+
+    return dataclasses.replace(co.EXP020_PLAN, arms_config="arms-wildchat")
+
+
+def _cap_dir(tmp_path, plan, kind, run, train_run, commit, image, **files):  # noqa: ANN001
+    from evalaware.sft import spark_run as sr
+
+    held = json.loads(
+        (DATA_DIR / "processed" / "capability" / CAP.id / "manifest.json").read_text()
+    )
+    items = (f"/cap/{CAP.id}/{held['file']}", held["sha256"])
+    spark = load_spark_config(plan.spark)
+    cmd = sr.capability_command(
+        spark, name=run, image_id=image, commit=commit, config_id=plan.arms_config, what=kind,
+        train_run=train_run, items=items if kind == "nll" else None,
+    )  # fmt: skip
+    d = tmp_path / run
+    (d / "result").mkdir(parents=True)
+    (d / "manifest.json").write_text(json.dumps({"run": run, "command": cmd, "inputs": {}}))
+    for name, text in files.items():
+        (d / "result" / name).write_text(text)
+    return d
+
+
+def test_exp020_capability_admission_keeps_training_and_evaluation_versions_apart(
+    tmp_path, monkeypatch
+):
+    """Review of 2026-10-13, finding 1: the training run is re-admitted at the training version,
+    the capability run at the evaluation version; finding 3: lm-eval samples must be complete."""
+    from evalaware.evals import capability as cap
+
+    if not (DATA_DIR / "processed" / "capability").exists():
+        pytest.skip("local capability items absent")
+    plan = _plan20_on_existing_arms()
+    train_c, eval_c = "a" * 40, "e" * 40
+    seen = {}
+    monkeypatch.setattr(co, "job_dir", lambda p, k, r: tmp_path / r)
+    monkeypatch.setattr(
+        co, "training_adapter", lambda p, a, s, r, c: seen.setdefault("train", c) and "d" * 64
+    )
+    monkeypatch.setattr(co, "lock_sha256", lambda c: f"lock-{c}")
+
+    def fake_admit(where, **kw):
+        seen["cap"] = (kw["commit"], kw["uv_lock_sha256"], kw["eval_image_id"])
+        return {"run": kw["run"]}
+
+    monkeypatch.setattr(cap, "admit_run", fake_admit)
+    spark = load_spark_config("dgx-spark-b")
+    ev = spark.images["eval"]["image_id"]
+    run = "cap-mmlu-wild-free-seed0-exp020"
+    _cap_dir(tmp_path, plan, "mmlu", run, "wild-free-seed0", eval_c, ev)
+    with pytest.raises(ValueError, match="incomplete mmlu samples"):  # no samples: refused
+        co.admit_plan_job(plan, "mmlu", "wild_free", 0, run, "wild-free-seed0", train_c, eval_c)
+    assert seen["train"] == train_c
+    assert seen["cap"] == (eval_c, f"lock-{eval_c}", ev)
+    # the command recorded at the training version is not the evaluation version's
+    seen.clear()
+    run2 = "cap-ifeval-wild-free-seed0-exp020"
+    _cap_dir(tmp_path, plan, "ifeval", run2, "wild-free-seed0", train_c, ev)
+    with pytest.raises(ValueError, match="contracted"):
+        co.admit_plan_job(plan, "ifeval", "wild_free", 0, run2, "wild-free-seed0", train_c, eval_c)
+
+
+@pytest.mark.parametrize(("rows", "admitted"), [(4, True), (3, False)])
+def test_exp020_lm_eval_admission_needs_every_item(tmp_path, monkeypatch, rows, admitted):
+    """Finding 3: a complete sample log is admitted, a partial one refused (synthetic task)."""
+    from evalaware.evals import capability as cap
+
+    if not (DATA_DIR / "processed" / "capability").exists():
+        pytest.skip("local capability items absent")
+    plan = _plan20_on_existing_arms()
+    monkeypatch.setattr(co, "job_dir", lambda p, k, r: tmp_path / r)
+    monkeypatch.setattr(co, "lock_sha256", lambda c: f"lock-{c}")
+    monkeypatch.setattr(cap, "admit_run", lambda where, **kw: {"run": kw["run"]})
+    monkeypatch.setattr(cap, "verify_datasets", lambda c, d: "digest")
+    monkeypatch.setattr(cap, "expected_items", lambda t, d, c: {"evalaware_mmlu_a": 4})
+    ev = load_spark_config("dgx-spark-b").images["eval"]["image_id"]
+    run = "cap-mmlu-base-exp020"
+    d = _cap_dir(tmp_path, plan, "mmlu", run, None, COMMIT, ev)
+    lm = d / "result" / "lm_eval" / "m"
+    lm.mkdir(parents=True)
+    body = "\n".join(json.dumps({"doc_id": i, "acc": 1.0}) for i in range(rows))
+    (lm / "samples_evalaware_mmlu_a_2026.jsonl").write_text(body)
+    if admitted:
+        assert co.admit_plan_job(plan, "mmlu", co.BASE, co.BASE_SEED, run, None, COMMIT)
+    else:
+        with pytest.raises(ValueError, match="incomplete mmlu samples"):
+            co.admit_plan_job(plan, "mmlu", co.BASE, co.BASE_SEED, run, None, COMMIT)

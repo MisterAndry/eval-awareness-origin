@@ -166,10 +166,13 @@ def finish(
         attempt.overhead_hours = (time.time() - t0) / 3600
         return stop(ledger, f"fetch of {attempt.run} failed; inspect before resuming")
     train_run = co.admitted_run(ledger, "train", job.arm, job.seed)
+    evaluation = commit  # EXP-019: the NLL diagnostic runs at the training version
     if job.kind != "train" and PLAN.capability_version != "training-version.json":
-        commit = declared_commit(PLAN.capability_version)
+        evaluation = declared_commit(PLAN.capability_version)
     try:
-        co.admit_plan_job(PLAN, job.kind, job.arm, job.seed, attempt.run, train_run, commit)
+        co.admit_plan_job(
+            PLAN, job.kind, job.arm, job.seed, attempt.run, train_run, commit, evaluation
+        )
         attempt.admitted = True
     except ValueError as exc:
         attempt.admitted = False

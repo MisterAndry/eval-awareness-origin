@@ -339,8 +339,20 @@ def job_dir(plan: Plan, kind: str, run: str) -> Path:
     return ARTIFACTS_DIR / plan.artifacts / ("runs" if kind == "train" else "capability") / run
 
 
+def training_adapter(plan: Plan, arm: str, seed: int, train_run: str, commit: str) -> str:
+    """The adapter SHA-256 of an admitted training run, re-admitted at its training version."""
+    return admit_plan_job(plan, "train", arm, seed, train_run, None, commit)["adapter_sha256"]
+
+
 def admit_plan_job(
-    plan: Plan, kind: str, arm: str, seed: int, run: str, train_run: str | None, commit: str
+    plan: Plan,
+    kind: str,
+    arm: str,
+    seed: int,
+    run: str,
+    train_run: str | None,
+    commit: str,
+    evaluation_commit: str | None = None,
 ) -> Any:
     """Admit one fetched attempt of `plan` (EXP-019: `admit_exp019`, unchanged). Otherwise:
     a training attempt exactly as EXP-019's (`admit_training_run` with the plan's arms config,
@@ -348,12 +360,17 @@ def admit_plan_job(
     capability contract (`evals.capability.admit_run`: exit 0, run name, declared commit and
     uv.lock, image, datasets, lm-eval argv, base without an adapter or exactly the admitted
     training run's adapter), a recorded command byte-identical to `spark_run.capability_command`
-    for the expected parameters, and for NLL one finite sum and one positive count per pinned
-    item in order. NLL is admitted against the trainer image where the machine's eval image says
-    `nll: false`. Returns the training identity, the NLL value or the admission provenance;
-    raises ValueError. `decide_stage2` repeats the full capability admission at the report."""
+    for the expected parameters; for NLL one finite sum and one positive count per pinned item in
+    order; for MMLU and IFEval complete samples (`evals.capability.check_samples` against the
+    staged datasets: every item once, binary metrics, IFEval instruction lists; review of
+    2026-10-13, finding 3). NLL is admitted against the trainer image where the machine's eval
+    image says `nll: false`. `commit` is the training version: a capability attempt is admitted
+    at `evaluation_commit` (default `commit`), its training run re-admitted at `commit` (finding
+    1). Returns the training identity, the NLL value or the admission provenance; raises
+    ValueError. `decide_stage2` repeats the full capability admission at the report."""
     if plan == EXP019_PLAN:
         return admit_exp019(kind, arm, seed, run, train_run, commit)
+    evaluation = commit if evaluation_commit is None else evaluation_commit
     from evalaware.evals import capability as cap
     from evalaware.sft import arms as sa
     from evalaware.sft import spark_run as sr
@@ -367,7 +384,6 @@ def admit_plan_job(
     conf = load_trainable_arms_config(plan.arms_config)
     spark = load_spark_config(plan.spark)
     cconf = load_capability_config()
-    lock = lock_sha256(commit)
     held = json.loads(
         (DATA_DIR / "processed" / "capability" / cconf.id / "manifest.json").read_text()
     )
@@ -384,8 +400,8 @@ def admit_plan_job(
         return admit_training_run(
             job_dir(plan, "train", run), run=run, arm=arm, seed=seed, config_id=conf.id,
             conversations_sha256=spec["sha256"], eval_items_sha256=items[1], accounting=acc,
-            image_id=spark.images["trainer"]["image_id"], commit=commit, uv_lock_sha256=lock,
-            expected_command=command,
+            image_id=spark.images["trainer"]["image_id"], commit=commit,
+            uv_lock_sha256=lock_sha256(commit), expected_command=command,
         )  # fmt: skip
     ev = spark.images["eval"]
     image = (
@@ -397,16 +413,14 @@ def admit_plan_job(
     if arm != BASE:
         if train_run is None:
             raise ValueError(f"a {kind} attempt needs its admitted training run")
-        adapter = admit_plan_job(plan, "train", arm, seed, train_run, None, commit)[
-            "adapter_sha256"
-        ]
+        adapter = training_adapter(plan, arm, seed, train_run, commit)
     where = job_dir(plan, kind, run)
     record = cap.admit_run(
         where, measure=kind, run=run, adapter_sha256=adapter, conf=cconf, eval_image_id=image,
-        commit=commit, uv_lock_sha256=lock,
+        commit=evaluation, uv_lock_sha256=lock_sha256(evaluation),
     )  # fmt: skip
     expected = sr.capability_command(
-        spark, name=run, image_id=image, commit=commit, config_id=conf.id, what=kind,
+        spark, name=run, image_id=image, commit=evaluation, config_id=conf.id, what=kind,
         train_run=None if arm == BASE else train_run, items=items if kind == "nll" else None,
     )  # fmt: skip
     man = json.loads((where / "manifest.json").read_text())
@@ -414,6 +428,14 @@ def admit_plan_job(
     if differs:
         raise ValueError(f"{run}: the recorded command is not the contracted one ({differs})")
     if kind != "nll":
+        data_dir = DATA_DIR / "processed" / "capability" / "datasets"
+        cap.verify_datasets(cconf, data_dir)
+        try:  # missing, partial or malformed samples are a refused attempt, never a crash
+            samples = cap.read_samples(where / "result" / "lm_eval", "evalaware_")
+            counts = cap.instruction_counts(data_dir, cconf) if kind == "ifeval" else None
+            cap.check_samples(samples, kind, cap.expected_items(kind, data_dir, cconf), counts)
+        except (KeyError, OSError, ValueError) as exc:
+            raise ValueError(f"{run}: incomplete {kind} samples ({str(exc)[:160]})") from exc
         return record
     tokens, ids = cap.heldout_expectations(cconf)
     d = json.loads((where / "result" / "nll.json").read_text())
@@ -691,6 +713,7 @@ __all__ = [
     "admit_exp019",
     "admit_plan_job",
     "job_dir",
+    "training_adapter",
     "admit_nll_run",
     "admit_training_run",
     "admitted_run",
