@@ -16,7 +16,7 @@ _Last updated: 2026-10-13 (B-2026-10-13 opened: Strengthen planning, owner answe
 
 ## Waiting on the owner
 
-- **Serving of the second bulk block:** the frozen stack does not fit the second Spark's memory today (42 GiB available; first TODO item, options 1–4). The data plan's serving step waits; other B-2026-10-13 tasks continue.
+- **Serving of the second bulk block:** first TODO item (options 1–4). After the owner's cache flush 64.7 GiB is available, so the frozen stack fits one server at a time (option 1, recommended). The data plan's serving step waits; other B-2026-10-13 tasks continue.
 - **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 143 GiB (2026-10-13).
 
 ## Next step

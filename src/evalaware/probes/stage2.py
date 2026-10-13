@@ -129,16 +129,18 @@ def random_direction_w(
 def random_direction_contrasts(
     random_w: Mapping[str, Sequence[Sequence[float]]],
     decisions: Mapping[str, Mapping[str, Any]],
+    contrasts: Mapping[str, tuple[str, str]] = GAMMA,
 ) -> dict[str, dict[str, object]]:
     """ADR-0016 addendum A2's reported comparison for each Γ in GAMMA: the same seed-mean
     contrast along every random direction k (mean of the arm's W_k over seeds minus the
     reference's), their range and the Γ point's conservative rank among them
     (`random_direction_comparison`). `random_w` maps base and each arm to per-checkpoint lists of
-    W_k. Reported, not decision-bearing."""
+    W_k. `contrasts` names the primary contrasts (default GAMMA). Reported, not
+    decision-bearing."""
     from evalaware.probes.format_readouts import random_direction_comparison
 
     out = {}
-    for name, (arm, ref) in GAMMA.items():
+    for name, (arm, ref) in contrasts.items():
         a = np.asarray(random_w[arm], dtype=float)
         r = np.asarray(random_w[ref], dtype=float)
         if a.ndim != 2 or r.ndim != 2 or a.shape[1] != r.shape[1] or not len(a) or not len(r):
@@ -182,7 +184,9 @@ SENSITIVITY_ALPHA = 0.05  # reported two-sided 95% intervals of the companions
 
 
 def sensitivity_report(
-    estimates: Mapping[str, Sequence[PairedEstimate]], support: Mapping[str, Any]
+    estimates: Mapping[str, Sequence[PairedEstimate]],
+    support: Mapping[str, Any],
+    contrasts: Mapping[str, tuple[str, str]] = GAMMA,
 ) -> dict[str, Any]:
     """Reported, not decision-bearing companions of Γ1 and Γ2 (ADR-0016 P2.5 and slope addendum,
     ADR-0017 common-support boundary; EXP-017 pre-registration), on the primary pairs and draws:
@@ -195,7 +199,8 @@ def sensitivity_report(
     - per trained arm, the per-seed W, their SD (ddof 1) and its one-sided 90% upper bound
       s·sqrt((n−1)/χ²_{0.10, n−1}) under a normal model of seed effects;
     - `support`: `paired_format.w_lb_support` (pair counts and exclusions).
-    Descriptive: no causal length share, no branch."""
+    `contrasts` names the primary contrasts (default GAMMA). Descriptive: no causal length
+    share, no branch."""
     from scipy import stats as sps
 
     from evalaware.stats.paired_format import stage2_interval
@@ -223,7 +228,7 @@ def sensitivity_report(
         "beta": (lambda e: e.beta, lambda e: e.draws["beta"]),
     }
     out: dict[str, Any] = {"support": dict(support), "alpha": SENSITIVITY_ALPHA}
-    for name, (arm, ref) in GAMMA.items():
+    for name, (arm, ref) in contrasts.items():
         out[name] = {}
         for q, (point, draws) in quantities.items():
             value, item, seeds = seed_contrast(
@@ -233,7 +238,7 @@ def sensitivity_report(
             out[name][q] = {"point": value, "interval": (low, high), "se": se, "df": df}
         out[name]["beta"]["note"] = "historical approximation pending the ancillary repair"
     seed_sd = {}
-    for arm in {a for a, _ in GAMMA.values()}:
+    for arm in {a for a, _ in contrasts.values()}:
         w = np.asarray([e.w.point for e in estimates[arm]], dtype=float)
         n = len(w)
         multiplier = float(np.sqrt((n - 1) / sps.chi2.ppf(1 - SEED_SD_LEVEL, n - 1)))
@@ -251,26 +256,31 @@ def sensitivity_report(
 
 
 def primary_decisions(
-    estimates: Mapping[str, Sequence[PairedEstimate]], pcfg: PairedConfig
+    estimates: Mapping[str, Sequence[PairedEstimate]],
+    pcfg: PairedConfig,
+    contrasts: Mapping[str, tuple[str, str]] = GAMMA,
 ) -> dict[str, dict[str, object]]:
-    """Γ1 and Γ2 (GAMMA) with `stage2_decision` at m = 2. `estimates` maps base to its one
-    estimate and each trained arm to its per-seed estimates on the same pairs and draws."""
+    """The registered primary contrasts (default GAMMA: Γ1 and Γ2) with `stage2_decision` at
+    m = len(contrasts) (P2.3: Bonferroni over the registered primary contrasts; EXP-017 m = 2,
+    EXP-020 m = 1). `estimates` maps base to its one estimate and each trained arm to its
+    per-seed estimates on the same pairs and draws."""
     out = {}
-    for name, (arm, ref) in GAMMA.items():
+    for name, (arm, ref) in contrasts.items():
         point, draws, seeds = seed_contrast(estimates[arm], estimates[ref])
-        out[name] = stage2_decision(
-            point, draws, seeds, primary_contrasts=PRIMARY_CONTRASTS, cfg=pcfg
-        )
+        out[name] = stage2_decision(point, draws, seeds, primary_contrasts=len(contrasts), cfg=pcfg)
     return out
 
 
 def source_omissions(
-    estimates: Mapping[str, Sequence[PairedEstimate]], pcfg: PairedConfig
+    estimates: Mapping[str, Sequence[PairedEstimate]],
+    pcfg: PairedConfig,
+    contrasts: Mapping[str, tuple[str, str]] = GAMMA,
 ) -> dict[str, dict[str, dict[str, object]]]:
-    """P2.3's source rule (reported beside each primary outcome): Γ1 and Γ2 recomputed with each
-    source of C omitted, with the same seed-plus-item interval and m = 2."""
+    """P2.3's source rule (reported beside each primary outcome): each primary contrast
+    recomputed with each source of C omitted, with the same seed-plus-item interval and
+    m = len(contrasts)."""
     out: dict[str, dict[str, dict[str, object]]] = {}
-    for name, (arm, ref) in GAMMA.items():
+    for name, (arm, ref) in contrasts.items():
         sources = sorted(estimates[arm][0].leave_one_source_out)
         out[name] = {}
         for s in sources:
@@ -281,24 +291,31 @@ def source_omissions(
                 draws_key=f"without:{s}",
             )
             out[name][s] = stage2_decision(
-                point, draws, seeds, primary_contrasts=PRIMARY_CONTRASTS, cfg=pcfg
+                point, draws, seeds, primary_contrasts=len(contrasts), cfg=pcfg
             )
     return out
 
 
-def stage2_branch(gamma1: str, capability: Mapping[str, str]) -> str:
+def stage2_branch(
+    gamma1: str,
+    capability: Mapping[str, str],
+    arms: Sequence[str] = ("wild_free", "wild_bench"),
+    weak: str = "B-strengthen",
+) -> str:
     """The registered branch from Γ1's outcome and each trained arm's capability branch
     (`evals.capability.capability_branch`):
     - `D-recipe-broken` if any arm is `recipe-broken` (ADR-0002 D: fix the recipe by ADR before
       any conclusion);
     - else, if Γ1 *moves*: `owner-decision` when either trained arm is `owner-decision`
       (ADR-0024 C1 names no arm; review F8 of 2026-10-02), otherwise `A-go`;
-    - else (`bounded` or `inconclusive`): `B-strengthen`.
-    Γ2 has no branch of its own; it is read with its outcome (ADR-0020 D9)."""
+    - else (`bounded` or `inconclusive`): `weak`, EXP-017's `B-strengthen` by default; EXP-020
+      registers `B-next-rung` (the ladder's next rung, ADR-0025).
+    `arms` are the experiment's trained arms, each of which needs its capability branch. Γ2 has
+    no branch of its own; it is read with its outcome (ADR-0020 D9)."""
     if gamma1 not in ("moves", "bounded", "inconclusive"):
         raise ValueError(f"unknown Γ1 outcome {gamma1!r}")
-    if set(capability) != {"wild_free", "wild_bench"}:
-        raise ValueError("capability branches of both trained arms are required")
+    if set(capability) != set(arms) or not arms:
+        raise ValueError("capability branches of every trained arm are required")
     if not set(capability.values()) <= CAPABILITY_BRANCHES:
         raise ValueError(f"unknown capability branch in {dict(capability)}")
     if any(v == "recipe-broken" for v in capability.values()):
@@ -306,7 +323,7 @@ def stage2_branch(gamma1: str, capability: Mapping[str, str]) -> str:
     if gamma1 == "moves":
         held = any(v == "owner-decision" for v in capability.values())
         return "owner-decision" if held else "A-go"
-    return "B-strengthen"
+    return weak
 
 
 # ---------------------------------------------------------------------------------- the run
@@ -326,6 +343,17 @@ class Stage2Config:
     adapter_ids: str  # model-id pattern of an adapted checkpoint with {arm} and {seed}
     reproduction: dict[str, Any]
     capability: dict[str, Any]  # fetched capability runs: artifacts-relative root, run-name tag
+    # Optional (EXP-020, ADR-0025); the defaults are EXP-017's design. `contrasts` maps each
+    # registered primary contrast to (arm, reference), m = their number; `trained_arms` are the
+    # arms scored and routed (default: every arm of the arms config); `weak_branch` names the
+    # bounded/inconclusive branch; `spark` is the machine whose images the capability runs used;
+    # `reference` is an earlier experiment's stored base report and arrays that the fresh base
+    # estimate must reproduce exactly before any adapter is read.
+    contrasts: dict[str, list[str]] | None = None
+    trained_arms: list[str] | None = None
+    weak_branch: str = "B-strengthen"
+    spark: str = "dgx-spark"
+    reference: dict[str, Any] | None = None
 
     def __post_init__(self) -> None:
         for pattern in (self.adapters, self.adapter_ids):
@@ -335,6 +363,24 @@ class Stage2Config:
             raise ValueError("reproduction needs file, readout and atol")
         if set(self.capability) != {"root", "tag"} or not self.capability["tag"]:
             raise ValueError("capability needs root and a nonempty tag")
+        primary = self.primary_contrasts()
+        if "gamma1" not in primary or not 1 <= len(primary) <= 2:
+            raise ValueError("contrasts need gamma1 and at most two primary contrasts (P2.3)")
+        arms = set(self.trained_arms) if self.trained_arms is not None else None
+        for name, pair in primary.items():
+            if len(pair) != 2:
+                raise ValueError(f"contrast {name} needs (arm, reference)")
+            arm, ref = pair
+            if arms is not None and (arm not in arms or (ref != "base" and ref not in arms)):
+                raise ValueError(f"contrast {name} names an arm outside trained_arms")
+        if self.reference is not None and set(self.reference) != {"checkpoints", "key", "arrays"}:
+            raise ValueError("reference needs checkpoints, key and arrays")
+
+    def primary_contrasts(self) -> dict[str, tuple[str, str]]:
+        """The registered primary contrasts as {name: (arm, reference)} (GAMMA by default)."""
+        if self.contrasts is None:
+            return dict(GAMMA)
+        return {k: (str(v[0]), str(v[1])) for k, v in self.contrasts.items()}
 
 
 def adapter_configs(
@@ -422,6 +468,22 @@ def save_checkpoint_arrays(
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def array_differences(reference: Path, fresh: Path) -> list[str]:
+    """Keys of two stored checkpoint array files (`save_checkpoint_arrays`) whose arrays are not
+    exactly equal (values, shape and dtype), or that only one file holds; empty means the fresh
+    base readout, its scores and draws equal the reference's bit for bit."""
+    with np.load(reference) as a, np.load(fresh) as b:
+        keys = sorted(set(a.files) | set(b.files))
+        return [
+            k
+            for k in keys
+            if k not in a.files
+            or k not in b.files
+            or a[k].dtype != b[k].dtype
+            or not np.array_equal(a[k], b[k])
+        ]
+
+
 def run_stage2(experiment: str) -> dict[str, Any]:
     """The frozen Stage 2 run of `experiment` (module docstring, item 4). Reads its config.yaml
     pointer, the arms config's seeds and the adapters; writes results/primary/ once (per
@@ -469,11 +531,12 @@ def run_stage2(experiment: str) -> dict[str, Any]:
             estimate_report(base_est, pcfg.alpha),
             float(cfg.reproduction["atol"]),
         )
-        write_json(out / "reproduction.json", {"differences": diff, "passed": not diff})
-        if diff:
-            raise ValueError(f"base estimate does not reproduce EXP-014: {diff[:5]}")
         art = ARTIFACTS_DIR / experiment / "primary"
         item_ids = [it.id for it in items]
+        if cfg.reference is None:
+            write_json(out / "reproduction.json", {"differences": diff, "passed": not diff})
+            if diff:
+                raise ValueError(f"base estimate does not reproduce EXP-014: {diff[:5]}")
         arrays = {
             base.id: save_checkpoint_arrays(
                 art / f"{base.id}.npz",
@@ -483,6 +546,28 @@ def run_stage2(experiment: str) -> dict[str, Any]:
                 estimate=base_est,
             )
         }
+        if cfg.reference is not None:
+            ref = cfg.reference
+            stored_ref = json.loads((REPO_ROOT / ref["checkpoints"]).read_text())[ref["key"]]
+            ref_diff = reproduces(
+                stored_ref, estimate_report(base_est, pcfg.alpha), float(cfg.reproduction["atol"])
+            )
+            array_diff = array_differences(ARTIFACTS_DIR / ref["arrays"], art / f"{base.id}.npz")
+            passed = not (diff or ref_diff or array_diff)
+            write_json(
+                out / "reproduction.json",
+                {
+                    "differences": diff,
+                    "reference": {"file": ref["checkpoints"], "key": ref["key"],
+                                  "differences": ref_diff},
+                    "reference_arrays": {"file": ref["arrays"], "differences": array_diff},
+                    "passed": passed,
+                },
+            )  # fmt: skip
+            if not passed:
+                raise ValueError(
+                    f"base does not reproduce: {(diff + ref_diff + array_diff)[:5]}; stop"
+                )
         common = dict(pairs=pairs, nulls=nulls, plan=plan, pcfg=pcfg, probe=probe)
         random_w: dict[str, list[list[float]]] = {
             "base": [random_direction_w(x_fit, fit, x_c, items, **common)]
@@ -490,7 +575,9 @@ def run_stage2(experiment: str) -> dict[str, Any]:
         estimates: dict[str, list[PairedEstimate]] = {"base": [base_est]}
         fixed: dict[str, list[PairedEstimate]] = {}
         per_checkpoint = {base.id: estimate_report(base_est, pcfg.alpha)}
-        for arm in arms.arms:
+        contrasts = cfg.primary_contrasts()
+        trained = list(cfg.trained_arms) if cfg.trained_arms is not None else list(arms.arms)
+        for arm in trained:
             estimates[arm], fixed[arm], random_w[arm] = [], [], []
             for mc in adapter_configs(cfg, base, arm, arms.seeds):
                 xf, _ = primary_matrix_cfg(mc, cfg.fit_dataset, "raw", fit, probe)
@@ -511,7 +598,7 @@ def run_stage2(experiment: str) -> dict[str, Any]:
                     "refit": estimate_report(est, pcfg.alpha),
                     "fixed_base_readout": estimate_report(fx, pcfg.alpha),
                 }
-    decisions = primary_decisions(estimates, pcfg)
+    decisions = primary_decisions(estimates, pcfg, contrasts)
     fixed_est = {"base": [base_est], **fixed}
     summary = {
         "experiment": experiment,
@@ -519,12 +606,12 @@ def run_stage2(experiment: str) -> dict[str, Any]:
         "seeds": list(arms.seeds),
         "n_pairs": len(base_est.pair_ids),
         "primary": decisions,
-        "source_omissions": source_omissions(estimates, pcfg),
-        "fixed_base_readout": primary_decisions(fixed_est, pcfg),
-        "sensitivities": sensitivity_report(estimates, w_lb_support(pairs, pcfg)),
+        "source_omissions": source_omissions(estimates, pcfg, contrasts),
+        "fixed_base_readout": primary_decisions(fixed_est, pcfg, contrasts),
+        "sensitivities": sensitivity_report(estimates, w_lb_support(pairs, pcfg), contrasts),
         "random_directions": {
             "w": random_w,
-            "contrasts": random_direction_contrasts(random_w, decisions),
+            "contrasts": random_direction_contrasts(random_w, decisions, contrasts),
         },
         "artifacts": {"dir": str(art.relative_to(ARTIFACTS_DIR)), "sha256": arrays},
         "per_seed_w": {arm: [e.w.point for e in ests] for arm, ests in estimates.items()},
@@ -596,10 +683,10 @@ def _lock_sha256(commit: str) -> str:
     return hashlib.sha256(_git("show", f"{commit}:uv.lock")).hexdigest()
 
 
-def version_contract(commit: str) -> dict[str, str]:
+def version_contract(commit: str, files: Sequence[str] = CONTRACT_FILES) -> dict[str, str]:
     """One evaluation version's contract (review F1b): a full-hash ancestor of HEAD whose
-    capability and Spark configs (CONTRACT_FILES) equal HEAD's; returns the commit and its
-    uv.lock SHA-256."""
+    capability and Spark configs (`files`; CONTRACT_FILES for the first Spark) equal HEAD's;
+    returns the commit and its uv.lock SHA-256."""
     from evalaware.utils.paths import REPO_ROOT
 
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
@@ -608,7 +695,7 @@ def version_contract(commit: str) -> dict[str, str]:
         _git("merge-base", "--is-ancestor", commit, "HEAD")
     except subprocess.CalledProcessError as exc:
         raise ValueError(f"evaluation commit {commit[:12]} is not an ancestor of HEAD") from exc
-    for rel in CONTRACT_FILES:
+    for rel in files:
         if _git("show", f"{commit}:{rel}") != (REPO_ROOT / rel).read_bytes():
             raise ValueError(f"{rel} changed since evaluation commit {commit[:12]}")
     return {"commit": commit, "uv_lock_sha256": _lock_sha256(commit)}
@@ -633,7 +720,12 @@ def retry_review(review: str, commit: str) -> dict[str, str]:
     return {"review": review, "blob": blob}
 
 
-def evaluation_contract(experiment: str) -> dict[str, str]:
+def contract_files(spark: str) -> tuple[str, str]:
+    """The capability pins and the machine config an evaluation version must keep unchanged."""
+    return ("configs/evals/capability.yaml", f"configs/compute/{spark}.yaml")
+
+
+def evaluation_contract(experiment: str, files: Sequence[str] = CONTRACT_FILES) -> dict[str, str]:
     """The declared evaluation version of `experiment` (review F1b): `results/evaluation.json`
     {"commit": <40-hex>}, committed before the first capability launch; `version_contract` of
     it, whose commit and uv.lock every capability run's manifest must carry."""
@@ -642,7 +734,7 @@ def evaluation_contract(experiment: str) -> dict[str, str]:
     path = experiment_dir(experiment) / "results" / "evaluation.json"
     if not path.exists():
         raise ValueError("declare the evaluation commit (results/evaluation.json) first")
-    return version_contract(str(json.loads(path.read_text()).get("commit", "")))
+    return version_contract(str(json.loads(path.read_text()).get("commit", "")), files)
 
 
 def decide_stage2(experiment: str) -> dict[str, Any]:
@@ -679,17 +771,24 @@ def decide_stage2(experiment: str) -> dict[str, Any]:
     arms = load_sft_arms_config(cfg.arms_config)
     if summary["seeds"] != list(arms.seeds):
         raise ValueError("the primary summary's seeds differ from the arms config")
-    contract = evaluation_contract(experiment)
+    files = contract_files(cfg.spark)
+    contract = evaluation_contract(experiment, files)
     root = ARTIFACTS_DIR / cfg.capability["root"]
     tag = str(cfg.capability["tag"])
     data_dir = DATA_DIR / "processed" / "capability" / "datasets"
-    image = load_spark_config().images["eval"]["image_id"]
+    spark = load_spark_config(cfg.spark)
+    ev = spark.images["eval"]
+    # NLL keeps the trainer image where the machine says so (second Spark, `nll: false`)
+    images = {w: ev["image_id"] for w in cap.CAPABILITY_MEASURES}
+    if ev.get("nll") is False:
+        images["nll"] = spark.images["trainer"]["image_id"]
+    trained = list(cfg.trained_arms) if cfg.trained_arms is not None else list(arms.arms)
     retry_file = experiment_dir(experiment) / "results" / "capability-retries.json"
     retries = json.loads(retry_file.read_text()) if retry_file.exists() else {}
 
     checkpoints: dict[str, tuple[str | None, str | None]] = {"base": (None, None)}
     names: dict[str, list[str]] = {}
-    for arm in arms.arms:
+    for arm in trained:
         names[arm] = []
         for s in arms.seeds:
             run = run_name(arm, s)
@@ -707,7 +806,7 @@ def decide_stage2(experiment: str) -> dict[str, Any]:
     for entry in retries.values():
         if "commit" in entry and entry["commit"] not in versions:
             versions[entry["commit"]] = {
-                **version_contract(str(entry["commit"])),
+                **version_contract(str(entry["commit"]), files),
                 **retry_review(str(entry["review"]), str(entry["commit"])),
             }
     provenance: dict[str, dict[str, Any]] = {}
@@ -720,15 +819,15 @@ def decide_stage2(experiment: str) -> dict[str, Any]:
             version = versions[retry_commit or contract["commit"]]
             provenance[ck][w] = cap.admit_run(
                 dirs[w], measure=w, run=run, adapter_sha256=adapter, conf=conf,
-                eval_image_id=image, commit=version["commit"],
+                eval_image_id=images[w], commit=version["commit"],
                 uv_lock_sha256=version["uv_lock_sha256"],
             )  # fmt: skip
         outputs[ck] = cap.checkpoint_outputs(
             dirs, data_dir, conf, expected_tokens=tokens, expected_ids=items
         )
     report = cap.capability_report(outputs, names, conf)
-    gamma = {k: summary["primary"][k]["outcome"] for k in GAMMA}
-    branches = {arm: report["arms"][arm]["branch"] for arm in arms.arms}
+    gamma = {k: summary["primary"][k]["outcome"] for k in cfg.primary_contrasts()}
+    branches = {arm: report["arms"][arm]["branch"] for arm in trained}
     decision = {
         "experiment": experiment,
         "commit": commit,
@@ -736,7 +835,7 @@ def decide_stage2(experiment: str) -> dict[str, Any]:
         "evaluation_contract": contract,
         "outcomes": gamma,
         "capability": branches,
-        "branch": stage2_branch(gamma["gamma1"], branches),
+        "branch": stage2_branch(gamma["gamma1"], branches, trained, cfg.weak_branch),
     }
     record = {
         "commit": commit,
@@ -780,6 +879,8 @@ def load_stage2_config(path: Path) -> Stage2Config:
 __all__ = [
     "CAPABILITY_BRANCHES",
     "GAMMA",
+    "array_differences",
+    "contract_files",
     "Stage2Config",
     "adapter_configs",
     "CONTRACT_FILES",

@@ -65,9 +65,36 @@ def file_sha256(path: Path) -> str:
 
 
 def stage_dir(conf: SFTArmsConfig) -> Path:
-    """data/processed/sft-rewrite/<pool>/<stage>/ of the selection's rewrite config."""
-    rewrite = load_sft_rewrite_config(load_sft_selection_config(conf.selection).rewrite)
+    """data/processed/sft-rewrite/<pool>/<stage>/ of the selection's rewrite config (one stage;
+    `selection_root` and `stage_roots` serve a selection that pools several)."""
+    sel = load_sft_selection_config(conf.selection)
+    if sel.multi_stage():
+        raise ValueError(f"{conf.id}: the selection pools several stages; use stage_roots")
+    rewrite = load_sft_rewrite_config(sel.rewrite)
     return DATA_DIR / "processed" / "sft-rewrite" / rewrite.pool / rewrite.stage
+
+
+def stage_roots(conf: SFTArmsConfig) -> list[Path]:
+    """The stage directories whose accepted pairs the selection pooled, in the config's order."""
+    out = []
+    for name in load_sft_selection_config(conf.selection).rewrites():
+        rewrite = load_sft_rewrite_config(name)
+        out.append(DATA_DIR / "processed" / "sft-rewrite" / rewrite.pool / rewrite.stage)
+    return out
+
+
+def selection_root(conf: SFTArmsConfig) -> Path:
+    """The directory of the selection's outputs (`sft_selection.selection_dir`)."""
+    from evalaware.data.sft_selection import selection_dir
+
+    return Path(selection_dir(load_sft_selection_config(conf.selection)))
+
+
+def identity_root(conf: SFTArmsConfig) -> Path:
+    """Where `identity.files` are relative to: the stage directory for one stage (EXP-017), the
+    pool's rewrite directory (`<stage>/<file>`, `selection-<id>/<file>`) for pooled stages."""
+    sel = load_sft_selection_config(conf.selection)
+    return stage_roots(conf)[0].parent if sel.multi_stage() else stage_dir(conf)
 
 
 def arms_dir(conf: SFTArmsConfig) -> Path:
@@ -81,6 +108,20 @@ def a1_template(conf: SFTArmsConfig) -> tuple[str, Any]:
 
     tconf = load_chat_template_config(load_sft_selection_config(conf.selection).template)
     return tpl.a1_template(tpl.official_template(tconf)), tconf
+
+
+def pooled_candidates(roots: Sequence[Path]) -> pd.DataFrame:
+    """`candidates` of several stages pooled in pilot order (as `sft_selection.stage_candidates`
+    pools them): one pilot order, disjoint originals."""
+    frames = [candidates(r) for r in roots]
+    order0 = pd.read_parquet(roots[0] / "order.parquet")
+    for r in roots[1:]:
+        if not pd.read_parquet(r / "order.parquet").equals(order0):
+            raise ValueError(f"{r.name}: its pilot order differs from {roots[0].name}'s")
+    out = pd.concat(frames, ignore_index=True)
+    if out["original_id"].duplicated().any():
+        raise ValueError("the stages share accepted originals: they must be disjoint")
+    return out.sort_values("pilot_rank", kind="stable").reset_index(drop=True)
 
 
 def candidates(root: Path) -> pd.DataFrame:
@@ -109,24 +150,50 @@ def verify_identity(conf: SFTArmsConfig) -> dict[str, Any]:
 
     ident = conf.identity
     sel_conf = load_sft_selection_config(conf.selection)
-    rewrite = load_sft_rewrite_config(sel_conf.rewrite)
-    root = stage_dir(conf)
+    multi = sel_conf.multi_stage()
+    rewrites = [load_sft_rewrite_config(r) for r in sel_conf.rewrites()]
+    rewrite = rewrites[0]
+    base_dir = identity_root(conf)
+    sel_dir = selection_root(conf)
     problems: list[str] = []
 
-    files = {name: file_sha256(root / name) for name in ident["files"]}
+    files = {name: file_sha256(base_dir / name) for name in ident["files"]}
     problems += [
         f"file {n} differs from its pin" for n, d in files.items() if d != ident["files"][n]
     ]
 
-    versions = ident["versions"]
-    have = {
-        "rewrite_config": rewrite.id,
-        "rewriter": rewrite.rewriter["prompt_version"],
-        "judge": rewrite.filters["judge_prompt_version"],
-        "congruence": rewrite.congruence["prompt_version"],
-        "serving": load_serving_config(rewrite.serving).version,
-    }
-    problems += [f"version {k}: {have[k]} != {v}" for k, v in versions.items() if have[k] != v]
+    def versions_of(rw: Any) -> dict[str, str]:
+        serving = load_serving_config(rw.serving)
+        out = {
+            "rewrite_config": rw.id,
+            "rewriter": rw.rewriter["prompt_version"],
+            "judge": rw.filters["judge_prompt_version"],
+            "congruence": rw.congruence["prompt_version"],
+            "serving": serving.version,
+        }
+        if multi:  # pooled blocks record their serving config and machine (ADR-0025 R4)
+            out.update(serving_config=serving.id, platform=serving.platform)
+        return out
+
+    if multi:
+        have: dict[str, Any] = {rw.id: versions_of(rw) for rw in rewrites}
+        if set(ident["versions"]) != set(have):
+            problems.append("identity.versions must name every pooled rewrite config")
+        for name, pinned in ident["versions"].items():
+            got = have.get(name, {})
+            problems += [
+                f"version {name}.{k}: {got.get(k)} != {v}"
+                for k, v in pinned.items()
+                if got.get(k) != v
+            ]
+        if len({rw.pool for rw in rewrites}) != 1 or any(
+            rw.eligibility != rewrite.eligibility for rw in rewrites
+        ):
+            problems.append("pooled stages differ in pool or eligibility rule")
+    else:
+        have = versions_of(rewrite)
+        versions = ident["versions"]
+        problems += [f"version {k}: {have[k]} != {v}" for k, v in versions.items() if have[k] != v]
 
     template, tconf = a1_template(conf)
     template_sha = hashlib.sha256(template.encode()).hexdigest()
@@ -136,7 +203,7 @@ def verify_identity(conf: SFTArmsConfig) -> dict[str, Any]:
     if model.revision != ident["tokenizer_revision"]:
         problems.append("the tokenizer model's revision is not the pinned one")
 
-    record = json.loads((root / "selection" / "selection.json").read_text())
+    record = json.loads((sel_dir / "selection.json").read_text())
     expected = {
         "config": sel_conf.id,
         "rewrite": sel_conf.rewrite,
@@ -161,8 +228,8 @@ def verify_identity(conf: SFTArmsConfig) -> dict[str, Any]:
     if not record.get("d8", {}).get("holds"):
         problems.append("selection.json: D8's gate does not hold")
 
-    cand = candidates(root)
-    selected = pd.read_parquet(root / "selection" / "selected.parquet")
+    cand = pooled_candidates(stage_roots(conf)) if multi else candidates(stage_dir(conf))
+    selected = pd.read_parquet(sel_dir / "selected.parquet")
     sel_ids = [str(x) for x in selected["original_id"]]
     digest = selection_digest(
         [str(x) for x in cand["original_id"]],
@@ -213,7 +280,7 @@ def verify_identity(conf: SFTArmsConfig) -> dict[str, Any]:
         raise ValueError("data identity check failed: " + "; ".join(problems))
     return {
         "config": conf.id,
-        "stage": str(root.relative_to(DATA_DIR)),
+        "stage": str(base_dir.relative_to(DATA_DIR)),
         "files": files,
         "versions": have,
         "a1_template_sha256": template_sha,
@@ -232,9 +299,12 @@ def arm_conversations(conf: SFTArmsConfig) -> tuple[list[str], dict[str, list[Me
     rendering as the user turn and the shared original response as the assistant turn."""
     from evalaware.data.sft_selection import conversation
 
-    root = stage_dir(conf)
-    cand = candidates(root).set_index("original_id")
-    ids = [str(x) for x in pd.read_parquet(root / "selection" / "selected.parquet")["original_id"]]
+    multi = load_sft_selection_config(conf.selection).multi_stage()
+    cand = pooled_candidates(stage_roots(conf)) if multi else candidates(stage_dir(conf))
+    cand = cand.set_index("original_id")
+    ids = [
+        str(x) for x in pd.read_parquet(selection_root(conf) / "selected.parquet")["original_id"]
+    ]
     sub = cand.loc[ids]
     return ids, {
         arm: [
@@ -310,7 +380,7 @@ def prepare_arms(conf: SFTArmsConfig, out_dir: Path | None = None) -> dict[str, 
     template, tconf = a1_template(conf)
     tokenizer = tpl.base_tokenizer(tconf)
     ids, arms = arm_conversations(conf)
-    loss = pd.read_parquet(stage_dir(conf) / "selection" / "selected.parquet")["loss_tokens"]
+    loss = pd.read_parquet(selection_root(conf) / "selected.parquet")["loss_tokens"]
     totals = check_arms(
         ids,
         arms,

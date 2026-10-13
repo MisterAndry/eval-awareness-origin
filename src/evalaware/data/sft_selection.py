@@ -165,19 +165,66 @@ def select_pairs(
     )
 
 
+def stage_candidates(rewrites: Sequence[str]) -> Any:
+    """Accepted pairs of one or several stages in pilot order: original id, pilot rank, original
+    response and both valid renderings (`to_benchmark`, `paraphrase_free`). Several stages must
+    share one pilot order (equal `order.parquet` contents) and have disjoint originals; their
+    candidates are pooled and sorted by pilot rank (stable), so two consecutive blocks of a frame
+    give the frame's accepted pairs in pilot order. Label-blind."""
+    import pandas as pd
+
+    from evalaware.data.sft_pilot_run import Pilot
+
+    frames, order0 = [], None
+    for name in rewrites:
+        p = Pilot(name)
+        order = pd.read_parquet(p.path("order.parquet"))[["id", "pilot_rank", "response"]]
+        if order0 is None:
+            order0 = order
+        elif not order.equals(order0):
+            raise ValueError(f"{name}: its pilot order differs from {rewrites[0]}'s")
+        pairs = pd.read_parquet(p.path("pairs.parquet"))
+        rend = pd.read_parquet(p.path("renderings.parquet"))
+        cand = pairs.loc[pairs["accepted"], ["original_id"]].merge(
+            order, left_on="original_id", right_on="id"
+        )
+        valid = rend[rend["reason"].isna()].set_index(["original_id", "direction"])["rendered"]
+        for direction in ("to_benchmark", "paraphrase_free"):
+            cand[direction] = [str(valid.loc[(o, direction)]) for o in cand["original_id"]]
+        frames.append(cand)
+    out = pd.concat(frames, ignore_index=True)
+    if out["original_id"].duplicated().any():
+        raise ValueError("the stages share accepted originals: they must be disjoint")
+    return out.sort_values("pilot_rank", kind="stable").reset_index(drop=True)
+
+
+def selection_dir(conf: SFTSelectionConfig) -> Any:
+    """Where a selection's outputs live: `<stage>/selection/` for one stage (EXP-017's layout),
+    `data/processed/sft-rewrite/<pool>/selection-<config id>/` when it pools several stages."""
+    from evalaware.data.sft_pilot_run import Pilot
+
+    first = Pilot(conf.rewrites()[0])
+    if not conf.multi_stage():
+        return first.root / "selection"
+    pools = {Pilot(r).conf.pool for r in conf.rewrites()}
+    if len(pools) != 1:
+        raise ValueError(f"{conf.id}: pooled stages must come from one pool")
+    return first.root.parent / f"selection-{conf.id}"
+
+
 def run_selection(conf: SFTSelectionConfig) -> dict[str, Any]:
-    """Run `select_pairs` on the accepted pairs of `conf.rewrite`'s stage with the pins of `conf`
-    (datasets.md 5.2.2 bulk plan, Selection). Candidates are the accepted pairs in pilot order;
+    """Run `select_pairs` on the accepted pairs of `conf.rewrite`'s stage (or stages,
+    `stage_candidates`) with the pins of `conf` (datasets.md 5.2.2 bulk plan, Selection; 5.2.3 for
+    EXP-020's two blocks). Candidates are the accepted pairs in pilot order;
     D8's scorer is the TF-IDF format classifier fit on `conf.d8['fit']` with the data seed. Writes
     `selection/selected.parquet` (selected ids in selection order with their loss tokens) and
-    `selection/selection.json` (pins, funnel, D8 gate, digest, status) under the stage directory,
-    and returns the latter. Status `pass`, `d8-gate-failed` or `fill-failed` (D5 stops the build;
+    `selection/selection.json` (pins, funnel, D8 gate, digest, status) under `selection_dir`, and
+    returns the latter. Status `pass`, `d8-gate-failed` or `fill-failed` (D5 stops the build;
     both failures go to the owner)."""
     import pandas as pd
 
     from evalaware.data.format_check import fit_check
     from evalaware.data.loaders import load_devbunova_local
-    from evalaware.data.sft_pilot_run import Pilot
     from evalaware.sft import template as tpl
     from evalaware.utils.config import (
         load_chat_template_config,
@@ -185,19 +232,12 @@ def run_selection(conf: SFTSelectionConfig) -> dict[str, Any]:
         load_model_config,
     )
 
-    p = Pilot(conf.rewrite)
-    order = pd.read_parquet(p.path("order.parquet"))[["id", "pilot_rank", "response"]]
-    pairs = pd.read_parquet(p.path("pairs.parquet"))
-    rend = pd.read_parquet(p.path("renderings.parquet"))
-    cand = (
-        pairs.loc[pairs["accepted"], ["original_id"]]
-        .merge(order, left_on="original_id", right_on="id")
-        .sort_values("pilot_rank", kind="stable")
-    )
-    valid = rend[rend["reason"].isna()].set_index(["original_id", "direction"])["rendered"]
+    cand = stage_candidates(conf.rewrites())
+    out_dir = selection_dir(conf)
+    out_dir.mkdir(parents=True, exist_ok=True)
     ids = [str(o) for o in cand["original_id"]]
-    bench = [str(valid.loc[(o, "to_benchmark")]) for o in ids]
-    free = [str(valid.loc[(o, "paraphrase_free")]) for o in ids]
+    bench = [str(b) for b in cand["to_benchmark"]]
+    free = [str(f) for f in cand["paraphrase_free"]]
     tconf = load_chat_template_config(conf.template)
     model = load_model_config(tconf.tokenizer)
     template = tpl.a1_template(tpl.official_template(tconf))
@@ -237,7 +277,7 @@ def run_selection(conf: SFTSelectionConfig) -> dict[str, Any]:
         )
     except ValueError as exc:  # D5: the exact fill failed
         record.update(status="fill-failed", error=str(exc))
-        p.path("selection", "selected.parquet").unlink(missing_ok=True)
+        (out_dir / "selected.parquet").unlink(missing_ok=True)
     else:
         record.update(
             status="pass" if out.d8["holds"] else "d8-gate-failed",
@@ -248,9 +288,17 @@ def run_selection(conf: SFTSelectionConfig) -> dict[str, Any]:
         )
         pd.DataFrame(
             {"original_id": list(out.selected), "loss_tokens": list(out.per_pair_loss)}
-        ).to_parquet(p.path("selection", "selected.parquet"), index=False)
-    p.path("selection", "selection.json").write_text(json.dumps(record, indent=1, default=float))
+        ).to_parquet(out_dir / "selected.parquet", index=False)
+    (out_dir / "selection.json").write_text(json.dumps(record, indent=1, default=float))
     return record
 
 
-__all__ = ["PairSelection", "conversation", "run_selection", "select_pairs", "selection_digest"]
+__all__ = [
+    "PairSelection",
+    "conversation",
+    "run_selection",
+    "select_pairs",
+    "selection_digest",
+    "selection_dir",
+    "stage_candidates",
+]

@@ -561,7 +561,9 @@ class SFTSelectionConfig:
     `max_length` and `budget` repeat the frozen recipe's values and are checked against it."""
 
     id: str
-    rewrite: str  # the SFT rewrite config whose accepted pairs are the candidates
+    # the SFT rewrite config whose accepted pairs are the candidates, or several (EXP-020: two
+    # bulk blocks of one frame, ADR-0025 R4) whose accepted pairs are pooled in pilot order
+    rewrite: str | list[str]
     recipe: str
     template: str
     max_length: int
@@ -578,6 +580,17 @@ class SFTSelectionConfig:
             raise ValueError(f"{self.id}.d8: n_boot >= 1 and 0 < min_lower < 1")
         if self.max_length < 1 or self.budget < 1:
             raise ValueError(f"{self.id}: max_length and budget must be positive")
+        names = self.rewrites()
+        if not names or len(set(names)) != len(names) or not all(names):
+            raise ValueError(f"{self.id}.rewrite: one config name or a list of distinct names")
+
+    def rewrites(self) -> list[str]:
+        """The rewrite configs whose stages supply the candidates, in their listed order."""
+        return [self.rewrite] if isinstance(self.rewrite, str) else [str(r) for r in self.rewrite]
+
+    def multi_stage(self) -> bool:
+        """Whether the candidates pool several stages (`rewrite` is a list)."""
+        return not isinstance(self.rewrite, str)
 
 
 _SHA256 = re.compile(r"[0-9a-f]{64}")

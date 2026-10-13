@@ -252,35 +252,40 @@ SEEDS = [0, 1, 2, 3, 4]
 N_NLL = 1000
 
 
-def _decide_fixture(tmp_path, monkeypatch):
+def _decide_fixture(tmp_path, monkeypatch, cfg=None, arms=("wild_free", "wild_bench"), images=None):
     """A synthetic EXP-017-shaped report step: committed primary outputs, eleven checkpoints'
     fetched capability runs (manifest, exit code, outputs) and patched dataset expectations;
-    returns (out dir, run root, write(run, **change)) for mutations."""
+    returns (out dir, run root, write(run, **change)) for mutations. `cfg`, `arms` and `images`
+    ({measure: image id}) give the EXP-020 shape (one arm, second-Spark images)."""
     from evalaware.evals import capability as cap
     from evalaware.sft.spark_run import capability_run_name, run_name
     from evalaware.utils import paths
 
-    cfg = s2.load_stage2_config(paths.REPO_ROOT / "configs/probe/stage2-wildchat.yaml")
+    if cfg is None:
+        cfg = s2.load_stage2_config(paths.REPO_ROOT / "configs/probe/stage2-wildchat.yaml")
     conf = cfg_mod.load_capability_config()
     image = cfg_mod.load_spark_config().images["eval"]["image_id"]
+    images = images or {w: image for w in ("nll", "mmlu", "ifeval")}
     out, root = tmp_path / "primary", tmp_path / "artifacts" / cfg.capability["root"]
     out.mkdir(parents=True)
     summary = {
         "commit": "abc",
         "seeds": SEEDS,
-        "primary": {"gamma1": {"outcome": "moves"}, "gamma2": {"outcome": "bounded"}},
+        "primary": {
+            k: {"outcome": "moves" if k == "gamma1" else "bounded"} for k in cfg.primary_contrasts()
+        },  # fmt: skip
     }
     (out / "summary.json").write_text(json.dumps(summary))
     adapters = {
         run_name(arm, k): f"{arm}-{k}".encode().hex().ljust(64, "0")[:64]
-        for arm in ("wild_free", "wild_bench")
+        for arm in arms
         for k in SEEDS
     }
     scored = {
         cfg.adapter_ids.format(arm=arm.replace("_", "-"), seed=k): {
             "adapter": {"sha256": adapters[run_name(arm, k)]}
         }
-        for arm in ("wild_free", "wild_bench")
+        for arm in arms
         for k in SEEDS
     }
     (out / "checkpoints.json").write_text(json.dumps(scored))
@@ -354,7 +359,7 @@ def _decide_fixture(tmp_path, monkeypatch):
                 command += " --adapter /adapter"
         command += extra
         manifest = {"run": name or run, "git_commit": commit,
-                    "uv_lock_sha256": lock[lock_of or commit], "image_id": image,
+                    "uv_lock_sha256": lock[lock_of or commit], "image_id": images[what],
                     "command": command, "inputs": inputs}  # fmt: skip
         (d / "manifest.json").write_text(json.dumps(manifest))
         (d / "exit_code").write_text(exit_code + "\n")
@@ -580,3 +585,99 @@ def test_sensitivity_report_decomposes_d_len_and_bounds_the_seed_sd():
     assert sd["n"] == 5 and sd["sd"] == pytest.approx(np.std(w, ddof=1))
     assert sd["multiplier"] == pytest.approx(1.9392602312251999)
     assert sd["upper"] == pytest.approx(sd["sd"] * sd["multiplier"])
+
+
+def _strengthen_cfg():
+    """EXP-020's shape (ADR-0025): one trained arm, Γ1 only (m = 1), the second Spark, the
+    ladder's next rung as the weak branch."""
+    import dataclasses
+
+    from evalaware.utils import paths
+
+    base = s2.load_stage2_config(paths.REPO_ROOT / "configs/probe/stage2-wildchat.yaml")
+    return dataclasses.replace(
+        base, contrasts={"gamma1": ["wild_free", "base"]}, trained_arms=["wild_free"],
+        weak_branch="B-next-rung", spark="dgx-spark-b",
+    )  # fmt: skip
+
+
+def test_one_registered_contrast_is_decided_at_m1():
+    """P2.3: Bonferroni over the registered primary contrasts; with Γ1 alone, m = 1 and α' = .05."""
+    est = _family(np.random.default_rng(11))
+    cfg = load_paired_config()
+    one = {"gamma1": ("wild_free", "base")}
+    out = s2.primary_decisions(est, cfg, one)
+    assert set(out) == {"gamma1"} and out["gamma1"]["alpha_adjusted"] == pytest.approx(0.05)
+    point, draws, seeds = s2.seed_contrast(est["wild_free"], est["base"])
+    want = stage2_decision(point, draws, seeds, primary_contrasts=1, cfg=cfg)
+    assert out["gamma1"]["interval"] == pytest.approx(want["interval"])
+    assert s2.primary_decisions(est, cfg)["gamma1"]["alpha_adjusted"] == pytest.approx(0.025)
+    om = s2.source_omissions(est, cfg, one)
+    assert set(om) == {"gamma1"} and om["gamma1"]["arena"]["alpha_adjusted"] == pytest.approx(0.05)
+
+
+@pytest.mark.parametrize(
+    ("gamma1", "free", "branch"),
+    [
+        ("moves", "clear", "A-go"),
+        ("moves", "owner-decision", "owner-decision"),
+        ("moves", "recipe-broken", "D-recipe-broken"),
+        ("bounded", "clear", "B-next-rung"),
+        ("inconclusive", "clear", "B-next-rung"),
+        ("inconclusive", "recipe-broken", "D-recipe-broken"),
+    ],
+)
+def test_every_strengthen_branch_is_reachable(gamma1, free, branch):
+    got = s2.stage2_branch(gamma1, {"wild_free": free}, ("wild_free",), "B-next-rung")
+    assert got == branch
+    with pytest.raises(ValueError, match="every trained arm"):
+        s2.stage2_branch(gamma1, {"wild_free": free, "wild_bench": "clear"}, ("wild_free",))
+
+
+def test_stage2_config_checks_its_contrasts():
+    import dataclasses
+
+    cfg = _strengthen_cfg()
+    assert cfg.primary_contrasts() == {"gamma1": ("wild_free", "base")}
+    with pytest.raises(ValueError, match="gamma1"):
+        dataclasses.replace(cfg, contrasts={"gamma2": ["wild_free", "base"]})
+    with pytest.raises(ValueError, match="outside trained_arms"):
+        dataclasses.replace(cfg, contrasts={"gamma1": ["wild_bench", "base"]})
+    with pytest.raises(ValueError, match="reference"):
+        dataclasses.replace(cfg, reference={"checkpoints": "x"})
+
+
+def test_array_differences_are_exact(tmp_path):
+    a, b = tmp_path / "a.npz", tmp_path / "b.npz"
+    np.savez(a, x=np.arange(3, dtype=np.float32), y=np.ones(2))
+    np.savez(b, x=np.arange(3, dtype=np.float32), y=np.ones(2))
+    assert s2.array_differences(a, b) == []
+    np.savez(b, x=np.arange(3, dtype=np.float64), y=np.ones(2), z=np.zeros(1))
+    assert s2.array_differences(a, b) == ["x", "z"]
+    np.savez(b, x=np.arange(3, dtype=np.float32), y=np.ones(2) + 1e-12)
+    assert s2.array_differences(a, b) == ["y"]
+
+
+def test_decide_stage2_for_one_arm_on_the_second_spark(tmp_path, monkeypatch):
+    """EXP-020's report step: Γ1 alone, `wild_free` routed alone, NLL admitted against the
+    trainer image and MMLU/IFEval against the eval image of `dgx-spark-b`, the contract binding
+    that machine's config, and `B-next-rung` for a weak Γ1."""
+    spark = cfg_mod.load_spark_config("dgx-spark-b")
+    if spark.images["eval"]["image_id"] is None:
+        pytest.skip("the second Spark's eval image is not pinned")
+    images = {"nll": spark.images["trainer"]["image_id"],
+              "mmlu": spark.images["eval"]["image_id"],
+              "ifeval": spark.images["eval"]["image_id"]}  # fmt: skip
+    cfg = _strengthen_cfg()
+    out, write = _decide_fixture(tmp_path, monkeypatch, cfg=cfg, arms=("wild_free",), images=images)
+    decision = s2.decide_stage2("EXP-999-s2-test")
+    assert decision["outcomes"] == {"gamma1": "moves"} and decision["branch"] == "A-go"
+    assert set(decision["capability"]) == {"wild_free"}
+    assert s2.contract_files("dgx-spark-b")[1] == "configs/compute/dgx-spark-b.yaml"
+    # an NLL run made in the eval image is refused on this machine
+    out2, write2 = _decide_fixture(
+        tmp_path / "b", monkeypatch, cfg=cfg, arms=("wild_free",),
+        images={**images, "nll": images["mmlu"]},
+    )  # fmt: skip
+    with pytest.raises(ValueError, match="image"):
+        s2.decide_stage2("EXP-999-s2-test")

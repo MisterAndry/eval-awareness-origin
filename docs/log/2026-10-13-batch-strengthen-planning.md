@@ -107,3 +107,12 @@ Scratch scripts on local `data/` (gitignored); they read pilot ranks, the eligib
     - Tests in `test_sft_spark_run.py`; EXP-019's orchestration-equality tests still pass.
   - *Registered:* EXP-021 (smoke) README and REGISTRY row: the smoke as its own engineering record, as EXP-016 was.
   - **Disposition: continue** (task 6: eval image, staging, smoke run).
+- **2026-10-13 (Claude Code, Opus 5.5; owner message on Spark memory).**
+  - *Owner (chat):* available memory on the second Spark rose from 42.03 to 64.74 GiB after the owner flushed the page cache as root (`sync; echo 3 > /proc/sys/vm/drop_caches`, after checking that no training container or GPU process of ours remained). The ≈ 22.7 GiB had stayed held since the earlier SFT; the other user's server kept running. The flush is a whole-node action, done only after training ends and when available memory has not returned. No automatic driver restart.
+  - *Source:* NVIDIA's [DGX Spark known issues](https://docs.nvidia.com/dgx/dgx-spark/known-issues.html), "Guidance for reporting memory resources with unified memory architecture" (read through a fetch summary, 2026-10-13: partially verified). On unified memory `cudaMemGetInfo` may under-report allocatable memory; the page gives the cache flush as a debugging workaround, followed by restarting the application. It describes the reporting gap, not memory held after a process exits; the owner's measurement is the evidence for this machine.
+  - *Our check:* 64.7 GiB available, one other GPU process, none of ours.
+  - *Consequence:*
+    - The frozen stack fits one server at a time today; the agent never uses `sudo`.
+    - The TODO serving item is rewritten: option 1 is now the frozen stack, one server at a time, with an owner flush at known points when a check fails. That option is recommended.
+    - The earlier measurement and stop record above stay as history.
+  - **Disposition: continue** (smoke staging; owner item open).

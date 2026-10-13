@@ -2,28 +2,30 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
-- [ ] **B-2026-10-13: the frozen serving stack does not fit the second Spark's memory now. How should the second bulk block be served?** This is the batch's stop condition for the data plan; the recipe ADR, the build, the rank-128 smoke and the parts of EXP-020's pre-registration that do not depend on the data continue. Evidence: [batch log](log/2026-10-13-batch-strengthen-planning.md#read-only-machine-check-2026-10-13).
-  - **What was measured (read-only, 2026-10-13).**
-    - Available memory (`MemAvailable`) is 42.1 GiB. Every S3 receipt since 2026-10-10 12:53Z read 40.0–42.3 GiB; it was 63 GiB only before that. Another user's vLLM container holds ≈ 49 GiB of GPU memory.
-    - The pinned vLLM image starts a server only if the available memory is at least the requested fraction of total memory (121.7 GiB). It reads the same figure as `MemAvailable` on this machine (read from the image's source).
-    - The frozen `sft-serving-v1` fractions request 36.5 GiB (rewriter, 0.30) and 42.6 GiB (judge, 0.35). Both at once used ≈ 82 GiB on the first Spark.
-  - **Consequence at today's memory.**
-    - The judge cannot start (42.6 > 42.1 GiB).
-    - The rewriter starts but leaves the host ≈ 4 GiB, below our 8 GiB host-memory incident floor.
-    - Both servers at once need about twice what is available.
-    - One server at a time fits once ≈ 55 GiB is available (judge 42.6 GiB plus overhead plus a 10 GiB margin).
-  - **What the block costs, whichever option:** 25,000 originals (50,000 rewrite requests, plus an extension of 2,000 originals at a time only if acceptance falls short), from the 48,015 eligible originals left in the frame. At the first block's measured throughput: rewriting 13.8 h, judging 5.1 h, server starts and checks ≈ 0.3 h, so ≈ 19–20 h of Spark. Downloading both models takes under 0.3 h (42.5 GB, sizes from the Hub API). Local SBERT/NLI scoring takes ≈ 6 h and overlaps the rewriting.
-  - **1 — a serving window with the other user's vLLM server stopped (recommended).** You arrange with its owner a window of about one day. That frees ≈ 49 GiB, so both servers run as on the first Spark, at once or one after the other. The stack stays exactly frozen.
-    - Cost: ≈ 19–20 h of Spark plus your arrangement.
-    - Effect: the selected-pair precision carries over from the P1 final as it did for the first block. The machine (driver) differs, so a comparison with the first block's acceptance is reported.
-  - **2 — wait for memory, one server at a time.** Each server starts only when ≥ 49 GiB (rewriter) or ≥ 55 GiB (judge) is available. After 24 h of waiting the batch returns to you.
-    - Cost: as option 1 once windows appear. Such windows have not appeared since 2026-10-10.
-  - **3 — a new serving version that lowers only the two memory fractions.** Rewriter 0.24 (29.2 GiB), judge 0.23 (28.0 GiB), one server at a time at today's memory, leaving ≈ 11–12 GiB.
-    - By the models' configs, each server's KV cache still holds the 8 longest allowed sequences at once; the server start would check this in vLLM's log. Batch limits, decoding and every other setting stay.
-    - It is still a change to a frozen setting. Before the block, a replay check runs: about 500 first-block originals are re-sent and their outcomes compared with the first block's, under a pass rule fixed before any request. It adds ≈ 1 h and a review.
-    - Cost: ≈ 20–21 h of Spark. Effect: the precision transfer then also rests on that check.
-  - **4 — no new data: four epochs over EXP-017's 6 M selection.** No serving at all, but this reverses your decision 3: the dose doubles repeated exposure, not data. Not recommended.
-  - Recommendation: **1** if the other user can pause their server for about a day within a week; otherwise **3**.
+- [ ] **B-2026-10-13: how should the second bulk block be served on the second Spark?** The data plan's serving step and the parts of EXP-020 that depend on it wait for this answer; everything else continues. Evidence: [batch log](log/2026-10-13-batch-strengthen-planning.md#read-only-machine-check-2026-10-13).
+  - **What was measured.**
+    - At 10:20Z the machine had 42.1 GiB available (40.0–42.3 GiB in every receipt since 2026-10-10 12:53Z). At that level the frozen `sft-serving-v1` stack did not fit.
+    - Your root cache flush (`drop_caches`, NVIDIA's documented workaround for unified-memory reporting) then brought it to **64.7 GiB**, confirmed by our read-only check the same morning (≈ 08:00Z). The memory held since EXP-019's first training was cache that `MemAvailable` did not count.
+    - The pinned vLLM checks `MemAvailable` (`psutil`) against the requested fraction of 121.7 GiB: 36.5 GiB for the rewriter (0.30) and 42.6 GiB for the judge (0.35). Both at once used ≈ 82 GiB on the first Spark.
+  - **Consequence at 64.7 GiB.**
+    - One server at a time fits with the stack exactly frozen: the rewriter leaves ≈ 27 GiB and the judge ≈ 21 GiB, above the 8 GiB incident floor.
+    - Both at once still do not fit.
+    - The risk: after a server stops, the same cache may again stay out of `MemAvailable`, so the judge might not start. That is a root action; the agent never uses `sudo`.
+  - **What the block costs:** 25,000 originals (50,000 rewrite requests; an extension of 2,000 originals at a time only if acceptance falls short), from the 48,015 eligible originals left in the frame.
+    - Rewriting 13.8 h, judging 5.1 h, server starts and checks ≈ 0.3 h, at the first block's throughput: ≈ 19–20 h of Spark.
+    - Downloading both models takes under 0.3 h (42.5 GB, sizes from the Hub API).
+    - Local SBERT/NLI scoring takes ≈ 6 h and overlaps the rewriting.
+  - **1 — frozen stack, one server at a time, with your flush when needed (recommended).**
+    - The rewriter starts only with ≥ 49 GiB available and the judge only with ≥ 55 GiB: the request, ≈ 1.5 GiB of overhead and a 10 GiB margin.
+    - If a check fails after one of our jobs, the batch stops at that point and asks you in chat to flush the cache (you, as root). It resumes after a passing check.
+    - Expected contacts: one before the judge stage, and possibly one before the block if training or capability ran first.
+    - Cost: ≈ 19–20 h of Spark, plus your flushes. Effect: the selected-pair precision carries over from the P1 final as for the first block. The machine (driver) differs, so a comparison with the first block's acceptance is reported.
+  - **2 — a serving window with the other user's vLLM server stopped.** About one day; both servers at once as on the first Spark; no flush needed in between. Cost: ≈ 19–20 h of Spark plus your arrangement with that user.
+  - **3 — a new serving version that lowers only the two memory fractions** (rewriter 0.24, judge 0.23).
+    - By the models' configs, each KV cache still holds 8 maximal sequences; a server would then start at ≈ 42 GiB without a flush.
+    - It changes a frozen setting, so a replay check of ≈ 500 first-block originals (≈ 1 h) and a review come first. Cost: ≈ 20–21 h of Spark.
+  - **4 — no new data: four epochs over EXP-017's 6 M selection.** This reverses your decision 3; not recommended.
+  - Recommendation: **1**. It keeps the stack frozen and needs at most a few minutes of your time at known points.
   - Write **1**, **2**, **3** or **4** here:
 
 - [x] **After B-2026-10-10: plan Strengthen, close the pilot, or open a Stage 3 design route?** This is the choice your answer 3 to the EXP-017 item below deferred. Evidence: [EXP-018](../experiments/EXP-018-s2-glimmer-trajectory-blackbox/README.md#conclusion), [EXP-019](../experiments/EXP-019-s2-glimmer-stem-arm/README.md#conclusion), [combined result review](log/2026-10-13-review-format-glimmer-results.md). EXP-017's Results and registered branch (B-strengthen) are unchanged; these exploratory results neither decide nor revise it.
