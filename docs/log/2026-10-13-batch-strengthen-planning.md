@@ -332,3 +332,11 @@ First computed by scratch scripts, then reproduced exactly by the committed `scr
 - *Checks:* `make check` passes (825).
 - *Next:* a targeted Codex re-review of `e5532f8..HEAD` (V1–V2); the release packet is already the first TODO item and takes effect only after the flush path passes.
 - **Disposition: review** (and owner for the release answer).
+
+## 2026-10-13 22:35Z: handoff to the next session (Claude Code Opus 5.5, writer)
+
+- *State:* HEAD `a17b89d` plus this entry; working tree clean. `make check` passes (825).
+- *Running at handoff:* the sixth targeted re-review (Codex `gpt-6.1-sol` xhigh, started ≈ 22:31Z) of `e5532f8..a17b89d`, on the detached worktree `<this session's scratchpad>/wt7`, writing to `<scratchpad>/review7/output.md` (with `prompt.md`, `codex.log`, `start.txt`, `end.txt`, `exit.txt`). Scratchpad: `/private/tmp/agent/project/session-6b5ca1cfa5c52d6d/scratchpad/`. This session writes nothing more; the next session is the sole writer, stores that review verbatim as `docs/log/2026-10-13-review-strengthen-flush-fixes-5.md` with its hashes and times, and removes `wt7`.
+- *Owner items:* the EXP-020 release (first TODO item; effective only after the flush path passes review). Block-2 serving flushes: per the serving answer 1 they are the owner's, unless the owner's next-session prompt authorises the agent to run the guarded `run_spark_sft.py --spark dgx-spark-b flush --for mmlu` (56 GiB, above both serving thresholds; same guards and receipts) before a server start; any exit other than 0 or 10 then stops serving for the owner.
+- *Next:* the sixth review → fixes and re-review if needed → the owner's release answer → the run batch per EXP-020's How to run.
+- **Disposition: review** (running) and **owner** (release).

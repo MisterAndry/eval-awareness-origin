@@ -22,7 +22,7 @@ _Last updated: 2026-10-13 (B-2026-10-13: fifth targeted re-review, one material 
 
 ## Next step
 
-1. B-2026-10-13: a targeted Codex re-review of `e5532f8..HEAD` ([fifth re-review](log/2026-10-13-review-strengthen-flush-fixes-4.md) V1–V2: `F_FULLFSYNC` required, the pending flag kept on a failed clearing save); the release takes effect after it passes. Handoff: [batch log](log/2026-10-13-batch-strengthen-planning.md).
+1. B-2026-10-13: the sixth targeted re-review of `e5532f8..a17b89d` runs at handoff (output path in the [batch log](log/2026-10-13-batch-strengthen-planning.md) 22:35Z): store it, fix if needed; then the release answer and the run batch.
 2. Preserve immutable EXP-017/018/019 inputs/results and all local artifacts.
 
 ## Known gaps / limits to carry forward
