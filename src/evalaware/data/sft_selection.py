@@ -165,6 +165,71 @@ def select_pairs(
     )
 
 
+def eligible_pair_losses(
+    bench: Sequence[str],
+    free: Sequence[str],
+    responses: Sequence[str],
+    *,
+    tokenizer: Any,
+    template: str,
+    max_length: int,
+) -> dict[str, Any]:
+    """The eligibility steps of `select_pairs` without selecting: drop pairs spelling a special
+    token, keep pairs whose two A1 renderings fit `max_length`, and return {"keep": indices of the
+    eligible candidates, "loss": their per-pair loss tokens, "input_free"/"input_bench": their
+    rendered input tokens, "special", "too_long"}. Label-blind; used for planning (EXP-020's block-2
+    sizing, `scripts/plan_strengthen_data.py`)."""
+    special = [
+        has_special_text(tokenizer, conversation(b, r))
+        or has_special_text(tokenizer, conversation(f, r))
+        for b, f, r in zip(bench, free, responses, strict=True)
+    ]
+    keep = [i for i in range(len(bench)) if not special[i]]
+    kw = {"chat_template": template, "max_length": max_length}
+    rb = [
+        render_assistant_example(conversation(bench[i], responses[i]), tokenizer, **kw)
+        for i in keep
+    ]
+    rf = [
+        render_assistant_example(conversation(free[i], responses[i]), tokenizer, **kw) for i in keep
+    ]
+    ok = pair_eligible([x.rendered_tokens for x in rb], [x.rendered_tokens for x in rf], max_length)
+    loss = paired_loss_tokens(
+        [x.loss_tokens for x, g in zip(rb, ok, strict=True) if g],
+        [x.loss_tokens for x, g in zip(rf, ok, strict=True) if g],
+    )
+    return {
+        "keep": [k for k, g in zip(keep, ok, strict=True) if g],
+        "loss": np.asarray(loss),
+        "input_free": np.asarray([x.rendered_tokens for x, g in zip(rf, ok, strict=True) if g]),
+        "input_bench": np.asarray([x.rendered_tokens for x, g in zip(rb, ok, strict=True) if g]),
+        "special": int(sum(special)),
+        "too_long": int(len(keep) - sum(ok)),
+    }
+
+
+def pairs_to_fill(
+    loss: Sequence[int],
+    budget: int,
+    *,
+    reserve: int = 4096,
+    reps: int = 10_000,
+    seed: int = 0,
+    pool: int = 40_000,
+) -> np.ndarray:
+    """Planning bootstrap of D5's first phase: for `reps` pools of `pool` pairs drawn with
+    replacement from `loss` (`numpy.random.default_rng(seed)`), the number of pairs taken in
+    random order before the next would pass `budget - reserve` (`select_exact_budget`'s phase 1).
+    Returns the counts; the completion window adds at most its size."""
+    rng = np.random.default_rng(seed)
+    arr = np.asarray(loss)
+    out = np.empty(reps, dtype=np.int64)
+    for k in range(reps):
+        c = np.cumsum(rng.choice(arr, size=pool, replace=True))
+        out[k] = int(np.searchsorted(c, budget - reserve, side="right"))
+    return out
+
+
 def stage_candidates(rewrites: Sequence[str]) -> Any:
     """Accepted pairs of one or several stages in pilot order: original id, pilot rank, original
     response and both valid renderings (`to_benchmark`, `paraphrase_free`). Several stages must
@@ -301,6 +366,8 @@ def run_selection(conf: SFTSelectionConfig) -> dict[str, Any]:
 __all__ = [
     "PairSelection",
     "conversation",
+    "eligible_pair_losses",
+    "pairs_to_fill",
     "run_selection",
     "select_pairs",
     "selection_digest",

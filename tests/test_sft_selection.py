@@ -324,3 +324,29 @@ def test_pooled_stages_select_like_one_stage_in_pilot_order(pinned, tmp_path, mo
     full.to_parquet(stages[1].path("order.parquet"))
     with pytest.raises(ValueError, match="disjoint"):
         sel.stage_candidates(two.rewrites())
+
+
+def test_eligible_pair_losses_are_select_pairs_eligibility(pinned):
+    """The planning census (`eligible_pair_losses`) applies exactly `select_pairs`' special-token
+    and length rules and gives the per-pair losses its exact fill sums."""
+    tok, template = pinned
+    ids, bench, free, resp = _pairs(600)
+    e = sel.eligible_pair_losses(
+        bench, free, resp, tokenizer=tok, template=template, max_length=2048
+    )
+    out = _select(pinned, ids, bench, free, resp, budget=8000)
+    assert out.funnel["eligible"] == len(e["keep"]) == len(e["loss"])
+    assert out.funnel["special_token_text"] == e["special"]
+    assert out.funnel["too_long"] == e["too_long"]
+    by_id = dict(zip([ids[k] for k in e["keep"]], e["loss"].tolist(), strict=True))
+    assert list(out.per_pair_loss) == [by_id[i] for i in out.selected]
+
+
+def test_pairs_to_fill_counts_the_first_phase_of_the_exact_fill():
+    loss = np.full(100, 10)
+    need = sel.pairs_to_fill(loss, 1000, reserve=40, reps=5, seed=0, pool=200)
+    assert (need == 96).all()  # 96 pairs reach 960 = 1000 - 40; the next would pass it
+    rng_loss = np.random.default_rng(3).integers(1, 50, 500)
+    a = sel.pairs_to_fill(rng_loss, 5000, reps=50, seed=0, pool=1000, reserve=100)
+    b = sel.pairs_to_fill(rng_loss, 5000, reps=50, seed=0, pool=1000, reserve=100)
+    assert np.array_equal(a, b) and a.min() > 0

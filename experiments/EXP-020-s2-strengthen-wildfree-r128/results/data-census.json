@@ -1,0 +1,44 @@
+{
+ "frame": {
+  "eligible_in_window": 81015,
+  "block1_sent": 33000,
+  "block1_last_rank": 35320,
+  "remaining_eligible": 48015
+ },
+ "block1": {
+  "accepted": 20887,
+  "acceptance": 0.6329393939393939,
+  "acceptance_lower95_one_sided": 0.6285513574975761,
+  "special_token_pairs": 1,
+  "too_long_pairs": 51,
+  "eligible_pairs": 20835,
+  "eligible_share": 0.9975104131756595,
+  "loss_mean": 375.5503719702424,
+  "loss_sd": 275.5869367973565,
+  "loss_max": 1956,
+  "input_free_mean": 497.83498920086396,
+  "input_bench_mean": 498.9856011519079
+ },
+ "pairs_to_fill_12m": {
+  "mean": 31940.9508,
+  "sd": 130.5121523903125,
+  "q500": 31941,
+  "q999": 32335,
+  "max": 32487,
+  "reps": 10000,
+  "seed": 0
+ },
+ "block2": {
+  "union_eligible_needed": 36431,
+  "eligible_needed": 15596,
+  "accepted_target": 15635,
+  "originals_needed": 24875,
+  "originals": 25000
+ },
+ "selector_success_at_lower_yield": {
+  "filled": 200,
+  "of": 200,
+  "seed": 1
+ },
+ "exp017_reselected_expected_share": 0.8722486005809189
+}

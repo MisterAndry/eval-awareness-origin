@@ -68,7 +68,7 @@ Second Spark, 10:20Z; output redacted (ADR-0021 S6). No server, no write, no job
 
 ## Data plan census (label-blind, 2026-10-13)
 
-Scratch scripts on local `data/` (gitignored); they read pilot ranks, the eligibility table, block-1 stage files and token counts, and no label, verdict text or score.
+First computed by scratch scripts, then reproduced exactly by the committed `scripts/plan_strengthen_data.py` (`sft_selection.eligible_pair_losses` and `pairs_to_fill`, seeds 0 and 1), whose aggregates are `experiments/EXP-020-s2-strengthen-wildfree-r128/results/data-census.json`. Both read pilot ranks, the eligibility table, block-1 stage files and token counts; no label, verdict text or score.
 - **Frame.** The bulk window holds 81,015 eligible originals (pilot ranks 500–85,999). Block 1 sent the first 33,000 (ranks up to 35,320), verified equal to the first 33,000 eligible of the window. **48,015 eligible originals remain** (ranks 35,321–85,999).
 - **Block 1 measured.**
   - Acceptance 20,887 / 33,000 = .633; one-sided 95% Clopper–Pearson lower bound .6286.

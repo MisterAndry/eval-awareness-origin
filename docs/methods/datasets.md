@@ -686,7 +686,7 @@ The SFT-only congruence version `sft-congruence-v2` missed two of its four valid
 
 ### 5.2.3 Second bulk block and the 12 M selection for EXP-020 (ADR-0025 R4; B-2026-10-13)
 
-Plan written before any block-2 request; numbers from the label-blind census in the [batch log](../log/2026-10-13-batch-strengthen-planning.md#data-plan-census-label-blind-2026-10-13).
+Plan written before any block-2 request; numbers from the label-blind census (`scripts/plan_strengthen_data.py` → EXP-020's `results/data-census.json`; [batch log](../log/2026-10-13-batch-strengthen-planning.md#data-plan-census-label-blind-2026-10-13)).
 - **Frame and originals.** The same 86,000-original frame, pilot order and eligibility rule (`response-language-v1`). Block 1 sent the first 33,000 eligible originals of ranks ≥ 500 (up to rank 35,320); 48,015 eligible originals remain (ranks 35,321–85,999). Block 2 (`rewrite-wildchat-bulk2`, stage `bulk2`): the next eligible originals in pilot order, disjoint from block 1 by rank.
 - **Size.** By block 1's rule, from block 1's measured acceptance (one-sided 95% lower bound .6286) and eligible share (.99751):
   - 12 M loss tokens need ≈ 31,941 pairs (99.9% bootstrap quantile 32,335 over block 1's per-pair losses, seed 0);
