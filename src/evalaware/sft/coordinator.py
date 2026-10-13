@@ -85,9 +85,15 @@ class Plan:
     # the Stage 2 runner config whose canonical input paths admitted attempts are linked to
     # (`runner_inputs`, review F2 of 2026-10-13); None for a plan without a registered runner
     stage2_config: str | None = None
-    # also fetch the registered exploratory training outputs: per-example losses and the
-    # quarter-epoch adapters (review F5 of 2026-10-13); EXP-019 fetches neither
+    # also fetch the registered exploratory training outputs with each training run: per-example
+    # losses (review F5 of 2026-10-13); EXP-019 fetches none
     fetch_recorded: bool = False
+    # and its quarter-epoch adapters (`--checkpoints`). EXP-020 fetches them after the chain
+    # instead (≈ 9 GB per run at ≈ 1 MB/s would idle the Spark ≈ 2.5-3 h per run; EXP-021)
+    fetch_checkpoints: bool = False
+    # an S3 check failing on memory alone may trigger one agent page-cache flush per job boundary
+    # (`flush_due`; `run_spark_sft.py flush`; owner authorisation, ADR-0021 addendum of 2026-10-13)
+    flush: bool = False
 
     def default_hours(self) -> dict[str, float]:
         return dict(self.defaults)
@@ -108,7 +114,7 @@ EXP020_PLAN = Plan(
     ceiling_hours=125.0,
     defaults=(("train", 16.5), ("nll", 0.2), ("mmlu", 2.0), ("ifeval", 2.2)),
     capability_version="evaluation.json", stage2_config="configs/probe/stage2-strengthen.yaml",
-    fetch_recorded=True,
+    fetch_recorded=True, flush=True,
 )  # fmt: skip
 PLANS = {"exp019": EXP019_PLAN, "exp020": EXP020_PLAN}
 
@@ -543,6 +549,17 @@ def _t(iso: str) -> dt.datetime:
 def epoch(iso: str) -> int:
     """Seconds since the epoch of an ISO `...Z` time."""
     return int(_t(iso).timestamp())
+
+
+def flush_due(ledger: Ledger, last_flush: str | None) -> bool:
+    """Whether an agent page-cache flush may run before the next launch (`Plan.flush`): at most
+    one per job boundary, so none since the latest attempt ended (`last_flush`: the newest flush
+    receipt's time, or None if there is none). A flush that did not restore enough memory is not
+    repeated; the S3 wait (`s3_wait`) then runs its course."""
+    if last_flush is None:
+        return True
+    ended = [a.ended for j in ledger.jobs for a in j.attempts if a.ended]
+    return bool(ended) and _t(last_flush) < max(_t(e) for e in ended)
 
 
 def used_hours(ledger: Ledger, now: str) -> float:

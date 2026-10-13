@@ -346,6 +346,139 @@ class SparkAccess:
         """Read the S3/S4 quantities in one call."""
         return parse_probe(self.run(PROBE_SCRIPT, timeout_s=120).check().stdout)
 
+    def env_value(self, key: str) -> str | None:
+        """A `.env` value for a remote script (never printed: output is redacted)."""
+        return self._env.get(key)
+
+
+# Agent page-cache flush (ADR-0021 addendum of 2026-10-13, owner authorisation in chat): the
+# owner's procedure with read-only state checks before and after. Other users' containers are
+# identified only as running containers without our `evalaware.role` label; their ids are
+# compared, never recorded.
+FLUSH_STATE_SCRIPT = r"""
+echo "@@ours"; docker ps --filter label=evalaware.role --format '{{.ID}}' | wc -l
+echo "@@gpu"; nvidia-smi --query-compute-apps=pid --format=csv,noheader | grep -c . || true
+echo "@@mem"; grep MemAvailable /proc/meminfo
+echo "@@others"
+for id in $(docker ps -q --no-trunc); do
+  [ -z "$(docker inspect --format '{{index .Config.Labels "evalaware.role"}}' "$id")" ] || continue
+  docker inspect --format '{{.Id}} {{.State.Status}} {{.RestartCount}}' "$id"
+done
+echo "@@health"; curl -sS --max-time 15 -o /dev/null -w '%{http_code}\n' "$HEALTH_URL" || echo 000
+echo "@@end"
+"""
+
+_FLUSH_PY = """import os
+from pathlib import Path
+
+
+def available_kb():
+    for line in Path("/proc/meminfo").read_text().splitlines():
+        if line.startswith("MemAvailable:"):
+            return int(line.split()[1])
+
+
+print("before_kb", available_kb(), flush=True)
+os.sync()
+Path("/proc/sys/vm/drop_caches").write_text("3\\n")
+print("after_kb", available_kb(), flush=True)
+"""
+
+
+def flush_state_script(health_url: str) -> str:
+    """The read-only state around an agent cache flush: our containers (label `evalaware.role`),
+    GPU compute processes, MemAvailable, every other running container as `<id> <status>
+    <restart count>`, and the HTTP code of the other user's server health URL (from `.env`).
+    Parsed by `parse_flush_state`."""
+    return f"HEALTH_URL={shlex.quote(health_url)}\n" + FLUSH_STATE_SCRIPT
+
+
+def parse_flush_state(text: str) -> dict:
+    """{'ours', 'gpu', 'available_kb', 'others': {id: (status, restarts)}, 'health': code} from
+    FLUSH_STATE_SCRIPT output; raises ValueError on a missing section."""
+    sections: dict[str, list[str]] = {}
+    current: str | None = None
+    for line in text.splitlines():
+        if line.startswith("@@"):
+            current = line[2:].strip()
+            sections[current] = []
+        elif current is not None and line.strip():
+            sections[current].append(line.strip())
+    missing = [k for k in ("ours", "gpu", "mem", "others", "health", "end") if k not in sections]
+    if missing:
+        raise ValueError(f"flush state lacks sections {missing}")
+    others = {}
+    for line in sections["others"]:
+        cid, status, restarts = line.split()
+        others[cid] = (status, int(restarts))
+    return {
+        "ours": int(sections["ours"][0]),
+        "gpu": int(sections["gpu"][0]),
+        "available_kb": int(sections["mem"][0].split()[1]),
+        "others": others,
+        "health": sections["health"][0] if sections["health"] else "000",
+    }
+
+
+def memory_only(failures: Sequence[str]) -> bool:
+    """Whether an S3 check failed on available memory alone (`free_machine_failures`), the only
+    case in which an agent flush may run."""
+    return bool(failures) and all(f.startswith("available memory ") for f in failures)
+
+
+def flush_refusal(state: Mapping, max_other_gpu_processes: int) -> str | None:
+    """Why an agent flush must not run now (None = it may): a container of ours, more GPU
+    compute processes than other users may hold, no other running container or one not
+    running, or a health code other than 200 (the owner's procedure checks that server)."""
+    if state["ours"]:
+        return "a container of ours is running"
+    if state["gpu"] > max_other_gpu_processes:
+        return f"{state['gpu']} GPU compute processes"
+    if not state["others"] or any(s != "running" for s, _ in state["others"].values()):
+        return "the other users' containers are not all running"
+    if state["health"] != "200":
+        return f"the other server's health is HTTP {state['health']}"
+    return None
+
+
+def flush_script(image_id: str) -> str:
+    """The owner's flush procedure (chat, 2026-10-13): a throw-away container of the pinned image
+    (`--pull never`, no network, no GPU) in the host PID namespace enters PID 1's mount namespace
+    and root with `nsenter` and runs `sync; drop_caches 3` with the host's python3, printing
+    MemAvailable before and after (`before_kb`, `after_kb`; `parse_flush_result`)."""
+    if not (image_id.startswith("sha256:") and len(image_id) == 71):
+        raise ValueError("the flush image must be a pinned sha256 id")
+    return (
+        "set -e\n"
+        "docker run --rm -i --pull never --network none --pid host --runtime runc "
+        "--cap-add SYS_ADMIN --cap-add SYS_PTRACE --security-opt apparmor=unconfined "
+        "--env NVIDIA_VISIBLE_DEVICES=void --entrypoint /usr/bin/nsenter "
+        f"{image_id} --target 1 --mount --root --wd -- /usr/bin/python3 - <<'PY'\n"
+        f"{_FLUSH_PY}PY\n"
+    )
+
+
+def parse_flush_result(text: str) -> tuple[int, int]:
+    """(before_kb, after_kb) printed by `flush_script`; raises ValueError if either is missing."""
+    values = dict(line.split() for line in text.splitlines() if line.endswith(tuple("0123456789")))
+    try:
+        return int(values["before_kb"]), int(values["after_kb"])
+    except KeyError as exc:
+        raise ValueError("the flush printed no before/after reading") from exc
+
+
+def flush_problems(before: Mapping, after: Mapping) -> list[str]:
+    """What changed for other users across a flush (empty = nothing): the set of other running
+    containers, any status or restart count, or the health code leaving 200."""
+    problems = []
+    if set(before["others"]) != set(after["others"]):
+        problems.append("the set of other running containers changed")
+    if any(after["others"].get(c, v) != v for c, v in before["others"].items()):
+        problems.append("another container's status or restart count changed")
+    if after["health"] != "200":
+        problems.append(f"the other server's health is HTTP {after['health']}")
+    return problems
+
 
 def _remote_path(remote_rel: str) -> str:
     """`$HOME/<remote_rel>` for a shell script; the relative path may not escape the home."""

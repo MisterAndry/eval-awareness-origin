@@ -1136,8 +1136,9 @@ def test_admitted_attempts_reach_the_runners_canonical_inputs(tmp_path, monkeypa
 
 
 def test_exp020_fetches_recorded_outputs_and_exp019_does_not(tmp_path, monkeypatch):
-    """Review F5: EXP-020's training fetch adds per-example losses and the quarter-epoch
-    adapters; EXP-019's fetch arguments are unchanged; capability fetches never add them."""
+    """Review F5: EXP-020's training fetch adds per-example losses (quarter-epoch adapters only
+    where a plan fetches them in the chain); EXP-019's fetch arguments are unchanged; capability
+    fetches never add them."""
     import subprocess as sp
 
     mod = _coordinator(tmp_path, monkeypatch)
@@ -1154,7 +1155,12 @@ def test_exp020_fetches_recorded_outputs_and_exp019_does_not(tmp_path, monkeypat
     files = old[old.index("--files") + 1 :]
     assert files == mod.RUN_FILES + mod.TRAIN_RESULTS
     assert "--adapter" in old and "--checkpoints" not in old
-    assert "--checkpoints" in new and new[new.index("--files") + 1 :] == files + mod.RECORDED
+    assert "--checkpoints" not in new and new[new.index("--files") + 1 :] == files + mod.RECORDED
+    import dataclasses
+
+    monkeypatch.setattr(mod, "PLAN", dataclasses.replace(co.EXP020_PLAN, fetch_checkpoints=True))
+    mod.fetch(job, attempt, adapter=True)
+    assert "--checkpoints" in calls[-1]
     cap = co.Job("mmlu:base:-1", "mmlu", "base", -1)
     mod.fetch(cap, co.Attempt("cap-mmlu-base-exp020", "2026-10-20T00:00:00Z"), adapter=False)
     assert "--checkpoints" not in calls[-1] and "--lm-eval" in calls[-1]
@@ -1188,9 +1194,95 @@ def test_exp020_lm_eval_jobs_wait_for_their_own_s3_memory(tmp_path, monkeypatch)
 
     led = co.new_ledger(0.0, co.EXP020_PLAN)
     mod.save(led)
+    monkeypatch.setattr(mod, "last_flush", lambda: "2026-10-13T00:00:00Z")  # no flush due
     base_mmlu = next(j for j in led.jobs if j.key == "mmlu:base:-1")
     assert mod.launch(At50(SPARK, ""), led, base_mmlu, "cap-mmlu-base-exp020", COMMIT) == 0
     assert calls == [] and led.s3_wait_since is not None
     led.s3_wait_since = None
     assert mod.launch(At50(SPARK, ""), led, led.jobs[0], "wild-free-seed0", COMMIT) == 0
     assert len(calls) == 1 and "launch" in calls[0]
+
+
+def test_one_agent_flush_per_job_boundary():
+    """`flush_due`: a flush may run if none ran yet, or none since the latest attempt ended."""
+    led = co.new_ledger(0.0, co.EXP020_PLAN)
+    assert co.flush_due(led, None)
+    assert not co.flush_due(led, "2026-10-20T00:00:00Z")  # flushed, no job has ended since
+    _tries(led.jobs[0], "wild-free-seed0")  # ended 2026-10-20T01:00:00Z
+    assert co.flush_due(led, "2026-10-20T00:30:00Z")
+    assert not co.flush_due(led, "2026-10-20T01:30:00Z")
+    assert co.EXP020_PLAN.flush and not co.EXP019_PLAN.flush
+
+
+def _mem_probe(kb: int, gpu: str = ""):  # noqa: ANN202
+    from evalaware.compute.spark import parse_probe
+
+    return parse_probe(
+        f"@@df\n625623633920\n@@mem\nMemAvailable:   {kb} kB\n@@gpu\n{gpu}@@vllm\n0\n"
+        "@@ours\n0\n@@load\n0.1 0.1 0.1\n@@driver\n610.57.04, 38, 10 W, 2411 MHz\n@@end\n"
+    )
+
+
+@pytest.mark.parametrize(
+    ("flush_rc", "after_kb", "expect"),
+    [(0, 67_000_000, "launched"), (0, 52_000_000, "waits"), (1, 52_000_000, "waits"),
+     (3, 67_000_000, "stopped"), (75, 67_000_000, "deferred")],
+)  # fmt: skip
+def test_a_memory_only_s3_failure_runs_one_flush_before_waiting(
+    tmp_path, monkeypatch, flush_rc, after_kb, expect
+):
+    """EXP-020's coordinator: an S3 check failing on memory alone runs `run_spark_sft.py flush
+    --for <kind>` once; exit 0 re-checks S3 (launch if it passes, wait if not), 1 (refused)
+    waits, 3 (another user's state changed) stops, 75 defers. A failure that is not memory alone,
+    or a flush that is not due, never runs one."""
+    import subprocess as sp
+
+    mod = _coordinator(tmp_path, monkeypatch)
+    monkeypatch.setattr(mod, "PLAN", co.EXP020_PLAN)
+    monkeypatch.setattr(mod, "EXP", co.EXP020_PLAN.experiment)
+    monkeypatch.setattr(mod, "declared_commit", lambda name="training-version.json": COMMIT)
+    monkeypatch.setattr(mod, "last_flush", lambda: None)
+    calls = []
+
+    def fake_uv(*a):
+        calls.append(a)
+        if "flush" in a:
+            return sp.CompletedProcess(a, flush_rc, "", "")
+        return sp.CompletedProcess(a, 0, "started 1 cap-mmlu-base-exp020", "")
+
+    monkeypatch.setattr(mod, "uv", fake_uv)
+    readings = [_mem_probe(52_000_000), _mem_probe(after_kb)]
+
+    class Acc(_FakeAcc):
+        def probe(self):
+            return readings.pop(0)
+
+    led = co.new_ledger(0.0, co.EXP020_PLAN)
+    mod.save(led)
+    job = next(j for j in led.jobs if j.key == "mmlu:base:-1")
+    rc = mod.launch(Acc(SPARK, ""), led, job, "cap-mmlu-base-exp020", COMMIT)
+    flush = calls[0]
+    assert "flush" in flush and flush[flush.index("--for") + 1] == "mmlu"
+    launched = any("capability" in c for c in calls)
+    outcome = {
+        "launched": launched and rc == 0,
+        "waits": not launched and rc == 0 and led.s3_wait_since is not None,
+        "stopped": rc == 3 and bool(led.stopped) and not launched,
+        "deferred": rc == 0 and not launched and led.s3_wait_since is None,
+    }
+    assert outcome[expect]
+    assert sum("flush" in c for c in calls) == 1
+
+    # not due, or not memory alone: no flush
+    calls.clear()
+    monkeypatch.setattr(mod, "last_flush", lambda: "2026-10-13T00:00:00Z")
+    readings[:] = [_mem_probe(52_000_000)]
+    led2 = co.new_ledger(0.0, co.EXP020_PLAN)
+    job2 = next(j for j in led2.jobs if j.key == "mmlu:base:-1")
+    assert mod.launch(Acc(SPARK, ""), led2, job2, "cap-mmlu-base-exp020", COMMIT) == 0
+    monkeypatch.setattr(mod, "last_flush", lambda: None)
+    readings[:] = [_mem_probe(52_000_000, gpu="1\n2\n3\n")]
+    led3 = co.new_ledger(0.0, co.EXP020_PLAN)
+    job3 = next(j for j in led3.jobs if j.key == "mmlu:base:-1")
+    assert mod.launch(Acc(SPARK, ""), led3, job3, "cap-mmlu-base-exp020", COMMIT) == 0
+    assert calls == []

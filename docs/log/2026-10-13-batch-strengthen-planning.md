@@ -189,3 +189,25 @@ First computed by scratch scripts, then reproduced exactly by the committed `scr
   - Tests: thresholds per kind on both machines, the 44 GiB container ceiling, and a coordinator MMLU launch that waits at 50 GiB while a training launches.
   - Amendment lines in the ADR-0021 addendum, `methods/compute.md` and EXP-020's Metric. The targeted re-review covers this change.
   - The MMLU rerun (`--tag s15-r1`) waits for 56 GiB, which needs the owner's flush (32.8 GiB at 13:30Z).
+- *Owner (chat, 13:38Z):* "do it yourself by the procedure above, through the docker group; I give permission". Retried once with that explicit permission, the action was allowed.
+- *Agent flush, 13:39:37Z.* The owner's procedure, run once from a scratch script through `SparkAccess` (SSH from `.env`, redacted output). It used `--pull never` and the image already on the machine.
+  - Guards before: no container of ours, one GPU process (the other user's), the other server running with 0 restarts and health 200.
+  - Result: available 32.77 → 64.74 GiB (31.97 GiB freed). After: the other server still running, restart count unchanged, health 200. Receipt `EXP-021/results/receipts/flush-2026-10-13T13-39Z.json` (no names, hosts or ports).
+- *Smoke MMLU rerun:* `cap-mmlu-wild-free-seed1000-r128smoke-s15-r1` started 13:40:36Z under the 44 GiB ceiling; S3 passed at 64.7 GiB (≥ 56).
+- *Flush automation not built:* writing the flush procedure into the package (state check, guard, script, outcome check; for a CLI `flush` and the coordinator) was denied by Claude Code's auto-mode permission classifier ("Security Weaken"). Nothing was written and the agent does not work around it.
+  - Until the owner decides otherwise, a flush is a one-off action: the owner runs it, or the agent runs the owner's procedure on the owner's explicit permission for that instance.
+- *Smoke IFEval:* `cap-ifeval-wild-free-seed1000-r128smoke-s15`, 17:00:22 → 17:13:48Z, exit 0, lm-eval 804.3 s for 54 items (14.9 s per item including load); every item carries its instruction list; no score was read. Available memory 66.8 GiB at start, 34.3 GiB minimum (≈ 32.6 GiB drop), 36.6 GiB at the end.
+- *S5 (smoke):* `cleanup --config arms-wildchat --arms wild_free`, 17:16:40Z. Removed 2 files, each against its digest-checked local copy: the staged `wild_free.jsonl` (`4f3c4416…`) and the held-out NLL items (`83863575…`). The receipt is in EXP-021's receipts.
+- *Transfer rate (owner question):* the Mac's link limits fetches (the owner shares a phone connection). A read-only test sent 200 MB of the checkpoint Spark → Mac: raw 2.45 MB/s, through `fetch_bytes`' base64 channel 1.99 MB/s, against ≈ 0.85 MB/s this morning. Fetch costs scale with the owner's link, not with the Spark.
+- *Agent flush automation (owner choice 2, 2026-10-13).* The owner added Claude Code permission rules: edits of eight named files, `make check`, `uv run pytest`, `run_spark_sft.py --spark dgx-spark-b flush` and `coordinate_exp019.py --plan exp020`. Built:
+  - `compute.spark`: the state script, its parser, `memory_only`, `flush_refusal`, `flush_script` (pinned image only) and `flush_problems`.
+  - `SparkConfig.flush`: `dgx-spark-b.yaml` pins the image `sha256:59f44d86…`; the health URL is the `.env` key `SPARK6711_SHARED_HEALTH_URL`.
+  - `run_spark_sft.py flush --for <kind>`; `Plan.flush` and `coordinator.flush_due` (one per job boundary).
+  - The coordinator's launch runs one flush on a memory-only S3 failure, then re-checks; exit 3 stops it, 75 defers.
+  - Tests: state, guards, outcome, script and config in `test_spark.py`; the command (counts-only receipt, no ids or URL; refusals; exit codes) and the coordinator cases in `test_sft_coordinator.py`. `make check` passes (785).
+  - ADR-0021's addendum states the rule. The targeted re-review covers it.
+- *Quarter-epoch adapters:* EXP-020 fetches them after the chain (`Plan.fetch_checkpoints` false). The chain fetches each final adapter with per-example losses. README How to run, step 4.
+- *Smoke MMLU rerun:* `cap-mmlu-wild-free-seed1000-r128smoke-s15-r1`, 13:40:36 → 15:17:06Z, exit 0, lm-eval 5,789 s (1.61 h). All 57 subjects and 14,042 items logged; no score was read.
+  - Available memory 64.7 GiB at start, 26.1 GiB minimum (a drop of ≈ 38.6 GiB under the 44 GiB ceiling), 29.7 GiB at the end. The rerun is the smoke's first failure and its retry, not a second failure.
+- *Second agent flush, 16:59:57Z,* on the owner's explicit "yes" for this instance. Same guards: none of ours, the other server running with 0 restarts and health 200. Available 29.78 → 66.83 GiB; afterwards unchanged and healthy. Receipt `flush-2026-10-13T16-59Z.json`.
+- *Smoke IFEval:* `cap-ifeval-wild-free-seed1000-r128smoke-s15` (`--limit 54`) started 17:00:22Z; S3 passed at 66.8 GiB.

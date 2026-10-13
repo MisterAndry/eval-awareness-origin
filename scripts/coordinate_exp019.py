@@ -11,12 +11,15 @@ plan coordinates five rank-128 trainings and then NLL, MMLU and IFEval for base 
 (ADR-0025, ADR-0021 addendum of 2026-10-13), admitted by `coordinator.admit_plan_job`; its
 capability launches use the declared evaluation version (`results/evaluation.json`), its
 trainings the training version. Its attempts are fetched to `artifacts/EXP-020/attempts/
-{runs,capability}/<run>/` (training runs with per-example losses and quarter-epoch adapters,
-review F5); after each admission `sync_runner_inputs` links the admitted attempt to the path the
-Stage 2 runner reads (`runs/wild_free-seed<k>`, `capability/cap-<w>-<base|run>-exp020`) and
-rewrites `results/capability-retries.json` from the ledger (`coordinator.runner_inputs`, review
-F2). The description below names EXP-019's paths; a plan's own artifacts directory, ledger,
-ceiling and estimates replace them.
+{runs,capability}/<run>/` (training runs with per-example losses, review F5; the quarter-epoch
+adapters are fetched after the chain, `Plan.fetch_checkpoints`). After each admission,
+`sync_runner_inputs` links the admitted attempt to the path the Stage 2 runner reads
+(`runs/wild_free-seed<k>`, `capability/cap-<w>-<base|run>-exp020`) and rewrites
+`results/capability-retries.json` from the ledger (`coordinator.runner_inputs`, review F2).
+When the S3 check fails on memory alone, EXP-020's plan (`Plan.flush`) runs one agent page-cache
+flush per job boundary (`run_spark_sft.py flush`, owner authorisation of 2026-10-13); a changed
+state of another user's server after it stops the coordinator. The description below names
+EXP-019's paths; a plan's own artifacts directory, ledger, ceiling and estimates replace them.
 `step` holds an exclusive lock on the ledger (artifacts/EXP-019/coordinator-ledger.json) and takes
 exactly one decision (`coordinator.next_action`):
 - a running job: one `poll_script` reading and `poll_decision`. `wait` prints progress. An
@@ -63,6 +66,7 @@ from evalaware.compute.spark import (
     SparkAccess,
     SparkUnreachableError,
     free_machine_failures,
+    memory_only,
 )
 from evalaware.sft import coordinator as co
 from evalaware.sft import spark_run as sr
@@ -133,7 +137,7 @@ def fetch(job: co.Job, attempt: co.Attempt, *, adapter: bool) -> int:
             "--dest", str(dest.relative_to(REPO_ROOT))]  # fmt: skip
     if adapter:
         args.append("--adapter")
-        if recorded:
+        if PLAN.fetch_checkpoints:
             args.append("--checkpoints")
     if job.kind in ("mmlu", "ifeval"):
         args.append("--lm-eval")
@@ -141,6 +145,15 @@ def fetch(job: co.Job, attempt: co.Attempt, *, adapter: bool) -> int:
     if out.returncode != 0:
         print(f"fetch of {attempt.run} failed ({out.returncode}): {out.stdout[-300:]}")
     return out.returncode
+
+
+def last_flush() -> str | None:
+    """Time of the plan's newest agent flush receipt (`results/receipts/flush-*.json`), or None."""
+    times = [
+        json.loads(p.read_text())["time"]
+        for p in (experiment_dir(EXP) / "results" / "receipts").glob("flush-*.json")
+    ]
+    return max(times) if times else None
 
 
 def deferred(what: str) -> int:
@@ -333,6 +346,26 @@ def launch(acc: SparkAccess, ledger: co.Ledger, job: co.Job, run: str, commit: s
         sr.s3_memory_gib(spark, job.kind),
         max_other_gpu_processes=int(spark.thresholds.get("max_other_gpu_processes", 0)),
     )
+    receipts = str((experiment_dir(EXP) / "results" / "receipts").relative_to(REPO_ROOT))
+    if PLAN.flush and memory_only(failures) and co.flush_due(ledger, last_flush()):
+        # one agent flush per job boundary (owner authorisation, ADR-0021 addendum of 2026-10-13)
+        out = uv("scripts/run_spark_sft.py", "--spark", PLAN.spark, "flush", "--for", job.kind,
+                 "--receipts", receipts)  # fmt: skip
+        if out.returncode == TRANSPORT_EXIT:
+            return deferred(f"the flush before {run}")
+        if out.returncode == 3:
+            return stop(ledger, f"another user's state changed after the flush before {run}")
+        print(f"flush before {run}: exit {out.returncode}")
+        if out.returncode == 0:
+            try:
+                reading = acc.probe()
+            except SparkUnreachableError:
+                return deferred(f"the S3 check after the flush before {run}")
+            failures = free_machine_failures(
+                reading,
+                sr.s3_memory_gib(spark, job.kind),
+                max_other_gpu_processes=int(spark.thresholds.get("max_other_gpu_processes", 0)),
+            )
     reason = co.s3_wait(ledger, not failures, now())
     if reason:
         return stop(ledger, reason)
@@ -340,7 +373,6 @@ def launch(acc: SparkAccess, ledger: co.Ledger, job: co.Job, run: str, commit: s
         save(ledger)
         print(f"S3 not met, waiting since {ledger.s3_wait_since}: {failures}")
         return 0
-    receipts = str((experiment_dir(EXP) / "results" / "receipts").relative_to(REPO_ROOT))
     if job.kind == "train":
         tag = f"retry{len(job.attempts)}" if job.attempts else ""
         args = ["scripts/run_spark_sft.py", "--spark", PLAN.spark, "launch", "--config",

@@ -27,6 +27,139 @@ MemAvailable:   119104876 kB
 """
 
 
+STATE_OUT = """
+@@ours
+0
+@@gpu
+1
+@@mem
+MemAvailable:   31224148 kB
+@@others
+sha256abc running 0
+@@health
+200
+@@end
+"""
+
+
+def test_flush_state_guard_and_outcome():
+    """Agent flush (ADR-0021 addendum of 2026-10-13): the state parser, the refusals (ours, too
+    many GPU processes, no or a non-running other container, health not 200) and the outcome
+    check (other containers, their status and restart counts, and health unchanged)."""
+    s = spark.parse_flush_state(STATE_OUT)
+    assert s == {"ours": 0, "gpu": 1, "available_kb": 31224148,
+                 "others": {"sha256abc": ("running", 0)}, "health": "200"}  # fmt: skip
+    assert spark.flush_refusal(s, 2) is None
+    for change, why in (
+        ({"ours": 1}, "ours"), ({"gpu": 3}, "GPU"), ({"others": {}}, "not all running"),
+        ({"others": {"x": ("restarting", 1)}}, "not all running"), ({"health": "000"}, "health"),
+    ):  # fmt: skip
+        assert why in spark.flush_refusal({**s, **change}, 2)
+    assert spark.flush_problems(s, s) == []
+    assert spark.flush_problems(s, {**s, "others": {}}) == [
+        "the set of other running containers changed"
+    ]
+    restarted = {**s, "others": {"sha256abc": ("running", 1)}}
+    assert "restart count" in spark.flush_problems(s, restarted)[0]
+    assert "health" in spark.flush_problems(s, {**s, "health": "503"})[0]
+    with pytest.raises(ValueError, match="sections"):
+        spark.parse_flush_state(STATE_OUT.replace("@@health", "@@x"))
+    assert spark.memory_only(["available memory 29.8 GiB < 56.0 GiB"])
+    assert not spark.memory_only([])
+    both = ["available memory 1 GiB < 40 GiB", "3 GPU compute process(es) running"]
+    assert not spark.memory_only(both)
+
+
+def test_flush_script_is_the_owners_procedure_with_a_pinned_image():
+    image = cfg.load_spark_config("dgx-spark-b").flush["image_id"]
+    script = spark.flush_script(image)
+    for part in ("--pull never", "--network none", "--pid host", "--runtime runc",
+                 "NVIDIA_VISIBLE_DEVICES=void", f"{image} --target 1 --mount --root",
+                 "drop_caches", "os.sync()", "<<'PY'\n"):  # fmt: skip
+        assert part in script
+    assert script.rstrip().endswith("PY") and "sudo" not in script
+    with pytest.raises(ValueError, match="pinned"):
+        spark.flush_script("nvcr.io/nvidia/vllm:26.06-py3")
+    assert spark.parse_flush_result("before_kb 10\nafter_kb 20\n") == (10, 20)
+    with pytest.raises(ValueError):
+        spark.parse_flush_result("before_kb 10\n")
+    url = "http://127.0.0.1:1/health"
+    assert spark.flush_state_script(url).startswith(f"HEALTH_URL={url}\n")
+    # only the second Spark has a flush; its keys are exact
+    assert cfg.load_spark_config("dgx-spark").flush == {}
+    b = cfg.load_spark_config("dgx-spark-b")
+    with pytest.raises(ValueError, match="flush"):
+        dataclasses.replace(b, flush={"image_id": image})
+    with pytest.raises(ValueError, match="flush"):
+        dataclasses.replace(b, flush={"image_id": "latest", "health_url_env": "X"})
+
+
+def _rss():
+    import importlib.util
+
+    from evalaware.utils.paths import REPO_ROOT
+
+    spec = importlib.util.spec_from_file_location("rss", REPO_ROOT / "scripts" / "run_spark_sft.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class _FlushAcc:
+    """A fake second-Spark access: S3 reading `mem_kb`, flush state before/after, the flush."""
+
+    def __init__(self, mem_kb, before=STATE_OUT, after=STATE_OUT, url="http://127.0.0.1:1/h"):
+        self.config = cfg.load_spark_config("dgx-spark-b")
+        self.mem_kb, self.states, self.url, self.scripts = mem_kb, [before, after], url, []
+
+    def env_value(self, key):
+        return self.url if key == self.config.flush["health_url_env"] else None
+
+    def probe(self):
+        return spark.parse_probe(
+            PROBE_OUT.replace("119104876", str(self.mem_kb)).replace("@@gpu\n", "@@gpu\n1234\n")
+        )
+
+    def run(self, script, **kw):
+        self.scripts.append(script)
+        if "drop_caches" in script:
+            return spark.RemoteResult(0, "before_kb 31224148\nafter_kb 70079664\n", "")
+        return spark.RemoteResult(0, self.states.pop(0), "")
+
+
+def test_flush_command_runs_only_on_a_memory_shortfall_and_records_counts_only(tmp_path):
+    mod = _rss()
+    # S3 for MMLU fails on memory alone: flushed, receipt written, exit 0
+    acc = _FlushAcc(31_224_148)
+    assert mod.flush(acc, "mmlu", tmp_path) == 0
+    assert sum("drop_caches" in s for s in acc.scripts) == 1
+    (receipt,) = tmp_path.glob("flush-*.json")
+    text = receipt.read_text()
+    import json
+
+    r = json.loads(text)
+    assert r["for"] == "mmlu" and r["problems"] == []
+    assert r["other_containers"] == {"before": 1, "after": 1}
+    assert "sha256abc" not in text and acc.url not in text  # no container id, no URL
+    # S3 passes: nothing runs
+    acc = _FlushAcc(70_000_000)
+    assert mod.flush(acc, "mmlu", tmp_path / "b") == 1 and acc.scripts == []
+    # refused (health not 200): no flush script
+    acc = _FlushAcc(31_224_148, before=STATE_OUT.replace("@@health\n200", "@@health\n000"))
+    assert mod.flush(acc, "mmlu", tmp_path / "c") == 1
+    assert not any("drop_caches" in s for s in acc.scripts)
+    # the other server restarted across the flush: exit 3 with the problem recorded
+    acc = _FlushAcc(31_224_148, after=STATE_OUT.replace("running 0", "running 1"))
+    assert mod.flush(acc, "mmlu", tmp_path / "d") == 3
+    (receipt,) = (tmp_path / "d").glob("flush-*.json")
+    assert json.loads(receipt.read_text())["problems"]
+    # no `.env` health URL: refused before anything runs
+    acc = _FlushAcc(31_224_148, url=None)
+    with pytest.raises(SystemExit, match="lacks"):
+        mod.flush(acc, "mmlu", tmp_path / "e")
+    assert acc.scripts == []
+
+
 def test_spark_config_loads_with_pins_and_order():
     c = cfg.load_spark_config()
     assert "dgx-spark" in cfg.list_configs("compute")

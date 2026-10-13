@@ -1,0 +1,21 @@
+{
+ "time": "2026-10-13T13:39:37Z",
+ "action": "page-cache flush (sync; drop_caches 3) via a temporary container in the host PID namespace; owner's procedure, authorised by the owner in chat 2026-10-13",
+ "before": {
+  "our_containers": 0,
+  "gpu_compute_processes": 1,
+  "available_gib": 32.77
+ },
+ "after": {
+  "our_containers": 0,
+  "gpu_compute_processes": 1,
+  "available_gib": 64.74
+ },
+ "freed_gib": 31.97,
+ "other_server": {
+  "state_unchanged": true,
+  "restart_count_unchanged": true,
+  "health_http": 200
+ },
+ "image_pulled": false
+}

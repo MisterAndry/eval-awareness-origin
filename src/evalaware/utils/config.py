@@ -271,6 +271,10 @@ class SparkConfig:
     env_check_serving: dict[str, Any]
     # Index into backend_order[role] of the attempt the environment build pinned; None = untried.
     selected_attempt: dict[str, int | None] = field(default_factory=dict)
+    # Agent page-cache flush (ADR-0021 addendum of 2026-10-13; second Spark only): the pinned
+    # image id of the throw-away flush container and the `.env` key of the other user's server
+    # health URL. Empty = no agent flush on this machine.
+    flush: dict[str, str] = field(default_factory=dict)
 
     SERVING_ROLES = ("rewriter", "judge")
 
@@ -358,6 +362,11 @@ class SparkConfig:
                 raise ValueError(f"{self.id}: selected_attempt names unknown role {role}")
             if index is not None and not 0 <= index < len(order[role]):
                 raise ValueError(f"{self.id}: selected_attempt.{role} is out of range")
+        if self.flush:
+            if set(self.flush) != {"image_id", "health_url_env"}:
+                raise ValueError(f"{self.id}: flush needs exactly image_id and health_url_env")
+            if not _DIGEST.match(str(self.flush["image_id"])):
+                raise ValueError(f"{self.id}: flush.image_id must be sha256:<64 hex>")
 
     def selected(self, role: str) -> SparkBackendAttempt:
         """The backend attempt pinned for `role` by the environment build."""

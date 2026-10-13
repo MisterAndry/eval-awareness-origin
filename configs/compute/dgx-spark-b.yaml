@@ -37,7 +37,8 @@ thresholds:
   lm_eval_min_available_gib: 56
   # A vLLM server of the frozen sft-serving-v1 stack starts only above its request (0.30 / 0.35
   # of 121.7 GiB = 36.5 / 42.6 GiB) plus ~1.5 GiB of process overhead plus a 10 GiB margin for
-  # other users (B-2026-10-13 serving item); below it the owner is asked (no agent cache flush).
+  # other users (B-2026-10-13 serving item); below it the agent flush (`flush:` below) may run
+  # once, and if memory is still short the owner is asked.
   serving_min_available_gib: {rewriter: 49, judge: 55}
   # Other users' GPU compute processes tolerated at launch (one resident vLLM server, ~49 GiB, at
   # the 2026-10-10 inventory); recorded in every receipt. Ours: none, ever.
@@ -121,3 +122,10 @@ backend_order:
     - {weights: qwen3.6-35b-a3b-fp8, moe_backend: auto}
 selected_attempt: {rewriter: 0, judge: 1}
 env_check_serving: {}
+# Agent page-cache flush (ADR-0021 addendum of 2026-10-13; owner authorisation in chat): the
+# owner's procedure (`compute.spark.flush_script`) runs a throw-away container of this image,
+# already on the machine (`--pull never`; read 2026-10-13, 21,772,098,000 bytes). The other
+# user's server health URL is a `.env` value (S6). Used only by `run_spark_sft.py flush`.
+flush:
+  image_id: sha256:59f44d868668552a6d63a5fa3425fa8d63591bf0b9cc1eba1dc0624371068af7
+  health_url_env: SPARK6711_SHARED_HEALTH_URL

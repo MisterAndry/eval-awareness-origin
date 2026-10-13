@@ -13,6 +13,10 @@ Usage (the code must be committed; every command prints redacted output only, AD
   uv run python scripts/run_spark_sft.py progress --run <name>
   uv run python scripts/run_spark_sft.py fetch --run <name> --dest <dir> [--adapter]
   uv run python scripts/run_spark_sft.py cleanup --config <arms> [--arms ...] --receipts <dir>  # S5
+  uv run python scripts/run_spark_sft.py --spark dgx-spark-b flush --for mmlu --receipts <dir>
+`flush` (second Spark; owner authorisation of 2026-10-13, ADR-0021 addendum) runs the owner's
+page-cache flush only when the S3 check for the named run kind fails on memory alone, no container
+of ours runs and the other user's server is up (health 200); it checks that server again after.
 A transport failure (`SparkUnreachableError`: ssh exit 255, or a timeout on the alias-accessed
 second Spark) exits 75, distinct from every other failure, so a coordinator can defer it.
 Every `parity`, `launch` and `capability` writes, before anything starts, a non-overwritable
@@ -51,7 +55,14 @@ from evalaware.compute.spark import (
     SparkAccess,
     SparkUnreachableError,
     disk_guard,
+    flush_problems,
+    flush_refusal,
+    flush_script,
+    flush_state_script,
     free_machine_failures,
+    memory_only,
+    parse_flush_result,
+    parse_flush_state,
 )
 from evalaware.sft import arms as sa
 from evalaware.sft import spark_run as sr
@@ -118,6 +129,55 @@ def transport_checked(res: RemoteResult) -> RemoteResult:
     if res.returncode == SSH_UNREACHABLE:
         raise SparkUnreachableError("ssh could not reach the Spark (exit 255)")
     return res
+
+
+def flush(acc: SparkAccess, what: str, receipts: Path) -> int:
+    """The agent page-cache flush (ADR-0021 addendum of 2026-10-13; owner authorisation): only
+    when the S3 check for a run of kind `what` fails on memory alone and `flush_refusal` finds no
+    reason against it. Then the owner's procedure (`flush_script`), the state read again, and a
+    write-once receipt `<receipts>/flush-<time>.json` (memory, counts and problems only; no
+    names, hosts or ports). Exit 0: flushed and nothing changed for other users; 1: not needed
+    or refused (nothing done); 3: flushed, but another user's state changed (stop and ask)."""
+    cfg = acc.config
+    if not cfg.flush:
+        raise SystemExit(f"{cfg.id} has no agent flush")
+    url = acc.env_value(cfg.flush["health_url_env"])
+    if not url:
+        raise SystemExit(f"`.env` lacks {cfg.flush['health_url_env']}")
+    check = free_check(acc, what)
+    if check["passed"] or not memory_only(check["failures"]):
+        print("no flush: S3 passes, or fails for another reason")
+        return 1
+    state = flush_state_script(url)
+    before = parse_flush_state(transport_checked(acc.run(state)).check().stdout)
+    why = flush_refusal(before, int(cfg.thresholds.get("max_other_gpu_processes", 0)))
+    if why:
+        print(f"no flush: {why}")
+        return 1
+    time = dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    out = transport_checked(acc.run(flush_script(cfg.flush["image_id"]), timeout_s=600)).check()
+    before_kb, after_kb = parse_flush_result(out.stdout)
+    after = parse_flush_state(transport_checked(acc.run(state)).check().stdout)
+    problems = flush_problems(before, after)
+    receipt = {
+        "time": time,
+        "for": what,
+        "s3_memory_gib": sr.s3_memory_gib(cfg, what),
+        "image_id": cfg.flush["image_id"],
+        "available_gib": {
+            "before": round(before_kb / 2**20, 2),
+            "after": round(after_kb / 2**20, 2),
+            "after_check": round(after["available_kb"] / 2**20, 2),
+        },
+        "our_containers": before["ours"],
+        "gpu_compute_processes": {"before": before["gpu"], "after": after["gpu"]},
+        "other_containers": {"before": len(before["others"]), "after": len(after["others"])},
+        "health_http": {"before": before["health"], "after": after["health"]},
+        "problems": problems,
+    }  # fmt: skip
+    write_once(receipts / f"flush-{time.replace(':', '-')}.json", receipt)
+    print(json.dumps(receipt, indent=1))
+    return 3 if problems else 0
 
 
 def start_run(
@@ -293,6 +353,12 @@ def main() -> int:
     fe.add_argument("--checkpoints", action="store_true", help="intermediate adapters too")
     fe.add_argument("--lm-eval", action="store_true", help="lm-eval outputs and samples")
     fe.add_argument("--files", nargs="*", default=None)
+    fl = sub.add_parser("flush", help="owner-authorised page-cache flush (ADR-0021, 2026-10-13)")
+    fl.add_argument(
+        "--for", dest="for_kind", choices=("train", "nll", "mmlu", "ifeval"), required=True,
+        help="the next run's kind, whose S3 memory threshold must be failing",
+    )  # fmt: skip
+    fl.add_argument("--receipts", type=Path, required=True)
     args = ap.parse_args()
 
     spark = load_spark_config(args.spark)
@@ -304,6 +370,9 @@ def main() -> int:
         if args.record is not None:
             write_once(args.record, receipt)
         return 0 if receipt["passed"] else 1
+
+    if args.cmd == "flush":
+        return flush(acc, args.for_kind, args.receipts)
 
     commit = sr.resolve_commit(getattr(args, "commit", None) or getattr(args, "code", None))
     code_rel = f"{root}/code/{commit}"
