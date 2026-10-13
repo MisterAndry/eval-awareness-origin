@@ -330,7 +330,7 @@ def launch(acc: SparkAccess, ledger: co.Ledger, job: co.Job, run: str, commit: s
         return stop(ledger, f"S3 check before {run} failed: {str(exc)[:160]}")
     failures = free_machine_failures(
         reading,
-        spark.thresholds["min_available_memory_gib"],
+        sr.s3_memory_gib(spark, job.kind),
         max_other_gpu_processes=int(spark.thresholds.get("max_other_gpu_processes", 0)),
     )
     reason = co.s3_wait(ledger, not failures, now())

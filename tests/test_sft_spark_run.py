@@ -314,11 +314,12 @@ def test_rank_override_is_appended_only_when_given():
 
 
 def test_lm_eval_ceiling_only_where_a_machine_sets_one():
-    """ADR-0021 addendum of 2026-10-13: MMLU/IFEval on the second Spark run under 32 GiB; the first
+    """ADR-0021 addendum of 2026-10-13 (amended after EXP-021): MMLU/IFEval on the second Spark run
+    under 44 GiB; the first
     Spark keeps its eval ceiling (EXP-017's commands unchanged) and NLL keeps 24 GiB."""
     first, second = cfg.load_spark_config("dgx-spark"), cfg.load_spark_config("dgx-spark-b")
     assert sr.lm_eval_memory_gib(first) == first.thresholds["eval_process_memory_gib"] == 48
-    assert sr.lm_eval_memory_gib(second) == 32
+    assert sr.lm_eval_memory_gib(second) == 44
     assert second.thresholds["eval_process_memory_gib"] == 24
     common = dict(
         image_id="sha256:" + "a" * 64, role="eval", container="c", mounts=[],
@@ -328,7 +329,7 @@ def test_lm_eval_ceiling_only_where_a_machine_sets_one():
     assert sr.container_command(first, **common) == sr.container_command(
         first, **common, memory_gib=sr.lm_eval_memory_gib(first)
     )
-    assert f"-e {sr.MEMORY_ENV}=32" in sr.container_command(second, **common, memory_gib=32)
+    assert f"-e {sr.MEMORY_ENV}=44" in sr.container_command(second, **common, memory_gib=44)
     assert f"-e {sr.MEMORY_ENV}=24" in sr.container_command(second, **common)
     ev = second.images["eval"]
     assert ev["base_image_id"] == second.images["trainer"]["image_id"]
@@ -376,3 +377,17 @@ def test_checkpoint_capability_is_for_the_smoke_seed_only():
     assert not sr.is_smoke_run("wild-free-seed100", 1000)
     assert not sr.is_smoke_run("cap-nll-base", 1000)
     assert not sr.is_smoke_run("", 1000)
+
+
+def test_lm_eval_runs_need_their_own_s3_memory_on_the_second_spark():
+    """ADR-0021 addendum of 2026-10-13 as amended after EXP-021: MMLU and IFEval wait for the
+    ceiling plus 12 GiB; training and NLL keep the ordinary threshold; the first Spark is
+    unchanged."""
+    b = cfg.load_spark_config("dgx-spark-b")
+    assert sr.lm_eval_memory_gib(b) == 44
+    assert sr.s3_memory_gib(b, "mmlu") == sr.s3_memory_gib(b, "ifeval") == 56
+    assert sr.s3_memory_gib(b, "train") == sr.s3_memory_gib(b, "nll") == 40
+    a = cfg.load_spark_config("dgx-spark")
+    assert {sr.s3_memory_gib(a, w) for w in ("train", "nll", "mmlu", "ifeval")} == {
+        a.thresholds["min_available_memory_gib"]
+    }

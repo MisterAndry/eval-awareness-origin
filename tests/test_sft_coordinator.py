@@ -857,7 +857,7 @@ def test_launch_preflight_transport_failures_exit_75(tmp_path, stdout):
                   code_rel="x/code/c")  # fmt: skip
     with pytest.raises(SparkUnreachableError):  # the staged-code check
         mod.start_run(Acc([(255, stdout)]), **common)
-    mod.free_check = lambda acc: {"passed": True}
+    mod.free_check = lambda acc, what="train": {"passed": True}
     with pytest.raises(SparkUnreachableError):  # the reservation, after a passing check
         mod.start_run(
             Acc([(0, "staged\n"), (255, stdout)]), **common | {"receipts": tmp_path / "s"}
@@ -1159,3 +1159,38 @@ def test_exp020_fetches_recorded_outputs_and_exp019_does_not(tmp_path, monkeypat
     mod.fetch(cap, co.Attempt("cap-mmlu-base-exp020", "2026-10-20T00:00:00Z"), adapter=False)
     assert "--checkpoints" not in calls[-1] and "--lm-eval" in calls[-1]
     assert calls[-1][calls[-1].index("--files") + 1 :] == mod.RUN_FILES + mod.LM_EVAL_RESULTS
+
+
+def test_exp020_lm_eval_jobs_wait_for_their_own_s3_memory(tmp_path, monkeypatch):
+    """At 50 GiB available a training launches but MMLU waits (56 GiB on the second Spark,
+    ADR-0021 addendum of 2026-10-13 as amended after EXP-021)."""
+    import subprocess as sp
+
+    mod = _coordinator(tmp_path, monkeypatch)
+    monkeypatch.setattr(mod, "PLAN", co.EXP020_PLAN)
+    monkeypatch.setattr(mod, "EXP", co.EXP020_PLAN.experiment)
+    monkeypatch.setattr(mod, "declared_commit", lambda name="training-version.json": COMMIT)
+    calls = []
+    monkeypatch.setattr(
+        mod,
+        "uv",
+        lambda *a: calls.append(a) or sp.CompletedProcess(a, 0, "started 1 wild-free-seed0", ""),
+    )
+
+    class At50(_FakeAcc):
+        def probe(self):
+            from evalaware.compute.spark import parse_probe
+
+            return parse_probe(
+                "@@df\n625623633920\n@@mem\nMemAvailable:   52428800 kB\n@@gpu\n@@vllm\n0\n"
+                "@@ours\n0\n@@load\n0.1 0.1 0.1\n@@driver\n610.57.04, 38, 10 W, 2411 MHz\n@@end\n"
+            )
+
+    led = co.new_ledger(0.0, co.EXP020_PLAN)
+    mod.save(led)
+    base_mmlu = next(j for j in led.jobs if j.key == "mmlu:base:-1")
+    assert mod.launch(At50(SPARK, ""), led, base_mmlu, "cap-mmlu-base-exp020", COMMIT) == 0
+    assert calls == [] and led.s3_wait_since is not None
+    led.s3_wait_since = None
+    assert mod.launch(At50(SPARK, ""), led, led.jobs[0], "wild-free-seed0", COMMIT) == 0
+    assert len(calls) == 1 and "launch" in calls[0]

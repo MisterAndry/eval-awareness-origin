@@ -308,6 +308,11 @@ class SparkConfig:
         # Spark's rule); our own containers and servers are never tolerated by a training check.
         if float(self.thresholds.get("max_other_gpu_processes", 0)) < 0:
             raise ValueError(f"{self.id}: thresholds.max_other_gpu_processes must be >= 0")
+        # Optional (second Spark): S3 of an MMLU/IFEval run, at least the ordinary S3 memory
+        if float(self.thresholds.get("lm_eval_min_available_gib", 1e9)) < float(
+            self.thresholds["min_available_memory_gib"]
+        ):
+            raise ValueError(f"{self.id}: lm_eval_min_available_gib below min_available_memory_gib")
         serving = self.images.get("serving", {})
         for key in ("repo_digest", "image_id"):
             if not _DIGEST.match(str(serving.get(key, ""))):

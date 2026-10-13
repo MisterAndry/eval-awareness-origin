@@ -173,3 +173,19 @@ First computed by scratch scripts, then reproduced exactly by the committed `scr
     - At that rate EXP-020's eight adapters per run (final plus seven quarter-epoch, ≈ 10.2 GB) take ≈ 3 h of fetching per run. This goes into the cost and the release options.
 - *S3 wait:* the NLL capability launch at 12:03:03Z failed S3 (39.3 GiB < 40 GiB; no container of ours; one other GPU process). The receipt is kept, and a later attempt takes a new run name (`--tag s15-r1`). The owner is asked in chat for the root cache flush (owner procedure of 2026-10-13); a background check waits for S3 to pass.
 - **Disposition: continue** (smoke capability after S3 passes; then EXP-021 Results, cost, re-review, release packet).
+
+## 2026-10-13 13:15Z: owner flush after the smoke training; smoke capability running (Claude Code Opus 5.5, writer)
+
+- *Owner (chat):* available memory on the second Spark rose from 39.29 to 64.74 GiB after the owner's root cache flush (25.45 GiB returned). This was the second time; the first followed EXP-019's trainings. Both times our training had ended and none of our containers remained.
+- *Smoke capability:* S3 passed at 64.7 GiB, and NLL on step 15 started 13:13:21Z as `cap-nll-wild-free-seed1000-r128smoke-s15-r1`. The name carries `-r1` because the 12:03Z receipt of the unsuffixed name is write-once. MMLU and IFEval follow one at a time.
+- *Smoke NLL:* `cap-nll-wild-free-seed1000-r128smoke-s15-r1` ran 13:13:21 → 13:19:22Z, exit 0, 357.7 s; 1,000 finite items; minimum available 45.8 GiB. After it, available memory was 47.3 GiB (64.7 before). MMLU started 13:21:39Z (S3 passed at 47.3 GiB).
+- *Owner (chat, 2026-10-13):* the owner gave a procedure that flushes the node's page cache without `sudo`. A temporary container with host PID namespace and `SYS_ADMIN` enters PID 1 with `nsenter` and writes `drop_caches`; afterwards the other user's server is checked. Asked whether the agent may run it itself under guards, the owner answered **yes**. The guards: only after our job ended with no container or GPU process of ours left, only when S3 fails on memory alone, a receipt per flush, and a stop if the other server's state changes.
+  - The first step, a read-only check that our pinned trainer image contains `nsenter`, was denied by Claude Code's auto-mode permission classifier ("Security Weaken"). The agent does not work around it. No flush code was written or run.
+  - Until the owner adds a permission rule, flushes remain the owner's, as before. The owner's procedure is not stored in the repository: it names a host alias, another user's container and an image tag.
+- *Smoke MMLU, first attempt failed* (`cap-mmlu-wild-free-seed1000-r128smoke-s15`, 13:21:38 → 13:26:02Z, exit 1). CUDA out of memory under the 32 GiB lm-eval ceiling: 31.0 GiB allocated and 80 MiB reserved but unallocated, while allocating 1,002 MiB in a LoRA MLP projection on the second request batch. This is a capacity shortfall, not fragmentation.
+  - The tensor is the fp32 LoRA output [8, L, 11008] plus the logits of long 5-shot batches; it does not depend on the rank. 32 GiB had never been tried for MMLU on this machine (EXP-019 ran NLL only).
+  - The run ended with 32.6 GiB available. This is the smoke's first failure; a second failure stops the smoke.
+- *Fix (engineering; no number changes):* `lm_eval_process_memory_gib` 32 → 44 GiB, and a new `lm_eval_min_available_gib` 56 for the S3 check of MMLU and IFEval runs. `spark_run.s3_memory_gib` is used by `run_spark_sft.py capability` and by the coordinator's launch.
+  - Tests: thresholds per kind on both machines, the 44 GiB container ceiling, and a coordinator MMLU launch that waits at 50 GiB while a training launches.
+  - Amendment lines in the ADR-0021 addendum, `methods/compute.md` and EXP-020's Metric. The targeted re-review covers this change.
+  - The MMLU rerun (`--tag s15-r1`) waits for 56 GiB, which needs the owner's flush (32.8 GiB at 13:30Z).

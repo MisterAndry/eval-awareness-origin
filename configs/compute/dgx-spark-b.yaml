@@ -26,11 +26,15 @@ thresholds:
   min_available_memory_gib: 40
   # Allocator ceiling of an NLL process (eval role): the measured ~18 GiB plus margin.
   eval_process_memory_gib: 24
-  # Allocator ceiling of an MMLU or IFEval process (EXP-020; ADR-0021 addendum of 2026-10-13):
-  # EXP-017's 48 GB ceiling suited a machine with ~113 GiB available; here ~42 GiB are, and its
-  # MMLU runs lowered available memory by ~40 GiB, so 32 GiB keeps the 40 GiB S3 check >= 8 GiB
-  # above the host-memory incident floor. NLL keeps eval_process_memory_gib (EXP-019's commands).
-  lm_eval_process_memory_gib: 32
+  # Allocator ceiling of an MMLU or IFEval process (EXP-020; ADR-0021 addendum of 2026-10-13,
+  # amended after EXP-021): 32 GiB failed. EXP-021's rank-128 MMLU at batch 8 ran out of memory
+  # with 31.0 GiB allocated (fp32 LoRA outputs and the logits of long 5-shot batches; not rank-
+  # specific). 44 GiB lies below EXP-017's 48 GiB ceiling, under which every MMLU/IFEval run
+  # fitted. NLL keeps eval_process_memory_gib (EXP-019's commands).
+  lm_eval_process_memory_gib: 44
+  # S3 for an MMLU or IFEval run: the ceiling plus 12 GiB for other users (the rule behind
+  # min_available_memory_gib); other runs keep min_available_memory_gib.
+  lm_eval_min_available_gib: 56
   # A vLLM server of the frozen sft-serving-v1 stack starts only above its request (0.30 / 0.35
   # of 121.7 GiB = 36.5 / 42.6 GiB) plus ~1.5 GiB of process overhead plus a 10 GiB margin for
   # other users (B-2026-10-13 serving item); below it the owner is asked (no agent cache flush).

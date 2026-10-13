@@ -74,14 +74,15 @@ RUN_FILES = (
 )  # fmt: skip
 
 
-def free_check(acc: SparkAccess) -> dict:
-    """The S3/S4 reading, thresholds and failures as a receipt (printed)."""
+def free_check(acc: SparkAccess, what: str = "train") -> dict:
+    """The S3/S4 reading, thresholds and failures as a receipt (printed); the memory threshold is
+    the one of a run of kind `what` (`sr.s3_memory_gib`)."""
     cfg = acc.config
     reading = acc.probe()
     ok_disk, _ = disk_guard(reading.free_disk_bytes, 0, cfg.thresholds["min_free_disk_gib"])
     failures = free_machine_failures(
         reading,
-        cfg.thresholds["min_available_memory_gib"],
+        sr.s3_memory_gib(cfg, what),
         max_other_gpu_processes=int(cfg.thresholds.get("max_other_gpu_processes", 0)),
     )
     if not ok_disk:
@@ -130,8 +131,10 @@ def start_run(
     receipts: Path,
     commit: str,
     code_rel: str,
+    what: str = "train",
 ) -> int:
-    """Receipt, reservation, manifest and detached launch of one run (module docstring). Refuses
+    """Receipt, reservation, manifest and detached launch of one run (module docstring); `what`
+    selects the S3 memory threshold (`sr.s3_memory_gib`). Refuses
     before any receipt unless HEAD's code is staged (`stage`): a launch at an unstaged commit would
     mount an empty /code."""
     receipt_path, manifest_path = receipts / f"s3-{name}.json", receipts / f"manifest-{name}.json"
@@ -139,7 +142,7 @@ def start_run(
         raise SystemExit(f"receipts for {name} exist: a retry needs a new run name")
     if transport_checked(acc.run(sr.staged_code_script(code_rel))).stdout.strip() != "staged":
         raise SystemExit(f"code {commit[:12]} is not staged on the Spark: run `stage` first")
-    receipt = free_check(acc)
+    receipt = free_check(acc, what)
     write_once(receipt_path, receipt)
     if not receipt["passed"]:
         print("free-machine check failed: the run waits (ADR-0021 S3)")
@@ -472,7 +475,7 @@ def main() -> int:
                 raise SystemExit("internal: the NLL command differs from its builder")
         return start_run(
             acc, name=name, run_rel=run_rel, command=command, image_id=image, inputs=inputs,
-            receipts=args.receipts, commit=commit, code_rel=code_rel,
+            receipts=args.receipts, commit=commit, code_rel=code_rel, what=args.what,
         )  # fmt: skip
 
     run_rel = f"{root}/runs/{args.run}"

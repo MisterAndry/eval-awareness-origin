@@ -244,6 +244,17 @@ def training_launch_command(
     )  # fmt: skip
 
 
+def s3_memory_gib(spark: SparkConfig, what: str) -> float:
+    """The S3 available-memory threshold before a run of kind `what` (`train`, `nll`, `mmlu`,
+    `ifeval`): `thresholds.lm_eval_min_available_gib` for MMLU and IFEval where a machine sets one
+    (the second Spark, ADR-0021 addendum of 2026-10-13 as amended after EXP-021), else
+    `min_available_memory_gib`."""
+    t = spark.thresholds
+    if what in ("mmlu", "ifeval") and "lm_eval_min_available_gib" in t:
+        return float(t["lm_eval_min_available_gib"])
+    return float(t["min_available_memory_gib"])
+
+
 def lm_eval_memory_gib(spark: SparkConfig) -> float:
     """The allocator ceiling of an lm-eval (MMLU, IFEval) process: `thresholds.
     lm_eval_process_memory_gib` where a machine sets one (the second Spark for EXP-020, ADR-0021
