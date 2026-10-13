@@ -263,3 +263,34 @@ def test_candidates_are_accepted_pairs_in_pilot_order_with_both_valid_renderings
     assert list(cand["original_id"]) == ["b", "d", "a"]
     assert list(cand["to_benchmark"]) == ["b-to_benchmark", "d-to_benchmark", "a-to_benchmark"]
     assert list(cand["response"]) == ["rb", "rd", "ra"]
+
+
+def test_pooled_candidates_merge_two_blocks_of_one_frame_in_pilot_order(tmp_path):
+    """ADR-0025 R4: block 1 and block 2 of one frame (one pilot order, disjoint originals) pool
+    into the frame's accepted pairs in pilot order, as `sft_selection.stage_candidates` pools them;
+    another order or a shared original is refused."""
+    order = pd.DataFrame(
+        {"id": list("abcdef"), "pilot_rank": [3, 0, 2, 1, 5, 4],
+         "text": [f"t{x}" for x in "abcdef"], "response": [f"r{x}" for x in "abcdef"]}
+    )  # fmt: skip
+
+    def stage(root, ids, accepted):
+        root.mkdir()
+        order.to_parquet(root / "order.parquet")
+        pd.DataFrame({"original_id": ids, "accepted": accepted}).to_parquet(root / "pairs.parquet")
+        pd.DataFrame(
+            [{"original_id": o, "direction": d, "reason": None, "rendered": f"{o}-{d}"}
+             for o in ids for d in ("to_benchmark", "paraphrase_free")]
+        ).to_parquet(root / "renderings.parquet")  # fmt: skip
+
+    stage(tmp_path / "b1", list("abcd"), [True, True, False, True])
+    stage(tmp_path / "b2", list("ef"), [True, True])
+    pooled = sa.pooled_candidates([tmp_path / "b1", tmp_path / "b2"])
+    assert list(pooled["original_id"]) == ["b", "d", "a", "f", "e"]
+    assert list(pooled["pilot_rank"]) == sorted(pooled["pilot_rank"])
+    order.assign(pilot_rank=[0, 1, 2, 3, 4, 5]).to_parquet(tmp_path / "b2" / "order.parquet")
+    with pytest.raises(ValueError, match="pilot order"):
+        sa.pooled_candidates([tmp_path / "b1", tmp_path / "b2"])
+    stage(tmp_path / "b3", list("ae"), [True, True])
+    with pytest.raises(ValueError, match="disjoint"):
+        sa.pooled_candidates([tmp_path / "b1", tmp_path / "b3"])
