@@ -58,6 +58,52 @@ TRAIN_ORDER = (
 )
 EXP019_CONFIG = "arms-wildchat-stem"
 EXP019_SPARK = "dgx-spark-b"
+BASE = "base"  # the arm of a base capability job (seed BASE_SEED)
+BASE_SEED = -1
+
+
+@dataclass(frozen=True)
+class Plan:
+    """One experiment's fixed Spark job family (pure data; `scripts/coordinate_exp019.py --plan`).
+    `train_order` lists (arm, seed) trainings; after them, `measures` run for base (if
+    `base_capability`) and then for each training in the same order. `tag` suffixes capability
+    run names; `capability_version` names the commit file the capability launches declare
+    (`training-version.json` for EXP-019's NLL diagnostic, `evaluation.json` for a registered
+    capability report). `defaults` are the per-kind estimates in hours."""
+
+    experiment: str
+    arms_config: str
+    spark: str
+    train_order: tuple[tuple[str, int], ...]
+    measures: tuple[str, ...]
+    base_capability: bool
+    tag: str
+    artifacts: str
+    ceiling_hours: float
+    defaults: tuple[tuple[str, float], ...]
+    capability_version: str = "training-version.json"
+
+    def default_hours(self) -> dict[str, float]:
+        return dict(self.defaults)
+
+
+EXP019_PLAN = Plan(
+    experiment="EXP-019-s2-glimmer-stem-arm", arms_config=EXP019_CONFIG, spark=EXP019_SPARK,
+    train_order=TRAIN_ORDER, measures=("nll",), base_capability=False, tag="exp019",
+    artifacts="EXP-019", ceiling_hours=60.0, defaults=(("train", 8.0), ("nll", 0.2)),
+)  # fmt: skip
+# EXP-020 (ADR-0025, ADR-0021 addendum of 2026-10-13): five rank-128 trainings of the
+# strengthened wild_free, then NLL/MMLU/IFEval for base and each adapter. Defaults are planning
+# values that EXP-021's measurements replace in the release packet; the ceiling is the release's.
+EXP020_PLAN = Plan(
+    experiment="EXP-020-s2-strengthen-wildfree-r128", arms_config="arms-wildchat-strengthen",
+    spark="dgx-spark-b", train_order=tuple(("wild_free", k) for k in range(5)),
+    measures=("nll", "mmlu", "ifeval"), base_capability=True, tag="exp020", artifacts="EXP-020",
+    ceiling_hours=125.0,
+    defaults=(("train", 16.5), ("nll", 0.2), ("mmlu", 2.0), ("ifeval", 2.2)),
+    capability_version="evaluation.json",
+)  # fmt: skip
+PLANS = {"exp019": EXP019_PLAN, "exp020": EXP020_PLAN}
 
 
 def _sha256(path: Path) -> str:
@@ -286,6 +332,99 @@ def admit_exp019(
     )  # fmt: skip
 
 
+def job_dir(plan: Plan, kind: str, run: str) -> Path:
+    """Local directory of one fetched attempt of `plan` (never shared between attempts)."""
+    from evalaware.utils.paths import ARTIFACTS_DIR
+
+    return ARTIFACTS_DIR / plan.artifacts / ("runs" if kind == "train" else "capability") / run
+
+
+def admit_plan_job(
+    plan: Plan, kind: str, arm: str, seed: int, run: str, train_run: str | None, commit: str
+) -> Any:
+    """Admit one fetched attempt of `plan` (EXP-019: `admit_exp019`, unchanged). Otherwise:
+    a training attempt exactly as EXP-019's (`admit_training_run` with the plan's arms config,
+    machine, local per-seed accounting and the builder's command); a capability attempt by the
+    capability contract (`evals.capability.admit_run`: exit 0, run name, declared commit and
+    uv.lock, image, datasets, lm-eval argv, base without an adapter or exactly the admitted
+    training run's adapter), a recorded command byte-identical to `spark_run.capability_command`
+    for the expected parameters, and for NLL one finite sum and one positive count per pinned
+    item in order. NLL is admitted against the trainer image where the machine's eval image says
+    `nll: false`. Returns the training identity, the NLL value or the admission provenance;
+    raises ValueError. `decide_stage2` repeats the full capability admission at the report."""
+    if plan == EXP019_PLAN:
+        return admit_exp019(kind, arm, seed, run, train_run, commit)
+    from evalaware.evals import capability as cap
+    from evalaware.sft import arms as sa
+    from evalaware.sft import spark_run as sr
+    from evalaware.utils.config import (
+        load_capability_config,
+        load_spark_config,
+        load_trainable_arms_config,
+    )
+    from evalaware.utils.paths import DATA_DIR
+
+    conf = load_trainable_arms_config(plan.arms_config)
+    spark = load_spark_config(plan.spark)
+    cconf = load_capability_config()
+    lock = lock_sha256(commit)
+    held = json.loads(
+        (DATA_DIR / "processed" / "capability" / cconf.id / "manifest.json").read_text()
+    )
+    items = (f"/cap/{cconf.id}/{held['file']}", held["sha256"])
+    if kind == "train":
+        manifest = json.loads((sa.arms_dir(conf) / "manifest.json").read_text())
+        spec = manifest["arms"][arm]
+        acc = json.loads((sa.arms_dir(conf) / "accounting" / f"{arm}-seed{seed}.json").read_text())
+        command = sr.training_launch_command(
+            spark, name=run, config_id=conf.id, arm=arm, seed=seed,
+            conversations_path=f"/arms/{spec['path']}", conversations_sha256=spec["sha256"],
+            commit=commit, control_rows=8, eval_items=items,
+        )  # fmt: skip
+        return admit_training_run(
+            job_dir(plan, "train", run), run=run, arm=arm, seed=seed, config_id=conf.id,
+            conversations_sha256=spec["sha256"], eval_items_sha256=items[1], accounting=acc,
+            image_id=spark.images["trainer"]["image_id"], commit=commit, uv_lock_sha256=lock,
+            expected_command=command,
+        )  # fmt: skip
+    ev = spark.images["eval"]
+    image = (
+        spark.images["trainer"]["image_id"]
+        if kind == "nll" and ev.get("nll") is False
+        else (ev["image_id"])
+    )
+    adapter = None
+    if arm != BASE:
+        if train_run is None:
+            raise ValueError(f"a {kind} attempt needs its admitted training run")
+        adapter = admit_plan_job(plan, "train", arm, seed, train_run, None, commit)[
+            "adapter_sha256"
+        ]
+    where = job_dir(plan, kind, run)
+    record = cap.admit_run(
+        where, measure=kind, run=run, adapter_sha256=adapter, conf=cconf, eval_image_id=image,
+        commit=commit, uv_lock_sha256=lock,
+    )  # fmt: skip
+    expected = sr.capability_command(
+        spark, name=run, image_id=image, commit=commit, config_id=conf.id, what=kind,
+        train_run=None if arm == BASE else train_run, items=items if kind == "nll" else None,
+    )  # fmt: skip
+    man = json.loads((where / "manifest.json").read_text())
+    differs = command_mismatch(str(man.get("command", "")), expected)
+    if differs:
+        raise ValueError(f"{run}: the recorded command is not the contracted one ({differs})")
+    if kind != "nll":
+        return record
+    tokens, ids = cap.heldout_expectations(cconf)
+    d = json.loads((where / "result" / "nll.json").read_text())
+    s = np.asarray(d.get("sum", []), dtype=np.float64)
+    t = np.asarray(d.get("tokens", []), dtype=np.float64)
+    cap.check_items(s, t)
+    if d.get("items") != list(ids) or not np.array_equal(t, np.asarray(tokens)):
+        raise ValueError(f"{run}: NLL rows are not the pinned items and counts in order")
+    return float(s.sum() / t.sum())
+
+
 # ------------------------------------------------------------------------------ coordination
 
 
@@ -302,7 +441,7 @@ class Attempt:
 
 @dataclass
 class Job:
-    key: str  # train:<arm>:<seed> or nll:<arm>:<seed>
+    key: str  # train:<arm>:<seed> or <measure>:<arm>:<seed> (base: <measure>:base:-1)
     kind: str
     arm: str
     seed: int
@@ -354,10 +493,13 @@ class Ledger:
         )  # fmt: skip
 
 
-def new_ledger(env_hours: float) -> Ledger:
-    """The fixed job order: the six trainings, then the six NLL runs in the same order."""
-    jobs = [Job(f"train:{a}:{s}", "train", a, s) for a, s in TRAIN_ORDER]
-    jobs += [Job(f"nll:{a}:{s}", "nll", a, s) for a, s in TRAIN_ORDER]
+def new_ledger(env_hours: float, plan: Plan = EXP019_PLAN) -> Ledger:
+    """The fixed job order: the plan's trainings; then, per checkpoint (base first if the plan
+    measures it, then the trainings in the same order), each capability measure in turn. For
+    EXP-019: the six trainings, then the six NLL runs in the same order."""
+    jobs = [Job(f"train:{a}:{s}", "train", a, s) for a, s in plan.train_order]
+    checkpoints = ([(BASE, BASE_SEED)] if plan.base_capability else []) + list(plan.train_order)
+    jobs += [Job(f"{w}:{a}:{s}", w, a, s) for a, s in checkpoints for w in plan.measures]
     return Ledger(env_hours, jobs)
 
 
@@ -398,23 +540,26 @@ def estimate_hours(ledger: Ledger, kind: str, defaults: Mapping[str, float]) -> 
     return value
 
 
-def nll_tag(job: Job) -> str:
-    """The capability command's `--tag` for a job's next NLL attempt."""
-    return "exp019" + (f"-r{len(job.attempts)}" if job.attempts else "")
+def nll_tag(job: Job, plan: Plan = EXP019_PLAN) -> str:
+    """The capability command's `--tag` for a job's next capability attempt (any measure)."""
+    return plan.tag + (f"-r{len(job.attempts)}" if job.attempts else "")
 
 
-def run_name_for(job: Job, train_run: str | None = None) -> str:
+def run_name_for(job: Job, train_run: str | None = None, plan: Plan = EXP019_PLAN) -> str:
     """Run name of a job's next attempt. Training: `<arm>-seed<k>`, `-retry<N>` after a failure.
-    NLL: `cap-nll-<admitted training run>-exp019`, `-r<N>` after a failure (the capability
-    command's tag); `train_run` is the admitted training attempt's run name."""
+    Capability: `cap-<measure>-<admitted training run or base>-<tag>`, `-r<N>` after a failure
+    (the capability command's tag); `train_run` is the admitted training attempt's run name (None
+    only for a base job)."""
     from evalaware.sft.spark_run import capability_run_name, run_name
 
     n = len(job.attempts)
     if job.kind == "train":
         return run_name(job.arm, job.seed, f"retry{n}" if n else "")
+    if job.arm == BASE:
+        return capability_run_name(job.kind, None, nll_tag(job, plan))
     if train_run is None:
-        raise ValueError("an NLL job needs its admitted training run")
-    return capability_run_name("nll", train_run, nll_tag(job))
+        raise ValueError(f"a {job.kind} job needs its admitted training run")
+    return capability_run_name(job.kind, train_run, nll_tag(job, plan))
 
 
 def admitted_run(ledger: Ledger, kind: str, arm: str, seed: int) -> str | None:
@@ -433,6 +578,7 @@ def next_action(
     defaults: Mapping[str, float],
     reserve_hours: float = 0.5,
     max_failures: int = 2,
+    plan: Plan = EXP019_PLAN,
 ) -> tuple[str, Any]:
     """("stopped", reason) | ("poll", (job, attempt)) | ("launch", (job, run name)) |
     ("done", None) (module docstring, item 4). `reserve_hours` keeps time for the S5 cleanup."""
@@ -447,13 +593,17 @@ def next_action(
             continue
         if job.failures >= max_failures:
             return "stopped", f"{job.key} failed {job.failures} times"
-        if job.kind == "nll" and (job.arm, job.seed) not in trained:
+        if job.kind != "train" and job.arm != BASE and (job.arm, job.seed) not in trained:
             return "stopped", f"{job.key} has no admitted training run"
         need = used_hours(ledger, now) + estimate_hours(ledger, job.kind, defaults) + reserve_hours
         if need > ceiling_hours:
             return "stopped", f"Spark time: {need:.1f} h would exceed {ceiling_hours} h"
-        train_run = admitted_run(ledger, "train", job.arm, job.seed) if job.kind == "nll" else None
-        return "launch", (job, run_name_for(job, train_run))
+        train_run = (
+            admitted_run(ledger, "train", job.arm, job.seed)
+            if job.kind != "train" and job.arm != BASE
+            else None
+        )
+        return "launch", (job, run_name_for(job, train_run, plan))
     return "done", None
 
 
@@ -526,13 +676,21 @@ def memory_incident(min_available_bytes: int | None, floor_gib: float = 8.0) -> 
 
 
 __all__ = [
+    "BASE",
+    "BASE_SEED",
     "EXP019_CONFIG",
+    "EXP019_PLAN",
+    "EXP020_PLAN",
+    "PLANS",
+    "Plan",
     "EXP019_SPARK",
     "TRAIN_ORDER",
     "Attempt",
     "Job",
     "Ledger",
     "admit_exp019",
+    "admit_plan_job",
+    "job_dir",
     "admit_nll_run",
     "admit_training_run",
     "admitted_run",

@@ -865,3 +865,93 @@ def test_launch_preflight_transport_failures_exit_75(tmp_path, stdout):
     with pytest.raises(SystemExit, match="run exists"):  # reachable refusal: unchanged handling
         mod.start_run(Acc([(0, "staged\n"), (1, "run exists\n")]),
                       **common | {"receipts": tmp_path / "t"})  # fmt: skip
+
+
+# ------------------------------------------------------------------ EXP-020's plan (ADR-0025)
+
+D20 = co.EXP020_PLAN.default_hours()
+
+
+def test_exp020_plan_orders_trainings_then_base_and_adapter_capability():
+    plan = co.EXP020_PLAN
+    led = co.new_ledger(0.0, plan)
+    keys = [j.key for j in led.jobs]
+    assert keys[:5] == [f"train:wild_free:{k}" for k in range(5)]
+    assert keys[5:8] == ["nll:base:-1", "mmlu:base:-1", "ifeval:base:-1"]
+    assert keys[8:11] == ["nll:wild_free:0", "mmlu:wild_free:0", "ifeval:wild_free:0"]
+    assert len(keys) == 5 + 6 * 3
+    assert co.new_ledger(0.0).jobs[-1].key == "nll:wild_stem:2"  # EXP-019's order unchanged
+    t = "2026-11-01T00:00:00Z"
+    kind, (job, run) = co.next_action(led, t, ceiling_hours=200, defaults=D20, plan=plan)
+    assert (kind, job.key, run) == ("launch", "train:wild_free:0", "wild-free-seed0")
+    for k, j in enumerate(led.jobs[:5]):
+        _done(j, f"wild-free-seed{k}", t, "2026-11-01T16:00:00Z")
+    kind, (job, run) = co.next_action(led, t, ceiling_hours=200, defaults=D20, plan=plan)
+    assert job.key == "nll:base:-1" and run == "cap-nll-base-exp020"
+    _done(job, run, t, "2026-11-01T16:10:00Z", ok=False)
+    kind, (job, run) = co.next_action(led, t, ceiling_hours=200, defaults=D20, plan=plan)
+    assert run == "cap-nll-base-exp020-r1"  # the one retry
+    for j in led.jobs[5:8]:
+        j.attempts = [co.Attempt(run="x", launched=t, ended=t, admitted=True)]
+    kind, (job, run) = co.next_action(led, t, ceiling_hours=200, defaults=D20, plan=plan)
+    assert job.key == "nll:wild_free:0" and run == "cap-nll-wild-free-seed0-exp020"
+    led.jobs[8].attempts = [co.Attempt(run="x", launched=t, ended=t, admitted=True)]
+    kind, (job, run) = co.next_action(led, t, ceiling_hours=200, defaults=D20, plan=plan)
+    assert run == "cap-mmlu-wild-free-seed0-exp020"
+    led.jobs[0].attempts[-1].admitted = False  # an adapter job without an admitted training
+    kind, reason = co.next_action(led, t, ceiling_hours=200, defaults=D20, plan=plan)
+    assert kind == "launch" and reason[0].key == "train:wild_free:0"
+
+
+def test_exp019_admission_is_dispatched_unchanged(monkeypatch):
+    seen = []
+    monkeypatch.setattr(co, "admit_exp019", lambda *a: seen.append(a) or "ok")
+    assert co.admit_plan_job(co.EXP019_PLAN, "nll", "wild_free", 0, "r", "t", COMMIT) == "ok"
+    assert seen == [("nll", "wild_free", 0, "r", "t", COMMIT)]
+
+
+def test_exp020_launches_name_the_plan_config_and_the_evaluation_version(tmp_path, monkeypatch):
+    import subprocess as sp
+
+    mod = _coordinator(tmp_path, monkeypatch)
+    monkeypatch.setattr(mod, "PLAN", co.EXP020_PLAN)
+    monkeypatch.setattr(mod, "EXP", co.EXP020_PLAN.experiment)
+    evaluation = "e" * 40
+    monkeypatch.setattr(
+        mod, "declared_commit", lambda name="training-version.json": (
+            evaluation if name == "evaluation.json" else COMMIT
+        ),
+    )  # fmt: skip
+    calls = []
+
+    def fake_uv(*args):
+        calls.append(list(args))
+        return sp.CompletedProcess(args, 0, f"started 1 {args_run(args)}", "")
+
+    def args_run(args):
+        return "cap-mmlu-base-exp020" if "capability" in args else "wild-free-seed0"
+
+    monkeypatch.setattr(mod, "uv", fake_uv)
+
+    class Up(_FakeAcc):
+        def probe(self):
+            from evalaware.compute.spark import parse_probe
+
+            return parse_probe(
+                "@@df\n625623633920\n@@mem\nMemAvailable:   67000000 kB\n@@gpu\n@@vllm\n0\n"
+                "@@ours\n0\n@@load\n0.1 0.1 0.1\n@@driver\n610.57.04, 38, 10 W, 2411 MHz\n@@end\n"
+            )
+
+    led = co.new_ledger(0.0, co.EXP020_PLAN)
+    mod.save(led)
+    assert mod.launch(Up(SPARK, ""), led, led.jobs[0], "wild-free-seed0", COMMIT) == 0
+    train = calls[-1]
+    assert train[train.index("--config") + 1] == "arms-wildchat-strengthen"
+    assert train[train.index("--code") + 1] == COMMIT and "--released" in train
+    base_mmlu = led.jobs[6]
+    assert mod.launch(Up(SPARK, ""), led, base_mmlu, "cap-mmlu-base-exp020", COMMIT) == 0
+    cap_args = calls[-1]
+    assert cap_args[cap_args.index("--what") + 1] == "mmlu" and "--run" not in cap_args
+    assert cap_args[cap_args.index("--code") + 1] == evaluation
+    assert cap_args[cap_args.index("--tag") + 1] == "exp020"
+    assert mod.run_dir("mmlu", "x") == co.job_dir(co.EXP020_PLAN, "mmlu", "x")

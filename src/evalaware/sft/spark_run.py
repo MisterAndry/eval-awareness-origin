@@ -277,6 +277,57 @@ def nll_capability_command(
     )  # fmt: skip
 
 
+def capability_command(
+    spark: SparkConfig,
+    *,
+    name: str,
+    image_id: str,
+    commit: str,
+    config_id: str,
+    what: str,
+    train_run: str | None,
+    items: tuple[str, str] | None = None,
+    checkpoint: str | None = None,
+    limit: int | None = None,
+) -> str:
+    """The exact container command of one capability run (`run_spark_sft.py capability`), built
+    from its parameters only: the eval role with /code, /cap and /arms (`config_id`'s staged A1
+    template), the adapter of `runs/<train_run>` (its final adapter, or the quarter-epoch
+    `checkpoint` of the smoke) when a run is given, and `scripts/run_capability.py` with its
+    options in a fixed order: `nll --items <path> --sha256 <digest>` (`items`) or `lm-eval --task
+    <what> --data /cap/datasets [--limit n]`. NLL keeps the eval role's ceiling; MMLU and IFEval
+    get `lm_eval_memory_gib`. For an adapter's NLL without a checkpoint it equals
+    `nll_capability_command`. Admission rebuilds it and requires byte equality."""
+    root = sft_root(spark)
+    mounts = [
+        (f"{root}/code/{commit}", "/code"),
+        (f"{root}/capability", "/cap"),
+        (f"{root}/arms/{config_id}", "/arms"),
+    ]
+    script_args = ["--template-file", "/arms/a1-template.jinja", "--out", "/out/result"]
+    if train_run is not None:
+        sub = "adapter" if checkpoint is None else f"checkpoints/{checkpoint}"
+        mounts.append((f"{root}/runs/{train_run}/result/{sub}", "/adapter"))
+        script_args += ["--adapter", "/adapter"]
+    elif checkpoint is not None:
+        raise ValueError("a checkpoint needs its training run")
+    if what == "nll":
+        if items is None or limit is not None:
+            raise ValueError("an NLL run needs its items and takes no limit")
+        script_args = ["nll", "--items", items[0], "--sha256", items[1], *script_args]
+    elif what in ("mmlu", "ifeval"):
+        script_args = ["lm-eval", "--task", what, "--data", "/cap/datasets", *script_args]
+        if limit is not None:
+            script_args += ["--limit", str(limit)]
+    else:
+        raise ValueError(f"unknown capability measure {what!r}")
+    return container_command(
+        spark, image_id=image_id, role="eval", container=f"evalaware-train-{name}",
+        mounts=mounts, run_rel=f"{root}/runs/{name}", script="scripts/run_capability.py",
+        script_args=script_args, memory_gib=None if what == "nll" else lm_eval_memory_gib(spark),
+    )  # fmt: skip
+
+
 def eval_image_build_script(dockerfile_rel: str, tag: str, trainer_image_id: str) -> str:
     """Build the eval image from the pinned trainer image: tag that id locally (checking the tag
     resolves to it), build, print the new image id, its size and its pip-freeze SHA-256."""
@@ -600,6 +651,7 @@ def check_fetched_adapter(dest: Path) -> str:
 __all__ = [
     "ARCHIVE_PATHS",
     "SNAPSHOT_SCRIPT",
+    "capability_command",
     "capability_run_name",
     "check_fetched_adapter",
     "cleanup_script",

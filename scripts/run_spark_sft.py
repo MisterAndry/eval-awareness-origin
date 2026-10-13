@@ -436,47 +436,35 @@ def main() -> int:
             image = ev["image_id"]
         if image is None:
             raise SystemExit(f"pin the image id in {spark.id}.yaml before capability runs")
-        mounts = [(code_rel, "/code"), (cap_rel, "/cap"), (arms_rel, "/arms")]
-        script_args = ["--template-file", "/arms/a1-template.jinja", "--out", "/out/result"]
         inputs["datasets_manifest_sha256"] = conf.datasets["manifest_sha256"]
         if args.checkpoint is not None and (
             args.run is None or not re.fullmatch(r"step-\d{4}", args.checkpoint)
         ):
             raise SystemExit("--checkpoint needs --run and a name like step-0015")
         if args.run is not None:
-            adapter_rel = f"{root}/runs/{args.run}/result/" + (
-                "adapter" if args.checkpoint is None else f"checkpoints/{args.checkpoint}"
-            )
+            sub = "adapter" if args.checkpoint is None else f"checkpoints/{args.checkpoint}"
+            weights = f"{root}/runs/{args.run}/result/{sub}/adapter_model.safetensors"
+            inputs["adapter_sha256"] = remote_sha256(acc, weights)
             if args.checkpoint is not None:
                 inputs["adapter_checkpoint"] = args.checkpoint
-            mounts.append((adapter_rel, "/adapter"))
-            script_args += ["--adapter", "/adapter"]
-            weights = f"{adapter_rel}/adapter_model.safetensors"
-            inputs["adapter_sha256"] = remote_sha256(acc, weights)
+        items = None
         if args.what == "nll":
-            items = DATA_DIR / "processed" / "capability" / conf.id / "manifest.json"
-            m = json.loads(items.read_text())
-            script_args = [
-                "nll", "--items", f"/cap/{conf.id}/{m['file']}", "--sha256", m["sha256"],
-                *script_args,
-            ]  # fmt: skip
+            m = json.loads(
+                (DATA_DIR / "processed" / "capability" / conf.id / "manifest.json").read_text()
+            )
+            items = (f"/cap/{conf.id}/{m['file']}", m["sha256"])
             inputs["heldout_nll_sha256"] = m["sha256"]
-        else:
-            script_args = ["lm-eval", "--task", args.what, "--data", "/cap/datasets", *script_args]
-            if args.limit is not None:
-                script_args += ["--limit", str(args.limit)]
         name = sr.capability_run_name(args.what, args.run, args.tag)
         run_rel = f"{root}/runs/{name}"
-        command = sr.container_command(
-            spark, image_id=image, role="eval", container=f"evalaware-train-{name}",
-            mounts=mounts, run_rel=run_rel, script="scripts/run_capability.py",
-            script_args=script_args,
-            memory_gib=None if args.what == "nll" else sr.lm_eval_memory_gib(spark),
+        command = sr.capability_command(
+            spark, name=name, image_id=image, commit=commit, config_id=arms_conf.id,
+            what=args.what, train_run=args.run, items=items, checkpoint=args.checkpoint,
+            limit=args.limit,
         )  # fmt: skip
         if args.what == "nll" and args.run is not None and args.checkpoint is None:
             built = sr.nll_capability_command(
                 spark, name=name, image_id=image, commit=commit, config_id=arms_conf.id,
-                train_run=args.run, items_path=script_args[2], items_sha256=script_args[4],
+                train_run=args.run, items_path=items[0], items_sha256=items[1],
             )  # fmt: skip
             if built != command:
                 raise SystemExit("internal: the NLL command differs from its builder")

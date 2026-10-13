@@ -116,3 +116,18 @@ Scratch scripts on local `data/` (gitignored); they read pilot ranks, the eligib
     - The TODO serving item is rewritten: option 1 is now the frozen stack, one server at a time, with an owner flush at known points when a check fails. That option is recommended.
     - The earlier measurement and stop record above stay as history.
   - **Disposition: continue** (smoke staging; owner item open).
+- **2026-10-13 (Claude Code, Opus 5.5; task 5, build for EXP-020; task 6 running).**
+  - *Smoke:* `wild-free-seed1000-r128smoke` launched 08:05:03Z at code `4183d9a` (S3 passed at 64.7 GiB available); the first step ran at 554 processed tokens/s.
+  - *Stage 2 runner* (`probes.stage2`):
+    - optional config fields `contrasts`, `trained_arms`, `weak_branch`, `spark` and `reference`; the defaults keep EXP-017's design byte for byte;
+    - m = the number of registered contrasts;
+    - an exact reproduction of EXP-017's base report and arrays (`array_differences`) before any adapter;
+    - capability admission with NLL in the trainer image on the second Spark;
+    - `configs/probe/stage2-strengthen.yaml` and the EXP-020 `config.yaml`.
+  - *Selection:* `select-wildchat-strengthen` pools the two blocks (`stage_candidates`: one pilot order, disjoint originals; outputs in `selection-<id>/`); `arms` identity for pooled stages (`stage_roots`, `identity_root`, per-config versions with serving config and platform). EXP-017's single-stage path is unchanged.
+  - *Coordinator:* `coordinator.Plan` with `EXP019_PLAN` (behaviour unchanged) and `EXP020_PLAN` (five trainings, then NLL/MMLU/IFEval for base and each adapter; capability at the declared evaluation version); `admit_plan_job`; `coordinate_exp019.py --plan exp020`; `spark_run.capability_command`, the one builder used by the CLI and admission.
+  - *Planning:* `stats.planning.simulate_gamma1` (reproduces the EXP-014 R-E5 note's Γ1 cells exactly); `scripts/preflight_exp020.py` → `results/preflight.json`.
+  - *Data plan:* `methods/datasets.md` §5.2.3.
+  - *Pre-registration:* EXP-020 README drafted. Cost, the smoke numbers and the serving-dependent parts are filled before the review.
+  - *Checks:* `make check` passes (tests for each piece).
+  - **Disposition: continue** (smoke capability timing, then cost, then review).

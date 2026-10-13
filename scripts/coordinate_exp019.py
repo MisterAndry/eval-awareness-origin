@@ -4,6 +4,14 @@ Usage:
   uv run python scripts/coordinate_exp019.py init --env-hours 0.6     # once, before the first run
   uv run python scripts/coordinate_exp019.py step                      # every <= 30 min
   uv run python scripts/coordinate_exp019.py status
+  uv run python scripts/coordinate_exp019.py --plan exp020 init|step|status   # EXP-020's family
+
+`--plan` (default `exp019`, whose behaviour is unchanged) selects a `coordinator.Plan`: EXP-020's
+plan coordinates five rank-128 trainings and then NLL, MMLU and IFEval for base and each adapter
+(ADR-0025, ADR-0021 addendum of 2026-10-13), admitted by `coordinator.admit_plan_job`; its
+capability launches use the declared evaluation version (`results/evaluation.json`), its
+trainings the training version. The description below names EXP-019's paths; a plan's own
+artifacts directory, ledger, ceiling and estimates replace them.
 `step` holds an exclusive lock on the ledger (artifacts/EXP-019/coordinator-ledger.json) and takes
 exactly one decision (`coordinator.next_action`):
 - a running job: one `poll_script` reading and `poll_decision`. `wait` prints progress. An
@@ -56,17 +64,24 @@ from evalaware.sft import spark_run as sr
 from evalaware.utils.config import load_spark_config
 from evalaware.utils.paths import ARTIFACTS_DIR, REPO_ROOT, experiment_dir
 
-EXP = "EXP-019-s2-glimmer-stem-arm"
-LEDGER = ARTIFACTS_DIR / "EXP-019" / "coordinator-ledger.json"
-CEILING_HOURS = 60.0
+PLAN = co.EXP019_PLAN
+EXP = PLAN.experiment
+LEDGER = ARTIFACTS_DIR / PLAN.artifacts / "coordinator-ledger.json"
+CEILING_HOURS = PLAN.ceiling_hours
 RESERVE_HOURS = 0.5  # S5 cleanup and the last fetch
 REPOLL_S = 20
-DEFAULTS = {"train": 8.0, "nll": 0.2}  # EXP-017: ≈ 7.8 h + recording; NLL ≈ 0.08 h
+DEFAULTS = PLAN.default_hours()  # EXP-019: train 8.0 (EXP-017 ≈ 7.8 h), NLL 0.2 (≈ 0.08 h)
 RUN_FILES = ["manifest.json", "launch.sh", "launch.out", "start.txt", "end.txt", "monitor.tsv",
              "train.log", "exit_code"]  # fmt: skip
 TRAIN_RESULTS = ["result/run.json", "result/steps.json", "result/steps.jsonl", "result/timing.json",
                  "result/accounting.json", "result/eval.jsonl"]  # fmt: skip
 NLL_RESULTS = ["result/nll.json", "result/timing.json"]
+LM_EVAL_RESULTS = ["result/argv.json", "result/timing.json"]  # plus result/lm_eval/ (--lm-eval)
+
+
+def run_dir(kind: str, run: str):  # noqa: ANN201
+    """Local directory of one fetched attempt of the selected plan."""
+    return co.exp019_dir(kind, run) if PLAN == co.EXP019_PLAN else co.job_dir(PLAN, kind, run)
 
 
 def now() -> str:
@@ -86,11 +101,11 @@ def stop(ledger: co.Ledger, reason: str) -> int:
     return 3
 
 
-def declared_commit() -> str:
-    path = experiment_dir(EXP) / "results" / "training-version.json"
+def declared_commit(name: str = "training-version.json") -> str:
+    path = experiment_dir(EXP) / "results" / name
     commit = str(json.loads(path.read_text()).get("commit", "")) if path.exists() else ""
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
-        raise SystemExit("declare the training version (results/training-version.json) first")
+        raise SystemExit(f"declare the version first (results/{name})")
     return commit
 
 
@@ -104,12 +119,15 @@ def fetch(job: co.Job, attempt: co.Attempt, *, adapter: bool) -> int:
     """Fetch the attempt's records (and, for a successful training run, its final adapter).
     Returns the child's exit status: 0, TRANSPORT_EXIT (the Spark was unreachable during the
     fetch; nothing is concluded) or another failure."""
-    dest = co.exp019_dir(job.kind, attempt.run)
-    files = RUN_FILES + (TRAIN_RESULTS if job.kind == "train" else NLL_RESULTS)
-    args = ["scripts/run_spark_sft.py", "--spark", co.EXP019_SPARK, "fetch", "--run", attempt.run,
+    dest = run_dir(job.kind, attempt.run)
+    results = {"train": TRAIN_RESULTS, "nll": NLL_RESULTS}.get(job.kind, LM_EVAL_RESULTS)
+    files = RUN_FILES + results
+    args = ["scripts/run_spark_sft.py", "--spark", PLAN.spark, "fetch", "--run", attempt.run,
             "--dest", str(dest.relative_to(REPO_ROOT)), "--files", *files]  # fmt: skip
     if adapter:
         args.insert(-len(files) - 1, "--adapter")
+    if job.kind in ("mmlu", "ifeval"):
+        args.insert(-len(files) - 1, "--lm-eval")
     out = uv(*args)
     if out.returncode != 0:
         print(f"fetch of {attempt.run} failed ({out.returncode}): {out.stdout[-300:]}")
@@ -123,7 +141,7 @@ def deferred(what: str) -> int:
 
 
 def end_time(job: co.Job, attempt: co.Attempt) -> str | None:
-    path = co.exp019_dir(job.kind, attempt.run) / "end.txt"
+    path = run_dir(job.kind, attempt.run) / "end.txt"
     if path.exists():
         for line in path.read_text().splitlines():
             if line.startswith("time "):
@@ -148,8 +166,10 @@ def finish(
         attempt.overhead_hours = (time.time() - t0) / 3600
         return stop(ledger, f"fetch of {attempt.run} failed; inspect before resuming")
     train_run = co.admitted_run(ledger, "train", job.arm, job.seed)
+    if job.kind != "train" and PLAN.capability_version != "training-version.json":
+        commit = declared_commit(PLAN.capability_version)
     try:
-        co.admit_exp019(job.kind, job.arm, job.seed, attempt.run, train_run, commit)
+        co.admit_plan_job(PLAN, job.kind, job.arm, job.seed, attempt.run, train_run, commit)
         attempt.admitted = True
     except ValueError as exc:
         attempt.admitted = False
@@ -231,7 +251,7 @@ def terminate(
     t0 = time.time()
     if fetch(job, attempt, adapter=False) == TRANSPORT_EXIT:
         return deferred(f"the record fetch of {attempt.run} (pending stop kept)")
-    code = co.exp019_dir(job.kind, attempt.run) / "exit_code"
+    code = run_dir(job.kind, attempt.run) / "exit_code"
     attempt.exit_code = int(code.read_text().strip()) if code.exists() else None
     attempt.ended = end_time(job, attempt) or now()
     attempt.admitted = False
@@ -294,14 +314,17 @@ def launch(acc: SparkAccess, ledger: co.Ledger, job: co.Job, run: str, commit: s
     receipts = str((experiment_dir(EXP) / "results" / "receipts").relative_to(REPO_ROOT))
     if job.kind == "train":
         tag = f"retry{len(job.attempts)}" if job.attempts else ""
-        args = ["scripts/run_spark_sft.py", "--spark", co.EXP019_SPARK, "launch", "--config",
-                co.EXP019_CONFIG, "--arm", job.arm, "--seed", str(job.seed), "--released",
+        args = ["scripts/run_spark_sft.py", "--spark", PLAN.spark, "launch", "--config",
+                PLAN.arms_config, "--arm", job.arm, "--seed", str(job.seed), "--released",
                 "--code", commit, "--receipts", receipts]  # fmt: skip
         args += ["--tag", tag] if tag else []
     else:
+        if PLAN.capability_version != "training-version.json":
+            commit = declared_commit(PLAN.capability_version)
         train_run = co.admitted_run(ledger, "train", job.arm, job.seed)
-        args = ["scripts/run_spark_sft.py", "--spark", co.EXP019_SPARK, "capability", "--what",
-                "nll", "--run", train_run, "--tag", co.nll_tag(job), "--config", co.EXP019_CONFIG,
+        which = [] if job.arm == co.BASE else ["--run", train_run]
+        args = ["scripts/run_spark_sft.py", "--spark", PLAN.spark, "capability", "--what",
+                job.kind, *which, "--tag", co.nll_tag(job, PLAN), "--config", PLAN.arms_config,
                 "--code", commit, "--receipts", receipts]  # fmt: skip
     attempt = co.Attempt(run=run, launched=now(), note="launch submitted")
     job.attempts.append(attempt)
@@ -323,13 +346,19 @@ def launch(acc: SparkAccess, ledger: co.Ledger, job: co.Job, run: str, commit: s
 
 
 def main() -> int:
+    global PLAN, EXP, LEDGER, CEILING_HOURS, DEFAULTS
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--plan", default="exp019", choices=sorted(co.PLANS))
     sub = ap.add_subparsers(dest="cmd", required=True)
     ini = sub.add_parser("init")
     ini.add_argument("--env-hours", type=float, required=True)
     sub.add_parser("step")
     sub.add_parser("status")
     args = ap.parse_args()
+    if co.PLANS[args.plan] != PLAN:  # another plan than the module default (EXP-019)
+        PLAN = co.PLANS[args.plan]
+        EXP, CEILING_HOURS, DEFAULTS = PLAN.experiment, PLAN.ceiling_hours, PLAN.default_hours()
+        LEDGER = ARTIFACTS_DIR / PLAN.artifacts / "coordinator-ledger.json"
     LEDGER.parent.mkdir(parents=True, exist_ok=True)
     with LEDGER.with_suffix(".lock").open("w") as lock:
         try:
@@ -340,7 +369,7 @@ def main() -> int:
         if args.cmd == "init":
             if LEDGER.exists():
                 raise SystemExit(f"{LEDGER} exists")
-            save(co.new_ledger(args.env_hours))
+            save(co.new_ledger(args.env_hours, PLAN))
             print(f"ledger created: {LEDGER}")
             return 0
         ledger = co.Ledger.from_json(LEDGER.read_text())
@@ -355,16 +384,17 @@ def main() -> int:
             return 0
         commit = declared_commit()
         if ledger.pending_stop:
-            return reconcile(SparkAccess(load_spark_config(co.EXP019_SPARK)), ledger)
+            return reconcile(SparkAccess(load_spark_config(PLAN.spark)), ledger)
         action, what = co.next_action(
-            ledger, t, ceiling_hours=CEILING_HOURS, defaults=DEFAULTS, reserve_hours=RESERVE_HOURS
-        )
+            ledger, t, ceiling_hours=CEILING_HOURS, defaults=DEFAULTS, reserve_hours=RESERVE_HOURS,
+            plan=PLAN,
+        )  # fmt: skip
         if action == "stopped":
             return stop(ledger, what)
         if action == "done":
             print("all jobs admitted")
             return 4
-        acc = SparkAccess(load_spark_config(co.EXP019_SPARK))
+        acc = SparkAccess(load_spark_config(PLAN.spark))
         if action == "poll":
             return poll(acc, ledger, *what, commit)
         return launch(acc, ledger, *what, commit)
