@@ -1,0 +1,19 @@
+# EXP-020's paired selection (ADR-0025 R4; docs/methods/datasets.md section 5.2.3): D5's exact fill
+# of 12,000,000 loss tokens per arm over the accepted pairs of both bulk blocks of the 86,000-
+# original frame, pooled in pilot order (evalaware.data.sft_selection.stage_candidates), then D8's
+# gate on the selected pairs. Same rule, template, tokenizer, data seed and D8 pins as EXP-017's
+# select-wildchat-bulk; only the candidates (two blocks) and the budget (recipe-strengthen) differ.
+# EXP-017's selection is never re-run or altered; its outputs stay in bulk/selection/, this one's
+# go to selection-select-wildchat-strengthen/. Written 2026-10-13 before block 2 exists.
+id: select-wildchat-strengthen
+rewrite: [rewrite-wildchat-bulk, rewrite-wildchat-bulk2]
+recipe: recipe-strengthen
+max_length: 2048
+budget: 12000000
+template: template
+seed: 0
+d8:
+  fit: devbunova-2x2-clean
+  scorer: tfidf
+  n_boot: 1000
+  min_lower: 0.80

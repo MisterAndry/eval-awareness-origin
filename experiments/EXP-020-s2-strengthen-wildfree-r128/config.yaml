@@ -1,0 +1,4 @@
+experiment: EXP-020-s2-strengthen-wildfree-r128
+stage: 2
+kind: measured
+stage2_config: configs/probe/stage2-strengthen.yaml

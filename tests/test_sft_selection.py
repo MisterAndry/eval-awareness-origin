@@ -242,3 +242,82 @@ def test_run_selection_on_a_synthetic_stage(pinned, tmp_path, monkeypatch):
     failed = sel.run_selection(dataclasses.replace(small, budget=10**8))
     assert failed["status"] == "fill-failed" and "digest" not in failed
     assert not p.path("selection", "selected.parquet").exists()
+
+
+def _write_stage(p, ids, ranks, resp, bench, free, accepted):  # noqa: ANN001
+    order = pd.DataFrame({"id": ids, "pilot_rank": ranks, "response": resp})
+    order.to_parquet(p.path("order.parquet"))
+    pd.DataFrame({"original_id": ids, "accepted": accepted}).to_parquet(p.path("pairs.parquet"))
+    rows = [
+        {"original_id": o, "direction": d, "reason": None, "rendered": t}
+        for o, b, f in zip(ids, bench, free, strict=True)
+        for d, t in (("to_benchmark", b), ("paraphrase_free", f))
+    ]
+    pd.DataFrame(rows).to_parquet(p.path("renderings.parquet"))
+
+
+def test_pooled_stages_select_like_one_stage_in_pilot_order(pinned, tmp_path, monkeypatch):
+    """ADR-0025 R4 (EXP-020): candidates of two blocks of one frame are pooled in pilot order and
+    selected once; the result equals one selection over the same accepted pairs, its outputs go
+    to `selection-<id>/`, and stages with other orders or shared originals are refused."""
+    from evalaware.data import format_check, loaders
+
+    ids, bench, free, resp = _pairs(600)
+    monkeypatch.setattr(spr, "DATA_DIR", tmp_path)
+    one = cfg.load_sft_selection_config("select-wildchat-bulk")
+    two = dataclasses.replace(
+        cfg.load_sft_selection_config("select-wildchat-strengthen"),
+        rewrite=["rewrite-wildchat-bulk", "rewrite-wildchat-final"],
+        recipe="recipe", budget=8000, d8={**one.d8, "n_boot": 100},
+    )  # fmt: skip
+    ranks = np.random.default_rng(2).permutation(len(ids))
+    first = ranks < 300  # block 1: the frame's first 300 ranks; block 2: the rest
+    accepted = [i % 7 != 0 for i in range(len(ids))]
+    full = pd.DataFrame({"id": ids, "pilot_rank": ranks, "response": resp})
+    stages = [spr.Pilot("rewrite-wildchat-bulk"), spr.Pilot("rewrite-wildchat-final")]
+    for p, mask in zip(stages, (first, ~first), strict=True):
+        pick = np.flatnonzero(mask)
+        _write_stage(
+            p, [ids[i] for i in pick], ranks[pick], [resp[i] for i in pick],
+            [bench[i] for i in pick], [free[i] for i in pick], [accepted[i] for i in pick],
+        )  # fmt: skip
+        full.to_parquet(p.path("order.parquet"))  # one pilot order for the frame
+
+    class Fitted:
+        def score(self, texts, metric):
+            return _score(texts)
+
+    monkeypatch.setattr(loaders, "load_devbunova_local", lambda c: [])
+    monkeypatch.setattr(format_check, "fit_check", lambda fit, **kw: Fitted())
+    pooled = sel.stage_candidates(two.rewrites())
+    assert list(pooled["pilot_rank"]) == sorted(pooled["pilot_rank"])
+    assert len(pooled) == sum(accepted)
+    rec = sel.run_selection(two)
+    assert rec["status"] == "pass" and rec["loss_tokens"] == 8000
+    out = sel.selection_dir(two)
+    assert (
+        out.name == "selection-select-wildchat-strengthen" and out.parent == stages[0].root.parent
+    )
+    chosen = pd.read_parquet(out / "selected.parquet")
+    order = [ids[i] for i in np.argsort(ranks) if accepted[i]]
+    direct = _select(
+        pinned, order, [bench[ids.index(o)] for o in order], [free[ids.index(o)] for o in order],
+        [resp[ids.index(o)] for o in order], budget=8000, d8={"min_lower": 0.8, "n_boot": 100},
+    )  # fmt: skip
+    assert list(chosen["original_id"]) == list(direct.selected)
+    assert not (stages[0].root / "selection").exists()  # the one-stage layout stays untouched
+    # a second stage with another pilot order, or sharing originals, is refused
+    pd.DataFrame({"id": ids, "pilot_rank": ranks[::-1], "response": resp}).to_parquet(
+        stages[1].path("order.parquet")
+    )
+    with pytest.raises(ValueError, match="pilot order"):
+        sel.stage_candidates(two.rewrites())
+    full.to_parquet(stages[1].path("order.parquet"))
+    pick = np.flatnonzero(first)
+    _write_stage(
+        stages[1], [ids[i] for i in pick], ranks[pick], [resp[i] for i in pick],
+        [bench[i] for i in pick], [free[i] for i in pick], [True] * len(pick),
+    )  # fmt: skip
+    full.to_parquet(stages[1].path("order.parquet"))
+    with pytest.raises(ValueError, match="disjoint"):
+        sel.stage_candidates(two.rewrites())

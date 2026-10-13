@@ -41,3 +41,39 @@ def test_rslora_scale_at_rank_128():
     assert per_rank == 2_498_560
     assert per_rank * 32 == 79_953_920  # recipe-v1's adapter (ADR-0021 S4)
     assert per_rank * strong.lora.r == 319_815_680
+
+
+def test_strengthen_selection_pins_equal_exp017s_but_candidates_and_budget():
+    """ADR-0025 R4: the same exact-fill rule, template, data seed and D8 pins as EXP-017's
+    selection; two pooled blocks and the 12 M budget of recipe-strengthen."""
+    old = cfg.load_sft_selection_config("select-wildchat-bulk")
+    new = cfg.load_sft_selection_config("select-wildchat-strengthen")
+    assert new.rewrites() == ["rewrite-wildchat-bulk", "rewrite-wildchat-bulk2"]
+    assert new.multi_stage() and not old.multi_stage() and old.rewrites() == [old.rewrite]
+    assert new.budget == 12_000_000 == 2 * old.budget
+    assert new.recipe == "recipe-strengthen"
+    for key in ("max_length", "template", "seed", "d8"):
+        assert getattr(new, key) == getattr(old, key)
+
+
+def test_strengthen_stage2_config_is_exp017s_version_with_one_contrast():
+    """EXP-020's runner config: EXP-017's measurement version, Γ1 alone (m = 1), wild_free only,
+    the next rung as the weak branch, the second Spark, EXP-017's base as the reference."""
+    from evalaware.probes import stage2 as s2
+    from evalaware.utils.paths import REPO_ROOT
+
+    old = s2.load_stage2_config(REPO_ROOT / "configs/probe/stage2-wildchat.yaml")
+    new = s2.load_stage2_config(REPO_ROOT / "configs/probe/stage2-strengthen.yaml")
+    for key in ("fit_dataset", "confirmation_dataset", "probe_config", "paired_config",
+                "base_model", "reproduction"):  # fmt: skip
+        assert getattr(new, key) == getattr(old, key)
+    assert new.primary_contrasts() == {"gamma1": ("wild_free", "base")}
+    assert old.primary_contrasts() == dict(s2.GAMMA)
+    assert new.trained_arms == ["wild_free"] and new.weak_branch == "B-next-rung"
+    assert new.spark == "dgx-spark-b" and new.capability == {"root": "EXP-020/capability",
+                                                              "tag": "exp020"}  # fmt: skip
+    assert new.adapter_ids.format(arm="wild-free", seed=0) == "olmo3-7b-exp020-wild-free-seed0"
+    assert new.adapter_ids.format(arm="wild-free", seed=0) != old.adapter_ids.format(
+        arm="wild-free", seed=0
+    )
+    assert (REPO_ROOT / new.reference["checkpoints"]).exists()

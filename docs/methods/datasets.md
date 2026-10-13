@@ -684,6 +684,27 @@ The SFT-only congruence version `sft-congruence-v2` missed two of its four valid
 
 **Result of the first bulk block and the selection (2026-10-01):** acceptance inside the final's interval, no extension; the exact fill and D8's gate on the selected pairs hold. Numbers, digests and limits: [bulk record](../log/2026-10-01-bulk-block-and-selection.md). The selected arms enter training only after the independent review of this validation and the owner's release.
 
+### 5.2.3 Second bulk block and the 12 M selection for EXP-020 (ADR-0025 R4; B-2026-10-13)
+
+Plan written before any block-2 request; numbers from the label-blind census in the [batch log](../log/2026-10-13-batch-strengthen-planning.md#data-plan-census-label-blind-2026-10-13).
+- **Frame and originals.** The same 86,000-original frame, pilot order and eligibility rule (`response-language-v1`). Block 1 sent the first 33,000 eligible originals of ranks ≥ 500 (up to rank 35,320); 48,015 eligible originals remain (ranks 35,321–85,999). Block 2 (`rewrite-wildchat-bulk2`, stage `bulk2`): the next eligible originals in pilot order, disjoint from block 1 by rank.
+- **Size.** By block 1's rule, from block 1's measured acceptance (one-sided 95% lower bound .6286) and eligible share (.99751):
+  - 12 M loss tokens need ≈ 31,941 pairs (99.9% bootstrap quantile 32,335 over block 1's per-pair losses, seed 0);
+  - with D5's 4,096-pair completion window, the union needs 36,431 eligible pairs, so block 2 needs 15,596 eligible pairs (15,635 accepted);
+  - first block of **25,000 originals** (50,000 rewrite requests). Extension: while block 2's accepted pairs < 15,635, the next 2,000 eligible originals, up to the frame's end. The rule reads only accepted counts.
+  - The real `select_exact_budget` filled 12 M exactly in 200 of 200 simulated unions at the lower-bound yield.
+- **Stack.** Frozen: `sft-rewrite-v4`, `heldout-judge-v2`, `sft-congruence-v1`, the pinned weights and image, pass 1 only. The server settings and the machine follow the owner's answer to the B-2026-10-13 serving item; the serving config of the answer is named in `rewrite-wildchat-bulk2` before any request. Platform and serving config enter the data identity.
+- **Selection** (`select-wildchat-strengthen`): accepted pairs of blocks 1 and 2 pooled in pilot order (`sft_selection.stage_candidates`, which refuses differing orders or shared originals); `special-token-text-v1`; both A1 renderings ≤ 2,048 tokens; equal per-pair loss tokens; `select_exact_budget` with data seed 0 and 12,000,000 loss tokens per arm; D8's gate (TF-IDF paired W of the selected full renderings, fit `devbunova-2x2-clean`, 1,000 draws, seed 0, lower bound ≥ .80). A failed fill or gate stops the build for the owner. Outputs in `selection-select-wildchat-strengthen/`; EXP-017's `bulk/selection/` stays untouched.
+- **Not a subset.** EXP-017's 15,910 selected pairs are not a subset of this selection: the permutation runs over the union, so ≈ 87% of them are expected to be selected again. The count is reported.
+- **Checks after generation** (label-blind; in the data record).
+  - The block-2 funnel and acceptance with its 95% interval. An acceptance outside the P1 final's 95% interval [.581, .696] stops the build for the owner: the stack ran on another machine, so precision transport needs the same acceptance behaviour. The difference from block 1's acceptance is reported with its interval.
+  - Scaffold controls on all accepted block-2 pairs.
+  - The selection funnel, D8 and the per-pair loss-token sum.
+  - The identity written into `arms-wildchat-strengthen.yaml` and checked by `arms.verify_identity`.
+  - Then an independent review of the data validation before any training (ADR-0023 review policy).
+- **Costs** (block 1's pass-1 throughput): rewriting ≈ 13.8 h, judging ≈ 5.1 h, server starts ≈ 0.3 h, so ≈ 19.2 h of Spark plus 1.5 h per extension step. Local SBERT/NLI ≈ 5.8 h, overlapping. Downloads 42.5 GB.
+- **S5.** Block-2 requests, results and the arm files are removed from the Spark after the run family, each against its digest-checked local copy.
+
 ### 5.3 T-format (ADR-0016; builders 2026-09-27, §2.6)
 
 T-format reuses §5.1 steps 2–7 unchanged: prompt texts `heldout-rewrite-v2`, the rewriter, validation, rendering, the three filters, the verbatim and option-listing exclusions, and judge `heldout-judge-v2` with v2's served model id (otherwise every pair is re-judged). It differs in three places:

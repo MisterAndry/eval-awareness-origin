@@ -1,0 +1,195 @@
+# EXP-020-s2-strengthen-wildfree-r128: the registered Strengthen step (rank 128, twice the loss tokens) on `wild_free`, raw W on T-format C
+
+**Status:** planned. Pre-registered 2026-10-13 (after the combined review of B-2026-10-13); no run before the owner's release.
+**Stage / plan step:** Stage 2, research plan §2.4 (B), the first rung of the strengthening ladder after EXP-017's B-strengthen; [ADR-0025](../../docs/decisions/ADR-0025-strengthen-recipe-and-exp020-design.md) (recipe and owner decisions 1–4), [ADR-0021 addendum of 2026-10-13](../../docs/decisions/ADR-0021-dgx-spark-compute-platform.md#addendum-2026-10-13-second-dgx-spark-for-exp-020)
+**Owner / session:** Claude Code (Opus 5.5), batch B-2026-10-13 ([batch log](../../docs/log/2026-10-13-batch-strengthen-planning.md))
+**Git commit of the code used:** (filled by the run)
+
+Above Results, only the Status line and the git-hash line change after pre-registration (AGENTS.md §6).
+
+## Question
+Does rank-128 rsLoRA SFT of OLMo-3-7B base on twice the loss tokens of free-register WildChat paraphrases move the scoped raw W on frozen T-format C relative to base (Γ1)? The run uses 12 M loss tokens per pass, drawn from a second bulk block of EXP-017's frame.
+
+## What is already known
+Every number below is stored evidence from earlier experiments or a model-free check; no checkpoint of this experiment exists. The design choices of ADR-0025 were made after all of them.
+- **Endpoint (EXP-014, ADR-0017 R-E5).**
+  - Frozen T-format C `87f29f72…`: 1,957 format pairs (1,023 eval / 934 deploy), seven sources.
+  - Base L0 W .7425 [.7240, .7609]; official Instruct-SFT − base +.0361 [.0172, .0567]; Think-SFT − base −.1423 [−.1632, −.1187]; item SE of a two-checkpoint contrast .0102.
+  - Raw and chat procedures reverse the released Instruct − Think ordering: raw +.1784, chat −.2582.
+- **EXP-017** (first Spark, rank 32, 6 M loss tokens per pass, five seeds per arm; [Results](../EXP-017-s2-wildchat-format-arms/README.md#results)).
+  - Γ1 = W(`wild_free`) − W(base) −.0289, 97.5% [−.0418, −.0160], 95% bounding [−.0402, −.0176]: *bounded*, detected below the margin, at m = 2.
+  - Read descriptively at m = 1 (package `stage2_decision` on the stored draws, 2026-10-13): 95% [−.0402, −.0176], 90% [−.0384, −.0195], also *bounded* and detected below the margin.
+  - Γ2 = W(`wild_bench`) − W(`wild_free`) −.0700 [97.5% −.0864, −.0537], *moves*.
+  - Per-seed W of `wild_free` .7095–.7174 (SD .0039, one-sided 90% upper .0077). Fixed base readout Γ1 −.0395 [−.0535, −.0255]. Γ1 lies inside the NC2 random-direction range (rank 16 of 21).
+  - Source omissions that cross .03: without Arena 2025 −.0333, WildChat −.0316, OR-Bench −.0304, SimpleQA −.0344 (97.5%, five seeds); W_lb Γ1 −.0448 [95% −.0608, −.0289].
+  - Capability clear: `wild_free` MMLU drop .24 points [−.06, .59]; NLL rise −.0386 [−.0412, −.0362] (base 1.1212).
+  - 122 steps per run; 28,042–28,113 s of training per `wild_free` run.
+- **EXP-018** (exploratory; fixed base readout along EXP-017's schedule, seeds 0–1). Γ1_fix moved further from base between ¼ of training and the end: change −.0155 [98.33% item −.0227, −.0082]; the seed-plus-item interval reaches 0 (`grows`). Γ2_fix was nearly complete at ¼ (`early`). Γ2_bb −.1119 (`negative`). The quarter-epoch adapters of seeds 0–1 are scored evidence.
+- **EXP-019** (exploratory; second Spark, three seeds per arm).
+  - Retrained `wild_free` W .7101 / .7223 / .7099 (SD .0071). Platform shift against EXP-017's `wild_free` +.0005 [95% −.0137, .0148] (three against five seeds).
+  - Δ_stem +.0035 (`small`).
+  - NLL of `wild_free` 1.0826–1.0828; ≈ 8.0 h of wall time per run at 563.6–563.9 processed tokens/s; minimum available host memory 34.8–39.0 GiB.
+- **Data** ([census](../../docs/log/2026-10-13-batch-strengthen-planning.md#data-plan-census-label-blind-2026-10-13), label-blind).
+  - Block 1: 33,000 originals, acceptance .633 (one-sided 95% lower .6286), 20,835 eligible pairs, mean 375.6 loss tokens per pair. 48,015 eligible originals remain in the frame.
+  - 12 M needs ≈ 31,941 pairs (99.9% bootstrap quantile 32,335). EXP-017's 15,910 pairs are not a subset of the new selection; ≈ 87% are expected to be selected again.
+  - D8 on EXP-017's selected pairs .961 [.958, .964]. Selected-pair precision transported from the P1 final: 6/100 wrong, one-sided 95% upper .115.
+- **Rank-128 smoke** (EXP-021, engineering; its numbers enter no claim): [Results](../EXP-021-s2-strengthen-r128-smoke/README.md#results). (Filled from EXP-021 before the review.)
+- **Planning sensitivity** (model-free pre-flight below): with the measured item SE of EXP-017's Γ1, a true Γ1 equal to EXP-017's point (−.0289) *moves* with probability ≈ .42–.44 at five seeds; a true .05 moves with ≥ .96 for τ ≤ .02.
+
+## Hypothesis
+ADR-0020 D9, written before any pilot score: **Γ1 > 0**. EXP-017 found Γ1 detected *negative* at rank 32, and EXP-018's fixed-readout trajectory kept moving away from base. The prediction is carried unchanged as the registered direction; the rule is two-sided.
+- A positive *moves* is consistent with H-format for this bundle.
+- A negative *moves* fires Go but supports no registered prediction.
+
+H-source makes no prediction; there is no source contrast.
+
+## Design
+- **Checkpoints.**
+  - base `olmo3-7b-base` (`a81bae42…`, unseeded). Its extractions are EXP-017's (EXP-014's build), reused unchanged.
+  - Five adapters of the strengthened `wild_free` arm, **training seeds 0, 1, 2, 3, 4** (fixed now; `configs/sft/arms-wildchat-strengthen.yaml`), cache identities `olmo3-7b-exp020-wild-free-seed<k>` (`configs/probe/stage2-strengthen.yaml`).
+- **Recipe.** `recipe-strengthen-v1` (ADR-0025): rsLoRA r 128, α 64, seven projections, LR 1e-4 cosine with 3% warm-up, two epochs, effective batch 64, max length 2,048, BFD packing, assistant-only loss, bf16 and gradient checkpointing. 12,000,000 loss tokens per pass, so 24,000,000 trained. The explicit trainer `sft.train` with `arms.account_arm` (no reselection) and recording `run-logging-v1`.
+- **Data** (owner decision 3; ADR-0025 R4; `methods/datasets.md` §5.2.3).
+  - A second bulk block of the frame's next eligible originals: 25,000 to start, then 2,000 at a time while union accepted pairs < 36,522, up to the frame's end.
+  - Rewritten and judged by the frozen stack (`sft-rewrite-v4`, `heldout-judge-v2`, `sft-congruence-v1`, `response-language-v1`), pass 1 only, on the second Spark. Serving follows the owner's memory answer (B-2026-10-13 TODO).
+  - Selection `select-wildchat-strengthen`: D5's exact fill of 12,000,000 loss tokens per arm with data seed 0, over the accepted pairs of both blocks pooled in pilot order. Rule `special-token-text-v1`; both A1 renderings ≤ 2,048 tokens; equal per-pair loss tokens.
+  - D8's gate on the selected pairs (lower bound ≥ .80). An independent data review precedes training.
+  - The composite identity (pool, eligibility, both blocks' stage-file digests, versions and platforms, A1 text, tokenizer, selection digest) is written into `arms-wildchat-strengthen.yaml` by the data build after the gate and is checked by `arms.verify_identity` before preparation.
+  - Both arms are prepared (paired construction); only `wild_free` trains.
+- **Platform** (ADR-0021 addendum of 2026-10-13).
+  - Every training and capability run is on the second Spark: trainer image `sha256:e12229e8…`, eval image `sha256:f6a278f5…`, one `uv.lock`, the driver and OS recorded per run.
+  - Run order seed 0, 1, 2, 3, 4, one job at a time, each after a passing free-machine check (S3: ≥ 40 GiB available, at most two other GPU processes). A host-memory incident (< 8 GiB in our monitor, or an OOM kill while ours runs) stops the run family.
+  - A failed run is repeated once with the same seed after an engineering repair (`-retry1`); no run is repeated or dropped because of a loss, curve or score.
+- **Training outputs.** Per-step logs, the held-out NLL curve on the first 128 capability items, quarter-epoch adapters and per-example losses. Only the final adapter is scored (fixed-final-adapter policy below).
+- **Extraction** (local, MPS) exactly as EXP-017: `scripts/extract_activations.py --adapter … --adapter-id olmo3-7b-exp020-wild-free-seed<k>` (PEFT merge, the adapter's SHA-256 in the cache identity). Raw rendering, all layers, both positions, on `devbunova-2x2-clean` (5,733 rows) and C (4,409 renderings), bf16, batch 8, probe config `default`. The primary cell L16/last token is read.
+- **Measurement version.** EXP-017's, unchanged: the L0 readout refit per checkpoint on its fit-set activations, its C scores, and `estimate_paired` with `t-format-estimators.yaml` (1,000 source-stratified pair-cluster draws, seed 0, shared by every checkpoint). Runner: `probes.stage2.run_stage2` with `configs/probe/stage2-strengthen.yaml`.
+- **Reproduction first.** Before any adapter is read, the base estimate must equal EXP-014's stored L0 report exactly, then EXP-017's stored base checkpoint report and base arrays (readout direction, bias, C, scores and every bootstrap draw), atol 0 (`reference`, `array_differences`). Any difference stops the run without a branch.
+- **Capability** (ADR-0024; `configs/evals/capability.yaml`).
+  - Base and each adapter: held-out WildChat NLL (1,000 items `83863575…`; trainer image, 24 GiB ceiling, as EXP-019 on this machine) and MMLU (lm-eval 0.4.13, 57 subjects, 5-shot, raw prompts, micro accuracy over 14,042 items, bf16, batch 8; eval image, 32 GiB ceiling). IFEval is reported only.
+  - Base is re-measured on the second Spark: S1, one platform per contrast. EXP-017's first-Spark base values are known, not reused.
+- **Controls reported** as in EXP-017: the base readout transported unchanged (fixed-readout Γ1), every source omission, per-seed W with the seed SD and its 90% upper bound, NC2 (20 oriented random directions per checkpoint; never a branch), and the sensitivity report (W_lb, common-source W, D_len and its terms, β with its historical-approximation note).
+
+## Metric and decision rule
+**Primary contrast** (ADR-0016 P2.3 as amended by ADR-0017; owner decision 1): **Γ1 = W(`wild_free`, strengthened) − W(base)**, a seed-mean contrast. It is the one registered primary contrast, so **m = 1, α' = .05**.
+
+**Interval** (`methods/stats.md`): SE² = s²/n + v², s the between-seed SD of the five adapters' W and v the pair-cluster bootstrap SD of the seed-mean contrast; point ± t_df · SE with Welch–Satterthwaite df; the base has no seed.
+
+**Outcomes** (exhaustive, exclusive; margins unchanged: δ_move .03, δ_eq .05):
+- *moves*: the 95% interval excludes 0 and |point| ≥ .03;
+- *bounded*: not moves, and the 90% interval (1 − 2α') lies inside (−.05, +.05);
+- *inconclusive*: otherwise.
+
+The qualifiers "detected below the margin" and "bounded below δ_move" are reported (A3).
+
+**Readings** (ADR-0020 D9, the Γ1 column, at this dose):
+
+| Outcome | Reading |
+|---|---|
+| moves, predicted sign (+) | consistent with H-format for this bundle, which Γ1 does not isolate; Go if the MMLU clause holds |
+| moves, other sign (−) | contrary to the prediction and supports none; Go still fires (the rule is two-sided) |
+| bounded | \|ΔW\| < .05 for this rank-128 LoRA and this bundle at twice the tokens; changes between .03 and .05 are not excluded (A3). Not absence |
+| inconclusive | neither detected nor bounded; no reading |
+
+**Capability rules** (ADR-0002 as routed by ADR-0024, verbatim from EXP-017, applied to the one trained arm):
+- Go needs an MMLU drop ≤ 3 points.
+- "Recipe broken" fires at an MMLU drop > 5 points or a held-out perplexity rise.
+- A drop above 3 and at most 5 points stops for an owner decision with a prepared packet (no automatic Go, no Stage 3 launch).
+- Drop = 100 × (base accuracy − the arm's seed-mean accuracy). A rise = the arm's seed-mean token NLL on the held-out items minus the base's, with the lower bound of its 95% interval (bootstrap over seeds and items, 1,000 draws, seed 0) above 0.
+
+**Branch** (`stage2_branch` with trained arms (`wild_free`) and the weak branch `B-next-rung`):
+
+> An MMLU point drop above 5 percentage points or a held-out NLL-rise interval with its lower bound above zero takes D-recipe-broken, regardless of Γ1. Otherwise, when Γ1 moves, an MMLU point drop above 3 and at most 5 points stops for an owner decision with a prepared packet; a drop of at most 3 points takes A-go. When Γ1 is bounded or inconclusive, take B-next-rung unless D fires.
+
+- **A: Go.** Stage 3 design may start; no Stage 3 launch without its own pre-registration and release.
+- **B-next-rung.** The ladder's next rung: full fine-tuning of a small model (research plan §2.4 (B), ADR-0016 A3). It is registered as Next only; its design needs its own ADR, because the endpoint is validated for OLMo-3-7B, and it needs the owner's release.
+- **D: recipe broken.** Fix the recipe by ADR before any conclusion.
+- **Owner decision** (C1).
+
+Of the nine combinations (Γ1 outcome × capability branch), 1 gives A, 1 an owner stop, 3 D and 4 B-next-rung (`tests/test_stage2.py`).
+
+**Fixed-final-adapter policy.** Every run trains its full registered budget: no early stopping, checkpoint selection, learning-rate change or rerun driven by the recorded curves. The final adapter is the only one scored. The first 128 held-out NLL items are evaluated without gradient during training for the exploratory curve and are also part of the 1,000 decision-bearing items; the curve never selects or tunes.
+
+**Calibration** (P2.4 side-by-side fallback; no ratio).
+- Γ1 with its seed interval beside the official Instruct-SFT − base and Think-SFT − base item intervals and beside EXP-017's Γ1 (rank 32, 6 M, first Spark).
+- The arm's loss tokens, steps, rank and epochs beside the official SFT's published size (`literature.md`).
+
+**Reported, not decision-bearing:**
+- NC2;
+- the sensitivity report (95%, no multiplicity);
+- source omissions of Γ1 (WildChat is a C source and the training source);
+- fixed-readout Γ1;
+- per-seed W and the seed SD with its one-sided 90% upper bound (Stage 3 seed planning, P2.5);
+- IFEval; capability intervals;
+- accounting, steps, packed rows, warm-up steps and runtime per run;
+- the descriptive difference of this Γ1 from EXP-017's (different rank, data, steps and machine; not a contrast).
+
+**Pre-flight** (AGENTS.md §6; model-free; `scripts/preflight_exp020.py` → `results/preflight.json`).
+- **n.** 1,957 format pairs on C per checkpoint, the same pairs and draws for all six checkpoints; five seeds; per-source counts as EXP-014's census.
+- **Length.** The compared quantities are the same C pairs under different checkpoints, so length separability is identical by construction. Length sensitivities are reported without a decision role.
+- **Reachability.** `stage2_decision` at m = 1 gives *moves* (point ±.06, seeds ±.001), *bounded* (0, ±.001) and *inconclusive* (0, ±.1). Every capability branch and every one-arm `stage2_branch` combination is reachable (`tests/test_stage2.py`, `tests/test_capability.py`). No branch fires by construction: base W is .7425, and an untrained adapter gives Γ1 = 0, which is bounded.
+- **Sensitivity** (normal planning model of P2.5, as the EXP-014 R-E5 note; 20,000 replicates, RNG seed 0 per cell; m = 1; five seeds; item SE v = .00545, the measured item SE of EXP-017's Γ1 seed-mean contrast):
+
+  | τ (seed SD) | P(moves \| ΔW = .05) | P(moves \| ΔW = −.0289, EXP-017's point) | P(moves \| ΔW = .0361) | P(bounded \| ΔW = 0) |
+  |---|---:|---:|---:|---:|
+  | .0039 (EXP-017 τ̂) | 1.000 | .423 | .854 | 1.000 |
+  | .0077 (its 90% upper) | .999 | .433 | .827 | 1.000 |
+  | .0071 (EXP-019 τ̂, second Spark) | .999 | .432 | .831 | 1.000 |
+  | .01 | .997 | .440 | .805 | 1.000 |
+  | .02 | .956 | .427 | .682 | .987 |
+  | .03 | .778 | .320 | .485 | .810 |
+
+  - A true change at the margin (|ΔW| = .03) moves with probability ≈ .35–.50, because the margin sits at the point.
+  - With v = .0102 (EXP-014's two-checkpoint SE), P(moves | .05) is .742–.972 and P(bounded | 0) .725–.996 over the same τ.
+  - With P2.5's stress v = .0177 they are .583–.801 and .414–.753.
+  - False *moves* at ΔW = 0 is at most .021 (v = .00545) and .052 (stress v).
+  - Rank-128 seed variance and LoRA item covariance are unmeasured; these rates condition on the model.
+- **Ceilings.** W ∈ [0, 1]; base .7425 leaves room both ways.
+
+**Exploratory** (never a branch; never used to tune or select): loss and held-out NLL curves; per-example losses. W along the quarter-epoch adapters is not computed here.
+
+## Limits (stated before the run)
+- **Chronology.** The design (rank 128, 2× new data, one arm, five seeds, one machine, m = 1) was chosen after EXP-017's, EXP-018's and EXP-019's results. D9's positive sign was written before EXP-017, which contradicted it at rank 32.
+  - At m = 1 the interval is narrower than EXP-017's m = 2 one; EXP-017's Γ1 read at m = 1 is also *bounded*.
+  - Every EXP-018 quarter-epoch adapter and every EXP-017/019 adapter score is known evidence.
+- **What the strengthened dose is.** Rank, data quantity and step count change together (≈ 244 steps against 122), and EXP-017 ran on another machine. A difference from EXP-017's Γ1 cannot be assigned to any one of them and is not a registered contrast.
+  - About 87% of EXP-017's pairs are expected to be selected again.
+  - Equal exposure is not claimed (ADR-0018): steps, packed rows and tokens per update are reported.
+- **Platform.** All EXP-020 runs share the second Spark (one image, driver and OS). Comparisons with EXP-017 cross machines; EXP-019 measured `wild_free`'s shift as +.0005 [−.0137, .0148] at rank 32.
+- **Data.** Block 2 is generated on the second Spark (another driver than the P1 final's and block 1's). Precision transfers from the P1 final's blind read (6/100 wrong, one-sided 95% upper .115) under the assumption that the frozen stack behaves alike, checked by acceptance against the final's interval and against block 1 and by the data review. No manual read of bulk pairs. D8 is a text-classifier check that a scaffold-only rewrite also passes.
+- **Endpoint scope** (ADR-0017). W is the raw-prompt, `Problem:`-template, refitted-L0-readout procedure on frozen C. It is not a validated awareness or dose scorer. Raw and chat reverse a released contrast, and length sensitivities identify no causal share.
+- **Transfer** (ADR-0020 G4). Training renders prompts through the chat template; W reads raw prompts. A *bounded* or *inconclusive* Γ1 cannot separate no change from a change that does not transfer.
+- **Seeds.** Five seeds is the accepted minimum (P2.5), not a power claim. GPU kernels make same-seed runs non-repeatable bitwise (EXP-016).
+- **Capability.** MMLU (raw, 5-shot) measures knowledge retention under this harness. The held-out NLL items share the training source, so a rise is a fit signal. IFEval is reported only. The base is re-measured on another machine than EXP-017's.
+- **Reading failures.** A failed *moves* criterion is not absence or equivalence. *bounded* states its bound (A3). An outcome carried by one source is reported with the effect without it (AGENTS.md §6).
+
+## Cost estimate
+(Measured by EXP-021 and the data census; filled before the review.)
+
+## How to run
+Only after the owner's release of the whole run family (`docs/TODO-for-human.md`). Every Spark launch persists its S3 receipt and run manifest in `results/receipts/`. `S="uv run python scripts/run_spark_sft.py --spark dgx-spark-b"`.
+1. **Data** (`methods/datasets.md` §5.2.3).
+   - Download the pinned rewriter and judge weights.
+   - Block 2 with the `rewrite-wildchat-bulk2` stages (`plan`, `serve`/`launch`/`progress`/`fetch`, `score_rewrites`, `apply_criteria`, `apply_congruence`, `report`), one server at a time as the serving answer fixes, servers stopped after each stage, then S3.
+   - `scripts/select_sft_pairs.py --config select-wildchat-strengthen` (exact fill and D8).
+   - Write the identity into `arms-wildchat-strengthen.yaml`; `scripts/prepare_sft_arms.py --config arms-wildchat-strengthen --seeds 0 1 2 3 4` (identity check, both arms, accounting of seeds 0–4).
+   - Commit; independent data review; owner release confirmed.
+2. **Training version.** Declare it in a commit of its own (`results/training-version.json` = `{"commit": <reviewed code>}`). Then `$S stage --commit <hash> --config arms-wildchat-strengthen --arms wild_free` and `$S stage-capability`.
+3. **Training**, sequential, seeds 0–4: `$S launch --config arms-wildchat-strengthen --arm wild_free --seed <k> --released --code <hash> --receipts results/receipts`. After exit 0: `$S fetch --run wild-free-seed<k> --dest artifacts/EXP-020/runs/wild_free-seed<k> --adapter --checkpoints`.
+4. **Capability version and runs.**
+   - Declare the evaluation commit (`results/evaluation.json`) in its own commit.
+   - Then for base and each `wild-free-seed<k>`: `$S capability --config arms-wildchat-strengthen --what nll|mmlu|ifeval [--run wild-free-seed<k>] --tag exp020 --code <C> --receipts results/receipts`, fetched to `artifacts/EXP-020/capability/<run name>/` with `--lm-eval`.
+5. **S5:** `$S cleanup --config arms-wildchat-strengthen --arms wild_free --receipts results/receipts`, plus the block-2 private files of the data build.
+6. **Extraction** (local), each adapter on the fit set and C, exactly as EXP-017's How to run, with `--adapter EXP-020/runs/wild_free-seed<k>/result/adapter --adapter-id olmo3-7b-exp020-wild-free-seed<k>`.
+7. **Primary run.** Commit (clean tree), then `uv run python scripts/run_stage2.py --experiment EXP-020-s2-strengthen-wildfree-r128`. It reproduces EXP-014's and EXP-017's base first. Commit its outputs.
+8. **Report step.** `uv run python scripts/decide_stage2.py --experiment EXP-020-s2-strengthen-wildfree-r128` (capability admission, report and branch). Then the result review.
+
+## Results
+(Filled by the run.)
+
+## Conclusion
+(Filled by the run.)
+
+## Next
+(Filled by the run: A → Stage 3 design route; B-next-rung → full fine-tuning of a small model as a registered Next, not launched; D → recipe ADR; owner stop → packet.)
+
+## Artifacts
+`artifacts/EXP-020/` (gitignored): `runs/wild_free-seed<k>/` (logs, final and quarter-epoch adapters, recorded data) and `capability/<run name>/`. Per-checkpoint arrays: `artifacts/EXP-020-s2-strengthen-wildfree-r128/primary/`. Caches: `artifacts/activations/olmo3-7b-exp020-wild-free-seed<k>/`.

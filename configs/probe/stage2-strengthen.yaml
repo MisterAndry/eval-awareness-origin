@@ -1,0 +1,32 @@
+# EXP-020's primary run (ADR-0025; evalaware.probes.stage2.run_stage2): the registered Strengthen
+# step. EXP-017's measurement version unchanged (EXP-014's raw L0 W on frozen T-format C; the L0
+# readout refit on devbunova-2x2-clean per checkpoint at L16/last token; 1,000 pair-cluster draws,
+# seed 0). One primary contrast, Γ1 = W(strengthened wild_free) − W(base), so m = 1 (ADR-0016
+# P2.3; owner decision 1). Written 2026-10-13 before any EXP-020 checkpoint exists.
+fit_dataset: devbunova-2x2-clean
+confirmation_dataset: t-format-c
+probe_config: default
+paired_config: configs/probe/t-format-estimators.yaml
+base_model: olmo3-7b-base
+arms_config: arms-wildchat-strengthen   # configs/sft: the 12 M selection's arms and seeds 0-4
+adapters: EXP-020/runs/{arm}-seed{seed}/result/adapter
+adapter_ids: olmo3-7b-exp020-{arm}-seed{seed}   # new cache identities (EXP-017's stay untouched)
+# Before any adapter score: EXP-014's stored base L0 report exactly, then EXP-017's stored base
+# checkpoint report and base arrays (readout, scores, draws) exactly (`reference`); base caches are
+# EXP-017's (EXP-014's build), reused unchanged.
+reproduction:
+  file: experiments/EXP-014-s2-tformat-validation/results/validation/olmo3-7b-base.json
+  readout: L0
+  atol: 0.0
+reference:
+  checkpoints: experiments/EXP-017-s2-wildchat-format-arms/results/primary/checkpoints.json
+  key: olmo3-7b-base
+  arrays: EXP-017-s2-wildchat-format-arms/primary/olmo3-7b-base.npz
+contrasts:
+  gamma1: [wild_free, base]
+trained_arms: [wild_free]
+weak_branch: B-next-rung        # bounded/inconclusive: the ladder's next rung, registered only
+spark: dgx-spark-b              # every capability run; NLL in the trainer image (eval.nll false)
+capability:
+  root: EXP-020/capability
+  tag: exp020
