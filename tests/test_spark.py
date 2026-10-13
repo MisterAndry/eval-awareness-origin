@@ -96,6 +96,15 @@ def test_flush_state_guard_and_outcome():
         ("@@end", "@@health\n200\n@@end", "state sections"),
         ("@@end", "@@extra\n@@end", "state sections"),
         ("@@end", "", "state sections"),
+        ("@@end\n", "@@end\n@@health\n503\n", "state sections"),
+        ("@@end\n", "@@end\nextra\n", "state sections"),
+        ("@@gpu\n4242", "@@gpu\nNo running processes: garbage", "nvidia-smi (malformed)"),
+        ("@@gpu\n4242", "@@gpu\nNo running processes found\n4242", "nvidia-smi (malformed)"),
+        ("@@gpu\n4242", "@@gpu\n4242\n4242", "nvidia-smi (malformed)"),
+        ("@@ours\n", f"@@ours\n{'a' * 12}\n{'a' * 12}\n", "docker-ps-ours (malformed)"),
+        (f"{OTHER}\n@@inspect\n|{OTHER} running 0",
+         f"{OTHER}\n{OTHER}\n@@inspect\n|{OTHER} running 1\n|{OTHER} running 0",
+         "docker-inspect (malformed)"),
     ],
 )  # fmt: skip
 def test_flush_state_parser_names_malformed_output_by_fixed_names_only(old, new, name):
@@ -104,11 +113,17 @@ def test_flush_state_parser_names_malformed_output_by_fixed_names_only(old, new,
     another container, a labelled container our count misses, and repeated, unknown or missing
     sections are unreadable; a refusal names fixed queries only, never remote text."""
     state = spark.parse_flush_state(STATE_OUT.replace(old, new, 1))
-    assert name in state["unreadable"]
+    assert name in state["unreadable"], state
     why = spark.flush_refusal(state, 2)
     assert why.startswith("unreadable state:") and name in why
     for secret in ("user", "pw", "host.example", "8443", "garbage", "extra"):
         assert secret not in why
+    assert (
+        spark.parse_flush_state(
+            STATE_OUT.replace("@@gpu\n4242", "@@gpu\nNo running processes found")
+        )["gpu"]
+        == 0
+    )
 
 
 _STUBS = {
@@ -133,11 +148,16 @@ esac
 case "$*" in
   *query-gpu*)
     [ -n "$FAIL_SMI_GPU" ] && exit 9
-    echo "610.57.04, 38, 10.07 W, 2411 MHz";;
+    printf '%s\\n' "${DRIVER:-610.57.04, 38, 10.07 W, 2411 MHz}";;
   *)
     [ -n "$FAIL_SMI" ] && { echo "NVML error host-secret" >&2; exit 9; }
+    [ -n "$GPU_OUT" ] && { printf '%s\\n' "$GPU_OUT"; exit 0; }
     [ -z "$PIDS" ] || printf '%s\\n' $PIDS;;
 esac
+""",
+    "id": """#!/bin/bash
+[ -n "$FAIL_ID" ] && exit 1
+echo 1000
 """,
     "curl": """#!/bin/bash
 [ -n "$FAIL_CURL" ] && { printf 000; exit 7; }
@@ -145,11 +165,13 @@ printf '%s' "${HEALTH:-200}"
 """,
     "df": """#!/bin/bash
 [ -n "$FAIL_DF" ] && exit 1
+[ -n "$DF_OUT" ] && { printf '%s\\n' "$DF_OUT"; exit 0; }
 printf '     Avail\\n625623633920\\n'
 """,
     "pgrep": """#!/bin/bash
 [ -n "$FAIL_PGREP" ] && exit 2
-[ -n "$VLLM" ] && { printf '%s\\n' $VLLM; exit 0; }
+[ "$2" = "1000" ] || exit 2
+[ -n "$VLLM" ] && { printf '%s\\n' $VLLM; exit "${PGREP_RC:-0}"; }
 exit 1
 """,
     # pipeline tools the scripts must not depend on: each fails if called
@@ -223,9 +245,10 @@ def test_flush_state_queries_fail_closed_when_a_command_fails(tmp_path):
 
 
 def test_probe_queries_fail_closed_when_a_command_fails(tmp_path):
-    """Second targeted re-review, finding 3, with the real S3 probe and stub commands: a failed
-    query or malformed value raises (a launch is refused), naming fixed queries only; failed
-    Docker and NVIDIA queries are never read as zero; valid output parses as before."""
+    """Targeted re-reviews of 2026-10-13 (finding 3 of the second, finding 2 of the third), with
+    the real S3 probe and stub commands: a failed query or a malformed value raises (a launch is
+    refused), naming fixed queries only; failed Docker, NVIDIA and `id` queries are never read
+    as zero; valid output parses as before."""
     (tmp_path / "meminfo").write_text("MemAvailable:   67108864 kB\n")
     (tmp_path / "loadavg").write_text("0.10 0.12 0.09 1/234 5678\n")
     script = spark.probe_script(str(tmp_path / "meminfo"), str(tmp_path / "loadavg"))
@@ -233,28 +256,47 @@ def test_probe_queries_fail_closed_when_a_command_fails(tmp_path):
     assert (r.free_disk_bytes, r.available_memory_bytes) == (625623633920, 67108864 * 1024)
     assert (r.gpu_compute_processes, r.our_vllm_processes, r.our_containers) == (1, 0, 0)
     assert r.load_average == (0.10, 0.12, 0.09)
-    busy = spark.parse_probe(_run_script(tmp_path, script, VLLM="11 12", OURS="x y", PIDS=""))
+    assert r.gpu_status == "610.57.04, 38, 10.07 W, 2411 MHz"
+    two = f"{'a' * 12} {'b' * 12}"
+    busy = spark.parse_probe(_run_script(tmp_path, script, VLLM="11 12", OURS=two, PIDS=""))
     assert (busy.our_vllm_processes, busy.our_containers, busy.gpu_compute_processes) == (2, 2, 0)
-    for env, query in (
-        ({"FAIL_PS_OURS": "1", "FAIL_SMI": "1"}, "nvidia-smi, docker-ps-ours"),  # the review's
-        ({"FAIL_DF": "1"}, "df"),
-        ({"FAIL_PGREP": "1"}, "pgrep"),
-        ({"FAIL_SMI_GPU": "1"}, "nvidia-smi-gpu"),
+    idle = spark.parse_probe(_run_script(tmp_path, script, GPU_OUT="No running processes found"))
+    assert idle.gpu_compute_processes == 0
+    for env, match in (
+        ({"FAIL_PS_OURS": "1", "FAIL_SMI": "1"}, "failed: nvidia-smi, docker-ps-ours"),
+        ({"FAIL_DF": "1"}, "failed: df"),
+        ({"FAIL_ID": "1"}, "failed: id"),  # `pgrep -u ""` must never read as no process
+        ({"FAIL_PGREP": "1"}, "failed: pgrep"),
+        ({"VLLM": "11 x"}, "failed: pgrep"),
+        ({"VLLM": "11", "PGREP_RC": "1"}, "failed: pgrep"),
+        ({"OURS": "not-hex"}, "failed: docker-ps-ours"),
+        ({"FAIL_SMI_GPU": "1"}, "failed: nvidia-smi-gpu"),
+        ({"DF_OUT": "1\ngarbage\n625623633920"}, "malformed"),
+        ({"GPU_OUT": "No running processes: garbage"}, "malformed"),
+        ({"PIDS": "7 7"}, "malformed"),
+        ({"DRIVER": "http://user:pw@host-secret:1/x"}, "malformed"),
     ):  # fmt: skip
         out = _run_script(tmp_path, script, **env)
-        with pytest.raises(ValueError, match=f"probe queries failed: {query}"):
+        with pytest.raises(ValueError, match=match) as exc:
             spark.parse_probe(out)
-        assert "host-secret" not in out
+        assert "host-secret" not in str(exc.value)
     absent = spark.probe_script(str(tmp_path / "none"), str(tmp_path / "none"))
     with pytest.raises(ValueError, match="meminfo, loadavg"):
         spark.parse_probe(_run_script(tmp_path, absent))
+    (tmp_path / "load2").write_text("-1.00 nan 0.09 1/234 5678\n")
+    odd = spark.probe_script(str(tmp_path / "meminfo"), str(tmp_path / "load2"))
+    with pytest.raises(ValueError, match="malformed"):
+        spark.parse_probe(_run_script(tmp_path, odd))
 
 
 def test_parse_probe_rejects_malformed_output_without_copying_it():
     for old, new in (
         ("kB", "MB"), ("@@ours\n0", "@@ours\n0 1"), ("@@df\n625623633920", "@@df\nx"),
         ("@@gpu\n", "@@gpu\n12 x\n"), ("@@load\n0.10 0.12 0.09", "@@load\n0.10 0.12"),
-        ("@@end", "@@ours\n0\n@@end"), ("@@end", "@@extra\n@@end"),
+        ("@@end", "@@ours\n0\n@@end"), ("@@end", "@@extra\n@@end"), ("@@end", "@@end\nx"),
+        ("@@df\n625623633920", "@@df\n1\ngarbage\n625623633920"),
+        ("@@load\n0.10 0.12 0.09", "@@load\n0.10 nan 0.09"),
+        ("580.126.09, 41, 4.52 W, 208 MHz", "http://user@host:1/x"),
         ("@@driver\n580.126.09, 41, 4.52 W, 208 MHz\n", "@@driver\n"),
     ):  # fmt: skip
         with pytest.raises(ValueError):
@@ -343,18 +385,18 @@ def test_flush_command_runs_only_on_a_memory_shortfall_and_records_counts_only(t
     flush_id, intent, outcome = _records(tmp_path)
     text = intent.read_text() + outcome.read_text()
     r = json.loads(outcome.read_text())
-    assert r["id"] == flush_id and r["time"] == spark.flush_id_time(flush_id)
+    assert r["id"] == flush_id and r["time"].replace(":", "-") == flush_id[:20]
     assert r["for"] == "mmlu" and r["status"] == "ok" and r["problems"] == []
     assert r["other_containers"] == {"before": 1, "after": 1}
     assert OTHER not in text and acc.url not in text  # no container id, no URL
     assert not list(tmp_path.glob(".*"))  # no temporary file left
-    assert spark.unresolved_flush(tmp_path) is None
-    # S3 passes: nothing runs
+    # S3 passes: nothing runs; FLUSH_NOTHING_DONE
     acc = _FlushAcc(70_000_000)
-    assert mod.flush(acc, "mmlu", tmp_path / "b") == 1 and acc.scripts == []
+    assert mod.flush(acc, "mmlu", tmp_path / "b") == spark.FLUSH_NOTHING_DONE
+    assert acc.scripts == []
     # refused (health not 200): no flush script, no record
     acc = _FlushAcc(31_224_148, before=STATE_OUT.replace("@@health\n200", "@@health\n000"))
-    assert mod.flush(acc, "mmlu", tmp_path / "c") == 1
+    assert mod.flush(acc, "mmlu", tmp_path / "c") == spark.FLUSH_NOTHING_DONE
     assert not any("drop_caches" in s for s in acc.scripts) and not (tmp_path / "c").exists()
     # the other server restarted across the flush: exit 3 with the problem recorded
     acc = _FlushAcc(31_224_148, after=STATE_OUT.replace(f"{OTHER} running 0", f"{OTHER} running 1"))
@@ -371,14 +413,28 @@ class _Killed(BaseException):
     """The flushing process dies (a kill, a power loss): nothing after this line runs."""
 
 
-def test_a_flush_that_does_not_end_ok_blocks_until_the_owner_resolves_it(tmp_path):
-    """Targeted re-reviews (finding 2 and its follow-up): the intent is published before the
-    flush; a lost connection during it, a malformed or an unreadable post-check, or a process
-    killed after the intent leaves `unverified`, `problems` or no outcome. Each blocks every
-    later flush (exit 3, no remote call) until `flush-resolve` records the owner's decision."""
+def test_a_flush_exit_status_is_ok_only_when_verified(tmp_path):
+    """Targeted re-reviews of 2026-10-13: any failure before the mutation is FLUSH_NOTHING_DONE
+    with no record; after the intent, a lost connection, a malformed or an unreadable post-check
+    is 3 (`unverified` or `problems`); a kill after the intent propagates, leaving the intent
+    without an outcome. EXP-020's coordinator trusts only these statuses (its ledger)."""
     import json
 
     mod = _rss()
+
+    class Down(_FlushAcc):
+        def probe(self):
+            raise spark.SparkUnreachableError("ssh exit 255")
+
+    class Broken(_FlushAcc):
+        def run(self, script, **kw):
+            self.scripts.append(script)
+            return spark.RemoteResult(1, "", "failed")
+
+    for name, acc in (("down", Down(31_224_148)), ("broken", Broken(31_224_148))):
+        assert mod.flush(acc, "mmlu", tmp_path / name) == spark.FLUSH_NOTHING_DONE
+        assert not (tmp_path / name).exists()
+        assert not any("drop_caches" in s for s in acc.scripts)
     lost = spark.SparkUnreachableError("ssh exit 255")
     unreadable_after = STATE_OUT.replace("@@health\n200", "@@health\n!unreadable health")
     for name, acc, status in (
@@ -386,93 +442,27 @@ def test_a_flush_that_does_not_end_ok_blocks_until_the_owner_resolves_it(tmp_pat
         ("malformed", _FlushAcc(31_224_148, after="@@ours\n"), "problems"),
         ("unreadable", _FlushAcc(31_224_148, after=unreadable_after), "problems"),
     ):  # fmt: skip
-        d = tmp_path / name
-        assert mod.flush(acc, "mmlu", d) == 3
-        flush_id, intent, outcome_path = _records(d)
-        outcome = json.loads(outcome_path.read_text())
-        assert outcome["status"] == status and outcome["problems"]
-        assert json.loads(intent.read_text())["time"] == outcome["time"]
-        assert spark.unresolved_flush(d) == f"flush {flush_id}: {status}"
-        again = _FlushAcc(31_224_148)
-        assert mod.flush(again, "mmlu", d) == 3 and again.scripts == []
-    # killed after the intent: no outcome, which blocks the same way
-    d = tmp_path / "killed"
+        assert mod.flush(acc, "mmlu", tmp_path / name) == 3
+        _, intent, outcome = _records(tmp_path / name)
+        record = json.loads(outcome.read_text())
+        assert record["status"] == status and record["problems"]
+        assert json.loads(intent.read_text())["time"] == record["time"]
     with pytest.raises(_Killed):
-        mod.flush(_FlushAcc(31_224_148, flush_raises=_Killed()), "mmlu", d)
-    flush_id, _, outcome_path = _records(d)
-    assert not outcome_path.exists()
-    assert spark.unresolved_flush(d) == f"flush {flush_id}: no outcome (pending verification)"
-    again = _FlushAcc(31_224_148)
-    assert mod.flush(again, "mmlu", d) == 3 and again.scripts == []
-    # the owner's decision unblocks it, once only; then the next flush runs
-    assert mod.resolve_flush(d, flush_id, "other server checked: unchanged") == 0
-    assert mod.resolve_flush(d, flush_id, "again") == 1
-    assert mod.resolve_flush(d, "2026-01-01T00-00-00Z-0123abcd", "no such flush") == 1
-    assert spark.unresolved_flush(d) is None
-    assert mod.flush(_FlushAcc(31_224_148), "mmlu", d) == 0
-    with pytest.raises(SystemExit, match="1-300"):
-        mod.resolve_flush(tmp_path / "lost", _records(tmp_path / "lost")[0], " ")
+        mod.flush(_FlushAcc(31_224_148, flush_raises=_Killed()), "mmlu", tmp_path / "killed")
+    _, intent, outcome = _records(tmp_path / "killed")
+    assert intent.exists() and not outcome.exists()
 
 
-def test_flush_records_count_only_when_complete_and_consistent(tmp_path):
-    """Second targeted re-review, finding 2: a zero-byte or incomplete resolution never clears a
-    flush; an outcome without a status, without an intent or with a time disagreeing with its
-    name blocks; a `flush-*.json` file that is no record name blocks; the time of the last flush
-    comes from identifiers, never from contents; records are never overwritten."""
+def test_flush_identifiers_and_atomic_publication(tmp_path):
+    """Receipt identifiers are unique per flush and need a valid UTC time (month 99 is
+    refused); publishing never overwrites a record and leaves no temporary file."""
     import json
 
-    fid = "2026-01-01T00-00-00Z-0123abcd"
-    time = "2026-01-01T00:00:00Z"
-    intent = {"time": time, "for": "train"}
-    good = {"time": time, "status": "problems", "problems": ["x"]}
-
-    def case(name, files):  # noqa: ANN001, ANN202
-        d = tmp_path / name
-        d.mkdir()
-        for fname, content in files.items():
-            (d / fname).write_text(content if isinstance(content, str) else json.dumps(content))
-        return d
-
-    blocked = {
-        "zero-byte resolution": {f"flush-intent-{fid}.json": intent, f"flush-{fid}.json": good,
-                                 f"flush-resolved-{fid}.json": ""},
-        "resolution without note": {f"flush-intent-{fid}.json": intent, f"flush-{fid}.json": good,
-                                    f"flush-resolved-{fid}.json": {"time": time,
-                                                                   "resolved": time}},
-        "outcome without status": {f"flush-intent-{fid}.json": intent,
-                                   f"flush-{fid}.json": {"time": time, "problems": []}},
-        "ok with problems": {f"flush-intent-{fid}.json": intent,
-                             f"flush-{fid}.json": {"time": time, "status": "ok",
-                                                   "problems": ["x"]}},
-        "outcome without intent": {f"flush-{fid}.json": {"time": time, "status": "ok",
-                                                         "problems": []}},
-        "time disagrees": {f"flush-intent-{fid}.json": {"time": "2030-01-01T00:00:00Z",
-                                                        "for": "train"},
-                           f"flush-{fid}.json": {"time": time, "status": "ok", "problems": []}},
-        "unknown kind": {f"flush-intent-{fid}.json": {"time": time, "for": "x"},
-                         f"flush-{fid}.json": {"time": time, "status": "ok", "problems": []}},
-        "not a record": {"flush-garbage.json": "{}"},
-        "legacy name": {"flush-2026-10-13T13-39Z.json": {"time": time, "problems": []}},
-    }  # fmt: skip
-    for name, files in blocked.items():
-        assert spark.unresolved_flush(case(name, files)) is not None, name
-    rss = _rss()
-    assert rss.resolve_flush(tmp_path / "zero-byte resolution", fid, "decided") == 1  # no overwrite
-    clean = {"time": time, "status": "ok", "problems": []}
-    ok = case("ok", {f"flush-intent-{fid}.json": intent, f"flush-{fid}.json": clean})
-    assert spark.unresolved_flush(ok) is None
-    resolved = case("resolved", {
-        f"flush-intent-{fid}.json": "{not json", f"flush-{fid}.json": good,
-        f"flush-resolved-{fid}.json": {"time": time, "resolved": time, "note": "decided"},
-    })  # fmt: skip
-    assert spark.unresolved_flush(resolved) is None
-    assert spark.last_flush_time(resolved) == time  # from the identifier, contents unreadable
-    assert spark.last_flush_time(tmp_path / "absent") is None
-    # identifiers: unique, time recoverable; publishing never overwrites and leaves no temp file
     ids = {spark.new_flush_id("2026-10-13T13:39:37Z") for _ in range(50)}
-    assert len(ids) == 50 and {spark.flush_id_time(i) for i in ids} == {"2026-10-13T13:39:37Z"}
-    with pytest.raises(ValueError):
-        spark.new_flush_id("2026-10-13 13:39")
+    assert len(ids) == 50 and all(i.startswith("2026-10-13T13-39-37Z-") for i in ids)
+    for bad in ("2026-10-13 13:39", "2026-99-13T13:39:37Z", "2026-10-13T25:00:00Z"):
+        with pytest.raises(ValueError):
+            spark.new_flush_id(bad)
     path = tmp_path / "pub" / "flush-x.json"
     spark.publish_record(path, {"a": 1})
     with pytest.raises(FileExistsError):

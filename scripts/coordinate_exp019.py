@@ -5,6 +5,7 @@ Usage:
   uv run python scripts/coordinate_exp019.py step                      # every <= 30 min
   uv run python scripts/coordinate_exp019.py status
   uv run python scripts/coordinate_exp019.py --plan exp020 init|step|status   # EXP-020's family
+  uv run python scripts/coordinate_exp019.py --plan exp020 resolve-flush --note <text>  # owner
 
 `--plan` (default `exp019`, whose behaviour is unchanged) selects a `coordinator.Plan`: EXP-020's
 plan coordinates five rank-128 trainings and then NLL, MMLU and IFEval for base and each adapter
@@ -19,11 +20,13 @@ adapters are fetched after the chain, `Plan.fetch_checkpoints`). After each admi
 step repeats it before its decision, so an interrupted handoff is completed (`runner_handoff`).
 When the S3 check fails on memory alone, EXP-020's plan (`Plan.flush`) runs one agent page-cache
 flush per job boundary (`run_spark_sft.py flush`, owner authorisation of 2026-10-13); a changed
-state of another user's server after it stops the coordinator. A flush that did not end `ok`
-(an intent without an outcome, `unverified` or `problems`) stops it before any launch, at every
-step and after a restart, until the owner's decision is recorded (`flush_block`, targeted
-re-review finding 2). The description below names
-EXP-019's paths; a plan's own artifacts directory, ledger, ceiling and estimates replace them.
+state of another user's server after it stops the coordinator. The flush state lives in the
+ledger: `flush_pending` is saved before the flush command runs and cleared only by its exit 0
+(verified) or FLUSH_NOTHING_DONE; any other outcome stops the coordinator before any launch, at
+every step and after a restart (`flush_block`), until `resolve-flush --note <text>` records the
+owner's decision (targeted re-reviews of 2026-10-13). Flush receipts are audit records only.
+The description below names EXP-019's paths; a plan's own artifacts directory, ledger, ceiling
+and estimates replace them.
 `step` holds an exclusive lock on the ledger (artifacts/EXP-019/coordinator-ledger.json) and takes
 exactly one decision (`coordinator.next_action`):
 - a running job: one `poll_script` reading and `poll_decision`. `wait` prints progress. An
@@ -65,14 +68,13 @@ import sys
 import time
 
 from evalaware.compute.spark import (
+    FLUSH_NOTHING_DONE,
     SSH_UNREACHABLE,
     TRANSPORT_EXIT,
     SparkAccess,
     SparkUnreachableError,
     free_machine_failures,
-    last_flush_time,
     memory_only,
-    unresolved_flush,
 )
 from evalaware.sft import coordinator as co
 from evalaware.sft import spark_run as sr
@@ -153,26 +155,35 @@ def fetch(job: co.Job, attempt: co.Attempt, *, adapter: bool) -> int:
     return out.returncode
 
 
-def receipts_dir():  # noqa: ANN201
-    return experiment_dir(EXP) / "results" / "receipts"
-
-
-def last_flush() -> str | None:
-    """Time of the plan's newest agent flush (its intent or outcome in `results/receipts/`), or
-    None."""
-    return last_flush_time(receipts_dir())
-
-
-def flush_block(ledger: co.Ledger, where: str) -> int | None:
-    """Targeted re-review finding 2: an earlier agent flush that did not end `ok` (pending,
-    `unverified` or `problems`, and not resolved by the owner) stops the coordinator before any
-    launch, at every step and after a restart (`unresolved_flush`); an existing stop reason is
-    kept. Returns None (nothing unresolved, or a plan without the agent flush) or the stop
-    status."""
-    why = unresolved_flush(receipts_dir()) if PLAN.flush else None
-    if why:
-        return stop(ledger, ledger.stopped or f"agent flush unresolved {where}: {why}")
+def flush_block(ledger: co.Ledger) -> int | None:
+    """Third targeted re-review of 2026-10-13: an agent flush whose outcome is not verified
+    (`ledger.flush_pending`, set before the flush command runs) stops the coordinator before any
+    launch, at every step and after a restart, until the owner's decision is recorded
+    (`resolve-flush`); an existing stop reason is kept. Returns None or the stop status."""
+    if PLAN.flush and ledger.flush_pending:
+        why = f"agent flush of {ledger.flush_pending} not verified; the owner decides"
+        return stop(ledger, ledger.stopped or f"{why} (`resolve-flush`)")
     return None
+
+
+def resolve_flush(ledger: co.Ledger, note: str) -> int:
+    """Record the owner's decision on an unverified agent flush: append {flush, resolved, note}
+    to `ledger.flush_resolutions`, clear `flush_pending` and, if the stop came from the flush,
+    the stop. Run only on the owner's explicit decision. Returns 0, or 1 if nothing waits."""
+    if not note.strip() or len(note) > 300:
+        raise SystemExit("the note must have 1-300 characters")
+    flush_stop = (ledger.stopped or "").startswith("agent flush")
+    if not ledger.flush_pending and not flush_stop:
+        print("no agent flush waits for a decision")
+        return 1
+    ledger.flush_resolutions.append({"flush": ledger.flush_pending, "resolved": now(),
+                                     "note": note})  # fmt: skip
+    ledger.flush_pending = None
+    if flush_stop:
+        ledger.stopped = None
+    save(ledger)
+    print("agent flush resolved")
+    return 0
 
 
 def deferred(what: str) -> int:
@@ -381,18 +392,23 @@ def launch(acc: SparkAccess, ledger: co.Ledger, job: co.Job, run: str, commit: s
         max_other_gpu_processes=int(spark.thresholds.get("max_other_gpu_processes", 0)),
     )
     receipts = str((experiment_dir(EXP) / "results" / "receipts").relative_to(REPO_ROOT))
-    if PLAN.flush and memory_only(failures) and co.flush_due(ledger, last_flush()):
-        # one agent flush per job boundary (owner authorisation, ADR-0021 addendum of 2026-10-13)
+    if PLAN.flush and memory_only(failures) and co.flush_due(ledger, ledger.last_flush):
+        # one agent flush per job boundary (owner authorisation, ADR-0021 addendum of 2026-10-13);
+        # its state is durable before the command runs, and only exit 0 (verified) or
+        # FLUSH_NOTHING_DONE clears it (third targeted re-review)
+        previous = ledger.last_flush
+        ledger.flush_pending = ledger.last_flush = now()
+        save(ledger)
         out = uv("scripts/run_spark_sft.py", "--spark", PLAN.spark, "flush", "--for", job.kind,
                  "--receipts", receipts)  # fmt: skip
-        blocked = flush_block(ledger, f"before {run}")  # any exit: an intent may exist
-        if blocked is not None:
-            return blocked
-        if out.returncode == TRANSPORT_EXIT:
-            return deferred(f"the flush before {run}")
-        if out.returncode == 3:
-            return stop(ledger, f"another user's state changed after the flush before {run}")
         print(f"flush before {run}: exit {out.returncode}")
+        if out.returncode not in (0, FLUSH_NOTHING_DONE):
+            why = "another user's state changed or the flush was not verified"
+            return stop(ledger, f"agent flush before {run}: exit {out.returncode}; {why}")
+        ledger.flush_pending = None
+        if out.returncode == FLUSH_NOTHING_DONE:
+            ledger.last_flush = previous  # nothing was attempted at this boundary
+        save(ledger)
         if out.returncode == 0:
             try:
                 reading = acc.probe()
@@ -456,6 +472,8 @@ def main() -> int:
     ini.add_argument("--env-hours", type=float, required=True)
     sub.add_parser("step")
     sub.add_parser("status")
+    res = sub.add_parser("resolve-flush", help="the owner's decision on an unverified agent flush")
+    res.add_argument("--note", required=True, help="the decision, 1-300 characters, no hosts")
     args = ap.parse_args()
     if co.PLANS[args.plan] != PLAN:  # another plan than the module default (EXP-019)
         PLAN = co.PLANS[args.plan]
@@ -475,6 +493,8 @@ def main() -> int:
             print(f"ledger created: {LEDGER}")
             return 0
         ledger = co.Ledger.from_json(LEDGER.read_text())
+        if args.cmd == "resolve-flush":
+            return resolve_flush(ledger, args.note)
         t = now()
         if args.cmd == "status":
             print(json.dumps({
@@ -482,6 +502,7 @@ def main() -> int:
                 "done": [j.key for j in ledger.jobs if j.done],
                 "failures": {j.key: j.failures for j in ledger.jobs if j.failures},
                 "stopped": ledger.stopped, "s3_wait_since": ledger.s3_wait_since,
+                "flush_pending": ledger.flush_pending, "last_flush": ledger.last_flush,
             }, indent=1))  # fmt: skip
             return 0
         commit = declared_commit()
@@ -489,7 +510,7 @@ def main() -> int:
             return reconcile(SparkAccess(load_spark_config(PLAN.spark)), ledger)
         halted = runner_handoff(ledger)
         if halted is None:
-            halted = flush_block(ledger, "at this step")
+            halted = flush_block(ledger)
         if halted is not None:
             return halted
         action, what = co.next_action(

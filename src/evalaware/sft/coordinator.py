@@ -504,10 +504,23 @@ class Ledger:
     s3_wait_since: str | None = None
     stopped: str | None = None
     pending_stop: str | None = None  # run whose container must be stopped and verified first
+    # Agent page-cache flush state (EXP-020; third targeted re-review of 2026-10-13): the time of
+    # a flush whose outcome is not verified (set before the flush command runs, cleared only on
+    # its verified `ok` or its explicit "nothing done"), the time of the last flush attempt
+    # (`flush_due`), and the owner's resolutions of unverified flushes (append-only).
+    flush_pending: str | None = None
+    last_flush: str | None = None
+    flush_resolutions: list[dict] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         if isinstance(self.env_hours, bool) or not isinstance(self.env_hours, int | float):
             raise ValueError("env_hours must be a number")
+        for name in ("flush_pending", "last_flush"):
+            value = getattr(self, name)
+            if value is not None:
+                _t(value)  # a valid ...Z time, or ValueError
+        if not isinstance(self.flush_resolutions, list):
+            raise ValueError("flush_resolutions must be a list")
         if not math.isfinite(self.env_hours) or self.env_hours < 0:
             raise ValueError("env_hours must be finite and nonnegative")
         for job in self.jobs:
@@ -530,7 +543,8 @@ class Ledger:
         ]
         return cls(
             raw["env_hours"], jobs, raw.get("s3_wait_since"), raw.get("stopped"),
-            raw.get("pending_stop"),
+            raw.get("pending_stop"), raw.get("flush_pending"), raw.get("last_flush"),
+            raw.get("flush_resolutions", []),
         )  # fmt: skip
 
 
@@ -555,9 +569,9 @@ def epoch(iso: str) -> int:
 
 def flush_due(ledger: Ledger, last_flush: str | None) -> bool:
     """Whether an agent page-cache flush may run before the next launch (`Plan.flush`): at most
-    one per job boundary, so none since the latest attempt ended (`last_flush`: the newest flush
-    receipt's time, or None if there is none). A flush that did not restore enough memory is not
-    repeated; the S3 wait (`s3_wait`) then runs its course."""
+    one per job boundary, so none since the latest attempt ended (`last_flush`: the ledger's
+    `last_flush`, the time of the last flush attempt, or None). A flush that did not restore
+    enough memory is not repeated; the S3 wait (`s3_wait`) then runs its course."""
     if last_flush is None:
         return True
     ended = [a.ended for j in ledger.jobs for a in j.attempts if a.ended]

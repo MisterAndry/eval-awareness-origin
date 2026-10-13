@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-13 (B-2026-10-13: second targeted re-review fix-before-use; its findings S1–S4 fixed; re-review next)._
+_Last updated: 2026-10-13 (B-2026-10-13: third targeted re-review fix-before-use; flush state moved to the ledger; re-review next)._
 
 **Authorised batch:** B-2026-10-13 "strengthen planning" (owner answer 1 and design decisions 1–4, 2026-10-13): EXP-020 (rank 128, twice the loss tokens) to a release-ready packet; a rank-128 smoke; no measured training or rewriting. Scope, envelope, stops and handoff: [batch log](log/2026-10-13-batch-strengthen-planning.md). B-2026-10-10 is completed ([batch log](log/2026-10-10-batch-format-glimmer.md)).
 
@@ -21,7 +21,7 @@ _Last updated: 2026-10-13 (B-2026-10-13: second targeted re-review fix-before-us
 
 ## Next step
 
-1. B-2026-10-13: one targeted Codex re-review of `e72eeb9..HEAD` ([second re-review](log/2026-10-13-review-strengthen-flush-fixes.md) findings S1–S4: fail-closed state check and S3 probe, validated flush records); then the release packet in TODO (task 8). Handoff: [batch log](log/2026-10-13-batch-strengthen-planning.md).
+1. B-2026-10-13: one targeted Codex re-review of `a37688a..HEAD` ([third re-review](log/2026-10-13-review-strengthen-flush-fixes-2.md) T1–T5: closed output grammar, flush state in the coordinator ledger); then the release packet in TODO (task 8). Handoff: [batch log](log/2026-10-13-batch-strengthen-planning.md).
 2. Preserve immutable EXP-017/018/019 inputs/results and all local artifacts.
 
 ## Known gaps / limits to carry forward
@@ -34,4 +34,4 @@ _Last updated: 2026-10-13 (B-2026-10-13: second targeted re-review fix-before-us
 
 ## Handoff
 
-- B-2026-10-13: second re-review's S1–S4 fixed; targeted re-review next ([batch log](log/2026-10-13-batch-strengthen-planning.md)). **Disposition: review.**
+- B-2026-10-13: third re-review's T1–T5 fixed; targeted re-review next ([batch log](log/2026-10-13-batch-strengthen-planning.md)). **Disposition: review.**

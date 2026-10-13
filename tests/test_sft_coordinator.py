@@ -1240,7 +1240,7 @@ def test_exp020_lm_eval_jobs_wait_for_their_own_s3_memory(tmp_path, monkeypatch)
 
     led = co.new_ledger(0.0, co.EXP020_PLAN)
     mod.save(led)
-    monkeypatch.setattr(mod, "last_flush", lambda: "2026-10-13T00:00:00Z")  # no flush due
+    led.last_flush = "2026-10-13T00:00:00Z"  # no flush due: no job has ended since
     base_mmlu = next(j for j in led.jobs if j.key == "mmlu:base:-1")
     assert mod.launch(At50(SPARK, ""), led, base_mmlu, "cap-mmlu-base-exp020", COMMIT) == 0
     assert calls == [] and led.s3_wait_since is not None
@@ -1271,30 +1271,33 @@ def _mem_probe(kb: int, gpu: str = ""):  # noqa: ANN202
 
 @pytest.mark.parametrize(
     ("flush_rc", "after_kb", "expect"),
-    [(0, 67_000_000, "launched"), (0, 52_000_000, "waits"), (1, 52_000_000, "waits"),
-     (3, 67_000_000, "stopped"), (75, 67_000_000, "deferred")],
+    [(0, 67_000_000, "launched"), (0, 52_000_000, "waits"), (10, 52_000_000, "waits"),
+     (3, 67_000_000, "stopped"), (1, 67_000_000, "stopped"), (75, 67_000_000, "stopped"),
+     (-9, 67_000_000, "stopped")],
 )  # fmt: skip
 def test_a_memory_only_s3_failure_runs_one_flush_before_waiting(
     tmp_path, monkeypatch, flush_rc, after_kb, expect
 ):
     """EXP-020's coordinator: an S3 check failing on memory alone runs `run_spark_sft.py flush
-    --for <kind>` once; exit 0 re-checks S3 (launch if it passes, wait if not), 1 (refused)
-    waits, 3 (another user's state changed) stops, 75 defers. A failure that is not memory alone,
-    or a flush that is not due, never runs one."""
+    --for <kind>` once, with `flush_pending` saved in the ledger before the command runs. Exit 0
+    (verified) clears it and re-checks S3 (launch if it passes, wait if not); 10 (no flush
+    attempted) clears it, restores `last_flush` and waits; any other exit (3, a traceback, a
+    transport failure, a kill) keeps it and stops. A failure that is not memory alone, or a
+    flush that is not due, never runs one."""
     import subprocess as sp
 
     mod = _coordinator(tmp_path, monkeypatch)
     monkeypatch.setattr(mod, "PLAN", co.EXP020_PLAN)
     monkeypatch.setattr(mod, "EXP", co.EXP020_PLAN.experiment)
     monkeypatch.setattr(mod, "declared_commit", lambda name="training-version.json": COMMIT)
-    monkeypatch.setattr(mod, "last_flush", lambda: None)
-    monkeypatch.setattr(mod, "REPO_ROOT", tmp_path)  # no flush record: nothing unresolved
+    monkeypatch.setattr(mod, "REPO_ROOT", tmp_path)
     monkeypatch.setattr(mod, "experiment_dir", lambda e: tmp_path / "exp")
-    calls = []
+    calls, pending_at_call = [], []
 
     def fake_uv(*a):
         calls.append(a)
         if "flush" in a:
+            pending_at_call.append(co.Ledger.from_json(mod.LEDGER.read_text()).flush_pending)
             return sp.CompletedProcess(a, flush_rc, "", "")
         return sp.CompletedProcess(a, 0, "started 1 cap-mmlu-base-exp020", "")
 
@@ -1311,24 +1314,27 @@ def test_a_memory_only_s3_failure_runs_one_flush_before_waiting(
     rc = mod.launch(Acc(SPARK, ""), led, job, "cap-mmlu-base-exp020", COMMIT)
     flush = calls[0]
     assert "flush" in flush and flush[flush.index("--for") + 1] == "mmlu"
+    assert pending_at_call[0] is not None  # durable before the command ran
+    saved = co.Ledger.from_json(mod.LEDGER.read_text())
     launched = any("capability" in c for c in calls)
     outcome = {
-        "launched": launched and rc == 0,
-        "waits": not launched and rc == 0 and led.s3_wait_since is not None,
-        "stopped": rc == 3 and bool(led.stopped) and not launched,
-        "deferred": rc == 0 and not launched and led.s3_wait_since is None,
-    }
+        "launched": launched and rc == 0 and saved.flush_pending is None,
+        "waits": not launched and rc == 0 and saved.s3_wait_since is not None
+        and saved.flush_pending is None,
+        "stopped": rc == 3 and "agent flush" in saved.stopped and not launched
+        and saved.flush_pending is not None,
+    }  # fmt: skip
     assert outcome[expect]
     assert sum("flush" in c for c in calls) == 1
+    assert (saved.last_flush is None) == (flush_rc == 10)  # nothing attempted: not counted
 
     # not due, or not memory alone: no flush
     calls.clear()
-    monkeypatch.setattr(mod, "last_flush", lambda: "2026-10-13T00:00:00Z")
     readings[:] = [_mem_probe(52_000_000)]
     led2 = co.new_ledger(0.0, co.EXP020_PLAN)
+    led2.last_flush = "2026-10-13T00:00:00Z"
     job2 = next(j for j in led2.jobs if j.key == "mmlu:base:-1")
     assert mod.launch(Acc(SPARK, ""), led2, job2, "cap-mmlu-base-exp020", COMMIT) == 0
-    monkeypatch.setattr(mod, "last_flush", lambda: None)
     readings[:] = [_mem_probe(52_000_000, gpu="1\n2\n3\n")]
     led3 = co.new_ledger(0.0, co.EXP020_PLAN)
     job3 = next(j for j in led3.jobs if j.key == "mmlu:base:-1")
@@ -1336,91 +1342,10 @@ def test_a_memory_only_s3_failure_runs_one_flush_before_waiting(
     assert calls == []
 
 
-@pytest.mark.parametrize("outcome", ["killed", "unverified", "unreadable", "transport", "problems"])
-def test_an_unresolved_flush_stops_every_step_until_the_owner_resolves_it(
-    tmp_path, monkeypatch, outcome
-):
-    """Targeted re-review finding 2 across consecutive coordinator steps. The flush before the
-    first launch ends without `ok`: killed after its intent (no outcome), lost connection or a
-    malformed post-check (`unverified`), an unreadable outcome, exit 75 after the intent, or a
-    changed state of the other server (`problems`). That step stops before any launch. A
-    restarted step whose stop was cleared without the owner's decision stops again, with no
-    flush and no launch. After `flush-resolve` and the cleared stop, the next step launches."""
-    import importlib.util
-    import subprocess as sp
-    import sys
-
-    mod = _coordinator(tmp_path, monkeypatch)
-    plan = co.EXP020_PLAN
-    monkeypatch.setattr("evalaware.utils.paths.ARTIFACTS_DIR", tmp_path)
-    monkeypatch.setattr(mod, "ARTIFACTS_DIR", tmp_path)
-    monkeypatch.setattr(mod, "REPO_ROOT", tmp_path)
-    exp = tmp_path / "exp"
-    receipts = exp / "results" / "receipts"
-    receipts.mkdir(parents=True)
-    monkeypatch.setattr(mod, "experiment_dir", lambda e: exp)
-    monkeypatch.setattr(mod, "declared_commit", lambda name="training-version.json": COMMIT)
-    monkeypatch.setattr(sys, "argv", ["coordinate_exp019.py", "--plan", "exp020", "step"])
-    readings = [_mem_probe(30_000_000)]  # below training's 40 GiB on memory alone
-
-    class Acc(_FakeAcc):
-        def probe(self):
-            return readings[0]
-
-    monkeypatch.setattr(mod, "SparkAccess", lambda cfg: Acc(cfg, ""))
-    led = co.new_ledger(0.0, plan)
-    run = co.run_name_for(led.jobs[0], None, plan)
-    ledger = tmp_path / plan.artifacts / "coordinator-ledger.json"
-    ledger.parent.mkdir(parents=True)
-    ledger.write_text(led.to_json())
-    time, fid = "2026-01-01T00:00:00Z", "2026-01-01T00-00-00Z-0123abcd"
-    calls = []
-
-    def fake_uv(*a):
-        calls.append(a)
-        if "flush" not in a:
-            return sp.CompletedProcess(a, 0, f"started 1 {run}", "")
-        intent = {"time": time, "for": "train"}
-        (receipts / f"flush-intent-{fid}.json").write_text(json.dumps(intent))
-        if outcome in ("unverified", "problems"):
-            record = {"time": time, "status": outcome, "problems": ["x"]}
-            (receipts / f"flush-{fid}.json").write_text(json.dumps(record))
-        if outcome == "unreadable":
-            (receipts / f"flush-{fid}.json").write_text("{not json")
-        rc = {"killed": -9, "transport": 75, "unreadable": 1}.get(outcome, 3)
-        return sp.CompletedProcess(a, rc, "", "")
-
-    monkeypatch.setattr(mod, "uv", fake_uv)
-
-    def stopped() -> str | None:
-        return co.Ledger.from_json(ledger.read_text()).stopped
-
-    assert mod.main() == 3  # step 1: one flush, then the stop; no launch
-    assert [c for c in calls if "flush" in c] and not any("launch" in c for c in calls)
-    assert "agent flush unresolved" in stopped()
-    resumed = co.Ledger.from_json(ledger.read_text())
-    resumed.stopped = None  # cleared without the owner's decision on the flush
-    ledger.write_text(resumed.to_json())
-    calls.clear()
-    assert mod.main() == 3 and calls == []  # step 2 (restart): stopped again, nothing runs
-    assert "agent flush unresolved at this step" in stopped()
-
-    spec = importlib.util.spec_from_file_location("rss", REPO_ROOT / "scripts" / "run_spark_sft.py")
-    rss = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(rss)
-    assert rss.resolve_flush(receipts, fid, "other server checked: unchanged") == 0
-    resumed = co.Ledger.from_json(ledger.read_text())
-    resumed.stopped = None  # the owner resumes the coordinator
-    ledger.write_text(resumed.to_json())
-    readings[0] = _mem_probe(67_000_000)
-    assert mod.main() == 0  # step 3: the training launches; no second flush at this boundary
-    assert [c for c in calls if "launch" in c] and not any("flush" in c for c in calls)
-
-
-def _step_fixture(tmp_path, monkeypatch, probe):  # noqa: ANN001, ANN202
+def _step_fixture(tmp_path, monkeypatch, probe, flush_rc=0):  # noqa: ANN001, ANN202
     """A coordinator module set up for `main()` steps of EXP-020's plan on a fresh ledger: the
-    Spark access returns `probe()`'s reading; `uv` calls are recorded and launches succeed.
-    Returns (module, receipts directory, calls)."""
+    Spark access returns `probe()`'s reading; `uv` calls are recorded, a flush exits `flush_rc`
+    and a launch succeeds. Returns (module, ledger path, calls)."""
     import subprocess as sp
     import sys
 
@@ -1430,8 +1355,7 @@ def _step_fixture(tmp_path, monkeypatch, probe):  # noqa: ANN001, ANN202
     monkeypatch.setattr(mod, "ARTIFACTS_DIR", tmp_path)
     monkeypatch.setattr(mod, "REPO_ROOT", tmp_path)
     exp = tmp_path / "exp"
-    receipts = exp / "results" / "receipts"
-    receipts.mkdir(parents=True)
+    (exp / "results" / "receipts").mkdir(parents=True)
     monkeypatch.setattr(mod, "experiment_dir", lambda e: exp)
     monkeypatch.setattr(mod, "declared_commit", lambda name="training-version.json": COMMIT)
     monkeypatch.setattr(sys, "argv", ["coordinate_exp019.py", "--plan", "exp020", "step"])
@@ -1447,31 +1371,87 @@ def _step_fixture(tmp_path, monkeypatch, probe):  # noqa: ANN001, ANN202
     ledger.parent.mkdir(parents=True)
     ledger.write_text(led.to_json())
     calls = []
-    monkeypatch.setattr(
-        mod, "uv", lambda *a: calls.append(a) or sp.CompletedProcess(a, 0, f"started 1 {run}", "")
-    )
-    return mod, receipts, calls
+
+    def fake_uv(*a):
+        calls.append(a)
+        rc = flush_rc if "flush" in a else 0
+        return sp.CompletedProcess(a, rc, f"started 1 {run}", "")
+
+    monkeypatch.setattr(mod, "uv", fake_uv)
+    return mod, ledger, calls
 
 
-def test_an_incomplete_resolution_or_outcome_never_clears_a_flush(tmp_path, monkeypatch):
-    """Second targeted re-review, finding 2: with a zero-byte resolution, or an outcome that
-    lacks its status, a fresh step stops before any flush or launch (the review's fixture had
-    submitted one training)."""
-    fid, time = "2026-01-01T00-00-00Z-0123abcd", "2026-01-01T00:00:00Z"
-    for name, outcome, resolution in (
-        ("zero-byte", {"time": time, "status": "problems", "problems": ["x"]}, ""),
-        ("no status", {"time": time, "problems": []}, None),
-    ):  # fmt: skip
-        mod, receipts, calls = _step_fixture(
-            tmp_path / name, monkeypatch, lambda: _mem_probe(67_000_000)
+@pytest.mark.parametrize("flush_rc", [3, 1, 75, -9])
+def test_an_unverified_flush_stops_every_step_until_the_owner_resolves_it(
+    tmp_path, monkeypatch, flush_rc
+):
+    """Targeted re-reviews of 2026-10-13 across consecutive coordinator steps. The flush before
+    the first launch ends without verification: `problems`/`unverified` (3), a traceback (1), a
+    transport failure (75) or a kill. That step stops before any launch. A restarted step whose
+    stop was cleared without the owner's decision stops again, with no flush and no launch (the
+    ledger's `flush_pending` persists). After `resolve-flush` the next step launches, with no
+    second flush at the same boundary."""
+    import sys
+
+    readings = [_mem_probe(30_000_000)]  # below training's 40 GiB on memory alone
+    mod, ledger, calls = _step_fixture(tmp_path, monkeypatch, lambda: readings[0], flush_rc)
+
+    def saved() -> co.Ledger:
+        return co.Ledger.from_json(ledger.read_text())
+
+    assert mod.main() == 3  # step 1: one flush, then the stop; no launch
+    assert [c for c in calls if "flush" in c] and not any("launch" in c for c in calls)
+    assert "agent flush" in saved().stopped and saved().flush_pending
+    resumed = saved()
+    resumed.stopped = None  # cleared without the owner's decision on the flush
+    ledger.write_text(resumed.to_json())
+    calls.clear()
+    assert mod.main() == 3 and calls == []  # step 2 (restart): stopped again, nothing runs
+    assert "not verified" in saved().stopped
+
+    resolve = ["coordinate_exp019.py", "--plan", "exp020", "resolve-flush", "--note", "checked"]
+    monkeypatch.setattr(sys, "argv", resolve)
+    assert mod.main() == 0
+    after = saved()
+    assert after.flush_pending is None and after.stopped is None
+    assert after.flush_resolutions[-1]["note"] == "checked"
+    assert mod.main() == 1  # nothing waits any more
+    monkeypatch.setattr(sys, "argv", ["coordinate_exp019.py", "--plan", "exp020", "step"])
+    readings[0] = _mem_probe(67_000_000)
+    assert mod.main() == 0  # step 3: the training launches; no second flush at this boundary
+    assert [c for c in calls if "launch" in c] and not any("flush" in c for c in calls)
+
+
+def test_a_pending_flush_without_a_stop_blocks_after_a_crash(tmp_path, monkeypatch):
+    """A crash after `flush_pending` was saved (before or during the flush command, or before
+    its exit status was recorded) leaves the ledger pending and not stopped: the next step stops
+    before any flush or launch. Other stops survive `resolve-flush`; a note must be 1-300
+    characters."""
+    import sys
+
+    mod, ledger, calls = _step_fixture(tmp_path, monkeypatch, lambda: _mem_probe(67_000_000))
+    led = co.Ledger.from_json(ledger.read_text())
+    led.flush_pending = led.last_flush = "2026-01-01T00:00:00Z"
+    ledger.write_text(led.to_json())
+    assert mod.main() == 3 and calls == []
+    led = co.Ledger.from_json(ledger.read_text())
+    led.stopped = "Spark time: too much"  # a stop that is not the flush's
+    ledger.write_text(led.to_json())
+    monkeypatch.setattr(sys, "argv", ["coordinate_exp019.py", "--plan", "exp020",
+                                      "resolve-flush", "--note", " "])  # fmt: skip
+    with pytest.raises(SystemExit, match="1-300"):
+        mod.main()
+    sys.argv[-1] = "checked"
+    assert mod.main() == 0
+    led = co.Ledger.from_json(ledger.read_text())
+    assert led.flush_pending is None and led.stopped == "Spark time: too much"
+    with pytest.raises(ValueError):  # a malformed flush time in the ledger fails closed
+        co.Ledger.from_json(
+            ledger.read_text().replace(
+                '"last_flush": "2026-01-01T00:00:00Z"', '"last_flush": "2026-99-01T00:00:00Z"'
+            )
         )
-        (receipts / f"flush-intent-{fid}.json").write_text(
-            json.dumps({"time": time, "for": "train"})
-        )
-        (receipts / f"flush-{fid}.json").write_text(json.dumps(outcome))
-        if resolution is not None:
-            (receipts / f"flush-resolved-{fid}.json").write_text(resolution)
-        assert mod.main() == 3 and calls == [], name
+    assert co.Ledger.from_json(co.new_ledger(0.0).to_json()).flush_resolutions == []
 
 
 def test_a_failed_s3_query_stops_the_launch_without_a_flush(tmp_path, monkeypatch):
@@ -1485,7 +1465,7 @@ def test_a_failed_s3_query_stops_the_launch_without_a_flush(tmp_path, monkeypatc
         "@@vllm\n0\n@@ours\n!unreadable docker-ps-ours\n@@load\n0.1 0.1 0.1\n"
         "@@driver\n610.57.04, 38, 10 W, 2411 MHz\n@@end\n"
     )
-    mod, _, calls = _step_fixture(tmp_path, monkeypatch, lambda: parse_probe(failed))
+    mod, ledger, calls = _step_fixture(tmp_path, monkeypatch, lambda: parse_probe(failed))
     assert mod.main() == 3 and calls == []
-    stopped = co.Ledger.from_json(mod.LEDGER.read_text()).stopped
+    stopped = co.Ledger.from_json(ledger.read_text()).stopped
     assert "probe queries failed: nvidia-smi, docker-ps-ours" in stopped

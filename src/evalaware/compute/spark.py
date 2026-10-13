@@ -12,6 +12,7 @@ The parsers and checks below are pure functions so that they can be unit-tested 
 from __future__ import annotations
 
 import base64
+import datetime as dt
 import hashlib
 import json
 import os
@@ -41,7 +42,7 @@ _MIN_SECRET_LEN = 3
 _PROBE_BODY = r"""
 echo "@@df"
 if out=$(df -B1 --output=avail "$HOME" 2>/dev/null); then
-  last=""; for word in $out; do last=$word; done; echo "$last"
+  printf '%s\n' "$out"
 else
   echo "!unreadable df"
 fi
@@ -54,15 +55,29 @@ else
   echo "!unreadable nvidia-smi"
 fi
 echo "@@vllm"
-out=$(pgrep -u "$(id -u)" -f "vllm serve" 2>/dev/null); rc=$?
-if [ "$rc" -le 1 ]; then
-  n=0; for pid in $out; do n=$((n + 1)); done; echo "$n"
+if uid=$(id -u 2>/dev/null) && [ -n "$uid" ]; then
+  out=$(pgrep -u "$uid" -f "vllm serve" 2>/dev/null); rc=$?
+  n=0; bad=""
+  for pid in $out; do
+    case "$pid" in *[!0-9]*) bad=1;; esac
+    n=$((n + 1))
+  done
+  if [ "$rc" -le 1 ] && [ -z "$bad" ] && { [ "$rc" -eq 0 ] || [ "$n" -eq 0 ]; }; then
+    echo "$n"
+  else
+    echo "!unreadable pgrep"
+  fi
 else
-  echo "!unreadable pgrep"
+  echo "!unreadable id"
 fi
 echo "@@ours"
 if out=$(docker ps --filter label=evalaware.role --format '{{.ID}}' 2>/dev/null); then
-  n=0; for cid in $out; do n=$((n + 1)); done; echo "$n"
+  n=0; bad=""
+  for cid in $out; do
+    case "$cid" in *[!0-9a-f]*) bad=1;; esac
+    n=$((n + 1))
+  done
+  if [ -z "$bad" ]; then echo "$n"; else echo "!unreadable docker-ps-ours"; fi
 else
   echo "!unreadable docker-ps-ours"
 fi
@@ -82,7 +97,7 @@ fi
 echo "@@end"
 """
 _PROBE_QUERIES = (
-    "df", "meminfo", "nvidia-smi", "pgrep", "docker-ps-ours", "loadavg", "nvidia-smi-gpu"
+    "df", "meminfo", "nvidia-smi", "id", "pgrep", "docker-ps-ours", "loadavg", "nvidia-smi-gpu"
 )  # fmt: skip
 
 
@@ -198,28 +213,35 @@ def redact(text: str, terms: list[str]) -> str:
 
 
 _INT = re.compile(r"[0-9]+")
+_LOAD = re.compile(r"([0-9]+\.[0-9]+) ([0-9]+\.[0-9]+) ([0-9]+\.[0-9]+)")
+_MEM = re.compile(r"MemAvailable:\s+([0-9]+) kB")
+_DRIVER = re.compile(
+    r"([0-9]+(?:\.[0-9]+)+), ([0-9]+|\[N/A\]), ([0-9]+(?:\.[0-9]+)? W|\[N/A\]), "
+    r"([0-9]+ MHz|\[N/A\])"
+)
+NO_GPU_PROCESSES = "No running processes found"
 
 
 def _sections(text: str, names: Sequence[str]) -> dict[str, list[str]]:
     """{name: stripped non-empty lines} of the `@@name` sections of a probe or state script's
-    output. Raises ValueError (a fixed message) on a missing, repeated or unknown section; lines
-    before the first section and after `@@end` are ignored."""
+    output, under a closed grammar: after any leading lines without a marker, the sections
+    appear exactly once each in the order of `names` (the last being `end`), and nothing but
+    blank lines follows `@@end`. Raises ValueError (a fixed message) otherwise."""
     sections: dict[str, list[str]] = {}
     current: str | None = None
     for line in text.splitlines():
         if line.startswith("@@"):
-            if current == "end":
-                break
-            name = line[2:].strip()
-            if name not in names or name in sections:
-                raise ValueError("repeated or unknown output section")
-            current = name
-            sections[name] = []
+            expected = names[len(sections)] if len(sections) < len(names) else None
+            if line[2:].strip() != expected:
+                raise ValueError("output sections out of order, repeated or unknown")
+            current = expected
+            sections[current] = []
         elif current is not None and line.strip():
+            if current == names[-1]:
+                raise ValueError("output after its end marker")
             sections[current].append(line.strip())
-    missing = [k for k in names if k not in sections]
-    if missing:
-        raise ValueError(f"output lacks sections {missing}")
+    if len(sections) != len(names):
+        raise ValueError("output lacks sections")
     return sections
 
 
@@ -237,36 +259,52 @@ def _failed_queries(sections: Mapping[str, list[str]], known: Sequence[str]) -> 
     return failed
 
 
+def gpu_process_count(lines: Sequence[str]) -> int | None:
+    """Compute processes listed by `nvidia-smi --query-compute-apps=pid`: no line or exactly the
+    line `No running processes found` is 0; otherwise every line must be a distinct pid. None if
+    the lines are anything else."""
+    if list(lines) == [NO_GPU_PROCESSES]:
+        return 0
+    if all(_INT.fullmatch(x) for x in lines) and len(set(lines)) == len(lines):
+        return len(lines)
+    return None
+
+
 def parse_probe(text: str) -> ProbeReading:
-    """Parse PROBE_SCRIPT output into a ProbeReading. Raises ValueError, naming only fixed queries
-    or sections, on a missing, repeated or unknown section, a failed query or a malformed value,
-    so a failure is never read as zero (second targeted re-review of 2026-10-13, finding 3)."""
-    sections = _sections(text, ("df", "mem", "gpu", "vllm", "ours", "load", "driver", "end"))
+    """Parse PROBE_SCRIPT output into a ProbeReading under a closed grammar. Raises ValueError,
+    naming only fixed queries or a fixed message, on a missing, repeated, unknown or misordered
+    section, output after `@@end`, a failed query or any value outside its exact form, so a
+    failure is never read as zero (targeted re-reviews of 2026-10-13, finding 3 of the second
+    and finding 2 of the third). `gpu_status` is rebuilt from the validated driver fields."""
+    names = ("df", "mem", "gpu", "vllm", "ours", "load", "driver", "end")
+    sections = _sections(text, names)
     failed = _failed_queries(sections, _PROBE_QUERIES)
     if failed:
         raise ValueError(f"probe queries failed: {', '.join(failed)}")
-    gpu = [x for x in sections["gpu"] if not x.lower().startswith("no running")]
     try:
-        (df,), (mem,), (vllm,), (ours,), (load,) = (
-            sections[k] for k in ("df", "mem", "vllm", "ours", "load")
-        )
-        memory = re.fullmatch(r"MemAvailable:\s+([0-9]+) kB", mem)
-        average = tuple(float(x) for x in load.split())
-        counts = (df, vllm, ours, *gpu)
-        if not (memory and all(_INT.fullmatch(x) for x in counts) and len(average) == 3):
-            raise ValueError
-        if not sections["driver"]:
+        (mem,), (vllm,), (ours,), (load,) = (sections[k] for k in ("mem", "vllm", "ours", "load"))
+        *header, df = sections["df"]  # `Avail` and the bytes (or the bytes alone)
+        memory, average = _MEM.fullmatch(mem), _LOAD.fullmatch(load)
+        drivers = [_DRIVER.fullmatch(x) for x in sections["driver"]]
+        gpu = gpu_process_count(sections["gpu"])
+        valid = (
+            len(header) <= 1 and all(h.isalpha() and h.isascii() for h in header)
+            and all(_INT.fullmatch(x) for x in (df, vllm, ours))
+            and memory and average and gpu is not None
+            and drivers and all(drivers)
+        )  # fmt: skip
+        if not valid:
             raise ValueError
     except ValueError:
         raise ValueError("probe output malformed") from None
     return ProbeReading(
         free_disk_bytes=int(df),
         available_memory_bytes=int(memory.group(1)) * 1024,
-        gpu_compute_processes=len(gpu),
+        gpu_compute_processes=gpu,
         our_vllm_processes=int(vllm),
         our_containers=int(ours),
-        load_average=average,  # type: ignore[arg-type]
-        gpu_status=" ".join(sections["driver"]),
+        load_average=tuple(float(x) for x in average.groups()),  # type: ignore[arg-type]
+        gpu_status=" ".join(", ".join(d.groups()) for d in drivers),
     )
 
 
@@ -525,11 +563,11 @@ def parse_flush_state(text: str) -> dict:
     """{'ours', 'gpu', 'available_kb', 'others': {id: (status, restarts)}, 'health': code,
     'unreadable': [name, ...]} from FLUSH_STATE_SCRIPT output. Every value is validated: our
     containers and the GPU processes are counted from well-formed identifiers; MemAvailable is
-    one `kB` line; every listed container has exactly one well-formed inspection naming it, and
-    the labelled ones agree with our count; health is one three-digit code. A failed or
-    malformed query, or a missing, repeated or unknown section, is listed in 'unreadable' by a
-    fixed name only and leaves its value None, never zero (targeted re-reviews of 2026-10-13,
-    finding 1 and its follow-up)."""
+    one `kB` line; every listed container is distinct and has exactly one well-formed inspection
+    naming it, and the labelled ones agree with our count; health is one three-digit code. A
+    failed or malformed query, or output outside the closed section grammar (`_sections`), is
+    listed in 'unreadable' by a fixed name only and leaves its value None, never zero (targeted
+    re-reviews of 2026-10-13, finding 1 of the first and its follow-ups)."""
     state: dict = {"ours": None, "gpu": None, "available_kb": None, "others": None,
                    "health": None, "unreadable": []}  # fmt: skip
     try:
@@ -540,19 +578,18 @@ def parse_flush_state(text: str) -> dict:
     unreadable = _failed_queries(sections, _FLUSH_QUERIES)
     failed = set(unreadable)
     if "docker-ps-ours" not in failed:
-        if all(_SHORT_ID.fullmatch(x) for x in sections["ours"]):
+        ours = sections["ours"]
+        if all(_SHORT_ID.fullmatch(x) for x in ours) and len(set(ours)) == len(ours):
             state["ours"] = len(sections["ours"])
         else:
             unreadable.append("docker-ps-ours (malformed)")
     if "nvidia-smi" not in failed:
-        pids = [x for x in sections["gpu"] if not x.lower().startswith("no running")]
-        if all(_INT.fullmatch(x) for x in pids):
-            state["gpu"] = len(pids)
-        else:
+        state["gpu"] = gpu_process_count(sections["gpu"])
+        if state["gpu"] is None:
             unreadable.append("nvidia-smi (malformed)")
     if "meminfo" not in failed:
         mem = sections["mem"]
-        m = re.fullmatch(r"MemAvailable:\s+([0-9]+) kB", mem[0]) if len(mem) == 1 else None
+        m = _MEM.fullmatch(mem[0]) if len(mem) == 1 else None
         if m:
             state["available_kb"] = int(m.group(1))
         else:
@@ -563,7 +600,7 @@ def parse_flush_state(text: str) -> dict:
         named = len(rows) == len(ids) and all(
             r is not None and r.group(2) == i for r, i in zip(rows, ids, strict=False)
         )
-        if named and all(_FULL_ID.fullmatch(x) for x in ids):
+        if named and all(_FULL_ID.fullmatch(x) for x in ids) and len(set(ids)) == len(ids):
             found = [r for r in rows if r is not None]
             state["others"] = {r.group(2): (r.group(3), int(r.group(4))) for r in found
                                if not r.group(1)}  # fmt: skip
@@ -649,32 +686,23 @@ def flush_problems(before: Mapping, after: Mapping) -> list[str]:
     return problems
 
 
-# Durable flush records in a receipts directory (targeted re-reviews of 2026-10-13, finding 2 and
-# its follow-up). A flush has a collision-free identifier `<time with - for :>-<8 hex digits>`
-# (`new_flush_id`) from which its time is read (`flush_id_time`). It publishes
-# `flush-intent-<id>.json` before the mutation and `flush-<id>.json` (its outcome) after the
-# post-check; `flush-resolved-<id>.json` records the owner's decision on a flush that did not end
-# `ok`. Records are published atomically and never overwritten (`publish_record`), and each is
-# validated against its name before it counts (`unresolved_flush`).
-_ISO_TIME = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
-_FLUSH_RECORD = re.compile(
-    r"flush-(intent-|resolved-)?([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}-[0-9]{2}-[0-9]{2}Z-[0-9a-f]{8})"
-    r"\.json"
-)
-FLUSH_KINDS = ("train", "nll", "mmlu", "ifeval")
+# Agent flush receipts are audit records only (third targeted re-review of 2026-10-13): EXP-020's
+# coordinator keeps the flush state in its ledger (`coordinator.Ledger.flush_pending`), so no
+# decision reads a receipt. Each flush publishes `flush-intent-<id>.json` before the mutation and
+# `flush-<id>.json` after it, under a collision-free identifier, atomically and never over an
+# existing file.
+FLUSH_NOTHING_DONE = 10  # exit status of `run_spark_sft.py flush` when no flush was attempted
 
 
 def new_flush_id(time: str) -> str:
-    """A collision-free identifier for a flush at `time` (`YYYY-MM-DDTHH:MM:SSZ`): the time with
-    `-` for `:` and eight random hex digits, e.g. `2026-10-13T13-39-37Z-1f3a9c0b`."""
-    if not _ISO_TIME.fullmatch(time):
-        raise ValueError("a flush time is YYYY-MM-DDTHH:MM:SSZ")
+    """A collision-free identifier for a flush at `time` (`YYYY-MM-DDTHH:MM:SSZ`, a valid UTC
+    time): the time with `-` for `:` and eight random hex digits, e.g.
+    `2026-10-13T13-39-37Z-1f3a9c0b`."""
+    try:
+        dt.datetime.strptime(time, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        raise ValueError("a flush time is a valid YYYY-MM-DDTHH:MM:SSZ") from None
     return f"{time.replace(':', '-')}-{secrets.token_hex(4)}"
-
-
-def flush_id_time(flush_id: str) -> str:
-    """The time encoded in a flush identifier (`new_flush_id`)."""
-    return f"{flush_id[:10]}T{flush_id[11:19].replace('-', ':')}Z"
 
 
 def publish_record(path: Path, data: Mapping) -> None:
@@ -696,86 +724,6 @@ def publish_record(path: Path, data: Mapping) -> None:
         os.fsync(directory)
     finally:
         os.close(directory)
-
-
-def flush_records(receipts: Path) -> dict[str, dict[str, Path]]:
-    """{id: {'intent' | 'outcome' | 'resolved': path}} of the flush records in `receipts` (empty
-    if the directory does not exist); other `flush-*.json` names are not listed
-    (`unresolved_flush` reports them)."""
-    records: dict[str, dict[str, Path]] = {}
-    for path in sorted(receipts.glob("flush-*.json")) if receipts.is_dir() else []:
-        m = _FLUSH_RECORD.fullmatch(path.name)
-        if m:
-            kind = {"intent-": "intent", "resolved-": "resolved"}.get(m.group(1) or "", "outcome")
-            records.setdefault(m.group(2), {})[kind] = path
-    return records
-
-
-def _valid_record(path: Path, flush_id: str, kind: str) -> dict | None:
-    """The record at `path` if it is complete and agrees with its name (its `time` is the
-    identifier's), else None. An intent names the run kind; an outcome has status `ok` with no
-    problems, or `problems` or `unverified` with at least one; a resolution has the time it was
-    made and a note of 1-300 characters."""
-    try:
-        data = json.loads(path.read_text())
-    except (OSError, ValueError):
-        return None
-    if not isinstance(data, dict) or data.get("time") != flush_id_time(flush_id):
-        return None
-    if kind == "intent":
-        ok = data.get("for") in FLUSH_KINDS
-    elif kind == "outcome":
-        status, problems = data.get("status"), data.get("problems")
-        ok = (
-            status in ("ok", "problems", "unverified")
-            and isinstance(problems, list)
-            and all(isinstance(p, str) for p in problems)
-            and (status == "ok") == (not problems)
-        )
-    else:
-        note, made = data.get("note"), data.get("resolved")
-        ok = (
-            isinstance(made, str)
-            and _ISO_TIME.fullmatch(made) is not None
-            and isinstance(note, str)
-            and 0 < len(note.strip())
-            and len(note) <= 300
-        )
-    return data if ok else None
-
-
-def unresolved_flush(receipts: Path) -> str | None:
-    """Why an earlier agent flush blocks any further flush and EXP-020's launches (None = none
-    does): a `flush-*.json` file that is not a record name; or, for a flush without a valid
-    owner resolution, an incomplete resolution, a missing or incomplete intent, no outcome (the
-    flush may have run: pending verification), or an incomplete outcome or one that is not
-    `ok`. The reason names only the identifier and fixed words."""
-    if receipts.is_dir() and any(
-        not _FLUSH_RECORD.fullmatch(p.name) for p in receipts.glob("flush-*.json")
-    ):
-        return "a flush-*.json file that is not a flush record"
-    for flush_id, kinds in sorted(flush_records(receipts).items()):
-        if "resolved" in kinds:
-            if _valid_record(kinds["resolved"], flush_id, "resolved") is not None:
-                continue
-            return f"flush {flush_id}: incomplete resolution record"
-        if "intent" not in kinds or _valid_record(kinds["intent"], flush_id, "intent") is None:
-            return f"flush {flush_id}: missing or incomplete intent record"
-        if "outcome" not in kinds:
-            return f"flush {flush_id}: no outcome (pending verification)"
-        outcome = _valid_record(kinds["outcome"], flush_id, "outcome")
-        if outcome is None:
-            return f"flush {flush_id}: incomplete outcome record"
-        if outcome["status"] != "ok":
-            return f"flush {flush_id}: {outcome['status']}"
-    return None
-
-
-def last_flush_time(receipts: Path) -> str | None:
-    """The newest agent flush's time, read from its identifier (never from a record's contents),
-    or None if there is none."""
-    ids = list(flush_records(receipts))
-    return flush_id_time(max(ids)) if ids else None
 
 
 def _remote_path(remote_rel: str) -> str:
