@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-14 (B-2026-10-13 completed: sixth re-review passed; owner released EXP-020 (answer 1); run batch B-2026-10-14 opened)._
+_Last updated: 2026-10-14 (B-2026-10-14: block-2 rewriting done; the flush takes the owner's curl health command; targeted re-review before the judge-start flush)._
 
 **Authorised batch:** B-2026-10-14 "EXP-020 run" (owner release, answer 1, 2026-10-14): EXP-020 as registered (weights, block 2, selection and D8, data review, five trainings, capability, extraction, primary run, result review). Scope, envelope, stops and log: [batch log](log/2026-10-14-batch-exp020-run.md). B-2026-10-13 is completed ([batch log](log/2026-10-13-batch-strengthen-planning.md)).
 
@@ -17,7 +17,7 @@ _Last updated: 2026-10-14 (B-2026-10-13 completed: sixth re-review passed; owner
 
 ## Waiting on the owner
 
-- **EXP-020 block 2 (judge stage):** fix the `.env` health URL, and flush as root or authorise one more agent attempt (first [TODO](TODO-for-human.md) item). **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 144 GiB (2026-10-14).
+- **EXP-020 block 2:** none (owner answered the judge-start item 2026-10-14: `.env` stays, option 2). **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 144 GiB (2026-10-14).
 
 ## Next step
 

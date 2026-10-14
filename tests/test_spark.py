@@ -409,11 +409,53 @@ def test_flush_command_runs_only_on_a_memory_shortfall_and_records_counts_only(t
     acc = _FlushAcc(31_224_148, after=STATE_OUT.replace(f"{OTHER} running 0", f"{OTHER} running 1"))
     assert mod.flush(acc, "mmlu", tmp_path / "d") == 3
     assert json.loads(_records(tmp_path / "d")[2].read_text())["status"] == "problems"
-    # no `.env` health URL: refused before anything runs
-    acc = _FlushAcc(31_224_148, url=None)
-    with pytest.raises(SystemExit, match="lacks"):
-        mod.flush(acc, "mmlu", tmp_path / "e")
-    assert acc.scripts == []
+    # no `.env` health URL, or an unusable one: refused before anything runs
+    for bad in (None, "curl -k http://127.0.0.1:1/h"):
+        acc = _FlushAcc(31_224_148, url=bad)
+        with pytest.raises(SystemExit, match="lacks"):
+            mod.flush(acc, "mmlu", tmp_path / "e")
+        assert acc.scripts == []
+    # the owner's curl command form: the state script queries only its URL
+    url = "http://127.0.0.1:1/h"
+    command = f'curl -sS --max-time 15 -o /dev/null -w "H %{{http_code}}\\n" {url}'
+    acc = _FlushAcc(31_224_148, url=command)
+    assert mod.flush(acc, "mmlu", tmp_path / "f") == 0
+    assert all(s.startswith(f"HEALTH_URL={url}\n") for s in acc.scripts if "@@health" in s)
+    assert sum("@@health" in s for s in acc.scripts) == 2
+
+
+@pytest.mark.parametrize(
+    ("value", "want"),
+    [
+        ("http://10.0.0.1:8000/health", "http://10.0.0.1:8000/health"),
+        ("  https://h.example/v1/models\n", "https://h.example/v1/models"),
+        (
+            'curl -sS --max-time 15 -o /dev/null -w "Health HTTP %{http_code}\\n" http://h:1/x',
+            "http://h:1/x",
+        ),
+        ("curl --silent --show-error -m 5 --connect-timeout 3 http://h:1/x", "http://h:1/x"),
+        ("curl http://h:1/x", "http://h:1/x"),
+        (None, None),
+        ("", None),
+        ("h:1/x", None),  # no scheme
+        ("ftp://h/x", None),
+        ("http://h:1/x http://h:2/y", None),  # two URLs
+        ("wget -q http://h:1/x", None),  # not curl
+        ("/usr/bin/curl http://h:1/x", None),
+        ("curl -k http://h:1/x", None),  # an option that changes the request
+        ("curl -H 'Host: other' http://h:1/x", None),
+        ("curl --resolve h:1:10.0.0.2 http://h:1/x", None),
+        ("curl --max-time=15 http://h:1/x", None),
+        ("curl http://h:1/x -sS", None),  # the URL is not last
+        ("curl -o http://h:1/x", None),  # the URL is the output file's argument
+        ("curl -sS", None),
+        ('curl -w "unbalanced http://h:1/x', None),
+        ("curl -sS http://h:1/x; reboot", None),
+        ("curl -sS 'http://h:1/x;reboot'", None),
+    ],
+)
+def test_health_url_takes_a_url_or_the_owners_curl_command_only(value, want):
+    assert spark.health_url(value) == want
 
 
 class _Killed(BaseException):

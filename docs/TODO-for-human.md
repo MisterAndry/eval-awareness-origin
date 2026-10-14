@@ -2,7 +2,7 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
-- [ ] **B-2026-10-14 (EXP-020 block 2): fix the `.env` value `SPARK6711_SHARED_HEALTH_URL` (human-only), and optionally flush now.** The first real agent flush (2026-10-14 12:49Z, before the judge server) refused with exit 10, nothing done ([batch log](log/2026-10-14-batch-exp020-run.md), 13:05Z).
+- [x] **B-2026-10-14 (EXP-020 block 2): fix the `.env` value `SPARK6711_SHARED_HEALTH_URL` (human-only), and optionally flush now.** The first real agent flush (2026-10-14 12:49Z, before the judge server) refused with exit 10, nothing done ([batch log](log/2026-10-14-batch-exp020-run.md), 13:05Z). *(2026-10-14 ≈ 15:05Z, owner in chat: the value is the owner's `curl` availability check and stays as it is; **option 2**, the agent tries once more for this judge start. Adopted in the batch log, 15:15Z: the flush now takes the URL of that command form (`compute.spark.health_url`); a targeted re-review precedes the attempt.)*
   - **What is wrong.** The value is a whole command beginning `curl -sS --max-time 15 -o /dev/null -w "Health HTTP %{http_code}\n" http…`, not a URL. The flush's state check passes the value to `curl` as the URL, so the health query fails and the guard refuses, as designed. The agent may not read or edit `.env`.
   - **Action (needed in any case; the coordinator's flushes depend on it):** set the value to the bare URL only, the part that begins with `http`, without quotes or curl options. Write **done** here.
   - **Meanwhile the judge cannot start:** 32.3 GiB available, 55 GiB needed; rewriting is finished.

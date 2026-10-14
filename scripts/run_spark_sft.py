@@ -65,6 +65,7 @@ from evalaware.compute.spark import (
     flush_script,
     flush_state_script,
     free_machine_failures,
+    health_url,
     memory_only,
     new_flush_id,
     parse_flush_result,
@@ -143,13 +144,16 @@ def _flush_preflight(acc: SparkAccess, what: str) -> tuple | str:
     fail on memory alone and `flush_refusal` find no reason against it. Returns (the state
     script, the state before, the flush id, the receipts' common fields), or the reason why no
     flush is attempted. Raises SystemExit if the machine has no agent flush or `.env` lacks
-    the health URL."""
+    a usable health URL (`health_url`)."""
     cfg = acc.config
     if not cfg.flush:
         raise SystemExit(f"{cfg.id} has no agent flush")
-    url = acc.env_value(cfg.flush["health_url_env"])
+    url = health_url(acc.env_value(cfg.flush["health_url_env"]))
     if not url:
-        raise SystemExit(f"`.env` lacks {cfg.flush['health_url_env']}")
+        raise SystemExit(
+            f"`.env` lacks a usable {cfg.flush['health_url_env']}: one http(s) URL, or a curl "
+            "command with output options only and the URL last"
+        )
     check = free_check(acc, what)
     if check["passed"] or not memory_only(check["failures"]):
         return "S3 passes, or fails for another reason"

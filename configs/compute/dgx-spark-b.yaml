@@ -125,7 +125,8 @@ env_check_serving: {}
 # Agent page-cache flush (ADR-0021 addendum of 2026-10-13; owner authorisation in chat): the
 # owner's procedure (`compute.spark.flush_script`) runs a throw-away container of this image,
 # already on the machine (`--pull never`; read 2026-10-13, 21,772,098,000 bytes). The other
-# user's server health URL is a `.env` value (S6). Used only by `run_spark_sft.py flush`.
+# user's server health URL is a `.env` value (S6): the URL, or the owner's `curl` check command
+# whose URL `compute.spark.health_url` takes (B-2026-10-14). Used only by `run_spark_sft.py flush`.
 flush:
   image_id: sha256:59f44d868668552a6d63a5fa3425fa8d63591bf0b9cc1eba1dc0624371068af7
   health_url_env: SPARK6711_SHARED_HEALTH_URL

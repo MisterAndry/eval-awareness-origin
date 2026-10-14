@@ -556,6 +556,41 @@ print("after_kb", available_kb(), flush=True)
 """
 
 
+# a conservative URL alphabet: no shell or quoting characters even though the URL is quoted
+_HTTP_URL = re.compile(r"https?://[A-Za-z0-9._~:/?#@%=&+,\[\]-]+")
+# curl options of the owner's health command that change only what curl prints or how long it
+# waits, never the request: (option, whether it takes an argument)
+_CURL_OUTPUT_OPTIONS = {
+    "-s": False, "-S": False, "-sS": False, "-Ss": False, "--silent": False,
+    "--show-error": False, "-o": True, "--output": True, "-w": True, "--write-out": True,
+    "-m": True, "--max-time": True, "--connect-timeout": True,
+}  # fmt: skip
+
+
+def health_url(value: str | None) -> str | None:
+    """The other user's server health URL from its `.env` value: the value itself when it is one
+    http(s) URL, or the one URL of the owner's check command `curl <options> <url>` whose
+    options all lie in `_CURL_OUTPUT_OPTIONS` (the owner keeps that form, B-2026-10-14). Returns
+    None for anything else (a missing value, another command, another option, two URLs,
+    unbalanced quotes), and the flush then does not run."""
+    text = (value or "").strip()
+    if _HTTP_URL.fullmatch(text):
+        return text
+    try:
+        tokens = shlex.split(text)
+    except ValueError:
+        return None
+    if len(tokens) < 2 or tokens[0] != "curl" or not _HTTP_URL.fullmatch(tokens[-1]):
+        return None
+    options, i = tokens[1:-1], 0
+    while i < len(options):
+        takes = _CURL_OUTPUT_OPTIONS.get(options[i])
+        if takes is None or (takes and i + 1 == len(options)):
+            return None
+        i += 2 if takes else 1
+    return tokens[-1]
+
+
 def flush_state_script(health_url: str, meminfo: str = "/proc/meminfo") -> str:
     """The read-only state around an agent cache flush, as raw lines: our containers' ids (label
     `evalaware.role`), GPU compute process ids, MemAvailable, every running container's full id
