@@ -17,7 +17,7 @@ _Last updated: 2026-10-14 (B-2026-10-13 completed: sixth re-review passed; owner
 
 ## Waiting on the owner
 
-- Nothing blocks the run. **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 144 GiB (2026-10-14).
+- **EXP-020 block 2 (judge stage):** fix the `.env` health URL; optionally flush as root now (first [TODO](TODO-for-human.md) item). **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 144 GiB (2026-10-14).
 
 ## Next step
 

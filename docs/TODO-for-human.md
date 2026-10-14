@@ -2,6 +2,14 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
+- [ ] **B-2026-10-14 (EXP-020 block 2): fix the `.env` value `SPARK6711_SHARED_HEALTH_URL` (human-only), and optionally flush now.** The first real agent flush (2026-10-14 12:49Z, before the judge server) refused with exit 10, nothing done ([batch log](log/2026-10-14-batch-exp020-run.md), 13:05Z).
+  - **What is wrong.** The value is a whole command beginning `curl -sS --max-time 15 -o /dev/null -w "Health HTTP %{http_code}\n" http…`, not a URL. The flush's state check passes the value to `curl` as the URL, so the health query fails and the guard refuses, as designed. The agent may not read or edit `.env`.
+  - **Action (needed in any case; the coordinator's flushes depend on it):** set the value to the bare URL only, the part that begins with `http`, without quotes or curl options. Write **done** here.
+  - **Meanwhile the judge cannot start:** 32.3 GiB available, 55 GiB needed; rewriting is finished.
+    - **1 — you flush as root now (recommended if you can).** The judge starts at once. Write **flushed** here or in chat.
+    - **2 — wait.** After your `.env` fix and the targeted re-review of the parser fix (a second cause, a defect of mine, fixed: Docker's `<no value>` label marker), the agent runs the guarded flush once.
+  - Write **1** or **2** here:
+
 - [x] **EXP-020 release: run the whole Strengthen chain on the second Spark?** (ADR-0023 W1; B-2026-10-13 task 8. The block-2 build and every primary training need it: `--released` is refused otherwise.) **Your answer takes effect only after the running targeted re-review of the flush path passes;** any finding it returns is fixed in the batch and re-reviewed first, and nothing starts before that. *(2026-10-14: the sixth targeted re-review passed `a17b89d`; your answer 1 is in force, recorded below.)* Packet:
   - the [EXP-020 pre-registration](../experiments/EXP-020-s2-strengthen-wildfree-r128/README.md), with its Cost estimate;
   - [ADR-0025](decisions/ADR-0025-strengthen-recipe-and-exp020-design.md) (recipe and design; your decisions 1–4), the [ADR-0021 addendum of 2026-10-13](decisions/ADR-0021-dgx-spark-compute-platform.md) and the data plan ([`datasets.md` §5.2.3](methods/datasets.md));

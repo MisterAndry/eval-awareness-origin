@@ -141,7 +141,11 @@ case "$1" in
   inspect)
     [ "$last" = "$FAIL_INSPECT" ] && { echo "no such container host-secret" >&2; exit 1; }
     [ "$last" = "$BAD_INSPECT" ] && { echo "garbage host-secret"; exit 0; }
-    case "$last" in a*) echo "trainer|$last running 0";; *) echo "|$last running 0";; esac;;
+    # as real Docker: `<no value>` for a container without our label (B-2026-10-14)
+    case "$last" in
+      a*) echo "trainer|$last running 0";;
+      *) echo "<no value>|$last running 0";;
+    esac;;
 esac
 """,
     "nvidia-smi": """#!/bin/bash
@@ -905,3 +909,17 @@ def test_put_script_fails_on_a_corrupt_compressed_payload(tmp_path):
         env={"HOME": str(tmp_path), "PATH": "/usr/bin:/bin:/usr/sbin:/sbin"},
     )  # fmt: skip
     assert out.returncode != 0 and out.stdout.strip() == ""
+
+
+def test_flush_state_reads_dockers_no_value_as_an_unlabelled_container():
+    """B-2026-10-14, the first real flush: Docker prints `<no value>` for a missing label key,
+    so every other user's container was malformed and the flush refused. It now reads as an
+    unlabelled (other) container, like an empty label; a labelled one stays ours, and any other
+    text in the label field stays malformed."""
+    for label in ("<no value>", ""):
+        state = spark.parse_flush_state(STATE_OUT.replace(f"|{OTHER}", f"{label}|{OTHER}", 1))
+        assert state["unreadable"] == [] and list(state["others"]) == [OTHER], label
+    bad = spark.parse_flush_state(STATE_OUT.replace(f"|{OTHER}", f"<none>|{OTHER}", 1))
+    assert "docker-inspect (malformed)" in bad["unreadable"]
+    mine = spark.parse_flush_state(STATE_OUT.replace(f"|{OTHER}", f"trainer|{OTHER}", 1))
+    assert "docker-ps-ours (inconsistent)" in mine["unreadable"]

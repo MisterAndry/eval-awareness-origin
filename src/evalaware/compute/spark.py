@@ -534,7 +534,10 @@ _FLUSH_QUERIES = (
 )  # fmt: skip
 _SHORT_ID = re.compile(r"[0-9a-f]{12,64}")
 _FULL_ID = re.compile(r"[0-9a-f]{64}")
-_INSPECTED = re.compile(r"([A-Za-z0-9_.-]*)\|([0-9a-f]{64}) ([a-z]+) ([0-9]+)")
+# Docker prints `<no value>` for a missing label key (a container without our role label);
+# an empty label reads the same (first real flush, B-2026-10-14)
+_NO_LABEL = "<no value>"
+_INSPECTED = re.compile(r"(<no value>|[A-Za-z0-9_.-]*)\|([0-9a-f]{64}) ([a-z]+) ([0-9]+)")
 
 _FLUSH_PY = """import os
 from pathlib import Path
@@ -608,9 +611,10 @@ def parse_flush_state(text: str) -> dict:
         )
         if named and all(_FULL_ID.fullmatch(x) for x in ids) and len(set(ids)) == len(ids):
             found = [r for r in rows if r is not None]
+            role = {r.group(2): "" if r.group(1) == _NO_LABEL else r.group(1) for r in found}
             state["others"] = {r.group(2): (r.group(3), int(r.group(4))) for r in found
-                               if not r.group(1)}  # fmt: skip
-            labelled = sum(1 for r in found if r.group(1))
+                               if not role[r.group(2)]}  # fmt: skip
+            labelled = sum(1 for r in found if role[r.group(2)])
             if state["ours"] is not None and labelled != state["ours"]:
                 state["ours"] = None
                 unreadable.append("docker-ps-ours (inconsistent)")
