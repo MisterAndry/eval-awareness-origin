@@ -556,38 +556,60 @@ print("after_kb", available_kb(), flush=True)
 """
 
 
-# a conservative URL alphabet: no shell or quoting characters even though the URL is quoted
-_HTTP_URL = re.compile(r"https?://[A-Za-z0-9._~:/?#@%=&+,\[\]-]+")
+# the health URL as one plain word: no character that a shell (operators, globs, comments,
+# expansions, quotes, escapes) or curl's URL globbing (`[]{}`) would act on
+_HTTP_URL = re.compile(r"https?://[A-Za-z0-9._~:/%=+,@-]+")
+_SECONDS = re.compile(r"[0-9]+(\.[0-9]+)?")
+_SHELL_OPERATOR = re.compile(r"[();<>|&]+")
 # curl options of the owner's health command that change only what curl prints or how long it
-# waits, never the request: (option, whether it takes an argument)
+# waits, never the request: option -> None (a flag), "seconds" (its argument is a number) or
+# "value" (an output file or format, never interpreted)
 _CURL_OUTPUT_OPTIONS = {
-    "-s": False, "-S": False, "-sS": False, "-Ss": False, "--silent": False,
-    "--show-error": False, "-o": True, "--output": True, "-w": True, "--write-out": True,
-    "-m": True, "--max-time": True, "--connect-timeout": True,
+    "-s": None, "-S": None, "-sS": None, "-Ss": None, "--silent": None, "--show-error": None,
+    "-o": "value", "--output": "value", "-w": "value", "--write-out": "value",
+    "-m": "seconds", "--max-time": "seconds", "--connect-timeout": "seconds",
 }  # fmt: skip
 
 
 def health_url(value: str | None) -> str | None:
     """The other user's server health URL from its `.env` value: the value itself when it is one
-    http(s) URL, or the one URL of the owner's check command `curl <options> <url>` whose
-    options all lie in `_CURL_OUTPUT_OPTIONS` (the owner keeps that form, B-2026-10-14). Returns
-    None for anything else (a missing value, another command, another option, two URLs,
-    unbalanced quotes), and the flush then does not run."""
+    http(s) URL in `_HTTP_URL`'s alphabet, or the URL of the owner's check command
+    `curl <options> <url>` (the owner keeps that form, B-2026-10-14) when the command is one
+    line without `$`, backticks, `#` or shell operators, every option lies in
+    `_CURL_OUTPUT_OPTIONS` with its argument (a number for a timeout), and the URL is the last
+    word, unquoted and in that alphabet, so a shell running the command passes curl the same
+    URL. Returns None for anything else (a missing value, another command or option, a quoted
+    URL or one with a query, unbalanced quotes), and the flush then does not run."""
     text = (value or "").strip()
     if _HTTP_URL.fullmatch(text):
         return text
+    if any(c in text for c in "$`#\n\r"):
+        return None
+    lexer = shlex.shlex(text, posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
     try:
-        tokens = shlex.split(text)
+        tokens = list(lexer)
     except ValueError:
         return None
-    if len(tokens) < 2 or tokens[0] != "curl" or not _HTTP_URL.fullmatch(tokens[-1]):
+    if (
+        len(tokens) < 2
+        or tokens[0] != "curl"
+        or tokens[-1] != text.split()[-1]
+        or not _HTTP_URL.fullmatch(tokens[-1])
+        or any(_SHELL_OPERATOR.fullmatch(t) for t in tokens)
+    ):
         return None
     options, i = tokens[1:-1], 0
     while i < len(options):
-        takes = _CURL_OUTPUT_OPTIONS.get(options[i])
-        if takes is None or (takes and i + 1 == len(options)):
+        if options[i] not in _CURL_OUTPUT_OPTIONS:
             return None
-        i += 2 if takes else 1
+        kind = _CURL_OUTPUT_OPTIONS[options[i]]
+        if kind is None:
+            i += 1
+            continue
+        if i + 1 == len(options) or (kind == "seconds" and not _SECONDS.fullmatch(options[i + 1])):
+            return None
+        i += 2
     return tokens[-1]
 
 

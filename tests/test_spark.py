@@ -410,11 +410,17 @@ def test_flush_command_runs_only_on_a_memory_shortfall_and_records_counts_only(t
     assert mod.flush(acc, "mmlu", tmp_path / "d") == 3
     assert json.loads(_records(tmp_path / "d")[2].read_text())["status"] == "problems"
     # no `.env` health URL, or an unusable one: refused before anything runs
-    for bad in (None, "curl -k http://127.0.0.1:1/h"):
+    for bad in (
+        None,
+        "curl -k http://127.0.0.1:1/h",
+        "curl -sS -o /dev/null http://127.0.0.1:1&x@127.0.0.2:1/h",  # a shell sees another host
+        "curl -sS http://127.0.0.1:1/h?a=1&b=2",  # an unquoted query ampersand
+        "curl --max-time 15s http://127.0.0.1:1/h",
+    ):
         acc = _FlushAcc(31_224_148, url=bad)
         with pytest.raises(SystemExit, match="lacks"):
             mod.flush(acc, "mmlu", tmp_path / "e")
-        assert acc.scripts == []
+        assert acc.scripts == [] and not (tmp_path / "e").exists()
     # the owner's curl command form: the state script queries only its URL
     url = "http://127.0.0.1:1/h"
     command = f'curl -sS --max-time 15 -o /dev/null -w "H %{{http_code}}\\n" {url}'
@@ -452,6 +458,31 @@ def test_flush_command_runs_only_on_a_memory_shortfall_and_records_counts_only(t
         ('curl -w "unbalanced http://h:1/x', None),
         ("curl -sS http://h:1/x; reboot", None),
         ("curl -sS 'http://h:1/x;reboot'", None),
+        # a shell would pass curl `http://first.example` (the review of cf8d40d, finding 1)
+        ("curl -sS -w '%{http_code}' http://first.example&tag@second.example/health", None),
+        ("curl -sS http://h:1/x?a=1&b=2", None),  # an unquoted query ampersand
+        ("curl -sS 'http://h:1/x?a=1&b=2'", None),  # a quoted URL, or one with a query
+        ("curl -sS 'http://h:1/x'", None),
+        ("curl -sS http://h:1/x?a=1", None),  # an unquoted glob character
+        ("curl -sS http://h:1/[1-2]", None),  # curl's URL globbing
+        ("curl -sS http://h:1/{a,b}", None),
+        ("curl -sS http://$HOST/x", None),  # an expansion
+        ('curl -sS -o "$(id)" http://h:1/x', None),
+        ("curl -sS -o `id` http://h:1/x", None),
+        ("curl -sS > /dev/null http://h:1/x", None),  # a redirection
+        ("curl -sS | true http://h:1/x", None),
+        ("curl -sS -w '&' http://h:1/x", None),  # an operator, even quoted
+        ("curl -sS # http://h:1/x", None),  # a comment
+        ("curl -sS\nhttp://h:1/x", None),  # two lines
+        ("curl -sS \\\nhttp://h:1/x", None),
+        ("curl -sS \\ http://h:1/x", None),  # an escaped space joins the URL to an option
+        # timeouts take a number (finding 2)
+        ("curl --max-time 15s http://h:1/x", None),
+        ("curl --connect-timeout http://decoy/ http://h:1/x", None),
+        ("curl -m -H http://h:1/x", None),
+        ("curl -m 2.5 http://h:1/x", "http://h:1/x"),
+        ("curl -o -H http://h:1/x", "http://h:1/x"),  # an output file named -H, never read
+        ("curl -w", None),
     ],
 )
 def test_health_url_takes_a_url_or_the_owners_curl_command_only(value, want):
