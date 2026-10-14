@@ -581,7 +581,7 @@ def health_url(value: str | None) -> str | None:
     shell running the command passes curl exactly this URL and nothing else. Only outer spaces
     and tabs are trimmed. Returns None for anything else (a missing value, another command,
     option or argument, a quoted URL or one with a query, other whitespace or characters, more
-    than 512 characters), and the flush then does not run."""
+    than 512 characters after the trim), and the flush then does not run."""
     text = (value or "").strip(" \t")
     if len(text) > 512:
         return None
