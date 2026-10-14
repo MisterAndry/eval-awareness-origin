@@ -7,7 +7,8 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
   - **Action (needed in any case; the coordinator's flushes depend on it):** set the value to the bare URL only, the part that begins with `http`, without quotes or curl options. Write **done** here.
   - **Meanwhile the judge cannot start:** 32.3 GiB available, 55 GiB needed; rewriting is finished.
     - **1 — you flush as root now (recommended if you can).** The judge starts at once. Write **flushed** here or in chat.
-    - **2 — wait.** After your `.env` fix and the targeted re-review of the parser fix (a second cause, a defect of mine, fixed: Docker's `<no value>` label marker), the agent runs the guarded flush once.
+    - **2 — authorise one more agent attempt for this judge start.** The one attempt your authorisation allows per server start was used (exit 10, nothing done). After your `.env` fix the agent runs the guarded flush once more for this start. The second cause, a defect of mine (Docker's `<no value>` label marker), is fixed, and its targeted re-review passed ([review](log/2026-10-14-review-exp020-flush-parser.md)).
+    - Without 1 or 2 the judge waits and memory is re-checked; no further agent flush runs for this start.
   - Write **1** or **2** here:
 
 - [x] **EXP-020 release: run the whole Strengthen chain on the second Spark?** (ADR-0023 W1; B-2026-10-13 task 8. The block-2 build and every primary training need it: `--released` is refused otherwise.) **Your answer takes effect only after the running targeted re-review of the flush path passes;** any finding it returns is fixed in the batch and re-reviewed first, and nothing starts before that. *(2026-10-14: the sixth targeted re-review passed `a17b89d`; your answer 1 is in force, recorded below.)* Packet:
