@@ -355,12 +355,13 @@ class _FlushAcc:
                  flush_raises=None):  # fmt: skip
         self.config = cfg.load_spark_config("dgx-spark-b")
         self.mem_kb, self.states, self.url, self.scripts = mem_kb, [before, after], url, []
-        self.flush_raises = flush_raises
+        self.flush_raises, self.probes = flush_raises, 0
 
     def env_value(self, key):
         return self.url if key == self.config.flush["health_url_env"] else None
 
     def probe(self):
+        self.probes += 1
         return spark.parse_probe(
             PROBE_OUT.replace("119104876", str(self.mem_kb)).replace("@@gpu\n", "@@gpu\n1234\n")
         )
@@ -416,11 +417,14 @@ def test_flush_command_runs_only_on_a_memory_shortfall_and_records_counts_only(t
         "curl -sS -o /dev/null http://127.0.0.1:1&x@127.0.0.2:1/h",  # a shell sees another host
         "curl -sS http://127.0.0.1:1/h?a=1&b=2",  # an unquoted query ampersand
         "curl --max-time 15s http://127.0.0.1:1/h",
+        "curl -sS http://127.0.0.1:1/h\u00a0",  # a shell keeps the no-break space in the URL
+        "curl -w {ok,http://127.0.0.2:1/h} http://127.0.0.1:1/h",  # brace expansion: two URLs
+        "curl -o *.fmt http://127.0.0.1:1/h",  # pathname expansion
     ):
         acc = _FlushAcc(31_224_148, url=bad)
         with pytest.raises(SystemExit, match="lacks"):
             mod.flush(acc, "mmlu", tmp_path / "e")
-        assert acc.scripts == [] and not (tmp_path / "e").exists()
+        assert acc.scripts == [] and acc.probes == 0 and not (tmp_path / "e").exists()
     # the owner's curl command form: the state script queries only its URL
     url = "http://127.0.0.1:1/h"
     command = f'curl -sS --max-time 15 -o /dev/null -w "H %{{http_code}}\\n" {url}'
@@ -434,13 +438,16 @@ def test_flush_command_runs_only_on_a_memory_shortfall_and_records_counts_only(t
     ("value", "want"),
     [
         ("http://10.0.0.1:8000/health", "http://10.0.0.1:8000/health"),
-        ("  https://h.example/v1/models\n", "https://h.example/v1/models"),
+        (" \thttps://h.example/v1/models\t ", "https://h.example/v1/models"),
+        ("https://h.example/v1/models\n", None),  # only spaces and tabs are trimmed
         (
             'curl -sS --max-time 15 -o /dev/null -w "Health HTTP %{http_code}\\n" http://h:1/x',
             "http://h:1/x",
         ),
         ("curl --silent --show-error -m 5 --connect-timeout 3 http://h:1/x", "http://h:1/x"),
         ("curl http://h:1/x", "http://h:1/x"),
+        ("curl -sS -o /dev/null -w '%{http_code}' http://h:1/x", "http://h:1/x"),
+        ("curl\t-s\t-S  http://h:1/x", "http://h:1/x"),
         (None, None),
         ("", None),
         ("h:1/x", None),  # no scheme
@@ -471,7 +478,7 @@ def test_flush_command_runs_only_on_a_memory_shortfall_and_records_counts_only(t
         ("curl -sS -o `id` http://h:1/x", None),
         ("curl -sS > /dev/null http://h:1/x", None),  # a redirection
         ("curl -sS | true http://h:1/x", None),
-        ("curl -sS -w '&' http://h:1/x", None),  # an operator, even quoted
+        ("curl -sS -w '&' http://h:1/x", None),  # a format character outside the alphabet
         ("curl -sS # http://h:1/x", None),  # a comment
         ("curl -sS\nhttp://h:1/x", None),  # two lines
         ("curl -sS \\\nhttp://h:1/x", None),
@@ -481,12 +488,57 @@ def test_flush_command_runs_only_on_a_memory_shortfall_and_records_counts_only(t
         ("curl --connect-timeout http://decoy/ http://h:1/x", None),
         ("curl -m -H http://h:1/x", None),
         ("curl -m 2.5 http://h:1/x", "http://h:1/x"),
-        ("curl -o -H http://h:1/x", "http://h:1/x"),  # an output file named -H, never read
+        ("curl -o -H http://h:1/x", None),  # output goes to /dev/null only
+        ("curl -o /dev/null2 http://h:1/x", None),
         ("curl -w", None),
+        # whitespace and expansions a shell treats differently (the review of 9667b08)
+        ("curl -sS http://h:1/x\u00a0", None),
+        ("curl -sS http://h:1/x\r", None),
+        ("curl -sS http://h:1/x\v", None),
+        ("curl -sS http://h:1/x\f", None),
+        ("curl\u00a0-sS http://h:1/x", None),
+        ("curl -w {ok,http://down.example/health} http://h:1/x", None),
+        ("curl -w {ok,-k} http://h:1/x", None),
+        ("curl -w %{http_code} http://h:1/x", None),  # an unquoted format
+        ("curl -w *.fmt http://h:1/x", None),
+        ("curl -o *.fmt http://h:1/x", None),
+        ('curl -w \'{"code":"%{http_code}"}\' http://h:1/x', None),
+        ('curl -w "%{http_code}$X" http://h:1/x', None),
+        ('curl -w "a\\"b" http://h:1/x', None),
+        ("curl -sS http://h:1/~u", None),  # a tilde
+        ("curl -sS http://h\u00e9:1/x", None),  # a non-ASCII URL
+        ("curl -m \u0661\u0665 http://h:1/x", None),  # non-ASCII digits
+        ("HTTP://h:1/x", None),
+        ("CURL http://h:1/x", None),
+        ("curl -sS http://h:1/" + "x" * 600, None),  # longer than 512 characters
     ],
 )
 def test_health_url_takes_a_url_or_the_owners_curl_command_only(value, want):
     assert spark.health_url(value) == want
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        'curl -sS --max-time 15 -o /dev/null -w "Health HTTP %{http_code}\\n" http://h:1/x',
+        "curl --silent --show-error -m 5 --connect-timeout 2.5 http://h:1/x",
+        "curl -Ss --output /dev/null --write-out '%{http_code} {}, =:.-_' https://a.b-c_d:9/e/f",
+        "curl\t-s\t-S  http://u%40v@h:1/x=1+2,3",
+    ],
+)
+def test_a_shell_passes_curl_only_the_url_health_url_takes(command, tmp_path):
+    """Every accepted command, run by bash with curl stubbed, gives curl the extracted URL as its
+    only URL and last argument (the review of 9667b08: command equivalence)."""
+    import subprocess
+
+    url = spark.health_url(command)
+    assert url is not None
+    stub = 'curl() { printf "%s\\0" "$@"; }\n'
+    out = subprocess.run(
+        ["bash", "-c", stub + command], capture_output=True, check=True, cwd=tmp_path
+    )
+    args = [a.decode() for a in out.stdout.split(b"\0")[:-1]]
+    assert args[-1] == url and [a for a in args if "://" in a] == [url]
 
 
 class _Killed(BaseException):

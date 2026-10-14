@@ -556,61 +556,39 @@ print("after_kb", available_kb(), flush=True)
 """
 
 
-# the health URL as one plain word: no character that a shell (operators, globs, comments,
-# expansions, quotes, escapes) or curl's URL globbing (`[]{}`) would act on
-_HTTP_URL = re.compile(r"https?://[A-Za-z0-9._~:/%=+,@-]+")
-_SECONDS = re.compile(r"[0-9]+(\.[0-9]+)?")
-_SHELL_OPERATOR = re.compile(r"[();<>|&]+")
-# curl options of the owner's health command that change only what curl prints or how long it
-# waits, never the request: option -> None (a flag), "seconds" (its argument is a number) or
-# "value" (an output file or format, never interpreted)
-_CURL_OUTPUT_OPTIONS = {
-    "-s": None, "-S": None, "-sS": None, "-Ss": None, "--silent": None, "--show-error": None,
-    "-o": "value", "--output": "value", "-w": "value", "--write-out": "value",
-    "-m": "seconds", "--max-time": "seconds", "--connect-timeout": "seconds",
-}  # fmt: skip
+# The health URL and the owner's health command (B-2026-10-14) as a closed ASCII grammar in
+# which every word is literal to a shell: no operator, expansion, glob, brace, tilde, comment,
+# escape or unquoted format, and no character curl's URL globbing (`[]{}`) would act on. Words
+# are separated by spaces or tabs only; the options change only what curl prints or how long it
+# waits, never the request; output goes to /dev/null and the format is quoted.
+_URL = r"https?://[A-Za-z0-9._:/%=+,@-]+"
+_HTTP_URL = re.compile(_URL)
+_SEP = r"[ \t]+"
+_FORMAT = r"(?:[A-Za-z0-9 %{}_:.,=-]|\\n)*"
+_HEALTH_COMMAND = re.compile(
+    rf"curl(?:{_SEP}(?:-sS|-Ss|-s|-S|--silent|--show-error"
+    rf"|(?:-m|--max-time|--connect-timeout){_SEP}[0-9]+(?:\.[0-9]+)?"
+    rf"|(?:-o|--output){_SEP}/dev/null"
+    rf"|(?:-w|--write-out){_SEP}(?:\"{_FORMAT}\"|'{_FORMAT}')))*"
+    rf"{_SEP}({_URL})"
+)
 
 
 def health_url(value: str | None) -> str | None:
     """The other user's server health URL from its `.env` value: the value itself when it is one
-    http(s) URL in `_HTTP_URL`'s alphabet, or the URL of the owner's check command
-    `curl <options> <url>` (the owner keeps that form, B-2026-10-14) when the command is one
-    line without `$`, backticks, `#` or shell operators, every option lies in
-    `_CURL_OUTPUT_OPTIONS` with its argument (a number for a timeout), and the URL is the last
-    word, unquoted and in that alphabet, so a shell running the command passes curl the same
-    URL. Returns None for anything else (a missing value, another command or option, a quoted
-    URL or one with a query, unbalanced quotes), and the flush then does not run."""
-    text = (value or "").strip()
+    http(s) URL in `_URL`'s alphabet, or the URL of the owner's check command when the whole
+    value matches `_HEALTH_COMMAND` (`curl`, output and timeout options, the URL last), so a
+    shell running the command passes curl exactly this URL and nothing else. Only outer spaces
+    and tabs are trimmed. Returns None for anything else (a missing value, another command,
+    option or argument, a quoted URL or one with a query, other whitespace or characters, more
+    than 512 characters), and the flush then does not run."""
+    text = (value or "").strip(" \t")
+    if len(text) > 512:
+        return None
     if _HTTP_URL.fullmatch(text):
         return text
-    if any(c in text for c in "$`#\n\r"):
-        return None
-    lexer = shlex.shlex(text, posix=True, punctuation_chars=True)
-    lexer.whitespace_split = True
-    try:
-        tokens = list(lexer)
-    except ValueError:
-        return None
-    if (
-        len(tokens) < 2
-        or tokens[0] != "curl"
-        or tokens[-1] != text.split()[-1]
-        or not _HTTP_URL.fullmatch(tokens[-1])
-        or any(_SHELL_OPERATOR.fullmatch(t) for t in tokens)
-    ):
-        return None
-    options, i = tokens[1:-1], 0
-    while i < len(options):
-        if options[i] not in _CURL_OUTPUT_OPTIONS:
-            return None
-        kind = _CURL_OUTPUT_OPTIONS[options[i]]
-        if kind is None:
-            i += 1
-            continue
-        if i + 1 == len(options) or (kind == "seconds" and not _SECONDS.fullmatch(options[i + 1])):
-            return None
-        i += 2
-    return tokens[-1]
+    match = _HEALTH_COMMAND.fullmatch(text)
+    return match.group(1) if match else None
 
 
 def flush_state_script(health_url: str, meminfo: str = "/proc/meminfo") -> str:
