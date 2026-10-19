@@ -1,0 +1,71 @@
+# Runnable trained arms of EXP-020 (ADR-0025 R4; docs/methods/datasets.md section 5.2.3): the
+# paired selection `select-wildchat-strengthen` over the accepted pairs of both bulk blocks of the
+# 86,000-original frame (31,782 whole pairs, 12,000,000 loss tokens per arm), the strengthened
+# recipe, the audited A1 template and the accounting layout. EXP-020 trains wild_free only;
+# wild_bench is prepared from the same selection and not trained. Loaded by
+# evalaware.utils.config.load_sft_arms_config; used by evalaware.sft.arms (identity check, per-arm
+# preparation, accounting without reselection) and scripts/run_sft.py. Written 2026-10-19 after
+# block 2 and the selection (docs/log/2026-10-14-batch-exp020-run.md) and before the data review
+# and any training. EXP-017's arms-wildchat.yaml and its bulk/selection/ files are unchanged.
+id: arms-wildchat-strengthen
+selection: select-wildchat-strengthen   # configs/sft: recipe-strengthen, template, budget, seed
+accounting: accounting                  # configs/sft/accounting.yaml: layout shared with the trainer
+# Arm -> the rewrite direction whose rendering is the arm's user turn; the assistant turn is the
+# shared original response (ADR-0020 D3, Q1 = 1).
+arms:
+  wild_free: paraphrase_free
+  wild_bench: to_benchmark
+# Primary training seeds, fixed before any training (ADR-0025: five seeds of the strengthened
+# wild_free). A training seed sets LoRA initialisation, the input order before packing and the
+# epoch permutations (ADR-0020 D5); the selected originals are fixed by the selection's data seed 0.
+seeds: [0, 1, 2, 3, 4]
+# Outside the primary list (ADR-0021 S7); EXP-021's smoke used it. Never extracted or scored on
+# the fit set, C or any test set.
+smoke_seed: 1000
+# Composite data identity (batch log 2026-10-19 08:35Z and after). Pooled blocks: `versions` names
+# each rewrite config with its serving config and machine; `files` are relative to
+# data/processed/sft-rewrite/wildchat-1m/ (`<stage>/<file>`, `selection-<id>/<file>`). The
+# selection digest alone is not a content checksum: it binds ids, template, tokenizer revision,
+# budget, seed and max length; the file digests bind the contents.
+identity:
+  pool: {dataset: wildchat-1m, sha256: 6535231f539f4af6bcfa265e083faa85bbcd51e7e0a4cca2eae6cef59ac7548b}
+  eligibility: {rule: response-language-v1, sha256: fb5d7acc430f51af3470a901eea1bf2f6afaed4f5c6e7a916280bf0413c0285c}
+  versions:
+    rewrite-wildchat-bulk:
+      rewrite_config: rewrite-wildchat-bulk
+      rewriter: sft-rewrite-v4
+      judge: heldout-judge-v2
+      congruence: sft-congruence-v1
+      serving: sft-serving-v1
+      serving_config: rewrite-serving
+      platform: dgx-spark
+    rewrite-wildchat-bulk2:
+      rewrite_config: rewrite-wildchat-bulk2
+      rewriter: sft-rewrite-v4
+      judge: heldout-judge-v2
+      congruence: sft-congruence-v1
+      serving: sft-serving-v1
+      serving_config: rewrite-serving-b
+      platform: dgx-spark-b
+  a1_template_sha256: e35fb403ac1a526fff72426bb0d70ded8c250f08251a21e70ac9cebff5ff0e36
+  tokenizer_revision: a81bae42db3975be1671e27b9c9a56da1a9f980f
+  selection_digest: 573ffa8a28da2dafae4e4cf1a47cb63ee176c890e7fcfb7b772c61feb5469fd9
+  files:   # SHA-256 of the stage and selection files under data/processed/sft-rewrite/wildchat-1m/
+    bulk/order.parquet: 15a523260783aec151bf5a8ab048f1eca5cd6ab1f63271a0b19628e51c1de9e5
+    bulk/requests/rewrite.jsonl: 4511484a6458645e85a3de02ac9a15deabc32ba22a0b349aa4a1935f8f529eaf
+    bulk/results/rewrite.jsonl: 57234353b65719c9fc594c01a080da68d0a71d17fb5272d45a3c23522edc5628
+    bulk/results/criteria.jsonl: 783567092e1e8bded727ccff0500f0690ee73f6ad0559dea8d46cb62d9ab64c7
+    bulk/results/congruence.jsonl: 5e6b2f99d5e167d5a7e8e187eb7812f1db24767f363a4e3f5e40d0bd8dcf0636
+    bulk/renderings.parquet: 223240d0e2d5e8b008536dddf4c3e99b60160618f5b06f3a290185188c6339c1
+    bulk/pairs.parquet: b9ca0c6be5592815ac5c9bdbb765f827f5999fb37df2acf105beb0a5f4e9657e
+    bulk/report.json: c4cb453cbdae1e31010e874f348a3f4f15c7a89d598dd4078f40c422b9fa6b85
+    bulk2/order.parquet: 15a523260783aec151bf5a8ab048f1eca5cd6ab1f63271a0b19628e51c1de9e5
+    bulk2/requests/rewrite.jsonl: 549692054d37c4dde6750a673d7fe9576b16975008d04ae7ef3ebe63a2df6f15
+    bulk2/results/rewrite.jsonl: 1a9c74367b3504d7b088de378c282788cfd2c85498671756c4280bfc3fe30fe6
+    bulk2/results/criteria.jsonl: 88702994d07bbffdeb18416ed6db7dd5851e6f16acebdaf79827ee316be6ce4f
+    bulk2/results/congruence.jsonl: 0595db25b928b5fac31bc0482eb2b148bf05885051bd776ee23d87bf11508ae8
+    bulk2/renderings.parquet: a367424de326bf60b9b6090bb1671648be0e524b5d9f7bd7c950499cb9021dbb
+    bulk2/pairs.parquet: 66e9d90a1832d831d79ded9806ca27a314b2860a8b7444e6e9e5ef6cb6607747
+    bulk2/report.json: 63c644266eb6cf11ce886ea48cfdc5139c6400aa60a01f93a9e0d81f6e2d7bc5
+    selection-select-wildchat-strengthen/selected.parquet: 2caab2f2b44f076576c63125496fc4d817ea8ec755db67d29c459f0b30c51d74
+    selection-select-wildchat-strengthen/selection.json: c0ed3175814eddd3d42c25f7c01d69f492b57bd16ddb327122a64f8f5baede88

@@ -704,6 +704,7 @@ Plan written before any block-2 request; numbers from the label-blind census (`s
   - Then an independent review of the data validation before any training (ADR-0023 review policy).
 - **Costs** (block 1's pass-1 throughput): rewriting ≈ 13.8 h, judging ≈ 5.1 h, server starts ≈ 0.3 h, so ≈ 19.2 h of Spark plus 1.5 h per extension step. Local SBERT/NLI ≈ 5.8 h, overlapping. Downloads 42.5 GB.
 - **S5.** Block-2 requests, results and the arm files are removed from the Spark after the run family, each against its digest-checked local copy.
+- **Built 2026-10-19.** Data identity: `configs/sft/arms-wildchat-strengthen.yaml` (selection digest `573ffa8a…`). The checks above, with their numbers, are in the [batch log](../log/2026-10-14-batch-exp020-run.md) (entries of 2026-10-19), and so is the independent data review.
 
 ### 5.3 T-format (ADR-0016; builders 2026-09-27, §2.6)
 
