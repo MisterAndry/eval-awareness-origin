@@ -440,7 +440,7 @@ def launch(acc: SparkAccess, ledger: co.Ledger, job: co.Job, run: str, commit: s
         print(f"S3 not met, waiting since {ledger.s3_wait_since}: {failures}")
         return 0
     if job.kind == "train":
-        tag = f"retry{len(job.attempts)}" if job.attempts else ""
+        tag = co.train_tag(job, PLAN)
         args = ["scripts/run_spark_sft.py", "--spark", PLAN.spark, "launch", "--config",
                 PLAN.arms_config, "--arm", job.arm, "--seed", str(job.seed), "--released",
                 "--code", commit, "--receipts", receipts]  # fmt: skip

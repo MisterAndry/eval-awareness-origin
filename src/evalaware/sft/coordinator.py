@@ -94,6 +94,12 @@ class Plan:
     # an S3 check failing on memory alone may trigger one agent page-cache flush per job boundary
     # (`flush_due`; `run_spark_sft.py flush`; owner authorisation, ADR-0021 addendum of 2026-10-13)
     flush: bool = False
+    # also suffix training run names with `tag` (`<arm>-seed<k>[-retry<N>]-<tag>`), so a plan's
+    # trainings never take a name an earlier experiment used on the same machine (EXP-019 left
+    # `wild-free-seed0..2` on the second Spark; batch log of 2026-10-19 12:50Z). A trained
+    # adapter's capability run then takes the tag from that name (`nll_tag`), so canonical names
+    # stay `cap-<measure>-<base|arm-seedK>-<tag>`; EXP-019's names are unchanged
+    tag_training: bool = False
 
     def default_hours(self) -> dict[str, float]:
         return dict(self.defaults)
@@ -116,7 +122,7 @@ EXP020_PLAN = Plan(
     ceiling_hours=130.0,
     defaults=(("train", 16.5), ("nll", 0.15), ("mmlu", 1.8), ("ifeval", 2.4)),
     capability_version="evaluation.json", stage2_config="configs/probe/stage2-strengthen.yaml",
-    fetch_recorded=True, flush=True,
+    fetch_recorded=True, flush=True, tag_training=True,
 )  # fmt: skip
 PLANS = {"exp019": EXP019_PLAN, "exp020": EXP020_PLAN}
 
@@ -606,21 +612,41 @@ def estimate_hours(ledger: Ledger, kind: str, defaults: Mapping[str, float]) -> 
     return value
 
 
+def train_tag(job: Job, plan: Plan = EXP019_PLAN) -> str:
+    """The training launch's `--tag` for a job's next attempt: `retry<N>` after a failure, then
+    the plan's tag under `tag_training` ("" for EXP-019's first attempts)."""
+    n = len(job.attempts)
+    parts = (f"retry{n}" if n else "", plan.tag if plan.tag_training else "")
+    return "-".join(p for p in parts if p)
+
+
+def first_train_run(arm: str, seed: int, plan: Plan = EXP019_PLAN) -> str:
+    """Run name of a training's first attempt (`run_name_for` of a job without attempts)."""
+    from evalaware.sft.spark_run import run_name
+
+    return run_name(arm, seed, plan.tag if plan.tag_training else "")
+
+
 def nll_tag(job: Job, plan: Plan = EXP019_PLAN) -> str:
-    """The capability command's `--tag` for a job's next capability attempt (any measure)."""
-    return plan.tag + (f"-r{len(job.attempts)}" if job.attempts else "")
+    """The capability command's `--tag` for a job's next capability attempt (any measure): the
+    plan's tag, `-r<N>` after a failure. Under `tag_training` a trained adapter's run name
+    already ends with the plan's tag, so only `r<N>` remains ("" for a first attempt)."""
+    retry = f"r{len(job.attempts)}" if job.attempts else ""
+    if plan.tag_training and job.arm != BASE:
+        return retry
+    return plan.tag + (f"-{retry}" if retry else "")
 
 
 def run_name_for(job: Job, train_run: str | None = None, plan: Plan = EXP019_PLAN) -> str:
-    """Run name of a job's next attempt. Training: `<arm>-seed<k>`, `-retry<N>` after a failure.
-    Capability: `cap-<measure>-<admitted training run or base>-<tag>`, `-r<N>` after a failure
-    (the capability command's tag); `train_run` is the admitted training attempt's run name (None
-    only for a base job)."""
+    """Run name of a job's next attempt. Training: `<arm>-seed<k>`, `-retry<N>` after a failure,
+    then `-<tag>` under `tag_training`. Capability: `cap-<measure>-<admitted training run or
+    base>-<tag>`, `-r<N>` after a failure (the capability command's tag, `nll_tag`; under
+    `tag_training` the training run's name carries the tag); `train_run` is the admitted training
+    attempt's run name (None only for a base job)."""
     from evalaware.sft.spark_run import capability_run_name, run_name
 
-    n = len(job.attempts)
     if job.kind == "train":
-        return run_name(job.arm, job.seed, f"retry{n}" if n else "")
+        return run_name(job.arm, job.seed, train_tag(job, plan))
     if job.arm == BASE:
         return capability_run_name(job.kind, None, nll_tag(job, plan))
     if train_run is None:
@@ -673,7 +699,7 @@ def runner_inputs(
             if actual != name:
                 why = [f"earlier attempts not admitted: {', '.join(failed)}"] if failed else []
                 admitted = admitted_run(ledger, "train", job.arm, job.seed)
-                if train is not None and admitted != train:
+                if train is not None and admitted != first_train_run(job.arm, job.seed, plan):
                     why.append(f"its training run was retried ({admitted} admitted)")
                 retries[name] = {"run": actual, "reason": "coordinator: " + "; ".join(why)}
         target = artifacts / job_dir(plan, job.kind, actual).relative_to(ARTIFACTS_DIR)
@@ -840,6 +866,7 @@ __all__ = [
     "epoch",
     "estimate_hours",
     "exp019_dir",
+    "first_train_run",
     "lock_sha256",
     "memory_incident",
     "new_ledger",
@@ -848,6 +875,7 @@ __all__ = [
     "poll_decision",
     "run_name_for",
     "s3_wait",
+    "train_tag",
     "command_mismatch",
     "used_hours",
 ]

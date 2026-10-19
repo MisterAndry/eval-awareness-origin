@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-19 (B-2026-10-14: data review passed; versions declared and staged; the coordinator started and stopped at its first launch: run name taken by EXP-019)._
+_Last updated: 2026-10-19 (B-2026-10-14: the coordinator stopped at its first launch, its run name taken by EXP-019; owner answer 1; the run-name fix is built and awaits its targeted review)._
 
 **Authorised batch:** B-2026-10-14 "EXP-020 run" (owner release, answer 1, 2026-10-14): EXP-020 as registered (weights, block 2, selection and D8, data review, five trainings, capability, extraction, primary run, result review). Scope, envelope, stops and log: [batch log](log/2026-10-14-batch-exp020-run.md). B-2026-10-13 is completed ([batch log](log/2026-10-13-batch-strengthen-planning.md)).
 
@@ -17,7 +17,7 @@ _Last updated: 2026-10-19 (B-2026-10-14: data review passed; versions declared a
 
 ## Waiting on the owner
 
-- **EXP-020 coordinator stopped:** the first launch was refused because EXP-019's `wild-free-seed0` exists on the second Spark ([TODO](TODO-for-human.md), first item: tag EXP-020's runs, or free the names). Nothing ran. Mac answer 1 recorded; the agent flush checked end to end (exit 0). **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 142 GiB (2026-10-19).
+- **Nothing waits on the owner for EXP-020 now.** The run-name stop was answered 1 (tag EXP-020's trainings; [TODO](TODO-for-human.md)). The Mac stays on AC with the lid open (answer 1). **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 142 GiB (2026-10-19).
 
 ## Next step
 
@@ -34,4 +34,4 @@ _Last updated: 2026-10-19 (B-2026-10-14: data review passed; versions declared a
 
 ## Handoff
 
-- B-2026-10-14: opened; the current step and state are in the last entry of the [batch log](log/2026-10-14-batch-exp020-run.md). **Disposition: continue.**
+- B-2026-10-14: the targeted review of the run-name fix, then a fresh ledger and the coordinator loop; state in the last entry of the [batch log](log/2026-10-14-batch-exp020-run.md). **Disposition: review.**

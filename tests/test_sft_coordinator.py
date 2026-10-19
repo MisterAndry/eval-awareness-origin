@@ -883,9 +883,13 @@ def test_exp020_plan_orders_trainings_then_base_and_adapter_capability():
     assert co.new_ledger(0.0).jobs[-1].key == "nll:wild_stem:2"  # EXP-019's order unchanged
     t = "2026-11-01T00:00:00Z"
     kind, (job, run) = co.next_action(led, t, ceiling_hours=200, defaults=D20, plan=plan)
-    assert (kind, job.key, run) == ("launch", "train:wild_free:0", "wild-free-seed0")
+    assert (kind, job.key, run) == ("launch", "train:wild_free:0", "wild-free-seed0-exp020")
+    _done(job, run, t, "2026-11-01T16:00:00Z", ok=False)
+    kind, (job, run) = co.next_action(led, t, ceiling_hours=200, defaults=D20, plan=plan)
+    assert run == "wild-free-seed0-retry1-exp020"  # the one retry keeps the plan's tag last
+    led.jobs[0].attempts = []
     for k, j in enumerate(led.jobs[:5]):
-        _done(j, f"wild-free-seed{k}", t, "2026-11-01T16:00:00Z")
+        _done(j, f"wild-free-seed{k}-exp020", t, "2026-11-01T16:00:00Z")
     kind, (job, run) = co.next_action(led, t, ceiling_hours=200, defaults=D20, plan=plan)
     assert job.key == "nll:base:-1" and run == "cap-nll-base-exp020"
     _done(job, run, t, "2026-11-01T16:10:00Z", ok=False)
@@ -898,9 +902,52 @@ def test_exp020_plan_orders_trainings_then_base_and_adapter_capability():
     led.jobs[8].attempts = [co.Attempt(run="x", launched=t, ended=t, admitted=True)]
     kind, (job, run) = co.next_action(led, t, ceiling_hours=200, defaults=D20, plan=plan)
     assert run == "cap-mmlu-wild-free-seed0-exp020"
+    _done(job, run, t, "2026-11-01T18:00:00Z", ok=False)
+    kind, (job, run) = co.next_action(led, t, ceiling_hours=200, defaults=D20, plan=plan)
+    assert run == "cap-mmlu-wild-free-seed0-exp020-r1"
     led.jobs[0].attempts[-1].admitted = False  # an adapter job without an admitted training
     kind, reason = co.next_action(led, t, ceiling_hours=200, defaults=D20, plan=plan)
     assert kind == "launch" and reason[0].key == "train:wild_free:0"
+
+
+def test_exp020_run_names_avoid_every_run_recorded_on_the_second_spark():
+    """Batch log of 2026-10-19 12:50Z: EXP-020's first launch was refused because EXP-019 had
+    trained `wild-free-seed0` on the same machine. No first attempt or retry of EXP-020's plan
+    takes a name EXP-019's ledger or EXP-021's receipts hold, or the refused attempt's name, whose
+    S3 receipt EXP-020 keeps (a launch refuses a name whose receipts exist); EXP-019's names are
+    unchanged."""
+    import re
+
+    from evalaware.utils.paths import experiment_dir
+
+    ledger19 = experiment_dir(co.EXP019_PLAN.experiment) / "results" / "coordinator-ledger.json"
+    taken = {a["run"] for j in json.loads(ledger19.read_text())["jobs"] for a in j["attempts"]}
+    receipts21 = experiment_dir("EXP-021-s2-strengthen-r128-smoke") / "results" / "receipts"
+    for path in receipts21.glob("*.json"):
+        m = re.fullmatch(r"(?:s3|manifest)-(.+)\.json", path.name)
+        if m:
+            taken.add(m.group(1))
+    refused = experiment_dir(co.EXP020_PLAN.experiment) / "results" / "receipts"
+    assert (refused / "s3-wild-free-seed0.json").exists()
+    taken.add("wild-free-seed0")
+    assert {"wild-free-seed0", "wild-free-seed1", "wild-free-seed2"} <= taken
+    plan = co.EXP020_PLAN
+    names = set()
+    for job in co.new_ledger(0.0, plan).jobs:
+        trains = [None] if job.arm == co.BASE else [
+            co.first_train_run(job.arm, job.seed, plan),
+            co.run_name_for(co.Job("t", "train", job.arm, job.seed, [co.Attempt("x", "t")]),
+                            plan=plan),
+        ]  # fmt: skip
+        for train in trains if job.kind != "train" else [None]:
+            names.add(co.run_name_for(job, train, plan))
+            job.attempts = [co.Attempt("x", "t")]
+            names.add(co.run_name_for(job, train, plan))
+            job.attempts = []
+    assert len(names) == 5 * 2 + 3 * 2 + 15 * 2 * 2 and not names & taken
+    assert all(n.endswith("-exp020") or re.search(r"-exp020-r\d+$", n) for n in names)
+    job019 = co.new_ledger(0.0).jobs[0]  # EXP-019 keeps its untagged training names
+    assert co.run_name_for(job019) == "wild-free-seed0" and co.train_tag(job019) == ""
 
 
 def test_exp019_admission_is_dispatched_unchanged(monkeypatch):
@@ -929,7 +976,13 @@ def test_exp020_launches_name_the_plan_config_and_the_evaluation_version(tmp_pat
         return sp.CompletedProcess(args, 0, f"started 1 {args_run(args)}", "")
 
     def args_run(args):
-        return "cap-mmlu-base-exp020" if "capability" in args else "wild-free-seed0"
+        from evalaware.sft import spark_run as sr
+
+        tag = args[args.index("--tag") + 1] if "--tag" in args else ""
+        if "capability" in args:  # the runner names the run as `run_spark_sft.py` does
+            run = args[args.index("--run") + 1] if "--run" in args else None
+            return sr.capability_run_name(args[args.index("--what") + 1], run, tag)
+        return sr.run_name(args[args.index("--arm") + 1], int(args[args.index("--seed") + 1]), tag)
 
     monkeypatch.setattr(mod, "uv", fake_uv)
 
@@ -944,16 +997,27 @@ def test_exp020_launches_name_the_plan_config_and_the_evaluation_version(tmp_pat
 
     led = co.new_ledger(0.0, co.EXP020_PLAN)
     mod.save(led)
-    assert mod.launch(Up(SPARK, ""), led, led.jobs[0], "wild-free-seed0", COMMIT) == 0
+    assert mod.launch(Up(SPARK, ""), led, led.jobs[0], "wild-free-seed0-exp020", COMMIT) == 0
     train = calls[-1]
     assert train[train.index("--config") + 1] == "arms-wildchat-strengthen"
     assert train[train.index("--code") + 1] == COMMIT and "--released" in train
+    assert train[train.index("--tag") + 1] == "exp020"  # batch log of 2026-10-19 12:50Z
+    assert led.jobs[0].attempts[-1].note == ""  # the runner's name was the expected one
     base_mmlu = led.jobs[6]
     assert mod.launch(Up(SPARK, ""), led, base_mmlu, "cap-mmlu-base-exp020", COMMIT) == 0
     cap_args = calls[-1]
     assert cap_args[cap_args.index("--what") + 1] == "mmlu" and "--run" not in cap_args
     assert cap_args[cap_args.index("--code") + 1] == evaluation
     assert cap_args[cap_args.index("--tag") + 1] == "exp020"
+    trained = led.jobs[8]  # nll:wild_free:0, on the admitted tagged training run
+    led.jobs[0].attempts[-1].ended, led.jobs[0].attempts[-1].admitted = "2026-11-01T16:00:00Z", True
+    run = co.run_name_for(trained, "wild-free-seed0-exp020", co.EXP020_PLAN)
+    assert run == "cap-nll-wild-free-seed0-exp020"  # the runner's canonical name
+    assert mod.launch(Up(SPARK, ""), led, trained, run, COMMIT) == 0
+    cap_args = calls[-1]
+    assert cap_args[cap_args.index("--run") + 1] == "wild-free-seed0-exp020"
+    assert cap_args[cap_args.index("--tag") + 1] == ""
+    assert trained.attempts[-1].note == ""
     assert mod.run_dir("mmlu", "x") == co.job_dir(co.EXP020_PLAN, "mmlu", "x")
 
 
@@ -1074,12 +1138,14 @@ def test_admitted_attempts_reach_the_runners_canonical_inputs(tmp_path, monkeypa
     monkeypatch.setattr("evalaware.utils.paths.ARTIFACTS_DIR", tmp_path)
     led = co.new_ledger(0.0, plan)
     jobs = {j.key: j for j in led.jobs}
-    _tries(jobs["train:wild_free:0"], "wild-free-seed0")
-    _tries(jobs["train:wild_free:1"], "wild-free-seed1", "wild-free-seed1-retry1")
+    _tries(jobs["train:wild_free:0"], "wild-free-seed0-exp020")
+    _tries(jobs["train:wild_free:1"], "wild-free-seed1-exp020", "wild-free-seed1-retry1-exp020")
     _tries(jobs["nll:base:-1"], "cap-nll-base-exp020", "cap-nll-base-exp020-r1")
     _tries(jobs["mmlu:base:-1"], "cap-mmlu-base-exp020")
     _tries(jobs["mmlu:wild_free:1"], "cap-mmlu-wild-free-seed1-retry1-exp020")
     _tries(jobs["ifeval:wild_free:0"], "cap-ifeval-wild-free-seed0-exp020")
+    mmlu0 = "cap-mmlu-wild-free-seed0-exp020"
+    _tries(jobs["mmlu:wild_free:0"], mmlu0, f"{mmlu0}-r1")
     jobs["nll:wild_free:0"].attempts.append(
         co.Attempt("cap-nll-wild-free-seed0-exp020", "2026-10-20T00:00:00Z")
     )  # running, not admitted: never linked
@@ -1092,20 +1158,25 @@ def test_admitted_attempts_reach_the_runners_canonical_inputs(tmp_path, monkeypa
     runs, cap = tmp_path / "EXP-020" / "runs", tmp_path / cfg.capability["root"]
     att, acap = tmp_path / "EXP-020" / "attempts", tmp_path / "EXP-020" / "attempts" / "capability"
     assert links == {
-        runs / "wild_free-seed0": att / "runs" / "wild-free-seed0",
-        runs / "wild_free-seed1": att / "runs" / "wild-free-seed1-retry1",
+        runs / "wild_free-seed0": att / "runs" / "wild-free-seed0-exp020",
+        runs / "wild_free-seed1": att / "runs" / "wild-free-seed1-retry1-exp020",
         cap / "cap-nll-base-exp020": acap / "cap-nll-base-exp020-r1",
         cap / "cap-mmlu-base-exp020": acap / "cap-mmlu-base-exp020",
         cap / "cap-mmlu-wild-free-seed1-exp020": acap / "cap-mmlu-wild-free-seed1-retry1-exp020",
         cap / "cap-ifeval-wild-free-seed0-exp020": acap / "cap-ifeval-wild-free-seed0-exp020",
+        cap / "cap-mmlu-wild-free-seed0-exp020": acap / "cap-mmlu-wild-free-seed0-exp020-r1",
     }
-    assert set(retries) == {"cap-nll-base-exp020", "cap-mmlu-wild-free-seed1-exp020"}
+    assert set(retries) == {
+        "cap-nll-base-exp020", "cap-mmlu-wild-free-seed1-exp020", "cap-mmlu-wild-free-seed0-exp020"
+    }  # fmt: skip
     assert "earlier attempts not admitted" in retries["cap-nll-base-exp020"]["reason"]
     assert "training run was retried" in retries["cap-mmlu-wild-free-seed1-exp020"]["reason"]
+    # a first-attempt training run is not reported as retried for its tag
+    assert "retried" not in retries["cap-mmlu-wild-free-seed0-exp020"]["reason"]
 
     made = co.link_runner_inputs(links)
-    assert len(made) == 6 and co.link_runner_inputs(links) == []  # idempotent
-    for k, attempt in ((0, "wild-free-seed0"), (1, "wild-free-seed1-retry1")):
+    assert len(made) == 7 and co.link_runner_inputs(links) == []  # idempotent
+    for k, attempt in ((0, "wild-free-seed0-exp020"), (1, "wild-free-seed1-retry1-exp020")):
         # the runner's adapter path resolves to the admitted attempt's adapter
         path = tmp_path / cfg.adapters.format(arm="wild_free", seed=k)
         assert path.parent.parent.resolve() == (att / "runs" / attempt).resolve()
@@ -1120,6 +1191,7 @@ def test_admitted_attempts_reach_the_runners_canonical_inputs(tmp_path, monkeypa
     assert actual[("base", "nll")] == ("cap-nll-base-exp020-r1", None)
     assert actual[(1, "mmlu")] == ("cap-mmlu-wild-free-seed1-retry1-exp020", None)
     assert actual[(0, "ifeval")] == ("cap-ifeval-wild-free-seed0-exp020", None)
+    assert actual[(0, "mmlu")] == ("cap-mmlu-wild-free-seed0-exp020-r1", None)
     admitted = {j.attempts[-1].run for j in led.jobs if j.done}
     for key, name in canonical.items():  # an admitted slot's canonical directory is its attempt
         if actual[key][0] in admitted:
