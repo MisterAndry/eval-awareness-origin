@@ -2,7 +2,15 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
-- [ ] **B-2026-10-14 (EXP-020): how should the Mac stay awake through the coordinator chain?** Block 2 is done and its acceptance gate passed ([batch log](log/2026-10-14-batch-exp020-run.md), 2026-10-19 08:35Z).
+- [ ] **B-2026-10-14 (EXP-020): the coordinator's start is blocked by Claude Code's auto-mode classifier.** After your answer **1** (next item), the agent ran `uv run python scripts/coordinate_exp019.py --plan exp020 init --env-hours 0.75` on 2026-10-19 ≈ 12:30Z. The classifier refused it ("Modify Shared Resources"). Nothing ran: no ledger, no job, the Spark unchanged ([batch log](log/2026-10-14-batch-exp020-run.md), 12:35Z).
+  - Your rule is that a blocked step stops and is reported, never worked around. The chain needs `init` once and then `step` every ≤ 30 min for ≈ 4.5 days, from a background loop (`run/coord_loop.sh` in the agent's scratchpad, run under `caffeinate -ims`). The agent's `fetch` and `cleanup` come after the chain.
+  - **1 — allow these commands for the agent (recommended).** Add the coordinator command and the loop's start to `permissions.allow` in `.claude/settings.local.json` (local, not committed); the exact lines are in the chat report. The agent then runs `init` and the loop as authorised.
+  - **2 — you start them yourself** with `!` in the session; the agent gives the two commands, then watches the loop's log and the ledger. Any later blocked step comes back to you.
+  - **3 — leave auto mode for this session:** you approve the `init` and the loop's start once each.
+  - Also: at 12:28Z the Mac was on battery (80 %, ≈ 3 h left). Answer 1 needs the charger.
+  - Write **1/2/3** here:
+
+- [x] **B-2026-10-14 (EXP-020): how should the Mac stay awake through the coordinator chain?** Block 2 is done and its acceptance gate passed ([batch log](log/2026-10-14-batch-exp020-run.md), 2026-10-19 08:35Z).
   - **What happened.** The batch stop "S3 unreachable for more than 24 h" fired. The Mac slept with its lid closed on battery from 2026-10-15 12:38Z to 2026-10-19 07:57Z, so no check could reach the Spark for ≈ 91 h.
   - Nothing was lost, but the judge server, done at 12:54Z on 10-15, idled on the shared Spark all that time. Block 2 held the Spark ≈ 125 h for ≈ 18 h of work; the chain's own 130 h ceiling is not affected.
   - **Why it matters next.** The coordinator steps from the Mac every ≤ 30 min for ≈ 4.5 days. While the Mac sleeps, the Spark idles between jobs, and a sleep over 24 h stops the chain again. `caffeinate` cannot prevent lid-closed sleep, and the agent never uses `sudo`.
@@ -11,7 +19,9 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
   - **2 — lid closed in clamshell mode:** on AC with an external display (and keyboard or mouse), as macOS requires.
   - **3 — you run `sudo pmset -a disablesleep 1` before the chain and `sudo pmset -a disablesleep 0` after it:** no sleep even with the lid closed; keep it on AC.
   - **4 — start as is:** every sleep idles the Spark, and one over 24 h stops the chain until you act.
-  - Only the coordinator's start waits for this. Selection and D8, arm preparation, the data review, the version declarations and staging continue. Write **1/2/3/4** here:
+  - Only the coordinator's start waits for this. Selection and D8, arm preparation, the data review, the version declarations and staging continue. Write **1/2/3/4** here: 1
+  - *Answer (2026-10-19, here):* **option 1**: AC with the lid open.
+  - *Adopted:* the coordinator runs under `caffeinate -ims` for the chain. Its start then met the classifier block in the item above.
 
 - [x] **B-2026-10-14 (EXP-020 block 2): the `.env` health value and the judge-start flush.** The first real agent flush (2026-10-14 12:49Z, before the judge server) refused with exit 10, nothing done ([batch log](log/2026-10-14-batch-exp020-run.md), 13:05Z): `SPARK6711_SHARED_HEALTH_URL` holds a whole `curl … http…` command, which the state check passed to `curl` as the URL. Asked: set the value to the bare URL; then **1** (the owner flushes as root) or **2** (one more agent attempt for this judge start, the one per start being used).
   - *Answer (2026-10-14 ≈ 15:05Z, chat):* the value is the owner's `curl` availability check and stays as it is; **option 2**.
