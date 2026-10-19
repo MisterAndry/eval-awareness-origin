@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-14 (B-2026-10-14: block-2 rewriting done; the flush takes the owner's curl health command; targeted re-review before the judge-start flush)._
+_Last updated: 2026-10-19 (B-2026-10-14: block 2 done, acceptance gate passed, no extension; selection next; the coordinator start waits on the Mac item)._
 
 **Authorised batch:** B-2026-10-14 "EXP-020 run" (owner release, answer 1, 2026-10-14): EXP-020 as registered (weights, block 2, selection and D8, data review, five trainings, capability, extraction, primary run, result review). Scope, envelope, stops and log: [batch log](log/2026-10-14-batch-exp020-run.md). B-2026-10-13 is completed ([batch log](log/2026-10-13-batch-strengthen-planning.md)).
 
@@ -17,7 +17,7 @@ _Last updated: 2026-10-14 (B-2026-10-14: block-2 rewriting done; the flush takes
 
 ## Waiting on the owner
 
-- **EXP-020 block 2:** none (owner answered the judge-start item 2026-10-14: `.env` stays, option 2). **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 144 GiB (2026-10-14).
+- **EXP-020 coordinator start:** how the Mac stays awake through the chain ([TODO](TODO-for-human.md), first item; the stop "S3 unreachable > 24 h" fired while the Mac slept ≈ 91 h). Selection, data review, versions and staging continue. **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 142 GiB (2026-10-19).
 
 ## Next step
 
