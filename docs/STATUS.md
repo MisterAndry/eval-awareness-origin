@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-19 (B-2026-10-14: the run-name fix (`4e9aea3`) passed its targeted review; the coordinator restarts)._
+_Last updated: 2026-10-19 (B-2026-10-14: the run-name fix (`4e9aea3`) passed its targeted review; the coordinator chain runs, `wild-free-seed0-exp020` training since 13:11Z)._
 
 **Authorised batch:** B-2026-10-14 "EXP-020 run" (owner release, answer 1, 2026-10-14): EXP-020 as registered (weights, block 2, selection and D8, data review, five trainings, capability, extraction, primary run, result review). Scope, envelope, stops and log: [batch log](log/2026-10-14-batch-exp020-run.md). B-2026-10-13 is completed ([batch log](log/2026-10-13-batch-strengthen-planning.md)).
 
@@ -34,4 +34,4 @@ _Last updated: 2026-10-19 (B-2026-10-14: the run-name fix (`4e9aea3`) passed its
 
 ## Handoff
 
-- B-2026-10-14: the run-name fix passed ([review](log/2026-10-19-review-exp020-run-names.md)); fresh ledger and coordinator loop next; state in the last entry of the [batch log](log/2026-10-14-batch-exp020-run.md). **Disposition: continue.**
+- B-2026-10-14: the coordinator chain runs (ledger `artifacts/EXP-020/coordinator-ledger.json`, a step every 20 min from the Mac); state in the last entry of the [batch log](log/2026-10-14-batch-exp020-run.md). **Disposition: continue.**
