@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-19 (B-2026-10-14: block 2, 12 M selection and D8 done; the data review passed; versions declared and staged; Mac answer 1; the coordinator start blocked by the auto-mode classifier)._
+_Last updated: 2026-10-19 (B-2026-10-14: data review passed; versions declared and staged; the coordinator started and stopped at its first launch: run name taken by EXP-019)._
 
 **Authorised batch:** B-2026-10-14 "EXP-020 run" (owner release, answer 1, 2026-10-14): EXP-020 as registered (weights, block 2, selection and D8, data review, five trainings, capability, extraction, primary run, result review). Scope, envelope, stops and log: [batch log](log/2026-10-14-batch-exp020-run.md). B-2026-10-13 is completed ([batch log](log/2026-10-13-batch-strengthen-planning.md)).
 
@@ -17,7 +17,7 @@ _Last updated: 2026-10-19 (B-2026-10-14: block 2, 12 M selection and D8 done; th
 
 ## Waiting on the owner
 
-- **EXP-020 coordinator start:** Claude Code's auto-mode classifier refused `init` ([TODO](TODO-for-human.md), first item: permission rule, owner start or approval). Mac answer 1 (AC, lid open) recorded; the agent flush checked end to end (exit 0). **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 142 GiB (2026-10-19).
+- **EXP-020 coordinator stopped:** the first launch was refused because EXP-019's `wild-free-seed0` exists on the second Spark ([TODO](TODO-for-human.md), first item: tag EXP-020's runs, or free the names). Nothing ran. Mac answer 1 recorded; the agent flush checked end to end (exit 0). **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 142 GiB (2026-10-19).
 
 ## Next step
 

@@ -2,13 +2,28 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
-- [ ] **B-2026-10-14 (EXP-020): the coordinator's start is blocked by Claude Code's auto-mode classifier.** After your answer **1** (next item), the agent ran `uv run python scripts/coordinate_exp019.py --plan exp020 init --env-hours 0.75` on 2026-10-19 ≈ 12:30Z. The classifier refused it ("Modify Shared Resources"). Nothing ran: no ledger, no job, the Spark unchanged ([batch log](log/2026-10-14-batch-exp020-run.md), 12:35Z).
+- [ ] **B-2026-10-14 (EXP-020): the first training launch was refused because its run name exists on the Spark.** The coordinator stopped at its first step (2026-10-19 12:33Z) with "launch of wild-free-seed0 refused; inspect before resuming" ([batch log](log/2026-10-14-batch-exp020-run.md), 12:50Z).
+  - **Cause:** EXP-019 trained `wild-free-seed0`, `-seed1` and `-seed2` on this same second Spark (2026-10-10). EXP-020's training runs use the same untagged names, and the runner reserves a name only once. Its capability runs carry the tag `exp020` and do not collide.
+  - The planning reviews of 2026-10-13 missed this.
+  - Nothing ran or was overwritten. The S3 check passed (receipt `s3-wild-free-seed0.json`), then the reservation failed. That receipt now also blocks reusing the name `wild-free-seed0` for EXP-020.
+  - **1 — tag EXP-020's training runs (`wild-free-seed<k>-exp020`), as its capability runs already are (recommended).** Only EXP-020's plan changes; EXP-019's naming stays.
+    - Build, tests, and one targeted Codex review. It also audits the chain's other launch-time preconditions, since this is a second defect to escape those reviews.
+    - Then a fresh ledger: the stopped one is renamed and kept, not deleted. `init --env-hours 0.75`, and the loop restarts.
+    - No scientific change: names only. ≈ 2–3 h before training starts.
+  - **2 — free the names without code:**
+    - you rename EXP-019's three run directories on the Spark (`…/sft-train/runs/wild-free-seed{0,1,2}` → `…-exp019`);
+    - the agent renames the refused attempt's receipt and starts a fresh ledger.
+    - Minutes instead of hours, but it rewrites EXP-019's recorded Spark paths and the write-once receipt name.
+  - Write **1/2** here:
+
+- [x] **B-2026-10-14 (EXP-020): the coordinator's start is blocked by Claude Code's auto-mode classifier.** After your answer **1** (next item), the agent ran `uv run python scripts/coordinate_exp019.py --plan exp020 init --env-hours 0.75` on 2026-10-19 ≈ 12:30Z. The classifier refused it ("Modify Shared Resources"). Nothing ran: no ledger, no job, the Spark unchanged ([batch log](log/2026-10-14-batch-exp020-run.md), 12:35Z).
   - Your rule is that a blocked step stops and is reported, never worked around. The chain needs `init` once and then `step` every ≤ 30 min for ≈ 4.5 days, from a background loop (`run/coord_loop.sh` in the agent's scratchpad, run under `caffeinate -ims`). The agent's `fetch` and `cleanup` come after the chain.
   - **1 — allow these commands for the agent (recommended).** Add the coordinator command and the loop's start to `permissions.allow` in `.claude/settings.local.json` (local, not committed); the exact lines are in the chat report. The agent then runs `init` and the loop as authorised.
   - **2 — you start them yourself** with `!` in the session; the agent gives the two commands, then watches the loop's log and the ledger. Any later blocked step comes back to you.
   - **3 — leave auto mode for this session:** you approve the `init` and the loop's start once each.
   - Also: at 12:28Z the Mac was on battery (80 %, ≈ 3 h left). Answer 1 needs the charger.
-  - Write **1/2/3** here:
+  - Write **1/2/3** here: 1
+  - *Answer (2026-10-19 ≈ 12:32Z, here and in chat):* the owner added the permission rules (**option 1**). `init` and the loop then ran ([batch log](log/2026-10-14-batch-exp020-run.md), 12:50Z).
 
 - [x] **B-2026-10-14 (EXP-020): how should the Mac stay awake through the coordinator chain?** Block 2 is done and its acceptance gate passed ([batch log](log/2026-10-14-batch-exp020-run.md), 2026-10-19 08:35Z).
   - **What happened.** The batch stop "S3 unreachable for more than 24 h" fired. The Mac slept with its lid closed on battery from 2026-10-15 12:38Z to 2026-10-19 07:57Z, so no check could reach the Spark for ≈ 91 h.
