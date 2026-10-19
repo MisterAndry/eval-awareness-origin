@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-19 (B-2026-10-14: block 2, 12 M selection, D8, identity and accounting done; the independent data review passed; versions and staging next; the coordinator start waits on the Mac item)._
+_Last updated: 2026-10-19 (B-2026-10-14: block 2, 12 M selection and D8 done; the data review passed; versions declared and staged; the coordinator start waits on the Mac item)._
 
 **Authorised batch:** B-2026-10-14 "EXP-020 run" (owner release, answer 1, 2026-10-14): EXP-020 as registered (weights, block 2, selection and D8, data review, five trainings, capability, extraction, primary run, result review). Scope, envelope, stops and log: [batch log](log/2026-10-14-batch-exp020-run.md). B-2026-10-13 is completed ([batch log](log/2026-10-13-batch-strengthen-planning.md)).
 
