@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-23 (B-2026-10-14: five trainings, all extractions, base NLL and MMLU done; the coordinator stopped on a redaction-corrupted status poll, owner item)._
+_Last updated: 2026-10-23 (B-2026-10-14: five trainings, all extractions, base NLL, MMLU and IFEval done; the coordinator resumed after a redaction false alarm, capability chain running)._
 
 **Authorised batch:** B-2026-10-14 "EXP-020 run" (owner release, answer 1, 2026-10-14): EXP-020 as registered (weights, block 2, selection and D8, data review, five trainings, capability, extraction, primary run, result review). Scope, envelope, stops and log: [batch log](log/2026-10-14-batch-exp020-run.md). B-2026-10-13 is completed ([batch log](log/2026-10-13-batch-strengthen-planning.md)).
 
@@ -17,7 +17,7 @@ _Last updated: 2026-10-23 (B-2026-10-14: five trainings, all extractions, base N
 
 ## Waiting on the owner
 
-- **EXP-020 coordinator stopped (false alarm):** owner answer 1 (2026-10-23): polls read once again; the agent resumes inspected redaction false alarms (`resume --note`). A targeted review of the reversion precedes the resume. The quarter-epoch adapter fetch waits for the owner's approval (2026-10-22). **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 142 GiB (2026-10-19).
+- **Nothing blocks EXP-020 on the owner.** Standing authorisation (2026-10-23): the agent resumes inspected redaction false alarms (`resume --note`). The quarter-epoch adapter fetch waits for the owner's approval (2026-10-22). **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 142 GiB (2026-10-19).
 
 ## Next step
 
@@ -34,4 +34,4 @@ _Last updated: 2026-10-23 (B-2026-10-14: five trainings, all extractions, base N
 
 ## Handoff
 
-- B-2026-10-14: coordinator stopped at 2026-10-23 09:43Z; reversion under targeted review, then resume; state in the last entry of the [batch log](log/2026-10-14-batch-exp020-run.md). **Disposition: review.**
+- B-2026-10-14: the coordinator chain runs again (capability for the five adapters); state in the last entry of the [batch log](log/2026-10-14-batch-exp020-run.md). **Disposition: continue.**
