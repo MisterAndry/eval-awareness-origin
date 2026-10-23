@@ -26,7 +26,7 @@ import stat
 import subprocess
 import tempfile
 import time
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -482,31 +482,36 @@ class SparkAccess:
             raise RuntimeError(f"download of {remote_rel} does not match its SHA-256")
         return data
 
-    def read(self, script: str, *, timeout_s: float = 600) -> RemoteResult:
+    def read(
+        self, script: str, *, timeout_s: float = 600, keep: Callable[[str], bool] | None = None
+    ) -> RemoteResult:
         """A read-only query whose later reading may replace an earlier one: `run`, then read
-        again after each pause of REREAD_DELAYS_S while the command succeeded (exit 0) and its
-        redacted stdout carries REDACTED. Redaction replaces every `.env` value and SSH term
-        (`redaction_terms`), so a short all-digit term inside an unrelated number (an epoch, a
-        byte count) corrupts that number and the parser fails closed: EXP-020's coordinator
-        stopped on such a poll (batch log B-2026-10-14, 2026-10-23 09:55Z). A failed command is
-        returned at once, and the last reply as it is, so a collision that persists still fails
-        closed. Callers: the S3 probe and the coordinator's polls, where a fresh reading is as
-        valid as the first (the probe's failures wait for a later reading anyway; the poll's
-        stop evidence, exit codes and OOM counters, persists), and `run_spark_sft.py progress`
-        (display only). Never for a check whose adverse
-        observation must not be replaced by a later one: the agent flush reads its state once
-        (`run`; targeted review of 2026-10-23, finding 1)."""
+        again after each pause of REREAD_DELAYS_S while the command succeeded (exit 0), its
+        redacted stdout carries REDACTED and `keep` (the caller's evidence test) finds no
+        observation in it that must not be replaced. Redaction replaces every `.env` value and
+        SSH term (`redaction_terms`), so a short all-digit term inside an unrelated number (an
+        epoch, a byte count) corrupts that number and the parser fails closed: EXP-020's
+        coordinator stopped on such a poll (batch log B-2026-10-14, 2026-10-23 09:55Z). A failed
+        command, a reply `keep` holds and the last reply are returned as they are, so they still
+        fail closed. Callers: the S3 probe (`keep`: a reported failed query), the coordinator's
+        polls (`keep`: `spark_run.poll_failure_shown`) and `run_spark_sft.py progress` (display
+        only). Never for a check whose adverse observations a caller cannot recognise: the agent
+        flush reads its state once (`run`; targeted reviews of 2026-10-23)."""
         out = self.run(script, timeout_s=timeout_s)
         for pause in REREAD_DELAYS_S:
             if out.returncode != 0 or REDACTED not in out.stdout:
+                break
+            if keep is not None and keep(out.stdout):
                 break
             time.sleep(pause)
             out = self.run(script, timeout_s=timeout_s)
         return out
 
     def probe(self) -> ProbeReading:
-        """Read the S3/S4 quantities in one call (`read`: re-read on a redacted reply)."""
-        return parse_probe(self.read(PROBE_SCRIPT, timeout_s=120).check().stdout)
+        """Read the S3/S4 quantities in one call (`read`: a redacted reply is read again unless
+        it reports a failed query, `!unreadable`, which then fails closed as before)."""
+        out = self.read(PROBE_SCRIPT, timeout_s=120, keep=lambda s: "!unreadable" in s)
+        return parse_probe(out.check().stdout)
 
     def env_value(self, key: str) -> str | None:
         """A `.env` value for a remote script (never printed: output is redacted)."""

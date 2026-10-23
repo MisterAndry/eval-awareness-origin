@@ -429,6 +429,11 @@ def test_a_redacted_read_only_reply_is_read_again(monkeypatch):
     with pytest.raises(ValueError):  # a lasting collision still fails closed
         acc.probe()
     pauses.clear()
+    failed = corrupt.replace("@@load\n0.10 0.12 0.09", "@@load\n!unreadable loadavg")
+    replies[:] = [failed, PROBE_OUT]
+    with pytest.raises(ValueError):  # a reported failed query is kept, never replaced
+        acc.probe()
+    assert replies == [PROBE_OUT] and pauses == []
 
     def failing(argv, input, **kw):  # noqa: A002, ANN001
         calls.append(input)

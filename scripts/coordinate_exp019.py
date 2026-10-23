@@ -300,7 +300,8 @@ def poll(acc: SparkAccess, ledger: co.Ledger, job: co.Job, attempt: co.Attempt, 
     root = sr.sft_root(acc.config)
     container = f"evalaware-train-{attempt.run}"
     try:
-        out = acc.read(sr.poll_script(f"{root}/runs/{attempt.run}", container))
+        script = sr.poll_script(f"{root}/runs/{attempt.run}", container)
+        out = acc.read(script, keep=sr.poll_failure_shown)
         reading = sr.parse_poll(out.check().stdout)
     except SparkUnreachableError:
         return deferred(f"the status poll of {attempt.run}")
@@ -313,9 +314,7 @@ def poll(acc: SparkAccess, ledger: co.Ledger, job: co.Job, attempt: co.Attempt, 
         # read once more after a pause; the same state again is closed (no retry)
         time.sleep(REPOLL_S)
         try:
-            again = sr.parse_poll(
-                acc.read(sr.poll_script(f"{root}/runs/{attempt.run}", container)).check().stdout
-            )
+            again = sr.parse_poll(acc.read(script, keep=sr.poll_failure_shown).check().stdout)
         except SparkUnreachableError:
             return deferred(f"the status re-read of {attempt.run}")
         except (RuntimeError, ValueError) as exc:

@@ -505,7 +505,7 @@ class _FakeAcc:
         self.config, self.poll_text, self.stop_rc, self.scripts = cfg, poll_text, stop_rc, []
         self.reads = []
 
-    def read(self, script, **kw):  # SparkAccess.read: a read-only query (re-read in spark.py)
+    def read(self, script, keep=None, **kw):  # SparkAccess.read (re-read tested in spark.py)
         self.reads.append(script)
         return self.run(script, **kw)
 
@@ -708,6 +708,98 @@ def test_status_polls_are_read_only_queries(tmp_path, monkeypatch):
     acc = _SeqAcc(SPARK, [gap, running])
     assert mod.poll(acc, led, job, job.attempts[-1], COMMIT) == 0
     assert len(acc.reads) == 2 and acc.reads == acc.scripts  # the re-read too
+
+
+_RUNNING = (
+    "present 1\nwrapper 1\nexit none\nfinalising none\nup 1\nnow {now}\nsamples 5\n"
+    "last_sample {last}\nmin_mem 32000000000\noom_now 3\noom_start 3\noom_end\n"
+)
+_HIT = _RUNNING.format(now=1792742427, last=1792742420)  # both numbers contain the term 4242
+_CLEAN = _RUNNING.format(now=1792750000, last=1792749990)
+
+
+def _real_acc(monkeypatch, replies, pauses):
+    """The real SparkAccess on a fake subprocess answering poll scripts from `replies`, with a
+    short all-digit `.env` term (4242) that redaction replaces inside unrelated numbers."""
+    import subprocess as sp
+
+    from evalaware.compute import spark
+
+    env = {
+        SPARK.access["ssh_command_env"]: "ssh spark-b",
+        SPARK.access["work_root_env"]: "/home/zed/wk1", "SOME_PORT": "4242",
+    }  # fmt: skip
+
+    def fake(argv, input, **kw):  # noqa: A002, ANN001
+        if input.startswith("u=$(id -un)"):
+            return sp.CompletedProcess(argv, 0, "user=zed\nhome=/home/zed\nhost=box\nfqdn=\n", "")
+        assert 'echo "present 1"' in input  # only poll scripts are expected
+        return sp.CompletedProcess(argv, 0, replies.pop(0), "")
+
+    monkeypatch.setattr(spark.subprocess, "run", fake)
+    monkeypatch.setattr(spark.time, "sleep", pauses.append)
+    return spark.SparkAccess(SPARK, env=env)
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [("wrapper 1", "wrapper none"), ("up 1", "up none"), ("oom_now 3", "oom_now "),
+     ("oom_start 3", "oom_start ")],
+)  # fmt: skip
+@pytest.mark.parametrize("site", ["poll", "re-poll"])
+def test_a_redacted_poll_that_shows_a_failed_query_is_kept_not_replaced(
+    tmp_path, monkeypatch, failure, site
+):
+    """Targeted re-review of 2026-10-23, finding 1, with the real SparkAccess: a poll reply shows
+    a failed query (wrapper, container or OOM state unreadable) and a redaction collision in its
+    time; a clean healthy reply would follow. At both poll sites the reply is kept (no pause, the
+    clean reply unconsumed) and the coordinator stops, as without the collision."""
+    mod = _coordinator(tmp_path, monkeypatch)
+    monkeypatch.setattr(mod, "REPOLL_S", 0)
+    shown = _HIT.replace(*failure)
+    first = [] if site == "poll" else [_CLEAN.replace("up 1", "up 0")]  # wrapper, no container
+    replies, pauses = [*first, shown, _CLEAN], []
+    acc = _real_acc(monkeypatch, replies, pauses)
+    led = co.new_ledger(0.0)
+    job = led.jobs[0]
+    job.attempts.append(co.Attempt(run="wild-free-seed0", launched="2026-10-01T00:00:00Z"))
+    mod.save(led)
+    assert mod.poll(acc, led, job, job.attempts[-1], COMMIT) == 3
+    # no re-read pause (the re-poll site's own REPOLL_S pause, 0 here, is the coordinator's)
+    assert replies == [_CLEAN] and pauses == ([] if site == "poll" else [0])
+    assert co.Ledger.from_json(mod.LEDGER.read_text()).stopped
+
+
+def test_a_redacted_poll_without_failure_evidence_is_read_again(tmp_path, monkeypatch):
+    """The stop of 2026-10-23 09:43Z: a healthy poll whose time collided with the term is read
+    again after 15 s; the clean reading is used and the coordinator keeps waiting."""
+    mod = _coordinator(tmp_path, monkeypatch)
+    replies, pauses = [_HIT, _CLEAN], []
+    acc = _real_acc(monkeypatch, replies, pauses)
+    led = co.new_ledger(0.0)
+    job = led.jobs[0]
+    job.attempts.append(co.Attempt(run="wild-free-seed0", launched="2026-10-01T00:00:00Z"))
+    mod.save(led)
+    assert mod.poll(acc, led, job, job.attempts[-1], COMMIT) == 0
+    assert replies == [] and pauses == [15.0]
+    assert co.Ledger.from_json(mod.LEDGER.read_text()).stopped is None
+
+
+def test_poll_failure_shown_reads_only_intact_lines():
+    from evalaware.compute.spark import REDACTED
+
+    assert not sr_poll_failure(_CLEAN) and not sr_poll_failure(_HIT)
+    assert sr_poll_failure(_CLEAN.replace("up 1", "up none"))
+    ended = _CLEAN.replace("exit none", "exit 0")
+    assert sr_poll_failure(ended)  # ended, no end-snapshot OOM counter
+    assert not sr_poll_failure(ended.replace("oom_end", "oom_end 3"))
+    assert not sr_poll_failure(_CLEAN.replace("up 1", f"up {REDACTED}"))  # unknown: re-read
+
+
+def sr_poll_failure(text):  # noqa: ANN001, ANN201
+    from evalaware.sft.spark_run import poll_failure_shown
+
+    return poll_failure_shown(text)
 
 
 def test_resume_clears_only_an_inspected_stop_and_records_the_note(tmp_path, monkeypatch):
