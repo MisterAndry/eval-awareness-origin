@@ -25,6 +25,7 @@ import shlex
 import stat
 import subprocess
 import tempfile
+import time
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -37,6 +38,9 @@ from evalaware.utils.paths import REPO_ROOT
 GIB = 2**30
 REDACTED = "<redacted>"
 _MIN_SECRET_LEN = 3
+# Pauses before re-reading a read-only query whose redacted reply carries REDACTED
+# (`SparkAccess.read`; batch log B-2026-10-14, 2026-10-23 09:55Z).
+REREAD_DELAYS_S = (15.0, 60.0)
 
 # One remote call that prints what the S3/S4 checks need; parsed by parse_probe(). Every query
 # fails closed (second targeted re-review of 2026-10-13, finding 3): a failed command prints
@@ -478,9 +482,25 @@ class SparkAccess:
             raise RuntimeError(f"download of {remote_rel} does not match its SHA-256")
         return data
 
+    def read(self, script: str, *, timeout_s: float = 600) -> RemoteResult:
+        """A read-only query, for scripts that change nothing on the Spark: `run`, then read
+        again after each pause of REREAD_DELAYS_S while the redacted stdout carries REDACTED.
+        Redaction replaces every `.env` value and SSH term (`redaction_terms`), so a short
+        all-digit term inside an unrelated number (an epoch, a byte count) corrupts that number
+        and the parser fails closed: EXP-020's coordinator stopped on such a poll (batch log
+        B-2026-10-14, 2026-10-23 09:55Z). The last reply is returned as it is, so a collision
+        that persists still fails closed."""
+        out = self.run(script, timeout_s=timeout_s)
+        for pause in REREAD_DELAYS_S:
+            if REDACTED not in out.stdout:
+                break
+            time.sleep(pause)
+            out = self.run(script, timeout_s=timeout_s)
+        return out
+
     def probe(self) -> ProbeReading:
-        """Read the S3/S4 quantities in one call."""
-        return parse_probe(self.run(PROBE_SCRIPT, timeout_s=120).check().stdout)
+        """Read the S3/S4 quantities in one call (`read`: re-read on a redacted reply)."""
+        return parse_probe(self.read(PROBE_SCRIPT, timeout_s=120).check().stdout)
 
     def env_value(self, key: str) -> str | None:
         """A `.env` value for a remote script (never printed: output is redacted)."""

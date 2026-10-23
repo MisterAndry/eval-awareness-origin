@@ -6,6 +6,7 @@ Usage:
   uv run python scripts/coordinate_exp019.py status
   uv run python scripts/coordinate_exp019.py --plan exp020 init|step|status   # EXP-020's family
   uv run python scripts/coordinate_exp019.py --plan exp020 resolve-flush --note <text>  # owner
+  uv run python scripts/coordinate_exp019.py --plan exp020 resume --note <text>  # owner: inspected
 
 `--plan` (default `exp019`, whose behaviour is unchanged) selects a `coordinator.Plan`: EXP-020's
 plan coordinates five rank-128 trainings and then NLL, MMLU and IFEval for base and each adapter
@@ -188,6 +189,31 @@ def resolve_flush(ledger: co.Ledger, note: str) -> int:
     return 0
 
 
+def resume(ledger: co.Ledger, note: str) -> int:
+    """Record the owner's decision to resume after an inspected stop (batch log B-2026-10-14,
+    2026-10-23 09:55Z): append {stopped, resumed, note} to `ledger.resumes` and clear the stop.
+    Refused, changing nothing, without a stop, while a container stop is pending (the next step
+    completes it first) and for an agent-flush stop or an unverified flush (`resolve-flush`
+    decides those). Run only on the owner's explicit decision. Returns 0, or 1 if refused."""
+    if not note.strip() or len(note) > 300:
+        raise SystemExit("the note must have 1-300 characters")
+    why = (
+        "nothing is stopped" if not ledger.stopped
+        else "a container stop is pending" if ledger.pending_stop
+        else "an agent flush waits for `resolve-flush`"
+        if ledger.flush_pending or ledger.stopped.startswith("agent flush")
+        else None
+    )  # fmt: skip
+    if why:
+        print(f"not resumed: {why}")
+        return 1
+    ledger.resumes.append({"stopped": ledger.stopped, "resumed": now(), "note": note})
+    ledger.stopped = None
+    save(ledger)
+    print("resumed")
+    return 0
+
+
 def deferred(what: str) -> int:
     """A transient connection failure: nothing in the ledger changes; the next step retries."""
     print(f"Spark unreachable during {what}; ledger unchanged; retrying at the next step")
@@ -274,7 +300,7 @@ def poll(acc: SparkAccess, ledger: co.Ledger, job: co.Job, attempt: co.Attempt, 
     root = sr.sft_root(acc.config)
     container = f"evalaware-train-{attempt.run}"
     try:
-        out = acc.run(sr.poll_script(f"{root}/runs/{attempt.run}", container))
+        out = acc.read(sr.poll_script(f"{root}/runs/{attempt.run}", container))
         reading = sr.parse_poll(out.check().stdout)
     except SparkUnreachableError:
         return deferred(f"the status poll of {attempt.run}")
@@ -288,7 +314,7 @@ def poll(acc: SparkAccess, ledger: co.Ledger, job: co.Job, attempt: co.Attempt, 
         time.sleep(REPOLL_S)
         try:
             again = sr.parse_poll(
-                acc.run(sr.poll_script(f"{root}/runs/{attempt.run}", container)).check().stdout
+                acc.read(sr.poll_script(f"{root}/runs/{attempt.run}", container)).check().stdout
             )
         except SparkUnreachableError:
             return deferred(f"the status re-read of {attempt.run}")
@@ -483,6 +509,8 @@ def main() -> int:
     sub.add_parser("status")
     res = sub.add_parser("resolve-flush", help="the owner's decision on an unverified agent flush")
     res.add_argument("--note", required=True, help="the decision, 1-300 characters, no hosts")
+    rsm = sub.add_parser("resume", help="the owner's decision to resume after an inspected stop")
+    rsm.add_argument("--note", required=True, help="the decision, 1-300 characters, no hosts")
     args = ap.parse_args()
     if co.PLANS[args.plan] != PLAN:  # another plan than the module default (EXP-019)
         PLAN = co.PLANS[args.plan]
@@ -504,6 +532,8 @@ def main() -> int:
         ledger = co.Ledger.from_json(LEDGER.read_text())
         if args.cmd == "resolve-flush":
             return resolve_flush(ledger, args.note)
+        if args.cmd == "resume":
+            return resume(ledger, args.note)
         t = now()
         if args.cmd == "status":
             print(json.dumps({

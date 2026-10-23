@@ -366,6 +366,11 @@ class _FlushAcc:
             PROBE_OUT.replace("119104876", str(self.mem_kb)).replace("@@gpu\n", "@@gpu\n1234\n")
         )
 
+    def read(self, script, **kw):  # SparkAccess.read: only the read-only state script
+        assert "drop_caches" not in script
+        self.reads = getattr(self, "reads", 0) + 1
+        return self.run(script, **kw)
+
     def run(self, script, **kw):
         self.scripts.append(script)
         if "drop_caches" in script:
@@ -382,6 +387,51 @@ def _records(d):  # noqa: ANN001, ANN202
     return flush_id, intent, d / f"flush-{flush_id}.json"
 
 
+def test_a_redacted_read_only_reply_is_read_again(monkeypatch):
+    """Batch log B-2026-10-14, 2026-10-23 09:55Z: a short all-digit `.env` value inside an
+    unrelated number corrupts it on redaction. `read` reads such a reply again after each pause
+    of REREAD_DELAYS_S and returns the last reply as it is (still redacted: the parser fails
+    closed); a clean reply is read once; the probe reads this way; `run` never re-reads."""
+    import subprocess as sp
+
+    c = cfg.load_spark_config("dgx-spark-b")
+    env = {
+        c.access["ssh_command_env"]: "ssh spark-b", c.access["work_root_env"]: "/home/zed/wk1",
+        "SOME_PORT": "4242",
+    }  # fmt: skip
+    replies, pauses, calls = [], [], []
+
+    def fake(argv, input, **kw):  # noqa: A002, ANN001
+        if input.startswith("u=$(id -un)"):
+            return sp.CompletedProcess(argv, 0, "user=zed\nhome=/home/zed\nhost=box\nfqdn=\n", "")
+        calls.append(input)
+        return sp.CompletedProcess(argv, 0, replies.pop(0), "")
+
+    monkeypatch.setattr(spark.subprocess, "run", fake)
+    monkeypatch.setattr(spark.time, "sleep", pauses.append)
+    acc = spark.SparkAccess(c, env=env)
+    hit, clean = "now 1792742427\n", "now 1792742431\n"
+    replies[:] = [hit]
+    assert spark.REDACTED in acc.run("echo\n").stdout  # `run` keeps the redacted reply
+    assert pauses == [] and len(calls) == 1 and replies == []
+    replies[:] = [clean]
+    assert acc.read("x\n").stdout == clean and pauses == []
+    replies[:] = [hit, clean]
+    assert acc.read("x\n").stdout == clean and pauses == [15.0]
+    pauses.clear()
+    replies[:] = [hit, hit, hit, clean]
+    out = acc.read("x\n")
+    assert out.stdout == f"now 17927{spark.REDACTED}7\n" and pauses == [15.0, 60.0]
+    assert replies == [clean]  # three reads at most
+    pauses.clear()
+    corrupt = PROBE_OUT.replace("119104876", "114242876")
+    replies[:] = [corrupt, PROBE_OUT]
+    assert acc.probe().available_memory_bytes == 119104876 * 1024 and pauses == [15.0]
+    replies[:] = [corrupt] * 3
+    with pytest.raises(ValueError):  # a lasting collision still fails closed
+        acc.probe()
+
+
 def test_flush_command_runs_only_on_a_memory_shortfall_and_records_counts_only(tmp_path):
     import json
 
@@ -390,6 +440,7 @@ def test_flush_command_runs_only_on_a_memory_shortfall_and_records_counts_only(t
     acc = _FlushAcc(31_224_148)
     assert mod.flush(acc, "mmlu", tmp_path) == 0
     assert sum("drop_caches" in s for s in acc.scripts) == 1
+    assert acc.reads == 2  # the state before and after, both through `read` (never the flush)
     flush_id, intent, outcome = _records(tmp_path)
     text = intent.read_text() + outcome.read_text()
     r = json.loads(outcome.read_text())

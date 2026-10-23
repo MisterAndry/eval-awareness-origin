@@ -2,7 +2,7 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
-- [ ] **B-2026-10-14 (EXP-020): the coordinator stopped on a status poll that the secret redaction corrupted.** At the step of 2026-10-23 09:43:42Z it stopped with "status of cap-ifeval-base-exp020 unreadable; inspect before resuming" ([batch log](log/2026-10-14-batch-exp020-run.md), 09:55Z).
+- [x] **B-2026-10-14 (EXP-020): the coordinator stopped on a status poll that the secret redaction corrupted.** At the step of 2026-10-23 09:43:42Z it stopped with "status of cap-ifeval-base-exp020 unreadable; inspect before resuming" ([batch log](log/2026-10-14-batch-exp020-run.md), 09:55Z).
   - **Cause:** before parsing, every Spark reply has each `.env` value and the SSH port, user and host replaced by `<redacted>` (`compute.spark.redact`). One of those terms is a short all-digit value. Here a 10-digit number in the reply contained its digits, so a numeric field read as `17927<redacted>7`. The parser failed closed and the coordinator stopped. This is a false alarm: the run is healthy.
   - Inspection (`progress`, read-only, ≈ 09:50Z): `cap-ifeval-base-exp020` is running at 385/541 and should end ≈ 10:20Z.
   - **Done so far:** five trainings, base NLL and base MMLU, all admitted. Spark time ≈ 88 h of 130. Remaining ≈ 20 h of capability.
@@ -13,7 +13,9 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
     - Tests and one targeted Codex review, then the agent resumes and restarts the loop.
     - The Spark idles from the IFEval end until then, ≈ 2–3 h.
   - **2 — resume now without code:** you set `stopped` to `null` in `artifacts/EXP-020/coordinator-ledger.json` by hand (the agent records your note); the agent restarts the loop. Minutes, but the ≈ 25–30 % risk of another such stop remains, and later experiments keep the defect.
-  - Write **1/2** here:
+  - Write **1/2** here: 1
+  - *Answer (2026-10-23 ≈ 10:00Z, here and in chat):* **option 1**.
+  - *Adopted* ([batch log](log/2026-10-14-batch-exp020-run.md), 10:40Z): the fix is built and tested; a targeted Codex review comes next, then `resume` and the loop.
 
 - [x] **B-2026-10-14 (EXP-020): the first training launch was refused because its run name exists on the Spark.** The coordinator stopped at its first step (2026-10-19 12:33Z) with "launch of wild-free-seed0 refused; inspect before resuming" ([batch log](log/2026-10-14-batch-exp020-run.md), 12:50Z).
   - **Cause:** EXP-019 trained `wild-free-seed0`, `-seed1` and `-seed2` on this same second Spark (2026-10-10). EXP-020's training runs use the same untagged names, and the runner reserves a name only once. Its capability runs carry the tag `exp020` and do not collide.

@@ -517,6 +517,8 @@ class Ledger:
     flush_pending: str | None = None
     last_flush: str | None = None
     flush_resolutions: list[dict] = field(default_factory=list)
+    # the owner's decisions to resume after an inspected stop (`resume --note`; append-only)
+    resumes: list[dict] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         if isinstance(self.env_hours, bool) or not isinstance(self.env_hours, int | float):
@@ -527,6 +529,8 @@ class Ledger:
                 _t(value)  # a valid ...Z time, or ValueError
         if not isinstance(self.flush_resolutions, list):
             raise ValueError("flush_resolutions must be a list")
+        if not isinstance(self.resumes, list):
+            raise ValueError("resumes must be a list")
         if not math.isfinite(self.env_hours) or self.env_hours < 0:
             raise ValueError("env_hours must be finite and nonnegative")
         for job in self.jobs:
@@ -550,7 +554,7 @@ class Ledger:
         return cls(
             raw["env_hours"], jobs, raw.get("s3_wait_since"), raw.get("stopped"),
             raw.get("pending_stop"), raw.get("flush_pending"), raw.get("last_flush"),
-            raw.get("flush_resolutions", []),
+            raw.get("flush_resolutions", []), raw.get("resumes", []),
         )  # fmt: skip
 
 

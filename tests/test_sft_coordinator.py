@@ -503,6 +503,11 @@ def _coordinator(tmp_path, monkeypatch):
 class _FakeAcc:
     def __init__(self, cfg, poll_text, stop_rc=0):
         self.config, self.poll_text, self.stop_rc, self.scripts = cfg, poll_text, stop_rc, []
+        self.reads = []
+
+    def read(self, script, **kw):  # SparkAccess.read: a read-only query (re-read in spark.py)
+        self.reads.append(script)
+        return self.run(script, **kw)
 
     def run(self, script, **kw):
         from evalaware.compute.spark import RemoteResult
@@ -681,6 +686,62 @@ def test_a_lasting_no_container_state_is_reread_once_then_closed(tmp_path, monke
     assert mod.poll(_SeqAcc(SPARK, [gap, gap]), led, job, job.attempts[-1], COMMIT) == 3
     again = co.Ledger.from_json(mod.LEDGER.read_text())
     assert again.stopped and again.jobs[0].attempts[-1].ended is None  # closed, no retry
+
+
+def test_status_polls_are_read_only_queries(tmp_path, monkeypatch):
+    """Batch log B-2026-10-14, 2026-10-23 09:55Z: the coordinator's status polls (and their
+    re-read) go through `SparkAccess.read`, which re-reads a reply corrupted by redaction."""
+    mod = _coordinator(tmp_path, monkeypatch)
+    monkeypatch.setattr(mod, "REPOLL_S", 0)
+    running = (
+        "present 1\nwrapper 1\nexit none\nfinalising none\nup 1\nnow 1791600000\nsamples 5\n"
+        "last_sample 1791599990\nmin_mem 32000000000\noom_now 3\noom_start 3\noom_end\n"
+    )
+    led = co.new_ledger(0.0)
+    job = led.jobs[0]
+    job.attempts.append(co.Attempt(run="wild-free-seed0", launched="2026-10-01T00:00:00Z"))
+    mod.save(led)
+    acc = _SeqAcc(SPARK, [running])
+    assert mod.poll(acc, led, job, job.attempts[-1], COMMIT) == 0
+    assert len(acc.reads) == 1 and acc.reads == acc.scripts
+    gap = running.replace("up 1", "up 0")
+    acc = _SeqAcc(SPARK, [gap, running])
+    assert mod.poll(acc, led, job, job.attempts[-1], COMMIT) == 0
+    assert len(acc.reads) == 2 and acc.reads == acc.scripts  # the re-read too
+
+
+def test_resume_clears_only_an_inspected_stop_and_records_the_note(tmp_path, monkeypatch):
+    """Batch log B-2026-10-14, 2026-10-23 09:55Z: `resume --note` records the owner's decision
+    and clears the stop; it refuses without a stop, with a pending container stop, and for an
+    agent-flush stop or an unverified flush (`resolve-flush`), changing nothing."""
+    mod = _coordinator(tmp_path, monkeypatch)
+    led = co.new_ledger(0.0)
+    with pytest.raises(SystemExit):
+        mod.resume(led, " ")
+    assert mod.resume(led, "x") == 1 and led.resumes == []  # nothing is stopped
+    reason = "status of wild-free-seed0 unreadable; inspect before resuming"
+    for field, value, stopped in (
+        ("pending_stop", "wild-free-seed0", reason),
+        ("flush_pending", "2026-10-23T06:55:18Z", reason),
+        (None, None, "agent flush before x: exit 3; another user's state changed"),
+    ):
+        led = co.new_ledger(0.0)
+        led.stopped = stopped
+        if field:
+            setattr(led, field, value)
+        mod.save(led)
+        before = mod.LEDGER.read_text()
+        assert mod.resume(led, "x") == 1 and led.stopped == stopped and led.resumes == []
+        assert mod.LEDGER.read_text() == before
+    led = co.new_ledger(0.0)
+    led.stopped = reason
+    assert mod.resume(led, "owner: false alarm, run healthy") == 0
+    saved = co.Ledger.from_json(mod.LEDGER.read_text())
+    assert saved.stopped is None and len(saved.resumes) == 1
+    assert saved.resumes[0]["stopped"] == reason and saved.resumes[0]["note"].startswith("owner")
+    old = json.loads(saved.to_json())
+    del old["resumes"]  # a ledger written before the field reads with none
+    assert co.Ledger.from_json(json.dumps(old)).resumes == []
 
 
 class _DownAcc(_FakeAcc):

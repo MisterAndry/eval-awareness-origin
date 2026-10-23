@@ -158,7 +158,7 @@ def _flush_preflight(acc: SparkAccess, what: str) -> tuple | str:
     if check["passed"] or not memory_only(check["failures"]):
         return "S3 passes, or fails for another reason"
     state = flush_state_script(url)
-    before = parse_flush_state(transport_checked(acc.run(state)).check().stdout)
+    before = parse_flush_state(transport_checked(acc.read(state)).check().stdout)
     why = flush_refusal(before, int(cfg.thresholds.get("max_other_gpu_processes", 0)))
     if why:
         return why
@@ -208,7 +208,7 @@ def flush(acc: SparkAccess, what: str, receipts: Path) -> int:
     try:
         out = transport_checked(acc.run(flush_script(acc.config.flush["image_id"]), timeout_s=600))
         before_kb, after_kb = parse_flush_result(out.check().stdout)
-        after = parse_flush_state(transport_checked(acc.run(state)).check().stdout)
+        after = parse_flush_state(transport_checked(acc.read(state)).check().stdout)
     except (RuntimeError, ValueError) as exc:  # SparkUnreachableError included
         failed = f"the flush or its post-check failed ({type(exc).__name__})"
         receipt = {**head, "status": "unverified", "problems": [failed]}
@@ -608,7 +608,7 @@ def main() -> int:
 
     run_rel = f"{root}/runs/{args.run}"
     if args.cmd == "progress":
-        out = acc.run(sr.progress_script(run_rel, f"evalaware-train-{args.run}")).check().stdout
+        out = acc.read(sr.progress_script(run_rel, f"evalaware-train-{args.run}")).check().stdout
         print(json.dumps(sr.parse_progress(out), indent=1))
         return 0
 
