@@ -785,21 +785,62 @@ def test_a_redacted_poll_without_failure_evidence_is_read_again(tmp_path, monkey
     assert co.Ledger.from_json(mod.LEDGER.read_text()).stopped is None
 
 
-def test_poll_failure_shown_reads_only_intact_lines():
+def test_poll_replaceable_is_a_whitelist_of_healthy_running_replies():
+    """Third targeted review of 2026-10-23: only a reply whose intact lines show a healthy
+    running run may be replaced; any other intact evidence keeps it (fails closed as before)."""
     from evalaware.compute.spark import REDACTED
 
-    assert not sr_poll_failure(_CLEAN) and not sr_poll_failure(_HIT)
-    assert sr_poll_failure(_CLEAN.replace("up 1", "up none"))
-    ended = _CLEAN.replace("exit none", "exit 0")
-    assert sr_poll_failure(ended)  # ended, no end-snapshot OOM counter
-    assert not sr_poll_failure(ended.replace("oom_end", "oom_end 3"))
-    assert not sr_poll_failure(_CLEAN.replace("up 1", f"up {REDACTED}"))  # unknown: re-read
+    ok = co.poll_replaceable
+    assert ok(_HIT) and ok(_CLEAN)  # the incident's reply: only numbers corrupted
+    kept = [
+        _HIT.replace("finalising none", "finalising 700"),  # stalled finalisation
+        _HIT.replace("finalising none", "finalising 5"),  # finalising: not a running run
+        _HIT.replace("exit none", "exit 0"), _HIT.replace("exit none", f"exit {REDACTED}"),
+        _HIT.replace("up 1", "up 0"), _HIT.replace("up 1", "up none"),
+        _HIT.replace("wrapper 1", "wrapper 0"), _HIT.replace("wrapper 1", "wrapper none"),
+        _HIT.replace("present 1", "present 0"), _HIT.replace("samples 5", "samples 0"),
+        _HIT.replace("min_mem 32000000000", "min_mem 4000000000"),  # a memory incident
+        _HIT.replace("oom_now 3", "oom_now 4"), _HIT.replace("oom_now 3", "oom_now "),
+        _HIT.replace("oom_start 3", "oom_start "), _HIT.replace("oom_now 3", "oom_now x"),
+        _CLEAN.replace("now 1792750000", "now 1792760000"),  # intact stale monitoring
+        _HIT + "extra 1\n", _HIT.replace("samples 5\n", ""), _HIT + "up 1\n",
+        _HIT.replace("up 1", f"{REDACTED} 1"),
+    ]  # fmt: skip
+    assert [ok(r) for r in kept] == [False] * len(kept)
 
 
-def sr_poll_failure(text):  # noqa: ANN001, ANN201
-    from evalaware.sft.spark_run import poll_failure_shown
+_STALLED = (
+    _HIT.replace("wrapper 1", "wrapper 0")
+    .replace("up 1", "up 0")
+    .replace("finalising none", "finalising 700")
+)  # exited 700 s ago, end snapshot not yet published: `unknown` (finalisation stalled)
+_DONE = (
+    _CLEAN.replace("wrapper 1", "wrapper 0")
+    .replace("up 1", "up 0")
+    .replace("exit none", "exit 0")
+    .replace("oom_end", "oom_end 3")
+)  # completed meanwhile
 
-    return poll_failure_shown(text)
+
+@pytest.mark.parametrize("site", ["poll", "re-poll"])
+def test_a_redacted_stalled_finalisation_is_kept_not_replaced_by_completion(
+    tmp_path, monkeypatch, site
+):
+    """Third targeted review of 2026-10-23, finding 1, with the real SparkAccess: a poll shows a
+    stalled finalisation (and a collision in its time); the run completes during the pause. The
+    reply is kept at both poll sites and the coordinator stops; the completed reply is unread."""
+    mod = _coordinator(tmp_path, monkeypatch)
+    monkeypatch.setattr(mod, "REPOLL_S", 0)
+    first = [] if site == "poll" else [_CLEAN.replace("up 1", "up 0")]
+    replies, pauses = [*first, _STALLED, _DONE], []
+    acc = _real_acc(monkeypatch, replies, pauses)
+    led = co.new_ledger(0.0)
+    job = led.jobs[0]
+    job.attempts.append(co.Attempt(run="wild-free-seed0", launched="2026-10-01T00:00:00Z"))
+    mod.save(led)
+    assert mod.poll(acc, led, job, job.attempts[-1], COMMIT) == 3
+    assert replies == [_DONE] and pauses == ([] if site == "poll" else [0])
+    assert co.Ledger.from_json(mod.LEDGER.read_text()).stopped
 
 
 def test_resume_clears_only_an_inspected_stop_and_records_the_note(tmp_path, monkeypatch):

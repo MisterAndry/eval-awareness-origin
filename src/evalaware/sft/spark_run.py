@@ -516,35 +516,6 @@ def poll_script(run_rel: str, container: str) -> str:
     )
 
 
-# poll keys whose `none` or empty value is a failed query or a reading the coordinator stops on
-# (`parse_poll` refuses the first three; `coordinator.poll_decision` reads the rest as unknown)
-_POLL_FAILURE_KEYS = ("present", "now", "samples", "wrapper", "up", "oom_now", "oom_start")
-
-
-def poll_failure_shown(text: str) -> bool:
-    """Whether a (redacted) `poll_script` reply already shows a failed query or an unreadable
-    state on a line redaction left intact: a `_POLL_FAILURE_KEYS` value `none` or empty, or a
-    published exit code with no end-snapshot OOM counter. `SparkAccess.read` keeps such a reply
-    instead of re-reading it, so a later clean reply never hides it (targeted re-review of
-    2026-10-23, finding 1)."""
-    from evalaware.compute.spark import REDACTED
-
-    values: dict[str, str] = {}
-    for line in text.splitlines():
-        if REDACTED in line:
-            continue
-        key, _, value = line.strip().partition(" ")
-        if key:
-            values[key] = value.strip()
-
-    def missing(key: str) -> bool:
-        return key in values and values[key] in ("", "none")
-
-    if any(missing(k) for k in _POLL_FAILURE_KEYS):
-        return True
-    return values.get("exit", "none") not in ("", "none") and missing("oom_end")
-
-
 def parse_poll(text: str) -> dict[str, int | None]:
     """`poll_script`'s output as integers (None for `none` or an empty value)."""
     out: dict[str, int | None] = {}
@@ -718,7 +689,6 @@ __all__ = [
     "parse_monitor",
     "parse_progress",
     "parse_poll",
-    "poll_failure_shown",
     "parse_snapshot",
     "poll_script",
     "progress_script",

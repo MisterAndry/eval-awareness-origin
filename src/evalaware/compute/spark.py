@@ -494,9 +494,10 @@ class SparkAccess:
         coordinator stopped on such a poll (batch log B-2026-10-14, 2026-10-23 09:55Z). A failed
         command, a reply `keep` holds and the last reply are returned as they are, so they still
         fail closed. Callers: the S3 probe (`keep`: a reported failed query), the coordinator's
-        polls (`keep`: `spark_run.poll_failure_shown`) and `run_spark_sft.py progress` (display
-        only). Never for a check whose adverse observations a caller cannot recognise: the agent
-        flush reads its state once (`run`; targeted reviews of 2026-10-23)."""
+        polls (`keep`: anything but a healthy running reply, `coordinator.poll_replaceable`) and
+        `run_spark_sft.py progress` (display only). Never for a check whose adverse observations
+        a caller cannot recognise: the agent flush reads its state once (`run`; targeted reviews
+        of 2026-10-23)."""
         out = self.run(script, timeout_s=timeout_s)
         for pause in REREAD_DELAYS_S:
             if out.returncode != 0 or REDACTED not in out.stdout:
