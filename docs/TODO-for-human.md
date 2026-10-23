@@ -9,13 +9,14 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
   - **The rate:** one collision in ≈ 200 reachable polls since 10-19, so ≈ 25–30 % that another one stops the remaining ≈ 22 h if nothing changes. Every launch probe, poll and flush state check is exposed, and a collision always fails closed.
   - **1 — fix, review, resume (recommended).**
     - A read-only query whose reply carries `<redacted>` is re-read once after a few seconds; only a second redacted reply fails closed as now.
+      *As built and reviewed:* at most two re-reads, after 15 s and 60 s, for the S3 probe and the status polls only. A failed command is never re-read. The flush keeps single reads (review of 2026-10-23, finding 1; batch log 11:00Z).
     - A `resume --note <text>` command clears an inspected stop and records the note in the ledger, like `resolve-flush`.
     - Tests and one targeted Codex review, then the agent resumes and restarts the loop.
     - The Spark idles from the IFEval end until then, ≈ 2–3 h.
   - **2 — resume now without code:** you set `stopped` to `null` in `artifacts/EXP-020/coordinator-ledger.json` by hand (the agent records your note); the agent restarts the loop. Minutes, but the ≈ 25–30 % risk of another such stop remains, and later experiments keep the defect.
   - Write **1/2** here: 1
   - *Answer (2026-10-23 ≈ 10:00Z, here and in chat):* **option 1**.
-  - *Adopted* ([batch log](log/2026-10-14-batch-exp020-run.md), 10:40Z): the fix is built and tested; a targeted Codex review comes next, then `resume` and the loop.
+  - *Adopted* ([batch log](log/2026-10-14-batch-exp020-run.md), 10:40Z and 11:00Z): built, then repaired after the targeted review's finding 1. A targeted re-review comes next, then `resume` and the loop.
 
 - [x] **B-2026-10-14 (EXP-020): the first training launch was refused because its run name exists on the Spark.** The coordinator stopped at its first step (2026-10-19 12:33Z) with "launch of wild-free-seed0 refused; inspect before resuming" ([batch log](log/2026-10-14-batch-exp020-run.md), 12:50Z).
   - **Cause:** EXP-019 trained `wild-free-seed0`, `-seed1` and `-seed2` on this same second Spark (2026-10-10). EXP-020's training runs use the same untagged names, and the runner reserves a name only once. Its capability runs carry the tag `exp020` and do not collide.

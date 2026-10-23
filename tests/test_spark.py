@@ -366,10 +366,8 @@ class _FlushAcc:
             PROBE_OUT.replace("119104876", str(self.mem_kb)).replace("@@gpu\n", "@@gpu\n1234\n")
         )
 
-    def read(self, script, **kw):  # SparkAccess.read: only the read-only state script
-        assert "drop_caches" not in script
-        self.reads = getattr(self, "reads", 0) + 1
-        return self.run(script, **kw)
+    def read(self, script, **kw):  # the flush path never re-reads (review 2026-10-23, F1)
+        raise AssertionError("the agent flush reads its state once, with `run`")
 
     def run(self, script, **kw):
         self.scripts.append(script)
@@ -430,6 +428,58 @@ def test_a_redacted_read_only_reply_is_read_again(monkeypatch):
     replies[:] = [corrupt] * 3
     with pytest.raises(ValueError):  # a lasting collision still fails closed
         acc.probe()
+    pauses.clear()
+
+    def failing(argv, input, **kw):  # noqa: A002, ANN001
+        calls.append(input)
+        return sp.CompletedProcess(argv, 2, hit, "")
+
+    monkeypatch.setattr(spark.subprocess, "run", failing)
+    n = len(calls)
+    assert acc.read("x\n").returncode == 2 and len(calls) == n + 1 and pauses == []
+
+
+def test_a_redacted_post_flush_state_is_unverified_not_replaced(tmp_path, monkeypatch):
+    """Targeted review of 2026-10-23, finding 1, with the real SparkAccess: the post-flush state
+    shows the other server unhealthy (HTTP 503) and a redaction collision in its memory value; a
+    clean healthy reply would follow. The flush reads its state once: exit 3 with the 503 and the
+    unreadable state recorded, one flush, one post-check, no pause; the coordinator then stops
+    for `resolve-flush`."""
+    import json
+    import subprocess as sp
+
+    mod = _rss()
+    c = cfg.load_spark_config("dgx-spark-b")
+    env = {
+        c.access["ssh_command_env"]: "ssh spark-b", c.access["work_root_env"]: "/home/zed/wk1",
+        c.flush["health_url_env"]: "http://127.0.0.1:1/h", "SOME_PORT": "7731",
+    }  # fmt: skip
+    low = PROBE_OUT.replace("119104876", "31224148").replace("@@gpu\n", "@@gpu\n1234\n")
+    states = [STATE_OUT, STATE_OUT.replace("31224148", "70773176").replace("@@health\n200",
+              "@@health\n503"), STATE_OUT]  # fmt: skip
+    calls, pauses = [], []
+
+    def fake(argv, input, **kw):  # noqa: A002, ANN001
+        if input.startswith("u=$(id -un)"):
+            return sp.CompletedProcess(argv, 0, "user=zed\nhome=/home/zed\nhost=box\nfqdn=\n", "")
+        if "drop_caches" in input:
+            calls.append("flush")
+            return sp.CompletedProcess(argv, 0, "before_kb 31224148\nafter_kb 70079664\n", "")
+        if 'echo "@@health"' in input:
+            calls.append("state")
+            return sp.CompletedProcess(argv, 0, states.pop(0), "")
+        calls.append("probe")
+        return sp.CompletedProcess(argv, 0, low, "")
+
+    monkeypatch.setattr(spark.subprocess, "run", fake)
+    monkeypatch.setattr(spark.time, "sleep", pauses.append)
+    acc = spark.SparkAccess(c, env=env)
+    assert mod.flush(acc, "mmlu", tmp_path) == 3
+    assert calls == ["probe", "state", "flush", "state"] and pauses == [] and len(states) == 1
+    (outcome,) = tmp_path.glob("flush-2*.json")
+    r = json.loads(outcome.read_text())  # the adverse observation is kept, not replaced
+    assert r["status"] == "problems" and r["health_http"] == {"before": "200", "after": "503"}
+    assert any("after the flush is unreadable" in p for p in r["problems"])
 
 
 def test_flush_command_runs_only_on_a_memory_shortfall_and_records_counts_only(tmp_path):
@@ -440,7 +490,7 @@ def test_flush_command_runs_only_on_a_memory_shortfall_and_records_counts_only(t
     acc = _FlushAcc(31_224_148)
     assert mod.flush(acc, "mmlu", tmp_path) == 0
     assert sum("drop_caches" in s for s in acc.scripts) == 1
-    assert acc.reads == 2  # the state before and after, both through `read` (never the flush)
+    assert sum("@@health" in s for s in acc.scripts) == 2  # state before and after, once each
     flush_id, intent, outcome = _records(tmp_path)
     text = intent.read_text() + outcome.read_text()
     r = json.loads(outcome.read_text())

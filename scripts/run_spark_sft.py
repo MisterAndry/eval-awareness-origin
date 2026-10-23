@@ -158,7 +158,10 @@ def _flush_preflight(acc: SparkAccess, what: str) -> tuple | str:
     if check["passed"] or not memory_only(check["failures"]):
         return "S3 passes, or fails for another reason"
     state = flush_state_script(url)
-    before = parse_flush_state(transport_checked(acc.read(state)).check().stdout)
+    # one read, never `read`: a redacted state refuses here (exit 10, retried at the next job
+    # boundary) and is unverified after the flush (exit 3), so no later reading can replace an
+    # adverse one (targeted review of 2026-10-23, finding 1)
+    before = parse_flush_state(transport_checked(acc.run(state)).check().stdout)
     why = flush_refusal(before, int(cfg.thresholds.get("max_other_gpu_processes", 0)))
     if why:
         return why
@@ -208,7 +211,7 @@ def flush(acc: SparkAccess, what: str, receipts: Path) -> int:
     try:
         out = transport_checked(acc.run(flush_script(acc.config.flush["image_id"]), timeout_s=600))
         before_kb, after_kb = parse_flush_result(out.check().stdout)
-        after = parse_flush_state(transport_checked(acc.read(state)).check().stdout)
+        after = parse_flush_state(transport_checked(acc.run(state)).check().stdout)
     except (RuntimeError, ValueError) as exc:  # SparkUnreachableError included
         failed = f"the flush or its post-check failed ({type(exc).__name__})"
         receipt = {**head, "status": "unverified", "problems": [failed]}

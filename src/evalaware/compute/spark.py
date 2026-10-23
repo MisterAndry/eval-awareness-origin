@@ -483,16 +483,21 @@ class SparkAccess:
         return data
 
     def read(self, script: str, *, timeout_s: float = 600) -> RemoteResult:
-        """A read-only query, for scripts that change nothing on the Spark: `run`, then read
-        again after each pause of REREAD_DELAYS_S while the redacted stdout carries REDACTED.
-        Redaction replaces every `.env` value and SSH term (`redaction_terms`), so a short
-        all-digit term inside an unrelated number (an epoch, a byte count) corrupts that number
-        and the parser fails closed: EXP-020's coordinator stopped on such a poll (batch log
-        B-2026-10-14, 2026-10-23 09:55Z). The last reply is returned as it is, so a collision
-        that persists still fails closed."""
+        """A read-only query whose later reading may replace an earlier one: `run`, then read
+        again after each pause of REREAD_DELAYS_S while the command succeeded (exit 0) and its
+        redacted stdout carries REDACTED. Redaction replaces every `.env` value and SSH term
+        (`redaction_terms`), so a short all-digit term inside an unrelated number (an epoch, a
+        byte count) corrupts that number and the parser fails closed: EXP-020's coordinator
+        stopped on such a poll (batch log B-2026-10-14, 2026-10-23 09:55Z). A failed command is
+        returned at once, and the last reply as it is, so a collision that persists still fails
+        closed. Callers: the S3 probe and the coordinator's polls, where a fresh reading is as
+        valid as the first (the probe's failures wait for a later reading anyway; the poll's
+        stop evidence, exit codes and OOM counters, persists). Never for a check whose adverse
+        observation must not be replaced by a later one: the agent flush reads its state once
+        (`run`; targeted review of 2026-10-23, finding 1)."""
         out = self.run(script, timeout_s=timeout_s)
         for pause in REREAD_DELAYS_S:
-            if REDACTED not in out.stdout:
+            if out.returncode != 0 or REDACTED not in out.stdout:
                 break
             time.sleep(pause)
             out = self.run(script, timeout_s=timeout_s)
