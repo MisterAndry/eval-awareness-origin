@@ -1,0 +1,27 @@
+{
+ "id": "2026-10-23T13-46-17Z-28b02fd1",
+ "time": "2026-10-23T13:46:17Z",
+ "for": "mmlu",
+ "s3_memory_gib": 56.0,
+ "image_id": "sha256:59f44d868668552a6d63a5fa3425fa8d63591bf0b9cc1eba1dc0624371068af7",
+ "status": "ok",
+ "available_gib": {
+  "before": 49.64,
+  "after": 67.09,
+  "after_check": 67.13
+ },
+ "our_containers": 0,
+ "gpu_compute_processes": {
+  "before": 1,
+  "after": 1
+ },
+ "other_containers": {
+  "before": 3,
+  "after": 3
+ },
+ "health_http": {
+  "before": "200",
+  "after": "200"
+ },
+ "problems": []
+}
