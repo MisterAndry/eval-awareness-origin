@@ -779,17 +779,13 @@ def next_action(
     return "done", None
 
 
-POLL_STALE_S = 600  # a monitor older than this is stale (`poll_decision`, `poll_replaceable`)
-POLL_FLOOR_GIB = 8.0  # host-memory incident floor (`memory_incident`)
-
-
 def poll_decision(
     reading: Mapping[str, int | None],
     *,
     launched_epoch: int,
     grace_s: int = 900,
-    stale_s: int = POLL_STALE_S,
-    floor_gib: float = POLL_FLOOR_GIB,
+    stale_s: int = 600,
+    floor_gib: float = 8.0,
     finalise_s: int = 600,
 ) -> tuple[str, str]:
     """(action, reason) from one `poll_script` reading (module docstring, item 3): `incident`,
@@ -846,57 +842,9 @@ def s3_wait(ledger: Ledger, passed: bool, now: str, *, limit_hours: float = 24.0
     return None
 
 
-def memory_incident(min_available_bytes: int | None, floor_gib: float = POLL_FLOOR_GIB) -> bool:
+def memory_incident(min_available_bytes: int | None, floor_gib: float = 8.0) -> bool:
     """A host-memory incident (ADR-0021 addendum): our monitor saw less than `floor_gib`."""
     return min_available_bytes is not None and min_available_bytes < floor_gib * 2**30
-
-
-_POLL_KEYS = (
-    "present", "wrapper", "exit", "finalising", "up", "now", "samples", "last_sample",
-    "min_mem", "oom_now", "oom_start", "oom_end",
-)  # fmt: skip
-_NONE_OK = ("exit", "finalising", "oom_end")  # `none`/empty while a run is healthy and running
-
-
-def poll_replaceable(text: str) -> bool:
-    """Whether a redacted `poll_script` reply may be replaced by a later reading
-    (`SparkAccess.read`; third targeted review of 2026-10-23): only when its intact lines (those
-    redaction left whole) show a healthy running run and nothing else. Every key appears once;
-    intact values are integers, or `none`/empty for `_NONE_OK`; the directory is present, the
-    wrapper alive, an intact `exit none` and `finalising none`, a container up; and no intact value
-    already shows a stop (no samples, a memory incident, a kernel OOM rise, stale monitoring).
-    Redacted lines are numbers redaction corrupted, re-observed by the replacement; every other
-    reply is kept and fails closed as before (a whitelist, not a list of failure markers)."""
-    from evalaware.compute.spark import REDACTED
-
-    intact: dict[str, str] = {}
-    keys: list[str] = []
-    for line in text.splitlines():
-        key, _, value = line.strip().partition(" ")
-        if not key:
-            continue
-        if REDACTED in key:
-            return False
-        keys.append(key)
-        if REDACTED not in value:
-            intact[key] = value.strip()
-    if sorted(keys) != sorted(_POLL_KEYS):
-        return False
-    for key, value in intact.items():
-        if not (value.isdigit() or (key in _NONE_OK and value in ("", "none"))):
-            return False
-    num = {k: int(v) for k, v in intact.items() if v.isdigit()}
-    healthy = (
-        num.get("present") == 1 and num.get("wrapper", 0) >= 1 and num.get("up", 0) >= 1
-        and intact.get("exit") in ("", "none") and intact.get("finalising") in ("", "none")
-    )  # fmt: skip
-    if not healthy or num.get("samples") == 0 or memory_incident(num.get("min_mem")):
-        return False
-    if "oom_now" in num and "oom_start" in num and num["oom_now"] > num["oom_start"]:
-        return False
-    if "now" in num and "last_sample" in num and num["now"] - num["last_sample"] > POLL_STALE_S:
-        return False
-    return True
 
 
 __all__ = [
@@ -929,7 +877,6 @@ __all__ = [
     "next_action",
     "nll_tag",
     "poll_decision",
-    "poll_replaceable",
     "run_name_for",
     "s3_wait",
     "train_tag",

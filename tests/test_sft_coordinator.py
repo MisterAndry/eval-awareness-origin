@@ -688,28 +688,6 @@ def test_a_lasting_no_container_state_is_reread_once_then_closed(tmp_path, monke
     assert again.stopped and again.jobs[0].attempts[-1].ended is None  # closed, no retry
 
 
-def test_status_polls_are_read_only_queries(tmp_path, monkeypatch):
-    """Batch log B-2026-10-14, 2026-10-23 09:55Z: the coordinator's status polls (and their
-    re-read) go through `SparkAccess.read`, which re-reads a reply corrupted by redaction."""
-    mod = _coordinator(tmp_path, monkeypatch)
-    monkeypatch.setattr(mod, "REPOLL_S", 0)
-    running = (
-        "present 1\nwrapper 1\nexit none\nfinalising none\nup 1\nnow 1791600000\nsamples 5\n"
-        "last_sample 1791599990\nmin_mem 32000000000\noom_now 3\noom_start 3\noom_end\n"
-    )
-    led = co.new_ledger(0.0)
-    job = led.jobs[0]
-    job.attempts.append(co.Attempt(run="wild-free-seed0", launched="2026-10-01T00:00:00Z"))
-    mod.save(led)
-    acc = _SeqAcc(SPARK, [running])
-    assert mod.poll(acc, led, job, job.attempts[-1], COMMIT) == 0
-    assert len(acc.reads) == 1 and acc.reads == acc.scripts
-    gap = running.replace("up 1", "up 0")
-    acc = _SeqAcc(SPARK, [gap, running])
-    assert mod.poll(acc, led, job, job.attempts[-1], COMMIT) == 0
-    assert len(acc.reads) == 2 and acc.reads == acc.scripts  # the re-read too
-
-
 _RUNNING = (
     "present 1\nwrapper 1\nexit none\nfinalising none\nup 1\nnow {now}\nsamples 5\n"
     "last_sample {last}\nmin_mem 32000000000\noom_now 3\noom_start 3\noom_end\n"
@@ -741,106 +719,25 @@ def _real_acc(monkeypatch, replies, pauses):
     return spark.SparkAccess(SPARK, env=env)
 
 
-@pytest.mark.parametrize(
-    "failure",
-    [("wrapper 1", "wrapper none"), ("up 1", "up none"), ("oom_now 3", "oom_now "),
-     ("oom_start 3", "oom_start ")],
-)  # fmt: skip
 @pytest.mark.parametrize("site", ["poll", "re-poll"])
-def test_a_redacted_poll_that_shows_a_failed_query_is_kept_not_replaced(
-    tmp_path, monkeypatch, failure, site
-):
-    """Targeted re-review of 2026-10-23, finding 1, with the real SparkAccess: a poll reply shows
-    a failed query (wrapper, container or OOM state unreadable) and a redaction collision in its
-    time; a clean healthy reply would follow. At both poll sites the reply is kept (no pause, the
-    clean reply unconsumed) and the coordinator stops, as without the collision."""
+def test_a_redacted_poll_is_read_once_and_stops(tmp_path, monkeypatch, site):
+    """Owner answer 1 of 2026-10-23 after four targeted reviews: the coordinator's status polls
+    read once (`run`). A reply that redaction corrupted (the stop of 09:43Z) stops as unreadable
+    at both poll sites, with no re-read pause and the later clean reply unread; the owner's
+    standing authorisation covers an inspected `resume` (batch log 12:31Z)."""
     mod = _coordinator(tmp_path, monkeypatch)
     monkeypatch.setattr(mod, "REPOLL_S", 0)
-    shown = _HIT.replace(*failure)
     first = [] if site == "poll" else [_CLEAN.replace("up 1", "up 0")]  # wrapper, no container
-    replies, pauses = [*first, shown, _CLEAN], []
+    replies, pauses = [*first, _HIT, _CLEAN], []
     acc = _real_acc(monkeypatch, replies, pauses)
     led = co.new_ledger(0.0)
     job = led.jobs[0]
     job.attempts.append(co.Attempt(run="wild-free-seed0", launched="2026-10-01T00:00:00Z"))
     mod.save(led)
     assert mod.poll(acc, led, job, job.attempts[-1], COMMIT) == 3
-    # no re-read pause (the re-poll site's own REPOLL_S pause, 0 here, is the coordinator's)
     assert replies == [_CLEAN] and pauses == ([] if site == "poll" else [0])
-    assert co.Ledger.from_json(mod.LEDGER.read_text()).stopped
-
-
-def test_a_redacted_poll_without_failure_evidence_is_read_again(tmp_path, monkeypatch):
-    """The stop of 2026-10-23 09:43Z: a healthy poll whose time collided with the term is read
-    again after 15 s; the clean reading is used and the coordinator keeps waiting."""
-    mod = _coordinator(tmp_path, monkeypatch)
-    replies, pauses = [_HIT, _CLEAN], []
-    acc = _real_acc(monkeypatch, replies, pauses)
-    led = co.new_ledger(0.0)
-    job = led.jobs[0]
-    job.attempts.append(co.Attempt(run="wild-free-seed0", launched="2026-10-01T00:00:00Z"))
-    mod.save(led)
-    assert mod.poll(acc, led, job, job.attempts[-1], COMMIT) == 0
-    assert replies == [] and pauses == [15.0]
-    assert co.Ledger.from_json(mod.LEDGER.read_text()).stopped is None
-
-
-def test_poll_replaceable_is_a_whitelist_of_healthy_running_replies():
-    """Third targeted review of 2026-10-23: only a reply whose intact lines show a healthy
-    running run may be replaced; any other intact evidence keeps it (fails closed as before)."""
-    from evalaware.compute.spark import REDACTED
-
-    ok = co.poll_replaceable
-    assert ok(_HIT) and ok(_CLEAN)  # the incident's reply: only numbers corrupted
-    kept = [
-        _HIT.replace("finalising none", "finalising 700"),  # stalled finalisation
-        _HIT.replace("finalising none", "finalising 5"),  # finalising: not a running run
-        _HIT.replace("exit none", "exit 0"), _HIT.replace("exit none", f"exit {REDACTED}"),
-        _HIT.replace("up 1", "up 0"), _HIT.replace("up 1", "up none"),
-        _HIT.replace("wrapper 1", "wrapper 0"), _HIT.replace("wrapper 1", "wrapper none"),
-        _HIT.replace("present 1", "present 0"), _HIT.replace("samples 5", "samples 0"),
-        _HIT.replace("min_mem 32000000000", "min_mem 4000000000"),  # a memory incident
-        _HIT.replace("oom_now 3", "oom_now 4"), _HIT.replace("oom_now 3", "oom_now "),
-        _HIT.replace("oom_start 3", "oom_start "), _HIT.replace("oom_now 3", "oom_now x"),
-        _CLEAN.replace("now 1792750000", "now 1792760000"),  # intact stale monitoring
-        _HIT + "extra 1\n", _HIT.replace("samples 5\n", ""), _HIT + "up 1\n",
-        _HIT.replace("up 1", f"{REDACTED} 1"),
-    ]  # fmt: skip
-    assert [ok(r) for r in kept] == [False] * len(kept)
-
-
-_STALLED = (
-    _HIT.replace("wrapper 1", "wrapper 0")
-    .replace("up 1", "up 0")
-    .replace("finalising none", "finalising 700")
-)  # exited 700 s ago, end snapshot not yet published: `unknown` (finalisation stalled)
-_DONE = (
-    _CLEAN.replace("wrapper 1", "wrapper 0")
-    .replace("up 1", "up 0")
-    .replace("exit none", "exit 0")
-    .replace("oom_end", "oom_end 3")
-)  # completed meanwhile
-
-
-@pytest.mark.parametrize("site", ["poll", "re-poll"])
-def test_a_redacted_stalled_finalisation_is_kept_not_replaced_by_completion(
-    tmp_path, monkeypatch, site
-):
-    """Third targeted review of 2026-10-23, finding 1, with the real SparkAccess: a poll shows a
-    stalled finalisation (and a collision in its time); the run completes during the pause. The
-    reply is kept at both poll sites and the coordinator stops; the completed reply is unread."""
-    mod = _coordinator(tmp_path, monkeypatch)
-    monkeypatch.setattr(mod, "REPOLL_S", 0)
-    first = [] if site == "poll" else [_CLEAN.replace("up 1", "up 0")]
-    replies, pauses = [*first, _STALLED, _DONE], []
-    acc = _real_acc(monkeypatch, replies, pauses)
-    led = co.new_ledger(0.0)
-    job = led.jobs[0]
-    job.attempts.append(co.Attempt(run="wild-free-seed0", launched="2026-10-01T00:00:00Z"))
-    mod.save(led)
-    assert mod.poll(acc, led, job, job.attempts[-1], COMMIT) == 3
-    assert replies == [_DONE] and pauses == ([] if site == "poll" else [0])
-    assert co.Ledger.from_json(mod.LEDGER.read_text()).stopped
+    saved = co.Ledger.from_json(mod.LEDGER.read_text())
+    assert "unreadable" in saved.stopped and "<redacted>" in saved.jobs[0].attempts[-1].note
 
 
 def test_resume_clears_only_an_inspected_stop_and_records_the_note(tmp_path, monkeypatch):

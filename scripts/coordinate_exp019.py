@@ -194,7 +194,9 @@ def resume(ledger: co.Ledger, note: str) -> int:
     2026-10-23 09:55Z): append {stopped, resumed, note} to `ledger.resumes` and clear the stop.
     Refused, changing nothing, without a stop, while a container stop is pending (the next step
     completes it first) and for an agent-flush stop or an unverified flush (`resolve-flush`
-    decides those). Run only on the owner's explicit decision. Returns 0, or 1 if refused."""
+    decides those). Run only on the owner's explicit decision, or under the owner's standing
+    authorisation of 2026-10-23 for an inspected redaction false alarm (batch log, 12:31Z).
+    Returns 0, or 1 if refused."""
     if not note.strip() or len(note) > 300:
         raise SystemExit("the note must have 1-300 characters")
     why = (
@@ -296,19 +298,14 @@ def runner_handoff(ledger: co.Ledger) -> int | None:
     return None
 
 
-def keep_poll_reply(text: str) -> bool:
-    """`SparkAccess.read`'s evidence test for polls: keep a redacted poll reply unless its
-    intact lines show a healthy running run (`coordinator.poll_replaceable`; third targeted
-    review of 2026-10-23)."""
-    return not co.poll_replaceable(text)
-
-
 def poll(acc: SparkAccess, ledger: co.Ledger, job: co.Job, attempt: co.Attempt, commit: str) -> int:
     root = sr.sft_root(acc.config)
     container = f"evalaware-train-{attempt.run}"
     try:
-        script = sr.poll_script(f"{root}/runs/{attempt.run}", container)
-        out = acc.read(script, keep=keep_poll_reply)
+        # one read (`run`), never `SparkAccess.read`: a reply corrupted by redaction stops as
+        # unreadable; four targeted reviews of 2026-10-23 found a replacement could hide stop
+        # evidence (owner answer 1: inspected false alarms are resumed, batch log 12:31Z)
+        out = acc.run(sr.poll_script(f"{root}/runs/{attempt.run}", container))
         reading = sr.parse_poll(out.check().stdout)
     except SparkUnreachableError:
         return deferred(f"the status poll of {attempt.run}")
@@ -321,7 +318,9 @@ def poll(acc: SparkAccess, ledger: co.Ledger, job: co.Job, attempt: co.Attempt, 
         # read once more after a pause; the same state again is closed (no retry)
         time.sleep(REPOLL_S)
         try:
-            again = sr.parse_poll(acc.read(script, keep=keep_poll_reply).check().stdout)
+            again = sr.parse_poll(
+                acc.run(sr.poll_script(f"{root}/runs/{attempt.run}", container)).check().stdout
+            )
         except SparkUnreachableError:
             return deferred(f"the status re-read of {attempt.run}")
         except (RuntimeError, ValueError) as exc:
