@@ -492,7 +492,8 @@ class SparkAccess:
         returned at once, and the last reply as it is, so a collision that persists still fails
         closed. Callers: the S3 probe and the coordinator's polls, where a fresh reading is as
         valid as the first (the probe's failures wait for a later reading anyway; the poll's
-        stop evidence, exit codes and OOM counters, persists). Never for a check whose adverse
+        stop evidence, exit codes and OOM counters, persists), and `run_spark_sft.py progress`
+        (display only). Never for a check whose adverse
         observation must not be replaced by a later one: the agent flush reads its state once
         (`run`; targeted review of 2026-10-23, finding 1)."""
         out = self.run(script, timeout_s=timeout_s)
