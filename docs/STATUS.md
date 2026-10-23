@@ -17,7 +17,7 @@ _Last updated: 2026-10-23 (B-2026-10-14: five trainings, all extractions, base N
 
 ## Waiting on the owner
 
-- **EXP-020 coordinator stopped (false alarm):** a status poll's number was corrupted by the `.env` redaction. Owner answer 1: the re-read fix and `resume` are built and await their targeted review ([TODO](TODO-for-human.md)). The quarter-epoch adapter fetch waits for the owner's approval (2026-10-22). **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 142 GiB (2026-10-19).
+- **EXP-020 coordinator stopped (false alarm):** a status poll's number was corrupted by the `.env` redaction. The re-read fix failed four targeted reviews; how to resume is an owner item ([TODO](TODO-for-human.md), first item). The quarter-epoch adapter fetch waits for the owner's approval (2026-10-22). **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 142 GiB (2026-10-19).
 
 ## Next step
 
@@ -34,4 +34,4 @@ _Last updated: 2026-10-23 (B-2026-10-14: five trainings, all extractions, base N
 
 ## Handoff
 
-- B-2026-10-14: coordinator stopped at 2026-10-23 09:43Z; fix built, targeted review next; state in the last entry of the [batch log](log/2026-10-14-batch-exp020-run.md). **Disposition: review.**
+- B-2026-10-14: coordinator stopped at 2026-10-23 09:43Z (owner item); state in the last entry of the [batch log](log/2026-10-14-batch-exp020-run.md). **Disposition: owner.**

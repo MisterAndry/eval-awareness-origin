@@ -2,6 +2,19 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
+- [ ] **B-2026-10-14 (EXP-020): the re-read fix failed four targeted reviews; how to resume?** Your answer 1 to the item below is in progress. Each review found one more way in which re-reading a redaction-corrupted reply could hide stop evidence: the post-flush state, explicit query failures, stalled finalisation, and now stale monitoring when a timestamp is corrupted ([review 4](log/2026-10-23-review-exp020-redaction-reread-4.md); [batch log](log/2026-10-14-batch-exp020-run.md), 12:30Z).
+  - The fourth case is the stop of 09:43Z itself: a corrupted timestamp means the first reply cannot show whether monitoring was fresh. A safe re-read there needs a two-reply comparison (bounding the first reply's freshness by the second and the pause).
+  - The coordinator is stopped; the Spark idles since ≈ 10:20Z. Done so far: five trainings, five extractions, base NLL and MMLU. ≈ 20 h of capability remain.
+  - **1 — narrow the fix to what the reviews passed, and let the agent resume false alarms (recommended).**
+    - Polls go back to single reads, exactly the reviewed behaviour: a corrupted poll stops as `status unreadable` again.
+    - Kept: the S3 probe's re-read (passed by reviews 2–4), the flush's single reads and `resume --note`.
+    - You authorise the agent: on a `status unreadable` stop whose ledger note shows `<redacted>`, it inspects the run read-only (`progress`). If the run is running or ended normally, it resumes with a recorded note; anything else waits for you.
+    - Expected ≈ 25–30 % chance of one such stop, costing about one step (20–40 min).
+    - One short targeted review of the reversion, then resume.
+  - **2 — build the two-reply freshness check:** the most automation, but the most new logic in the safety path mid-run, another review round (≥ 1 h) and possibly more findings.
+  - **3 — single reads and you resume each false alarm yourself:** as 1, without the authorisation.
+  - Write **1/2/3** here:
+
 - [x] **B-2026-10-14 (EXP-020): the coordinator stopped on a status poll that the secret redaction corrupted.** At the step of 2026-10-23 09:43:42Z it stopped with "status of cap-ifeval-base-exp020 unreadable; inspect before resuming" ([batch log](log/2026-10-14-batch-exp020-run.md), 09:55Z).
   - **Cause:** before parsing, every Spark reply has each `.env` value and the SSH port, user and host replaced by `<redacted>` (`compute.spark.redact`). One of those terms is a short all-digit value. Here a 10-digit number in the reply contained its digits, so a numeric field read as `17927<redacted>7`. The parser failed closed and the coordinator stopped. This is a false alarm: the run is healthy.
   - Inspection (`progress`, read-only, ≈ 09:50Z): `cap-ifeval-base-exp020` is running at 385/541 and should end ≈ 10:20Z.
