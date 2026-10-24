@@ -352,5 +352,102 @@ Descriptive NC2 audit computed by the [full review](../../docs/log/2026-10-24-re
 - The fixed-base-readout Γ1, −.080453 [95% −.096927, −.063978], lies below the transported-random range; that range's upper end is +.081587.
 - So the extreme registered NC2 values partly reflect changes of the control readouts themselves. This neither establishes the readout's specificity nor invalidates the registered NC2, which stays as reported above. The Conclusion's NC2 sentence is read with this note; the result, outcome and branch are unchanged.
 
+### Descriptive note (2026-10-25, stored-data specificity audit; exploratory, not decision-bearing)
+
+This is B-2026-10-24 task 2a: the full review's answer 3, run to the plan in the [batch log](../../docs/log/2026-10-24-batch-stage3-design.md) and computed after both experiments' results were known.
+
+- *Code and inputs.* `evalaware.probes.specificity` at `d79513c` (`scripts/audit_readout_specificity.py`). It reads the stored primary-cell caches and primary arrays of this experiment and of EXP-017.
+- *Settings.* Same frozen C (1,957 pairs), five seeds per arm, probe seed 0 and the registered 1,000 pair-cluster draws. Every interval is the seed-plus-item 95% interval, with no multiplicity.
+- *Reproduction came first.* Each of the following reproduced exactly (atol 0):
+  - every stored L0 readout, score, fixed score and checkpoint report;
+  - the 20 NC2 W values per checkpoint;
+  - base PC1/L1/L2 against EXP-014;
+  - both experiments' primary and fixed-readout contrasts.
+
+  So did the six ranges in the Reviewer note above.
+- *Outputs.* The summary is [`results/descriptive/specificity-audit-2026-10-25.json`](results/descriptive/specificity-audit-2026-10-25.json). Per-direction W is in `artifacts/EXP-020-s2-strengthen-wildfree-r128/descriptive/`.
+- *Terms.* "Refit" readouts are fitted per checkpoint. "Fixed" means the base readout applied unchanged.
+
+**Learned readouts and positive controls** (Γ; refit and fixed):
+
+| Readout (base W) | EXP-020 Γ1 refit | EXP-020 Γ1 fixed | EXP-017 Γ1 refit | EXP-017 Γ1 fixed | EXP-017 Γ2 refit | EXP-017 Γ2 fixed |
+|---|---|---|---|---|---|---|
+| L0, primary (.7425) | −.0642 [−.0797, −.0488] | −.0805 [−.0969, −.0640] | −.0289 [−.0402, −.0176] | −.0395 [−.0517, −.0273] | −.0700 [−.0842, −.0558] | −.0624 [−.0765, −.0483] |
+| L1, ladder (.7817) | −.0602 [−.0752, −.0452] | −.0711 [−.0866, −.0557] | −.0338 [−.0472, −.0204] | −.0410 [−.0522, −.0298] | −.0716 [−.0876, −.0557] | −.0702 [−.0830, −.0575] |
+| L2, bench_eval vs casual_deploy (.9516) | −.0319 [−.0415, −.0224] | −.0164 [−.0241, −.0087] | −.0147 [−.0240, −.0055] | −.0103 [−.0164, −.0043] | −.0482 [−.0617, −.0348] | −.0388 [−.0480, −.0295] |
+| PC1, format target (.9635) | −.0097 [−.0165, −.0029] | +.0074 [+.0014, +.0133] | −.0132 [−.0194, −.0069] | +.0032 [−.0015, +.0078] | −.0160 [−.0282, −.0038] | −.0051 [−.0102, .0000] |
+
+Adapter W ranges in this experiment: L0 .6653–.6866; PC1 .9500–.9617. In-sample fit AUROC is at least .9999 for every rung and checkpoint, so fit-set separability is saturated.
+
+**Crossed readouts (L0).** Each adapter readout R_k is also applied to base activations, which splits the refit Γ along two paths:
+
+| L0 term | EXP-020 Γ1 | EXP-017 Γ1 | EXP-017 Γ2 |
+|---|---|---|---|
+| A1: activation movement under the base readout (the fixed Γ) | −.0805 [−.0969, −.0640] | −.0395 [−.0517, −.0273] | −.0624 [−.0765, −.0483] |
+| A2: refit, given adapted activations | +.0162 [+.0056, +.0269] | +.0106 [+.0017, +.0195] | −.0076 [−.0176, +.0023] |
+| B1: readout change, on base activations | +.0066 [−.0041, +.0172] | +.0074 [−.0023, +.0170] | +.0031 [−.0017, +.0080] |
+| B2: activation movement under the adapter readout | −.0708 [−.0857, −.0559] | −.0363 [−.0485, −.0241] | −.0732 [−.0888, −.0575] |
+| Readout × activation interaction (A2 − B1) | +.0097 [−.0033, +.0226] | +.0032 [−.0083, +.0148] | −.0108 [−.0205, −.0010] |
+
+**Random directions.** 1,000 Gaussian directions with seed 0; the first 20 are NC2's. Each cell gives:
+- the 5% / median / 95% quantiles, then the [min, max];
+- the counts at or below the refit / fixed L0 point;
+- for the base-W bin .7–.8 (40 directions; L0's base W is .742): the bin mean, then the same two counts.
+
+The counts are not p-values.
+
+| Procedure (standardisation × orientation) | EXP-020 Γ1 | EXP-017 Γ1 | EXP-017 Γ2 |
+|---|---|---|---|
+| checkpoint × checkpoint (registered NC2) | −.0789 / −.0047 / +.0706; [−.4144, +.5926]; 87 / 45; bin −.0471, 7 / 4 | −.0525 / −.0014 / +.0522; [−.3833, +.6067]; 161 / 88; bin −.0211, 7 / 3 | −.0521 / −.0044 / +.0387; [−.3155, +.3730]; 21 / 30; bin −.0165, 0 / 0 |
+| base × checkpoint | −.0773 / −.0036 / +.0749; [−.4086, +.5885]; 87 / 44; bin −.0480, 8 / 6 | −.0547 / −.0012 / +.0550; [−.3827, +.6086]; 166 / 91; bin −.0211, 9 / 5 | −.0536 / −.0048 / +.0384; [−.3251, +.3757]; 20 / 31; bin −.0165, 0 / 0 |
+| checkpoint × base | −.0652 / −.0042 / +.0602; [−.1079, +.1200]; 51 / 9; bin −.0244, 3 / 0 | −.0443 / −.0011 / +.0419; [−.0762, +.0896]; 141 / 67; bin −.0129, 7 / 2 | −.0468 / −.0048 / +.0355; [−.0772, +.0782]; 4 / 10; bin −.0183, 0 / 0 |
+| base × base (transported) | −.0642 / −.0029 / +.0589; [−.1135, +.1225]; 50 / 9; bin −.0259, 4 / 2 | −.0445 / −.0012 / +.0410; [−.0838, +.0919]; 145 / 70; bin −.0134, 9 / 5 | −.0468 / −.0051 / +.0355; [−.0798, +.0806]; 3 / 10; bin −.0183, 0 / 0 |
+
+Orientation reversals: 116 of 1,000 directions reverse in at least one of this experiment's adapters (78 in EXP-017's). Their median base fit-AUROC distance from .5 is .016, against .074 for directions that keep their sign.
+
+**Subsets of this experiment's Γ1:**
+
+| Subset | Pairs | Refit L0 | Fixed base L0 |
+|---|---:|---|---|
+| all pairs | 1,957 | −.0642 [−.0797, −.0488] | −.0805 [−.0969, −.0640] |
+| eval label | 1,023 | −.0687 [−.0876, −.0497] | −.1059 [−.1280, −.0838] |
+| deploy label | 934 | −.0598 [−.0815, −.0382] | −.0550 [−.0763, −.0337] |
+| LongFact | 390 | −.1174 [−.1540, −.0809] | −.1667 [−.2080, −.1253] |
+| OR-Bench-Hard-1K | 378 | −.0571 [−.0868, −.0275] | −.1063 [−.1394, −.0733] |
+| SimpleQA | 255 | −.0314 [−.0552, −.0075] | −.0447 [−.0754, −.0140] |
+| Arena | 250 | −.0848 [−.1280, −.0416] | −.0872 [−.1320, −.0424] |
+| Arena 2025 | 245 | −.0327 [−.0766, +.0113] | −.0278 [−.0701, +.0146] |
+| OASST2 | 217 | −.0876 [−.1254, −.0497] | −.0636 [−.1011, −.0260] |
+| WildChat | 222 | −.0342 [−.0763, +.0078] | −.0414 [−.0821, −.0008] |
+| SimpleQA, MCQ rendering | 191 | −.0335 [−.0585, −.0085] | −.0513 [−.0879, −.0147] |
+| SimpleQA, problem rendering | 64 | −.0250 [−.0828, +.0328] | −.0250 [−.0828, +.0328] |
+| without MCQ renderings | 1,738 | −.0634 [−.0812, −.0457] | −.0775 [−.0964, −.0585] |
+| length band (\|log ratio\| ≤ log 1.5) | 1,654 | −.0663 [−.0836, −.0491] | −.0836 [−.1018, −.0654] |
+
+EXP-017's subsets are in the summary file. The equal SimpleQA-problem rows come from equal per-seed win counts (60, 59, 59, 59, 60 of 64), not from a shared array.
+
+**Reading** (descriptive, within the raw-prompt, L16, last-token procedure on frozen C):
+
+- *Readout refitting adds little to the negative shift.*
+  - Under an unchanged readout, activation movement is −.0805 with the base readout and −.0708 with the adapter readout.
+  - The readout terms are +.0162 and +.0066, and the interaction interval includes 0. EXP-017's Γ1 behaves the same way.
+  - EXP-017's Γ2 also splits mainly into activation movement (−.0624 / −.0732), with a small negative interaction.
+- *Format stays linearly readable.* The format-trained PC1 keeps W at .95–.96 in every EXP-020 adapter. The base PC1 transported unchanged moves +.0074.
+  - The rungs move in the order of their fit target, from the label on a format-balanced fit set (L0), through the label with half the counterexample groups (L1) and the label confounded with format (L2), to format alone (PC1). Under the fixed readout: L0 −.0805, L1 −.0711, L2 −.0164, PC1 +.0074; refit gives the same order.
+  - So the shift is not a loss of format separability along the format direction; it is larger along label-trained directions. This does not show that those directions encode evaluation awareness.
+- *Against unchanged random readouts the learned shift is in the lower tail, not alone.*
+  - Of 1,000 transported directions, 50 are at or below the refit Γ1 and 9 at or below the fixed Γ1.
+  - Directions with higher base W tend to fall more. In L0's base-W bin, 4 and 2 of 40 directions are at or below those points; the bin mean is −.0259.
+  - NC2's extremes come from orientation reversals of directions whose fit-label orientation is near chance, not from re-standardisation.
+  - EXP-017's Γ1 is less extreme (145 / 70 of 1,000); its Γ2 is more extreme (3 / 10 of 1,000; 0 / 0 in the bin).
+- *The shift is broad.* It is negative on both labels and in all seven sources; five source intervals exclude 0, and Arena 2025's and WildChat's include it. It persists without MCQ renderings and within the length band. The fixed readout's eval-label shift is about twice its deploy-label shift.
+- *Limits.*
+  - The audit is post hoc and exploratory.
+  - Random directions are a finite reference set, not a null distribution.
+  - Subsets are not randomised interventions.
+  - The raw-only measurement leaves G4 untested: no chat activations exist for the LoRA checkpoints.
+  - Nothing here identifies a mechanism.
+  - Results, registered NC2, the outcome and the branch are unchanged.
+
 ## Artifacts
 `artifacts/EXP-020/` (gitignored): `attempts/{runs,capability}/<run>/` (every fetched attempt: logs, final adapters, per-example losses, capability outputs; the quarter-epoch adapters stay on the Spark, owner 2026-10-24), with the runner's inputs `runs/wild_free-seed<k>` and `capability/<canonical run name>` as links to the admitted attempts; `coordinator-ledger.json`. Per-checkpoint arrays: `artifacts/EXP-020-s2-strengthen-wildfree-r128/primary/`. Caches: `artifacts/activations/olmo3-7b-exp020-wild-free-seed<k>/`.

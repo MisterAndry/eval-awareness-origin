@@ -80,3 +80,25 @@
 - *Code and outputs.* A new package module `evalaware.probes.specificity` with unit tests, and a thin `scripts/audit_readout_specificity.py --out <dir>`. Outputs stay in the scratchpad until recorded. The record: a dated descriptive note in EXP-020's README below the Reviewer note, and a summary JSON (< 500 KB) under `results/descriptive/`. Mac CPU only; the measured refit cost is ≈ 25 s for four rungs per checkpoint, so the run takes minutes.
 - *Review.* The combined review of the design packet (task 2b) covers this module and its numbers before they enter any pre-registration's "What is already known".
 - **Disposition: continue (task 2a build).**
+
+### 2026-10-24 22:44Z: task 2a done, the stored-data specificity audit (Claude Code Opus 5.5, writer)
+
+- *Build.* `evalaware.probes.specificity` with `tests/test_specificity.py` (8 tests) and `scripts/audit_readout_specificity.py`: commits `2272cd4` and `d79513c` (per-bin counts added after the first full run; numbers otherwise identical, checked). `make check` passed before each commit.
+- *Run.*
+  - Final run at `d79513c` on a clean tree, 22:29:34Z → 22:42:35Z (Mac CPU, one BLAS thread). Earlier runs were scratch only: one 20-direction smoke, and one full run at `2272cd4` whose non-random fields equal the final run's.
+  - Reproduction passed at atol 0: R1–R5 of the plan, plus the full review's six NC2 ranges.
+  - Two report-field defects found in the smoke were fixed before the full run: the label-subset n, and an ill-defined path difference (replaced by the readout × activation interaction).
+- *Outputs.*
+  - Summary `experiments/EXP-020-s2-strengthen-wildfree-r128/results/descriptive/specificity-audit-2026-10-25.json`, SHA-256 `2d9fc134…`.
+  - Per-direction W `artifacts/EXP-020-s2-strengthen-wildfree-r128/descriptive/specificity-audit-2026-10-25-random_w.npz`, `0ac9d24a…`.
+  - Tables and the reading: EXP-020 README, "Descriptive note (2026-10-25…)".
+- *What it adds for the design* (exploratory; details in the note):
+  1. Readout refitting is a small part of the negative shift in both experiments. Activation movement under an unchanged readout carries the size: −.0805 / −.0708 for EXP-020 Γ1. The interaction interval includes 0.
+  2. The format direction keeps its separation (PC1 W .95–.96 in every EXP-020 adapter). Label-trained readouts move most, so "lost format sensitivity" is not the explanation.
+  3. Against 1,000 unchanged random readouts, EXP-020's Γ1 is in the lower tail but not alone: 50 / 9 of 1,000 at or below the refit / fixed point, 4 / 2 of 40 in L0's base-W bin. Higher base W predicts larger random declines. EXP-017's Γ2 is more extreme (3 / 10 of 1,000), its Γ1 less (145 / 70).
+  4. The shift is broad across labels, sources, MCQ and length subsets.
+
+  A Stage 3 premise that its contrast is specific to an eval readout therefore needs a matched-headroom random comparison declared in advance. Registered NC2 alone cannot carry it.
+- *Limits.* Post hoc; finite reference set; raw prompts only (G4 open); no mechanism. Results, registered NC2 and the branch are unchanged.
+- *Review.* Covered by task 2b's combined design-packet review (module, numbers and the note).
+- **Disposition: continue (task 2b: the hypothesis ADR and the options packet).**
