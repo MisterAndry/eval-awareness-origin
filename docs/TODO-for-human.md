@@ -2,6 +2,17 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
+- [ ] **B-2026-10-14 (EXP-020): may the agent fetch the quarter-epoch adapters after the chain?** You asked to approve this fetch first (2026-10-22). How to run step 4 lists it after the chain ([README](../experiments/EXP-020-s2-strengthen-wildfree-r128/README.md#how-to-run)).
+  - **What:** 35 adapters, 7 per run × 5 runs, of 1,279,323,952 bytes each (the size of seed 0's final adapter, measured; the quarter-epoch adapters have the same shape). 44.8 GB in total.
+  - **Time:** only the Mac's link, never the Spark's GPU. The adapter admissions of this chain fetched 1.2–2.3 MB/s, so ≈ 5.5–10.5 h. It would start after the coordinator's last admission (≈ 2026-10-24 15:30Z) and overlap the primary run and the review.
+  - **Disk:** 99 GiB free on the Mac now (2026-10-24), ≈ 57 GiB after.
+  - **Use:** EXP-020 scores only the final adapters; W along the quarter-epoch adapters is not computed here. They keep a later trajectory analysis possible (as EXP-018 did for EXP-017) without retraining, which would cost ≈ 16.5 h of Spark time per run.
+  - The S5 cleanup removes only staged data, not these adapters, so this choice delays nothing.
+  - **1 — fetch after the chain, as How to run says (recommended).** Cheap compared with retraining; nothing is scored.
+  - **2 — leave them on the Spark for now.** No link time or disk now; a later analysis fetches them, as long as they still exist on the second Spark.
+  - **3 — no fetch.** The agent gives you the list of remote paths; you decide on deletion.
+  - Write **1/2/3** here:
+
 - [x] **B-2026-10-14 (EXP-020): the re-read fix failed four targeted reviews; how to resume?** Your answer 1 to the item below is in progress. Each review found one more way in which re-reading a redaction-corrupted reply could hide stop evidence: the post-flush state, explicit query failures, stalled finalisation, and now stale monitoring when a timestamp is corrupted ([review 4](log/2026-10-23-review-exp020-redaction-reread-4.md); [batch log](log/2026-10-14-batch-exp020-run.md), 12:30Z).
   - The fourth case is the stop of 09:43Z itself: a corrupted timestamp means the first reply cannot show whether monitoring was fresh. A safe re-read there needs a two-reply comparison (bounding the first reply's freshness by the second and the pause).
   - The coordinator is stopped; the Spark idles since ≈ 10:20Z. Done so far: five trainings, five extractions, base NLL and MMLU. ≈ 20 h of capability remain.

@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-23 (B-2026-10-14: five trainings, all extractions, base NLL, MMLU and IFEval done; the coordinator resumed after a redaction false alarm, capability chain running)._
+_Last updated: 2026-10-24 (B-2026-10-14: five trainings, all extractions, base and seeds 0–2 capability done; seed 3 IFEval running; owner item on the quarter-epoch fetch)._
 
 **Authorised batch:** B-2026-10-14 "EXP-020 run" (owner release, answer 1, 2026-10-14): EXP-020 as registered (weights, block 2, selection and D8, data review, five trainings, capability, extraction, primary run, result review). Scope, envelope, stops and log: [batch log](log/2026-10-14-batch-exp020-run.md). B-2026-10-13 is completed ([batch log](log/2026-10-13-batch-strengthen-planning.md)).
 
@@ -17,7 +17,7 @@ _Last updated: 2026-10-23 (B-2026-10-14: five trainings, all extractions, base N
 
 ## Waiting on the owner
 
-- **Nothing blocks EXP-020 on the owner.** Standing authorisation (2026-10-23): the agent resumes inspected redaction false alarms (`resume --note`). The quarter-epoch adapter fetch waits for the owner's approval (2026-10-22). **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 142 GiB (2026-10-19).
+- **Nothing blocks EXP-020 on the owner.** Standing authorisation (2026-10-23): the agent resumes inspected redaction false alarms (`resume --note`). The quarter-epoch adapter fetch waits for the owner's approval (2026-10-22; open [TODO](TODO-for-human.md) item, not on the chain's path). **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 99 GiB (2026-10-24).
 
 ## Next step
 
