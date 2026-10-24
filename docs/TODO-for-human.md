@@ -11,7 +11,7 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
   - *Answer (2026-10-24 ≈ 18:22Z, chat):* **option 1**, the full research review, then the Stage 3 design. No review model was named, so the default `gpt-6.1-sol` xhigh applies.
   - *Adopted:* batch B-2026-10-24 ([batch log](log/2026-10-24-batch-stage3-design.md)).
 
-- [ ] **B-2026-10-14 (EXP-020): remove block 2's private files from the Spark (S5)?** ADR-0021 S5 requires WildChat text to leave the Spark after the run family. The registered `cleanup` removed the staged arm file and the held-out NLL items (receipt `s5-cleanup-2026-10-24.json`). Block 2's stage directory has no removal command ([batch log](log/2026-10-14-batch-exp020-run.md), 2026-10-24 17:16Z).
+- [x] **B-2026-10-14 (EXP-020): remove block 2's private files from the Spark (S5)?** ADR-0021 S5 requires WildChat text to leave the Spark after the run family. The registered `cleanup` removed the staged arm file and the held-out NLL items (receipt `s5-cleanup-2026-10-24.json`). Block 2's stage directory has no removal command ([batch log](log/2026-10-14-batch-exp020-run.md), 2026-10-24 17:16Z).
   - **What:** `work/sft-rewrite/wildchat-1m/bulk2/` on the second Spark (0700; files 0600): 14 files, 678,895,773 bytes.
     - `requests/{rewrite,criteria,congruence}.jsonl` and `results/{rewrite,criteria,congruence}.jsonl`: each SHA-256-equal to its local copy in `data/processed/sft-rewrite/wildchat-1m/bulk2/`.
     - `results/rewrite.snapshot.jsonl`: equal to the first 40,562,592 bytes of the local `results/rewrite.jsonl`.
@@ -20,7 +20,9 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
   - Nothing reads these files again: the selection, the arms and every run are built and verified locally.
   - **1 — the agent removes them (recommended):** the same guard as `cleanup` (each file a regular file of ours whose SHA-256 equals the verified local copy or prefix), then the empty directories, with a receipt in `results/receipts/`.
   - **2 — you remove them yourself:** the agent gives you the exact path and the digests to check.
-  - Write **1/2** here:
+  - Write **1/2** here: 1
+  - *Answer (2026-10-24 ≈ 18:55Z, chat):* **option 1**, the agent removes them.
+  - *Adopted* (2026-10-24 18:59Z): removed with the `cleanup` guard after a fresh inventory; the six process files were fetched first (digest-checked) to `data/processed/spark-s5-2026-10-24/bulk2/`; the empty directories up to `sft-rewrite/` were removed. Receipt `experiments/EXP-020-s2-strengthen-wildfree-r128/results/receipts/s5-cleanup-bulk2-2026-10-24.json`. S5 for EXP-020 is complete.
 
 - [x] **B-2026-10-14 (EXP-020): may the agent fetch the quarter-epoch adapters after the chain?** You asked to approve this fetch first (2026-10-22). How to run step 4 lists it after the chain ([README](../experiments/EXP-020-s2-strengthen-wildfree-r128/README.md#how-to-run)).
   - **What:** 35 adapters, 7 per run × 5 runs, of 1,279,323,952 bytes each (the size of seed 0's final adapter, measured; the quarter-epoch adapters have the same shape). 44.8 GB in total.

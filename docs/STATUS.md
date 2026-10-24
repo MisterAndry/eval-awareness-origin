@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-24 (B-2026-10-24 authorised: Stage 2→3 full review, then Stage 3 design; EXP-020 done, A-go; owner item: block-2 removal)._
+_Last updated: 2026-10-24 (B-2026-10-24: full research review done, owner-decision; stored-data audit next; EXP-020 done, A-go, S5 complete)._
 
-**Authorised batch:** B-2026-10-24 "Stage 2→3 full review and Stage 3 design" (owner, answer 1, 2026-10-24): a full research review (Codex `gpt-6.1-sol` xhigh), then a Stage 3 design packet; no Spark, training or data generation. Scope, envelope, stops and log: [batch log](log/2026-10-24-batch-stage3-design.md). B-2026-10-14 (EXP-020 run) is completed except S5's block-2 removal, an owner item ([batch log](log/2026-10-14-batch-exp020-run.md)).
+**Authorised batch:** B-2026-10-24 "Stage 2→3 full review and Stage 3 design" (owner, answer 1, 2026-10-24): a full research review (Codex `gpt-6.1-sol` xhigh), then a Stage 3 design packet; no Spark, training or data generation. Scope, envelope, stops and log: [batch log](log/2026-10-24-batch-stage3-design.md). B-2026-10-14 (EXP-020 run) is completed, S5 included ([batch log](log/2026-10-14-batch-exp020-run.md)).
 
 ## Where we are
 
@@ -17,7 +17,7 @@ _Last updated: 2026-10-24 (B-2026-10-24 authorised: Stage 2→3 full review, the
 
 ## Waiting on the owner
 
-- **Open [TODO](TODO-for-human.md) item:** the removal of block 2's private files from the Spark (S5); it does not block this batch. The quarter-epoch adapters stay on the Spark (owner, 2026-10-24) until an analysis needs them. **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 99 GiB (2026-10-24).
+- **Nothing waits on the owner now.** The next owner choice is the Stage 3 options packet (task 2b). The quarter-epoch adapters stay on the Spark (owner, 2026-10-24) until an analysis needs them. **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 99 GiB (2026-10-24).
 
 ## Next step
 

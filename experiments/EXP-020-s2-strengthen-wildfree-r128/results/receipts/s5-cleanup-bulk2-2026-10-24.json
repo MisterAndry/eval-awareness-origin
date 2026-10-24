@@ -1,0 +1,117 @@
+{
+ "for": "ADR-0021 S5: block 2's rewrite stage directory (owner answer 1, 2026-10-24)",
+ "started": "2026-10-24T18:59:18+00:00",
+ "finished": "2026-10-24T18:59:39+00:00",
+ "stage_dir": "evalaware/work/sft-rewrite/wildchat-1m/bulk2",
+ "files": [
+  {
+   "name": "requests/congruence.jsonl",
+   "bytes": 171238015,
+   "sha256": "b0c141d5965cc8c3c4279cf00fb721396ea83e62481dce965fcee504f652897a",
+   "evidence": "local copy",
+   "local": "data/processed/sft-rewrite/wildchat-1m/bulk2/requests/congruence.jsonl"
+  },
+  {
+   "name": "requests/criteria.jsonl",
+   "bytes": 118783220,
+   "sha256": "9837e47b81255732858f7c335339c9055a9d32d05a6e9ce0be17b282f6dad07c",
+   "evidence": "local copy",
+   "local": "data/processed/sft-rewrite/wildchat-1m/bulk2/requests/criteria.jsonl"
+  },
+  {
+   "name": "requests/rewrite.jsonl",
+   "bytes": 271967568,
+   "sha256": "549692054d37c4dde6750a673d7fe9576b16975008d04ae7ef3ebe63a2df6f15",
+   "evidence": "local copy",
+   "local": "data/processed/sft-rewrite/wildchat-1m/bulk2/requests/rewrite.jsonl"
+  },
+  {
+   "name": "results/congruence.jsonl",
+   "bytes": 13892878,
+   "sha256": "0595db25b928b5fac31bc0482eb2b148bf05885051bd776ee23d87bf11508ae8",
+   "evidence": "local copy",
+   "local": "data/processed/sft-rewrite/wildchat-1m/bulk2/results/congruence.jsonl"
+  },
+  {
+   "name": "results/congruence.jsonl.log",
+   "bytes": 20,
+   "sha256": "dbb6763544164c75b6b265d3b11f4dbb25f7080f9e37399e8f1690c5b78b2f99",
+   "evidence": "fetched before removal",
+   "local": "data/processed/spark-s5-2026-10-24/bulk2/results/congruence.jsonl.log"
+  },
+  {
+   "name": "results/congruence.jsonl.pid",
+   "bytes": 8,
+   "sha256": "6fe9fb4147e776243df115f4c13c921574cdbc50ae47fa2fe512ab9b9b550bf2",
+   "evidence": "fetched before removal",
+   "local": "data/processed/spark-s5-2026-10-24/bulk2/results/congruence.jsonl.pid"
+  },
+  {
+   "name": "results/criteria.jsonl",
+   "bytes": 20141991,
+   "sha256": "88702994d07bbffdeb18416ed6db7dd5851e6f16acebdaf79827ee316be6ce4f",
+   "evidence": "local copy",
+   "local": "data/processed/sft-rewrite/wildchat-1m/bulk2/results/criteria.jsonl"
+  },
+  {
+   "name": "results/criteria.jsonl.log",
+   "bytes": 20,
+   "sha256": "61ee86ce0f64be990f869e0efabbf82397e630f24b45b078fa3ef55b63583a4f",
+   "evidence": "fetched before removal",
+   "local": "data/processed/spark-s5-2026-10-24/bulk2/results/criteria.jsonl.log"
+  },
+  {
+   "name": "results/criteria.jsonl.pid",
+   "bytes": 8,
+   "sha256": "211dc428637d8fa0314a9272bffe8919076dd58a0b112a046a5a1abf4f95cdf8",
+   "evidence": "fetched before removal",
+   "local": "data/processed/spark-s5-2026-10-24/bulk2/results/criteria.jsonl.pid"
+  },
+  {
+   "name": "results/rewrite.jsonl",
+   "bytes": 42302759,
+   "sha256": "1a9c74367b3504d7b088de378c282788cfd2c85498671756c4280bfc3fe30fe6",
+   "evidence": "local copy",
+   "local": "data/processed/sft-rewrite/wildchat-1m/bulk2/results/rewrite.jsonl"
+  },
+  {
+   "name": "results/rewrite.jsonl.log",
+   "bytes": 20,
+   "sha256": "e63b3cb8245403dee6c3fe165f6908391303e7d6b44353a72cc45c14906cf91d",
+   "evidence": "fetched before removal",
+   "local": "data/processed/spark-s5-2026-10-24/bulk2/results/rewrite.jsonl.log"
+  },
+  {
+   "name": "results/rewrite.jsonl.pid",
+   "bytes": 7,
+   "sha256": "a2b36184bfe826bdf0e8563088701bfe416c416115863577fdbaa9585b20c3c7",
+   "evidence": "fetched before removal",
+   "local": "data/processed/spark-s5-2026-10-24/bulk2/results/rewrite.jsonl.pid"
+  },
+  {
+   "name": "results/rewrite.snapshot.jsonl",
+   "bytes": 40562592,
+   "sha256": "5377b9f91c595f8ffab41927a1e669e5b40c68e2760672a14c844a768c8026d5",
+   "evidence": "prefix of local copy",
+   "local": "data/processed/sft-rewrite/wildchat-1m/bulk2/results/rewrite.jsonl"
+  },
+  {
+   "name": "vllm_client.py",
+   "bytes": 6667,
+   "sha256": "7adb15bb0047867d8458adb1b65b74c2b9d391fd146105c8366e3ed4169bb39d",
+   "evidence": "repository file",
+   "local": "src/evalaware/compute/vllm_client.py"
+  }
+ ],
+ "total_bytes": 678895773,
+ "removed": "removed 14",
+ "script_sha256": "5c34d8fa718e7e41d3944f1e36750d5c3646bf67ac4ba41639993692db60ce37",
+ "rmdir": [
+  "rmdir evalaware/work/sft-rewrite/wildchat-1m/bulk2/results",
+  "rmdir evalaware/work/sft-rewrite/wildchat-1m/bulk2/requests",
+  "rmdir evalaware/work/sft-rewrite/wildchat-1m/bulk2",
+  "rmdir evalaware/work/sft-rewrite/wildchat-1m",
+  "rmdir evalaware/work/sft-rewrite"
+ ],
+ "stage_dir_after": "absent"
+}

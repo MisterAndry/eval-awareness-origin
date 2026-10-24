@@ -45,3 +45,8 @@
   - **2a. Stored-data specificity audit** (descriptive, Mac only, package functions, seed 0 and the registered draws, reproduction first, outputs outside the repository until recorded): the review's four checks: fixed vs re-oriented/re-scaled random controls with fit-label AUROCs and a larger fixed-orientation set; crossed readouts (base and adapter readouts on base and adapter caches); PC1 and the L0/L1/L2 ladder refit on stored fit activations as positive controls; label/source/style and common-support sensitivities. Labelled exploratory; no threshold, no branch.
   - **2b.** The hypothesis ADR (finding 1) and an options packet pricing at least the rank-128 WildChat format contrast (≈ 98 h) beside a specified factorial (≈ 293–390 h), with the review's precision caveat.
 - **Disposition: continue (task 2a); owner items: the choice in the options packet, the block-2 removal.**
+
+### 2026-10-24 19:00Z: owner answer on S5; block 2 removed (Claude Code Opus 5.5, writer)
+
+- The owner chose option 1 of the block-2 item; the agent removed the stage directory under B-2026-10-14's S5 (details and receipt in [its batch log](2026-10-14-batch-exp020-run.md)). The full review's finding 3 is closed. This was the envelope's one named exception ("the block-2 removal waits for its own owner answer"); no other Spark action.
+- **Disposition: continue (task 2a).**
