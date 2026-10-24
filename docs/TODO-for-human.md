@@ -20,7 +20,7 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
   - **2 — you remove them yourself:** the agent gives you the exact path and the digests to check.
   - Write **1/2** here:
 
-- [ ] **B-2026-10-14 (EXP-020): may the agent fetch the quarter-epoch adapters after the chain?** You asked to approve this fetch first (2026-10-22). How to run step 4 lists it after the chain ([README](../experiments/EXP-020-s2-strengthen-wildfree-r128/README.md#how-to-run)).
+- [x] **B-2026-10-14 (EXP-020): may the agent fetch the quarter-epoch adapters after the chain?** You asked to approve this fetch first (2026-10-22). How to run step 4 lists it after the chain ([README](../experiments/EXP-020-s2-strengthen-wildfree-r128/README.md#how-to-run)).
   - **What:** 35 adapters, 7 per run × 5 runs, of 1,279,323,952 bytes each (the size of seed 0's final adapter, measured; the quarter-epoch adapters have the same shape). 44.8 GB in total.
   - **Time:** only the Mac's link, never the Spark's GPU. The adapter admissions of this chain fetched 1.2–2.3 MB/s, so ≈ 5.5–10.5 h. It would start after the coordinator's last admission (≈ 2026-10-24 15:30Z) and overlap the primary run and the review.
   - **Disk:** 99 GiB free on the Mac now (2026-10-24), ≈ 57 GiB after.
@@ -29,7 +29,9 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
   - **1 — fetch after the chain, as How to run says (recommended).** Cheap compared with retraining; nothing is scored.
   - **2 — leave them on the Spark for now.** No link time or disk now; a later analysis fetches them, as long as they still exist on the second Spark.
   - **3 — no fetch.** The agent gives you the list of remote paths; you decide on deletion.
-  - Write **1/2/3** here:
+  - Write **1/2/3** here: 2
+  - *Answer (2026-10-24 ≈ 18:17Z, chat):* **option 2**, leave them on the Spark; fetch them later if an analysis for a paper needs them (figures and the like). The owner sees no sign that this Spark will disappear suddenly.
+  - *Adopted* ([batch log](log/2026-10-14-batch-exp020-run.md), 2026-10-24): no fetch. Measured on the Spark (read-only): 35 adapters, 7 per run (steps 30, 61, 92, 122, 152, 183, 214), 8,955,312,289 bytes per run, 44,776,561,445 in all, under `runs/wild-free-seed<k>-exp020/result/checkpoints/`.
 
 - [x] **B-2026-10-14 (EXP-020): the re-read fix failed four targeted reviews; how to resume?** Your answer 1 to the item below is in progress. Each review found one more way in which re-reading a redaction-corrupted reply could hide stop evidence: the post-flush state, explicit query failures, stalled finalisation, and now stale monitoring when a timestamp is corrupted ([review 4](log/2026-10-23-review-exp020-redaction-reread-4.md); [batch log](log/2026-10-14-batch-exp020-run.md), 12:30Z).
   - The fourth case is the stop of 09:43Z itself: a corrupted timestamp means the first reply cannot show whether monitoring was fresh. A safe re-read there needs a two-reply comparison (bounding the first reply's freshness by the second and the pause).

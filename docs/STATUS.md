@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-24 (B-2026-10-14 done: EXP-020 branch A-go, result review passed; owner items: Stage 2→3 full review, quarter-epoch fetch, block-2 removal)._
+_Last updated: 2026-10-24 (B-2026-10-14 done: EXP-020 branch A-go, result review passed; owner items: Stage 2→3 full review, block-2 removal; quarter-epoch adapters stay on the Spark)._
 
 **Authorised batch:** B-2026-10-14 "EXP-020 run" (owner release, answer 1, 2026-10-14): EXP-020 as registered (weights, block 2, selection and D8, data review, five trainings, capability, extraction, primary run, result review). Scope, envelope, stops and log: [batch log](log/2026-10-14-batch-exp020-run.md). B-2026-10-13 is completed ([batch log](log/2026-10-13-batch-strengthen-planning.md)).
 
@@ -17,11 +17,11 @@ _Last updated: 2026-10-24 (B-2026-10-14 done: EXP-020 branch A-go, result review
 
 ## Waiting on the owner
 
-- **Open [TODO](TODO-for-human.md) items:** the Stage 2→3 step after A-go (a full research review is due, AGENTS.md §5; then a Stage 3 design batch); the quarter-epoch adapter fetch (approval asked 2026-10-22); the removal of block 2's private files from the Spark (S5). No batch is authorised until the owner answers. **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 99 GiB (2026-10-24).
+- **Open [TODO](TODO-for-human.md) items:** the Stage 2→3 step after A-go (a full research review is due, AGENTS.md §5; then a Stage 3 design batch); the removal of block 2's private files from the Spark (S5). The quarter-epoch adapters stay on the Spark (owner, 2026-10-24) until an analysis needs them. No batch is authorised until the owner answers. **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 99 GiB (2026-10-24).
 
 ## Next step
 
-1. Owner: answer the three TODO items. Then, if authorised, the full research review of the Stage 2→3 transition and a Stage 3 design batch.
+1. Owner: answer the two open TODO items. Then, if authorised, the full research review of the Stage 2→3 transition and a Stage 3 design batch.
 2. Preserve immutable EXP-017/018/019 inputs/results and all local artifacts.
 
 ## Known gaps / limits to carry forward
