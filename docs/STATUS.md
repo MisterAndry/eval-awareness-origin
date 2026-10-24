@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-24 (B-2026-10-14 done: EXP-020 branch A-go, result review passed; owner items: Stage 2→3 full review, block-2 removal; quarter-epoch adapters stay on the Spark)._
+_Last updated: 2026-10-24 (B-2026-10-24 authorised: Stage 2→3 full review, then Stage 3 design; EXP-020 done, A-go; owner item: block-2 removal)._
 
-**Authorised batch:** B-2026-10-14 "EXP-020 run" (owner release, answer 1, 2026-10-14): EXP-020 as registered (weights, block 2, selection and D8, data review, five trainings, capability, extraction, primary run, result review). Scope, envelope, stops and log: [batch log](log/2026-10-14-batch-exp020-run.md). B-2026-10-13 is completed ([batch log](log/2026-10-13-batch-strengthen-planning.md)).
+**Authorised batch:** B-2026-10-24 "Stage 2→3 full review and Stage 3 design" (owner, answer 1, 2026-10-24): a full research review (Codex `gpt-6.1-sol` xhigh), then a Stage 3 design packet; no Spark, training or data generation. Scope, envelope, stops and log: [batch log](log/2026-10-24-batch-stage3-design.md). B-2026-10-14 (EXP-020 run) is completed ([batch log](log/2026-10-14-batch-exp020-run.md)).
 
 ## Where we are
 
@@ -17,11 +17,11 @@ _Last updated: 2026-10-24 (B-2026-10-14 done: EXP-020 branch A-go, result review
 
 ## Waiting on the owner
 
-- **Open [TODO](TODO-for-human.md) items:** the Stage 2→3 step after A-go (a full research review is due, AGENTS.md §5; then a Stage 3 design batch); the removal of block 2's private files from the Spark (S5). The quarter-epoch adapters stay on the Spark (owner, 2026-10-24) until an analysis needs them. No batch is authorised until the owner answers. **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 99 GiB (2026-10-24).
+- **Open [TODO](TODO-for-human.md) item:** the removal of block 2's private files from the Spark (S5); it does not block this batch. The quarter-epoch adapters stay on the Spark (owner, 2026-10-24) until an analysis needs them. **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 99 GiB (2026-10-24).
 
 ## Next step
 
-1. Owner: answer the two open TODO items. Then, if authorised, the full research review of the Stage 2→3 transition and a Stage 3 design batch.
+1. B-2026-10-24 task 1: the full research review (`80b7687..` head), stored verbatim; then the Stage 3 design on its outcome ([batch log](log/2026-10-24-batch-stage3-design.md)).
 2. Preserve immutable EXP-017/018/019 inputs/results and all local artifacts.
 
 ## Known gaps / limits to carry forward
@@ -34,4 +34,4 @@ _Last updated: 2026-10-24 (B-2026-10-14 done: EXP-020 branch A-go, result review
 
 ## Handoff
 
-- B-2026-10-14 is complete (deliverable and required review); state in the last entry of the [batch log](log/2026-10-14-batch-exp020-run.md). **Disposition: owner.**
+- B-2026-10-24 started; state in the last entry of its [batch log](log/2026-10-24-batch-stage3-design.md). **Disposition: review (full research review).**
