@@ -1,0 +1,13 @@
+{
+  "differences": [],
+  "reference": {
+    "file": "experiments/EXP-017-s2-wildchat-format-arms/results/primary/checkpoints.json",
+    "key": "olmo3-7b-base",
+    "differences": []
+  },
+  "reference_arrays": {
+    "file": "EXP-017-s2-wildchat-format-arms/primary/olmo3-7b-base.npz",
+    "differences": []
+  },
+  "passed": true
+}
