@@ -1,0 +1,12 @@
+{
+ "id": "2026-10-24T08-44-47Z-bf245d73",
+ "time": "2026-10-24T08:44:47Z",
+ "for": "ifeval",
+ "s3_memory_gib": 56.0,
+ "image_id": "sha256:59f44d868668552a6d63a5fa3425fa8d63591bf0b9cc1eba1dc0624371068af7",
+ "available_gib_before_check": 30.51,
+ "our_containers": 0,
+ "gpu_compute_processes": 1,
+ "other_containers": 3,
+ "health_http": "200"
+}
