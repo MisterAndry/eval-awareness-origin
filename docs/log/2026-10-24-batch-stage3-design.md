@@ -95,10 +95,46 @@
 - *What it adds for the design* (exploratory; details in the note):
   1. Readout refitting is a small part of the negative shift in both experiments. Activation movement under an unchanged readout carries the size: −.0805 / −.0708 for EXP-020 Γ1. The interaction interval includes 0.
   2. The format direction keeps its separation (PC1 W .95–.96 in every EXP-020 adapter). Label-trained readouts move most, so "lost format sensitivity" is not the explanation.
-  3. Against 1,000 unchanged random readouts, EXP-020's Γ1 is in the lower tail but not alone: 50 / 9 of 1,000 at or below the refit / fixed point, 4 / 2 of 40 in L0's base-W bin. Higher base W predicts larger random declines. EXP-017's Γ2 is more extreme (3 / 10 of 1,000), its Γ1 less (145 / 70).
+  3. Against 1,000 unchanged random readouts, EXP-020's Γ1 is in the lower tail but not alone: 50 / 9 of 1,000 at or below the refit / fixed point, 4 / 2 of 40 in L0's base-W bin. Higher base W predicts larger random declines. EXP-017's Γ2 refit point is more extreme (3 of 1,000; 0 of 40 in the bin); its fixed point is not (10 of 1,000, against 9). Its Γ1 is less extreme (145 / 70).
   4. The shift is broad across labels, sources, MCQ and length subsets.
 
   A Stage 3 premise that its contrast is specific to an eval readout therefore needs a matched-headroom random comparison declared in advance. Registered NC2 alone cannot carry it.
 - *Limits.* Post hoc; finite reference set; raw prompts only (G4 open); no mechanism. Results, registered NC2 and the branch are unchanged.
 - *Review.* Covered by task 2b's combined design-packet review (module, numbers and the note).
 - **Disposition: continue (task 2b: the hypothesis ADR and the options packet).**
+
+### 2026-10-24 22:50Z: task 2b, the hypothesis ADR and the Stage 3 options packet (Claude Code Opus 5.5, writer)
+
+- *Hypothesis ADR.* [ADR-0026](../decisions/ADR-0026-stage3-hypothesis-contract.md), proposed: the full review's finding 1. D9 stays as the record. The components are G (general SFT effect), F (familiarity), S (salience), R (readout adaptation) and T (G4 transfer).
+  - Only F's negative format effect may be registered as directional, labelled as informed by EXP-017. Source and interaction stay two-sided; H-dose stays exploratory.
+  - A specificity claim needs a declared matched-base-W random comparison, the rungs, and the fixed and crossed readouts (from task 2a).
+  - The scope stays scoped raw W.
+- *Owner's overnight message (chat, 2026-10-24 ≈ 23:0xZ):* "делай то что считаешь нужным для успешного эксперимента" ("do what you consider necessary for a successful experiment"). This is read as continuing this batch within its envelope. It is not an answer to the options below, and nothing is launched.
+- *Measured unit costs (second Spark; EXP-020 coordinator ledger, EXP-019, EXP-021):*
+  - **Rank 128, 12 M loss tokens per pass:** each training job ran 16.32–16.48 h. Capability per adapter took 3.24–3.31 h (NLL 0.10, MMLU 1.59, IFEval 1.55–1.62). Coordinator overhead (fetch, flush) was 0.2–1.2 h per run. **≈ 20–21 h per run.**
+  - **Rank 32, 6 M:** EXP-019 measured 7.83 h of training loop on this machine; with load, recording and the same capability set, **≈ 11.3–11.8 h per run** (arithmetic from measured parts).
+  - Base capability on this machine already exists (EXP-020) and would be reused only under unchanged images and commit.
+  - **Mac:** extraction ≈ 1 h per adapter, primary run ≈ 1 h, reviews ≈ 0.5 h each.
+- *Precision* (the full review, answer 4; observed seed SDs):
+  - **Seed SDs:** EXP-020 `wild_free` .0084 (upper .0163); EXP-017 `wild_bench` .0088 (upper .0171) and `wild_free` .0039 (upper .0077).
+  - **A within-source format contrast at five seeds per arm:** EXP-017's Γ2 had SE .0070. At the upper bounds, the seed term alone is ≈ .0106.
+  - **A 2×2 at σ = .0163:** the seed-only SE is σ/√n for a main effect and 2σ/√n for the unhalved interaction. At n = 5 that is .0073 / .0146, at n = 10 .0052 / .0103, at n = 20 .0036 / .0073. Five seeds is not an interaction-precision justification.
+- *Options packet.* Each option is followed by its own pre-registration, a combined review and an owner release. Spark hours are sequential machine time:
+
+  | Option | New runs | Spark (≈) | Other work | What it answers | Main limits |
+  |---|---:|---:|---|---|---|
+  | 1. Rank-128 WildChat format contrast: `wild_bench` at r 128 against EXP-020's five `wild_free` | 5 | 100–105 h (≈ 4.3 days) | None new: the arm is prepared from EXP-020's selection (D8 .9579 [.9557, .9601] on the 31,782 selected pairs, data review 2026-10-19) | Does F's within-source format effect persist at the dose where the general shift doubled? It is also the r-128 `wild_bench` cell of a later factorial | No source contrast; the `wild_free` side is known (declared reuse); same machine, months apart |
+  | 2. Rank-128 2×2, reusing EXP-020's `wild_free` | 15 | 300–315 h (≈ 13 days) | UltraChat cell build: language rule, congruence, D8, data review; rewriting ≈ 15–40 h of serving (planning range from block 2's ≈ 18 h per 25,000 candidates; yield and lengths unmeasured) | Source, format and interaction at one dose | Interaction precision at five seeds; reused cell known; the UltraChat build does not exist yet |
+  | 3. Fresh rank-32 2×2 on the second Spark | 20 | 226–236 h (≈ 9.7 days) | The same UltraChat build at 6 M | The factorial at the dose with demonstrated F; fresh seeds, one machine | Γ1 at r 32 stayed below the move margin; interaction precision |
+  | 4. Fresh rank-128 2×2 | 20 | 400–420 h (≈ 17 days) | The same build at 12 M | The strongest prospective factorial | Cost; interaction precision unless seeds rise |
+  | Identity arm (`dolci`), an add-on to any factorial | +5 | +100–105 h at r 128, +57–59 h at r 32 | Native Dolci build at the dose | Another SFT bundle as a reference | Not an isolated "any SFT" effect |
+
+  More seeds multiply the factorial rows: ten seeds per cell is ≈ 800 h at rank 128 and ≈ 460 h at rank 32.
+- *Recommendation: option 1 first.*
+  - It needs no new data, permission or builder, and costs about a quarter of a factorial.
+  - Its five runs are exactly the rank-128 `wild_bench` cell, so option 2 afterwards needs only the ten UltraChat runs.
+  - It answers the question the full review names as the immediate uncertainty: does the format effect hold across intervention strength? In the audit, the format contrast's refit point is the most extreme of the three contrasts against transported random readouts (3 of 1,000; 0 of 40 at matched base W). Its fixed point is about as extreme as EXP-020's Γ1 (10 against 9 of 1,000).
+  - The UltraChat build (Mac engineering plus Spark serving) could be planned while it runs. Its serving would wait for the Spark, one job at a time.
+  - If option 1's format effect holds, the factorial can be priced at either dose with measured r-128 `wild_bench` variance. If it does not, rank 32 is where F was shown, and option 3 remains.
+- *Next.* The owner item in [TODO](../TODO-for-human.md) (ADR-0026 and the option). Then the combined review of this design packet together with task 2a's module, numbers and note: Codex `gpt-6.1-sol` xhigh, fresh, read-only.
+- **Disposition: review (combined design-packet review), then owner.**

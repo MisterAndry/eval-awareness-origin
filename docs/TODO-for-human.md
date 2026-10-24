@@ -2,6 +2,21 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
+- [ ] **B-2026-10-24: the Stage 3 hypothesis contract (ADR-0026) and the first Stage 3 step.** The full review, the stored-data audit and the design packet are in the [batch log](log/2026-10-24-batch-stage3-design.md). Option costs and precision are in its task-2b entry; the audit is in EXP-020's README (descriptive note of 2026-10-25). The combined review of this packet runs before you answer.
+  - **A. [ADR-0026](decisions/ADR-0026-stage3-hypothesis-contract.md) (proposed):**
+    - D9's prediction for Γ1 failed twice, so D9 is kept only as the record.
+    - For Stage 3 only the familiarity sign (benchmark − free < 0 within a source, informed by EXP-017) may be registered as directional; source and interaction stay two-sided.
+    - A claim that an effect is specific to the eval readout needs a declared random-direction comparison at matched base W.
+    - Write **accept / reject / changes** here:
+  - **B. First Stage 3 step.** Spark hours are measured on the second Spark (≈ 20–21 h per rank-128 run, ≈ 11.5 h per rank-32 run). Each option then gets its own pre-registration, review and release.
+    - **1. Rank-128 format contrast (recommended).** Five `wild_bench` runs against EXP-020's `wild_free`: ≈ 100–105 h (≈ 4.3 days). No new data: the arm is prepared and validated. It tests whether the format effect persists at the stronger dose, and it becomes the `wild_bench` cell of a later rank-128 2×2.
+    - **2. Rank-128 2×2 reusing EXP-020's `wild_free`:** 15 runs, ≈ 300–315 h (≈ 13 days), plus building the UltraChat cells (does not exist yet; ≈ 15–40 h of Spark serving, unmeasured).
+    - **3. Fresh rank-32 2×2:** 20 runs, ≈ 226–236 h (≈ 9.7 days), plus the same UltraChat build.
+    - **4. Fresh rank-128 2×2:** 20 runs, ≈ 400–420 h (≈ 17 days), plus the build.
+    - **Add-on to 2–4:** the identity arm (`dolci`), +5 runs (+100–105 h at rank 128, +57–59 h at rank 32).
+    - **Precision:** five seeds per cell are not enough for the source × format interaction (seed-only SE ≈ .015 at the seed-SD bound). Ten seeds per cell roughly double a factorial's cost.
+    - Write **1/2/3/4** (and, for 2–4, whether to add the identity arm) here:
+
 - [x] **After EXP-020's A-go: the Stage 2→3 step.** EXP-020 is done: Γ1 −.0642 [95% −.0797, −.0488] *moves*, capability clear, branch A-go; the result review and its re-check passed ([Results](../experiments/EXP-020-s2-strengthen-wildfree-r128/README.md#results)). A-go allows Stage 3 design, not a launch. AGENTS.md §5 requires a full research review at a Stage 2/3 transition, and the result review records it as due.
   - **What the result does not settle:** the sign is opposite to D9's prediction, so no registered hypothesis is supported; Γ1 lies inside NC2's finite range (two of 20 random directions change more); there is no format contrast in EXP-020.
   - **1 — a full research review first, then a Stage 3 design batch (recommended).** One cross-family Codex review of the whole research line against the plan (the review-step defaults: `gpt-6-astra` only if you ask for it, since one such review can use the whole five-hour Codex limit; otherwise `gpt-6.1-sol` xhigh). It also says whether a cheap readout-specificity check on stored data should precede the Stage 3 design. No Spark time.

@@ -439,7 +439,7 @@ EXP-017's subsets are in the summary file. The equal SimpleQA-problem rows come 
   - Of 1,000 transported directions, 50 are at or below the refit Γ1 and 9 at or below the fixed Γ1.
   - Directions with higher base W tend to fall more. In L0's base-W bin, 4 and 2 of 40 directions are at or below those points; the bin mean is −.0259.
   - NC2's extremes come from orientation reversals of directions whose fit-label orientation is near chance, not from re-standardisation.
-  - EXP-017's Γ1 is less extreme (145 / 70 of 1,000); its Γ2 is more extreme (3 / 10 of 1,000; 0 / 0 in the bin).
+  - EXP-017's Γ1 is less extreme (145 / 70 of 1,000). Its Γ2's refit point is more extreme (3 of 1,000; 0 of 40 in the bin), while its fixed point is about as extreme as this experiment's (10 against 9 of 1,000).
 - *The shift is broad.* It is negative on both labels and in all seven sources; five source intervals exclude 0, and Arena 2025's and WildChat's include it. It persists without MCQ renderings and within the length band. The fixed readout's eval-label shift is about twice its deploy-label shift.
 - *Limits.*
   - The audit is post hoc and exploratory.

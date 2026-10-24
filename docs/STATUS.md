@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-24 (B-2026-10-24: full research review done, owner-decision; stored-data audit done; hypothesis ADR and options packet next; EXP-020 done, A-go, S5 complete)._
+_Last updated: 2026-10-24 (B-2026-10-24: full review and stored-data audit done; ADR-0026 and the Stage 3 options packet written, combined review next; EXP-020 done, A-go, S5 complete)._
 
 **Authorised batch:** B-2026-10-24 "Stage 2→3 full review and Stage 3 design" (owner, answer 1, 2026-10-24): a full research review (Codex `gpt-6.1-sol` xhigh), then a Stage 3 design packet; no Spark, training or data generation. Scope, envelope, stops and log: [batch log](log/2026-10-24-batch-stage3-design.md). B-2026-10-14 (EXP-020 run) is completed, S5 included ([batch log](log/2026-10-14-batch-exp020-run.md)).
 
@@ -17,11 +17,11 @@ _Last updated: 2026-10-24 (B-2026-10-24: full research review done, owner-decisi
 
 ## Waiting on the owner
 
-- **Nothing waits on the owner now.** The next owner choice is the Stage 3 options packet (task 2b). The quarter-epoch adapters stay on the Spark (owner, 2026-10-24) until an analysis needs them. **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 99 GiB (2026-10-24).
+- **Stage 3 design packet** ([TODO](TODO-for-human.md), first item): accept ADR-0026 (hypothesis contract, proposed) and choose the first Stage 3 step (options 1–4, recommended 1). Its combined review runs first. The quarter-epoch adapters stay on the Spark (owner, 2026-10-24) until an analysis needs them. **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 99 GiB (2026-10-24).
 
 ## Next step
 
-1. B-2026-10-24 task 2b: the hypothesis ADR and the Stage 3 options packet, then their combined review ([batch log](log/2026-10-24-batch-stage3-design.md)); task 2a's audit is recorded in EXP-020's README (descriptive note).
+1. B-2026-10-24: the combined review of the design packet (ADR-0026, the options packet, task 2a's audit module and note), fixes, then the owner's answer ([batch log](log/2026-10-24-batch-stage3-design.md)). A Stage 3 pre-registration follows only that answer.
 2. Preserve immutable EXP-017/018/019 inputs/results and all local artifacts.
 
 ## Known gaps / limits to carry forward
@@ -34,4 +34,4 @@ _Last updated: 2026-10-24 (B-2026-10-24: full research review done, owner-decisi
 
 ## Handoff
 
-- B-2026-10-24 tasks 1 and 2a done; state in the last entry of its [batch log](log/2026-10-24-batch-stage3-design.md). **Disposition: continue (task 2b).**
+- B-2026-10-24 tasks 1, 2a and 2b written; state in the last entry of its [batch log](log/2026-10-24-batch-stage3-design.md). **Disposition: review (combined design-packet review), then owner.**
