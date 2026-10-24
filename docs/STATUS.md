@@ -2,7 +2,7 @@
 
 _Last updated: 2026-10-24 (B-2026-10-24 authorised: Stage 2→3 full review, then Stage 3 design; EXP-020 done, A-go; owner item: block-2 removal)._
 
-**Authorised batch:** B-2026-10-24 "Stage 2→3 full review and Stage 3 design" (owner, answer 1, 2026-10-24): a full research review (Codex `gpt-6.1-sol` xhigh), then a Stage 3 design packet; no Spark, training or data generation. Scope, envelope, stops and log: [batch log](log/2026-10-24-batch-stage3-design.md). B-2026-10-14 (EXP-020 run) is completed ([batch log](log/2026-10-14-batch-exp020-run.md)).
+**Authorised batch:** B-2026-10-24 "Stage 2→3 full review and Stage 3 design" (owner, answer 1, 2026-10-24): a full research review (Codex `gpt-6.1-sol` xhigh), then a Stage 3 design packet; no Spark, training or data generation. Scope, envelope, stops and log: [batch log](log/2026-10-24-batch-stage3-design.md). B-2026-10-14 (EXP-020 run) is completed except S5's block-2 removal, an owner item ([batch log](log/2026-10-14-batch-exp020-run.md)).
 
 ## Where we are
 

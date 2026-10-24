@@ -29,3 +29,19 @@
 - Any choice that changes a fixed decision (model, recipe, metric, threshold, test set) or needs new data permission: proposed ADR and TODO; dependent work waits.
 
 ## Log
+
+### 2026-10-24 18:42Z: task 1, the full research review: owner-decision; record fixes applied (Claude Code Opus 5.5, writer)
+
+- *Review:* Codex `gpt-6.1-sol`, invoked with xhigh, cross-family, fresh, read-only on a detached worktree of `57f6ddc` (left clean, then removed). Ran 18:25:11Z → 18:40:21Z, exit 0.
+  - Record [2026-10-24-review-research-stage3-gate](2026-10-24-review-research-stage3-gate.md), stored verbatim (pre-commit adds the final newline, the only difference). Hashes: prompt `118d275e62cbd1ea…`, output `1f633b22e4915285…`, codex.log `5c86f6f03a664ebe…`.
+  - Coverage: `80b7687..57f6ddc` (136 commits), EXP-014–021 and the measurement/design foundations. Reproduced EXP-017's Γ1/Γ2 and EXP-020's Γ1 exactly from digest-verified arrays; 374 focused tests passed.
+  - **Disposition: owner-decision for `57f6ddc`.** Full review: completed (Stage 2→3 research gate). No high-severity defect; EXP-020's Result and A-go stand.
+- *Findings and what was done:*
+  1. *Medium, prospective design:* D9's joint mechanism (Γ1 > 0, Γ2 < 0) cannot be carried forward as a supported prediction. A dated ADR must separate the original mechanism, a narrower training-format (familiarity) hypothesis and general SFT/readout effects before any Stage 3 pre-registration, with the chronology stated. → Batch task 2 (hypothesis ADR).
+  2. *Medium, measurement interpretation:* the registered NC2 re-orients and re-scales each random direction per checkpoint; the two extreme EXP-020 values involve orientation reversals. With base orientation kept, the random range is [−.067245, .079518]; with base random readouts transported, [−.058978, .081587]; the fixed-base-readout Γ1 −.080453 lies below the latter. → Added as a dated Reviewer note to EXP-020's README (below Next; Results unchanged). The remaining stored-data checks come before any specificity-dependent design premise (task 2a below).
+  3. *Medium, process:* S5 is incomplete (block 2 on the Spark). → STATUS now says B-2026-10-14 is complete except S5's block-2 removal; the owner item stays open.
+  4. *Low, literature:* ADR-0025's rank-stability sentence overstated Kalajdzievski (2023). → Dated clarification addendum in ADR-0025; no recipe change.
+- *Next (task 2, within the envelope):*
+  - **2a. Stored-data specificity audit** (descriptive, Mac only, package functions, seed 0 and the registered draws, reproduction first, outputs outside the repository until recorded): the review's four checks: fixed vs re-oriented/re-scaled random controls with fit-label AUROCs and a larger fixed-orientation set; crossed readouts (base and adapter readouts on base and adapter caches); PC1 and the L0/L1/L2 ladder refit on stored fit activations as positive controls; label/source/style and common-support sensitivities. Labelled exploratory; no threshold, no branch.
+  - **2b.** The hypothesis ADR (finding 1) and an options packet pricing at least the rank-128 WildChat format contrast (≈ 98 h) beside a specified factorial (≈ 293–390 h), with the review's precision caveat.
+- **Disposition: continue (task 2a); owner items: the choice in the options packet, the block-2 removal.**

@@ -338,5 +338,19 @@ The [independent result review](../../docs/log/2026-10-24-review-exp020-result.m
 
 Registered A: Go. Stage 3 design may start; no Stage 3 launch without its own pre-registration and release. The negative sign supports no registered prediction, and Γ1 lies inside NC2's finite range (two of 20 random directions change more), so a Stage 3 design should state what a readout-specific change would have to show. A full research review is due at this Stage 2→3 transition (AGENTS.md §5; the result review's Outcome). The owner chooses whether to authorise it and a Stage 3 design batch ([TODO](../../docs/TODO-for-human.md)). Nothing is launched here.
 
+### Reviewer note (2026-10-24, full research review at the Stage 2→3 gate; not decision-bearing)
+
+Descriptive NC2 audit computed by the [full review](../../docs/log/2026-10-24-review-research-stage3-gate.md) with the package's random-readout construction (same frozen C, five seeds per arm, Gaussian seed 0; finite ranges, no error rate). The registered NC2 re-standardises and re-orients each random direction per checkpoint. Holding orientation, or the whole base random readout, fixed:
+
+| Γ1 random-direction control, 20 directions | EXP-017 range | EXP-020 range |
+|---|---|---|
+| registered (checkpoint-specific standardisation and orientation) | [−.346711, .024737] | [−.330533, .030973] |
+| base orientation kept, checkpoint scales kept | [−.050465, .050133] | [−.067245, .079518] |
+| complete base random readouts transported unchanged | [−.042010, .048810] | [−.058978, .081587] |
+
+- The two registered contrasts below the primary point (−.330533, −.272189) involve orientation reversals: zero-based direction 11 reverses in all five adapters, direction 12 in four. With base orientation kept they are −.027142 and −.067245; with base readouts transported, −.022212 and −.058978.
+- The fixed-base-readout Γ1, −.080453 [95% −.096927, −.063978], lies below the transported-random range; that range's upper end is +.081587.
+- So the extreme registered NC2 values partly reflect changes of the control readouts themselves. This neither establishes the readout's specificity nor invalidates the registered NC2, which stays as reported above. The Conclusion's NC2 sentence is read with this note; the result, outcome and branch are unchanged.
+
 ## Artifacts
 `artifacts/EXP-020/` (gitignored): `attempts/{runs,capability}/<run>/` (every fetched attempt: logs, final adapters, per-example losses, capability outputs; the quarter-epoch adapters stay on the Spark, owner 2026-10-24), with the runner's inputs `runs/wild_free-seed<k>` and `capability/<canonical run name>` as links to the admitted attempts; `coordinator-ledger.json`. Per-checkpoint arrays: `artifacts/EXP-020-s2-strengthen-wildfree-r128/primary/`. Caches: `artifacts/activations/olmo3-7b-exp020-wild-free-seed<k>/`.

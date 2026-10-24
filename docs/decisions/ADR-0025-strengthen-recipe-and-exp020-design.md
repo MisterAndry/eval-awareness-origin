@@ -74,3 +74,7 @@ The frozen recipe-v1 is rsLoRA r = 32, α = 64 on all seven projections, LR 1e-4
 - rsLoRA's evidence is perplexity and gradient-norm behaviour on other models and data; rank stability neither predicts nor guarantees a larger change of W. A bounded Γ1 at rank 128 can still miss a change that a full fine-tune, a chat-rendered endpoint or another dose would show (ADR-0020 G4).
 - The strengthened dose changes rank, data quantity and step count together. A difference from EXP-017's Γ1 cannot be assigned to one of them, and EXP-017 ran on another machine.
 - These choices were made after EXP-017's, EXP-018's and EXP-019's results were known; none of them reads a score of the EXP-020 checkpoints, which do not exist.
+
+## Addendum 2026-10-24: the rank-stability sentence (full research review, finding 4)
+
+Option 1's sentence "Keeping α therefore keeps the parametrisation in which rank changes capacity, not the effective step size" states more than the cited result. Kalajdzievski (2023, §§3–4) proves asymptotic rank stability under its assumptions, and its experiments support the scaling convention; neither establishes identical finite-rank AdamW updates or identical endpoint dynamics, and the paper limits its theorem's performance implications. Read the sentence as: fixed α and LR keep the rank-stable rsLoRA convention, not exact update invariance. No recipe, run or Result changes ([review](../log/2026-10-24-review-research-stage3-gate.md)).
