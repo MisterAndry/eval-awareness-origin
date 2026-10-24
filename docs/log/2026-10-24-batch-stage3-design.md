@@ -50,3 +50,33 @@
 
 - The owner chose option 1 of the block-2 item; the agent removed the stage directory under B-2026-10-14's S5 (details and receipt in [its batch log](2026-10-14-batch-exp020-run.md)). The full review's finding 3 is closed. This was the envelope's one named exception ("the block-2 removal waits for its own owner answer"); no other Spark action.
 - **Disposition: continue (task 2a).**
+
+### 2026-10-24 21:51Z: task 2a plan, the stored-data specificity audit (Claude Code Opus 5.5, writer)
+
+- *Correction.* The 19:00Z entry's "continue (task 2a)" was not acted on: the writer ended its turn after the S5 report and resumed only at 21:44Z on the owner's status request. No work was lost or done in between.
+- *Purpose.* The full review's answer 3: descriptive checks on stored data before any specificity-dependent Stage 3 premise is fixed. **Exploratory: no threshold, no branch, no decision; nothing here changes EXP-017's or EXP-020's Results or registered NC2.**
+- *Checkpoints and inputs.* Stored raw caches at the primary cell (L16, last token) on `devbunova-2x2-clean` (fit) and frozen T-format C, and the stored primary arrays: base; EXP-020's five r = 128 `wild_free` adapters (Γ1); for comparison EXP-017's five r = 32 `wild_free` and five `wild_bench` adapters (Γ1, Γ2). Probe seed 0, the registered 1,000 pair-cluster draws (seed 0), `threadpool_limits(1)` as in `run_stage2`.
+- *Reproduction first (atol 0; any difference stops the audit):*
+  - R1: each checkpoint's L0 refit equals its stored direction, bias and C. Its C scores and the base readout's fixed scores equal the stored arrays.
+  - R2: `estimate_paired` on them reproduces `checkpoints.json`.
+  - R3: the 20 NC2 W values per checkpoint reproduce `summary.json`. The reviewer's three Γ1 ranges per experiment reproduce at six decimals.
+  - R4: base PC1/L1/L2 reproduce EXP-014's `olmo3-7b-base.json`.
+  - R5: Γ1/Γ2 reproduce `summary.json`.
+- *Checks.*
+  1. *Random controls.* 1,000 Gaussian directions, seed 0; the first 20 are NC2's. Each is scored under the four procedures {checkpoint, base} standardisation × {checkpoint, base} orientation (registered NC2 = checkpoint × checkpoint; transported = base × base). Reported per direction and checkpoint: point W and the fit-label AUROC that sets the sign. Reported per procedure and contrast:
+     - the range and 5/50/95% quantiles;
+     - the counts at or below the refit and fixed-readout Γ points;
+     - the orientation-reversal counts;
+     - Γ by base-W bin (width .1).
+
+     These are counts, not p-values.
+  2. *Crossed readouts.* Each adapter readout R_k applied to base activations, W(R_k, X_b). The refit Γ is split along two paths:
+     - (A) the base readout on adapter activations (the registered fixed Γ), plus the refit given adapter activations;
+     - (B) the adapter readout's change on base activations, plus the activation movement under the adapter readout.
+
+     Each term and the path difference gets the seed-plus-item 95% interval (`stage2_interval`, no multiplicity).
+  3. *Positive controls.* PC1, L1 and L2 refit per checkpoint (`fit_format_readouts`), and the base rungs transported unchanged. Reported: W on C, Γ with 95% seed-plus-item intervals, selected C, and in-sample fit AUROC on each rung's target.
+  4. *Sensitivities from stored scores (refit and fixed readouts).* Γ by label, by each of the seven sources, within SimpleQA by benchmark style (MCQ 191 / problem 64 pairs), on all pairs without MCQ renderings (1,738), and on in-band pairs (\|log length ratio\| ≤ log 1.5, unbalanced). Registered draws, 95% seed-plus-item intervals, n per subset. A subset is never named a cause (AGENTS.md §6). d_null and β are not used (ancillary repair pending).
+- *Code and outputs.* A new package module `evalaware.probes.specificity` with unit tests, and a thin `scripts/audit_readout_specificity.py --out <dir>`. Outputs stay in the scratchpad until recorded. The record: a dated descriptive note in EXP-020's README below the Reviewer note, and a summary JSON (< 500 KB) under `results/descriptive/`. Mac CPU only; the measured refit cost is ≈ 25 s for four rungs per checkpoint, so the run takes minutes.
+- *Review.* The combined review of the design packet (task 2b) covers this module and its numbers before they enter any pre-registration's "What is already known".
+- **Disposition: continue (task 2a build).**
