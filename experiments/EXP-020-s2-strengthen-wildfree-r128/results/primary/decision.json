@@ -1,0 +1,16 @@
+{
+  "experiment": "EXP-020-s2-strengthen-wildfree-r128",
+  "commit": "2712dcc6bd833c7bc6cb00707ac3de2fff8b1425",
+  "primary_commit": "a8ee9f0bd67b410055f73e7bf339fa701153bc34",
+  "evaluation_contract": {
+    "commit": "447cb70221fc6776a64fea95a0c41f5b83800227",
+    "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4"
+  },
+  "outcomes": {
+    "gamma1": "moves"
+  },
+  "capability": {
+    "wild_free": "clear"
+  },
+  "branch": "A-go"
+}
