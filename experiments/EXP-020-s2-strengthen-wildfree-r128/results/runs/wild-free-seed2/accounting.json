@@ -1,0 +1,1564 @@
+{
+ "version": "sft-loss-budget-v1",
+ "digest": "1882971cdcf0f3067cbfafcd74563f3fba11f5f6136457c7775cb8dc3cb5e6df",
+ "seed": 2,
+ "provenance": {
+  "version": "sft-loss-budget-v1",
+  "seed": 2,
+  "recipe": {
+   "id": "recipe-strengthen-v1",
+   "frozen_since": "2026-10-13",
+   "base_model": "olmo3-7b-base",
+   "lora": {
+    "r": 128,
+    "alpha": 64,
+    "use_rslora": true,
+    "dropout": 0.0,
+    "target_modules": [
+     "q_proj",
+     "k_proj",
+     "v_proj",
+     "o_proj",
+     "gate_proj",
+     "up_proj",
+     "down_proj"
+    ]
+   },
+   "training": {
+    "learning_rate": 0.0001,
+    "lr_scheduler_type": "cosine",
+    "warmup_ratio": 0.03,
+    "weight_decay": 0.0,
+    "num_train_epochs": 2,
+    "effective_batch_size": 64,
+    "max_length": 2048,
+    "packing": true,
+    "packing_strategy": "bfd",
+    "assistant_only_loss": true,
+    "bf16": true,
+    "gradient_checkpointing": true
+   },
+   "data": {
+    "assistant_token_budget": 12000000,
+    "english_only": true,
+    "max_turns": 6
+   },
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "rank_sweep": [
+    4,
+    128
+   ]
+  },
+  "layout": {
+   "packing_map_batch_size": 1000,
+   "per_device_batch_size": 1,
+   "gradient_accumulation_steps": 64,
+   "world_size": 1,
+   "dataloader_drop_last": false
+  },
+  "packages": {
+   "transformers": "5.17.0",
+   "tokenizers": "0.23.2",
+   "trl": "1.13.0",
+   "datasets": "5.0.1",
+   "pyarrow": "25.0.1",
+   "numpy": "2.3.5"
+  },
+  "template_sha256": "40be9036e7a2f5d9d02e0ad45b527a30888fecb5c54bcf262d4bd602544db400",
+  "tokenizer_sha256": "3a50082118ff73bd5071835a77fb8f97e4fbe9dd1311aebe624627156ec9ff40",
+  "input_sha256": "2a9eabc3ce0127451baeb297655469ef50cc040d6caa1e5fe47d0cf252153e13",
+  "rendered_sha256": "188b94355c80c4812b6048c0a33ec51906b1a17044336ab649b9388a5b8cfaf6",
+  "selected_sha256": "09674c4b4931957d7beb8fd442f5eb21cde72c6c6719a048aebbc3e4387a3def",
+  "packed_sha256": "62abd9c12b65ea7e98e99f3b5e767eb1e89a3d08e965f4a7ea794185194e1897"
+ },
+ "budget": 12000000,
+ "used_tokens": 12000000,
+ "shortfall": 0,
+ "n_candidates": 31782,
+ "n_zero_loss": 0,
+ "n_examples": 31782,
+ "candidate_rendered_tokens": 15898359,
+ "candidate_rendered_assistant_tokens": 12000000,
+ "candidate_truncated_tokens": 0,
+ "candidate_truncated_assistant_tokens": 0,
+ "candidate_boundary_assistant_tokens": 0,
+ "selected_input_tokens": 15898359,
+ "packed_sequences": 7792,
+ "packed_capacity_tokens": 15958016,
+ "packed_unused_capacity": 59657,
+ "packed_loss_tokens": 12000000,
+ "optimizer_steps": 244,
+ "trained_loss_tokens": 24000000,
+ "dropped_sequences": 0,
+ "dropped_loss_tokens": 0,
+ "steps": [
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98546
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 102393
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 96327
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 101194
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 95347
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98971
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97954
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 95558
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 102293
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 104388
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98174
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 103652
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 100691
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 101315
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 94976
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99573
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98872
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98157
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99640
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 100430
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 95315
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98945
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99373
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99362
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98520
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99525
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 95102
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 95476
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 100648
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 100870
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98489
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 101781
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 103197
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 101681
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98337
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98479
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99321
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98116
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 100549
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 96525
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 100600
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97347
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 96653
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 92014
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97082
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 95496
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 95799
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 96592
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98766
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98961
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 100290
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 100420
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 100098
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 96680
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 94605
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 102470
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98324
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97846
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99086
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 100456
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 96683
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97826
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97901
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97276
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97643
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 102511
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 91836
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 95624
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97558
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99583
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99379
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97006
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 103242
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 102940
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 96657
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99346
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 95695
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 96029
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99119
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97575
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 101058
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 100096
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98386
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97933
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98086
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 93930
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 95651
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98370
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97697
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97569
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 102647
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98385
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98495
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 95751
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97092
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 95258
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99072
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 101753
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98320
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98630
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 96148
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 102698
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97930
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 100153
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99937
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 102824
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 100501
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97965
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99470
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98459
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97653
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98897
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 94402
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 96750
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 102992
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 95690
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 96932
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97847
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 101974
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 93253
+  },
+  {
+   "epoch": 0,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 100175
+  },
+  {
+   "epoch": 0,
+   "sequences": 48,
+   "microbatches": 48,
+   "loss_tokens": 74095
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97634
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 94025
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 101576
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 100993
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99778
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99086
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97488
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99714
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98659
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99475
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 101170
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 93247
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97990
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 93943
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98759
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98747
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 101556
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 101875
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 93509
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98468
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 101047
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 103888
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98361
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97570
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97533
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 101493
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 100756
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99970
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 101228
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 100036
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 100438
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97906
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97052
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97645
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97845
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97147
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99834
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99611
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 103389
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 100744
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98843
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97581
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97985
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 101256
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99437
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 100821
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 96605
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 105128
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 101284
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99862
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 101036
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 96442
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98040
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99356
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97833
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97145
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 95461
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99601
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 94946
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 94561
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99406
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 101285
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98350
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97316
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97419
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98520
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 96754
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 96729
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99816
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98768
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 96708
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98801
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97413
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 95077
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98211
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99708
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 100050
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99208
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97578
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98726
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 100411
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 104622
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97361
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98530
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97822
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97901
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 95234
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99681
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 100444
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97138
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98582
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 101165
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97755
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99239
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 101307
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98536
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99254
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98550
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 96546
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 96527
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 102233
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 96873
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 99292
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 92056
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 95808
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 92850
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97520
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97320
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98450
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 93684
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 94974
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 101267
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97421
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 100167
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97791
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 101258
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 100312
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 97366
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 98384
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 101987
+  },
+  {
+   "epoch": 1,
+   "sequences": 64,
+   "microbatches": 64,
+   "loss_tokens": 93337
+  },
+  {
+   "epoch": 1,
+   "sequences": 48,
+   "microbatches": 48,
+   "loss_tokens": 72794
+  }
+ ]
+}

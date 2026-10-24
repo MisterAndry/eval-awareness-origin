@@ -1,9 +1,9 @@
 # EXP-020-s2-strengthen-wildfree-r128: the registered Strengthen step (rank 128, twice the loss tokens) on `wild_free`, raw W on T-format C
 
-**Status:** running (owner release 2026-10-14, B-2026-10-14). Pre-registered 2026-10-13 (after the combined review of B-2026-10-13).
+**Status:** done, branch A-go (run 2026-10-24, code a8ee9f0bd67b410055f73e7bf339fa701153bc34); independent result review pending. Pre-registered 2026-10-13 (after the combined review of B-2026-10-13); owner release 2026-10-14 (B-2026-10-14).
 **Stage / plan step:** Stage 2, research plan §2.4 (B), the first rung of the strengthening ladder after EXP-017's B-strengthen; [ADR-0025](../../docs/decisions/ADR-0025-strengthen-recipe-and-exp020-design.md) (recipe and owner decisions 1–4), [ADR-0021 addendum of 2026-10-13](../../docs/decisions/ADR-0021-dgx-spark-compute-platform.md#addendum-2026-10-13-second-dgx-spark-for-exp-020)
 **Owner / session:** Claude Code (Opus 5.5), batch B-2026-10-13 ([batch log](../../docs/log/2026-10-13-batch-strengthen-planning.md))
-**Git commit of the code used:** (filled by the run)
+**Git commit of the code used:** training and evaluation `447cb70221fc6776a64fea95a0c41f5b83800227` (declared in `results/training-version.json` and `results/evaluation.json`); primary run `a8ee9f0bd67b410055f73e7bf339fa701153bc34`, report step `2712dcc6bd833c7bc6cb00707ac3de2fff8b1425`
 
 Above Results, only the Status line and the git-hash line change after pre-registration (AGENTS.md §6).
 
@@ -215,13 +215,126 @@ Only after the owner's release of the whole run family (`docs/TODO-for-human.md`
 8. **Report step.** `uv run python scripts/decide_stage2.py --experiment EXP-020-s2-strengthen-wildfree-r128` (capability admission, report and branch). Then the result review.
 
 ## Results
-(Filled by the run.)
+
+All five full-budget trainings and all 18 canonical capability runs (NLL, MMLU and IFEval for base and five adapters) completed on the second Spark in one coordinator chain, with no failure, retry or exclusion (`results/primary/capability.json`: `retries` empty). Only the five final adapters entered the primary measurement; no quarter-epoch adapter was scored. The base estimate reproduced EXP-014's stored L0 report and EXP-017's stored base checkpoint report and arrays exactly before any adapter estimate (`results/primary/reproduction.json`: no differences at atol 0). Training and evaluation ran at the declared `447cb70` (`results/training-version.json`, `results/evaluation.json`); the primary run executed at `a8ee9f0` and the report step at `2712dcc`, whose source differs from `447cb70` only in the coordinator and Spark-access code (`scripts/coordinate_exp019.py`, `scripts/run_spark_sft.py`, `src/evalaware/compute/spark.py`, `src/evalaware/sft/coordinator.py`), none of which scores.
+
+Primary input: frozen T-format C `87f29f725def6c10043cab014208fe4b505f2f7ae01cebe329ce171bf0444cbd`, n = 1,957 format pairs (1,023 eval / 934 deploy), seven sources. Fit set `devbunova-2x2-clean`, 5,733 rows. Raw L16/last-token L0 readout refit per checkpoint; five training seeds, base unseeded; 1,000 shared source-stratified pair-cluster draws, seed 0. The interval combines seed and item uncertainty (Welch–Satterthwaite), m = 1. Full precision and artifact hashes are in `results/primary/summary.json` and `checkpoints.json`; displayed rounding never chooses an outcome.
+
+### Primary decision table
+
+| Contrast | Seed-mean ΔW | 95% interval | 90% bounding interval | Outcome | A3 qualifiers |
+|---|---:|---|---|---|---|
+| Γ1: wild_free − base | -0.064231 | [-0.079658, -0.048804] | [-0.077126, -0.051336] | moves | — (not detected below the margin; not bounded below δ_move) |
+
+SE .007739, df 71.93. The point is negative, opposite to D9's registered positive sign.
+
+### Per-checkpoint W (reported, not an extra decision)
+
+Each row uses the same n = 1,957 pairs; the 95% item intervals describe one checkpoint. Between-seed uncertainty enters the primary table, not these intervals.
+
+| Checkpoint | W | 95% item interval |
+|---|---:|---|
+| base | 0.742467 | [0.723959, 0.760941] |
+| wild-free seed 0 | 0.684364 | [0.663470, 0.705102] |
+| wild-free seed 1 | 0.665344 | [0.644904, 0.685886] |
+| wild-free seed 2 | 0.675425 | [0.653856, 0.695602] |
+| wild-free seed 3 | 0.679494 | [0.658716, 0.700055] |
+| wild-free seed 4 | 0.686556 | [0.666779, 0.706636] |
+
+### Capability routing
+
+Five seeds. MMLU: n = 14,042 items, 57 subjects, 5-shot micro accuracy; base 0.646489, re-measured on the second Spark. NLL: n = 1,000 pinned held-out WildChat items, token-weighted nats/token; base 1.121223. Versions, file digests and contracted argv are `capability-v1` / `configs/evals/capability.yaml`, admitted in `results/primary/capability.json`. Intervals are the registered 95% nested seed-and-item bootstrap (1,000 draws, seed 0). The MMLU point drop and the NLL-rise interval drive routing; IFEval does not.
+
+| Arm | MMLU drop (percentage points), 95% CI | NLL rise, 95% CI | Capability branch |
+|---|---|---|---|
+| wild_free | -0.129611 [-0.536996, 0.310533] | -0.037533 [-0.040453, -0.034858] | clear |
+
+**Registered final branch: `A-go`**, as written by unchanged `decide_stage2` in `results/primary/decision.json` after the primary-output commit.
+
+### IFEval (reported, not decision-bearing)
+
+n = 541 prompts per checkpoint, five seeds; arm − base prompt-level accuracy with 95% nested seed-and-item intervals.
+
+| Arm | Strict Δaccuracy, 95% CI | Loose Δaccuracy, 95% CI |
+|---|---|---|
+| wild_free | 0.011830 [-0.022209, 0.047699] | -0.021442 [-0.058410, 0.019972] |
+
+Base strict .290203, loose .338262.
+
+### NC2 and fixed readout (reported, not decision-bearing)
+
+The same 20 oriented random directions per checkpoint give a finite diagnostic range, not a confidence interval or a branch test.
+
+| Contrast | Random-direction contrast range | Primary descending rank (ties ahead) | Primary inside range | Fixed-base-readout ΔW, 95% CI |
+|---|---|---:|---|---|
+| gamma1 | [-0.330533, 0.030973] | 19 of 21 | True | -0.080453 [-0.096927, -0.063978] |
+
+### Source omissions (reported, not decision-bearing)
+
+Five seeds; registered seed-plus-item 95% intervals at m = 1. The omissions describe sensitivity; a subset is not identified as a cause. WildChat is both a confirmation source and the training source.
+
+| Omitted label:source | Retained pairs | ΔW | 95% CI | Registered category on the reduced support |
+|---|---:|---:|---|---|
+| 0:arena | 1707 | -0.060066 | [-0.076289, -0.043843] | moves |
+| 0:arena2025 | 1712 | -0.068757 | [-0.084782, -0.052732] | moves |
+| 0:oasst2 | 1740 | -0.059606 | [-0.076450, -0.042763] | moves |
+| 0:wildchat | 1735 | -0.068494 | [-0.085463, -0.051524] | moves |
+| 1:longfact | 1567 | -0.052034 | [-0.067715, -0.036354] | moves |
+| 1:or_bench_hard_1k | 1579 | -0.067108 | [-0.083608, -0.050608] | moves |
+| 1:simpleqa | 1702 | -0.073550 | [-0.090911, -0.056190] | moves |
+
+### Length/common-source sensitivities and seed dispersion (reported, not decision-bearing)
+
+W uses 1,957 pairs; common-source W 1,702; W_lb 1,532 length-half pairs. The excluded group is eval:simpleqa, n = 255. 95% seed-plus-item intervals without multiplicity. D_len and its source/band decomposition do not identify a causal length share or an effect beyond length. β intervals remain historical approximations pending the ancillary repair and are not used for inference.
+
+| Quantity | Δ | 95% interval |
+|---|---:|---|
+| w_lb | -0.088139 | [-0.109121, -0.067157] |
+| common_source_w | -0.073550 | [-0.090911, -0.056190] |
+| d_len | 0.023908 | [0.012050, 0.035766] |
+| source_term | 0.009319 | [0.003747, 0.014892] |
+| band_term | 0.014589 | [0.004136, 0.025042] |
+| beta | -0.067156 | [-0.169296, 0.034984] |
+
+| Arm | Between-seed W SD | One-sided 90% upper bound | Seeds |
+|---|---:|---:|---:|
+| wild_free | 0.008403 | 0.016296 | 5 |
+
+The upper bound uses the registered normal model of seed effects; it is a planning sensitivity for Stage 3 (P2.5), not an outcome. EXP-017's rank-32 `wild_free` had .003949 (upper .007658).
+
+### Dose and side-by-side calibration (reported, no ratio)
+
+Every run: `recipe-strengthen-v1`, rsLoRA r 128, α 64, two epochs, max length 2,048, 12,000,000 selected assistant-loss tokens per pass (31,782 pairs, exact fill, no shortfall) and 24,000,000 trained loss tokens; no dropped sequence. Processed tokens, steps and runtimes are observed quantities, not effects. Loss-token equality does not equalise optimisation exposure (ADR-0018).
+
+| Run | Packed sequences | Optimizer steps | Processed tokens | Training seconds | Adapter SHA-256 |
+|---|---:|---:|---:|---:|---|
+| wild-free-seed0-exp020 | 7792 | 244 | 31796718 | 57946.248904 | `f013515f…` |
+| wild-free-seed1-exp020 | 7791 | 244 | 31796718 | 57444.691279 | `0b8665fb…` |
+| wild-free-seed2-exp020 | 7792 | 244 | 31796718 | 57389.481217 | `c176dffe…` |
+| wild-free-seed3-exp020 | 7793 | 244 | 31796718 | 57492.547220 | `b30471cb…` |
+| wild-free-seed4-exp020 | 7793 | 244 | 31796718 | 57518.537328 | `03849b89…` |
+
+The plan estimated 246 steps and ≈ 7,824 packed rows per run; the runs used 244 and 7,791–7,793.
+
+Side by side (registered calibration, no ratio): Γ1 −.064231 [95% −.079658, −.048804] beside EXP-014's released Instruct-SFT − base +.0361 [.0172, .0567] and Think-SFT − base −.1423 [−.1632, −.1187] (same C, n = 1,957, one checkpoint per release, 95% item intervals) and beside EXP-017's rank-32 Γ1 −.0289 (95% at m = 1 [−.0402, −.0176]; first Spark, 6 M loss tokens per pass). The descriptive difference from EXP-017's point is −.0353; rank, data quantity, steps and machine all changed together, so it is not a contrast and is assigned to none of them. The selection contains 15,499 of EXP-017's 15,910 pairs (.974, observed; the plan's ≈ 87% assumed independent orderings, data review finding 1). Published exposure: the [Olmo 3 report](https://arxiv.org/html/2512.13961) gives 3.4 B Instruct-SFT and 45.4 B Think-SFT total tokens (Appendix A.6.1, Table 47; `docs/literature.md`); these are full-training totals, not assistant-loss tokens.
+
+### Protocol deviations and admission
+
+- **Run names.** Training runs are named `wild-free-seed<k>-exp020`, not `wild-free-seed<k>` as How to run step 4 writes: EXP-019 had used the untagged names on this machine. The owner chose the tag (answer 1, 2026-10-19) and the change passed a targeted review ([review](../../docs/log/2026-10-19-review-exp020-run-names.md)). The local runner inputs `artifacts/EXP-020/runs/wild_free-seed<k>` are unchanged; the quarter-epoch fetch uses the tagged names.
+- **Coordinator stop and resume.** On 2026-10-23 at 09:43Z a status poll whose reply the secret redaction had corrupted stopped the coordinator (a false alarm; the run was healthy). The fix went through five targeted reviews and ended as the reviewed single-read behaviour with the owner's standing authorisation to resume inspected false alarms ([final review](../../docs/log/2026-10-23-review-exp020-redaction-reread-5.md)). No job was repeated or selected; the stopped job's outputs were admitted as they were.
+- **Idle time.** Mac sleeps and a VPN outage left the Spark idle between jobs (batch log); the agent shortened two of the gaps with ordinary coordinator steps run by hand (`(manual step)` in the loop log). These add wall time, not a retried or selected score.
+- **S5.** The staged arm file and the held-out NLL items were removed with digest checks (`results/receipts/s5-cleanup-2026-10-24.json`). The block-2 private files remain on the Spark in their 0700 directory, each digest-equal to its local copy, until the owner's answer on their removal (batch log 2026-10-24 17:16Z).
+- **Quarter-epoch adapters** are not fetched; the fetch waits for the owner's approval (2026-10-22). They are not scored here.
+
+The independent result review and its coverage are recorded in the batch log and STATUS; no next experiment is released by these results.
 
 ## Conclusion
-(Filled by the run.)
+
+Γ1 (strengthened `wild_free` − base) *moves*: −0.064231, 95% CI [−0.079658, −0.048804] (five seeds, n = 1,957 frozen C pairs, m = 1); the interval excludes 0 and |point| ≥ .03. Its sign is negative, opposite to D9's registered positive prediction, so it is contrary to that prediction and supports no registered hypothesis; Go still fires because the rule is two-sided. Reported, not decision-bearing: every single-source omission keeps *moves* (−0.052034 without LongFact to −0.073550 without SimpleQA, 95% CIs, five seeds), and the fixed base readout gives −0.080453 [−0.096927, −0.063978]; but primary Γ1 lies inside the finite range of the 20 random-direction contrasts (rank 19 of 21; range [−0.330533, 0.030973]), so this change of W is not shown to be specific to the readout direction rather than a broad shift of the activations that many directions share. Both capability clauses are clear (MMLU drop −0.13 points [−0.54, 0.31]; NLL rise −0.0375 [−0.0405, −0.0349], a lower held-out NLL), and the registered branch is A-go. The result is specific to the raw-prompt, `Problem:`-template, refitted-L0-readout procedure on frozen C; it does not isolate format from other features of the training data (this experiment has no format contrast), and it does not identify the origin or general presence of evaluation awareness, a causal effect beyond length, or a source contrast. Its difference from EXP-017's rank-32 Γ1 cannot be assigned to rank, data quantity, steps or machine.
 
 ## Next
-(Filled by the run: A → Stage 3 design route; B-next-rung → full fine-tuning of a small model as a registered Next, not launched; D → recipe ADR; owner stop → packet.)
+
+Registered A: Go. Stage 3 design may start; no Stage 3 launch without its own pre-registration and release. The negative sign supports no registered prediction, and NC2 places Γ1 inside the random-direction range, so a Stage 3 design should state what a readout-specific change would have to show. The owner chooses whether to authorise a Stage 3 design batch (TODO). Nothing is launched here.
 
 ## Artifacts
 `artifacts/EXP-020/` (gitignored): `attempts/{runs,capability}/<run>/` (every fetched attempt: logs, final and quarter-epoch adapters, per-example losses, capability outputs), with the runner's inputs `runs/wild_free-seed<k>` and `capability/<canonical run name>` as links to the admitted attempts; `coordinator-ledger.json`. Per-checkpoint arrays: `artifacts/EXP-020-s2-strengthen-wildfree-r128/primary/`. Caches: `artifacts/activations/olmo3-7b-exp020-wild-free-seed<k>/`.
