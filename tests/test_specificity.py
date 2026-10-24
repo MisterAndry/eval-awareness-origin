@@ -186,6 +186,8 @@ def test_random_summary_counts_bins_and_first_20():
     assert out["at_or_below_refit"] == int(np.sum(gamma <= -0.05))
     assert out["at_or_below_fixed"] == int(np.sum(gamma <= -0.08))
     assert sum(b["n"] for b in out["by_base_w"]) == 50
+    assert sum(b["at_or_below_refit"] for b in out["by_base_w"]) == out["at_or_below_refit"]
+    assert sum(b["at_or_below_fixed"] for b in out["by_base_w"]) == out["at_or_below_fixed"]
     assert out["first_20"]["max"] == gamma[:20].max()
     assert list(sp.PROCEDURES) == ["registered", "base_orientation", "base_scale", "transported"]
 

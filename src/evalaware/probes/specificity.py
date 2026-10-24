@@ -203,7 +203,7 @@ def random_summary(
 ) -> dict[str, Any]:
     """Descriptive summary of one procedure's per-direction contrasts: quantiles, counts at or
     below the learned readout's refit and fixed contrasts (counts, not p-values), and the
-    contrast by base-W bin of width .1."""
+    contrast by base-W bin of width .1 with the same counts per bin."""
     gamma, base_w = np.asarray(gamma, dtype=float), np.asarray(base_w, dtype=float)
     bins = []
     which = np.minimum(np.floor(np.round(base_w * 10, 9)).astype(int), 9)  # [k/10, (k+1)/10)
@@ -217,6 +217,8 @@ def random_summary(
                     "mean": float(gamma[sel].mean()),
                     "min": float(gamma[sel].min()),
                     "max": float(gamma[sel].max()),
+                    "at_or_below_refit": int(np.sum(gamma[sel] <= refit)),
+                    "at_or_below_fixed": int(np.sum(gamma[sel] <= fixed)),
                 }
             )
     return {
