@@ -2,6 +2,13 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
+- [ ] **After EXP-020's A-go: the Stage 2→3 step.** EXP-020 is done: Γ1 −.0642 [95% −.0797, −.0488] *moves*, capability clear, branch A-go; the result review and its re-check passed ([Results](../experiments/EXP-020-s2-strengthen-wildfree-r128/README.md#results)). A-go allows Stage 3 design, not a launch. AGENTS.md §5 requires a full research review at a Stage 2/3 transition, and the result review records it as due.
+  - **What the result does not settle:** the sign is opposite to D9's prediction, so no registered hypothesis is supported; Γ1 lies inside NC2's finite range (two of 20 random directions change more); there is no format contrast in EXP-020.
+  - **1 — a full research review first, then a Stage 3 design batch (recommended).** One cross-family Codex review of the whole research line against the plan (the review-step defaults: `gpt-6-astra` only if you ask for it, since one such review can use the whole five-hour Codex limit; otherwise `gpt-6.1-sol` xhigh). It also says whether a cheap readout-specificity check on stored data should precede the Stage 3 design. No Spark time.
+  - **2 — first a cheap exploratory readout-specificity check** on stored activations (no Spark, no new data), labelled exploratory, then option 1.
+  - **3 — stop the research line here** and write up Stages 1–2 as they stand.
+  - Write **1/2/3** (and, for 1, the review model) here:
+
 - [ ] **B-2026-10-14 (EXP-020): remove block 2's private files from the Spark (S5)?** ADR-0021 S5 requires WildChat text to leave the Spark after the run family. The registered `cleanup` removed the staged arm file and the held-out NLL items (receipt `s5-cleanup-2026-10-24.json`). Block 2's stage directory has no removal command ([batch log](log/2026-10-14-batch-exp020-run.md), 2026-10-24 17:16Z).
   - **What:** `work/sft-rewrite/wildchat-1m/bulk2/` on the second Spark (0700; files 0600): 14 files, 678,895,773 bytes.
     - `requests/{rewrite,criteria,congruence}.jsonl` and `results/{rewrite,criteria,congruence}.jsonl`: each SHA-256-equal to its local copy in `data/processed/sft-rewrite/wildchat-1m/bulk2/`.

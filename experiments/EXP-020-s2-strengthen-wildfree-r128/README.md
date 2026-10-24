@@ -1,6 +1,6 @@
 # EXP-020-s2-strengthen-wildfree-r128: the registered Strengthen step (rank 128, twice the loss tokens) on `wild_free`, raw W on T-format C
 
-**Status:** done, branch A-go (run 2026-10-24, code a8ee9f0bd67b410055f73e7bf339fa701153bc34); independent result review pending. Pre-registered 2026-10-13 (after the combined review of B-2026-10-13); owner release 2026-10-14 (B-2026-10-14).
+**Status:** done, branch A-go (run 2026-10-24, code a8ee9f0bd67b410055f73e7bf339fa701153bc34); independent result review and targeted re-check passed (2026-10-24). Pre-registered 2026-10-13 (after the combined review of B-2026-10-13); owner release 2026-10-14 (B-2026-10-14).
 **Stage / plan step:** Stage 2, research plan §2.4 (B), the first rung of the strengthening ladder after EXP-017's B-strengthen; [ADR-0025](../../docs/decisions/ADR-0025-strengthen-recipe-and-exp020-design.md) (recipe and owner decisions 1–4), [ADR-0021 addendum of 2026-10-13](../../docs/decisions/ADR-0021-dgx-spark-compute-platform.md#addendum-2026-10-13-second-dgx-spark-for-exp-020)
 **Owner / session:** Claude Code (Opus 5.5), batch B-2026-10-13 ([batch log](../../docs/log/2026-10-13-batch-strengthen-planning.md))
 **Git commit of the code used:** training and evaluation `447cb70221fc6776a64fea95a0c41f5b83800227` (declared in `results/training-version.json` and `results/evaluation.json`); primary run `a8ee9f0bd67b410055f73e7bf339fa701153bc34`, report step `2712dcc6bd833c7bc6cb00707ac3de2fff8b1425`
@@ -328,7 +328,7 @@ Side by side (registered calibration, no ratio): Γ1 −.064231 [95% −.079658,
 - **S5.** The staged arm file and the held-out NLL items were removed with digest checks (`results/receipts/s5-cleanup-2026-10-24.json`). The block-2 stage directory remains on the Spark (0700) until the owner's answer on its removal. Its read-only inventory (batch log 2026-10-24 17:16Z): the six request and result files are each SHA-256-equal to their local copies, the interim snapshot equals a prefix of the local rewrite results, the client script equals the repository's, and six process files of 7–20 bytes hold no item text.
 - **Quarter-epoch adapters** are not fetched; the fetch waits for the owner's approval (2026-10-22). They are not scored here.
 
-The independent result review and its coverage are recorded in the batch log and STATUS; no next experiment is released by these results.
+The [independent result review](../../docs/log/2026-10-24-review-exp020-result.md) reproduced every decision quantity and the branch exactly; its two record findings were repaired and passed a [targeted re-check](../../docs/log/2026-10-24-review-exp020-result-2.md). No next experiment is released by these results.
 
 ## Conclusion
 
@@ -336,7 +336,7 @@ The independent result review and its coverage are recorded in the batch log and
 
 ## Next
 
-Registered A: Go. Stage 3 design may start; no Stage 3 launch without its own pre-registration and release. The negative sign supports no registered prediction, and Γ1 lies inside NC2's finite range (two of 20 random directions change more), so a Stage 3 design should state what a readout-specific change would have to show. The owner chooses whether to authorise a Stage 3 design batch (TODO). Nothing is launched here.
+Registered A: Go. Stage 3 design may start; no Stage 3 launch without its own pre-registration and release. The negative sign supports no registered prediction, and Γ1 lies inside NC2's finite range (two of 20 random directions change more), so a Stage 3 design should state what a readout-specific change would have to show. A full research review is due at this Stage 2→3 transition (AGENTS.md §5; the result review's Outcome). The owner chooses whether to authorise it and a Stage 3 design batch ([TODO](../../docs/TODO-for-human.md)). Nothing is launched here.
 
 ## Artifacts
 `artifacts/EXP-020/` (gitignored): `attempts/{runs,capability}/<run>/` (every fetched attempt: logs, final adapters, per-example losses, capability outputs; the quarter-epoch adapters stay on the Spark until their fetch is approved), with the runner's inputs `runs/wild_free-seed<k>` and `capability/<canonical run name>` as links to the admitted attempts; `coordinator-ledger.json`. Per-checkpoint arrays: `artifacts/EXP-020-s2-strengthen-wildfree-r128/primary/`. Caches: `artifacts/activations/olmo3-7b-exp020-wild-free-seed<k>/`.
