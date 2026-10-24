@@ -1,0 +1,19 @@
+{
+ "time": "2026-10-24T17:14:42Z",
+ "contract": "ADR-0021 S5 (addendum of 2026-10-10); local copies verified first",
+ "spark": "dgx-spark-b",
+ "removed": "removed 2",
+ "targets": [
+  {
+   "path": "evalaware/work/sft-train/arms/arms-wildchat-strengthen/wild_free.jsonl",
+   "sha256": "5fcfda9d1e70727ff495bb651b5b481949beac64eac6ba1d58e6aec53af6e86f",
+   "local": "data/processed/sft-arms/arms-wildchat-strengthen/wild_free.jsonl"
+  },
+  {
+   "path": "evalaware/work/sft-train/capability/capability-v1/heldout-nll.jsonl",
+   "sha256": "83863575fc64ca93c62064f3194b491bcf61c0e5f9d64a54bbd32155108de2f5",
+   "local": "data/processed/capability/capability-v1/heldout-nll.jsonl"
+  }
+ ],
+ "script_sha256": "a72a283449ec8387d4d82ee6f57ad7c37145ccf8d2f45421dffc1bcc1e4b6780"
+}
