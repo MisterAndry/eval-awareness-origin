@@ -124,7 +124,19 @@ EXP020_PLAN = Plan(
     capability_version="evaluation.json", stage2_config="configs/probe/stage2-strengthen.yaml",
     fetch_recorded=True, flush=True, tag_training=True,
 )  # fmt: skip
-PLANS = {"exp019": EXP019_PLAN, "exp020": EXP020_PLAN}
+# EXP-022 (B-2026-10-24 task 3, option 1; ADR-0026): five rank-128 trainings of the
+# strengthened wild_bench (EXP-020's prepared arm), then NLL/MMLU/IFEval for base and each
+# adapter; EXP-020's wild_free runs are reused, not retrained. Defaults and ceiling as EXP-020's.
+EXP022_PLAN = Plan(
+    experiment="EXP-022-s3-wildbench-r128", arms_config="arms-wildchat-strengthen",
+    spark="dgx-spark-b", train_order=tuple(("wild_bench", k) for k in range(5)),
+    measures=("nll", "mmlu", "ifeval"), base_capability=True, tag="exp022", artifacts="EXP-022",
+    ceiling_hours=130.0,
+    defaults=(("train", 16.5), ("nll", 0.15), ("mmlu", 1.8), ("ifeval", 2.4)),
+    capability_version="evaluation.json", stage2_config="configs/probe/stage2-exp022.yaml",
+    fetch_recorded=True, flush=True, tag_training=True,
+)  # fmt: skip
+PLANS = {"exp019": EXP019_PLAN, "exp020": EXP020_PLAN, "exp022": EXP022_PLAN}
 
 
 def _sha256(path: Path) -> str:
@@ -679,7 +691,8 @@ def runner_inputs(
         return {}, {}
     cfg = from_dict(Stage2Config, load_yaml(REPO_ROOT / plan.stage2_config))
     suffix = "/result/adapter"
-    if not cfg.adapters.endswith(suffix):
+    patterns = cfg.adapters.values() if isinstance(cfg.adapters, dict) else [cfg.adapters]
+    if any(not p.endswith(suffix) for p in patterns):
         raise ValueError(f"{plan.stage2_config}: adapters must end with {suffix}")
     tag = str(cfg.capability["tag"])
     if tag != plan.tag:
@@ -693,7 +706,7 @@ def runner_inputs(
         failed = [f"{a.run} (exit {a.exit_code}; {a.note or 'not admitted'})"
                   for a in job.attempts[:-1]]  # fmt: skip
         if job.kind == "train":
-            canonical = artifacts / cfg.adapters.removesuffix(suffix).format(
+            canonical = artifacts / cfg.adapter_pattern(job.arm).removesuffix(suffix).format(
                 arm=job.arm, seed=job.seed
             )
         else:
@@ -853,6 +866,7 @@ __all__ = [
     "EXP019_CONFIG",
     "EXP019_PLAN",
     "EXP020_PLAN",
+    "EXP022_PLAN",
     "PLANS",
     "Plan",
     "EXP019_SPARK",

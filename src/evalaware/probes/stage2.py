@@ -326,6 +326,39 @@ def stage2_branch(
     return weak
 
 
+FORMAT_BRANCHES = ("F-negative", "S-positive", "format-bounded", "format-inconclusive")
+
+
+def format_branch(
+    gamma2: Mapping[str, Any], capability: Mapping[str, str], arms: Sequence[str]
+) -> str:
+    """The registered branch of a format-contrast experiment (`Stage2Config.branch` "format";
+    EXP-022, ADR-0026 C2) from the decision of Γ2 = W(`wild_bench`) − W(`wild_free`) (its
+    `stage2_decision` outcome and point) and each routed arm's capability branch:
+    - `D-recipe-broken` if any routed arm is `recipe-broken`;
+    - else, if Γ2 *moves*: `owner-decision` when a routed arm is `owner-decision` (ADR-0024 C1),
+      otherwise `F-negative` for a negative point (familiarity's registered sign) or `S-positive`
+      for a positive one (the salience reading);
+    - else `format-bounded` or `format-inconclusive`."""
+    outcome = gamma2["outcome"]
+    if outcome not in ("moves", "bounded", "inconclusive"):
+        raise ValueError(f"unknown Γ2 outcome {outcome!r}")
+    if set(capability) != set(arms) or not arms:
+        raise ValueError("capability branches of every routed arm are required")
+    if not set(capability.values()) <= CAPABILITY_BRANCHES:
+        raise ValueError(f"unknown capability branch in {dict(capability)}")
+    if any(v == "recipe-broken" for v in capability.values()):
+        return "D-recipe-broken"
+    if outcome == "moves":
+        if any(v == "owner-decision" for v in capability.values()):
+            return "owner-decision"
+        point = float(gamma2["point"])
+        if point == 0.0:  # unreachable: moves needs |point| >= the move margin
+            raise ValueError("a moving contrast has a nonzero point")
+        return "F-negative" if point < 0 else "S-positive"
+    return f"format-{outcome}"
+
+
 # ---------------------------------------------------------------------------------- the run
 
 
@@ -339,8 +372,10 @@ class Stage2Config:
     paired_config: str
     base_model: str
     arms_config: str
-    adapters: str  # artifacts-relative directory pattern with {arm} and {seed}
-    adapter_ids: str  # model-id pattern of an adapted checkpoint with {arm} and {seed}
+    # artifacts-relative directory pattern with {arm} and {seed}, or {arm: pattern with {seed}}
+    adapters: str | dict[str, str]
+    # model-id pattern of an adapted checkpoint with {arm} and {seed}, or one per arm likewise
+    adapter_ids: str | dict[str, str]
     reproduction: dict[str, Any]
     capability: dict[str, Any]  # fetched capability runs: artifacts-relative root, run-name tag
     # Optional (EXP-020, ADR-0025); the defaults are EXP-017's design. `contrasts` maps each
@@ -354,19 +389,52 @@ class Stage2Config:
     weak_branch: str = "B-strengthen"
     spark: str = "dgx-spark"
     reference: dict[str, Any] | None = None
+    # Optional (EXP-022, B-2026-10-24 task 3); the defaults keep EXP-017's and EXP-020's runs.
+    # `reused` maps an arm trained in an earlier experiment (its own adapter and id patterns) to
+    # that experiment's stored primary directory: its fresh per-checkpoint reports and NC2 W must
+    # reproduce the stored ones exactly before any later arm is read. `capability_arms` are the
+    # arms whose capability is admitted and routed (default: the trained arms). `branch` is the
+    # registered rule: "stage2" (Γ1's, `stage2_branch`) or "format" (the one format contrast's,
+    # `format_branch`).
+    reused: dict[str, str] | None = None
+    capability_arms: list[str] | None = None
+    branch: str = "stage2"
 
     def __post_init__(self) -> None:
-        for pattern in (self.adapters, self.adapter_ids):
-            if "{arm}" not in pattern or "{seed}" not in pattern:
-                raise ValueError("adapter patterns need {arm} and {seed}")
+        for patterns in (self.adapters, self.adapter_ids):
+            if isinstance(patterns, str):
+                if "{arm}" not in patterns or "{seed}" not in patterns:
+                    raise ValueError("adapter patterns need {arm} and {seed}")
+                continue
+            if self.trained_arms is None or set(patterns) != set(self.trained_arms):
+                raise ValueError("per-arm adapter patterns need trained_arms and one per arm")
+            if any("{seed}" not in p for p in patterns.values()):
+                raise ValueError("per-arm adapter patterns need {seed}")
         if set(self.reproduction) != {"file", "readout", "atol"}:
             raise ValueError("reproduction needs file, readout and atol")
         if set(self.capability) != {"root", "tag"} or not self.capability["tag"]:
             raise ValueError("capability needs root and a nonempty tag")
         primary = self.primary_contrasts()
-        if "gamma1" not in primary or not 1 <= len(primary) <= 2:
-            raise ValueError("contrasts need gamma1 and at most two primary contrasts (P2.3)")
+        if not set(primary) <= set(GAMMA) or not 1 <= len(primary) <= 2:
+            raise ValueError("contrasts need one or two of the named primary contrasts (P2.3)")
+        if self.branch == "stage2" and "gamma1" not in primary:
+            raise ValueError("the stage2 branch rule reads gamma1")
+        if self.branch == "format" and set(primary) != {"gamma2"}:
+            raise ValueError("the format branch rule reads exactly one contrast, gamma2")
+        if self.branch not in ("stage2", "format"):
+            raise ValueError(f"unknown branch rule {self.branch!r}")
         arms = set(self.trained_arms) if self.trained_arms is not None else None
+        if self.reused is not None:
+            order = list(self.trained_arms or [])
+            if not set(self.reused) <= set(order):
+                raise ValueError("reused arms must be trained arms")
+            last_reused = max(order.index(a) for a in self.reused)
+            if any(a not in self.reused for a in order[: last_reused + 1]):
+                raise ValueError("reused arms come before every new arm in trained_arms")
+        if self.capability_arms is not None and (
+            not self.capability_arms or arms is None or not set(self.capability_arms) <= arms
+        ):
+            raise ValueError("capability_arms must be a nonempty subset of trained_arms")
         for name, pair in primary.items():
             if len(pair) != 2:
                 raise ValueError(f"contrast {name} needs (arm, reference)")
@@ -382,6 +450,18 @@ class Stage2Config:
             return dict(GAMMA)
         return {k: (str(v[0]), str(v[1])) for k, v in self.contrasts.items()}
 
+    def adapter_pattern(self, arm: str) -> str:
+        """The artifacts-relative adapter directory pattern of `arm`."""
+        return self.adapters[arm] if isinstance(self.adapters, dict) else self.adapters
+
+    def adapter_id_pattern(self, arm: str) -> str:
+        """The model-id pattern of `arm`'s adapted checkpoints."""
+        return self.adapter_ids[arm] if isinstance(self.adapter_ids, dict) else self.adapter_ids
+
+    def routed_arms(self, trained: Sequence[str]) -> list[str]:
+        """The arms whose capability is admitted and routed (`capability_arms`, else `trained`)."""
+        return list(self.capability_arms) if self.capability_arms is not None else list(trained)
+
 
 def adapter_configs(
     cfg: Stage2Config, base: ModelConfig, arm: str, seeds: Sequence[int]
@@ -392,8 +472,8 @@ def adapter_configs(
     return [
         adapter_model_config(
             base,
-            cfg.adapter_ids.format(arm=arm.replace("_", "-"), seed=s),
-            cfg.adapters.format(arm=arm, seed=s),
+            cfg.adapter_id_pattern(arm).format(arm=arm.replace("_", "-"), seed=s),
+            cfg.adapter_pattern(arm).format(arm=arm, seed=s),
         )
         for s in seeds
     ]
@@ -429,6 +509,36 @@ def reproduces(stored: Mapping[str, Any], fresh: Mapping[str, Any], atol: float)
 
     walk(stored, fresh, "")
     return bad
+
+
+def reused_differences(
+    stored: str,
+    arm: str,
+    ids: Sequence[str],
+    per_checkpoint: Mapping[str, Any],
+    random_w: Sequence[Sequence[float]],
+    atol: float,
+) -> dict[str, Any]:
+    """An arm reused from an earlier experiment (`Stage2Config.reused`): the paths of every field
+    in which its fresh per-checkpoint reports (`ids`) and NC2 W differ by more than `atol` from
+    the stored `checkpoints.json` and `summary.json` under the repo-relative `stored`, as JSON
+    reads them back. Returns {stored, checkpoints, differences}; empty differences mean an exact
+    reproduction."""
+    from evalaware.utils.paths import REPO_ROOT
+
+    stored_ck = json.loads((REPO_ROOT / stored / "checkpoints.json").read_text())
+    stored_w = json.loads((REPO_ROOT / stored / "summary.json").read_text())["random_directions"]
+    missing = [f"missing {i}" for i in ids if i not in stored_ck]
+    diff = missing or reproduces(
+        {i: stored_ck[i] for i in ids}, roundtrip({i: per_checkpoint[i] for i in ids}), atol
+    )
+    w_diff = reproduces({"w": stored_w["w"].get(arm)}, roundtrip({"w": random_w}), atol)
+    return {"stored": stored, "checkpoints": list(ids), "differences": diff + w_diff}
+
+
+def roundtrip(value: Any) -> Any:
+    """`value` as it reads back from the JSON a Stage 2 run writes (`jsonable`, then json)."""
+    return json.loads(json.dumps(jsonable(value), allow_nan=False))
 
 
 def save_checkpoint_arrays(
@@ -577,9 +687,25 @@ def run_stage2(experiment: str) -> dict[str, Any]:
         per_checkpoint = {base.id: estimate_report(base_est, pcfg.alpha)}
         contrasts = cfg.primary_contrasts()
         trained = list(cfg.trained_arms) if cfg.trained_arms is not None else list(arms.arms)
+        reused: dict[str, Any] = {}
+
+        def settle_reused() -> None:
+            """Write reused.json once the reused arms (which come first) are checked; stop on a
+            difference before any later arm is read."""
+            if cfg.reused is None or (out / "reused.json").exists():
+                return
+            passed = not any(r["differences"] for r in reused.values())
+            write_json(out / "reused.json", {"arms": reused, "passed": passed})
+            if not passed:
+                raise ValueError("a reused arm does not reproduce its stored reports; stop")
+
         for arm in trained:
+            if cfg.reused is None or arm not in cfg.reused:
+                settle_reused()
             estimates[arm], fixed[arm], random_w[arm] = [], [], []
+            ids = []
             for mc in adapter_configs(cfg, base, arm, arms.seeds):
+                ids.append(mc.id)
                 xf, _ = primary_matrix_cfg(mc, cfg.fit_dataset, "raw", fit, probe)
                 xc, _ = primary_matrix_cfg(mc, cfg.confirmation_dataset, "raw", items, probe)
                 est, readout, fx = checkpoint_estimate(
@@ -598,6 +724,12 @@ def run_stage2(experiment: str) -> dict[str, Any]:
                     "refit": estimate_report(est, pcfg.alpha),
                     "fixed_base_readout": estimate_report(fx, pcfg.alpha),
                 }
+            if cfg.reused is not None and arm in cfg.reused:
+                reused[arm] = reused_differences(
+                    cfg.reused[arm], arm, ids, per_checkpoint, random_w[arm],
+                    float(cfg.reproduction["atol"]),
+                )  # fmt: skip
+        settle_reused()
     decisions = primary_decisions(estimates, pcfg, contrasts)
     fixed_est = {"base": [base_est], **fixed}
     summary = {
@@ -783,16 +915,17 @@ def decide_stage2(experiment: str) -> dict[str, Any]:
     if ev.get("nll") is False:
         images["nll"] = spark.images["trainer"]["image_id"]
     trained = list(cfg.trained_arms) if cfg.trained_arms is not None else list(arms.arms)
+    routed = cfg.routed_arms(trained)
     retry_file = experiment_dir(experiment) / "results" / "capability-retries.json"
     retries = json.loads(retry_file.read_text()) if retry_file.exists() else {}
 
     checkpoints: dict[str, tuple[str | None, str | None]] = {"base": (None, None)}
     names: dict[str, list[str]] = {}
-    for arm in trained:
+    for arm in routed:
         names[arm] = []
         for s in arms.seeds:
             run = run_name(arm, s)
-            model_id = cfg.adapter_ids.format(arm=arm.replace("_", "-"), seed=s)
+            model_id = cfg.adapter_id_pattern(arm).format(arm=arm.replace("_", "-"), seed=s)
             checkpoints[run] = (run, scored[model_id]["adapter"]["sha256"])
             names[arm].append(run)
     canonical = {
@@ -827,7 +960,11 @@ def decide_stage2(experiment: str) -> dict[str, Any]:
         )
     report = cap.capability_report(outputs, names, conf)
     gamma = {k: summary["primary"][k]["outcome"] for k in cfg.primary_contrasts()}
-    branches = {arm: report["arms"][arm]["branch"] for arm in trained}
+    branches = {arm: report["arms"][arm]["branch"] for arm in routed}
+    if cfg.branch == "format":
+        branch = format_branch(summary["primary"]["gamma2"], branches, routed)
+    else:
+        branch = stage2_branch(gamma["gamma1"], branches, routed, cfg.weak_branch)
     decision = {
         "experiment": experiment,
         "commit": commit,
@@ -835,7 +972,7 @@ def decide_stage2(experiment: str) -> dict[str, Any]:
         "evaluation_contract": contract,
         "outcomes": gamma,
         "capability": branches,
-        "branch": stage2_branch(gamma["gamma1"], branches, trained, cfg.weak_branch),
+        "branch": branch,
     }
     record = {
         "commit": commit,
@@ -891,12 +1028,16 @@ __all__ = [
     "checkpoint_estimate",
     "decide_stage2",
     "fit_l0_readout",
+    "format_branch",
+    "FORMAT_BRANCHES",
     "jsonable",
     "load_stage2_config",
     "primary_decisions",
     "random_direction_contrasts",
     "random_direction_w",
     "reproduces",
+    "reused_differences",
+    "roundtrip",
     "run_stage2",
     "save_checkpoint_arrays",
     "seed_contrast",

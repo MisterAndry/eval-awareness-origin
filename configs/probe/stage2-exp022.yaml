@@ -1,0 +1,42 @@
+# EXP-022's primary run (B-2026-10-24 task 3, option 1; ADR-0026; evalaware.probes.stage2): the
+# first Stage 3 step. EXP-017's and EXP-020's measurement version unchanged (EXP-014's raw L0 W on
+# frozen T-format C; the L0 readout refit on devbunova-2x2-clean per checkpoint at L16/last token;
+# 1,000 pair-cluster draws, seed 0). One primary contrast, the format contrast
+# Γ2 = W(wild_bench) − W(wild_free) at rank 128 and 12 M loss tokens per pass, so m = 1.
+# wild_free is EXP-020's five adapters, reused with their paths and cache identities; their fresh
+# reports must reproduce EXP-020's stored ones exactly before any wild_bench checkpoint is read.
+# Written 2026-10-25 before any EXP-022 checkpoint exists.
+fit_dataset: devbunova-2x2-clean
+confirmation_dataset: t-format-c
+probe_config: default
+paired_config: configs/probe/t-format-estimators.yaml
+base_model: olmo3-7b-base
+arms_config: arms-wildchat-strengthen   # configs/sft: the 12 M selection's arms and seeds 0-4
+adapters:
+  wild_free: EXP-020/runs/wild_free-seed{seed}/result/adapter
+  wild_bench: EXP-022/runs/wild_bench-seed{seed}/result/adapter
+adapter_ids:
+  wild_free: olmo3-7b-exp020-wild-free-seed{seed}     # EXP-020's cache identities, unchanged
+  wild_bench: olmo3-7b-exp022-wild-bench-seed{seed}   # new cache identities
+# Before any adapter score: EXP-014's stored base L0 report exactly, then EXP-020's stored base
+# checkpoint report and base arrays exactly (`reference`); base caches are EXP-017's (EXP-014's
+# build), reused unchanged.
+reproduction:
+  file: experiments/EXP-014-s2-tformat-validation/results/validation/olmo3-7b-base.json
+  readout: L0
+  atol: 0.0
+reference:
+  checkpoints: experiments/EXP-020-s2-strengthen-wildfree-r128/results/primary/checkpoints.json
+  key: olmo3-7b-base
+  arrays: EXP-020-s2-strengthen-wildfree-r128/primary/olmo3-7b-base.npz
+reused:
+  wild_free: experiments/EXP-020-s2-strengthen-wildfree-r128/results/primary
+contrasts:
+  gamma2: [wild_bench, wild_free]
+trained_arms: [wild_free, wild_bench]   # reused first
+capability_arms: [wild_bench]           # wild_free's capability is EXP-020's (clear)
+branch: format
+spark: dgx-spark-b                      # every capability run; NLL in the trainer image
+capability:
+  root: EXP-022/capability
+  tag: exp022

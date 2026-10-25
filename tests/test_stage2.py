@@ -252,7 +252,9 @@ SEEDS = [0, 1, 2, 3, 4]
 N_NLL = 1000
 
 
-def _decide_fixture(tmp_path, monkeypatch, cfg=None, arms=("wild_free", "wild_bench"), images=None):
+def _decide_fixture(
+    tmp_path, monkeypatch, cfg=None, arms=("wild_free", "wild_bench"), images=None, primary=None
+):
     """A synthetic EXP-017-shaped report step: committed primary outputs, eleven checkpoints'
     fetched capability runs (manifest, exit code, outputs) and patched dataset expectations;
     returns (out dir, run root, write(run, **change)) for mutations. `cfg`, `arms` and `images`
@@ -271,7 +273,8 @@ def _decide_fixture(tmp_path, monkeypatch, cfg=None, arms=("wild_free", "wild_be
     summary = {
         "commit": "abc",
         "seeds": SEEDS,
-        "primary": {
+        "primary": primary
+        or {
             k: {"outcome": "moves" if k == "gamma1" else "bounded"} for k in cfg.primary_contrasts()
         },  # fmt: skip
     }
@@ -282,7 +285,7 @@ def _decide_fixture(tmp_path, monkeypatch, cfg=None, arms=("wild_free", "wild_be
         for k in SEEDS
     }
     scored = {
-        cfg.adapter_ids.format(arm=arm.replace("_", "-"), seed=k): {
+        cfg.adapter_id_pattern(arm).format(arm=arm.replace("_", "-"), seed=k): {
             "adapter": {"sha256": adapters[run_name(arm, k)]}
         }
         for arm in arms
@@ -681,3 +684,145 @@ def test_decide_stage2_for_one_arm_on_the_second_spark(tmp_path, monkeypatch):
     )  # fmt: skip
     with pytest.raises(ValueError, match="image"):
         s2.decide_stage2("EXP-999-s2-test")
+
+
+def _exp022_cfg():
+    from evalaware.utils import paths
+
+    return s2.load_stage2_config(paths.REPO_ROOT / "configs/probe/stage2-exp022.yaml")
+
+
+def test_exp022_config_reuses_exp020_free_and_routes_the_new_arm():
+    """EXP-022's shape: Γ2 alone (m = 1), wild_free reused with EXP-020's paths and cache ids,
+    wild_bench new, only wild_bench's capability routed, the format branch rule."""
+    cfg = _exp022_cfg()
+    assert cfg.primary_contrasts() == {"gamma2": ("wild_bench", "wild_free")}
+    assert cfg.routed_arms(cfg.trained_arms) == ["wild_bench"] and cfg.branch == "format"
+    assert cfg.reused == {
+        "wild_free": "experiments/EXP-020-s2-strengthen-wildfree-r128/results/primary"
+    }
+    assert (
+        cfg.adapter_pattern("wild_free").format(seed=3)
+        == "EXP-020/runs/wild_free-seed3/result/adapter"
+    )
+    assert cfg.adapter_id_pattern("wild_free").format(seed=3) == "olmo3-7b-exp020-wild-free-seed3"
+    assert cfg.adapter_id_pattern("wild_bench").format(seed=0) == "olmo3-7b-exp022-wild-bench-seed0"
+    assert cfg.adapter_pattern("wild_bench").startswith("EXP-022/runs/wild_bench-seed")
+    from evalaware.utils import paths
+
+    strengthen = s2.load_stage2_config(paths.REPO_ROOT / "configs/probe/stage2-strengthen.yaml")
+    # EXP-020's ids are what the reused arm reads; the stage2 defaults keep EXP-017/020 unchanged
+    assert strengthen.adapter_id_pattern("wild_free").format(arm="wild-free", seed=3) == (
+        cfg.adapter_id_pattern("wild_free").format(seed=3)
+    )
+    assert strengthen.routed_arms(["wild_free"]) == ["wild_free"] and strengthen.branch == "stage2"
+
+
+def test_stage2_config_checks_reuse_routing_and_the_branch_rule():
+    import dataclasses
+
+    cfg = _exp022_cfg()
+    with pytest.raises(ValueError, match="come before"):
+        dataclasses.replace(cfg, trained_arms=["wild_bench", "wild_free"])
+    with pytest.raises(ValueError, match="must be trained arms"):
+        dataclasses.replace(cfg, reused={"dolci": "x"})
+    with pytest.raises(ValueError, match="capability_arms"):
+        dataclasses.replace(cfg, capability_arms=["dolci"])
+    with pytest.raises(ValueError, match="capability_arms"):
+        dataclasses.replace(cfg, capability_arms=[])
+    with pytest.raises(ValueError, match="one per arm"):
+        dataclasses.replace(cfg, adapters={"wild_bench": "EXP-022/runs/b{seed}/result/adapter"})
+    with pytest.raises(ValueError, match="need .seed."):
+        dataclasses.replace(cfg, adapter_ids={"wild_free": "x", "wild_bench": "y{seed}"})
+    with pytest.raises(ValueError, match="exactly one contrast, gamma2"):
+        dataclasses.replace(cfg, contrasts={"gamma1": ["wild_free", "base"]})
+    with pytest.raises(ValueError, match="reads gamma1"):
+        dataclasses.replace(cfg, branch="stage2")
+    with pytest.raises(ValueError, match="unknown branch rule"):
+        dataclasses.replace(cfg, branch="other", contrasts={"gamma1": ["wild_free", "base"]})
+    with pytest.raises(ValueError, match="named primary contrasts"):
+        dataclasses.replace(cfg, contrasts={"gamma3": ["wild_bench", "wild_free"]})
+
+
+@pytest.mark.parametrize(
+    ("outcome", "point", "bench", "branch"),
+    [
+        ("moves", -0.05, "clear", "F-negative"),
+        ("moves", 0.05, "clear", "S-positive"),
+        ("moves", -0.05, "owner-decision", "owner-decision"),
+        ("moves", 0.05, "recipe-broken", "D-recipe-broken"),
+        ("bounded", -0.01, "clear", "format-bounded"),
+        ("bounded", 0.0, "owner-decision", "format-bounded"),
+        ("inconclusive", -0.04, "clear", "format-inconclusive"),
+        ("inconclusive", 0.0, "recipe-broken", "D-recipe-broken"),
+    ],
+)
+def test_every_format_branch_is_reachable(outcome, point, bench, branch):
+    got = s2.format_branch(
+        {"outcome": outcome, "point": point}, {"wild_bench": bench}, ["wild_bench"]
+    )
+    assert got == branch
+    assert got in (*s2.FORMAT_BRANCHES, "D-recipe-broken", "owner-decision")
+
+
+def test_format_branch_refuses_unknown_inputs():
+    ok = {"outcome": "moves", "point": -0.05}
+    with pytest.raises(ValueError, match="every routed arm"):
+        s2.format_branch(ok, {"wild_free": "clear"}, ["wild_bench"])
+    with pytest.raises(ValueError, match="unknown Γ2 outcome"):
+        s2.format_branch(
+            {"outcome": "moved", "point": -0.05}, {"wild_bench": "clear"}, ["wild_bench"]
+        )
+    with pytest.raises(ValueError, match="unknown capability"):
+        s2.format_branch(ok, {"wild_bench": "fine"}, ["wild_bench"])
+    with pytest.raises(ValueError, match="nonzero"):
+        s2.format_branch(
+            {"outcome": "moves", "point": 0.0}, {"wild_bench": "clear"}, ["wild_bench"]
+        )
+
+
+def test_reused_differences_are_exact(tmp_path, monkeypatch):
+    from evalaware.utils import paths
+
+    monkeypatch.setattr(paths, "REPO_ROOT", tmp_path)
+    stored = tmp_path / "prev" / "results" / "primary"
+    stored.mkdir(parents=True)
+    ck = {"m-seed0": {"adapter": {"sha256": "a"}, "refit": {"w": 0.7, "df": "inf"}}, "base": {}}
+    (stored / "checkpoints.json").write_text(json.dumps(ck))
+    w = [[0.61, 0.52]]
+    (stored / "summary.json").write_text(json.dumps({"random_directions": {"w": {"wild_free": w}}}))
+    rel = "prev/results/primary"
+    fresh = {"m-seed0": {"adapter": {"sha256": "a"}, "refit": {"w": 0.7, "df": float("inf")}}}
+    got = s2.reused_differences(rel, "wild_free", ["m-seed0"], fresh, w, 0.0)
+    assert got == {"stored": rel, "checkpoints": ["m-seed0"], "differences": []}
+    bumped = {"m-seed0": {"adapter": {"sha256": "a"}, "refit": {"w": 0.7 + 1e-15, "df": "inf"}}}
+    assert s2.reused_differences(rel, "wild_free", ["m-seed0"], bumped, w, 0.0)["differences"] == [
+        "m-seed0.refit.w"
+    ]
+    other_w = s2.reused_differences(rel, "wild_free", ["m-seed0"], fresh, [[0.61, 0.53]], 0.0)
+    assert other_w["differences"] == ["w[0][1]"]
+    missing = s2.reused_differences(rel, "wild_free", ["m-seed9"], fresh | {"m-seed9": {}}, w, 0.0)
+    assert missing["differences"] == ["missing m-seed9"]
+    wrong_arm = s2.reused_differences(rel, "wild_bench", ["m-seed0"], fresh, w, 0.0)
+    assert wrong_arm["differences"] == ["w"]
+
+
+def test_decide_stage2_for_the_format_contrast(tmp_path, monkeypatch):
+    """EXP-022's report step: Γ2 alone, only wild_bench's capability admitted and routed (base
+    re-measured with it), and the format branch from Γ2's outcome and sign."""
+    spark = cfg_mod.load_spark_config("dgx-spark-b")
+    if spark.images["eval"]["image_id"] is None:
+        pytest.skip("the second Spark's eval image is not pinned")
+    images = {"nll": spark.images["trainer"]["image_id"],
+              "mmlu": spark.images["eval"]["image_id"],
+              "ifeval": spark.images["eval"]["image_id"]}  # fmt: skip
+    cfg = _exp022_cfg()
+    for point, branch in ((-0.06, "F-negative"), (0.06, "S-positive")):
+        primary = {"gamma2": {"outcome": "moves", "point": point}}
+        _decide_fixture(
+            tmp_path / branch, monkeypatch, cfg=cfg, arms=("wild_bench",), images=images,
+            primary=primary,
+        )  # fmt: skip
+        decision = s2.decide_stage2("EXP-999-s2-test")
+        assert decision["outcomes"] == {"gamma2": "moves"} and decision["branch"] == branch
+        assert set(decision["capability"]) == {"wild_bench"}

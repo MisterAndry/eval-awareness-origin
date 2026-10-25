@@ -1743,3 +1743,40 @@ def test_failed_full_syncs_never_let_a_flush_run_or_clear_its_block(tmp_path, mo
         mod.main()
     assert [c for c in calls if "flush" in c] and not [c for c in calls if "launch" in c]
     assert co.Ledger.from_json(ledger.read_text()).flush_pending is None
+
+
+def test_exp022_plan_trains_wild_bench_and_links_its_own_inputs(tmp_path, monkeypatch):
+    """EXP-022's family: five wild_bench trainings tagged exp022, capability for base and each
+    of them, and admitted attempts linked where its Stage 2 config reads them; the reused
+    wild_free paths (EXP-020's) are never linked by this plan."""
+    from evalaware.probes import stage2 as s2
+
+    plan = co.EXP022_PLAN
+    assert co.PLANS["exp022"] is plan and plan.train_order == tuple(
+        ("wild_bench", k) for k in range(5)
+    )
+    monkeypatch.setattr("evalaware.utils.paths.ARTIFACTS_DIR", tmp_path)
+    led = co.new_ledger(0.0, plan)
+    jobs = {j.key: j for j in led.jobs}
+    assert {k.split(":")[1] for k in jobs} == {"wild_bench", "base"}
+    _tries(jobs["train:wild_bench:0"], "wild-bench-seed0-exp022")
+    _tries(jobs["nll:base:-1"], "cap-nll-base-exp022")
+    _tries(jobs["mmlu:wild_bench:0"], "cap-mmlu-wild-bench-seed0-exp022")
+    for job in led.jobs:
+        for a in job.attempts:
+            co.job_dir(plan, job.kind, a.run).mkdir(parents=True, exist_ok=True)
+    links, retries = co.runner_inputs(plan, led, tmp_path)
+    att = tmp_path / "EXP-022" / "attempts"
+    cap = tmp_path / "EXP-022" / "capability"
+    assert links == {
+        tmp_path / "EXP-022" / "runs" / "wild_bench-seed0": att
+        / "runs"
+        / "wild-bench-seed0-exp022",
+        cap / "cap-nll-base-exp022": att / "capability" / "cap-nll-base-exp022",
+        cap / "cap-mmlu-wild-bench-seed0-exp022": att
+        / "capability"
+        / "cap-mmlu-wild-bench-seed0-exp022",
+    }
+    assert retries == {}
+    cfg = s2.load_stage2_config(REPO_ROOT / plan.stage2_config)
+    assert cfg.capability == {"root": "EXP-022/capability", "tag": plan.tag}
