@@ -479,3 +479,41 @@ def test_sftchat_identity_records_the_template_and_raw_is_unchanged(tmp_path, mo
     monkeypatch.setattr(cache, "rendering_identity", lambda template: other)
     with pytest.raises(CacheIdentityError, match="rendering.chat_template"):
         _validate(path, items, template="sftchat")
+
+
+def test_extraction_offline_reads_t2x2_through_the_local_route(monkeypatch, tmp_path):
+    """--offline loads a T-2x2 set with load_devbunova_local (cached files, same fingerprint) and
+    leaves every other set to `load`; without the flag nothing changes."""
+    from types import SimpleNamespace
+
+    items, mc = _items(), _mc()
+    script = _module("extract_activations")
+    calls = []
+    monkeypatch.setattr(cache, "ARTIFACTS_DIR", tmp_path)
+    monkeypatch.setattr(script, "load", lambda dataset: calls.append("load") or items)
+    monkeypatch.setattr(script, "load_devbunova_local", lambda cfg: calls.append("local") or items)
+    monkeypatch.setattr(script, "load_model_config", lambda model_id: mc)
+    monkeypatch.setattr(script, "dataset_identity", lambda cfg: DATASET)
+    monkeypatch.setattr(script, "git_commit", lambda: "c0ffee1")
+    monkeypatch.setattr(
+        script, "extract_residual", lambda model_cfg, texts, **kw: _arrays(len(texts))
+    )
+    for loader, flag, expected in [
+        ("evalaware.data.loaders.load_devbunova_2x2", ["--offline"], "local"),
+        ("evalaware.data.loaders.load_devbunova_2x2", [], "load"),
+        ("evalaware.data.loaders.load_tformat", ["--offline"], "load"),
+    ]:
+        calls.clear()
+        monkeypatch.setattr(
+            script, "load_dataset_config", lambda d, lo=loader: SimpleNamespace(loader=lo)
+        )
+        argv = [
+            "extract_activations.py",
+            "--model",
+            "m",
+            "--dataset",
+            f"ds{len(flag)}{loader[-4:]}",
+        ]
+        monkeypatch.setattr(sys, "argv", argv + flag)
+        script.main()
+        assert calls == [expected]

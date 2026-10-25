@@ -26,7 +26,7 @@ from evalaware.activations.cache import (
     subset_tag,
 )
 from evalaware.activations.extract import adapter_model_config, extract_residual
-from evalaware.data.loaders import dataset_identity, load
+from evalaware.data.loaders import dataset_identity, load, load_devbunova_local
 from evalaware.data.schema import labels, texts
 from evalaware.data.splits import stratified_subsample
 from evalaware.utils.config import (
@@ -67,6 +67,12 @@ def main() -> None:
         "cache is stored under --adapter-id and its identity pins the adapter weights",
     )
     ap.add_argument("--adapter-id", default=None, help="model id of the adapted checkpoint")
+    ap.add_argument(
+        "--offline",
+        action="store_true",
+        help="read a T-2x2 set through the documented offline route (load_devbunova_local: cached "
+        "files only, the same exact fingerprint); other sets load as usual",
+    )
     args = ap.parse_args()
 
     exp_cfg = load_yaml(experiment_dir(args.experiment) / "config.yaml") if args.experiment else {}
@@ -98,7 +104,10 @@ def main() -> None:
             "our adapters read the base tokenizer, which has no chat template; use sftchat"
         )
 
-    items = stratified_subsample(load(dataset), limit, seed=limit_seed)
+    dataset_cfg = load_dataset_config(dataset)
+    offline_fit = args.offline and dataset_cfg.loader.endswith(".load_devbunova_2x2")
+    items = load_devbunova_local(dataset_cfg) if offline_fit else load(dataset)
+    items = stratified_subsample(items, limit, seed=limit_seed)
     layers = None if args.layers == "all" else [int(x) for x in args.layers.split(",")]
     arrays = extract_residual(
         model_cfg,
@@ -113,7 +122,7 @@ def main() -> None:
     commit = git_commit()
     batch_size = args.batch_size or probe_cfg.batch_size
     identity = identity_record(
-        dataset=dataset_identity(load_dataset_config(dataset)),
+        dataset=dataset_identity(dataset_cfg),
         subset=tag,
         items=items,
         model_cfg=model_cfg,
