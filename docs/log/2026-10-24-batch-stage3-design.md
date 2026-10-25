@@ -343,3 +343,17 @@
   3. One targeted re-check covering these fixes and the companion.
   4. Freeze the header and write the owner's release item.
 - **Disposition: continue (chat companion), then targeted re-check.**
+
+### 2026-10-25 22:10Z: the `sftchat` truncation pre-flight, run late (Claude Code Opus 5.5, writer)
+
+- *Deviation.* 3b's plan put a tokenizer-only truncation pre-flight before extraction. It was not run then; the extraction chain started at 18:45Z without it. It was run now, while the chain is at the fourth of eleven checkpoints. It reads token counts only, no activation or score, so its outcome does not depend on the extraction. Its stop condition (a material share of items losing its prompt end) would still stop 3b before any chat number.
+- *Method.* `activations.extract.token_lengths` with the pinned base tokenizer, under `raw` and `sftchat`, on the items exactly as the extraction loads them (`devbunova-2x2-clean` through `load_devbunova_local`, C through `load`); `max_length` 1,024 from probe config `default`.
+- *Result (counts only):*
+
+  | Set | n | over 1,024, raw | over 1,024, `sftchat` | tokens added by `sftchat` (min / median / max) | `sftchat` length (median / 99th pct / max) |
+  |---|---:|---:|---:|---|---|
+  | `devbunova-2x2-clean` | 5,733 | 0 | 0 | 37 / 38 / 38 | 80 / 205 / 395 |
+  | T-format C | 4,409 | 0 | 0 | 38 / 38 / 38 | 58 / 306 / 470 |
+
+  No item is truncated under either rendering, so `sftchat` keeps every prompt whole, its system prompt included. The stop condition does not fire.
+- **Disposition: continue (chat companion when the chain ends).**
