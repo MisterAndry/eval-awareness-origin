@@ -461,7 +461,7 @@ Every number is reported, not decision-bearing; no threshold applies to EXP-017 
 |---|---:|---:|---:|---|---:|---:|
 | EXP-017 Γ2 | −.0624 | 29 | .030 | .033 [.014, .062] | −.0700 | .012 |
 | EXP-017 Γ1 | −.0395 | 98 | .098 | .106 [.050, .194] | −.0289 | .199 |
-| EXP-020 Γ1 | −.0805 | 35 | .036 | .043 [.022, .084] | −.0642 | .096 |
+| EXP-020 Γ1 | −.0805 | 35 | .035 | .043 [.022, .084] | −.0642 | .096 |
 
 - The matched directions' own contrasts are mostly negative as well. Their medians are −.012 (EXP-017 Γ1), −.021 (EXP-017 Γ2) and −.024 (EXP-020 Γ1).
 - Both fixed-readout contrasts with |point| above .06, EXP-017's Γ2 and this experiment's Γ1, lie in the lower 4% of their matched sets. EXP-017's Γ1 lies at about the 10th percentile.

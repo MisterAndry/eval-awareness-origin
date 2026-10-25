@@ -1,11 +1,14 @@
 """Verify the paired selection's data identity, write both arms' conversations and account them.
 
 Usage: uv run python scripts/prepare_sft_arms.py [--config arms-wildchat] [--seeds 0 1 2 3 4 1000]
+       uv run python scripts/prepare_sft_arms.py --config <arms> --verify-only
 Writes data/processed/sft-arms/<config>/{<arm>.jsonl, manifest.json} (gitignored; WildChat user
 text) and, for each requested training seed, accounting/<arm>-seed<k>.json: the aggregate
 AccountingReport without per-step rows (evalaware.sft.arms). A derived exploratory config
 (`--config arms-wildchat-stem`) is admitted and written by evalaware.sft.derived from its
-parent's prepared files instead. No model is loaded; no training.
+parent's prepared files instead. `--verify-only` checks the composite data identity
+(`arms.verify_identity`) and every prepared arm file against its manifest's SHA-256 and writes
+nothing (EXP-022's pre-staging check). No model is loaded; no training.
 """
 
 from __future__ import annotations
@@ -28,8 +31,13 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--config", default="arms-wildchat")
     ap.add_argument("--seeds", type=int, nargs="*", default=[], help="training seeds to account")
+    ap.add_argument(
+        "--verify-only", action="store_true", help="check identity and files; write nothing"
+    )
     args = ap.parse_args()
     conf = load_trainable_arms_config(args.config)
+    if args.verify_only:
+        return verify_only(conf, args.config)
     if isinstance(conf, SFTDerivedArmsConfig):
         manifest = prepare_derived_arms(conf)
     else:
@@ -60,6 +68,25 @@ def main() -> int:
                 flush=True,
             )
         print(f"seed {seed}: {compare_condition_budgets(reports)}", flush=True)
+    return 0
+
+
+def verify_only(conf: object, name: str) -> int:
+    """The composite identity and the prepared files' digests of a primary arms config."""
+    if isinstance(conf, SFTDerivedArmsConfig):
+        raise SystemExit("--verify-only checks a primary (non-derived) arms config")
+    record = sa.verify_identity(conf)  # raises on any identity mismatch
+    folder = sa.arms_dir(conf)
+    manifest = json.loads((folder / "manifest.json").read_text())
+    bad = [
+        arm
+        for arm, spec in manifest["arms"].items()
+        if sa.file_sha256(folder / spec["path"]) != spec["sha256"]
+    ]
+    if manifest["config"] != name or bad:
+        raise SystemExit(f"prepared arms of {name} differ from their manifest: {bad or 'config'}")
+    arms = {arm: spec["sha256"] for arm, spec in manifest["arms"].items()}
+    print(json.dumps({"identity": sorted(record), "arms": arms}, indent=1))
     return 0
 
 

@@ -294,3 +294,36 @@ def test_pooled_candidates_merge_two_blocks_of_one_frame_in_pilot_order(tmp_path
     stage(tmp_path / "b3", list("ae"), [True, True])
     with pytest.raises(ValueError, match="disjoint"):
         sa.pooled_candidates([tmp_path / "b1", tmp_path / "b3"])
+
+
+def test_prepare_verify_only_checks_identity_and_files_and_writes_nothing(tmp_path, monkeypatch):
+    """`prepare_sft_arms.py --verify-only` (EXP-022's pre-staging check): the composite identity
+    and each prepared file's digest against its manifest; a changed file is refused."""
+    import hashlib
+    import importlib.util
+    import json
+    import sys
+
+    from evalaware.utils.paths import REPO_ROOT
+
+    spec = importlib.util.spec_from_file_location(
+        "prep", REPO_ROOT / "scripts" / "prepare_sft_arms.py"
+    )
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    (tmp_path / "a.jsonl").write_text("x\n")
+    digest = hashlib.sha256(b"x\n").hexdigest()
+    manifest = {"config": "cfg", "arms": {"a": {"path": "a.jsonl", "sha256": digest}}}
+    (tmp_path / "manifest.json").write_text(json.dumps(manifest))
+    calls = []
+    monkeypatch.setattr(mod, "load_trainable_arms_config", lambda name: object())
+    monkeypatch.setattr(mod.sa, "verify_identity", lambda conf: calls.append(conf) or {"files": 1})
+    monkeypatch.setattr(mod.sa, "arms_dir", lambda conf: tmp_path)
+    monkeypatch.setattr(mod.sa, "prepare_arms", lambda conf: pytest.fail("must not prepare"))
+    monkeypatch.setattr(sys, "argv", ["prep", "--config", "cfg", "--verify-only"])
+    before = sorted(p.name for p in tmp_path.iterdir())
+    assert mod.main() == 0 and len(calls) == 1
+    assert sorted(p.name for p in tmp_path.iterdir()) == before
+    (tmp_path / "a.jsonl").write_text("y\n")
+    with pytest.raises(SystemExit, match="differ from their manifest"):
+        mod.main()

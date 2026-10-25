@@ -11,7 +11,7 @@ Above Results, only the Status line and the git-hash line change after pre-regis
 At rank 128 and 12 M loss tokens per pass, does training on the `Problem:` benchmark rendering of the same WildChat originals, instead of their free rendering, change the scoped raw W on frozen T-format C? The contrast is Γ2 = W(`wild_bench`) − W(`wild_free`). The five `wild_free` runs are EXP-020's, reused; the five `wild_bench` runs are new.
 
 ## What is already known
-Every number below is stored evidence or a model-free check; no checkpoint of this experiment exists. ADR-0026 and this design were written after all of them.
+Every number below is stored evidence or a model-free check. No `wild_bench` checkpoint of this experiment exists; the reused `wild_free` checkpoints are EXP-020's. ADR-0026 and this design were written after all of them.
 - **Endpoint (EXP-014, ADR-0017 R-E5).** Frozen T-format C `87f29f72…`: 1,957 format pairs (1,023 eval / 934 deploy), seven sources. Base L0 W .7425 [.7240, .7609]. The raw and chat procedures reverse the released Instruct − Think ordering (raw +.1784, chat −.2582).
 - **EXP-017** (first Spark, rank 32, 6 M loss tokens per pass, five seeds per arm; [Results](../EXP-017-s2-wildchat-format-arms/README.md#results)).
   - Γ2 = W(`wild_bench`) − W(`wild_free`) −.0700 [97.5% −.0864, −.0537], *moves*, at m = 2; fixed base readout −.0624 [−.0787, −.0460]. Γ2 lies outside NC2's range (rank 21 of 21; the 20 random contrasts span −.0536 to +.0555).
@@ -22,7 +22,7 @@ Every number below is stored evidence or a model-free check; no checkpoint of th
 - **EXP-019** (exploratory; second Spark, rank 32, three seeds per arm): Δ_stem = W(`wild_stem`) − W(`wild_free`) is *small* (its 95% interval contains 0). Read against EXP-017's Γ2, the difference-in-differences estimates scaffold-plus-interaction movement only if platform and rendering effects add ([README](../EXP-019-s2-glimmer-stem-arm/README.md#conclusion)).
 - **EXP-020** (second Spark, rank 128, 12 M; [Results](../EXP-020-s2-strengthen-wildfree-r128/README.md#results)): the reused arm of this experiment.
   - Γ1 = W(`wild_free`) − W(base) −.0642 [95% −.0797, −.0488], *moves*, branch A-go; fixed base readout −.0805 [−.0969, −.0640]. Γ1 lies inside NC2's range (rank 19 of 21).
-  - Per-seed W of `wild_free` .6844, .6653, .6754, .6795, .6866 (mean .6783; SD .0084, one-sided 90% upper .0163). These five values are the known reference of Γ2.
+  - Per-seed W of `wild_free` .6844, .6653, .6754, .6795, .6866 (mean .6782; SD .0084, one-sided 90% upper .0163). These five values are the known reference of Γ2.
   - Capability clear: MMLU drop −.13 points; NLL −.0375 [−.0405, −.0349] against base 1.1212.
   - Training 16.32–16.48 h per run on the second Spark; capability 3.24–3.31 h per adapter, 2.82 h for base.
 - **Stored-data specificity audit** (EXP-020 README, descriptive note of 2026-10-25; exploratory).
@@ -34,11 +34,11 @@ Every number below is stored evidence or a model-free check; no checkpoint of th
     |---|---:|---:|---|---:|---:|
     | EXP-017 Γ2 (rank 32, format) | −.0624 | .030 | .033 [.014, .062] | −.0700 | .012 |
     | EXP-017 Γ1 | −.0395 | .098 | .106 [.050, .194] | −.0289 | .199 |
-    | EXP-020 Γ1 (rank 128) | −.0805 | .036 | .043 [.022, .084] | −.0642 | .096 |
+    | EXP-020 Γ1 (rank 128) | −.0805 | .035 | .043 [.022, .084] | −.0642 | .096 |
 
     The matched directions' own contrasts are mostly negative too (median Γ2 −.021, EXP-020 Γ1 −.024). EXP-017's Γ2 would meet this experiment's claim rule. So would EXP-020's Γ1, which is not a format contrast at all. Read post hoc, C5 says that the readout moves more than matched random directions under these trainings; it does not separate a format effect from the general one (Limits).
 - **Chat companion on EXP-017** (descriptive, 2026-10-25): **pending.** Its extraction is running; its numbers enter here, with a targeted re-check, before this pre-registration is frozen.
-- **Data.** The `wild_bench` arm is EXP-020's prepared paired arm (`configs/sft/arms-wildchat-strengthen.yaml`): the same 31,782 selected originals, responses and per-pair loss tokens as `wild_free`, rendered by `to_benchmark`. D8 on the selected pairs .9579 [.9557, .9601], n = 31,782 (EXP-017's selection .9608); independent data review passed ([review](../../docs/log/2026-10-19-review-exp020-data.md)). Processed tokens per seed 15,935,476 against `wild_free`'s 15,898,359 (+0.23%); loss tokens 12,000,000 in both.
+- **Data.** The `wild_bench` arm is EXP-020's prepared paired arm (`configs/sft/arms-wildchat-strengthen.yaml`): the same 31,782 selected originals, responses and per-pair loss tokens as `wild_free`, rendered by `to_benchmark`. D8 on the selected pairs .9579 [.9557, .9601], n = 31,782 (EXP-017's selection .9608); independent data review passed ([review](../../docs/log/2026-10-19-review-exp020-data.md)). Selected input tokens per pass 15,935,476 against `wild_free`'s 15,898,359 (+0.23%; two epochs 31,870,952 against 31,796,718); loss tokens 12,000,000 per pass in both; seed 0 takes 246 optimizer steps against 244.
 - **Design packet** ([batch log](../../docs/log/2026-10-24-batch-stage3-design.md), task 2b, reviewed): option 1's price ≈ 100–105 h, its non-blind limit and its inferential scope.
 
 ## Hypothesis
@@ -50,10 +50,15 @@ Every number below is stored evidence or a model-free check; no checkpoint of th
   - `wild_free`: EXP-020's five adapters (seeds 0–4), **reused** with their paths (`artifacts/EXP-020/runs/wild_free-seed<k>`), adapter digests and cache identities (`olmo3-7b-exp020-wild-free-seed<k>`). They are not retrained.
   - `wild_bench`: five new adapters of EXP-020's prepared `wild_bench` arm, **training seeds 0, 1, 2, 3, 4** (`arms-wildchat-strengthen.yaml`), cache identities `olmo3-7b-exp022-wild-bench-seed<k>`.
 - **Recipe.** `recipe-strengthen-v1` (ADR-0025) unchanged: rsLoRA r 128, α 64, seven projections, LR 1e-4 cosine with 3% warm-up, two epochs, effective batch 64, max length 2,048, BFD packing, assistant-only loss, bf16, gradient checkpointing; 12,000,000 loss tokens per pass. Explicit trainer `sft.train` with `arms.account_arm` (no reselection) and recording `run-logging-v1`.
-- **Data.** No new data, rewriting or selection. The `wild_bench` arm file is re-staged on the Spark (S5 removed it after EXP-020) and checked against the manifest's SHA-256; `arms.verify_identity` checks the composite identity before staging.
+- **Data.** No new data, rewriting or selection. Before staging, `scripts/prepare_sft_arms.py --config arms-wildchat-strengthen --verify-only` checks the composite identity (`arms.verify_identity`) and both prepared arm files against their manifest, writing nothing (passed on 2026-10-25; `wild_bench` `db10c3a1…`). `stage` then uploads the `wild_bench` file (S5 removed it after EXP-020) against the manifest's SHA-256.
 - **Platform** (ADR-0021 addendum of 2026-10-13).
   - Every training and capability run is on the second Spark, with EXP-020's trainer image `sha256:e12229e8…` and eval image `sha256:f6a278f5…` and one `uv.lock`; driver and OS recorded per run.
-  - **Comparability check before the first launch** (release prerequisite): the Spark-side code of the declared training and evaluation versions equals EXP-020's `447cb70` on the trainer, template, recipe, arms, capability and machine-config files (`git diff --quiet 447cb70 <version> -- src/evalaware/sft/train.py src/evalaware/sft/template.py src/evalaware/sft/arms.py src/evalaware/evals configs/sft configs/evals configs/compute/dgx-spark-b.yaml`), and the machine's images, driver and OS equal those recorded in EXP-020's run manifests. A difference stops for the owner before any training.
+  - **Execution versions** (fixed now). The declared training and evaluation versions are both EXP-020's `447cb70`, staged once. The staged archive (`spark_run.ARCHIVE_PATHS`: `pyproject.toml`, `uv.lock`, `src`, `scripts`, `configs`) is then EXP-020's byte for byte, `uv.lock` included. Only the local coordinator and the scoring run at this pre-registration's reviewed commit; the coordinator launches the staged ancestor with `--code`, as EXP-020's did.
+  - **Machine check** (release prerequisite). All 23 of EXP-020's run start snapshots (`artifacts/EXP-020/attempts/{runs,capability}/*/start.txt`) record the same machine: driver 610.57.04 (the `gpu` line), DGX OS 7.2.3 (`dgx_os`) and kernel 6.17.0-1032-nvidia (`kernel`). Its manifests' `image_id`s are the trainer `sha256:e12229e8…` and the eval `sha256:f6a278f5…`.
+    - Before the first launch: `check --record` (its `gpu_status` carries the driver) and the image ids of `configs/compute/dgx-spark-b.yaml`, compared with those values in `results/receipts/comparability.json`.
+    - After each fetch, in the agent's next monitoring step: the `dgx_os`, `kernel` and `gpu` lines of the run's `start.txt` and its manifest's `image_id`. The coordinator itself does not compare these fields.
+
+    A difference stops the run family for the owner, and the run is not scored until the owner decides.
   - Run order: seeds 0, 1, 2, 3, 4, one job at a time, each after a passing free-machine check (S3); the guarded agent page-cache flush as in EXP-020 (one per job boundary), if the owner's release renews that authorisation for this plan (it was given for EXP-020's coordinator). A host-memory incident stops the run family.
   - A failed run is repeated once with the same seed after an engineering repair (`-retry1`); no run is repeated or dropped because of a loss, curve or score.
 - **Training outputs.** Per-step logs, the held-out NLL curve on the first 128 capability items, quarter-epoch adapters (left on the Spark, as EXP-020's) and per-example losses. Only the final adapter is scored (fixed-final-adapter policy, as EXP-020).
@@ -166,14 +171,17 @@ Sequential on the second Spark, one job at a time; every input is measured on th
 - **Wall time:** ≈ 5 days from the release to the branch: the Spark total, the last adapter's extraction, the primary run and the result review.
 
 ## How to run
-Only after the owner's release of the whole run family (`docs/TODO-for-human.md`). Every Spark launch persists its S3 receipt and run manifest in `results/receipts/`. `S="uv run python scripts/run_spark_sft.py --spark dgx-spark-b"`; `E=EXP-022-s3-wildbench-r128`.
-1. **Comparability check** (Design, Platform): the `git diff --quiet 447cb70 <version> -- …` of the listed files is empty for the declared training and evaluation versions, and the machine's images, driver and OS equal EXP-020's recorded ones. Otherwise stop for the owner.
-2. **Training version.** Declare it in a commit of its own (`results/training-version.json` = `{"commit": <reviewed code>}`). Then `$S stage --commit <hash> --config arms-wildchat-strengthen --arms wild_bench` (identity check; the arm file re-staged and digest-checked) and `$S stage-capability`.
-3. **Evaluation version.** Declare the evaluation commit (`results/evaluation.json`) in its own commit.
+Only after the owner's release of the whole run family (`docs/TODO-for-human.md`). Commands run from the repository root in bash or zsh: `E=EXP-022-s3-wildbench-r128`, `V=447cb70221fc6776a64fea95a0c41f5b83800227` and the function `S() { uv run python scripts/run_spark_sft.py --spark dgx-spark-b "$@"; }`. Every Spark launch persists its S3 receipt and run manifest in `experiments/$E/results/receipts/`.
+1. **Identity:** `uv run python scripts/prepare_sft_arms.py --config arms-wildchat-strengthen --verify-only`.
+2. **Versions.** Write `{"commit": "<V>"}` to `experiments/$E/results/training-version.json` and to `experiments/$E/results/evaluation.json`, and commit them on their own. The two are equal, so one staging serves both.
+3. **Staging and machine check.**
+   - `S stage --commit $V --config arms-wildchat-strengthen --arms wild_bench` (the arm file uploaded against its manifest digest), then `S stage-capability`.
+   - `S check --record experiments/$E/results/receipts/check-prelaunch.json`, and the comparison of Design, Platform, written to `experiments/$E/results/receipts/comparability.json`.
+   - Any difference stops for the owner.
 4. **Training and capability**, one job at a time, by the coordinator: `uv run python scripts/coordinate_exp019.py --plan exp022 init --env-hours <h>`, then `... --plan exp022 step` every ≤ 30 min until it exits 4 (done) or 3 (stopped).
    - Order: seeds 0–4 trained (`launch --config arms-wildchat-strengthen --arm wild_bench --seed <k> --released`), then NLL, MMLU and IFEval for base and each `wild-bench-seed<k>` (`capability ... --tag exp022` at the evaluation version). One retry per job; a second failure stops.
-   - Each attempt is fetched to `artifacts/EXP-022/attempts/{runs,capability}/<run>/`; on admission the coordinator links it to the path the runner reads (`artifacts/EXP-022/runs/wild_bench-seed<k>`, `artifacts/EXP-022/capability/cap-<w>-<base|wild-bench-seed<k>>-exp022`) and records any retry in `results/capability-retries.json`.
-5. **S5:** `$S cleanup --config arms-wildchat-strengthen --arms wild_bench --receipts results/receipts`.
+   - Each attempt is fetched to `artifacts/EXP-022/attempts/{runs,capability}/<run>/`. After each fetch the agent compares its `start.txt` and manifest with the machine check (Design, Platform). On admission the coordinator links it to the path the runner reads (`artifacts/EXP-022/runs/wild_bench-seed<k>`, `artifacts/EXP-022/capability/cap-<w>-<base|wild-bench-seed<k>>-exp022`) and records any retry in `results/capability-retries.json`.
+5. **S5:** `S cleanup --config arms-wildchat-strengthen --arms wild_bench --receipts experiments/$E/results/receipts`.
 6. **Extraction** (local), each `wild_bench` adapter on the fit set and C, raw, as EXP-020's How to run, with `--adapter EXP-022/runs/wild_bench-seed<k>/result/adapter --adapter-id olmo3-7b-exp022-wild-bench-seed<k>`. Then the exploratory `sftchat` extraction of the five `wild_free` and five `wild_bench` adapters on both sets: the same command with `--template sftchat --layers 16 --offline` (base's is 2026-10-25's).
 7. **Primary run.** Commit (clean tree), then `uv run python scripts/run_stage2.py --experiment $E`. It reproduces EXP-014's and EXP-020's base, then EXP-020's `wild_free`, before reading `wild_bench`. Commit its outputs.
 8. **Report step.** `uv run python scripts/decide_stage2.py --experiment $E` (capability admission, report and branch). Commit.

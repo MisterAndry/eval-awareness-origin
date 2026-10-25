@@ -21,7 +21,7 @@ _Last updated: 2026-10-25 (B-2026-10-24: owner accepted ADR-0026 and chose optio
 
 ## Next step
 
-1. Task 3 of B-2026-10-24 ([batch log](log/2026-10-24-batch-stage3-design.md)): build and EXP-022's pre-registration draft done; combined Codex review running; EXP-017 `sftchat` extraction running (≈ 08:30Z 2026-10-26), then the chat companion, a targeted re-check and the owner's training release.
+1. Task 3 of B-2026-10-24 ([batch log](log/2026-10-24-batch-stage3-design.md)): build and EXP-022's draft done; combined review fix-before-use, fixes applied ([review](log/2026-10-25-review-exp022-preregistration.md)); EXP-017 `sftchat` extraction running (≈ 08:30Z 2026-10-26), then the chat companion, a targeted re-check and the owner's training release.
 2. Preserve immutable EXP-017/018/019 inputs/results and all local artifacts.
 
 ## Known gaps / limits to carry forward

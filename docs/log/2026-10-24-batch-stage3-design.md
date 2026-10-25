@@ -288,7 +288,7 @@
 - *Descriptive C5 check (as planned at 19:03Z; code `0176a00`).* The three JSONs and a note are under EXP-020 (`results/descriptive/matched-specificity-2026-10-25/`; README, "Descriptive note (2026-10-25, matched C5 comparison)"). The 1,014 matched directions form one set for all three contrasts. L0's fixed-readout rank fractions:
   - EXP-017 Γ2: q = .030;
   - EXP-017 Γ1: q = .098;
-  - EXP-020 Γ1: q = .036.
+  - EXP-020 Γ1: q = .035 (36/1,015; first written .036, corrected after the combined review, finding 4).
 
   EXP-020's Γ1, which is not a format contrast, also has q < .05. EXP-022's README therefore reads a C5 pass as the readout moving more than matched random directions, not as specificity to the format factor (Limits).
 - *Deviation, no effect on any number.* The first launch of these three runs was a zsh loop whose `set -- $spec` does not split words. It stopped on an argument error before computing anything. It was relaunched as a bash script.
@@ -304,3 +304,42 @@
   - Its chat-companion entry under "What is already known" is pending: the EXP-017 `sftchat` extraction is running (≈ 12.5 h).
 - *Next.* The combined Codex review of task 3, covering the range `e6a680e..` this commit: the build, the descriptive C5 numbers and the pre-registration. The chat-companion numbers follow with a targeted re-check before the pre-registration is frozen and offered for release.
 - **Disposition: review (combined task-3 review), then the chat companion and a targeted re-check, then owner (release).**
+
+### 2026-10-25 19:42Z: task 3, the combined review: fix-before-use; fixes applied (Claude Code Opus 5.5, writer)
+
+- *Review.* Codex `gpt-6.1-sol`, invoked with xhigh, cross-family, fresh and read-only, on a detached worktree of `4e1a7a4`. The worktree was left clean and then removed. Run 19:24:18Z → 19:38:18Z, exit 0.
+  - Record: [2026-10-25-review-exp022-preregistration](2026-10-25-review-exp022-preregistration.md), stored verbatim. Pre-commit adds a final newline if needed; that is the only possible difference.
+  - Hashes: prompt `702776710d8d8bf6…`, output `5c2e1a2ffdcf79fd…`, codex.log `92eebf6d8b8178c8…`.
+  - A trivial `codex exec` ping at 19:23Z succeeded first.
+  - **Disposition: fix-before-use for `4e1a7a4`.** Full review: not due.
+- *Independent verification (from the record):*
+  - the matched set (1,014; SHA-256 `daf500ed…`) and base L0 W, rebuilt with NumPy/SciPy;
+  - EXP-017's Γ2 `matched_specificity` JSON, exactly;
+  - `template_summary(EXP-020, "raw")` and `reused_differences`, exactly, with mutations rejected down to about 1e-15;
+  - all 144 sensitivity cells, with 6,000 replicates and no disagreement with `stage2_decision`;
+  - the ledger arithmetic and the arm file digest;
+  - 231 tests passed.
+- *Findings and fixes (this commit):*
+  1. *Medium, release comparability.* The diff list missed `uv.lock`, entry points and the trainer's accounting module, and the OS fields are not in run manifests. **Fix:** EXP-022's training and evaluation versions are now fixed as EXP-020's `447cb70` itself, staged once, so the staged archive (`ARCHIVE_PATHS`, `uv.lock` included) is EXP-020's byte for byte. The machine check names its sources and fields:
+     - the `gpu` (driver), `dgx_os` and `kernel` lines of EXP-020's 23 `start.txt` snapshots, all 610.57.04 / 7.2.3 / 6.17.0-1032-nvidia;
+     - the manifests' `image_id`.
+
+     The pre-launch comparison is recorded in `results/receipts/comparability.json`. After each fetch, the agent compares that run's snapshot; the coordinator does not.
+  2. *Medium, runnability.* **Fixes:**
+     - a write-free `prepare_sft_arms.py --verify-only`, which calls `arms.verify_identity` and checks the prepared files against their manifest; it passed on real data, giving `wild_bench` `db10c3a1…` (test added);
+     - the evaluation version equals the staged training version;
+     - receipts under `experiments/$E/results/receipts`;
+     - a shell function `S()` instead of `$S`.
+  3. *Low, companion artifacts.* **Plan amendment, before any companion number is recorded:** the companion keeps `reproduction.json`, `summary.json` and `checkpoints.json` only. The per-checkpoint W points and draws are recomputable from the digest-pinned `sftchat` caches through `template_summary`, so no array directory is written. 3b's "arrays under `artifacts/EXP-017/descriptive/chat/`" is withdrawn.
+  4. *Low, records.* **Fixes:**
+     - "per seed" is now "per pass", with the two-epoch totals;
+     - EXP-020 Γ1's q is .035 (36/1,015) in EXP-020's README, EXP-022's README and the 19:22Z entry above;
+     - the reference mean is .6782;
+     - ADR-0020's addendum no longer calls the Strengthen data deferred;
+     - "no `wild_bench` checkpoint exists".
+- *Next.*
+  1. When the EXP-017 `sftchat` extraction ends (≈ 08:30Z), run `run_template_companion.py --experiment EXP-017-s2-wildchat-format-arms --template sftchat` on a clean tree.
+  2. Write its descriptive note in EXP-017's README and enter it into EXP-022's "What is already known".
+  3. One targeted re-check covering these fixes and the companion.
+  4. Freeze the header and write the owner's release item.
+- **Disposition: continue (chat companion), then targeted re-check.**
