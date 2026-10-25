@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-25 (B-2026-10-24: full review and stored-data audit done; ADR-0026 and the Stage 3 options packet reviewed (fix-before-use, fixes applied), targeted re-check next; EXP-020 done, A-go, S5 complete)._
+_Last updated: 2026-10-25 (B-2026-10-24: full review and stored-data audit done; ADR-0026 and the Stage 3 options packet reviewed, fixed and re-checked (pass); owner's answer next; EXP-020 done, A-go, S5 complete)._
 
 **Authorised batch:** B-2026-10-24 "Stage 2→3 full review and Stage 3 design" (owner, answer 1, 2026-10-24): a full research review (Codex `gpt-6.1-sol` xhigh), then a Stage 3 design packet; no Spark, training or data generation. Scope, envelope, stops and log: [batch log](log/2026-10-24-batch-stage3-design.md). B-2026-10-14 (EXP-020 run) is completed, S5 included ([batch log](log/2026-10-14-batch-exp020-run.md)).
 
@@ -17,11 +17,11 @@ _Last updated: 2026-10-25 (B-2026-10-24: full review and stored-data audit done;
 
 ## Waiting on the owner
 
-- **Stage 3 design packet** ([TODO](TODO-for-human.md), first item): accept ADR-0026 (hypothesis contract, proposed) and choose the first Stage 3 step (options 1, 1b, 2–4; recommended 1). Its combined review is done (fixes applied); a targeted re-check runs first. The quarter-epoch adapters stay on the Spark (owner, 2026-10-24) until an analysis needs them. **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 99 GiB (2026-10-24).
+- **Stage 3 design packet** ([TODO](TODO-for-human.md), first item): accept ADR-0026 (hypothesis contract, proposed) and choose the first Stage 3 step (options 1, 1b, 2–4; recommended 1). Its combined review and targeted re-check passed ([review](log/2026-10-25-review-stage3-design-packet.md), [re-check](log/2026-10-25-review-stage3-design-packet-2.md)). The quarter-epoch adapters stay on the Spark (owner, 2026-10-24) until an analysis needs them. **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 99 GiB (2026-10-24).
 
 ## Next step
 
-1. B-2026-10-24: the targeted re-check of the design-packet fixes ([review](log/2026-10-25-review-stage3-design-packet.md)), then the owner's answer ([batch log](log/2026-10-24-batch-stage3-design.md)). A Stage 3 pre-registration follows only that answer.
+1. The owner's answer to the Stage 3 design packet (TODO, first item). Then, within B-2026-10-24 if the owner says so, the chosen option's pre-registration and its combined review ([batch log](log/2026-10-24-batch-stage3-design.md)); training needs a separate release.
 2. Preserve immutable EXP-017/018/019 inputs/results and all local artifacts.
 
 ## Known gaps / limits to carry forward
@@ -34,4 +34,4 @@ _Last updated: 2026-10-25 (B-2026-10-24: full review and stored-data audit done;
 
 ## Handoff
 
-- B-2026-10-24 tasks 1, 2a and 2b written; state in the last entry of its [batch log](log/2026-10-24-batch-stage3-design.md). **Disposition: review (targeted re-check), then owner.**
+- B-2026-10-24 tasks 1, 2a and 2b done and reviewed; state in the last entry of its [batch log](log/2026-10-24-batch-stage3-design.md). **Disposition: owner (design packet).**

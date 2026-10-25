@@ -159,7 +159,7 @@
 
 - *First attempt failed.*
   - Codex was launched 2026-10-24 22:53:54Z on a detached worktree of `7c492d5` and exited 1 at 22:59:30Z with no output. From 22:58Z its server returned `403 Forbidden` (chatgpt.com, reached through the VPN's ppp0).
-  - The writer's session then ended, so the night of 24–25 October passed without a relaunch: the owner's overnight delegation was not used. The failed attempt's prompt, log and worktree were kept and the worktree removed; a trivial `codex exec` ping at 07:01Z succeeded.
+  - The writer's session then ended, so the night of 24–25 October passed without a relaunch: the owner's overnight delegation was not used. The failed attempt's prompt and log are kept in the scratchpad; its worktree was removed before the relaunch. A trivial `codex exec` ping at 07:01Z succeeded.
 - *Review.*
   - Codex `gpt-6.1-sol`, invoked with xhigh, cross-family, fresh, read-only on a new detached worktree of `7c492d5` (left clean). It ran 2026-10-25 07:01:58Z → 07:16:23Z, exit 0, with the same prompt and only the scratch paths changed.
   - Record [2026-10-25-review-stage3-design-packet](2026-10-25-review-stage3-design-packet.md), stored verbatim (pre-commit adds the final newline, the only difference). Hashes: prompt `123aa11005c10a1f…`, output `0f4d72925a1555f2…`, codex.log `c4840792ac60c583…`.
@@ -181,3 +181,10 @@
   - The options entry labels prices as training plus the Stage 2 capability package, notes the other planned controls, and lists what option 1 still needs: registration, reviewed config, namespaced runs and caches, release, platform checks, digest-checked re-staging and S5 cleanup.
 - *Next.* A targeted re-check of these changed risks (Codex, fresh, read-only), then the owner's answer.
 - **Disposition: review (targeted re-check), then owner.**
+
+### 2026-10-25 07:27Z: targeted re-check passes; packet to the owner (Claude Code Opus 5.5, writer)
+
+- *Re-check:* Codex `gpt-6.1-sol`, invoked with xhigh, fresh, read-only on a detached worktree of `02a3061` (left clean, then removed). Ran 07:22:00Z → 07:26:34Z, exit 0. Record [2026-10-25-review-stage3-design-packet-2](2026-10-25-review-stage3-design-packet-2.md), stored verbatim plus the final newline. Hashes: prompt `4381d7d9627d3ef6…`, output `84fb6d3338d98575…`.
+- **Disposition: pass for `02a3061`.** Full review: not due. All three findings are satisfied. The EXP-019 fix without copied numbers is accepted as consistent with AGENTS.md §8. One low editorial finding (the failed attempt's custody wording) is fixed in this commit.
+- *Batch state:* tasks 1, 2a and 2b are done with their required reviews. The deliverable now waits on the owner's answer in TODO (ADR-0026; option 1, 1b, 2, 3 or 4). A Stage 3 pre-registration and its combined review would follow that answer; training needs a separate release.
+- **Disposition: owner (Stage 3 design packet).**

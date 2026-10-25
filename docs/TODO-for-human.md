@@ -2,7 +2,7 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
-- [ ] **B-2026-10-24: the Stage 3 hypothesis contract (ADR-0026) and the first Stage 3 step.** The full review, the stored-data audit and the design packet are in the [batch log](log/2026-10-24-batch-stage3-design.md). Option costs and precision are in its task-2b entry; the audit is in EXP-020's README (descriptive note of 2026-10-25). The combined review of this packet ([record](log/2026-10-25-review-stage3-design-packet.md)) found the audit numbers sound. Its required fixes are applied, and a targeted re-check follows them (batch log).
+- [ ] **B-2026-10-24: the Stage 3 hypothesis contract (ADR-0026) and the first Stage 3 step.** The full review, the stored-data audit and the design packet are in the [batch log](log/2026-10-24-batch-stage3-design.md). Option costs and precision are in its task-2b entry; the audit is in EXP-020's README (descriptive note of 2026-10-25). The combined review of this packet ([record](log/2026-10-25-review-stage3-design-packet.md)) found the audit numbers sound; its required fixes are applied, and the targeted re-check passed ([re-check](log/2026-10-25-review-stage3-design-packet-2.md)).
   - **A. [ADR-0026](decisions/ADR-0026-stage3-hypothesis-contract.md) (proposed):**
     - D9's prediction for Γ1 failed twice, so D9 is kept only as the record.
     - For Stage 3 only the familiarity sign (benchmark − free < 0 within a source, informed by EXP-017) may be registered as directional; source and interaction stay two-sided.
