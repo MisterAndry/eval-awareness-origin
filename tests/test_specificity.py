@@ -217,3 +217,37 @@ def test_interaction_is_zero_for_additive_readout_and_activation_effects():
     # a non-additive part shows as the interaction
     arm[0]["est"]["L0"] = _est(arm[0]["est"]["L0"].w.point + 0.05, arm[0]["est"]["L0"].draws["w"])
     assert sp.interaction(arm, [base], base, "L0")["point"] == pytest.approx(0.01, abs=1e-12)
+
+
+def test_w_columns_and_draws_equal_the_scalar_estimators():
+    """W of many directions at once equals w_point / subset_w per column (summation order only)."""
+    rng, pairs, nulls, ids, cfg, plan = _setup(3)
+    scores = np.round(rng.standard_normal((len(ids), 7)), 1)
+    index = sp.pair_index(pairs, ids)
+    wins = np.stack([sp.pair_wins(scores[:, k], index) for k in range(7)], axis=1)
+    groups = sp._groups(pairs.reset_index(drop=True))
+    cols = sp.w_columns(wins, groups)
+    draws = sp.w_column_draws(wins, plan)
+    assert draws.shape == (cfg.n_bootstrap, 7)
+    everything = np.ones(len(pairs), dtype=bool)
+    for k in range(7):
+        point, want, _ = sp.subset_w(pairs, wins[:, k], plan, everything)
+        assert cols[k] == pytest.approx(sp.w_point(pairs, wins[:, k]), abs=1e-14)
+        assert cols[k] == pytest.approx(point, abs=1e-14)
+        np.testing.assert_allclose(draws[:, k], want, rtol=0, atol=1e-14)
+    est = _estimate(pairs, nulls, ids, scores[:, 0], plan, cfg)
+    np.testing.assert_allclose(draws[:, 0], est.draws["w"], rtol=0, atol=1e-14)
+
+
+def test_rank_fraction_counts_ties_against_the_value_and_vectorises():
+    ref = np.asarray([0.1, 0.2, 0.2, 0.3])
+    assert sp.rank_fraction(0.05, ref) == pytest.approx(1 / 5)
+    assert sp.rank_fraction(0.2, ref) == pytest.approx(4 / 5)  # ties count against it
+    assert sp.rank_fraction(0.9, ref) == pytest.approx(1.0)
+    many = sp.rank_fraction(np.asarray([0.05, 0.2]), np.stack([ref, ref + 1]))
+    np.testing.assert_allclose(many, [1 / 5, 1 / 5])
+    # exchangeable null: P(rank_fraction <= .05) <= .05
+    rng = np.random.default_rng(0)
+    sims = rng.standard_normal((4000, 100))
+    rates = np.mean(sp.rank_fraction(sims[:, 0], sims[:, 1:]) <= 0.05)
+    assert rates <= 0.05 + 3 * np.sqrt(0.05 * 0.95 / 4000)

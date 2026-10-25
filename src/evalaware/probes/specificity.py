@@ -18,6 +18,10 @@ no branch, and registered NC2 is unchanged.
    against an unseeded base or another seeded arm; `paired_difference` for differences of
    two readouts on the same checkpoints (the crossed-readout paths).
 5. `run_specificity_audit`: the audit of stored EXP-017/EXP-020 checkpoints, reproduction first.
+6. `matched_specificity` (ADR-0026 C5; EXP-022's registered secondary, B-2026-10-24 task 3): a
+   primary contrast along the base L0 readout transported unchanged, ranked among base random
+   readouts transported unchanged whose base W lies within `window` of L0's (`rank_fraction`,
+   per draw too); `w_columns` / `w_column_draws` give W of many directions at once.
 """
 
 from __future__ import annotations
@@ -709,3 +713,150 @@ def _subset_block(
             res["reference_mean_w"] = float(np.mean([v[0] for v in rv]))
             out[readout][name] = res
     return out
+
+
+MATCH_N = 50_000  # transported base random readouts (probe seed; the first 1,000 are the audit's)
+MATCH_WINDOW = 0.02  # |base W − L0's base W| for a matched direction
+
+
+def w_columns(wins: np.ndarray, groups: Mapping[tuple[int, str], np.ndarray]) -> np.ndarray:
+    """W (the mean over labels of source means) of every column of `wins` [n_pairs, k]; equal to
+    `w_point` per column up to floating-point summation order."""
+    w = np.asarray(wins, dtype=float)
+    labels: dict[int, list[np.ndarray]] = {0: [], 1: []}
+    for (label, _), idx in groups.items():
+        if len(idx):
+            labels[label].append(w[idx].mean(axis=0))
+    if not labels[0] or not labels[1]:
+        raise ValueError("both labels are required")
+    return (np.mean(labels[1], axis=0) + np.mean(labels[0], axis=0)) / 2
+
+
+def w_column_draws(wins: np.ndarray, plan: BootstrapPlan) -> np.ndarray:
+    """W of every column of `wins` under each registered pair-cluster draw: [n_draws, k]."""
+    return np.asarray([w_columns(wins, draw) for draw in plan.format_draws])
+
+
+def rank_fraction(value: float | np.ndarray, reference: np.ndarray) -> float | np.ndarray:
+    """(1 + #{reference <= value}) / (1 + n) along the last axis: the one-sided rank of `value`
+    among `reference`, ties counted against it. Under exchangeability of `value` with the
+    reference, P(rank_fraction <= a) <= a."""
+    ref = np.asarray(reference, dtype=float)
+    v = np.asarray(value, dtype=float)
+    count = np.sum(ref <= v[..., None], axis=-1)
+    out = (1 + count) / (1 + ref.shape[-1])
+    return float(out) if out.ndim == 0 else out
+
+
+def matched_specificity(
+    experiment: str,
+    contrast: str,
+    *,
+    n: int = MATCH_N,
+    window: float = MATCH_WINDOW,
+) -> dict[str, Any]:
+    """C5's matched comparison of `experiment`'s primary `contrast` (arm − reference, seed means;
+    an unseeded base reference is its one checkpoint):
+    the base L0 readout transported unchanged (the fixed-readout contrast) against the `n`
+    transported base random readouts (`oriented_random_readouts` on base, probe seed) whose base
+    W is within `window` of L0's base W. Every W is `w_columns`' on the raw primary-cell caches
+    (validated loader); L0's fixed contrast must equal the experiment's stored fixed-readout point
+    within 1e-12 (summation order only) and the matched set is identified by its SHA-256. Returns
+    the matched count, L0's fixed and refit points, their rank fractions (the fixed one also per
+    registered draw: median, 5% and 95%) and the matched contrasts' quantiles. Reads nothing
+    but caches and the stored summary; writes nothing."""
+    from threadpoolctl import threadpool_limits
+
+    from evalaware.data.loaders import load, load_devbunova_local
+    from evalaware.data.tformat import format_pairs, null_pairs
+    from evalaware.probes.format_readouts import oriented_random_readouts
+    from evalaware.probes.format_validation import primary_matrix_cfg
+    from evalaware.probes.stage2 import _stage2_spec, adapter_configs, fit_l0_readout
+    from evalaware.stats.paired_format import bootstrap_plan, load_paired_config
+    from evalaware.utils.config import (
+        load_dataset_config,
+        load_model_config,
+        load_probe_config,
+        load_sft_arms_config,
+    )
+    from evalaware.utils.paths import REPO_ROOT
+
+    cfg, primary = _stage2_spec(experiment)
+    arm, ref = cfg.primary_contrasts()[contrast]
+    pcfg = load_paired_config(REPO_ROOT / cfg.paired_config)
+    probe = load_probe_config(cfg.probe_config)
+    arms = load_sft_arms_config(cfg.arms_config)
+    base = load_model_config(cfg.base_model)
+    fit = load_devbunova_local(load_dataset_config(cfg.fit_dataset))
+    items = load(cfg.confirmation_dataset)
+    pairs = format_pairs(items)
+    plan = bootstrap_plan(pairs, null_pairs(items), pcfg)
+    index = pair_index(pairs, [it.id for it in items])
+    groups = _groups(pairs.reset_index(drop=True))
+    stored = json.loads((primary / "summary.json").read_text())
+
+    def wins_of(x_c: np.ndarray, directions: np.ndarray, biases: np.ndarray) -> np.ndarray:
+        scores = np.asarray(x_c, dtype=np.float32) @ directions.T + biases
+        return _win(scores[index[0]], scores[index[1]])
+
+    with threadpool_limits(limits=probe.blas_threads):
+        x_fit, _ = primary_matrix_cfg(base, cfg.fit_dataset, "raw", fit, probe)
+        x_fit = np.asarray(x_fit, dtype=np.float32)
+        x_base, _ = primary_matrix_cfg(base, cfg.confirmation_dataset, "raw", items, probe)
+        l0 = fit_l0_readout(x_fit, fit, probe, seed=probe.seed)
+        randoms = oriented_random_readouts(x_fit, fit, n=n, seed=probe.seed)
+        dirs = np.stack([r.direction for r in randoms]).astype(np.float32)
+        bias = np.asarray([r.bias for r in randoms], dtype=np.float32)
+        base_w = w_columns(wins_of(x_base, dirs, bias), groups)
+        l0_base = float(w_columns(wins_of(x_base, l0.direction[None].astype(np.float32),
+                                          np.float32([l0.bias])), groups)[0])  # fmt: skip
+        matched = np.flatnonzero(np.abs(base_w - l0_base) <= window)
+        if not len(matched):
+            raise ValueError("no matched direction")
+        md = np.concatenate([l0.direction[None].astype(np.float32), dirs[matched]])
+        mb = np.concatenate([np.float32([l0.bias]), bias[matched]])
+        points: dict[str, list[np.ndarray]] = {arm: [], ref: []}
+        draws: dict[str, list[np.ndarray]] = {arm: [], ref: []}
+        for side in (arm, ref):
+            configs = [base] if side == "base" else adapter_configs(cfg, base, side, arms.seeds)
+            for mc in configs:
+                x_c, _ = primary_matrix_cfg(mc, cfg.confirmation_dataset, "raw", items, probe)
+                wins = wins_of(x_c, md, mb)
+                points[side].append(w_columns(wins, groups))
+                draws[side].append(w_column_draws(wins, plan))
+    contrast_points = np.mean(points[arm], axis=0) - np.mean(points[ref], axis=0)
+    contrast_draws = np.mean(draws[arm], axis=0) - np.mean(draws[ref], axis=0)
+    fixed, reference = float(contrast_points[0]), contrast_points[1:]
+    stored_fixed = float(stored["fixed_base_readout"][contrast]["point"])
+    if abs(fixed - stored_fixed) > 1e-12:
+        raise ValueError(f"L0's fixed {contrast} {fixed!r} differs from stored {stored_fixed!r}")
+    per_draw = rank_fraction(contrast_draws[:, 0], contrast_draws[:, 1:])
+    refit = float(stored["primary"][contrast]["point"])
+    return {
+        "experiment": experiment,
+        "contrast": contrast,
+        "arms": [arm, ref],
+        "n_directions": n,
+        "probe_seed": probe.seed,
+        "window": window,
+        "l0_base_w": l0_base,
+        "n_matched": int(len(matched)),
+        "matched_sha256": hashlib.sha256(matched.astype(np.int64).tobytes()).hexdigest(),
+        "fixed": {
+            "point": fixed,
+            "n_at_or_below": int(np.sum(reference <= fixed)),
+            "rank_fraction": rank_fraction(fixed, reference),
+            "rank_fraction_draws": _quantiles_of(per_draw),
+        },
+        "refit": {
+            "point": refit,
+            "n_at_or_below": int(np.sum(reference <= refit)),
+            "rank_fraction": rank_fraction(refit, reference),
+        },
+        "matched_contrast_quantiles": _quantiles_of(reference),
+    }
+
+
+def _quantiles_of(values: np.ndarray) -> dict[str, float]:
+    q = np.quantile(np.asarray(values, dtype=float), [0.05, 0.5, 0.95])
+    return {"q05": float(q[0]), "median": float(q[1]), "q95": float(q[2])}

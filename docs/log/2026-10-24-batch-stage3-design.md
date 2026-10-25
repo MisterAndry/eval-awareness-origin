@@ -241,3 +241,44 @@
 - *3d, review.* One combined Codex review (fresh, read-only, `gpt-6.1-sol` xhigh) of 3a's build, 3b's numbers and 3c's pre-registration; fixes stay in the batch, with targeted re-checks of changed risks. Then an owner item for the training release.
 - *Stops:* as above. In addition, a failed reproduction, or a truncation pre-flight showing that a material share of items loses its prompt end, stops 3b and is reported. A rendering of the training template that cannot be shown byte-identical to the template's own output stops 3a.
 - **Disposition: continue (task 3a).**
+
+### 2026-10-25 19:03Z: task 3, build so far and one added descriptive check (plan before computation) (Claude Code Opus 5.5, writer)
+
+- *Build (commits `bc7c62b`, `b97a913`, `6d01650` and this one).*
+  - **`sftchat`:** the rendering of 3a. A real-tokenizer test shows that the input is, as text and as token ids, the trainer's first-exchange rendering up to the assistant header, entirely outside the loss mask.
+  - **`extract_activations --offline`:** reads T-2x2 sets through `load_devbunova_local`, the documented offline route with the same fingerprint. The first chain attempt stopped after 2 s, before any model load: `datasets` found no offline cache for `load`'s route.
+  - **`probes.companion`:** 3b's procedure.
+  - **The Stage 2 runner in EXP-022's shape:**
+    - per-arm adapter and id patterns;
+    - a `reused` arm that must reproduce its stored reports and NC2 W exactly before any later arm is read;
+    - `capability_arms`;
+    - the `format` branch rule (`format_branch`: F-negative, S-positive, format-bounded, format-inconclusive, with the capability routes).
+
+    EXP-017's and EXP-020's configs are unchanged and keep their behaviour.
+  - **`stats.planning.simulate_reused_contrast`:** the conditional planning model for a new arm against a known arm.
+  - **The `exp022` coordinator plan.**
+  - **`probes.specificity.matched_specificity`:** C5's matched comparison (this entry).
+- *Real-data checks of the build (scratch; no new quantity).*
+  - **EXP-017:** the companion's raw procedure reproduced its stored `summary.json` and `checkpoints.json` exactly (0 differences; 6.2 min).
+  - **EXP-020, run on the refactored runner code:** recomputing `wild_free` through `reused_differences` gave 0 differences, and EXP-020's whole summary reproduced exactly (3.4 min).
+- *Pre-flight of C5's matched support (base only; no adapter score).* Window tested: base W within ±h of L0's base W (.7425). Of 20,000 transported base random readouts (probe seed 0), the window held:
+
+  | h | Directions |
+  |---|---:|
+  | .01 | 208 |
+  | .02 | 418 (2.09%) |
+  | .03 | 630 |
+  | .05 | 1,083 |
+
+  The first 1,000, which are the audit's directions, put 18 inside ±.02. EXP-022 therefore fixes **n = 50,000, h = .02** (`MATCH_N`, `MATCH_WINDOW`), which gives about 1,045 matched directions. The exact matched set depends on base alone and is pinned by its digest in the pre-registration's pre-flight.
+- *Added descriptive check (plan, before computation).* `matched_specificity` with EXP-022's registered settings on stored data, for three contrasts:
+  - EXP-017's Γ2;
+  - EXP-017's Γ1;
+  - EXP-020's Γ1.
+
+  Purposes:
+  - to exercise the registered C5 code on real data before EXP-022 uses it; the code's own check requires L0's fixed contrast to equal the stored fixed-readout point within 1e-12;
+  - to put its numbers into EXP-022's "What is already known".
+
+  Labels: exploratory, descriptive, not decision-bearing, with no threshold applied to these experiments. The JSONs go under EXP-020's `results/descriptive/` with one paragraph under the audit note. Envelope: read-only computation on stored caches.
+- **Disposition: continue (task 3).**
