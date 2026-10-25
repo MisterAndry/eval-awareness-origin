@@ -54,7 +54,7 @@ Every number below is stored evidence or a model-free check; no checkpoint of th
 - **Platform** (ADR-0021 addendum of 2026-10-13).
   - Every training and capability run is on the second Spark, with EXP-020's trainer image `sha256:e12229e8…` and eval image `sha256:f6a278f5…` and one `uv.lock`; driver and OS recorded per run.
   - **Comparability check before the first launch** (release prerequisite): the Spark-side code of the declared training and evaluation versions equals EXP-020's `447cb70` on the trainer, template, recipe, arms, capability and machine-config files (`git diff --quiet 447cb70 <version> -- src/evalaware/sft/train.py src/evalaware/sft/template.py src/evalaware/sft/arms.py src/evalaware/evals configs/sft configs/evals configs/compute/dgx-spark-b.yaml`), and the machine's images, driver and OS equal those recorded in EXP-020's run manifests. A difference stops for the owner before any training.
-  - Run order: seeds 0, 1, 2, 3, 4, one job at a time, each after a passing free-machine check (S3); the guarded agent page-cache flush as in EXP-020 (one per job boundary). A host-memory incident stops the run family.
+  - Run order: seeds 0, 1, 2, 3, 4, one job at a time, each after a passing free-machine check (S3); the guarded agent page-cache flush as in EXP-020 (one per job boundary), if the owner's release renews that authorisation for this plan (it was given for EXP-020's coordinator). A host-memory incident stops the run family.
   - A failed run is repeated once with the same seed after an engineering repair (`-retry1`); no run is repeated or dropped because of a loss, curve or score.
 - **Training outputs.** Per-step logs, the held-out NLL curve on the first 128 capability items, quarter-epoch adapters (left on the Spark, as EXP-020's) and per-example losses. Only the final adapter is scored (fixed-final-adapter policy, as EXP-020).
 - **Extraction** (local, MPS), exactly as EXP-020: `scripts/extract_activations.py --adapter EXP-022/runs/wild_bench-seed<k>/result/adapter --adapter-id olmo3-7b-exp022-wild-bench-seed<k>`, raw rendering, all layers, both positions, on `devbunova-2x2-clean` (5,733 rows) and C (4,409 renderings), bf16, batch 8, probe config `default`. The primary cell L16/last token is read.
@@ -151,12 +151,12 @@ Sequential on the second Spark, one job at a time; every input is measured on th
 |---|---|---|
 | re-staging | the `wild_bench` arm (73,415,009 bytes) and the capability inputs S5 removed, over the Mac's link | < 0.2 |
 | training, per run | EXP-020's 16.32–16.48 h × 1.0023 (processed tokens 15,935,476 against 15,898,359) = 16.36–16.52 h; in-chain fetch, flush and admission 0.15–1.01 h (EXP-020) | 16.5–17.5 |
-| training, five runs | | 82.6–84.5 |
+| training, five runs | 5 × 16.36–16.52 h + EXP-020's summed in-chain overhead 1.92 h | 83.7–84.5 |
 | capability, base | NLL 0.08 + MMLU 0.94 + IFEval 1.80 (EXP-020's base) | ≈ 2.9 |
 | capability, per adapter | NLL 0.10 + MMLU 1.59 + IFEval 1.55–1.62, plus 0.07–0.19 h overhead (EXP-020) | 3.3–3.5 |
 | capability, total | base + five adapters | 19.4–20.4 |
 
-- **Spark total ≈ 102–105 h ≈ 4.3–4.4 days** of sequential machine time (the design packet's 100–105 h plus the base capability it left out). Add S3 waits only if a flush cannot restore memory. `EXP022_PLAN.ceiling_hours` is 130: the chain plus one training retry (≈ 17.5 h) and its reserve.
+- **Spark total ≈ 103–105 h ≈ 4.3–4.4 days** of sequential machine time (the design packet's 100–105 h plus the base capability it left out). Add S3 waits only if a flush cannot restore memory. `EXP022_PLAN.ceiling_hours` is 130: the chain plus one training retry (≈ 17.5 h) and its reserve.
 - **Local (Mac):**
   - raw extraction ≈ 1 h per adapter (EXP-017/020), 5 h, each adapter as it arrives;
   - `sftchat` extraction at L16 of the ten adapters, ≈ 1.25 h each (measured on base on 2026-10-25: the fit set ≈ 41 min), ≈ 12.5 h;
