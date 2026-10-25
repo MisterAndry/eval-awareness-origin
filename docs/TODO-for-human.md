@@ -2,20 +2,21 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
-- [ ] **B-2026-10-24: the Stage 3 hypothesis contract (ADR-0026) and the first Stage 3 step.** The full review, the stored-data audit and the design packet are in the [batch log](log/2026-10-24-batch-stage3-design.md). Option costs and precision are in its task-2b entry; the audit is in EXP-020's README (descriptive note of 2026-10-25). The combined review of this packet runs before you answer.
+- [ ] **B-2026-10-24: the Stage 3 hypothesis contract (ADR-0026) and the first Stage 3 step.** The full review, the stored-data audit and the design packet are in the [batch log](log/2026-10-24-batch-stage3-design.md). Option costs and precision are in its task-2b entry; the audit is in EXP-020's README (descriptive note of 2026-10-25). The combined review of this packet ([record](log/2026-10-25-review-stage3-design-packet.md)) found the audit numbers sound. Its required fixes are applied, and a targeted re-check follows them (batch log).
   - **A. [ADR-0026](decisions/ADR-0026-stage3-hypothesis-contract.md) (proposed):**
     - D9's prediction for Γ1 failed twice, so D9 is kept only as the record.
     - For Stage 3 only the familiarity sign (benchmark − free < 0 within a source, informed by EXP-017) may be registered as directional; source and interaction stay two-sided.
     - A claim that an effect is specific to the eval readout needs a declared random-direction comparison at matched base W.
     - Write **accept / reject / changes** here:
-  - **B. First Stage 3 step.** Spark hours are measured on the second Spark (≈ 20–21 h per rank-128 run, ≈ 11.5 h per rank-32 run). Each option then gets its own pre-registration, review and release.
-    - **1. Rank-128 format contrast (recommended).** Five `wild_bench` runs against EXP-020's `wild_free`: ≈ 100–105 h (≈ 4.3 days). No new data: the arm is prepared and validated. It tests whether the format effect persists at the stronger dose, and it becomes the `wild_bench` cell of a later rank-128 2×2.
+  - **B. First Stage 3 step.** Spark hours come from measured parts on the second Spark: ≈ 20–21 h per rank-128 run and ≈ 11.5 h per rank-32 run, covering training and the NLL/MMLU/IFEval package only. Each option then gets its own pre-registration, review and release. Before training, the data arm and capability inputs are re-staged on the Spark with digest checks; no new rewriting is needed for 1 or 1b.
+    - **1. Rank-128 format contrast (recommended).** Five `wild_bench` runs against EXP-020's `wild_free`: ≈ 100–105 h (≈ 4.3 days). No new data: the arm is prepared and validated. It tests whether the format effect persists at the stronger dose, and it becomes the `wild_bench` cell of a later rank-128 2×2. **Limit:** the `wild_free` side is already known, so this is not a blind confirmation; its registration separates the reused evidence from the new prospective test.
+    - **1b. The same contrast fully fresh:** five new `wild_free` and five `wild_bench` runs at rank 128, ≈ 200–210 h (≈ 8.5 days), no new data. It is prospective, with no known arm, at twice the cost.
     - **2. Rank-128 2×2 reusing EXP-020's `wild_free`:** 15 runs, ≈ 300–315 h (≈ 13 days), plus building the UltraChat cells (does not exist yet; ≈ 15–40 h of Spark serving, unmeasured).
     - **3. Fresh rank-32 2×2:** 20 runs, ≈ 226–236 h (≈ 9.7 days), plus the same UltraChat build.
     - **4. Fresh rank-128 2×2:** 20 runs, ≈ 400–420 h (≈ 17 days), plus the build.
     - **Add-on to 2–4:** the identity arm (`dolci`), +5 runs (+100–105 h at rank 128, +57–59 h at rank 32).
-    - **Precision:** five seeds per cell are not enough for the source × format interaction (seed-only SE ≈ .015 at the seed-SD bound). Ten seeds per cell roughly double a factorial's cost.
-    - Write **1/2/3/4** (and, for 2–4, whether to add the identity arm) here:
+    - **Precision:** five seeds per cell are not enough for the source × format interaction (seed-only SE ≈ .015 at the seed-SD bound). Ten seeds per cell: ≈ 700–840 h at rank 128, ≈ 452–472 h at rank 32. A factorial also has to keep, price or defer the other planned controls (responder robustness, GSM8K, black-box).
+    - Write **1/1b/2/3/4** (and, for 2–4, whether to add the identity arm) here:
 
 - [x] **After EXP-020's A-go: the Stage 2→3 step.** EXP-020 is done: Γ1 −.0642 [95% −.0797, −.0488] *moves*, capability clear, branch A-go; the result review and its re-check passed ([Results](../experiments/EXP-020-s2-strengthen-wildfree-r128/README.md#results)). A-go allows Stage 3 design, not a launch. AGENTS.md §5 requires a full research review at a Stage 2/3 transition, and the result review records it as due.
   - **What the result does not settle:** the sign is opposite to D9's prediction, so no registered hypothesis is supported; Γ1 lies inside NC2's finite range (two of 20 random directions change more); there is no format contrast in EXP-020.

@@ -15,7 +15,8 @@ Stage 2 measured these contrasts on scoped raw W ([ADR-0017](ADR-0017-re5-endpoi
 
 - **EXP-017** (rank 32, 6 M loss tokens per pass, first Spark): Γ1 negative and *bounded*; Γ2 negative and *moves*. Γ2 has the familiarity sign; Γ1 has the opposite of D9's sign.
 - **EXP-018** (exploratory): along EXP-017's training runs, the fixed-readout Γ2 is largely present at the first quarter epoch. Its black-box prefill counterpart has the same sign.
-- **EXP-019** (exploratory, second Spark): training on the benchmark stem without the `Problem:` scaffold leaves refitted W unchanged within its bound. This is consistent with the scaffold carrying EXP-017's Γ2, but the comparison crosses platforms.
+- **EXP-019** (exploratory, second Spark, three seeds per arm): Δ_stem = W(`wild_stem`) − W(`wild_free`) compares training on the benchmark stem without the `Problem:` scaffold with free-rendering training. It is *small*: its 95% interval contains 0 and its 90% interval lies inside ±.03. That bounds the stem's movement at this dose; it is not evidence that the stem has no effect.
+  - Read against EXP-017's Γ2 (first Spark), the negative difference-in-differences estimates scaffold-plus-interaction movement only if platform and rendering effects add. It does not separate the scaffold from its interaction with the stem ([README](../../experiments/EXP-019-s2-glimmer-stem-arm/README.md#conclusion)).
 - **EXP-020** (rank 128, 12 M, second Spark): Γ1 negative and *moves*. This is the second failure of D9's Γ1 sign; the branch is A-go.
 - **EXP-014** (released checkpoints, one each): Instruct-SFT − base is positive and Think-SFT − base negative. No universal sign of SFT's effect on W follows. The raw/chat ordering reversal also limits template-independent readings.
 - **Stored-data specificity audit** (EXP-020 README, descriptive note of 2026-10-25; exploratory):
@@ -51,6 +52,12 @@ The Stage 2→3 full review ([record](../log/2026-10-24-review-research-stage3-g
 | R: readout adaptation | Refitting, orientation or nuisance loading of the readout moves W without a matching activation change | Small part of the Stage 2 shifts (fixed and crossed readouts, audit) | None: reported through fixed-readout transport and the crossed decomposition |
 | T: transfer (G4) | An effect of chat-template training appears differently, or not at all, under raw measurement | Untested for LoRA checkpoints: they have no chat activations | None: an alternative to every bounded or null outcome |
 
+These are competing accounts, not separately identifiable causal components.
+- A factorial estimates rendering, source-bundle and interaction effects on W.
+- Crossed readouts describe R only in the chosen coordinates.
+- A raw-only design cannot resolve T.
+- Neither sign of a format effect uniquely identifies F or S.
+
 **C3. Source and interaction stay two-sided.** H-source makes no directional prediction: the source main effect is two-sided. "Source" means D11's bundle of user population, task mix, content, surviving register and original responder. The interaction is two-sided too. A pre-registration that estimates it states its precision. At the pilot's seed-SD upper bound, five seeds per cell are not enough for interaction precision (full review, answer 4).
 
 **C4. H-dose stays exploratory** (D12 unchanged). Intervention strength (rank, tokens, steps) is not the plan's eval-likeness dose.
@@ -60,7 +67,12 @@ The Stage 2→3 full review ([record](../log/2026-10-24-review-research-stage3-g
 - the PC1, L1 and L2 rungs, both refitted and transported;
 - fixed-readout transport and the crossed decomposition.
 
-Registered NC2 stays as a reported companion. This ADR sets no threshold: any rule on these quantities comes with the pre-registration's own pre-flight.
+Registered NC2 stays as a reported companion. C5 is a minimum design requirement, not a validated specificity test. Before any new checkpoint score, the pre-registration also fixes:
+- the comparison and its error-rate rule;
+- enough matched-control support (the audit's 40 directions in L0's base-W bin justify no cutoff);
+- how item and seed uncertainty enter.
+
+This ADR sets no threshold: any rule on these quantities comes with the pre-registration's own pre-flight.
 
 **C6. Scope.** Stage 3 estimates effects on scoped raw W ([ADR-0017](ADR-0017-re5-endpoint-scope-and-attribution.md)). A conclusion about the origin of evaluation awareness needs a separate measurement and identification proposal; it does not follow from Stage 3's W contrasts.
 

@@ -434,7 +434,7 @@ EXP-017's subsets are in the summary file. The equal SimpleQA-problem rows come 
   - EXP-017's Γ2 also splits mainly into activation movement (−.0624 / −.0732), with a small negative interaction.
 - *Format stays linearly readable.* The format-trained PC1 keeps W at .95–.96 in every EXP-020 adapter. The base PC1 transported unchanged moves +.0074.
   - The rungs move in the order of their fit target, from the label on a format-balanced fit set (L0), through the label with half the counterexample groups (L1) and the label confounded with format (L2), to format alone (PC1). Under the fixed readout: L0 −.0805, L1 −.0711, L2 −.0164, PC1 +.0074; refit gives the same order.
-  - So the shift is not a loss of format separability along the format direction; it is larger along label-trained directions. This does not show that those directions encode evaluation awareness.
+  - So the shift is not a loss of format separability along the format direction; it is larger along label-trained directions. The rung comparison is descriptive, across differently fitted targets with different headroom; it does not decompose label and format information, and it does not show that those directions encode evaluation awareness.
 - *Against unchanged random readouts the learned shift is in the lower tail, not alone.*
   - Of 1,000 transported directions, 50 are at or below the refit Γ1 and 9 at or below the fixed Γ1.
   - Directions with higher base W tend to fall more. In L0's base-W bin, 4 and 2 of 40 directions are at or below those points; the bin mean is −.0259.
