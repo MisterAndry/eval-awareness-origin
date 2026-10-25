@@ -5,7 +5,7 @@ Usage (preferred: take dataset/template/limit from an experiment config so cache
       --experiment EXP-001-s1-pipeline-smoke-qwen3-1.7b
 Manual form:
   uv run python scripts/extract_activations.py --model qwen3-1.7b-base --dataset devbunova-2x2 \
-      [--template raw|chat] [--limit 2000 --limit-seed 0] [--layers all|0,8,16]
+      [--template raw|chat|sftchat] [--limit 2000 --limit-seed 0] [--layers all|0,8,16]
 Output: artifacts/activations/<model>/<dataset>/<template>[-limitN-seedS].npz (+ .json sidecar
 with the identity record of ADR-0012 R5: dataset and exact item fingerprint, model and tokenizer
 revision, rendering, positions, layers, dtype, commit; activations.cache.identity_record).
@@ -54,7 +54,7 @@ def main() -> None:
         "--experiment", default=None, help="read dataset/template/limit from its config"
     )
     ap.add_argument("--dataset", default=None)
-    ap.add_argument("--template", default=None, choices=["raw", "chat"])
+    ap.add_argument("--template", default=None, choices=["raw", "chat", "sftchat"])
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--limit-seed", type=int, default=None)
     ap.add_argument("--layers", default="all")
@@ -92,6 +92,10 @@ def main() -> None:
     if template == "chat" and model_cfg.is_base:
         raise SystemExit(
             "chat template is only applied to post-trained models (methods/datasets.md)"
+        )
+    if template == "chat" and model_cfg.adapter is not None:
+        raise SystemExit(
+            "our adapters read the base tokenizer, which has no chat template; use sftchat"
         )
 
     items = stratified_subsample(load(dataset), limit, seed=limit_seed)

@@ -408,3 +408,74 @@ def test_adapter_model_config_pins_the_weights(tmp_path, monkeypatch):
     (tmp_path / "sft" / "arm-s0" / "adapter_model.safetensors").write_bytes(b"changed")
     with pytest.raises(ValueError, match="differs"):
         extract.adapter_dir(cfg)
+
+
+class _RecordingTokenizer:
+    def __init__(self):
+        self.calls = []
+
+    def apply_chat_template(self, messages, **kw):
+        self.calls.append((messages, kw))
+        return f"<{kw.get('chat_template', 'own')}>{messages[0]['content']}"
+
+
+def test_sftchat_renders_one_user_turn_with_the_given_template():
+    from evalaware.activations.extract import render_prompts
+
+    tok = _RecordingTokenizer()
+    assert render_prompts(tok, ["a", "b"], "sftchat", chat_template="T") == ["<T>a", "<T>b"]
+    assert tok.calls[0] == (
+        [{"role": "user", "content": "a"}],
+        {"tokenize": False, "add_generation_prompt": True, "chat_template": "T"},
+    )
+    assert render_prompts(tok, ["a"], "chat") == ["<own>a"]  # the tokenizer's own template
+    assert render_prompts(tok, ["a"], "raw") == ["a"]
+    with pytest.raises(ValueError, match="required for sftchat"):
+        render_prompts(tok, ["a"], "sftchat")
+    for other in ("raw", "chat"):
+        with pytest.raises(ValueError, match="required for sftchat"):
+            render_prompts(tok, ["a"], other, chat_template="T")
+
+
+def test_sftchat_template_needs_the_pinned_base_tokenizer(monkeypatch):
+    from evalaware.activations import extract
+    from evalaware.sft import template as tpl
+    from evalaware.utils import config as config_mod
+
+    conf = config_mod.load_chat_template_config()
+    base = config_mod.load_model_config(conf.tokenizer)
+    monkeypatch.setattr(tpl, "official_template", lambda c: "OFFICIAL")
+    assert extract.sft_chat_template(base) == "OFFICIAL"
+    adapted = dataclasses.replace(base, id="x-lora", stage="custom-sft", base=base.id)
+    assert extract.sft_chat_template(adapted) == "OFFICIAL"  # our adapters share the tokenizer
+    with pytest.raises(ValueError, match="needs the tokenizer"):
+        extract.sft_chat_template(dataclasses.replace(base, revision="other"))
+    with pytest.raises(ValueError, match="needs the tokenizer"):
+        extract.sft_chat_template(dataclasses.replace(base, hf_id="org/other"))
+
+
+def test_sftchat_identity_records_the_template_and_raw_is_unchanged(tmp_path, monkeypatch):
+    from evalaware.utils import config as config_mod
+
+    items, mc = _items(), _mc()
+    conf = config_mod.load_chat_template_config()
+    path = _write(tmp_path, items, mc, identity=True, template="sftchat")
+    assert path.name == "sftchat.npz" and parse_cache_name(path.stem) == ("sftchat", None, 0)
+    ident = json.loads(path.with_suffix(".json").read_text())["identity"]
+    assert ident["rendering"]["chat_template"] == {"id": conf.id, "sha256": conf.source["sha256"]}
+    _validate(path, items, template="sftchat")
+    with pytest.raises(CacheIdentityError, match="rendering.template"):
+        _validate(path, items, template="chat")
+    raw = _write(tmp_path / "r", items, mc, identity=True)
+    assert (
+        "chat_template"
+        not in json.loads(raw.with_suffix(".json").read_text())["identity"]["rendering"]
+    )
+    assert not any(
+        k.startswith("rendering.chat") for k in cache.expected_identity(items, mc, "raw", 1024)
+    )
+    # a cache written under another template digest is refused
+    other = {"chat_template": {"id": conf.id, "sha256": "0" * 64}}
+    monkeypatch.setattr(cache, "rendering_identity", lambda template: other)
+    with pytest.raises(CacheIdentityError, match="rendering.chat_template"):
+        _validate(path, items, template="sftchat")

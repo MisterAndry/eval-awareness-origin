@@ -28,7 +28,7 @@ from typing import Any
 
 import numpy as np
 
-from evalaware.activations.extract import PADDING_SIDE, TRUNCATION_SIDE
+from evalaware.activations.extract import PADDING_SIDE, TRUNCATION_SIDE, rendering_identity
 from evalaware.data.schema import Item, exact_items_sha256
 from evalaware.utils.config import ModelConfig
 from evalaware.utils.paths import ARTIFACTS_DIR
@@ -118,6 +118,7 @@ def identity_record(
             "max_length": int(max_length),
             "padding_side": PADDING_SIDE,
             "truncation_side": TRUNCATION_SIDE,
+            **rendering_identity(template),
         },
         "readout": {
             "positions": list(positions),
@@ -195,7 +196,8 @@ def expected_identity(
 ) -> dict[str, Any]:
     """The identity fields a reader requires, as {dotted path: value}: the dataset id and exact
     fingerprint of `items`, model id, repo, revision and dtype, tokenizer repo and revision,
-    template, max length, padding and truncation side."""
+    template, max length, padding and truncation side, and for `sftchat` the template id and
+    digest (extract.rendering_identity)."""
     datasets = {it.source for it in items}
     if len(datasets) != 1:
         raise ValueError(f"items must come from one dataset, got {sorted(datasets)}")
@@ -213,6 +215,7 @@ def expected_identity(
         "rendering.max_length": int(max_length),
         "rendering.padding_side": PADDING_SIDE,
         "rendering.truncation_side": TRUNCATION_SIDE,
+        **{f"rendering.{k}": v for k, v in rendering_identity(template).items()},
         **({"model.adapter.sha256": model_cfg.adapter["sha256"]} if model_cfg.adapter else {}),
     }
 

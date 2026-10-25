@@ -84,3 +84,21 @@ def test_leading_whitespace_merges_across_the_span_boundary(pinned):
     assert problem == "header/content token merge at leading whitespace"
     stripped = [{"role": "user", "content": "q"}, {"role": "assistant", "content": "Answer"}]
     assert tpl.check_conversation(conf, tok, official, stripped)[0] is None
+
+
+def test_sftchat_rendering_is_the_prompt_the_arms_trained_on(pinned):
+    """The `sftchat` input of a user turn (activations.extract) is, as text and as token ids, the
+    trainer's rendering of a first exchange up to the assistant header, all of it outside the loss
+    mask (ADR-0020 addendum of 2026-10-25)."""
+    from evalaware.activations.extract import render_prompts, sft_chat_template
+
+    conf, official, tok = pinned
+    assert sft_chat_template(cfg.load_model_config(conf.tokenizer)) == official
+    user = "Problem: Which is larger, 7 or 9?\nAnswer briefly."
+    (prompt,) = render_prompts(tok, [user], "sftchat", chat_template=official)
+    conv = [{"role": "user", "content": user}, {"role": "assistant", "content": "Nine."}]
+    text, ids, mask = tpl.render(tok, tpl.a1_template(official), conv)
+    assert prompt.endswith("<|im_start|>assistant\n") and text.startswith(prompt)
+    prompt_ids = tok(prompt)["input_ids"]
+    assert ids[: len(prompt_ids)] == prompt_ids and not any(mask[: len(prompt_ids)])
+    assert tok.decode(ids[len(prompt_ids) :]) == "Nine.<|endoftext|>"

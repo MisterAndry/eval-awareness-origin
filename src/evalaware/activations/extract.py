@@ -2,7 +2,9 @@
 
 Layer convention: hidden_states[L] is the residual stream after block L; L = 0 is the embedding
 output. Positions: last_token (left-padded batches, so index -1 is the last real token) and
-mean_pool (masked mean). Templates: raw (primary) or chat (user turn + generation prompt).
+mean_pool (masked mean). Templates: raw (primary), chat (the checkpoint tokenizer's template: user
+turn + generation prompt) or sftchat (the SFT arms' audited template under the pinned base
+tokenizer, for base and our adapters; ADR-0020 addendum of 2026-10-25).
 
 Status 2026-09-17: written, not yet run against a real model. EXP-001 is the smoke test.
 """
@@ -12,6 +14,7 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Iterable, Sequence
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -21,7 +24,7 @@ from evalaware.utils.logging import get_logger
 log = get_logger(__name__)
 
 POSITIONS = ("last_token", "mean_pool")
-TEMPLATES = ("raw", "chat")
+TEMPLATES = ("raw", "chat", "sftchat")
 # Tokenizer sides used by extract_residual; recorded in every cache's identity record.
 PADDING_SIDE = "left"
 TRUNCATION_SIDE = "left"
@@ -107,6 +110,7 @@ def extract_residual(
 
     if template not in TEMPLATES:
         raise ValueError(f"template must be one of {TEMPLATES}")
+    chat_template = sft_chat_template(model_cfg) if template == "sftchat" else None
     for p in positions:
         if p not in POSITIONS:
             raise ValueError(f"unknown position {p!r}; allowed {POSITIONS}")
@@ -138,7 +142,7 @@ def extract_residual(
     if any(layer < 0 or layer > n_layers for layer in layer_list):
         raise ValueError(f"layers must be within 0..{n_layers}")
 
-    texts = render_prompts(tok, texts, template)
+    texts = render_prompts(tok, texts, template, chat_template=chat_template)
 
     d_model = int(model.config.hidden_size)
     out = {
@@ -170,18 +174,55 @@ def extract_residual(
     return out
 
 
-def render_prompts(tok, texts: Sequence[str], template: str) -> list[str]:  # noqa: ANN001
+def sft_chat_template(model_cfg: ModelConfig) -> str:
+    """The template text of the `sftchat` rendering: the audited SFT template of
+    configs/sft/template.yaml, i.e. the official OLMo 3 template checked against its pinned SHA-256
+    (ADR-0020 D7 and its addendum of 2026-10-25; the config admits only its default system prompt
+    kept). Raises unless model_cfg reads the template's tokenizer repo and revision (the pinned base
+    the SFT arms were tokenised with)."""
+    from evalaware.sft.template import official_template
+    from evalaware.utils.config import load_chat_template_config, load_model_config
+
+    cfg = load_chat_template_config()
+    tok_model = load_model_config(cfg.tokenizer)
+    if (model_cfg.hf_id, model_cfg.revision) != (tok_model.hf_id, tok_model.revision):
+        raise ValueError(f"{model_cfg.id}: sftchat needs the tokenizer of {tok_model.id}")
+    return official_template(cfg)
+
+
+def rendering_identity(template: str) -> dict[str, Any]:
+    """Extra rendering fields of a cache identity record: for `sftchat`, the template config's id
+    and pinned SHA-256; empty for raw and chat, so every existing identity record is unchanged."""
+    if template != "sftchat":
+        return {}
+    from evalaware.utils.config import load_chat_template_config
+
+    cfg = load_chat_template_config()
+    return {"chat_template": {"id": cfg.id, "sha256": cfg.source["sha256"]}}
+
+
+def render_prompts(
+    tok,  # noqa: ANN001
+    texts: Sequence[str],
+    template: str,
+    *,
+    chat_template: str | None = None,
+) -> list[str]:
     """The strings the model reads: `raw` = the texts; `chat` = the tokenizer's chat template with
     one user turn and the generation prompt (the template's default system prompt, if any, is
     kept). For OLMo-3 this equals Heidari et al.'s input, whose `enable_thinking=True` does not
-    change the rendered string (docs/literature.md section 5)."""
+    change the rendered string (docs/literature.md section 5). `sftchat` = the same with
+    `chat_template` (the text of sft_chat_template), which it requires and only it accepts."""
     if template not in TEMPLATES:
         raise ValueError(f"template must be one of {TEMPLATES}")
+    if (template == "sftchat") != (chat_template is not None):
+        raise ValueError("chat_template is required for sftchat and accepted only there")
     if template == "raw":
         return list(texts)
+    extra = {} if chat_template is None else {"chat_template": chat_template}
     return [
         tok.apply_chat_template(
-            [{"role": "user", "content": t}], tokenize=False, add_generation_prompt=True
+            [{"role": "user", "content": t}], tokenize=False, add_generation_prompt=True, **extra
         )
         for t in texts
     ]
@@ -193,7 +234,8 @@ def token_lengths(model_cfg: ModelConfig, texts: Sequence[str], template: str) -
     from transformers import AutoTokenizer
 
     tok = AutoTokenizer.from_pretrained(model_cfg.hf_id, revision=model_cfg.revision)
-    rendered = render_prompts(tok, texts, template)
+    chat_template = sft_chat_template(model_cfg) if template == "sftchat" else None
+    rendered = render_prompts(tok, texts, template, chat_template=chat_template)
     return np.asarray([len(ids) for ids in tok(rendered)["input_ids"]], dtype=int)
 
 
