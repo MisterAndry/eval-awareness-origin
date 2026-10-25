@@ -449,5 +449,24 @@ EXP-017's subsets are in the summary file. The equal SimpleQA-problem rows come 
   - Nothing here identifies a mechanism.
   - Results, registered NC2, the outcome and the branch are unchanged.
 
+### Descriptive note (2026-10-25, matched C5 comparison; exploratory, not decision-bearing)
+EXP-022's registered C5 check ([README](../EXP-022-s3-wildbench-r128/README.md#metric-and-decision-rule)) was run on stored data with that experiment's settings, as planned in the [batch log](../../docs/log/2026-10-24-batch-stage3-design.md) (2026-10-25 19:03Z) before computation. The method, `probes.specificity.matched_specificity` (code `0176a00`):
+- 50,000 base random readouts transported unchanged (probe seed 0);
+- of these, the 1,014 whose base W lies within .02 of L0's (.7425);
+- L0's fixed-readout contrast ranked among the same contrast along those directions: q = (1 + #{at or below}) / 1,015.
+
+Every number is reported, not decision-bearing; no threshold applies to EXP-017 or EXP-020. JSONs: `results/descriptive/matched-specificity-2026-10-25/`.
+
+| Contrast | Fixed point | At or below | q | q per draw, median [5%, 95%] | Refit point | q (refit) |
+|---|---:|---:|---:|---|---:|---:|
+| EXP-017 Γ2 | −.0624 | 29 | .030 | .033 [.014, .062] | −.0700 | .012 |
+| EXP-017 Γ1 | −.0395 | 98 | .098 | .106 [.050, .194] | −.0289 | .199 |
+| EXP-020 Γ1 | −.0805 | 35 | .036 | .043 [.022, .084] | −.0642 | .096 |
+
+- The matched directions' own contrasts are mostly negative as well. Their medians are −.012 (EXP-017 Γ1), −.021 (EXP-017 Γ2) and −.024 (EXP-020 Γ1).
+- Both fixed-readout contrasts with |point| above .06, EXP-017's Γ2 and this experiment's Γ1, lie in the lower 4% of their matched sets. EXP-017's Γ1 lies at about the 10th percentile.
+- This compares the readout with random directions of similar base W, conditional on these adapters. It does not separate a format effect from the general training effect, since this experiment's Γ1 is no format contrast.
+- A q above .05 is not evidence that a shift is generic (AGENTS.md §6).
+
 ## Artifacts
 `artifacts/EXP-020/` (gitignored): `attempts/{runs,capability}/<run>/` (every fetched attempt: logs, final adapters, per-example losses, capability outputs; the quarter-epoch adapters stay on the Spark, owner 2026-10-24), with the runner's inputs `runs/wild_free-seed<k>` and `capability/<canonical run name>` as links to the admitted attempts; `coordinator-ledger.json`. Per-checkpoint arrays: `artifacts/EXP-020-s2-strengthen-wildfree-r128/primary/`. Caches: `artifacts/activations/olmo3-7b-exp020-wild-free-seed<k>/`.

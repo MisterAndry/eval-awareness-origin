@@ -282,3 +282,25 @@
 
   Labels: exploratory, descriptive, not decision-bearing, with no threshold applied to these experiments. The JSONs go under EXP-020's `results/descriptive/` with one paragraph under the audit note. Envelope: read-only computation on stored caches.
 - **Disposition: continue (task 3).**
+
+### 2026-10-25 19:22Z: task 3, descriptive C5 numbers, EXP-022 pre-flight and draft; combined review launched (Claude Code Opus 5.5, writer)
+
+- *Descriptive C5 check (as planned at 19:03Z; code `0176a00`).* The three JSONs and a note are under EXP-020 (`results/descriptive/matched-specificity-2026-10-25/`; README, "Descriptive note (2026-10-25, matched C5 comparison)"). The 1,014 matched directions form one set for all three contrasts. L0's fixed-readout rank fractions:
+  - EXP-017 Γ2: q = .030;
+  - EXP-017 Γ1: q = .098;
+  - EXP-020 Γ1: q = .036.
+
+  EXP-020's Γ1, which is not a format contrast, also has q < .05. EXP-022's README therefore reads a C5 pass as the readout moving more than matched random directions, not as specificity to the format factor (Limits).
+- *Deviation, no effect on any number.* The first launch of these three runs was a zsh loop whose `set -- $spec` does not split words. It stopped on an argument error before computing anything. It was relaunched as a bash script.
+- *Refactor after the runs:* `matched_directions`, which computes the base-only support. Run in EXP-022's pre-flight, it reproduces the same set (1,014, SHA-256 `daf500ed…`).
+- *EXP-022's pre-registration draft:* `experiments/EXP-022-s3-wildbench-r128/` (README, `config.yaml`, `results/preflight.json`).
+  - Γ2 = W(`wild_bench`) − W(`wild_free`) at m = 1.
+  - Rule and margins as EXP-020's; branch `format_branch`.
+  - Reachability passes. The ceilings leave room.
+  - Sensitivity at v = .0055 (EXP-017's Γ2 item SE): P(moves | −.05) is .96–1.00 for τ ≤ .02.
+  - C5 is a reported secondary with a one-comparison claim rule.
+  - Chat W is exploratory.
+  - The inferential-scope paragraph is included, and the How to run is complete.
+  - Its chat-companion entry under "What is already known" is pending: the EXP-017 `sftchat` extraction is running (≈ 12.5 h).
+- *Next.* The combined Codex review of task 3, covering the range `e6a680e..` this commit: the build, the descriptive C5 numbers and the pre-registration. The chat-companion numbers follow with a targeted re-check before the pre-registration is frozen and offered for release.
+- **Disposition: review (combined task-3 review), then the chat companion and a targeted re-check, then owner (release).**

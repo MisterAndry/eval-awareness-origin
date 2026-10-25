@@ -1,0 +1,35 @@
+{
+  "commit": "0176a0037a43b78d20ef5911fd69d67d2a3360e4",
+  "experiment": "EXP-020-s2-strengthen-wildfree-r128",
+  "contrast": "gamma1",
+  "arms": [
+    "wild_free",
+    "base"
+  ],
+  "n_directions": 50000,
+  "probe_seed": 0,
+  "window": 0.02,
+  "l0_base_w": 0.7424674477376203,
+  "n_matched": 1014,
+  "matched_sha256": "daf500ede8ff1b1e0e822681c074b65e0c4122c950ace00d97ae15f5a47eb143",
+  "fixed": {
+    "point": -0.08045250258584491,
+    "n_at_or_below": 35,
+    "rank_fraction": 0.035467980295566505,
+    "rank_fraction_draws": {
+      "q05": 0.02167487684729064,
+      "median": 0.04334975369458128,
+      "q95": 0.08374384236453201
+    }
+  },
+  "refit": {
+    "point": -0.06423082965956373,
+    "n_at_or_below": 96,
+    "rank_fraction": 0.09556650246305419
+  },
+  "matched_contrast_quantiles": {
+    "q05": -0.07547456695602081,
+    "median": -0.02423950724679913,
+    "q95": 0.024013178820809597
+  }
+}

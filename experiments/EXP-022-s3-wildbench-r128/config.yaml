@@ -1,0 +1,4 @@
+experiment: EXP-022-s3-wildbench-r128
+stage: 3
+kind: measured
+stage2_config: configs/probe/stage2-exp022.yaml

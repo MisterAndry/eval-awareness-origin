@@ -1,0 +1,35 @@
+{
+  "commit": "0176a0037a43b78d20ef5911fd69d67d2a3360e4",
+  "experiment": "EXP-017-s2-wildchat-format-arms",
+  "contrast": "gamma2",
+  "arms": [
+    "wild_bench",
+    "wild_free"
+  ],
+  "n_directions": 50000,
+  "probe_seed": 0,
+  "window": 0.02,
+  "l0_base_w": 0.7424674477376203,
+  "n_matched": 1014,
+  "matched_sha256": "daf500ede8ff1b1e0e822681c074b65e0c4122c950ace00d97ae15f5a47eb143",
+  "fixed": {
+    "point": -0.06238031060132798,
+    "n_at_or_below": 29,
+    "rank_fraction": 0.029556650246305417,
+    "rank_fraction_draws": {
+      "q05": 0.013793103448275862,
+      "median": 0.03251231527093596,
+      "q95": 0.06206896551724138
+    }
+  },
+  "refit": {
+    "point": -0.0700223642784138,
+    "n_at_or_below": 11,
+    "rank_fraction": 0.011822660098522168
+  },
+  "matched_contrast_quantiles": {
+    "q05": -0.05614471068423489,
+    "median": -0.020791390183845293,
+    "q95": 0.011872905942457263
+  }
+}

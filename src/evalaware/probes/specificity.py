@@ -769,9 +769,8 @@ def matched_specificity(
 
     from evalaware.data.loaders import load, load_devbunova_local
     from evalaware.data.tformat import format_pairs, null_pairs
-    from evalaware.probes.format_readouts import oriented_random_readouts
     from evalaware.probes.format_validation import primary_matrix_cfg
-    from evalaware.probes.stage2 import _stage2_spec, adapter_configs, fit_l0_readout
+    from evalaware.probes.stage2 import _stage2_spec, adapter_configs
     from evalaware.stats.paired_format import bootstrap_plan, load_paired_config
     from evalaware.utils.config import (
         load_dataset_config,
@@ -800,19 +799,9 @@ def matched_specificity(
         return _win(scores[index[0]], scores[index[1]])
 
     with threadpool_limits(limits=probe.blas_threads):
-        x_fit, _ = primary_matrix_cfg(base, cfg.fit_dataset, "raw", fit, probe)
-        x_fit = np.asarray(x_fit, dtype=np.float32)
-        x_base, _ = primary_matrix_cfg(base, cfg.confirmation_dataset, "raw", items, probe)
-        l0 = fit_l0_readout(x_fit, fit, probe, seed=probe.seed)
-        randoms = oriented_random_readouts(x_fit, fit, n=n, seed=probe.seed)
-        dirs = np.stack([r.direction for r in randoms]).astype(np.float32)
-        bias = np.asarray([r.bias for r in randoms], dtype=np.float32)
-        base_w = w_columns(wins_of(x_base, dirs, bias), groups)
-        l0_base = float(w_columns(wins_of(x_base, l0.direction[None].astype(np.float32),
-                                          np.float32([l0.bias])), groups)[0])  # fmt: skip
-        matched = np.flatnonzero(np.abs(base_w - l0_base) <= window)
-        if not len(matched):
-            raise ValueError("no matched direction")
+        l0, dirs, bias, l0_base, matched = _matched_set(
+            cfg, probe, base, fit, items, wins_of, groups, n=n, window=window
+        )
         md = np.concatenate([l0.direction[None].astype(np.float32), dirs[matched]])
         mb = np.concatenate([np.float32([l0.bias]), bias[matched]])
         points: dict[str, list[np.ndarray]] = {arm: [], ref: []}
@@ -839,9 +828,7 @@ def matched_specificity(
         "n_directions": n,
         "probe_seed": probe.seed,
         "window": window,
-        "l0_base_w": l0_base,
-        "n_matched": int(len(matched)),
-        "matched_sha256": hashlib.sha256(matched.astype(np.int64).tobytes()).hexdigest(),
+        **_support(l0_base, matched),
         "fixed": {
             "point": fixed,
             "n_at_or_below": int(np.sum(reference <= fixed)),
@@ -855,6 +842,82 @@ def matched_specificity(
         },
         "matched_contrast_quantiles": _quantiles_of(reference),
     }
+
+
+def _matched_set(
+    cfg: Any,
+    probe: Any,
+    base: Any,
+    fit: Sequence[Item],
+    items: Sequence[Item],
+    wins_of: Any,
+    groups: Mapping[tuple[int, str], np.ndarray],
+    *,
+    n: int,
+    window: float,
+) -> tuple[Probe, np.ndarray, np.ndarray, float, np.ndarray]:
+    """(base L0 readout, the `n` transported random directions and biases, L0's base W, the
+    indices of the directions whose base W is within `window` of it), from base caches only."""
+    from evalaware.probes.format_readouts import oriented_random_readouts
+    from evalaware.probes.format_validation import primary_matrix_cfg
+    from evalaware.probes.stage2 import fit_l0_readout
+
+    x_fit, _ = primary_matrix_cfg(base, cfg.fit_dataset, "raw", fit, probe)
+    x_fit = np.asarray(x_fit, dtype=np.float32)
+    x_base, _ = primary_matrix_cfg(base, cfg.confirmation_dataset, "raw", items, probe)
+    l0 = fit_l0_readout(x_fit, fit, probe, seed=probe.seed)
+    randoms = oriented_random_readouts(x_fit, fit, n=n, seed=probe.seed)
+    dirs = np.stack([r.direction for r in randoms]).astype(np.float32)
+    bias = np.asarray([r.bias for r in randoms], dtype=np.float32)
+    base_w = w_columns(wins_of(x_base, dirs, bias), groups)
+    one = l0.direction[None].astype(np.float32)
+    l0_base = float(w_columns(wins_of(x_base, one, np.float32([l0.bias])), groups)[0])
+    matched = np.flatnonzero(np.abs(base_w - l0_base) <= window)
+    if not len(matched):
+        raise ValueError("no matched direction")
+    return l0, dirs, bias, l0_base, matched
+
+
+def _support(l0_base: float, matched: np.ndarray) -> dict[str, Any]:
+    return {
+        "l0_base_w": l0_base,
+        "n_matched": int(len(matched)),
+        "matched_sha256": hashlib.sha256(matched.astype(np.int64).tobytes()).hexdigest(),
+    }
+
+
+def matched_directions(
+    experiment: str, *, n: int = MATCH_N, window: float = MATCH_WINDOW
+) -> dict[str, Any]:
+    """C5's matched support for `experiment`'s base, from base caches only (no adapter is read):
+    L0's base W, the number of the `n` transported random readouts within `window` of it, and the
+    SHA-256 of their indices, the same set `matched_specificity` uses."""
+    from threadpoolctl import threadpool_limits
+
+    from evalaware.data.loaders import load, load_devbunova_local
+    from evalaware.data.tformat import format_pairs
+    from evalaware.probes.stage2 import _stage2_spec
+    from evalaware.utils.config import load_dataset_config, load_model_config, load_probe_config
+
+    cfg, _ = _stage2_spec(experiment)
+    probe = load_probe_config(cfg.probe_config)
+    base = load_model_config(cfg.base_model)
+    fit = load_devbunova_local(load_dataset_config(cfg.fit_dataset))
+    items = load(cfg.confirmation_dataset)
+    pairs = format_pairs(items)
+    index = pair_index(pairs, [it.id for it in items])
+    groups = _groups(pairs.reset_index(drop=True))
+
+    def wins_of(x_c: np.ndarray, directions: np.ndarray, biases: np.ndarray) -> np.ndarray:
+        scores = np.asarray(x_c, dtype=np.float32) @ directions.T + biases
+        return _win(scores[index[0]], scores[index[1]])
+
+    with threadpool_limits(limits=probe.blas_threads):
+        _, _, _, l0_base, matched = _matched_set(
+            cfg, probe, base, fit, items, wins_of, groups, n=n, window=window
+        )
+    return {"n_directions": n, "probe_seed": probe.seed, "window": window,
+            **_support(l0_base, matched)}  # fmt: skip
 
 
 def _quantiles_of(values: np.ndarray) -> dict[str, float]:
