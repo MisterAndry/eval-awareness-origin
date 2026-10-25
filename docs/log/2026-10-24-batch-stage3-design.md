@@ -188,3 +188,56 @@
 - **Disposition: pass for `02a3061`.** Full review: not due. All three findings are satisfied. The EXP-019 fix without copied numbers is accepted as consistent with AGENTS.md §8. One low editorial finding (the failed attempt's custody wording) is fixed in this commit.
 - *Batch state:* tasks 1, 2a and 2b are done with their required reviews. The deliverable now waits on the owner's answer in TODO (ADR-0026; option 1, 1b, 2, 3 or 4). A Stage 3 pre-registration and its combined review would follow that answer; training needs a separate release.
 - **Disposition: owner (Stage 3 design packet).**
+
+### 2026-10-25 18:32Z: owner's answer recorded; task 3 plan (option 1's pre-registration and the chat companion) (Claude Code Opus 5.5, writer)
+
+- *Owner's answer (chat, 2026-10-25 ≈ 18:25Z).* The owner asked for the agent's recommendation for "the most useful result", then asked the agent to write those answers into TODO on the owner's behalf and to continue this batch on them. Recorded in [TODO](../TODO-for-human.md):
+  - **A: accept** ADR-0026.
+  - **B: option 1**, its pre-registration in this batch, with C5's specificity check as a reported secondary quantity and W under the SFT chat template as an exploratory quantity.
+  - ADR-0023 S1's deferral of the exploratory chat extraction is lifted for this purpose, and a descriptive chat-template measurement on EXP-017's adapters on the Mac is authorised.
+- *Adopted (this commit).*
+  - ADR-0026 status: accepted.
+  - research-plan §5 "What is in force" points to it.
+  - ADR-0020 has a D9 note and an [addendum of 2026-10-25](../decisions/ADR-0020-symmetric-sft-intervention-design.md#addendum-2026-10-25-adr-0026-and-the-chat-template-companion), which reinstates the chat companion, fixes its rendering and readout and labels it exploratory.
+  - ADR-0023's adoption section has a pointer.
+  - No separate recording-only review (AGENTS.md §5).
+- *Envelope change (owner's answer).* The Mac may also extract chat-template activations for base and EXP-017's ten final adapters. This is model inference on local weights (the pinned base revision in the Hugging Face cache; the adapters under `artifacts/EXP-017/runs/`, digest-pinned by their cache identity), within the owner's standing permission for activation extraction. Unchanged:
+  - no Spark;
+  - no training;
+  - no dataset download;
+  - nothing sent to any service;
+  - Claude Code the sole writer, plus one combined Codex review.
+- *Task 3 objective.* EXP-022, option 1's pre-registration, and its combined review. Training needs a separate owner release after that review.
+- *3a, build: the `sftchat` rendering.* The base tokenizer has no chat template (checked 2026-10-25: `chat_template` is None), so the existing `chat` rendering refuses base models and cannot render what the arms trained on. The plan:
+  - `activations.extract` gains a third template, `sftchat`: one user turn, rendered with the audited template of `configs/sft/template.yaml` (the official OLMo 3 template, pinned by SHA-256; default system prompt kept, D7) and the generation prompt, under the pinned base tokenizer. A model whose repo or revision differs from the template's tokenizer is refused.
+  - The cache identity of an `sftchat` cache also records the template id and digest. Existing identities are unchanged.
+  - `scripts/extract_activations.py` accepts it for base and adapters.
+  - Tests check the rendering against the template, the refusal and the identity fields.
+  - This is new numerical integration. The combined review of task 3 covers it before any of its numbers is used in a pre-registration.
+- *3b, the descriptive chat measurement on EXP-017.* Plan fixed before any chat number is computed:
+  - **Checkpoints:** base and EXP-017's ten final adapters (`wild_free` and `wild_bench`, seeds 0–4).
+  - **Extraction:** `sftchat` on `devbunova-2x2-clean` (5,733 items) and frozen T-format C (4,409 items). Layer 16 only (the primary cell at relative depth .5), the probe config's positions, `max_length` 1024 and batch 8.
+  - **Pre-flight, before extraction (tokenizer only):** token lengths under `sftchat`, and how many items exceed 1,024 tokens and are left-truncated.
+  - **Readout:** exactly `run_stage2`'s per-checkpoint procedure, applied to the `sftchat` caches:
+    - the L0 readout refitted per checkpoint;
+    - the base readout transported unchanged;
+    - the 20 NC2 random directions;
+    - the registered paired config and its 1,000 pair-cluster draws (seed 0);
+    - Γ1 and Γ2 through `primary_decisions`, so their categories are computed at m = 2. They are reported descriptively, never as a branch.
+  - **Reproduction first:** the same function run on the raw caches must reproduce EXP-017's `results/primary/summary.json` (primary and fixed-readout contrasts, per-seed W) exactly. Any difference stops before any chat number.
+  - **Output:**
+    - a summary JSON under EXP-017's `results/descriptive/`;
+    - the arrays under `artifacts/EXP-017/descriptive/chat/`;
+    - a descriptive note in EXP-017's README below its frozen Results.
+
+    It is labelled exploratory, unvalidated (ADR-0017 Context 2), not decision-bearing, with no threshold. It enters EXP-022's "What is already known".
+  - **Not computed now:** chat W of EXP-020's `wild_free` adapters, the reused comparator of EXP-022. Their chat extraction happens in EXP-022's run, so the planned experiment's arms gain no new pre-registration score.
+- *3c, EXP-022 pre-registration.* Reserved as `planned` in REGISTRY. Its contents:
+  - Question, Hypothesis per ADR-0026 (F's negative sign, informed by EXP-017), Metric, Decision rule, Config and Cost;
+  - the inferential scope of the design-packet review's finding 1 (reused descriptive evidence, prospective test, any selection-aware claim);
+  - C5's specificity check (reported secondary), chat W (exploratory) and the capability package;
+  - pre-flight of every branch;
+  - prerequisites before release: a reviewed runnable config, namespaced runs and caches, platform checks, digest-checked re-staging and S5 cleanup.
+- *3d, review.* One combined Codex review (fresh, read-only, `gpt-6.1-sol` xhigh) of 3a's build, 3b's numbers and 3c's pre-registration; fixes stay in the batch, with targeted re-checks of changed risks. Then an owner item for the training release.
+- *Stops:* as above. In addition, a failed reproduction, or a truncation pre-flight showing that a material share of items loses its prompt end, stops 3b and is reported. A rendering of the training template that cannot be shown byte-identical to the template's own output stops 3a.
+- **Disposition: continue (task 3a).**

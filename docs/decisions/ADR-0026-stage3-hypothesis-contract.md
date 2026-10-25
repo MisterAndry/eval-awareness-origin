@@ -1,7 +1,7 @@
 # ADR-0026: The Stage 3 hypothesis contract after Stage 2
 
 **Date:** 2026-10-25
-**Status:** proposed (owner item in `docs/TODO-for-human.md`)
+**Status:** accepted (owner, 2026-10-25; answer A of the B-2026-10-24 item in `docs/TODO-for-human.md`)
 
 ## Context
 
@@ -38,7 +38,7 @@ The Stage 2→3 full review ([record](../log/2026-10-24-review-research-stage3-g
 2. **Drop every directional prediction; all Stage 3 contrasts two-sided.** Honest and simple, but it discards the one prediction with support (Γ2's sign) and leaves the format factor without a stated question.
 3. **A component contract (chosen).** It names the components that could move W, says what each predicts for each Stage 3 contrast, and fixes which predictions a pre-registration may state as directional and which stay two-sided.
 
-## Decision (proposed)
+## Decision
 
 **C1. D9 stays as the record.** D9's mechanism and predictions remain the historical record of EXP-017 and EXP-020. They are not carried forward as Stage 3 predictions, and no negative Γ1 is re-read as support for them.
 

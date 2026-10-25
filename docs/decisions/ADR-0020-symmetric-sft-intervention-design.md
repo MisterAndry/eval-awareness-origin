@@ -104,6 +104,7 @@ The audited OLMo template, identical for every arm. Its `<|im_start|>`/`<|im_end
 
 - **Transfer limit (G4).** Training renders prompts through the chat template, while W reads raw prompts. A bounded or inconclusive result cannot separate "no change" from "a change that does not transfer to raw prompts". The exploratory chat W is the only partial check and is not validated.
 - **Chronology (Limits).** The signs were written after the released-checkpoint pattern (Instruct-SFT +, Think-SFT −) and after this session's pre-flight. The pre-flight weakens that pattern as support: first turns of Dolci-Instruct-SFT, the official SFT data, read about as benchmark-like as D's benchmark renderings on the encoder metric, yet the official SFT raised W.
+- **Note (2026-10-25).** [ADR-0026](ADR-0026-stage3-hypothesis-contract.md), accepted, replaces D9's predictions for Stage 3. D9's text above is unchanged and remains the record of EXP-017 and EXP-020 ([addendum of 2026-10-25](#addendum-2026-10-25-adr-0026-and-the-chat-template-companion)).
 
 ### D10. Stage 3 cells (ADR-0012 R2, ADR-0017 mapping)
 
@@ -289,3 +290,15 @@ Records the owner's authorised exploratory extension (answer 3 to the EXP-017 it
 - **E4. Capability scope.** EXP-019 runs held-out NLL only, as a diagnostic that training ran; no MMLU or IFEval, no capability-clear status and no ADR-0024 routing.
 - **E5. Reuse and platform.** EXP-019 trains both of its arms on a second DGX Spark ([ADR-0021 addendum of 2026-10-10](ADR-0021-dgx-spark-compute-platform.md#addendum-2026-10-10-second-dgx-spark-for-exp-019)); EXP-017's arms enter only as reported cross-platform references (platform shift, difference-in-differences).
 - **E6. Boundaries.** No score selects a run, seed, checkpoint, arm or recipe. The quarter-epoch adapters scored by EXP-018 lose score-blindness for any later rule; every EXP-018/019 result enters the "What is already known" and Limits of a later Strengthen or Stage 3 pre-registration. A new threshold, a promotion to a primary contrast, another arm or any broader intervention remains an owner proposal.
+
+## Addendum (2026-10-25): ADR-0026 and the chat-template companion
+
+Records the owner's answers A and B to the B-2026-10-24 item of 2026-10-25 in `docs/TODO-for-human.md`. D1–D13, amendment S1 except the one deferral below, the recipe, Γ1/Γ2, m = 2, their outcomes and every Stage 2 Result are unchanged.
+
+- **D9 for Stage 3.** [ADR-0026](ADR-0026-stage3-hypothesis-contract.md) is accepted. It replaces D9's predictions for Stage 3; D9 stays as the record (note under D9).
+- **The chat-template companion is reinstated, exploratory.** Amendment S1 deferred "the exploratory chat-template extraction". The owner lifts that deferral for two uses:
+  - a descriptive measurement on EXP-017's ten final adapters and base, on the Mac;
+  - an exploratory quantity in the pre-registration of the first Stage 3 step (option 1).
+- **Rendering.** The base tokenizer has no chat template of its own. The companion renders each item as the SFT arms saw a user turn: the audited template of `configs/sft/template.yaml` (the official OLMo 3 template, its default system prompt kept, D7), one user turn, the generation prompt, the pinned base tokenizer. This is the same rendering for base and adapters.
+- **Readout.** The same procedure as the raw primary cell, applied under that rendering: the L0 readout refitted per checkpoint on `devbunova-2x2-clean`, L16, last token, W on frozen T-format C with the registered estimators. EXP-014 validated raw W only, and on its two released checkpoints the raw and chat procedures reverse the ordering ([ADR-0017](ADR-0017-re5-endpoint-scope-and-attribution.md) Context 2). Chat W is therefore unvalidated, exploratory, never an endpoint and never a branch; it is G4's partial check, as D9 says.
+- **Still deferred:** the `dolci` arm and its Fieller ratio, and the doubled Strengthen reserve.
