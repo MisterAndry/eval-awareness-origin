@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-26 (B-2026-10-24 task 3: EXP-022 pre-registered, chat companion on EXP-017 done; first targeted re-check fix-before-use, fixed; second re-check running; release item open after it passes)._
+_Last updated: 2026-10-26 (B-2026-10-24 task 3: EXP-022 pre-registered, chat companion on EXP-017 done; both re-check findings fixed; release item answered 1 in the working tree, unconfirmed: owner to confirm in chat)._
 
 **Authorised batch:** B-2026-10-24 "Stage 2→3 full review and Stage 3 design" (owner, answer 1, 2026-10-24): a full research review (Codex `gpt-6.1-sol` xhigh), then a Stage 3 design packet; since the owner's answer of 2026-10-25, task 3: EXP-022's pre-registration and a descriptive chat-template measurement on EXP-017 (Mac extraction allowed); no Spark, training or data generation. Scope, envelope, stops and log: [batch log](log/2026-10-24-batch-stage3-design.md). B-2026-10-14 (EXP-020 run) is completed, S5 included ([batch log](log/2026-10-14-batch-exp020-run.md)).
 
@@ -17,11 +17,11 @@ _Last updated: 2026-10-26 (B-2026-10-24 task 3: EXP-022 pre-registered, chat com
 
 ## Waiting on the owner
 
-- **EXP-022 release** ([TODO](TODO-for-human.md), first item): takes effect only after the targeted re-check passes. It renews the agent flush authorisation for `--plan exp022` under option 1. The quarter-epoch adapters stay on the Spark (owner, 2026-10-24) until an analysis needs them. **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 115 GiB (2026-10-26).
+- **EXP-022 release** ([TODO](TODO-for-human.md), first item): the re-checks pass its fixes. The item shows answer 1 (with the flush authorisation renewed for `--plan exp022`), not yet confirmed by the owner in chat. The quarter-epoch adapters stay on the Spark (owner, 2026-10-24) until an analysis needs them. **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 115 GiB (2026-10-26).
 
 ## Next step
 
-1. Task 3 of B-2026-10-24 ([batch log](log/2026-10-24-batch-stage3-design.md)): combined review fix-before-use, fixes applied ([review](log/2026-10-25-review-exp022-preregistration.md)); chat companion on EXP-017 done; header frozen; first re-check fix-before-use ([record](log/2026-10-26-review-exp022-preregistration-2.md)): pre-launch machine reading (`run_spark_sft.py machine`, `check_machine_comparability.py`) and Status line fixed; a second re-check of `d372bdd..` is running. On pass: link both in the release item; then the owner's answer. No Spark before it.
+1. Task 3 of B-2026-10-24 ([batch log](log/2026-10-24-batch-stage3-design.md)): combined review fix-before-use, fixes applied ([review](log/2026-10-25-review-exp022-preregistration.md)); chat companion on EXP-017 done; header frozen; first re-check fix-before-use ([record](log/2026-10-26-review-exp022-preregistration-2.md)): pre-launch machine reading (`run_spark_sft.py machine`, `check_machine_comparability.py`) and Status line fixed; the second ([record](log/2026-10-26-review-exp022-preregistration-3.md)) passes both fixes. Its one finding: the release item shows a tick and answer 1 of unknown provenance, committed unnoticed in `ec861f6`. They are not treated as a release until the owner confirms in chat. No Spark before that.
 2. Preserve immutable EXP-017/018/019 inputs/results and all local artifacts.
 
 ## Known gaps / limits to carry forward
@@ -34,4 +34,4 @@ _Last updated: 2026-10-26 (B-2026-10-24 task 3: EXP-022 pre-registered, chat com
 
 ## Handoff
 
-- B-2026-10-24 tasks 1, 2a and 2b done and reviewed; owner answered; task 3's deliverables done, its second re-check running. State in the last entry of its [batch log](log/2026-10-24-batch-stage3-design.md). **Disposition: review (second targeted re-check), then owner (release).**
+- B-2026-10-24 tasks 1, 2a and 2b done and reviewed; owner answered; task 3's deliverables done, re-checks done; release answer unconfirmed. State in the last entry of its [batch log](log/2026-10-24-batch-stage3-design.md). **Disposition: owner (confirm the EXP-022 release answer).**

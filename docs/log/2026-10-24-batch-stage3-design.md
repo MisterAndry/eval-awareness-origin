@@ -408,3 +408,19 @@
 - *Scope of the change.* Engineering of the release check and one header line; no number, threshold, metric, contrast, recipe or companion output changed. The edit above Results is a fix of the review before the pre-registration is used.
 - *Next.* A second targeted re-check of `d372bdd..` this commit (the machine check and the Status line). On pass: link both re-checks in the release item, and the owner's answer.
 - **Disposition: review (second targeted re-check).**
+
+### 2026-10-26 07:38Z: second targeted re-check; an unconfirmed release answer (Claude Code Opus 5.5, writer)
+
+- *Re-check* ([record](2026-10-26-review-exp022-preregistration-3.md), stored verbatim plus a final newline): Codex `gpt-6.1-sol` xhigh, fresh, read-only, detached worktree at `ec861f6` (range `d372bdd..ec861f6`).
+  - Two launches at 07:09Z and 07:13Z ended within minutes on "Selected model is at capacity", with no review output. A trivial ping passed between them. A retry loop (same model and effort, 15 min apart) ran it at 07:29–07:36Z; each failed attempt's worktree was removed and its log kept in scratch.
+  - **Disposition: fix-before-use for `ec861f6`.** Full review not due.
+- *Coverage.* Both earlier findings are repaired.
+  - The pre-launch machine reading is read-only and compared with all 23 attempts, and the same comparison runs after each fetch. It keeps only machine fields.
+  - The reviewer's scratch checks rejected 34 negative cases. The Status line is accurate.
+- *Its one finding (medium, record consistency).* The TODO release item for EXP-022 shows a tick and the answer **1**, but STATUS and the log still waited for the owner.
+  - **Provenance.** The agent did not write them. Its edits in that commit touched only step 2's machine-check sentence, and the reviewers' logs show no write to TODO. They appeared in the working tree between the first re-check's start (06:44Z) and the agent's edit of that item (≈ 07:05Z). The agent's `git add -A docs` committed them unnoticed in `ec861f6`, a process slip.
+  - **Handling.** The edit is not reverted, because it may be the owner's answer. Nor is it treated as a release: training is outward-facing and costly, its provenance is unconfirmed, and the item takes effect only after its re-checks pass. TODO carries an agent note below the answer; STATUS says the answer awaits the owner's confirmation in chat.
+  - Recording an owner choice needs no separate review (AGENTS.md §5), so no third re-check is due for this reconciliation. The technical fixes passed.
+- *If the owner confirms 1:* record the answer and its adoption, then open the run batch for EXP-022 (its How to run, from step 1). The flush authorisation is renewed for `--plan exp022`. The backup of `artifacts/EXP-020/` is the owner's action.
+  If the owner did not write it, the item returns to unticked and empty.
+- **Disposition: owner (confirm the EXP-022 release answer).**
