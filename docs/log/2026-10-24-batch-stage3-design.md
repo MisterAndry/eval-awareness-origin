@@ -424,3 +424,17 @@
 - *If the owner confirms 1:* record the answer and its adoption, then open the run batch for EXP-022 (its How to run, from step 1). The flush authorisation is renewed for `--plan exp022`. The backup of `artifacts/EXP-020/` is the owner's action.
   If the owner did not write it, the item returns to unticked and empty.
 - **Disposition: owner (confirm the EXP-022 release answer).**
+
+### 2026-10-26 08:00Z: owner confirms the release; batch completed (Claude Code Opus 5.5, writer)
+
+- *Owner's answer (chat, ≈ 07:59Z):* "подтверждаю 1" ("I confirm 1"). The tick and answer 1 in TODO are the owner's, and the release is in force: option 1, with the flush renewed for `--plan exp022`. This reconciles the second re-check's record finding.
+- *Adoption:* TODO answer and adoption lines; the ADR-0021 renewal; EXP-022 `running`; run batch B-2026-10-26 opened ([run batch log](2026-10-26-batch-exp022-run.md)).
+- *B-2026-10-24 deliverables, all done and reviewed:*
+  - the Stage 2→3 full review;
+  - the specificity audit;
+  - the design packet and its owner answers;
+  - ADR-0026 accepted;
+  - the `sftchat` build and the chat companion on EXP-017;
+  - EXP-022's pre-registration with its combined review and two targeted re-checks;
+  - the release.
+- **Disposition: done.**

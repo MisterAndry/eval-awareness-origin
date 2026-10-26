@@ -1,6 +1,6 @@
 # EXP-022-s3-wildbench-r128: the first Stage 3 step, the format contrast at rank 128 (`wild_bench` against EXP-020's `wild_free`), raw W on T-format C
 
-**Status:** planned. Pre-registered 2026-10-26 after the combined review of B-2026-10-24 task 3; its targeted re-checks are in the batch log. No run before they pass and the owner releases it.
+**Status:** running (owner release 2026-10-26, B-2026-10-26). Pre-registered 2026-10-26 after the combined review of B-2026-10-24 task 3 and its two targeted re-checks (batch log).
 **Stage / plan step:** Stage 3, research plan §5, the first step (owner, 2026-10-25: option 1 of the B-2026-10-24 design packet); [ADR-0026](../../docs/decisions/ADR-0026-stage3-hypothesis-contract.md) (hypothesis contract), [ADR-0025](../../docs/decisions/ADR-0025-strengthen-recipe-and-exp020-design.md) (recipe), [ADR-0020 addendum of 2026-10-25](../../docs/decisions/ADR-0020-symmetric-sft-intervention-design.md#addendum-2026-10-25-adr-0026-and-the-chat-template-companion) (chat companion)
 **Owner / session:** Claude Code (Opus 5.5), batch B-2026-10-24 ([batch log](../../docs/log/2026-10-24-batch-stage3-design.md))
 **Git commit of the code used:** (filled by the run)
