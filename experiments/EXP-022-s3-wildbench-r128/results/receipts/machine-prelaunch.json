@@ -1,0 +1,11 @@
+{
+ "time": "2026-10-26T08:18:44Z",
+ "spark": "dgx-spark-b",
+ "driver": "610.57.04",
+ "dgx_os": "7.2.3",
+ "kernel": "6.17.0-1032-nvidia",
+ "images": {
+  "trainer": "sha256:e12229e8661e367e74d77bd7ad50757f66805180e54efa43b5f2eef5084ce237",
+  "eval": "sha256:f6a278f5a4f3e6f9ce775410b5ca4a7aad0f28d190cd726b89c5e904cdc986ed"
+ }
+}
