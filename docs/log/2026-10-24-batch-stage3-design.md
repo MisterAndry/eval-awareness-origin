@@ -386,3 +386,25 @@
 - *STATUS* updated (37 lines).
 - *Next.* The targeted re-check (Codex `gpt-6.1-sol` xhigh, fresh, read-only, detached worktree) of `4e1a7a4..` the commit of this entry: the fixes of findings 1–4, the companion's numbers and records, the freeze and the release item. Its record goes to `docs/log/2026-10-26-review-exp022-preregistration-2.md`, verbatim.
 - **Disposition: review (targeted re-check).**
+
+### 2026-10-26 07:05Z: targeted re-check fix-before-use; fixes (Claude Code Opus 5.5, writer)
+
+- *Re-check* ([record](2026-10-26-review-exp022-preregistration-2.md), stored verbatim): Codex `gpt-6.1-sol` xhigh, fresh, read-only, on a detached worktree at `d372bdd` (range `4e1a7a4..d372bdd`), 06:44–07:00Z. **Disposition: fix-before-use for `d372bdd`.** Full review not due.
+- *Independent verification (from the record):*
+  - EXP-020's 23 manifests name `447cb70` and one `uv.lock` digest; the archive regenerated from it is deterministic.
+  - The 23 snapshots agree on driver, OS and kernel. `--verify-only` passed on real data and wrote nothing. The shell function behaves the same in bash and zsh.
+  - `template_summary(EXP-017, raw)` and `(..., sftchat)` reproduce the stored primary and the stored companion exactly.
+  - All 22 cache identities and the truncation counts are confirmed.
+  - The chat note and EXP-022's entry quote the JSONs correctly, and the reading is right.
+  - 226 focused tests passed.
+- *Findings and fixes (this commit):*
+  1. *Medium, release comparability.* The pre-launch comparison had no input for DGX OS and kernel: `check --record` holds only `gpu_status`, so drift would show only after the first ≈ 16.5 h job. **Fix:**
+     - `run_spark_sft.py machine [--record]`, read-only (`sr.machine_script`), runs the same host snapshot as a run's `start.txt`, plus `docker image inspect` of the two pinned image ids. It keeps only driver, OS, kernel and the image ids found (`sr.machine_reading`), and fails closed on a missing or redacted field.
+     - `scripts/check_machine_comparability.py` (`sr.reference_machine`, `sr.machine_differences`, `sr.machine_comparison`) compares that receipt (`--machine`), or a fetched attempt (`--attempt`), with all of EXP-020's attempts. Those must agree among themselves. It writes the record once and exits 1 on any difference.
+     - EXP-022's Design (Platform) and How to run steps 3–4 and the release item now give these commands, before the first launch and after each fetch.
+     - Tests in `tests/test_sft_spark_run.py`.
+     - Checked locally on EXP-020's 23 attempts: the reference is driver 610.57.04, DGX OS 7.2.3, kernel 6.17.0-1032-nvidia, both images. An EXP-020 attempt passes; a changed kernel and a missing eval image are reported. No SSH was used.
+  2. *Low, chronology.* The Status line anticipated the re-check's pass. It now reads: "planned. Pre-registered 2026-10-26 after the combined review of B-2026-10-24 task 3; its targeted re-checks are in the batch log. No run before they pass and the owner releases it." The 06:41Z entry's quotation of the earlier line stays as the record of what was written then.
+- *Scope of the change.* Engineering of the release check and one header line; no number, threshold, metric, contrast, recipe or companion output changed. The edit above Results is a fix of the review before the pre-registration is used.
+- *Next.* A second targeted re-check of `d372bdd..` this commit (the machine check and the Status line). On pass: link both re-checks in the release item, and the owner's answer.
+- **Disposition: review (second targeted re-check).**

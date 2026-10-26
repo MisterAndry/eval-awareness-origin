@@ -391,3 +391,94 @@ def test_lm_eval_runs_need_their_own_s3_memory_on_the_second_spark():
     assert {sr.s3_memory_gib(a, w) for w in ("train", "nll", "mmlu", "ifeval")} == {
         a.thresholds["min_available_memory_gib"]
     }
+
+
+_SNAP = (
+    "time 2026-10-19T13:11:37Z\nload 0.02 0.03 0.01\nothers 3 1024\nmem_available_bytes 7\n"
+    'gpu 610.57.04, 37, 9.96 W, 2411 MHz\ngpu_processes 1\ndgx_os "7.2.3"\n'
+    "kernel 6.17.0-1032-nvidia\noom_kill 0\n"
+)
+_TRAINER, _EVAL = "sha256:" + "a" * 64, "sha256:" + "b" * 64
+
+
+def _attempt(root, name, snap=_SNAP, image=_TRAINER):
+    d = root / name
+    d.mkdir(parents=True)
+    (d / "start.txt").write_text(snap)
+    (d / "manifest.json").write_text(json.dumps({"image_id": image}))
+    return d
+
+
+def test_machine_fields_read_driver_os_and_kernel_and_fail_closed():
+    assert sr.machine_fields(sr.parse_snapshot(_SNAP)) == {
+        "driver": "610.57.04", "dgx_os": "7.2.3", "kernel": "6.17.0-1032-nvidia",
+    }  # fmt: skip
+    for bad in ("kernel \n", "dgx_os <redacted>\n", "gpu \n"):
+        with pytest.raises(ValueError):
+            sr.machine_fields(sr.parse_snapshot(_SNAP + bad))
+
+
+def test_machine_script_is_the_snapshot_plus_pinned_images_and_its_reading_keeps_only_those():
+    import subprocess
+
+    script = sr.machine_script({"trainer": _TRAINER, "eval": _EVAL})
+    assert script.startswith(sr.SNAPSHOT_SCRIPT.strip())
+    assert f"docker image inspect --format '{{{{.Id}}}}' {_EVAL}" in script
+    assert subprocess.run(["bash", "-n"], input=script, text=True).returncode == 0
+    with pytest.raises(ValueError):
+        sr.machine_script({"trainer": "evalaware/trainer:b; rm -rf ~"})
+    reply = _SNAP + f"image_trainer {_TRAINER}\nimage_eval \n"
+    reading = sr.machine_reading(reply, {"trainer": _TRAINER, "eval": _EVAL})
+    assert reading == {
+        "driver": "610.57.04", "dgx_os": "7.2.3", "kernel": "6.17.0-1032-nvidia",
+        "images": {"trainer": _TRAINER, "eval": ""},
+    }  # fmt: skip
+
+
+def test_reference_machine_requires_one_machine_over_all_attempts(tmp_path):
+    a = [_attempt(tmp_path, "run0"), _attempt(tmp_path, "cap0", image=_EVAL)]
+    ref = sr.reference_machine(a)
+    assert ref["images"] == sorted([_TRAINER, _EVAL]) and ref["n_attempts"] == 2
+    assert ref["fields"]["kernel"] == "6.17.0-1032-nvidia"
+    other = _attempt(tmp_path, "run1", snap=_SNAP.replace("1032", "1033"))
+    with pytest.raises(ValueError):
+        sr.reference_machine([*a, other])
+    with pytest.raises(ValueError):
+        sr.reference_machine([])
+
+
+def test_machine_comparison_before_launch_and_after_fetch(tmp_path):
+    a = [_attempt(tmp_path, "run0"), _attempt(tmp_path, "cap0", image=_EVAL)]
+    pinned = {"trainer": _TRAINER, "eval": _EVAL}
+    same = {"driver": "610.57.04", "dgx_os": "7.2.3", "kernel": "6.17.0-1032-nvidia"}
+    ok = sr.machine_comparison(a, machine={**same, "images": dict(pinned)}, pinned=pinned)
+    assert ok["passed"] and ok["kind"] == "pre-launch" and ok["differences"] == []
+    for key, value in (("driver", "610.60.01"), ("dgx_os", "7.3.0"), ("kernel", "6.17.0-1040")):
+        rec = sr.machine_comparison(
+            a, machine={**same, key: value, "images": dict(pinned)}, pinned=pinned
+        )
+        assert not rec["passed"] and rec["differences"] == [
+            f"{key}: {same[key]} (reference) against {value}"
+        ]
+    absent = sr.machine_comparison(
+        a, machine={**same, "images": {"trainer": _TRAINER, "eval": ""}}, pinned=pinned
+    )
+    assert absent["differences"] == ["image_eval: not on the machine"]
+    new = "sha256:" + "c" * 64
+    moved = sr.machine_comparison(
+        a, machine={**same, "images": {"trainer": _TRAINER, "eval": new}},
+        pinned={"trainer": _TRAINER, "eval": new},
+    )  # fmt: skip
+    assert moved["differences"] == [
+        "image_eval: not a reference image", f"reference image not pinned now: {_EVAL}",
+    ]  # fmt: skip
+    fetched = _attempt(tmp_path / "new", "wild-bench-seed0-exp022")
+    assert sr.machine_comparison(a, attempt=fetched)["passed"]
+    drift = _attempt(tmp_path / "new", "cap-x", snap=_SNAP.replace('"7.2.3"', '"7.3.0"'))
+    assert sr.machine_comparison(a, attempt=drift)["differences"] == [
+        "dgx_os: 7.2.3 (reference) against 7.3.0"
+    ]
+    with pytest.raises(ValueError):
+        sr.machine_comparison(a, machine=same, pinned=pinned, attempt=fetched)
+    with pytest.raises(ValueError):
+        sr.machine_comparison(a, machine=same)

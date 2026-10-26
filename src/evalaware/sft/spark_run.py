@@ -20,10 +20,10 @@ import math
 import re
 import shlex
 import subprocess
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
-from evalaware.compute.spark import _remote_path
+from evalaware.compute.spark import REDACTED, _remote_path
 from evalaware.utils.config import SparkConfig
 from evalaware.utils.paths import REPO_ROOT
 
@@ -590,6 +590,130 @@ def parse_snapshot(text: str) -> dict[str, object]:
     return out
 
 
+# Machine comparability of a run family with an earlier one on the same Spark (EXP-022's machine
+# check; combined review of 2026-10-25, finding 1, and its re-check of 2026-10-26, finding 1):
+# the driver (the first field of the snapshot's `gpu` line), DGX OS and kernel, and the images.
+MACHINE_FIELDS = ("driver", "dgx_os", "kernel")
+_IMAGE_ID = re.compile(r"sha256:[0-9a-f]{64}")
+
+
+def machine_fields(snapshot: Mapping[str, object]) -> dict[str, str]:
+    """The MACHINE_FIELDS of a parsed host snapshot (`parse_snapshot`), quotes stripped. Raises
+    ValueError if one is missing, empty or redacted, so no comparison passes on it."""
+    out = {
+        "driver": str(snapshot.get("gpu", "")).split(",")[0].strip(),
+        "dgx_os": str(snapshot.get("dgx_os", "")).strip().strip('"'),
+        "kernel": str(snapshot.get("kernel", "")).strip(),
+    }
+    bad = [k for k, v in out.items() if not v or REDACTED in v]
+    if bad:
+        raise ValueError(f"host snapshot without a readable {', '.join(bad)}")
+    return out
+
+
+def machine_script(images: Mapping[str, str]) -> str:
+    """The read-only pre-launch machine reading: SNAPSHOT_SCRIPT (the lines a run's `start.txt`
+    holds), then one `image_<role> <id>` line per pinned image, empty when the machine lacks it."""
+    lines = [SNAPSHOT_SCRIPT.strip()]
+    for role, image_id in images.items():
+        if not role.isidentifier() or not _IMAGE_ID.fullmatch(image_id):
+            raise ValueError(f"not a pinned image id: {role}")
+        inspect = f"docker image inspect --format '{{{{.Id}}}}' {image_id} 2>/dev/null"
+        lines.append(f'echo "image_{role} $({inspect})"')
+    return "\n".join(lines) + "\n"
+
+
+def machine_reading(text: str, images: Mapping[str, str]) -> dict[str, object]:
+    """{driver, dgx_os, kernel, images: {role: the id found, or ""}} of a `machine_script` reply;
+    no other snapshot line is kept. Raises ValueError for an unreadable field (`machine_fields`)."""
+    snap = parse_snapshot(text)
+    found = {role: str(snap.get(f"image_{role}", "")).strip() for role in images}
+    return {**machine_fields(snap), "images": found}
+
+
+def reference_machine(attempts: Sequence[Path]) -> dict[str, object]:
+    """The machine of a finished run family from its fetched attempt directories (`start.txt`
+    and `manifest.json` of each): {fields, images (the sorted manifest image ids), n_attempts}.
+    Raises ValueError if there is no attempt, a file is missing, or two attempts differ in a
+    MACHINE_FIELD."""
+    import json
+
+    if not attempts:
+        raise ValueError("no reference attempts")
+    fields = {
+        tuple(machine_fields(parse_snapshot((d / "start.txt").read_text())).items())
+        for d in attempts
+    }
+    if len(fields) != 1:
+        raise ValueError(f"the reference attempts record {len(fields)} different machines")
+    images = sorted({json.loads((d / "manifest.json").read_text())["image_id"] for d in attempts})
+    return {"fields": dict(fields.pop()), "images": images, "n_attempts": len(attempts)}
+
+
+def machine_differences(
+    reference: Mapping[str, object],
+    fields: Mapping[str, str],
+    images: Mapping[str, str],
+    found: Mapping[str, str] | None = None,
+) -> list[str]:
+    """What differs between a machine and `reference_machine`: each MACHINE_FIELD of `fields`,
+    each image of `images` ({role: id}: the pinned ids before a launch, or a fetched run's
+    manifest id) outside the reference's ids and, before a launch, each reference id not pinned
+    now and each pinned image that `found` (`machine_reading`'s images) does not show on the
+    machine. Empty means comparable."""
+    ref_fields = reference["fields"]
+    ref_images = set(reference["images"])
+    out = [
+        f"{k}: {ref_fields[k]} (reference) against {fields.get(k)}"
+        for k in MACHINE_FIELDS
+        if fields.get(k) != ref_fields[k]
+    ]
+    out += [f"image_{r}: not a reference image" for r, i in images.items() if i not in ref_images]
+    if found is not None:
+        unpinned = sorted(ref_images - set(images.values()))
+        out += [f"reference image not pinned now: {i}" for i in unpinned]
+        out += [f"image_{r}: not on the machine" for r, i in images.items() if found.get(r) != i]
+    return out
+
+
+def machine_comparison(
+    attempts: Sequence[Path],
+    *,
+    machine: Mapping[str, object] | None = None,
+    pinned: Mapping[str, str] | None = None,
+    attempt: Path | None = None,
+) -> dict[str, object]:
+    """The machine check as a record: the reference run family's fetched `attempts`
+    (`reference_machine`) against either a pre-launch `machine` receipt (`run_spark_sft.py
+    machine`) with the `pinned` image ids ({role: id}), or one fetched `attempt` directory
+    (its `start.txt` and manifest image id). Returns {kind, reference, current, differences,
+    passed}; raises ValueError for an unreadable field or a call without exactly one of the two."""
+    import json
+
+    if (machine is None) == (attempt is None) or (machine is not None and pinned is None):
+        raise ValueError("pass a machine receipt with its pinned images, or one attempt")
+    ref = reference_machine(attempts)
+    if machine is not None:
+        fields = machine_fields({"gpu": machine.get("driver", ""), **machine})
+        found = dict(machine.get("images", {}))
+        diffs = machine_differences(ref, fields, pinned, found)
+        current = {**fields, "pinned": dict(pinned), "found": found}
+        kind = "pre-launch"
+    else:
+        fields = machine_fields(parse_snapshot((attempt / "start.txt").read_text()))
+        image = json.loads((attempt / "manifest.json").read_text())["image_id"]
+        diffs = machine_differences(ref, fields, {"run": image})
+        current = {**fields, "attempt": attempt.name, "image_id": image}
+        kind = "fetched attempt"
+    return {
+        "kind": kind,
+        "reference": ref,
+        "current": current,
+        "differences": diffs,
+        "passed": not diffs,
+    }
+
+
 def parse_monitor(text: str) -> dict[str, float | int | None]:
     """Summary of monitor.tsv: samples, minimum available memory, maximum GPU temperature."""
     mem, temp = [], []
@@ -670,6 +794,7 @@ def check_fetched_adapter(dest: Path) -> str:
 
 __all__ = [
     "ARCHIVE_PATHS",
+    "MACHINE_FIELDS",
     "SNAPSHOT_SCRIPT",
     "capability_command",
     "capability_run_name",
@@ -683,6 +808,11 @@ __all__ = [
     "eval_image_build_script",
     "fetch_run",
     "list_script",
+    "machine_comparison",
+    "machine_differences",
+    "machine_fields",
+    "machine_reading",
+    "machine_script",
     "lm_eval_memory_gib",
     "nll_capability_command",
     "launch_script",
@@ -692,6 +822,7 @@ __all__ = [
     "parse_snapshot",
     "poll_script",
     "progress_script",
+    "reference_machine",
     "reserve_script",
     "run_manifest",
     "run_name",

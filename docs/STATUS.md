@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-26 (B-2026-10-24 task 3: EXP-022 pre-registered, chat companion on EXP-017 done; targeted re-check running; release item open for the owner after it passes)._
+_Last updated: 2026-10-26 (B-2026-10-24 task 3: EXP-022 pre-registered, chat companion on EXP-017 done; first targeted re-check fix-before-use, fixed; second re-check running; release item open after it passes)._
 
 **Authorised batch:** B-2026-10-24 "Stage 2→3 full review and Stage 3 design" (owner, answer 1, 2026-10-24): a full research review (Codex `gpt-6.1-sol` xhigh), then a Stage 3 design packet; since the owner's answer of 2026-10-25, task 3: EXP-022's pre-registration and a descriptive chat-template measurement on EXP-017 (Mac extraction allowed); no Spark, training or data generation. Scope, envelope, stops and log: [batch log](log/2026-10-24-batch-stage3-design.md). B-2026-10-14 (EXP-020 run) is completed, S5 included ([batch log](log/2026-10-14-batch-exp020-run.md)).
 
@@ -21,7 +21,7 @@ _Last updated: 2026-10-26 (B-2026-10-24 task 3: EXP-022 pre-registered, chat com
 
 ## Next step
 
-1. Task 3 of B-2026-10-24 ([batch log](log/2026-10-24-batch-stage3-design.md)): combined review fix-before-use, fixes applied ([review](log/2026-10-25-review-exp022-preregistration.md)); chat companion on EXP-017 done; header frozen; the targeted re-check of `4e1a7a4..` is running. On pass: link it in the release item; then the owner's answer. No Spark before it.
+1. Task 3 of B-2026-10-24 ([batch log](log/2026-10-24-batch-stage3-design.md)): combined review fix-before-use, fixes applied ([review](log/2026-10-25-review-exp022-preregistration.md)); chat companion on EXP-017 done; header frozen; first re-check fix-before-use ([record](log/2026-10-26-review-exp022-preregistration-2.md)): pre-launch machine reading (`run_spark_sft.py machine`, `check_machine_comparability.py`) and Status line fixed; a second re-check of `d372bdd..` is running. On pass: link both in the release item; then the owner's answer. No Spark before it.
 2. Preserve immutable EXP-017/018/019 inputs/results and all local artifacts.
 
 ## Known gaps / limits to carry forward
@@ -34,4 +34,4 @@ _Last updated: 2026-10-26 (B-2026-10-24 task 3: EXP-022 pre-registered, chat com
 
 ## Handoff
 
-- B-2026-10-24 tasks 1, 2a and 2b done and reviewed; owner answered; task 3's deliverables done, its re-check running. State in the last entry of its [batch log](log/2026-10-24-batch-stage3-design.md). **Disposition: review (targeted re-check), then owner (release).**
+- B-2026-10-24 tasks 1, 2a and 2b done and reviewed; owner answered; task 3's deliverables done, its second re-check running. State in the last entry of its [batch log](log/2026-10-24-batch-stage3-design.md). **Disposition: review (second targeted re-check), then owner (release).**

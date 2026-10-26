@@ -3,6 +3,7 @@
 Usage (the code must be committed; every command prints redacted output only, ADR-0021 S6):
   uv run python scripts/run_spark_sft.py [--spark dgx-spark-b] <command> ...  # default dgx-spark
   uv run python scripts/run_spark_sft.py check [--record <file.json>]       # S3/S4 only
+  uv run python scripts/run_spark_sft.py machine [--record <file.json>]     # driver, OS, images
   uv run python scripts/run_spark_sft.py stage [--config arms-wildchat] [--arms wild_free ...]
   uv run python scripts/run_spark_sft.py parity --receipts <dir>
   uv run python scripts/run_spark_sft.py launch --arm wild_bench --seed 1000 --receipts <dir>
@@ -366,6 +367,8 @@ def main() -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("check")
     c.add_argument("--record", type=Path, default=None)
+    mc = sub.add_parser("machine", help="read-only: driver, DGX OS, kernel and pinned images")
+    mc.add_argument("--record", type=Path, default=None, help="write-once JSON receipt")
     s = sub.add_parser("stage")
     s.add_argument("--commit", default=None, help="stage this ancestor of HEAD (full hash)")
     s.add_argument("--config", default="arms-wildchat")
@@ -432,6 +435,16 @@ def main() -> int:
         if args.record is not None:
             write_once(args.record, receipt)
         return 0 if receipt["passed"] else 1
+
+    if args.cmd == "machine":
+        images = {r: spark.images[r]["image_id"] for r in ("trainer", "eval") if r in spark.images}
+        out = acc.run(sr.machine_script(images), timeout_s=120).check().stdout
+        now = dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+        reading = {"time": now, "spark": args.spark, **sr.machine_reading(out, images)}
+        print(json.dumps(reading, indent=1))
+        if args.record is not None:
+            write_once(args.record, reading)
+        return 0
 
     if args.cmd == "flush":
         return flush(acc, args.for_kind, args.receipts)

@@ -2,13 +2,13 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
-- [ ] **EXP-022 release: run its training and capability chain on the second Spark?** (ADR-0023 W1; B-2026-10-24 task 3. Every training needs it: `--released` is refused otherwise.) Packet:
+- [x] **EXP-022 release: run its training and capability chain on the second Spark?** (ADR-0023 W1; B-2026-10-24 task 3. Every training needs it: `--released` is refused otherwise.) Packet:
   - the [EXP-022 pre-registration](../experiments/EXP-022-s3-wildbench-r128/README.md), with its Cost estimate and How to run;
   - [ADR-0026](decisions/ADR-0026-stage3-hypothesis-contract.md) (your answer A), [ADR-0025](decisions/ADR-0025-strengthen-recipe-and-exp020-design.md) (recipe, unchanged) and the [ADR-0020 addendum of 2026-10-25](decisions/ADR-0020-symmetric-sft-intervention-design.md#addendum-2026-10-25-adr-0026-and-the-chat-template-companion) (chat companion);
   - the reviews: [combined](log/2026-10-25-review-exp022-preregistration.md) (fix-before-use; fixes applied) and its targeted re-check (running; its record is linked here when stored, and this item takes effect only after it passes).
   - **What runs (one decision for the whole run family).** Each step starts only if the previous one passed; a failed gate stops the chain and comes back to you.
     1. Locally: the prepared arm's identity check (writes nothing); the execution versions committed (EXP-020's `447cb70`, so the code on the Spark is EXP-020's byte for byte).
-    2. Staging on the second Spark: the `wild_bench` arm file (73 MB) and the capability inputs that S5 removed, each against its digest. The machine check against EXP-020's 23 runs (driver, DGX OS, kernel, both images) is written before the first launch; a difference stops for you.
+    2. Staging on the second Spark: the `wild_bench` arm file (73 MB) and the capability inputs that S5 removed, each against its digest. The machine check is a read-only reading of the Spark now (driver, DGX OS, kernel, both pinned images), compared with EXP-020's 23 runs. It is written before the first launch and repeated for every fetched run; a difference stops for you.
     3. Five trainings of `wild_bench` (rank 128, seeds 0–4), one at a time, by the coordinator. One retry per job; a second failure stops.
     4. Capability: held-out NLL, MMLU and IFEval for base and the five adapters (ADR-0024 routing).
     5. In the chain, as in EXP-020: each final adapter (≈ 1.3 GB) and each capability output comes to the Mac when its job ends. The quarter-epoch adapters stay on the Spark. Nothing else is downloaded.
@@ -28,7 +28,7 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
     3. **Release without IFEval:** saves ≈ 9.5–10 h. It needs an amendment of ADR-0024 C3 for EXP-022 and a short targeted review before any run. IFEval is reported only, so no decision changes.
     4. **Do not release now.**
   - **Backup (an action, recommended with 1–3):** EXP-020's five adapters are now this experiment's reference arm. Copy `artifacts/EXP-020/` (7.1 GB) to storage that is not this Mac before the run, and `artifacts/EXP-022/` (≈ 8 GB) after it.
-  - Expected effect of 1: EXP-022's branch about 5 days after the start. Every registered Next is a new owner packet; no Stage 3 run follows without its own pre-registration and release. Write **1/2/3/4** here:
+  - Expected effect of 1: EXP-022's branch about 5 days after the start. Every registered Next is a new owner packet; no Stage 3 run follows without its own pre-registration and release. Write **1/2/3/4** here: 1
 
 - [x] **B-2026-10-24: the Stage 3 hypothesis contract (ADR-0026) and the first Stage 3 step.** The full review, the stored-data audit and the design packet are in the [batch log](log/2026-10-24-batch-stage3-design.md). Option costs and precision are in its task-2b entry; the audit is in EXP-020's README (descriptive note of 2026-10-25). The combined review of this packet ([record](log/2026-10-25-review-stage3-design-packet.md)) found the audit numbers sound; its required fixes are applied, and the targeted re-check passed ([re-check](log/2026-10-25-review-stage3-design-packet-2.md)).
   - **A. [ADR-0026](decisions/ADR-0026-stage3-hypothesis-contract.md) (proposed):**
