@@ -20,7 +20,7 @@ _Last updated: 2026-10-26 (owner released EXP-022, answer 1; run batch B-2026-10
 
 ## Next step
 
-1. EXP-022 How to run: step 1 (identity), step 2 (versions), step 3 (staging, machine check), then the coordinator (step 4); state in the last entry of the [run batch log](log/2026-10-26-batch-exp022-run.md).
+1. EXP-022 How to run: steps 1–3 done; step 4 running (`wild_bench` seed 0 launched 08:21Z). The step loop was stopped for a session handoff: restart it as the last entry of the [run batch log](log/2026-10-26-batch-exp022-run.md) says.
 2. Preserve immutable EXP-017/018/019/020 inputs/results and all local artifacts.
 
 ## Known gaps / limits to carry forward
@@ -33,4 +33,4 @@ _Last updated: 2026-10-26 (owner released EXP-022, answer 1; run batch B-2026-10
 
 ## Handoff
 
-- B-2026-10-26 opened; state in the last entry of its [run batch log](log/2026-10-26-batch-exp022-run.md). **Disposition: continue (EXP-022 run).**
+- B-2026-10-26: handoff to a fresh session (owner, 2026-10-26); state and resume steps in the last entry of its [run batch log](log/2026-10-26-batch-exp022-run.md). **Disposition: continue (restart the coordinator loop).**
