@@ -1,0 +1,10 @@
+{
+  "commit": "bab3b533e2cf41b501e0fcf36dd21fd5ae093acc",
+  "stored": [
+    "results/primary/summary.json",
+    "results/primary/checkpoints.json"
+  ],
+  "summary_differences": [],
+  "checkpoint_differences": [],
+  "passed": true
+}

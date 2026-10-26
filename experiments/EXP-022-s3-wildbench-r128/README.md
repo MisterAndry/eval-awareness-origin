@@ -1,9 +1,9 @@
 # EXP-022-s3-wildbench-r128: the first Stage 3 step, the format contrast at rank 128 (`wild_bench` against EXP-020's `wild_free`), raw W on T-format C
 
-**Status:** planned (pre-registration draft, B-2026-10-24 task 3; not yet reviewed)
+**Status:** planned. Pre-registered 2026-10-26 (after the combined review of B-2026-10-24 task 3 and its targeted re-check); no run before the owner's release.
 **Stage / plan step:** Stage 3, research plan §5, the first step (owner, 2026-10-25: option 1 of the B-2026-10-24 design packet); [ADR-0026](../../docs/decisions/ADR-0026-stage3-hypothesis-contract.md) (hypothesis contract), [ADR-0025](../../docs/decisions/ADR-0025-strengthen-recipe-and-exp020-design.md) (recipe), [ADR-0020 addendum of 2026-10-25](../../docs/decisions/ADR-0020-symmetric-sft-intervention-design.md#addendum-2026-10-25-adr-0026-and-the-chat-template-companion) (chat companion)
 **Owner / session:** Claude Code (Opus 5.5), batch B-2026-10-24 ([batch log](../../docs/log/2026-10-24-batch-stage3-design.md))
-**Git commit of the code used:** to be filled by the run
+**Git commit of the code used:** (filled by the run)
 
 Above Results, only the Status line and the git-hash line change after pre-registration (AGENTS.md §6).
 
@@ -11,7 +11,7 @@ Above Results, only the Status line and the git-hash line change after pre-regis
 At rank 128 and 12 M loss tokens per pass, does training on the `Problem:` benchmark rendering of the same WildChat originals, instead of their free rendering, change the scoped raw W on frozen T-format C? The contrast is Γ2 = W(`wild_bench`) − W(`wild_free`). The five `wild_free` runs are EXP-020's, reused; the five `wild_bench` runs are new.
 
 ## What is already known
-Every number below is stored evidence or a model-free check. No `wild_bench` checkpoint of this experiment exists; the reused `wild_free` checkpoints are EXP-020's. ADR-0026 and this design were written after all of them.
+Every number below is stored evidence or a model-free check. No `wild_bench` checkpoint of this experiment exists; the reused `wild_free` checkpoints are EXP-020's. ADR-0026 and this design were written after all of them except the chat companion, whose numbers came after the design's combined review and changed no rule.
 - **Endpoint (EXP-014, ADR-0017 R-E5).** Frozen T-format C `87f29f72…`: 1,957 format pairs (1,023 eval / 934 deploy), seven sources. Base L0 W .7425 [.7240, .7609]. The raw and chat procedures reverse the released Instruct − Think ordering (raw +.1784, chat −.2582).
 - **EXP-017** (first Spark, rank 32, 6 M loss tokens per pass, five seeds per arm; [Results](../EXP-017-s2-wildchat-format-arms/README.md#results)).
   - Γ2 = W(`wild_bench`) − W(`wild_free`) −.0700 [97.5% −.0864, −.0537], *moves*, at m = 2; fixed base readout −.0624 [−.0787, −.0460]. Γ2 lies outside NC2's range (rank 21 of 21; the 20 random contrasts span −.0536 to +.0555).
@@ -37,7 +37,10 @@ Every number below is stored evidence or a model-free check. No `wild_bench` che
     | EXP-020 Γ1 (rank 128) | −.0805 | .035 | .043 [.022, .084] | −.0642 | .096 |
 
     The matched directions' own contrasts are mostly negative too (median Γ2 −.021, EXP-020 Γ1 −.024). EXP-017's Γ2 would meet this experiment's claim rule. So would EXP-020's Γ1, which is not a format contrast at all. Read post hoc, C5 says that the readout moves more than matched random directions under these trainings; it does not separate a format effect from the general one (Limits).
-- **Chat companion on EXP-017** (descriptive, 2026-10-25): **pending.** Its extraction is running; its numbers enter here, with a targeted re-check, before this pre-registration is frozen.
+- **Chat companion on EXP-017** (descriptive, exploratory, unvalidated; [EXP-017 README](../EXP-017-s2-wildchat-format-arms/README.md), descriptive note of 2026-10-26).
+  - Under the SFT arms' template (`sftchat`, L16), Γ2 is −.0414 [97.5% −.1096, +.0268], *inconclusive* at m = 2 (raw −.0700). Γ1 is −.1345 [−.1938, −.0753] (raw −.0289). Base chat W is .8046.
+  - Per-seed chat W spreads far more than raw W: seed SD .0405 (`wild_free`) and .0372 (`wild_bench`), against .0039 and .0088 raw. Γ2's SE .0254 is almost all seed variance.
+  - This experiment's exploratory chat Γ2, also five seeds per arm, is therefore expected to be imprecise. It stays exploratory, and no rule here was changed after this result.
 - **Data.** The `wild_bench` arm is EXP-020's prepared paired arm (`configs/sft/arms-wildchat-strengthen.yaml`): the same 31,782 selected originals, responses and per-pair loss tokens as `wild_free`, rendered by `to_benchmark`. D8 on the selected pairs .9579 [.9557, .9601], n = 31,782 (EXP-017's selection .9608); independent data review passed ([review](../../docs/log/2026-10-19-review-exp020-data.md)). Selected input tokens per pass 15,935,476 against `wild_free`'s 15,898,359 (+0.23%; two epochs 31,870,952 against 31,796,718); loss tokens 12,000,000 per pass in both; seed 0 takes 246 optimizer steps against 244.
 - **Design packet** ([batch log](../../docs/log/2026-10-24-batch-stage3-design.md), task 2b, reviewed): option 1's price ≈ 100–105 h, its non-blind limit and its inferential scope.
 
@@ -138,7 +141,7 @@ Every Next is an owner decision; no Stage 3 run follows without its own pre-regi
 **Exploratory** (never a branch; never used to tune or select): loss and held-out NLL curves; per-example losses. W along the quarter-epoch adapters is not computed here.
 
 ## Limits (stated before the run)
-- **Chronology.** ADR-0026 and this design were written after EXP-014, EXP-017–020, the specificity audit, the matched comparison and the chat companion. F's direction comes from EXP-017; this is a replication at another dose and machine, not a blind test. Every EXP-017–020 score is known evidence.
+- **Chronology.** ADR-0026 and this design were written after EXP-014, EXP-017–020, the specificity audit and the matched comparison. The chat companion's numbers came after the design was reviewed and changed no rule. F's direction comes from EXP-017; this is a replication at another dose and machine, not a blind test. Every EXP-017–020 score is known evidence.
 - **Reuse.** The reference arm is known and was selected (Inferential scope). Its runs were trained 19–23 October 2026; the new runs are trained later on the same machine. The comparability check covers code, images, driver and OS, not undocumented machine drift. GPU kernels make same-seed runs non-repeatable bitwise (EXP-016).
 - **What the contrast is.** Training-prompt rendering of the same originals, responses and loss tokens; the benchmark rendering shares C's `Problem:` scaffold (D4). EXP-019 suggests the scaffold rather than the stem carries most of EXP-017's Γ2, under an additivity assumption. Processed tokens differ by 0.23%; equal optimisation exposure is not claimed (ADR-0018).
 - **Dose.** Rank, data quantity and steps change together against EXP-017; a difference from EXP-017's Γ2 cannot be assigned to any one of them.

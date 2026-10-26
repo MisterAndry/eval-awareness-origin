@@ -357,3 +357,32 @@
 
   No item is truncated under either rendering, so `sftchat` keeps every prompt whole, its system prompt included. The stop condition does not fire.
 - **Disposition: continue (chat companion when the chain ends).**
+
+### 2026-10-26 06:41Z: chat companion on EXP-017; EXP-022 frozen; release item (Claude Code Opus 5.5, writer)
+
+- *Extraction.* The `sftchat` chain (base, then EXP-017's ten final adapters; L16; both sets) ran from 2026-10-25 18:45Z to 2026-10-26 06:26Z. All 22 steps exited 0 and nothing was skipped. Every cache identity names the template `olmo3-a1-v1` (`edbb35ef…`), its adapter's digest, layer 16 and its set's item fingerprint.
+  - The script records `git rev-parse HEAD` when it saves, so the caches name `4e1a7a4`, `66867b3` or `bab3b53`.
+  - The chain started at `b97a913`. No file the extraction reads changed between it and `bab3b53` (`git diff --stat b97a913 bab3b53` over `src/evalaware/{activations,data,utils}`, `sft/template.py`, `scripts/extract_activations.py`, `configs/{models,datasets}`, `configs/probe/default.yaml` and `configs/sft/template.yaml`: empty; the only change under `configs/probe` is the new `stage2-exp022.yaml`, which extraction does not read).
+- *Companion.* `run_template_companion.py --experiment EXP-017-s2-wildchat-format-arms --template sftchat` ran on a clean tree at `bab3b53` (06:27–06:38Z).
+  - The raw reproduction passed exactly first: `reproduction.json`, no summary or checkpoint difference.
+  - Outputs: `experiments/EXP-017-s2-wildchat-format-arms/results/descriptive/chat-companion-2026-10-25/` (`reproduction.json`, `summary.json`, `checkpoints.json`; F3's amendment, no arrays).
+- *Numbers* (descriptive, exploratory, unvalidated; 97.5% at m = 2, read descriptively):
+  - Γ2 `sftchat` −.0414 [−.1096, +.0268], *inconclusive* (raw −.0700). Fixed base readout −.0251 [−.1092, +.0590].
+  - Γ1 `sftchat` −.1345 [−.1938, −.0753], *moves* (raw −.0289). Fixed base readout −.2614.
+  - Base chat W .8046. Seed SD .0405 (`wild_free`) and .0372 (`wild_bench`), against raw .0039 and .0088. Γ2's SE .0254 is seed-only .0246 and item ≈ .0065.
+  - NC2 rank 15 of 21 for both contrasts, inside the range. Omissions: Γ1 moves under each; Γ2 is inconclusive under each (−.061 to −.007).
+- *Records.*
+  - EXP-017 README: "Descriptive note (2026-10-26, chat-template companion)" after Next. It states the label, the plan reference and the reading: not absence, no transfer claim, no bearing on awareness.
+  - EXP-022 "What is already known": the chat entry replaces "pending". It notes that the exploratory chat Γ2 at five seeds is expected to be imprecise and that no rule changed.
+  - EXP-022's chronology Limit and the known-evidence sentence: the chat numbers came after the design's combined review.
+- *Freeze.* EXP-022's Status line reads "planned. Pre-registered 2026-10-26 (after the combined review of B-2026-10-24 task 3 and its targeted re-check); no run before the owner's release." Nothing else above Results changed except the two records above.
+- *Release item.* TODO's first item covers the whole run family: what runs, the measured cost, operations, and options:
+  1. release with the flush renewed for `exp022` (recommended);
+  2. without the agent flush;
+  3. without IFEval;
+  4. not now.
+
+  It also asks for a backup of `artifacts/EXP-020/` (7.1 GB), now the reference arm. It takes effect only after the re-check passes.
+- *STATUS* updated (37 lines).
+- *Next.* The targeted re-check (Codex `gpt-6.1-sol` xhigh, fresh, read-only, detached worktree) of `4e1a7a4..` the commit of this entry: the fixes of findings 1–4, the companion's numbers and records, the freeze and the release item. Its record goes to `docs/log/2026-10-26-review-exp022-preregistration-2.md`, verbatim.
+- **Disposition: review (targeted re-check).**

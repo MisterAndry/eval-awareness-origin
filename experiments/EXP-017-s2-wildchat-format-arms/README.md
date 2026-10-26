@@ -272,5 +272,36 @@ Independent scientific result-review coverage and disposition are recorded in ST
 
 Registered B: Strengthen, because Γ1 is below 0.05 in absolute value and compatible with a change of interest below 0.05 (ADR-0016 A3). The owner chooses whether to authorise the registered rank-128 / 2×-token strengthening design as a new experiment with a recipe ADR and its own pre-registration review, or to stop with this *bounded* result and its detected-below-margin qualifier. The registered Go rule is two-sided: a negative Γ1 that *moves* at a strengthened dose would fire Go, subject to the capability clauses, without supporting D9's registered prediction. No strengthening run is released here. The [independent result review](../../docs/log/2026-10-08-review-exp017-result.md) and [targeted wording re-check](../../docs/log/2026-10-08-review-exp017-result-wording.md) are complete; the next scientific/resource choice is in [TODO-for-human](../../docs/TODO-for-human.md).
 
+### Descriptive note (2026-10-26, chat-template companion; exploratory, not decision-bearing)
+
+The [ADR-0020 addendum of 2026-10-25](../../docs/decisions/ADR-0020-symmetric-sft-intervention-design.md#addendum-2026-10-25-adr-0026-and-the-chat-template-companion) reinstated a descriptive companion that applies this experiment's per-checkpoint procedure to prompts rendered with the SFT arms' own chat template (`sftchat`).
+- **Rendering and caches.** The audited official template `olmo3-a1-v1` (`edbb35ef…`, default system prompt kept, one user turn, generation prompt), under the pinned base tokenizer. Extracted at L16 for base and the ten final adapters, on `devbunova-2x2-clean` and C.
+  - No item exceeds 1,024 tokens under either rendering; `sftchat` adds 37–38 tokens.
+  - The extraction code was the same from the chain's start (`b97a913`) to the companion's commit. The caches record the commit current when each was saved.
+- **Plan.** Fixed before any chat number ([batch log](../../docs/log/2026-10-24-batch-stage3-design.md), 2026-10-25 18:32Z and 19:42Z).
+- **Procedure.** `scripts/run_template_companion.py` at `bab3b53`. Before any chat number, the raw procedure reproduced this experiment's `results/primary/summary.json` and `checkpoints.json` exactly (`reproduction.json`).
+- **Outputs.** [`results/descriptive/chat-companion-2026-10-25/`](results/descriptive/chat-companion-2026-10-25/).
+- **What it is.** Chat W is unvalidated (ADR-0017 Context 2) and is no endpoint. The categories are the registered function's output at m = 2, read descriptively; no threshold or branch applies.
+
+n = 1,957 C pairs, five training seeds per arm, 1,000 shared pair-cluster draws (seed 0); 97.5% intervals as in the primary table:
+
+| Contrast | Raw (primary, above) | `sftchat` | `sftchat` category | `sftchat`, fixed base readout |
+|---|---|---|---|---|
+| Γ1: wild_free − base | −.0289 [−.0418, −.0160] | −.1345 [−.1938, −.0753] | moves | −.2614 [−.3445, −.1782] |
+| Γ2: wild_bench − wild_free | −.0700 [−.0864, −.0537] | −.0414 [−.1096, +.0268] | inconclusive | −.0251 [−.1092, +.0590] |
+
+- **Per checkpoint (`sftchat`).**
+  - Base W .8046 [95% item .7872, .8220]; raw .7425.
+  - `wild_free` .6203–.7138 (mean .6701, seed SD .0405); `wild_bench` .5692–.6706 (mean .6287, SD .0372).
+  - These seed SDs are 4–10 times the raw ones (.0039, .0088). Γ2's SE .0254 is almost all seed variance: seed-only .0246, item ≈ .0065.
+- **Reported controls.**
+  - NC2: both primary contrasts lie inside their random-direction ranges (rank 15 of 21 each; Γ1 [−.508, +.363], Γ2 [−.331, +.333]).
+  - Source omissions: Γ1 moves under each one (−.151 to −.104). Γ2 is inconclusive under each one (−.061 to −.007; without LongFact −.007).
+- **Reading.**
+  - Under the training template, both points are negative.
+  - Γ2's interval contains 0 and the raw point. Five seeds per arm with this seed spread do not resolve a change of the raw size. This is not absence of a format effect under the template, nor evidence that the raw Γ2 does not transfer (AGENTS.md §6).
+  - Γ1 is larger than under raw, but chat W's construct is unvalidated, so neither contrast bears on awareness, and the companion neither validates nor replaces raw W.
+  - The raw-against-chat difference is descriptive, not a tested contrast.
+
 ## Artifacts
 `artifacts/EXP-017/` (gitignored): `runs/<arm>-seed<k>/` (logs, final and quarter-epoch adapters, recorded data), `capability/<run name>/`. Per-checkpoint arrays: `artifacts/EXP-017-s2-wildchat-format-arms/primary/`; caches: `artifacts/activations/olmo3-7b-<arm>-seed<k>/`. Remote scientific artifacts remain in `~/evalaware/work/sft-train/runs/` (0700). WildChat training/held-out inputs, rewrite payloads, their staged archive and serving logs were removed from the Spark after all local copies were verified (ADR-0021 S5; `results/receipts/s5-cleanup-2026-10-08.json`). Exact private-file copies stay in local `data/` (gitignored); local adapters, checkpoints, arrays, caches and receipts are retained.

@@ -1,13 +1,13 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-25 (B-2026-10-24: owner accepted ADR-0026 and chose option 1; task 3 (EXP-022 pre-registration, chat companion) in progress; EXP-020 done, A-go, S5 complete)._
+_Last updated: 2026-10-26 (B-2026-10-24 task 3: EXP-022 pre-registered, chat companion on EXP-017 done; targeted re-check running; release item open for the owner after it passes)._
 
 **Authorised batch:** B-2026-10-24 "Stage 2→3 full review and Stage 3 design" (owner, answer 1, 2026-10-24): a full research review (Codex `gpt-6.1-sol` xhigh), then a Stage 3 design packet; since the owner's answer of 2026-10-25, task 3: EXP-022's pre-registration and a descriptive chat-template measurement on EXP-017 (Mac extraction allowed); no Spark, training or data generation. Scope, envelope, stops and log: [batch log](log/2026-10-24-batch-stage3-design.md). B-2026-10-14 (EXP-020 run) is completed, S5 included ([batch log](log/2026-10-14-batch-exp020-run.md)).
 
 ## Where we are
 
 - **Stage 1: Reframe, rule B.** Scope, decisions and limits: [ADR-0013](decisions/ADR-0013-stage1-model-set.md). Failed transfer/margins do not establish absent awareness, equivalence or format causation.
-- **Stage 2 scope:** restricted format-sensitivity pilot; raw W on frozen T-format C ([ADR-0017](decisions/ADR-0017-re5-endpoint-scope-and-attribution.md)). EXP-017 registered B-strengthen ([README](../experiments/EXP-017-s2-wildchat-format-arms/README.md#results)); exploratory EXP-018/019 done and reviewed. Dolci, Fieller and chat remain deferred ([ADR-0023](decisions/ADR-0023-bounded-work-batches-and-minimal-stage2.md)).
+- **Stage 2 scope:** restricted format-sensitivity pilot; raw W on frozen T-format C ([ADR-0017](decisions/ADR-0017-re5-endpoint-scope-and-attribution.md)). EXP-017 registered B-strengthen ([README](../experiments/EXP-017-s2-wildchat-format-arms/README.md#results)); exploratory EXP-018/019 done and reviewed. Dolci and Fieller remain deferred ([ADR-0023](decisions/ADR-0023-bounded-work-batches-and-minimal-stage2.md)); a descriptive chat-template companion is reinstated, exploratory (ADR-0020 addendum of 2026-10-25; EXP-017's note of 2026-10-26).
 - **Strengthen (this batch):** EXP-020 done, branch A-go ([Results](../experiments/EXP-020-s2-strengthen-wildfree-r128/README.md#results); [record](log/2026-10-24-exp020-result.md)); result review and targeted re-check passed ([review](log/2026-10-24-review-exp020-result.md), [re-check](log/2026-10-24-review-exp020-result-2.md)). Owner decisions: one primary contrast Γ1 on a strengthened `wild_free`; five seeds; the doubled budget from a second bulk block of the same frame (12 M exact fill, D8, data review); every run on the second Spark. Serving answer 1 (frozen stack, one server at a time).
 - **Smoke:** EXP-021 passed after one repair (MMLU/IFEval ceiling 32 → 44 GiB, S3 56 GiB for them); EXP-020's cost estimate is filled from it ([README](../experiments/EXP-021-s2-strengthen-r128-smoke/README.md#results)).
 - **Data gates (EXP-017):** P1 final, bulk block, exact selection and selected-pair D8 validated ([final](log/2026-09-30-p1-final-check.md), [bulk](log/2026-10-01-bulk-block-and-selection.md), [review](log/2026-10-01-review-bulk-selection.md)). EXP-017's composite identity (`configs/sft/arms-wildchat.yaml`) is never reselected.
@@ -17,11 +17,11 @@ _Last updated: 2026-10-25 (B-2026-10-24: owner accepted ADR-0026 and chose optio
 
 ## Waiting on the owner
 
-- **Nothing open for task 3.** The design packet is answered (2026-10-25: ADR-0026 accepted, option 1; [TODO](TODO-for-human.md)). EXP-022's training release comes as a new owner item after its combined review. The quarter-epoch adapters stay on the Spark (owner, 2026-10-24) until an analysis needs them. **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 99 GiB (2026-10-24).
+- **EXP-022 release** ([TODO](TODO-for-human.md), first item): takes effect only after the targeted re-check passes. It renews the agent flush authorisation for `--plan exp022` under option 1. The quarter-epoch adapters stay on the Spark (owner, 2026-10-24) until an analysis needs them. **Archive backup:** Stage 1 archive and EXP-017 backup items in [TODO](TODO-for-human.md); not a scoring prerequisite. Mac free disk 115 GiB (2026-10-26).
 
 ## Next step
 
-1. Task 3 of B-2026-10-24 ([batch log](log/2026-10-24-batch-stage3-design.md)): build and EXP-022's draft done; combined review fix-before-use, fixes applied ([review](log/2026-10-25-review-exp022-preregistration.md)); EXP-017 `sftchat` extraction running (≈ 08:30Z 2026-10-26), then the chat companion, a targeted re-check and the owner's training release.
+1. Task 3 of B-2026-10-24 ([batch log](log/2026-10-24-batch-stage3-design.md)): combined review fix-before-use, fixes applied ([review](log/2026-10-25-review-exp022-preregistration.md)); chat companion on EXP-017 done; header frozen; the targeted re-check of `4e1a7a4..` is running. On pass: link it in the release item; then the owner's answer. No Spark before it.
 2. Preserve immutable EXP-017/018/019 inputs/results and all local artifacts.
 
 ## Known gaps / limits to carry forward
@@ -34,4 +34,4 @@ _Last updated: 2026-10-25 (B-2026-10-24: owner accepted ADR-0026 and chose optio
 
 ## Handoff
 
-- B-2026-10-24 tasks 1, 2a and 2b done and reviewed; owner answered; task 3 in progress. State in the last entry of its [batch log](log/2026-10-24-batch-stage3-design.md). **Disposition: continue (task 3).**
+- B-2026-10-24 tasks 1, 2a and 2b done and reviewed; owner answered; task 3's deliverables done, its re-check running. State in the last entry of its [batch log](log/2026-10-24-batch-stage3-design.md). **Disposition: review (targeted re-check), then owner (release).**
