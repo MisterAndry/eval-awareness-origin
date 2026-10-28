@@ -1,0 +1,42 @@
+{
+ "run": "wild-bench-seed3-exp022",
+ "git_commit": "447cb70221fc6776a64fea95a0c41f5b83800227",
+ "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+ "image_id": "sha256:e12229e8661e367e74d77bd7ad50757f66805180e54efa43b5f2eef5084ce237",
+ "command": "docker run --rm --name evalaware-train-wild-bench-seed3-exp022 --label evalaware.role=trainer --user \"$(id -u):$(id -g)\" --gpus all --ipc=host --network none -v $HOME/evalaware/hf:/hf:ro -v $HOME/evalaware/work/sft-train/code/447cb70221fc6776a64fea95a0c41f5b83800227:/code:ro -v $HOME/evalaware/work/sft-train/arms/arms-wildchat-strengthen:/arms:ro -v $HOME/evalaware/work/sft-train/capability:/cap:ro -v $HOME/evalaware/work/sft-train/runs/wild-bench-seed3-exp022:/out -e HF_HOME=/hf -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1 -e HF_DATASETS_OFFLINE=1 -e HF_DATASETS_CACHE=/out/datasets-cache -e HOME=/tmp -e PYTHONPATH=/code/src -e PYTHONUNBUFFERED=1 -w /code sha256:e12229e8661e367e74d77bd7ad50757f66805180e54efa43b5f2eef5084ce237 python3 scripts/run_sft.py --config arms-wildchat-strengthen --arm wild_bench --seed 3 --conversations /arms/wild_bench.jsonl --sha256 db10c3a1f7fa3d59fb7194f6e8f2b183276fbf676035a3bff03e5edba78d28fc --template-file /arms/a1-template.jinja --commit 447cb70221fc6776a64fea95a0c41f5b83800227 --device cuda --control-rows 8 --out /out/result --eval-items /cap/capability-v1/heldout-nll.jsonl --eval-sha256 83863575fc64ca93c62064f3194b491bcf61c0e5f9d64a54bbd32155108de2f5",
+ "inputs": {
+  "code_archive": "447cb70221fc6776a64fea95a0c41f5b83800227",
+  "a1_template_sha256": "e35fb403ac1a526fff72426bb0d70ded8c250f08251a21e70ac9cebff5ff0e36",
+  "eval_items_sha256": "83863575fc64ca93c62064f3194b491bcf61c0e5f9d64a54bbd32155108de2f5",
+  "conversations_sha256": "db10c3a1f7fa3d59fb7194f6e8f2b183276fbf676035a3bff03e5edba78d28fc",
+  "logging": "run-logging-v1"
+ },
+ "s3_receipt": {
+  "time": "2026-10-28T12:53:30Z",
+  "free_disk_gib": 2542.3,
+  "available_memory_gib": 42.0,
+  "gpu_compute_processes": 1,
+  "our_vllm_processes": 0,
+  "our_containers": 0,
+  "load_average": [
+   0.13,
+   0.09,
+   0.09
+  ],
+  "gpu_status": "610.57.04, 38, 10.28 W, 2411 MHz",
+  "thresholds": {
+   "min_free_disk_gib": 100,
+   "min_available_memory_gib": 40,
+   "eval_process_memory_gib": 24,
+   "lm_eval_process_memory_gib": 44,
+   "lm_eval_min_available_gib": 56,
+   "serving_min_available_gib": {
+    "rewriter": 49,
+    "judge": 55
+   },
+   "max_other_gpu_processes": 2
+  },
+  "failures": [],
+  "passed": true
+ }
+}
