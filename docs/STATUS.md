@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-26 14:21Z (B-2026-10-26 running: seed 0 training, loop restarted, reused-arm `sftchat` caches done)._
+_Last updated: 2026-10-29 23:20Z (B-2026-10-26 running: five `wild_bench` trainings admitted and comparable; capability started)._
 
 **Authorised batch:** B-2026-10-26 "EXP-022 run" (owner release, answer 1, confirmed in chat 2026-10-26): EXP-022's How to run, steps 1–10, on the second Spark, with the agent flush renewed for `--plan exp022`. Scope, envelope, stops and log: [run batch log](log/2026-10-26-batch-exp022-run.md). B-2026-10-24 (Stage 2→3 review, Stage 3 design, EXP-022 pre-registration) is completed ([batch log](log/2026-10-24-batch-stage3-design.md)).
 
@@ -20,7 +20,7 @@ _Last updated: 2026-10-26 14:21Z (B-2026-10-26 running: seed 0 training, loop re
 
 ## Next step
 
-1. EXP-022 How to run: steps 1–3 done; step 4 running (`wild_bench` seed 0 launched 08:21Z; step loop restarted 08:45Z). Step 6: the `sftchat` caches of the five reused `wild_free` adapters are done. Next: seed 0's fetch, comparability check and raw extraction ([run batch log](log/2026-10-26-batch-exp022-run.md)).
+1. EXP-022 How to run: steps 1–3 done; step 4: all five `wild_bench` trainings admitted, each comparable with EXP-020; capability (18 jobs) running since 2026-10-29 23:19Z. Step 6: raw and `sftchat` caches done for seeds 0–3 and the reused `wild_free`; seed 4 running. Then steps 5, 7–10 ([run batch log](log/2026-10-26-batch-exp022-run.md)).
 2. Preserve immutable EXP-017/018/019/020 inputs/results and all local artifacts.
 
 ## Known gaps / limits to carry forward
