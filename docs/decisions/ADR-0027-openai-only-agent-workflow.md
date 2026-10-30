@@ -27,3 +27,11 @@ Keep the existing advisory OpenAI role defaults: `gpt-6.1-sol` xhigh for scienti
 - Personal memory imports stay outside the repository as ADR-0009 requires. They are contextual hints, never scientific evidence or new run authority.
 - Models under test, registered dataset rewriters/judges, recipes, thresholds and inputs retain their scientific contracts. This agent-workflow decision makes no model substitution in those contracts. If a future registered procedure requires an unavailable agent, amend and review that procedure before use rather than silently changing it.
 - No new experiment, data validation or model call is authorised here. Recording this explicit owner decision requires self-checks, not a separate review of the decision record (AGENTS.md §5).
+
+## Addendum (2026-10-30): Plus-plan role defaults
+
+The owner confirmed a ChatGPT Plus plan and asked to update the local review skill's Role defaults against currently available Codex models/reasoning levels, conserving the included allowance. This supersedes the earlier paragraph's automatic high/xhigh role assignments; the OpenAI-only and fresh-review requirements remain.
+
+The maintained advisory task matrix is `.agents/skills/review-step/SKILL.md`, section Role defaults. It uses lighter settings for bounded mechanical work, reserves deeper reasoning for consequential numerical/scientific questions, and makes Astra and maximum-effort modes explicit escalations. This is an engineering starting point, not a measured optimum or a reason to omit mandatory verification. Global settings and frozen scientific contracts are unchanged.
+
+Availability was checked in the installed CLI's current model catalog; model/effort names must match the actual launcher's list. [OpenAI model guidance](https://learn.chatgpt.com/docs/models) and [subscription usage guidance](https://learn.chatgpt.com/docs/pricing) were verified on 2026-10-30. They distinguish task/model fit from included-plan consumption; API price ratios are not a guarantee of proportional subscription savings. No model benchmark or quota-consuming test call is required to record these advisory defaults.
