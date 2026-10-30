@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-30 12:20Z (B-2026-10-26: capability 8/18 admitted; seed-1 IFEval running; Plus-aware OpenAI workflow)._
+_Last updated: 2026-10-30 13:05Z (B-2026-10-26: capability 8/18 admitted; seed-1 IFEval running; input readiness checked without W)._
 
 **Authorised batch:** B-2026-10-26 "EXP-022 run" (owner release, answer 1, confirmed in chat 2026-10-26): EXP-022's How to run, steps 1–10, on the second Spark, with the agent flush renewed for `--plan exp022`. Scope, envelope, stops and log: [run batch log](log/2026-10-26-batch-exp022-run.md). B-2026-10-24 (Stage 2→3 review, Stage 3 design, EXP-022 pre-registration) is completed ([batch log](log/2026-10-24-batch-stage3-design.md)).
 
