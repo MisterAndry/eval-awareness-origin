@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-29 23:20Z (B-2026-10-26 running: five `wild_bench` trainings admitted and comparable; capability started)._
+_Last updated: 2026-10-30 12:07Z (B-2026-10-26: capability 8/18 admitted; seed-1 IFEval running; new detached loop)._
 
 **Authorised batch:** B-2026-10-26 "EXP-022 run" (owner release, answer 1, confirmed in chat 2026-10-26): EXP-022's How to run, steps 1–10, on the second Spark, with the agent flush renewed for `--plan exp022`. Scope, envelope, stops and log: [run batch log](log/2026-10-26-batch-exp022-run.md). B-2026-10-24 (Stage 2→3 review, Stage 3 design, EXP-022 pre-registration) is completed ([batch log](log/2026-10-24-batch-stage3-design.md)).
 
@@ -12,7 +12,7 @@ _Last updated: 2026-10-29 23:20Z (B-2026-10-26 running: five `wild_bench` traini
 - **Data:** EXP-020's prepared paired arms (`configs/sft/arms-wildchat-strengthen.yaml`), never reselected; `wild_bench` `db10c3a1…`.
 - **Trainer / capability / runner:** EXP-020's execution version `447cb70` (byte-identical staged archive); ADR-0024 routing; the Stage 2 runner with a reused arm and the format branch.
 - **Spark:** the second Spark (ADR-0021 addendum of 2026-10-13). Available memory needs a page-cache flush after most jobs; the guarded agent flush runs one per job boundary (renewed for EXP-022). A pre-launch machine reading and a per-fetch comparison against EXP-020's 23 runs guard comparability.
-- **Workflow:** sole writer per checkout; engineering continuations append to the batch log.
+- **Workflow:** Codex is the continuation writer; one writer per checkout; engineering continuations append to the batch log.
 
 ## Waiting on the owner
 
@@ -20,8 +20,9 @@ _Last updated: 2026-10-29 23:20Z (B-2026-10-26 running: five `wild_bench` traini
 
 ## Next step
 
-1. EXP-022 How to run: steps 1–3 done; step 4: all five `wild_bench` trainings admitted, each comparable with EXP-020; capability (18 jobs) running since 2026-10-29 23:19Z. Step 6: raw and `sftchat` caches done for seeds 0–3 and the reused `wild_free`; seed 4 running. Then steps 5, 7–10 ([run batch log](log/2026-10-26-batch-exp022-run.md)).
-2. Preserve immutable EXP-017/018/019/020 inputs/results and all local artifacts.
+1. EXP-022 step 4: capability 8/18 admitted and comparable; seed-1 IFEval launched 12:04:58Z after reachability returned. The new detached loop steps every 20 min, checking comparability after fetches. Operational paths and restart instructions: [run batch log](log/2026-10-26-batch-exp022-run.md), 2026-10-30 continuation. No registered stop; last completed-job total 91.88/130 Spark hours.
+2. Step 6 complete: all raw and `sftchat` caches present. Preserve the owner's order: finish capability, then steps 5, 7–10; no W read yet. Result review remains required; the batch is not complete.
+3. Preserve immutable EXP-017/018/019/020 inputs/results and all local artifacts.
 
 ## Known gaps / limits to carry forward
 
@@ -33,4 +34,4 @@ _Last updated: 2026-10-29 23:20Z (B-2026-10-26 running: five `wild_bench` traini
 
 ## Handoff
 
-- B-2026-10-26: running in a fresh session; state in the last entry of its [run batch log](log/2026-10-26-batch-exp022-run.md). **Disposition: continue.**
+- B-2026-10-26: Claude's loop and caffeinate replaced at the owner's request; Codex's detached loop remains active. Latest state in the [run batch log](log/2026-10-26-batch-exp022-run.md). **Disposition: continue (capability).**

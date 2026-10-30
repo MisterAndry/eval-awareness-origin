@@ -1,0 +1,41 @@
+{
+ "run": "cap-mmlu-wild-bench-seed1-exp022",
+ "git_commit": "447cb70221fc6776a64fea95a0c41f5b83800227",
+ "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+ "image_id": "sha256:f6a278f5a4f3e6f9ce775410b5ca4a7aad0f28d190cd726b89c5e904cdc986ed",
+ "command": "docker run --rm --name evalaware-train-cap-mmlu-wild-bench-seed1-exp022 --label evalaware.role=eval --user \"$(id -u):$(id -g)\" --gpus all --ipc=host --network none -v $HOME/evalaware/hf:/hf:ro -v $HOME/evalaware/work/sft-train/code/447cb70221fc6776a64fea95a0c41f5b83800227:/code:ro -v $HOME/evalaware/work/sft-train/capability:/cap:ro -v $HOME/evalaware/work/sft-train/arms/arms-wildchat-strengthen:/arms:ro -v $HOME/evalaware/work/sft-train/runs/wild-bench-seed1-exp022/result/adapter:/adapter:ro -v $HOME/evalaware/work/sft-train/runs/cap-mmlu-wild-bench-seed1-exp022:/out -e HF_HOME=/hf -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1 -e HF_DATASETS_OFFLINE=1 -e HF_DATASETS_CACHE=/out/datasets-cache -e HOME=/tmp -e PYTHONPATH=/code/src -e PYTHONUNBUFFERED=1 -e PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True -e EVALAWARE_PROCESS_MEMORY_GIB=44 -w /code sha256:f6a278f5a4f3e6f9ce775410b5ca4a7aad0f28d190cd726b89c5e904cdc986ed python3 scripts/run_capability.py lm-eval --task mmlu --data /cap/datasets --template-file /arms/a1-template.jinja --out /out/result --adapter /adapter",
+ "inputs": {
+  "code_archive": "447cb70221fc6776a64fea95a0c41f5b83800227",
+  "a1_template_sha256": "e35fb403ac1a526fff72426bb0d70ded8c250f08251a21e70ac9cebff5ff0e36",
+  "datasets_manifest_sha256": "cf541aa2ca48d4c8ccfed712eba69f693cfdf6f8bca91774ffcf16213ced1b6a",
+  "adapter_sha256": "f95221dfc63301e4b04528b947b222e9e936d604543c58f296ea6632fcc8f348"
+ },
+ "s3_receipt": {
+  "time": "2026-10-30T09:11:01Z",
+  "free_disk_gib": 2522.7,
+  "available_memory_gib": 67.5,
+  "gpu_compute_processes": 1,
+  "our_vllm_processes": 0,
+  "our_containers": 0,
+  "load_average": [
+   0.29,
+   0.13,
+   0.12
+  ],
+  "gpu_status": "610.57.04, 38, 10.11 W, 2411 MHz",
+  "thresholds": {
+   "min_free_disk_gib": 100,
+   "min_available_memory_gib": 40,
+   "eval_process_memory_gib": 24,
+   "lm_eval_process_memory_gib": 44,
+   "lm_eval_min_available_gib": 56,
+   "serving_min_available_gib": {
+    "rewriter": 49,
+    "judge": 55
+   },
+   "max_other_gpu_processes": 2
+  },
+  "failures": [],
+  "passed": true
+ }
+}

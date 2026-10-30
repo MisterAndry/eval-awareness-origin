@@ -1,0 +1,25 @@
+{
+ "reference_artifacts": "EXP-020",
+ "kind": "fetched attempt",
+ "reference": {
+  "fields": {
+   "driver": "610.57.04",
+   "dgx_os": "7.2.3",
+   "kernel": "6.17.0-1032-nvidia"
+  },
+  "images": [
+   "sha256:e12229e8661e367e74d77bd7ad50757f66805180e54efa43b5f2eef5084ce237",
+   "sha256:f6a278f5a4f3e6f9ce775410b5ca4a7aad0f28d190cd726b89c5e904cdc986ed"
+  ],
+  "n_attempts": 23
+ },
+ "current": {
+  "driver": "610.57.04",
+  "dgx_os": "7.2.3",
+  "kernel": "6.17.0-1032-nvidia",
+  "attempt": "cap-mmlu-wild-bench-seed1-exp022",
+  "image_id": "sha256:f6a278f5a4f3e6f9ce775410b5ca4a7aad0f28d190cd726b89c5e904cdc986ed"
+ },
+ "differences": [],
+ "passed": true
+}
