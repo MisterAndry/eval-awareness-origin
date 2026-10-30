@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-30 21:46Z (B-2026-10-26: capability 14/18 admitted; active session retained after failed idle-wake test)._
+_Last updated: 2026-10-30 23:44Z (B-2026-10-26: capability 16/18 admitted; final-seed MMLU running; active supervision)._
 
 **Authorised batch:** B-2026-10-26 "EXP-022 run" (owner release, answer 1, confirmed in chat 2026-10-26): EXP-022's How to run, steps 1–10, on the second Spark, with the agent flush renewed for `--plan exp022`. Scope, envelope, stops and log: [run batch log](log/2026-10-26-batch-exp022-run.md). B-2026-10-24 (Stage 2→3 review, Stage 3 design, EXP-022 pre-registration) is completed ([batch log](log/2026-10-24-batch-stage3-design.md)).
 
@@ -20,7 +20,7 @@ _Last updated: 2026-10-30 21:46Z (B-2026-10-26: capability 14/18 admitted; activ
 
 ## Next step
 
-1. EXP-022 step 4: capability 14/18 admitted and comparable; next is seed-3 IFEval, then seed-4 NLL/MMLU/IFEval. The detached loop steps every 20 min. No registered stop; 98.48/130 Spark hours used. Monitoring limitation and active-session procedure: [run batch log](log/2026-10-26-batch-exp022-run.md), 2026-10-30 21:46Z entry.
+1. EXP-022 step 4: capability 16/18 admitted and comparable; seed-4 MMLU launched 23:44:00Z, then only seed-4 IFEval remains. The detached loop steps every 20 min; active one-shot steps also advance at verified job boundaries. No registered stop; 100.04/130 Spark hours used. Monitoring and progress: [run batch log](log/2026-10-26-batch-exp022-run.md), latest entries.
 2. Step 6 complete: all raw and `sftchat` caches present. Preserve the owner's order: finish capability, then steps 5, 7–10; no W read yet. Result review remains required; the batch is not complete.
 3. Preserve immutable EXP-017/018/019/020 inputs/results and all local artifacts.
 
