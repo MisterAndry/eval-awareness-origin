@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-30 15:15Z (B-2026-10-26: capability 10/18 admitted; seed-2 MMLU launched; no registered stop)._
+_Last updated: 2026-10-30 18:58Z (B-2026-10-26: capability 12/18 admitted; event-driven automatic continuation being armed)._
 
 **Authorised batch:** B-2026-10-26 "EXP-022 run" (owner release, answer 1, confirmed in chat 2026-10-26): EXP-022's How to run, steps 1–10, on the second Spark, with the agent flush renewed for `--plan exp022`. Scope, envelope, stops and log: [run batch log](log/2026-10-26-batch-exp022-run.md). B-2026-10-24 (Stage 2→3 review, Stage 3 design, EXP-022 pre-registration) is completed ([batch log](log/2026-10-24-batch-stage3-design.md)).
 
@@ -20,7 +20,7 @@ _Last updated: 2026-10-30 15:15Z (B-2026-10-26: capability 10/18 admitted; seed-
 
 ## Next step
 
-1. EXP-022 step 4: capability 10/18 admitted and comparable; seed-2 MMLU launched 15:07:11Z. The detached loop steps every 20 min, checking comparability after fetches. Operational paths and restart instructions: [run batch log](log/2026-10-26-batch-exp022-run.md), 2026-10-30 continuation. No registered stop; 93.82/130 Spark hours used at 15:15Z, including the open attempt.
+1. EXP-022 step 4: capability 12/18 admitted and comparable; next is seed-3 NLL. The detached loop steps every 20 min, checking comparability after fetches. No registered stop; 96.75/130 Spark hours used. Paths and event-monitor arming instructions: [run batch log](log/2026-10-26-batch-exp022-run.md), 2026-10-30 18:58Z entry.
 2. Step 6 complete: all raw and `sftchat` caches present. Preserve the owner's order: finish capability, then steps 5, 7–10; no W read yet. Result review remains required; the batch is not complete.
 3. Preserve immutable EXP-017/018/019/020 inputs/results and all local artifacts.
 
@@ -34,4 +34,4 @@ _Last updated: 2026-10-30 15:15Z (B-2026-10-26: capability 10/18 admitted; seed-
 
 ## Handoff
 
-- B-2026-10-26: Claude's loop and caffeinate replaced at the owner's request; Codex's detached loop remains active. Latest state in the [run batch log](log/2026-10-26-batch-exp022-run.md). **Disposition: continue (capability).**
+- B-2026-10-26: complete autonomously per owner; event monitor signals this Codex thread on stages/problems, without expiry-only wakes. Whole-batch caffeinate PID 71617 supplements the loop's. First idle-delivery check pending. **Disposition: continue automatically.**
