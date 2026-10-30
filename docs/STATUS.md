@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-30 18:58Z (B-2026-10-26: capability 12/18 admitted; event-driven automatic continuation being armed)._
+_Last updated: 2026-10-30 21:46Z (B-2026-10-26: capability 14/18 admitted; active session retained after failed idle-wake test)._
 
 **Authorised batch:** B-2026-10-26 "EXP-022 run" (owner release, answer 1, confirmed in chat 2026-10-26): EXP-022's How to run, steps 1–10, on the second Spark, with the agent flush renewed for `--plan exp022`. Scope, envelope, stops and log: [run batch log](log/2026-10-26-batch-exp022-run.md). B-2026-10-24 (Stage 2→3 review, Stage 3 design, EXP-022 pre-registration) is completed ([batch log](log/2026-10-24-batch-stage3-design.md)).
 
@@ -20,7 +20,7 @@ _Last updated: 2026-10-30 18:58Z (B-2026-10-26: capability 12/18 admitted; event
 
 ## Next step
 
-1. EXP-022 step 4: capability 12/18 admitted and comparable; next is seed-3 NLL. The detached loop steps every 20 min, checking comparability after fetches. No registered stop; 96.75/130 Spark hours used. Paths and event-monitor arming instructions: [run batch log](log/2026-10-26-batch-exp022-run.md), 2026-10-30 18:58Z entry.
+1. EXP-022 step 4: capability 14/18 admitted and comparable; next is seed-3 IFEval, then seed-4 NLL/MMLU/IFEval. The detached loop steps every 20 min. No registered stop; 98.48/130 Spark hours used. Monitoring limitation and active-session procedure: [run batch log](log/2026-10-26-batch-exp022-run.md), 2026-10-30 21:46Z entry.
 2. Step 6 complete: all raw and `sftchat` caches present. Preserve the owner's order: finish capability, then steps 5, 7–10; no W read yet. Result review remains required; the batch is not complete.
 3. Preserve immutable EXP-017/018/019/020 inputs/results and all local artifacts.
 
@@ -34,4 +34,4 @@ _Last updated: 2026-10-30 18:58Z (B-2026-10-26: capability 12/18 admitted; event
 
 ## Handoff
 
-- B-2026-10-26: complete autonomously per owner; event monitor signals this Codex thread on stages/problems, without expiry-only wakes. Whole-batch caffeinate PID 71617 supplements the loop's. First idle-delivery check pending. **Disposition: continue automatically.**
+- B-2026-10-26: complete autonomously per owner. Post-final wakeup failed its timing test; retain an active agent turn and wait on the event observer rather than promise idle resumption. Whole-batch caffeinate PID 71617 remains active. **Disposition: continue in the active session.**
