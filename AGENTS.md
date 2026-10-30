@@ -52,6 +52,8 @@ Adopted from [ADR-0023](docs/decisions/ADR-0023-bounded-work-batches-and-minimal
 
 The owner starts a batch with an explicit scope, resource envelope and stop conditions. Within that scope, agents may plan, build, test, repair and continue without a new owner prompt. Launch fresh research/verification agents only when named in that authorisation. Preserve the dataset-rewriting model exception of ADR-0006 Known risk 6 and its ADR-0016 addendum (`docs/methods/datasets.md`); authorising coding agents never changes a dataset's rewriter. Use one writer per checkout.
 
+Use only OpenAI models for agent work, including reviews (owner, 2026-10-30; [ADR-0027](docs/decisions/ADR-0027-openai-only-agent-workflow.md)). Claude is unavailable; historical Claude fallback instructions are superseded. This workflow choice does not substitute models in registered scientific procedures.
+
 Every handoff appends to the batch log: model/role, commit range, artifacts/digests, checks and their outcome, limits, next task/prompt and disposition (continue, review, owner, done). Independent reviews name the exact range and scientific gates covered. No owner report copy is needed: the next agent reads the files. Reuse worker context where useful; independent reviewers and blind readers start fresh with scoped inputs.
 
 ### Scientific boundaries
@@ -65,7 +67,7 @@ Every handoff appends to the batch log: model/role, commit range, artifacts/dige
 
 Require a fresh review before a decisive pre-registration/design is used, after a decisive run or final data validation, and once on new numerical/training integration before use. Combine related reviews at a gate. Mechanical engineering is reviewed in that batch; owner-choice recording, monitoring and editorial-only changes need no separate review. Self-check every change; self-check is not independent review. Do not routinely review reviews. Fixes stay in the batch; re-review changed risks.
 
-A full research review covers a Stage 2/3 transition, a changed construct/endpoint/identification design, a cross-experiment contradiction, or an owner request. One combined full/pre-registration review covers one unchanged gate and all its ADRs. No count-only trigger. A weekly active-work status check reports progress and new triggers; it is not a full review. Two material defects escaping one gate prompt a targeted independent audit. Prefer another model family for scientific gates; record a same-family fallback honestly. Model defaults are advice, not a method.
+A full research review covers a Stage 2/3 transition, a changed construct/endpoint/identification design, a cross-experiment contradiction, or an owner request. One combined full/pre-registration review covers one unchanged gate and all its ADRs. No count-only trigger. A weekly active-work status check reports progress and new triggers; it is not a full review. Two material defects escaping one gate prompt a targeted independent audit. Scientific reviewers start fresh without inherited worker context; disclose same-model/family/provider use and independently verify the evidence (ADR-0027). Model defaults are advice, not a method.
 
 ### Owner decisions
 

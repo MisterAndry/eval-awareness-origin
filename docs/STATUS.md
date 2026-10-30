@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-30 12:07Z (B-2026-10-26: capability 8/18 admitted; seed-1 IFEval running; new detached loop)._
+_Last updated: 2026-10-30 12:14Z (B-2026-10-26: capability 8/18 admitted; seed-1 IFEval running; OpenAI-only workflow)._
 
 **Authorised batch:** B-2026-10-26 "EXP-022 run" (owner release, answer 1, confirmed in chat 2026-10-26): EXP-022's How to run, steps 1–10, on the second Spark, with the agent flush renewed for `--plan exp022`. Scope, envelope, stops and log: [run batch log](log/2026-10-26-batch-exp022-run.md). B-2026-10-24 (Stage 2→3 review, Stage 3 design, EXP-022 pre-registration) is completed ([batch log](log/2026-10-24-batch-stage3-design.md)).
 
@@ -12,7 +12,7 @@ _Last updated: 2026-10-30 12:07Z (B-2026-10-26: capability 8/18 admitted; seed-1
 - **Data:** EXP-020's prepared paired arms (`configs/sft/arms-wildchat-strengthen.yaml`), never reselected; `wild_bench` `db10c3a1…`.
 - **Trainer / capability / runner:** EXP-020's execution version `447cb70` (byte-identical staged archive); ADR-0024 routing; the Stage 2 runner with a reused arm and the format branch.
 - **Spark:** the second Spark (ADR-0021 addendum of 2026-10-13). Available memory needs a page-cache flush after most jobs; the guarded agent flush runs one per job boundary (renewed for EXP-022). A pre-launch machine reading and a per-fetch comparison against EXP-020's 23 runs guard comparability.
-- **Workflow:** Codex is the continuation writer; one writer per checkout; engineering continuations append to the batch log.
+- **Workflow:** OpenAI-only agents/reviews ([ADR-0027](decisions/ADR-0027-openai-only-agent-workflow.md)); fresh reviewers without inherited worker context. Codex is the continuation writer; one writer per checkout.
 
 ## Waiting on the owner
 
