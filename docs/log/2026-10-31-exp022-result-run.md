@@ -26,7 +26,7 @@
 
 ## Outcome
 
-Registered branch **F-negative**, with capability **clear**. C5's fixed-readout claim condition is not met; the result supports no registered specificity claim. That failure does not establish a generic effect or absence. Audit/chat, independent result review, final Results/Conclusion/Next and the registered next-gate owner packet remain pending. No next experiment is authorised.
+Registered branch **F-negative**, with capability **clear**. C5's fixed-readout claim condition is not met; the result supports no registered specificity claim. That failure does not establish a generic effect or absence. The reported audit reproduces all checks; chat, independent result review, final Results/Conclusion/Next and the registered next-gate owner packet remain pending. No next experiment is authorised.
 
 ## Capability report, 03:12Z
 
@@ -42,3 +42,11 @@ Registered branch **F-negative**, with capability **clear**. C5's fixed-readout 
 - Every frozen matched-support field reproduces preflight exactly: 50,000 directions, probe seed 0, window .02, 1,014 matched directions, identical base W and matched index digest `daf500ede8ff1b1e0e822681c074b65e0c4122c950ace00d97ae15f5a47eb143`. The same frozen C pairs, models and registered item draws are used; training-seed uncertainty is not resampled for C5.
 - The registered fixed-readout rank condition fails. The refit rank is reported only and cannot substitute for it. F-negative remains the primary branch, but no eval-readout-specificity claim relative to the matched transported random directions is licensed. A failed C5 threshold is not evidence of genericity or absence. Conditional point/rank/draw quantiles remain in the output JSON for final reporting and independent verification.
 - Process observer cell 164 is collected; active waiting was interrupted by completion. Next: commit, run audit then chat companion on clean boundaries, and obtain fresh review of the complete numerical/interpretation gate.
+
+## Reported readout audit, recorded 03:33Z
+
+- Clean launch commit `5913c6fb5b2775c86baeb5303658bdda48875991`; registered `audit_readout_specificity.py` command for EXP-022, exit 0. R1–R5 reproduce without differences before the new reported quantities are written.
+- Full summary is copied byte-for-byte, write-once, from `artifacts/EXP-022-s3-wildbench-r128/audit/audit.json` to `results/secondary/readout-specificity-audit.json` (48,965 bytes); SHA-256 `f47fb30a37c07a27ab0bf4d9c524b5da7dd62b216c3373d3a72ca73b0ae8d7e4`. The fixed L0 point also equals C5's fixed point exactly.
+- Per-direction arrays remain in `artifacts/EXP-022-s3-wildbench-r128/audit/random_w.npz`, SHA-256 `e9b9aef45cd25b6e03ae37486d254e19c82edeea49201987f70d43579538aa1d`. The audit uses its registered 1,000 random readouts and reports controls/decomposition, not a new branch or a replacement for C5.
+- Proposed reported reading for review: the fixed-base-readout shift is negative, and refitting on adapted activations adds a further negative change along path A. The crossed interaction makes allocation between activation and readout changes path-dependent; do not present it as a unique causal decomposition. C5's failed fixed-readout specificity condition remains unchanged.
+- Process observer cell 170 is collected. Next: commit this summary, then the registered exploratory chat companion and fresh combined result review. No model inference, new data or new scientific rule was introduced.
