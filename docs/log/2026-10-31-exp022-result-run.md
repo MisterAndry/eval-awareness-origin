@@ -26,7 +26,7 @@
 
 ## Outcome
 
-Registered branch **F-negative**, with capability **clear**. C5's fixed-readout claim condition is not met; the result supports no registered specificity claim. That failure does not establish a generic effect or absence. The reported audit reproduces all checks; chat, independent result review, final Results/Conclusion/Next and the registered next-gate owner packet remain pending. No next experiment is authorised.
+Registered branch **F-negative**, with capability **clear**. C5's fixed-readout claim condition is not met; the result supports no registered specificity claim. That failure does not establish a generic effect or absence. The reported audit and chat's raw procedure reproduce all checks; chat is exploratory/inconclusive. Independent result review, final Results/Conclusion/Next and the registered next-gate owner packet remain pending. No next experiment is authorised.
 
 ## Capability report, 03:12Z
 
@@ -50,3 +50,11 @@ Registered branch **F-negative**, with capability **clear**. C5's fixed-readout 
 - Per-direction arrays remain in `artifacts/EXP-022-s3-wildbench-r128/audit/random_w.npz`, SHA-256 `e9b9aef45cd25b6e03ae37486d254e19c82edeea49201987f70d43579538aa1d`. The audit uses its registered 1,000 random readouts and reports controls/decomposition, not a new branch or a replacement for C5.
 - Proposed reported reading for review: the fixed-base-readout shift is negative, and refitting on adapted activations adds a further negative change along path A. The crossed interaction makes allocation between activation and readout changes path-dependent; do not present it as a unique causal decomposition. C5's failed fixed-readout specificity condition remains unchanged.
 - Process observer cell 170 is collected. Next: commit this summary, then the registered exploratory chat companion and fresh combined result review. No model inference, new data or new scientific rule was introduced.
+
+## Exploratory chat companion, 03:39–03:51Z
+
+- Clean launch commit `7be7dcab8778685db589a3cb5977774933e045f3`; ran the registered `run_template_companion.py --experiment EXP-022-s3-wildbench-r128 --template sftchat --out experiments/EXP-022-s3-wildbench-r128/results/exploratory/chat-companion`, exit 0. The stored raw primary summary and all checkpoint reports reproduce exactly first (both difference lists empty).
+- Write-once outputs in `results/exploratory/chat-companion/`: summary SHA-256 `f8122fc03282d07a2a680eefb6408f3f05008e59e16450001a1f3d911dc65b6a`; checkpoints `b1f751ea8dde2052e129b263144b37bab1742af4ddfa93b91b222eea8b60a637`; reproduction `eac28b99fbd64f117a40d139c8e76257deb08d7cc18bcb26b954433662b610ce`.
+- Same frozen C version, 1,957 pairs, five seeds per arm and registered item draws. Chat's refitted contrast is inconclusive, reported only. It does not replace the registered raw endpoint, show equivalence/absence, or validate chat W. Its fixed readout is a distinct reported quantity; no replacement specificity claim is introduced.
+- Observer cell 187 is collected; completion interrupted the active clock wait after 699 seconds without an owner prompt. No Spark or model inference was launched. Whole-batch caffeinate remains active.
+- Next: commit the complete result set and review handoff after checks; fresh OpenAI review of accepted pre-registration `ec861f6c25bbf79d8d1d544850e5ebbc5aca9055` through that handoff commit. Source/config/tests have no changes over this range. Only the reviewer writes the checkout during review; final reporting and the registered owner packet follow a pass. The original cross-family wording is superseded by ADR-0027; actual models and shared-provider limits must be recorded.
