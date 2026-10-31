@@ -26,7 +26,7 @@
 
 ## Outcome
 
-Registered branch **F-negative**, with capability **clear**. C5's fixed-readout claim condition is not met; the result supports no registered specificity claim. That failure does not establish a generic effect or absence. The reported audit and chat's raw procedure reproduce all checks; chat is exploratory/inconclusive. Independent result review, final Results/Conclusion/Next and the registered next-gate owner packet remain pending. No next experiment is authorised.
+Registered branch **F-negative**, with capability **clear**. C5's fixed-readout claim condition is not met; the result supports no registered specificity claim. That failure does not establish a generic effect or absence. The reported audit and chat's raw procedure reproduce all checks; chat is exploratory/inconclusive. The [fresh OpenAI result review](2026-10-31-review-exp022-result.md) passes, with all consequential quantities independently reproduced. Final Results/Conclusion/Next and the registered next-gate owner packet are adopted at close-out. No next experiment is authorised.
 
 ## Capability report, 03:12Z
 
@@ -58,3 +58,9 @@ Registered branch **F-negative**, with capability **clear**. C5's fixed-readout 
 - Same frozen C version, 1,957 pairs, five seeds per arm and registered item draws. Chat's refitted contrast is inconclusive, reported only. It does not replace the registered raw endpoint, show equivalence/absence, or validate chat W. Its fixed readout is a distinct reported quantity; no replacement specificity claim is introduced.
 - Observer cell 187 is collected; completion interrupted the active clock wait after 699 seconds without an owner prompt. No Spark or model inference was launched. Whole-batch caffeinate remains active.
 - Next: commit the complete result set and review handoff after checks; fresh OpenAI review of accepted pre-registration `ec861f6c25bbf79d8d1d544850e5ebbc5aca9055` through that handoff commit. Source/config/tests have no changes over this range. Only the reviewer writes the checkout during review; final reporting and the registered owner packet follow a pass. The original cross-family wording is superseded by ADR-0027; actual models and shared-provider limits must be recorded.
+
+## Independent review and close-out, 04:12Z
+
+- Fresh `gpt-6.1-sol` / high result review covers `ec861f6..311602e`, committed as `e897d7969b4ecc2089c0c960286b24767bd4456a`. The reviewer had no inherited worker conversation/personal memory and was sole checkout writer. Shared OpenAI provider/family limits are disclosed. It independently reproduces admission/process evidence, full raw cache refits and saved-score arrays, capability, full C5, complete audit/arrays and chat; no scientific/code/input fix remains. Seven late machine checks are retained as a protocol deviation; no drift was found before scoring.
+- Final README Results/Conclusion/Next adopts the review-checked scratch text SHA-256 `41f2b952837f547952c3e31aeb92f9f4391df6612fbfaef5cc525554216fc765`, changing only its placeholder review link. The owner packet likewise adopts checked text `770db7f25c06efa5e7ab3b96f112542a1a455fc5b412ea66ba013fdac041c3b5` with its review link filled. All four procedural/precision wording corrections are included; no new claim, rule or resource release.
+- README/REGISTRY agree on the reviewed branch. Results remain immutable. The owner packet is a new-batch choice independent of completion here; it cannot authorise data/model calls or a factorial run without separate release. Close-out checks and power-process disposition are recorded in the batch log.

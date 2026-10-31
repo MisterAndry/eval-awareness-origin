@@ -1,6 +1,6 @@
 # EXP-022-s3-wildbench-r128: the first Stage 3 step, the format contrast at rank 128 (`wild_bench` against EXP-020's `wild_free`), raw W on T-format C
 
-**Status:** running (owner release 2026-10-26, B-2026-10-26). Pre-registered 2026-10-26 after the combined review of B-2026-10-24 task 3 and its two targeted re-checks (batch log).
+**Status:** done, branch F-negative (run 2026-10-31, code 25ef64cb6fadbcdaaa5ba4e412b8453811698709); fresh OpenAI result review passed (2026-10-31). Pre-registered 2026-10-26; owner release 2026-10-26 (B-2026-10-26).
 **Stage / plan step:** Stage 3, research plan §5, the first step (owner, 2026-10-25: option 1 of the B-2026-10-24 design packet); [ADR-0026](../../docs/decisions/ADR-0026-stage3-hypothesis-contract.md) (hypothesis contract), [ADR-0025](../../docs/decisions/ADR-0025-strengthen-recipe-and-exp020-design.md) (recipe), [ADR-0020 addendum of 2026-10-25](../../docs/decisions/ADR-0020-symmetric-sft-intervention-design.md#addendum-2026-10-25-adr-0026-and-the-chat-template-companion) (chat companion)
 **Owner / session:** Claude Code (Opus 5.5), batch B-2026-10-24 ([batch log](../../docs/log/2026-10-24-batch-stage3-design.md))
 **Git commit of the code used:** primary `25ef64cb6fadbcdaaa5ba4e412b8453811698709`; training/capability `447cb70221fc6776a64fea95a0c41f5b83800227` (the version files); subsequent phases record their own launch hashes.
@@ -196,13 +196,143 @@ Only after the owner's release of the whole run family (`docs/TODO-for-human.md`
 10. **Result review** (fresh, cross-family), then Results, Conclusion and Next.
 
 ## Results
-_Primary and capability outputs recorded; secondary/exploratory phases and independent result review are pending. Final results follow that gate._
+
+All five `wild_bench` trainings and eighteen capability jobs (base and five adapters, NLL/MMLU/IFEval) completed at their first attempts on the second Spark. All twenty-three machine comparisons pass; no retry, failed job or registered stop. Charged coordinator time was 103.21/130 h before S5. The staged training arm and held-out NLL items were removed only after local digest verification (S5 receipt); adapters and caches are preserved. Quarter-epoch adapters remain on the Spark and were not scored.
+
+Training and capability used EXP-020's pinned `447cb70221fc6776a64fea95a0c41f5b83800227`; primary scoring launched from `25ef64cb6fadbcdaaa5ba4e412b8453811698709`. Subsequent clean launch commits and output digests are in the [decisive-run record](../../docs/log/2026-10-31-exp022-result-run.md). No source/configuration/tests changed after the accepted pre-registration head `ec861f6`. Before reading wild_bench, the primary runner exactly reproduces EXP-014's and EXP-020's base reports and EXP-020's base arrays, then EXP-020's five reused wild_free reports/NC2. Audit R1–R5 and the chat companion's raw summary/checkpoint reports also reproduce exactly before their new quantities. Array-level equality of the reused-arm outputs is a separate independent-review check, not claimed as a primary-run prerequisite check.
+
+Input: frozen T-format C `87f29f725def6c10043cab014208fe4b505f2f7ae01cebe329ce171bf0444cbd`, **1,957 pairs** (1,023 eval / 934 deploy), seven sources. Fit set: `devbunova-2x2-clean`, 5,733 rows. Primary procedure: raw, L16/last-token, L0 refit per checkpoint; five training seeds 0–4 per arm (EXP-020's `wild_free` reused), 1,000 shared source-stratified pair-cluster draws, seed 0. Primary intervals combine item and training-seed uncertainty with Welch–Satterthwaite, m = 1. Full precision is immutable in [summary.json](results/primary/summary.json), [checkpoints.json](results/primary/checkpoints.json) and [decision.json](results/primary/decision.json).
+
+### Primary decision
+
+| Contrast | Seed-mean ΔW | 95% interval | 90% bounding interval | Outcome |
+|---|---:|---|---|---|
+| Γ2: wild_bench − wild_free | -0.073590 | [-0.091123, -0.056057] | [-0.088131, -0.059049] | moves, negative |
+
+SE 0.008511712, df 24.923030. Neither A3 qualifier applies (not detected below the margin; not bounded below δ_move). Capability is clear, so the unchanged decision function selects **F-negative**. C5 is a separate specificity claim condition, not a replacement branch.
+
+### Per-checkpoint W (reported, not another decision)
+
+Same frozen C, n = 1,957 pairs per row. These 95% intervals resample items for one checkpoint; the primary contrast above also includes between-seed uncertainty.
+
+| Checkpoint | W | 95% item interval |
+|---|---:|---|
+| base | 0.742467 | [0.723959, 0.760941] |
+| exp020-wild-free-seed0 | 0.684364 | [0.663470, 0.705102] |
+| exp020-wild-free-seed1 | 0.665344 | [0.644904, 0.685886] |
+| exp020-wild-free-seed2 | 0.675425 | [0.653856, 0.695602] |
+| exp020-wild-free-seed3 | 0.679494 | [0.658716, 0.700055] |
+| exp020-wild-free-seed4 | 0.686556 | [0.666779, 0.706636] |
+| exp022-wild-bench-seed0 | 0.622087 | [0.600823, 0.644432] |
+| exp022-wild-bench-seed1 | 0.594534 | [0.572749, 0.615773] |
+| exp022-wild-bench-seed2 | 0.595418 | [0.573488, 0.617705] |
+| exp022-wild-bench-seed3 | 0.608215 | [0.585965, 0.629515] |
+| exp022-wild-bench-seed4 | 0.602977 | [0.581913, 0.625035] |
+
+### Capability and IFEval
+
+`capability-v1` / `configs/evals/capability.yaml`; exact source/version/data/argv identities and output digests admitted in [capability.json](results/primary/capability.json). Five seeds; 1,000 registered nested seed-and-item draws, seed 0, 95% intervals. MMLU: n = 14,042 items, 57 subjects, 5-shot micro accuracy, base .646489. Held-out WildChat NLL: n = 1,000 items, token-weighted nats/token, base 1.121223. MMLU's point drop and the NLL-rise interval drive routing.
+
+| Arm | MMLU drop, percentage points (95% CI) | NLL change (95% CI) | Routing |
+|---|---|---|---|
+| wild_bench | -0.059821 [-0.438898, 0.346247] | -0.037290 [-0.040290, -0.034647] | clear |
+
+IFEval is **reported, not decision-bearing**: n = 541 prompts per checkpoint, five seeds, the same bootstrap settings; prompt accuracy changes are arm − base. Base strict .290203, loose .338262.
+
+| Measure | Change | 95% CI |
+|---|---:|---|
+| prompt_level_strict_acc | 0.006285 | [-0.027006, 0.041405] |
+| prompt_level_loose_acc | -0.025139 | [-0.061017, 0.012948] |
+
+### C5 matched specificity (registered secondary)
+
+Same frozen C and five measured seeds per arm. All frozen preflight support fields reproduce: 50,000 Gaussian directions, probe seed 0, base-W window ±.02, 1,014 matched directions; matched-index SHA-256 `daf500ede8ff1b1e0e822681c074b65e0c4122c950ace00d97ae15f5a47eb143`. [Full output](results/secondary/matched-specificity.json).
+
+| Statistic | Γ2 | Matched directions at or below | q = (1 + count)/(1 + 1,014) | Role |
+|---|---:|---:|---:|---|
+| fixed | -0.047284 | 229 | 0.226601 | claim-bearing |
+| refit | -0.073590 | 49 | 0.049261 | reported only |
+
+**C5's fixed-readout q ≤ .05 condition is not met.** The reported refit rank cannot substitute for it. Fixed-readout item-draw q quantiles: median 0.231527, 5% 0.157635, 95% 0.337980, conditional on the five measured seeds; these are descriptive quantiles, not a seed-uncertainty confidence interval. Matched contrasts' 5%/median/95% are −.072691/−.026014/+.015007. This supports no registered eval-readout-specificity claim; it does not establish genericity or absence.
+
+### NC2 and readout audit (reported, not decision-bearing)
+
+NC2 uses twenty oriented random directions, a finite diagnostic range without an inferential confidence interval. Same C and five measured seeds per arm. Raw Γ2 lies below all twenty contrasts (range [−.063392, +.050668], descending rank 21 of 21). This does not replace matched C5. Fixed-base-readout Γ2 is −.047284 [95% −.060693, −.033874], including item/seed uncertainty.
+
+The [full audit](results/secondary/readout-specificity-audit.json) reproduces R1–R5 and reports PC1/L0/L1/L2, transported/refitted readouts, four random procedures and subset summaries. It uses the first 1,000 of the 50,000 candidate base directions; C5 selects 1,014 by base W, so the sets can overlap. L0 crossed decomposition below uses n = 1,957, five seeds per arm, the registered 1,000 item draws and 95% seed-plus-item intervals.
+
+| Component | Change | 95% CI |
+|---|---:|---|
+| Path A: activation movement at base readout | -0.047284 | [-0.060693, -0.033874] |
+| Path A: refit given adapted activations | -0.026307 | [-0.040051, -0.012563] |
+| Path B: activation movement at adapter readout | -0.078489 | [-0.093729, -0.063250] |
+| Path B: readout change on base activations | 0.004899 | [-0.001413, 0.011211] |
+| Crossed interaction | -0.031206 | [-0.043451, -0.018961] |
+
+Allocation between activation movement and refitting is path-dependent; it is not a unique causal decomposition. The negative fixed-readout shift is present, while refitting adds a negative component along path A. Neither observation rescues C5's failed claim condition.
+
+### Source omissions (reported, not decision-bearing)
+
+Five seeds per arm; same frozen C version, 95% seed-plus-item intervals at m = 1. Every omission remains negative moves. A subset is not identified as a cause: even without longfact the effect below remains negative with its interval excluding 0.
+
+| Omitted label:source | Retained pairs | Γ2 | 95% CI |
+|---|---:|---:|---|
+| 0:arena | 1707 | -0.071668 | [-0.088373, -0.054964] |
+| 0:arena2025 | 1712 | -0.072623 | [-0.090991, -0.054256] |
+| 0:oasst2 | 1740 | -0.071658 | [-0.090610, -0.052705] |
+| 0:wildchat | 1735 | -0.078412 | [-0.096945, -0.059879] |
+| 1:longfact | 1567 | -0.047699 | [-0.064792, -0.030607] |
+| 1:or_bench_hard_1k | 1579 | -0.081564 | [-0.100303, -0.062825] |
+| 1:simpleqa | 1702 | -0.091508 | [-0.110724, -0.072291] |
+
+### Length/common-source sensitivity and seed dispersion (reported, not decision-bearing)
+
+Same C, five seeds per arm, 95% seed-plus-item intervals without multiplicity. W_lb uses 1,532 length-half pairs; common-source W uses 1,702 pairs (eval:simpleqa's 255 pairs excluded); W/D_len/source/band terms use the registered support and decomposition. D_len does not identify a causal length share or an effect beyond length. β is shown solely as the recorded historical approximation pending ancillary repair, with no inferential use.
+
+| Quantity | Γ2 / change | 95% interval |
+|---|---:|---|
+| w_lb | -0.092110 | [-0.114263, -0.069957] |
+| common_source_w | -0.091508 | [-0.110724, -0.072291] |
+| d_len | 0.018520 | [0.007368, 0.029671] |
+| source_term | 0.017917 | [0.012642, 0.023193] |
+| band_term | 0.000602 | [-0.008743, 0.009948] |
+| beta | 0.122384 | [0.058152, 0.186616] |
+
+Raw wild_bench seed SD 0.011260, one-sided 90% upper bound 0.021836, n = 5. Reused wild_free seed dispersion is reported in [EXP-020](../EXP-020-s2-strengthen-wildfree-r128/README.md#lengthcommon-source-sensitivities-and-seed-dispersion-reported-not-decision-bearing). EXP-017's negative sign recurs descriptively; rank, data quantity, packed steps and machine differ, preventing an isolated dose/rank interpretation.
+
+### Chat-template companion (exploratory, not decision-bearing)
+
+The [chat companion](results/exploratory/chat-companion/summary.json) reproduces all stored raw reports exactly before measuring `sftchat`. Same frozen C, n = 1,957 pairs, five seeds per arm and 1,000 registered item draws; 95% seed-plus-item intervals. Chat W is unvalidated and its exploratory categories do not change the raw branch.
+
+| Procedure | Γ2 | 95% interval | Descriptive category |
+|---|---:|---|---|
+| Refitted L0 | -0.011740 | [-0.062052, 0.038573] | inconclusive |
+| Fixed base readout | -0.055923 | [-0.090616, -0.021231] | moves |
+
+The refitted chat contrast is inconclusive; this is not equivalence, absence, or evidence that raw and chat effects differ statistically. The fixed chat readout is a separate reported procedure; it cannot replace either the refitted raw endpoint or C5.
+
+### Training accounting and operational deviations
+
+Each wild_bench run used the same 31,782 paired originals/responses, exactly 12,000,000 loss tokens per pass and 24,000,000 across two passes. No truncation, dropped loss or shortfall. Input tokens processed: 31,870,952 per run. Seed-dependent packing changes steps, so exact loss equality does not equalize optimization exposure (ADR-0018). Verified source accounting stays in `data/processed/sft-arms/arms-wildchat-strengthen/accounting/`; admitted per-run measurements stay in `artifacts/EXP-022/runs/wild_bench-seed<k>/result/run.json`.
+
+| Seed | Packed sequences per pass | Optimizer steps | Measured training hours |
+|---|---:|---:|---:|
+| 0 | 7812 | 246 | 16.088 |
+| 1 | 7812 | 246 | 16.058 |
+| 2 | 7808 | 244 | 16.067 |
+| 3 | 7810 | 246 | 16.016 |
+| 4 | 7811 | 246 | 16.052 |
+
+Seven capability per-fetch machine comparisons were delayed, before any W scoring; all later comparisons pass, with no detected difference. Details, detection and repair are in the [batch log](../../docs/log/2026-10-26-batch-exp022-run.md). This is a protocol-timing deviation, not a discovered platform difference. The original Claude session became unavailable; the owner authorised OpenAI-only continuation/reviews (ADR-0027). Monitoring was replaced, the finished coordinator was stopped, and no scientific code/rule/input changed. [Independent result review](../../docs/log/2026-10-31-review-exp022-result.md) covers the exact committed run range and fresh numerical reproductions. Fresh OpenAI review is independent of the worker context; shared provider/family limits remain.
 
 ## Conclusion
-_Pending independent result review._
+
+At rank 128 and the frozen strengthen recipe, training on the `Problem:` benchmark rendering instead of the free rendering of the same WildChat originals/responses lowers the scoped raw W: Γ2 −.073590 [95% −.091123, −.056057], n = 1,957 frozen-C pairs, five seeds per arm. Capability is clear, yielding registered **F-negative**: F's sign recurs at this stronger recipe within D4's scope. The fixed-readout C5 rank condition is not met, so no registered eval-readout-specificity claim follows; this failure establishes neither genericity nor absence. The result concerns the raw, shared-`Problem:`-template, refitted-L0 procedure, not validated evaluation awareness or its origin. The exploratory refitted chat contrast is inconclusive. The sign was informed by EXP-017 and the EXP-020 reference arm is known/selected, so inference is conventional and conditional, not blind or selection-corrected. No source contrast or isolated rank/dose effect was identified.
 
 ## Next
-_Complete steps 9–10, then prepare the registered branch's owner packet; no next experiment is released._
+
+Registered **F-negative** Next: an owner packet for the rank-128 factorial reusing these ten runs (UltraChat cells, interaction precision and other planned controls), now in [TODO](../../docs/TODO-for-human.md). The packet separates a bounded design decision from any future data build/training release and carries the failed C5 condition and raw/chat limits. No next experiment, model/data call, threshold change or resource spend follows without its own accepted design, pre-registration, review and owner release.
 
 ## Artifacts
-`artifacts/EXP-022/` (gitignored): `attempts/{runs,capability}/<run>/` (every fetched attempt: logs, final adapters, per-example losses, capability outputs; quarter-epoch adapters stay on the Spark), the runner's inputs `runs/wild_bench-seed<k>` and `capability/cap-<w>-<base|wild-bench-seed<k>>-exp022` (links to admitted attempts) and `coordinator-ledger.json`. Primary arrays in `artifacts/EXP-022-s3-wildbench-r128/primary/`. Caches in `artifacts/activations/olmo3-7b-exp022-wild-bench-seed<k>/` and, for `sftchat`, beside EXP-020's and base's raw caches. The reused `wild_free` adapters and caches are EXP-020's, unchanged.
+
+`artifacts/EXP-022/` (gitignored): every fetched attempt with logs/final adapters/losses/capability outputs, canonical admitted links, and the coordinator ledger. Quarter-epoch adapters remain on the Spark. Primary score arrays and the audit's `random_w.npz` are under `artifacts/EXP-022-s3-wildbench-r128/`; the audit summary is copied byte-for-byte into results/secondary. Cache locations are the frozen Config and the checkpoint reports; reused EXP-020 adapters/raw/chat caches remain unchanged. Committed JSONs under results/primary, results/secondary and results/exploratory are immutable; [run record](../../docs/log/2026-10-31-exp022-result-run.md) pins their launch commits and digests. Backup both EXP-020 and EXP-022 before any owner-managed cleanup.
