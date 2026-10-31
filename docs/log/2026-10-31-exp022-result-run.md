@@ -26,4 +26,12 @@
 
 ## Outcome
 
-Primary recorded, negative *moves*; capability branch and secondary/exploratory phases pending. Independent result review, final Results/Conclusion/Next and the registered next-gate owner packet remain pending. No next experiment is authorised.
+Registered branch **F-negative**, with capability **clear**; secondary/exploratory phases and independent result review pending. Final Results/Conclusion/Next and the registered next-gate owner packet remain pending. No specificity claim is assigned before C5, and no next experiment is authorised.
+
+## Capability report, 03:12Z
+
+- Clean launch commit `ab7981068d20b29d6ec190b440503f0bf30ab540`; ran the registered `decide_stage2.py --experiment EXP-022-s3-wildbench-r128`, exit 0. It admits the eighteen capability runs against their pinned code, images, data, argv, model/adapter identities and source outputs before assigning a branch.
+- Evaluation contract remains `447cb70221fc6776a64fea95a0c41f5b83800227`, lock SHA-256 `fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4`. No retries. The report records MMLU/NLL uncertainty and the reported IFEval companion on their contracted sets; numeric source of truth is `results/primary/capability.json`.
+- `wild_bench` is capability-clear; the registered format branch is F-negative. This is the programmed branch before independent review, not a new interpretation rule. The frozen endpoint/reuse/selection/specificity limits remain applicable.
+- SHA-256: capability `1401292b0213555e2a251108445325ddba7a881a2e47c39abb77feffce41c2dc`; decision `dedb567da94c041f2034895a07611096657fcd5c9523c1a9c017824cee979180`.
+- Next: commit report outputs, then C5, audit and chat companion on their own clean boundaries. Review the complete gate fresh before final interpretation and the registered owner packet.

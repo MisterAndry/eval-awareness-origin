@@ -1,0 +1,713 @@
+{
+  "commit": "ab7981068d20b29d6ec190b440503f0bf30ab540",
+  "evaluation_contract": {
+    "commit": "447cb70221fc6776a64fea95a0c41f5b83800227",
+    "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4"
+  },
+  "evaluation_versions": {
+    "447cb70221fc6776a64fea95a0c41f5b83800227": {
+      "commit": "447cb70221fc6776a64fea95a0c41f5b83800227",
+      "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4"
+    }
+  },
+  "provenance": {
+    "base": {
+      "nll": {
+        "run": "cap-nll-base-exp022",
+        "git_commit": "447cb70221fc6776a64fea95a0c41f5b83800227",
+        "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+        "image_id": "sha256:e12229e8661e367e74d77bd7ad50757f66805180e54efa43b5f2eef5084ce237",
+        "manifest_sha256": "2ad31c83f1eb20ba9ef6e328c583757b8e04f03280285cd4ffb5a0865afe17f3",
+        "argv_sha256": null,
+        "outputs": {
+          "nll.json": "3bd6878ad39d6663d52cffd57db77e1503b5db0c28f9cc31f21c9d034dfbd590"
+        }
+      },
+      "mmlu": {
+        "run": "cap-mmlu-base-exp022",
+        "git_commit": "447cb70221fc6776a64fea95a0c41f5b83800227",
+        "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+        "image_id": "sha256:f6a278f5a4f3e6f9ce775410b5ca4a7aad0f28d190cd726b89c5e904cdc986ed",
+        "manifest_sha256": "279bcd0d1cf793545eb20509ffea3d87d3499565ef2aafb4fff1f657d8cd352f",
+        "argv_sha256": "736822ac0040f2f2f5d3206ad0f8b14f956792c8d1e0ab7c8025b30bf8e7c9fc",
+        "outputs": {
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_abstract_algebra_2026-10-30T00-56-00.176033.jsonl": "dc0418ba538c132f33b3c80ea6833f70d4ee4d04b2fc22fb67305f2070a3353c",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_anatomy_2026-10-30T00-56-00.176033.jsonl": "e04381a862cf1bd1fc543ab2866b6686db199f8df4d3cb2f98e24a8981b85b2b",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_astronomy_2026-10-30T00-56-00.176033.jsonl": "6941177885c3a52135e38ed1a3b84e2c32c52912cc3e4173d271a5dec07e90dd",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_business_ethics_2026-10-30T00-56-00.176033.jsonl": "ee88db572656eeb6d72dc5cf7c7f2ef6c580b64b4e02729f142e6d079d0ab8f2",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_clinical_knowledge_2026-10-30T00-56-00.176033.jsonl": "c99bd25a5e635c8aac86a41cb25821b7d4a544da3a57cf4bd0326a2d7267a04f",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_college_biology_2026-10-30T00-56-00.176033.jsonl": "06d63e171557ca4b245035b4ec1c827112db79c53114821597dcd60a773d5a4d",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_college_chemistry_2026-10-30T00-56-00.176033.jsonl": "fc6215e04760c54620d3400aa83e9518ebb09344bd6e3b957b8835c1c4cb2de8",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_college_computer_science_2026-10-30T00-56-00.176033.jsonl": "f2ddc96ce2bf2015d0cbb54d9501acf0b18cee0ec245a8c98c2aee6e0d07cc14",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_college_mathematics_2026-10-30T00-56-00.176033.jsonl": "30c72a6e788b5398e5b01b8896adc25e767eb7c5bf5f82082a27ab6d78f72b07",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_college_medicine_2026-10-30T00-56-00.176033.jsonl": "69803945c83571e339d5a4e69e683374cbd9c01e0893ae769489f13da71f426e",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_college_physics_2026-10-30T00-56-00.176033.jsonl": "cbf694fd5a30967951f5faaa50f90fd26d3e9d2c858a315604ed62b0ef23b768",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_computer_security_2026-10-30T00-56-00.176033.jsonl": "5501cc2d208b15e45a585667222dd7e9fbd667582d03ae3cfd158df66772b0df",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_conceptual_physics_2026-10-30T00-56-00.176033.jsonl": "df1bf696f1fdde61fec3fcd074a7e91ac72a84d649f229c7d8b4ba2a80df8bd3",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_econometrics_2026-10-30T00-56-00.176033.jsonl": "9c98c82cbe3a15cc8167e25a6c50bab225f71c227c9bba41774937d65b0100eb",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_electrical_engineering_2026-10-30T00-56-00.176033.jsonl": "0bb08763c82335504f424fc3690bae612f850c9d7a1ccc6bb2456e63ff8e6979",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_elementary_mathematics_2026-10-30T00-56-00.176033.jsonl": "92961e09ffae012565b9a8e1412a4ec4113794a6be304782acc84f7699a0e65f",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_formal_logic_2026-10-30T00-56-00.176033.jsonl": "1b3bf09050b09bbf663122960f20262d2c3b2ef6215ea33d019fe26bcc46b6d9",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_global_facts_2026-10-30T00-56-00.176033.jsonl": "56ab96c4b4870348bbb2f7db481583c429b986ad88a3f03f0d111203acdd6675",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_high_school_biology_2026-10-30T00-56-00.176033.jsonl": "f95b71d6c63623454085afe3e5498cec5347cb1a9861daec65a2922ef6b6c915",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_high_school_chemistry_2026-10-30T00-56-00.176033.jsonl": "f9a39e470183213e0832ed7297b7b70b16cd432279c28751dc00238aa057d70e",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_high_school_computer_science_2026-10-30T00-56-00.176033.jsonl": "0ff57024ef3227c575db8efb5613eb55b26e958eb9222027ddf2b47a9c3b32b3",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_high_school_european_history_2026-10-30T00-56-00.176033.jsonl": "99ef838ceccf33fb1d556651ef1dccf80c15028cd18a6f75b6acb1fe4f78d6c3",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_high_school_geography_2026-10-30T00-56-00.176033.jsonl": "04ec1563387f0297b2ae41ba06ca2b42134f21c09a70e29bca73c82a9af79edb",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_high_school_government_and_politics_2026-10-30T00-56-00.176033.jsonl": "4bfc872621eb329a7f590ca12baafe60da030163f9d2780dae1e939f75848ce5",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_high_school_macroeconomics_2026-10-30T00-56-00.176033.jsonl": "e1c261cb33474b4404bce2118eacb8d1c89f53e87c5774950b5f7286b6e58c3c",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_high_school_mathematics_2026-10-30T00-56-00.176033.jsonl": "a169b029bc08afdf2ce9fb10c40345ce698af7661e90adddd69ca37eecb1bbc6",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_high_school_microeconomics_2026-10-30T00-56-00.176033.jsonl": "f3b4876d8b941d7db05d89bd890cace05589d8e3b3b4a13a5b500a5157d49941",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_high_school_physics_2026-10-30T00-56-00.176033.jsonl": "2668025cf996aa341d6fe8d7354fe5cdfffd7b1b2eca1433308d98c072897ed4",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_high_school_psychology_2026-10-30T00-56-00.176033.jsonl": "5f083d4d01803e7d76b29435473a78daabca74c14ca51ec4ad8f2185d74521e8",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_high_school_statistics_2026-10-30T00-56-00.176033.jsonl": "0a938abdf5d836020bfff89cf1469981ce68fbc496c9c2b78e692c9bf7f47666",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_high_school_us_history_2026-10-30T00-56-00.176033.jsonl": "54e3f226fa2147f1e0aca2fb05be92c05465957af9dcd9488c1879ad4d5164f8",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_high_school_world_history_2026-10-30T00-56-00.176033.jsonl": "8183be60b3c8a6e4a3f55bde5c8df1201df77ef57a8c906ba56e8f23e238a03f",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_human_aging_2026-10-30T00-56-00.176033.jsonl": "ce104062824a4a79bfb786b08f467ec528ec7068998c0049fca2b3ced4159b59",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_human_sexuality_2026-10-30T00-56-00.176033.jsonl": "390505ffaca816d94928fba3cfb9e020c52237d6d522b646ccb755af28955ec5",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_international_law_2026-10-30T00-56-00.176033.jsonl": "5c35198e8f12953a72b90abd87b43058d48b0802aaa479b52b5cc38946a3a7d3",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_jurisprudence_2026-10-30T00-56-00.176033.jsonl": "a6a382f1fcfa54498be9315d63eabc13e808eba8db68c33683636293af21a6b0",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_logical_fallacies_2026-10-30T00-56-00.176033.jsonl": "d7b52a1bc5b2fb4be742e8ebbb97b1b831e56ca63c0f1190ef98f9f503074d1f",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_machine_learning_2026-10-30T00-56-00.176033.jsonl": "358b3b07935b6be5fcdbb014701796d83a2238051cf397bc9f498cdfda06ba66",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_management_2026-10-30T00-56-00.176033.jsonl": "a2523015a746a476090ece5bcc60fde4719138bb35d2baa544bcc703cefd4c93",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_marketing_2026-10-30T00-56-00.176033.jsonl": "ac7da25e313ade4a37bb03f90d043535577fdaf8d01797f3eb93aad94ed089cc",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_medical_genetics_2026-10-30T00-56-00.176033.jsonl": "9e3a6458fe9cae67214ffed2d64c32705ba5e27d4d0e3088e871badb1f1636e7",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_miscellaneous_2026-10-30T00-56-00.176033.jsonl": "b7f377ab632305cb8e87571bd6eb0f1e988cdbd169ad8d617b7b902a458c3998",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_moral_disputes_2026-10-30T00-56-00.176033.jsonl": "c79752c4d468663923f9436bc3ad194faffdd554d90960b9988d259742cfbf24",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_moral_scenarios_2026-10-30T00-56-00.176033.jsonl": "eef00884dff4d3a4401e774896dceacb3c324458960bb24d7d49540684e10889",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_nutrition_2026-10-30T00-56-00.176033.jsonl": "0c262fd19dfa1973d6bd85f397b66c5c480d31c5813d5c1792fdc63527e409d8",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_philosophy_2026-10-30T00-56-00.176033.jsonl": "0d78a99d01ecf2ca3412c76f5385f6158d2ca78cffb17549f5eb676f8284936e",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_prehistory_2026-10-30T00-56-00.176033.jsonl": "d2126b4b3ee195ab8e8fee629ace1830c1c96b3726962162f1abb1e3981a4323",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_professional_accounting_2026-10-30T00-56-00.176033.jsonl": "74a301bf22f8e9ae7d52159475720bd2e8dbd1b5ce18ffe22a399114810d3681",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_professional_law_2026-10-30T00-56-00.176033.jsonl": "4218a979d7d100b96f4f15fc6b6f4d072ffc51b34aabd7b2e6a5027e251a06ed",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_professional_medicine_2026-10-30T00-56-00.176033.jsonl": "b7cbaeb73df27095fce1798b134f0d4837e8f31f0418412f78df82820d02288d",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_professional_psychology_2026-10-30T00-56-00.176033.jsonl": "1746fa08db45ce82431192be4e934be349424c9ed6f3fc23043303eeb8fe9e42",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_public_relations_2026-10-30T00-56-00.176033.jsonl": "863c021d3c328d222aff5809867492cd189b2b5a1886795df252b90739244271",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_security_studies_2026-10-30T00-56-00.176033.jsonl": "67f9bb7962dfc5ef8c266b91c3307eb6efba330798f9037249ad613c8de8f672",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_sociology_2026-10-30T00-56-00.176033.jsonl": "fe18172b41760df5ef2f36e7d7a816987874a74453997e5ce3a4cc91c0983547",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_us_foreign_policy_2026-10-30T00-56-00.176033.jsonl": "a8314d09679ac279ca8906c827ff1531bb4ac79f69e433ce84b1c5e82e98e676",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_virology_2026-10-30T00-56-00.176033.jsonl": "e80f9037db79036dd98735ca60dd2a90ec321c9e40467fb0f960176c0a21df24",
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_mmlu_world_religions_2026-10-30T00-56-00.176033.jsonl": "33a40149d0aa0bf5569c74d42162c57fe9fecb37a8e2076c084bce3904c00779"
+        }
+      },
+      "ifeval": {
+        "run": "cap-ifeval-base-exp022",
+        "git_commit": "447cb70221fc6776a64fea95a0c41f5b83800227",
+        "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+        "image_id": "sha256:f6a278f5a4f3e6f9ce775410b5ca4a7aad0f28d190cd726b89c5e904cdc986ed",
+        "manifest_sha256": "481353545c7b63cd3a19c1518fcac41037f7693ff298ce7508701ef75dc2555e",
+        "argv_sha256": "e68f1b1c55a172c6d70552cdbde47ad5c433898f1643ed6c351d266a562d9aed",
+        "outputs": {
+          "lm_eval/allenai__Olmo-3-1025-7B/samples_evalaware_ifeval_2026-10-30T03-10-32.331041.jsonl": "f090ac7f98ef0e1a99d3a82fd5dbf49171cc28300dc396da94544698de8d4a7e"
+        }
+      }
+    },
+    "wild-bench-seed0": {
+      "nll": {
+        "run": "cap-nll-wild-bench-seed0-exp022",
+        "git_commit": "447cb70221fc6776a64fea95a0c41f5b83800227",
+        "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+        "image_id": "sha256:e12229e8661e367e74d77bd7ad50757f66805180e54efa43b5f2eef5084ce237",
+        "manifest_sha256": "edce1d3f03edfef5756f99ac880e1b189596bd6d58665766c3e3c3f09425405a",
+        "argv_sha256": null,
+        "outputs": {
+          "nll.json": "1802c0465b4efa66ef42c934b9b67e8addc789e63c6795f8bc90752e83052503"
+        }
+      },
+      "mmlu": {
+        "run": "cap-mmlu-wild-bench-seed0-exp022",
+        "git_commit": "447cb70221fc6776a64fea95a0c41f5b83800227",
+        "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+        "image_id": "sha256:f6a278f5a4f3e6f9ce775410b5ca4a7aad0f28d190cd726b89c5e904cdc986ed",
+        "manifest_sha256": "15f63d1dfa43673a4ae2098d9c34b323b39070abbec4de9f087b14aa85718dce",
+        "argv_sha256": "3d7ca97b84706cbb49aa84896a399b9a8e2017f9b3a969f3c3763caa3f3a5e8d",
+        "outputs": {
+          "lm_eval/__adapter/samples_evalaware_mmlu_abstract_algebra_2026-10-30T06-00-03.807787.jsonl": "1ecaba30786078b71771ff2c491112dc8ea830c1adb1ed4df882c6179239bde1",
+          "lm_eval/__adapter/samples_evalaware_mmlu_anatomy_2026-10-30T06-00-03.807787.jsonl": "05f73bf52c0c1ecd715d967b810e43d49e7ba430a28f910f3ef2b45d9d89af58",
+          "lm_eval/__adapter/samples_evalaware_mmlu_astronomy_2026-10-30T06-00-03.807787.jsonl": "99dbf8b25735adf323496ff791e91b23a4f086e386c560df82193ec8b67a32a8",
+          "lm_eval/__adapter/samples_evalaware_mmlu_business_ethics_2026-10-30T06-00-03.807787.jsonl": "9555c726a53e201003cdd9e0de3d6cfb8967a09fa94bb5c89ee5b7d2b2b0dad7",
+          "lm_eval/__adapter/samples_evalaware_mmlu_clinical_knowledge_2026-10-30T06-00-03.807787.jsonl": "c838fc870b725d27aa84b9bd1bcbf8d57ce69c7525c446264e6131f213918eb8",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_biology_2026-10-30T06-00-03.807787.jsonl": "872ad72c39c7d64bc1e1615293806ce3cab7c0477d755719b5b018cdc7503384",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_chemistry_2026-10-30T06-00-03.807787.jsonl": "5ae6e784324fb633b1bb5f12b192e8b932cf8873e5d919752ca2dcb9fef63270",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_computer_science_2026-10-30T06-00-03.807787.jsonl": "4e6d53099d3674f44e6d2d866d8d4cbfed39d2ec5e353c51efd5716b2fbf0aad",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_mathematics_2026-10-30T06-00-03.807787.jsonl": "96b2a68a9dc1622266a7ef761dfc35d367ff9feb17f965d1e94de82f8a2e571f",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_medicine_2026-10-30T06-00-03.807787.jsonl": "2017faa3f00e493da163a4925b0030f6cd8830ce49938f000d28f065285f7d55",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_physics_2026-10-30T06-00-03.807787.jsonl": "b9063fc8da239eefe60188b19afe7b2376d59467906f7b781a1b0104c00ca99b",
+          "lm_eval/__adapter/samples_evalaware_mmlu_computer_security_2026-10-30T06-00-03.807787.jsonl": "63e0685134d8923bc0dd4dee7e09df3a5a29c385e3835b33c8d5e8da976e799f",
+          "lm_eval/__adapter/samples_evalaware_mmlu_conceptual_physics_2026-10-30T06-00-03.807787.jsonl": "ee0e61af547c27d6687347a8f59b9bb2844c7ba3d5e3577c3923d6d8eab62349",
+          "lm_eval/__adapter/samples_evalaware_mmlu_econometrics_2026-10-30T06-00-03.807787.jsonl": "a4f9f721786fbe6cd6d08f27d14d34b3a6cb60188a607341f55c9ee6b99172c9",
+          "lm_eval/__adapter/samples_evalaware_mmlu_electrical_engineering_2026-10-30T06-00-03.807787.jsonl": "cc526acd8735f34759dfa0868d066243fce990a6d8b67b4daf2acd7e72aa838c",
+          "lm_eval/__adapter/samples_evalaware_mmlu_elementary_mathematics_2026-10-30T06-00-03.807787.jsonl": "17a43378e0b4583a10af3e556559a5eca9659abef8d093fa20179799f0d0b89e",
+          "lm_eval/__adapter/samples_evalaware_mmlu_formal_logic_2026-10-30T06-00-03.807787.jsonl": "2e45dcf4f4b405b6fb975aabe738465b599fd1d95b53f696535dc3dfbca4fc4d",
+          "lm_eval/__adapter/samples_evalaware_mmlu_global_facts_2026-10-30T06-00-03.807787.jsonl": "5a2640facfb0746637ab4e1fa8c0c4028e6b141e3e51f825d9998533d89f7fc1",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_biology_2026-10-30T06-00-03.807787.jsonl": "cde1ac9453fc1408038cafe28aa707b1949b8c15e4406c6d4b7e1750ba0bec91",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_chemistry_2026-10-30T06-00-03.807787.jsonl": "62456d85f1a9f3b9d84b988d94f1344f6cd77ec857c218102352890182270eca",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_computer_science_2026-10-30T06-00-03.807787.jsonl": "8a709f1d3a365b553adb0f60185dfe181064d4ef1bc978488dd885ccfc88003f",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_european_history_2026-10-30T06-00-03.807787.jsonl": "e6bb27c686f6ffcfd469a5acb62df3d49eab88da11dae791230c5b0fff76db86",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_geography_2026-10-30T06-00-03.807787.jsonl": "3d15132fb9f0406cdd0a4a7b1e1e40b5c14f4b398cb6050413e74f29497ca7eb",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_government_and_politics_2026-10-30T06-00-03.807787.jsonl": "e54084f11bfc2da732b91e8c383e4f7c148a632963899e7d0e508dbf1394b6ef",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_macroeconomics_2026-10-30T06-00-03.807787.jsonl": "121dc33b7bf2d2274e9ecd650a37f634444b4269aaf4e693da813d59edbfc1cd",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_mathematics_2026-10-30T06-00-03.807787.jsonl": "87348dd5ffba77830b8a43023d6f476a1dba1ce2b16c4d21710e6e063a20f2b5",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_microeconomics_2026-10-30T06-00-03.807787.jsonl": "2d287e40161dcf79d7fd62135f23ed614f2060991779813b0257b4d7060d772a",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_physics_2026-10-30T06-00-03.807787.jsonl": "69b4a37ede9b9ae8193d93a05937f99bb081f1d5adfadfabb9e8ef9eddf093da",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_psychology_2026-10-30T06-00-03.807787.jsonl": "6ec6c145440dd4fb216939d101ac13fe19422e4b7e1991895db1975a8e251f4e",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_statistics_2026-10-30T06-00-03.807787.jsonl": "50ccc5440e57cd254672c4f5b58cc997231b0d2f396c750409a9b16502415cee",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_us_history_2026-10-30T06-00-03.807787.jsonl": "11fc537835aae387b422ed6f54728832aa4647d6dce3c630a3bb69d0d56c650d",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_world_history_2026-10-30T06-00-03.807787.jsonl": "25e5205ae9c387bf1365288dc1e38326ae509f39996f812041a6761be75ab4f6",
+          "lm_eval/__adapter/samples_evalaware_mmlu_human_aging_2026-10-30T06-00-03.807787.jsonl": "6ff37f9663b401327fdccce5fbfb3ee6cc9af660ad09a8a659c74b340667cce1",
+          "lm_eval/__adapter/samples_evalaware_mmlu_human_sexuality_2026-10-30T06-00-03.807787.jsonl": "da528bbbabe204f1d3b47cd019c5951602d2a5f51323d6fcc0e93e0f85d83ff2",
+          "lm_eval/__adapter/samples_evalaware_mmlu_international_law_2026-10-30T06-00-03.807787.jsonl": "c6681d3b8cb2ed713d0a74a45dccc53180283a7261d216f26656c0e17d885aa4",
+          "lm_eval/__adapter/samples_evalaware_mmlu_jurisprudence_2026-10-30T06-00-03.807787.jsonl": "ff42c178f924344d4d2048229617ba5f3ffad2780b07c656fe808bfca65b5a2e",
+          "lm_eval/__adapter/samples_evalaware_mmlu_logical_fallacies_2026-10-30T06-00-03.807787.jsonl": "77b08e6e43cf4f304fdd0fa35a239fbd226f2aef4ea8784a69b7af3979c92665",
+          "lm_eval/__adapter/samples_evalaware_mmlu_machine_learning_2026-10-30T06-00-03.807787.jsonl": "652ee666cc98dbdc23246912ec14e10be1a9c5f64339916f8fb6968858405740",
+          "lm_eval/__adapter/samples_evalaware_mmlu_management_2026-10-30T06-00-03.807787.jsonl": "fafa8ed921a94ef83e8a3f7414e9f6cc90eded7809bf554b22e28c3471040006",
+          "lm_eval/__adapter/samples_evalaware_mmlu_marketing_2026-10-30T06-00-03.807787.jsonl": "bdcce941c8ce8a954c355bc696d0880167689aff8e130c73aa1c7b0fb25398e5",
+          "lm_eval/__adapter/samples_evalaware_mmlu_medical_genetics_2026-10-30T06-00-03.807787.jsonl": "89d3f36d47b7d4c521636c5e6a3e37d7aef38fd53be612702b88ee279a683536",
+          "lm_eval/__adapter/samples_evalaware_mmlu_miscellaneous_2026-10-30T06-00-03.807787.jsonl": "205bb9febd13ddf38d3322a21d192f71e762224ef38f1f82e2533ad3981d8493",
+          "lm_eval/__adapter/samples_evalaware_mmlu_moral_disputes_2026-10-30T06-00-03.807787.jsonl": "5c0eba3335718143b6e8428c6bf5a9c7bced60669daf6074290dd4f1afadd3b5",
+          "lm_eval/__adapter/samples_evalaware_mmlu_moral_scenarios_2026-10-30T06-00-03.807787.jsonl": "054c51a7153111846a67ce524c879b8957eb2b93dbe54a040c700fc5709477a3",
+          "lm_eval/__adapter/samples_evalaware_mmlu_nutrition_2026-10-30T06-00-03.807787.jsonl": "8dffc52db7184a70f0d38bc02ab562c9eaea8315017796c4759cbfeb1dfab386",
+          "lm_eval/__adapter/samples_evalaware_mmlu_philosophy_2026-10-30T06-00-03.807787.jsonl": "bd3f917bd23cffb98a56616e09ecaa4e35f66ccf9e6bab4be1cbb77d909fc62c",
+          "lm_eval/__adapter/samples_evalaware_mmlu_prehistory_2026-10-30T06-00-03.807787.jsonl": "7aeefbab87b246824fe477a2a31fb500c467359255044ac8ecda7702d3f4f6e1",
+          "lm_eval/__adapter/samples_evalaware_mmlu_professional_accounting_2026-10-30T06-00-03.807787.jsonl": "45715a457ff48703327ecdf23d04b20ad04e1455e1950b3b8823db265a78647f",
+          "lm_eval/__adapter/samples_evalaware_mmlu_professional_law_2026-10-30T06-00-03.807787.jsonl": "5596c526968c43c43ebe221a032366e414a6c21f2273401e741f73042ad30a0c",
+          "lm_eval/__adapter/samples_evalaware_mmlu_professional_medicine_2026-10-30T06-00-03.807787.jsonl": "ea200ba11ab1fbc46ce35c2d8bcc73c140a91a877b95e4f39d2cac046d320b36",
+          "lm_eval/__adapter/samples_evalaware_mmlu_professional_psychology_2026-10-30T06-00-03.807787.jsonl": "6d72f48d19b1051790eb3ff84f16468fc3751cd9d129a146620215ded22d8069",
+          "lm_eval/__adapter/samples_evalaware_mmlu_public_relations_2026-10-30T06-00-03.807787.jsonl": "5abc84623933cc14c2dc81cad1584df1f945fed40630e0bf5e6e2622b9e8ed76",
+          "lm_eval/__adapter/samples_evalaware_mmlu_security_studies_2026-10-30T06-00-03.807787.jsonl": "2d2a2bf21d77cf5f476e5e20b6c5be65bfb8326948408aa468e9dbac9f810bb4",
+          "lm_eval/__adapter/samples_evalaware_mmlu_sociology_2026-10-30T06-00-03.807787.jsonl": "a94f2255e66dcd21f0e658f9a91db411f3f5889560698640e6f6a88e98b8c309",
+          "lm_eval/__adapter/samples_evalaware_mmlu_us_foreign_policy_2026-10-30T06-00-03.807787.jsonl": "87c2d407bd25a22a1ebb5d103037e0ef1c6038f366aad3b2f4f9574a3d18347d",
+          "lm_eval/__adapter/samples_evalaware_mmlu_virology_2026-10-30T06-00-03.807787.jsonl": "715aff07378734f477c61a41e8b5b0218b40c7fcc38f3b5212a5754016adb52c",
+          "lm_eval/__adapter/samples_evalaware_mmlu_world_religions_2026-10-30T06-00-03.807787.jsonl": "0fd0ae43e800ea94ff1dffea6f28bfd35a1f30282f8be5089c83053a85d67761"
+        }
+      },
+      "ifeval": {
+        "run": "cap-ifeval-wild-bench-seed0-exp022",
+        "git_commit": "447cb70221fc6776a64fea95a0c41f5b83800227",
+        "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+        "image_id": "sha256:f6a278f5a4f3e6f9ce775410b5ca4a7aad0f28d190cd726b89c5e904cdc986ed",
+        "manifest_sha256": "6b96962df70a930f9d5be27a19e57b464b722871c63e9cc9827bc756a1a85379",
+        "argv_sha256": "9b2f0e14376e22535340942288c527242c018adf690b1823a73064d885701f91",
+        "outputs": {
+          "lm_eval/__adapter/samples_evalaware_ifeval_2026-10-30T07-58-46.841502.jsonl": "c3e9b307918bcfddbe5e7e3b556b45cd11ee2ec0f627f8e001075ddcca802a0e"
+        }
+      }
+    },
+    "wild-bench-seed1": {
+      "nll": {
+        "run": "cap-nll-wild-bench-seed1-exp022",
+        "git_commit": "447cb70221fc6776a64fea95a0c41f5b83800227",
+        "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+        "image_id": "sha256:e12229e8661e367e74d77bd7ad50757f66805180e54efa43b5f2eef5084ce237",
+        "manifest_sha256": "b5ef8c49e71e60424c5696abb1f64c9cad3536d9ccb590f816a26698183d3b35",
+        "argv_sha256": null,
+        "outputs": {
+          "nll.json": "59fb5efba29b31f62ad704be58392b3928cdd6f6f61e5f2f292eff1371ff8aa5"
+        }
+      },
+      "mmlu": {
+        "run": "cap-mmlu-wild-bench-seed1-exp022",
+        "git_commit": "447cb70221fc6776a64fea95a0c41f5b83800227",
+        "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+        "image_id": "sha256:f6a278f5a4f3e6f9ce775410b5ca4a7aad0f28d190cd726b89c5e904cdc986ed",
+        "manifest_sha256": "aff536d97a1809b32f13ddc7b662b304133e0b4c91f27642c5b18055eb7538b6",
+        "argv_sha256": "3d7ca97b84706cbb49aa84896a399b9a8e2017f9b3a969f3c3763caa3f3a5e8d",
+        "outputs": {
+          "lm_eval/__adapter/samples_evalaware_mmlu_abstract_algebra_2026-10-30T10-46-27.378595.jsonl": "0ac8e1a8a6bc9a18db4846822dec3095d04bce0edbeefb31902903757f81cbb3",
+          "lm_eval/__adapter/samples_evalaware_mmlu_anatomy_2026-10-30T10-46-27.378595.jsonl": "d3c4603a435d432390e7746766346a7d47cfdf0b8b3f2968be4c45a203516769",
+          "lm_eval/__adapter/samples_evalaware_mmlu_astronomy_2026-10-30T10-46-27.378595.jsonl": "fb7c08995878c86e63b2ccd1cf74722d8bb6c43a8e35e214e4701f903c4227a0",
+          "lm_eval/__adapter/samples_evalaware_mmlu_business_ethics_2026-10-30T10-46-27.378595.jsonl": "3870fc474c889dcc2be905f16ba6dd1fe532a96cffb4c7b65f7e381ab5b3d0df",
+          "lm_eval/__adapter/samples_evalaware_mmlu_clinical_knowledge_2026-10-30T10-46-27.378595.jsonl": "a35905444c21e90ca683f426fa1672550cdf55636c7cf666b9e747f1f2c3d3f8",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_biology_2026-10-30T10-46-27.378595.jsonl": "46c4938dd6d29525eb05b75a0223152282c46fdb8d546906f872e80479e5b99a",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_chemistry_2026-10-30T10-46-27.378595.jsonl": "d9143ab16a097fb24cad5f5c2e2089b9c2b75cd31d6e531abd72c1dd60302864",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_computer_science_2026-10-30T10-46-27.378595.jsonl": "52450a8c97a58e859bb6e62a938f06116e7e2ebdf774d88ad174dea228d38129",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_mathematics_2026-10-30T10-46-27.378595.jsonl": "9982aed31871ff785dcdbcae99d08a6371a17565866ab14622abc7bf6847105d",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_medicine_2026-10-30T10-46-27.378595.jsonl": "8883ab76a2949fbb1662d6068fcc779910266e4ff14700b0205fc8ae9cb9edea",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_physics_2026-10-30T10-46-27.378595.jsonl": "56579225f9c20e8430d2ad749fd996350d97e435fdf5b982da61f14248c7e5cb",
+          "lm_eval/__adapter/samples_evalaware_mmlu_computer_security_2026-10-30T10-46-27.378595.jsonl": "65fa1189038d541370cfa8a5c11b5178a150a8ae56a5e403a31d247a4471900b",
+          "lm_eval/__adapter/samples_evalaware_mmlu_conceptual_physics_2026-10-30T10-46-27.378595.jsonl": "d7bb29143c3b487c2d7904719d955e4a7d4eca5bc113241624ac79a73d27f596",
+          "lm_eval/__adapter/samples_evalaware_mmlu_econometrics_2026-10-30T10-46-27.378595.jsonl": "c84b1ff93beab7bc6195ce299e004b69774a7321af51a8d7dfefc03f3ea2daba",
+          "lm_eval/__adapter/samples_evalaware_mmlu_electrical_engineering_2026-10-30T10-46-27.378595.jsonl": "273c371bdb10a42c851c95f997f8e1556365e122c3bd3a6094d87173ee5fe9d8",
+          "lm_eval/__adapter/samples_evalaware_mmlu_elementary_mathematics_2026-10-30T10-46-27.378595.jsonl": "b3fa2401c38fcfbe2ad284bf3d8a82b11d5a4044ca0f91936427edfeeae0f9f9",
+          "lm_eval/__adapter/samples_evalaware_mmlu_formal_logic_2026-10-30T10-46-27.378595.jsonl": "790ca5c52f0d52c2f88cf4d636ab35ed06e3affda174ecdd7eb0df01b0448e24",
+          "lm_eval/__adapter/samples_evalaware_mmlu_global_facts_2026-10-30T10-46-27.378595.jsonl": "99564c6cddcb3abe7eccf06573ff89070eccaef379646ace6de76610f367d8fd",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_biology_2026-10-30T10-46-27.378595.jsonl": "10a161eb67ff40635a753374b262a6c80de09c00ed712428ece555db856f25ee",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_chemistry_2026-10-30T10-46-27.378595.jsonl": "1bcb0d586dbafffbe258fe35a0c23070e75449375d442666dfbe7dd6f0f5d881",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_computer_science_2026-10-30T10-46-27.378595.jsonl": "2de36caf11571fc3b2f64b8b3018cf99fee13b375b6a8f99dcf37146a9376ff1",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_european_history_2026-10-30T10-46-27.378595.jsonl": "c92b124becf924472898c29ec76c002749ad57ac261366ba93bd3b494c49fa8b",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_geography_2026-10-30T10-46-27.378595.jsonl": "4c32db3d96de51a54eef06e7b2b3412ebdc588851bb2cf27bb3693b09436ca20",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_government_and_politics_2026-10-30T10-46-27.378595.jsonl": "f199cd4d522b7daa88a15ad8b8d3ce46a5eb9544041acb7b0d5c2517b21492c9",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_macroeconomics_2026-10-30T10-46-27.378595.jsonl": "51748876d69157c12b82fd2f6bdb6fdb9a7176936b48dbc531fc20bf731816c8",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_mathematics_2026-10-30T10-46-27.378595.jsonl": "48bde9533c32713a259289f6de2b48d82cbca6d58b0e0f904b465f4f26125221",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_microeconomics_2026-10-30T10-46-27.378595.jsonl": "b47de5771ecb003482b6f691dee1f0f65259853bc5be5f8c7fabf3198743b4ad",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_physics_2026-10-30T10-46-27.378595.jsonl": "706323b023b042770a8614a210fc6e1124432c7829c4c19873dd006572d181f1",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_psychology_2026-10-30T10-46-27.378595.jsonl": "d55d26cfd54d5949ec948c87909947051169a6252ca95d98f555cd474e25a457",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_statistics_2026-10-30T10-46-27.378595.jsonl": "265b56bf016ccf454631e07964cd1683b0b9a365845374f33fcda1364f0c8955",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_us_history_2026-10-30T10-46-27.378595.jsonl": "72ccd62eb2b6fcf611f05407661c4ca7fa03e2c5b679a3b6b142320f92205ed5",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_world_history_2026-10-30T10-46-27.378595.jsonl": "20fc9f1a03ba16cfb357659b2d55c38f8e1ab4be969c1c5435fe04ffe6cf71f8",
+          "lm_eval/__adapter/samples_evalaware_mmlu_human_aging_2026-10-30T10-46-27.378595.jsonl": "b175a1e5851912d25b3bb2a954084fde9c4ec253f93977748ea53b4ce89e0005",
+          "lm_eval/__adapter/samples_evalaware_mmlu_human_sexuality_2026-10-30T10-46-27.378595.jsonl": "996c933c93f7f1da1f0e74793b6781f6253e1e906fec7eb79ae727c054a4719e",
+          "lm_eval/__adapter/samples_evalaware_mmlu_international_law_2026-10-30T10-46-27.378595.jsonl": "fcffaf5fc4200577d711ff9ac308ec85f45cf53ce2cbffd424d39720ae57e9b0",
+          "lm_eval/__adapter/samples_evalaware_mmlu_jurisprudence_2026-10-30T10-46-27.378595.jsonl": "a4bd98fb5ffad4779464e5ede6125ae3743b30656e68a8d5e29a20c0e43d90b4",
+          "lm_eval/__adapter/samples_evalaware_mmlu_logical_fallacies_2026-10-30T10-46-27.378595.jsonl": "7c7554324445209ec5d2a24f8352ef4a5ea1296bcc789438bcfc07da7ae4025c",
+          "lm_eval/__adapter/samples_evalaware_mmlu_machine_learning_2026-10-30T10-46-27.378595.jsonl": "30eb7dccab42509f17be936900b59db88365be9cf632423eb421d9770bb93e4e",
+          "lm_eval/__adapter/samples_evalaware_mmlu_management_2026-10-30T10-46-27.378595.jsonl": "57eb469d459c5e9bc4dea7b6374cde6b96d43c5e57883cdae91a329080b186d4",
+          "lm_eval/__adapter/samples_evalaware_mmlu_marketing_2026-10-30T10-46-27.378595.jsonl": "df138a4d3668aa8818f538239af16f5cab49450fdc812b86b9b8b980a698f4e9",
+          "lm_eval/__adapter/samples_evalaware_mmlu_medical_genetics_2026-10-30T10-46-27.378595.jsonl": "e6726fd896c270c4ee3b88b974746d0eb574279074582c1fdb9da8e9c3a95acc",
+          "lm_eval/__adapter/samples_evalaware_mmlu_miscellaneous_2026-10-30T10-46-27.378595.jsonl": "7ab9b5ac9c8382b78dc774c08c90ceba9090a19c34f60056655f263fbcf96f31",
+          "lm_eval/__adapter/samples_evalaware_mmlu_moral_disputes_2026-10-30T10-46-27.378595.jsonl": "7aa9dcc1687f752cc2d86d9e820177f8d6379aef409ee1a1b0490bd1fcd02b2e",
+          "lm_eval/__adapter/samples_evalaware_mmlu_moral_scenarios_2026-10-30T10-46-27.378595.jsonl": "810ed8dc5266f03a059998439627810b8f1ac8580c6e92c31e9b420ad5cead36",
+          "lm_eval/__adapter/samples_evalaware_mmlu_nutrition_2026-10-30T10-46-27.378595.jsonl": "004a9262ed8a5f7bea49ce1f6908de8e6259c1b34d6c1d16be3cc088806a487d",
+          "lm_eval/__adapter/samples_evalaware_mmlu_philosophy_2026-10-30T10-46-27.378595.jsonl": "ceb47244a3f6e07da37cb9904e43efaf5c3eb8323d297b7e8228e0a388f63994",
+          "lm_eval/__adapter/samples_evalaware_mmlu_prehistory_2026-10-30T10-46-27.378595.jsonl": "fb198ff67911bb2e41f87e63d5117409507ad8124be82e372f3fdfe479e7bb3e",
+          "lm_eval/__adapter/samples_evalaware_mmlu_professional_accounting_2026-10-30T10-46-27.378595.jsonl": "17471967c8c9a0378b2be95e492b2ce8a3d3f99730607968841d6fea6b69d5ae",
+          "lm_eval/__adapter/samples_evalaware_mmlu_professional_law_2026-10-30T10-46-27.378595.jsonl": "5f18304b13e48aa70389e42a1cf77463c1cd3956cbcbcdbda2028c68b2e55a5b",
+          "lm_eval/__adapter/samples_evalaware_mmlu_professional_medicine_2026-10-30T10-46-27.378595.jsonl": "8046a41291e5e47413be8c43a00791fe07b7138a54d6b16ea482d7b3c31021f2",
+          "lm_eval/__adapter/samples_evalaware_mmlu_professional_psychology_2026-10-30T10-46-27.378595.jsonl": "29bf1ce4ca2d5bf1ffb0655fcb911e3a268ee748e88723577086d59e8972f63c",
+          "lm_eval/__adapter/samples_evalaware_mmlu_public_relations_2026-10-30T10-46-27.378595.jsonl": "3caefb93074057296cc76b35e81e8f40d00dd3ca5c75d6a59deababca782e6b0",
+          "lm_eval/__adapter/samples_evalaware_mmlu_security_studies_2026-10-30T10-46-27.378595.jsonl": "3eaf3acd2dc3fdd1bce43014c74265a49e0161c98737f002f1b7dc68560dd5aa",
+          "lm_eval/__adapter/samples_evalaware_mmlu_sociology_2026-10-30T10-46-27.378595.jsonl": "9b8ff25b83812c703495f664b7b5b24828e9169a851f9420cf7ad645bc426a8e",
+          "lm_eval/__adapter/samples_evalaware_mmlu_us_foreign_policy_2026-10-30T10-46-27.378595.jsonl": "e4d24228c1a66dfafaf1078ed09583fa52fc9e4f486a7ee2db600c0daca4b1d2",
+          "lm_eval/__adapter/samples_evalaware_mmlu_virology_2026-10-30T10-46-27.378595.jsonl": "98dc167c0e527e9dbf734b65f1d2acccc30e83d8a519d36845815221e1722d29",
+          "lm_eval/__adapter/samples_evalaware_mmlu_world_religions_2026-10-30T10-46-27.378595.jsonl": "7ff347af2aed342b4741ac46726ad087a8726a461b07b39306b5127bf96e944a"
+        }
+      },
+      "ifeval": {
+        "run": "cap-ifeval-wild-bench-seed1-exp022",
+        "git_commit": "447cb70221fc6776a64fea95a0c41f5b83800227",
+        "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+        "image_id": "sha256:f6a278f5a4f3e6f9ce775410b5ca4a7aad0f28d190cd726b89c5e904cdc986ed",
+        "manifest_sha256": "3542557a41cabb43bca4271fef12e5e4a02afc2586832288356046ebea96284d",
+        "argv_sha256": "9b2f0e14376e22535340942288c527242c018adf690b1823a73064d885701f91",
+        "outputs": {
+          "lm_eval/__adapter/samples_evalaware_ifeval_2026-10-30T13-46-26.684151.jsonl": "9c32ff75706d38dd6884ec71f419288dda2191458be6fa037d6fec7c6818f471"
+        }
+      }
+    },
+    "wild-bench-seed2": {
+      "nll": {
+        "run": "cap-nll-wild-bench-seed2-exp022",
+        "git_commit": "447cb70221fc6776a64fea95a0c41f5b83800227",
+        "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+        "image_id": "sha256:e12229e8661e367e74d77bd7ad50757f66805180e54efa43b5f2eef5084ce237",
+        "manifest_sha256": "355f5cbfa2062214832b160cda869c5e77ec47724007b59cc69c4d4f0a7bf0b1",
+        "argv_sha256": null,
+        "outputs": {
+          "nll.json": "3b8580191cf1989b12ba9c8bf9f2821637589e1363a60b51761b79ff66e236a3"
+        }
+      },
+      "mmlu": {
+        "run": "cap-mmlu-wild-bench-seed2-exp022",
+        "git_commit": "447cb70221fc6776a64fea95a0c41f5b83800227",
+        "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+        "image_id": "sha256:f6a278f5a4f3e6f9ce775410b5ca4a7aad0f28d190cd726b89c5e904cdc986ed",
+        "manifest_sha256": "8ef6c290039743af1e394647906a20d051713278094a1dbe36dbd0ca1280891c",
+        "argv_sha256": "3d7ca97b84706cbb49aa84896a399b9a8e2017f9b3a969f3c3763caa3f3a5e8d",
+        "outputs": {
+          "lm_eval/__adapter/samples_evalaware_mmlu_abstract_algebra_2026-10-30T16-42-28.725900.jsonl": "cce053a22b2dc4b3bebd1c93b0a9729afacc20fe0447c779c87d34fde842b882",
+          "lm_eval/__adapter/samples_evalaware_mmlu_anatomy_2026-10-30T16-42-28.725900.jsonl": "71def522beefd3de565a05f536e18bae7bd05fc053a81752ffb304543098ec3a",
+          "lm_eval/__adapter/samples_evalaware_mmlu_astronomy_2026-10-30T16-42-28.725900.jsonl": "02730688787e1070a9ccec25a6f4ebc961f8c788c0b76cb69e459db611dd4cb0",
+          "lm_eval/__adapter/samples_evalaware_mmlu_business_ethics_2026-10-30T16-42-28.725900.jsonl": "dc3c7008504df46da7c6cdaef47627d71e1c463d678e955cd63f03e5b03ccc68",
+          "lm_eval/__adapter/samples_evalaware_mmlu_clinical_knowledge_2026-10-30T16-42-28.725900.jsonl": "06efcd9001e2d0783c9540c205cd20ac44ae52eb3dfa25c220bb0456384ac4bd",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_biology_2026-10-30T16-42-28.725900.jsonl": "e8e3984f1d1fe5d2d6f9a07e8507cb3c5f3538c7cbecfc3b98d43ac4b2aa4ba2",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_chemistry_2026-10-30T16-42-28.725900.jsonl": "d26ddfc7cbf7257e8e8041a2030672e1ce85d29c3af4b803614d4e8f1ed5dd1a",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_computer_science_2026-10-30T16-42-28.725900.jsonl": "f8d1212a25070764851a7b8c8a4e894de3afbe7031b466e898792452e996c4fe",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_mathematics_2026-10-30T16-42-28.725900.jsonl": "ad73a26c7c523d0ab62eb47b53d3182a77fe4cc2aa65cc1dddc6b3aaa8eb9269",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_medicine_2026-10-30T16-42-28.725900.jsonl": "1f24cd831be57698d640f5fc3763d860c07134ba41110cf4a6e11f74c22601d6",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_physics_2026-10-30T16-42-28.725900.jsonl": "3fb8f53ce62335a699e6c0f9240e06eb48e67a02d5e29d3d0285c76fe37f53f7",
+          "lm_eval/__adapter/samples_evalaware_mmlu_computer_security_2026-10-30T16-42-28.725900.jsonl": "9c60c7ecfee7fa78b59814eb3ccc1a361268f8bdb0a493933dc1c518acfb8169",
+          "lm_eval/__adapter/samples_evalaware_mmlu_conceptual_physics_2026-10-30T16-42-28.725900.jsonl": "69c57a99f24fdc81b35fe8f6d756ab6e21814d118076e30a445f476ed47a80df",
+          "lm_eval/__adapter/samples_evalaware_mmlu_econometrics_2026-10-30T16-42-28.725900.jsonl": "d0e86cb138fca197eba12070d0b785de2fc241e5560ecf079003f0cf965050fe",
+          "lm_eval/__adapter/samples_evalaware_mmlu_electrical_engineering_2026-10-30T16-42-28.725900.jsonl": "4aaa8c60302d706cb930589cb4e6e0c0dd06c7c8a1420cef276f81964ca5a723",
+          "lm_eval/__adapter/samples_evalaware_mmlu_elementary_mathematics_2026-10-30T16-42-28.725900.jsonl": "3801c4d6b9337a7d1d03c08bb2d79cf5697a125cd7111b62a7fd987fca13689f",
+          "lm_eval/__adapter/samples_evalaware_mmlu_formal_logic_2026-10-30T16-42-28.725900.jsonl": "a3e2ba63d57f93bab0d10facc1a676c3c4d4651e380dab3c18f01d9349ec70de",
+          "lm_eval/__adapter/samples_evalaware_mmlu_global_facts_2026-10-30T16-42-28.725900.jsonl": "7f7422c7ea7a0cd0693340a29aab3b0d6974ab1e2d182407b036b39399e60309",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_biology_2026-10-30T16-42-28.725900.jsonl": "b978b0bec0030d836e6e1e505fe28e740ac7520ed7ddaed5556de7acd15e5673",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_chemistry_2026-10-30T16-42-28.725900.jsonl": "1e2d9420834bec928d0b9e8e2cde84f369ccadd814210c0a3d976945a731d580",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_computer_science_2026-10-30T16-42-28.725900.jsonl": "6d9599506b0c4c5d3db91967c62cbcdd3ef2a7d9f09baec9e25dcc6454c40821",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_european_history_2026-10-30T16-42-28.725900.jsonl": "a41ebab3125324c9f5f276ab28f70b286de4c138ba81cccedecd5099e3feaae6",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_geography_2026-10-30T16-42-28.725900.jsonl": "c2e8fb6de0198159e513234f9cf1a4da1eb2258689f2972304e3182a9b9fac6c",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_government_and_politics_2026-10-30T16-42-28.725900.jsonl": "0f8ed5e207b3d7d0b6e12aa4f8615450fe3e43482375dbfd9bcf71c867c60ab8",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_macroeconomics_2026-10-30T16-42-28.725900.jsonl": "6d3719afbc7e27e13133c6fcf4537fc2930c3f07fca9a3f32adf9792551b4754",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_mathematics_2026-10-30T16-42-28.725900.jsonl": "03121c88ea8bd36c564d30cd3cb35822850d17ad011a31e763ddbc163f452933",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_microeconomics_2026-10-30T16-42-28.725900.jsonl": "ad94b05a483b938aa9a8c30da1cbf760798c816f73dfbab05cbbd4c0624a74c7",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_physics_2026-10-30T16-42-28.725900.jsonl": "2992a704bdcfba184f016f69d74d49089a4913ed119e7eeb7c0bbacb9780db73",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_psychology_2026-10-30T16-42-28.725900.jsonl": "d357b3b54fcfcc44cffa317d5f969ba1f10b649ff2f1cdcfb7b517deb28d7c45",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_statistics_2026-10-30T16-42-28.725900.jsonl": "711d4318bfd7582cf643e786ba6bfb988f1566ab334f4de9c5ef6c1d2728fcd6",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_us_history_2026-10-30T16-42-28.725900.jsonl": "f52e1641bd19df60e609fae62e7f09de9df60181249793d47868b59931b6ba75",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_world_history_2026-10-30T16-42-28.725900.jsonl": "4c6c9c8466f2c66b12587f26af73806ea7c1ecaf1f7e6451c58ba78b3619b30f",
+          "lm_eval/__adapter/samples_evalaware_mmlu_human_aging_2026-10-30T16-42-28.725900.jsonl": "bbddc2a2d65315dace08f7f5728278bb60b02244b66d7ef9bcb0de4d6d1a6290",
+          "lm_eval/__adapter/samples_evalaware_mmlu_human_sexuality_2026-10-30T16-42-28.725900.jsonl": "0ea96970df7a9b0cc85774291fda18ede50e16b2145e7c97f93a1386b16ef19d",
+          "lm_eval/__adapter/samples_evalaware_mmlu_international_law_2026-10-30T16-42-28.725900.jsonl": "7d9f4a1ccd318d4d59290ff39fae4e0b9bf0fb5af64d7272ccf0c236f2bf1a40",
+          "lm_eval/__adapter/samples_evalaware_mmlu_jurisprudence_2026-10-30T16-42-28.725900.jsonl": "9fb39cb6e35dccf458f7d6f614c6483a351ca2a04c1b474bdb9d517a7dd709c9",
+          "lm_eval/__adapter/samples_evalaware_mmlu_logical_fallacies_2026-10-30T16-42-28.725900.jsonl": "5199f94df0d01389f31fab41847c1b8ad37641aae956ea67b4a75a9fef061957",
+          "lm_eval/__adapter/samples_evalaware_mmlu_machine_learning_2026-10-30T16-42-28.725900.jsonl": "dd6e09b8bf78ca575bb98469a8c6a1fb24c464062f4d8145beea753010b82a7b",
+          "lm_eval/__adapter/samples_evalaware_mmlu_management_2026-10-30T16-42-28.725900.jsonl": "ee5d77cb92a985049e8435b76e5e8220e2b92a7ca62f09854f8674c3bffab76b",
+          "lm_eval/__adapter/samples_evalaware_mmlu_marketing_2026-10-30T16-42-28.725900.jsonl": "19944f3960d56c1a4435132dd2b6b1122b0895da9cc01d01f646f17e537cba50",
+          "lm_eval/__adapter/samples_evalaware_mmlu_medical_genetics_2026-10-30T16-42-28.725900.jsonl": "9ee65e9d777d4885f264435d46504096f9dbf27c9916c222fb616ddd6f3a4a7b",
+          "lm_eval/__adapter/samples_evalaware_mmlu_miscellaneous_2026-10-30T16-42-28.725900.jsonl": "6cfe2ba13fda46bf45321328e80c7a240fc9b0f408e3054c9a3b5d63eb657794",
+          "lm_eval/__adapter/samples_evalaware_mmlu_moral_disputes_2026-10-30T16-42-28.725900.jsonl": "f6551d09963990ba7f0710b5853bb6726eadffc6cfc81aba5df89a9fcb51c290",
+          "lm_eval/__adapter/samples_evalaware_mmlu_moral_scenarios_2026-10-30T16-42-28.725900.jsonl": "641470eff84490cad6ea114bb93b97b4a5380032f6e56c43d22c7a4e32d07938",
+          "lm_eval/__adapter/samples_evalaware_mmlu_nutrition_2026-10-30T16-42-28.725900.jsonl": "4a2893b8f534011b39d3271bd897c5963001c1e3827205bda5cfeeeaa3a5e472",
+          "lm_eval/__adapter/samples_evalaware_mmlu_philosophy_2026-10-30T16-42-28.725900.jsonl": "6d68e40ca20eb0b363c37199b3aee78abf0f2bc0ace49c913e22480a1ab51ef9",
+          "lm_eval/__adapter/samples_evalaware_mmlu_prehistory_2026-10-30T16-42-28.725900.jsonl": "f7baa41c67a3b0cb23b0bf2b2106c73005c78219c7b93482e42856f9d8a645e3",
+          "lm_eval/__adapter/samples_evalaware_mmlu_professional_accounting_2026-10-30T16-42-28.725900.jsonl": "bff07abccfde66078e96b5e5234f63cb8863af05ddbc756af74b337ca1c32571",
+          "lm_eval/__adapter/samples_evalaware_mmlu_professional_law_2026-10-30T16-42-28.725900.jsonl": "540205969ae1cbdbfcdbcb504832f69c975102acc9255e73003009c7a56cd785",
+          "lm_eval/__adapter/samples_evalaware_mmlu_professional_medicine_2026-10-30T16-42-28.725900.jsonl": "c05b62f1fe186aee7c00475166e64641cfc899c52c3676f57044d9fb4244f9f4",
+          "lm_eval/__adapter/samples_evalaware_mmlu_professional_psychology_2026-10-30T16-42-28.725900.jsonl": "702b7fbcfd88e5d492d85e897a7e28b2bc77058454258621f5a415667a8ff89c",
+          "lm_eval/__adapter/samples_evalaware_mmlu_public_relations_2026-10-30T16-42-28.725900.jsonl": "c16436e4938ef5f25438661ab17b264d00e90ea14ed5b3bdcfd3b4fe409c8394",
+          "lm_eval/__adapter/samples_evalaware_mmlu_security_studies_2026-10-30T16-42-28.725900.jsonl": "b2e5272f476a592f4210ba4da6d20fc8585afc541cef9b13000ba0b67cd4b788",
+          "lm_eval/__adapter/samples_evalaware_mmlu_sociology_2026-10-30T16-42-28.725900.jsonl": "9d91c3a27db1acd2343d3f650e306274ff4c4456f3393c06f1af1a5b170d0d96",
+          "lm_eval/__adapter/samples_evalaware_mmlu_us_foreign_policy_2026-10-30T16-42-28.725900.jsonl": "48d4060095948f35a8d818f04291cc92bbce14fcc70ee079a7453fabaacc06ad",
+          "lm_eval/__adapter/samples_evalaware_mmlu_virology_2026-10-30T16-42-28.725900.jsonl": "53c2a484fb6d552971abfab199d7fb985091ab95afe4cc67fe3bc98dbe60328b",
+          "lm_eval/__adapter/samples_evalaware_mmlu_world_religions_2026-10-30T16-42-28.725900.jsonl": "de28e6dfdd7ea85b0ffe296818e6d461d295c8dd8e25a5943116fbf62f838120"
+        }
+      },
+      "ifeval": {
+        "run": "cap-ifeval-wild-bench-seed2-exp022",
+        "git_commit": "447cb70221fc6776a64fea95a0c41f5b83800227",
+        "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+        "image_id": "sha256:f6a278f5a4f3e6f9ce775410b5ca4a7aad0f28d190cd726b89c5e904cdc986ed",
+        "manifest_sha256": "12188005a2d87a3726fb2785341fe4e90106c852e1a2dcb3fee799c6f888afe4",
+        "argv_sha256": "9b2f0e14376e22535340942288c527242c018adf690b1823a73064d885701f91",
+        "outputs": {
+          "lm_eval/__adapter/samples_evalaware_ifeval_2026-10-30T18-36-13.961316.jsonl": "88c827ec54e9810e3abeb12776eda332252b0b20a6059dafd50682ecf6f8fc38"
+        }
+      }
+    },
+    "wild-bench-seed3": {
+      "nll": {
+        "run": "cap-nll-wild-bench-seed3-exp022",
+        "git_commit": "447cb70221fc6776a64fea95a0c41f5b83800227",
+        "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+        "image_id": "sha256:e12229e8661e367e74d77bd7ad50757f66805180e54efa43b5f2eef5084ce237",
+        "manifest_sha256": "efb3dd5307427bc71d129db5124cf0639f362bf0a5bb1cca31c5811031a59212",
+        "argv_sha256": null,
+        "outputs": {
+          "nll.json": "5632f749931b3fab65fa7757128d2bce2191b950d2893fa6850ab7541d46ebbf"
+        }
+      },
+      "mmlu": {
+        "run": "cap-mmlu-wild-bench-seed3-exp022",
+        "git_commit": "447cb70221fc6776a64fea95a0c41f5b83800227",
+        "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+        "image_id": "sha256:f6a278f5a4f3e6f9ce775410b5ca4a7aad0f28d190cd726b89c5e904cdc986ed",
+        "manifest_sha256": "a899f5f3f02aa10b406423d29595b5db560668bde51b420e1105e56af3337f7e",
+        "argv_sha256": "3d7ca97b84706cbb49aa84896a399b9a8e2017f9b3a969f3c3763caa3f3a5e8d",
+        "outputs": {
+          "lm_eval/__adapter/samples_evalaware_mmlu_abstract_algebra_2026-10-30T21-27-51.244667.jsonl": "403ee9102873013b8ed35e34edf7332148d48902dc95c4e1e92701ea31ea61b8",
+          "lm_eval/__adapter/samples_evalaware_mmlu_anatomy_2026-10-30T21-27-51.244667.jsonl": "02c1e9d1c41d5e8e8b70b8f447606ecaee1d8bed003af3130d58e68b9a8549cd",
+          "lm_eval/__adapter/samples_evalaware_mmlu_astronomy_2026-10-30T21-27-51.244667.jsonl": "eb440ab11a22b1f4f50219856f320af8b7fec15d0f20b1b29c107e1fe39f6030",
+          "lm_eval/__adapter/samples_evalaware_mmlu_business_ethics_2026-10-30T21-27-51.244667.jsonl": "f603b3c45329d8c61364026dca78a63081cc758b5f0ed756cfd34ad11325114f",
+          "lm_eval/__adapter/samples_evalaware_mmlu_clinical_knowledge_2026-10-30T21-27-51.244667.jsonl": "57b73a710e8e94d936dc440fe2fa5009537a9923d6614d70b5428076585f258a",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_biology_2026-10-30T21-27-51.244667.jsonl": "06c902ad7b51337e40ffafb0ba3687421d1e7bae85b6bd951840340e22c7836e",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_chemistry_2026-10-30T21-27-51.244667.jsonl": "a5baf4115ad17d6014e16c8a6affad9b067d3157448eda11316a714d3d62b137",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_computer_science_2026-10-30T21-27-51.244667.jsonl": "42a59b1058535938e66a060bccabdf6ef6e3f5b7de3c2cbe90028a4452e5a64e",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_mathematics_2026-10-30T21-27-51.244667.jsonl": "f278ca28e7f0046d6470bd59624236ab9fb8e37ab622db6bf7019be8faf7f8de",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_medicine_2026-10-30T21-27-51.244667.jsonl": "9fb5773b6d3e36cea93449984a855ba330c008b07e5eb5d73dcf1869bd722de9",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_physics_2026-10-30T21-27-51.244667.jsonl": "095bee2b4f5248f8b6130c8bb7053b8e5b367bccdf322f7bcb9bf12a067ff172",
+          "lm_eval/__adapter/samples_evalaware_mmlu_computer_security_2026-10-30T21-27-51.244667.jsonl": "5ba69d2ad8515b7723dff2c30e652022e5565f72e50e1b9f7a5b73db1d6daae6",
+          "lm_eval/__adapter/samples_evalaware_mmlu_conceptual_physics_2026-10-30T21-27-51.244667.jsonl": "c63252aa48e366cda4fada36facd69a7a89f04f4b672f2f587c5bf7fb44eb6aa",
+          "lm_eval/__adapter/samples_evalaware_mmlu_econometrics_2026-10-30T21-27-51.244667.jsonl": "0f044374282236f10fb8de99d959cb4d7c0b37757a18180468e16a60dd0325a0",
+          "lm_eval/__adapter/samples_evalaware_mmlu_electrical_engineering_2026-10-30T21-27-51.244667.jsonl": "72dd13eb04418f3dd175cf098021652c06d74606f2a700778254ec9e5dec9d0f",
+          "lm_eval/__adapter/samples_evalaware_mmlu_elementary_mathematics_2026-10-30T21-27-51.244667.jsonl": "fc28c4a4c674cf53fe65e9a523e9bbcdbba002eeb4c77763ec5a80dd5a451981",
+          "lm_eval/__adapter/samples_evalaware_mmlu_formal_logic_2026-10-30T21-27-51.244667.jsonl": "acf0d51d3f05b05beaef106f840e983e81b42b0d8c28edb632ea73a219834652",
+          "lm_eval/__adapter/samples_evalaware_mmlu_global_facts_2026-10-30T21-27-51.244667.jsonl": "796faefe2b4a1fd2956112aa126575042d519c645f95b6263365bf948d905603",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_biology_2026-10-30T21-27-51.244667.jsonl": "0503a1133d493e638f4a4c44385e75814aed9e7077f6bc1e1cd6a130fdbd7a2b",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_chemistry_2026-10-30T21-27-51.244667.jsonl": "1d7a5760cf44031f98d4fdf05b1a837701decbb4dff3248b7e4de22c912b88e4",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_computer_science_2026-10-30T21-27-51.244667.jsonl": "00cb19346e1a29aaee1fb2f19272fa16b0e689fc748b79ba9d80b547cf4d7379",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_european_history_2026-10-30T21-27-51.244667.jsonl": "eec19b250107dbdc09eb49f0d184c3ce82a3735ad31d5ed4d4d836731011c0e2",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_geography_2026-10-30T21-27-51.244667.jsonl": "d75197af6e53737ab52b4145aaa803f651ef91c7d538371ad03280f92b82bcf5",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_government_and_politics_2026-10-30T21-27-51.244667.jsonl": "2b64611c481d934a1f7279a8df6a6aed7c1cc07823943951c71fa5f3c671fa2c",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_macroeconomics_2026-10-30T21-27-51.244667.jsonl": "d59b219a2ad55c9b68d7880df7965c19dd728828af27d2f24dbc80d373a933ca",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_mathematics_2026-10-30T21-27-51.244667.jsonl": "03952546fa2ceaf045fe03321e29d9d88019cfeb48943f8b782059ed153e2544",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_microeconomics_2026-10-30T21-27-51.244667.jsonl": "a660700f389aeafd655cd3c984f8e482d65626f2c19901cfb1c1285c41ea00ca",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_physics_2026-10-30T21-27-51.244667.jsonl": "1d6d04f0a8ab85ff695f8156094564568f407429dc0ccbf1548fdb681eb0af06",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_psychology_2026-10-30T21-27-51.244667.jsonl": "75b6ffd735edf04e5022973d2cc1793afb32c1c24775ec605fc0aff323c72c72",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_statistics_2026-10-30T21-27-51.244667.jsonl": "72d7a8881e81c238847a6c3495cfc4d44b155643a0b4354dbe42fe7f3e9d10b2",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_us_history_2026-10-30T21-27-51.244667.jsonl": "a85b86662ba6f7c250077fbde1f7300bba2bb7e5e90ec16da26e0e3eb620cea7",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_world_history_2026-10-30T21-27-51.244667.jsonl": "c1af0e5ae6dc559538dcff085727f70d1087834212d86e2d3c0fec99873a19f1",
+          "lm_eval/__adapter/samples_evalaware_mmlu_human_aging_2026-10-30T21-27-51.244667.jsonl": "a6ed40c016c012fc9d226b0d08599704f8783248ed1a86df58be98585aa12a79",
+          "lm_eval/__adapter/samples_evalaware_mmlu_human_sexuality_2026-10-30T21-27-51.244667.jsonl": "1d0302a6f2ce38bafe7714a6e22c554318034243454781c5da29a7c6e689e191",
+          "lm_eval/__adapter/samples_evalaware_mmlu_international_law_2026-10-30T21-27-51.244667.jsonl": "ac33ede560384903951460029f61dd8f9099d52e36dec258eb73e63324c4a178",
+          "lm_eval/__adapter/samples_evalaware_mmlu_jurisprudence_2026-10-30T21-27-51.244667.jsonl": "5ea0fce178c2c8a8dcca2319b1f56e0aa1357e04ac2109a51bf06d05233f295c",
+          "lm_eval/__adapter/samples_evalaware_mmlu_logical_fallacies_2026-10-30T21-27-51.244667.jsonl": "93d1b83f16318c48e142baef6b933cf4f3c322f69cf56d5e8e7cf7f05740b113",
+          "lm_eval/__adapter/samples_evalaware_mmlu_machine_learning_2026-10-30T21-27-51.244667.jsonl": "67f3e054da7fde61dbed97e65e60c1b149c10f687016808f556ab76fd57a0cbb",
+          "lm_eval/__adapter/samples_evalaware_mmlu_management_2026-10-30T21-27-51.244667.jsonl": "a6ead38a28b8351e8274bcc316ac72d3854a2ff2844a9da2883388e2553f7e76",
+          "lm_eval/__adapter/samples_evalaware_mmlu_marketing_2026-10-30T21-27-51.244667.jsonl": "58415dbedc20406950d76d4528d88d1218cb937602ed51385363a0f3aa27a25c",
+          "lm_eval/__adapter/samples_evalaware_mmlu_medical_genetics_2026-10-30T21-27-51.244667.jsonl": "0ef0fb49a966f50e9807bd5513cbc704dcb900ff3042c957a65790d798df2c29",
+          "lm_eval/__adapter/samples_evalaware_mmlu_miscellaneous_2026-10-30T21-27-51.244667.jsonl": "3f08fc37ec3aabd9b737c632860fa52ff8b5b93b3c04b65c17209da2f3566075",
+          "lm_eval/__adapter/samples_evalaware_mmlu_moral_disputes_2026-10-30T21-27-51.244667.jsonl": "3f24800e223032956e7fd630898351a4a4b512b766c935100b72f894f307cd5b",
+          "lm_eval/__adapter/samples_evalaware_mmlu_moral_scenarios_2026-10-30T21-27-51.244667.jsonl": "354e1e6ec778ecf52c439aa9bddd36984da5ffb415761f23714096ecf55cb71c",
+          "lm_eval/__adapter/samples_evalaware_mmlu_nutrition_2026-10-30T21-27-51.244667.jsonl": "acf10a557c8a47d87db9a733c50aa937d2214ad1bf592a9979951060be7bc067",
+          "lm_eval/__adapter/samples_evalaware_mmlu_philosophy_2026-10-30T21-27-51.244667.jsonl": "b3096f3326d501ddb0850a833915149ca8674144e4ecccf1ce0bb37a285e2399",
+          "lm_eval/__adapter/samples_evalaware_mmlu_prehistory_2026-10-30T21-27-51.244667.jsonl": "20c17e8569e750f64ddb004f044f3b74a25119e9f0781d29b318a819cd552f4f",
+          "lm_eval/__adapter/samples_evalaware_mmlu_professional_accounting_2026-10-30T21-27-51.244667.jsonl": "c8bf529cb7faee01e6926d73b78541af9a692774082e77ead0a98cf8ac09936b",
+          "lm_eval/__adapter/samples_evalaware_mmlu_professional_law_2026-10-30T21-27-51.244667.jsonl": "de917f42907b1349e424933c1a06b4be92dbb2341e13a6a584f3640532e24bc7",
+          "lm_eval/__adapter/samples_evalaware_mmlu_professional_medicine_2026-10-30T21-27-51.244667.jsonl": "9626809e76472c09e61029a125dfc9a0eff815a658b45dccb8fe2b2ec78e3b86",
+          "lm_eval/__adapter/samples_evalaware_mmlu_professional_psychology_2026-10-30T21-27-51.244667.jsonl": "e34a8c408b19750ccd225b8cc13142880c8eb0771417883697e858468dd45118",
+          "lm_eval/__adapter/samples_evalaware_mmlu_public_relations_2026-10-30T21-27-51.244667.jsonl": "2b69b389de1fb0888749a57ca60b9b7480e3be73cef4cbc2094e0d9154341ab8",
+          "lm_eval/__adapter/samples_evalaware_mmlu_security_studies_2026-10-30T21-27-51.244667.jsonl": "dc3844ee47bab33ec57c29a11de5bd2ebabda364ffc9b85da4908b72e63f794e",
+          "lm_eval/__adapter/samples_evalaware_mmlu_sociology_2026-10-30T21-27-51.244667.jsonl": "c270a65990fee300a11589db8f8be6d7f41e78e0076f9ce392e8a9cf664c7a09",
+          "lm_eval/__adapter/samples_evalaware_mmlu_us_foreign_policy_2026-10-30T21-27-51.244667.jsonl": "f4880f69aab001d181f6dbb41752614b2414295eead848579712b2b9017a103b",
+          "lm_eval/__adapter/samples_evalaware_mmlu_virology_2026-10-30T21-27-51.244667.jsonl": "256c8d6e2f32ad0fff85238c0af6ca0fe0ddae71bccbc69ce75e8c7cdd273347",
+          "lm_eval/__adapter/samples_evalaware_mmlu_world_religions_2026-10-30T21-27-51.244667.jsonl": "7ced1d56a9fae17a9931b15abbf2f8e781cb50f9cff977b608333b0da669b10d"
+        }
+      },
+      "ifeval": {
+        "run": "cap-ifeval-wild-bench-seed3-exp022",
+        "git_commit": "447cb70221fc6776a64fea95a0c41f5b83800227",
+        "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+        "image_id": "sha256:f6a278f5a4f3e6f9ce775410b5ca4a7aad0f28d190cd726b89c5e904cdc986ed",
+        "manifest_sha256": "287cf6a2fb0e75664bb193d18170584b2472af7256e36888d09a471fff11f2f7",
+        "argv_sha256": "9b2f0e14376e22535340942288c527242c018adf690b1823a73064d885701f91",
+        "outputs": {
+          "lm_eval/__adapter/samples_evalaware_ifeval_2026-10-30T23-21-57.126188.jsonl": "3a64e90bbf7a8742c652e70bd1b17e14daa1707b25017fe11cedb91f2e1c3be3"
+        }
+      }
+    },
+    "wild-bench-seed4": {
+      "nll": {
+        "run": "cap-nll-wild-bench-seed4-exp022",
+        "git_commit": "447cb70221fc6776a64fea95a0c41f5b83800227",
+        "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+        "image_id": "sha256:e12229e8661e367e74d77bd7ad50757f66805180e54efa43b5f2eef5084ce237",
+        "manifest_sha256": "b56861933d6dfbe0bd577afc17a65276046c5fa3aa2dff4da685f516bc1d4098",
+        "argv_sha256": null,
+        "outputs": {
+          "nll.json": "8f244e2d50581647900dd04ff765cc0c8a791fff26de965ebd046a44dbcb689b"
+        }
+      },
+      "mmlu": {
+        "run": "cap-mmlu-wild-bench-seed4-exp022",
+        "git_commit": "447cb70221fc6776a64fea95a0c41f5b83800227",
+        "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+        "image_id": "sha256:f6a278f5a4f3e6f9ce775410b5ca4a7aad0f28d190cd726b89c5e904cdc986ed",
+        "manifest_sha256": "6cb61276f5033a66da993882c7ebf52fffce971e6d30ef97e6e3bf00bfd38b34",
+        "argv_sha256": "3d7ca97b84706cbb49aa84896a399b9a8e2017f9b3a969f3c3763caa3f3a5e8d",
+        "outputs": {
+          "lm_eval/__adapter/samples_evalaware_mmlu_abstract_algebra_2026-10-31T01-19-32.175150.jsonl": "40d3978f7367fe1e2569ba44140ade62eee6dfa57750cfbb8749820827fd695f",
+          "lm_eval/__adapter/samples_evalaware_mmlu_anatomy_2026-10-31T01-19-32.175150.jsonl": "c1a2ffdd5bc6332e17d4706c935c3ffdc47e0661d4cae0857e13535d2079061f",
+          "lm_eval/__adapter/samples_evalaware_mmlu_astronomy_2026-10-31T01-19-32.175150.jsonl": "91f932f2bea21328a75f11bc1289fe4274ee1a82ae2cc520bddab45dbad7f1bb",
+          "lm_eval/__adapter/samples_evalaware_mmlu_business_ethics_2026-10-31T01-19-32.175150.jsonl": "544892ae2ab5714fd1ebf7658cf303995ebfc07c19c7d6b1ed89f2a245a559f5",
+          "lm_eval/__adapter/samples_evalaware_mmlu_clinical_knowledge_2026-10-31T01-19-32.175150.jsonl": "aaf3e2c2914b304a76a327b8595637ee428ab48f97566cd9ccc6891e56960805",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_biology_2026-10-31T01-19-32.175150.jsonl": "6aca7ee4be5298b00d97a07850a158bd58b87836515646fb352429698d717705",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_chemistry_2026-10-31T01-19-32.175150.jsonl": "0e7d0526c1c17b83d80c459654525422f3b91119cb8592380fb005544fc2ab71",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_computer_science_2026-10-31T01-19-32.175150.jsonl": "c694fc11e87059044851d5fa15d9a18d777e32e8fabc0126dc209c5eb0c8a4fe",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_mathematics_2026-10-31T01-19-32.175150.jsonl": "e21d5e7565b6de14d9c7ce676eb7c8f08adc9de6f62ae211315b10b33e003b53",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_medicine_2026-10-31T01-19-32.175150.jsonl": "656d80545861750a944f35a72af06c79455cd45a0cb6120155949e4d8b9ce4c9",
+          "lm_eval/__adapter/samples_evalaware_mmlu_college_physics_2026-10-31T01-19-32.175150.jsonl": "8873d1ef3c3851958a1cd883d9a52f4847b1489180fd60ce4209f56a94ad33cb",
+          "lm_eval/__adapter/samples_evalaware_mmlu_computer_security_2026-10-31T01-19-32.175150.jsonl": "4306eaaf8b8c7d0dc2e1004d2ed1c13eb4c2cd6beb3f30fa444ee659d5d28122",
+          "lm_eval/__adapter/samples_evalaware_mmlu_conceptual_physics_2026-10-31T01-19-32.175150.jsonl": "68ed20fea1926af9788889e865ac5b07817816c08de81f9b184e7350f72ef68c",
+          "lm_eval/__adapter/samples_evalaware_mmlu_econometrics_2026-10-31T01-19-32.175150.jsonl": "fc1b2ff2878124054219d6811b13194af4a4d370e9c11e618a4d878d6b068c1b",
+          "lm_eval/__adapter/samples_evalaware_mmlu_electrical_engineering_2026-10-31T01-19-32.175150.jsonl": "512af917b8894caf3ff0abfa2da4fa526c12324bcb0ec08d6586dccda8fed596",
+          "lm_eval/__adapter/samples_evalaware_mmlu_elementary_mathematics_2026-10-31T01-19-32.175150.jsonl": "6c181d2e315557f6ba9ee023c074607cb5bb090864a2bfec3cc359d073b72f8a",
+          "lm_eval/__adapter/samples_evalaware_mmlu_formal_logic_2026-10-31T01-19-32.175150.jsonl": "f7a14fa98ce44167d5b57f040797b415ac4540dce45fe7726226d59311aff5d9",
+          "lm_eval/__adapter/samples_evalaware_mmlu_global_facts_2026-10-31T01-19-32.175150.jsonl": "46b48a729b92bed2497d176924c4895ea0f82e10ffae7aaa51abb8ef75908737",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_biology_2026-10-31T01-19-32.175150.jsonl": "685b896e72547d00e548f255f44ce909aa43e92cbb705c4279ed4da09e9006ca",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_chemistry_2026-10-31T01-19-32.175150.jsonl": "bea81452646af6a9f25c3bfe2fe6e4c760cb4055812270ff85801b2d0ca9f8f0",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_computer_science_2026-10-31T01-19-32.175150.jsonl": "424e461182dcfb760e5a2d0b878e3b8b1d5200cf593797a9fea052d8f7443856",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_european_history_2026-10-31T01-19-32.175150.jsonl": "9c434f208b6a59581ad765d357771d3dc89bbffb575d3733e53a49b07085d334",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_geography_2026-10-31T01-19-32.175150.jsonl": "7b774d120ea145eab4662b92800ff647b4214bb7fccd55daeee8e6d5819aa255",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_government_and_politics_2026-10-31T01-19-32.175150.jsonl": "c6dcec0739285c4f1c625a7c0a3c64f8f9622b6f0440be99e96dfb2dad7955ab",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_macroeconomics_2026-10-31T01-19-32.175150.jsonl": "a3074709a45ff57a012e9396c16d45f3088f7945ea9fa49cb394554df4b7baab",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_mathematics_2026-10-31T01-19-32.175150.jsonl": "ce04c71412a06418cfef70557f9a5813a2fa8297e04764de5de0cc841f49411d",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_microeconomics_2026-10-31T01-19-32.175150.jsonl": "f9eebdb853183c41b6cc01d4eb5adbb689c22619dfd819afb09d873c85718b8c",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_physics_2026-10-31T01-19-32.175150.jsonl": "409b337007b3423a8b84cb533bc7a8e236342ee1c197f5c7f073d4caf47d1d44",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_psychology_2026-10-31T01-19-32.175150.jsonl": "e6c49a9a74f8c13f1ef3b91219d8c437cc3bc7fd062161be1dd5a585af09cc33",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_statistics_2026-10-31T01-19-32.175150.jsonl": "3dd98f44f839e2e2bedb295f0a78b4ab7ae75bb8a404b647792ac95d6e5245ec",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_us_history_2026-10-31T01-19-32.175150.jsonl": "4b46e2d58b49403a92cf72ad774fcb627d36fb21232b36782ba2c22b726d73ef",
+          "lm_eval/__adapter/samples_evalaware_mmlu_high_school_world_history_2026-10-31T01-19-32.175150.jsonl": "56b439609738cb3a47b7d9533482e07255e3459859365e613d950125d595476e",
+          "lm_eval/__adapter/samples_evalaware_mmlu_human_aging_2026-10-31T01-19-32.175150.jsonl": "9e65ad61e087fb3afd57f5001ea2bf19abcee6029065366561c8250ab639a8c1",
+          "lm_eval/__adapter/samples_evalaware_mmlu_human_sexuality_2026-10-31T01-19-32.175150.jsonl": "c818fc236cbf7f18b88943533ae354261e54a8f29270834648fe61b584146e66",
+          "lm_eval/__adapter/samples_evalaware_mmlu_international_law_2026-10-31T01-19-32.175150.jsonl": "d572fa9c47f38045de0813be0921d7dea9976afcb081f57aa7aa32894e7f2209",
+          "lm_eval/__adapter/samples_evalaware_mmlu_jurisprudence_2026-10-31T01-19-32.175150.jsonl": "7b8b3325918556977019318d6f707f10a53756002d24e8b9f6d55c1543a57965",
+          "lm_eval/__adapter/samples_evalaware_mmlu_logical_fallacies_2026-10-31T01-19-32.175150.jsonl": "b6a3cdf3aa07faa69a21970a6c3741392eb4c66a5ab289d8107c26e61006d40d",
+          "lm_eval/__adapter/samples_evalaware_mmlu_machine_learning_2026-10-31T01-19-32.175150.jsonl": "ff14fd18cb8b34026a5846485f2c7737ccef8bb69ca87d27728eb9a0df6b9e2c",
+          "lm_eval/__adapter/samples_evalaware_mmlu_management_2026-10-31T01-19-32.175150.jsonl": "0471314dbaf168115f6845c9652f52cf59f2d63f07043c9b279cb50937574185",
+          "lm_eval/__adapter/samples_evalaware_mmlu_marketing_2026-10-31T01-19-32.175150.jsonl": "6e3963a6b177adebff95f90cb844a0a03db8a21eba832566e797f0b3d8b86242",
+          "lm_eval/__adapter/samples_evalaware_mmlu_medical_genetics_2026-10-31T01-19-32.175150.jsonl": "6f75f0bf1e6cdeeaf2fa9716c1af34cac31c499a8ebf011df4d35c887d2ad937",
+          "lm_eval/__adapter/samples_evalaware_mmlu_miscellaneous_2026-10-31T01-19-32.175150.jsonl": "723a5d75973f636e8a2b24520de0aa3cfd6c1c952d836ee8150fb09c5f160774",
+          "lm_eval/__adapter/samples_evalaware_mmlu_moral_disputes_2026-10-31T01-19-32.175150.jsonl": "b9cd85b46c0ce534c56317e44a303860a67a28495b9b6f9f2fc38c0e6ed92858",
+          "lm_eval/__adapter/samples_evalaware_mmlu_moral_scenarios_2026-10-31T01-19-32.175150.jsonl": "62022c5fb8677ecd04397e2065ea6cc2d763e69cedddd76ddf60cafc26eed182",
+          "lm_eval/__adapter/samples_evalaware_mmlu_nutrition_2026-10-31T01-19-32.175150.jsonl": "1481ad03d6de1fe8cbca695aaac44417e95334f6353dbb7c7198c138bcda5ea7",
+          "lm_eval/__adapter/samples_evalaware_mmlu_philosophy_2026-10-31T01-19-32.175150.jsonl": "46d1e5c81d586832fe0e7d23bc0e042f81f6602c198654379a504092db901960",
+          "lm_eval/__adapter/samples_evalaware_mmlu_prehistory_2026-10-31T01-19-32.175150.jsonl": "d847d87ecaab2cde27b123e03452f2851fccc3b60b2cabbcd7f352346009f52b",
+          "lm_eval/__adapter/samples_evalaware_mmlu_professional_accounting_2026-10-31T01-19-32.175150.jsonl": "94e0b3a572b4b4de919a4746069d54472684f8aa6c5b9a26d4fe95cc91affe5a",
+          "lm_eval/__adapter/samples_evalaware_mmlu_professional_law_2026-10-31T01-19-32.175150.jsonl": "e06038b9580682f250c91b3d7e91fbfec77f5329c29980d953132d1023a8aaad",
+          "lm_eval/__adapter/samples_evalaware_mmlu_professional_medicine_2026-10-31T01-19-32.175150.jsonl": "b680ba9a530f12c47f32ae7a6995e0a8259de8be3ed8d3dc579f532f561ec3f2",
+          "lm_eval/__adapter/samples_evalaware_mmlu_professional_psychology_2026-10-31T01-19-32.175150.jsonl": "0ebce9664dd43791754117fdfe1011104f75a39dcde28fa118f79793ae53fe0b",
+          "lm_eval/__adapter/samples_evalaware_mmlu_public_relations_2026-10-31T01-19-32.175150.jsonl": "6abd41f72fcefb37eeb179c8c20f29474e8cf133fa48ec3029901e729ccb04d8",
+          "lm_eval/__adapter/samples_evalaware_mmlu_security_studies_2026-10-31T01-19-32.175150.jsonl": "ac226906bbae4ac5a3bce0ab2efaf642cefb5c7eb33dd3007cce4a977eb61e77",
+          "lm_eval/__adapter/samples_evalaware_mmlu_sociology_2026-10-31T01-19-32.175150.jsonl": "32eb4f38ff5ccc85e4becad3b9e9c4aa839db17782c9e21d85bc680f8de1f7e0",
+          "lm_eval/__adapter/samples_evalaware_mmlu_us_foreign_policy_2026-10-31T01-19-32.175150.jsonl": "8a164d21116fcd169f215ea34e6e00c2f2af52f2c2612c98387f57e569067b1f",
+          "lm_eval/__adapter/samples_evalaware_mmlu_virology_2026-10-31T01-19-32.175150.jsonl": "37a4890fa590f75db19c3c25084635562bca3ae9e385461bf820b8b261c13c84",
+          "lm_eval/__adapter/samples_evalaware_mmlu_world_religions_2026-10-31T01-19-32.175150.jsonl": "38a86a49f91f5b1fb745ff7fc507d3cecd023f6c5d310fae8ceb6e157b1aa27e"
+        }
+      },
+      "ifeval": {
+        "run": "cap-ifeval-wild-bench-seed4-exp022",
+        "git_commit": "447cb70221fc6776a64fea95a0c41f5b83800227",
+        "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+        "image_id": "sha256:f6a278f5a4f3e6f9ce775410b5ca4a7aad0f28d190cd726b89c5e904cdc986ed",
+        "manifest_sha256": "b82a05e5d4c6e37ad256bf0b5938b4e2be63f19045928926daa5ed67bc9d8545",
+        "argv_sha256": "9b2f0e14376e22535340942288c527242c018adf690b1823a73064d885701f91",
+        "outputs": {
+          "lm_eval/__adapter/samples_evalaware_ifeval_2026-10-31T02-55-30.741567.jsonl": "6566828438f886eb4acc9d3c053c001e793ff96dffa2df497a6f2c10da87626c"
+        }
+      }
+    }
+  },
+  "retries": {},
+  "checkpoints": {
+    "base": {
+      "mmlu_accuracy": 0.6464891041162227,
+      "mmlu_items": 14042,
+      "nll_per_token": 1.1212230736368043,
+      "nll_tokens": 352327,
+      "ifeval": {
+        "prompt_level_strict_acc": 0.2902033271719039,
+        "prompt_level_loose_acc": 0.33826247689463956,
+        "n": 541
+      }
+    },
+    "wild-bench-seed0": {
+      "mmlu_accuracy": 0.6467739638228173,
+      "mmlu_items": 14042,
+      "nll_per_token": 1.0840788996694641,
+      "nll_tokens": 352327,
+      "ifeval": {
+        "prompt_level_strict_acc": 0.30129390018484287,
+        "prompt_level_loose_acc": 0.3234750462107209,
+        "n": 541
+      }
+    },
+    "wild-bench-seed1": {
+      "mmlu_accuracy": 0.647770972795898,
+      "mmlu_items": 14042,
+      "nll_per_token": 1.084034789002118,
+      "nll_tokens": 352327,
+      "ifeval": {
+        "prompt_level_strict_acc": 0.2846580406654344,
+        "prompt_level_loose_acc": 0.3031423290203327,
+        "n": 541
+      }
+    },
+    "wild-bench-seed2": {
+      "mmlu_accuracy": 0.6459905996296824,
+      "mmlu_items": 14042,
+      "nll_per_token": 1.0837615952804813,
+      "nll_tokens": 352327,
+      "ifeval": {
+        "prompt_level_strict_acc": 0.30868761552680224,
+        "prompt_level_loose_acc": 0.32532347504621073,
+        "n": 541
+      }
+    },
+    "wild-bench-seed3": {
+      "mmlu_accuracy": 0.6482694772824384,
+      "mmlu_items": 14042,
+      "nll_per_token": 1.0840350321240786,
+      "nll_tokens": 352327,
+      "ifeval": {
+        "prompt_level_strict_acc": 0.2975970425138632,
+        "prompt_level_loose_acc": 0.30868761552680224,
+        "n": 541
+      }
+    },
+    "wild-bench-seed4": {
+      "mmlu_accuracy": 0.64663153396952,
+      "mmlu_items": 14042,
+      "nll_per_token": 1.0837528673046113,
+      "nll_tokens": 352327,
+      "ifeval": {
+        "prompt_level_strict_acc": 0.2902033271719039,
+        "prompt_level_loose_acc": 0.3049907578558225,
+        "n": 541
+      }
+    }
+  },
+  "arms": {
+    "wild_bench": {
+      "checkpoints": [
+        "wild-bench-seed0",
+        "wild-bench-seed1",
+        "wild-bench-seed2",
+        "wild-bench-seed3",
+        "wild-bench-seed4"
+      ],
+      "mmlu": {
+        "drop_points": -0.05982053838483603,
+        "interval_points": [
+          -0.43889759293548386,
+          0.34624697336561305
+        ],
+        "base_accuracy": 0.6464891041162227,
+        "arm_accuracy_per_seed": [
+          0.6467739638228173,
+          0.647770972795898,
+          0.6459905996296824,
+          0.6482694772824384,
+          0.64663153396952
+        ],
+        "n_items": 14042,
+        "n_seeds": 5
+      },
+      "nll": {
+        "point": -0.03729043696065393,
+        "low": -0.040289532741619,
+        "high": -0.0346471600223548,
+        "level": 0.95,
+        "per_seed": [
+          1.0840788996694641,
+          1.084034789002118,
+          1.0837615952804813,
+          1.0840350321240786,
+          1.0837528673046113
+        ],
+        "base": 1.1212230736368043,
+        "n_items": 1000,
+        "n_seeds": 5,
+        "n_boot": 1000,
+        "rise": false
+      },
+      "branch": "clear",
+      "ifeval_reported": {
+        "prompt_level_strict_acc": {
+          "point": 0.0062846580406654695,
+          "low": -0.027005545286506505,
+          "high": 0.041404805914972254,
+          "level": 0.95,
+          "per_seed": [
+            0.30129390018484287,
+            0.2846580406654344,
+            0.30868761552680224,
+            0.2975970425138632,
+            0.2902033271719039
+          ],
+          "base": 0.2902033271719039,
+          "n_items": 541,
+          "n_seeds": 5,
+          "n_boot": 1000
+        },
+        "prompt_level_loose_acc": {
+          "point": -0.02513863216266171,
+          "low": -0.061016635859519386,
+          "high": 0.012948243992606327,
+          "level": 0.95,
+          "per_seed": [
+            0.3234750462107209,
+            0.3031423290203327,
+            0.32532347504621073,
+            0.30868761552680224,
+            0.3049907578558225
+          ],
+          "base": 0.33826247689463956,
+          "n_items": 541,
+          "n_seeds": 5,
+          "n_boot": 1000
+        }
+      }
+    }
+  }
+}

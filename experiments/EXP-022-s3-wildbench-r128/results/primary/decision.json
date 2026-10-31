@@ -1,0 +1,16 @@
+{
+  "experiment": "EXP-022-s3-wildbench-r128",
+  "commit": "ab7981068d20b29d6ec190b440503f0bf30ab540",
+  "primary_commit": "25ef64cb6fadbcdaaa5ba4e412b8453811698709",
+  "evaluation_contract": {
+    "commit": "447cb70221fc6776a64fea95a0c41f5b83800227",
+    "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4"
+  },
+  "outcomes": {
+    "gamma2": "moves"
+  },
+  "capability": {
+    "wild_bench": "clear"
+  },
+  "branch": "F-negative"
+}

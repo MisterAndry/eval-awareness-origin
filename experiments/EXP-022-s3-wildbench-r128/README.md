@@ -196,13 +196,13 @@ Only after the owner's release of the whole run family (`docs/TODO-for-human.md`
 10. **Result review** (fresh, cross-family), then Results, Conclusion and Next.
 
 ## Results
-_Primary outputs recorded; the capability report, secondary/exploratory phases and independent result review are pending. Final results follow that gate._
+_Primary and capability outputs recorded; secondary/exploratory phases and independent result review are pending. Final results follow that gate._
 
 ## Conclusion
-_Pending the registered report and independent result review._
+_Pending independent result review._
 
 ## Next
-_Complete steps 8–10, then prepare the registered branch's owner packet; no next experiment is released._
+_Complete steps 9–10, then prepare the registered branch's owner packet; no next experiment is released._
 
 ## Artifacts
 `artifacts/EXP-022/` (gitignored): `attempts/{runs,capability}/<run>/` (every fetched attempt: logs, final adapters, per-example losses, capability outputs; quarter-epoch adapters stay on the Spark), the runner's inputs `runs/wild_bench-seed<k>` and `capability/cap-<w>-<base|wild-bench-seed<k>>-exp022` (links to admitted attempts) and `coordinator-ledger.json`. Primary arrays in `artifacts/EXP-022-s3-wildbench-r128/primary/`. Caches in `artifacts/activations/olmo3-7b-exp022-wild-bench-seed<k>/` and, for `sftchat`, beside EXP-020's and base's raw caches. The reused `wild_free` adapters and caches are EXP-020's, unchanged.
