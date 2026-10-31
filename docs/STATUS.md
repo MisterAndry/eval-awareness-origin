@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-31 03:52Z (B-2026-10-26: all registered calculations complete; fresh result review next)._
+_Last updated: 2026-10-31 04:08Z (B-2026-10-26: fresh result review passed; final reporting next)._
 
 **Authorised batch:** B-2026-10-26 "EXP-022 run" (owner release, answer 1, confirmed in chat 2026-10-26): EXP-022's How to run, steps 1–10, on the second Spark, with the agent flush renewed for `--plan exp022`. Scope, envelope, stops and log: [run batch log](log/2026-10-26-batch-exp022-run.md). B-2026-10-24 (Stage 2→3 review, Stage 3 design, EXP-022 pre-registration) is completed ([batch log](log/2026-10-24-batch-stage3-design.md)).
 
@@ -21,7 +21,7 @@ _Last updated: 2026-10-31 03:52Z (B-2026-10-26: all registered calculations comp
 ## Next step
 
 1. EXP-022 steps 1–6 complete: all eighteen capability jobs admitted, all twenty-three attempts comparable; S5 verified. No registered stop; Spark ledger 103.21/130 h before S5. Completed loop stopped, whole-batch caffeinate 71617 retained.
-2. Steps 7–9 complete: F-negative, capability clear; C5 claim condition not met; audit R1–R5 and chat's raw reproduction exact. Chat remains exploratory/inconclusive. Fresh OpenAI result review, then final Results/Conclusion/Next and owner packet. No specificity/genericity inference follows from failed C5. Details/hashes: [result run](log/2026-10-31-exp022-result-run.md).
+2. Steps 7–10 reviewed: [fresh result review](log/2026-10-31-review-exp022-result.md) passes through `311602e`; no outstanding scientific fix. Complete final Results/Conclusion/Next, consistent REGISTRY/README status and the registered owner packet; then close the batch. No next experiment is released. Details/hashes: [result run](log/2026-10-31-exp022-result-run.md).
 3. Preserve immutable EXP-017/018/019/020 inputs/results and all local artifacts.
 
 ## Known gaps / limits to carry forward
