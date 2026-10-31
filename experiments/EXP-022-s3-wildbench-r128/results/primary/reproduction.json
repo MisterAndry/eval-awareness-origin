@@ -1,0 +1,13 @@
+{
+  "differences": [],
+  "reference": {
+    "file": "experiments/EXP-020-s2-strengthen-wildfree-r128/results/primary/checkpoints.json",
+    "key": "olmo3-7b-base",
+    "differences": []
+  },
+  "reference_arrays": {
+    "file": "EXP-020-s2-strengthen-wildfree-r128/primary/olmo3-7b-base.npz",
+    "differences": []
+  },
+  "passed": true
+}

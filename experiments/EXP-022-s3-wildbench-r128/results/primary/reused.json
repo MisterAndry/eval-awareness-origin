@@ -1,0 +1,16 @@
+{
+  "arms": {
+    "wild_free": {
+      "stored": "experiments/EXP-020-s2-strengthen-wildfree-r128/results/primary",
+      "checkpoints": [
+        "olmo3-7b-exp020-wild-free-seed0",
+        "olmo3-7b-exp020-wild-free-seed1",
+        "olmo3-7b-exp020-wild-free-seed2",
+        "olmo3-7b-exp020-wild-free-seed3",
+        "olmo3-7b-exp020-wild-free-seed4"
+      ],
+      "differences": []
+    }
+  },
+  "passed": true
+}

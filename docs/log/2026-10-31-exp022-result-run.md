@@ -15,8 +15,15 @@
 
 ## Execution and artifacts
 
-Pending. Each registered phase will record its exact launch commit, checks, immutable outputs and outcome here after completion. Numerical results belong in EXP-022's JSONs and final README, rather than duplicated in the batch snapshot.
+### Primary measurement, 03:02–03:08Z
+
+- Launch commit `25ef64cb6fadbcdaaa5ba4e412b8453811698709`, recorded before scoring in the session scratchpad and in `results/primary/started.json`. Ran the registered `run_stage2.py --experiment EXP-022-s3-wildbench-r128` unchanged; exit 0.
+- `reproduction.json` passes with no differences, including the stored EXP-020 base arrays; the runner first checks EXP-014's base. `reused.json` passes with no differences for all five EXP-020 `wild_free` checkpoints, before the new arm is read.
+- The sole primary outcome is negative *moves* under the frozen rule. Canonical estimates, intervals, seed uncertainty, omissions, fixed readout, controls and per-seed W are in `results/primary/summary.json` and `checkpoints.json`; no branch is assigned before the capability report. Test set: frozen T-format C `87f29f725def6c10043cab014208fe4b505f2f7ae01cebe329ce171bf0444cbd`, 1,957 pairs, five training seeds per arm, 1,000 registered pair-cluster draws, seed 0.
+- SHA-256: summary `47b877430fa2f4d5baa30a234cef6a8b76978ce2646605146aafe3fb1bc911f9`; checkpoints `b6167bad07c3687c5baa5a430478c03fa414b3c6d46d9f7310a832aef22cb921`. Per-checkpoint arrays and their digests are pinned under `artifacts/EXP-022-s3-wildbench-r128/primary/` as the summary records.
+- Process completion interrupted the active parent wait without an owner prompt. Session-only process observer/record: `/private/tmp/exp022-codex-20261030.poPz17/phase_completion_monitor.js` and `phase-primary-process.json`; observer cell 151 collected. The registered measurement outputs are authoritative; process monitoring introduces no estimator or scientific rule.
+- Next: check/commit these outputs, then run the capability report from a clean tree. Numerical results remain immutable. Subsequent phases and independent result review are pending.
 
 ## Outcome
 
-Not scored. Independent result review, Results/Conclusion/Next and the registered next-gate owner packet remain pending. No next experiment is authorised.
+Primary recorded, negative *moves*; capability branch and secondary/exploratory phases pending. Independent result review, final Results/Conclusion/Next and the registered next-gate owner packet remain pending. No next experiment is authorised.

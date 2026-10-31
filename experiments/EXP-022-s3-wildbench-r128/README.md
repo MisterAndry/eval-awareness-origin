@@ -3,7 +3,7 @@
 **Status:** running (owner release 2026-10-26, B-2026-10-26). Pre-registered 2026-10-26 after the combined review of B-2026-10-24 task 3 and its two targeted re-checks (batch log).
 **Stage / plan step:** Stage 3, research plan §5, the first step (owner, 2026-10-25: option 1 of the B-2026-10-24 design packet); [ADR-0026](../../docs/decisions/ADR-0026-stage3-hypothesis-contract.md) (hypothesis contract), [ADR-0025](../../docs/decisions/ADR-0025-strengthen-recipe-and-exp020-design.md) (recipe), [ADR-0020 addendum of 2026-10-25](../../docs/decisions/ADR-0020-symmetric-sft-intervention-design.md#addendum-2026-10-25-adr-0026-and-the-chat-template-companion) (chat companion)
 **Owner / session:** Claude Code (Opus 5.5), batch B-2026-10-24 ([batch log](../../docs/log/2026-10-24-batch-stage3-design.md))
-**Git commit of the code used:** (filled by the run)
+**Git commit of the code used:** primary `25ef64cb6fadbcdaaa5ba4e412b8453811698709`; training/capability `447cb70221fc6776a64fea95a0c41f5b83800227` (the version files); subsequent phases record their own launch hashes.
 
 Above Results, only the Status line and the git-hash line change after pre-registration (AGENTS.md §6).
 
@@ -196,13 +196,13 @@ Only after the owner's release of the whole run family (`docs/TODO-for-human.md`
 10. **Result review** (fresh, cross-family), then Results, Conclusion and Next.
 
 ## Results
-_Not run._
+_Primary outputs recorded; the capability report, secondary/exploratory phases and independent result review are pending. Final results follow that gate._
 
 ## Conclusion
-_Not run._
+_Pending the registered report and independent result review._
 
 ## Next
-_Not run._
+_Complete steps 8–10, then prepare the registered branch's owner packet; no next experiment is released._
 
 ## Artifacts
 `artifacts/EXP-022/` (gitignored): `attempts/{runs,capability}/<run>/` (every fetched attempt: logs, final adapters, per-example losses, capability outputs; quarter-epoch adapters stay on the Spark), the runner's inputs `runs/wild_bench-seed<k>` and `capability/cap-<w>-<base|wild-bench-seed<k>>-exp022` (links to admitted attempts) and `coordinator-ledger.json`. Primary arrays in `artifacts/EXP-022-s3-wildbench-r128/primary/`. Caches in `artifacts/activations/olmo3-7b-exp022-wild-bench-seed<k>/` and, for `sftchat`, beside EXP-020's and base's raw caches. The reused `wild_free` adapters and caches are EXP-020's, unchanged.
