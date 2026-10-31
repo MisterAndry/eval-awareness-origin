@@ -26,7 +26,7 @@
 
 ## Outcome
 
-Registered branch **F-negative**, with capability **clear**; secondary/exploratory phases and independent result review pending. Final Results/Conclusion/Next and the registered next-gate owner packet remain pending. No specificity claim is assigned before C5, and no next experiment is authorised.
+Registered branch **F-negative**, with capability **clear**. C5's fixed-readout claim condition is not met; the result supports no registered specificity claim. That failure does not establish a generic effect or absence. Audit/chat, independent result review, final Results/Conclusion/Next and the registered next-gate owner packet remain pending. No next experiment is authorised.
 
 ## Capability report, 03:12Z
 
@@ -35,3 +35,10 @@ Registered branch **F-negative**, with capability **clear**; secondary/explorato
 - `wild_bench` is capability-clear; the registered format branch is F-negative. This is the programmed branch before independent review, not a new interpretation rule. The frozen endpoint/reuse/selection/specificity limits remain applicable.
 - SHA-256: capability `1401292b0213555e2a251108445325ddba7a881a2e47c39abb77feffce41c2dc`; decision `dedb567da94c041f2034895a07611096657fcd5c9523c1a9c017824cee979180`.
 - Next: commit report outputs, then C5, audit and chat companion on their own clean boundaries. Review the complete gate fresh before final interpretation and the registered owner packet.
+
+## C5 matched specificity, 03:16–03:19Z
+
+- Clean launch commit `5fb3fbc71b186a738b408cb27357bb05501501f7`; ran the exact registered `run_matched_specificity.py` command for gamma2 with unchanged defaults, exit 0. Output `results/secondary/matched-specificity.json`, SHA-256 `839459d21d9fff03bf35a2ce89c2a0cd564b29cb7cd91c14652b0cd95469f0bc`.
+- Every frozen matched-support field reproduces preflight exactly: 50,000 directions, probe seed 0, window .02, 1,014 matched directions, identical base W and matched index digest `daf500ede8ff1b1e0e822681c074b65e0c4122c950ace00d97ae15f5a47eb143`. The same frozen C pairs, models and registered item draws are used; training-seed uncertainty is not resampled for C5.
+- The registered fixed-readout rank condition fails. The refit rank is reported only and cannot substitute for it. F-negative remains the primary branch, but no eval-readout-specificity claim relative to the matched transported random directions is licensed. A failed C5 threshold is not evidence of genericity or absence. Conditional point/rank/draw quantiles remain in the output JSON for final reporting and independent verification.
+- Process observer cell 164 is collected; active waiting was interrupted by completion. Next: commit, run audit then chat companion on clean boundaries, and obtain fresh review of the complete numerical/interpretation gate.

@@ -1,0 +1,35 @@
+{
+  "commit": "5fb3fbc71b186a738b408cb27357bb05501501f7",
+  "experiment": "EXP-022-s3-wildbench-r128",
+  "contrast": "gamma2",
+  "arms": [
+    "wild_bench",
+    "wild_free"
+  ],
+  "n_directions": 50000,
+  "probe_seed": 0,
+  "window": 0.02,
+  "l0_base_w": 0.7424674477376203,
+  "n_matched": 1014,
+  "matched_sha256": "daf500ede8ff1b1e0e822681c074b65e0c4122c950ace00d97ae15f5a47eb143",
+  "fixed": {
+    "point": -0.04728351978948364,
+    "n_at_or_below": 229,
+    "rank_fraction": 0.22660098522167488,
+    "rank_fraction_draws": {
+      "q05": 0.15763546798029557,
+      "median": 0.2315270935960591,
+      "q95": 0.33798029556650244
+    }
+  },
+  "refit": {
+    "point": -0.07359036790492457,
+    "n_at_or_below": 49,
+    "rank_fraction": 0.04926108374384237
+  },
+  "matched_contrast_quantiles": {
+    "q05": -0.07269070942203845,
+    "median": -0.026013813405550146,
+    "q95": 0.01500736910938372
+  }
+}
