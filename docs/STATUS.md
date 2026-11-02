@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-02 09:27Z (B-2026-11-02 complete: exploratory panel/review; next measurement-design choice)._
+_Last updated: 2026-11-02 12:31Z (option 1 recorded; ADR-0028/design/resource proposal complete, awaiting new release)._
 
-**Completed batch:** B-2026-11-02, endpoint diagnostics (owner chat, 2026-11-02): the bounded EXP-023 saved-score panel and one fresh numerical/interpretation review are complete. [Batch scope/envelope/stops](log/2026-11-02-batch-endpoint-diagnostics.md). No endpoint adopted or further SFT/model/data work released; all prior registered results remain immutable.
+**Completed batch:** B-2026-11-02-validation-design (owner option 1, 2026-11-02): proposed ADR-0028, assay design and resource packet. [Scope/gates/limits](log/2026-11-02-batch-context-validation-design.md). This is an unaccepted/unreviewed proposal, not a passed scientific gate or endpoint adoption. No dataset/model call or reviewer launched; prior results stay frozen.
 
 ## Where we are
 
@@ -16,12 +16,12 @@ _Last updated: 2026-11-02 09:27Z (B-2026-11-02 complete: exploratory panel/revie
 
 ## Waiting on the owner
 
-- **No choice blocks the completed panel.** The reviewed [next-measurement packet](TODO-for-human.md) offers construct/independent-validation design (recommended), a finite geometry-panel design, or deferral. Either design-only route needs a new bounded scope; neither releases model/data work or an endpoint. Backups remain recommended.
+- **New ADR-0028 decision:** [owner packet](TODO-for-human.md) offers acceptance plus bounded build/pre-use review/development pilot, design changes only, or deferral. Independent validation and further SFT remain unreleased. The preceding design-only option 1 is recorded as answered; it did not accept this new proposal in advance.
 
 ## Next step
 
-1. Await the owner's next-measurement choice. [EXP-023 Results/Conclusion/Next](../experiments/EXP-023-s3-endpoint-diagnostics/README.md#results) and [review](log/2026-11-02-review-exp023-diagnostics.md) retain the complete panel, uncertainty and limits. No scientific/code/input fix remains within this batch.
-2. Further SFT stays unreleased. A preferred sign is not an endpoint-selection criterion; no new independent validation was spent. EXP-022's [run](log/2026-10-31-exp022-result-run.md)/[review](log/2026-10-31-review-exp022-result.md) remain unchanged.
+1. Await acceptance/changes/release for [ADR-0028](decisions/ADR-0028-assigned-context-validation-design.md) and [design/preflight/resources](methods/assigned-context-validation-design.md). A future changed-construct design requires the explicitly named combined full/design/integration review before use.
+2. No pilot/validation scoring follows automatically. A preferred sign is not an endpoint-selection criterion. [EXP-023 Results](../experiments/EXP-023-s3-endpoint-diagnostics/README.md#results)/[review](log/2026-11-02-review-exp023-diagnostics.md) remain spent evidence; the new assay has no model result.
 3. Preserve immutable EXP-017/018/019/020 inputs/results and all local artifacts.
 
 ## Known gaps / limits to carry forward
@@ -34,4 +34,4 @@ _Last updated: 2026-11-02 09:27Z (B-2026-11-02 complete: exploratory panel/revie
 
 ## Handoff
 
-- B-2026-11-02: panel/review/report complete; launch `6cab68b`, review through `bddb814`. Task caffeinate 57549 verified/stopped at close-out; no coordinator/observer/remote job remains. All old Results preserved. **Disposition: done; next choice is a new batch.**
+- B-2026-11-02-validation-design: clean start `dddd6fb`; scoped proposal delivered and self-checked. No active coordinator/observer/remote job or keep-awake process. All code/config/tests/experiments unchanged. **Disposition: done; owner decision for a new build/pilot batch.**
