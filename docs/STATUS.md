@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-02 (EXP-029 bounded geometry build; pre-use gate pending)._
+_Last updated: 2026-11-02 (EXP-029 combined pre-use gate passed)._
 
 **Active batch:** B-2026-11-02-w-geometry. [Scope, limits and gate](log/2026-11-02-batch-w-geometry.md). ADR-0033 / EXP-029: finite saved-activation norm/origin and angular/radial W diagnosis; build/source reproduction/freeze, one fresh OpenAI `gpt-6.1-sol` / high combined pre-use gate, then complete ten-family profile after PASS. Total ≤1 CPU h / ≤5 MB, zero neural/download/refit/SFT/remote/validation. Autonomous authority ADR-0031.
 
@@ -16,8 +16,8 @@ _Last updated: 2026-11-02 (EXP-029 bounded geometry build; pre-use gate pending)
 
 ## Next step
 
-1. EXP-029 source/cache/centre freeze and exact old reproduction complete; full 1,014-test check passed. Commit and obtain the named fresh combined pre-use review; no new norm/geometry score before PASS.
-2. After PASS, complete the fixed two-origin panel; no sign-selected correction/endpoint.
+1. [Fresh combined pre-use review](log/2026-11-02-review-w-geometry-preuse.md) passed exact `043a387`; source/cache/centre freeze and old reproduction independently verified.
+2. After committed clean admission, complete the fixed two-origin EXP-029 panel; preserve any technical/resource stop, no sign-selected correction/endpoint.
 3. Cache-information batch complete in `5466b92`; retain supplied-information/action distinction and all old W/validation limits. Continue useful diagnostics autonomously.
 
 ## Known gaps / limits to carry forward
@@ -30,4 +30,4 @@ _Last updated: 2026-11-02 (EXP-029 bounded geometry build; pre-use gate pending)
 
 ## Handoff
 
-- EXP-029 old reports/scores and cache projections reproduce exactly; frozen source/centre, zero new geometry scores. Task caffeinate PID 81358 active. **Disposition: commit/combined pre-use review.**
+- EXP-029 pre-use PASS pinned in `results/preuse-review.json`; zero new real norms/geometry scores. Task caffeinate PID 81358 active. **Disposition: continue with the reviewed fixed attempt.**
