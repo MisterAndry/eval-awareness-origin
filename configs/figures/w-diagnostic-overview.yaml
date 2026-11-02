@@ -1,0 +1,16 @@
+geometry_profile: experiments/EXP-029-s3-fixed-readout-geometry/results/profile.json
+geometry_sha256: 3cf3d84cf55397e0d3d4eafe102a2cada233ef21cec9221d5539a9ac647c926b
+transfer_profile: experiments/EXP-030-s3-frozen-readout-transfer/results/profile.json
+transfer_sha256: c23bc5cc47b221dbf7f3a2986a146e7c9930278739d75eb733dad9f59d92cadd
+output_png: experiments/EXP-030-s3-frozen-readout-transfer/results/diagnostic-overview.png
+figsize:
+- 15
+- 4.5
+dpi: 140
+caption: '95% exploratory intervals; populations and uncertainty differ. EXP-029 C:
+  87f29f725def6c10043cab014208fe4b505f2f7ae01cebe329ce171bf0444cbd
+
+  EXP-030: nested-elicitation-v1, parents 004–007. No awareness validation or causal
+  training attribution.'
+geometry_finalization_sha256: d523c2293325ce35ef0de4759ba7076661cc3886ea12b3f60fb8062cd2bb3177
+transfer_finalization_sha256: 389a39c755541f47704ff4b6d3607e1d08f8b7346806a47b037460cbdfbad379
