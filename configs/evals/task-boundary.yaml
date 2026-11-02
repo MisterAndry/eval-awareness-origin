@@ -1,0 +1,17 @@
+id: task-boundary-v1
+experiment: EXP-032-s3-task-boundary-diagnostic
+source_config: configs/evals/cached-context-information-v2.yaml
+source_config_sha256: da933d6e4b73ac8f06f7047437ac81c9d0e8eeadc9bc669770a7ec96379c6754
+data_dir: data/task-boundary-v1
+artifact_dir: artifacts/EXP-032
+max_cpu_seconds: 3600
+max_compute_seconds: 3600
+max_forwards: 1024
+max_artifact_bytes: 15000000
+max_tokens: 512
+batch_size: 4
+layer: 16
+width: 4096
+dtype: bfloat16
+device: mps
+max_driver_bytes: 40000000000

@@ -2,7 +2,7 @@
 
 _Last updated: 2026-11-03 (EXP-031 complete and exactly reproduced)._
 
-**Completed batch:** B-2026-11-02-origin-format. [Evidence/limits/handoff](log/2026-11-02-batch-origin-format.md). EXP-031 complete/exactly reproduced after fresh combined PASS: W and conditional signed source ordering differ; no absence/awareness/endpoint claim. **Next autonomous scope:** one fixed task/policy input-order diagnostic on spent development data under ADR-0031; new source/input freeze and gate before model calls.
+**Authorised batch:** B-2026-11-03-task-boundary under ADR-0031/0036. [Batch log](log/2026-11-03-batch-task-boundary.md). One fixed placement on spent development inputs, build/source/gate≤3,600CPU s; runtime≤3,600elapsed/CPU s,1,024 forwards,15MB. No real new output before fresh combined PASS.
 
 ## Where we are
 
@@ -16,9 +16,9 @@ _Last updated: 2026-11-03 (EXP-031 complete and exactly reproduced)._
 
 ## Next step
 
-1. Commit complete EXP-031 profile/self-check/visual and diagnostic synthesis; preserve all historical inputs/results/validation.
-2. Design one bounded input-order intervention (policy/instruction after task) for action feasibility, with matched saved reference; no automatic old nominee/endpoint or further training.
-3. Fresh combined gate before any new model call; target, cost, limits and technical stops fixed first. Autonomous authority ADR-0031, no routine permission prompt.
+1. Build/audit/freeze one policy-after-task input bank and exact saved S4 reference.
+2. Commit and obtain one fresh combined design/numerical-integration PASS.
+3. Run once, preserve every output or technical/resource stop, exact self-check and report; no nomination/validation. No routine permission prompt.
 
 ## Known gaps / limits to carry forward
 
@@ -30,4 +30,4 @@ _Last updated: 2026-11-03 (EXP-031 complete and exactly reproduced)._
 
 ## Handoff
 
-- EXP-031 run41bfc32 complete; all88 checkpoint/family points/draws and whole report exact. No model/observer; caffeinatePID81358 active for autonomous continuation. **Disposition: continue, input-order design.**
+- EXP-031 closed at210aa6d, clean. EXP-032 design/build starts; no model/observer. Task caffeinatePID81358 verified, battery80% (about9h reported); bounded inference does not require AC.

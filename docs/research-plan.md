@@ -213,6 +213,8 @@ A change of W is a response to the full benchmark/free rewrite bundle. Report Δ
 
 **Source ordering versus format preference (2026-11-02).** [ADR-0035](decisions/ADR-0035-origin-format-score-profile.md) fixes an eight-family saved-score profile of signed pooled source AUROC within each rendering alongside macro W. Known R-E4 base diagnostics reproduce before new trained AUROC; fresh pre-use gate, no orientation/endpoint selection or awareness claim.
 
+**Task-boundary action diagnostic (2026-11-03).** [ADR-0036](decisions/ADR-0036-task-boundary-action-diagnostic.md) fixes one placement of the unchanged policy block after the task, compared with the saved S4 reference. Source/input freeze and fresh combined gate precede one finite development-only inference panel; no old nominee, validation or awareness/W endpoint.
+
 ### 3.1 Data (4 cells + controls), `evalaware.data.rewrite`
 | Cell | Source | Format | Construction |
 |---|---|---|---|
