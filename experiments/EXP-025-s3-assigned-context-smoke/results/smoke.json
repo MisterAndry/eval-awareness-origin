@@ -1,0 +1,1 @@
+{"atol": 1e-05, "downloaded_weights": false, "kind": "smoke", "max_abs_error": {"base": 1.9371509552001953e-07, "merged_lora": 4.76837158203125e-07}, "random_seed": 0, "scientific_claim": false}

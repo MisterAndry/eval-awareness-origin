@@ -1,9 +1,9 @@
 # EXP-025-s3-assigned-context-smoke: random-model fused forward smoke
 
-**Status:** planned. Engineering smoke, 2026-11-02.
+**Status:** done, branch smoke-pass (run 2026-11-02, code 012e77c)
 **Stage / plan step:** Stage 3 instrument integration, ADR-0028.
 **Owner / session:** Codex coordinator, B-2026-11-02-context-development.
-**Git commit of the code used:** pending
+**Git commit of the code used:** `012e77cc7b588d3c758159daf7edf0a43a8b54e4`
 
 ## Question
 
@@ -41,11 +41,11 @@ UV_CACHE_DIR=/private/tmp/evalaware-uv-cache uv run --offline python scripts/run
 
 ## Results
 
-Pending; `results/smoke.json`, explicitly engineering only.
+Engineering smoke passed; `results/smoke.json`. One random seed, two synthetic sequences, base and merged nonzero LoRA; maximum absolute discrepancies 1.94e-7 and 4.77e-7 versus tolerance 1e-5. No CI/scientific inference applies to these deterministic numerical parity checks. The inherited tiny EOS id is outside its reduced vocabulary and emits a warning; EOS/generation is never used by this forward-only smoke.
 
 ## Conclusion
 
-Pending smoke; no awareness or training claim is permitted.
+The fused gather agrees with unpadded full-causal logits/states and the pre-merge PEFT output in this engineering fixture. This permits the integration to be reviewed; it is no awareness or training result.
 
 ## Next
 

@@ -58,7 +58,9 @@ The reviewed build, preparation record and review receipt are committed before d
 
 ## Results
 
-Pending. Model-free preparation lives in `results/preparation.json`; scientific development results will be separately recorded. Validation remains locked.
+Model-free preparation is sealed in `results/preparation.json`: complete 8/256 development/validation blocks, no exclusion/redraw, no exact/cross-parent-near/legacy-stem-near collision against 137,270 available legacy texts. All rendered map-reversal token multisets match; label-by-length AUROC is .5 separately by format/procedure/split. Input lengths: raw 98–106 / A1 134–142 development; raw 102–119 / A1 138–155 locked validation. These are engineering audits, not model results.
+
+Successful preparation used 124.84 CPU seconds; sealed banks/readouts/manifest occupy 6,925,731 local bytes before pilot outputs. Historical raw arrays/reports and selected own/base chat L0 plus raw PC1 reproduce exactly. Manifest SHA-256: `617e66d3f2801fe001c748370ff16d7cff1a10b250f39c5285b30a9c844a0a5c`. No real-model new-assay forward or validation score has been computed. Development results pending the independent pre-use gate.
 
 ## Conclusion
 

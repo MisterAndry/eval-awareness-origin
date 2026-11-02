@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-02 13:44Z (ADR-0028 option 1 released; build active)._
+_Last updated: 2026-11-02 14:35Z (banks/readouts sealed; combined pre-use review next)._
 
 **Active batch:** B-2026-11-02-context-development. [Authorisation, limits and gates](log/2026-11-02-batch-context-assay-development.md). Build/seal/test EXP-024; EXP-025 random-model smoke; one fresh OpenAI `gpt-6.1-sol` / high combined full/design/integration review before real-model inference. Build/readouts ≤2 CPU h; reviewed development only ≤1,536 forwards, 512 tokens, 2 local elapsed h, 100 MB. No downloads/SFT/remote compute. Independent validation remains locked.
 
@@ -16,7 +16,7 @@ _Last updated: 2026-11-02 13:44Z (ADR-0028 option 1 released; build active)._
 
 ## Next step
 
-1. Implement and audit the accepted [ADR-0028 direction](decisions/ADR-0028-assigned-context-validation-design.md) and [design](methods/assigned-context-validation-design.md); seal data/spec/readouts before scores, then commit and obtain the authorised pre-use review.
+1. Review the sealed implementation of the accepted [ADR-0028 direction](decisions/ADR-0028-assigned-context-validation-design.md) and [design](methods/assigned-context-validation-design.md); data/spec/readouts are sealed before scores; obtain the authorised combined pre-use review.
 2. After that review passes, run only the bounded development pilot; stop on identity/reproduction/behavior/resource failure. Validation and further SFT need a later release.
 3. Preserve immutable EXP-017/018/019/020/022/023 inputs/results and all local artifacts. No owner action currently needed within this batch.
 
@@ -30,4 +30,4 @@ _Last updated: 2026-11-02 13:44Z (ADR-0028 option 1 released; build active)._
 
 ## Handoff
 
-- Clean start `95948c8`; ADR-0028 release recorded. EXP-024/025 reserved, build pending. No active real-model job or observer. **Disposition: continue.**
+- Clean start `95948c8`; implementation `012e77c`, follow-up offline admission fixes and sealed preparation ready for combined review. No real-model job/observer. Task caffeinate PID 66744 active. **Disposition: review.**

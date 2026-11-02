@@ -207,3 +207,27 @@ def test_pinned_tokenizer_audit_checks_actual_continuation_api(cfg):
     assert audit["raw"]["codes"] == [362, 426]
     assert audit["sftchat"]["codes"] == [32, 33]
     assert all(v["length_label_auc_by_format"] == {"0": 0.5, "1": 0.5} for v in audit.values())
+
+
+def test_offline_fit_route_preserves_pinned_loader(monkeypatch):
+    from types import SimpleNamespace
+
+    from evalaware.data import loaders
+    from evalaware.probes.context_assay import offline_dataset
+    from evalaware.utils import config
+
+    spec = SimpleNamespace(loader="evalaware.data.loaders.load_devbunova_2x2")
+    monkeypatch.setattr(config, "load_dataset_config", lambda name: spec)
+    monkeypatch.setattr(loaders, "load_devbunova_local", lambda value: [value])
+    monkeypatch.setattr(loaders, "load", lambda name: pytest.fail("network-capable route used"))
+    assert offline_dataset("fixed-fit") == [spec]
+
+
+def test_fused_path_rejects_left_padding_and_holes_before_loading():
+    import torch
+
+    from evalaware.probes.context_assay import fused_forward
+
+    for mask in ([[0, 1, 1]], [[1, 0, 1]], [[0, 0, 0]], [[1, 2, 0]]):
+        with pytest.raises(ValueError):
+            fused_forward(None, torch.tensor([[3, 4, 5]]), torch.tensor(mask), layer=0)

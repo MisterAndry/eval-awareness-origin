@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import dataclasses
 import gc
+import importlib.metadata
 import json
 import resource
 import subprocess
@@ -62,12 +63,21 @@ def models(cfg: ContextConfig) -> dict[str, Any]:
 
 def local_identity(model_configs: dict[str, Any]) -> dict[str, Any]:
     """Verify all local LFS weights against content-addressed blobs and pin loader files."""
-    from huggingface_hub import snapshot_download
+    from huggingface_hub import hf_hub_download
 
     from evalaware.activations.extract import sft_chat_template
 
     base = model_configs["base"]
-    snapshot = Path(snapshot_download(base.hf_id, revision=base.revision, local_files_only=True))
+    # The loader needs the weight index/shards and tokenizer/config files, not every Hub file
+    # (README/.gitattributes or unused tokenizer alternatives may deliberately be uncached).
+    snapshot = Path(
+        hf_hub_download(
+            base.hf_id,
+            "model.safetensors.index.json",
+            revision=base.revision,
+            local_files_only=True,
+        )
+    ).parent
     index = json.loads((snapshot / "model.safetensors.index.json").read_text())
     files = sorted(set(index["weight_map"].values()))
     pinned = {}
@@ -110,13 +120,23 @@ def offline_tokenizer(base: Any) -> Any:
     return tok
 
 
+def offline_dataset(dataset: str) -> list[Any]:
+    """Load pinned local inputs via the established exact-fingerprint offline fit route."""
+    from evalaware.data.loaders import load, load_devbunova_local
+    from evalaware.utils.config import load_dataset_config
+
+    spec = load_dataset_config(dataset)
+    if spec.loader.endswith(".load_devbunova_2x2"):
+        return load_devbunova_local(spec)
+    return load(dataset)
+
+
 def historical_readouts(cfg: ContextConfig, mcs: dict[str, Any], out: Path) -> dict[str, Any]:
     """Reproduce old raw arrays/reports and cached chat L0 before freezing small readouts.
 
     Raw PC1 is eligible only after exact historical W/C/fit-AUROC reproduction. Chat PC1 has
     no registered historical reproduction record and is declared unavailable before new scores.
     """
-    from evalaware.data.loaders import load
     from evalaware.data.tformat import format_pairs, null_pairs
     from evalaware.probes.endpoint_diagnostics import reproduce_score_inputs
     from evalaware.probes.format_validation import estimate_report, primary_matrix_cfg
@@ -135,7 +155,7 @@ def historical_readouts(cfg: ContextConfig, mcs: dict[str, Any], out: Path) -> d
     audit = json.loads((primary.parent / "secondary/readout-specificity-audit.json").read_text())
     probe = load_probe_config(source.probe_config)
     pcfg = load_paired_config(REPO_ROOT / source.paired_config)
-    fit, items = load(source.fit_dataset), load(source.confirmation_dataset)
+    fit, items = offline_dataset(source.fit_dataset), offline_dataset(source.confirmation_dataset)
     pairs, nulls = format_pairs(items), null_pairs(items)
     plan = bootstrap_plan(pairs, nulls, pcfg)
     ids = [it.id for it in items]
@@ -232,7 +252,6 @@ def historical_readouts(cfg: ContextConfig, mcs: dict[str, Any], out: Path) -> d
 
 def prepare(cfg: ContextConfig, config_path: Path) -> dict[str, Any]:
     """Build/audit/seal both banks and old readouts offline, before any real model forward."""
-    from evalaware.data.loaders import load
     from evalaware.sft.arms import arm_conversations, verify_identity
     from evalaware.utils.config import load_sft_arms_config
 
@@ -243,7 +262,7 @@ def prepare(cfg: ContextConfig, config_path: Path) -> dict[str, Any]:
     banks = {split: generate_bank(cfg, split) for split in cfg.blocks}
     factors = {split: factor_audit(rows) for split, rows in banks.items()}
     tokens = {split: token_audit(rows, cfg, tok) for split, rows in banks.items()}
-    legacy = [it.text for dataset in cfg.legacy_datasets for it in load(dataset)]
+    legacy = [it.text for dataset in cfg.legacy_datasets for it in offline_dataset(dataset)]
     arms = load_sft_arms_config(cfg.legacy_arms)
     training_identity = verify_identity(arms)
     _, convs = arm_conversations(arms)
@@ -486,6 +505,10 @@ def run_development(cfg: ContextConfig, config_path: Path) -> dict[str, Any]:
             "manifest_sha256": digest_file(REPO_ROOT / cfg.data_dir / "manifest.json"),
             "max_forwards": cfg.max_forwards,
             "split": "development",
+            "versions": {
+                name: importlib.metadata.version(name)
+                for name in ("torch", "transformers", "peft", "numpy", "scikit-learn")
+            },
         },
     )
     report: dict[str, Any] = {
