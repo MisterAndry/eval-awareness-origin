@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-02 08:52Z (B-2026-11-02: bounded endpoint diagnostics before further SFT)._
+_Last updated: 2026-11-02 09:12Z (B-2026-11-02: score-only panel complete; single fresh review next)._
 
 **Authorised batch:** B-2026-11-02, endpoint diagnostics (owner chat, 2026-11-02): investigate the same-sign shifts using saved outputs before further SFT. [Batch scope/envelope/stops](log/2026-11-02-batch-endpoint-diagnostics.md). EXP-023 is exploratory; no new endpoint or model/data call is released. EXP-022's completed run/review remain immutable.
 
@@ -20,8 +20,8 @@ _Last updated: 2026-11-02 08:52Z (B-2026-11-02: bounded endpoint diagnostics bef
 
 ## Next step
 
-1. Build/test EXP-023's frozen exploratory panel: fixed/refit W, fixed-readout signed gaps, macro/micro weights and exact pair-win gain/loss accounting. Reproduce saved reports/arrays and summary quantities before its new diagnostics; commit before the score-only run.
-2. Report the complete panel and combined fresh-review gate. No sign-selected correction, new validation sample, endpoint adoption or further SFT follows. EXP-022 reproduction/review: [run](log/2026-10-31-exp022-result-run.md), [review](log/2026-10-31-review-exp022-result.md).
+1. EXP-023 panel-v1 completed after exact saved-score reproduction; all predeclared diagnostics reported, no correction adopted. Commit its result/handoff, then launch the one authorised fresh OpenAI numerical/interpretation reviewer; worker makes no edits while the reviewer owns the checkout.
+2. After review, close this bounded panel and give the owner the next measurement-development choice. No sign-selected metric, fresh validation sample, endpoint adoption or further SFT follows. EXP-022's [run](log/2026-10-31-exp022-result-run.md)/[review](log/2026-10-31-review-exp022-result.md) remain unchanged.
 3. Preserve immutable EXP-017/018/019/020 inputs/results and all local artifacts.
 
 ## Known gaps / limits to carry forward
@@ -34,4 +34,4 @@ _Last updated: 2026-11-02 08:52Z (B-2026-11-02: bounded endpoint diagnostics bef
 
 ## Handoff
 
-- B-2026-11-02 has a clean-start record at `5054b8d`; plan/build in progress, new diagnostic scores not read. No coordinator or remote job runs. Scientific fixed decisions and all old Results are preserved. **Disposition: continue (bounded diagnostic build).**
+- B-2026-11-02: numerical run done, independent gate pending. Code launch `6cab68b`; digests and coverage in the batch log. No remote job. Task caffeinate 57549 remains for review, then must be stopped. All old Results preserved. **Disposition: review.**

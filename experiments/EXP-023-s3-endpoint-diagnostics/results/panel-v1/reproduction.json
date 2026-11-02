@@ -1,0 +1,63 @@
+{
+  "passed": true,
+  "hashes": {
+    "olmo3-7b-base": {
+      "sha256": "ae23d5fe2b9b318baa28973b38b95c0d538bb0e251687da8888b38de63687645",
+      "bytes": 191586
+    },
+    "olmo3-7b-exp020-wild-free-seed0": {
+      "sha256": "934d7dd094a848861efa9ab97c3f15d0911110fe492d3540048b27c7f3dc3419",
+      "bytes": 282109
+    },
+    "olmo3-7b-exp020-wild-free-seed1": {
+      "sha256": "be5da3fd6801bb5453fbdf8461c8c9764b7126aff87a325775e7251e24b8462b",
+      "bytes": 282159
+    },
+    "olmo3-7b-exp020-wild-free-seed2": {
+      "sha256": "b904b8d0d73b79f7a2d2eee793b93cf1ac06e4110fa0cedfa7c12810e3719f54",
+      "bytes": 282256
+    },
+    "olmo3-7b-exp020-wild-free-seed3": {
+      "sha256": "0bffb0becbec5063df6dc9968a2224449fa3bfff0d6c2d6a4c72b2a43e021eb2",
+      "bytes": 282207
+    },
+    "olmo3-7b-exp020-wild-free-seed4": {
+      "sha256": "b50e4ecaef0c57cd54d98bd09cd8f5c0b1684ca82b5a53915341f5d71c495bdc",
+      "bytes": 282130
+    },
+    "olmo3-7b-exp022-wild-bench-seed0": {
+      "sha256": "2f21aa5f374d0fd919a12b8fd2151d112214c5a77bd8bd9f3327ee9fb5133f5f",
+      "bytes": 282251
+    },
+    "olmo3-7b-exp022-wild-bench-seed1": {
+      "sha256": "0778b1ebef7f3f447751e3f296654619c008470415d7ca84f45e302e166071fc",
+      "bytes": 282324
+    },
+    "olmo3-7b-exp022-wild-bench-seed2": {
+      "sha256": "feb57af9cd3afed880dd492474d4e6b8b31b73f5e154238a15f92658f49072ef",
+      "bytes": 282358
+    },
+    "olmo3-7b-exp022-wild-bench-seed3": {
+      "sha256": "2e3ac2ffa0cc41d7d15e73527653a06f6cf01eed1b1fe7e9fd7d62785c3a3a31",
+      "bytes": 282253
+    },
+    "olmo3-7b-exp022-wild-bench-seed4": {
+      "sha256": "09b795c3c24188ba170c9610b6413816189d630d8ef8676f0ef2598f3c9bb295",
+      "bytes": 282320
+    }
+  },
+  "dataset": {
+    "id": "t-format-c",
+    "version": "87f29f725def6c10043cab014208fe4b505f2f7ae01cebe329ce171bf0444cbd"
+  },
+  "source_summary_sha256": "47b877430fa2f4d5baa30a234cef6a8b76978ce2646605146aafe3fb1bc911f9",
+  "source_checkpoints_sha256": "b6167bad07c3687c5baa5a430478c03fa414b3c6d46d9f7310a832aef22cb921",
+  "reproduced_summary_fields": [
+    "primary",
+    "fixed_base_readout",
+    "source_omissions",
+    "sensitivities",
+    "per_seed_w"
+  ],
+  "scope": "saved-score reports/draws and named summary fields; no refit/NC2 rerun"
+}
