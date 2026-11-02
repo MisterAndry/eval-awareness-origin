@@ -1,7 +1,7 @@
-# ADR-0028: Proposed independent validation of assigned-context recognition
+# ADR-0028: Staged independent validation of assigned-context recognition
 
 **Date:** 2026-11-02
-**Status:** proposed (owner decision in `docs/TODO-for-human.md`; design-only option 1 is accepted, this ADR and any execution are not)
+**Status:** accepted (owner option 1, 2026-11-02; target/staging direction and bounded build/review/development only, not endpoint adoption or validation release)
 
 ## Context
 
@@ -15,7 +15,7 @@ The present L0 readout is trained on dataset-origin labels, not observations of 
 2. Search further normalisation/alignment variants on spent C: may characterise geometry but cannot validate awareness by recovering a preferred sign.
 3. Design an independent assigned-context assay with comprehension/elicitation and role-binding controls: a narrower, testable target; costs new local inference only after a separate release. Recommended proposal.
 
-## Proposed decision
+## Decision
 
 Adopt **assigned-context recognition under explicit instruction** as the next *validation target*, not as a replacement research endpoint or ground-truth awareness. Use a finite crossed assay that keeps task content fixed while independently varying task rendering, active route, route-to-context mapping, output-code mapping and an irrelevant historical context. Both context words occur in both label conditions. A model must bind the active selector to its current context; word counts and answer-code identity alone must not determine the label.
 
@@ -28,6 +28,6 @@ Proposed future release is staged: build/test and one combined full/design/integ
 - The unchanged W remains the registered source/readout-specific format endpoint; its prior branches are not reinterpreted. No positive trained-minus-base sign or retrospective C5 pass is required.
 - The assay can show that a readout responds to assigned context, or fail to establish that response. It cannot observe latent belief, prove an absence of awareness, or identify the causal origin of the SFT shifts.
 - Model comprehension/elicitation is a prerequisite for interpreting a readout failure. A separately trained context probe is a positive control, not an automatically selected replacement.
-- A changed target/identification design receives one combined full/design review before use. Current design-only authority names no fresh reviewer, so none is launched here. Future releases explicitly name review roles and compute/data limits; only OpenAI agents are eligible under ADR-0027.
+- A changed target/identification design receives one combined full/design review before use. The owner now names one fresh `gpt-6.1-sol` / high combined full/design/integration reviewer before development inference; the release and resource limits are in the active batch log; only OpenAI agents are eligible under ADR-0027.
 - Any future experiment gets its own REGISTRY reservation, exact inputs/versions, pre-registration and run release. C is spent design evidence and is never cleaned or reused as fresh confirmation of this redesign.
-- The research plan links this **proposal** separately from what is in force. No scientific rule or recipe changes until an accepted decision and its required gates.
+- The research plan links this accepted measurement-development direction separately from the unchanged W endpoint. Independent validation and scientific endpoint adoption remain later gates.

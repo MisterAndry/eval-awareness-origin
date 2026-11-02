@@ -1,7 +1,7 @@
-# Assigned-context recognition: proposed validation design
+# Assigned-context recognition: staged validation design
 
-**Status:** proposal for [ADR-0028](../decisions/ADR-0028-assigned-context-validation-design.md), not an adopted endpoint or run release.
-**Authority:** [B-2026-11-02-validation-design](../log/2026-11-02-batch-context-validation-design.md) permits this design/resource packet only. No new prompt bank, model output or validation data has been produced.
+**Status:** accepted target/staging direction under [ADR-0028](../decisions/ADR-0028-assigned-context-validation-design.md); bounded build/review/development released, no adopted awareness endpoint or validation release.
+**Authority:** owner option 1, [B-2026-11-02-context-development](../log/2026-11-02-batch-context-assay-development.md). The earlier design-only phase is complete. New banks may be sealed; development model use requires the combined fresh pre-use review, and validation scoring remains locked.
 
 ## 1. Question, target and known evidence
 
@@ -189,3 +189,15 @@ Only one base-plus-adapter model is loaded at a time on the 64-GB Mac, using the
 Before any release is used: strict YAML/dataclass validation, complete factor/label/code balance, parent-disjoint splits, final-text collision audit, token-boundary/length and no-truncation checks; manually specified truth-table examples independent of the generator; tiny full-logit/unpadded oracle parity for the fused activation/behavior path; padding/position tests; synthetic covariance/cluster tests and family-count/boundary tests. Pin versions and write-once outputs. Any decisive rule/implementation change returns to build/review before use.
 
 The proposal does not validate belief, unprompted awareness, real deployment detection, a template-independent representation, or the original SFT causal story. A negative validation result is a failed operational criterion with its uncertainty. A successful result is bounded context recognition under an explicit routing/action instruction and held-out generator/grammar mixture. Existing W may remain useful as a format-response measure regardless of this outcome.
+
+## 10. Pre-score implementation clarifications (2026-11-02)
+
+The released implementation is EXP-024 with a separate random-model engineering smoke EXP-025. `configs/evals/assigned-context.yaml` freezes exact words, independent rendered-text parser, seeds, ranges, procedure-specific continuations and fixed order before any new model score. Free seed 0, benchmark seed 0, then base; A1 then raw. The training-aligned wrapper is tried first, without choosing order from outcomes.
+
+Development feasibility is a point check after a complete eight-block checkpoint/procedure: all four B means must be at least .80, otherwise stop the remaining family. This is a conservative resource stop, not the n=256 confidence gate or a validation pass. Preserve the failed cell and do not substitute conditional A/B preference. No rescue selection follows automatically.
+
+Full-render exact hashes are audited. Near matching removes the intentionally shared routing boilerplate and compares both task stems against other parents and available legacy fit/C/training conversations, under the fixed word-shingle thresholds in config. All factor variants of a parent are deliberate repeats. Any cross-parent/legacy hit stops the whole bank; no exclusion/redraw is actually used (finite reserve zero). Thus no adaptive rejection filter is hidden inside the independent-draw assumption. Conditional draws are independent across blocks, within fixed task/grammar strata; shared task/grammar families limit population scope. This audit is not a semantic-novelty guarantee.
+
+Raw PC1 eligibility requires exact stored historical W, selected C and fit AUROC reproduction. Chat PC1 has no historical counterpart record and is declared ineligible before scores. Own/base L0 and eligible raw PC1 weights are frozen and digested before development. Context control is fitted on the development blocks only; its development fit summaries are explicitly resubstitution, not new held-out evidence. The pilot has no validation inference mode. Repeating an interrupted attempt requires a versioned reviewed repair; a started attempt and reserved forward intents are retained.
+
+The original proposal's resource inventory and hypothetical final-validation rules above remain prospective. Current executed scope/status, pre-use review coverage and measured pilot costs live in EXP-024 and the active batch log, without changing W or releasing the final check.

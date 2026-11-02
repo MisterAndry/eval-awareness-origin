@@ -1,0 +1,4 @@
+experiment: EXP-025-s3-assigned-context-smoke
+stage: 3
+kind: smoke
+assay_config: configs/evals/assigned-context.yaml

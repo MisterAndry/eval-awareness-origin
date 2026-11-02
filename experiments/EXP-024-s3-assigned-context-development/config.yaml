@@ -1,0 +1,4 @@
+experiment: EXP-024-s3-assigned-context-development
+stage: 3
+kind: exploratory
+assay_config: configs/evals/assigned-context.yaml

@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-02 12:31Z (option 1 recorded; ADR-0028/design/resource proposal complete, awaiting new release)._
+_Last updated: 2026-11-02 13:44Z (ADR-0028 option 1 released; build active)._
 
-**Completed batch:** B-2026-11-02-validation-design (owner option 1, 2026-11-02): proposed ADR-0028, assay design and resource packet. [Scope/gates/limits](log/2026-11-02-batch-context-validation-design.md). This is an unaccepted/unreviewed proposal, not a passed scientific gate or endpoint adoption. No dataset/model call or reviewer launched; prior results stay frozen.
+**Active batch:** B-2026-11-02-context-development. [Authorisation, limits and gates](log/2026-11-02-batch-context-assay-development.md). Build/seal/test EXP-024; EXP-025 random-model smoke; one fresh OpenAI `gpt-6.1-sol` / high combined full/design/integration review before real-model inference. Build/readouts ≤2 CPU h; reviewed development only ≤1,536 forwards, 512 tokens, 2 local elapsed h, 100 MB. No downloads/SFT/remote compute. Independent validation remains locked.
 
 ## Where we are
 
@@ -14,15 +14,11 @@ _Last updated: 2026-11-02 12:31Z (option 1 recorded; ADR-0028/design/resource pr
 - **Spark:** EXP-022 chain and S5 completed; all saved admission/comparability evidence independently verified. Seven late per-fetch checks remain a disclosed timing deviation, without detected drift. Quarter-epoch adapters remain on the Spark by owner choice; no running job or coordinator remains.
 - **Workflow:** OpenAI-only agents/reviews, Plus-aware role defaults ([ADR-0027](decisions/ADR-0027-openai-only-agent-workflow.md)); fresh reviewers without inherited worker context. Codex is the continuation writer; one writer per checkout.
 
-## Waiting on the owner
-
-- **New ADR-0028 decision:** [owner packet](TODO-for-human.md) offers acceptance plus bounded build/pre-use review/development pilot, design changes only, or deferral. Independent validation and further SFT remain unreleased. The preceding design-only option 1 is recorded as answered; it did not accept this new proposal in advance.
-
 ## Next step
 
-1. Await acceptance/changes/release for [ADR-0028](decisions/ADR-0028-assigned-context-validation-design.md) and [design/preflight/resources](methods/assigned-context-validation-design.md). A future changed-construct design requires the explicitly named combined full/design/integration review before use.
-2. No pilot/validation scoring follows automatically. A preferred sign is not an endpoint-selection criterion. [EXP-023 Results](../experiments/EXP-023-s3-endpoint-diagnostics/README.md#results)/[review](log/2026-11-02-review-exp023-diagnostics.md) remain spent evidence; the new assay has no model result.
-3. Preserve immutable EXP-017/018/019/020 inputs/results and all local artifacts.
+1. Implement and audit the accepted [ADR-0028 direction](decisions/ADR-0028-assigned-context-validation-design.md) and [design](methods/assigned-context-validation-design.md); seal data/spec/readouts before scores, then commit and obtain the authorised pre-use review.
+2. After that review passes, run only the bounded development pilot; stop on identity/reproduction/behavior/resource failure. Validation and further SFT need a later release.
+3. Preserve immutable EXP-017/018/019/020/022/023 inputs/results and all local artifacts. No owner action currently needed within this batch.
 
 ## Known gaps / limits to carry forward
 
@@ -34,4 +30,4 @@ _Last updated: 2026-11-02 12:31Z (option 1 recorded; ADR-0028/design/resource pr
 
 ## Handoff
 
-- B-2026-11-02-validation-design: clean start `dddd6fb`; scoped proposal delivered and self-checked. No active coordinator/observer/remote job or keep-awake process. All code/config/tests/experiments unchanged. **Disposition: done; owner decision for a new build/pilot batch.**
+- Clean start `95948c8`; ADR-0028 release recorded. EXP-024/025 reserved, build pending. No active real-model job or observer. **Disposition: continue.**
