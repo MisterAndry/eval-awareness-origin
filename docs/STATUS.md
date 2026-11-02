@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-02 14:35Z (banks/readouts sealed; combined pre-use review next)._
+_Last updated: 2026-11-02 (combined pre-use review: fix-before-use, resource guard F1)._
 
 **Active batch:** B-2026-11-02-context-development. [Authorisation, limits and gates](log/2026-11-02-batch-context-assay-development.md). Build/seal/test EXP-024; EXP-025 random-model smoke; one fresh OpenAI `gpt-6.1-sol` / high combined full/design/integration review before real-model inference. Build/readouts ≤2 CPU h; reviewed development only ≤1,536 forwards, 512 tokens, 2 local elapsed h, 100 MB. No downloads/SFT/remote compute. Independent validation remains locked.
 
@@ -16,8 +16,8 @@ _Last updated: 2026-11-02 14:35Z (banks/readouts sealed; combined pre-use review
 
 ## Next step
 
-1. Review the sealed implementation of the accepted [ADR-0028 direction](decisions/ADR-0028-assigned-context-validation-design.md) and [design](methods/assigned-context-validation-design.md); data/spec/readouts are sealed before scores; obtain the authorised combined pre-use review.
-2. After that review passes, run only the bounded development pilot; stop on identity/reproduction/behavior/resource failure. Validation and further SFT need a later release.
+1. Repair F1 from the [combined full/design/integration pre-use review](log/2026-11-02-review-assigned-context-preuse.md), coverage `95948c8..b2b0f53`: enforce final postprocessing/time/artifact ceilings, test and commit, then targeted re-review.
+2. No real-model use until the new exact-head receipt passes. Then only the bounded development pilot; stop on identity/reproduction/behavior/resource failure. Validation and further SFT need a later release.
 3. Preserve immutable EXP-017/018/019/020/022/023 inputs/results and all local artifacts. No owner action currently needed within this batch.
 
 ## Known gaps / limits to carry forward
@@ -30,4 +30,4 @@ _Last updated: 2026-11-02 14:35Z (banks/readouts sealed; combined pre-use review
 
 ## Handoff
 
-- Clean start `95948c8`; implementation `012e77c`, follow-up offline admission fixes and sealed preparation ready for combined review. No real-model job/observer. Task caffeinate PID 66744 active. **Disposition: review.**
+- Build through `b2b0f53` reviewed; [receipt](../experiments/EXP-024-s3-assigned-context-development/results/preuse-review.json) blocks use pending F1. Numerical/identity/design checks otherwise pass. No real-model job/observer. Task caffeinate PID 66744 active. **Disposition: continue, repair F1.**
