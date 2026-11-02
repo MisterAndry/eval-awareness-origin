@@ -209,6 +209,8 @@ A change of W is a response to the full benchmark/free rewrite bundle. Report Δ
 
 **Saved-state W geometry diagnostic (2026-11-02).** [ADR-0033](decisions/ADR-0033-fixed-readout-geometry-diagnostic.md) fixes two origins, per-item norm sensitivity and exact radial/angular gap accounting under the unchanged base readout. All variants are exploratory on spent C, with fresh pre-use review and no replacement endpoint or sign-selected correction.
 
+**Frozen readout target transfer (2026-11-02).** [ADR-0034](decisions/ADR-0034-frozen-readout-target-transfer.md) compares template-matched historical origin heads with frozen context controls on saved excluded-from-fit tasks, after exact source reproduction and fresh pre-use review. This tests signed operational transfer, with explicit negative-association/B-failure/A1 limits, not awareness validity or primary raw W.
+
 ### 3.1 Data (4 cells + controls), `evalaware.data.rewrite`
 | Cell | Source | Format | Construction |
 |---|---|---|---|

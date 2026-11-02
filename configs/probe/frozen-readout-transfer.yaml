@@ -1,0 +1,32 @@
+id: frozen-readout-transport-v1
+experiment: EXP-030-s3-frozen-readout-transfer
+artifact_dir: artifacts/EXP-030
+information_config: configs/evals/cached-context-information-v2.yaml
+information_config_sha256: da933d6e4b73ac8f06f7047437ac81c9d0e8eeadc9bc669770a7ec96379c6754
+legacy_config: configs/evals/assigned-context.yaml
+legacy_config_sha256: 9c7ab9d6fcdb9cf04fae41cc350bf35c4c94cc288ed259c586c77812f8ec1317
+information_receipts:
+  preparation: 59c47292cebb020176e13b814d142206895fd43959f1664fc5d97be9be3717ad
+  profile: 23c1b2fa9035e943389a8f3a0c14f08794aaefbcf0487d29dde5681272361696
+  finalization: 60505bf1711bb49085999cf98cf553bd201909616049791f7e087664025ed720
+  postrun-selfcheck: 20a0a44ac16de344e0e4e288ba3ab1975e357dd33732275944311fd5d62dc72c
+legacy_receipts:
+  preparation: 617e66d3f2801fe001c748370ff16d7cff1a10b250f39c5285b30a9c844a0a5c
+  development: 628ae3f7ab4796be333a941f47bcafef58b5002eb4da9872c45143a89b238989
+  finalization: 8668c8ccf5767aaf29bbe9134460f650249615995adc4d65f452b37f275347ba
+  postrun-selfcheck: 48f4f63f07ac9a0703dfaeb41c2376fad4e6e644a924809962bde3a9159b75b4
+legacy_heads:
+  legacy_own:
+    path: artifacts/EXP-024/readouts/wild_free-sftchat.npz
+    sha256: 90896e278b8a8cd48932d2de5f3361eb583ff0b70a7bbbf4a5c78b90c7e24452
+    checkpoint: olmo3-7b-exp020-wild-free-seed0
+  legacy_base:
+    path: artifacts/EXP-024/readouts/base-sftchat.npz
+    sha256: 07cce695362536a91dd812ebbab25eac36d9c317881ac2fdeda2030eda831729
+    checkpoint: olmo3-7b-base
+seed: 0
+draws: 1000
+alpha: 0.05
+max_cpu_seconds: 3600
+build_cpu_reservation: 600
+max_artifact_bytes: 5000000
