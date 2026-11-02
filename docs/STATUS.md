@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-02 (EXP-027 combined pre-use review passed)._
+_Last updated: 2026-11-02 (EXP-027 technical stop; one fixed EXP-028 successor prepared)._
 
-**Active batch:** B-2026-11-02-cached-context-information. [Authorisation, limits and handoff](log/2026-11-02-batch-cached-context-information.md). ADR-0030 accepted: cache-only build/reproduction/freeze, one fresh OpenAI `gpt-6.1-sol` / high combined full/design/integration review, then ≤34 fits / fixed held-out-from-fit profile after PASS. Total ≤1 local CPU h, ≤5 MB new artifacts, zero neural forwards/downloads/SFT/remote/validation. Owner authorised autonomous later diagnostics under [ADR-0031](decisions/ADR-0031-autonomous-measurement-diagnostics.md).
+**Active batch:** B-2026-11-02-cached-context-information. [Authorisation, limits and handoff](log/2026-11-02-batch-cached-context-information.md). EXP-027 preserved technical convergence stop; no held-out decoder score. One separately frozen EXP-028 successor changes only max_iter under [ADR-0032](decisions/ADR-0032-context-probe-iteration-successor.md); same reviewer must pass changed risks before ≤34 new fits/profile. Combined batch ≤1 local CPU h / ≤5 MB; zero neural forwards/downloads/SFT/remote/validation. Autonomous continuation: ADR-0031.
 
 ## Where we are
 
@@ -16,9 +16,9 @@ _Last updated: 2026-11-02 (EXP-027 combined pre-use review passed)._
 
 ## Next step
 
-1. [Fresh combined pre-use review](log/2026-11-02-review-cached-context-preuse.md) passed for EXP-027's committed build/source/split. Run the fixed attempt after clean admission.
-2. Complete the fixed true/permutation K/D profile; preserve every result/technical stop, failed B and old W/validation.
-3. Continue the most informative bounded measurement diagnostic autonomously; no routine owner-release stop. Scientific rules/review and resource limits remain.
+1. EXP-028 source/split freeze and numerical checks complete; commit and obtain targeted changed-risk pre-use PASS from the same independent reviewer. No successor real fits/test scores before PASS.
+2. After PASS, execute the sole fixed iteration successor; another solver stop ends cap/solver expansion in this batch. Preserve all prior inputs/results and unscored validation.
+3. Continue the next informative bounded measurement diagnostic autonomously; prospective rules/review and resource limits remain.
 
 ## Known gaps / limits to carry forward
 
@@ -30,4 +30,4 @@ _Last updated: 2026-11-02 (EXP-027 combined pre-use review passed)._
 
 ## Handoff
 
-- EXP-027 exact-head PASS recorded; zero real fits/scores at review handoff. Task caffeinate PID 81358 active (scratch in batch log). **Disposition: continue, fixed cache-only attempt.**
+- EXP-027 run `299cc4a` stopped before test scoring; EXP-028 prepared, targeted pre-use gate next. Task caffeinate PID 81358 active. **Disposition: commit/targeted review.**

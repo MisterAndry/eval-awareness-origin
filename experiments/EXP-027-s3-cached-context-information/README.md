@@ -1,9 +1,9 @@
 # EXP-027-s3-cached-context-information: supplied-context information in saved states
 
-**Status:** planned. Pre-registration freezes at the reviewed build before real probe fits/scores.
+**Status:** done, branch stop-engineering-failure (run 2026-11-02, code 299cc4a)
 **Stage / plan step:** Stage 3 measurement development, ADR-0030; autonomous continuation ADR-0031.
 **Owner / session:** Codex coordinator, B-2026-11-02-cached-context-information.
-**Git commit of the code used:** pending
+**Git commit of the code used:** `299cc4ab4b8a78bbb0ac13158eaf95afbd6a16ea`
 
 ## Question
 
@@ -56,17 +56,19 @@ UV_CACHE_DIR=/private/tmp/evalaware-uv-cache uv run --offline python scripts/run
 
 ## Results
 
-Model-free source preparation passed: every source behavior/companion/nomination field reproduces exactly, with 407 pinned chunks/intents and canonical float16 features (1,626 × 4,096). Fixed fit/test inventories are 512 and 768 rows, four disjoint parents per side, one of each task family. Source-preparation SHA-256 `4c0764aa896e0eca413653c8b4b941fe5ea14e7853e0504687342b99bd5c0606`; complete source/split/hash record in `results/preparation.json`.
+**Registered technical stop, no held-out-from-fit profile.** After committed combined PASS, the single attempt stopped on a `ConvergenceWarning` for the permuted-label C=10 / fold-0 fit at max_iter 1,000. Thirty immutable fit intents, 29 completed fit/iteration records; true-label final weights exist but both-probe fitted freeze was never reached. Held-out-from-fit decoder score files: zero. No alternate fit/solver/cap or test score was substituted in this experiment.
 
-Preparation wrapper: 2.58 elapsed / 1.39 user + .37 system CPU seconds. Full `make check` passed 1,007 tests (94.07 pytest seconds; wrapper 95.51 elapsed / 50.37 user + 18.69 system CPU seconds); six new synthetic tests cover independent K/D oracles, parent resampling, split/permutation/grouped-C integration, convergence stop, freeze-before-test ordering and terminal CPU/byte guards. No real probe fit/score yet; next is the named fresh combined pre-use gate.
+Authoritative `results/finalization.json`: stop-engineering-failure, no resource failure; runtime CPU 6.192203 s, elapsed consumer 7.629759 s. Command wrapper: 7.82 elapsed / 5.76 user + .56 system CPU s. New output footprint including later stop inventory is 135069 bytes, below the successor's reserved 200,000 bytes. `stop-selfcheck.json` checks fit counts/last intent/weight digest/freeze absence/zero test-score files; it is a worker check, not independent result review. No neural forward or new validation occurred.
+
+Model-free source reproduction had passed exactly; unchanged source and fixed split are pinned in `preparation.json` (SHA-256 `4c0764aa896e0eca413653c8b4b941fe5ea14e7853e0504687342b99bd5c0606`). Complete 407-chunk/intent source evidence and `(1626,4096)` float16 cache are retained. Full build checks passed 1,007 tests; the fresh combined gate and independent source/KD/sklearn verification passed ([review](../../docs/log/2026-11-02-review-cached-context-preuse.md)).
 
 ## Conclusion
 
-Pending fixed exploratory profile; no awareness/nomination or W interpretation is adopted.
+The analysis supplies no held-out-from-fit K/D result because its predeclared solver-convergence prerequisite failed. This is a technical limit, not absent context information or failure of a scientific positive-signal criterion. Failed B, all historical W results and unscored validation remain unchanged.
 
 ## Next
 
-After the profile or a technical stop, preserve all immutable evidence and choose the next informative bounded diagnostic under ADR-0031. No automatic validation, SFT or preferred-sign correction.
+Preserve this immutable stop. Under ADR-0031, [ADR-0032](../../docs/decisions/ADR-0032-context-probe-iteration-successor.md) registers one separate EXP-028 successor with only a larger fixed iteration cap, no held-out-from-fit scores yet seen, unchanged metric/split/control and a targeted independent pre-use gate. No resume/mixing, further cap/solver search or automatic validation/SFT.
 
 ## Artifacts
 

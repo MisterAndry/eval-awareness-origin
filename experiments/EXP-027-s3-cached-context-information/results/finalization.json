@@ -1,0 +1,1 @@
+{"decision": "stop-engineering-failure", "elapsed_seconds": 7.629759166040458, "neural_forwards": 0, "new_artifact_bytes": 134467, "proposed_decision": "stop-engineering-failure", "reserved_build_cpu_seconds": 600, "resource_failures": [], "runtime_cpu_seconds": 6.192203}

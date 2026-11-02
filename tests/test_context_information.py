@@ -228,3 +228,32 @@ def test_terminal_receipt_includes_serialization_and_late_cpu(bundle, tmp_path, 
     with pytest.raises(ci.InformationResourceError):
         ci.finish(cfg, {"decision": "complete-exploratory-profile"}, started=time.monotonic())
     assert (late / "results/resource-stop.json").exists()
+
+
+def test_versioned_successor_passes_fixed_cap_without_changing_old_recipe(
+    bundle, tmp_path, monkeypatch
+):
+    old, rows = bundle
+    cfg = ci.load_information_config(Path("configs/evals/cached-context-information-v2.yaml"))
+    assert cfg.max_iter == 10000 and old.max_iter == 1000
+    assert cfg.fit_parents == old.fit_parents and cfg.test_parents == old.test_parents
+    assert cfg.source_result_sha256 == old.source_result_sha256
+    with pytest.raises(ValueError, match="recipe"):
+        dataclasses.replace(old, max_iter=10000)
+    with pytest.raises(ValueError, match="output"):
+        dataclasses.replace(cfg, artifact_dir=old.artifact_dir)
+    fit, _ = ci.split_indices(rows, cfg)
+    y = np.array([rows[i].y for i in fit])
+    groups = np.array([rows[i].parent for i in fit])
+    x = np.c_[y, np.zeros(len(y))]
+    seen = []
+
+    def fixed_cap(x, y, *, c, standardize, max_iter):
+        assert max_iter == 10000 and standardize
+        seen.append((c, len(y)))
+        return ci.Probe(np.array([1.0, 0.0]), 0.0, "logreg", {"n_iter": 1000})
+
+    monkeypatch.setattr(ci, "train_logreg_probe", fixed_cap)
+    monkeypatch.setattr(ci, "budget", lambda cfg: None)
+    ci.fit_procedures(x, y, groups, cfg, tmp_path)
+    assert len(seen) == 34

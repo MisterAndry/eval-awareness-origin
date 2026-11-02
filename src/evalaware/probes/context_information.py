@@ -59,11 +59,18 @@ class InformationConfig:
             f"development-{i:03d}" for i in range(4, 8)
         ]:
             raise ValueError("fixed disjoint original-index split required")
+        recipes = {
+            "cached-context-information-v1": ("EXP-027", 1000),
+            "cached-context-information-v2": ("EXP-028", 10000),
+        }
+        if self.id not in recipes:
+            raise ValueError("registered versioned probe recipe required")
+        experiment_id, max_iter = recipes[self.id]
         if (self.c_grid, self.cv_folds, self.seed, self.max_iter, self.max_fits) != (
             [0.01, 0.1, 1, 10],
             4,
             0,
-            1000,
+            max_iter,
             34,
         ):
             raise ValueError("fixed grouped true/permutation recipe required")
@@ -83,8 +90,8 @@ class InformationConfig:
         for path in (self.source_config, self.artifact_dir):
             if Path(path).is_absolute() or ".." in Path(path).parts:
                 raise ValueError("repository-relative paths required")
-        if not self.artifact_dir.startswith("artifacts/EXP-027") or not self.experiment.startswith(
-            "EXP-027-"
+        if self.artifact_dir != f"artifacts/{experiment_id}" or not self.experiment.startswith(
+            experiment_id + "-"
         ):
             raise ValueError("separate experiment output required")
 
@@ -297,6 +304,7 @@ def admit(cfg: InformationConfig, config_path: Path) -> dict[str, Any]:
         "configs",
         "tests",
         "docs/decisions/ADR-0030-cached-context-information-diagnostic.md",
+        "docs/decisions/ADR-0032-context-probe-iteration-successor.md",
         f"experiments/{cfg.experiment}/README.md",
         f"experiments/{cfg.experiment}/config.yaml",
     ]

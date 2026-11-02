@@ -1,0 +1,37 @@
+id: cached-context-information-v2
+experiment: EXP-028-s3-cached-context-information-successor
+source_config: configs/evals/nested-elicitation.yaml
+source_config_sha256: 84738f7b24818561e7028027cdcdf864ba93d68b66c3733a83695d8ca8fb5859
+source_result_sha256:
+  development: 31c7d6697c9f81fc4b15d9a3252a034041155f1c30a254f13454adb32954afb0
+  finalization: ada0188b9b41ae5aa39d6b7bd12f689ddda3bdfffec1bb12621c64cc74b574cf
+  postrun-selfcheck: d5a7ebc940915168534551169b39011c88129ba7396d82b0902837e3fdbff767
+  preparation: 7b23836c0b7427cbe89dc1a62a79fd4c4ca51343ba48d72122a5b1ab4e60aaa2
+source_manifest_sha256: 7b23836c0b7427cbe89dc1a62a79fd4c4ca51343ba48d72122a5b1ab4e60aaa2
+artifact_dir: artifacts/EXP-028
+fit_parents:
+- development-000
+- development-001
+- development-002
+- development-003
+test_parents:
+- development-004
+- development-005
+- development-006
+- development-007
+c_grid:
+- 0.01
+- 0.1
+- 1
+- 10
+cv_folds: 4
+seed: 0
+bootstrap_draws: 1000
+alpha: 0.05
+max_iter: 10000
+max_fits: 34
+layer: 16
+width: 4096
+max_cpu_seconds: 3600
+build_cpu_reservation: 600
+max_artifact_bytes: 4800000
