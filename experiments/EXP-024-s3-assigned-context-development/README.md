@@ -73,3 +73,5 @@ Combined fresh full/design/integration review before measured use; then the boun
 ## Artifacts
 
 Gitignored `data/assigned-context-v1/{development,validation}.json` and sealed manifest; `artifacts/EXP-024/readouts/` and write-once `pilot/` chunks/intent ledger. No raw legacy user text is published. Committed preparation metadata pins all files/weights/templates and historical reproduction.
+
+Terminal protocol after pre-use resource repair F1: the bulk `results/development.json` / local `pilot/summary.json` remain pending checkpoints. `results/finalization.json` is authoritative for final disposition/time/bytes; a late `results/resource-stop.json`, if present, takes precedence. Artifact accounting now also includes small experiment records and exact terminal serialization. The preparation byte count above covers the bank/readout/manifest inventory at seal time only. No final success follows from a bulk checkpoint alone.

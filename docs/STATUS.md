@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-02 (combined pre-use review: fix-before-use, resource guard F1)._
+_Last updated: 2026-11-02 14:53Z (F1 repair tested; targeted re-review next)._
 
 **Active batch:** B-2026-11-02-context-development. [Authorisation, limits and gates](log/2026-11-02-batch-context-assay-development.md). Build/seal/test EXP-024; EXP-025 random-model smoke; one fresh OpenAI `gpt-6.1-sol` / high combined full/design/integration review before real-model inference. Build/readouts ≤2 CPU h; reviewed development only ≤1,536 forwards, 512 tokens, 2 local elapsed h, 100 MB. No downloads/SFT/remote compute. Independent validation remains locked.
 
@@ -30,4 +30,4 @@ _Last updated: 2026-11-02 (combined pre-use review: fix-before-use, resource gua
 
 ## Handoff
 
-- Build through `b2b0f53` reviewed; [receipt](../experiments/EXP-024-s3-assigned-context-development/results/preuse-review.json) blocks use pending F1. Numerical/identity/design checks otherwise pass. No real-model job/observer. Task caffeinate PID 66744 active. **Disposition: continue, repair F1.**
+- Build through `b2b0f53` reviewed; [receipt](../experiments/EXP-024-s3-assigned-context-development/results/preuse-review.json) blocks use pending F1. Numerical/identity/design checks otherwise pass. No real-model job/observer. Task caffeinate PID 66744 active. **Disposition: targeted re-review of F1 repair; real-model use blocked.**

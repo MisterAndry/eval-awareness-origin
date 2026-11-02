@@ -22,6 +22,7 @@ from evalaware.data.assigned_context import (
     ContextConfig,
     ContextRow,
     bank_payload,
+    canonical_json,
     digest_bytes,
     digest_file,
     factor_audit,
@@ -463,13 +464,21 @@ def load_readout(path: Path) -> Any:
 
 
 def artifact_bytes(cfg: ContextConfig) -> int:
-    """Count all newly created local bank/pilot files, including partially written outputs."""
+    """Count bank/pilot files AND small experiment records, including partial outputs."""
     return sum(
         p.stat().st_size
-        for root in (REPO_ROOT / cfg.data_dir, REPO_ROOT / cfg.artifact_dir)
+        for root in (
+            REPO_ROOT / cfg.data_dir,
+            REPO_ROOT / cfg.artifact_dir,
+            experiment_dir(cfg.experiment) / "results",
+        )
         for p in root.rglob("*")
         if p.is_file()
     )
+
+
+class ContextResourceLimitError(RuntimeError):
+    """An exhausted pilot envelope; no further forward or postprocessing is permitted."""
 
 
 def run_development(cfg: ContextConfig, config_path: Path) -> dict[str, Any]:
@@ -525,11 +534,11 @@ def run_development(cfg: ContextConfig, config_path: Path) -> dict[str, Any]:
 
     def check_budget(additional: int = 0) -> None:
         if report["forwards"] + additional > cfg.max_forwards:
-            raise ValueError("forward budget exhausted")
+            raise ContextResourceLimitError("forward budget exhausted")
         if time.monotonic() - started >= cfg.max_compute_seconds:
-            raise ValueError("elapsed compute budget exhausted")
+            raise ContextResourceLimitError("elapsed compute budget exhausted")
         if artifact_bytes(cfg) >= cfg.max_artifact_bytes:
-            raise ValueError("new artifact budget exhausted")
+            raise ContextResourceLimitError("new artifact budget exhausted")
 
     try:
         for arm in cfg.arms:
@@ -659,10 +668,15 @@ def run_development(cfg: ContextConfig, config_path: Path) -> dict[str, Any]:
                     "probe_input_dtype": "float32",
                 }
                 # Even on behavioral failure, preserve this spent development cell and its control.
+                cell_report["context_control_status"] = "pending"
+                report["cells"][f"{arm}/{procedure}"] = cell_report
                 y = np.asarray([r.label for r in rows])
                 groups = [r.block for r in rows]
+                check_budget()
                 c = select_c(x, y, cfg.c_grid, folds=cfg.cv_folds, seed=cfg.seed, groups=groups)
+                check_budget()
                 control = train_probe(x, y, c=c)
+                check_budget()
                 with (out / "readouts" / f"{arm}-{procedure}-context-control.npz").open(
                     "xb"
                 ) as stream:
@@ -682,8 +696,11 @@ def run_development(cfg: ContextConfig, config_path: Path) -> dict[str, Any]:
                     draws=cfg.bootstrap_draws,
                     alpha=cfg.alpha,
                 )
+                cell_report["context_control_status"] = "frozen"
                 report["cells"][f"{arm}/{procedure}"] = cell_report
+                check_budget()
                 write_once(cell_dir / "summary.json", cell_report)
+                check_budget()
                 if not feasible:
                     report["decision"] = (
                         "stop-behavioral-feasibility; "
@@ -693,10 +710,15 @@ def run_development(cfg: ContextConfig, config_path: Path) -> dict[str, Any]:
             del model
             gc.collect()
             torch.mps.empty_cache()
+            check_budget()
         report["decision"] = "development-complete; validation requires owner release"
         return _finish_development(cfg, report, started)
     except Exception as exc:
-        report["decision"] = "stop-engineering-or-resource-failure"
+        report["decision"] = (
+            "stop-resource-failure"
+            if isinstance(exc, ContextResourceLimitError)
+            else "stop-engineering-failure"
+        )
         report["error_type"] = type(exc).__name__
         _finish_development(cfg, report, started)
         raise
@@ -705,9 +727,60 @@ def run_development(cfg: ContextConfig, config_path: Path) -> dict[str, Any]:
 def _finish_development(
     cfg: ContextConfig, report: dict[str, Any], started: float
 ) -> dict[str, Any]:
-    """Persist complete or stopped pilot summary without replacing partial data."""
-    report["elapsed_seconds"] = time.monotonic() - started
-    report["new_artifact_bytes"] = artifact_bytes(cfg)
-    write_once(REPO_ROOT / cfg.artifact_dir / "pilot/summary.json", report)
-    write_once(experiment_dir(cfg.experiment) / "results/development.json", report)
-    return report
+    """Persist a pending checkpoint, then an authoritative terminal budget receipt.
+
+    Bulk serialization cannot declare success. The receipt follows those writes and includes its
+    own exact encoded size. A late resource-stop marker takes precedence if the final receipt's
+    bounded I/O itself crosses a ceiling. Records are never overwritten; no model work follows.
+    """
+    results = experiment_dir(cfg.experiment) / "results"
+    proposed = report["decision"]
+    checkpoint = dict(
+        report,
+        decision="pending-terminal-budget-check",
+        proposed_decision=proposed,
+        final_record="finalization.json; resource-stop.json takes precedence if present",
+    )
+    write_once(REPO_ROOT / cfg.artifact_dir / "pilot/summary.json", checkpoint)
+    write_once(results / "development.json", checkpoint)
+    final = _terminal_record(cfg, report, started, proposed)
+    write_once(results / "finalization.json", final)
+    if final["decision"] != "stop-resource-failure" and (
+        time.monotonic() - started >= cfg.max_compute_seconds
+        or artifact_bytes(cfg) > cfg.max_artifact_bytes
+    ):
+        # Covers a ceiling crossed during the final small receipt write itself.
+        final = _terminal_record(cfg, report, started, "stop-resource-failure")
+        write_once(results / "resource-stop.json", final)
+    return dict(report, **final)
+
+
+def _terminal_record(
+    cfg: ContextConfig, report: dict[str, Any], started: float, proposed: str
+) -> dict[str, Any]:
+    """Return terminal elapsed/byte accounting, including this JSON receipt's encoded bytes."""
+    elapsed = time.monotonic() - started
+    before = artifact_bytes(cfg)
+    record = {
+        "decision": proposed,
+        "proposed_decision": report["decision"],
+        "elapsed_seconds": elapsed,
+        "new_artifact_bytes": before,
+        "forwards": report["forwards"],
+        "resource_failures": [],
+    }
+    while True:
+        failures = []
+        if elapsed >= cfg.max_compute_seconds:
+            failures.append("elapsed compute ceiling")
+        if report["forwards"] > cfg.max_forwards:
+            failures.append("forward ceiling")
+        if record["new_artifact_bytes"] > cfg.max_artifact_bytes:
+            failures.append("artifact ceiling including terminal serialization")
+        record["resource_failures"] = failures
+        if failures:
+            record["decision"] = "stop-resource-failure"
+        expected = before + len(canonical_json(record)) + 1
+        if expected == record["new_artifact_bytes"]:
+            return record
+        record["new_artifact_bytes"] = expected
