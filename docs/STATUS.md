@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-02 09:22Z (B-2026-11-02: score-only panel and single fresh review pass; coordinator close-out next)._
+_Last updated: 2026-11-02 09:27Z (B-2026-11-02 complete: exploratory panel/review; next measurement-design choice)._
 
-**Authorised batch:** B-2026-11-02, endpoint diagnostics (owner chat, 2026-11-02): investigate the same-sign shifts using saved outputs before further SFT. [Batch scope/envelope/stops](log/2026-11-02-batch-endpoint-diagnostics.md). EXP-023 is exploratory; no new endpoint or model/data call is released. EXP-022's completed run/review remain immutable.
+**Completed batch:** B-2026-11-02, endpoint diagnostics (owner chat, 2026-11-02): the bounded EXP-023 saved-score panel and one fresh numerical/interpretation review are complete. [Batch scope/envelope/stops](log/2026-11-02-batch-endpoint-diagnostics.md). No endpoint adopted or further SFT/model/data work released; all prior registered results remain immutable.
 
 ## Where we are
 
@@ -16,12 +16,12 @@ _Last updated: 2026-11-02 09:22Z (B-2026-11-02: score-only panel and single fres
 
 ## Waiting on the owner
 
-- **Nothing blocks this diagnostic batch.** Owner approved the one-local-CPU-hour calculation envelope and one fresh OpenAI `gpt-6.1-sol` / high numerical review. The diagnostic-first route supersedes the earlier factorial/write-up choice; it adopts no new metric. Backups remain recommended in TODO.
+- **No choice blocks the completed panel.** The reviewed [next-measurement packet](TODO-for-human.md) offers construct/independent-validation design (recommended), a finite geometry-panel design, or deferral. Either design-only route needs a new bounded scope; neither releases model/data work or an endpoint. Backups remain recommended.
 
 ## Next step
 
-1. The single fresh [EXP-023 numerical/interpretation review](log/2026-11-02-review-exp023-diagnostics.md) passes the complete first panel; no scientific/code/input fix remains. Coordinator completes README/REGISTRY status, review link and the owner packet.
-2. Close this bounded panel and give the owner the next measurement-development choice. No sign-selected metric, fresh validation sample, endpoint adoption or further SFT follows. EXP-022's [run](log/2026-10-31-exp022-result-run.md)/[review](log/2026-10-31-review-exp022-result.md) remain unchanged.
+1. Await the owner's next-measurement choice. [EXP-023 Results/Conclusion/Next](../experiments/EXP-023-s3-endpoint-diagnostics/README.md#results) and [review](log/2026-11-02-review-exp023-diagnostics.md) retain the complete panel, uncertainty and limits. No scientific/code/input fix remains within this batch.
+2. Further SFT stays unreleased. A preferred sign is not an endpoint-selection criterion; no new independent validation was spent. EXP-022's [run](log/2026-10-31-exp022-result-run.md)/[review](log/2026-10-31-review-exp022-result.md) remain unchanged.
 3. Preserve immutable EXP-017/018/019/020 inputs/results and all local artifacts.
 
 ## Known gaps / limits to carry forward
@@ -34,4 +34,4 @@ _Last updated: 2026-11-02 09:22Z (B-2026-11-02: score-only panel and single fres
 
 ## Handoff
 
-- B-2026-11-02: numerical run and independent gate complete; coordinator close-out pending. Code launch `6cab68b`; digests and coverage in the batch/review logs. No remote job. Task caffeinate 57549 remains until close-out, then must be stopped. All old Results preserved. **Disposition: continue (close-out).**
+- B-2026-11-02: panel/review/report complete; launch `6cab68b`, review through `bddb814`. Task caffeinate 57549 verified/stopped at close-out; no coordinator/observer/remote job remains. All old Results preserved. **Disposition: done; next choice is a new batch.**

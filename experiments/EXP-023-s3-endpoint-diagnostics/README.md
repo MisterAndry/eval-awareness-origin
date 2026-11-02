@@ -1,6 +1,6 @@
 # EXP-023-s3-endpoint-diagnostics: exploratory score-only diagnostics of the same-sign W shifts
 
-**Status:** running (owner request 2026-11-02, B-2026-11-02; exploratory, no endpoint adoption or new SFT; build checks passed, clean-commit score-only run next).
+**Status:** done, exploratory panel-v1 (run 2026-11-02, code 6cab68b11043b09abaf215f0246e99fd5c895dcc); independent numerical/interpretation review passed; no endpoint adopted or new SFT released.
 **Stage / plan step:** Stage 3 measurement diagnosis under ADR-0017/0026; advancement to the factorial remains unreleased.
 **Owner / session:** Codex (GPT-6), [batch B-2026-11-02](../../docs/log/2026-11-02-batch-endpoint-diagnostics.md).
 **Git commit of the code used:** `6cab68b11043b09abaf215f0246e99fd5c895dcc` (score-only panel-v1).
@@ -45,7 +45,7 @@ Build/test and commit first; then `uv run python scripts/diagnose_endpoint.py --
 
 ## Results
 
-**Exploratory, not decision-bearing; independent review pending.** The frozen first panel ran once from clean code `6cab68b11043b09abaf215f0246e99fd5c895dcc`, exit 0, using 26.43 local process-CPU seconds and eleven saved NPZs (3,013,953 bytes). No model inference, cache refit, remote compute or new data. Output [summary.json](results/panel-v1/summary.json) is 48,049 bytes; complete checkpoint/arm/contrast estimates for all fourteen panel quantities are retained.
+**Exploratory, not decision-bearing; independent review passed.** The frozen first panel ran once from clean code `6cab68b11043b09abaf215f0246e99fd5c895dcc`, exit 0, using 26.43 local process-CPU seconds and eleven saved NPZs (3,013,953 bytes). No model inference, cache refit, remote compute or new data. Output [summary.json](results/panel-v1/summary.json) is 48,049 bytes; complete checkpoint/arm/contrast estimates for all fourteen panel quantities are retained.
 
 [Reproduction](results/panel-v1/reproduction.json) passes at tolerance 0 before new quantities: every source checkpoint report and saved refit/fixed bootstrap array, plus registered primary/fixed decisions, omissions, sensitivities and per-seed W. Array digests, item/pair order and seed counts match. Scope is saved-score numerical reproduction, not another raw/cache/NC2 refit. The original numerical controls/results remain unchanged.
 
@@ -102,7 +102,7 @@ Gains/losses are weighted fractional win changes against base, including half-ti
 | fixed / micro | wild_free | 0.019520 [0.013731, 0.025308] | 0.105468 [0.089987, 0.120948] |
 | fixed / micro | wild_bench | 0.018191 [0.012730, 0.023652] | 0.154011 [0.138179, 0.169844] |
 
-### Scope and interpretation for review
+### Scope and interpretation
 
 - These are dependent views of the same models, pairs and shared draws, not six independent confirmations or new validation samples.
 - Both trained-minus-base W contrasts and benchmark-minus-free remain negative under each of the four readout/weight combinations. Unequal source weights and readout refitting are each insufficient as a sole operational explanation on this C population; no conclusion about arbitrary weightings follows.
@@ -113,8 +113,8 @@ Gains/losses are weighted fractional win changes against base, including half-ti
 
 ## Conclusion
 
-Pending the single authorised independent review: the frozen panel reproduces prior numbers and retains negative shifts under unchanged readouts, equal-pair weighting and continuous signed gaps. No simple correction tested here resolves the same-sign observation by reversing it. These checks document changes in measured raw-coordinate responses on spent C, while their awareness interpretation and causal training mechanism remain unidentified. No replacement endpoint is selected or validated, and all original registered branches stand.
+The frozen panel reproduces prior numbers and retains negative shifts under unchanged readouts, equal-pair weighting and continuous signed gaps. No simple correction tested here resolves the same-sign observation by reversing it. These checks document changes in measured raw-coordinate responses on spent C, while their awareness interpretation and causal training mechanism remain unidentified. No replacement endpoint is selected or validated, and all original registered branches stand.
 
 ## Next
 
-Obtain the combined fresh numerical/interpretation review, then report a concrete measurement-development choice to the owner. The next useful scientific question is what the label-trained readout represents and how to validate an intended awareness/context-recognition construct independently. A candidate should be assessed by its target and discriminating controls, not by recovering a preferred sign. Further SFT, new data/inference and endpoint adoption remain unreleased.
+The [fresh OpenAI numerical/interpretation review](../../docs/log/2026-11-02-review-exp023-diagnostics.md) passes for `bddb814`. All fourteen diagnostics were independently reconstructed with explicit weights and NumPy/SciPy uncertainty; shared model-family/provider limits are disclosed. The [owner packet](../../docs/TODO-for-human.md) offers design-only construct/independent-validation planning (recommended), design-only geometry-panel planning, or deferral. The next question is what the label-trained readout represents and how to validate the intended target independently. A candidate should be assessed by its target and discriminating controls, not by recovering a preferred sign. Further SFT, new data/inference and endpoint adoption remain unreleased.
