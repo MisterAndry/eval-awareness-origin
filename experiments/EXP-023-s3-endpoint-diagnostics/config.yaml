@@ -1,0 +1,4 @@
+experiment: EXP-023-s3-endpoint-diagnostics
+stage: 3
+kind: exploratory-endpoint-diagnostics
+diagnostics_config: configs/probe/endpoint-diagnostics-exp023.yaml

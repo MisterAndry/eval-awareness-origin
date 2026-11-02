@@ -1,0 +1,9 @@
+# Frozen first exploratory panel; C is already spent. No endpoint-selection rule.
+source_experiment: EXP-022-s3-wildbench-r128
+readouts: [refit, fixed]
+weightings: [macro, micro]
+gap_readout: fixed
+accounting_atol: 1.0e-12
+max_cpu_seconds: 3600
+max_result_bytes: 500000
+output_subdir: results/panel-v1

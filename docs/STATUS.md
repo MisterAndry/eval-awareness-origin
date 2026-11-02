@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-10-31 04:13Z (B-2026-10-26 complete: EXP-022 reviewed, reported and checked; next-batch owner choice)._
+_Last updated: 2026-11-02 08:52Z (B-2026-11-02: bounded endpoint diagnostics before further SFT)._
 
-**Completed batch:** B-2026-10-26 "EXP-022 run" (owner release, answer 1, confirmed in chat 2026-10-26): steps 1–10, fresh result review and final report/owner packet complete. Scope, envelope, deviations and history: [run batch log](log/2026-10-26-batch-exp022-run.md). No next batch/experiment is released.
+**Authorised batch:** B-2026-11-02, endpoint diagnostics (owner chat, 2026-11-02): investigate the same-sign shifts using saved outputs before further SFT. [Batch scope/envelope/stops](log/2026-11-02-batch-endpoint-diagnostics.md). EXP-023 is exploratory; no new endpoint or model/data call is released. EXP-022's completed run/review remain immutable.
 
 ## Where we are
 
@@ -16,12 +16,12 @@ _Last updated: 2026-10-31 04:13Z (B-2026-10-26 complete: EXP-022 reviewed, repor
 
 ## Waiting on the owner
 
-- **No decision blocks this completed run.** The registered next-gate [owner packet](TODO-for-human.md) offers bounded factorial design-only planning, a write-up, or deferral. Recommendation: design-only comparison before any new compute/data commitment. Back up EXP-020 and EXP-022; earlier backup actions remain in TODO.
+- **Nothing blocks this diagnostic batch.** Owner approved the one-local-CPU-hour calculation envelope and one fresh OpenAI `gpt-6.1-sol` / high numerical review. The diagnostic-first route supersedes the earlier factorial/write-up choice; it adopts no new metric. Backups remain recommended in TODO.
 
 ## Next step
 
-1. Await the owner's next-batch choice in [TODO](TODO-for-human.md); no automatic run follows. No outstanding scientific/code/input fix remains for EXP-022.
-2. Reproduction, limits, launch hashes and review: [result run](log/2026-10-31-exp022-result-run.md), [independent review](log/2026-10-31-review-exp022-result.md). Final `make check` passes; scientific code and immutable results unchanged.
+1. Build/test EXP-023's frozen exploratory panel: fixed/refit W, fixed-readout signed gaps, macro/micro weights and exact pair-win gain/loss accounting. Reproduce saved reports/arrays and summary quantities before its new diagnostics; commit before the score-only run.
+2. Report the complete panel and combined fresh-review gate. No sign-selected correction, new validation sample, endpoint adoption or further SFT follows. EXP-022 reproduction/review: [run](log/2026-10-31-exp022-result-run.md), [review](log/2026-10-31-review-exp022-result.md).
 3. Preserve immutable EXP-017/018/019/020 inputs/results and all local artifacts.
 
 ## Known gaps / limits to carry forward
@@ -34,4 +34,4 @@ _Last updated: 2026-10-31 04:13Z (B-2026-10-26 complete: EXP-022 reviewed, repor
 
 ## Handoff
 
-- All registered work, independent review and reporting are complete; no active coordinator/observer remains. Batch caffeinate 71617 was identity-checked and stopped at 04:13Z after final checks; unrelated processes/assertions and all artifacts preserved. **Disposition: done; owner choice is for a new batch.**
+- B-2026-11-02 has a clean-start record at `5054b8d`; plan/build in progress, new diagnostic scores not read. No coordinator or remote job runs. Scientific fixed decisions and all old Results are preserved. **Disposition: continue (bounded diagnostic build).**
