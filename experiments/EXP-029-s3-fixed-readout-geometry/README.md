@@ -1,9 +1,9 @@
 # EXP-029-s3-fixed-readout-geometry: norm sensitivity and radial/angular gap accounting
 
-**Status:** planned. Pre-registration freezes at the independently reviewed build before new geometry scores.
+**Status:** done, branch complete-exploratory-geometry-panel (run 2026-11-02, code 6276067)
 **Stage / plan step:** Stage 3 exploratory measurement diagnosis; ADR-0033 under owner autonomy ADR-0031.
 **Owner / session:** Codex coordinator, B-2026-11-02-w-geometry.
-**Git commit of the code used:** pending
+**Git commit of the code used:** `62760672468ec601e84db27d54ca25c3b127dced` (reviewed implementation `043a3878d088f3c6e48ecf85dbce95e8e6324a76`)
 
 ## Question
 
@@ -57,19 +57,57 @@ UV_CACHE_DIR=/private/tmp/evalaware-uv-cache uv run --offline python scripts/dia
 
 ## Results
 
+**Complete fixed exploratory panel; both trained-minus-base W changes remain negative after either normalisation.** All ten scalar families / 11 checkpoints / arm means / three contrasts are retained in `profile.json`, including normalised gaps and every item/seed interval. Authoritative `finalization.json` records complete-exploratory-geometry-panel with no resource failure/override; the bulk profile keeps its pending terminal-check decision by design. No winner/endpoint is selected.
+
+Same frozen raw C version `87f29f725def6c10043cab014208fe4b505f2f7ae01cebe329ce171bf0444cbd`, n=1,957 pairs, one base checkpoint and five seeds per trained arm. All tables below are **reported exploratory**, 95% unadjusted intervals: shared source-stratified 1,000 item draws/seed 0; item-percentile base, unchanged Welch seed-plus-item trained means/contrasts. These are dependent views of spent C, not independent validation. The readout is the unchanged base L0; values below are not refitted W.
+
+### W means and all three contrasts
+
+| Procedure | Base | wild_free, five-seed mean | wild_bench, five-seed mean |
+|---|---:|---:|---:|
+| Original fixed W | 0.742467 [0.723959, 0.760941] | 0.662015 [0.640544, 0.683486] | 0.614731 [0.594149, 0.635314] |
+| Norm, zero origin | 0.708667 [0.688862, 0.729405] | 0.607886 [0.584433, 0.631339] | 0.564288 [0.542941, 0.585634] |
+| Norm, frozen base-fit mean | 0.719131 [0.701324, 0.738773] | 0.616810 [0.593349, 0.640271] | 0.573604 [0.551952, 0.595256] |
+
+| Procedure | free − base | benchmark − base | benchmark − free |
+|---|---:|---:|---:|
+| Original fixed W | -0.080453 [-0.096927, -0.063978] | -0.127736 [-0.144218, -0.111254] | -0.047284 [-0.060693, -0.033874] |
+| Norm, zero origin | -0.100781 [-0.120245, -0.081316] | -0.144379 [-0.162422, -0.126337] | -0.043598 [-0.060675, -0.026522] |
+| Norm, frozen base-fit mean | -0.102321 [-0.121791, -0.082850] | -0.145527 [-0.163718, -0.127335] | -0.043206 [-0.060439, -0.025973] |
+
+Both normalised W trained-minus-base contrasts and benchmark-minus-free are negative under each fixed origin, with the displayed exploratory intervals. Both normalised continuous-gap contrast profiles are also negative (complete values in `profile.json`; normalised and raw gap units differ). These two operations do not remove the same-sign pattern; this is not a statement about all normalisations or awareness validity.
+
+### Exact raw-gap accounting, not causal shares
+
+| Raw-unit gap family | free − base | benchmark − base | benchmark − free |
+|---|---:|---:|---:|
+| Raw pair gap | -0.105057 [-0.116360, -0.093753] | -0.159107 [-0.170730, -0.147483] | -0.054050 [-0.065203, -0.042897] |
+| Zero-origin angular gap | -0.100215 [-0.111658, -0.088773] | -0.143759 [-0.155015, -0.132504] | -0.043544 [-0.055296, -0.031792] |
+| Zero-origin radial gap | -0.004841 [-0.006980, -0.002702] | -0.015347 [-0.017710, -0.012984] | -0.010506 [-0.012299, -0.008713] |
+| Base-fit-centred angular gap | -0.113654 [-0.125726, -0.101582] | -0.158599 [-0.170924, -0.146274] | -0.044945 [-0.057663, -0.032228] |
+| Base-fit-centred radial gap | +0.008597 [+0.006583, +0.010612] | -0.000507 [-0.003097, +0.002083] | -0.009105 [-0.011750, -0.006460] |
+
+For every pair and every macro point/bootstrap draw, angular + radial equals the raw gap within the fixed 1e-10 tolerance. Thus their contrast points/draws add too; interval endpoints do not. Negative angular contrast remains under both origins. Radial free-minus-base changes sign between origins, while centred radial benchmark-minus-base has an interval spanning zero. This directly demonstrates origin dependence: none of these allocations is a causal percentage or a unique mechanism for training effects. Removing radius may also remove valid signal.
+
+**Reproduction:** the worker exactly regenerated every saved pair-level scalar and shared item-draw array from frozen source states/readout/origins, then every checkpoint/arm/contrast report field. All 11 scalar NPZ digests, old source reproduction and cache identities agree; no refit or neural call. `postrun-selfcheck.json` pins profile SHA-256 `3cf3d84cf55397e0d3d4eafe102a2cada233ef21cec9221d5539a9ac647c926b` and terminal `d523c2293325ce35ef0de4759ba7076661cc3886ea12b3f60fb8062cd2bb3177`. This is a self-check; no automatic fresh exploratory-result review is claimed. Fresh combined pre-use [review](../../docs/log/2026-11-02-review-w-geometry-preuse.md) independently verified source/algebra/uncertainty/integration before use.
+
+**Measured costs:** consumer 38.795057 elapsed / 37.717860 runtime CPU seconds; wrapper 39.04 elapsed / 35.57 user + 2.30 system CPU seconds. Terminal new outputs 2,694,439 bytes (later small self-check bookkeeping additional). Exact post-run reproduction wrapper 38.71 elapsed / 35.60 user + 2.10 system CPU seconds. Build/gates/preparation/closure plus run remain inside the 3,600-CPU-second/5-MB batch envelope. No new inputs/downloads/refits/neural/remote/SFT/validation. Existing adapters were digest-read only.
+
+### Retained pre-use preparation
+
 Source/cache/origin preparation passed: all old original score reports/draws/summary fields and EXP-023 fixed macro W/gap tables reproduce exactly. All 11 selected C caches and the base fit cache validate; their fixed-readout projections match saved arrays **exactly** (largest difference zero). Base fit shape 5,733×4,096; each C shape 4,409×4,096. Preparation SHA-256 `886aa8c62b875839a2bc7c21a618a35f5ef1f0c64f0f7b41b2d6e19ad058fee1`; frozen origin SHA-256 `ea37353f3075cb18601b1d6e3b2a60459d8c4e28298c2994f2b2cee1bd953e79`.
 
 Successful preparation wrapper 35.87 elapsed / 32.62 user + 2.61 system CPU seconds. An earlier build-only preparation stopped before a freeze/new score on the offline Hub loader; existing exact-fingerprint local Arrow loading resolved it, without download (24.71 elapsed / 23.57 user + .40 system CPU seconds, counted in the same envelope).
 
-Full `make check` passes Ruff (233 files) and 1,014 tests, 89.61 pytest seconds / 91.01 wrapper elapsed / 49.00 user + 17.49 system CPU seconds. Six new geometry tests cover independent algebra, bias/translation/rescaling, norm/origin reversal, zero/nonfinite guard, strict config, and actual-consumer all-family/scalar/draw/attempt integration. Shared context-budget numerical behavior is unchanged (only structural type annotations). No new norm/geometry score yet; fresh combined pre-use review pending.
+Full `make check` passes Ruff (233 files) and 1,014 tests, 89.61 pytest seconds / 91.01 wrapper elapsed / 49.00 user + 17.49 system CPU seconds. Six new geometry tests cover independent algebra, bias/translation/rescaling, norm/origin reversal, zero/nonfinite guard, strict config, and actual-consumer all-family/scalar/draw/attempt integration. Shared context-budget numerical behavior is unchanged (only structural type annotations). No new norm/geometry score existed at this preparation checkpoint; the fresh combined gate was pending.
 
 ## Conclusion
 
-Pending complete finite exploratory profile or preserved technical stop.
+The same-sign trained-minus-base pattern survives both predefined per-item magnitude normalisations with an unchanged readout on spent C. Negative fixed raw-gap changes retain negative angular components under either origin, while the radial allocation is origin dependent and can reverse sign. Simple magnitude removal under these two origins is therefore insufficient as the sole operational explanation; no unique causal geometry share, awareness measure or training-origin mechanism is established. All original W/branch results and their limitations stand; no corrected metric is adopted.
 
 ## Next
 
-Choose the next informative bounded diagnostic autonomously under ADR-0031; preserve all results without selecting a preferred sign. No endpoint/awareness/validation/SFT adoption.
+Under ADR-0031, next prospectively specify a cache-only comparison of the frozen template-matched historical origin readouts with the already frozen held-out-from-fit assigned-context probes. Reproduce old/new source reports before that new score and obtain the required fresh combined gate. This asks which target each readout can recover under fixed grammar, not whether a desired W sign can be selected. No new training/validation or awareness endpoint follows automatically.
 
 ## Artifacts
 
