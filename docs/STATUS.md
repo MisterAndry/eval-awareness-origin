@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-02 (F1 repair re-reviewed; bounded development next)._
+_Last updated: 2026-11-02 16:19Z (development behavioral stop; batch closed)._
 
-**Active batch:** B-2026-11-02-context-development. [Authorisation, limits and gates](log/2026-11-02-batch-context-assay-development.md). Build/seal/test EXP-024; EXP-025 random-model smoke; one fresh OpenAI `gpt-6.1-sol` / high combined full/design/integration review before real-model inference. Build/readouts ≤2 CPU h; reviewed development only ≤1,536 forwards, 512 tokens, 2 local elapsed h, 100 MB. No downloads/SFT/remote compute. Independent validation remains locked.
+**Completed batch:** B-2026-11-02-context-development. [Authorisation, execution, checks and handoff](log/2026-11-02-batch-context-assay-development.md). EXP-024 reached its registered development behavioral stop; [Results/Conclusion/Next](../experiments/EXP-024-s3-assigned-context-development/README.md#results). Combined fresh OpenAI pre-use review/F1 repair passed; no independent decisive-validation result is claimed. No endpoint adopted. Validation and further SFT remain unreleased.
 
 ## Where we are
 
@@ -14,11 +14,11 @@ _Last updated: 2026-11-02 (F1 repair re-reviewed; bounded development next)._
 - **Spark:** EXP-022 chain and S5 completed; all saved admission/comparability evidence independently verified. Seven late per-fetch checks remain a disclosed timing deviation, without detected drift. Quarter-epoch adapters remain on the Spark by owner choice; no running job or coordinator remains.
 - **Workflow:** OpenAI-only agents/reviews, Plus-aware role defaults ([ADR-0027](decisions/ADR-0027-openai-only-agent-workflow.md)); fresh reviewers without inherited worker context. Codex is the continuation writer; one writer per checkout.
 
-## Next step
+## Next step / owner gate
 
-1. The [combined pre-use review and targeted F1 re-review](log/2026-11-02-review-assigned-context-preuse.md) pass through `6cdabbf`; sealed inputs/readouts and the committed exact-head receipt admit the authorised development pilot.
-2. Run only the bounded development pilot; stop on identity/reproduction/behavior/resource failure. Use terminal finalization (late resource-stop overrides), not pending bulk summaries. Validation and further SFT need a later release.
-3. Preserve immutable EXP-017/018/019/020/022/023 inputs/results and all local artifacts. No owner action currently needed within this batch.
+1. [Top owner item](TODO-for-human.md): bounded design-only decomposition of instruction/action elicitation versus route binding, or deferral. This is outside the completed release; no new data/model call or agent launch until answered.
+2. Keep ADR-0028's validation bank locked/unscored. First-cell B failure prevents interpreting probe failure as awareness absence; the development control is resubstitution only. Other five model/procedure cells were not run.
+3. Preserve all immutable prior inputs/results and EXP-024 chunks, intent ledger, sealed banks, frozen readouts and terminal receipt. No sign-selected correction or automatic SFT.
 
 ## Known gaps / limits to carry forward
 
@@ -30,4 +30,4 @@ _Last updated: 2026-11-02 (F1 repair re-reviewed; bounded development next)._
 
 ## Handoff
 
-- Build through `6cdabbf` reviewed, F1 closed; [pass receipt](../experiments/EXP-024-s3-assigned-context-development/results/preuse-review.json) recorded. No real-model job/observer. Task caffeinate PID 66744 active. **Disposition: continue, development only.**
+- Run code `3565da0`, reviewed implementation `6cdabbf`; final authority `results/finalization.json` (no override). Exact saved-metric self-check passed. No model/observer/coordinator running. Task caffeinate PID 66744 verified/stopped; no keep-awake remains. **Disposition: done; owner choice.**
