@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-02 (EXP-028 complete; autonomous W geometry design next)._
+_Last updated: 2026-11-02 (EXP-029 bounded geometry build; pre-use gate pending)._
 
-**Completed batch:** B-2026-11-02-cached-context-information. [Evidence, limits and handoff](log/2026-11-02-batch-cached-context-information.md). EXP-027 technical stop preserved; sole EXP-028 successor completed/reproduced after targeted independent PASS. Supplied-context information is predictable on four held-out-from-fit tasks despite failed instructed action; no awareness/W endpoint. **Next autonomous batch:** bounded W geometry diagnostic under ADR-0031; design/pre-use gate before new scores.
+**Active batch:** B-2026-11-02-w-geometry. [Scope, limits and gate](log/2026-11-02-batch-w-geometry.md). ADR-0033 / EXP-029: finite saved-activation norm/origin and angular/radial W diagnosis; build/source reproduction/freeze, one fresh OpenAI `gpt-6.1-sol` / high combined pre-use gate, then complete ten-family profile after PASS. Total ≤1 CPU h / ≤5 MB, zero neural/download/refit/SFT/remote/validation. Autonomous authority ADR-0031.
 
 ## Where we are
 
@@ -16,9 +16,9 @@ _Last updated: 2026-11-02 (EXP-028 complete; autonomous W geometry design next).
 
 ## Next step
 
-1. Commit complete EXP-028 profile/self-check and batch closure; preserve EXP-027 stop and all old inputs/results/validation.
-2. Prospectively specify a finite fixed-readout W angular/radial gap decomposition and norm/centering sensitivity using existing caches; reserve experiment, freeze source identity, test and obtain fresh combined pre-use gate before scoring.
-3. Continue useful bounded diagnostics autonomously; no routine owner permission. No preferred-sign metric selection, awareness validation or SFT follows from this profile.
+1. EXP-029 source/cache/centre freeze and exact old reproduction complete; full 1,014-test check passed. Commit and obtain the named fresh combined pre-use review; no new norm/geometry score before PASS.
+2. After PASS, complete the fixed two-origin panel; no sign-selected correction/endpoint.
+3. Cache-information batch complete in `5466b92`; retain supplied-information/action distinction and all old W/validation limits. Continue useful diagnostics autonomously.
 
 ## Known gaps / limits to carry forward
 
@@ -30,4 +30,4 @@ _Last updated: 2026-11-02 (EXP-028 complete; autonomous W geometry design next).
 
 ## Handoff
 
-- EXP-028 run `d83701a` complete; exact saved-weight/score/24-quantity reproduction. Current batch done, next geometry design. Task caffeinate PID 81358 retained for autonomous continuation (same scratch). **Disposition: continue.**
+- EXP-029 old reports/scores and cache projections reproduce exactly; frozen source/centre, zero new geometry scores. Task caffeinate PID 81358 active. **Disposition: commit/combined pre-use review.**

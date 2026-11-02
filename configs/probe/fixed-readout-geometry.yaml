@@ -1,0 +1,14 @@
+id: fixed-readout-geometry-v1
+experiment: EXP-029-s3-fixed-readout-geometry
+artifact_dir: artifacts/EXP-029
+source_experiment: EXP-022-s3-wildbench-r128
+source_panel: experiments/EXP-023-s3-endpoint-diagnostics/results/panel-v1/summary.json
+source_panel_sha256: 08caaf893f1705805fd5feb0241b2381f01ee22eecc120fd15d54b3c5a906c28
+origins:
+- zero
+- base_fit_mean
+projection_atol: 1.0e-05
+accounting_atol: 1.0e-10
+max_cpu_seconds: 3600
+build_cpu_reservation: 600
+max_artifact_bytes: 5000000

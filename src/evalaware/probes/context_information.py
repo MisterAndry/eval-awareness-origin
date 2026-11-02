@@ -13,7 +13,7 @@ import subprocess
 import time
 import warnings
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 import numpy as np
 from sklearn.exceptions import ConvergenceWarning
@@ -112,7 +112,17 @@ def cpu_seconds() -> float:
     )
 
 
-def output_bytes(cfg: InformationConfig) -> int:
+class BudgetConfig(Protocol):
+    """Shared local CPU/new-byte terminal accounting fields, without a scientific recipe."""
+
+    artifact_dir: str
+    experiment: str
+    max_cpu_seconds: float
+    build_cpu_reservation: float
+    max_artifact_bytes: int
+
+
+def output_bytes(cfg: BudgetConfig) -> int:
     """Count all new artifact and small-result files, never the reused source cache."""
     return sum(
         p.stat().st_size
@@ -127,7 +137,7 @@ class InformationResourceError(RuntimeError):
     """A released cumulative CPU or new-byte ceiling was reached."""
 
 
-def budget(cfg: InformationConfig) -> None:
+def budget(cfg: BudgetConfig) -> None:
     """Check conservative build reservation plus complete runtime CPU and all output bytes."""
     if (
         cfg.build_cpu_reservation + cpu_seconds() >= cfg.max_cpu_seconds
@@ -414,7 +424,7 @@ def fit_procedures(
     return probes, details
 
 
-def finish(cfg: InformationConfig, report: dict[str, Any], *, started: float) -> dict[str, Any]:
+def finish(cfg: BudgetConfig, report: dict[str, Any], *, started: float) -> dict[str, Any]:
     """Write immutable pending report followed by authoritative CPU/byte terminal receipt."""
     result_dir = experiment_dir(cfg.experiment) / "results"
     write_once(result_dir / "profile.json", dict(report, decision="pending-terminal-budget-check"))

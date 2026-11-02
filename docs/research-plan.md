@@ -207,6 +207,8 @@ A change of W is a response to the full benchmark/free rewrite bundle. Report Δ
 
 **Saved-state information diagnostic (2026-11-02).** Accepted [ADR-0030](decisions/ADR-0030-cached-context-information-diagnostic.md) releases a fixed held-out-from-fit true/permutation K/D analysis of EXP-026 states after a fresh combined pre-use gate, despite failed instructed action. This is exploratory supplied-label information, not awareness validation or a W replacement. Later bounded diagnostics proceed autonomously under [ADR-0031](decisions/ADR-0031-autonomous-measurement-diagnostics.md); [ADR-0032](decisions/ADR-0032-context-probe-iteration-successor.md) permits one separately registered iteration-cap successor after a technical stop, before any test decoder score.
 
+**Saved-state W geometry diagnostic (2026-11-02).** [ADR-0033](decisions/ADR-0033-fixed-readout-geometry-diagnostic.md) fixes two origins, per-item norm sensitivity and exact radial/angular gap accounting under the unchanged base readout. All variants are exploratory on spent C, with fresh pre-use review and no replacement endpoint or sign-selected correction.
+
 ### 3.1 Data (4 cells + controls), `evalaware.data.rewrite`
 | Cell | Source | Format | Construction |
 |---|---|---|---|
