@@ -1,0 +1,42 @@
+# 2026-11-02: nested elicitation diagnostic design
+
+**Who:** Codex coordinator/worker (OpenAI; runtime alias not exposed).
+**Scope:** B-2026-11-02-elicitation-design; design-only follow-up to EXP-024, proposed staging amendment of ADR-0028.
+
+## Authorisation and initial state
+
+Owner chat, 2026-11-02 (translated): "I accept that option. Mark it and continue", followed by "Continue." This accepts option 1 of the top post-EXP-024 owner item. Initial HEAD `191d2d1239def7bc0c99cd115d599b46c235557f`, clean working tree. STATUS, the previous batch log, relevant Stage 3 plan, REGISTRY, ADR-0028 and its method were consulted. Personal context is a workflow hint only, not scientific evidence.
+
+## Objective, tasks and limits
+
+Deliver a finite nested comprehension/action diagnostic proposal, candidate and freeze rules, future independent-data boundary, preflight and measured-resource packet. Use only saved/spent EXP-024 aggregate records and existing method/code. At most 1,800 local CPU seconds for aggregate/preflight checks. No new prompt bank, model/activation extraction, downloads, validation, SFT, remote compute or agent/reviewer launch. Abstract finite-factor enumeration is a model-free design check, not a bank of model inputs or a model score.
+
+No scientific endpoint is adopted. Preserve old W, all results/chunks/readouts and the locked validation bank. Current approval is not advance acceptance of a new ADR, build or inference. A changed diagnostic design must be accepted and receive its explicitly named combined full/design/integration review before use.
+
+## Plan and next gate
+
+Separate literal code emission, direct context-to-action mapping, route binding, historical distraction and task distraction. Specify exactly one eligible simplified candidate and a matched dual-goal reference, counterbalance policy order and historical route mapping, and label control leakage/interpretation limits. Price a finite future development panel from measured EXP-024 timing while disclosing transport uncertainty. Propose any consequential staging change explicitly rather than modifying the old stop rule.
+
+Next: write the proposal/specification, model-free truth/count/shortcut preflight, one proposed ADR and owner release packet; self-check, update STATUS/TODO, commit. No reviewer or real-model call in this batch. **Disposition: continue, design only.**
+
+## 2026-11-02 17:03Z — proposal and model-free preflight complete
+
+Delivered proposed ADR-0029 (prospective staging amendment only), `docs/methods/context-elicitation-diagnostic-design.md` and `configs/evals/context-elicitation-proposal.yaml`. Added an explicitly not-in-force plan paragraph and ADR-0028 cross-reference; no accepted scientific rule changed. The old owner choice is recorded as answered; the top new TODO is the concrete next release packet, not advance acceptance by the preceding answer. REGISTRY was read; no new experiment ID, bank, extractor or runtime was created in this design-only batch.
+
+Design choices: one eligible code-only candidate S, matched original dual-goal reference R, nested literal/direct/routed/history/task stages, policy-order reversal and independently reversed historical mapping. Fixed S0-S3 controls have no task parents: deduplicate them and report finite tests rather than manufacturing eight-block confidence with repeated prompts/IDs. S4/R share eight fresh parents under the proposed generator. All nomination strata use the same .80 point target; sparse-cell integer minima, block-versus-fixed-control uncertainty and non-monotonic limits are explicit. The full diagnostic would continue its predetermined cells after B failure only under the proposed new release; all technical/resource stops remain binding. This does not resume EXP-024, nominate a reduced-stage/reference rescue, validate awareness or select a W sign.
+
+Used only existing source/config and three saved aggregate JSON files (development, finalization, postrun-selfcheck), not raw activations/logits, user items, new prompts or the locked validation bank. Aggregate consistency matches exactly: stored per-stratum B means reproduce the stored macro point and input count/terminal decision agree. New timing is scenario transport from those recorded durations, not a new measurement. All scientific prior numbers remain in EXP-024 Results; the method carries the derived planning quantities.
+
+Abstract preflight script `/private/tmp/elicitation-design-rpq3uhgd/preflight.py`, SHA-256 `187a47bf2760e0f59da4621669ff9d8a242ebea72c03acc4866bc3515bbfa472`; JSON output SHA-256 `a4121a97001773c12c1bc5b9285c52749ad3ef3bd8ef289e5189321c9492f353`. It consumed 0.022433 process CPU seconds. Proposal YAML SHA-256 `71640c94efb11fc0b134914a36ed575345e4a7b495f8173227d7f8303a865f18`. Counts/truth-table/label-nuisance balance/shortcut tests passed, including exact S4(h=0)/R parent-factor-target support, reachable all-correct branch, invalid full-vocabulary winner despite perfect conditional code preference, and exact logical L16-byte arithmetic. Source instruction anchors occur once per grammar; the source assessed-policy line precedes the ordinary line. Existing runtime rejects the proposal config with `ValueError`; it is deliberately non-executable. These are deterministic design tests, not model scores or statistical claims. Stage counts and sparse thresholds have their source of truth in the method/specification, not duplicated here.
+
+Source aggregate SHA-256 pins: development `628ae3f7ab4796be333a941f47bcafef58b5002eb4da9872c45143a89b238989`; finalization `8668c8ccf5767aaf29bbe9134460f650249615995adc4d65f452b37f275347ba`; postrun-selfcheck `48f4f63f07ac9a0703dfaeb41c2376fad4e6e644a924809962bde3a9159b75b4`. Source files/results were not modified. Future builder must reproduce/admit the old saved quantities before use, audit actual new renderings/token lengths and freeze the separate renderer/data identities. Current preflight constructs abstract bits only; no complete prompt bank exists.
+
+Proposed next envelope and exact candidate/rule live in the owner packet/method. A changed full validation rendering requires a separate later scope/family/resource plan, never automatic reuse of the old 72-slot count. No fresh reviewer was authorised or launched here; the proposal remains unreviewed. No model call, bank construction, download, SFT, endpoint adoption or external data access occurred. No monitor/caffeinate is needed for this design-only work. Next: scoped repository/YAML/lint checks and commit, then owner acceptance/changes/deferral for the concrete proposal. **Disposition: design deliverable complete, self-check/commit.**
+
+## 2026-11-02 17:08Z — deliverable check and final handoff
+
+Initial scoped `make check` (PYTEST_ADDOPTS=tests/test_repo_consistency.py) passed lint/format and all five repository tests in .24 s; measured .29 user + .22 system CPU seconds (.85 elapsed). Existing numerical/ML code was not modified; unchanged model-forward unit tests were deliberately not run in this design-only phase. The independent Boolean/preflight assertions and YAML/source-anchor/runtime-rejection checks are recorded above. Subsequent final config/repository check scope is recorded below.
+
+Durable continuation: read STATUS, this batch log, ADR-0029, the design/spec and the top TODO owner packet. Next use needs explicit acceptance/build/review/diagnostic release. The proposed finite panel changes staging prospectively and therefore is not covered by the old pre-use PASS; its one fresh combined gate is explicitly named in the packet. Do not launch it merely because the preceding design task was accepted. Nomination never releases final validation or SFT. No old result/rule or registry row was changed; no new experiment was run/reserved. **Disposition: done; owner acceptance/changes/deferral for a concrete packet.**
+
+Final scoped `make check` (PYTEST_ADDOPTS='tests/test_repo_consistency.py tests/test_config.py') passed lint/format and all 14 pure repository/config tests in .47 s; measured .43 user + .23 system CPU seconds, 1.09 elapsed. No model-forward test or scientific inference was run. YAML source-anchor checks and final abstract audit passed; `git diff --check` clean; STATUS is 33 lines. All measured local checks are far within the 1,800 CPU-second ceiling. Final commit preserves every old numerical implementation/config/result; only proposal/docs/owner-state files are staged. **Disposition: done; next proposal awaiting owner decision.**

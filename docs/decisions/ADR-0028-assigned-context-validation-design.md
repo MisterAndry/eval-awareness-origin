@@ -31,3 +31,7 @@ Proposed future release is staged: build/test and one combined full/design/integ
 - A changed target/identification design receives one combined full/design review before use. The owner now names one fresh `gpt-6.1-sol` / high combined full/design/integration reviewer before development inference; the release and resource limits are in the active batch log; only OpenAI agents are eligible under ADR-0027.
 - Any future experiment gets its own REGISTRY reservation, exact inputs/versions, pre-registration and run release. C is spent design evidence and is never cleaned or reused as fresh confirmation of this redesign.
 - The research plan links this accepted measurement-development direction separately from the unchanged W endpoint. Independent validation and scientific endpoint adoption remain later gates.
+
+## Proposed post-stop amendment (2026-11-02; not in force)
+
+After EXP-024's registered behavioral stop, the owner authorised design only. [ADR-0029](ADR-0029-nested-elicitation-diagnostic.md) proposes a separate nested diagnostic and an explicit finite-panel exception to the global B stop for that future experiment. This pointer changes no accepted target, old rule, result or release; the proposal requires its own owner decision and pre-use gate.

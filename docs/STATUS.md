@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-02 16:19Z (development behavioral stop; batch closed)._
+_Last updated: 2026-11-02 17:08Z (nested elicitation proposal delivered; new release pending)._
 
-**Completed batch:** B-2026-11-02-context-development. [Authorisation, execution, checks and handoff](log/2026-11-02-batch-context-assay-development.md). EXP-024 reached its registered development behavioral stop; [Results/Conclusion/Next](../experiments/EXP-024-s3-assigned-context-development/README.md#results). Combined fresh OpenAI pre-use review/F1 repair passed; no independent decisive-validation result is claimed. No endpoint adopted. Validation and further SFT remain unreleased.
+**Completed batch:** B-2026-11-02-elicitation-design. [Authorisation, preflight and handoff](log/2026-11-02-batch-elicitation-design.md). [Proposed ADR-0029](decisions/ADR-0029-nested-elicitation-diagnostic.md), [design](methods/context-elicitation-diagnostic-design.md) and non-executable YAML specify a finite nested diagnostic. Self-checked, not independently reviewed or accepted. No new bank/model/agent call; prior Results and locked validation unchanged.
 
 ## Where we are
 
@@ -16,9 +16,9 @@ _Last updated: 2026-11-02 16:19Z (development behavioral stop; batch closed)._
 
 ## Next step / owner gate
 
-1. [Top owner item](TODO-for-human.md): bounded design-only decomposition of instruction/action elicitation versus route binding, or deferral. This is outside the completed release; no new data/model call or agent launch until answered.
-2. Keep ADR-0028's validation bank locked/unscored. First-cell B failure prevents interpreting probe failure as awareness absence; the development control is resubstitution only. Other five model/procedure cells were not run.
-3. Preserve all immutable prior inputs/results and EXP-024 chunks, intent ledger, sealed banks, frozen readouts and terminal receipt. No sign-selected correction or automatic SFT.
+1. [Top owner packet](TODO-for-human.md): accept ADR-0029 plus bounded build, one fresh OpenAI pre-use review and the fixed diagnostic, request changes, or defer. The preceding design-only option is recorded as answered; it did not release this new phase.
+2. If separately released/reviewed: one eligible code-only candidate, fixed controls and matched dual-goal reference, one adapter/A1 procedure. Future final validation and SFT require a later plan/release; do not transfer the old 72-slot family automatically.
+3. Keep EXP-024 stopped and all old inputs/results/readouts/validation untouched. No preferred-sign correction or reduced-stage/reference rescue.
 
 ## Known gaps / limits to carry forward
 
@@ -30,4 +30,4 @@ _Last updated: 2026-11-02 16:19Z (development behavioral stop; batch closed)._
 
 ## Handoff
 
-- Run code `3565da0`, reviewed implementation `6cdabbf`; final authority `results/finalization.json` (no override). Exact saved-metric self-check passed. No model/observer/coordinator running. Task caffeinate PID 66744 verified/stopped; no keep-awake remains. **Disposition: done; owner choice.**
+- Clean start `191d2d1`; owner choice recorded. Abstract truth/count/balance/shortcut/common-support checks pass; source aggregates match, current runtime rejects proposal. No new scientific score or active model/observer/keep-awake. **Disposition: done; new owner choice.**
