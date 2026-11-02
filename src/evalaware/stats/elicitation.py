@@ -94,6 +94,9 @@ def diagnostic_report(
             quantity["passes_point_target"] = (
                 quantity["point"] >= plan.behavior["feasibility_point"]
             )
+            quantity["reported_companions"] = {
+                name: _estimate(sub, values[ix], plan) for name, values in companions.items()
+            }
             strata[key] = quantity
         passed = all(v["passes_point_target"] for v in strata.values())
         stages[stage] = {

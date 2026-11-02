@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-02 (EXP-026 pre-use review: fix-before-use F1)._
+_Last updated: 2026-11-02 18:00Z (F1 stratum reporting repaired; targeted re-review next)._
 
 **Active batch:** B-2026-11-02-elicitation-development. [Authorisation, limits and handoff](log/2026-11-02-batch-elicitation-development.md). Build/freeze EXP-026 ≤1 CPU h; one fresh OpenAI `gpt-6.1-sol` / high combined full/design/integration gate before use. After PASS only: free seed 0/A1, ≤1,626 inputs, ≤512 tokens, ≤1 elapsed compute h, ≤100 MB. No downloads/probe scoring/SFT/remote or final validation. Complete finite diagnostic despite B failures; other stops bind.
 

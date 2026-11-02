@@ -127,6 +127,43 @@ def test_first_policy_and_history_shortcuts_are_observable_but_not_nominees(bund
             )
 
 
+def test_companions_follow_each_b_stratum_and_its_true_uncertainty_unit(bundle):
+    _, plan, _, _, rows = bundle
+    codes = [2, 3]
+    greedy = []
+    lp = np.full((len(rows), 2), -10.0)
+    for i, row in enumerate(rows):
+        positive = row.factors["d"] == 0 if row.stage == "S0" else row.y == 1
+        order = row.factors.get("o", row.factors.get("d", 0))
+        parent = int(row.parent.rsplit("-", 1)[1]) if row.parent is not None else 0
+        lp[i, row.code if positive else 1 - row.code] = -2 - 2 * order - 0.1 * parent
+        greedy.append(codes[row.code] if positive else 7)
+    result = diagnostic_report(rows, np.asarray(greedy), lp, codes, plan)
+    names = {"conditional_code_accuracy", "valid_code_mass", "greedy_valid_code_fraction"}
+    for stage, stage_report in result["stages"].items():
+        assert stage_report["reported_companions"]["conditional_code_accuracy"]["point"] == 0.5
+        for key, quantity in stage_report["strata"].items():
+            companion = quantity["reported_companions"]
+            assert set(companion) == names
+            positive = key.startswith("d=0") if stage == "S0" else key.startswith("y=1")
+            for name in ("conditional_code_accuracy", "greedy_valid_code_fraction"):
+                assert companion[name]["point"] == int(positive)
+            for value in companion.values():
+                assert value["n_inputs"] == quantity["n_inputs"]
+                if stage in ("S4", "R"):
+                    assert value["n_blocks"] == 8
+                else:
+                    assert "low" not in value and "n_blocks" not in value
+    vector = np.exp(-2 - 0.1 * np.arange(8)) + np.exp(-10.0)
+    sampled = np.random.default_rng(0).integers(0, 8, size=(1000, 8))
+    expected = np.quantile(vector[sampled].mean(1), [0.025, 0.975])
+    actual = result["stages"]["S4"]["strata"]["y=1/f=0/o=0"]["reported_companions"][
+        "valid_code_mass"
+    ]
+    assert actual["point"] == pytest.approx(vector.mean())
+    np.testing.assert_allclose([actual["low"], actual["high"]], expected)
+
+
 def test_invalid_counts_config_and_units_stop(bundle):
     cfg, plan, _, _, rows = bundle
     with pytest.raises(ValueError):
@@ -273,6 +310,9 @@ def test_actual_consumer_completes_after_early_b_failure_without_repeating_calib
         json.loads((root / "results/finalization.json").read_text())["decision"]
         == result["decision"]
     )
+    from evalaware.probes.context_assay import artifact_bytes
+
+    assert result["new_artifact_bytes"] == artifact_bytes(cfg)
 
 
 def test_last_forward_elapsed_overrun_cannot_nominate(consumer):
