@@ -2,7 +2,7 @@
 
 _Last updated: 2026-11-02 (EXP-030 combined pre-use gate passed)._
 
-**Completed batch:** B-2026-11-02-frozen-readout-transfer. [Evidence/limits/handoff](log/2026-11-02-batch-frozen-readout-transfer.md). EXP-030 complete/exactly reproduced after fresh combined PASS: signed target transfer differs between frozen origin/context heads on four spent A1 tasks; no absence/awareness/raw-W verdict. **Next autonomous scope:** source-label discrimination within fixed renderings versus paired-format W, finite source-only design under ADR-0031.
+**Active batch:** B-2026-11-02-origin-format. [Scope/limits/gate](log/2026-11-02-batch-origin-format.md). ADR-0035 / EXP-031: original raw scores, refit/fixed heads, pooled signed source AUROC in each rendering versus macro W; exactly8 families. Old source and known base AUROC reproduce/freeze, one fresh OpenAI `gpt-6.1-sol` / high combined gate, then new trained AUROCs after PASS. Total≤1CPUh/≤5MB; no activations/weights/models/refits/new inputs/downloads/SFT/remote/validation. ADR-0031 autonomy.
 
 ## Where we are
 
@@ -16,9 +16,9 @@ _Last updated: 2026-11-02 (EXP-030 combined pre-use gate passed)._
 
 ## Next step
 
-1. Commit EXP-030 complete48-quantity profile/self-check/visual and interpretation note, preserve all old results/inputs/validation.
-2. Specify a finite raw saved-score source-AUROC versus W profile, declaring existing EXP-014 source-label diagnostics before any new trained-model AUROC. Reproduce old summaries, freeze rule/source and obtain fresh combined gate.
-3. Retain D9 chronology (failed free−base prediction; benchmark−free familiarity direction), reverse-association and no-awareness limits. Continue useful bounded work autonomously.
+1. EXP-031 source/cohort/known-baseline freeze complete, exact reproduction;104 scoped checks pass. Commit and obtain fresh combined pre-use review; no trained-checkpoint AUROC before PASS.
+2. Fresh combined pre-use PASS, then complete all8 signed origin/format families with shared pair/seed uncertainty.
+3. Retain pooled-source/macro-weight difference, reverse-association/spent-C/no-awareness limits; old results/validation unchanged.
 
 ## Known gaps / limits to carry forward
 
@@ -30,4 +30,4 @@ _Last updated: 2026-11-02 (EXP-030 combined pre-use gate passed)._
 
 ## Handoff
 
-- EXP-030 run `bbb10ec`, exact all4 vectors/all48 quantities. No model/observer; task caffeinate PID81358 retained for autonomous continuation. **Disposition: continue, source-discrimination design.**
+- EXP-031 source/base conditional AUROC exact; all new trained AUROCs uncomputed. CaffeinatePID81358 active. **Disposition: commit/fresh combined review.**

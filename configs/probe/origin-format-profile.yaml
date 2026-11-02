@@ -1,0 +1,9 @@
+id: origin-format-profile-v1
+experiment: EXP-031-s3-origin-format-profile
+artifact_dir: artifacts/EXP-031
+source_experiment: EXP-022-s3-wildbench-r128
+baseline_summary: experiments/EXP-014-s2-tformat-validation/results/validation/summary.json
+baseline_summary_sha256: 1015dfa32e98497e72771733fb2f1d167ab8f47dd13ad6cefbb8b878d0b189ed
+max_cpu_seconds: 3600
+build_cpu_reservation: 600
+max_artifact_bytes: 5000000

@@ -211,6 +211,8 @@ A change of W is a response to the full benchmark/free rewrite bundle. Report Δ
 
 **Frozen readout target transfer (2026-11-02).** [ADR-0034](decisions/ADR-0034-frozen-readout-target-transfer.md) compares template-matched historical origin heads with frozen context controls on saved excluded-from-fit tasks, after exact source reproduction and fresh pre-use review. This tests signed operational transfer, with explicit negative-association/B-failure/A1 limits, not awareness validity or primary raw W.
 
+**Source ordering versus format preference (2026-11-02).** [ADR-0035](decisions/ADR-0035-origin-format-score-profile.md) fixes an eight-family saved-score profile of signed pooled source AUROC within each rendering alongside macro W. Known R-E4 base diagnostics reproduce before new trained AUROC; fresh pre-use gate, no orientation/endpoint selection or awareness claim.
+
 ### 3.1 Data (4 cells + controls), `evalaware.data.rewrite`
 | Cell | Source | Format | Construction |
 |---|---|---|---|
