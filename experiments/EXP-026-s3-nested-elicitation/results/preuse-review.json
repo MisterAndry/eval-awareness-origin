@@ -1,0 +1,1 @@
+{"verdict":"fix-before-use","head":"d988ff5221c646ca51fbd40969b932ab69b6957e","review_record":"docs/log/2026-11-02-review-nested-elicitation-preuse.md","finding":"F1: missing declared companion strata"}
