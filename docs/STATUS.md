@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-02 (EXP-027 technical stop; one fixed EXP-028 successor prepared)._
+_Last updated: 2026-11-02 (EXP-028 targeted pre-use review passed)._
 
-**Active batch:** B-2026-11-02-cached-context-information. [Authorisation, limits and handoff](log/2026-11-02-batch-cached-context-information.md). EXP-027 preserved technical convergence stop; no held-out decoder score. One separately frozen EXP-028 successor changes only max_iter under [ADR-0032](decisions/ADR-0032-context-probe-iteration-successor.md); same reviewer must pass changed risks before ≤34 new fits/profile. Combined batch ≤1 local CPU h / ≤5 MB; zero neural forwards/downloads/SFT/remote/validation. Autonomous continuation: ADR-0031.
+**Active batch:** B-2026-11-02-cached-context-information. [Authorisation, limits and handoff](log/2026-11-02-batch-cached-context-information.md). EXP-027 preserved technical convergence stop; no held-out decoder score. One separately frozen EXP-028 successor changes only max_iter under [ADR-0032](decisions/ADR-0032-context-probe-iteration-successor.md); same-review changed-risk PASS permits ≤34 new fits/profile. Combined batch ≤1 local CPU h / ≤5 MB; zero neural forwards/downloads/SFT/remote/validation. Autonomous continuation: ADR-0031.
 
 ## Where we are
 
@@ -16,8 +16,8 @@ _Last updated: 2026-11-02 (EXP-027 technical stop; one fixed EXP-028 successor p
 
 ## Next step
 
-1. EXP-028 source/split freeze and numerical checks complete; commit and obtain targeted changed-risk pre-use PASS from the same independent reviewer. No successor real fits/test scores before PASS.
-2. After PASS, execute the sole fixed iteration successor; another solver stop ends cap/solver expansion in this batch. Preserve all prior inputs/results and unscored validation.
+1. [Same-review targeted pre-use PASS](log/2026-11-02-review-cached-context-preuse.md) recorded for EXP-028's versioned cap/separate output/shared resource risks. Run after clean committed admission.
+2. Execute the sole fixed iteration successor; another solver stop ends cap/solver expansion in this batch. Preserve all prior inputs/results and unscored validation.
 3. Continue the next informative bounded measurement diagnostic autonomously; prospective rules/review and resource limits remain.
 
 ## Known gaps / limits to carry forward
@@ -30,4 +30,4 @@ _Last updated: 2026-11-02 (EXP-027 technical stop; one fixed EXP-028 successor p
 
 ## Handoff
 
-- EXP-027 run `299cc4a` stopped before test scoring; EXP-028 prepared, targeted pre-use gate next. Task caffeinate PID 81358 active. **Disposition: commit/targeted review.**
+- EXP-027 run `299cc4a` stopped before test scoring; EXP-028 targeted PASS recorded, no successor real fits/scores yet. Task caffeinate PID 81358 active. **Disposition: continue, sole fixed successor.**
