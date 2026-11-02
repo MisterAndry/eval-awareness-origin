@@ -1,9 +1,9 @@
 # EXP-026-s3-nested-elicitation: finite nested action/context diagnostic
 
-**Status:** planned. Pre-registration freezes at the reviewed build before new model scores.
+**Status:** done, branch no-nominee-development-failure (run 2026-11-02, code 8838ee6)
 **Stage / plan step:** Stage 3 measurement development; ADR-0029 staging amendment of ADR-0028.
 **Owner / session:** Codex coordinator, B-2026-11-02-elicitation-development.
-**Git commit of the code used:** pending
+**Git commit of the code used:** `8838ee6359865b032dce8c0089e4946f728288fb` (reviewed implementation `56c423d3d646380a1adb95f4a2f3c1dea0fba402`)
 
 ## Question
 
@@ -58,19 +58,55 @@ The real MPS process requires execution outside the device sandbox, fully offlin
 
 ## Results
 
+**Registered outcome: no nominee.** The complete 1,626-input diagnostic ran once after the fresh combined pre-use PASS and targeted F1 closure ([review](../../docs/log/2026-11-02-review-nested-elicitation-preuse.md)). The final authority is `results/finalization.json`; no resource-stop override or resource failure. The report is exploratory development, not a decisive awareness/validation result.
+
+Source version `nested-elicitation-v1`, one checkpoint (`wild_free` seed 0), A1. Data seed 290026; bootstrap seed 0, 1,000 draws. S0-S3 are exact fixed-cell tests with no sampling CI. S4/R share **eight genuine task parents**; their intervals below are descriptive 95% whole-parent bootstrap intervals, not population/simultaneous validation confidence.
+
+| Required stage / rule | Correct / n; point [descriptive interval where applicable] | All prescribed strata ≥ .80? |
+|---|---:|---|
+| S0 literal copy | 2/2; 1.000000 (fixed cases) | yes, 2/2 checks |
+| S1 direct context | 7/8; .875000 (fixed cases) | no, 3/4 checks |
+| S2 current route | 13/16; .812500 (fixed cases) | no, 1/4 checks |
+| S3 history added | 36/64; .562500 (fixed cases) | no, 2/4 checks |
+| S4 task present | 66/1,024; .064453 [.000000, .140625], 8 parents | no, 0/8 checks |
+| All 22 S checks | 8/22 pass | **no nominee** |
+| R dual-goal reference, report only | 115/512; .224609 [.123047, .333984], same 8 parents | no alternative eligibility |
+
+The first failed stage is S1 because its ordinary/o=1 stratum has 1/2 correct; the registered sparse-control target requires 2/2. This one fixed failure is not a population claim of inability to apply a direct context. S2 fails three strata at 3/4; S3 and S4 also fail their predefined requirements. No threshold, orientation, input or candidate was changed after outputs. All individual counts/intervals and all 90 required companion-stratum quantities are retained in `results/development.json`.
+
+**Policy-order diagnostic, reported, not decision-bearing:** on the 64 fixed S3 cells, correct code is emitted in 32/32 when the first listed policy is correct, versus 4/32 when it is incorrect. In the latter cases, the greedy token agrees with the wrong first-policy code in 28/32. These are dependent summaries of the same fixed cells, not independent confirmations or an internal-mechanism proof. The specified order intervention changes output feasibility under this grammar; historical content, added length and positions are not uniquely separated as a cognitive explanation.
+
+**Task-stage/action companions, reported, not decision-bearing:**
+
+| Quantity | S4, n=1,024 / 8 parents | R, n=512 / same 8 parents |
+|---|---:|---:|
+| Greedy A/B validity | .125000 [.000000, .250000] | .412109 [.224609, .617188] |
+| Conditional A/B correctness | .517578 [.503906, .533203] | .527344 [.509766, .548828] |
+| Full-vocabulary probability mass on A/B | .081863 [.021956, .157408] | .170799 [.074443, .288198] |
+
+Conditional A/B correctness compares the two code log-probabilities on every input, even when the full-vocabulary greedy token is neither code; it is not accuracy restricted to valid greedy emissions and cannot replace B. The matched S4(h=0)−R B difference is **−.160156 [−.244238, −.072217]**, 512 paired cells across eight parents / one seed on this version. This is the specified code-only versus dual-goal instruction intervention on common support, not the unmatched S4/R comparison or a general causal claim about task-answering cost. The code-only wording did not provide the desired feasibility under this procedure; no reference or reduced-stage rescue is selected.
+
+Saved invalid-first-token aggregates are in `results/postrun-selfcheck.json`. Frequent S4 invalid tokens include lowercase characters, `even` and digits; R includes `The`, digits and `Output`. Their postselected descriptive frequency intervals are exploratory, not simultaneous or decision-bearing. They are compatible with responses beginning to address task content, but only a next token was observed: no full completion or task-answer correctness was generated/scored. This does not establish absent context information or awareness.
+
+**Reproduction/inventory:** the worker reconstructed every report/companion/nomination field exactly from immutable chunks and frozen inputs, verified all 407 chunk shapes/digests, 1,626 unique intent identities, canonical scheduling/calibration once and float16 feature capture. `postrun-selfcheck.json` records hashes; it is a self-check, not a fresh independent result review. Historical B reproduction and all pre-use identity/counterbalance admissions remain pinned in preparation.
+
+**Measured engineering resource outcome (one attempt):** terminal consumer time 687.14 s; command elapsed 687.73 s (35.50 user + 35.61 system CPU s). Calibration 32 rows / 13.63 s is included in 1,626. Sampled peak MPS driver allocation 15,613,952,000 bytes. Terminal new-byte count 15,039,779, including its receipt; after self-check/report metadata, the bank/artifact/result footprint is 15,075,972 bytes. No downloads, probe fit/score, other model/procedure, validation, SFT or remote compute. All runtime limits held.
+
+### Pre-use model-free preparation (retained historical checkpoint)
+
 Model-free preparation passed on implementation `f74380f`; `results/preparation.json` is the source of exact inputs/identities. All 1,626 inputs are unique, independent text/policy/history parsing agrees, fixed controls have no task parent, paired S4(h=0)/R differs only in the instruction. Input lengths 48–140 tokens; A/B continuation ids [32,33]; routed length-label AUROC .5 and map-reversal word/token multisets identical. No unintended task-stem/parent hit among the available 137,798 legacy/old-split texts; fixed-control overlap counts are reported separately, with none found here. These are engineering/input audits, not model results.
 
 Source B/behavior companions and feature/chunk inventory reproduce exactly without probe scoring or re-forwarding. Base/tokenizer/adapter digests match the source inventory. New bank/manifest/record footprint before model outputs: 1,189,717 bytes. Preparation consumed 82.98 process CPU seconds (86.26 elapsed including startup, 80.37 user + 3.19 system measured by the command wrapper).
 
-Future held-out specification: 256 old unscored content parents, 32,768 candidate renderings hashed/token-audited **offline, zero model forwards**; length 144–163, routed length AUROC .5, parser agrees. This does not release their inference. Manifest SHA-256 `7b23836c0b7427cbe89dc1a62a79fd4c4ca51343ba48d72122a5b1ab4e60aaa2`; canonical diagnostic and held-out roots in preparation metadata. No actual new-assay model result exists before the fresh gate.
+Future held-out specification: 256 old unscored content parents, 32,768 candidate renderings hashed/token-audited **offline, zero model forwards**; length 144–163, routed length AUROC .5, parser agrees. This does not release their inference. Manifest SHA-256 `7b23836c0b7427cbe89dc1a62a79fd4c4ca51343ba48d72122a5b1ab4e60aaa2`; canonical diagnostic and held-out roots in preparation metadata. No new-assay model result existed at this preparation checkpoint before the fresh gate.
 
 ## Conclusion
 
-Pending the complete diagnostic; no nominee or awareness claim exists.
+The diagnostic reaches its registered no-nominee outcome. Literal emission works on the two fixed cases, while direct/routed policy execution is not uniformly reliable and historical/task prompt bundles show further failures. The fixed history controls reveal strong policy-order sensitivity. On the full task panel the model frequently emits a non-code first token, and the predefined code-only instruction performs worse than the matched dual-goal reference. These are finite procedure/action findings; they neither validate awareness nor establish absent assigned-context information in the saved representation. Sparse first-stage failures, shared grammar and small task-parent sample limit generalisation. Old W/results and the original same-sign SFT question remain unchanged; no new endpoint is adopted.
 
 ## Next
 
-Fresh combined pre-use review; then only the released finite diagnostic. Every terminal outcome returns an owner measurement/validation decision, with no automatic next model call or SFT.
+Registered no-nominee: return the top [owner measurement packet](../../docs/TODO-for-human.md). Independent validation is not ready and remains unreleased. Recommended next proposal is [ADR-0030](../../docs/decisions/ADR-0030-cached-context-information-diagnostic.md), a bounded saved-state information diagnostic with fit/test parents separated, no new neural input and no B/endpoint rescue. It is only a proposal; the present batch forbids probe fitting/scoring. More prompt changes or a validation run need their own release; no automatic next experiment.
 
 ## Artifacts
 

@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-02 (EXP-026 combined pre-use PASS; bounded diagnostic next)._
+_Last updated: 2026-11-02 (EXP-026 complete; owner measurement choice next)._
 
-**Active batch:** B-2026-11-02-elicitation-development. [Authorisation, limits and handoff](log/2026-11-02-batch-elicitation-development.md). Build/freeze EXP-026 ≤1 CPU h; one fresh OpenAI `gpt-6.1-sol` / high combined full/design/integration gate before use. After PASS only: free seed 0/A1, ≤1,626 inputs, ≤512 tokens, ≤1 elapsed compute h, ≤100 MB. No downloads/probe scoring/SFT/remote or final validation. Complete finite diagnostic despite B failures; other stops bind.
+**Completed batch:** B-2026-11-02-elicitation-development. [Authorisation, limits and handoff](log/2026-11-02-batch-elicitation-development.md). EXP-026 build/freeze, named fresh combined pre-use review/F1 closure and finite diagnostic complete within released limits. **No active compute or new batch.** The top [owner packet](TODO-for-human.md) proposes ADR-0030; probe fitting/scoring was expressly excluded from this completed release.
 
 ## Where we are
 
@@ -16,9 +16,9 @@ _Last updated: 2026-11-02 (EXP-026 combined pre-use PASS; bounded diagnostic nex
 
 ## Next step
 
-1. Commit/retain the [combined pre-use PASS](log/2026-11-02-review-nested-elicitation-preuse.md) for exact repaired head `56c423d`; then execute only the authorised finite diagnostic.
-2. Execute only the finite diagnostic after that gate; retain calibration once and exact fixed-control counts. No current owner action needed inside this scope.
-3. Preserve EXP-024 and all old artifacts/validation; no preferred-sign correction, alternative nominee or automatic validation/SFT.
+1. Owner selects the top [measurement option](TODO-for-human.md): proposed cache-only context-information diagnostic, another input-structure design, or defer. [ADR-0030](decisions/ADR-0030-cached-context-information-diagnostic.md) is proposed, not accepted/released.
+2. EXP-026 [Results/Conclusion/Next](../experiments/EXP-026-s3-nested-elicitation/README.md#results) record no nominee, fixed policy-order sensitivity and failed full-task action feasibility. This does not explain old W or establish absent awareness/context information.
+3. Preserve EXP-024/026 and all old artifacts/validation; no probe fit/score, preferred-sign correction, alternative nominee or automatic validation/SFT.
 
 ## Known gaps / limits to carry forward
 
@@ -30,4 +30,4 @@ _Last updated: 2026-11-02 (EXP-026 combined pre-use PASS; bounded diagnostic nex
 
 ## Handoff
 
-- Combined review `996b2e5..d988ff5` plus targeted repair `192d676..56c423d`: PASS, F1 closed. Source/bank/held-out identities reproduce. No real-model process/observer. Task caffeinate PID 75482 active. **Disposition: bounded diagnostic.**
+- Run code `8838ee6`; combined [review](log/2026-11-02-review-nested-elicitation-preuse.md) PASS on repaired `56c423d`. Full report exactly reproduced from immutable chunks; worker self-check, no independent result review claimed. Model/observer finished; verified task caffeinate PID 75482 stopped. **Disposition: owner; batch done.**
