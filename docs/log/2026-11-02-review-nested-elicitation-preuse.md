@@ -3,7 +3,7 @@
 **Who:** fresh independent OpenAI reviewer, requested `gpt-6.1-sol` / high; runtime alias not exposed. Worker: OpenAI Codex/GPT-6 family. No inherited worker conversation, personal-context skill or memory used. Same provider/family is a limitation; this is independent verification, not cross-family replication.
 **Scope:** B-2026-11-02-elicitation-development; one combined full research, design/pre-registration and numerical-integration gate for ADR-0029 / EXP-026 before any real-model new-assay score.
 **Coverage:** `996b2e5cba17078b14570e207edde961a0b9c9b1..d988ff5221c646ca51fbd40969b932ab69b6957e`, exclusive base/inclusive head. Initial HEAD equals covered head; working tree clean. Includes the complete accepted diagnostic design, its source specification and held-out rendering freeze, not just changed prose.
-**Verdict:** fix-before-use (F1 below). No real-model pilot, validation inference, probe fitting/scoring, download or new external data call occurred in this review.
+**Current verdict:** pass after targeted F1 re-review at `56c423d3d646380a1adb95f4a2f3c1dea0fba402` (below). Initial verdict at `d988ff5`: fix-before-use. No real-model pilot, validation inference, probe fitting/scoring, download or new external data call occurred in this review.
 
 ## Evidence and coverage
 
@@ -34,3 +34,19 @@ Scratch reproduction: `/private/tmp/elicitation-review-20261102/verify.py` compl
 **Next:** worker repairs F1, commits and returns its exact head for targeted follow-up here. No real-model new-assay forward until committed PASS. No owner action is required for this in-scope repair or the already released pilot after PASS. **Disposition: continue, repair then targeted review.**
 
 Final review-deliverable check: `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 UV_CACHE_DIR=/private/tmp/evalaware-uv-cache PYTEST_ADDOPTS='-q tests/test_repo_consistency.py' make check` passed Ruff lint, formatting (223 files) and all five repository-consistency tests. No protected code/config/test/method/EXP-026 header changed by this review. The non-pass receipt records the exact covered head and prevents admission.
+
+## Targeted F1 follow-up at 56c423d (2026-11-02)
+
+**Verdict: pass; F1 resolved. Full review: completed (original combined scope, with targeted changed-risk verification).** Same authorised reviewer/context; exact repair range `192d676253e3cc9d2a6f2cddf59ce1834c8a98c9..56c423d3d646380a1adb95f4a2f3c1dea0fba402`. Initial HEAD equals repaired head and working tree is clean. The intervening review commit changes records only. No new agent, model result, scientific option or owner decision is introduced.
+
+The three-line statistics repair adds all three declared companions inside every existing B_next stratum using the same `_estimate`. Fixed controls retain exact finite-cell scope and no block confidence interval; S4/R retain eight genuine parents and the shared seed-0/1,000-draw descriptive bootstrap. Stage macros are preserved. The heterogeneous worker regression checks that macro .5 cannot conceal stratum 0/1 conditional accuracy or valid-token fractions, and checks a nondegenerate code-mass interval and the actual consumer's final byte count with the expanded reports.
+
+Independently computed all **90 companion/stratum quantities** (three metrics × 30 predefined candidate/reference strata) from an unrelated heterogeneous synthetic probability/greedy array. Re-indexed each stratum directly from factors, independently averaged within parents and recalculated percentile intervals; every point, input count, unit and interval agrees. Imported the pre-repair statistics implementation into scratch and compared complete reports after removing only the new companion fields: all old outputs, including B/nomination/diagnostic companions, remain exactly equal. New bank digest and local/committed preparation equality remain unchanged; protected renderer/config/plan/inputs have no repair diff. Scratch: `/private/tmp/elicitation-review-20261102/f1_oracle.py`.
+
+No protected source/config/test/method/EXP-026 header is edited by this pass record. The updated receipt names exact reviewed head `56c423d3d646380a1adb95f4a2f3c1dea0fba402`; clean-tree and unchanged-protected-path admission still apply. Original scientific/identity/source reproduction coverage and limitations remain applicable without repeating unchanged old gates.
+
+**Next:** after this pass receipt is committed, coordinator may execute only the already released one-checkpoint finite development diagnostic: free seed 0/A1, at most 1,626 unique inputs, 512 tokens/input, 3,600 elapsed compute seconds including startup and terminal accounting, 100,000,000 bytes; 32 included calibration inputs counted once. Complete the predetermined panel despite behavioral failure; technical/resource stops remain binding. No probe scoring/fitting, validation, additional model/procedure, endpoint adoption or SFT follows automatically. No owner action is required inside this scope. **Disposition: continue, bounded diagnostic only.**
+
+Follow-up checks: all 21 cases across `test_elicitation.py`, `test_context_resources.py` and `test_repo_consistency.py` passed. Review-deliverable scoped `make check` (Ruff lint/format and five consistency cases) passed; `git diff --check` clean. This same gate is complete; no review of the review is required.
+
+Post-commit, model-free actual `load_bundle`/`admit` on the clean pass-record state succeeded with sealed bank SHA-256 `a6e91161c8fcee5d830c96d6467d91ca1080f534f0d7030c4815b47902eaeb97`; no model was loaded or forwarded. This record-only amendment preserves the same protected-path diff and reviewed head.

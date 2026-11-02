@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-02 18:00Z (F1 stratum reporting repaired; targeted re-review next)._
+_Last updated: 2026-11-02 (EXP-026 combined pre-use PASS; bounded diagnostic next)._
 
 **Active batch:** B-2026-11-02-elicitation-development. [Authorisation, limits and handoff](log/2026-11-02-batch-elicitation-development.md). Build/freeze EXP-026 ≤1 CPU h; one fresh OpenAI `gpt-6.1-sol` / high combined full/design/integration gate before use. After PASS only: free seed 0/A1, ≤1,626 inputs, ≤512 tokens, ≤1 elapsed compute h, ≤100 MB. No downloads/probe scoring/SFT/remote or final validation. Complete finite diagnostic despite B failures; other stops bind.
 
@@ -16,7 +16,7 @@ _Last updated: 2026-11-02 18:00Z (F1 stratum reporting repaired; targeted re-rev
 
 ## Next step
 
-1. Repair missing declared companion strata (F1), then targeted follow-up in the same [combined reviewer context](log/2026-11-02-review-nested-elicitation-preuse.md). No real-model new-assay forward before committed PASS.
+1. Commit/retain the [combined pre-use PASS](log/2026-11-02-review-nested-elicitation-preuse.md) for exact repaired head `56c423d`; then execute only the authorised finite diagnostic.
 2. Execute only the finite diagnostic after that gate; retain calibration once and exact fixed-control counts. No current owner action needed inside this scope.
 3. Preserve EXP-024 and all old artifacts/validation; no preferred-sign correction, alternative nominee or automatic validation/SFT.
 
@@ -30,4 +30,4 @@ _Last updated: 2026-11-02 18:00Z (F1 stratum reporting repaired; targeted re-rev
 
 ## Handoff
 
-- Reviewed `996b2e5..d988ff5`: full/design/integration complete, fix-before-use F1 (companion strata). Source/bank/held-out identities reproduce. No real-model process/observer. Task caffeinate PID 75482 active. **Disposition: worker repair, targeted review.**
+- Combined review `996b2e5..d988ff5` plus targeted repair `192d676..56c423d`: PASS, F1 closed. Source/bank/held-out identities reproduce. No real-model process/observer. Task caffeinate PID 75482 active. **Disposition: bounded diagnostic.**
