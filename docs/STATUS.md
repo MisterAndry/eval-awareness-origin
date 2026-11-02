@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-02 (EXP-030 combined pre-use gate passed)._
+_Last updated: 2026-11-02 (EXP-031 combined pre-use gate passed)._
 
 **Active batch:** B-2026-11-02-origin-format. [Scope/limits/gate](log/2026-11-02-batch-origin-format.md). ADR-0035 / EXP-031: original raw scores, refit/fixed heads, pooled signed source AUROC in each rendering versus macro W; exactly8 families. Old source and known base AUROC reproduce/freeze, one fresh OpenAI `gpt-6.1-sol` / high combined gate, then new trained AUROCs after PASS. Total≤1CPUh/≤5MB; no activations/weights/models/refits/new inputs/downloads/SFT/remote/validation. ADR-0031 autonomy.
 
@@ -16,8 +16,8 @@ _Last updated: 2026-11-02 (EXP-030 combined pre-use gate passed)._
 
 ## Next step
 
-1. EXP-031 source/cohort/known-baseline freeze complete, exact reproduction;104 scoped checks pass. Commit and obtain fresh combined pre-use review; no trained-checkpoint AUROC before PASS.
-2. Fresh combined pre-use PASS, then complete all8 signed origin/format families with shared pair/seed uncertainty.
+1. EXP-031 [fresh combined pre-use review](log/2026-11-02-review-origin-format-preuse.md) passed at `ee0ecba`; source/cohort/known-baseline reproduce exactly, independent synthetic all8/five-seed checks pass.
+2. After review-record commit and clean admission, execute the sole complete all8 signed origin/format attempt with shared pair/seed uncertainty; preserve any technical/resource stop.
 3. Retain pooled-source/macro-weight difference, reverse-association/spent-C/no-awareness limits; old results/validation unchanged.
 
 ## Known gaps / limits to carry forward
@@ -30,4 +30,4 @@ _Last updated: 2026-11-02 (EXP-030 combined pre-use gate passed)._
 
 ## Handoff
 
-- EXP-031 source/base conditional AUROC exact; all new trained AUROCs uncomputed. CaffeinatePID81358 active. **Disposition: commit/fresh combined review.**
+- EXP-031 pre-use PASS receipt names exact reviewed head; all new trained AUROCs uncomputed. CaffeinatePID81358 active. **Disposition: continue (reviewed run).**
