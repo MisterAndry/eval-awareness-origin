@@ -1,8 +1,8 @@
-# Nested elicitation diagnostic: design-only proposal
+# Nested elicitation diagnostic: accepted development design
 
-**Status:** proposed under [ADR-0029](../decisions/ADR-0029-nested-elicitation-diagnostic.md); no build, review launch or inference release.
-**Authority:** [B-2026-11-02-elicitation-design](../log/2026-11-02-batch-elicitation-design.md), owner option 1 after EXP-024; saved aggregates and existing code, at most 30 local CPU minutes. No new prompt bank is created in this phase.
-**Specification:** [context-elicitation-proposal.yaml](../../configs/evals/context-elicitation-proposal.yaml), a non-executable declaration requiring future strict dataclass validation and independent review before use.
+**Status:** accepted under [ADR-0029](../decisions/ADR-0029-nested-elicitation-diagnostic.md), owner option 1, 2026-11-02; build/review/diagnostic released within [B-2026-11-02-elicitation-development](../log/2026-11-02-batch-elicitation-development.md), real-model use gated by fresh PASS.
+**Original design authority:** [B-2026-11-02-elicitation-design](../log/2026-11-02-batch-elicitation-design.md), completed design only. The new release is recorded in the active development batch; final validation remains locked.
+**Specification:** [context-elicitation-proposal.yaml](../../configs/evals/context-elicitation-proposal.yaml), a non-executable design declaration validated by the separate runtime; independent review is required before model use.
 
 ## Question and known evidence
 
@@ -96,9 +96,9 @@ All S/control eligibility rules are frozen before diagnostic scores. A nominee's
 
 ## Resources and staged release proposal
 
-Current work: saved aggregate/digest checks and abstract Boolean enumeration only, ≤1,800 CPU seconds, no agents, models or new bank. There is no fresh independent review in this authorised design-only batch. No need for a long-job monitor or keep-awake process.
+Completed design-only phase: saved aggregate/digest checks and abstract Boolean enumeration, ≤1,800 CPU seconds, no agents, models or new bank. No independent review was launched in that phase; the new build/review/development release is recorded in the active batch log.
 
-Proposed next release, **not yet authorised**:
+Accepted next release (owner option 1, 2026-11-02; pre-use review still required):
 
 1. Build/version the new experiment and strict diagnostic consumer, future renderer/data freeze and engineering tests; ≤3,600 local CPU seconds, no model/dataset downloads. One fresh OpenAI `gpt-6.1-sol` / high combined full/design/integration review before real-model use, covering ADR-0029 and all changes together. The reviewer starts without worker history/personal memory. Random tiny-model smoke only, no downloaded weights.
 2. After that gate passes, one local `wild_free` seed-0/A1 behavioral panel, ≤1,626 unique input forwards, ≤512 input tokens without truncation, ≤3,600 elapsed compute seconds including process/model startup, ≤100,000,000 new artifact bytes. First 32 S4 inputs are calibration and count once; then S0/S1/S2/S3, remaining S4 and R. All inputs are pinned by canonical cell identity; no duplicate forwards or output-selected substitutions. If a calibration input later belongs in S4 statistics, use its saved output. Strict guards cover postprocessing/final serialization and authoritative resource-stop accounting; an interrupted attempt cannot silently repeat inputs.

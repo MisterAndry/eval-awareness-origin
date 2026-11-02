@@ -32,6 +32,6 @@ Proposed future release is staged: build/test and one combined full/design/integ
 - Any future experiment gets its own REGISTRY reservation, exact inputs/versions, pre-registration and run release. C is spent design evidence and is never cleaned or reused as fresh confirmation of this redesign.
 - The research plan links this accepted measurement-development direction separately from the unchanged W endpoint. Independent validation and scientific endpoint adoption remain later gates.
 
-## Proposed post-stop amendment (2026-11-02; not in force)
+## Post-stop staging amendment (accepted 2026-11-02)
 
-After EXP-024's registered behavioral stop, the owner authorised design only. [ADR-0029](ADR-0029-nested-elicitation-diagnostic.md) proposes a separate nested diagnostic and an explicit finite-panel exception to the global B stop for that future experiment. This pointer changes no accepted target, old rule, result or release; the proposal requires its own owner decision and pre-use gate.
+After EXP-024's registered behavioral stop, the owner authorised design only. [ADR-0029](ADR-0029-nested-elicitation-diagnostic.md) now authorises a separate bounded nested diagnostic and a finite-panel B-stop exception for that experiment only, after its fresh pre-use gate. The accepted target, EXP-024 rule/results, W and locked validation remain unchanged.

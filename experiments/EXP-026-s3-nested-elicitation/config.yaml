@@ -1,0 +1,4 @@
+experiment: EXP-026-s3-nested-elicitation
+stage: 3
+kind: exploratory
+elicitation_config: configs/evals/nested-elicitation.yaml

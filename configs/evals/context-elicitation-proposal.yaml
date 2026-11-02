@@ -1,5 +1,5 @@
-# Design-only specification, not an executable assay configuration or run release.
-status: proposed
+# Accepted design specification; executable use is gated by the separate runtime and review.
+status: accepted
 id: nested-elicitation-proposal-v1
 source_config: configs/evals/assigned-context.yaml
 source_experiment: EXP-024-s3-assigned-context-development

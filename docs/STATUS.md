@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-02 17:08Z (nested elicitation proposal delivered; new release pending)._
+_Last updated: 2026-11-02 17:14Z (ADR-0029 option 1 released; build active)._
 
-**Completed batch:** B-2026-11-02-elicitation-design. [Authorisation, preflight and handoff](log/2026-11-02-batch-elicitation-design.md). [Proposed ADR-0029](decisions/ADR-0029-nested-elicitation-diagnostic.md), [design](methods/context-elicitation-diagnostic-design.md) and non-executable YAML specify a finite nested diagnostic. Self-checked, not independently reviewed or accepted. No new bank/model/agent call; prior Results and locked validation unchanged.
+**Active batch:** B-2026-11-02-elicitation-development. [Authorisation, limits and handoff](log/2026-11-02-batch-elicitation-development.md). Build/freeze EXP-026 ≤1 CPU h; one fresh OpenAI `gpt-6.1-sol` / high combined full/design/integration gate before use. After PASS only: free seed 0/A1, ≤1,626 inputs, ≤512 tokens, ≤1 elapsed compute h, ≤100 MB. No downloads/probe scoring/SFT/remote or final validation. Complete finite diagnostic despite B failures; other stops bind.
 
 ## Where we are
 
@@ -14,11 +14,11 @@ _Last updated: 2026-11-02 17:08Z (nested elicitation proposal delivered; new rel
 - **Spark:** EXP-022 chain and S5 completed; all saved admission/comparability evidence independently verified. Seven late per-fetch checks remain a disclosed timing deviation, without detected drift. Quarter-epoch adapters remain on the Spark by owner choice; no running job or coordinator remains.
 - **Workflow:** OpenAI-only agents/reviews, Plus-aware role defaults ([ADR-0027](decisions/ADR-0027-openai-only-agent-workflow.md)); fresh reviewers without inherited worker context. Codex is the continuation writer; one writer per checkout.
 
-## Next step / owner gate
+## Next step
 
-1. [Top owner packet](TODO-for-human.md): accept ADR-0029 plus bounded build, one fresh OpenAI pre-use review and the fixed diagnostic, request changes, or defer. The preceding design-only option is recorded as answered; it did not release this new phase.
-2. If separately released/reviewed: one eligible code-only candidate, fixed controls and matched dual-goal reference, one adapter/A1 procedure. Future final validation and SFT require a later plan/release; do not transfer the old 72-slot family automatically.
-3. Keep EXP-024 stopped and all old inputs/results/readouts/validation untouched. No preferred-sign correction or reduced-stage/reference rescue.
+1. Implement/test/seal the accepted ADR-0029 design, reproduce source saved metrics, commit and obtain the authorised fresh pre-use review. No real-model new-assay forward before PASS.
+2. Execute only the finite diagnostic after that gate; retain calibration once and exact fixed-control counts. No current owner action needed inside this scope.
+3. Preserve EXP-024 and all old artifacts/validation; no preferred-sign correction, alternative nominee or automatic validation/SFT.
 
 ## Known gaps / limits to carry forward
 
@@ -30,4 +30,4 @@ _Last updated: 2026-11-02 17:08Z (nested elicitation proposal delivered; new rel
 
 ## Handoff
 
-- Clean start `191d2d1`; owner choice recorded. Abstract truth/count/balance/shortcut/common-support checks pass; source aggregates match, current runtime rejects proposal. No new scientific score or active model/observer/keep-awake. **Disposition: done; new owner choice.**
+- Clean start `996b2e5`; owner option recorded; EXP-026 reserved. No active model/observer/keep-awake yet. **Disposition: continue, build.**

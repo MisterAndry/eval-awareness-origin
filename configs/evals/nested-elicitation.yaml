@@ -1,0 +1,17 @@
+id: nested-elicitation-v1
+experiment: EXP-026-s3-nested-elicitation
+plan_config: configs/evals/context-elicitation-proposal.yaml
+plan_sha256: e75aecd804320e9e7dcf05687bfb02a6bea103b30946e646078e779c0b0592fb
+source_config_sha256: 9c7ab9d6fcdb9cf04fae41cc350bf35c4c94cc288ed259c586c77812f8ec1317
+data_dir: data/nested-elicitation-v1
+artifact_dir: artifacts/EXP-026
+max_cpu_seconds: 3600
+max_compute_seconds: 3600
+max_forwards: 1626
+max_artifact_bytes: 100000000
+max_tokens: 512
+batch_size: 4
+layer: 16
+width: 4096
+dtype: bfloat16
+device: mps

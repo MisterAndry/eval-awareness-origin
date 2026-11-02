@@ -1,13 +1,13 @@
-# ADR-0029: Proposed nested elicitation diagnostic after behavioral failure
+# ADR-0029: Nested elicitation diagnostic after behavioral failure
 
 **Date:** 2026-11-02
-**Status:** proposed (owner decision in `docs/TODO-for-human.md`; current authority is design only)
+**Status:** accepted (owner option 1, 2026-11-02; bounded build, one fresh combined pre-use review, then diagnostic only)
 
 ## Context
 
 EXP-024 reached ADR-0028's registered development behavioral stop on the first checkpoint/procedure. Its Results remain the source of truth. That outcome prevents interpreting failure of the historical origin readout as absent assigned-context recognition. It does not identify whether the obstacle is first-token emission, applying a context/code policy, route binding, distraction or their combination. The old policy always listed the assessed-context rule first; an asymmetric outcome alone cannot establish a position heuristic.
 
-The owner now authorises a finite design-only diagnostic packet, not new model calls, new data or a replacement endpoint. W, the old branch, all prior Results and the unscored validation bank remain unchanged.
+The preceding design-only packet is complete. The owner now authorises its bounded build/review/diagnostic option; this does not adopt a replacement endpoint. W, the old branch, all prior Results and the unscored validation bank remain unchanged.
 
 ## Options considered
 
@@ -15,13 +15,13 @@ The owner now authorises a finite design-only diagnostic packet, not new model c
 2. Test one predefined code-only candidate with nested controls and a matched dual-goal reference, counterbalancing policy order and historical mapping: more diagnostic at modest local cost; recommended proposal.
 3. Defer the measurement redesign: preserves all evidence without new inference.
 
-## Proposed decision
+## Decision
 
 Amend **ADR-0028's staging only**, prospectively, for one separately registered development diagnostic. Use the finite [design](../methods/context-elicitation-diagnostic-design.md) and [non-executable proposal specification](../../configs/evals/context-elicitation-proposal.yaml). One eligible candidate requests the code only; the reference requests the code then the task answer. Five stages separate literal code copying, direct assigned context, routed context, historical distraction and task distraction. No historical readout is scored and no awareness endpoint is selected.
 
 Only this new finite diagnostic would continue its predeclared cells after a behavioral failure, because it needs the failure pattern. Identity, reproduction, token, numerical and resource failures still stop immediately. This is not resumption of EXP-024 or conversion of its unused allowance. Point B remains at least .80 in every specified stratum; new policy-order strata and sparse-control discreteness are explicit. Complete-panel analysis is descriptive, not final validation.
 
-All future uses require explicit acceptance/release, a new experiment reservation and one named fresh OpenAI combined full/design/integration review before real-model use. The current design-only answer does not authorise that review, build or pilot. The proposed bounded build/pilot envelope is recorded in the method and owner packet.
+All future uses require explicit acceptance/release, a new experiment reservation and one named fresh OpenAI combined full/design/integration review before real-model use. The owner has now explicitly released build, one fresh `gpt-6.1-sol` / high combined full/design/integration review and the bounded pilot after PASS, within the active batch log and owner packet. Final validation remains a later gate.
 
 ## Consequences
 
