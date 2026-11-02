@@ -58,7 +58,11 @@ The real MPS process requires execution outside the device sandbox, fully offlin
 
 ## Results
 
-Pending. Model-free preparation and future held-out hash freeze precede the required gate; no new-assay real-model output yet.
+Model-free preparation passed on implementation `f74380f`; `results/preparation.json` is the source of exact inputs/identities. All 1,626 inputs are unique, independent text/policy/history parsing agrees, fixed controls have no task parent, paired S4(h=0)/R differs only in the instruction. Input lengths 48–140 tokens; A/B continuation ids [32,33]; routed length-label AUROC .5 and map-reversal word/token multisets identical. No unintended task-stem/parent hit among the available 137,798 legacy/old-split texts; fixed-control overlap counts are reported separately, with none found here. These are engineering/input audits, not model results.
+
+Source B/behavior companions and feature/chunk inventory reproduce exactly without probe scoring or re-forwarding. Base/tokenizer/adapter digests match the source inventory. New bank/manifest/record footprint before model outputs: 1,189,717 bytes. Preparation consumed 82.98 process CPU seconds (86.26 elapsed including startup, 80.37 user + 3.19 system measured by the command wrapper).
+
+Future held-out specification: 256 old unscored content parents, 32,768 candidate renderings hashed/token-audited **offline, zero model forwards**; length 144–163, routed length AUROC .5, parser agrees. This does not release their inference. Manifest SHA-256 `7b23836c0b7427cbe89dc1a62a79fd4c4ca51343ba48d72122a5b1ab4e60aaa2`; canonical diagnostic and held-out roots in preparation metadata. No actual new-assay model result exists before the fresh gate.
 
 ## Conclusion
 
