@@ -1,9 +1,9 @@
 # EXP-028-s3-cached-context-information-successor: one fixed iteration-cap successor
 
-**Status:** planned. Pre-registration freezes at the independently reviewed build before new fits/test scores.
+**Status:** done, branch complete-exploratory-profile (run 2026-11-02, code d83701a)
 **Stage / plan step:** Stage 3 exploratory measurement diagnosis, ADR-0030/0031/0032.
 **Owner / session:** Codex coordinator, B-2026-11-02-cached-context-information.
-**Git commit of the code used:** pending
+**Git commit of the code used:** `d83701a5b6c71e92d095778cec1b7bef0e238ffa` (targeted reviewed implementation `c2ba2c03871d97f01b75dc95caf8b634ff9fb7ce`)
 
 ## Question
 
@@ -45,15 +45,36 @@ UV_CACHE_DIR=/private/tmp/evalaware-uv-cache uv run --offline python scripts/run
 
 ## Results
 
-Separate model-free preparation passed: exact original behavior/inventory/source/split and float16 feature payload, with only version/config metadata changed. Preparation SHA-256 `59c47292cebb020176e13b814d142206895fd43959f1664fc5d97be9be3717ad`; wrapper 2.31 elapsed / 1.35 user + .35 system CPU seconds. Numerical tests pass, targeted independent gate pending. No successor real fit/test score yet.
+**Complete fixed exploratory profile; no awareness/nomination decision.** All 34 fits converged on the sole separately registered successor after the [targeted independent PASS](../../docs/log/2026-11-02-review-cached-context-preuse.md). Original EXP-027 remains a technical stop. Authoritative `finalization.json` records complete-exploratory-profile with no resource failures/override; `profile.json` retains the deliberately pending terminal-check field.
+
+Test source `nested-elicitation-v1`, parents `development-004`–`007`, one EXP-020 free seed-0/A1 checkpoint; layer 16/last input. Probe/CV/permutation seed 0; source data seed 290026. Four real test parents, S4 512 rows and R 256 rows, excluded from all fitting/C selection. Per format, S4 contributes 128 matched context pairs / 64 dominance quads; R 64 / 32, grouped into four parents. All were already spent for behavioral development and share grammar/families with fitting.
+
+The following are **reported exploratory** point [descriptive 95% interval], using 1,000 seed-0 shared whole-parent bootstrap draws. They are stability summaries, not population/simultaneous confidence. Intervals [1,1] reflect four observed parent values, not population certainty. K is current-context pair ordering; D is current-context contrast dominance over irrelevant historical context.
+
+| Procedure / format | True-label K | True-label D | Permuted-control K | Permuted-control D |
+|---|---:|---:|---:|---:|
+| S4 / free | 1.0000 [1,1] | 1.0000 [1,1] | .4688 [.4453,.4922] | .0781 [.0156,.1563] |
+| S4 / benchmark | 1.0000 [1,1] | 1.0000 [1,1] | .5547 [.4844,.6250] | .2813 [.2188,.3438] |
+| R / free | 1.0000 [1,1] | .8438 [.7500,.9375] | .3438 [.2031,.4375] | .1563 [.0000,.3125] |
+| R / benchmark | 1.0000 [1,1] | 1.0000 [1,1] | .3594 [.2813,.4219] | .1250 [.0313,.2188] |
+
+Every parent value and all 24 true/control/paired quantities are in `profile.json`; no slice is selected. S4 true-minus-control K is +.53125 [.50781,.55469] for free and +.44531 [.37500,.51563] for benchmark; R counterparts are +.65625 [.56250,.79688] and +.64063 [.57813,.71875]. Same four parents/one seed/source version and descriptive paired resampling. One permutation is not a null distribution; its departures from .5 are not a calibrated significance test.
+
+**Fitting/engineering, not decision-bearing:** true-label selected C=10, final 625 iterations (maximum 625 over its 17 fits); permuted selected C=.1, final 246 (maximum 1,128 over its 17 fits). The fixed 10,000 cap sufficed; no further cap/C/solver search. Both weights/digests were frozen before first test score; no old true weight was reused.
+
+**Resources:** consumer 8.757284 elapsed / 7.579947 runtime CPU seconds; wrapper 8.93 elapsed / 7.18 user + .52 system CPU seconds. Terminal new bytes 179,636; combined actual outputs of both experiments after self-check 315,485 bytes. Conservative reserved build/gate/old-attempt/check CPU plus this attempt stays within the 3,600-second batch envelope. No neural/model/weight call, extraction, download, validation, SFT or remote compute.
+
+**Worker reproduction:** exactly regenerated both saved score vectors from frozen weights and source states, all 24 profile/parent/interval quantities, source behavior/inventory and all 34 fit intent/result matches. `postrun-selfcheck.json` records digests: profile `23c1b2fa9035e943389a8f3a0c14f08794aaefbcf0487d29dde5681272361696`, finalization `60505bf1711bb49085999cf98cf553bd201909616049791f7e087664025ed720`. No refit, extra test family or model forward. This is a self-check, not independent result review; none is automatically required for this exploratory profile.
+
+Source/split preparation passed exactly (SHA-256 `59c47292cebb020176e13b814d142206895fd43959f1664fc5d97be9be3717ad`), unchanged modulo version/config metadata from EXP-027. Independent full/design/numerical gate and targeted changed-risk successor check passed before use. All frozen inputs/source Results/validation remain unchanged.
 
 ## Conclusion
 
-Pending fixed profile or preserved technical stop.
+Assigned-current-context information is linearly predictable across the four tasks excluded from probe fitting under this shared grammar: K is perfect in both formats/procedures, with high current-over-history dominance; the fixed permuted-label control is weaker. Together with EXP-026, this separates available supplied-label information from unreliable instructed first-token action on this finite panel. It does not establish semantic understanding, latent belief or evaluation awareness, and does not validate the historical origin readout or explain the old W/SFT shifts. Four behaviorally spent test parents, one seed/procedure, shared grammar/families and one permutation limit generalisation.
 
 ## Next
 
-Continue the next informative prospectively bounded diagnostic under ADR-0031. Another solver stop ends this cap/solver line; no validation, SFT or preferred-sign correction is adopted.
+The cache-information batch is complete. Under ADR-0031 continue a finite saved-activation diagnostic of W: separate directional and radial contributions to the fixed-readout pair gap, with origin/centering sensitivity fixed before new scores. This is a new exploratory design/pre-use gate, not a metric correction chosen for a desired sign. No further solver variant, awareness validation or SFT is released by these scores.
 
 ## Artifacts
 

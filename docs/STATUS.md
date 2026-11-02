@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-02 (EXP-028 targeted pre-use review passed)._
+_Last updated: 2026-11-02 (EXP-028 complete; autonomous W geometry design next)._
 
-**Active batch:** B-2026-11-02-cached-context-information. [Authorisation, limits and handoff](log/2026-11-02-batch-cached-context-information.md). EXP-027 preserved technical convergence stop; no held-out decoder score. One separately frozen EXP-028 successor changes only max_iter under [ADR-0032](decisions/ADR-0032-context-probe-iteration-successor.md); same-review changed-risk PASS permits ≤34 new fits/profile. Combined batch ≤1 local CPU h / ≤5 MB; zero neural forwards/downloads/SFT/remote/validation. Autonomous continuation: ADR-0031.
+**Completed batch:** B-2026-11-02-cached-context-information. [Evidence, limits and handoff](log/2026-11-02-batch-cached-context-information.md). EXP-027 technical stop preserved; sole EXP-028 successor completed/reproduced after targeted independent PASS. Supplied-context information is predictable on four held-out-from-fit tasks despite failed instructed action; no awareness/W endpoint. **Next autonomous batch:** bounded W geometry diagnostic under ADR-0031; design/pre-use gate before new scores.
 
 ## Where we are
 
@@ -16,9 +16,9 @@ _Last updated: 2026-11-02 (EXP-028 targeted pre-use review passed)._
 
 ## Next step
 
-1. [Same-review targeted pre-use PASS](log/2026-11-02-review-cached-context-preuse.md) recorded for EXP-028's versioned cap/separate output/shared resource risks. Run after clean committed admission.
-2. Execute the sole fixed iteration successor; another solver stop ends cap/solver expansion in this batch. Preserve all prior inputs/results and unscored validation.
-3. Continue the next informative bounded measurement diagnostic autonomously; prospective rules/review and resource limits remain.
+1. Commit complete EXP-028 profile/self-check and batch closure; preserve EXP-027 stop and all old inputs/results/validation.
+2. Prospectively specify a finite fixed-readout W angular/radial gap decomposition and norm/centering sensitivity using existing caches; reserve experiment, freeze source identity, test and obtain fresh combined pre-use gate before scoring.
+3. Continue useful bounded diagnostics autonomously; no routine owner permission. No preferred-sign metric selection, awareness validation or SFT follows from this profile.
 
 ## Known gaps / limits to carry forward
 
@@ -30,4 +30,4 @@ _Last updated: 2026-11-02 (EXP-028 targeted pre-use review passed)._
 
 ## Handoff
 
-- EXP-027 run `299cc4a` stopped before test scoring; EXP-028 targeted PASS recorded, no successor real fits/scores yet. Task caffeinate PID 81358 active. **Disposition: continue, sole fixed successor.**
+- EXP-028 run `d83701a` complete; exact saved-weight/score/24-quantity reproduction. Current batch done, next geometry design. Task caffeinate PID 81358 retained for autonomous continuation (same scratch). **Disposition: continue.**
