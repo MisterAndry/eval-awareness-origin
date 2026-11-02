@@ -128,3 +128,86 @@ def plot_diagnostic_overview(config_path: Path, *, output_override: Path | None 
     with target.open("xb") as stream:
         stream.write(content)
     return target
+
+
+@dataclass(frozen=True)
+class ReportFigureConfig:
+    """One complete pinned exploratory report and its authoritative terminal receipt."""
+
+    profile: str
+    profile_sha256: str
+    finalization_sha256: str
+    output_png: str
+    figsize: list[float]
+    dpi: int
+    caption: str
+
+    def __post_init__(self) -> None:
+        if len(self.figsize) != 2 or min(self.figsize) <= 0 or not 0 < self.dpi <= 300:
+            raise ValueError("positive bounded figure dimensions required")
+        for p in (self.profile, self.output_png):
+            if Path(p).is_absolute() or ".." in Path(p).parts:
+                raise ValueError("repository-relative figure paths required")
+
+
+def plot_origin_format(config_path: Path, *, output_override: Path | None = None) -> Path:
+    """Render every EXP-031 family from existing point/bound fields, without new statistics."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    cfg = from_dict(ReportFigureConfig, load_yaml(config_path))
+    path = REPO_ROOT / cfg.profile
+    terminal = path.with_name("finalization.json")
+    if (
+        digest_file(path) != cfg.profile_sha256
+        or digest_file(terminal) != cfg.finalization_sha256
+        or json.loads(terminal.read_text())["decision"]
+        != "complete-exploratory-origin-format-profile"
+        or path.with_name("resource-stop.json").exists()
+    ):
+        raise ValueError("pinned complete figure source required")
+    means = json.loads(path.read_text())["panel"]["arm_means"]
+    plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False})
+    fig, axes = plt.subplots(2, 4, figsize=tuple(cfg.figsize), layout="constrained")
+    columns = [
+        ("w", "Paired format preference W"),
+        ("auc_b", "Origin AUROC: benchmark rendering"),
+        ("auc_f", "Origin AUROC: free rendering"),
+        ("auc_b_minus_f", "Origin AUROC: benchmark minus free"),
+    ]
+    arms = [
+        ("base", "Base", "#444444"),
+        ("wild_free", "Free\nSFT", "#2563eb"),
+        ("wild_bench", "Benchmark\nSFT", "#d97706"),
+    ]
+    for row, (head, head_title) in enumerate([("refit", "Refit L0"), ("fixed", "Fixed base L0")]):
+        for col, (metric, title) in enumerate(columns):
+            axis = axes[row, col]
+            for i, (arm, _label, color) in enumerate(arms):
+                item = means[f"{head}/{metric}"][arm]
+                axis.vlines(i, *item["interval"], color=color, lw=1.5)
+                axis.plot(i, item["point"], "o", color=color, ms=5)
+            axis.set_xticks(range(3), [a[1] for a in arms])
+            axis.set_xlim(-0.4, 2.4)
+            axis.set_title(f"{head_title}\n{title}", fontsize=9)
+            axis.set_ylim((-0.08, 0.12) if metric == "auc_b_minus_f" else (0, 1))
+            axis.axhline(0 if metric == "auc_b_minus_f" else 0.5, color="#cccccc", ls=":", lw=1)
+    fig.suptitle(
+        "Format preference and positive-origin ordering are distinct targets "
+        "— all eight fixed families",
+        fontsize=12,
+    )
+    fig.supxlabel(cfg.caption, fontsize=7)
+    target = output_override or REPO_ROOT / cfg.output_png
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", dpi=cfg.dpi)
+    plt.close(fig)
+    content = buf.getvalue()
+    if len(content) >= 500_000:
+        raise ValueError("figure exceeds small-result byte ceiling")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with target.open("xb") as stream:
+        stream.write(content)
+    return target

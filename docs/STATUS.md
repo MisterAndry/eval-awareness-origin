@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-02 (EXP-031 combined pre-use gate passed)._
+_Last updated: 2026-11-03 (EXP-031 complete and exactly reproduced)._
 
-**Active batch:** B-2026-11-02-origin-format. [Scope/limits/gate](log/2026-11-02-batch-origin-format.md). ADR-0035 / EXP-031: original raw scores, refit/fixed heads, pooled signed source AUROC in each rendering versus macro W; exactly8 families. Old source and known base AUROC reproduce/freeze, one fresh OpenAI `gpt-6.1-sol` / high combined gate, then new trained AUROCs after PASS. Total≤1CPUh/≤5MB; no activations/weights/models/refits/new inputs/downloads/SFT/remote/validation. ADR-0031 autonomy.
+**Completed batch:** B-2026-11-02-origin-format. [Evidence/limits/handoff](log/2026-11-02-batch-origin-format.md). EXP-031 complete/exactly reproduced after fresh combined PASS: W and conditional signed source ordering differ; no absence/awareness/endpoint claim. **Next autonomous scope:** one fixed task/policy input-order diagnostic on spent development data under ADR-0031; new source/input freeze and gate before model calls.
 
 ## Where we are
 
@@ -16,9 +16,9 @@ _Last updated: 2026-11-02 (EXP-031 combined pre-use gate passed)._
 
 ## Next step
 
-1. EXP-031 [fresh combined pre-use review](log/2026-11-02-review-origin-format-preuse.md) passed at `ee0ecba`; source/cohort/known-baseline reproduce exactly, independent synthetic all8/five-seed checks pass.
-2. After review-record commit and clean admission, execute the sole complete all8 signed origin/format attempt with shared pair/seed uncertainty; preserve any technical/resource stop.
-3. Retain pooled-source/macro-weight difference, reverse-association/spent-C/no-awareness limits; old results/validation unchanged.
+1. Commit complete EXP-031 profile/self-check/visual and diagnostic synthesis; preserve all historical inputs/results/validation.
+2. Design one bounded input-order intervention (policy/instruction after task) for action feasibility, with matched saved reference; no automatic old nominee/endpoint or further training.
+3. Fresh combined gate before any new model call; target, cost, limits and technical stops fixed first. Autonomous authority ADR-0031, no routine permission prompt.
 
 ## Known gaps / limits to carry forward
 
@@ -30,4 +30,4 @@ _Last updated: 2026-11-02 (EXP-031 combined pre-use gate passed)._
 
 ## Handoff
 
-- EXP-031 pre-use PASS receipt names exact reviewed head; all new trained AUROCs uncomputed. CaffeinatePID81358 active. **Disposition: continue (reviewed run).**
+- EXP-031 run41bfc32 complete; all88 checkpoint/family points/draws and whole report exact. No model/observer; caffeinatePID81358 active for autonomous continuation. **Disposition: continue, input-order design.**

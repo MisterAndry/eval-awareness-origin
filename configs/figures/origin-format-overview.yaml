@@ -1,0 +1,15 @@
+profile: experiments/EXP-031-s3-origin-format-profile/results/profile.json
+profile_sha256: ac614eb501172f3f372a7debf8a8e1c86fa0ef5cc79836f438f98733709371ba
+finalization_sha256: e3b7d3fe841853ef53baf80c58cda92afc37c253b02ab7a565f5cf45a9dedaee
+output_png: experiments/EXP-031-s3-origin-format-profile/results/origin-format-overview.png
+figsize:
+- 16
+- 6.5
+dpi: 140
+caption: 'EXP-031: frozen C 87f29f725def6c10043cab014208fe4b505f2f7ae01cebe329ce171bf0444cbd;
+  1,957 pairs/rendering (1,023 positive / 934 negative origin), five seeds per SFT
+  arm.
+
+  95% unadjusted exploratory item/seed intervals; shared 1,000 pair draws, seed 0.
+  Pooled AUROC versus source/label-macro W. Lower than .5 can retain reverse information;
+  no awareness validation.'
