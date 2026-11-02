@@ -1,7 +1,7 @@
-# ADR-0030: Proposed cached context-information diagnostic after action failure
+# ADR-0030: Cached context-information diagnostic after action failure
 
 **Date:** 2026-11-02
-**Status:** proposed (owner item in `docs/TODO-for-human.md`; no probe fit/score released yet)
+**Status:** accepted (owner option 1, 2026-11-02; bounded build, named pre-use review, then cache-only analysis)
 
 ## Context
 
@@ -15,7 +15,7 @@ All L16/last-input float16 states were saved in the same forwards. A different q
 2. Use the saved states for one bounded context-information diagnostic, with a predetermined fit/test split and training-only hyperparameter selection: recommended, no new neural input or dataset needed.
 3. Defer assigned-context redesign and preserve the existing scoped format-response evidence for a later write-up.
 
-## Proposed decision and exact scope
+## Decision and exact scope
 
 Authorise a **separate exploratory cache-only experiment**, not resumption/rescue of EXP-026 and not an awareness validation. Its sole question is information availability under the known fixed grammar/instruction/prototype. Current B failure and nomination remain final; no W or B threshold changes.
 
@@ -38,8 +38,8 @@ List every test-parent value, point means and descriptive 95% parent-bootstrap i
 
 ## Resources, gates and consequences
 
-Proposed new envelope: build/config/tests/admission/computation together ≤3,600 local CPU seconds, ≤5,000,000 new artifact bytes, zero neural forwards/download bytes/remote time. The existing source has 13,320,192 logical feature bytes; no weight/model loading is needed. No fit-time quote is established: the CPU limit is a stop ceiling, and reading/fitting/postprocessing count. Reuse cached arrays and existing statistical/linear-probe functions with strict config and tested split/label/feature/interval guards.
+Accepted envelope: build/config/tests/admission/computation together ≤3,600 local CPU seconds, ≤5,000,000 new artifact bytes, zero neural forwards/download bytes/remote time. The existing source has 13,320,192 logical feature bytes; no weight/model loading is needed. No fit-time quote is established: the CPU limit is a stop ceiling, and reading/fitting/postprocessing count. Reuse cached arrays and existing statistical/linear-probe functions with strict config and tested split/label/feature/interval guards.
 
 Name one fresh OpenAI `gpt-6.1-sol` / high combined full/design/numerical integration review **after build/freeze but before the new fits/test scores**. It starts without worker history/personal memory and independently verifies leakage, old-report reproduction and metric slices. Only after PASS may the exact profile run within the remaining CPU envelope. Self-check every result, pin source/fitted weights/split/CV/score digests, commit the report and return an owner measurement decision. No routine review-of-review or automatic decisive-result gate is added to this exploratory profile; any later validation/endpoint use needs its separate preregistration/release and fresh result review.
 
-The source parent split and sampled test set are small and previously spent. This proposal changes the **diagnostic question**, not the failed action prerequisite: it permits information-availability analysis despite failed B, while all old awareness/readout-failure interpretation restrictions remain binding. No old Result, source probe or W definition is rewritten. More prompt engineering remains a separate owner choice rather than an automatic response to these scores.
+The source parent split and sampled test set are small and previously spent. This proposal changes the **diagnostic question**, not the failed action prerequisite: it permits information-availability analysis despite failed B, while all old awareness/readout-failure interpretation restrictions remain binding. No old Result, source probe or W definition is rewritten. Later diagnostic choices follow the owner's autonomous-work instruction in ADR-0031, with prospective rules/review and bounded resources.

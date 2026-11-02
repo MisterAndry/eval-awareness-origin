@@ -56,6 +56,8 @@ Use only OpenAI models for agent work, including reviews (owner, 2026-10-30; [AD
 
 Every handoff appends to the batch log: model/role, commit range, artifacts/digests, checks and their outcome, limits, next task/prompt and disposition (continue, review, owner, done). Independent reviews name the exact range and scientific gates covered. No owner report copy is needed: the next agent reads the files. Reuse worker context where useful; independent reviewers and blind readers start fresh with scoped inputs.
 
+Owner addendum (2026-11-02; [ADR-0031](docs/decisions/ADR-0031-autonomous-measurement-diagnostics.md)): continue useful measurement diagnostics autonomously without repeated owner releases. Record finite scopes/resources/rules before new scores and retain required fresh OpenAI review. Ask only when an unavailable human input or a consequential choice cannot be resolved within that direction/resources.
+
 ### Scientific boundaries
 
 - **Plan:** record Question, known evidence, Metric, Decision rule, prerequisites, cost and Limits; pre-flight reachability and confounds under §6. Read no test score of a model the rule will decide on. Allowed descriptive work on other models is declared. Commit and independently review a decisive rule before use.
