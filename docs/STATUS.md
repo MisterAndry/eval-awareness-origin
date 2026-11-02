@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-02 09:12Z (B-2026-11-02: score-only panel complete; single fresh review next)._
+_Last updated: 2026-11-02 09:22Z (B-2026-11-02: score-only panel and single fresh review pass; coordinator close-out next)._
 
 **Authorised batch:** B-2026-11-02, endpoint diagnostics (owner chat, 2026-11-02): investigate the same-sign shifts using saved outputs before further SFT. [Batch scope/envelope/stops](log/2026-11-02-batch-endpoint-diagnostics.md). EXP-023 is exploratory; no new endpoint or model/data call is released. EXP-022's completed run/review remain immutable.
 
@@ -20,8 +20,8 @@ _Last updated: 2026-11-02 09:12Z (B-2026-11-02: score-only panel complete; singl
 
 ## Next step
 
-1. EXP-023 panel-v1 completed after exact saved-score reproduction; all predeclared diagnostics reported, no correction adopted. Commit its result/handoff, then launch the one authorised fresh OpenAI numerical/interpretation reviewer; worker makes no edits while the reviewer owns the checkout.
-2. After review, close this bounded panel and give the owner the next measurement-development choice. No sign-selected metric, fresh validation sample, endpoint adoption or further SFT follows. EXP-022's [run](log/2026-10-31-exp022-result-run.md)/[review](log/2026-10-31-review-exp022-result.md) remain unchanged.
+1. The single fresh [EXP-023 numerical/interpretation review](log/2026-11-02-review-exp023-diagnostics.md) passes the complete first panel; no scientific/code/input fix remains. Coordinator completes README/REGISTRY status, review link and the owner packet.
+2. Close this bounded panel and give the owner the next measurement-development choice. No sign-selected metric, fresh validation sample, endpoint adoption or further SFT follows. EXP-022's [run](log/2026-10-31-exp022-result-run.md)/[review](log/2026-10-31-review-exp022-result.md) remain unchanged.
 3. Preserve immutable EXP-017/018/019/020 inputs/results and all local artifacts.
 
 ## Known gaps / limits to carry forward
@@ -34,4 +34,4 @@ _Last updated: 2026-11-02 09:12Z (B-2026-11-02: score-only panel complete; singl
 
 ## Handoff
 
-- B-2026-11-02: numerical run done, independent gate pending. Code launch `6cab68b`; digests and coverage in the batch log. No remote job. Task caffeinate 57549 remains for review, then must be stopped. All old Results preserved. **Disposition: review.**
+- B-2026-11-02: numerical run and independent gate complete; coordinator close-out pending. Code launch `6cab68b`; digests and coverage in the batch/review logs. No remote job. Task caffeinate 57549 remains until close-out, then must be stopped. All old Results preserved. **Disposition: continue (close-out).**

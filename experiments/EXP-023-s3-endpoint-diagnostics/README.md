@@ -113,7 +113,7 @@ Gains/losses are weighted fractional win changes against base, including half-ti
 
 ## Conclusion
 
-Pending the single authorised independent review: the frozen panel reproduces prior numbers and retains negative shifts under unchanged readouts, equal-pair weighting and continuous signed gaps. No simple correction tested here resolves the same-sign observation by reversing it. These checks support an operational measurement change on spent C, while its awareness interpretation and causal training mechanism remain unidentified. No replacement endpoint is selected or validated, and all original registered branches stand.
+Pending the single authorised independent review: the frozen panel reproduces prior numbers and retains negative shifts under unchanged readouts, equal-pair weighting and continuous signed gaps. No simple correction tested here resolves the same-sign observation by reversing it. These checks document changes in measured raw-coordinate responses on spent C, while their awareness interpretation and causal training mechanism remain unidentified. No replacement endpoint is selected or validated, and all original registered branches stand.
 
 ## Next
 
