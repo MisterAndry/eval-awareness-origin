@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-02 (ADR-0030 accepted; autonomous cache diagnostic build)._
+_Last updated: 2026-11-02 (EXP-027 combined pre-use review passed)._
 
 **Active batch:** B-2026-11-02-cached-context-information. [Authorisation, limits and handoff](log/2026-11-02-batch-cached-context-information.md). ADR-0030 accepted: cache-only build/reproduction/freeze, one fresh OpenAI `gpt-6.1-sol` / high combined full/design/integration review, then ≤34 fits / fixed held-out-from-fit profile after PASS. Total ≤1 local CPU h, ≤5 MB new artifacts, zero neural forwards/downloads/SFT/remote/validation. Owner authorised autonomous later diagnostics under [ADR-0031](decisions/ADR-0031-autonomous-measurement-diagnostics.md).
 
@@ -16,8 +16,8 @@ _Last updated: 2026-11-02 (ADR-0030 accepted; autonomous cache diagnostic build)
 
 ## Next step
 
-1. EXP-027 implementation/source reproduction/split frozen; full checks pass. Commit and obtain the named fresh combined pre-use review. No real decoder fits/test scores before PASS.
-2. After PASS, complete the fixed true/permutation K/D profile; preserve the failed B and old W/validation.
+1. [Fresh combined pre-use review](log/2026-11-02-review-cached-context-preuse.md) passed for EXP-027's committed build/source/split. Run the fixed attempt after clean admission.
+2. Complete the fixed true/permutation K/D profile; preserve every result/technical stop, failed B and old W/validation.
 3. Continue the most informative bounded measurement diagnostic autonomously; no routine owner-release stop. Scientific rules/review and resource limits remain.
 
 ## Known gaps / limits to carry forward
@@ -30,4 +30,4 @@ _Last updated: 2026-11-02 (ADR-0030 accepted; autonomous cache diagnostic build)
 
 ## Handoff
 
-- EXP-027 source/split freeze complete, zero real fits/scores. New task caffeinate PID 81358 active (scratch in batch log). **Disposition: combined pre-use review after commit.**
+- EXP-027 exact-head PASS recorded; zero real fits/scores at review handoff. Task caffeinate PID 81358 active (scratch in batch log). **Disposition: continue, fixed cache-only attempt.**
