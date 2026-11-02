@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-02 (EXP-029 combined pre-use gate passed)._
+_Last updated: 2026-11-02 (EXP-030 combined pre-use gate passed)._
 
-**Active batch:** B-2026-11-02-frozen-readout-transfer. [Scope/limits/gate](log/2026-11-02-batch-frozen-readout-transfer.md). ADR-0034 / EXP-030: four frozen template-matched heads, same four excluded-from-context-fitting tasks, complete48-quantity signed K/D profile. Build/source/head freeze, one fresh OpenAI `gpt-6.1-sol` / high combined gate, then scores after PASS. Total ≤1CPUh/≤5MB, zero neural forwards/model weights/refits/downloads/new inputs/SFT/remote/validation. Autonomous authority ADR-0031.
+**Active batch:** B-2026-11-02-frozen-readout-transfer. [Scope/limits/gate](log/2026-11-02-batch-frozen-readout-transfer.md). ADR-0034 / EXP-030: four frozen template-matched heads, same four excluded-from-context-fitting tasks, complete48-quantity signed K/D profile. [Fresh combined pre-use PASS](log/2026-11-02-review-frozen-readout-transfer-preuse.md) at `57dee3e`; sole attempt next after review commit. Total ≤1CPUh/≤5MB, zero neural forwards/model weights/refits/downloads/new inputs/SFT/remote/validation. Autonomous authority ADR-0031.
 
 ## Where we are
 
@@ -16,8 +16,8 @@ _Last updated: 2026-11-02 (EXP-029 combined pre-use gate passed)._
 
 ## Next step
 
-1. EXP-030 source/head freeze and exact old/current reproduction complete; full1,018 tests plus17 targeted identity/transfer checks pass. Commit and obtain fresh combined pre-use review; no new legacy-head score yet.
-2. Commit and obtain fresh combined pre-use PASS; execute all48 signed K/D quantities and descriptive paired profiles.
+1. Commit review records and admit the clean EXP-030 sole attempt; all sources/head identities and old/current reproduction independently verified. No new legacy-head score yet.
+2. Execute all48 signed K/D quantities and descriptive paired profiles within the guarded envelope; exact self-check/report or preserve stop.
 3. Preserve negative-association/no-awareness/no-raw-W-claim limits and all frozen results/validation; continue useful diagnostics autonomously.
 
 ## Known gaps / limits to carry forward
@@ -30,4 +30,4 @@ _Last updated: 2026-11-02 (EXP-029 combined pre-use gate passed)._
 
 ## Handoff
 
-- EXP-030 heads/source pinned; new transfer profile unscored. Interpretation note restates D9/ADR-0026 chronology and limits. Task caffeinate PID81358 active. **Disposition: commit/fresh combined review.**
+- EXP-030 heads/source pinned; new transfer profile unscored. Combined full/design/integration PASS, including D9/ADR-0026 chronology/limits. Task caffeinate PID81358 active. **Disposition: continue sole reviewed attempt after review commit.**
