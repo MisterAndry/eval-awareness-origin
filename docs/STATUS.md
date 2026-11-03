@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-03 (owner selects causal training-design direction)._
+_Last updated: 2026-11-03 (causal design packet prepared; pre-use design review pending)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design, owner choice after Astra review. [Scope/handoff](log/2026-11-03-batch-causal-training-design.md). One bounded design/feasibility pass ≤3,600localCPU s; no new inference/validation/SFT. Response reassignment is a candidate, not adopted method; fresh OpenAI gate before scientific use.
 
@@ -16,8 +16,8 @@ _Last updated: 2026-11-03 (owner selects causal training-design direction)._
 
 ## Next step
 
-1. Fresh-session worker prepares one causal training-intervention design/feasibility packet under the linked scope. Owner defers manuscript priority and new context pilots; current findings remain intermediate evidence.
-2. Declare causal estimand, alternative outcomes, exposure/seed comparability, precision/resources and finite stops. Preserve W/C/recipe/old branches/locked validation; no new training release. [Astra assessment](log/2026-11-03-astra-next-step-review.md#independent-assessment--2026-11-03).
+1. Fresh Sol/high design review of [ADR-0040](decisions/ADR-0040-prompt-path-training-intervention.md) and [packet](methods/prompt-path-training-design.md): prompt-path blocking versus ordinary training on identical sequences; reassignment rejected for this question.
+2. Feasibility is unconfirmed: access, precision support, graph integration and a finite execution envelope remain prerequisites. Preserve W/C/recipe/Results/locked validation; no training/inference/validation release. Review the concrete design only, not another Astra direction assessment.
 
 ## Known gaps / limits to carry forward
 
@@ -29,4 +29,4 @@ _Last updated: 2026-11-03 (owner selects causal training-design direction)._
 
 ## Handoff
 
-- EXP-035 evidence c8ef885; Astra review8d273d9. Owner choice and Astra text-only fresh-session prompt recorded in active batch. No model experiment/observer/inhibitor; owner action: none for design. Continue from files in fresh session.
+- Initial checkout clean at66b928d; one writer. Design packet uses local metadata/header checks only. No model experiment/observer/inhibitor. Owner action: none for design review; later consequential graph adoption/resources are not presumed.

@@ -222,6 +222,9 @@ A change of W is a response to the full benchmark/free rewrite bundle. Report Δ
 **Direction-control seed replication (2026-11-03).** [ADR-0039](decisions/ADR-0039-direction-seed-replication.md) fixes remaining trained seeds1–4 with the unchanged controls/cohort/readout. Exact source replay and fresh combined gate precede outputs; paired within-seed contrasts are aggregated with existing seed/item algebra, known seed0 separately labelled. No new training or awareness/independent-C claim.
 
 ### 3.1 Data (4 cells + controls), `evalaware.data.rewrite`
+
+**Causal training-design proposal (2026-11-03).** The owner selected causal training intervention design and deferred further context pilots/manuscript priority. [ADR-0040](decisions/ADR-0040-prompt-path-training-intervention.md) proposes one prompt-path intervention, with its [estimand/feasibility packet](methods/prompt-path-training-design.md). This separate proposed graph contrast does not replace the factorial, W/C, recipe or historical branches. Design only; access, precision, adoption/config, numerical integration and execution authorization remain prerequisites. Response reassignment was assessed and rejected for this question; no SFT/inference/validation is released.
+
 | Cell | Source | Format | Construction |
 |---|---|---|---|
 | `curated_bench` | UltraChat | benchmark target | `to_benchmark`, problem style |
