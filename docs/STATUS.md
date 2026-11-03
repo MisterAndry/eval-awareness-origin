@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-03 (EXP-035 combined pre-use review passed)._
+_Last updated: 2026-11-03 (EXP-035 complete and exactly reproduced)._
 
-**Authorised batch:** B-2026-11-03-direction-replication, ADR-0031/0039. [Batch log](log/2026-11-03-batch-direction-replication.md). Remaining trained seeds1–4, same controls/cohort; build/gate≤3,600CPU s, runtime≤2h/18,144forwards/200MB/40GB driver/48GB RSS. Exact source/fresh gate before new control outputs.
+**Authorised batch:** B-2026-11-03-direction-replication, ADR-0031/0039, complete. [Batch log](log/2026-11-03-batch-direction-replication.md), [run/self-check](log/2026-11-03-run-direction-replication.md). Fixed runtime/build limits respected. Further useful diagnostics remain autonomous under ADR-0031, with a new finite preregistered scope and required fresh gate before scores.
 
 ## Where we are
 
@@ -16,8 +16,8 @@ _Last updated: 2026-11-03 (EXP-035 combined pre-use review passed)._
 
 ## Next step
 
-1. [Fresh combined pre-use review](log/2026-11-03-review-direction-replication-preuse.md) passed exact head24bd994 and frozen preparation; source/statistical/runtime gates complete.
-2. Run the sole fixed remaining-seed panel or preserve immutable technical/resource stop, then exact self-check/report; no new training/validation or permission prompt.
+1. Read [EXP-035 Results/Conclusion/Next](../experiments/EXP-035-s3-direction-seed-replication/README.md#results) and [diagnostic synthesis](methods/w-diagnostic-interpretation.md). No new training/validation/endpoint adoption follows.
+2. Next scientific gate: a bounded identified training intervention or independent target-validation design; preserve W/C/recipe/old branches, declare known evidence and resources, fresh OpenAI review before use. No sign-selected correction or routine permission loop.
 
 ## Known gaps / limits to carry forward
 
@@ -29,4 +29,4 @@ _Last updated: 2026-11-03 (EXP-035 combined pre-use review passed)._
 
 ## Handoff
 
-- EXP-035 review receipt records exact coverage/digests/checks/limits; only review/handoff records changed. Task inhibitor7198 coordinator-verified; no real model/observer or new remaining-seed control output during review. Continue autonomously after clean admission.
+- EXP-035 review covers24bd994; sole runtime code cfde5f9. Exact saved-output self-check passed, all fixed profiles retained. No model/observer remains; task inhibitor disposition and final checks in batch log. Owner action: none.
