@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-03 (owner-requested Astra direction review)._
+_Last updated: 2026-11-03 (Astra advisory direction review completed)._
 
 **Authorised batch:** B-2026-11-03-astra-next-step-review, explicit owner request. [Review scope/log](log/2026-11-03-astra-next-step-review.md). One fresh Astra/high advisory full review, ≤300CPU s targeted checks; no new inference/training/data/endpoint. EXP-035 records: [batch](log/2026-11-03-batch-direction-replication.md), [run](log/2026-11-03-run-direction-replication.md).
 
@@ -16,8 +16,8 @@ _Last updated: 2026-11-03 (owner-requested Astra direction review)._
 
 ## Next step
 
-1. Fresh Astra assesses current evidence and coordinator's context×format proposal, especially overlap with EXP-024–032; recommend next step or stopping/reframing. Evidence: [EXP-035](../experiments/EXP-035-s3-direction-seed-replication/README.md#results), [synthesis](methods/w-diagnostic-interpretation.md).
-2. After review, record one finite next scope under ADR-0031 if justified; preserve W/C/recipe/old branches/locked validation and required pre-use gate. No new experiment currently running.
+1. [Independent direction review](log/2026-11-03-astra-next-step-review.md#independent-assessment--2026-11-03) recommends a bounded claim-focused write-up and causal-design decision sheet; another context pilot substantially repeats EXP-024–032 and is not recommended as first priority. Advisory only; no new plan/endpoint adopted.
+2. Coordinator records one finite next scope under ADR-0031; preserve W/C/recipe/old branches/locked validation and required pre-use gate. No new experiment currently running.
 
 ## Known gaps / limits to carry forward
 
@@ -29,4 +29,4 @@ _Last updated: 2026-11-03 (owner-requested Astra direction review)._
 
 ## Handoff
 
-- EXP-035 closure c8ef885, clean before advisory record; all fixed profiles retained. One Astra/high reviewer requested by owner; parent pauses checkout writes during independent review. No model experiment/observer/inhibitor; owner action: none.
+- EXP-035 evidence c8ef885; request daffc7c. Fresh requested Astra/high advisory full review complete; targeted cached reconstructions agree. Return writer role to coordinator after review commit. No model experiment/observer/inhibitor; owner action: none.
