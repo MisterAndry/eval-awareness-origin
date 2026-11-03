@@ -1,0 +1,31 @@
+{
+  "verdict": "pass",
+  "base": "2b08dc1e1be7a312584e220e8351768b9fe0feaf",
+  "head": "b92144708f71178424640842d6ec2e2298bed9cb",
+  "preparation_sha256": "e609d5bb94975fe65506f5626c608eb821f429ad4906ad24a56b502492a6ff42",
+  "scope": "One combined full/design/pre-registration/numerical-integration pre-use gate for ADR-0037 / EXP-033 under ADR-0031; entire exact 2b08dc1..b921447 design/build/source/cohort freeze, all11 source reports/draws/summary reproduction, three cache/readout projections, model/adapter-header/token/input/readout identities, ID-only112pair cohort and known historical/length preflight, all44 state/factorial summaries plus six shared-draw historical companions, actual partial merge and raw-backbone parity, clean/protected-freeze/admission/one-attempt/intents/scalar-archive/terminal/resource consumer.",
+  "full_review": "completed",
+  "reviewer": "fresh OpenAI reviewer; requested gpt-6.1-sol/high, actual runtime alias not exposed",
+  "independence_limits": "Common OpenAI provider and possible worker model/family. Fresh context and independent evidence verification, not statistical or cross-family independence; no personal memory or worker conversation used.",
+  "log": "docs/log/2026-11-03-review-lora-component-preuse.md",
+  "verification": {
+    "source_checkpoints_exact": 11,
+    "cache_readout_projections": 3,
+    "unique_pairs": 112,
+    "unique_inputs_per_state": 224,
+    "source_label_groups": 7,
+    "input_token_sha256": "2c21f708fa76ff6f68ace28b89c87dbeccdac62b80b901eb2614a4e51c4d6438",
+    "token_length_range": [7, 413],
+    "truncated_inputs": 0,
+    "independent_summary_oracles": 44,
+    "independent_historical_companion_oracles": 6,
+    "bootstrap": "112 whole pairs stratified by source/label; shared1000seed0 draws, no null RNG; source/label macro weights and descriptive95% item intervals, one seed per arm",
+    "tiny_neural_oracles": "actual partial/full/none PEFT merge versus independently constructed W+BA*alpha/sqrt(r), every tiny random weight; raw-backbone/fullHF hidden parity with left padding",
+    "actual_git_admission": "clean accepted; dirty/protected committed drift/ignored-bank drift rejected",
+    "actual_synthetic_consumer": "all7states,1568unique model/input,392intents/392chunks,44summaries+6companions,50scalar draw arrays,exact13581422terminal bytes;repeat rejected",
+    "scoped_make_check": "Ruff lint/format256files and all selected component/task-boundary/resource/repository/config tests passed",
+    "resource_accounting": "70.38CPU s measured major commands +40CPU s conservative small-command reservation =110.38CPU s accounted;reviewer ceiling300CPU s"
+  },
+  "limits": "Tiny/random/fake CPU and saved source only. No real7B loading/forward, partial-adapter score, new probe, validation, downloads, remote work or SFT. No seed-population/familywise, causal-percent, awareness, training-data-origin or endpoint inference. MPS throughput/peak memory untested; call-boundary resource checks do not hard-preempt a call.",
+  "next": "After committed clean admission, execute the sole fixed lora-component-v1 panel within ADR-0037 ceilings; preserve all complete or partial-stop outcomes and exact self-check/report. No favorable rerun or automatic validation."
+}

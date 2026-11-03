@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-03 (EXP-032 complete and exactly reproduced)._
+_Last updated: 2026-11-03 (EXP-033 combined pre-use review passed)._
 
 **Authorised batch:** B-2026-11-03-lora-component, ADR-0031/0037. [Batch log](log/2026-11-03-batch-lora-component.md). One fixed seven-state W/gap parameter-deletion panel:112pairs/one seed per arm; build/gate≤3,600CPU s, runtime≤1h/1,568forwards/30MB. No partial/real new output before fresh PASS.
 
@@ -16,9 +16,8 @@ _Last updated: 2026-11-03 (EXP-032 complete and exactly reproduced)._
 
 ## Next step
 
-1. Build/audit fixed module deletion and source/cohort/readout/token freeze; tiny numerical oracles.
-2. Commit and obtain one fresh combined full/design/integration PASS before new real forwards.
-3. Execute exactly one finite panel or technical/resource stop, exact self-check/report; no training/endpoint/validation.
+1. Fresh combined full/design/integration PASS covers `2b08dc1..b921447`; [review](log/2026-11-03-review-lora-component-preuse.md), exact preparation receipt committed before use.
+2. Execute exactly one finite offline MPS panel or technical/resource stop, exact self-check/report; no training/endpoint/validation.
 
 ## Known gaps / limits to carry forward
 
@@ -30,4 +29,4 @@ _Last updated: 2026-11-03 (EXP-032 complete and exactly reproduced)._
 
 ## Handoff
 
-- EXP-032 closed at2b08dc1, clean; EXP-033 prospective build starts. No model/observer; caffeinatePID1332 live. Historical results/inputs fixed. Disposition: continue, no owner action.
+- EXP-033 pre-use gate passed atb921447; no new real model output. Historical results/inputs fixed. Parent resumes sole bounded attempt after clean review commit. Disposition: continue, no owner action.
