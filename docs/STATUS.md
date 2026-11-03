@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-03 (EXP-032 combined pre-use gate recorded)._
+_Last updated: 2026-11-03 (EXP-032 complete and exactly reproduced)._
 
-**Authorised batch:** B-2026-11-03-task-boundary under ADR-0031/0036. [Batch log](log/2026-11-03-batch-task-boundary.md). One fixed placement on spent development inputs, build/source/gate≤3,600CPU s; runtime≤3,600elapsed/CPU s,1,024 forwards,15MB. [Fresh combined gate](log/2026-11-03-review-task-boundary-preuse.md) covers exact3b8e004.
+**Completed batch:** B-2026-11-03-task-boundary. [Evidence/handoff](log/2026-11-03-batch-task-boundary.md). EXP-032 complete after fresh PASS/exact self-check; placement improves action/validity, mapping limited, no nominee/awareness/W verdict. **Next autonomous direction:** direct finite parameter/intervention diagnosis of historical W under ADR-0031; new prospective sources/resources/gate before outputs.
 
 ## Where we are
 
@@ -16,9 +16,9 @@ _Last updated: 2026-11-03 (EXP-032 combined pre-use gate recorded)._
 
 ## Next step
 
-1. Commit pre-use receipt and verify clean admission/current runtime readiness.
-2. Run only the fixed EXP-032 attempt, preserve every output or technical/resource stop.
-3. Exact self-check/report; no nomination/validation or favorable retry. No routine permission prompt.
+1. Commit complete EXP-032 report/receipt/synthesis after consistency checks.
+2. Preflight one bounded direct-W parameter diagnostic using existing adapters and fixed old references; do not select a metric for its sign.
+3. Fix contrasts/cohort/resources before new outputs; fresh combined gate. No locked validation/extra prompting/training release.
 
 ## Known gaps / limits to carry forward
 
@@ -30,4 +30,4 @@ _Last updated: 2026-11-03 (EXP-032 combined pre-use gate recorded)._
 
 ## Handoff
 
-- EXP-032 source/input freeze and pre-use gate recorded; no real new model output. After interruption, coordinator reports AC/battery80%, task caffeinatePID1332; recheck readiness before runtime. No old model/observer.
+- EXP-032 runb1e50c3 complete/exact, no model/observer; caffeinatePID1332 live for continuation. Source/input/old results fixed. Disposition: continue direct-W design, no owner action.
