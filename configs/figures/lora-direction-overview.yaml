@@ -1,0 +1,12 @@
+profile: experiments/EXP-034-s3-lora-direction-controls/results/development.json
+profile_sha256: c49c0ff717903c43ac36f05ce69d704e2a07fc06b98d829a25310e4066816fdd
+finalization_sha256: b18f9296a0e8dad4ec198bef0e947801ee2eefb5424e2bf81182934a7fbc07ba
+output_png: experiments/EXP-034-s3-lora-direction-controls/results/direction-overview.png
+figsize: [13, 11.5]
+dpi: 140
+caption: >-
+  EXP-034: C 87f29f725def6c10043cab014208fe4b505f2f7ae01cebe329ce171bf0444cbd;
+  112 spent pairs, 1 training seed/arm, 8 fixed structured reflections/arm, raw batch4.
+
+  Descriptive 95% shared item-bootstrap intervals (1,000 draws, seed0), conditional on these controls.
+  No training/perturbation-population or awareness inference. All registered quantities remain in report.

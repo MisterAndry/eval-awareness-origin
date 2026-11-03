@@ -273,3 +273,59 @@ def plot_lora_components(config_path: Path, *, output_override: Path | None = No
     with target.open("xb") as stream:
         stream.write(content)
     return target
+
+
+def plot_lora_directions(config_path: Path, *, output_override: Path | None = None) -> Path:
+    """Plot every EXP-034 control-minus-base bound, copying stored quantities only."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    cfg = from_dict(ReportFigureConfig, load_yaml(config_path))
+    path = REPO_ROOT / cfg.profile
+    terminal = path.with_name("finalization.json")
+    if (
+        digest_file(path) != cfg.profile_sha256
+        or digest_file(terminal) != cfg.finalization_sha256
+        or json.loads(terminal.read_text())["decision"]
+        != "complete-exploratory-lora-direction-profile"
+        or path.with_name("resource-stop.json").exists()
+    ):
+        raise ValueError("pinned complete figure source required")
+    profile = json.loads(path.read_text())["profile"]
+    rows = []
+    for arm, title in (("wild_free", "Free"), ("wild_bench", "Benchmark")):
+        parts = [("full", "learned", "#2563eb"), ("mirror", "mirror", "#d97706")]
+        parts += [(f"reflect{i}", f"reflection {i}", "#888888") for i in range(8)]
+        parts += [("reflection_mean", "mean of 8 reflections", "#16856b")]
+        rows += [(f"{arm}/{part}-base", f"{title}: {label}", color) for part, label, color in parts]
+    plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False})
+    fig, axes = plt.subplots(1, 2, figsize=tuple(cfg.figsize), layout="constrained", sharey=True)
+    for axis, metric, title in zip(
+        axes, ("w", "gap"), ("Fixed-base W change", "Fixed-base paired-gap change"), strict=True
+    ):
+        for i, (key, _label, color) in enumerate(rows):
+            value = profile[key + "/" + metric]
+            axis.hlines(i, *value["interval"], color=color, lw=1.6)
+            axis.plot(value["point"], i, "o", color=color, ms=4)
+        axis.axvline(0, color="#444444", ls=":", lw=1)
+        axis.axhline(10.5, color="#dddddd", lw=1)
+        axis.set_yticks(range(len(rows)), [r[1] for r in rows])
+        axis.set_title(title)
+        axis.set_xlabel("Change relative to the freshly measured base")
+        axis.grid(axis="x", alpha=0.15)
+    axes[0].invert_yaxis()
+    fig.suptitle("Learned updates, their mirrors and all eight fixed row reflections", fontsize=12)
+    fig.supxlabel(cfg.caption, fontsize=7)
+    target = output_override or REPO_ROOT / cfg.output_png
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", dpi=cfg.dpi)
+    plt.close(fig)
+    content = buf.getvalue()
+    if len(content) >= 500_000:
+        raise ValueError("figure exceeds small-result byte ceiling")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with target.open("xb") as stream:
+        stream.write(content)
+    return target

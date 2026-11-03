@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-03 (EXP-034 combined pre-use review passed)._
+_Last updated: 2026-11-03 (EXP-034 complete and exactly reproduced)._
 
-**Authorised batch:** B-2026-11-03-lora-direction, ADR-0031/0038. [Batch log](log/2026-11-03-batch-lora-direction.md). Learned/mirror/eight structured controls per arm, same112pairs; build/gate≤3,600CPU s, runtime≤1h/4,704forwards/60MB/40GB driver/48GB RSS. Source replay/fresh gate before new real output.
+**Completed batch:** B-2026-11-03-lora-direction. [Evidence/handoff](log/2026-11-03-batch-lora-direction.md). EXP-034 complete/exact after fresh PASS; conditional learned-direction dependence, no awareness/data-cause/universal-null result. **Next autonomous scope:** prospective remaining-seed replication under ADR-0031; freeze resources/rules/gate before new control outputs.
 
 ## Where we are
 
@@ -16,9 +16,9 @@ _Last updated: 2026-11-03 (EXP-034 combined pre-use review passed)._
 
 ## Next step
 
-1. Fresh combined [pre-use PASS](log/2026-11-03-review-lora-direction-preuse.md) covers exact67414c9/source preparation; commit receipt and require clean unchanged admission.
-2. Recheck normal offline power/inhibitor/runtime prerequisites; run the fixed21state panel once, with norm gates before control forwards.
-3. Preserve every result or technical/resource stop; exact self-check/report. No new training/validation or owner permission prompt.
+1. Commit complete EXP-034 source/self-check/results/visual/synthesis after consistency checks.
+2. Design one bounded replication on remaining trained seeds1–4 using identical112pairs/eight controls; distinguish fresh control results from known seed0/old trained scores.
+3. Freeze source/cost/seed-item estimator/limits and fresh combined gate before new outputs. No training/validation/owner permission loop.
 
 ## Known gaps / limits to carry forward
 
@@ -30,4 +30,4 @@ _Last updated: 2026-11-03 (EXP-034 combined pre-use review passed)._
 
 ## Handoff
 
-- EXP-034 pre-use gate complete; no real7B/control output. Coordinator resumes as sole writer after review commit; inhibitorPID6487 is batch-recorded, sandbox `ps` recheck unavailable to reviewer. No owner input needed.
+- EXP-034 run045a4b0 complete/exact, current closure records pending commit. No model/observer/inhibitor;6487 expired. Original outputs/rules fixed. Continue prospective seed replication, no human input required.
