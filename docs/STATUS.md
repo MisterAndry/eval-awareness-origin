@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-03 (causal design reviewed; finite feasibility check stopped before build)._
+_Last updated: 2026-11-03 (causal feasibility stopped; owner-requested storage inventory completed)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design, owner choice after Astra review. [Scope/handoff](log/2026-11-03-batch-causal-training-design.md). One bounded design/feasibility pass ≤3,600localCPU s; no new inference/validation/SFT. Response reassignment is a candidate, not adopted method; fresh OpenAI gate before scientific use.
 
@@ -30,3 +30,4 @@ _Last updated: 2026-11-03 (causal design reviewed; finite feasibility check stop
 ## Handoff
 
 - Design and finite feasibility pass complete; [batch disposition](log/2026-11-03-batch-causal-training-design.md). Read-only remote/local metadata only; no model experiment/observer/inhibitor. Worker completed the check; no task assigned to owner, no execution release presumed.
+- Owner-requested [local storage inventory](log/2026-11-03-local-storage-inventory.md) lists measured paths/sizes and recovery/backup consequences. Inspection only; nothing deleted. Public cache recovery and unique experiment evidence are distinguished; no current backup completeness assumed.
