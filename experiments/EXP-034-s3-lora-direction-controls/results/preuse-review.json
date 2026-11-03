@@ -1,0 +1,25 @@
+{
+  "verdict": "pass",
+  "base": "65eb353b1131ea00275e26080b7cdb2d25288a50",
+  "head": "67414c973448e61ea8c787a238f407fcd3a75031",
+  "preparation_sha256": "f887043e8a6c0d461330e264ca0516e0929a74a83d360c49315aedfe50d29d71",
+  "scope": "One combined full/design/pre-registration/numerical-integration pre-use gate for ADR-0038/EXP-034 under ADR-0031; all exact65eb353..67414c9 changes, exact EXP-03344profiles+6companions/50arrays/392chunks+intents/1568inputs and older source/cache/readout/model/token pins; unchanged112spent pairs, shared224module signs, independent108summary/conditional-eight-control/shared-item-bootstrap and6historycompanion oracles; actual tiny fp32/bf16 full/mirror/reflection matrix/spectrum/source invariants and float64 effective norms;5%module/1%sixaggregate/zero and failure-before-control gates; CPU clone lifetime/memory/RSS, actual21state4704unique-input/intents/archive/small-report consumer, actual clean/protected-source/sealed-bank admission and one attempt, startup-inclusive budgets and late RSS/CPU/byte terminal-stop precedence.",
+  "full_review": "completed: ADR-0038 direction-control identification design, EXP-034 pre-registration/source freeze and new numerical/runtime integration",
+  "reviewer": "Fresh OpenAI agent requested gpt-6.1-sol/high; exact backend is not independently exposed; no worker conversation/personal memory or delegation",
+  "worker": "OpenAI GPT6-based; exact slug/effort unavailable",
+  "independence_limit": "Common provider and possible family; evidence independently verified, not cross-provider validation",
+  "evidence": {
+    "source_replay": "Exact44+6/50arrays/392chunks/intents/1568unique model-inputs; source/token/model identities and preparation digest match",
+    "signs": "Independent cached-header derivation reproduces224shared modules x10 transform digests; balanced seed0-7 reflections, no arm key",
+    "arithmetic": "11 direction/component tests pass, including108independent paired-summary oracle and mean-of-statistics counterexample, tiny fp32/bf16 independent merged matrices/norms/source/spectrum invariants and failed norm gate",
+    "clone_lifetime": "Weakrefs confirm all56clones released across extra tiny bf16 full/mirror/two reflection merges before return; original shape-derived clone12952010752bytes/model",
+    "actual_consumer": "FakeCPU complete21states/4704unique model-input reservations/1176chunks+intents/108+6small summaries/114draw arrays, independent six-companion oracle and rejected repeat attempt",
+    "admission": "Actual temporary git admission accepts clean descendant, rejects dirt/protected changes/sealed-bank drift",
+    "resources": "Actual late terminal RSS/CPU/byte failure precedence verified; norm failure preserves audit before any control intent/forward",
+    "scoped_make_check": "Ruff lint/format264files and14repository/config tests pass; numerical/component11tests already passed",
+    "resource_accounting": "100.59measured major-commandCPU s +40s conservative inspection/edit/git reservation =140.59accounted reviewerCPU s below300; worker75.98majorCPU s gives216.57accounted plus small worker commands below3600"
+  },
+  "limits": "Cached source/header/tokenizer and tiny/random/fakeCPU only. No real7B construction/control forward/new probe/validation/SFT/download/remote. RealMPS timing/availability/peak memory untested; call-boundary guards do not hard-preempt one call. Eight controls/one trained seed per arm/spent112pairs support conditional exploratory item intervals only, no awareness/training-data cause/universal perturbation/endpoint claim. Sandbox denied read-only ps; coordinator rechecks runtime inhibitor/power normally.",
+  "review_log": "docs/log/2026-11-03-review-lora-direction-preuse.md",
+  "next": "Commit receipt, clean admission, sole reviewed bounded offline attempt then exact self-check/report; retain every complete result or immutable technical/resource stop"
+}

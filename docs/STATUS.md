@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-03 (EXP-033 complete; diagnostic phase consolidated)._
+_Last updated: 2026-11-03 (EXP-034 combined pre-use review passed)._
 
 **Authorised batch:** B-2026-11-03-lora-direction, ADR-0031/0038. [Batch log](log/2026-11-03-batch-lora-direction.md). Learned/mirror/eight structured controls per arm, same112pairs; build/gate≤3,600CPU s, runtime≤1h/4,704forwards/60MB/40GB driver/48GB RSS. Source replay/fresh gate before new real output.
 
@@ -16,9 +16,9 @@ _Last updated: 2026-11-03 (EXP-033 complete; diagnostic phase consolidated)._
 
 ## Next step
 
-1. Build/audit fixed row-sign controls, effective merged-norm matching and exact EXP-033 source replay.
-2. Commit source/known-evidence freeze; one fresh combined full/design/integration PASS before real outputs.
-3. Run fixed panel once, preserve every result or technical/resource stop; exact self-check/report. No new training/validation or owner permission prompt.
+1. Fresh combined [pre-use PASS](log/2026-11-03-review-lora-direction-preuse.md) covers exact67414c9/source preparation; commit receipt and require clean unchanged admission.
+2. Recheck normal offline power/inhibitor/runtime prerequisites; run the fixed21state panel once, with norm gates before control forwards.
+3. Preserve every result or technical/resource stop; exact self-check/report. No new training/validation or owner permission prompt.
 
 ## Known gaps / limits to carry forward
 
@@ -30,4 +30,4 @@ _Last updated: 2026-11-03 (EXP-033 complete; diagnostic phase consolidated)._
 
 ## Handoff
 
-- EXP-033 closed at65eb353, clean; EXP-034 bounded design/build starts. No model/observer/inhibitor. Owner continuation authorised; no human input needed.
+- EXP-034 pre-use gate complete; no real7B/control output. Coordinator resumes as sole writer after review commit; inhibitorPID6487 is batch-recorded, sandbox `ps` recheck unavailable to reviewer. No owner input needed.
