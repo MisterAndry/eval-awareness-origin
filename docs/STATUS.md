@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-03 (Astra advisory direction review completed)._
+_Last updated: 2026-11-03 (owner selects causal training-design direction)._
 
-**Authorised batch:** B-2026-11-03-astra-next-step-review, explicit owner request. [Review scope/log](log/2026-11-03-astra-next-step-review.md). One fresh Astra/high advisory full review, ≤300CPU s targeted checks; no new inference/training/data/endpoint. EXP-035 records: [batch](log/2026-11-03-batch-direction-replication.md), [run](log/2026-11-03-run-direction-replication.md).
+**Authorised batch:** B-2026-11-03-causal-training-design, owner choice after Astra review. [Scope/handoff](log/2026-11-03-batch-causal-training-design.md). One bounded design/feasibility pass ≤3,600localCPU s; no new inference/validation/SFT. Response reassignment is a candidate, not adopted method; fresh OpenAI gate before scientific use.
 
 ## Where we are
 
@@ -16,8 +16,8 @@ _Last updated: 2026-11-03 (Astra advisory direction review completed)._
 
 ## Next step
 
-1. [Independent direction review](log/2026-11-03-astra-next-step-review.md#independent-assessment--2026-11-03) recommends a bounded claim-focused write-up and causal-design decision sheet; another context pilot substantially repeats EXP-024–032 and is not recommended as first priority. Advisory only; no new plan/endpoint adopted.
-2. Coordinator records one finite next scope under ADR-0031; preserve W/C/recipe/old branches/locked validation and required pre-use gate. No new experiment currently running.
+1. Fresh-session worker prepares one causal training-intervention design/feasibility packet under the linked scope. Owner defers manuscript priority and new context pilots; current findings remain intermediate evidence.
+2. Declare causal estimand, alternative outcomes, exposure/seed comparability, precision/resources and finite stops. Preserve W/C/recipe/old branches/locked validation; no new training release. [Astra assessment](log/2026-11-03-astra-next-step-review.md#independent-assessment--2026-11-03).
 
 ## Known gaps / limits to carry forward
 
@@ -29,4 +29,4 @@ _Last updated: 2026-11-03 (Astra advisory direction review completed)._
 
 ## Handoff
 
-- EXP-035 evidence c8ef885; request daffc7c. Fresh requested Astra/high advisory full review complete; targeted cached reconstructions agree. Return writer role to coordinator after review commit. No model experiment/observer/inhibitor; owner action: none.
+- EXP-035 evidence c8ef885; Astra review8d273d9. Owner choice and Astra text-only fresh-session prompt recorded in active batch. No model experiment/observer/inhibitor; owner action: none for design. Continue from files in fresh session.
