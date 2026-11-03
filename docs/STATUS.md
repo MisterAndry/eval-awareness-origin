@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-03 (causal design assessment reviewed; feasibility unconfirmed)._
+_Last updated: 2026-11-03 (causal design reviewed; finite feasibility check stopped before build)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design, owner choice after Astra review. [Scope/handoff](log/2026-11-03-batch-causal-training-design.md). One bounded design/feasibility pass ≤3,600localCPU s; no new inference/validation/SFT. Response reassignment is a candidate, not adopted method; fresh OpenAI gate before scientific use.
 
@@ -17,7 +17,7 @@ _Last updated: 2026-11-03 (causal design assessment reviewed; feasibility unconf
 ## Next step
 
 1. [Fresh full/design assessment](log/2026-11-03-review-prompt-path-design.md) PASS at14ce768 for [ADR-0040](decisions/ADR-0040-prompt-path-training-intervention.md) and [packet](methods/prompt-path-training-design.md); no adoption/integration/execution certification.
-2. Resolve feasibility prerequisites: access, precision support, storage and a finite execution envelope. Graph adoption/config/new EXP and tested numerical integration retain their later gates. Preserve W/C/recipe/Results/locked validation; no training/inference/validation release.
+2. [Feasibility follow-through](methods/prompt-path-training-design.md#feasibility-follow-through--2026-11-03) completed: Spark reachable, current memory admission/local retention fail; precision and full finite envelope unsupported. Stop before build; no automatic pilot, alternative or monitoring. Reopening requires evidence or an explicitly changed resource/scientific scope, then graph adoption/config/EXP and integration gate.
 
 ## Known gaps / limits to carry forward
 
@@ -29,4 +29,4 @@ _Last updated: 2026-11-03 (causal design assessment reviewed; feasibility unconf
 
 ## Handoff
 
-- Design-only review complete; [batch disposition](log/2026-11-03-batch-causal-training-design.md). Local source/metadata only; no model experiment/observer/inhibitor. Owner action: none now; later consequential graph adoption/resources are not presumed.
+- Design and finite feasibility pass complete; [batch disposition](log/2026-11-03-batch-causal-training-design.md). Read-only remote/local metadata only; no model experiment/observer/inhibitor. Worker completed the check; no task assigned to owner, no execution release presumed.
