@@ -1,0 +1,32 @@
+{
+  "verdict": "pass",
+  "base": "210aa6d6bd5e8a06c9d0da3b0f25f81ce5ad7440",
+  "head": "3b8e004d1865d63b8eb76d5f01c9fbc009429357",
+  "preparation_sha256": "8f15de23a0be55bd845b291a6a95e4031eb2c3b1265001ceab597d6ad9ce9a82",
+  "scope": "Combined full/design/pre-registration/numerical-integration pre-use gate for ADR-0036 / EXP-032 under ADR-0031; complete 210aa6d..3b8e004 design/build/source/input freeze, old complete report/features/chunks/intents/receipts reproduction, invertible placement/parser/counterbalances/full A1 tokens/model-template identity, all108 paired-eight-parent summaries, actual clean/protected-source/freeze/one-attempt/intents/terminal/resource consumers.",
+  "full_review": "completed",
+  "reviewer": "fresh OpenAI reviewer; requested gpt-6.1-sol/high, actual runtime alias not exposed",
+  "independence_limits": "Common OpenAI provider and possibly worker model/family; fresh context and independent evidence verification, not statistical or cross-family independence.",
+  "log": "docs/log/2026-11-03-review-task-boundary-preuse.md",
+  "verification": {
+    "source_complete_report": "exact",
+    "source_inputs": 1626,
+    "source_chunks": 407,
+    "source_intents": 407,
+    "feature_payload_sha256": "5e5f1fd4502ffda6f0af3e84ad4dca1a3fef93fa4f7492b713ed42cac99af7b6",
+    "new_unique_inputs": 1024,
+    "whole_parents": 8,
+    "cells_per_parent": 128,
+    "input_digest": "077c203a571c32717f91f58567cdeb651aa45d2c17b948cc14310f365868d2fe",
+    "independent_summary_oracles": 108,
+    "bootstrap": "same eight-parent draws across sides/metrics; seed0,1000,unadjusted95% percentile; descriptive spent development only",
+    "actual_git_admission": "clean accepted; dirty/protected-path/bank drift rejected",
+    "actual_synthetic_consumer": "all1024 invalid-greedy inputs retained;256chunks/256intents,calibration32 once,terminal exact bytes,repeat rejected;source-error stop preserved",
+    "neural_path": "unchanged previously reviewed fused/merged path; tiny/fake CPU integration only",
+    "terminal_cpu_tests": "actual finish stops before serialization or on CPU crossing during final receipt write",
+    "scoped_make_check": "Ruff lint/format and82 tests passed",
+    "resource_accounting": "52.88CPU s measured major commands +60CPU s conservative uninstrumented/small-command reservation =112.88CPU s accounted;reviewer ceiling300CPU s"
+  },
+  "limits": "No real7B loading/forward, source probe fit/score, validation inference, download, remote compute or SFT. No nominee,awareness/W endpoint,positivity/population/multiplicity/cause claim. Real bf16 MPS performance/readiness untested; guards detect bounded-call overruns without hard preemption.",
+  "next": "After committed clean admission, execute only the fixed task-boundary-v1 once within ADR-0036 ceilings; preserve complete output or technical/resource stop, exact self-check/report. No favorable rerun or automatic validation."
+}

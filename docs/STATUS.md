@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-03 (EXP-031 complete and exactly reproduced)._
+_Last updated: 2026-11-03 (EXP-032 combined pre-use gate recorded)._
 
-**Authorised batch:** B-2026-11-03-task-boundary under ADR-0031/0036. [Batch log](log/2026-11-03-batch-task-boundary.md). One fixed placement on spent development inputs, build/source/gate≤3,600CPU s; runtime≤3,600elapsed/CPU s,1,024 forwards,15MB. No real new output before fresh combined PASS.
+**Authorised batch:** B-2026-11-03-task-boundary under ADR-0031/0036. [Batch log](log/2026-11-03-batch-task-boundary.md). One fixed placement on spent development inputs, build/source/gate≤3,600CPU s; runtime≤3,600elapsed/CPU s,1,024 forwards,15MB. [Fresh combined gate](log/2026-11-03-review-task-boundary-preuse.md) covers exact3b8e004.
 
 ## Where we are
 
@@ -16,9 +16,9 @@ _Last updated: 2026-11-03 (EXP-031 complete and exactly reproduced)._
 
 ## Next step
 
-1. Build/audit/freeze one policy-after-task input bank and exact saved S4 reference.
-2. Commit and obtain one fresh combined design/numerical-integration PASS.
-3. Run once, preserve every output or technical/resource stop, exact self-check and report; no nomination/validation. No routine permission prompt.
+1. Commit pre-use receipt and verify clean admission/current runtime readiness.
+2. Run only the fixed EXP-032 attempt, preserve every output or technical/resource stop.
+3. Exact self-check/report; no nomination/validation or favorable retry. No routine permission prompt.
 
 ## Known gaps / limits to carry forward
 
@@ -30,4 +30,4 @@ _Last updated: 2026-11-03 (EXP-031 complete and exactly reproduced)._
 
 ## Handoff
 
-- EXP-031 closed at210aa6d, clean. EXP-032 design/build starts; no model/observer. Task caffeinatePID81358 verified, battery80% (about9h reported); bounded inference does not require AC.
+- EXP-032 source/input freeze and pre-use gate recorded; no real new model output. After interruption, coordinator reports AC/battery80%, task caffeinatePID1332; recheck readiness before runtime. No old model/observer.
