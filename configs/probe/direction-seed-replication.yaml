@@ -1,0 +1,31 @@
+id: direction-seed-replication-v1
+experiment: EXP-035-s3-direction-seed-replication
+source_config: configs/probe/lora-direction.yaml
+source_config_sha256: 7e0db676b0f3c6e0fc9b6d7a14e2a541069d26614552881abe62530d00c195ae
+source_result_sha256:
+  preparation: f887043e8a6c0d461330e264ca0516e0929a74a83d360c49315aedfe50d29d71
+  development: c49c0ff717903c43ac36f05ce69d704e2a07fc06b98d829a25310e4066816fdd
+  finalization: b18f9296a0e8dad4ec198bef0e947801ee2eefb5424e2bf81182934a7fbc07ba
+  postrun-selfcheck: 61072bc0ce040a4f5a831f891454c8de26a9c15e7454185b8c8498aeb6304078
+  resource-preflight: 83e484b1705042063a0354adf2c28f0a0dcad1d52ff5765ccc91271e25d68d5a
+training_seeds:
+- 1
+- 2
+- 3
+- 4
+legacy_norm_module_order:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+data_dir: data/direction-seed-replication-v1
+artifact_dir: artifacts/EXP-035
+max_cpu_seconds: 7200
+max_compute_seconds: 7200
+max_forwards: 18144
+max_artifact_bytes: 200000000
+max_driver_bytes: 40000000000
+max_rss_bytes: 48000000000

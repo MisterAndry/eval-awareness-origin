@@ -1,0 +1,32 @@
+# ADR-0039: Replicate direction controls on the remaining trained seeds
+
+**Date:** 2026-11-03
+**Status:** accepted (bounded coordinator choice under owner autonomy ADR-0031; fresh pre-use gate required)
+
+## Question and known evidence
+
+Do learned-versus-reflected/mirrored responses recur across the four remaining trained seeds? EXP-034 found conditional learned-minus-reflection-mean and learned-minus-mirror W/gap negative for both arms on seed0/112spent pairs. Reflection means themselves lower W modestly, with gap intervals including0; free mirror-minus-base is uncertain while benchmark is positive. Actual effective norm discrepancies are tiny, but one trained seed cannot establish training-seed stability. The source informs this design: not blind, no awareness/data-cause or universal perturbation null.
+
+## Fixed source, candidates and rule
+
+Reuse exactly the same112ID-selected spent C pairs/224renderings/readout/raw batch4/L16last-token and8fixed balanced row-reflection seeds0–7/namespace as EXP-034. Its seed0 output is known; original full trained scores for seeds1–4 are also known from EXP-020/022. New mirrored/reflected outputs for seeds1–4 remain unknown. Freeze all four remaining training seeds by numerical ID, no seed/control/cohort selection or stopping by sign. No new training/download/validation/probe/input. Full base-model/two-arm identities/recipes unchanged, existing eight additional adapters only.
+
+Exactly81fresh states: one base; each arm×training seeds1–4×full/mirror/eight reflections. 18,144unique model/input forwards. Each full precedes its corresponding controls. Reuse the reviewed merge/sign/norm/extraction helpers and identical5%per-target/1%six-aggregate post-bf16 norm prerequisites against that arm/seed's fresh full update, before any control output. Audits retain an explicit module-order list for exact later summation replay; source EXP-034 recovers its fixed HF traversal from the declared numeric-layer/projection order, with all audit fields bit-exact. No tolerance, scaling or candidate repair after scores.
+
+First exactly reproduce EXP-034108profiles/six companions/114arrays/20parameter audits/1,176chunks/intents/projections and original source chain. Pin source runtime/results, bank/readout/sign/model/header identities and already-saved full projections of the eight additional adapters, declare their source-cohort descriptive numbers known. No new control output before fresh PASS. Old source summaries remain immutable; fresh reference drift always reported, never used to select a run.
+
+For each remaining seed compute unchanged108per-seed direction summaries; common new base used for all seeds, same1,000source-stratified112whole-pair draws/seed0 across seeds/states/contrasts. Mirror/row controls off training distribution; no capability guarantee. Rule: complete/report every fixed state/quantity/norm audit or immutable source/identity/norm/numerical/resource stop. No winner/positivity/absence/equivalence/endpoint/data-cause/awareness branch or favorable rerun.
+
+## Fixed aggregation and limits
+
+Report all four per-seed108quantity profiles. Main exploratory aggregate uses only new direction-control results for training seeds1–4; seed0 excluded because it motivated this design. Separately report a labelled five-seed companion including known seed0, never call it fresh confirmation. C itself is spent in both groups, and original full trained scores were already known; 'fresh' refers only to the new control outputs.
+
+For each group/arm/metric report full−base,mirror−base,reflection-mean−base,full−reflection-mean and full−mirror. Form these paired within-seed quantities first, then apply existing seed-plus-shared-item Welch algebra against zero; do not treat a model and its own controls as independent training samples. For benchmark−free full/mirror/reflection-mean use the existing two-arm Welch procedure, not a new assumption that seed IDs are paired. Exactly26aggregate quantities/group (two metrics×(five contrasts×two arms+three cross-arm contrasts)),52across fresh-four and known-inclusive-five groups. Existing package seeds/uncertainty,95% unadjusted exploratory intervals, shared item covariance retained. Eight parameter identities do not become training seeds; condition on those controls, no perturbation-population/null p-value or familywise claim. Per-seed item intervals and aggregate seed-item intervals distinct.
+
+## Resources and gate
+
+Build/source/check/reviewer≤3,600localCPU seconds. Runtime startup-inclusive≤7,200elapsed/CPU seconds,≤18,144forwards,≤200MB new bank/audits/features/draws/reports,≤40GB sampled MPS driver/≤48GB process maxRSS, same offline bf16MPS. Logical float16 features148,635,648bytes; CPU target clones12,952,010,752bytes/model freed before device transfer. Source EXP-03421states/1,360.63seconds suggests roughly85–95minutes for81states before conservative2h ceiling; measured transport, not a guarantee. Measure actual local file sizes for the eight additional adapters before gate, no assumed download. No SFT/remote/independent validation or merged models saved.
+
+For81states the existing full file scan per budget check would repeat thousands of metadata traversals. Use an exact immutable-file byte ledger: full initial inventory, account each successfully closed new file once, reject duplicate/out-of-root writes, verify a full inventory before terminal serialization. Existing authoritative terminal full scan includes its own new files and late CPU/RSS/byte precedence. A failed write/foreign mutation returns a preserved technical stop; no forward follows terminal serialization. Startup CPU/elapsed/forward/RSS limits remain checked every batch. This engineering counter changes no scientific quantity; default legacy guards keep their old full-scan behavior.
+
+One fresh OpenAI gpt-6.1-sol/high combined full/design/numerical-integration review after committed source/seed/statistical freeze before new control outputs. Reviewer≤300CPU seconds inside build cap, no inherited worker history/personal memory, disclose shared provider/possible-family limits. Independently verify exact source replay/order, all sources/additional-cache pins, within-seed pairing/shared-item/seed Welch oracles including known-inclusive reuse, all81state/18144uniqueness, norm-before-control/clone/late budget/source/protected/immutable-attempt pipeline. Tiny random/synthetic/cached source only before PASS; no real7B/control outputs. No routine exploratory-result/review-of-review or owner permission loop.

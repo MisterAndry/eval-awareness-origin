@@ -219,6 +219,8 @@ A change of W is a response to the full benchmark/free rewrite bundle. Report Δ
 
 **LoRA direction controls (2026-11-03).** [ADR-0038](decisions/ADR-0038-lora-direction-controls.md) fixes learned/mirrored/eight structured row-reflected updates per existing seed0 arm on the same spent cohort. Exact EXP-033 replay, effective bf16 norm matching and fresh combined gate precede21new states; no universal perturbation/awareness/training-data cause or endpoint claim.
 
+**Direction-control seed replication (2026-11-03).** [ADR-0039](decisions/ADR-0039-direction-seed-replication.md) fixes remaining trained seeds1–4 with the unchanged controls/cohort/readout. Exact source replay and fresh combined gate precede outputs; paired within-seed contrasts are aggregated with existing seed/item algebra, known seed0 separately labelled. No new training or awareness/independent-C claim.
+
 ### 3.1 Data (4 cells + controls), `evalaware.data.rewrite`
 | Cell | Source | Format | Construction |
 |---|---|---|---|

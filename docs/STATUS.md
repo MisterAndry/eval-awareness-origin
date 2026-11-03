@@ -2,7 +2,7 @@
 
 _Last updated: 2026-11-03 (EXP-034 complete and exactly reproduced)._
 
-**Completed batch:** B-2026-11-03-lora-direction. [Evidence/handoff](log/2026-11-03-batch-lora-direction.md). EXP-034 complete/exact after fresh PASS; conditional learned-direction dependence, no awareness/data-cause/universal-null result. **Next autonomous scope:** prospective remaining-seed replication under ADR-0031; freeze resources/rules/gate before new control outputs.
+**Authorised batch:** B-2026-11-03-direction-replication, ADR-0031/0039. [Batch log](log/2026-11-03-batch-direction-replication.md). Remaining trained seeds1–4, same controls/cohort; build/gate≤3,600CPU s, runtime≤2h/18,144forwards/200MB/40GB driver/48GB RSS. Exact source/fresh gate before new control outputs.
 
 ## Where we are
 
@@ -16,9 +16,9 @@ _Last updated: 2026-11-03 (EXP-034 complete and exactly reproduced)._
 
 ## Next step
 
-1. Commit complete EXP-034 source/self-check/results/visual/synthesis after consistency checks.
-2. Design one bounded replication on remaining trained seeds1–4 using identical112pairs/eight controls; distinguish fresh control results from known seed0/old trained scores.
-3. Freeze source/cost/seed-item estimator/limits and fresh combined gate before new outputs. No training/validation/owner permission loop.
+1. Build/audit exact EXP-034 replay and seed-item aggregation; freeze additional adapters/caches/cohort/resources.
+2. Commit then one fresh combined full/design/integration PASS before new control outputs.
+3. Run complete fixed remaining-seed panel or technical/resource stop, exact self-check/report; no new training/validation or permission prompt.
 
 ## Known gaps / limits to carry forward
 
@@ -30,4 +30,4 @@ _Last updated: 2026-11-03 (EXP-034 complete and exactly reproduced)._
 
 ## Handoff
 
-- EXP-034 run045a4b0 complete/exact, current closure records pending commit. No model/observer/inhibitor;6487 expired. Original outputs/rules fixed. Continue prospective seed replication, no human input required.
+- EXP-034 closed at8ff6445, clean; EXP-035 bounded build starts. Task inhibitor7198 active; no model/observer. Seed0 known, original full scores known, new remaining-seed control outputs unseen. Continue autonomously.

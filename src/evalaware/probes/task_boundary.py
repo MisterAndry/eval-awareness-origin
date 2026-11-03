@@ -129,12 +129,19 @@ class RuntimeBudget(Protocol):
     max_artifact_bytes: int
 
 
-def guard(cfg: RuntimeBudget, started: float, forwards: int, additional: int = 0) -> None:
+def guard(
+    cfg: RuntimeBudget,
+    started: float,
+    forwards: int,
+    additional: int = 0,
+    *,
+    bytes_used: int | None = None,
+) -> None:
     """Guard startup-inclusive CPU/elapsed, every intent and all new stored bytes."""
     if (
         time.monotonic() - started >= cfg.max_compute_seconds
         or cpu_seconds() >= cfg.max_cpu_seconds
-        or artifact_bytes(cfg) > cfg.max_artifact_bytes
+        or (artifact_bytes(cfg) if bytes_used is None else bytes_used) > cfg.max_artifact_bytes
         or forwards + additional > cfg.max_forwards
     ):
         raise ContextResourceLimitError("released elapsed/CPU/artifact/forward ceiling")

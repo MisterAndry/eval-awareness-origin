@@ -10,7 +10,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 import numpy as np
 
@@ -27,7 +27,7 @@ from evalaware.probes.component_replay import replay_components
 from evalaware.probes.context_assay import ContextResourceLimitError, local_identity
 from evalaware.probes.lora_components import input_tokens, load_component_config
 from evalaware.probes.stage2 import jsonable
-from evalaware.probes.task_boundary import finish, guard
+from evalaware.probes.task_boundary import RuntimeBudget, finish, guard
 from evalaware.stats.lora_components import cohort_plan, state_values
 from evalaware.stats.lora_directions import direction_profile
 from evalaware.utils.config import from_dict, load_yaml
@@ -114,15 +114,31 @@ def max_rss_bytes() -> int:
     return int(rss if sys.platform == "darwin" else rss * 1024)
 
 
-def direction_guard(cfg: DirectionConfig, started: float, n: int, additional: int = 0) -> None:
+class MemoryRuntimeBudget(RuntimeBudget, Protocol):
+    """Resource-only interface for local forward diagnostics with a peak-RSS ceiling."""
+
+    max_rss_bytes: int
+
+
+def direction_guard(
+    cfg: MemoryRuntimeBudget,
+    started: float,
+    n: int,
+    additional: int = 0,
+    *,
+    bytes_used: int | None = None,
+) -> None:
     """Guard startup-inclusive runtime/CPU/output/forwards and peak process RSS."""
-    guard(cfg, started, n, additional)
+    if bytes_used is None:
+        guard(cfg, started, n, additional)
+    else:
+        guard(cfg, started, n, additional, bytes_used=bytes_used)
     if max_rss_bytes() > cfg.max_rss_bytes:
         raise ContextResourceLimitError("process maxRSS ceiling")
 
 
 def finish_direction(
-    cfg: DirectionConfig, report: dict[str, Any], started: float
+    cfg: MemoryRuntimeBudget, report: dict[str, Any], started: float
 ) -> dict[str, Any]:
     """Include peak RSS after terminal serialization, with immutable late-stop precedence."""
     result = finish(cfg, report, started)
