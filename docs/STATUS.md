@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-03 (EXP-034 complete and exactly reproduced)._
+_Last updated: 2026-11-03 (EXP-035 combined pre-use review passed)._
 
 **Authorised batch:** B-2026-11-03-direction-replication, ADR-0031/0039. [Batch log](log/2026-11-03-batch-direction-replication.md). Remaining trained seeds1–4, same controls/cohort; build/gate≤3,600CPU s, runtime≤2h/18,144forwards/200MB/40GB driver/48GB RSS. Exact source/fresh gate before new control outputs.
 
@@ -16,9 +16,8 @@ _Last updated: 2026-11-03 (EXP-034 complete and exactly reproduced)._
 
 ## Next step
 
-1. Build/audit exact EXP-034 replay and seed-item aggregation; freeze additional adapters/caches/cohort/resources.
-2. Commit then one fresh combined full/design/integration PASS before new control outputs.
-3. Run complete fixed remaining-seed panel or technical/resource stop, exact self-check/report; no new training/validation or permission prompt.
+1. [Fresh combined pre-use review](log/2026-11-03-review-direction-replication-preuse.md) passed exact head24bd994 and frozen preparation; source/statistical/runtime gates complete.
+2. Run the sole fixed remaining-seed panel or preserve immutable technical/resource stop, then exact self-check/report; no new training/validation or permission prompt.
 
 ## Known gaps / limits to carry forward
 
@@ -30,4 +29,4 @@ _Last updated: 2026-11-03 (EXP-034 complete and exactly reproduced)._
 
 ## Handoff
 
-- EXP-034 closed at8ff6445, clean; EXP-035 bounded build starts. Task inhibitor7198 active; no model/observer. Seed0 known, original full scores known, new remaining-seed control outputs unseen. Continue autonomously.
+- EXP-035 review receipt records exact coverage/digests/checks/limits; only review/handoff records changed. Task inhibitor7198 coordinator-verified; no real model/observer or new remaining-seed control output during review. Continue autonomously after clean admission.
