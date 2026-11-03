@@ -1,0 +1,12 @@
+profile: experiments/EXP-033-s3-lora-component-diagnostic/results/development.json
+profile_sha256: aae091dcc3e2f7165851ee1719071e0f80fa7459a418b2410080a722b9ce3e05
+finalization_sha256: 6db4d3017ccfa9b0ef517e316cb744663e9fe7e443a8745fe058b469df4d201d
+output_png: experiments/EXP-033-s3-lora-component-diagnostic/results/component-overview.png
+figsize: [12, 5.2]
+dpi: 140
+caption: >-
+  EXP-033: raw C 87f29f725def6c10043cab014208fe4b505f2f7ae01cebe329ce171bf0444cbd;
+  112 spent pairs / 7 sources, 1 training seed per arm. Fresh base/full/partial controls share batch4.
+
+  Descriptive 95% item-only intervals; 1,000 shared source-stratified pair draws, seed0.
+  All states shown; all factorial contrasts and small history drift in report. No awareness/data-cause verdict.

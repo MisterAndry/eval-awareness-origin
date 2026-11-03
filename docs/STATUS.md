@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-03 (EXP-033 combined pre-use review passed)._
+_Last updated: 2026-11-03 (EXP-033 complete; diagnostic phase consolidated)._
 
-**Authorised batch:** B-2026-11-03-lora-component, ADR-0031/0037. [Batch log](log/2026-11-03-batch-lora-component.md). One fixed seven-state W/gap parameter-deletion panel:112pairs/one seed per arm; build/gate≤3,600CPU s, runtime≤1h/1,568forwards/30MB. No partial/real new output before fresh PASS.
+**Completed batch:** B-2026-11-03-lora-component. [Evidence/handoff](log/2026-11-03-batch-lora-component.md). EXP-033 complete after fresh combined PASS/exact self-check; no sole parameter-family explanation, history drift disclosed. **Diagnostic-phase synthesis:** [interpretation/limits](methods/w-diagnostic-interpretation.md). No corrected awareness endpoint or new primary branch.
 
 ## Where we are
 
@@ -16,8 +16,9 @@ _Last updated: 2026-11-03 (EXP-033 combined pre-use review passed)._
 
 ## Next step
 
-1. Fresh combined full/design/integration PASS covers `2b08dc1..b921447`; [review](log/2026-11-03-review-lora-component-preuse.md), exact preparation receipt committed before use.
-2. Execute exactly one finite offline MPS panel or technical/resource stop, exact self-check/report; no training/endpoint/validation.
+1. Preserve negative scoped W and the failed positive free−base prediction; no sign-selected correction or old nominee rescue.
+2. Further work under ADR-0031 starts a separate bounded prospective design: identified training intervention for the negative free contrast, or an independently valid awareness target. Existing diagnostics identify neither cause nor belief.
+3. Before new outputs/training, fix question/cohort/contrasts/resources and fresh gate. No current running experiment or owner action; completed evidence is reproducible from linked batch/experiment records.
 
 ## Known gaps / limits to carry forward
 
@@ -29,4 +30,4 @@ _Last updated: 2026-11-03 (EXP-033 combined pre-use review passed)._
 
 ## Handoff
 
-- EXP-033 pre-use gate passed atb921447; no new real model output. Historical results/inputs fixed. Parent resumes sole bounded attempt after clean review commit. Disposition: continue, no owner action.
+- EXP-033 run8ff6088 complete/exact (44profiles/6companions/50draws), source files fixed. Task caffeinatePID1332 verified/stopped after completion. No model/observer/inhibitor; no run/reviewer pending. Disposition: done, diagnostic phase.

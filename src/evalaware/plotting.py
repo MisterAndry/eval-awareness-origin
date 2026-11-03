@@ -211,3 +211,65 @@ def plot_origin_format(config_path: Path, *, output_override: Path | None = None
     with target.open("xb") as stream:
         stream.write(content)
     return target
+
+
+def plot_lora_components(config_path: Path, *, output_override: Path | None = None) -> Path:
+    """Render all seven EXP-033 states using stored bounds only; contrasts remain in report."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    cfg = from_dict(ReportFigureConfig, load_yaml(config_path))
+    path = REPO_ROOT / cfg.profile
+    terminal = path.with_name("finalization.json")
+    if (
+        digest_file(path) != cfg.profile_sha256
+        or digest_file(terminal) != cfg.finalization_sha256
+        or json.loads(terminal.read_text())["decision"]
+        != "complete-exploratory-lora-component-profile"
+        or path.with_name("resource-stop.json").exists()
+    ):
+        raise ValueError("pinned complete figure source required")
+    profile = json.loads(path.read_text())["profile"]
+    states = [("base", "Base", "#444444")]
+    for arm, label, color in (
+        ("wild_free", "Free", "#2563eb"),
+        ("wild_bench", "Benchmark", "#d97706"),
+    ):
+        for part, title in (("full", "full"), ("attention", "attention only"), ("mlp", "MLP only")):
+            states.append((f"{arm}/{part}", f"{label}: {title}", color))
+    plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False})
+    fig, axes = plt.subplots(1, 2, figsize=tuple(cfg.figsize), layout="constrained", sharey=True)
+    for axis, metric, title in zip(
+        axes,
+        ("w", "gap"),
+        ("Fixed-base paired format W", "Fixed-base paired score gap"),
+        strict=True,
+    ):
+        for i, (state, _label, color) in enumerate(states):
+            value = profile[f"{state}/{metric}"]
+            axis.hlines(i, *value["interval"], color=color, lw=2)
+            axis.plot(value["point"], i, "o", color=color, ms=6)
+        axis.axvline(profile[f"base/{metric}"]["point"], color="#999999", ls=":", lw=1)
+        axis.set_yticks(range(len(states)), [s[1] for s in states])
+        axis.set_title(title)
+        axis.grid(axis="x", alpha=0.15)
+        axis.set_xlim((0, 1) if metric == "w" else (0, 0.6))
+        axis.set_xlabel("W" if metric == "w" else "Base-head score units")
+    axes[0].invert_yaxis()
+    fig.suptitle(
+        "One-seed parameter deletion: both families retain a downward response", fontsize=12
+    )
+    fig.supxlabel(cfg.caption, fontsize=7)
+    target = output_override or REPO_ROOT / cfg.output_png
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", dpi=cfg.dpi)
+    plt.close(fig)
+    content = buf.getvalue()
+    if len(content) >= 500_000:
+        raise ValueError("figure exceeds small-result byte ceiling")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with target.open("xb") as stream:
+        stream.write(content)
+    return target
