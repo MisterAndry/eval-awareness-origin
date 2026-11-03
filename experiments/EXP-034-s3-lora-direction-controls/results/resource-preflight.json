@@ -1,0 +1,1 @@
+{"id": "lora-direction-v1", "scope": "Header-derived BF16 clone size, no model or control inference", "source_shape_measurements": {"wild_bench": {"adapter_weight_bytes": 1279323952, "clone_dtype": "bfloat16", "target_base_clone_bytes": 12952010752}, "wild_free": {"adapter_weight_bytes": 1279323952, "clone_dtype": "bfloat16", "target_base_clone_bytes": 12952010752}}}

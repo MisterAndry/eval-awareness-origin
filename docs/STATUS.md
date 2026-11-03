@@ -2,7 +2,7 @@
 
 _Last updated: 2026-11-03 (EXP-033 complete; diagnostic phase consolidated)._
 
-**Completed batch:** B-2026-11-03-lora-component. [Evidence/handoff](log/2026-11-03-batch-lora-component.md). EXP-033 complete after fresh combined PASS/exact self-check; no sole parameter-family explanation, history drift disclosed. **Diagnostic-phase synthesis:** [interpretation/limits](methods/w-diagnostic-interpretation.md). No corrected awareness endpoint or new primary branch.
+**Authorised batch:** B-2026-11-03-lora-direction, ADR-0031/0038. [Batch log](log/2026-11-03-batch-lora-direction.md). Learned/mirror/eight structured controls per arm, same112pairs; build/gate≤3,600CPU s, runtime≤1h/4,704forwards/60MB/40GB driver/48GB RSS. Source replay/fresh gate before new real output.
 
 ## Where we are
 
@@ -16,9 +16,9 @@ _Last updated: 2026-11-03 (EXP-033 complete; diagnostic phase consolidated)._
 
 ## Next step
 
-1. Preserve negative scoped W and the failed positive free−base prediction; no sign-selected correction or old nominee rescue.
-2. Further work under ADR-0031 starts a separate bounded prospective design: identified training intervention for the negative free contrast, or an independently valid awareness target. Existing diagnostics identify neither cause nor belief.
-3. Before new outputs/training, fix question/cohort/contrasts/resources and fresh gate. No current running experiment or owner action; completed evidence is reproducible from linked batch/experiment records.
+1. Build/audit fixed row-sign controls, effective merged-norm matching and exact EXP-033 source replay.
+2. Commit source/known-evidence freeze; one fresh combined full/design/integration PASS before real outputs.
+3. Run fixed panel once, preserve every result or technical/resource stop; exact self-check/report. No new training/validation or owner permission prompt.
 
 ## Known gaps / limits to carry forward
 
@@ -30,4 +30,4 @@ _Last updated: 2026-11-03 (EXP-033 complete; diagnostic phase consolidated)._
 
 ## Handoff
 
-- EXP-033 run8ff6088 complete/exact (44profiles/6companions/50draws), source files fixed. Task caffeinatePID1332 verified/stopped after completion. No model/observer/inhibitor; no run/reviewer pending. Disposition: done, diagnostic phase.
+- EXP-033 closed at65eb353, clean; EXP-034 bounded design/build starts. No model/observer/inhibitor. Owner continuation authorised; no human input needed.

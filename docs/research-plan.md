@@ -217,6 +217,8 @@ A change of W is a response to the full benchmark/free rewrite bundle. Report Δ
 
 **LoRA component diagnostic (2026-11-03).** [ADR-0037](decisions/ADR-0037-lora-component-diagnostic.md) fixes an exploratory seven-state parameter-deletion panel on one ID-selected spent C cohort, with the unchanged base readout and two seed0 adapters. Source reproduction, independent integration gate and finite local resource limits precede new forwards; no training-data/awareness/endpoint attribution.
 
+**LoRA direction controls (2026-11-03).** [ADR-0038](decisions/ADR-0038-lora-direction-controls.md) fixes learned/mirrored/eight structured row-reflected updates per existing seed0 arm on the same spent cohort. Exact EXP-033 replay, effective bf16 norm matching and fresh combined gate precede21new states; no universal perturbation/awareness/training-data cause or endpoint claim.
+
 ### 3.1 Data (4 cells + controls), `evalaware.data.rewrite`
 | Cell | Source | Format | Construction |
 |---|---|---|---|

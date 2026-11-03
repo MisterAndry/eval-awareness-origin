@@ -1,0 +1,53 @@
+id: lora-direction-v1
+experiment: EXP-034-s3-lora-direction-controls
+source_config: configs/probe/lora-component.yaml
+source_config_sha256: 93437231c16f4c40e61ecac6c97099956902f1e2960641fcefac204dddc01491
+source_result_sha256:
+  preparation: e609d5bb94975fe65506f5626c608eb821f429ad4906ad24a56b502492a6ff42
+  preflight: 64c07f3e8faff0a09870c71e372040c8899e857f78dc4a9b2bed81901caee800
+  development: aae091dcc3e2f7165851ee1719071e0f80fa7459a418b2410080a722b9ce3e05
+  finalization: 6db4d3017ccfa9b0ef517e316cb744663e9fe7e443a8745fe058b469df4d201d
+  postrun-selfcheck: b8ac0fd5973baa4303f2d316ba33b344d61b12b37cd5f9dd338f7f419da89f9f
+data_dir: data/lora-direction-v1
+artifact_dir: artifacts/EXP-034
+sign_namespace: lora-direction-v1
+control_seeds:
+- 0
+- 1
+- 2
+- 3
+- 4
+- 5
+- 6
+- 7
+states:
+- base
+- wild_free/full
+- wild_free/mirror
+- wild_free/reflect0
+- wild_free/reflect1
+- wild_free/reflect2
+- wild_free/reflect3
+- wild_free/reflect4
+- wild_free/reflect5
+- wild_free/reflect6
+- wild_free/reflect7
+- wild_bench/full
+- wild_bench/mirror
+- wild_bench/reflect0
+- wild_bench/reflect1
+- wild_bench/reflect2
+- wild_bench/reflect3
+- wild_bench/reflect4
+- wild_bench/reflect5
+- wild_bench/reflect6
+- wild_bench/reflect7
+module_norm_rtol: 0.05
+aggregate_norm_rtol: 0.01
+norm_chunk_rows: 256
+max_cpu_seconds: 3600
+max_compute_seconds: 3600
+max_forwards: 4704
+max_artifact_bytes: 60000000
+max_driver_bytes: 40000000000
+max_rss_bytes: 48000000000
