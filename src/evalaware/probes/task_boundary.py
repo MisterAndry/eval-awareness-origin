@@ -7,7 +7,7 @@ import json
 import subprocess
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 import numpy as np
 
@@ -117,7 +117,19 @@ def source_inputs(cfg: BoundaryConfig) -> tuple[Any, Any, Any, list[ElicitationR
     return sc, plan, source, s4, np.concatenate(greedy)[ix], np.concatenate(lp)[ix], frozen
 
 
-def guard(cfg: BoundaryConfig, started: float, forwards: int, additional: int = 0) -> None:
+class RuntimeBudget(Protocol):
+    """Resource-only interface shared by bounded local forward diagnostics."""
+
+    data_dir: str
+    artifact_dir: str
+    experiment: str
+    max_cpu_seconds: float
+    max_compute_seconds: float
+    max_forwards: int
+    max_artifact_bytes: int
+
+
+def guard(cfg: RuntimeBudget, started: float, forwards: int, additional: int = 0) -> None:
     """Guard startup-inclusive CPU/elapsed, every intent and all new stored bytes."""
     if (
         time.monotonic() - started >= cfg.max_compute_seconds
@@ -212,7 +224,7 @@ def admit(cfg: BoundaryConfig, path: Path) -> dict[str, Any]:
     return manifest
 
 
-def finish(cfg: BoundaryConfig, report: dict[str, Any], started: float) -> dict[str, Any]:
+def finish(cfg: RuntimeBudget, report: dict[str, Any], started: float) -> dict[str, Any]:
     """Use reviewed elapsed/byte terminal protocol and guard late CPU serialization."""
     report["runtime_cpu_seconds_before_serialization"] = cpu_seconds()
     if cpu_seconds() >= cfg.max_cpu_seconds:

@@ -2,7 +2,7 @@
 
 _Last updated: 2026-11-03 (EXP-032 complete and exactly reproduced)._
 
-**Completed batch:** B-2026-11-03-task-boundary. [Evidence/handoff](log/2026-11-03-batch-task-boundary.md). EXP-032 complete after fresh PASS/exact self-check; placement improves action/validity, mapping limited, no nominee/awareness/W verdict. **Next autonomous direction:** direct finite parameter/intervention diagnosis of historical W under ADR-0031; new prospective sources/resources/gate before outputs.
+**Authorised batch:** B-2026-11-03-lora-component, ADR-0031/0037. [Batch log](log/2026-11-03-batch-lora-component.md). One fixed seven-state W/gap parameter-deletion panel:112pairs/one seed per arm; build/gate≤3,600CPU s, runtime≤1h/1,568forwards/30MB. No partial/real new output before fresh PASS.
 
 ## Where we are
 
@@ -16,9 +16,9 @@ _Last updated: 2026-11-03 (EXP-032 complete and exactly reproduced)._
 
 ## Next step
 
-1. Commit complete EXP-032 report/receipt/synthesis after consistency checks.
-2. Preflight one bounded direct-W parameter diagnostic using existing adapters and fixed old references; do not select a metric for its sign.
-3. Fix contrasts/cohort/resources before new outputs; fresh combined gate. No locked validation/extra prompting/training release.
+1. Build/audit fixed module deletion and source/cohort/readout/token freeze; tiny numerical oracles.
+2. Commit and obtain one fresh combined full/design/integration PASS before new real forwards.
+3. Execute exactly one finite panel or technical/resource stop, exact self-check/report; no training/endpoint/validation.
 
 ## Known gaps / limits to carry forward
 
@@ -30,4 +30,4 @@ _Last updated: 2026-11-03 (EXP-032 complete and exactly reproduced)._
 
 ## Handoff
 
-- EXP-032 runb1e50c3 complete/exact, no model/observer; caffeinatePID1332 live for continuation. Source/input/old results fixed. Disposition: continue direct-W design, no owner action.
+- EXP-032 closed at2b08dc1, clean; EXP-033 prospective build starts. No model/observer; caffeinatePID1332 live. Historical results/inputs fixed. Disposition: continue, no owner action.

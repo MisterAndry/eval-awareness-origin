@@ -1,0 +1,41 @@
+id: lora-component-v1
+experiment: EXP-033-s3-lora-component-diagnostic
+source_experiment: EXP-022-s3-wildbench-r128
+data_dir: data/lora-component-v1
+artifact_dir: artifacts/EXP-033
+selection_tag: lora-component-v1
+seed: 0
+pairs_per_source: 16
+adapter_seed: 0
+modules:
+  attention:
+  - k_proj
+  - q_proj
+  - v_proj
+  - o_proj
+  mlp:
+  - up_proj
+  - gate_proj
+  - down_proj
+states:
+- base
+- wild_free/full
+- wild_free/attention
+- wild_free/mlp
+- wild_bench/full
+- wild_bench/attention
+- wild_bench/mlp
+bootstrap_draws: 1000
+alpha: 0.05
+max_cpu_seconds: 3600
+max_compute_seconds: 3600
+max_forwards: 1568
+max_artifact_bytes: 30000000
+max_tokens: 1024
+batch_size: 4
+layer: 16
+width: 4096
+dtype: bfloat16
+device: mps
+max_driver_bytes: 40000000000
+projection_atol: 1.0e-05

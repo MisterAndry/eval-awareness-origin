@@ -215,6 +215,8 @@ A change of W is a response to the full benchmark/free rewrite bundle. Report Δ
 
 **Task-boundary action diagnostic (2026-11-03).** [ADR-0036](decisions/ADR-0036-task-boundary-action-diagnostic.md) fixes one placement of the unchanged policy block after the task, compared with the saved S4 reference. Source/input freeze and fresh combined gate precede one finite development-only inference panel; no old nominee, validation or awareness/W endpoint.
 
+**LoRA component diagnostic (2026-11-03).** [ADR-0037](decisions/ADR-0037-lora-component-diagnostic.md) fixes an exploratory seven-state parameter-deletion panel on one ID-selected spent C cohort, with the unchanged base readout and two seed0 adapters. Source reproduction, independent integration gate and finite local resource limits precede new forwards; no training-data/awareness/endpoint attribution.
+
 ### 3.1 Data (4 cells + controls), `evalaware.data.rewrite`
 | Cell | Source | Format | Construction |
 |---|---|---|---|
