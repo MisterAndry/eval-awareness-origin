@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-03 (causal design packet prepared; pre-use design review pending)._
+_Last updated: 2026-11-03 (causal design assessment reviewed; feasibility unconfirmed)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design, owner choice after Astra review. [Scope/handoff](log/2026-11-03-batch-causal-training-design.md). One bounded design/feasibility pass ≤3,600localCPU s; no new inference/validation/SFT. Response reassignment is a candidate, not adopted method; fresh OpenAI gate before scientific use.
 
@@ -16,8 +16,8 @@ _Last updated: 2026-11-03 (causal design packet prepared; pre-use design review 
 
 ## Next step
 
-1. Fresh Sol/high design review of [ADR-0040](decisions/ADR-0040-prompt-path-training-intervention.md) and [packet](methods/prompt-path-training-design.md): prompt-path blocking versus ordinary training on identical sequences; reassignment rejected for this question.
-2. Feasibility is unconfirmed: access, precision support, graph integration and a finite execution envelope remain prerequisites. Preserve W/C/recipe/Results/locked validation; no training/inference/validation release. Review the concrete design only, not another Astra direction assessment.
+1. [Fresh full/design assessment](log/2026-11-03-review-prompt-path-design.md) PASS at14ce768 for [ADR-0040](decisions/ADR-0040-prompt-path-training-intervention.md) and [packet](methods/prompt-path-training-design.md); no adoption/integration/execution certification.
+2. Resolve feasibility prerequisites: access, precision support, storage and a finite execution envelope. Graph adoption/config/new EXP and tested numerical integration retain their later gates. Preserve W/C/recipe/Results/locked validation; no training/inference/validation release.
 
 ## Known gaps / limits to carry forward
 
@@ -29,4 +29,4 @@ _Last updated: 2026-11-03 (causal design packet prepared; pre-use design review 
 
 ## Handoff
 
-- Initial checkout clean at66b928d; one writer. Design packet uses local metadata/header checks only. No model experiment/observer/inhibitor. Owner action: none for design review; later consequential graph adoption/resources are not presumed.
+- Design-only review complete; [batch disposition](log/2026-11-03-batch-causal-training-design.md). Local source/metadata only; no model experiment/observer/inhibitor. Owner action: none now; later consequential graph adoption/resources are not presumed.
