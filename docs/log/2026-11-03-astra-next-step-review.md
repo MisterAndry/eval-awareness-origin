@@ -1,0 +1,20 @@
+# 2026-11-03: owner-requested Astra research-direction review
+
+**Who:** Codex coordinator; one fresh requested OpenAI `gpt-6-astra` / high reviewer.
+**Scope:** B-2026-11-03-astra-next-step-review, explicit owner request to review current research and coordinator's proposed next step. Scientific evidence through clean `c8ef885` (EXP-035 closure); this advisory record does not change experiments or scientific rules.
+
+## Authorisation and limits
+
+Owner asks for an Astra subagent's independent thoughts on the current state and proposal. One fresh context, no inherited worker conversation/personal memory, no further delegation. Apply repository `$review-step` procedure; full research review is explicitly owner-triggered. One model session, high effort, no max/ultra; conserve Plus usage. Cached reports/source inspection and at most300localCPU seconds of targeted independent verification, no numerical rerun of already reviewed unchanged integration without a specific concern. No model inference, new scores/fits/data, training, downloads, remote access, destructive cleanup or adoption of a new endpoint/design. No new experiment reserved. Original W/C/recipe/Results/locked validation stay unchanged. Reviewer may recommend stopping/reframing/writing rather than another diagnostic.
+
+## Proposal to assess, not an adopted plan
+
+Coordinator recommends ending the search for a preferred W sign, delaying new SFT and prioritising the instrument's interpretation. Proposed next direction: revisit assigned current-context × task-format transfer of frozen historical origin readouts, explicitly using EXP-024–032's instruction/action weaknesses; first a bounded development feasibility check, then genuinely excluded task/grammar families if prerequisites hold. Independently vary benchmark/free formatting and assigned assessed/ordinary context for the same task. Separately compare head response to context and formatting. Behavioural ability to use current context and ignore history/code aliases is a prerequisite, not proof of awareness. Fixed old W stays as a companion; no sign-selected new metric, orientation or locked-validation rescue. A successful assigned-context assay would establish only that operational transfer, not spontaneous evaluation awareness. A later identified training intervention could address shared response learning, rendering and optimisation exposure if justified.
+
+Critical unresolved issue: this resembles ADR-0028 and EXP-024–032; does it add identifiable evidence or repeat an unproductive branch? Does another construct-development pilot deserve priority over a causal training design, a narrowly scoped format-response paper, or a finite cache/checkpoint investigation? No proposal is presumed correct or authorised for scoring merely by appearing here.
+
+## Requested output and handoff
+
+Fresh reviewer reads STATUS, this record, AGENTS, relevant Stage3 plan/REGISTRY, diagnostic synthesis and key original Results/ADRs; independently verifies the evidence needed for recommendations. Give a candid verdict on the coordinator proposal, rank one next step and alternatives by information gained/resource burden, distinguish new identification from repetition, state limits and explicit stopping criteria. Do not manufacture a validated awareness target or require opposite signs. Cite exact repository evidence; mark conjectures/design suggestions as such, unknown costs as unknown. Main English report should be concise (roughly up to1500words, expand only for a material issue), with a short Russian return to coordinator. Disclose common provider/possible-family limitations and requested versus attested model identity. Parent pauses checkout writes after the request commit. Reviewer may append the independent assessment here or link a distinct review record, update STATUS next gate/handoff if warranted, scoped repository/config checks and commit review records only. No experimental/code/spec edits or new owner-release loop. Actual next plan requires its own bounded record/review before new outputs.
+
+**Initial disposition:** pending independent Astra review; no background model experiment.

@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-03 (EXP-035 complete and exactly reproduced)._
+_Last updated: 2026-11-03 (owner-requested Astra direction review)._
 
-**Authorised batch:** B-2026-11-03-direction-replication, ADR-0031/0039, complete. [Batch log](log/2026-11-03-batch-direction-replication.md), [run/self-check](log/2026-11-03-run-direction-replication.md). Fixed runtime/build limits respected. Further useful diagnostics remain autonomous under ADR-0031, with a new finite preregistered scope and required fresh gate before scores.
+**Authorised batch:** B-2026-11-03-astra-next-step-review, explicit owner request. [Review scope/log](log/2026-11-03-astra-next-step-review.md). One fresh Astra/high advisory full review, ≤300CPU s targeted checks; no new inference/training/data/endpoint. EXP-035 records: [batch](log/2026-11-03-batch-direction-replication.md), [run](log/2026-11-03-run-direction-replication.md).
 
 ## Where we are
 
@@ -16,8 +16,8 @@ _Last updated: 2026-11-03 (EXP-035 complete and exactly reproduced)._
 
 ## Next step
 
-1. Read [EXP-035 Results/Conclusion/Next](../experiments/EXP-035-s3-direction-seed-replication/README.md#results) and [diagnostic synthesis](methods/w-diagnostic-interpretation.md). No new training/validation/endpoint adoption follows.
-2. Next scientific gate: a bounded identified training intervention or independent target-validation design; preserve W/C/recipe/old branches, declare known evidence and resources, fresh OpenAI review before use. No sign-selected correction or routine permission loop.
+1. Fresh Astra assesses current evidence and coordinator's context×format proposal, especially overlap with EXP-024–032; recommend next step or stopping/reframing. Evidence: [EXP-035](../experiments/EXP-035-s3-direction-seed-replication/README.md#results), [synthesis](methods/w-diagnostic-interpretation.md).
+2. After review, record one finite next scope under ADR-0031 if justified; preserve W/C/recipe/old branches/locked validation and required pre-use gate. No new experiment currently running.
 
 ## Known gaps / limits to carry forward
 
@@ -29,4 +29,4 @@ _Last updated: 2026-11-03 (EXP-035 complete and exactly reproduced)._
 
 ## Handoff
 
-- EXP-035 review covers24bd994; sole runtime code cfde5f9. Exact saved-output self-check passed, all fixed profiles retained. No model/observer remains; task inhibitor disposition and final checks in batch log. Owner action: none.
+- EXP-035 closure c8ef885, clean before advisory record; all fixed profiles retained. One Astra/high reviewer requested by owner; parent pauses checkout writes during independent review. No model experiment/observer/inhibitor; owner action: none.
