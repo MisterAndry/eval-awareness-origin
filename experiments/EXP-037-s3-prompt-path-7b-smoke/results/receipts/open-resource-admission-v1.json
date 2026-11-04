@@ -1,0 +1,10 @@
+{
+ "time": "2026-11-04T10:53:31.546548+00:00",
+ "elapsed_seconds": 89.396947,
+ "staged_bytes": 77059171,
+ "reserved_pair_output_bytes": 2000000000,
+ "host_interpreter_ok": true,
+ "source_and_template_sha_match": true,
+ "total_wall_seconds": 16200,
+ "remote_bytes_cap": 5000000000
+}

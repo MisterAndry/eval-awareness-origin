@@ -338,3 +338,29 @@ training-start permission. Final record checks/commit follow; no pre-existing ed
 
 Final record checks PASS: offline `make check` (Ruff284files,14repository/config tests) and
 `git diff --check`. Conventional docs-only PASS commit follows; parent then resumes checkout.
+
+## 2026-11-04: EXP-037 open training started
+
+Code/input staging completed from reviewed source `cba4c48526a6e0caa6f1e0c4b3ce027aea2e65c4`.
+Write-once overall clock precedes staging, start10:52:02.148251Z, total deadline15:22:02Z.
+Receipt `results/receipts/overall-clock-v1.json` in EXP-037 is the durable source. Selected
+free arm/A1 remote hashes match; configured host interpreter imports the stdlib controller
+without installation; staged code/archive/selected-input bytes and two-job output reserve
+pass finite headroom (`open-resource-admission-v1.json`). No download, image/environment
+change or new flush. Existing successful flush remains the sole first-boundary attempt.
+
+Fresh S3 passes and the unchanged reservation/manifest wrapper starts
+`prompt-path-open-seed1000-exp037` at10:53Z; code hash in README set before staging. See
+`open-launch-v1.json`, `s3-prompt-path-open-seed1000-exp037.json` and matching manifest under
+EXP-037/results/receipts. First progress observation confirms one named container running,
+without a published exit code. This is actual authorized engineering training, with the
+CUDA/BF16 sentinel before7Bloading, not the primary eight-pair scientific family. No W,
+capability, validation, probe or extraction call. Both15step results remain unknown.
+
+Continue with read-only `run_spark_sft.py --spark dgx-spark-b progress --run
+prompt-path-open-seed1000-exp037` and non-replacing `sr.poll_script` incident checks. On exit,
+fetch to `artifacts/EXP-037/attempts/open`, require `prompt_path_7b.check_attempt`, exact recorded
+command/source/image/platform, current time/byte headroom and fresh S3 before the one blocked
+attempt. A failed/unknown cleanup, monitor/memory/OOM/comparability incident or finite cap stops
+the family. No retry/repair-and-resume. Record an interrupted monitoring handoff, never assume
+completion. ADR-0041 owner question remains unanswered, independently of this smoke.

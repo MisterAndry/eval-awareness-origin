@@ -1,0 +1,7 @@
+{
+ "start_utc": "2026-11-04T10:52:02.148251+00:00",
+ "code_commit": "cba4c48526a6e0caa6f1e0c4b3ce027aea2e65c4",
+ "total_wall_seconds": 16200,
+ "remote_bytes_cap": 5000000000,
+ "scope": "EXP-037 engineering only; one attempt per condition"
+}

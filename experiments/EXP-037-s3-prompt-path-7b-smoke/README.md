@@ -1,6 +1,6 @@
 # EXP-037-s3-prompt-path-7b-smoke: smoke of real 7B prompt-path training
 
-**Status:** planned. Engineering pre-registration 2026-11-04; no W/capability scoring.
+**Status:** running (open launched 2026-11-04, code cba4c48526a6e0caa6f1e0c4b3ce027aea2e65c4); engineering only.
 **Stage / plan step:** Stage 3 numerical/training integration under ADR-0040.
 **Owner / session:** OpenAI Codex, explicit flush/training-start instruction 2026-11-04.
 **Git commit of the code used:** cba4c48526a6e0caa6f1e0c4b3ce027aea2e65c4.

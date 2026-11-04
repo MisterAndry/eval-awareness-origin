@@ -1,0 +1,10 @@
+{
+ "time": "2026-11-04T10:53:37.191196+00:00",
+ "run": "prompt-path-open-seed1000-exp037",
+ "code_commit": "cba4c48526a6e0caa6f1e0c4b3ce027aea2e65c4",
+ "launch_command_sha256": "efc84aee4bcc67a6c4477200cb75a0f9fbee6d2c222b9ab8b244db105c1e11c9",
+ "scope": "EXP-037 engineering only",
+ "steps": 15,
+ "full_schedule_steps": 244,
+ "seed": 1000
+}
