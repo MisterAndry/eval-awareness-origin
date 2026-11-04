@@ -1,6 +1,6 @@
 # EXP-038-s3-prompt-path-training: prompt access during response training
 
-**Status:** planned. Pre-registered 2026-11-04; exact fresh pre-use PASS required before execution.
+**Status:** running (started 2026-11-04, code 4a2d6ba38430bdb318c99e8dad747489dc4a6323).
 **Stage / plan step:** Stage 3, separate causal graph extension of §3.1, ADR-0040/0041.
 **Owner / session:** OpenAI Codex; owner accepts TODO option 1 on 2026-11-04.
 **Git commit of the code used:** 4a2d6ba38430bdb318c99e8dad747489dc4a6323 (independent whole-source pre-use PASS).
@@ -192,7 +192,9 @@ or rescue. Direct `run_sft.py`/analysis invocation is not a bypass for the gates
 
 ## Results
 
-Pending exact pre-use gate and execution; no new-arm W score read.
+In progress after exact whole-source pre-use PASS. Technical staging/initialization and
+pre-launch receipts are in `results/`; live attempts, source/resource ledger and coordinator
+log are under `artifacts/EXP-038/`. No final endpoint, capability decision or new-arm W exists.
 
 ## Conclusion
 
@@ -200,8 +202,9 @@ Pending. Owner adoption of precision risk is not scientific evidence.
 
 ## Next
 
-Fresh decisive pre-registration/integration review including completed EXP-037 evidence;
-after PASS, continue the authorized finite chain and obtain independent result review.
+Continue the fixed finite chain under live admission; after its registered extraction/analysis,
+obtain fresh independent result review. Technical/resource stops retain all evidence and do
+not authorize an effect branch, silent reset, added seeds or a successor experiment.
 
 ## Artifacts
 

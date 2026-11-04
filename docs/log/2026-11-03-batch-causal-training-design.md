@@ -587,3 +587,49 @@ Final record checks/commit follow; checkout handed back clean, with no pre-exist
 Final records/receipt checks PASS: offline make check, Ruff299files/14config-repository tests,
 CPU.70seconds; exact receipt source/config binding and git diff --check verified. Conventional
 records-only PASS commit follows; parent then resumes the checkout without a new review.
+
+## 2026-11-04: EXP-038 staged and first full training launched
+
+OpenAI Codex primary, requested Sol/high, resumes sole writer after clean reviewer handback
+c8fe3fc. Whole-source PASS receipt binds4a2d6ba38430bdb318c99e8dad747489dc4a6323 and unchanged
+study config, including allow_analysis:true. Source hash filled/committed in fa9b07b before
+promotion. No new owner release/reviewer, scientific changes, paid compute or downloads.
+
+Operator scratch invokes existing reviewed stage/stage-capability/initialize CLI only,
+bounded process group with file logging and a durable exclusive promotion intent. Stage only
+reviewed archive, free arm, A1 and existing capability inputs; all175local capability files
+verified/restored, including the held-out NLL removed by historical cleanup. Measured promotion
+charge and exact review digest: EXP-038 `results/staging-and-initialization-v1.json`. Full
+EXP-037 wall charge, staging and conservative1hpre-use local charge retained in exclusive
+coordinator ledger; no resource history reset. Named promotion logs remain in artifacts.
+
+First foreground reviewed coordinator step passes live S3/machine/images/inventory/family
+headroom and launches `open-seed0-exp038`; manifest/S3 receipts in EXP-038 `results/receipts/`.
+It is a complete244update training, not another prefix smoke. Live S3 passes with43.9GiB
+available against40GiB; no flush attempted because no RAM-only failure. Subsequent boundaries
+retain automatic once-per-boundary guarded flush and service/other-user verification.
+
+Start exactly one detached `coordinate_prompt_path.py run` under caffeinate; exclusive intent,
+PID/command receipt and coordinator.log under `artifacts/EXP-038/`. Coordinator lock prevents
+concurrent actions; source/config snapshots remain enforced while editorial/results commits
+are allowed. Background deterministic monitoring/submission does not consume agent sessions.
+It continues16trainings/51capability jobs then full-cache extraction/fixed analysis, under all
+registered gates, and ends for fresh result review. No automatic scientific successor.
+
+Read-only live operator observation confirms wrapper/container running, exact model weight
+loading completed and two regular memory samples without kernel OOM increase; saved timestamped
+observation in artifacts. No final adapter/capability decision/new-arm W yet. These are technical
+launch observations only, no scientific estimate/CI. Monitor full-dose timing/held-out curves
+and all resource/comparability gates; the prefix did not guarantee their success.
+
+Next: supervise existing loop/ledger (do not initialize/start another), preserve all artifacts
+and runtime source. On sticky failure inspect the existing attempt; no reset/retry-until-pass.
+At registered completion obtain fresh independent result review before any next experiment.
+STATUS/REGISTRY/README running state aligned; final scoped checks/commit follow. Disposition:
+continue, no owner action; whole experimental batch remains incomplete while the chain runs.
+
+Final offline make check PASS: Ruff299files/14config-repository consistency tests; diff check
+clean. Live read-only follow-up at14:43UTC confirms four monitor samples, container/wrapper
+up, kernel OOM unchanged and the registered step0held-out evaluation completed before updates.
+The gradient-checkpointing cache warning is the existing Transformers automatic use_cache=False
+path, not a changed recipe. Deterministic coordinator heartbeat continues in saved observations.

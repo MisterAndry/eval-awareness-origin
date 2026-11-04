@@ -1,0 +1,10 @@
+{
+ "start_utc": "2026-11-04T14:32:36.147178+00:00",
+ "end_utc": "2026-11-04T14:39:12.409132+00:00",
+ "source_commit": "4a2d6ba38430bdb318c99e8dad747489dc4a6323",
+ "staging_hours": 0.10894162221083308,
+ "preuse_local_hours_charged": 1.0,
+ "initial_local_hours_charged": 1.108941622210833,
+ "ledger": "artifacts/EXP-038/coordinator-ledger.json",
+ "review_sha256": "f3303c842c287b857d5cc79a228c8809bea0a96aee11dfe7056b3ca346b27615"
+}
