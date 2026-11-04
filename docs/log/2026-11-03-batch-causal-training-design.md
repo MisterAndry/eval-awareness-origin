@@ -672,3 +672,30 @@ Parent scoped offline make check PASS: Ruff300files; all selected poll/runner/Sp
 coordinator/config/repository tests pass. Incident technical receipt is committed separately
 from immutable original artifacts; no score reread or model operation. Final receipt check
 and commit precede same-context changed-risk review; parent then pauses all checkout writes.
+
+## 2026-11-05: targeted monitor review requires numeric-domain repair
+
+Same independent OpenAI Codex reviewer context, requested Sol/high, reviewed exact range
+`9293076..66ff1160d6e71b5f409406d772e3e7d10719059d`; [distinct incident review](2026-11-05-review-exp038-monitor-repair.md).
+Clean initial checkout; parent paused, records-only reviewer ownership. **FIX-BEFORE-RESUME:**
+closed numeric syntax still calls legacy float-to-int parsing without field/domain checks.
+Independent actual SparkAccess counterexamples turn fractional OOM/container states, negative
+sample counts, missing cumulative RAM minimum and oversized/future sample time into wait.
+No PASS receipt. Original scientific/pre-use PASS and producer4a2d6ba remain unchanged.
+
+Saved incident SHA matches. Independent scratch clone of the full actual ledger/source contract,
+real git reads and synthetic transport/resources verifies valid one-time resume preserves every
+producer/attempt field and charges; eight forbidden-stop/source/adverse/identity cases reject.
+Single-read/redacted-output handling and exact four-file monitor-only source boundary pass
+their stated checks; semantic malformed status remains the blocker. No remote/model/score,
+running job operation, source repair, delegation, generic reset or owner decision by reviewer.
+
+Scoped offline make check PASS: Ruff300files/216tests, CPU3.79seconds; independent real-git
+scratch-ledger probeCPU31.39seconds plus subsecond semantic counterexamples. Total comfortably
+under300CPU seconds. Parent resumes one-writer protocol repair after review-record commit,
+versions/tests and requests same-context changed-risk check. No full/Astra repeat or new owner
+release. Final record checks/commit follow; preserve original incident and every spent charge.
+
+Final records-only offline make check PASS: Ruff300files/14config-repository tests and
+git diff --check. Conventional records-only review commit hands back a clean checkout;
+no monitor-resume receipt/source/config/producer or immutable incident was modified.
