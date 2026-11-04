@@ -3,7 +3,7 @@
 **Status:** planned. Engineering pre-registration 2026-11-04; no W/capability scoring.
 **Stage / plan step:** Stage 3 numerical/training integration under ADR-0040.
 **Owner / session:** OpenAI Codex, explicit flush/training-start instruction 2026-11-04.
-**Git commit of the code used:** pending pre-use gate (fill before launch).
+**Git commit of the code used:** cba4c48526a6e0caa6f1e0c4b3ce027aea2e65c4.
 
 ## Question
 

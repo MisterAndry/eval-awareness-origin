@@ -299,6 +299,17 @@ config/repository tests, including actual subprocess deadline controls and full 
 coverage failures. `git diff --check` clean. Commit repairs, then parent pauses writes for
 same-context changed-risk review; no fresh model reviewer or repeated direction assessment.
 
+## 2026-11-04: EXP-037 reviewed-source staging boundary
+
+Parent resumed clean at `d755084151b7d0973b73dc41958f258f83200ace`. Same independent reviewer
+cleared source `cba4c48526a6e0caa6f1e0c4b3ce027aea2e65c4` for the exact engineering scope;
+both operational defects closed. A read-only machine query at10:50:48Z confirms driver,
+DGX OS, kernel and trainer/eval image pins. Set the permitted README source-hash line before
+launch. Next: write-once overall clock before staging, selected free arm/A1/code only,
+configured host-interpreter check, fresh S3/manifest/reservation and open prefix. One attempt
+per condition, no model output seen yet. ADR-0041 still pending independently. Documentation
+verification/commit precede staging; no inference or primary scientific training is implied.
+
 Final documentation checks PASS: offline `make check` (Ruff282files,14repository/config tests)
 and `git diff --check`. Conventional docs-only checkpoint commit follows; repair is the next
 authorized task, not an owner decision or scientific result.
