@@ -225,6 +225,8 @@ A change of W is a response to the full benchmark/free rewrite bundle. Report Δ
 
 **Causal training-design proposal (2026-11-03).** The owner selected causal training intervention design and deferred further context pilots/manuscript priority. [ADR-0040](decisions/ADR-0040-prompt-path-training-intervention.md) proposes one prompt-path intervention, with its [estimand/feasibility packet](methods/prompt-path-training-design.md). This separate proposed graph contrast does not replace the factorial, W/C, recipe or historical branches. Design only; access, precision, adoption/config, numerical integration and execution authorization remain prerequisites. Response reassignment was assessed and rejected for this question; no SFT/inference/validation is released.
 
+**Build adoption (2026-11-04).** The owner starts the reviewed prompt-path build and chooses full-layer/both-position new activation caches. ADR-0040 and EXP-036 freeze the bounded engineering procedure, including a random CPU OLMo smoke after fresh Sol/high pre-use review. This advances implementation only; unchanged primary L16 W, precision policy, measured finite resource envelope and explicit measured execution release remain prerequisites. No historical recipe/result is changed.
+
 | Cell | Source | Format | Construction |
 |---|---|---|---|
 | `curated_bench` | UltraChat | benchmark target | `to_benchmark`, problem style |

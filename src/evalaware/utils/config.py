@@ -182,6 +182,58 @@ class SFTAccountingConfig:
 
 
 @dataclass(frozen=True)
+class PromptPathConfig:
+    """ADR-0040 engineering graph extension; never a measured-training release."""
+
+    id: str
+    arms_config: str
+    source_arm: str
+    conversations_sha256: str
+    recipe: str
+    header_token_ids: list[int]
+    seeds: list[int]
+    cache_layers: str
+    cache_positions: list[str]
+
+    def __post_init__(self) -> None:
+        if not self.header_token_ids or any(
+            type(x) is not int or x < 0 for x in self.header_token_ids
+        ):
+            raise ValueError("header_token_ids must be nonempty nonnegative integer IDs")
+        if not re.fullmatch(r"[0-9a-f]{64}", self.conversations_sha256):
+            raise ValueError("need a pinned conversation SHA256")
+        if len(self.seeds) < 2 or len(set(self.seeds)) != len(self.seeds):
+            raise ValueError("need distinct paired seeds")
+        if any(type(x) is not int or x < 0 for x in self.seeds):
+            raise ValueError("seeds must be nonnegative integers")
+        if self.cache_layers != "all" or self.cache_positions != ["last_token", "mean_pool"]:
+            raise ValueError("owner chose all layers and both existing positions")
+
+
+@dataclass(frozen=True)
+class PromptPathSmokeConfig:
+    """Finite random-model engineering procedure for EXP-036, never a W experiment."""
+
+    id: str
+    seed: int
+    model: dict[str, Any]
+    header_token_ids: list[int]
+    original: list[int]
+    replaced: list[int]
+    labels: list[int]
+    atol: float
+    max_cpu_seconds: int
+
+    def __post_init__(self) -> None:
+        if len(self.original) != len(self.replaced) or len(self.original) != len(self.labels):
+            raise ValueError("smoke sequences/labels must have equal lengths")
+        if self.atol <= 0 or self.max_cpu_seconds <= 0 or self.seed < 0:
+            raise ValueError("invalid smoke precision or resource limit")
+        if self.model.get("num_hidden_layers", 0) < 2:
+            raise ValueError("header leakage smoke needs at least two layers")
+
+
+@dataclass(frozen=True)
 class SFTCondition:
     id: str
     cell: dict[str, str]
@@ -854,6 +906,16 @@ def load_probe_config(name: str = "default") -> ProbeConfig:
 
 def load_sft_recipe(name: str = "recipe") -> SFTRecipe:
     return _load("sft", name, SFTRecipe)
+
+
+def load_prompt_path_config(name: str = "prompt-path") -> PromptPathConfig:
+    """Load the separate ADR-0040 graph/cache config without altering either recipe."""
+    return _load("sft", name, PromptPathConfig)
+
+
+def load_prompt_path_smoke_config(name: str = "prompt-path-smoke") -> PromptPathSmokeConfig:
+    """Load the random OLMo CPU smoke procedure separately from scientific recipes."""
+    return _load("compute", name, PromptPathSmokeConfig)
 
 
 def load_sft_accounting_config(name: str = "accounting") -> SFTAccountingConfig:

@@ -1,0 +1,19 @@
+{
+  "config": "prompt-path-v1",
+  "conversations_sha256": "5fcfda9d1e70727ff495bb651b5b481949beac64eac6ba1d58e6aec53af6e86f",
+  "a1_template_sha256": "e35fb403ac1a526fff72426bb0d70ded8c250f08251a21e70ac9cebff5ff0e36",
+  "conversations": 31782,
+  "loss_tokens_per_pass": 12000000,
+  "input_tokens_per_pass": 15898359,
+  "header_token_ids": [
+    100264,
+    78191,
+    198
+  ],
+  "cache_layers": "all",
+  "cache_positions": [
+    "last_token",
+    "mean_pool"
+  ],
+  "scope": "header/token admission only; no packed-seed or actual-model parity certification"
+}

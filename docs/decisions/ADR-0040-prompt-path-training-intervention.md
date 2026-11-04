@@ -1,7 +1,7 @@
 # ADR-0040: Prompt-path training intervention design
 
 **Date:** 2026-11-03
-**Status:** proposed design; selected for feasibility assessment under B-2026-11-03-causal-training-design, not adopted for execution
+**Status:** accepted for bounded build 2026-11-04 (owner starts reviewed intervention with full caches); measured execution unreleased
 
 ## Context
 
@@ -19,3 +19,7 @@ Propose only option 2, with the single contrast and stops in the packet. This ch
 ## Consequences
 
 The research plan links this proposal separately. No executable config or EXP is created during this design-only pass: exact graph integration, precision and resources remain unconfirmed. Before a later build, reserve the new EXP in REGISTRY, freeze a dataclass-validated config for both graph states, record explicit adoption of this consequential graph change and a finite compute envelope, and review the numerical/training integration before use. The present independent gate can approve the design assessment only; it cannot certify unwritten code or release training. No fallback candidate search follows a failed feasibility gate.
+
+## Build adoption — 2026-11-04
+
+The owner chooses full-layer/both-position new caches and says to start. Adopt the reviewed graph for the finite engineering build in the active batch log, with EXP-036 engineering smoke reserved first. Both historical recipes and results remain frozen; a separate graph config governs the extension. This is no acceptance of unknown precision risk or hundreds of machine hours: new numerical integration retains its fresh Sol/high gate, actual-model smoke and measured training retain their resource/access/pre-registration conditions and finite release. No scientific score follows automatically from building.

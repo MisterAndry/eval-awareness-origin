@@ -1,0 +1,21 @@
+# EXP-036 random-only actual architecture smoke; run only after the fresh pre-use gate.
+id: prompt-path-smoke-v1
+seed: 1000
+model:
+  vocab_size: 40
+  hidden_size: 32
+  intermediate_size: 64
+  num_hidden_layers: 2
+  num_attention_heads: 4
+  num_key_value_heads: 2
+  max_position_embeddings: 64
+  sliding_window: 64
+  attention_dropout: 0.0
+  tie_word_embeddings: false
+  use_cache: false
+header_token_ids: [11, 12]
+original: [1, 2, 11, 12, 21, 22, 23]
+replaced: [3, 4, 11, 12, 21, 22, 23]
+labels: [-100, -100, -100, -100, 21, 22, 23]
+atol: 0.000001
+max_cpu_seconds: 60

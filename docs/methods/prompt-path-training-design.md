@@ -132,3 +132,36 @@ Source inspection confirms the limited sufficiency claim: `format_validation.pri
 L16-only raw fit/C caches suffice for the currently specified W contrast and its fixed-readout companion, **not for arbitrary future mechanistic analysis**. Without other layers/positions/renderings, those analyses need new extraction from retained adapters/base, with compute cost and possible numerical drift. The worker's earlier chat wording about what is needed was too broad if read as a claim that full caches have no further value. L16-only retention was a resource candidate, never an adopted reduction or permission to prune old caches.
 
 Recommendation given the newly free space: budget full-layer new fit/C caches and both existing positions if the full peak/storage reserve permits; retain the fixed L16 primary endpoint regardless. This preserves options for later separately scoped descriptive diagnostics without a new full extraction, and gives no permission to select a favorable layer after results. No cache policy/config, metric, old artifact or execution scope is changed by this recommendation; no independent scientific review trigger for this source/resource clarification.
+
+## Full-cache build adoption and provisional peak ledger — 2026-11-04
+
+Owner chooses full caches and starts the bounded implementation. ADR-0040 is adopted for
+build, EXP-036 is the engineering gate, and `configs/sft/prompt-path.yaml` fixes all layers
+and both existing positions. Historical recipes/Results, eight paired seeds and L16 primary
+are unchanged. The header-only admission receipt covers all selected first exchanges;
+new-seed packed schedules, real7B/LoRA execution, effect precision and training release are
+not certified by that receipt or the random CPU smoke.
+
+Provisional **planning allocations**, not observed costs or an authorized run budget:
+
+| Local allocation | Decimal GB | Basis / remaining uncertainty |
+|---|---:|---|
+| Full new fit/C caches plus final adapters | 111 | Historical measured same-layout estimate, rounded up; no old-cache deletion |
+| Sidecars/receipts | 1 | Operational allowance; final writer inventory needed |
+| Capability outputs | 6 | Allowance above historical scaled output sizes; actual new graph unknown |
+| Extraction temporary/workspace disk | 12 | Two same-layout checkpoint-cache footprints; exact peak writer accounting pending |
+| Transfer/recovery staging | 3 | Two measured final adapter sizes rounded up; retention procedure pending |
+| Free-space reserve outside project writes | 20 | Prospective stop threshold, not silently adopted by an old runner |
+| Total free-space requirement | 153 | About4.7GB below the last measured157.7GB available; recheck at admission |
+
+This ledger makes the full-cache choice plausible but has a small remaining margin and
+unverified peaks; no claim of guaranteed fit. Retain quarter-epoch checkpoints remotely,
+as in EXP-022, rather than fetching all of them to the Mac. A prospective200GB remote-write
+allocation would cover roughly16historical10.4GB run directories plus metadata/capability
+allowances; current access/free space remains unconfirmed. Do not remove old inputs/results
+to force admission. Enforce any final adopted thresholds in the later runner before use.
+
+Time remains the historical303–323machine-hour training-plus-capability scenario, not a
+complete finite ceiling. The new mask's GB10/bf16 behavior, local full extraction time,
+recovery/transport and contention need a finite measured authorization before a7B launch.
+The sixty-CPU-second random OLMo smoke cannot supply those timings or blocked-arm variance.

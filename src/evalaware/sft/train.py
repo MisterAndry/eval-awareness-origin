@@ -153,6 +153,7 @@ def train_rows(
     on_step: Callable[[int, dict[str, Any]], None] | None = None,
     constituents: list[tuple[int, int, int, float, int]] | None = None,
     recording: dict[str, float] | None = None,
+    batch_builder: Callable[[Sequence[PackedSequence]], dict[str, Any]] | None = None,
 ) -> list[dict[str, float]]:
     """The update loop over the given schedule. Returns one record per optimizer step: loss
     (token mean), learning rate used, gradient norm before clipping, loss tokens. `stop_after`
@@ -166,7 +167,11 @@ def train_rows(
     every packed constituent, computed without gradients from the same logits, so the training
     computation is unchanged (per-example learning curves). Both are recording work: their
     seconds (accelerator synchronised before and after) are excluded from the training clock and
-    added to `recording["constituents"]` and `recording["callback"]` (review F1 of 2026-10-02)."""
+    added to `recording["constituents"]` and `recording["callback"]` (review F1 of 2026-10-02).
+    `batch_builder` is the ADR-0040 build-only graph consumer; the default remains the legacy
+    packed collator. A custom builder must preserve token IDs, labels and position IDs; the
+    step checks its target count against the unchanged accounting ledger before backward.
+    """
     import torch
     from transformers import get_cosine_schedule_with_warmup
 
@@ -191,7 +196,8 @@ def train_rows(
         opt.zero_grad(set_to_none=True)
         step_loss = 0.0
         for micro in group:
-            batch = {k: v.to(device) for k, v in packed_batch([rows[i] for i in micro]).items()}
+            build = batch_builder or packed_batch
+            batch = {k: v.to(device) for k, v in build([rows[i] for i in micro]).items()}
             with torch.autocast(
                 device_type=device.split(":")[0], dtype=torch.bfloat16, enabled=autocast_bf16
             ):

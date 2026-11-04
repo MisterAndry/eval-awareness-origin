@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-04 (owner cleanup verified; feasibility rechecked, no launch release)._
+_Last updated: 2026-11-04 (owner starts full-cache graph build; integration gate pending)._
 
-**Authorised batch:** B-2026-11-03-causal-training-design, owner choice after Astra review. [Scope/handoff](log/2026-11-03-batch-causal-training-design.md). One bounded design/feasibility pass ≤3,600localCPU s; no new inference/validation/SFT. Response reassignment is a candidate, not adopted method; fresh OpenAI gate before scientific use.
+**Authorised batch:** B-2026-11-03-causal-training-design. [Owner build adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-owner-starts-bounded-build-with-full-caches): ≤1,800localCPU s, full new caches, graph/consumer tests and one random CPU OLMo smoke after fresh Sol/high gate. No7B/inference/W/validation/SFT release; one writer.
 
 ## Where we are
 
@@ -16,8 +16,8 @@ _Last updated: 2026-11-04 (owner cleanup verified; feasibility rechecked, no lau
 
 ## Next step
 
-1. [Fresh full/design assessment](log/2026-11-03-review-prompt-path-design.md) PASS at14ce768 for [ADR-0040](decisions/ADR-0040-prompt-path-training-intervention.md) and [packet](methods/prompt-path-training-design.md); no adoption/integration/execution certification.
-2. [Cache/storage clarification](methods/prompt-path-training-design.md#cache-sufficiency-clarification-after-trash-emptying--2026-11-04): Trash emptied, full-cache payload now fits arithmetically; peak budget pending. L16 suffices for fixed W, full caches preserve future diagnostics; no reduced policy adopted. Last Spark query unreachable; precision, integration and finite envelope unresolved. Graph adoption/config/EXP/integration gate still required.
+1. Fresh Sol/high combined build/integration/pre-use gate for [EXP-036 smoke](../experiments/EXP-036-s3-prompt-path-smoke/README.md), strict graph config and actual trainer-loop consumer. [Design review](log/2026-11-03-review-prompt-path-design.md) retained; no repeated Astra assessment.
+2. After PASS, one registered random CPU OLMo SDPA/checkpointing smoke. Actual7B/LoRA parity, new-seed accounting, Spark admission, precision and finite measured-run envelope remain separate prerequisites. No automatic training; owner adopted full-layer/both-position new caches.
 
 ## Known gaps / limits to carry forward
 
@@ -29,5 +29,5 @@ _Last updated: 2026-11-04 (owner cleanup verified; feasibility rechecked, no lau
 
 ## Handoff
 
-- Design and finite feasibility pass complete; [batch disposition](log/2026-11-03-batch-causal-training-design.md). Read-only remote/local metadata only; no model experiment/observer/inhibitor. Worker completed the check; no task assigned to owner, no execution release presumed.
+- Header/token admission and synthetic build checks completed; [active batch](log/2026-11-03-batch-causal-training-design.md). No7B model experiment/observer/inhibitor; random-smoke gate pending. Owner action: none for authorized build/review; measured execution decision remains later.
 - Owner-requested [local storage inventory](log/2026-11-03-local-storage-inventory.md) lists measured paths/sizes and recovery/backup consequences. Inspection only; nothing deleted. Public cache recovery and unique experiment evidence are distinguished; no current backup completeness assumed.

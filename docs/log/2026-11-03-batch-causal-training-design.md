@@ -77,3 +77,29 @@ Recheck closure: offline scoped `make check` PASS (Ruff272files;14repository/con
 Owner emptied Trash and queried whether full caches are needed. Clean start `0b70d94`, one writer. Read-only source check of the primary matrix/readout consumers and current df; no inference, fits, scores, model/tensor loading or new review. [Method clarification](../methods/prompt-path-training-design.md#cache-sufficiency-clarification-after-trash-emptying--2026-11-04) records the freed disk, limited L16 sufficiency and the value of retaining full caches for future diagnostics. Earlier L16-only storage was a candidate, not an adopted protocol. With current room, recommend budgeting full caches subject to complete peak accounting; fixed primary W/L16 and all gates remain. No policy/config/artifact change or deletion. Monitoring/editorial clarification only, no scientific review trigger or new experiment.
 
 Checks PASS: offline scoped `make check` (Ruff272files;14repository/config tests), `git diff --check` clean. STATUS/method/batch records only; no pre-existing edits or experimental changes. Conventional clarification commit follows.
+
+## 2026-11-04: owner starts bounded build with full caches
+
+Owner chat (translated): "Then let us keep full caches. Start." Adopt full-layer/both-position new fit/C cache retention and begin implementing the reviewed prompt-path intervention. This authorizes bounded engineering preparation, not an unconditional release of measured training or a waiver of precision/resource/review gates. Initial checkout clean at `917c206`; one writer. Scope: dataclass/config, strict header/packed-mask consumer, paired accounting admission and meaningful synthetic unit checks; reserve an engineering smoke EXP before its files. At most1,800localCPU seconds, no downloads/deployments, no 7B forward/SFT, no new W/validation scores or locked data use. Synthetic stand-ins are allowed for numerical tests; any actual-model smoke requires its separately frozen engineering procedure and fresh pre-use review. One fresh OpenAI Sol/high combined integration/build review when the concrete build is ready; no Astra and no coding delegation. Before using a new training graph, resolve boundary/consumer parity; before measured training, resolve current platform admission, full peak/time envelope and prospective precision risk. Eight paired seeds and L16 primary remain unchanged. No automatic scientific run follows a build PASS.
+
+Build prepared: separate strict dataclass/config, header-boundary/mask consumer wired into
+`train_rows` through an optional builder (legacy default unchanged), write-once header/token
+audit CLI, and EXP-036's registered random two-layer OLMo CPU smoke. Synthetic tests cover
+independent packed island/causal oracle, malformed headers, indirect first-answer path,
+prompt-state gradients and exact open trainer-loop parity with preserved target/LR exposure.
+Cached-tokenizer admission passed all selected examples at the frozen target/input counts;
+receipt in EXP-036 results, no user text printed. No model weights/C/probe/validation used.
+One unit test initially passed an extra labels keyword into its synthetic stand-in; corrected
+the stand-in signature, no numerical design change. Ruff formatting/import issues repaired.
+Actual random OLMo outputs still unread; package procedure/config committed before pre-use
+review and its one allowed run. This smoke tests architecture/SDPA/checkpointing, not7B/LoRA.
+Full-cache provisional peak allocations recorded in method; actual throughput/precision and
+measured-run envelope remain unknown. Parent pauses writes after build commit for one fresh
+Sol/high reviewer; no repeated full direction review or coding delegation.
+
+Pre-gate self-check PASS: `make check` scoped to prompt-path/trainer/config/repository tests
+(35tests; Ruff278files), final `git diff --check` clean. Header/token audit executed once into
+`artifacts/EXP-036/admission-v1.json`, copied byte-for-byte to the experiment's small results.
+Random OLMo smoke has not executed. Its script claims a write-once attempt before model work,
+so even crash/resource-stop cannot silently repeat the same output path. New-seed accounting,
+actual7B/LoRA integration and training-run release remain explicitly unfinished.
