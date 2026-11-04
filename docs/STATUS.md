@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-04 (random smoke/eight-seed admission pass; guarded runner re-review pending)._
+_Last updated: 2026-11-04 (bounded prompt-path build/review complete; measured prerequisites remain)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design. [Owner build adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-owner-starts-bounded-build-with-full-caches): ≤1,800localCPU s, full new caches, graph/consumer tests and one random CPU OLMo smoke after fresh Sol/high gate. No7B/inference/W/validation/SFT release; one writer.
 
@@ -16,8 +16,8 @@ _Last updated: 2026-11-04 (random smoke/eight-seed admission pass; guarded runne
 
 ## Next step
 
-1. [Fresh pre-use gate](log/2026-11-04-review-prompt-path-integration.md) PASS atd4494f5; [EXP-036](../experiments/EXP-036-s3-prompt-path-smoke/README.md) smoke/eight-seed admission pass. Reuse reviewer context for receipt/changed-risk review of guarded `run_sft`/CLI extension; no new fresh/full review.
-2. [Current resource/build evidence](methods/prompt-path-training-design.md#build-progress-and-current-resource-admission--2026-11-04): Spark reachable but memory admission fails. Actual7B/LoRA parity, precision decision and finite measured envelope remain required. No automatic7B run; all layers/both cache positions adopted.
+1. [Same-batch completion review](log/2026-11-04-review-prompt-path-integration.md#same-batch-completion-and-changed-risk-check--2026-11-04) PASS atd996222 for guarded library/CLI synthetic integration and [EXP-036](../experiments/EXP-036-s3-prompt-path-smoke/README.md) receipts. Bounded build/review complete; no new fresh/full review.
+2. [Current resource/build evidence](methods/prompt-path-training-design.md#build-progress-and-current-resource-admission--2026-11-04): Spark reachable but memory admission fails. Actual7B/bf16/LoRA parity, paired-run enforcement, precision decision and finite measured envelope remain required before any separate execution release. No automatic7B run; full caches adopted.
 
 ## Known gaps / limits to carry forward
 
@@ -29,5 +29,5 @@ _Last updated: 2026-11-04 (random smoke/eight-seed admission pass; guarded runne
 
 ## Handoff
 
-- Header/token/eight-seed admission and random smoke complete; [active batch](log/2026-11-03-batch-causal-training-design.md). No7B job/observer/inhibitor. Owner action: none for engineering re-review; measured execution/precision/resource decision remains later.
+- Header/token/eight-seed admission, random smoke and guarded synthetic integration review complete; [active batch](log/2026-11-03-batch-causal-training-design.md). No7B job/observer/inhibitor. Owner action: none for completed build; measured execution/precision/resource decision remains later.
 - Owner-requested [local storage inventory](log/2026-11-03-local-storage-inventory.md) lists measured paths/sizes and recovery/backup consequences. Inspection only; nothing deleted. Public cache recovery and unique experiment evidence are distinguished; no current backup completeness assumed.

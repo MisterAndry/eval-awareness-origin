@@ -116,10 +116,11 @@ effect/precision, awareness or a changed scientific branch.
 
 ## Next
 
-Close engineering receipt verification in the same reviewer context and review the subsequent
-guarded `run_sft`/CLI extension separately from this already executed code version. Complete
-deterministic new-seed accounting admission; then resolve actual7B/LoRA parity, precision,
-full resource/current-memory admission and measured authorization. No automatic7B run.
+Resolve actual7B/LoRA parity, precision, full resource/current-memory admission and measured
+authorization. Deterministic eight-seed admission is recorded above; the [same-batch completion
+review](../../docs/log/2026-11-04-review-prompt-path-integration.md#same-batch-completion-and-changed-risk-check--2026-11-04)
+covers saved receipts and the subsequent guarded `run_sft`/CLI extension separately from this
+executed smoke version. No automatic7B run.
 
 ## Artifacts
 

@@ -180,3 +180,34 @@ strengthen/config/repository tests; Ruff278files), `git diff --check` clean. Act
 smoke was never repeated. Parent commits source/results, then pauses writes for the same
 reviewer's targeted extension/engineering completion check. No new independent full review
 or scientific model work. Core compute/resource/precision limits are not waived by tests.
+
+## 2026-11-04: same-reviewer engineering completion
+
+Existing OpenAI Codex Sol/high reviewer context resumed for exact range
+`6193bb7d2082fd5fd1a7c34674be8add45c108ac..d9962228d1e617a5b35f13586fd7e95b575eb0a7`;
+[same distinct review, completion addendum](2026-11-04-review-prompt-path-integration.md#same-batch-completion-and-changed-risk-check--2026-11-04).
+Parent paused writes, clean checkout, no new reviewer/delegation/personal context. **PASS
+for guarded library/CLI synthetic integration and saved EXP-036 receipt verification.**
+No material fix; corrected only stale seed-accounting Next wording below the frozen header.
+Previous scientific/full review retained; no new full-review trigger.
+
+Independently verified saved smoke criteria and historical0–4packed/full-ledger hashes from
+actual immutable run reports;5–7receipt metadata checked without repeating accounting.
+Inspected opt-in guards/actual consumer/local-only model load and independently exercised
+hash registration-order/scalar-bf16/frozen-parameter/RNG/gradient properties with synthetic
+tensors. CLI hashes actual source bytes; library checks supplied provenance/accounting.
+No claim about arbitrary library callers or executed paired LoRA initialization. No smoke,
+tokenization/accounting, model/data score, remote call, scientific-result or frozen-header
+edit by reviewer. Receipt hashes and caveats are in the review. Saved resource evidence
+still fails memory admission; no process/job/flush or new monitoring.
+
+Disposition: bounded engineering deliverable and required review complete. Actual7B/bf16/
+PEFT/platform integration, paired-run enforcement, precision decision and complete finite
+resource/peak/retry admission remain before separately authorized measured use. No automatic
+7B/SFT/W/validation release. Parent resumes as sole writer after review commit. Final scoped
+checks PASS: offline `make check` (Ruff278files;50prompt-path/trainer/pilot/strengthen/
+repository/config tests), CPU7.01seconds; extra independent verification CPU0.97seconds.
+Saved resource snapshot matches the method and fails both memory thresholds, without a
+remote re-probe. Review work comfortably within additional60/original300CPU seconds.
+`git diff --check` clean. Only review/STATUS/batch records and stale EXP-036 Next wording
+changed, no source/header/config/Results edits. Conventional review-completion commit follows.
