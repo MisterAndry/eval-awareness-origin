@@ -165,3 +165,29 @@ Time remains the historical303–323machine-hour training-plus-capability scenar
 complete finite ceiling. The new mask's GB10/bf16 behavior, local full extraction time,
 recovery/transport and contention need a finite measured authorization before a7B launch.
 The sixty-CPU-second random OLMo smoke cannot supply those timings or blocked-arm variance.
+
+## Build progress and current resource admission — 2026-11-04
+
+EXP-036's registered random CPU OLMo smoke passed after fresh pre-use review; exact criteria
+and scope live in its Results. All eight prepared-row/step blueprints are now admitted:
+historical0–4reproduce packed hashes and full ledgers,5–7are new deterministic accounting,
+not scientific outputs. Neither observation resolves blocked-arm W variance or actual7B/
+LoRA/platform parity. Retain the fixed precision gate until an explicit prospective decision.
+
+The library training path now accepts a separate opt-in graph config/condition. It checks
+the recipe/layout/seed/source/template/exact target exposure before model use, blocks the
+whole header suffix, records graph metadata and the initial trainable-state digest, and
+refuses an existing graph output. New graph loading is local-only; no implicit weight fetch.
+The optional CLI flags require exact source and an explicit condition, allow the graph's
+eight seed IDs, and reject partial primary graph runs. No new measured launch occurs here;
+targeted review of this changed integration is still required. A later measured runner must
+compare actual O/B initialization/packed/step digests and enforce its complete finite
+resource/retry plan before use; these checks are not inferred from an available CLI.
+
+One fresh read-only Spark probe during build now reaches the established route. Available
+memory37,061,079,040bytes (34.52GiB), free disk2,708,682,956,800bytes, one GPU compute process,
+none of our vLLM processes/containers; load .01/.06/.04. Driver610.57.04, trainer/eval image
+IDs/sizes and three base shard sizes match the prior pins. This updates the earlier
+unreachable snapshot but **fails current40GiB training/56GiB capability admission**. No flush,
+process stop, deployment or GPU job. Current Spark memory, real7B/LoRA parity, precision policy
+and the complete finite time/storage enforcement remain conditions for measured execution.

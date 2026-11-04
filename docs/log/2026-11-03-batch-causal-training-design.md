@@ -138,3 +138,45 @@ Final offline scoped `make check` PASS (Ruff278files;35prompt-path/trainer/confi
 tests); `git diff --check` clean. Timed tests/check CPU5.82seconds plus scratch1.01seconds,
 comfortably within300CPU seconds including source reads. Only distinct review/STATUS/batch
 records changed. Review commit follows; no pre-existing edits to preserve.
+
+## 2026-11-04: smoke execution and guarded production-library wiring
+
+After pre-use PASS `6193bb7`, recorded source hash `d4494f5` and ran exactly the registered
+default EXP-036 random CPU attempt. All fixed criteria pass; immutable receipt/engineering
+interpretation in EXP-036 Results. The library's out-of-vocabulary default EOS warning is
+unused in the explicit-label forward/CE procedure; no generation or retry, no config repair
+after outputs. Frozen smoke header/config/source version and receipt remain the record.
+
+Continued authorized build into `run_sft` and opt-in CLI graph wiring: exact recipe/layout/
+seed/source/template/budget guards before model use, full-header checks, recorded graph
+condition and initial trainable-state digest, local-only pretrained loading for the new
+graph. Legacy defaults preserved; synthetic end-to-end consumer tests verify differing
+open/blocked losses at identical targets/LRs and matching initialization digests. CLI rejects
+missing conditions and partial primary graph runs; no actual job launched. These changed
+risks require targeted re-review in the existing reviewer context before use, not a second
+fresh/full direction review. Actual7B/LoRA/bf16/GB10 remains untested.
+
+Deterministic eight-seed accounting is running with unchanged package functions and a shared
+rows/schedule blueprint per pair. Initial scratch harness mistakenly read a summary as a
+full report (`KeyError: provenance`); no numerical mismatch or receipt was produced. Corrected
+the reference to the actual immutable EXP-020 run accounting. Historical0–4digests/step ledgers
+now reproduce exactly; completing new5–7metadata under the fixed CPU cap, no model forwards.
+
+One read-only Spark admission probe now succeeds: image/base-shard-size pins match, but
+available memory remains below training/capability thresholds. Source of truth for updated
+resource metadata will be the method addendum; no flush/process changes, jobs or monitoring.
+
+Eight-seed admission completed: immutable small receipt in EXP-036 Results; completed process
+CPU682.88seconds. All historical0–4packed hashes/full ledgers exactly match actual run reports,
+new5–7metadata admitted, all244steps and exact per-pass/trained targets. No numeric mismatch,
+reselection, dropped target or truncation. No source/data/model regeneration. Header/metadata
+receipts are engineering admission, not new scientific validation. The shared blueprint flag
+describes future paired inputs, not already executed paired7B runs. Additional `run_sft`/CLI
+source changes and their synthetic positive/guard/initialization-hash tests require targeted
+changed-risk review in the same reviewer context; preserve the executed smoke atd4494f5.
+
+Post-extension self-check PASS: offline scoped `make check` (50prompt-path/trainer/pilot/
+strengthen/config/repository tests; Ruff278files), `git diff --check` clean. Actual random
+smoke was never repeated. Parent commits source/results, then pauses writes for the same
+reviewer's targeted extension/engineering completion check. No new independent full review
+or scientific model work. Core compute/resource/precision limits are not waived by tests.

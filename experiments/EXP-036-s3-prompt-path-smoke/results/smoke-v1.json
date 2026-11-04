@@ -1,0 +1,18 @@
+{
+  "config": "prompt-path-smoke-v1",
+  "seed": 1000,
+  "torch": "2.14.0",
+  "parameters": 21248,
+  "open_exact_parity": true,
+  "max_prompt_replacement_difference": {
+    "open": 0.37796223163604736,
+    "blocked": 0.0
+  },
+  "prompt_state_gradient_l1": {
+    "open": 125.4283447265625,
+    "blocked": 0.0
+  },
+  "cpu_seconds": 0.04755799999999999,
+  "pass": true,
+  "scope": "random CPU OLMo SDPA/checkpointing only; no 7B/LoRA/effect claim"
+}

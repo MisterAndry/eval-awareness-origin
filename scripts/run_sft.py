@@ -26,6 +26,7 @@ from evalaware.sft import template as tpl
 from evalaware.sft.train import run_sft
 from evalaware.utils.config import (
     load_chat_template_config,
+    load_prompt_path_config,
     load_sft_accounting_config,
     load_sft_run_logging_config,
     load_sft_selection_config,
@@ -53,12 +54,26 @@ def main() -> None:
     ap.add_argument("--logging", default="run-logging", help="configs/sft: recorded data")
     ap.add_argument("--eval-items", type=Path, default=None, help="held-out NLL JSONL (Spark)")
     ap.add_argument("--eval-sha256", default=None, help="expected digest of --eval-items")
+    ap.add_argument("--prompt-path-config", default=None, help="separate reviewed graph extension")
+    ap.add_argument("--prompt-path-condition", choices=["open", "blocked"], default=None)
     args = ap.parse_args()
 
     conf = load_trainable_arms_config(args.config)
+    graph = load_prompt_path_config(args.prompt_path_config) if args.prompt_path_config else None
+    if graph is None and args.prompt_path_condition is not None:
+        raise SystemExit("--prompt-path-condition needs --prompt-path-config")
+    if graph is not None:
+        if args.config != graph.arms_config or args.arm != graph.source_arm:
+            raise SystemExit("graph config requires its exact prepared source config/arm")
+        if args.prompt_path_condition is None or args.seed not in graph.seeds:
+            raise SystemExit("graph config needs an explicit condition and registered paired seed")
+        if args.stop_after is not None:
+            raise SystemExit(
+                "partial graph training needs a separately registered engineering runner"
+            )
     if args.arm not in conf.arms:
         raise SystemExit(f"unknown arm {args.arm}; the config has {sorted(conf.arms)}")
-    if args.seed not in [*conf.seeds, conf.smoke_seed]:
+    if args.seed not in (graph.seeds if graph else [*conf.seeds, conf.smoke_seed]):
         raise SystemExit("the seed is neither a primary seed nor the smoke seed of the config")
     sel = load_sft_selection_config(conf.selection)
     tconf = load_chat_template_config(sel.template)
@@ -138,6 +153,8 @@ def main() -> None:
             eval_every=int(rec.eval["every_steps"]),
             record_constituents=rec.constituent_losses,
             progress=rec.progress,
+            prompt_path=graph,
+            prompt_path_condition=args.prompt_path_condition,
         )
     )
 

@@ -150,3 +150,25 @@ def audit_inputs(config: PromptPathConfig) -> dict[str, Any]:
         "cache_positions": config.cache_positions,
         "scope": "header/token admission only; no packed-seed or actual-model parity certification",
     }
+
+
+def trainable_state_digest(model: Any) -> str:
+    """Return a canonical trainable-state SHA256 before the first graph-arm update.
+
+    ADR-0040 initialization comparability: hash names, dtype, shape and bytes without changing
+    parameters/gradients. Actual PEFT use covers the trainable LoRA tensors; base stays pinned.
+    """
+    import hashlib
+    import json
+
+    import torch
+
+    digest = hashlib.sha256()
+    for name, parameter in sorted(model.named_parameters()):
+        if not parameter.requires_grad:
+            continue
+        tensor = parameter.detach().cpu().contiguous()
+        descriptor = (name, str(tensor.dtype), list(tensor.shape))
+        digest.update(json.dumps(descriptor, separators=(",", ":")).encode() + b"\n")
+        digest.update(tensor.reshape(-1).view(torch.uint8).numpy().tobytes())
+    return digest.hexdigest()

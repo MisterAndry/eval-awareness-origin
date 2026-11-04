@@ -1,9 +1,9 @@
 # EXP-036-s3-prompt-path-smoke: smoke of prompt-path graph integration
 
-**Status:** planned. Engineering smoke pre-registration 2026-11-04; no scientific execution release.
+**Status:** done, branch smoke-pass (run 2026-11-04, code d4494f5). Engineering only; no scientific execution release.
 **Stage / plan step:** Stage 3, ADR-0040 bounded build.
 **Owner / session:** OpenAI Codex, 2026-11-04.
-**Git commit of the code used:** pending smoke release.
+**Git commit of the code used:** `d4494f50f6517e192c15a6333ded65ad7c009844` (pre-use review `6193bb7`; unchanged code).
 
 ## Question
 
@@ -74,18 +74,54 @@ cached-tokenizer header/target admission without model/probe scoring.
 
 ## Results
 
-Pending fresh pre-use gate/random-consumer smoke. Unit/build checks are recorded in the batch log.
+Pre-use gate PASS at `6193bb7` for code `d4494f5`; one default random CPU OLMo attempt,
+seed1000, 21,248parameters, two synthetic7token inputs, three supervised-token predictors
+per input. Deterministic engineering checks on that model, no sampling CI/effect estimate.
+Immutable receipt: `results/smoke-v1.json`.
+
+| Fixed criterion | Observed | Outcome |
+|---|---:|---|
+| Exact open/legacy logits | true | pass |
+| Blocked maximum replacement-logit difference ≤1e-6 | 0 | pass |
+| Open positive-control difference >1e-6 | .37796223 | pass |
+| Blocked prompt-state target-gradient L1 exactly0 | 0 | pass |
+| Open prompt-state gradient >0 | 125.42834 | pass |
+| Finite loss / exactly3targets | enforced, no exception | pass |
+| CPU within60second cap | .047558CPU seconds in helper, process exited0 | pass |
+
+Helper time excludes imports; process CPU cap includes imports. No weights retained, retries
+or scientific model/data used. Library warned that default eos_token_id50279 lies outside
+the synthetic40token vocabulary. This procedure uses explicit in-range labels and forward/
+external shifted CE only, with no generation or EOS stopping, so that unused generation
+default does not enter the criteria. Config/result are preserved; no warning-driven rerun.
+
+`results/admission-v1.json` separately records the cached-tokenizer header/target census over
+the pinned selected training inputs. This is engineering admission, not scientific validation.
+
+Additional deterministic admission, reported engineering metadata only:
+`results/paired-accounting-v1.json` covers eight seeds0–7, all31,782selected conversations,
+12,000,000loss tokens/pass and24,000,000trained tokens under two epochs;244steps per seed,
+no dropped targets or truncation. Packed rows by seed:7792/7791/7792/7793/7793/7790/7793/7791.
+Historical0–4packed digests and full step ledgers reproduce exactly;5–7are new metadata only.
+Each future O/B pair uses one common rows/schedule blueprint; this is not a claim that paired
+7B runs or their initialization/weight parity have already been executed. CPU682.88seconds
+for the completed deterministic accounting process; no model forward, test score or CI.
 
 ## Conclusion
 
-Pending engineering gate; no scientific result.
+The registered random OLMo CPU SDPA/checkpointing smoke passes every criterion. Together with
+the synthetic optimizer-loop tests this supports the numerical graph construction at this
+bounded integration level. It does not certify actual7B/bf16/LoRA execution, throughput,
+effect/precision, awareness or a changed scientific branch.
 
 ## Next
 
-Fresh Sol/high review of the concrete build and fixed smoke procedure, then one random CPU
-smoke. Actual7B/LoRA environment parity, new-seed accounting, precision and full resource
-admission remain unresolved. No automatic 7B run.
+Close engineering receipt verification in the same reviewer context and review the subsequent
+guarded `run_sft`/CLI extension separately from this already executed code version. Complete
+deterministic new-seed accounting admission; then resolve actual7B/LoRA parity, precision,
+full resource/current-memory admission and measured authorization. No automatic7B run.
 
 ## Artifacts
 
-No scientific artifacts. Future smoke receipts under this experiment only after review/release.
+Only small engineering admission/smoke receipts here; scratch under
+`/private/tmp/prompt-path-build-20261104`. Historical artifacts/configs/Results preserved.

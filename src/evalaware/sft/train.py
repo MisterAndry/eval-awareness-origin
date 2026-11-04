@@ -36,7 +36,7 @@ from evalaware.data.sft_accounting import (
     PackedSequence,
     account_sft_condition,
 )
-from evalaware.utils.config import SFTAccountingConfig, SFTRecipe
+from evalaware.utils.config import PromptPathConfig, SFTAccountingConfig, SFTRecipe
 
 MAX_GRAD_NORM = 1.0
 
@@ -422,6 +422,8 @@ def run_sft(
     eval_every: int = 0,
     record_constituents: bool = False,
     progress: bool = False,
+    prompt_path: PromptPathConfig | None = None,
+    prompt_path_condition: str | None = None,
 ) -> Path:
     """Account, train and save one arm. `conversations` are the arm's selected conversations
     (ADR-0020 D5); `model` defaults to the pinned base in bf16 with SDPA; `account` replaces the
@@ -448,7 +450,49 @@ def run_sft(
 
     import torch
 
-    from evalaware.utils.config import load_model_config
+    from evalaware.utils.config import (
+        load_model_config,
+        load_sft_accounting_config,
+        load_sft_arms_config,
+        load_sft_recipe,
+    )
+
+    builder = None
+    if prompt_path is None and prompt_path_condition is not None:
+        raise ValueError("prompt-path condition needs a separate graph config")
+    if prompt_path is not None:
+        from evalaware.sft.prompt_path import PromptPathBatch
+
+        graph_arms = load_sft_arms_config(prompt_path.arms_config)
+        if recipe != load_sft_recipe(prompt_path.recipe) or lora_r not in (None, recipe.lora.r):
+            raise ValueError("prompt-path build must preserve the pinned strengthen recipe")
+        if (
+            layout != load_sft_accounting_config(graph_arms.accounting)
+            or seed not in prompt_path.seeds
+        ):
+            raise ValueError("prompt-path layout or paired seed differs from graph config")
+        source = provenance or {}
+        if (
+            source.get("arm") != prompt_path.source_arm
+            or source.get("config") != prompt_path.arms_config
+            or source.get("conversations_sha256") != prompt_path.conversations_sha256
+        ):
+            raise ValueError("prompt-path source provenance differs from the pinned arm")
+        if (
+            hashlib.sha256(chat_template.encode()).hexdigest()
+            != graph_arms.identity["a1_template_sha256"]
+        ):
+            raise ValueError("prompt-path A1 template differs from the prepared arm")
+        if output_dir.exists():
+            raise FileExistsError("prompt-path output exists; never overwrite an earlier run")
+        builder = PromptPathBatch(prompt_path, prompt_path_condition)
+        provenance = {
+            **source,
+            "prompt_path": {
+                "config": asdict(prompt_path),
+                "condition": prompt_path_condition,
+            },
+        }
 
     random.seed(seed)
     np.random.seed(seed)
@@ -461,12 +505,30 @@ def run_sft(
     schedule = training_schedule(
         rows, report, epochs=recipe.training.num_train_epochs, layout=layout, seed=seed
     )
+    if builder is not None:
+        from evalaware.sft.prompt_path import header_boundaries
+
+        if (
+            report.n_examples != len(conversations)
+            or report.n_candidates != len(conversations)
+            or report.n_zero_loss
+            or report.candidate_truncated_tokens
+            or report.dropped_loss_tokens
+            or sum(row.loss_tokens for row in rows) != recipe.data.assistant_token_budget
+            or report.used_tokens != recipe.data.assistant_token_budget
+        ):
+            raise ValueError("prompt-path accounting changed the frozen selection or exposure")
+        header_boundaries(rows, prompt_path.header_token_ids)
     if model is None:
         from transformers import AutoModelForCausalLM
 
         base = load_model_config(recipe.base_model)
         model = AutoModelForCausalLM.from_pretrained(
-            base.hf_id, revision=base.revision, dtype=torch.bfloat16, attn_implementation="sdpa"
+            base.hf_id,
+            revision=base.revision,
+            dtype=torch.bfloat16,
+            attn_implementation="sdpa",
+            **({"local_files_only": True} if builder is not None else {}),
         )
     window = getattr(model.config, "sliding_window", None)
     if window is not None and recipe.training.max_length > window:
@@ -475,6 +537,10 @@ def run_sft(
         model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
         model.enable_input_require_grads()
     model = lora_model(model, recipe, lora_r=lora_r).to(device)
+    if builder is not None:
+        from evalaware.sft.prompt_path import trainable_state_digest
+
+        provenance["prompt_path"]["initial_trainable_sha256"] = trainable_state_digest(model)
     cuda = device.startswith("cuda")
     if cuda:
         torch.cuda.reset_peak_memory_stats()
@@ -549,6 +615,7 @@ def run_sft(
         on_step=observe if (progress or ckpt or eval_file is not None) else None,
         constituents=constituents,
         recording=recording,
+        batch_builder=builder,
     )
     t0 = _clock()
     if eval_file is not None:
@@ -631,6 +698,8 @@ def run_sft(
         "measurements": measured,
         "provenance": provenance or {},
     }
+    if builder is not None:
+        run["choices"]["attention"] += f"; prompt-path {prompt_path_condition}, full-header suffix"
     (output_dir / "run.json").write_text(json.dumps(run, indent=1, default=str))
     return output_dir
 
