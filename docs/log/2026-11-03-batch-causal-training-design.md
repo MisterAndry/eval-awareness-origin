@@ -744,3 +744,28 @@ record/receipt checks and commit follow; checkout handed back clean.
 Final records/receipt offline make check PASS: Ruff300files/14config-repository tests;
 source/config/four-path receipt binding and git diff --check verified. Records-only PASS
 commit follows; parent resumes checkout ownership without another owner/reviewer release.
+
+## 2026-11-05: reviewed monitor restored; original producer continues
+
+Parent resumes sole writer after clean c01e955 handback. Exact targeted PASS for monitor
+ce477842d9be4f5bb5a6e1e27270ed2f3024b567 binds original producer4a2d6ba, config, incident,
+four local runtime paths and.5hconservative repair charge. Same-context review confirms all
+five original/48additional malformed counterexamples rejected once, exact integral notation
+and real-git/scratch-ledger resume; original scientific/numerical/training PASS unchanged.
+
+Invoke gated resume-monitoring CLI once with exact review/incident. Actual fresh cumulative
+min RAM/OOM/sample/freshness and measured resource audit pass, source contract matches; append
+resume record and clear only inspected stop at2026-11-04T21:16:34UTC. Same producer archive,
+single attempt/launch clock and all spent charges preserved. No model restart/new submission.
+Recovery technical receipt in EXP-038 `results/monitor-resume-v1.json`; private runtime state
+and exact observations stay in artifacts. No flush attempted during the active training.
+
+Old local coordinator PID absent; start exactly one detached reviewed coordinator-v2 under
+caffeinate with exclusive v2intent/PID receipt and `coordinator-v2.log`. Fresh saved observation
+confirms renewed heartbeat, live producer step98/244, finite logged loss/gradient and no
+kernel OOM increase. This is technical progress, not W/capability/effect evidence. Retain all
+full caches when later reached and automatic guarded flush at eligible job boundaries.
+
+Next: existing finite loop, no duplicate/reset; final independent result review after fixed
+chain/analysis, or inspect finite technical stop. STATUS/REGISTRY aligned; final checks/commit
+follow. Disposition continue, no owner action; experiment remains running, not done.

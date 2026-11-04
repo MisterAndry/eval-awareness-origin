@@ -248,3 +248,9 @@ charges remain exact. Same active job, cumulative RAM minimum/OOM counters/sampl
 freshness and resource admission must pass before the inspected stop is cleared. Append the
 previous stop/review/source identity and conservative repair-work charge; no generic reset,
 new training attempt, model retry or scientific-source transition. Use only after exact review.
+
+The exact monitor repairce47784 passed the [targeted changed-risk gate](../../docs/log/2026-11-05-review-exp038-monitor-repair.md)
+before use. On2026-11-04T21:16:34UTC the gated resume admitted the same live attempt and
+cumulative evidence/resources, upgraded only the reviewed local monitor contract and retained
+producer4a2d6ba. Technical receipt: `results/monitor-resume-v1.json`. One coordinator-v2 is
+active; source/attempt/charge history preserved, no scientific result or model retry.

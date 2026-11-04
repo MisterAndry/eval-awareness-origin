@@ -1,0 +1,24 @@
+{
+ "scope": "technical monitor recovery; no model retry/scientific result",
+ "recovery": {
+  "time": "2026-11-04T21:16:34Z",
+  "source_commit": "ce477842d9be4f5bb5a6e1e27270ed2f3024b567",
+  "producer_commit": "4a2d6ba38430bdb318c99e8dad747489dc4a6323",
+  "review_sha256": "ada666bf7f0fcbc27fc963507e3ecfb04de1cdf18a269ccc16ca939b26fb320e",
+  "incident_sha256": "9be5dfe60b3d12c30fc2fffd83655d834436f95c1e90bf108ab8de6b0bc6137d",
+  "previous_stop": "source/resource/admission state unverified",
+  "local_repair_hours": 0.5
+ },
+ "attempts": 1,
+ "resumes": 1,
+ "resource_audit": {
+  "charged_spark_hours": 9.41635270841472,
+  "local_compute_hours": 1.8858101294900034,
+  "local_new_bytes": 203561,
+  "local_free_bytes": 154953662464,
+  "remote_new_bytes": 3922396865
+ },
+ "background_start_receipt": "artifacts/EXP-038/background-coordinator-started-v2.json",
+ "observation_path": "artifacts/EXP-038/operator-observation-20261104T211717Z.json",
+ "observation_sha256": "e579978d6dc22dc6fefe72dc11dc5717857f876e15a20eb57ebc69bea8712a87"
+}
