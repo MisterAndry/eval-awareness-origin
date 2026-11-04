@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-04 (EXP-037 pre-use gate: repair timeout and monitoring admission)._
+_Last updated: 2026-11-04 (EXP-037 repaired pre-use gate passes; stage/start authorized smoke)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design. Owner explicitly requests flush then training start; [adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-explicit-flush-and-training-start-instruction). EXP-037: two15step actual7B/r128 prefixes, excluded seed, ≤4.5Spark hours after fresh pre-use gate; full caches retained. Main precision/envelope decision ADR-0041 pending; no W/validation yet. One writer.
 
@@ -16,8 +16,8 @@ _Last updated: 2026-11-04 (EXP-037 pre-use gate: repair timeout and monitoring a
 
 ## Next step
 
-1. Repairs prepared for two [fresh pre-use review findings](log/2026-11-04-review-prompt-path-7b-preuse.md): shared host cleanup deadline and complete timestamp/cadence admission. Commit and recheck changed risks in the same reviewer context; no model attempt yet.
-2. After PASS stage committed selected input/code and start the open EXP-037 engineering job; paired metadata/host admission before blocked. Prior EXP-036/full design review retained. [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) precision/full-envelope choice remains pending independently; no main W/validation or automatic full run.
+1. [Fresh pre-use gate and targeted repairs PASS](log/2026-11-04-review-prompt-path-7b-preuse.md#targeted-repair-re-review--2026-11-04) atcba4c48. Record repaired source hash and overall clock before staging; stage selected committed code/input, enforce admission, then start open EXP-037 job. No model attempt yet.
+2. Admit recorded open metadata/host/time/disk before blocked; compare the exact pair after both. Prior EXP-036/full design review retained. [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) precision/full-envelope choice remains pending independently; no main W/validation or automatic full run.
 
 ## Known gaps / limits to carry forward
 
@@ -29,5 +29,5 @@ _Last updated: 2026-11-04 (EXP-037 pre-use gate: repair timeout and monitoring a
 
 ## Handoff
 
-- EXP-036 complete, flush verified; [active batch](log/2026-11-03-batch-causal-training-design.md). EXP-037 fix-before-use; worker repairs then same-context targeted re-review. No7B job yet. ADR-0041 pending independently; do not repeat training-start permission.
+- EXP-036 complete, flush verified; [active batch](log/2026-11-03-batch-causal-training-design.md). EXP-037 pre-use PASS after targeted repair review; worker stages/starts bounded smoke. No7B job yet. ADR-0041 pending independently; do not repeat training-start permission.
 - Owner-requested [local storage inventory](log/2026-11-03-local-storage-inventory.md) lists measured paths/sizes and recovery/backup consequences. Inspection only; nothing deleted. Public cache recovery and unique experiment evidence are distinguished; no current backup completeness assumed.

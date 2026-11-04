@@ -302,3 +302,28 @@ same-context changed-risk review; no fresh model reviewer or repeated direction 
 Final documentation checks PASS: offline `make check` (Ruff282files,14repository/config tests)
 and `git diff --check`. Conventional docs-only checkpoint commit follows; repair is the next
 authorized task, not an owner decision or scientific result.
+
+## 2026-11-04: EXP-037 targeted repair gate passes
+
+Same fresh independent OpenAI Codex Sol/high reviewer context resumed for exact range
+`b6f7ab3271deb8c6dcbbb9ce59ca9e0055b8f834..cba4c48526a6e0caa6f1e0c4b3ce027aea2e65c4`;
+[review addendum](2026-11-04-review-prompt-path-7b-preuse.md#targeted-repair-re-review--2026-11-04).
+Clean initial checkout, parent paused. **PASS atcba4c48 for the exact EXP-037 sentinel and
+paired15step7B/r128 engineering attempt scope.** Shared monotonic deadline bounds process
+grace/Docker cleanup with fail-closed uncertainty; full timestamp/cadence/start-tail coverage
+closes the119minute single-sample counterexample. Both earlier findings resolved; no changed
+scientific rule/full-review trigger or new reviewer/Astra. Shared-provider/family limits remain.
+
+Independently inspected stdlib controller/host wiring and probed TERM-resistant descendants,
+preserved primary exit status, still-present-container rejection and monitor boundary cases.
+Offline scoped `make check` PASS (Ruff284files,80tests), CPU7.51seconds; extra probes CPU0.44seconds
+total, under additional60CPU seconds with source reads. No native model/GPU/forward/score,
+tokenization/data-content, remote/network/deployment/download or attempt. Parent resumes after
+docs-only review commit as sole writer: record repaired source hash and write-once overall
+clock before staging, enforce current resource/manifest/host/pair gates, execute authorized
+engineering family once, preserve failure/stop. Recorded evidence review precedes consequential
+use. ADR-0041 remains proposed/pending; no primary8pair/W/capability/validation release or repeated
+training-start permission. Final record checks/commit follow; no pre-existing edits preserved.
+
+Final record checks PASS: offline `make check` (Ruff284files,14repository/config tests) and
+`git diff --check`. Conventional docs-only PASS commit follows; parent then resumes checkout.
