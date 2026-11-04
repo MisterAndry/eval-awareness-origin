@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-03 (causal feasibility stopped; owner-requested storage inventory completed)._
+_Last updated: 2026-11-04 (owner cleanup verified; feasibility rechecked, no launch release)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design, owner choice after Astra review. [Scope/handoff](log/2026-11-03-batch-causal-training-design.md). One bounded design/feasibility pass ≤3,600localCPU s; no new inference/validation/SFT. Response reassignment is a candidate, not adopted method; fresh OpenAI gate before scientific use.
 
@@ -17,7 +17,7 @@ _Last updated: 2026-11-03 (causal feasibility stopped; owner-requested storage i
 ## Next step
 
 1. [Fresh full/design assessment](log/2026-11-03-review-prompt-path-design.md) PASS at14ce768 for [ADR-0040](decisions/ADR-0040-prompt-path-training-intervention.md) and [packet](methods/prompt-path-training-design.md); no adoption/integration/execution certification.
-2. [Feasibility follow-through](methods/prompt-path-training-design.md#feasibility-follow-through--2026-11-03) completed: Spark reachable, current memory admission/local retention fail; precision and full finite envelope unsupported. Stop before build; no automatic pilot, alternative or monitoring. Reopening requires evidence or an explicitly changed resource/scientific scope, then graph adoption/config/EXP and integration gate.
+2. [Post-cleanup recheck](methods/prompt-path-training-design.md#feasibility-recheck-after-owner-cleanup--2026-11-04): four model caches absent but expected free-space gain not observed; L16-only new-cache storage is a practical candidate. Spark now unreachable; precision, integration and full finite envelope remain unresolved. Stop before use; graph adoption/config/EXP/integration gate still required.
 
 ## Known gaps / limits to carry forward
 
