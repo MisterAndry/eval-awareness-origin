@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-05 (monitor repair needs semantic numeric-protocol fix before resume)._
+_Last updated: 2026-11-05 (exact numeric protocol fixed; changed-risk re-review before resume)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design. Owner adopts [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) option 1: fixed eight pairs/unknown power, final precision stop; 400 Spark / 64 local hours, stated storage/retry limits. Complete EXP-037 and freeze/review EXP-038 before primary use; full caches retained. [Adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-owner-adopts-adr-0041-option-1). One writer; no W/validation yet.
 
@@ -16,7 +16,7 @@ _Last updated: 2026-11-05 (monitor repair needs semantic numeric-protocol fix be
 
 ## Next step
 
-1. Parent fixes the [targeted review finding](log/2026-11-05-review-exp038-monitor-repair.md): fractional/negative/oversized numeric status can become wait; version/test and same-context re-review before monitor resume. Preserve running producer4a2d6ba, attempts/charges and original whole-source PASS. No generic stop reset/new job or owner action.
+1. Same-context re-review of the exact integer/domain/coherence repair for the [targeted finding](log/2026-11-05-review-exp038-monitor-repair.md); parent pauses writes. Preserve running producer4a2d6ba, attempts/charges and original whole-source PASS. No resume before exact PASS; no generic reset/new job/owner action.
 2. Existing loop completes the fixed16training/51capability family, full raw caches and paired analysis within adopted ceilings, then ends for fresh independent result review. Guarded flush on S3 RAM-only failures, once per boundary; unverified outcome stops. No new owner release.
 3. At a technical/resource stop inspect preserved intent/artifacts; unknown submission is polled, never resubmitted. No silent restart, seed/layer/recipe/sign rescue or automatic successor. Record an interruption/decisive result and retain required changed-risk/result review.
 

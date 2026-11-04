@@ -699,3 +699,20 @@ release. Final record checks/commit follow; preserve original incident and every
 Final records-only offline make check PASS: Ruff300files/14config-repository tests and
 git diff --check. Conventional records-only review commit hands back a clean checkout;
 no monitor-resume receipt/source/config/producer or immutable incident was modified.
+
+## 2026-11-05: exact poll-domain repair before monitor use
+
+Parent resumes sole writer after763b455 (clean). Targeted reviewer found legacy float
+truncation/domain permissiveness in the new wrapper before any use; no resume receipt/use.
+Replace the legacy conversion in poll_once with exact Decimal-to-integer validation, bounded
+nonnegative signed64wire values, closed presence/container/exit domains, coherent positive-
+sample RAM/timestamp/OOM requirements and last_sample<=now. Integral AWK byte notation stays
+supported; zero-sample startup and completed/optional fields retain legitimate semantics.
+No private raw output or adverse reread, producer/recipe/config change, model restart or
+new attempt. Version and same-context re-review this protocol-only fix; original scientific
+PASS and passed one-time resume safeguards remain in force. Tests exercise all five exact
+reviewer counterexamples plus fractional/negative/domain/coherence/large-exact/startup/end
+cases through actual SparkAccess. Parent paused writes after commit handoff below.
+
+Final scoped offline make check PASS (Ruff300files and all selected protocol/runner/Spark-
+command/config/repository tests); diff check clean. Same-context changed-risk handoff follows.

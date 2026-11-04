@@ -549,6 +549,8 @@ def poll_once(acc: SparkAccess, run_rel: str, container: str) -> tuple[dict[str,
     The returned log text retains normal secret redaction; numeric decisions use the exact
     validated reply, avoiding short numeric-secret collisions inside unrelated timestamps.
     """
+    from decimal import Decimal, DecimalException
+
     raw = acc.run(poll_script(run_rel, container), timeout_s=60, redact_stdout=False).check().stdout
     keys = {
         "present",
@@ -567,18 +569,51 @@ def poll_once(acc: SparkAccess, run_rel: str, container: str) -> tuple[dict[str,
     try:
         if len(raw) > 2048:
             raise ValueError
-        seen = set()
+        parsed: dict[str, int | None] = {}
         for line in raw.splitlines():
             key, separator, value = line.partition(" ")
-            if not separator or key not in keys or key in seen:
+            if not separator or key not in keys or key in parsed:
                 raise ValueError
-            seen.add(key)
             if not re.fullmatch(r"(?:none|-?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)?", value):
                 raise ValueError
-        if seen != keys:
+            if value in {"", "none"}:
+                parsed[key] = None
+            else:
+                # Exact wire integers, including integral AWK scientific notation. Bound
+                # before int conversion; never round fractional counters or expand huge exponents.
+                number = Decimal(value)
+                if not 0 <= number <= 2**63 - 1 or number != number.to_integral_value():
+                    raise ValueError
+                parsed[key] = int(number)
+        if set(parsed) != keys:
             raise ValueError
-        parsed = parse_poll(raw)
-    except (ValueError, OverflowError):
+        if (
+            parsed["present"] not in {0, 1}
+            or parsed["now"] in {None, 0}
+            or parsed["samples"] is None
+        ):
+            raise ValueError
+        if parsed["up"] not in {None, 0, 1}:
+            raise ValueError
+        if parsed["exit"] is not None and parsed["exit"] > 255:
+            raise ValueError
+        samples, last, memory = parsed["samples"], parsed["last_sample"], parsed["min_mem"]
+        if samples > 0:
+            if (
+                last is None
+                or last == 0
+                or last > parsed["now"]
+                or samples > last
+                or memory is None
+            ):
+                raise ValueError
+            if parsed["present"] == 1 and (
+                parsed["oom_start"] is None or parsed["oom_now"] is None
+            ):
+                raise ValueError
+        elif last is not None or memory is not None:
+            raise ValueError
+    except (ValueError, OverflowError, DecimalException):
         raise ValueError("invalid numeric poll reply; raw stdout withheld") from None
     return parsed, acc.redact(raw)
 
