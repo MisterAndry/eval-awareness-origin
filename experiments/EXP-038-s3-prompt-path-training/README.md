@@ -3,7 +3,7 @@
 **Status:** planned. Pre-registered 2026-11-04; exact fresh pre-use PASS required before execution.
 **Stage / plan step:** Stage 3, separate causal graph extension of §3.1, ADR-0040/0041.
 **Owner / session:** OpenAI Codex; owner accepts TODO option 1 on 2026-11-04.
-**Git commit of the code used:** pending exact fresh pre-use gate (fill before staging/launch).
+**Git commit of the code used:** 4a2d6ba38430bdb318c99e8dad747489dc4a6323 (independent whole-source pre-use PASS).
 
 The concrete procedure/config/build is frozen by this registration commit; no primary model
 or new-arm score exists. One fresh OpenAI Sol/high combined decisive pre-use/integration
