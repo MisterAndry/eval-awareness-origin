@@ -495,3 +495,31 @@ no actual model/cache extraction/fit. Fake CLI/Docker process groups test bounde
 unknown submission durability, unverified flush blocking and owned-only incident termination.
 Final documentation/receipts checks and commit precede the fresh gate. Parent then pauses
 all checkout writes; reviewer gets exact range and repository evidence, not worker context.
+
+## 2026-11-04: EXP-038 combined pre-use gate requires operational repairs
+
+Fresh OpenAI Codex reviewer, requested Sol/high (backend not independently attested), reviewed
+exact range `a307ab2..9f50878a5619e6f135a124e52dd0b0d231e87818`; [distinct record](2026-11-04-review-exp038-preuse.md).
+Initial checkout clean, parent paused; no personal memory, worker conversation or delegation.
+Shared-provider/possible-family limits disclosed. **FIX-BEFORE-USE for the whole study:**
+trainer-only host cleanup refuses remaining owned capability containers with role eval;
+final job completion can bypass actual200GBremote inventory admission. Independent actual-
+controller/final-consumer synthetic probes reproduce both. No PASS receipt; no primary staging,
+training/extraction/new-arm score or source/scientific repair by reviewer.
+
+Exact old-base L0/W reproduction PASS for all reference IDs/scores/direction/bias/C/1,000draws;
+all21CV/final fits converge (max127/1,000iterations). Independently reproduced EXP-037 saved
+pair/command/launch/accounting admission and1,134finite branch cases. Offline scoped make check
+PASS: Ruff298files/75tests, CPU4.97seconds; baseline timedCPU14.57seconds; other independent
+probesCPU1.24seconds. Total with reads/final records comfortably under600CPU seconds.
+Full review not due: unchanged identification already reviewed; concrete decisive policy/
+integration covered here. No new owner action, Astra/direction repeat or review-of-review.
+
+Disposition: parent resumes one-writer versioned repair of the two findings, then same-context
+changed-risk review before any whole-source PASS/staging/use. Keep fixed rules/results/inputs
+and finite owner envelope; no repeated training release. Final record checks/commit follow;
+reviewer changes only review/STATUS/batch records and hands back a clean checkout.
+
+Final records-only offline make check PASS: Ruff298files/14config/repository tests,
+CPU.80seconds; git diff --check clean. Conventional review-record commit follows; parent
+then owns the checkout for the scoped repairs. No pre-existing edits preserved.
