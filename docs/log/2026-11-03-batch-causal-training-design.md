@@ -633,3 +633,10 @@ clean. Live read-only follow-up at14:43UTC confirms four monitor samples, contai
 up, kernel OOM unchanged and the registered step0held-out evaluation completed before updates.
 The gradient-checkpointing cache warning is the existing Transformers automatic use_cache=False
 path, not a changed recipe. Deterministic coordinator heartbeat continues in saved observations.
+
+First optimizer step1/244 independently observed at14:46:51UTC: live wrapper/container,
+eight monitor samples, unchanged kernel OOM, finite logged loss/gradient; initial zero LR
+matches frozen warmup. Technical-only receipt `EXP-038/results/execution-start-v1.json`
+binds the saved observation SHA. No full-dose timing/comparability, capability/W/precision
+conclusion follows. Source/config verify unchanged, one attempt/no stop, loop heartbeat live.
+Finish with clean committed records; running batch is not marked done.

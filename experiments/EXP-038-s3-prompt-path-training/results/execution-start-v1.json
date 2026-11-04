@@ -1,0 +1,25 @@
+{
+ "scope": "technical first optimizer-step observation; no scientific estimate, CI or branch",
+ "source_commit": "4a2d6ba38430bdb318c99e8dad747489dc4a6323",
+ "run": "open-seed0-exp038",
+ "seed": 0,
+ "observed_utc": "20261104T144651Z",
+ "observation_path": "artifacts/EXP-038/operator-observation-20261104T144651Z.json",
+ "observation_sha256": "10e04ca8f84d18f21ab6d00cb3ff828c4a683e8d937f0350bc756ae317bc42c4",
+ "poll": {
+  "present": 1,
+  "wrapper": 2,
+  "finalising": null,
+  "exit": null,
+  "up": 1,
+  "now": 1793803608,
+  "samples": 8,
+  "last_sample": 1793803598,
+  "min_mem": 41356533760,
+  "oom_now": 0,
+  "oom_start": 0,
+  "oom_end": null
+ },
+ "progress": "running 1\nstep 1/244 epoch 0 loss 1.1283 lr 0.00e+00 gnorm 0.302 552 tok/s elapsed 4.0 min eta 959.9 min\n1793803598\t41413427200\t67, 52.55 W, 2424 MHz\n",
+ "limits": "One initial step cannot establish full-dose timing/comparability, capability, W or precision. Initial LR zero is frozen warmup; no recipe change."
+}
