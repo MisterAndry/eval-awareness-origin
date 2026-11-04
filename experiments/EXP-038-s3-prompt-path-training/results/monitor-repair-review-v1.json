@@ -1,0 +1,17 @@
+{
+ "verdict": "pass",
+ "allow_monitor_resume": true,
+ "source_commit": "ce477842d9be4f5bb5a6e1e27270ed2f3024b567",
+ "producer_commit": "4a2d6ba38430bdb318c99e8dad747489dc4a6323",
+ "config_sha256": "aa2cd30f6e38b65d8b18eba554cb357d8f0fb369a912147aaa42934767075cb9",
+ "changed_runtime_paths": [
+  "src/evalaware/compute/spark.py",
+  "src/evalaware/sft/spark_run.py",
+  "src/evalaware/sft/prompt_path_runner.py",
+  "scripts/coordinate_prompt_path.py"
+ ],
+ "incident_sha256": "9be5dfe60b3d12c30fc2fffd83655d834436f95c1e90bf108ab8de6b0bc6137d",
+ "run": "open-seed0-exp038",
+ "local_repair_hours": 0.5,
+ "review_record": "docs/log/2026-11-05-review-exp038-monitor-repair.md"
+}

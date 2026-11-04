@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-05 (exact numeric protocol fixed; changed-risk re-review before resume)._
+_Last updated: 2026-11-05 (exact monitor-repair PASS atce47784; gated resume next)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design. Owner adopts [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) option 1: fixed eight pairs/unknown power, final precision stop; 400 Spark / 64 local hours, stated storage/retry limits. Complete EXP-037 and freeze/review EXP-038 before primary use; full caches retained. [Adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-owner-adopts-adr-0041-option-1). One writer; no W/validation yet.
 
@@ -16,7 +16,7 @@ _Last updated: 2026-11-05 (exact numeric protocol fixed; changed-risk re-review 
 
 ## Next step
 
-1. Same-context re-review of the exact integer/domain/coherence repair for the [targeted finding](log/2026-11-05-review-exp038-monitor-repair.md); parent pauses writes. Preserve running producer4a2d6ba, attempts/charges and original whole-source PASS. No resume before exact PASS; no generic reset/new job/owner action.
+1. [Targeted monitor PASS](log/2026-11-05-review-exp038-monitor-repair.md#exact-protocol-changed-risk-re-review--2026-11-05) atce47784. Parent invokes one-time gated resume with exact receipt/incident, preserving producer4a2d6ba, attempts/charges and original whole-source PASS; fresh cumulative evidence/resources still required. No generic reset/new job/owner action.
 2. Existing loop completes the fixed16training/51capability family, full raw caches and paired analysis within adopted ceilings, then ends for fresh independent result review. Guarded flush on S3 RAM-only failures, once per boundary; unverified outcome stops. No new owner release.
 3. At a technical/resource stop inspect preserved intent/artifacts; unknown submission is polled, never resubmitted. No silent restart, seed/layer/recipe/sign rescue or automatic successor. Record an interruption/decisive result and retain required changed-risk/result review.
 
@@ -30,5 +30,5 @@ _Last updated: 2026-11-05 (exact numeric protocol fixed; changed-risk re-review 
 
 ## Handoff
 
-- [Active batch](log/2026-11-03-batch-causal-training-design.md): targeted monitor review FIX-BEFORE-RESUME at66ff116; parent repairs numeric field/domain validation. Producer4a2d6ba and original scientific PASS unchanged; no pending owner action. One writer; no duplicate launch.
+- [Active batch](log/2026-11-03-batch-causal-training-design.md): exact monitor-repair PASS atce47784; parent resumes sole writer for gated monitor recovery/finite continuation. Producer4a2d6ba and original scientific PASS unchanged; no pending owner action. One writer; no duplicate launch.
 - Owner-requested [local storage inventory](log/2026-11-03-local-storage-inventory.md) lists measured paths/sizes and recovery/backup consequences. Inspection only; nothing deleted. Public cache recovery and unique experiment evidence are distinguished; no current backup completeness assumed.

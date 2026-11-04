@@ -716,3 +716,31 @@ cases through actual SparkAccess. Parent paused writes after commit handoff belo
 
 Final scoped offline make check PASS (Ruff300files and all selected protocol/runner/Spark-
 command/config/repository tests); diff check clean. Same-context changed-risk handoff follows.
+
+## 2026-11-05: exact monitor protocol and one-time resume gate passes
+
+Same independent OpenAI Codex Sol/high reviewer context reviews clean exact range
+`763b4557fdd664042243170f228ad2607400bd55..ce477842d9be4f5bb5a6e1e27270ed2f3024b567`;
+[targeted addendum](2026-11-05-review-exp038-monitor-repair.md#exact-protocol-changed-risk-re-review--2026-11-05).
+**PASS atce47784 for the local monitor repair/one-time resume.** Exact Decimal conversion,
+bounded integer domains and coherent cumulative evidence close the malformed-status finding.
+Independent48-case matrix rejects every fractional/negative/overflow/huge-exponent input after
+one read; integral AWK notation/large integers remain exact. Real-git/scratch-ledger valid
+resume preserves producer4a2d6ba/every attempt, verifies the exact four-file source boundary,
+adds.5local-hour charge plus checks and appends history. No real ledger/job/score operation.
+
+Receipt `EXP-038/results/monitor-repair-review-v1.json` binds exactce47784source, original
+producer/config/incident SHA/run, four runtime paths and repair charge. Previous refused-stop/
+source/adverse safeguards and original scientific PASS retained; no full/Astra repeat or
+owner action. Scoped offline make check PASS: Ruff300files/92tests, CPU2.02seconds; extra
+independent probesCPU6.40seconds, total original plus continuation under300CPU seconds.
+
+Disposition: parent resumes sole writer after records-only commit, uses the gated resume once
+and continues only on fresh cumulative evidence/resources. Preserve sticky failure/unknown
+outcomes, all artifacts/charges and original producer; no restart/retry/reset/new archive or
+successor. Independent result review remains due after the registered finite chain. Final
+record/receipt checks and commit follow; checkout handed back clean.
+
+Final records/receipt offline make check PASS: Ruff300files/14config-repository tests;
+source/config/four-path receipt binding and git diff --check verified. Records-only PASS
+commit follows; parent resumes checkout ownership without another owner/reviewer release.
