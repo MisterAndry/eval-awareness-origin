@@ -541,7 +541,7 @@ def parse_poll(text: str) -> dict[str, int | None]:
     return out
 
 
-def stop_script(container: str) -> str:
+def stop_script(container: str, *, role: str | None = None) -> str:
     """Stop exactly our labelled container `container` (ADR-0021 addendum: a host-memory
     incident or a lost run) and verify it no longer runs. Prints `stopped` or `absent` (exit 0)
     only after a successful Docker inspection; an inspection or stop failure, or a container
@@ -550,6 +550,23 @@ def stop_script(container: str) -> str:
     if not _RUN.fullmatch(container.removeprefix("evalaware-train-")):
         raise ValueError(f"unsafe container name {container!r}")
     c = shlex.quote(container)
+    if role is not None:
+        if role not in {"trainer", "eval"}:
+            raise ValueError("closed project role required")
+        return (
+            f"if ! ids=$(docker ps -q --filter name=^/{container}$); "
+            'then echo "inspection failed"; exit 1; fi\n'
+            'if [ -z "$ids" ]; then echo absent; exit 0; fi\n'
+            f"if ! owned=$(docker ps -q --filter name=^/{container}$ "
+            f"--filter label=evalaware.role={role}); "
+            'then echo "role inspection failed"; exit 1; fi\n'
+            '[ "$ids" = "$owned" ] || { echo "unexpected role"; exit 1; }\n'
+            f'docker stop -t 60 {c} > /dev/null || {{ echo "stop failed"; exit 1; }}\n'
+            f"if ! left=$(docker ps -q --filter name=^/{container}$); "
+            'then echo "verification failed"; exit 1; fi\n'
+            '[ -z "$left" ] || { echo "still running"; exit 1; }\n'
+            "echo stopped\n"
+        )
     return (
         f"if ! ids=$(docker ps -q --filter name=^/{container}$ --filter label=evalaware.role); "
         'then echo "inspection failed"; exit 1; fi\n'

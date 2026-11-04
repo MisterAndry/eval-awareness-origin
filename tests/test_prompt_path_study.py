@@ -5,7 +5,7 @@ from dataclasses import replace
 import pytest
 
 from evalaware.sft import coordinator as co
-from evalaware.sft.prompt_path_study import capacity, plan
+from evalaware.sft.prompt_path_study import capacity, cumulative_resources, plan
 from evalaware.utils.config import load_prompt_path_study_config
 
 
@@ -102,3 +102,30 @@ def test_policy_config_refuses_seed_expansion_or_unbounded_envelope():
     ):
         with pytest.raises(ValueError):
             replace(cfg, **change)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"charged_spark_hours": 400.001},
+        {"local_compute_hours": 64.001},
+        {"local_free_bytes": 19_999_999_999},
+        {"local_new_bytes": 133_000_000_001},
+        {"remote_new_bytes": 200_000_000_001},
+        {"charged_spark_hours": float("nan")},
+        {"remote_new_bytes": -1},
+        {"local_new_bytes": 1.0},
+    ],
+)
+def test_cumulative_audit_checks_every_actual_hard_ceiling(change):
+    cfg = load_prompt_path_study_config()
+    exact = dict(
+        charged_spark_hours=400.0,
+        local_compute_hours=64.0,
+        local_free_bytes=20_000_000_000,
+        local_new_bytes=133_000_000_000,
+        remote_new_bytes=200_000_000_000,
+    )
+    assert cumulative_resources(cfg, **exact) == exact
+    with pytest.raises(ValueError):
+        cumulative_resources(cfg, **{**exact, **change})

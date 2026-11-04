@@ -49,6 +49,7 @@ def main() -> int:
                 started = time.monotonic()
                 result = runner.step()
                 runner.state["local_compute_hours"] += (time.monotonic() - started) / 3600
+                runner._step_started = None
                 runner.save()
                 if (
                     args.command == "run"

@@ -27,6 +27,17 @@ def test_pinned_full_command_and_exact_supervisor_body(tmp_path):
     outer = supervise(
         config, inner, kind="train", run="blocked-seed7-exp038", commit="a" * 40, wall_seconds=72000
     )
+    assert "--role" not in outer  # preserve EXP-037's exact historical trainer command
+    for kind in ("nll", "mmlu", "ifeval"):
+        capability_outer = supervise(
+            config,
+            "synthetic",
+            kind=kind,
+            run="base-exp038",
+            commit="a" * 40,
+            wall_seconds=100,
+        )
+        assert "--role eval" in capability_outer
     root = sr.sft_root(load_spark_config(config.spark))
     rel = f"{root}/runs/blocked-seed7-exp038"
     body = (

@@ -32,7 +32,7 @@ from evalaware.compute.spark import (
 from evalaware.sft import coordinator as co
 from evalaware.sft import spark_run as sr
 from evalaware.sft.prompt_path_7b import check_host, check_pair
-from evalaware.sft.prompt_path_study import capacity, plan
+from evalaware.sft.prompt_path_study import capacity, cumulative_resources, plan
 from evalaware.sft.prompt_path_training import admit_training, check_supervisor, supervise
 from evalaware.utils.config import (
     PromptPathStudyConfig,
@@ -287,8 +287,12 @@ class Runner:
         self.ledger.pending_stop = run
         self.save()
         try:
+            owners = [j for j in self.ledger.jobs if any(a.run == run for a in j.attempts)]
+            if len(owners) != 1 or owners[0].kind not in self.config.job_wall_hours:
+                return self.stop("termination ownership unverified")
+            role = "trainer" if owners[0].kind == "train" else "eval"
             output = (
-                self.acc.run(sr.stop_script(f"evalaware-train-{run}"), timeout_s=120)
+                self.acc.run(sr.stop_script(f"evalaware-train-{run}", role=role), timeout_s=120)
                 .check()
                 .stdout.strip()
             )
@@ -299,8 +303,44 @@ class Runner:
         self.ledger.pending_stop = None
         return self.stop("registered incident; owned container stopped")
 
+    def resource_gate(
+        self,
+        *,
+        attempt: co.Attempt | None = None,
+        charge_started: float | None = None,
+    ) -> None:
+        """Audit fresh inventories, charging completion/query time even on failure."""
+        started = time.monotonic() if charge_started is None else charge_started
+        try:
+            remote = self.remote_bytes()
+            local = self.local_bytes()
+            free = shutil.disk_usage(REPO_ROOT).free
+        finally:
+            elapsed = (time.monotonic() - started) / 3600
+            if attempt is None:
+                self.ledger.env_hours += elapsed
+            else:
+                attempt.overhead_hours += elapsed
+            if getattr(self, "_step_started", None) is None:
+                self.state["local_compute_hours"] += elapsed
+            self.save()
+        step_started = getattr(self, "_step_started", None)
+        pending_local = 0 if step_started is None else (time.monotonic() - step_started) / 3600
+        self.state["last_resource_audit"] = cumulative_resources(
+            self.config,
+            charged_spark_hours=co.used_hours(self.ledger, now()),
+            local_compute_hours=self.state["local_compute_hours"] + pending_local,
+            local_new_bytes=local,
+            local_free_bytes=free,
+            remote_new_bytes=remote,
+        )
+        self.save()
+
     def finish(self, job: co.Job, attempt: co.Attempt, reading: dict) -> int:
         """Fetch once per attempt path; admit all identities before advancing."""
+        if reading.get("up") != 0:
+            self.ledger.stopped = "completion container absence unverified"
+            return self.terminate(attempt.run)
         started = time.monotonic()
         fetch_clocks = self.state.setdefault("fetch_started", {})
         first = fetch_clocks.setdefault(attempt.run, now())
@@ -334,12 +374,12 @@ class Runner:
             attempt.admitted = False
             self.save()
             return self.stop("job exited nonzero; no automatic model/seed retry")
+        admission_started = time.monotonic()
         try:
             admitted = self.admit(job, attempt)
             ref = self.state["reference_platform"]
             if any(admitted["platform"][key] != ref[key] for key in sr.MACHINE_FIELDS):
                 raise ValueError("cross-job platform mismatch")
-            self.state["admitted"][job.key] = admitted
             if job.kind == "train":
                 other = "blocked" if job.arm == "open" else "open"
                 partner = self.state["admitted"].get(f"train:{other}:{job.seed}")
@@ -355,11 +395,18 @@ class Runner:
                     ):
                         if admitted[key] != partner[key]:
                             raise ValueError(f"paired training mismatch: {key}")
-            attempt.admitted = True
-        except (ValueError, KeyError, OSError):
+        except (ValueError, KeyError, OSError, RuntimeError, SparkUnreachableError):
+            attempt.overhead_hours += (time.monotonic() - admission_started) / 3600
             attempt.admitted = False
             self.save()
             return self.stop("attempt or paired identity admission failed")
+        try:
+            self.resource_gate(attempt=attempt, charge_started=admission_started)
+        except (ValueError, KeyError, OSError, RuntimeError, SparkUnreachableError):
+            attempt.admitted = False
+            return self.stop("post-completion cumulative resource admission failed")
+        self.state["admitted"][job.key] = admitted
+        attempt.admitted = True
         self.save()
         print(f"admitted {attempt.run}", flush=True)
         return 0
@@ -545,6 +592,7 @@ class Runner:
 
     def step(self) -> int:
         """Advance at most one finite action; stopped/unknown families never auto-resume."""
+        self._step_started = time.monotonic()
         try:
             self.verify_source()
             if self.ledger.pending_stop:
@@ -585,6 +633,9 @@ class Runner:
                 (observations / f"{stamp}.txt").open("x").write(raw)
                 poll = sr.parse_poll(raw)
                 self.reachable()
+                if poll["exit"] is not None and poll.get("up"):
+                    self.ledger.stopped = "ended wrapper left its owned container running"
+                    return self.terminate(attempt.run)
                 action, reason = co.poll_decision(
                     poll,
                     launched_epoch=co.epoch(attempt.launched),
@@ -600,6 +651,7 @@ class Runner:
                 return self.terminate(attempt.run)
             pending = [j for j in self.ledger.jobs if not j.done]
             if not pending:
+                self.resource_gate()
                 self.state["phase"] = "training-and-capability-admitted"
                 self.save()
                 return 4
@@ -627,6 +679,10 @@ class Runner:
             return self.stop("local phase requires complete admitted Spark family")
         if self.state.get("local_phase_started"):
             return self.stop("local phase intent already exists; no duplicate or silent rerun")
+        try:
+            self.resource_gate()
+        except (ValueError, KeyError, OSError, RuntimeError, SparkUnreachableError):
+            return self.stop("pre-analysis cumulative resource admission failed")
         remaining = self.config.local_compute_hours - self.state["local_compute_hours"]
         if remaining <= self.config.analysis_reserve_hours:
             return self.stop("insufficient remaining local compute envelope")

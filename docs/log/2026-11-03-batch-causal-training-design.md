@@ -523,3 +523,37 @@ reviewer changes only review/STATUS/batch records and hands back a clean checkou
 Final records-only offline make check PASS: Ruff298files/14config/repository tests,
 CPU.80seconds; git diff --check clean. Conventional review-record commit follows; parent
 then owns the checkout for the scoped repairs. No pre-existing edits preserved.
+
+## 2026-11-04: parent repairs the two EXP-038 pre-use blockers
+
+OpenAI Codex primary, requested Sol/high, resumes sole checkout writer after8fa8b53;
+initial tree clean. Owner explicitly directs autonomous continuation and guarded flush when
+Spark RAM is insufficient; no repeated release is required. No main staging/model/score.
+
+Version the two operational fixes prospectively (EXP-038 post-header addendum): closed expected
+trainer/eval role propagated through supervisor/CLI and exact-role fallback stop; ended/live
+or unknown container cannot enter fetch/admission, wrong-role/unverified cleanup remains a
+pending stop. Preserve default EXP-037 trainer command bytes and all old receipts/results.
+Actual fake-Docker tests exercise eval timeout kill, foreign-role refusal, absence certification,
+shared stalled-query deadlines and actual coordinator pending termination.
+
+Add a pure actual cumulative-resource audit and integrated fresh post-fetch/pre-publication,
+all-done and pre-analysis gates for400Spark/64local hours,133GBlocal writes/20GBfree reserve,
+200GBremote bytes. Charge admission/inventory elapsed overhead even when it fails; never
+publish an invalid admitted identity. Actual final-capability tests cover every ceiling,
+unreadable inventories, successful repeated audits and no analysis after failure. Preserve
+all artifacts/charges and finite sticky stops; no automatic retry/reset or scientific rule change.
+
+Checks: scoped offline make check PASS, Ruff299files and222tests (new cleanup/runner/training/
+study plus existing inference/analysis/7B/config/repository/Spark/coordinator coverage).
+Initial synthetic run exposed two test-fixture issues: first Docker process could exhaust a
+.3s allowance before writing its log; Spark test consumed the budget before fetching instead
+of during admission. Corrected fixture timing/injection, no relaxed production deadlines.
+Final focused runner/checks and diff verification precede commit/handoff. Config digest and
+registered endpoints/rules remain unchanged. Same reviewer context checks changed risks and
+may issue whole-source receipt only if all gates pass; parent pauses writes during that review.
+Disposition: review, then stage/initialize/run the reviewed finite chain without owner action.
+
+Final focused offline make check PASS: Ruff299files/32runner-config-repository tests after
+charging pre-analysis inventory time locally; git diff --check clean. Commit below is the
+reviewed-source candidate; parent hands checkout ownership to the same reviewer context.

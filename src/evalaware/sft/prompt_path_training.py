@@ -216,6 +216,7 @@ def supervise(
         cleanup_seconds=config.cleanup_seconds,
         code_rel=f"{root}/code/{commit}",
         host_python=pins.host_python,
+        expected_role="trainer" if kind == "train" else "eval",
     )
 
 

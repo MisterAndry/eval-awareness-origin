@@ -13,12 +13,14 @@ def main() -> int:
     parser.add_argument("--seconds", type=int, required=True)
     parser.add_argument("--cleanup-seconds", type=int, required=True)
     parser.add_argument("--command", required=True)
+    parser.add_argument("--role", choices=("trainer", "eval"), default="trainer")
     args = parser.parse_args()
     return run_limited(
         args.command,
         container=args.container,
         seconds=args.seconds,
         cleanup_seconds=args.cleanup_seconds,
+        expected_role=args.role,
     )
 
 

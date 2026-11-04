@@ -97,3 +97,41 @@ def capacity(
         "job_wall_seconds": math.floor(wall * 3600),
         "required_local_free_bytes": required_free,
     }
+
+
+def cumulative_resources(
+    config: PromptPathStudyConfig,
+    *,
+    charged_spark_hours: float,
+    local_compute_hours: float,
+    local_new_bytes: int,
+    local_free_bytes: int,
+    remote_new_bytes: int,
+) -> dict[str, float | int]:
+    """Audit actual cumulative use at every completion/final gate (ADR-0041).
+
+    No future-job reserve substitutes for these measured hard ceilings. Equality at
+    a ceiling is allowed here; launching more work requires separate headroom.
+    """
+    readings = dict(
+        charged_spark_hours=charged_spark_hours,
+        local_compute_hours=local_compute_hours,
+        local_new_bytes=local_new_bytes,
+        local_free_bytes=local_free_bytes,
+        remote_new_bytes=remote_new_bytes,
+    )
+    if any(not math.isfinite(x) or x < 0 for x in readings.values()):
+        raise ValueError("invalid cumulative resource inventory")
+    if any(type(x) is not int for x in (local_new_bytes, local_free_bytes, remote_new_bytes)):
+        raise ValueError("measured integer byte inventories required")
+    for key, cap in (
+        ("charged_spark_hours", config.spark_hours),
+        ("local_compute_hours", config.local_compute_hours),
+        ("local_new_bytes", config.local_new_bytes),
+        ("remote_new_bytes", config.remote_new_bytes),
+    ):
+        if readings[key] > cap:
+            raise ValueError(f"cumulative {key} ceiling exceeded")
+    if local_free_bytes < config.local_reserve_bytes:
+        raise ValueError("cumulative local free-space reserve violated")
+    return readings

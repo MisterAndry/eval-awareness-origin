@@ -198,3 +198,101 @@ def test_local_phase_refuses_missing_gate_and_bounds_its_entire_child_group(tmp_
     outcome = json.loads((resultdir / "results/local-phase-outcome.json").read_text())
     assert outcome["exit_code"] == 124 and not outcome["admitted"]
     assert r.local_phase() == 3  # an existing intent never becomes another final check
+
+
+def _completed_attempt(r, job):
+    a = co.Attempt("final-capability-exp038", runtime.now())
+    job.attempts.append(a)
+    folder = r.where(job, a)
+    folder.mkdir(parents=True)
+    (folder / "end.txt").write_text(f"time {runtime.now()}\n")
+    r.child = lambda *args: subprocess.CompletedProcess(args, 0, "fetched", "")
+    r.admit = lambda *args: {"platform": r.state["reference_platform"]}
+    return a
+
+
+@pytest.mark.parametrize("up", [1, None])
+def test_ended_capability_requires_verified_owned_cleanup(tmp_path, monkeypatch, up):
+    r, poll, seen = _runner(tmp_path, monkeypatch)
+    job = r.ledger.jobs[-1]
+    job.attempts.append(co.Attempt("last-eval-exp038", runtime.now()))
+    poll.update(exit=3, up=up, oom_end=0)
+    r.child = lambda *a: pytest.fail("must terminate before fetching/admitting")
+    assert r.step() == 3
+    assert any("label=evalaware.role=eval" in script for script in seen)
+    assert not r.state["admitted"]
+
+
+def test_unverified_cleanup_remains_pending(tmp_path, monkeypatch):
+    r, poll, _ = _runner(tmp_path, monkeypatch)
+    job = r.ledger.jobs[-1]
+    a = co.Attempt("last-eval-exp038", runtime.now())
+    job.attempts.append(a)
+
+    def refused(*args, **kwargs):
+        raise RuntimeError("unexpected role")
+
+    r.acc.run = refused
+    assert r.terminate(a.run) == 3
+    assert r.ledger.pending_stop == a.run and r.ledger.stopped
+    assert not r.state["admitted"]
+
+
+@pytest.mark.parametrize("failure", ["remote", "local", "free", "spark", "local_time", "unknown"])
+def test_last_job_cannot_admit_when_actual_cumulative_resources_fail(
+    tmp_path,
+    monkeypatch,
+    failure,
+):
+    r, _, _ = _runner(tmp_path, monkeypatch)
+    job = r.ledger.jobs[-1]
+    a = _completed_attempt(r, job)
+    if failure == "remote":
+        r.remote_bytes = lambda: r.config.remote_new_bytes + 1
+    elif failure == "local":
+        r.local_bytes = lambda: r.config.local_new_bytes + 1
+    elif failure == "free":
+        monkeypatch.setattr(runtime.shutil, "disk_usage", lambda p: SimpleNamespace(free=0))
+    elif failure == "spark":
+
+        def consume_during_admission(*args):
+            r.ledger.env_hours = r.config.spark_hours + 0.01
+            return {"platform": r.state["reference_platform"]}
+
+        r.admit = consume_during_admission
+    elif failure == "local_time":
+        r.state["local_compute_hours"] = r.config.local_compute_hours + 0.1
+    else:
+
+        def unreadable():
+            raise RuntimeError("inventory unavailable")
+
+        r.remote_bytes = unreadable
+    assert r.finish(job, a, {"exit": 0, "up": 0}) == 3
+    assert a.admitted is False and a.ended is not None
+    assert job.key not in r.state["admitted"] and r.ledger.stopped
+    assert a.overhead_hours > 0
+    assert r.step() == 3
+
+
+def test_successful_completion_and_final_transition_each_audit_resources(tmp_path, monkeypatch):
+    r, _, _ = _runner(tmp_path, monkeypatch)
+    job = r.ledger.jobs[-1]
+    a = _completed_attempt(r, job)
+    calls = []
+    r.remote_bytes = lambda: calls.append("inventory") or 100
+    assert r.finish(job, a, {"exit": 0, "up": 0}) == 0
+    assert a.admitted is True and job.key in r.state["admitted"]
+    for j in r.ledger.jobs[:-1]:
+        j.attempts.append(co.Attempt(j.key, runtime.now(), ended=runtime.now(), admitted=True))
+    assert r.step() == 4 and len(calls) == 2
+    r.remote_bytes = lambda: r.config.remote_new_bytes + 1
+    assert r.step() == 3  # final recheck never bypassed by all jobs being admitted
+
+
+def test_pre_analysis_rechecks_remote_inventory(tmp_path, monkeypatch):
+    r, _, _ = _runner(tmp_path, monkeypatch)
+    r.state.update(allow_analysis=True, phase="training-and-capability-admitted")
+    r.remote_bytes = lambda: r.config.remote_new_bytes + 1
+    assert r.local_phase() == 3
+    assert "local_phase_started" not in r.state

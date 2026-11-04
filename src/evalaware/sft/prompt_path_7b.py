@@ -136,6 +136,7 @@ def limited_command(
     cleanup_seconds: int,
     code_rel: str,
     host_python: str,
+    expected_role: str = "trainer",
 ) -> str:
     """Return the stdlib host controller invocation with a shared cleanup deadline."""
     import re
@@ -145,6 +146,8 @@ def limited_command(
 
     if any(type(x) is not int or x <= 0 for x in (seconds, cleanup_seconds)):
         raise ValueError("positive wall cap required")
+    if expected_role not in {"trainer", "eval"}:
+        raise ValueError("closed project role required")
     run_name(container, 0)  # closed safe-name grammar, no shell metacharacters
     if not re.fullmatch(r"evalaware-train-[a-z0-9][a-z0-9-]*", container):
         raise ValueError("only a named project trainer may be limited")
@@ -160,6 +163,7 @@ def limited_command(
             "--command",
             command,
         ]
+        + (["--role", "eval"] if expected_role == "eval" else [])
     )
     return (
         f'PYTHONPATH="{code}/src" {shlex.quote(host_python)} '

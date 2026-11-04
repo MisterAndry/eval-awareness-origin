@@ -46,8 +46,15 @@ def _docker(args: list[str], deadline: float) -> str:
     return output.strip()
 
 
-def run_limited(command: str, *, container: str, seconds: float, cleanup_seconds: float) -> int:
-    """Run a command and verify named-trainer absence within one wall deadline.
+def run_limited(
+    command: str,
+    *,
+    container: str,
+    seconds: float,
+    cleanup_seconds: float,
+    expected_role: str = "trainer",
+) -> int:
+    """Run a command and verify named-container absence within one wall deadline.
 
     Implements EXP-037's job+cleanup cap. Return124 for a verified timeout,3 for
     unverified cleanup (requiring a stop), or the command exit status. A responsive
@@ -55,6 +62,8 @@ def run_limited(command: str, *, container: str, seconds: float, cleanup_seconds
     """
     if not re.fullmatch(r"evalaware-train-[a-z0-9][a-z0-9-]*", container):
         raise ValueError("only a named project trainer may be cleaned up")
+    if expected_role not in {"trainer", "eval"}:
+        raise ValueError("closed project role required")
     if any(not math.isfinite(x) or x <= 0 for x in (seconds, cleanup_seconds)):
         raise ValueError("positive finite wall caps required")
     started = time.monotonic()
@@ -84,8 +93,8 @@ def run_limited(command: str, *, container: str, seconds: float, cleanup_seconds
                 ["inspect", "--format", '{{index .Config.Labels "evalaware.role"}}', container],
                 deadline,
             )
-            if role != "trainer":
-                raise RuntimeError("refused cleanup of a non-trainer")
+            if role != expected_role:
+                raise RuntimeError("refused cleanup of an unexpected role")
             _docker(["kill", container], deadline)
             if _docker(query, deadline):
                 raise RuntimeError("named trainer still running")

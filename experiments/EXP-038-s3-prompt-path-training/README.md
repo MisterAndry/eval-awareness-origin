@@ -211,3 +211,20 @@ keys are `olmo3-7b-exp038-<open|blocked>-seedN`; remote names are the fixed cond
 names from the coordinator plan, under the existing private staging layout. Seven quarter
 adapters remain remote, only final adapters are fetched. Keep all inputs/arrays/attempts;
 backup completeness is not assumed and no cleanup is performed by this procedure.
+
+## Prospective engineering repair (2026-11-04, before execution)
+
+The combined fresh pre-use gate at9f50878 required two operational repairs, recorded in
+[the review](../../docs/log/2026-11-04-review-exp038-preuse.md). The versioned replacement
+binds the host supervisor and fallback termination to exactly trainer for training and eval
+for every capability job. An ended wrapper with a live/unknown container cannot be admitted;
+wrong-role or unverified cleanup retains a pending stop. Legacy EXP-037 trainer command bytes
+are preserved. Actual fake-Docker timeout/foreign-role/stalled-query probes cover this path.
+
+Fresh actual cumulative Spark/local time, local bytes/free reserve and remote bytes are
+audited after every fetched/admitted endpoint, before publishing admission, again before the
+all-jobs transition and before local analysis. Admission/query overhead is charged even on
+failure. Exceeded/unreadable limits stop with artifacts and spent charges retained, without
+an effect branch or automatic retry. These changes leave the frozen scientific header/config,
+estimand, W/C/readout, targets/optimizer exposure, rules and historical Results unchanged.
+Same-context changed-risk re-review is required before whole-source promotion/use.
