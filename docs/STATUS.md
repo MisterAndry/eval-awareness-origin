@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-04 (owner starts full-cache graph build; integration gate pending)._
+_Last updated: 2026-11-04 (prompt-path integration gate passed; registered random smoke next)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design. [Owner build adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-owner-starts-bounded-build-with-full-caches): ≤1,800localCPU s, full new caches, graph/consumer tests and one random CPU OLMo smoke after fresh Sol/high gate. No7B/inference/W/validation/SFT release; one writer.
 
@@ -16,8 +16,8 @@ _Last updated: 2026-11-04 (owner starts full-cache graph build; integration gate
 
 ## Next step
 
-1. Fresh Sol/high combined build/integration/pre-use gate for [EXP-036 smoke](../experiments/EXP-036-s3-prompt-path-smoke/README.md), strict graph config and actual trainer-loop consumer. [Design review](log/2026-11-03-review-prompt-path-design.md) retained; no repeated Astra assessment.
-2. After PASS, one registered random CPU OLMo SDPA/checkpointing smoke. Actual7B/LoRA parity, new-seed accounting, Spark admission, precision and finite measured-run envelope remain separate prerequisites. No automatic training; owner adopted full-layer/both-position new caches.
+1. [Fresh Sol/high integration/pre-use review](log/2026-11-04-review-prompt-path-integration.md) PASS atd4494f5 for [EXP-036 smoke](../experiments/EXP-036-s3-prompt-path-smoke/README.md), strict graph config and synthetic trainer-loop consumer. [Design review](log/2026-11-03-review-prompt-path-design.md) retained.
+2. Execute one registered random CPU OLMo SDPA/checkpointing smoke and verify its receipt within this engineering batch; bounded deterministic seed-accounting admission may continue. Production runner wiring, actual7B/LoRA parity, Spark admission, precision and finite measured-run envelope remain prerequisites. No automatic training; full-layer/both-position new caches adopted.
 
 ## Known gaps / limits to carry forward
 
@@ -29,5 +29,5 @@ _Last updated: 2026-11-04 (owner starts full-cache graph build; integration gate
 
 ## Handoff
 
-- Header/token admission and synthetic build checks completed; [active batch](log/2026-11-03-batch-causal-training-design.md). No7B model experiment/observer/inhibitor; random-smoke gate pending. Owner action: none for authorized build/review; measured execution decision remains later.
+- Header/token admission and synthetic build review completed; [active batch](log/2026-11-03-batch-causal-training-design.md). No7B model experiment/observer/inhibitor; one random CPU smoke authorized next. Owner action: none for authorized smoke; measured execution decision remains later.
 - Owner-requested [local storage inventory](log/2026-11-03-local-storage-inventory.md) lists measured paths/sizes and recovery/backup consequences. Inspection only; nothing deleted. Public cache recovery and unique experiment evidence are distinguished; no current backup completeness assumed.

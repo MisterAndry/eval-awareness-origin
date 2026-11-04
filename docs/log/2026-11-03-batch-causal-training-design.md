@@ -103,3 +103,38 @@ Pre-gate self-check PASS: `make check` scoped to prompt-path/trainer/config/repo
 Random OLMo smoke has not executed. Its script claims a write-once attempt before model work,
 so even crash/resource-stop cannot silently repeat the same output path. New-seed accounting,
 actual7B/LoRA integration and training-run release remain explicitly unfinished.
+
+## 2026-11-04: independent numerical/build and random-smoke pre-use gate
+
+Fresh OpenAI Codex reviewer, requested Sol/high (backend not independently attested),
+reviewed exact range `917c2068d9e46abf624ad17a73f4e7dfafb1823b..d4494f50f6517e192c15a6333ded65ad7c009844`;
+[distinct record](2026-11-04-review-prompt-path-integration.md). Clean initial checkout,
+parent paused; reviewer sole writer of records. No personal memory/inherited worker context
+or delegation. Shared provider/possible family limits disclosed. **PASS for synthetic
+numerical/build integration and exactly the registered EXP-036 random CPU OLMo smoke
+pre-use gate.** No material fix. Previous14ce768full/design review retained, no new full
+review trigger or Astra call.
+
+Independently inspected strict boundary/mask, shifted first-answer and indirect paths,
+actual `train_rows` consumer/order/target denominator/LR parity, separate graph/cache config,
+unchanged recipes, saved admission metadata, local OLMo3/SDPA mask route and fixed smoke
+criteria/write-once attempt/hard60CPU-second cap. Extra synthetic two-layer propagation
+rejects answer-only leakage; malformed coverage/length cases reject in both conditions.
+Receipt artifact/committed copy matches byte-for-byte, SHA256 `3b1d44e...139aa525`,
+and its census agrees with saved manifest/five accounting reports. No repeat tokenization,
+user-text output, model load/forward, smoke, scientific score, validation, remote/network
+call, download or frozen input/result/recipe edit. Extra calculation CPU1.01seconds.
+
+Disposition: primary worker resumes as sole writer, records hash and executes one fixed
+random CPU smoke, then verifies its receipt within this same engineering batch/reviewer
+context if needed; no automatic second fresh/full reviewer. This is not a decisive
+scientific run or final validation. Deterministic eight-seed accounting may continue
+within the original cap: reproduce historical0–4packed digests/ledgers exactly or stop,
+report5–7metadata, and share rows/schedule across O/B. Source inspected, not yet executed.
+Production runner graph wiring, actual7B/LoRA,
+new-seed accounting/pairing, precision, current resource/peak admission and measured release
+remain unfulfilled. PASS cannot release7B/W/SFT. Owner action: none for authorized smoke.
+Final offline scoped `make check` PASS (Ruff278files;35prompt-path/trainer/config/repository
+tests); `git diff --check` clean. Timed tests/check CPU5.82seconds plus scratch1.01seconds,
+comfortably within300CPU seconds including source reads. Only distinct review/STATUS/batch
+records changed. Review commit follows; no pre-existing edits to preserve.
