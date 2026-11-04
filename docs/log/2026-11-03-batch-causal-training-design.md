@@ -364,3 +364,17 @@ command/source/image/platform, current time/byte headroom and fresh S3 before th
 attempt. A failed/unknown cleanup, monitor/memory/OOM/comparability incident or finite cap stops
 the family. No retry/repair-and-resume. Record an interrupted monitoring handoff, never assume
 completion. ADR-0041 owner question remains unanswered, independently of this smoke.
+
+First optimizer step confirmed at11:00:59Z, finite loss/gradient, unchanged warmup step1LR0;
+streamed engineering receipt `open-first-step-v1.json` preserves quantities and non-replacing
+host poll. This is one excluded-seed progress observation, not complete smoke/pair admission
+or a causal effect; no CI/test-set claim applies. Current per-step timing resembles the
+historical estimate, not a blocked throughput certification. Host monitor/OOM checks pass at
+this observation; both final condition reports remain pending. Native code is unchanged.
+
+Checkpoint disposition: running open job, automatic15step completion/job hard deadline and
+one-minute recording on remote host; no automatic blocked/primary coordinator. Continue
+authorized monitoring/fetch/admission without asking for training permission again. Main
+precision/full-envelope choice remains a distinct pending owner item. Launch and first-step
+records self-checked with scoped offline `make check` (Ruff284files,14config/repository tests),
+`git diff --check`; final progress-record commit leaves a clean checkout and running job.

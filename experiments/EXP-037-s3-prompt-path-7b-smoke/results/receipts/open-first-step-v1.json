@@ -1,0 +1,40 @@
+{
+ "observed_utc": "2026-11-04T11:00:59+00:00",
+ "run": "prompt-path-open-seed1000-exp037",
+ "code_commit": "cba4c48526a6e0caa6f1e0c4b3ce027aea2e65c4",
+ "engineering_only": true,
+ "seed": 1000,
+ "n_seeds": 1,
+ "test_set": "not applicable: no evaluation or C access",
+ "uncertainty": "not applicable to fixed engineering observation; no effect inference",
+ "poll": {
+  "present": 1,
+  "wrapper": 2,
+  "finalising": null,
+  "exit": null,
+  "up": 1,
+  "now": 1793790059,
+  "samples": 8,
+  "last_sample": 1793790037,
+  "min_mem": 42919149568,
+  "oom_now": 0,
+  "oom_start": 0,
+  "oom_end": null
+ },
+ "first_step": {
+  "step": 1,
+  "epoch": 0,
+  "loss": 1.1718388248855764,
+  "lr": 0.0,
+  "grad_norm": 0.30101442337036133,
+  "loss_tokens": 98783,
+  "input_tokens": 130951,
+  "sequences": 64,
+  "seconds": 236.20906236581504,
+  "allocated_bytes": 20299495936,
+  "peak_allocated_bytes": 21579545088,
+  "step_seconds": 236.20906236581504,
+  "eta_seconds": 3306.9268731214106
+ },
+ "admission": "progress only; complete job and pair admission pending"
+}

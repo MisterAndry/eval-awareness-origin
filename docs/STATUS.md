@@ -16,7 +16,7 @@ _Last updated: 2026-11-04 (EXP-037 open job launched; bounded engineering traini
 
 ## Next step
 
-1. Monitor `prompt-path-open-seed1000-exp037`, launched10:53Z from reviewedcba4c48; source/host/S3/remaining-resource receipts saved. Overall clock10:52:02Z, total stop15:22:02Z; job7200s+60s cleanup. Fetch/admit before blocked; any incident stops. [Pre-use PASS](log/2026-11-04-review-prompt-path-7b-preuse.md#targeted-repair-re-review--2026-11-04).
+1. Monitor `prompt-path-open-seed1000-exp037`, launched10:53Z from reviewedcba4c48; first finite step observed11:00:59Z, receipt saved. Overall clock10:52:02Z, total stop15:22:02Z; job7200s+60s cleanup. Fetch/admit before blocked; any incident stops. [Pre-use PASS](log/2026-11-04-review-prompt-path-7b-preuse.md#targeted-repair-re-review--2026-11-04).
 2. Admit recorded open metadata/host/time/disk before blocked; compare the exact pair after both. Prior EXP-036/full design review retained. [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) precision/full-envelope choice remains pending independently; no main W/validation or automatic full run.
 
 ## Known gaps / limits to carry forward
@@ -29,5 +29,5 @@ _Last updated: 2026-11-04 (EXP-037 open job launched; bounded engineering traini
 
 ## Handoff
 
-- EXP-036 complete, flush verified; [active batch](log/2026-11-03-batch-causal-training-design.md). EXP-037 open launched, monitor/fetch next; receipts in EXP-037/results/receipts. ADR-0041 pending independently; do not repeat training-start permission.
+- EXP-036 complete, flush verified; [active batch](log/2026-11-03-batch-causal-training-design.md). EXP-037 open training confirmed; remote deadline/monitor persist, no automatic blocked/primary launch. Continue monitor/fetch/admission; receipts in EXP-037/results/receipts. ADR-0041 pending; do not repeat training-start permission.
 - Owner-requested [local storage inventory](log/2026-11-03-local-storage-inventory.md) lists measured paths/sizes and recovery/backup consequences. Inspection only; nothing deleted. Public cache recovery and unique experiment evidence are distinguished; no current backup completeness assumed.
