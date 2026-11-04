@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import time
 from dataclasses import asdict, replace
 
 import pytest
@@ -122,22 +123,29 @@ def test_prefix_rejects_numerical_or_schedule_admission_failure(tmp_path, failur
         check_prefix(folder, config=config, condition="open")
 
 
-@pytest.mark.parametrize("role, killed", [("trainer", True), ("other", False)])
+@pytest.mark.parametrize("role, killed, code", [("trainer", True, 124), ("other", False, 3)])
 def test_timeout_cleanup_targets_only_trainer_and_preserves_parent_exit_recording(
-    tmp_path, role, killed
+    tmp_path, role, killed, code
 ):
     marker = tmp_path / "killed"
-    timeout = tmp_path / "timeout"
-    timeout.write_text("#!/bin/sh\nexit 124\n")
     docker = tmp_path / "docker"
     docker.write_text(
-        f'#!/bin/sh\ncase "$1" in\ninspect) echo {role};;\nkill) touch "{marker}";;\nesac\n'
+        f'#!/bin/sh\ncase "$1" in\nps) [ -f "{marker}" ] || echo running;;\n'
+        f'inspect) echo {role};;\nkill) touch "{marker}";;\nesac\nexit 0\n'
     )
-    for path in (timeout, docker):
-        path.chmod(0o700)
+    docker.chmod(0o700)
+    from evalaware.utils.paths import REPO_ROOT
+
+    # Exercise the actual staged-host CLI, including its parent exit-code recording.
     wrapper = limited_command(
-        "unused", container="evalaware-train-exp037", seconds=7200, cleanup_seconds=60
+        "sleep 5",
+        container="evalaware-train-exp037",
+        seconds=1,
+        cleanup_seconds=1,
+        code_rel="code",
+        host_python="/usr/bin/python3",
     )
+    wrapper = wrapper.replace("$HOME/code", str(REPO_ROOT))
     out = subprocess.run(
         ["bash", "-c", wrapper + '\nrc=$?\necho "parent-records $rc"\n'],
         env={**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}"},
@@ -145,10 +153,36 @@ def test_timeout_cleanup_targets_only_trainer_and_preserves_parent_exit_recordin
         text=True,
         check=True,
     )
-    assert "parent-records 124" in out.stdout
+    assert f"parent-records {code}" in out.stdout
     assert marker.exists() == killed
     with pytest.raises(ValueError):
-        limited_command("unused", container="bad;name", seconds=7200, cleanup_seconds=60)
+        limited_command(
+            "unused",
+            container="bad;name",
+            seconds=7200,
+            cleanup_seconds=60,
+            code_rel="code",
+            host_python="/usr/bin/python3",
+        )
+
+
+@pytest.mark.parametrize("stall", ["ps", "inspect", "kill"])
+def test_shared_deadline_bounds_stalled_cleanup_and_descendant_pipes(tmp_path, monkeypatch, stall):
+    from evalaware.compute.deadline import run_limited
+
+    docker = tmp_path / "docker"
+    docker.write_text(
+        f'#!/bin/sh\n[ "$1" != {stall} ] || sleep 5\n'
+        'case "$1" in\nps) echo running;;\ninspect) echo trainer;;\nesac\n'
+    )
+    docker.chmod(0o700)
+    monkeypatch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
+    begin = time.monotonic()
+    assert (
+        run_limited("sleep 5", container="evalaware-train-exp037", seconds=0.1, cleanup_seconds=0.2)
+        == 3
+    )
+    assert time.monotonic() - begin < 0.8
 
 
 def test_command_keeps_offline_pins_dedicated_script_and_caps():
@@ -166,7 +200,8 @@ def test_command_keeps_offline_pins_dedicated_script_and_caps():
     )
     assert "--network none" in command and "HF_HUB_OFFLINE=1" in command
     assert "scripts/run_prompt_path_7b_smoke.py" in command
-    assert "--kill-after=60s 7200s" in command and "--released" in command
+    assert "--cleanup-seconds 60" in command and "--seconds 7200" in command
+    assert "limit_prompt_path_command.py" in command and "--released" in command
     with pytest.raises(ValueError):
         replace(config, total_wall_seconds=1)
 
@@ -189,17 +224,54 @@ def test_remaining_resource_admission_has_finite_caps():
             admit_next_job(config, **kwargs)
 
 
-@pytest.mark.parametrize("failure", [None, "memory", "oom", "image", "s3", "missing_sample"])
+@pytest.mark.parametrize(
+    "failure",
+    [
+        None,
+        "memory",
+        "oom",
+        "image",
+        "s3",
+        "missing_sample",
+        "single_long_run",
+        "gap",
+        "tail",
+        "late_first",
+        "duplicate",
+        "backward",
+        "bad_time",
+        "no_snapshot_time",
+    ],
+)
 def test_attempt_admission_checks_platform_exit_and_every_memory_sample(tmp_path, failure):
     config = _prefix(tmp_path / "result", "open")
     snapshot = "gpu 610.57.04, 39, 10 W, 2411 MHz\ndgx_os test\nkernel test\noom_kill 0\n"
-    (tmp_path / "start.txt").write_text(snapshot)
+    (tmp_path / "start.txt").write_text(
+        snapshot if failure == "no_snapshot_time" else "time 2000-01-01T00:00:00Z\n" + snapshot
+    )
+    finish = "01:59:00" if failure == "single_long_run" else "00:04:00"
     (tmp_path / "end.txt").write_text(
-        snapshot.replace("oom_kill 0", "oom_kill 1") if failure == "oom" else snapshot
+        f"time 2000-01-01T{finish}Z\n"
+        + (snapshot.replace("oom_kill 0", "oom_kill 1") if failure == "oom" else snapshot)
     )
     (tmp_path / "exit_code").write_text("0")
     mem = 1 if failure == "memory" else 64 * 2**30
-    monitor = f"1\t{mem}\t39, 10 W, 2411 MHz\n"
+    stamps = [946684800 + x for x in (0, 60, 120, 180, 240)]
+    if failure == "single_long_run":
+        stamps = stamps[:1]
+    elif failure == "gap":
+        stamps.pop(2)
+    elif failure == "tail":
+        stamps = stamps[:2]
+    elif failure == "late_first":
+        stamps = stamps[2:]
+    elif failure == "duplicate":
+        stamps[2] = stamps[1]
+    elif failure == "backward":
+        stamps[2] = stamps[1] - 1
+    elif failure == "bad_time":
+        stamps[2] = "bad"
+    monitor = "".join(f"{x}\t{mem}\t39, 10 W, 2411 MHz\n" for x in stamps)
     if failure == "missing_sample":
         monitor += "unreadable\n"
     (tmp_path / "monitor.tsv").write_text(monitor)

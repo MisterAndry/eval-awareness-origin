@@ -228,6 +228,9 @@ class PromptPath7BSmokeConfig:
     conditions: list[str]
     job_wall_seconds: int
     cleanup_seconds: int
+    host_python: str
+    monitor_interval_seconds: int
+    monitor_slack_seconds: int
     total_wall_seconds: int
     remote_bytes_cap: int
     min_available_gib_observed: float
@@ -242,11 +245,15 @@ class PromptPath7BSmokeConfig:
             "full_steps",
             "job_wall_seconds",
             "cleanup_seconds",
+            "monitor_interval_seconds",
+            "monitor_slack_seconds",
             "total_wall_seconds",
             "remote_bytes_cap",
         ):
             if type(getattr(self, key)) is not int or getattr(self, key) < 1:
                 raise ValueError(f"{key} must be a positive integer")
+        if not self.host_python.startswith("/"):
+            raise ValueError("absolute host interpreter required")
         if self.total_wall_seconds < 2 * (self.job_wall_seconds + self.cleanup_seconds):
             raise ValueError("total smoke cap must cover both job caps")
         if self.steps >= self.full_steps:

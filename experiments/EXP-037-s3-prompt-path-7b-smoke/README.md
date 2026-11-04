@@ -101,6 +101,25 @@ paths are never reused. Source/base shard SHA and package-freeze checks precede7
 
 Pending pre-use gate and execution. All measurements will be labelled engineering only.
 
+### Prospective engineering correction, 2026-11-04 (before any model attempt)
+
+The first pre-use review found unbounded post-timeout Docker cleanup and incomplete monitor
+coverage admission. No output has been seen and no attempt spent. A stdlib-only host controller
+now shares one monotonic job+60second deadline across TERM/KILL grace, Docker queries,
+owned-trainer kill and absence verification; stalled client groups are killed, uncertainty
+returns nonzero and forbids another launch. The unchanged parent wrapper records that exit.
+Only the exact named container bearing `evalaware.role=trainer` may be killed. Host interpreter
+is configured explicitly; no installation. A wedged daemon cannot be certified stopped by
+client timeout: unverified cleanup is a finite incident stop, never successful admission.
+
+One-minute sampling now requires readable timezone-aware start/end snapshots, strictly
+increasing integer sample times, first sample within90seconds of start, gaps at most90seconds,
+and last sample within90seconds before end (at most30seconds after the end snapshot). This
+explicit30second scheduling allowance changes no memory threshold and certifies only observed
+coverage, not between-sample minima. Missing/malformed/stalled coverage fails closed. Synthetic
+controls cover the119minute/single-sample counterexample and stalled Docker inspect/kill with
+inherited descendant pipes. Source is versioned and changed risks re-reviewed before use.
+
 ## Conclusion
 
 Pending; no scientific result.

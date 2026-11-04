@@ -16,7 +16,7 @@ _Last updated: 2026-11-04 (EXP-037 pre-use gate: repair timeout and monitoring a
 
 ## Next step
 
-1. Repair two [fresh pre-use review findings](log/2026-11-04-review-prompt-path-7b-preuse.md): bound all timeout cleanup within its shared deadline and fail closed on incomplete one-minute monitor coverage. Commit and recheck changed risks in the same reviewer context; no model attempt yet.
+1. Repairs prepared for two [fresh pre-use review findings](log/2026-11-04-review-prompt-path-7b-preuse.md): shared host cleanup deadline and complete timestamp/cadence admission. Commit and recheck changed risks in the same reviewer context; no model attempt yet.
 2. After PASS stage committed selected input/code and start the open EXP-037 engineering job; paired metadata/host admission before blocked. Prior EXP-036/full design review retained. [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) precision/full-envelope choice remains pending independently; no main W/validation or automatic full run.
 
 ## Known gaps / limits to carry forward

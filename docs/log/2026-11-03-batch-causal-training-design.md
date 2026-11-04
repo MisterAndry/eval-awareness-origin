@@ -276,6 +276,29 @@ review/Astra or repeated owner training permission. ADR-0041 remains proposed/pe
 no primary eight-pair/W/capability/validation release. No model output has been seen. Final
 documentation checks/commit follow; no automatic reviewer launch or execution.
 
+## 2026-11-04: EXP-037 pre-use engineering repairs
+
+Parent resumed clean at `b6f7ab3271deb8c6dcbbb9ce59ca9e0055b8f834`, sole writer. Added a
+stdlib-only staged-host controller with one monotonic deadline across job, termination grace
+and every Docker inspection/kill/absence query; each client runs in its own process group,
+including descendants holding stdout pipes. A non-trainer is never killed; cleanup uncertainty
+returns3and stops subsequent launches. The parent end/exit-code recorder remains intact.
+Configured existing host Python explicitly, no dependency installation/environment changes.
+Added strict start/end/time/cadence coverage with prospective30second scheduling slack on the
+60second monitor. Missing119minute history, internal gap, tail loss, late first sample,
+duplicate/backward/malformed times and missing snapshot time reject admission. Stalled
+ps/inspect/kill adversarial tests exercise actual elapsed deadlines, not timeout stubs.
+
+No model/remote call, data output or attempt; EXP-037 header/rules/Results remain frozen with
+an explicit prospective engineering correction below Results. Owner ADR-0041 item still
+unanswered. Required same-context targeted re-review follows committed repair; no new full
+review or permission request. Scoped verification and commit recorded below.
+
+Offline scoped `make check` PASS: Ruff284files and80prompt-path/7B/trainer/pilot/strengthen/
+config/repository tests, including actual subprocess deadline controls and full monitor
+coverage failures. `git diff --check` clean. Commit repairs, then parent pauses writes for
+same-context changed-risk review; no fresh model reviewer or repeated direction assessment.
+
 Final documentation checks PASS: offline `make check` (Ruff282files,14repository/config tests)
 and `git diff --check`. Conventional docs-only checkpoint commit follows; repair is the next
 authorized task, not an owner decision or scientific result.

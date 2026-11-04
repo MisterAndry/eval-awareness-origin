@@ -128,29 +128,42 @@ def run_training_prefix(
     )
 
 
-def limited_command(command: str, *, container: str, seconds: int, cleanup_seconds: int) -> str:
-    """Return a bounded host command, killing only its named trainer on timeout.
+def limited_command(
+    command: str,
+    *,
+    container: str,
+    seconds: int,
+    cleanup_seconds: int,
+    code_rel: str,
+    host_python: str,
+) -> str:
+    """Return the stdlib host controller invocation with a shared cleanup deadline."""
+    import re
 
-    Subshell exit preserves the existing launch wrapper's end/exit-code recording.
-    Uses already installed GNU timeout; no dependency download or host setting change.
-    """
+    from evalaware.compute.spark import _remote_path
     from evalaware.sft.spark_run import run_name
 
     if any(type(x) is not int or x <= 0 for x in (seconds, cleanup_seconds)):
         raise ValueError("positive wall cap required")
     run_name(container, 0)  # closed safe-name grammar, no shell metacharacters
-    name = shlex.quote(container)
+    if not re.fullmatch(r"evalaware-train-[a-z0-9][a-z0-9-]*", container):
+        raise ValueError("only a named project trainer may be limited")
+    code = _remote_path(code_rel)
+    args = shlex.join(
+        [
+            "--container",
+            container,
+            "--seconds",
+            str(seconds),
+            "--cleanup-seconds",
+            str(cleanup_seconds),
+            "--command",
+            command,
+        ]
+    )
     return (
-        "(\n"
-        f"timeout --signal=TERM --kill-after={cleanup_seconds}s {seconds}s {command}\n"
-        "rc=$?\n"
-        'if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then\n'
-        "  role=$(docker inspect --format '{{index .Config.Labels \"evalaware.role\"}}' "
-        f"{name} 2>/dev/null || true)\n"
-        f'  if [ "$role" = trainer ]; then docker kill {name} >/dev/null 2>&1 || true; fi\n'
-        "fi\n"
-        'exit "$rc"\n'
-        ")"
+        f'PYTHONPATH="{code}/src" {shlex.quote(host_python)} '
+        f'"{code}/scripts/limit_prompt_path_command.py" {args}'
     )
 
 
@@ -201,6 +214,8 @@ def training_command(
         container=container,
         seconds=config.job_wall_seconds,
         cleanup_seconds=config.cleanup_seconds,
+        code_rel=code_rel,
+        host_python=config.host_python,
     )
 
 
@@ -347,6 +362,26 @@ def check_attempt(
         or monitoring["min_mem_available_bytes"] < config.min_available_gib_observed * 2**30
     ):
         raise ValueError("smoke host-memory monitor failed admission")
+    from datetime import datetime
+
+    try:
+        edges = [datetime.fromisoformat(x["time"].replace("Z", "+00:00")) for x in (start, end)]
+        if any(x.tzinfo is None for x in edges):
+            raise ValueError("snapshot time lacks timezone")
+        begin, finish = [x.timestamp() for x in edges]
+        stamps = [int(line.split("\t")[0]) for line in monitor_text.splitlines() if line.strip()]
+        allowance = config.monitor_interval_seconds + config.monitor_slack_seconds
+        if (
+            finish < begin
+            or stamps[0] < begin
+            or stamps[0] - begin > allowance
+            or finish - stamps[-1] > allowance
+            or stamps[-1] > finish + config.monitor_slack_seconds
+            or any(b <= a or b - a > allowance for a, b in zip(stamps, stamps[1:], strict=False))
+        ):
+            raise ValueError("incomplete monitor time coverage")
+    except (KeyError, ValueError, IndexError) as exc:
+        raise ValueError("smoke monitor timestamp/coverage failed admission") from exc
     manifest = json.loads((folder / "manifest.json").read_text())
     spark = load_spark_config(config.spark)
     if (

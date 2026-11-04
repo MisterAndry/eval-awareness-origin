@@ -8,6 +8,9 @@ full_steps: 244
 conditions: [open, blocked]
 job_wall_seconds: 7200
 cleanup_seconds: 60
+host_python: /usr/bin/python3
+monitor_interval_seconds: 60
+monitor_slack_seconds: 30
 total_wall_seconds: 16200
 remote_bytes_cap: 5000000000
 min_available_gib_observed: 8.0
