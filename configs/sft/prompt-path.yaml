@@ -1,4 +1,4 @@
-# ADR-0040 build-only extension. No scientific training or inference release.
+# ADR-0040/0041 extension; measured use requires complete engineering and decisive pre-use gates.
 id: prompt-path-v1
 arms_config: arms-wildchat-strengthen
 source_arm: wild_free

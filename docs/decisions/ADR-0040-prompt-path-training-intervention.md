@@ -1,7 +1,7 @@
 # ADR-0040: Prompt-path training intervention design
 
 **Date:** 2026-11-03
-**Status:** accepted for bounded build 2026-11-04 (owner starts reviewed intervention with full caches); measured execution unreleased
+**Status:** accepted (2026-11-04; full caches and training direction; measured execution gated by ADR-0041)
 
 ## Context
 
@@ -23,3 +23,11 @@ The research plan links this proposal separately. No executable config or EXP is
 ## Build adoption — 2026-11-04
 
 The owner chooses full-layer/both-position new caches and says to start. Adopt the reviewed graph for the finite engineering build in the active batch log, with EXP-036 engineering smoke reserved first. Both historical recipes and results remain frozen; a separate graph config governs the extension. This is no acceptance of unknown precision risk or hundreds of machine hours: new numerical integration retains its fresh Sol/high gate, actual-model smoke and measured training retain their resource/access/pre-registration conditions and finite release. No scientific score follows automatically from building.
+
+## Training/precision adoption — 2026-11-04
+
+After the explicit flush/training-start instruction, the owner accepts ADR-0041 option 1
+from TODO. The graph direction now has a finite measured scope and prospective fixed-pair
+precision-risk policy. Retain all engineering/resource/comparability and fresh decisive
+pre-use gates; no primary score follows before those pass. This does not change the two
+historical recipes, W/orientation/C or Results, and requires no duplicate owner release.

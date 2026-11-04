@@ -1,7 +1,7 @@
 # ADR-0041: Fixed eight-pair precision risk and finite execution envelope
 
 **Date:** 2026-11-04
-**Status:** proposed (owner item in `docs/TODO-for-human.md`)
+**Status:** accepted (owner option 1, 2026-11-04; execution subject to stated gates)
 
 ## Context
 
@@ -19,10 +19,13 @@ unresolved precision/resource choice, not the estimand, model, sign or score ori
 2. Complete only the engineering smoke and defer measured SFT until precision support or a
    different explicitly reviewed scope becomes available. No substitute small-model effect.
 
-## Proposed decision
+## Decision
 
-Recommend option 1 only with an explicit owner answer and fresh Sol/high pre-use review.
-No training/score rule is changed by this proposed record alone.
+Owner accepts option 1in chat on 2026-11-04 (translated): "I agree with recommendation 1 from
+TODO." Adopt the following prospective policy and envelope before any new-arm W score.
+Fresh Sol/high pre-use review of the concrete decisive procedure/integration and complete
+EXP-037 engineering admission remain prerequisites; this owner-choice record needs no
+separate recording-only review. Continue authorized work without another training release.
 
 - Keep eight paired seeds0–7, both conditions retrained from the same pinned base, the
   existing source/recipe, full new caches, fixed L16 W, one two-sided primary tau and the
@@ -33,7 +36,7 @@ No training/score rule is changed by this proposed record alone.
   is inconclusive, not absence/equivalence. No new seed, checkpoint/layer or desired-sign search.
 - Freeze a new decisive EXP/config/decision implementation before any primary checkpoint
   score, with independent pre-use review and label-blind nuisance/branch pre-flight.
-- Finite proposed envelope:400Spark job-hours including EXP-037, staging/admission/fetch,
+- Finite envelope:400Spark job-hours including EXP-037, staging/admission/fetch,
   sixteen full trainings, base-plus-sixteen capability panels, one infrastructure retry
   total and reserve;64local elapsed compute hours for extraction/probing/checks. These are
   ceilings, not promises of completion. Exact new-graph throughput remains to be measured by
@@ -50,8 +53,8 @@ No training/score rule is changed by this proposed record alone.
 
 ## Consequences
 
-On explicit acceptance, update the method's pre-use precision clause and research-plan link,
-record the exact owner answer, reserve the decisive EXP and review its concrete implementation.
+Update the method's pre-use precision clause and research-plan link, record the owner answer,
+reserve the decisive EXP and review its concrete implementation before use.
 EXP-037 real-environment smoke remains engineering only: it may measure integration/timing,
 never W, blocked-arm effect variance, capability, or the primary contrast. Its execution does
-not depend on accepting option1. A refused/deferred choice stops dependent measured work.
+not depend on accepting option 1. No primary run starts if its remaining gates fail.

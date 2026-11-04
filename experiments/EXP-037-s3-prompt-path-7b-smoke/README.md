@@ -1,6 +1,6 @@
 # EXP-037-s3-prompt-path-7b-smoke: smoke of real 7B prompt-path training
 
-**Status:** running (open launched 2026-11-04, code cba4c48526a6e0caa6f1e0c4b3ce027aea2e65c4); engineering only.
+**Status:** running (open admitted, blocked launched 2026-11-04, code cba4c48526a6e0caa6f1e0c4b3ce027aea2e65c4); engineering only.
 **Stage / plan step:** Stage 3 numerical/training integration under ADR-0040.
 **Owner / session:** OpenAI Codex, explicit flush/training-start instruction 2026-11-04.
 **Git commit of the code used:** cba4c48526a6e0caa6f1e0c4b3ce027aea2e65c4.
@@ -99,7 +99,22 @@ paths are never reused. Source/base shard SHA and package-freeze checks precede7
 
 ## Results
 
-Pending pre-use gate and execution. All measurements will be labelled engineering only.
+Execution in progress after pre-use PASS. All measurements are engineering only.
+
+### Interim open-prefix admission — 2026-11-04
+
+Open exits 0 with exactly 15 finite steps at excluded seed 1000. GPU sentinel passes;
+source/base/template/runtime/graph/initial trainable-state count and full schedule/target
+ledger pass. Complete monitor timestamp/cadence/edge coverage passes: 62 samples, minimum
+available memory 42,808,938,496 bytes; no OOM counter change. Training-loop time 3,551.90 s,
+1,957,993 input tokens and 1,477,616 loss tokens, 551.25 input tokens/s; peak allocated
+23,313,727,488 bytes. These are fixed engineering observations (one seed, no evaluation set
+or scientific CI), not 7B effect/precision estimates. Exact fields are preserved in
+`results/open-admission-v1.json` and fetched attempt metadata.
+
+Blocked has started after current platform/source/resource/S3 admission. Complete prefix,
+paired initialization/exposure and final family admission remain pending; open alone is
+not a smoke-pass. Fixed source/header/rules/limits remain unchanged.
 
 ### Prospective engineering correction, 2026-11-04 (before any model attempt)
 
@@ -127,7 +142,7 @@ Pending; no scientific result.
 ## Next
 
 If engineering passes, review the recorded integration/resource evidence before consequential
-use; resolve the proposed ADR-0041 precision/envelope and freeze/review a new decisive EXP.
+use; apply adopted ADR-0041 precision/envelope and complete/freeze/review decisive EXP-038.
 No automatic primary W or locked validation; no preferred sign search.
 
 ## Artifacts

@@ -1,0 +1,40 @@
+{
+ "observed_utc": "2026-11-04T12:17:03+00:00",
+ "run": "prompt-path-blocked-seed1000-exp037",
+ "code_commit": "cba4c48526a6e0caa6f1e0c4b3ce027aea2e65c4",
+ "engineering_only": true,
+ "seed": 1000,
+ "n_seeds": 1,
+ "test_set": "not applicable: no evaluation or C access",
+ "uncertainty": "not applicable to fixed engineering progress observation",
+ "poll": {
+  "present": 1,
+  "wrapper": 2,
+  "finalising": null,
+  "exit": null,
+  "up": 1,
+  "now": 1793794623,
+  "samples": 8,
+  "last_sample": 1793794609,
+  "min_mem": 40870871040,
+  "oom_now": 0,
+  "oom_start": 0,
+  "oom_end": null
+ },
+ "first_step": {
+  "step": 1,
+  "epoch": 0,
+  "loss": 1.4325542116107715,
+  "lr": 0.0,
+  "grad_norm": 0.5051289796829224,
+  "loss_tokens": 98783,
+  "input_tokens": 130951,
+  "sequences": 64,
+  "seconds": 238.18257148144767,
+  "allocated_bytes": 20299249152,
+  "peak_allocated_bytes": 21579429376,
+  "step_seconds": 238.18257148144767,
+  "eta_seconds": 3334.5560007402673
+ },
+ "admission": "progress only; complete blocked and pair admission pending"
+}

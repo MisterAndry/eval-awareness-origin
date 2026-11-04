@@ -1,7 +1,7 @@
 # 2026-11-03: causal training-intervention design handoff
 
 **Who:** Codex coordinator; fresh-session worker follows project OpenAI Sol/high role default.
-**Scope:** B-2026-11-03-causal-training-design, owner-selected next direction under ADR-0031. Design/feasibility only; no new scientific score or training release.
+**Scope:** B-2026-11-03-causal-training-design, owner-selected next direction under ADR-0031. Initial design-only scope and subsequent build/training/ADR-0041 releases are recorded in dated entries; no implicit historical release.
 
 ## Owner decision and adoption
 
@@ -378,3 +378,56 @@ authorized monitoring/fetch/admission without asking for training permission aga
 precision/full-envelope choice remains a distinct pending owner item. Launch and first-step
 records self-checked with scoped offline `make check` (Ruff284files,14config/repository tests),
 `git diff --check`; final progress-record commit leaves a clean checkout and running job.
+
+## 2026-11-04: owner adopts ADR-0041 option 1
+
+Parent resumed clean at `d3e8abcebd4ef192cbf6930e9e30ab1b36efa75a`, sole writer. Owner chat
+(translated): "I agree with recommendation 1 from TODO." The unique open item is ADR-0041;
+record option 1 and its exact adoption in TODO/ADR, update method/plan prospectively before
+any new-arm W score. Fixed eight paired seeds, unknown power, mandatory final precision
+stop/no extra seeds; accepted complete time/storage/retry ceilings are in ADR-0041. This
+closes the owner item and authorizes the gated decisive build/review/training chain without
+another owner release. Owner-choice recording itself needs no independent review; the new
+concrete decisive procedure/integration still requires one fresh OpenAI Sol/high gate.
+Prior direction/EXP-036/037 reviews retain unchanged coverage; no routine Astra call.
+
+Reserve EXP-038 in REGISTRY first, then create its explicit registration draft. No primary
+model, W score, probe/capability/validation/inference is run. Concrete runtime/analysis
+configs, paired numerical inference/branch tests, unscored nuisance pre-flight and cumulative
+resource/pair admission remain build tasks; this draft is not frozen or launchable. Accepting
+precision risk is not evidence that eight pairs achieve informative precision. Historical
+W/orientation/C/recipes/Results unchanged; all-layer/both-position new caches retained.
+
+## 2026-11-04: EXP-037 open admitted and blocked started
+
+Non-replacing poll finds open exited 0 with no container/wrapper, no OOM and all 15 steps.
+Fetch hash-verified artifacts to `artifacts/EXP-037/attempts/open`. Package `check_attempt`
+passes full prefix/graph/init/exposure/platform/runtime/monitor timestamp-cadence coverage;
+fetched manifest equals original receipt and exact rebuilt command. Engineering source of
+truth: EXP-037 `results/open-admission-v1.json`; no W/test-set/effect estimate. No final or
+intermediate adapter, evaluation or capability input was produced by this prefix.
+
+Before the one blocked attempt, compare current machine/image pins to admitted open,
+recheck staged source/template hashes and measure owned staging+open-output bytes. Remaining
+worst-case time/output headroom passes. Fresh S3 passes with no flush needed; the existing
+guard permits no gratuitous flush when S3 passes. Launch
+`prompt-path-blocked-seed1000-exp037` at12:09Z from the same reviewed `cba4c48` source. See
+write-once blocked resource/manifest/S3/launch receipts in EXP-037. Fixed overall deadline
+15:22:02Z and 7200+60-second job cap remain; no retry or threshold alteration. Monitor/fetch
+blocked and require complete exact-pair admission before consequential use or declaring
+EXP-037 pass. Changes/checks/final commit follow; no unrelated edits preserved.
+
+Owner additionally instructs (translated): "Continue the experiment without my permissions.
+Do not forget to use flush if free RAM on the Spark is insufficient." Continue autonomously
+within ADR-0041 and the registered gates; no repeated launch/flush permission questions.
+Use the unchanged guarded flush at most once per job boundary only for an S3 memory-only
+failure, with durable intent/outcome and verified post-check/service health. Unverified
+flush or any other registered failure remains a finite stop, not permission for repeated
+flushes, other-user process changes, threshold relaxation or a substitute experiment.
+
+Blocked's first finite optimizer step is confirmed, with matching open first-step target/
+input counts; `blocked-first-step-v1.json` is progress only, complete pair admission pending.
+No new flush required at this boundary. Scoped offline `make check` PASS: Ruff 285 files,
+61 graph/7B/config/repository tests. Editorial/receipt completion checked with config/repo
+tests and `git diff --check` before the adoption/progress commit. Parent continues the
+authorized concrete EXP-038 build while the bounded blocked prefix runs; no new owner item.

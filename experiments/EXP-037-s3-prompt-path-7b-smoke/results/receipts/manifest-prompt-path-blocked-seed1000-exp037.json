@@ -1,0 +1,41 @@
+{
+ "run": "prompt-path-blocked-seed1000-exp037",
+ "git_commit": "cba4c48526a6e0caa6f1e0c4b3ce027aea2e65c4",
+ "uv_lock_sha256": "fe6f82749fd774d67de88b85abb508aa25ccfcd390376a95ceeb34e9b38becb4",
+ "image_id": "sha256:e12229e8661e367e74d77bd7ad50757f66805180e54efa43b5f2eef5084ce237",
+ "command": "PYTHONPATH=\"$HOME/evalaware/work/sft-train/code/cba4c48526a6e0caa6f1e0c4b3ce027aea2e65c4/src\" /usr/bin/python3 \"$HOME/evalaware/work/sft-train/code/cba4c48526a6e0caa6f1e0c4b3ce027aea2e65c4/scripts/limit_prompt_path_command.py\" --container evalaware-train-prompt-path-blocked-seed1000-exp037 --seconds 7200 --cleanup-seconds 60 --command 'docker run --rm --name evalaware-train-prompt-path-blocked-seed1000-exp037 --label evalaware.role=trainer --user \"$(id -u):$(id -g)\" --gpus all --ipc=host --network none -v $HOME/evalaware/hf:/hf:ro -v $HOME/evalaware/work/sft-train/code/cba4c48526a6e0caa6f1e0c4b3ce027aea2e65c4:/code:ro -v $HOME/evalaware/work/sft-train/arms/arms-wildchat-strengthen:/arms:ro -v $HOME/evalaware/work/sft-train/runs/prompt-path-blocked-seed1000-exp037:/out -e HF_HOME=/hf -e HF_HUB_OFFLINE=1 -e TRANSFORMERS_OFFLINE=1 -e HF_DATASETS_OFFLINE=1 -e HF_DATASETS_CACHE=/out/datasets-cache -e HOME=/tmp -e PYTHONPATH=/code/src -e PYTHONUNBUFFERED=1 -w /code sha256:e12229e8661e367e74d77bd7ad50757f66805180e54efa43b5f2eef5084ce237 python3 scripts/run_prompt_path_7b_smoke.py --config prompt-path-7b-smoke --condition blocked --conversations /arms/wild_free.jsonl --template-file /arms/a1-template.jinja --out /out/result --commit cba4c48526a6e0caa6f1e0c4b3ce027aea2e65c4 --released'",
+ "inputs": {
+  "conversations_sha256": "5fcfda9d1e70727ff495bb651b5b481949beac64eac6ba1d58e6aec53af6e86f",
+  "a1_template_sha256": "e35fb403ac1a526fff72426bb0d70ded8c250f08251a21e70ac9cebff5ff0e36",
+  "graph_config_sha256": "ec6646f9c89a1db060e0e4943b5b03c7b3228919cb45d1bc0b34587bf313f177",
+  "engineering_config_sha256": "dec6221328fcfe0033524c3d959bd73aed047838e6becf98d50408a8ded8f277"
+ },
+ "s3_receipt": {
+  "time": "2026-11-04T12:09:45Z",
+  "free_disk_gib": 2522.6,
+  "available_memory_gib": 43.9,
+  "gpu_compute_processes": 1,
+  "our_vllm_processes": 0,
+  "our_containers": 0,
+  "load_average": [
+   0.08,
+   0.15,
+   0.46
+  ],
+  "gpu_status": "610.57.04, 38, 10.14 W, 2411 MHz",
+  "thresholds": {
+   "min_free_disk_gib": 100,
+   "min_available_memory_gib": 40,
+   "eval_process_memory_gib": 24,
+   "lm_eval_process_memory_gib": 44,
+   "lm_eval_min_available_gib": 56,
+   "serving_min_available_gib": {
+    "rewriter": 49,
+    "judge": 55
+   },
+   "max_other_gpu_processes": 2
+  },
+  "failures": [],
+  "passed": true
+ }
+}

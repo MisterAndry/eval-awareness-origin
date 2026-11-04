@@ -1,0 +1,87 @@
+{
+ "condition": "open",
+ "seed": 1000,
+ "steps": 15,
+ "actual_loss_tokens": 1477616,
+ "packed_sha256": "fd7ef8803c3c09eebbf8ad016e37a36d14dd5f7f8abe4cc31d1e5ab2dbf1af41",
+ "initial_trainable_sha256": "6ef85fe989b5e1aac53cd3349c78e77773fb0ffb6bc5e62a09c13011790aa08b",
+ "learning_rates": [
+  0.0,
+  1.25e-05,
+  2.5e-05,
+  3.7500000000000003e-05,
+  5e-05,
+  6.25e-05,
+  7.500000000000001e-05,
+  8.75e-05,
+  0.0001,
+  9.99955699427891e-05,
+  9.998228055617263e-05,
+  9.996013419506034e-05,
+  9.99291347838381e-05,
+  9.98892878156725e-05,
+  9.98406003515375e-05
+ ],
+ "step_loss_tokens": [
+  98783,
+  92280,
+  99329,
+  102838,
+  100035,
+  97030,
+  99766,
+  97796,
+  94123,
+  99639,
+  102740,
+  98743,
+  96988,
+  98252,
+  99274
+ ],
+ "git_commit": "cba4c48526a6e0caa6f1e0c4b3ce027aea2e65c4",
+ "measurements": {
+  "optimizer_steps_run": 15,
+  "train_seconds": 3551.8984545837156,
+  "input_tokens_processed": 1957993,
+  "input_tokens_per_second": 551.252527355678,
+  "peak_allocated_bytes": 23313727488,
+  "peak_reserved_bytes": 25316818944,
+  "recording_seconds": {
+   "setup": 0.00014913687482476234,
+   "constituents": 0.0,
+   "callback": 0.004478293936699629,
+   "evaluation": 1.200009137392044e-06,
+   "finalize": 2.2287946194410324e-05
+  },
+  "observer_seconds": 0.0046509187668561935,
+  "checkpoint_steps": [],
+  "eval_items": 0,
+  "eval_every": 0
+ },
+ "identity": {
+  "conversations_sha256": "5fcfda9d1e70727ff495bb651b5b481949beac64eac6ba1d58e6aec53af6e86f",
+  "template_sha256": "e35fb403ac1a526fff72426bb0d70ded8c250f08251a21e70ac9cebff5ff0e36",
+  "base_revision": "a81bae42db3975be1671e27b9c9a56da1a9f980f",
+  "base_shard_sha256": {
+   "model-00001-of-00003.safetensors": "0490d6668e613a29b23367e3a7aa9cc6aced3d162694445bb969ed7622b3c4e2",
+   "model-00002-of-00003.safetensors": "e127ea479fb6e208fe9d48d23b11212b5722f4873f6eef9c009b7a855866c641",
+   "model-00003-of-00003.safetensors": "f3ddff10052ffe5de5c6b4cad45c422c0d898acc6beb21b1b8531244adfb3c70"
+  },
+  "trainer_freeze_sha256": "0030e3d0f1f20820883cb94a85e622f85e81f9eadc5c72b3c0cc906a9eceb268",
+  "torch": "2.13.0+cu130",
+  "transformers": "5.17.0",
+  "peft": "0.21.0"
+ },
+ "platform": {
+  "driver": "610.57.04",
+  "dgx_os": "7.2.3",
+  "kernel": "6.17.0-1032-nvidia",
+  "image_id": "sha256:e12229e8661e367e74d77bd7ad50757f66805180e54efa43b5f2eef5084ce237"
+ },
+ "monitor": {
+  "samples": 62,
+  "min_mem_available_bytes": 42808938496,
+  "max_gpu_temperature_c": 72.0
+ }
+}
