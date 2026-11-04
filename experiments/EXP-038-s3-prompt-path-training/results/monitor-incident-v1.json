@@ -1,0 +1,12 @@
+{
+ "scope": "technical monitor incident; no scientific branch or producer retry",
+ "producer_commit": "4a2d6ba38430bdb318c99e8dad747489dc4a6323",
+ "run": "open-seed0-exp038",
+ "incident_observation_utc": "2026-11-04T20:41:46Z",
+ "incident_path": "artifacts/EXP-038/observations/open-seed0-exp038/20261104T204146530671Z.txt",
+ "incident_sha256": "9be5dfe60b3d12c30fc2fffd83655d834436f95c1e90bf108ab8de6b0bc6137d",
+ "redacted_protocol": "present 1\nwrapper 2\nfinalising none\nexit none\nup 1\nnow 1793824906\nsamples 362\nlast_sample 179382<redacted>\nmin_mem 39927197696\noom_now 0\noom_start 0\noom_end \n",
+ "live_observation_path": "artifacts/EXP-038/operator-observation-20261104T205739Z.json",
+ "live_observation_sha256": "29a62d573a7ebd7248dc04e7e562b9652cea2b7f11167ccb58d230d479965a91",
+ "diagnosis": "Timestamp substring was redacted; numeric parser failed closed. Same remote producer continues. Resume requires exact changed-risk PASS and cumulative evidence/resource admission."
+}

@@ -237,6 +237,145 @@ class Runner:
             del self.state["unreachable_since"]
             self.save()
 
+    def resume_monitoring(self, review: Path, incident: Path) -> int:
+        """Resume this one inspected poll-redaction stop after exact changed-risk PASS.
+
+        Preserve the executed producer commit, attempts and every resource charge. Only the
+        reviewed local transport/monitor files may change; no new producer archive is staged.
+        A single fresh cumulative poll must retain the incident's adverse evidence and pass
+        unchanged incident rules. No reread, failed-job retry or generic stop reset.
+        """
+        import math
+
+        gate = json.loads(review.read_text())
+        if (
+            gate.get("verdict") != "pass"
+            or gate.get("allow_monitor_resume") is not True
+            or gate.get("producer_commit") != self.state["commit"]
+            or gate.get("config_sha256") != config_sha(self.config)
+            or self.state["config_sha256"] != config_sha(self.config)
+            or self.state.get("monitor_repair")
+            or self.ledger.stopped != "source/resource/admission state unverified"
+            or self.ledger.pending_stop
+            or self.ledger.flush_pending
+        ):
+            raise ValueError("exact reviewed monitor-repair gate required")
+        commit = sr.resolve_commit(gate["source_commit"])
+        permitted = {
+            "src/evalaware/compute/spark.py",
+            "src/evalaware/sft/spark_run.py",
+            "src/evalaware/sft/prompt_path_runner.py",
+            "scripts/coordinate_prompt_path.py",
+        }
+        changes = set(
+            subprocess.check_output(
+                [
+                    "git",
+                    "diff",
+                    "--name-only",
+                    self.state["commit"],
+                    commit,
+                    "--",
+                    *sr.ARCHIVE_PATHS,
+                ],
+                cwd=REPO_ROOT,
+                text=True,
+            ).splitlines()
+        )
+        if not changes or not changes <= permitted or changes != set(gate["changed_runtime_paths"]):
+            raise ValueError("repair changes more than the reviewed local monitor")
+        names = subprocess.check_output(
+            ["git", "ls-tree", "-r", "--name-only", self.state["commit"], "--", *sr.ARCHIVE_PATHS],
+            cwd=REPO_ROOT,
+            text=True,
+        ).splitlines()
+        if set(names) != set(self.state["source_contract"]):
+            raise ValueError("complete original runtime contract required")
+        contract = {}
+        for name, previous in self.state["source_contract"].items():
+            old = hashlib.sha256(
+                subprocess.check_output(
+                    ["git", "show", f"{self.state['commit']}:{name}"],
+                    cwd=REPO_ROOT,
+                )
+            ).hexdigest()
+            new = hashlib.sha256(
+                subprocess.check_output(
+                    ["git", "show", f"{commit}:{name}"],
+                    cwd=REPO_ROOT,
+                )
+            ).hexdigest()
+            if previous != old or (name not in changes and new != old):
+                raise ValueError("previous source contract or scientific source differs")
+            if file_sha(REPO_ROOT / name) != new:
+                raise ValueError("local source differs from reviewed monitor repair")
+            contract[name] = new
+        if not changes <= set(contract):
+            raise ValueError("repair source contract incomplete")
+        incident = incident.resolve()
+        if not incident.is_relative_to((self.root / "observations").resolve()):
+            raise ValueError("saved incident observation required")
+        text = incident.read_text()
+        if file_sha(incident) != gate["incident_sha256"]:
+            raise ValueError("incident differs from reviewed evidence")
+        damaged = [line for line in text.splitlines() if "<redacted>" in line]
+        if len(damaged) != 1 or not damaged[0].startswith("last_sample "):
+            raise ValueError("not the reviewed timestamp collision")
+        old_poll = sr.parse_poll(text.replace("<redacted>", "0"))
+        active = [(j, a) for j in self.ledger.jobs for a in j.attempts if a.ended is None]
+        if len(active) != 1 or active[0][1].run != gate["run"]:
+            raise ValueError("same single active attempt required")
+        _, attempt = active[0]
+        poll, display = sr.poll_once(
+            self.acc,
+            f"{sr.sft_root(self.spark)}/runs/{attempt.run}",
+            f"evalaware-train-{attempt.run}",
+        )
+        action, _ = co.poll_decision(
+            poll,
+            launched_epoch=co.epoch(attempt.launched),
+            stale_s=self.config.monitor_interval_seconds + self.config.monitor_slack_seconds,
+            floor_gib=self.config.min_available_gib_observed,
+        )
+        if (
+            action != "wait"
+            or poll["exit"] is not None
+            or poll["up"] != 1
+            or poll["oom_start"] != old_poll["oom_start"]
+            or poll["oom_now"] != old_poll["oom_now"]
+            or poll["min_mem"] is None
+            or old_poll["min_mem"] is None
+            or poll["min_mem"] > old_poll["min_mem"]
+            or poll["samples"] < old_poll["samples"]
+        ):
+            raise ValueError("cumulative incident evidence does not permit monitor resume")
+        hours = gate["local_repair_hours"]
+        if not isinstance(hours, (int, float)) or not math.isfinite(hours) or hours < 0:
+            raise ValueError("finite repair-work charge required")
+        self.state["local_compute_hours"] += hours
+        self.resource_gate()  # keeps the old stop if inventory/limits are unverified
+        recovery = self.root / "monitor-repair-observation.txt"
+        recovery.open("x").write(display)
+        record = {
+            "time": now(),
+            "source_commit": commit,
+            "producer_commit": self.state["commit"],
+            "review_sha256": file_sha(review),
+            "incident_sha256": file_sha(incident),
+            "previous_stop": self.ledger.stopped,
+            "local_repair_hours": hours,
+        }
+        self.state["source_contract"] = contract
+        self.state["monitor_repair"] = record
+        self.ledger.resumes.append(record)
+        self.ledger.stopped = None
+        self.save()
+        print(
+            "reviewed monitor resumed; original producer/attempt/resource history retained",
+            flush=True,
+        )
+        return 0
+
     def local_bytes(self) -> int:
         """Inventory new retained artifacts; directory aliases do not duplicate their targets."""
         roots = [self.root, ARTIFACTS_DIR / "EXP-037"]
@@ -620,18 +759,11 @@ class Runner:
             if active:
                 job, attempt = active[0]
                 rel = f"{sr.sft_root(self.spark)}/runs/{attempt.run}"
-                raw = (
-                    self.acc.run(
-                        sr.poll_script(rel, f"evalaware-train-{attempt.run}"), timeout_s=60
-                    )
-                    .check()
-                    .stdout
-                )
+                poll, raw = sr.poll_once(self.acc, rel, f"evalaware-train-{attempt.run}")
                 observations = self.root / "observations" / attempt.run
                 observations.mkdir(parents=True, exist_ok=True)
                 stamp = dt.datetime.now(dt.UTC).strftime("%Y%m%dT%H%M%S%fZ")
                 (observations / f"{stamp}.txt").open("x").write(raw)
-                poll = sr.parse_poll(raw)
                 self.reachable()
                 if poll["exit"] is not None and poll.get("up"):
                     self.ledger.stopped = "ended wrapper left its owned container running"

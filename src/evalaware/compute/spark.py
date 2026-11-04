@@ -441,8 +441,9 @@ class SparkAccess:
         self, script: str, *, timeout_s: float = 600, redact_stdout: bool = True
     ) -> RemoteResult:
         """Run `script` with bash on the Spark (after the work-root prologue, if any); returns
-        the RemoteResult, redacted unless `redact_stdout` is False (only for `fetch_bytes`, whose
-        stdout is base64 data that is never printed; redaction could corrupt it). stderr is
+        the RemoteResult, redacted unless `redact_stdout` is False (for `fetch_bytes` or
+        the closed `spark_run.poll_once` numeric consumer; raw stdout is never printed).
+        Redaction could corrupt their data. stderr is
         always redacted."""
         if not self._identity_terms_loaded:
             self._load_identity_terms()

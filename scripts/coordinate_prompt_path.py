@@ -22,6 +22,9 @@ def main() -> int:
     init.add_argument("--smoke", type=Path, required=True)
     init.add_argument("--staging-hours", type=float, required=True)
     init.add_argument("--local-hours", type=float, required=True)
+    repair = sub.add_parser("resume-monitoring")
+    repair.add_argument("--review", type=Path, required=True)
+    repair.add_argument("--incident", type=Path, required=True)
     sub.add_parser("step")
     sub.add_parser("run")
     args = parser.parse_args()
@@ -46,6 +49,8 @@ def main() -> int:
                 return 0
             try:
                 runner = Runner(config)
+                if args.command == "resume-monitoring":
+                    return runner.resume_monitoring(args.review, args.incident)
                 started = time.monotonic()
                 result = runner.step()
                 runner.state["local_compute_hours"] += (time.monotonic() - started) / 3600

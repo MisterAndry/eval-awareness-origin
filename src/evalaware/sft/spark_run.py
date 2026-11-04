@@ -23,7 +23,7 @@ import subprocess
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
-from evalaware.compute.spark import REDACTED, _remote_path
+from evalaware.compute.spark import REDACTED, SparkAccess, _remote_path
 from evalaware.utils.config import SparkConfig
 from evalaware.utils.paths import REPO_ROOT
 
@@ -539,6 +539,48 @@ def parse_poll(text: str) -> dict[str, int | None]:
     if out["present"] is None or out["now"] is None or out["samples"] is None:
         raise ValueError("poll output has no directory state, time or sample count")
     return out
+
+
+def poll_once(acc: SparkAccess, run_rel: str, container: str) -> tuple[dict[str, int | None], str]:
+    """Read one closed numeric status reply before redacting its presentation (EXP-038).
+
+    Never reread an adverse observation. Raw stdout stays internal: reject unknown/duplicate
+    fields, arbitrary text and oversized replies without including their content in errors.
+    The returned log text retains normal secret redaction; numeric decisions use the exact
+    validated reply, avoiding short numeric-secret collisions inside unrelated timestamps.
+    """
+    raw = acc.run(poll_script(run_rel, container), timeout_s=60, redact_stdout=False).check().stdout
+    keys = {
+        "present",
+        "wrapper",
+        "finalising",
+        "exit",
+        "up",
+        "now",
+        "samples",
+        "last_sample",
+        "min_mem",
+        "oom_now",
+        "oom_start",
+        "oom_end",
+    }
+    try:
+        if len(raw) > 2048:
+            raise ValueError
+        seen = set()
+        for line in raw.splitlines():
+            key, separator, value = line.partition(" ")
+            if not separator or key not in keys or key in seen:
+                raise ValueError
+            seen.add(key)
+            if not re.fullmatch(r"(?:none|-?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)?", value):
+                raise ValueError
+        if seen != keys:
+            raise ValueError
+        parsed = parse_poll(raw)
+    except (ValueError, OverflowError):
+        raise ValueError("invalid numeric poll reply; raw stdout withheld") from None
+    return parsed, acc.redact(raw)
 
 
 def stop_script(container: str, *, role: str | None = None) -> str:

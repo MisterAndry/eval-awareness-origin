@@ -231,3 +231,20 @@ failure. Exceeded/unreadable limits stop with artifacts and spent charges retain
 an effect branch or automatic retry. These changes leave the frozen scientific header/config,
 estimand, W/C/readout, targets/optimizer exposure, rules and historical Results unchanged.
 Same-context changed-risk re-review is required before whole-source promotion/use.
+
+## Operational incident and prospective monitor repair (2026-11-05)
+
+The local coordinator's2026-11-04T20:41UTC observation contains a redaction marker inside
+last_sample; numeric parsing stops the coordinator. The same remote producer remains running;
+this is not a model/seed failure. Exact saved incident and live technical evidence are under
+`artifacts/EXP-038/`; no final endpoint/W or effect branch exists.
+
+Version a single-read closed numeric-poll consumer that validates internal raw stdout before
+secret-redacting its log presentation. Reject unknown/duplicate fields, nonnumeric/unbounded
+replies and failures without exposing raw output. No reread can hide an adverse observation.
+A one-time changed-risk-review receipt may upgrade only the local transport/monitor contract,
+while the archived4a2d6baproducer, configuration, scientific consumers, attempts and spent
+charges remain exact. Same active job, cumulative RAM minimum/OOM counters/sample count,
+freshness and resource admission must pass before the inspected stop is cleared. Append the
+previous stop/review/source identity and conservative repair-work charge; no generic reset,
+new training attempt, model retry or scientific-source transition. Use only after exact review.

@@ -640,3 +640,35 @@ matches frozen warmup. Technical-only receipt `EXP-038/results/execution-start-v
 binds the saved observation SHA. No full-dose timing/comparability, capability/W/precision
 conclusion follows. Source/config verify unchanged, one attempt/no stop, loop heartbeat live.
 Finish with clean committed records; running batch is not marked done.
+
+## 2026-11-05: status inspection finds a numeric-redaction monitor stop
+
+OpenAI Codex primary requested Sol/high; initial tree clean at9293076. STATUS/batch/ledger
+read first. Owner asks status within the standing autonomous direction; no new release needed.
+At2026-11-04T20:41:46UTC the saved poll has a redaction marker inside last_sample. parse_poll
+raises ValueError and the local loop stops with generic source/resource/admission uncertainty.
+No producer failure, termination, new attempt or resubmission. Source/config originally exact.
+Read-only live observation at20:57:39UTC confirms the original container/wrapper running,
+step93/244, complete cumulative RAM/OOM counters above the registered floor, no OOM increase.
+Training/held-out curves are technical monitoring only, not an effect/W/capability decision.
+Saved observation operator-observation-20261104T205739Z.json; original incident
+observations/open-seed0-exp038/20261104T204146530671Z.txt, under EXP-038 artifacts.
+
+Bounded repair: one closed numeric status consumer reads exactly once and validates internally
+before redacting presentation, without emitting raw replies or rereading away adverse evidence.
+A narrowly gated one-time resume binds exact review/config/incident SHA and old/new source.
+Only the local transport/monitor files may change; compare the complete original runtime
+contract and preserve every scientific producer/consumer/config. Keep archived producer4a2d6ba,
+all attempt identities, launch clocks and resource history. Fresh cumulative min RAM/OOM/sample
+identity and unchanged incident policy must admit the same single active job. Fresh resource
+audit and conservative.5hlocal repair-work charge precede clearing the inspected stop; persist
+an append-only resume/source/review record. No model retry, new archive, generic reset or
+successor. Saved incident remains immutable. One writer; same independent reviewer checks
+changed risks only (<=300CPU seconds, synthetic/local saved evidence, no new model/score).
+Parent self-checks single-observation adverse/malformed/secret protocols and exact resume or
+refusal paths, then commits and pauses writes before review. Full/Astra repeat not due.
+
+Parent scoped offline make check PASS: Ruff300files; all selected poll/runner/Spark/transport/
+coordinator/config/repository tests pass. Incident technical receipt is committed separately
+from immutable original artifacts; no score reread or model operation. Final receipt check
+and commit precede same-context changed-risk review; parent then pauses all checkout writes.

@@ -70,7 +70,7 @@ def _runner(tmp_path, monkeypatch):
         result.check = lambda: result
         return result
 
-    r.acc = SimpleNamespace(run=run, probe=lambda: SimpleNamespace())
+    r.acc = SimpleNamespace(run=run, probe=lambda: SimpleNamespace(), redact=lambda s: s)
     r.local_bytes = lambda: 0
     r.remote_bytes = lambda: 100
     monkeypatch.setattr(runtime, "free_machine_failures", lambda *a, **k: [])
@@ -296,3 +296,101 @@ def test_pre_analysis_rechecks_remote_inventory(tmp_path, monkeypatch):
     r.remote_bytes = lambda: r.config.remote_new_bytes + 1
     assert r.local_phase() == 3
     assert "local_phase_started" not in r.state
+
+
+def _repair_candidate(tmp_path, monkeypatch):
+    import hashlib
+
+    r, poll, _ = _runner(tmp_path, monkeypatch)
+    repository = tmp_path / "repository"
+    monkeypatch.setattr(runtime, "REPO_ROOT", repository)
+    names = [
+        "src/evalaware/compute/spark.py",
+        "src/evalaware/sft/spark_run.py",
+        "src/evalaware/sft/prompt_path_runner.py",
+        "scripts/coordinate_prompt_path.py",
+    ]
+    for name in names:
+        p = repository / name
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(b"new")
+    r.state["source_contract"] = {name: hashlib.sha256(b"old").hexdigest() for name in names}
+
+    def git(args, **kwargs):
+        if args[1] in {"diff", "ls-tree"}:
+            return "\n".join(names)
+        return b"old" if args[2].startswith("a" * 40) else b"new"
+
+    monkeypatch.setattr(runtime.subprocess, "check_output", git)
+    monkeypatch.setattr(runtime.sr, "resolve_commit", lambda value: value)
+    a = co.Attempt("open-seed0-exp038", runtime.now())
+    r.ledger.jobs[0].attempts.append(a)
+    r.ledger.stopped = "source/resource/admission state unverified"
+    poll["oom_end"] = None
+    incident = tmp_path / "observations/collision.txt"
+    incident.parent.mkdir()
+    incident.write_text(
+        "".join(
+            f"{k} {'179382<redacted>' if k == 'last_sample' else v if v is not None else 'none'}\n"
+            for k, v in poll.items()
+        )
+    )
+    gate = {
+        "verdict": "pass",
+        "allow_monitor_resume": True,
+        "source_commit": "b" * 40,
+        "producer_commit": "a" * 40,
+        "config_sha256": runtime.config_sha(r.config),
+        "changed_runtime_paths": names.copy(),
+        "incident_sha256": runtime.file_sha(incident),
+        "run": a.run,
+        "local_repair_hours": 0.1,
+    }
+    review = tmp_path / "repair-review.json"
+    review.write_text(json.dumps(gate))
+    return r, poll, a, review, incident, gate
+
+
+def test_exact_reviewed_monitor_resume_preserves_producer_attempts_and_charges(
+    tmp_path, monkeypatch
+):
+    r, _, a, review, incident, _ = _repair_candidate(tmp_path, monkeypatch)
+    previous_local = r.state["local_compute_hours"]
+    assert r.resume_monitoring(review, incident) == 0
+    assert r.state["commit"] == "a" * 40 and r.ledger.jobs[0].attempts == [a]
+    assert a.ended is None and a.admitted is None and r.ledger.stopped is None
+    assert r.ledger.env_hours >= 2.5 and r.state["local_compute_hours"] >= previous_local + 0.1
+    assert r.state["monitor_repair"]["source_commit"] == "b" * 40
+    assert len(r.ledger.resumes) == 1
+    r.verify_source()
+    with pytest.raises(ValueError):
+        r.resume_monitoring(review, incident)
+
+
+@pytest.mark.parametrize(
+    "failure", ["gate", "science", "incident", "oom", "memory", "resource", "hours"]
+)
+def test_monitor_resume_cannot_reset_other_stops_or_adverse_evidence(
+    tmp_path, monkeypatch, failure
+):
+    r, poll, a, review, incident, gate = _repair_candidate(tmp_path, monkeypatch)
+    if failure == "gate":
+        gate["allow_monitor_resume"] = False
+    elif failure == "science":
+        gate["changed_runtime_paths"].append("configs/sft/recipe.yaml")
+    elif failure == "incident":
+        incident.write_text("not the saved collision")
+    elif failure == "oom":
+        poll["oom_now"] = 1
+    elif failure == "memory":
+        poll["min_mem"] = 1234
+    elif failure == "resource":
+        r.remote_bytes = lambda: r.config.remote_new_bytes + 1
+    else:
+        gate["local_repair_hours"] = float("inf")
+    review.write_text(json.dumps(gate))
+    with pytest.raises(ValueError):
+        r.resume_monitoring(review, incident)
+    assert r.ledger.stopped and not r.state.get("monitor_repair")
+    assert r.state["commit"] == "a" * 40 and r.ledger.jobs[0].attempts == [a]
+    assert a.ended is None and a.admitted is None and not r.ledger.resumes
