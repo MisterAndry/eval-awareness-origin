@@ -194,20 +194,71 @@ class PromptPathConfig:
     seeds: list[int]
     cache_layers: str
     cache_positions: list[str]
+    smoke_only: bool = False
 
     def __post_init__(self) -> None:
         if not self.header_token_ids or any(
             type(x) is not int or x < 0 for x in self.header_token_ids
         ):
             raise ValueError("header_token_ids must be nonempty nonnegative integer IDs")
+        if type(self.smoke_only) is not bool:
+            raise ValueError("smoke_only must be boolean")
         if not re.fullmatch(r"[0-9a-f]{64}", self.conversations_sha256):
             raise ValueError("need a pinned conversation SHA256")
-        if len(self.seeds) < 2 or len(set(self.seeds)) != len(self.seeds):
+        minimum = 1 if self.smoke_only else 2
+        if len(self.seeds) < minimum or len(set(self.seeds)) != len(self.seeds):
             raise ValueError("need distinct paired seeds")
         if any(type(x) is not int or x < 0 for x in self.seeds):
             raise ValueError("seeds must be nonnegative integers")
         if self.cache_layers != "all" or self.cache_positions != ["last_token", "mean_pool"]:
             raise ValueError("owner chose all layers and both existing positions")
+
+
+@dataclass(frozen=True)
+class PromptPath7BSmokeConfig:
+    """EXP-037 real-environment prefix smoke, with finite operational limits."""
+
+    id: str
+    graph_config: str
+    gpu_preflight_config: str
+    trainer_freeze_file: str
+    spark: str
+    steps: int
+    full_steps: int
+    conditions: list[str]
+    job_wall_seconds: int
+    cleanup_seconds: int
+    total_wall_seconds: int
+    remote_bytes_cap: int
+    min_available_gib_observed: float
+    expected_trainable_parameters: int
+    base_shard_sha256: dict[str, str]
+
+    def __post_init__(self) -> None:
+        if self.conditions != ["open", "blocked"]:
+            raise ValueError("smoke condition order is fixed open then blocked")
+        for key in (
+            "steps",
+            "full_steps",
+            "job_wall_seconds",
+            "cleanup_seconds",
+            "total_wall_seconds",
+            "remote_bytes_cap",
+        ):
+            if type(getattr(self, key)) is not int or getattr(self, key) < 1:
+                raise ValueError(f"{key} must be a positive integer")
+        if self.total_wall_seconds < 2 * (self.job_wall_seconds + self.cleanup_seconds):
+            raise ValueError("total smoke cap must cover both job caps")
+        if self.steps >= self.full_steps:
+            raise ValueError("engineering prefix must be shorter than the frozen full schedule")
+        if self.min_available_gib_observed <= 0 or self.expected_trainable_parameters <= 0:
+            raise ValueError("positive memory/parameter admission required")
+        if not self.base_shard_sha256 or any(
+            not re.fullmatch(r"model-[0-9]+-of-[0-9]+\.safetensors", name)
+            or not re.fullmatch(r"[0-9a-f]{64}", digest)
+            for name, digest in self.base_shard_sha256.items()
+        ):
+            raise ValueError("smoke needs pinned base shard content hashes")
 
 
 @dataclass(frozen=True)
@@ -916,6 +967,11 @@ def load_prompt_path_config(name: str = "prompt-path") -> PromptPathConfig:
 def load_prompt_path_smoke_config(name: str = "prompt-path-smoke") -> PromptPathSmokeConfig:
     """Load the random OLMo CPU smoke procedure separately from scientific recipes."""
     return _load("compute", name, PromptPathSmokeConfig)
+
+
+def load_prompt_path_7b_smoke_config(name: str = "prompt-path-7b-smoke") -> PromptPath7BSmokeConfig:
+    """Load EXP-037's dedicated actual-environment procedure, not a primary run plan."""
+    return _load("compute", name, PromptPath7BSmokeConfig)
 
 
 def load_sft_accounting_config(name: str = "accounting") -> SFTAccountingConfig:

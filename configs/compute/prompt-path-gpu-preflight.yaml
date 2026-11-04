@@ -1,0 +1,24 @@
+# EXP-037 actual trainer-stack BF16 SDPA/checkpointing sentinel; no pretrained inputs.
+id: prompt-path-gpu-preflight-v1
+seed: 1000
+model:
+  vocab_size: 40
+  hidden_size: 32
+  intermediate_size: 64
+  num_hidden_layers: 4
+  num_attention_heads: 4
+  num_key_value_heads: 4
+  max_position_embeddings: 64
+  sliding_window: 64
+  attention_dropout: 0.0
+  tie_word_embeddings: false
+  use_cache: false
+  eos_token_id: 23
+  bos_token_id: 0
+  pad_token_id: 0
+header_token_ids: [11, 12]
+original: [1, 2, 11, 12, 21, 22, 23]
+replaced: [3, 4, 11, 12, 21, 22, 23]
+labels: [-100, -100, -100, -100, 21, 22, 23]
+atol: 0.000001
+max_cpu_seconds: 60

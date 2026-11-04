@@ -207,6 +207,8 @@ def train_rows(
                     attention_mask=batch["attention_mask"],
                 ).logits
             loss_sum, count = token_loss_sum(logits, batch["labels"])
+            if batch_builder is not None and not torch.isfinite(loss_sum):
+                raise RuntimeError("nonfinite prompt-path target loss; stop before backward")
             if count != sum(rows[i].loss_tokens for i in micro):
                 raise RuntimeError("collated labels differ from the packed rows' loss tokens")
             if constituents is not None:
@@ -228,6 +230,8 @@ def train_rows(
             step_loss += float(loss_sum.detach()) / n_tok
         lr = sched.get_last_lr()[0]
         norm = float(torch.nn.utils.clip_grad_norm_(params, MAX_GRAD_NORM))
+        if batch_builder is not None and not math.isfinite(norm):
+            raise RuntimeError("nonfinite prompt-path gradient; stop before optimizer update")
         opt.step()
         sched.step()
         log.append({"loss": step_loss, "lr": lr, "grad_norm": norm, "loss_tokens": n_tok})
@@ -541,6 +545,9 @@ def run_sft(
         from evalaware.sft.prompt_path import trainable_state_digest
 
         provenance["prompt_path"]["initial_trainable_sha256"] = trainable_state_digest(model)
+        provenance["prompt_path"]["initial_trainable_parameters"] = sum(
+            p.numel() for p in model.parameters() if p.requires_grad
+        )
     cuda = device.startswith("cuda")
     if cuda:
         torch.cuda.reset_peak_memory_stats()

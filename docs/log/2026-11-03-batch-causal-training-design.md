@@ -211,3 +211,43 @@ Saved resource snapshot matches the method and fails both memory thresholds, wit
 remote re-probe. Review work comfortably within additional60/original300CPU seconds.
 `git diff --check` clean. Only review/STATUS/batch records and stale EXP-036 Next wording
 changed, no source/header/config/Results edits. Conventional review-completion commit follows.
+
+## 2026-11-04: explicit flush and training-start instruction
+
+Owner explicitly requests the documented Claude-era guarded flush, then says to continue and
+start training. Adopt that operational authorization: one unchanged guarded flush now, with
+durable intent/outcome receipts and pre/post checks; no other-user process/container changes.
+Initial checkout clean at `50373eb`. Then prepare/freeze the real7B/LoRA numerical smoke and
+finite launch scope, retain required pre-use review, and start authorized training only when
+its gates pass. The explicit start instruction supersedes the earlier blanket no-training
+scope, but does not silently change W/C/recipe/precision rules or waive fresh numerical
+integration, resource admission and pre-registration. No model/test score may precede its
+committed/reviewed rule. Full caches remain adopted. Record unresolved precision policy
+prospectively before any decisive score, not after seeing a preferred effect.
+
+Guarded flush completed successfully once, `2026-11-04T09-28-46Z-17d90b40`, via unchanged
+`run_spark_sft.py --spark dgx-spark-b flush --for train`. Intent/outcome receipts under
+`artifacts/prompt-path-readiness-20261104/receipts`. MemAvailable rose34.48→67.70GiB, post-check
+67.70; other container count3and GPU process count1unchanged, health200before/after, no problems.
+No other process stopped. Readiness passes both existing memory thresholds at that snapshot.
+Reserve EXP-037 before preparing its15step paired real7B/LoRA smoke: seed1000outside primary,
+open then blocked, same full244step schedule prefix, one attempt/condition, no W/extraction/
+capability or scientific selection. Proposed finite envelope: ≤2elapsed hours per job and
+≤4.5Spark hours total including staging/admission/fetch, ≤5GBnew remote artifacts, no downloads
+or environment changes. Fresh Sol/high pre-use gate before the new numerical wrapper/use.
+
+EXP-037 concrete packet prepared: separate smoke-only graph/config with excluded seed1000,
+dedicated fixed-prefix script, pinned-image/offline launch with hard wall/owned-container
+cleanup, exact prefix/pair/host/remaining-resource admission helpers. Both base shard content
+hashes and trainer package-freeze identity are checked before7Bloading. A new four-layer MHA
+CUDA/BF16 sentinel exercises sliding/full branches before the open prefix; its outputs remain
+unread, no local native-model rerun. Existing CPU smoke receipt/source version retained.
+New guarded training stops nonfinite loss before backward and nonfinite gradients before
+updates; synthetic tests verify parameters stay unchanged on failure. Primary CLI rejects
+smoke-only configs. No real7B/CUDA call, test score, new image/download or process stop yet.
+
+ADR-0041 is proposed only, with a pending owner clarification question about fixed8pair
+precision risk/full ceilings; no implicit adoption from the separate start instruction.
+Engineering EXP-037 does not depend on that answer. Pre-use review is one fresh OpenAI
+Sol/high numerical/engineering gate, not another Astra/full direction assessment. Parent
+commits this concrete code/config/procedure and pauses writes during reviewer ownership.

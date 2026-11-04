@@ -8,11 +8,18 @@ from typing import Any
 from evalaware.utils.config import PromptPathConfig, PromptPathSmokeConfig
 
 
-def run_smoke(config: PromptPathSmokeConfig, graph: PromptPathConfig) -> dict[str, Any]:
-    """Return all pass criteria for random CPU OLMo; raise on any failed graph invariant.
+def run_smoke(
+    config: PromptPathSmokeConfig,
+    graph: PromptPathConfig,
+    *,
+    device: str = "cpu",
+    bf16: bool = False,
+) -> dict[str, Any]:
+    """Return random OLMo pass criteria on the declared device; reject graph failures.
 
     Implements the EXP-036 README procedure. Loads no pretrained weights, dataset or probe.
-    This checks actual SDPA and nonreentrant checkpointing, not GB10/bf16/LoRA admission.
+    Default CPU mode is EXP-036. CUDA/BF16 mode is EXP-037's separately registered sentinel;
+    neither is a real7B/LoRA effect or runtime result.
     """
     import time
 
@@ -27,7 +34,8 @@ def run_smoke(config: PromptPathSmokeConfig, graph: PromptPathConfig) -> dict[st
     torch.manual_seed(config.seed)
     mc = Olmo3Config(**config.model)
     mc._attn_implementation = "sdpa"
-    model = Olmo3ForCausalLM(mc).cpu()
+    dtype = torch.bfloat16 if bf16 else torch.float32
+    model = Olmo3ForCausalLM(mc).to(device=device, dtype=dtype)
     model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     model.train()
     gc = replace(graph, header_token_ids=config.header_token_ids)
@@ -38,7 +46,7 @@ def run_smoke(config: PromptPathSmokeConfig, graph: PromptPathConfig) -> dict[st
 
     def forward(batch):
         return model(
-            **{k: batch[k] for k in ("input_ids", "position_ids", "attention_mask")}
+            **{k: batch[k].to(device) for k in ("input_ids", "position_ids", "attention_mask")}
         ).logits
 
     # Exact open consumer parity on the actual model.
@@ -64,7 +72,7 @@ def run_smoke(config: PromptPathSmokeConfig, graph: PromptPathConfig) -> dict[st
 
         hook = model.model.embed_tokens.register_forward_hook(retain)
         try:
-            loss, count = token_loss_sum(forward(batch), batch["labels"])
+            loss, count = token_loss_sum(forward(batch), batch["labels"].to(device))
             loss.backward()
             suffix_start = first - len(config.header_token_ids)
             prompt_gradients[condition] = float(captured[0].grad[:, :suffix_start].abs().sum())
@@ -86,11 +94,13 @@ def run_smoke(config: PromptPathSmokeConfig, graph: PromptPathConfig) -> dict[st
         "config": config.id,
         "seed": config.seed,
         "torch": torch.__version__,
+        "device": device,
+        "dtype": str(dtype),
         "parameters": sum(p.numel() for p in model.parameters()),
         "open_exact_parity": open_parity,
         "max_prompt_replacement_difference": differences,
         "prompt_state_gradient_l1": prompt_gradients,
         "cpu_seconds": elapsed,
         "pass": passed,
-        "scope": "random CPU OLMo SDPA/checkpointing only; no 7B/LoRA/effect claim",
+        "scope": "random OLMo SDPA/checkpointing only; no 7B/LoRA/effect claim",
     }

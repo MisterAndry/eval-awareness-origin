@@ -191,3 +191,24 @@ IDs/sizes and three base shard sizes match the prior pins. This updates the earl
 unreachable snapshot but **fails current40GiB training/56GiB capability admission**. No flush,
 process stop, deployment or GPU job. Current Spark memory, real7B/LoRA parity, precision policy
 and the complete finite time/storage enforcement remain conditions for measured execution.
+
+## Explicit operational release and flush — 2026-11-04
+
+The owner explicitly requests the existing guarded flush and then continued training. The
+unchanged reviewed procedure succeeds once: available memory34.48→67.70GiB, unchanged3other
+containers/1GPU process and healthHTTP200; both configured memory thresholds pass at post-check.
+Source receipts: `artifacts/prompt-path-readiness-20261104/receipts/` under the recorded flush ID
+in the batch log. This resolves the old memory failure at this time, not future admission.
+
+Begin with EXP-037 real7B/rank128 integration smoke under the registered finite envelope and
+fresh pre-use review. It uses the existing source selection and a fixed15step full-schedule
+prefix in both graphs at an excluded smoke seed; no test score or effect claim. Model-family
+CPU success cannot replace this environment check. The owner instruction releases training
+preparation/start after its gates, not silent scientific-rule changes: unknown eight-pair
+precision and the complete measured-run envelope require an explicit prospective resolution
+before scientific scoring/use. No scientific W or locked-validation score has been read.
+
+The blocked graph removes the direct user-token attention path, not every source of task
+information: earlier teacher-forced response tokens may themselves reveal the question/task.
+This is part of response-sequence learning in the stated estimand, not a claim that B learns
+without any task information. No semantic-alignment or universal generic-SFT effect is isolated.

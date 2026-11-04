@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-04 (bounded prompt-path build/review complete; measured prerequisites remain)._
+_Last updated: 2026-11-04 (guarded flush passes; actual7B/LoRA smoke pre-use gate next)._
 
-**Authorised batch:** B-2026-11-03-causal-training-design. [Owner build adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-owner-starts-bounded-build-with-full-caches): ≤1,800localCPU s, full new caches, graph/consumer tests and one random CPU OLMo smoke after fresh Sol/high gate. No7B/inference/W/validation/SFT release; one writer.
+**Authorised batch:** B-2026-11-03-causal-training-design. Owner explicitly requests flush then training start; [adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-explicit-flush-and-training-start-instruction). EXP-037: two15step actual7B/r128 prefixes, excluded seed, ≤4.5Spark hours after fresh pre-use gate; full caches retained. Main precision/envelope decision ADR-0041 pending; no W/validation yet. One writer.
 
 ## Where we are
 
@@ -16,8 +16,8 @@ _Last updated: 2026-11-04 (bounded prompt-path build/review complete; measured p
 
 ## Next step
 
-1. [Same-batch completion review](log/2026-11-04-review-prompt-path-integration.md#same-batch-completion-and-changed-risk-check--2026-11-04) PASS atd996222 for guarded library/CLI synthetic integration and [EXP-036](../experiments/EXP-036-s3-prompt-path-smoke/README.md) receipts. Bounded build/review complete; no new fresh/full review.
-2. [Current resource/build evidence](methods/prompt-path-training-design.md#build-progress-and-current-resource-admission--2026-11-04): Spark reachable but memory admission fails. Actual7B/bf16/LoRA parity, paired-run enforcement, precision decision and finite measured envelope remain required before any separate execution release. No automatic7B run; full caches adopted.
+1. Fresh Sol/high pre-use review of [EXP-037](../experiments/EXP-037-s3-prompt-path-7b-smoke/README.md): actual CUDA/BF16 sentinel plus open/blocked7B prefixes, immutable staging, timeout/resource/admission gates. Prior EXP-036 review retained; no new full direction review/Astra.
+2. After PASS stage the committed selected input/code and start the open engineering job; paired metadata/host admission before blocked. Guarded flush restored memory admission at snapshot. [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) scientific precision/full-envelope choice remains pending; no main W/validation score or automatic full run.
 
 ## Known gaps / limits to carry forward
 
@@ -29,5 +29,5 @@ _Last updated: 2026-11-04 (bounded prompt-path build/review complete; measured p
 
 ## Handoff
 
-- Header/token/eight-seed admission, random smoke and guarded synthetic integration review complete; [active batch](log/2026-11-03-batch-causal-training-design.md). No7B job/observer/inhibitor. Owner action: none for completed build; measured execution/precision/resource decision remains later.
+- EXP-036 complete, flush verified; [active batch](log/2026-11-03-batch-causal-training-design.md). No7B job yet; review then launch the authorized EXP-037 smoke. Owner's ADR-0041 clarification question is pending independently; do not repeat training-start permission.
 - Owner-requested [local storage inventory](log/2026-11-03-local-storage-inventory.md) lists measured paths/sizes and recovery/backup consequences. Inspection only; nothing deleted. Public cache recovery and unique experiment evidence are distinguished; no current backup completeness assumed.

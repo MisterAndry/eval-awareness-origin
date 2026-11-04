@@ -1,0 +1,11 @@
+# EXP-037 only: excluded seed, full frozen schedule prefix, no scientific score/extraction.
+id: prompt-path-7b-smoke-v1
+arms_config: arms-wildchat-strengthen
+source_arm: wild_free
+conversations_sha256: 5fcfda9d1e70727ff495bb651b5b481949beac64eac6ba1d58e6aec53af6e86f
+recipe: recipe-strengthen
+header_token_ids: [100264, 78191, 198]
+seeds: [1000]
+cache_layers: all
+cache_positions: [last_token, mean_pool]
+smoke_only: true

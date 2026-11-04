@@ -309,3 +309,21 @@ def test_graph_cli_rejects_incomplete_or_partial_primary_launch(monkeypatch, ext
     )
     with pytest.raises(SystemExit, match=message):
         cli.main()
+
+
+def test_graph_stops_nonfinite_updates_before_changing_parameters():
+    model = _AttentionToy()
+    before = deepcopy(model.state_dict())
+    hook = model.emb.weight.register_hook(lambda grad: grad * float("nan"))
+    with pytest.raises(RuntimeError, match="before optimizer update"):
+        train_rows(
+            model,
+            [_row()],
+            [[[0]]],
+            load_sft_recipe(),
+            device="cpu",
+            autocast_bf16=False,
+            batch_builder=PromptPathBatch(_config(), "blocked"),
+        )
+    hook.remove()
+    assert all(torch.equal(v, before[k]) for k, v in model.state_dict().items())

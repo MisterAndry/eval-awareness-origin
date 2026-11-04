@@ -63,6 +63,8 @@ def main() -> None:
     if graph is None and args.prompt_path_condition is not None:
         raise SystemExit("--prompt-path-condition needs --prompt-path-config")
     if graph is not None:
+        if graph.smoke_only:
+            raise SystemExit("engineering graph requires its separately registered smoke runner")
         if args.config != graph.arms_config or args.arm != graph.source_arm:
             raise SystemExit("graph config requires its exact prepared source config/arm")
         if args.prompt_path_condition is None or args.seed not in graph.seeds:
