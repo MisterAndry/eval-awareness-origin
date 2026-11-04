@@ -251,3 +251,31 @@ precision risk/full ceilings; no implicit adoption from the separate start instr
 Engineering EXP-037 does not depend on that answer. Pre-use review is one fresh OpenAI
 Sol/high numerical/engineering gate, not another Astra/full direction assessment. Parent
 commits this concrete code/config/procedure and pauses writes during reviewer ownership.
+
+## 2026-11-04: fresh EXP-037 pre-use gate checkpoint
+
+Fresh OpenAI Codex reviewer, requested Sol/high (backend not independently attested), reviewed
+exact range `50373eb583b23024eb9457cecad7b106419e6edf..16b1b572e4bc20a1783f69d9194f7e3d133e8313`;
+[distinct record](2026-11-04-review-prompt-path-7b-preuse.md). Clean initial checkout, parent
+paused writes; no inherited worker context/personal memory/delegation. Shared-provider/family
+limits disclosed. **FIX-BEFORE-USE for EXP-037 only:** post-timeout Docker inspect/kill lack a
+shared hard cleanup deadline; monitor admission accepts an entire119minute run with one early
+sample. Independent fake-shell/synthetic-metadata probes reproduce both without Docker/model
+work. No mask/scientific-design defect identified; previous design/EXP-036 reviews retained.
+
+Offline scoped `make check` PASS: Ruff282files and all69prompt-path/7B/trainer/pilot/strengthen/
+config/repository tests; timed CPU7.25seconds. Additional probes CPU0.27seconds, under300CPU
+seconds including source reads. Independently verified local base-shard cache identifiers,
+r128parameter-count arithmetic and unchanged prefix/full-schedule constraints. No native model,
+forward/GPU, smoke, score, data-content output, remote/network/deployment/download or scientific
+edit. Only review/STATUS/batch records changed; no pre-existing edits preserved.
+
+Disposition: parent resumes one-writer repair, commits tested source and requests changed-risk
+re-review in this same fresh context before staging/first actual-stack attempt. No new full
+review/Astra or repeated owner training permission. ADR-0041 remains proposed/pending separately;
+no primary eight-pair/W/capability/validation release. No model output has been seen. Final
+documentation checks/commit follow; no automatic reviewer launch or execution.
+
+Final documentation checks PASS: offline `make check` (Ruff282files,14repository/config tests)
+and `git diff --check`. Conventional docs-only checkpoint commit follows; repair is the next
+authorized task, not an owner decision or scientific result.

@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-04 (guarded flush passes; actual7B/LoRA smoke pre-use gate next)._
+_Last updated: 2026-11-04 (EXP-037 pre-use gate: repair timeout and monitoring admission)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design. Owner explicitly requests flush then training start; [adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-explicit-flush-and-training-start-instruction). EXP-037: two15step actual7B/r128 prefixes, excluded seed, ≤4.5Spark hours after fresh pre-use gate; full caches retained. Main precision/envelope decision ADR-0041 pending; no W/validation yet. One writer.
 
@@ -16,8 +16,8 @@ _Last updated: 2026-11-04 (guarded flush passes; actual7B/LoRA smoke pre-use gat
 
 ## Next step
 
-1. Fresh Sol/high pre-use review of [EXP-037](../experiments/EXP-037-s3-prompt-path-7b-smoke/README.md): actual CUDA/BF16 sentinel plus open/blocked7B prefixes, immutable staging, timeout/resource/admission gates. Prior EXP-036 review retained; no new full direction review/Astra.
-2. After PASS stage the committed selected input/code and start the open engineering job; paired metadata/host admission before blocked. Guarded flush restored memory admission at snapshot. [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) scientific precision/full-envelope choice remains pending; no main W/validation score or automatic full run.
+1. Repair two [fresh pre-use review findings](log/2026-11-04-review-prompt-path-7b-preuse.md): bound all timeout cleanup within its shared deadline and fail closed on incomplete one-minute monitor coverage. Commit and recheck changed risks in the same reviewer context; no model attempt yet.
+2. After PASS stage committed selected input/code and start the open EXP-037 engineering job; paired metadata/host admission before blocked. Prior EXP-036/full design review retained. [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) precision/full-envelope choice remains pending independently; no main W/validation or automatic full run.
 
 ## Known gaps / limits to carry forward
 
@@ -29,5 +29,5 @@ _Last updated: 2026-11-04 (guarded flush passes; actual7B/LoRA smoke pre-use gat
 
 ## Handoff
 
-- EXP-036 complete, flush verified; [active batch](log/2026-11-03-batch-causal-training-design.md). No7B job yet; review then launch the authorized EXP-037 smoke. Owner's ADR-0041 clarification question is pending independently; do not repeat training-start permission.
+- EXP-036 complete, flush verified; [active batch](log/2026-11-03-batch-causal-training-design.md). EXP-037 fix-before-use; worker repairs then same-context targeted re-review. No7B job yet. ADR-0041 pending independently; do not repeat training-start permission.
 - Owner-requested [local storage inventory](log/2026-11-03-local-storage-inventory.md) lists measured paths/sizes and recovery/backup consequences. Inspection only; nothing deleted. Public cache recovery and unique experiment evidence are distinguished; no current backup completeness assumed.
