@@ -1,0 +1,7 @@
+{
+ "verdict": "pass",
+ "source_commit": "4a2d6ba38430bdb318c99e8dad747489dc4a6323",
+ "config_sha256": "aa2cd30f6e38b65d8b18eba554cb357d8f0fb369a912147aaa42934767075cb9",
+ "allow_analysis": true,
+ "review_record": "docs/log/2026-11-04-review-exp038-preuse.md"
+}

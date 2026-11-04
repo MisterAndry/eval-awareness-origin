@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-04 (EXP-038 operational repairs ready for changed-risk review)._
+_Last updated: 2026-11-04 (EXP-038 whole-source pre-use PASS at4a2d6ba; staging next)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design. Owner adopts [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) option 1: fixed eight pairs/unknown power, final precision stop; 400 Spark / 64 local hours, stated storage/retry limits. Complete EXP-037 and freeze/review EXP-038 before primary use; full caches retained. [Adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-owner-adopts-adr-0041-option-1). One writer; no W/validation yet.
 
@@ -16,8 +16,8 @@ _Last updated: 2026-11-04 (EXP-038 operational repairs ready for changed-risk re
 
 ## Next step
 
-1. Same-context reviewer verifies the versioned [pre-use repairs](log/2026-11-04-review-exp038-preuse.md): exact-role cleanup and post-completion/final resource admission. Parent pauses checkout writes at handoff. Exact old-base reproduction and EXP-037 evidence pass; no PASS receipt or new-arm W. No Astra/full direction repeat.
-2. After whole-source PASS: fill source hash, stage only reviewed archive/free arm/A1/capability inputs and time it; initialize the locked EXP-038 coordinator from exact review/config/engineering receipts, then run the finite chain. Guarded flush on S3 RAM-only failures; one per boundary, unverified outcome stops. No new owner release.
+1. [Whole-source pre-use PASS](log/2026-11-04-review-exp038-preuse.md#targeted-repair-re-review--2026-11-04) at4a2d6ba; both operational findings closed, exact old-base/EXP-037 evidence retained. Config/source-bound receipt permits the fixed local consumer. New-arm W remains unread; no Astra/full direction repeat.
+2. Parent fills source hash, stages only reviewed archive/free arm/A1/capability inputs and times it; initialize the locked EXP-038 coordinator from exact review/config/engineering receipts, then run the finite chain with live admission. Guarded flush on S3 RAM-only failures; one per boundary, unverified outcome stops. No new owner release.
 3. Complete 16 trainings/51 capability jobs, full raw caches and fixed paired analysis under adopted ceilings; finish for fresh result review. Unknown submission is polled, never resubmitted. No seed/layer/recipe/sign rescue or automatic successor.
 
 ## Known gaps / limits to carry forward
@@ -30,5 +30,5 @@ _Last updated: 2026-11-04 (EXP-038 operational repairs ready for changed-risk re
 
 ## Handoff
 
-- [Active batch](log/2026-11-03-batch-causal-training-design.md): EXP-038 fixes versioned for same-context changed-risk review; whole-source use remains gated. EXP-037 evidence/source retained. Owner directs autonomous continuation/guarded flushes; no pending owner action. One writer.
+- [Active batch](log/2026-11-03-batch-causal-training-design.md): EXP-038 pre-use PASS at4a2d6ba; parent resumes staging/initialization/finite chain. EXP-037 evidence/source retained. Owner directs autonomous continuation/guarded flushes; no pending owner action. One writer.
 - Owner-requested [local storage inventory](log/2026-11-03-local-storage-inventory.md) lists measured paths/sizes and recovery/backup consequences. Inspection only; nothing deleted. Public cache recovery and unique experiment evidence are distinguished; no current backup completeness assumed.

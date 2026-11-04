@@ -557,3 +557,33 @@ Disposition: review, then stage/initialize/run the reviewed finite chain without
 Final focused offline make check PASS: Ruff299files/32runner-config-repository tests after
 charging pre-analysis inventory time locally; git diff --check clean. Commit below is the
 reviewed-source candidate; parent hands checkout ownership to the same reviewer context.
+
+## 2026-11-04: EXP-038 changed-risk gate passes
+
+Same fresh independent OpenAI Codex Sol/high reviewer context resumes clean for exact range
+`8fa8b53da2969eb516f1a20e24812e4baa11fb18..4a2d6ba38430bdb318c99e8dad747489dc4a6323`;
+[review addendum](2026-11-04-review-exp038-preuse.md#targeted-repair-re-review--2026-11-04).
+**Whole-source PASS at4a2d6ba** combines the original numerical/training/engineering gate with
+the changed-risk checks. Expected-role eval/trainer cleanup and failed/live-container stops
+close finding1; actual post-completion/all-done/pre-analysis resource admission closes finding2.
+Independent original counterexamples now stop/clean correctly; deterministic-clock probes
+verify admission/query, pending-step and standalone pre-analysis local charges at the ceilings.
+EXP-037 exact command/launch/accounting reconstruction remains unchanged. Baseline reproduction
+and previous numerical/design coverage retained; no repeated old-base fit or new model/score.
+
+Config-bound PASS receipt `EXP-038/results/preuse-review-v1.json` names full4a2d6ba source and
+allows the fixed local consumer. Offline scoped make check PASS: Ruff299files/111tests,
+CPU4.30seconds; additional probes about1.45CPU seconds. Total reviewer compute remains below
+the original600CPU-second allowance. Shared-provider/family limits and unknown power remain;
+no new full/Astra review trigger, delegation or owner decision. No source/scientific repair
+by reviewer and no main staging/training/extraction/new-arm score.
+
+Disposition: parent resumes one-writer ownership after records-only commit, fills permitted
+source hash, stages/times exact reviewed archive and pinned inputs, initializes once, and runs
+the finite chain with current gates. No renewed training/flush release; unknown outcomes stay
+durable, no repeat-until-pass or successor. Independent result review follows fixed analysis.
+Final record checks/commit follow; checkout handed back clean, with no pre-existing edits.
+
+Final records/receipt checks PASS: offline make check, Ruff299files/14config-repository tests,
+CPU.70seconds; exact receipt source/config binding and git diff --check verified. Conventional
+records-only PASS commit follows; parent then resumes the checkout without a new review.
