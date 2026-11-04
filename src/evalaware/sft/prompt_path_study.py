@@ -1,0 +1,99 @@
+"""EXP-038 family/resource admission; no launch merely from constructing a plan.
+
+Implements ADR-0041's fixed counterbalanced family, cumulative charging and finite
+capacity stops. Numerical training/analysis consumers retain their separate pre-use gate.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Mapping
+
+from evalaware.sft import coordinator as co
+from evalaware.utils.config import PromptPathStudyConfig, load_prompt_path_config
+
+
+def plan(config: PromptPathStudyConfig) -> co.Plan:
+    """Return the exact sixteen-training/base-plus-sixteen capability job family."""
+    graph = load_prompt_path_config(config.graph_config)
+    return co.Plan(
+        experiment=config.experiment,
+        arms_config=graph.arms_config,
+        spark=config.spark,
+        train_order=tuple((str(condition), int(seed)) for condition, seed in config.train_order),
+        measures=tuple(config.measures),
+        base_capability=True,
+        tag=config.tag,
+        artifacts=config.artifact_root,
+        ceiling_hours=config.spark_hours,
+        defaults=tuple(config.default_hours.items()),
+        capability_version="evaluation.json",
+        fetch_recorded=True,
+        flush=True,
+        tag_training=True,
+    )
+
+
+def capacity(
+    config: PromptPathStudyConfig,
+    ledger: co.Ledger,
+    *,
+    now: str,
+    kind: str,
+    local_free_bytes: int,
+    local_new_bytes: int,
+    remote_new_bytes: int,
+    next_remote_bytes: int,
+    local_compute_hours: float,
+) -> dict[str, float]:
+    """Admit a job with reserved family/retry/fetch headroom or raise a finite stop.
+
+    Counts every spent attempt and charged overhead, including the measured engineering
+    scope passed as ledger.env_hours. Failed attempts never lower a same-kind estimate.
+    Returned wall cap also fits the cumulative remaining envelope; no over-budget retry.
+    """
+    if kind not in config.default_hours:
+        raise ValueError("unknown job kind")
+    counters = (local_free_bytes, local_new_bytes, remote_new_bytes, next_remote_bytes)
+    if any(type(x) is not int or x < 0 for x in counters):
+        raise ValueError("nonnegative measured byte inventories required")
+    if not math.isfinite(local_compute_hours) or local_compute_hours < 0:
+        raise ValueError("invalid local compute charge")
+    if ledger.stopped or ledger.pending_stop or ledger.flush_pending:
+        raise ValueError("unresolved incident/flush prevents any launch")
+    if any(a.ended is None for j in ledger.jobs for a in j.attempts):
+        raise ValueError("a submitted/running attempt already exists")
+    if local_compute_hours >= config.local_compute_hours:
+        raise ValueError("local compute ceiling exhausted")
+    if local_new_bytes > config.local_new_bytes:
+        raise ValueError("local artifact ceiling exceeded")
+    # Preserve room for the remaining adopted peak allocation, not just this adapter.
+    required_free = config.local_reserve_bytes + config.local_new_bytes - local_new_bytes
+    if local_free_bytes < required_free:
+        raise ValueError("unconfirmed local full-cache retention headroom")
+    if remote_new_bytes + next_remote_bytes > config.remote_new_bytes:
+        raise ValueError("remote artifact headroom exhausted")
+    failures = sum(j.failures for j in ledger.jobs)
+    if failures > config.infrastructure_retries:
+        raise ValueError("global retry ceiling exceeded")
+    used = co.used_hours(ledger, now)
+    estimates: Mapping[str, float] = {
+        key: co.estimate_hours(ledger, key, config.default_hours) for key in config.default_hours
+    }
+    remaining = sum(estimates[j.kind] for j in ledger.jobs if not j.done)
+    retry = max(estimates.values()) if failures < config.infrastructure_retries else 0.0
+    reserve = (
+        config.fetch_reserve_hours + config.launch_reserve_hours + config.cleanup_seconds / 3600
+    )
+    if used + remaining + retry + reserve > config.spark_hours:
+        raise ValueError("conservative remaining family no longer fits the Spark envelope")
+    wall = min(config.job_wall_hours[kind], config.spark_hours - used - reserve)
+    if wall < estimates[kind]:
+        raise ValueError("insufficient next-job wall headroom")
+    return {
+        "charged_spark_hours": used,
+        "remaining_family_hours": remaining,
+        "retry_reserve_hours": retry,
+        "job_wall_seconds": math.floor(wall * 3600),
+        "required_local_free_bytes": required_free,
+    }

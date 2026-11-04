@@ -1,0 +1,6 @@
+{
+ "remote_owned_bytes": 77153144,
+ "remote_bytes_cap": 5000000000,
+ "passed": true,
+ "scope": "EXP-037 staging and both final attempt directories; no model or score call"
+}

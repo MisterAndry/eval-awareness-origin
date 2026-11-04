@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-04 (ADR-0041 option 1 adopted; EXP-037 blocked prefix running)._
+_Last updated: 2026-11-04 (EXP-037 pair admitted; EXP-038 frozen for fresh pre-use gate)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design. Owner adopts [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) option 1: fixed eight pairs/unknown power, final precision stop; 400 Spark / 64 local hours, stated storage/retry limits. Complete EXP-037 and freeze/review EXP-038 before primary use; full caches retained. [Adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-owner-adopts-adr-0041-option-1). One writer; no W/validation yet.
 
@@ -11,13 +11,14 @@ _Last updated: 2026-11-04 (ADR-0041 option 1 adopted; EXP-037 blocked prefix run
 - **Stage 3:** hypothesis contract [ADR-0026](decisions/ADR-0026-stage3-hypothesis-contract.md) (accepted). First step [EXP-022 Results/Conclusion/Next](../experiments/EXP-022-s3-wildbench-r128/README.md#results), reviewed by the [fresh OpenAI result reviewer](log/2026-10-31-review-exp022-result.md). Its registered branch and failed C5 claim condition concern scoped raw W; no source/awareness-origin result or isolated rank/dose attribution follows.
 - **Data:** EXP-020's prepared paired arms (`configs/sft/arms-wildchat-strengthen.yaml`), never reselected; `wild_bench` `db10c3a1…`.
 - **Trainer / capability / runner:** EXP-020's execution version `447cb70` (byte-identical staged archive); ADR-0024 routing; the Stage 2 runner with a reused arm and the format branch.
-- **Spark:** EXP-022 chain and S5 completed; historical admission/comparability review retained with seven disclosed late per-fetch checks. Historical quarter adapters retained. EXP-037 blocked engineering job runs after complete open admission; no primary coordinator.
+- **Spark:** EXP-022 chain/S5 and historical review retained with seven disclosed late per-fetch checks; historical quarter adapters kept. EXP-037 paired prefixes completed/admitted. No primary job/coordinator yet.
 - **Workflow:** OpenAI-only agents/reviews, Plus-aware role defaults ([ADR-0027](decisions/ADR-0027-openai-only-agent-workflow.md)); fresh reviewers without inherited worker context. Codex is the continuation writer; one writer per checkout.
 
 ## Next step
 
-1. Monitor `prompt-path-blocked-seed1000-exp037`, launched 12:09Z from reviewed cba4c48 after complete open/platform/remaining-resource admission. Overall clock 10:52:02Z, total stop 15:22:02Z; job 7200s + 60s cleanup. Fetch/admit exact pair after exit; any incident stops. [Pre-use PASS](log/2026-11-04-review-prompt-path-7b-preuse.md#targeted-repair-re-review--2026-11-04).
-2. Finish [EXP-038 draft](../experiments/EXP-038-s3-prompt-path-training/README.md): concrete runtime/analysis configs, inference/branch tests, unscored nuisance pre-flight, cumulative resource/pair enforcement. Commit/freeze; one fresh Sol/high decisive pre-use/integration review plus EXP-037 evidence before primary launch. No new owner release.
+1. One fresh Sol/high combined decisive pre-use/numerical/engineering gate for [EXP-038](../experiments/EXP-038-s3-prompt-path-training/README.md), including completed EXP-037 evidence and exact old-base reproduction. Parent pauses checkout writes for reviewer; new-arm W remains unread. No Astra/full direction repeat.
+2. After PASS: fill source hash, stage only reviewed archive/free arm/A1/capability inputs and time it; initialize the locked EXP-038 coordinator from exact review/config/engineering receipts, then run the finite chain. Automatic guarded flush on S3 RAM-only failures; one per boundary, unverified outcome stops. No new owner release.
+3. Complete 16 trainings/51 capability jobs, full raw caches and fixed paired analysis under adopted ceilings; finish for fresh result review. Unknown submission is polled, never resubmitted. No seed/layer/recipe/sign rescue or automatic successor.
 
 ## Known gaps / limits to carry forward
 
@@ -29,5 +30,5 @@ _Last updated: 2026-11-04 (ADR-0041 option 1 adopted; EXP-037 blocked prefix run
 
 ## Handoff
 
-- EXP-036 complete, flush verified; [active batch](log/2026-11-03-batch-causal-training-design.md). EXP-037 open admitted/blocked launched; remote deadline/monitor persist, no automatic primary launch. Owner TODO choice recorded; continue build/monitor/review without another approval.
+- [Active batch](log/2026-11-03-batch-causal-training-design.md): EXP-038 built/frozen, fresh gate next. EXP-037 evidence in `results/smoke-admission-v1.json`; original source cba4c48 retained. Owner directs autonomous continuation/guarded flushes; no pending owner action. One writer.
 - Owner-requested [local storage inventory](log/2026-11-03-local-storage-inventory.md) lists measured paths/sizes and recovery/backup consequences. Inspection only; nothing deleted. Public cache recovery and unique experiment evidence are distinguished; no current backup completeness assumed.

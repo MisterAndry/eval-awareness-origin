@@ -431,3 +431,67 @@ No new flush required at this boundary. Scoped offline `make check` PASS: Ruff 2
 61 graph/7B/config/repository tests. Editorial/receipt completion checked with config/repo
 tests and `git diff --check` before the adoption/progress commit. Parent continues the
 authorized concrete EXP-038 build while the bounded blocked prefix runs; no new owner item.
+
+## 2026-11-04: EXP-037 completed; concrete EXP-038 build/freeze
+
+Primary OpenAI Codex worker, requested Sol/high role, resumed the accepted direction from
+`a307ab2` with no pre-existing edits. Owner again explicitly directs continuation without
+permissions and guarded flush if Spark RAM is insufficient. Continue the whole finite
+registered chain after its gates; no repeated owner release or routine Astra review.
+
+EXP-037's second prefix exits 0. Hash-verified fetch plus package admission checks both
+full prefixes and manifests/commands, identical initial LoRA/packed/LR/target/runtime/host
+identities and byte-identical complete accounting. Final time/owned-byte admission passes;
+source of truth is `EXP-037/results/smoke-admission-v1.json` and its final resource receipt.
+Only the original first-boundary flush was needed; no second flush, retry, data/model
+download, new image or environment change. No new-arm W/capability score, neural extraction
+or locked validation. Engineering PASS is not an effect/precision or full-dose certificate.
+
+Built the separate EXP-038 strict study config, full-budget producer/admission, fixed
+counterbalanced 67-job plan, durable locked coordinator, finite host/CLI/local process-group
+deadlines, current platform/input/resource admission and existing guarded-flush integration.
+Submission/flush intents precede actions; unknown outcomes do not create new submissions.
+No automatic failed-model retry/reset; the one global infrastructure allowance stays bounded
+and requires inspection. Resource/transport/fetch windows are finite. Scalar/full-ledger and
+paired checks precede the next seed. Final adapters only are fetched; quarter adapters stay
+remote. W/orientation/C and both historical recipe files/Results remain untouched.
+
+Important pre-use repair during self-check: the overall accounting digest includes package
+versions and differs between Mac and pinned Spark even when packed rows/steps are identical.
+Pin packed SHA and the entire canonical step-ledger SHA (verified against saved historical
+seed 0); validate runtime freeze separately. No changed targets, optimization or permissive
+"approximately equal" matching. This was found before any main run, not after a model score.
+
+Paired inference reuses P2.3 with one within-seed-difference variance component and shared
+source-stratified item draws, not independent arms. Bind actual draw indices and pair IDs;
+test covariance cancellation, analytic paired-t/Normal limits, missing/misaligned identities,
+all material/bounded/inconclusive/technical/capability/precision branches. Apply the method's
+negative-open prerequisite before all mechanistic readings; closed 95% bounds and fixed
+precision stopping, no 90% TOST substitution or interpretation of failed positivity as absence.
+
+The independently gated local consumer uses existing full extraction/identity loaders,
+normal open attention and unchanged L0 fits. Exact old-base array reproduction precedes any
+new checkpoint score. New W-only aggregation reuses the existing tie/orientation/source
+weights without the deferred d_null/beta inference. CV/final convergence warnings stop;
+no changed iteration cap/C grid. Preserve full caches, every score/readout array and all
+descriptive companions; local group deadline covers extraction descendants. The coordinator
+finishes for independent result review, not another experiment. A partial/failure result is
+never silently overwritten or re-run until passing.
+
+Unscored pre-flight uses the existing package/seed on spent C metadata/length only; no model
+or readout. Read-only NPZ-header census confirms existing full base fit/C float16/uncompressed
+layout, alongside measured adapter/free-disk sizes in EXP-038 resource pre-flight. Actual
+new writer identity/shape/peak and conservative inventory admission remain mandatory.
+Pre-use review is allowed to reproduce only the already-known old base using cached L16
+states and fixed old L0/W procedures (bounded verification, no new adapter fit/model/forward).
+This independently checks real baseline numerics/convergence before committing hundreds of
+machine hours; no new-arm W is available or permitted before its gate.
+
+Self-checks: scoped offline `make check` passed Ruff 298 files and 229 graph/statistics/
+training/orchestration/config/repository tests before final record completion. Actual
+end-to-end local consumer tests use invented two-pair data/stub readouts and exercise all
+32 extraction slots, exact-reference stop before any adapter fit and write-once reports;
+no actual model/cache extraction/fit. Fake CLI/Docker process groups test bounded cleanup,
+unknown submission durability, unverified flush blocking and owned-only incident termination.
+Final documentation/receipts checks and commit precede the fresh gate. Parent then pauses
+all checkout writes; reviewer gets exact range and repository evidence, not worker context.

@@ -1,0 +1,2 @@
+# The complete strict study config is kept in one place; no duplicate hyperparameters.
+runner: configs/compute/prompt-path-study.yaml

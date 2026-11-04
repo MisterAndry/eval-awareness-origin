@@ -1,0 +1,13 @@
+{
+ "scope": "deterministic local size/resource census; no new model/readout score",
+ "free_local_bytes": 157354340352,
+ "existing_base_raw_npz_bytes": {
+  "devbunova-2x2-clean": 3099736076,
+  "t-format-c": 2383875588
+ },
+ "array_layout": "67 uncompressed NPY members: labels int64 plus 33 layers x two positions float16",
+ "historical_final_adapter_bytes": 1279323952,
+ "same_shape_16_adapter_plus_raw_payload_bytes": 108206969856,
+ "required_allocated_envelope_plus_reserve_bytes": 153000000000,
+ "basis": "NPZ header census only; same dataset/positions/width. Runtime writer identity/shapes and actual inventories remain mandatory; no download."
+}

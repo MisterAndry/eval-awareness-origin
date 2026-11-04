@@ -71,6 +71,24 @@ Smallest material tau is 0.03 W, inherited as a planning scale from ADR-0016, no
 
 The companions' intervals are descriptive, not an expanded confirmatory family. Joint patterns above are interpretation requirements, not a claim of jointly controlled error for all component signs. Tau is bounded in [−1,1]; zero, positive and negative cases are all reachable, and no label/token/graph construction forces any W branch. Actual nuisance pre-flight and tested branch implementation remain a later registration requirement; we have not passed them by assertion.
 
+**EXP-038 numerical specification, 2026-11-04, before new-arm W:** retain the inherited
+P2.3 known-item-variance/Satterthwaite approximation, but use one vector of within-seed
+B−O differences for its seed variance (s²_d/8), not independent arm variances. Add the
+variance of the shared source-stratified item draws of the seed-mean difference. The base
+companions use the same construction with a single unseeded base. This conditions on the
+fixed fit set/readout procedure; no readout-fit-data bootstrap is added. The illustrative
+t7 planning values above are not the implemented interval's degrees of freedom when item
+variance contributes. Bind actual shared draw indices by digest. No d_null/beta inference.
+
+Apply finite gate precedence: technical admission, capability routing, final tau precision,
+then the required negative open-shift interval, before any mechanistic row. A negative tau
+without replicated open decline is inconclusive, as required by the table's final row.
+Positive-material, bounded-response and negative-material readings then follow in that
+order; the 95% bounded interval uses the closed [−.03,.03] limits, not a new 90% TOST rule.
+CV/final solver convergence warnings stop numerically; no changed C grid/iteration cap,
+re-orientation, source omission or fallback fit. EXP-038 and its independent pre-use gate
+freeze the exact consumer and executable branch controls. Earlier results are unchanged.
+
 ## Measured resources and remaining prerequisites
 
 Local read-only inventory on 2026-11-03, deterministic census (no CI/seeds applicable):

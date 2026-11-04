@@ -1,6 +1,6 @@
 # EXP-037-s3-prompt-path-7b-smoke: smoke of real 7B prompt-path training
 
-**Status:** running (open admitted, blocked launched 2026-11-04, code cba4c48526a6e0caa6f1e0c4b3ce027aea2e65c4); engineering only.
+**Status:** done, branch smoke-pass (run 2026-11-04, code cba4c48526a6e0caa6f1e0c4b3ce027aea2e65c4); evidence review before consequential use.
 **Stage / plan step:** Stage 3 numerical/training integration under ADR-0040.
 **Owner / session:** OpenAI Codex, explicit flush/training-start instruction 2026-11-04.
 **Git commit of the code used:** cba4c48526a6e0caa6f1e0c4b3ce027aea2e65c4.
@@ -99,7 +99,8 @@ paths are never reused. Source/base shard SHA and package-freeze checks precede7
 
 ## Results
 
-Execution in progress after pre-use PASS. All measurements are engineering only.
+Both registered prefixes completed and passed engineering admission. All measurements are
+engineering only; the combined EXP-038 fresh gate independently checks this evidence before use.
 
 ### Interim open-prefix admission — 2026-11-04
 
@@ -115,6 +116,22 @@ or scientific CI), not 7B effect/precision estimates. Exact fields are preserved
 Blocked has started after current platform/source/resource/S3 admission. Complete prefix,
 paired initialization/exposure and final family admission remain pending; open alone is
 not a smoke-pass. Fixed source/header/rules/limits remain unchanged.
+
+### Final pair admission — 2026-11-04
+
+Both exits 0, exactly 15 finite steps each, one excluded seed 1000. Same initial trainable-state
+SHA (319,815,680 parameters), packed SHA, full accounting files byte-for-byte, all per-step
+target/LR arrays, source/base/template/code/runtime and platform identities. Blocked training
+loop 3,535.24 s; same processed input/loss counts as open, peak allocated 23,316,537,856 bytes.
+Its 62 monitor samples pass complete cadence/edge coverage, minimum available memory
+40,870,871,040 bytes; no OOM. No adapter/checkpoint saved, no W/capability evaluation.
+
+The fixed GPU sentinel, content pins, matched initialization/exposure and all registered
+finite resource checks pass. Final owned remote staging/output allocation 77,153,144 bytes
+against 5 GB; complete elapsed admission within the 4.5-hour envelope. Exact final clock,
+both records and resource evidence are in `results/smoke-admission-v1.json`. No scientific CI
+applies to these fixed engineering observations; this is neither effect precision nor a
+full 244-step performance guarantee. No retry, new flush, new image or environment change.
 
 ### Prospective engineering correction, 2026-11-04 (before any model attempt)
 
@@ -137,12 +154,14 @@ inherited descendant pipes. Source is versioned and changed risks re-reviewed be
 
 ## Conclusion
 
-Pending; no scientific result.
+The real BF16/rsLoRA-128 paths run finitely through the fixed prefix with exact paired
+initialization/exposure and admitted host/runtime identities. This supports integration and
+bounded timing planning only. No W difference, variance, training-origin or awareness result.
 
 ## Next
 
-If engineering passes, review the recorded integration/resource evidence before consequential
-use; apply adopted ADR-0041 precision/envelope and complete/freeze/review decisive EXP-038.
+Review the recorded integration/resource evidence in the combined fresh EXP-038 pre-use gate;
+apply adopted ADR-0041 precision/envelope and the frozen decisive EXP-038 procedure.
 No automatic primary W or locked validation; no preferred sign search.
 
 ## Artifacts

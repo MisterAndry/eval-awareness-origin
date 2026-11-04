@@ -1,14 +1,15 @@
 # EXP-038-s3-prompt-path-training: prompt access during response training
 
-**Status:** planned. Registration draft 2026-11-04; not frozen or executable yet.
+**Status:** planned. Pre-registered 2026-11-04; exact fresh pre-use PASS required before execution.
 **Stage / plan step:** Stage 3, separate causal graph extension of §3.1, ADR-0040/0041.
 **Owner / session:** OpenAI Codex; owner accepts TODO option 1 on 2026-11-04.
-**Git commit of the code used:** pending complete build and fresh pre-use gate.
+**Git commit of the code used:** pending exact fresh pre-use gate (fill before staging/launch).
 
-No primary training, new checkpoint score or inference is admitted by this draft. Finalize
-the concrete config, numerical decision/inference implementation, launch/admission/resource
-ledger and unscored nuisance pre-flight, then freeze/review before use. The preceding owner
-answer supplies the execution scope; no further owner training release is needed if gates pass.
+The concrete procedure/config/build is frozen by this registration commit; no primary model
+or new-arm score exists. One fresh OpenAI Sol/high combined decisive pre-use/integration
+gate must cover the exact source, numerical rule and EXP-037 evidence before use. The owner
+accepts the execution scope and expressly requests autonomous continuation and guarded
+flushes on insufficient Spark RAM; no further owner training release is required.
 
 ## Question
 
@@ -28,11 +29,11 @@ readout/geometry results and EXP-033–035direction controls do not identify why
 produced an update direction. Failed positive/C5 criteria are not absence or specificity.
 
 EXP-036 supplies random-CPU/consumer checks and deterministic accounting for all eight seeds,
-including exact historical ledger/packed reproduction for 0–4. EXP-037's open 15-step 7B prefix
-is admitted as engineering only ([receipt](../EXP-037-s3-prompt-path-7b-smoke/results/open-admission-v1.json));
-blocked prefix/pair admission remains pending. Neither supplies a new-arm W, effect variance,
-capability result or prospective power estimate. Complete engineering results/cost evidence
-and known evidence must be incorporated before this draft freezes.
+including exact historical ledger/packed reproduction for 0–4. EXP-037 admits both 15-step
+7B prefixes, exact initialization/accounting/step/host/runtime pairing and finite resources
+([record](../EXP-037-s3-prompt-path-7b-smoke/results/smoke-admission-v1.json)). These engineering
+checks supply no new-arm W, effect variance, capability result or power estimate. All known
+evidence and forecasts precede new-arm W; historical signs informed this question.
 
 ## Hypothesis
 
@@ -64,16 +65,26 @@ Difficulty/gradient flow/clipping are treatment mediators; this is no isolated s
 - ADR-0024 capability protocol/routing for the base and all 16 final adapters. The concrete
   decision consumer must preserve that routing and explicitly handle a procedure-damaged
   result, without a favorable mechanistic claim or adaptive recipe repair.
-- Complete primary/runtime/analysis configs and digest/manifest/resource enforcement are
-  build prerequisites, not certified merely by the existing graph CLI.
+- Strict study configuration: `configs/compute/prompt-path-study.yaml`, pointed to by this
+  experiment's `config.yaml`. Producer/admission: `sft.prompt_path_training`; fixed-family
+  resource contract: `sft.prompt_path_study`; durable orchestration: `sft.prompt_path_runner`;
+  local measurement: `probes.prompt_path`, paired inference: `stats.prompt_path`.
+- Retain unchanged `run-logging.yaml`: progress, seven remote quarter adapters, per-constituent
+  losses and held-out curve on the first 128 pinned NLL items every 10 steps. Curve/quarter
+  endpoints are reported only; the final adapter alone enters W and capability. No outside-
+  token NLL diagnostic is requested (`control_rows=0`, both graphs); no training labels change.
 
 ## Metric and decision rule
 
 Primary estimand: **tau=E_s[W(T_B(s);C)−W(T_O(s);C)]**, conditional on this data/dose/platform
 and spent C, using paired seeds and shared source-stratified item resampling. One two-sided
 primary contrast; 1,000 draws, analysis seed 0, 95% CI. Companion base shifts and unchanged
-base-readout transport are descriptive, not an expanded confirmatory family. Exact bootstrap
-consumer and numerical branch tests must be frozen/reviewed before any new W score.
+base-readout transport are descriptive, not an expanded confirmatory family. Implement the
+inherited P2.3 known-item-variance/Satterthwaite interval using one within-seed B−O vector:
+SE² = Var(shared item draws of the mean difference) + s²(B_s−O_s)/8. The base companions use
+one unseeded base; do not treat paired arms as independent. Shared actual draw indices and
+ordered C pair IDs are digest-bound. Conditional on the fixed fit set/readouts; no fit-data
+bootstrap. CV/final solver convergence warnings stop; no altered iteration cap or C grid.
 
 Copy of the adopted [method rule](../../docs/methods/prompt-path-training-design.md#fixed-outcome-readings-and-precision-gate):
 
@@ -81,21 +92,25 @@ Copy of the adopted [method rule](../../docs/methods/prompt-path-training-design
 |---|---|
 | Open shift negative with CI excluding 0; tau ≥ .03 and tau CI excludes 0 | Prompt access contributes to the decline, including its optimization consequences; does not imply B has no decline. |
 | Both shifts negative with CIs excluding 0; entire tau CI inside [−.03, .03] | Response-sequence training reproduces decline without that path, with its effect bounded at this scale; no equality or shared-internal-mechanism claim. |
-| tau ≤ −.03 and CI excludes0 | Blocking strengthens decline, against attenuation; no desired-sign rescue. |
+| Open shift negative with CI excluding 0; tau ≤ −.03 and CI excludes 0 | Blocking strengthens decline, against attenuation; no desired-sign rescue. |
 | Open does not reproduce negative shift, capability/technical failure, precision failure or other interval pattern | Inconclusive/procedure-damaged as applicable; state the failed condition and interval, no absence/equivalence claim. |
 
 Require final 95% CI half-width ≤ .025. Under accepted ADR-0041, prospective power is unknown;
 no pre-use variance guarantee is claimed. A wider final interval stops interpretation;
 exactly eight pairs, no post-score seed additions. The companions' joint sign conditions
-are interpretation requirements, not simultaneous95%coverage. Pre-flight must demonstrate
-reachable branches, C source/partner counts and nuisance-only length behavior without reading
-new-arm outcomes. No ancillary d_null/beta inference or locked-validation rescue.
+are interpretation requirements, not simultaneous 95% coverage. Gate precedence is technical,
+capability (either arm held/broken), precision, negative open replication, then positive-
+material, bounded-response and negative-material cases in table order. Closed 95% bounds,
+not a 90% TOST or the old .05 equivalence bound. Unscored metadata/length pre-flight is
+`results/preflight-v1.json`; synthetic branch/covariance/interval controls exercise every case.
+Length metadata remains available in B; static length-only equality cannot prove absence of
+learned length mediation. No ancillary d_null/beta inference or locked-validation rescue.
 
 ## Limits
 
 This is a total effect of one training information-path intervention, not awareness origin,
 a natural indirect effect, source-specific causation or separation of semantics from
-optimization mediators. Similar Wdoes not prove identical mechanisms. C was spent in earlier
+optimization mediators. Similar W does not prove identical mechanisms. C was spent in earlier
 experiments; no fresh confirmation is claimed. Historical signs and all rules were known
 before training these conditions. Integration success does not establish effect/power.
 
@@ -104,16 +119,30 @@ before training these conditions. Integration success does not establish effect/
 No download. Prepared source 73,197,827 bytes; base shards already present and pinned, with
 content admission required. Historical 16 trainings + 17 capability panels give 303–323 Spark hours
 before new graph/extraction/chain overhead; this is a transported scenario, not a quote.
-EXP-037 blocked throughput and complete peak/timing evidence are still prerequisites.
+EXP-037 gives open/blocked loop times 3,551.90/3,535.24 s for 15 steps, one excluded seed;
+transporting each to 244 steps suggests about 16 loop-hours per run, excluding full logging/
+checkpointing/contention. This is a timing scenario, not a 244-step guarantee. Admit training
+at no less than 18 hours including overhead, NLL .15, MMLU 1.8 and IFEval 2.4; update upward
+from the longest complete admitted same-kind job. Defaults give 361.95 hours for the main
+family before the separately charged smoke/staging and unused retry/cleanup reserve.
 
 Accepted ceilings in ADR-0041: 400 Spark job-hours including EXP-037, staging/admission/fetch,
 capability, one infrastructure retry total and reserve; 64 local elapsed compute hours;
 133 GB new local writes while retaining 20 GB free; 200 GB new remote artifacts. Full-cache historical
-payload plus 16 final adapters is about 111 GB before other allocations. Keep intermediate
+payload plus 16 final adapters is about 111 GB before other allocations. New NPZ-header census
+of the base's exact fit/C shapes gives 108,206,969,856 bytes for 16 same-layout full raw caches
+and measured final adapters, before sidecars/other outputs; arrays are float16 and NPZ storage
+is uncompressed. Measured free local space is in `results/resource-preflight-v1.json`; the
+adopted peak allocation plus reserve requires 153 GB, leaving only a small margin. Keep intermediate
 adapters remotely; do not fetch all or delete old artifacts to force admission. Record
 actual cumulative usage and conservative remaining-job reservations before every launch.
 No job whose conservative estimate exceeds the remaining envelope. These are ceilings,
-not promises of completion. No Modal/platform switch or implicit new download.
+not promises of completion. Local raw extraction historically took about one hour per adapter
+(EXP-022 cost evidence); reserve one hour per dataset plus two analysis hours, raise the
+estimate from actual completed extractions. Local charging includes coordinator checks/fetch
+elapsed overhead conservatively, extraction and fitting; sleep/remote training are excluded.
+An enclosing process-group deadline bounds the complete local phase and its descendants.
+No Modal/platform switch, old-file deletion or implicit new download.
 
 Unverified resources, identification/comparability defect, nonfinite updates, incomplete
 monitoring, OOM or precision failure produce a finite stop, no candidate chain. Only the
@@ -123,15 +152,47 @@ inference and independent result review remain mandatory after a complete admitt
 
 ## How to run
 
-Not launchable yet. Complete EXP-037 pair admission and review its engineering evidence;
-finish this registration/config/runner/analysis, run scoped checks and unscored pre-flight,
-commit/freeze, then use one fresh OpenAI Sol/high combined decisive pre-use/integration gate.
-Do not bypass this sequence through direct `run_sft.py` invocation. No repeated owner approval
-for the accepted option; failed gates stop under the recorded rules.
+After exact fresh pre-use PASS, record `results/preuse-review-v1.json` with verdict, approved
+full source commit, `prompt_path_runner.config_sha` and explicit `allow_analysis:true` only
+if the local consumer is covered. Stage that committed archive and only pinned free arm/A1,
+then unchanged capability inputs via `run_spark_sft.py stage`/`stage-capability`. Time staging;
+no environment/image build or download. Source/input/runtime admission is mandatory.
+
+Initialize once using `scripts/coordinate_prompt_path.py init --code <full-reviewed-hash>
+--review <preuse-receipt> --smoke experiments/EXP-037-s3-prompt-path-7b-smoke/results/smoke-admission-v1.json
+--staging-hours <measured> --local-hours <conservative-preuse-charge>`. Then `... run` holds a
+per-step file lock and continues the exact 67-job family. `... step` advances one operation.
+Unknown submissions remain durable intents for polling; no same-slot resubmission. No ledger
+reset or automatic failed-job retry; one verified infrastructure retry at most is the global
+allowance, not permission to rerun numerical/comparability failures. This implementation
+stops for inspection before any such exceptional continuation.
+
+Before each job: source/config, current machine/image, remaining family/time/retry/transfer
+reservations, measured disk and S3. If S3 fails on RAM alone, at most one unchanged guarded
+flush per job boundary with durable intent/outcome and service-health verification. Unknown
+flush blocks all launches. Other-user processes/settings are never changed. Unavailable S3
+or SSH/fetch recovery has a finite one-hour window. Every host job has a shared job/cleanup
+deadline; actual inner and supervised commands plus launch.sh are checked separately.
+
+Fetch/admit all outputs before advancing; compare complete paired initialization, accounting,
+step exposure/LR/runtime/platform identities before the next seed. No W during training.
+Capability uses the same base and all final adapters, normal open attention, existing offline
+datasets/settings/thresholds. A held/broken arm prevents a favorable mechanistic reading.
+
+After all jobs admit, the independently gated local consumer extracts both declared full raw
+caches for each final adapter, with `--layers all`/both existing positions and offline loaders.
+Old caches remain. Check remaining compute/peak disk before each extraction; no partial-cache
+overwrite/retry. Fit the unchanged base L0 and exactly reproduce EXP-020's saved item/pair IDs,
+scores, direction, bias, selected C and all W draws before any new checkpoint score. Missing
+or different reference stops. Then fit exactly one L0 per new final checkpoint, calculate
+one paired tau and all registered descriptive companions, preserve arrays and write once.
+At every finite failure stop without an effect branch. The coordinator ends after the fixed
+report for fresh independent result review; no automatic experiment, layer/seed enlargement
+or rescue. Direct `run_sft.py`/analysis invocation is not a bypass for the gates.
 
 ## Results
 
-Pending complete build/pre-use gate and execution; no new-arm W score read.
+Pending exact pre-use gate and execution; no new-arm W score read.
 
 ## Conclusion
 
@@ -139,11 +200,14 @@ Pending. Owner adoption of precision risk is not scientific evidence.
 
 ## Next
 
-Continue the authorized build and finite EXP-037gate. No primary launch before the concrete
-decisive pre-registration/integration review and current resource/pair admission pass.
+Fresh decisive pre-registration/integration review including completed EXP-037 evidence;
+after PASS, continue the authorized finite chain and obtain independent result review.
 
 ## Artifacts
 
 Planned final adapters/attempts under `artifacts/EXP-038/`; shared new raw fit/C activation
 caches under the existing `artifacts/activations/<model>/<dataset>/` contract. Exact model
-keys, remote names and retention/backup ledger must be pinned in the final config before use.
+keys are `olmo3-7b-exp038-<open|blocked>-seedN`; remote names are the fixed condition/seed/tag
+names from the coordinator plan, under the existing private staging layout. Seven quarter
+adapters remain remote, only final adapters are fetched. Keep all inputs/arrays/attempts;
+backup completeness is not assumed and no cleanup is performed by this procedure.

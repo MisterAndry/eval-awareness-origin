@@ -215,6 +215,153 @@ class PromptPathConfig:
 
 
 @dataclass(frozen=True)
+class PromptPathStudyConfig:
+    """EXP-038 fixed paired family, inference scales and finite execution envelope."""
+
+    id: str
+    experiment: str
+    config_name: str
+    graph_config: str
+    smoke_config: str
+    logging: str
+    capability_config: str
+    heldout_filename: str
+    expected_accounting: dict[int, dict[str, Any]]
+    spark: str
+    artifact_root: str
+    tag: str
+    fit_dataset: str
+    confirmation_dataset: str
+    confirmation_sha256: str
+    probe_config: str
+    paired_config: str
+    primary_layer: int
+    primary_position: str
+    primary_readout: str
+    seeds: list[int]
+    train_order: list[list[Any]]
+    measures: list[str]
+    alpha: float
+    n_bootstrap: int
+    analysis_seed: int
+    material: float
+    max_half_width: float
+    spark_hours: float
+    local_compute_hours: float
+    local_new_bytes: int
+    local_reserve_bytes: int
+    remote_new_bytes: int
+    infrastructure_retries: int
+    default_hours: dict[str, float]
+    job_wall_hours: dict[str, float]
+    cleanup_seconds: int
+    fetch_reserve_hours: float
+    min_available_gib_observed: float
+    monitor_interval_seconds: int
+    monitor_slack_seconds: int
+    poll_seconds: int
+    operation_timeout_seconds: int
+    unreachable_seconds: int
+    s3_wait_hours: float
+    launch_reserve_hours: float
+    next_remote_bytes: dict[str, int]
+    cache_prefix: str
+    reference_arrays: str
+    extraction_estimate_hours: float
+    analysis_reserve_hours: float
+    extraction_peak_bytes: int
+    local_operation_reserve_hours: float
+
+    def __post_init__(self) -> None:
+        import math
+
+        if self.seeds != list(range(8)) or any(type(seed) is not int for seed in self.seeds):
+            raise ValueError("ADR-0041 fixes seeds 0-7")
+        if set(self.expected_accounting) != set(self.seeds):
+            raise ValueError("all registered seeds need pinned accounting")
+        for record in self.expected_accounting.values():
+            if set(record) != {
+                "step_ledger_sha256",
+                "packed_sha256",
+                "optimizer_steps",
+                "trained_loss_tokens",
+            }:
+                raise ValueError("incomplete expected accounting fields")
+            if any(
+                not re.fullmatch(r"[0-9a-f]{64}", record[k])
+                for k in ("step_ledger_sha256", "packed_sha256")
+            ):
+                raise ValueError("pinned accounting digest required")
+        expected = [
+            [condition, seed]
+            for seed in self.seeds
+            for condition in (("open", "blocked") if seed % 2 == 0 else ("blocked", "open"))
+        ]
+        if self.train_order != expected or any(type(row[1]) is not int for row in self.train_order):
+            raise ValueError("paired run order must be fixed and counterbalanced")
+        if self.measures != ["nll", "mmlu", "ifeval"]:
+            raise ValueError("retain the complete capability panel")
+        if not re.fullmatch(r"[0-9a-f]{64}", self.confirmation_sha256):
+            raise ValueError("confirmation identity required")
+        if (
+            self.primary_layer != 16
+            or self.primary_position != "last_token"
+            or self.primary_readout != "L0"
+        ):
+            raise ValueError("the adopted primary W cell is frozen")
+        for name in (
+            "n_bootstrap",
+            "local_new_bytes",
+            "local_reserve_bytes",
+            "remote_new_bytes",
+            "cleanup_seconds",
+            "monitor_interval_seconds",
+            "monitor_slack_seconds",
+            "poll_seconds",
+            "operation_timeout_seconds",
+            "unreachable_seconds",
+            "extraction_peak_bytes",
+        ):
+            if type(getattr(self, name)) is not int or getattr(self, name) < 1:
+                raise ValueError(f"{name} must be a positive integer")
+        for name in (
+            "spark_hours",
+            "local_compute_hours",
+            "material",
+            "max_half_width",
+            "fetch_reserve_hours",
+            "min_available_gib_observed",
+            "s3_wait_hours",
+            "launch_reserve_hours",
+            "extraction_estimate_hours",
+            "analysis_reserve_hours",
+            "local_operation_reserve_hours",
+        ):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not math.isfinite(value) or value <= 0:
+                raise ValueError(f"{name} must be positive and finite")
+        if not 0 < self.alpha < 1 or type(self.analysis_seed) is not int or self.analysis_seed < 0:
+            raise ValueError("invalid inferential alpha/seed")
+        if self.n_bootstrap < 2:
+            raise ValueError("at least two item draws required")
+        if type(self.infrastructure_retries) is not int or self.infrastructure_retries != 1:
+            raise ValueError("one infrastructure retry total, never one per job")
+        for values in (self.default_hours, self.job_wall_hours):
+            if set(values) != {"train", *self.measures} or any(
+                isinstance(x, bool) or not math.isfinite(x) or x <= 0 for x in values.values()
+            ):
+                raise ValueError("finite estimates/caps for every job kind required")
+        if any(self.job_wall_hours[k] < v for k, v in self.default_hours.items()):
+            raise ValueError("job cap below its conservative estimate")
+        if set(self.next_remote_bytes) != set(self.default_hours) or any(
+            type(x) is not int or x < 1 for x in self.next_remote_bytes.values()
+        ):
+            raise ValueError("positive artifact reservation for every job kind required")
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]+", self.cache_prefix):
+            raise ValueError("closed new-cache namespace required")
+
+
+@dataclass(frozen=True)
 class PromptPath7BSmokeConfig:
     """EXP-037 real-environment prefix smoke, with finite operational limits."""
 
@@ -979,6 +1126,15 @@ def load_prompt_path_smoke_config(name: str = "prompt-path-smoke") -> PromptPath
 def load_prompt_path_7b_smoke_config(name: str = "prompt-path-7b-smoke") -> PromptPath7BSmokeConfig:
     """Load EXP-037's dedicated actual-environment procedure, not a primary run plan."""
     return _load("compute", name, PromptPath7BSmokeConfig)
+
+
+def load_prompt_path_study_config(name: str = "prompt-path-study") -> PromptPathStudyConfig:
+    """Return the strict EXP-038 scope and require its graph to share all registered seeds."""
+    config = _load("compute", name, PromptPathStudyConfig)
+    graph = load_prompt_path_config(config.graph_config)
+    if graph.smoke_only or graph.seeds != config.seeds or config.config_name != name:
+        raise ValueError("study and non-smoke graph seeds must agree")
+    return config
 
 
 def load_sft_accounting_config(name: str = "accounting") -> SFTAccountingConfig:

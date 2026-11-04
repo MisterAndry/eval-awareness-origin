@@ -255,11 +255,14 @@ def start_run(
     commit: str,
     code_rel: str,
     what: str = "train",
+    supervised_command: str | None = None,
 ) -> int:
     """Receipt, reservation, manifest and detached launch of one run (module docstring); `what`
     selects the S3 memory threshold (`sr.s3_memory_gib`). Refuses
     before any receipt unless HEAD's code is staged (`stage`): a launch at an unstaged commit would
-    mount an empty /code."""
+    mount an empty /code. An opt-in supervisor is recorded separately from the unchanged
+    inner container command, so existing capability admission can inspect that command.
+    New consumers must validate both commands and the generated launch.sh before use."""
     receipt_path, manifest_path = receipts / f"s3-{name}.json", receipts / f"manifest-{name}.json"
     if receipt_path.exists() or manifest_path.exists():
         raise SystemExit(f"receipts for {name} exist: a retry needs a new run name")
@@ -277,9 +280,12 @@ def start_run(
         name=name, commit=commit, image_id=image_id, command=command, inputs=inputs,
         s3_receipt=receipt,
     )  # fmt: skip
+    if supervised_command is not None:
+        manifest["supervised_command"] = supervised_command
     write_once(manifest_path, manifest)
     acc.put_bytes((json.dumps(manifest, indent=1) + "\n").encode(), f"{run_rel}/manifest.json")
-    print(acc.run(sr.launch_script(command, run_rel)).check().stdout.strip(), name)
+    launched = supervised_command if supervised_command is not None else command
+    print(acc.run(sr.launch_script(launched, run_rel)).check().stdout.strip(), name)
     return 0
 
 
@@ -385,6 +391,14 @@ def main() -> int:
     la.add_argument(
         "--code", default=None, help="launch this staged ancestor of HEAD (the registered version)"
     )
+    pp = sub.add_parser("prompt-path-training", help="EXP-038 full graph condition, gated release")
+    pp.add_argument("--study", default="prompt-path-study")
+    pp.add_argument("--condition", choices=("open", "blocked"), required=True)
+    pp.add_argument("--seed", type=int, required=True)
+    pp.add_argument("--code", required=True)
+    pp.add_argument("--wall-seconds", type=int, required=True)
+    pp.add_argument("--retry", type=int, choices=(0, 1), default=0)
+    pp.add_argument("--released", action="store_true")
     pa = sub.add_parser("parity")
     pa.add_argument("--config", default="arms-wildchat", help="whose staged A1 template to mount")
     pa.add_argument("--instrumentation", action="store_true", help="also the recorded-data checks")
@@ -403,7 +417,9 @@ def main() -> int:
     ca.add_argument(
         "--code", default=None, help="launch this staged ancestor of HEAD (the declared version)"
     )
-    for p in (la, pa, ca):
+    ca.add_argument("--study", default=None, help="opt-in supervised EXP-038 contract")
+    ca.add_argument("--wall-seconds", type=int, default=None)
+    for p in (la, pa, ca, pp):
         p.add_argument("--receipts", type=Path, required=True, help="local receipt directory")
     cl = sub.add_parser("cleanup", help="S5: remove staged private text after local checks")
     cl.add_argument("--config", default="arms-wildchat")
@@ -448,6 +464,46 @@ def main() -> int:
 
     if args.cmd == "flush":
         return flush(acc, args.for_kind, args.receipts)
+
+    if args.cmd == "prompt-path-training":
+        from evalaware.sft.prompt_path_training import command as graph_command
+        from evalaware.sft.prompt_path_training import supervise
+        from evalaware.utils.config import load_prompt_path_config, load_prompt_path_study_config
+
+        study = load_prompt_path_study_config(args.study)
+        graph = load_prompt_path_config(study.graph_config)
+        if not args.released or args.spark != study.spark:
+            raise SystemExit("registered release/platform required")
+        commit = sr.resolve_commit(args.code)
+        tag = ("retry1-" if args.retry else "") + study.tag
+        name = sr.run_name(args.condition, args.seed, tag)
+        command = graph_command(
+            study, condition=args.condition, seed=args.seed, run=name, commit=commit
+        )
+        outer = supervise(
+            study, command, kind="train", run=name, commit=commit, wall_seconds=args.wall_seconds
+        )
+        conf = load_trainable_arms_config(graph.arms_config)
+        cap = load_capability_config(study.capability_config)
+        inputs = {
+            "code_archive": commit,
+            "conversations_sha256": graph.conversations_sha256,
+            "eval_items_sha256": cap.heldout_nll["file_sha256"],
+            "template_sha256": conf.identity["a1_template_sha256"],
+            "study": study.id,
+        }
+        return start_run(
+            acc,
+            name=name,
+            run_rel=f"{root}/runs/{name}",
+            command=command,
+            image_id=spark.images["trainer"]["image_id"],
+            inputs=inputs,
+            receipts=args.receipts,
+            commit=commit,
+            code_rel=f"{root}/code/{commit}",
+            supervised_command=outer,
+        )
 
     commit = sr.resolve_commit(getattr(args, "commit", None) or getattr(args, "code", None))
     code_rel = f"{root}/code/{commit}"
@@ -571,6 +627,8 @@ def main() -> int:
         )  # fmt: skip
 
     if args.cmd == "capability":
+        if (args.study is None) != (args.wall_seconds is None):
+            raise SystemExit("study supervision requires a study and wall cap together")
         conf = load_capability_config()
         ev = spark.images.get("eval")
         if args.what == "nll" and (ev is None or ev.get("nll") is False):
@@ -617,9 +675,36 @@ def main() -> int:
             )  # fmt: skip
             if built != command:
                 raise SystemExit("internal: the NLL command differs from its builder")
+        outer = None
+        if args.study is not None:
+            from evalaware.sft.prompt_path_training import supervise
+            from evalaware.utils.config import (
+                load_prompt_path_config,
+                load_prompt_path_study_config,
+            )
+
+            study = load_prompt_path_study_config(args.study)
+            graph = load_prompt_path_config(study.graph_config)
+            if (
+                study.spark != args.spark
+                or graph.arms_config != args.config
+                or args.limit is not None
+            ):
+                raise SystemExit("supervised study requires its full fixed platform/source panel")
+            if args.checkpoint is not None:
+                raise SystemExit("no selected intermediate endpoint in the study")
+            outer = supervise(
+                study,
+                command,
+                kind=args.what,
+                run=name,
+                commit=commit,
+                wall_seconds=args.wall_seconds,
+            )
         return start_run(
             acc, name=name, run_rel=run_rel, command=command, image_id=image, inputs=inputs,
             receipts=args.receipts, commit=commit, code_rel=code_rel, what=args.what,
+            supervised_command=outer,
         )  # fmt: skip
 
     run_rel = f"{root}/runs/{args.run}"

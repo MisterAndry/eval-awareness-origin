@@ -7,7 +7,7 @@ import shlex
 from pathlib import Path
 from typing import Any
 
-from evalaware.utils.config import PromptPath7BSmokeConfig, SparkConfig
+from evalaware.utils.config import PromptPath7BSmokeConfig, PromptPathStudyConfig, SparkConfig
 
 
 def run_training_prefix(
@@ -337,16 +337,18 @@ def check_pair(opened: dict[str, Any], blocked: dict[str, Any]) -> None:
         raise ValueError("paired prefix mismatch: platform")
 
 
-def check_attempt(
-    folder: Path, *, config: PromptPath7BSmokeConfig, condition: str
+def check_host(
+    folder: Path,
+    *,
+    config: PromptPath7BSmokeConfig | PromptPathStudyConfig,
+    image_id: str | None = None,
 ) -> dict[str, Any]:
-    """Admit fetched prefix plus manifest/exit/platform/monitor/OOM checks, or stop."""
+    """Admit complete host/exit/platform/monitor/OOM records, without reading model scores."""
     from evalaware.sft.spark_run import machine_fields, parse_monitor, parse_snapshot
     from evalaware.utils.config import load_spark_config
 
     if (folder / "exit_code").read_text().strip() != "0":
         raise ValueError("smoke job did not exit successfully")
-    result = check_prefix(folder / "result", config=config, condition=condition)
     start = parse_snapshot((folder / "start.txt").read_text())
     end = parse_snapshot((folder / "end.txt").read_text())
     before, after = machine_fields(start), machine_fields(end)
@@ -385,14 +387,23 @@ def check_attempt(
     manifest = json.loads((folder / "manifest.json").read_text())
     spark = load_spark_config(config.spark)
     if (
-        manifest["image_id"] != spark.images["trainer"]["image_id"]
-        or manifest["git_commit"] != result["git_commit"]
+        manifest["image_id"] != (image_id or spark.images["trainer"]["image_id"])
         or manifest["s3_receipt"].get("passed") is not True
     ):
         raise ValueError("smoke manifest code/image differs from the run")
-    result["platform"] = {**before, "image_id": manifest["image_id"]}
-    result["monitor"] = monitoring
-    return result
+    return {"platform": {**before, "image_id": manifest["image_id"]}, "monitor": monitoring}
+
+
+def check_attempt(
+    folder: Path, *, config: PromptPath7BSmokeConfig, condition: str
+) -> dict[str, Any]:
+    """Admit fetched prefix plus manifest/exit/platform/monitor/OOM checks, or stop."""
+    result = check_prefix(folder / "result", config=config, condition=condition)
+    host = check_host(folder, config=config)
+    manifest = json.loads((folder / "manifest.json").read_text())
+    if manifest["git_commit"] != result["git_commit"]:
+        raise ValueError("smoke manifest code/image differs from the run")
+    return {**result, **host}
 
 
 def admit_next_job(
