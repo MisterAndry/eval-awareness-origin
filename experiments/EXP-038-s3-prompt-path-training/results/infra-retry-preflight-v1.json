@@ -1,0 +1,67 @@
+{
+ "scope": "descriptive infrastructure retry eligibility; no launch/model inference/W",
+ "producer_commit": "4a2d6ba38430bdb318c99e8dad747489dc4a6323",
+ "monitor_commit": "ce477842d9be4f5bb5a6e1e27270ed2f3024b567",
+ "config_sha256": "aa2cd30f6e38b65d8b18eba554cb357d8f0fb369a912147aaa42934767075cb9",
+ "time": "2026-11-05T05:07:11Z",
+ "old_run": "open-seed0-exp038",
+ "retry_run": "open-seed0-retry1-exp038",
+ "old_ended": "2026-11-05T05:03:07Z",
+ "old_exit": 137,
+ "old_admitted": false,
+ "old_steps": 214,
+ "failure": "SSH reachability timeout, followed by independently required owned termination; no kernel OOM or observed nonfinite/model failure",
+ "outage_since": "2026-11-04T23:41:47Z",
+ "current_stop": "job exited nonzero; no automatic model/seed retry",
+ "monitor": {
+  "samples": 863,
+  "min_mem_available_bytes": 39873765376,
+  "max_gpu_temperature_c": 75.0
+ },
+ "max_sample_gap_seconds": 61,
+ "oom_start": 0,
+ "oom_end": 0,
+ "metadata_sha256": {
+  "launch.sh": "4722e06b93849e5d6084e544c508f6ab695f07588aff08b53da2d7022fece4c2",
+  "end.txt": "0093678316c9a1df3d75029db509bf385740cc2d0000164670e7ac8ef0f3fdc6",
+  "exit_code": "e3b9c2844b5a5c2677b3a2279db2ec8487491dd9a23d6b22fac153391b3bb63c",
+  "monitor.tsv": "55de777fbf852a5d01fc5f1dc4862341b12af26e12d58cffb8f23439711a9db9",
+  "manifest.json": "bfbb2990a001f395015ff7aa0ea0f05e7fe76215462856b86cfc519aa3865599",
+  "launch.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "start.txt": "da1a28481c2a362b5bf06e14efd411a78e0f4ce09ca7a2bd07638fbd801e13ef",
+  "train.log": "feadba820f95b696a7498270d16407587f0c01fdc1667c69167da8f03cab37a4",
+  "result/steps.jsonl": "4dd23a2419c63514ea5683655f14cef71a0d9525416d4887499afdb67cce294d",
+  "result/eval.jsonl": "efd24ebb52e735dc6e6dda665d5a425b3f267a63f76da081218919626c256648"
+ },
+ "cleanup_observation_sha256": "0ef052e01d946bf0497b445d792f901761845ae9c6e3f595b9dbb666d9778ea8",
+ "stop_snapshot_sha256": "e9cb84d5c74bc0cf5bc2586e05e6a5eb0b1dcf0d4b80c094242ae818bb05d83e",
+ "first_and_only_retry": true,
+ "fresh_s3_failures": [],
+ "machine": {
+  "driver": "610.57.04",
+  "dgx_os": "7.2.3",
+  "kernel": "6.17.0-1032-nvidia",
+  "images": {
+   "trainer": "sha256:e12229e8661e367e74d77bd7ad50757f66805180e54efa43b5f2eef5084ce237",
+   "eval": "sha256:f6a278f5a4f3e6f9ce775410b5ca4a7aad0f28d190cd726b89c5e904cdc986ed"
+  }
+ },
+ "resources": {
+  "now": "2026-11-05T05:07:10Z",
+  "kind": "train",
+  "local_free_bytes": 155264307200,
+  "local_new_bytes": 471219,
+  "remote_new_bytes": 9039793183,
+  "next_remote_bytes": 12000000000,
+  "local_compute_hours": 2.4756946664444417
+ },
+ "capacity": {
+  "charged_spark_hours": 17.196544586146107,
+  "remaining_family_hours": 361.9499999999994,
+  "retry_reserve_hours": 0.0,
+  "job_wall_seconds": 72000,
+  "required_local_free_bytes": 152999528781
+ },
+ "additional_local_charge_hours": 0.5,
+ "limits": "Partial attempt lacks final run/accounting/initial-state receipt and is not admitted. Pinned producer gates execute before model load; final new-run identity still mandatory. Reachability restored, future reliability unproven. No second retry."
+}

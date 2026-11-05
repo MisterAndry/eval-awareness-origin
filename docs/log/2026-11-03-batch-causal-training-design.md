@@ -797,3 +797,44 @@ parent resumes sole writer for authorized cleanup and bounded eligibility inspec
 Final records-only offline make check PASS: Ruff300files/14config-repository tests and
 git diff --check. Records-only disposition commit follows; clean ownership returns to parent
 for pending cleanup, then concrete inspected-transition evidence/versioned record before use.
+
+## 2026-11-05: outage cleanup and prospective single infrastructure retry
+
+OpenAI Codex primary requested Sol/high; initial tree clean76d511e. User requests status under
+standing autonomy. Local loop had stopped after SSH outage>1h with pending owned cleanup;
+access restored, original producer still running. Independent operational disposition62c686c
+requires pending cleanup, not a healthy-job exception. Parent runs existing locked step;
+role-matched trainer stop/60sgrace/absence verification succeeds. Existing finish fetches
+metadata only and records ended2026-11-05T05:03:07UTC, exit137, admittedFalse, pending cleared.
+No final endpoint/W. Partial run214/244 is not a primary result; all remote checkpoints kept.
+Exit137 follows our required stop, with start/end kernel OOM0; not an inferred OOM failure.
+
+Saved outage/cleanup snapshots, full host monitor, launch and step streams bind the incident.
+Monitor has complete coverage (all rows valid, max gap61s), finite per-step losses/gradients;
+exact original command/supervisor and platform preserved. Partial attempt lacks final run/
+accounting/initial-hash receipts, so is not admitted; original pinned source gates precede
+model loading and final retry comparability still must be established. No W read/selection.
+One initial scratch assertion compared snapshot strings to integer0; corrected conversion,
+no remote mutation or change to protocol. No network/VPN setting changed; root cause below
+SSH availability remains unknown, access is currently restored, future reliability unproven.
+
+Existing owner-authorized singleinfra retry may be considered after inspection (no new owner
+choice). Descriptive actual resource/source/S3/whole-history evidence is committed in
+EXP-038 results/infra-retry-preflight-v1.json. Current measured capacity passes the unchanged
+full remaining-family/storage limits, with original attempt and fetch overhead retained.
+Prepare one exceptional existing Runner.launch under the same lock, exact independent review
+and immutable evidence/operator SHA. Full operator source is versioned in
+results/infra-retry-plan-v1.json, regenerated to system scratch only for execution after PASS.
+No production code/config/source-contract change, old-attempt reset, checkpoint recovery or
+second retry. Append previous stop/incident/review/resources before clearing only resolved
+stop and immediately launching same open seed0retry1from base. One-shot marker precedes
+launch; failed/refused launch stops, unknown durable submission is only polled, never resubmitted.
+Producer4a2d6ba/monitorce47784/scientific PASS retained. Fresh normal S3/platform/capacity and
+conditional guarded flush are executed again by reviewed launch. No retry launched yet.
+
+Parent versions packet/checks and pauses checkout writes for same-context pre-use review of
+this exact one-time operator/eligibility (<=180localCPU sec, no remote/model/W). No full/Astra
+repeat; no further retry or replacement experiment after a new finite stop.
+
+Pre-use packet checks PASS: scoped offline make check, Ruff300files/14config-repository tests,
+diff check clean. Working scientific source remains exact; commit then reviewer sole writer.

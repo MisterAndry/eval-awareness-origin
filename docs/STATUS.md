@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-05 (reachability window exceeded; owned cleanup pending)._
+_Last updated: 2026-11-05 (outage cleanup complete; single retry packet awaits exact review)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design. Owner adopts [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) option 1: fixed eight pairs/unknown power, final precision stop; 400 Spark / 64 local hours, stated storage/retry limits. Complete EXP-037 and freeze/review EXP-038 before primary use; full caches retained. [Adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-owner-adopts-adr-0041-option-1). One writer; no W/validation yet.
 
@@ -11,13 +11,13 @@ _Last updated: 2026-11-05 (reachability window exceeded; owned cleanup pending).
 - **Stage 3:** hypothesis contract [ADR-0026](decisions/ADR-0026-stage3-hypothesis-contract.md) (accepted). First step [EXP-022 Results/Conclusion/Next](../experiments/EXP-022-s3-wildbench-r128/README.md#results), reviewed by the [fresh OpenAI result reviewer](log/2026-10-31-review-exp022-result.md). Its registered branch and failed C5 claim condition concern scoped raw W; no source/awareness-origin result or isolated rank/dose attribution follows.
 - **Data:** EXP-020's prepared paired arms (`configs/sft/arms-wildchat-strengthen.yaml`), never reselected; `wild_bench` `db10c3a1…`.
 - **Trainer / capability / runner:** EXP-020's execution version `447cb70` (byte-identical staged archive); ADR-0024 routing; the Stage 2 runner with a reused arm and the format branch.
-- **Spark:** EXP-038 coordinator-v2 stopped after the finite reachability window; pending owned cleanup for `open-seed0-exp038`. Access restored per operator; original producer4a2d6ba, no restart/final endpoint/new-arm W. Health does not clear the stop.
+- **Spark:** outage-triggered owned cleanup verified; original `open-seed0-exp038` ended/not admitted, all partial artifacts retained. Single infrastructure retry not yet launched; producer4a2d6ba/monitorce47784 unchanged, no W.
 - **Workflow:** OpenAI-only agents/reviews, Plus-aware role defaults ([ADR-0027](decisions/ADR-0027-openai-only-agent-workflow.md)); fresh reviewers without inherited worker context. Codex is the continuation writer; one writer per checkout.
 
 ## Next step
 
-1. Perform existing pending owned-container cleanup; preserve the outage/attempt evidence and charge actual elapsed use. [Disposition](log/2026-11-05-review-exp038-reachability-stop.md): no deliberate wait-to-finish or generic stop reset; natural absence still leaves family stopped.
-2. Inspect the already authorized single infrastructure-retry branch under that record's technical/source/resource prerequisites; record one exceptional transition before any retry1launch. No retry yet admitted/new owner release. Further source changes require versioned review; full family/result review still required.
+1. Same-context review of the committed single-retry preflight/operator packet under [disposition](log/2026-11-05-review-exp038-reachability-stop.md); parent pauses writes. Cleanup/end/finite history/source/current S3/capacity evidence passed; no retry launch before exact PASS.
+2. If exact gate passes, execute only the versioned one-shot existing-launch transition for open seed0retry1, preserving old attempt/charges and fresh normal admission. No checkpoint resume/source-contract change/generic reset; no second retry. Full family/result review remains required; no new owner release.
 3. At a technical/resource stop inspect preserved intent/artifacts; unknown submission is polled, never resubmitted. No silent restart, seed/layer/recipe/sign rescue or automatic successor. Record an interruption/decisive result and retain required changed-risk/result review.
 
 ## Known gaps / limits to carry forward

@@ -254,3 +254,20 @@ before use. On2026-11-04T21:16:34UTC the gated resume admitted the same live att
 cumulative evidence/resources, upgraded only the reviewed local monitor contract and retained
 producer4a2d6ba. Technical receipt: `results/monitor-resume-v1.json`. One coordinator-v2 is
 active; source/attempt/charge history preserved, no scientific result or model retry.
+
+## Reachability stop and conditional infrastructure retry (2026-11-05)
+
+The local loop exceeded the fixed SSH recovery window. Existing pending owned cleanup was
+performed after access returned, as required by the [independent disposition](../../docs/log/2026-11-05-review-exp038-reachability-stop.md).
+The original attempt ended/not admitted; no final endpoint, W or primary branch. All remote
+intermediate checkpoints and technical records remain. Exit137follows the required operator
+stop, with unchanged start/end kernel OOM counters; it is not assigned to an OOM diagnosis.
+
+The accepted one-infrastructure-retry allowance is considered within its fixed envelope.
+`results/infra-retry-preflight-v1.json` pins measured eligibility/resource evidence and its
+limits; `results/infra-retry-plan-v1.json` versions the exact one-time operator source/digests.
+Exact changed-risk review precedes its use. Existing reviewed launch retrains the same open
+seed0from base, full fixed dose, separate retry1name, all normal admission and conditional
+flush. No old checkpoint resume or source/config change; previous partial attempt/charges
+retained. Unknown intent is polled rather than resubmitted. No second retry or automatic
+replacement experiment after another finite failure. No retry launched by preparing the packet.
