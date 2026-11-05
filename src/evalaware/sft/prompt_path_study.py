@@ -45,6 +45,7 @@ def capacity(
     remote_new_bytes: int,
     next_remote_bytes: int,
     local_compute_hours: float,
+    additional_hours_by_kind: Mapping[str, float] | None = None,
 ) -> dict[str, float]:
     """Admit a job with reserved family/retry/fetch headroom or raise a finite stop.
 
@@ -73,12 +74,19 @@ def capacity(
         raise ValueError("unconfirmed local full-cache retention headroom")
     if remote_new_bytes + next_remote_bytes > config.remote_new_bytes:
         raise ValueError("remote artifact headroom exhausted")
+    if additional_hours_by_kind is not None and (
+        set(additional_hours_by_kind) - set(config.default_hours)
+        or any(not math.isfinite(value) or value < 0 for value in additional_hours_by_kind.values())
+    ):
+        raise ValueError("finite nonnegative engineering overhead for known kinds required")
     failures = sum(j.failures for j in ledger.jobs)
     if failures > config.infrastructure_retries:
         raise ValueError("global retry ceiling exceeded")
     used = co.used_hours(ledger, now)
     estimates: Mapping[str, float] = {
-        key: co.estimate_hours(ledger, key, config.default_hours) for key in config.default_hours
+        key: co.estimate_hours(ledger, key, config.default_hours)
+        + (additional_hours_by_kind or {}).get(key, 0.0)
+        for key in config.default_hours
     }
     remaining = sum(estimates[j.kind] for j in ledger.jobs if not j.done)
     retry = max(estimates.values()) if failures < config.infrastructure_retries else 0.0

@@ -94,15 +94,17 @@ RUN_FILES = (
 )  # fmt: skip
 
 
-def free_check(acc: SparkAccess, what: str = "train") -> dict:
+def free_check(acc: SparkAccess, what: str = "train", extra_memory_bytes: int = 0) -> dict:
     """The S3/S4 reading, thresholds and failures as a receipt (printed); the memory threshold is
     the one of a run of kind `what` (`sr.s3_memory_gib`)."""
     cfg = acc.config
+    if type(extra_memory_bytes) is not int or extra_memory_bytes < 0:
+        raise ValueError("nonnegative additional recovery RAM reservation required")
     reading = acc.probe()
     ok_disk, _ = disk_guard(reading.free_disk_bytes, 0, cfg.thresholds["min_free_disk_gib"])
     failures = free_machine_failures(
         reading,
-        sr.s3_memory_gib(cfg, what),
+        sr.s3_memory_gib(cfg, what) + extra_memory_bytes / GIB,
         max_other_gpu_processes=int(cfg.thresholds.get("max_other_gpu_processes", 0)),
     )
     if not ok_disk:
@@ -120,6 +122,8 @@ def free_check(acc: SparkAccess, what: str = "train") -> dict:
         "failures": failures,
         "passed": not failures,
     }
+    if extra_memory_bytes:
+        out["recovery_extra_memory_bytes"] = extra_memory_bytes
     print(json.dumps(out, indent=1))
     return out
 
@@ -140,7 +144,7 @@ def transport_checked(res: RemoteResult) -> RemoteResult:
     return res
 
 
-def _flush_preflight(acc: SparkAccess, what: str) -> tuple | str:
+def _flush_preflight(acc: SparkAccess, what: str, extra_memory_bytes: int = 0) -> tuple | str:
     """Everything before the agent flush's mutation: the S3 check for a run of kind `what` must
     fail on memory alone and `flush_refusal` find no reason against it. Returns (the state
     script, the state before, the flush id, the receipts' common fields), or the reason why no
@@ -155,7 +159,9 @@ def _flush_preflight(acc: SparkAccess, what: str) -> tuple | str:
             f"`.env` lacks a usable {cfg.flush['health_url_env']}: one http(s) URL, or a curl "
             "command with output options only and the URL last"
         )
-    check = free_check(acc, what)
+    check = (
+        free_check(acc, what, extra_memory_bytes) if extra_memory_bytes else free_check(acc, what)
+    )
     if check["passed"] or not memory_only(check["failures"]):
         return "S3 passes, or fails for another reason"
     state = flush_state_script(url)
@@ -175,10 +181,13 @@ def _flush_preflight(acc: SparkAccess, what: str) -> tuple | str:
         "s3_memory_gib": sr.s3_memory_gib(cfg, what),
         "image_id": cfg.flush["image_id"],
     }
+    if extra_memory_bytes:
+        head["s3_memory_gib"] += extra_memory_bytes / GIB
+        head["recovery_extra_memory_bytes"] = extra_memory_bytes
     return state, before, flush_id, head
 
 
-def flush(acc: SparkAccess, what: str, receipts: Path) -> int:
+def flush(acc: SparkAccess, what: str, receipts: Path, extra_memory_bytes: int = 0) -> int:
     """The agent page-cache flush (ADR-0021 addendum of 2026-10-13; owner authorisation): only
     when the S3 check for a run of kind `what` fails on memory alone and `flush_refusal` finds
     no reason against it (`_flush_preflight`). Then the intent receipt
@@ -193,7 +202,11 @@ def flush(acc: SparkAccess, what: str, receipts: Path) -> int:
     connection included). 3: attempted but not verified `ok` (`problems` or `unverified`). Any
     other status (a crash after the intent, a kill) leaves the outcome unknown."""
     try:
-        ready = _flush_preflight(acc, what)
+        ready = (
+            _flush_preflight(acc, what, extra_memory_bytes)
+            if extra_memory_bytes
+            else _flush_preflight(acc, what)
+        )
     except Exception as exc:  # nothing has been mutated yet
         print(f"no flush: the check before it failed ({type(exc).__name__})")
         return FLUSH_NOTHING_DONE
@@ -256,6 +269,7 @@ def start_run(
     code_rel: str,
     what: str = "train",
     supervised_command: str | None = None,
+    extra_memory_bytes: int = 0,
 ) -> int:
     """Receipt, reservation, manifest and detached launch of one run (module docstring); `what`
     selects the S3 memory threshold (`sr.s3_memory_gib`). Refuses
@@ -268,7 +282,9 @@ def start_run(
         raise SystemExit(f"receipts for {name} exist: a retry needs a new run name")
     if transport_checked(acc.run(sr.staged_code_script(code_rel))).stdout.strip() != "staged":
         raise SystemExit(f"code {commit[:12]} is not staged on the Spark: run `stage` first")
-    receipt = free_check(acc, what)
+    receipt = (
+        free_check(acc, what, extra_memory_bytes) if extra_memory_bytes else free_check(acc, what)
+    )
     write_once(receipt_path, receipt)
     if not receipt["passed"]:
         print("free-machine check failed: the run waits (ADR-0021 S3)")
@@ -399,6 +415,12 @@ def main() -> int:
     pp.add_argument("--wall-seconds", type=int, required=True)
     pp.add_argument("--retry", type=int, choices=(0, 1), default=0)
     pp.add_argument("--released", action="store_true")
+    pp.add_argument("--recovery-config")
+    pp.add_argument("--durable-job", type=Path)
+    pp.add_argument("--submission-lock", type=Path)
+    pp.add_argument("--recovery-resources", type=Path)
+    pp.add_argument("--resume-header", type=Path)
+    pp.add_argument("--failure-inspection", type=Path)
     pa = sub.add_parser("parity")
     pa.add_argument("--config", default="arms-wildchat", help="whose staged A1 template to mount")
     pa.add_argument("--instrumentation", action="store_true", help="also the recorded-data checks")
@@ -418,6 +440,7 @@ def main() -> int:
         "--code", default=None, help="launch this staged ancestor of HEAD (the declared version)"
     )
     ca.add_argument("--study", default=None, help="opt-in supervised EXP-038 contract")
+    ca.add_argument("--watchdog-config")
     ca.add_argument("--wall-seconds", type=int, default=None)
     for p in (la, pa, ca, pp):
         p.add_argument("--receipts", type=Path, required=True, help="local receipt directory")
@@ -432,6 +455,7 @@ def main() -> int:
     fe.add_argument("--dest", type=Path, required=True)
     fe.add_argument("--adapter", action="store_true")
     fe.add_argument("--checkpoints", action="store_true", help="intermediate adapters too")
+    fe.add_argument("--watchdog", action="store_true")
     fe.add_argument("--lm-eval", action="store_true", help="lm-eval outputs and samples")
     fe.add_argument("--files", nargs="*", default=None)
     fl = sub.add_parser("flush", help="owner-authorised page-cache flush (ADR-0021, 2026-10-13)")
@@ -439,6 +463,7 @@ def main() -> int:
         "--for", dest="for_kind", choices=("train", "nll", "mmlu", "ifeval"), required=True,
         help="the next run's kind, whose S3 memory threshold must be failing",
     )  # fmt: skip
+    fl.add_argument("--extra-memory-bytes", type=int, default=0)
     fl.add_argument("--receipts", type=Path, required=True)
     args = ap.parse_args()
 
@@ -463,7 +488,11 @@ def main() -> int:
         return 0
 
     if args.cmd == "flush":
-        return flush(acc, args.for_kind, args.receipts)
+        return (
+            flush(acc, args.for_kind, args.receipts, args.extra_memory_bytes)
+            if args.extra_memory_bytes
+            else flush(acc, args.for_kind, args.receipts)
+        )
 
     if args.cmd == "prompt-path-training":
         from evalaware.sft.prompt_path_training import command as graph_command
@@ -477,12 +506,81 @@ def main() -> int:
         commit = sr.resolve_commit(args.code)
         tag = ("retry1-" if args.retry else "") + study.tag
         name = sr.run_name(args.condition, args.seed, tag)
-        command = graph_command(
-            study, condition=args.condition, seed=args.seed, run=name, commit=commit
-        )
-        outer = supervise(
-            study, command, kind="train", run=name, commit=commit, wall_seconds=args.wall_seconds
-        )
+        durable = None
+        if args.recovery_config is not None:
+            from evalaware.sft.durable_training import DurableJob, guarded_command
+            from evalaware.sft.recovery import load_recovery_config
+            from evalaware.utils.config import load_prompt_path_7b_smoke_config
+
+            if (
+                args.durable_job is None
+                or args.submission_lock is None
+                or args.recovery_resources is None
+                or args.retry
+                or args.resume_header is not None
+                and args.failure_inspection is None
+            ):
+                raise SystemExit("durable recovery journal/resources required; no from-base retry")
+            operational = load_recovery_config(args.recovery_config)
+            durable = DurableJob(args.durable_job, operational)
+            identity = durable.state["identity"]
+            if (
+                identity["source_commit"] != commit
+                or identity["seed"] != args.seed
+                or identity["condition"] != args.condition
+                or args.wall_seconds != int(durable.remaining_seconds())
+            ):
+                raise SystemExit("durable source/slot/remaining wall differs")
+            segments = durable.state["segments"]
+            output_run = segments[0]["run"] if segments else name
+            if segments:
+                name = output_run + "-recovery1"
+            resume_header = (
+                json.loads(args.resume_header.read_text()) if args.resume_header else None
+            )
+            command = graph_command(
+                study,
+                condition=args.condition,
+                seed=args.seed,
+                run=name,
+                commit=commit,
+                recovery_name=args.recovery_config,
+                output_run=output_run,
+                resume_step=resume_header["step"] if resume_header is not None else None,
+            )
+            outer = guarded_command(
+                command,
+                code_rel=f"{root}/code/{commit}",
+                host_python=load_prompt_path_7b_smoke_config(study.smoke_config).host_python,
+                run_rel=f"{root}/runs/{name}",
+                container=f"evalaware-train-{name}",
+                role="trainer",
+                remaining_seconds=args.wall_seconds,
+                config=operational,
+            )
+        else:
+            if any(
+                x is not None
+                for x in (
+                    args.durable_job,
+                    args.submission_lock,
+                    args.recovery_resources,
+                    args.resume_header,
+                    args.failure_inspection,
+                )
+            ):
+                raise SystemExit("full recovery config required for durable options")
+            command = graph_command(
+                study, condition=args.condition, seed=args.seed, run=name, commit=commit
+            )
+            outer = supervise(
+                study,
+                command,
+                kind="train",
+                run=name,
+                commit=commit,
+                wall_seconds=args.wall_seconds,
+            )
         conf = load_trainable_arms_config(graph.arms_config)
         cap = load_capability_config(study.capability_config)
         inputs = {
@@ -492,18 +590,43 @@ def main() -> int:
             "template_sha256": conf.identity["a1_template_sha256"],
             "study": study.id,
         }
-        return start_run(
-            acc,
-            name=name,
-            run_rel=f"{root}/runs/{name}",
-            command=command,
-            image_id=spark.images["trainer"]["image_id"],
-            inputs=inputs,
-            receipts=args.receipts,
-            commit=commit,
-            code_rel=f"{root}/code/{commit}",
-            supervised_command=outer,
-        )
+
+        def submit():
+            return start_run(
+                acc,
+                name=name,
+                run_rel=f"{root}/runs/{name}",
+                command=command,
+                image_id=spark.images["trainer"]["image_id"],
+                inputs=inputs,
+                receipts=args.receipts,
+                commit=commit,
+                code_rel=f"{root}/code/{commit}",
+                supervised_command=outer,
+                extra_memory_bytes=operational.state_bytes if durable is not None else 0,
+            )
+
+        if durable is None:
+            return submit()
+        import fcntl
+
+        if args.submission_lock is None:
+            raise SystemExit("exclusive coordinator lock required for durable submission")
+        with args.submission_lock.open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            current = DurableJob(args.durable_job, operational)
+            if current.state != durable.state:
+                raise SystemExit("durable journal changed before lock acquisition; poll only")
+            return durable.submit(
+                name,
+                outer,
+                submit,
+                resource_receipt=json.loads(args.recovery_resources.read_text()),
+                resume_header=resume_header,
+                inspected_failure=json.loads(args.failure_inspection.read_text())
+                if args.failure_inspection
+                else None,
+            )
 
     commit = sr.resolve_commit(getattr(args, "commit", None) or getattr(args, "code", None))
     code_rel = f"{root}/code/{commit}"
@@ -700,6 +823,7 @@ def main() -> int:
                 run=name,
                 commit=commit,
                 wall_seconds=args.wall_seconds,
+                recovery_name=args.watchdog_config,
             )
         return start_run(
             acc, name=name, run_rel=run_rel, command=command, image_id=image, inputs=inputs,
@@ -718,6 +842,8 @@ def main() -> int:
         names = (
             list(args.files) if args.files else [*RUN_FILES, *(f"result/{n}" for n in RESULT_FILES)]
         )
+        if args.watchdog:
+            names.append("watchdog.jsonl")
         if args.adapter:
             names += [f"result/{n}" for n in ADAPTER_FILES]
         if args.checkpoints:

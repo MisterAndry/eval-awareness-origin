@@ -52,7 +52,7 @@ def test_complete_local_consumer_and_reproduction_stop(tmp_path, monkeypatch, co
     )
     runner.admit = lambda job, attempt: admitted[job.key]
     runner.where = lambda job, attempt: root / job.kind / f"{job.arm}-seed{job.seed}"
-    monkeypatch.setattr(consumer, "Runner", lambda cfg: runner)
+    monkeypatch.setattr(consumer, "runner_for", lambda cfg: runner)
     monkeypatch.setattr(cap, "heldout_expectations", lambda conf: (np.asarray([1]), ["held"]))
     monkeypatch.setattr(cap, "checkpoint_outputs", lambda *a, **kw: {})
     monkeypatch.setattr(

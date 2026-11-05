@@ -1,0 +1,21 @@
+{
+ "scope": "descriptive engineering byte arithmetic; no model constructed or score read",
+ "source_experiment": "EXP-020",
+ "adapter_file_bytes": 1279323952,
+ "header_bytes": 61224,
+ "tensor_count": 448,
+ "dtype": "F32",
+ "parameters": 319815680,
+ "parameter_payload_bytes": 1279262720,
+ "adamw_two_moments_payload_bytes": 2558525440,
+ "full_weights_plus_moments_payload_bytes": 3837788160,
+ "state_overhead_reserve_bytes": 67108864,
+ "state_reservation_bytes": 3904897024,
+ "atomic_latest2_peak_bytes": 11714691072,
+ "quarter_and_final_adapters_per_job": 8,
+ "canonical_weight_bytes_per_job": 10234591616,
+ "future_training_remote_admission_bytes": 23714691072,
+ "sixteen_jobs_canonical_adapter_bytes_only": 163753465856,
+ "synthetic_serialization": "covered by tests/test_sft_recovery.py; real native payload remains EXP-039-gated",
+ "limits": "does not establish native filesystem throughput or packed training compute; extra state scalars/RNG/buffers must fit reserve"
+}

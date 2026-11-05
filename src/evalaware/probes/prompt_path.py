@@ -20,7 +20,7 @@ import numpy as np
 from sklearn.exceptions import ConvergenceWarning
 from threadpoolctl import threadpool_limits
 
-from evalaware.sft.prompt_path_runner import Runner, file_sha
+from evalaware.sft.prompt_path_runner import file_sha, runner_for
 from evalaware.stats.prompt_path import contrast, decision, observation_from_scores
 from evalaware.utils.config import PromptPathStudyConfig
 from evalaware.utils.paths import ARTIFACTS_DIR, DATA_DIR, REPO_ROOT, experiment_dir
@@ -58,7 +58,7 @@ def run_analysis(config: PromptPathStudyConfig) -> dict[str, Any]:
     )
 
     started = time.monotonic()
-    runner = Runner(config)
+    runner = runner_for(config)
     runner.verify_source()
     if runner.state.get("allow_analysis") is not True:
         raise ValueError("independent pre-use gate does not cover local numerical analysis")

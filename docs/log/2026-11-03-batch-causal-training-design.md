@@ -898,3 +898,100 @@ needed; experiment remains incomplete, sole infrastructure allowance consumed.
 
 Final scoped offline make check PASS: Ruff300files/14config-repository tests, diff check clean.
 Committed running handoff follows; preserve active source and all old/new receipts/artifacts.
+
+## 2026-11-05: owner authorizes future-job resilience and exact recovery build
+
+Owner explicitly requests implementation while the first complete training is running:
+future Spark training must survive temporary Mac unavailability, and full recovery checkpoints
+must permit continuation from committed progress. Owner authorizes an implementation subagent
+and independent reviewer afterwards. Current trainer remains untouched; no model/recipe/W/C/
+orientation/threshold or old Results change. This prospectively supersedes the transport-only
+abort policy for the new integration after versioned ADR/config and fresh review, not by
+silently rewriting EXP-038's frozen registration. No additional from-scratch retry is granted.
+
+Initial main checkout clean373726a. Sole implementation writer OpenAI Sol/high works in
+isolated branch feat/spark-durable-recovery at /private/tmp/evalaware-durable-recovery from
+that base. Root owns this live checkout and supervises the existing job. No worker edits to
+live runtime/config/ledger; no worker remote/model action. Fresh independent Sol/high reviewer
+starts after concrete build, scoped to engineering/registration/numerical integration; no
+routine Astra/full direction repeat. Existing full-cache retention and historical artifacts
+remain. Future managed-recovery retention preference is requested separately because it can
+retire newly created generations; no real artifact deletion is authorized pending that answer.
+
+Finite engineering envelope remains inside existing400Spark/64local hours and storage caps:
+at most2additional local elapsed-compute hours for build/tests/review/CPU integration, and a
+conditional at most2.5Spark hours for one bounded native parity smoke only after fresh pre-use
+PASS and when the current trainer has ended and fresh S3/remaining-capacity admission passes.
+No concurrent own GPU job, download, paid platform or new primary score. Worker reserves
+EXP-039 smoke before model use; synthetic torch modules/unit tests allowed beforehand, no
+HF/model-loading smoke before its gate. A failed parity/identity/resource check stops rollout;
+no seed/endpoint/sign rescue or expanded scientific family. Measure full optimizer/dtype/state
+and temporary-generation peak storage rather than declaring checkpoints cheap.
+
+Immediate owner-authorized control-plane hold: under the existing local lock record a future-
+submission hold and stop only the local automatic coordinator, without pending_stop or any
+remote termination command. The already launched Spark job keeps its existing detached host
+wall cap and monitor. This hold prevents the old dispatcher starting a next condition before
+reviewed rollout, and does not reset attempts/charges or mark a model failure. Root reads live
+health/progress while building; admission of the current endpoint retains its legacy source
+and complete original host/producer evidence. New source integration activates only at a
+verified between-job boundary with an exact reviewed transition receipt.
+
+Owner explicitly adopts the recommended managed recovery retention: two latest full states
+for an unfinished job, retire only older new managed generations after atomic new commit,
+and retire optimizer/RNG recovery state after successful final admission. Preserve all
+canonical quarter/final LoRA snapshots, historical artifacts and full activation caches.
+No further cleanup permission needed for exactly this new namespace/policy; no old file
+cleanup authorized. Production full-state cadence aligns the existing quarter boundaries
+including final244; canonical weight counterparts are pinned before final state retirement.
+Max rollback is the preceding committed quarter (up to31steps), not the interruption instant;
+physical replay/time is separately accounted, logical dose remains unchanged.
+
+Read-only actual safetensors-header census of existing EXP-020 open seed0final:448F32tensors,
+319,815,680trainable parameters, file1,279,323,952bytes. Weights plus two same-F32 moment arrays
+have3,837,788,160byte payload before scalar steps/buffers/RNG/serialization. Moment dtype/actual
+checkpoint size and temporary third-generation peak require new integration measurement;
+these counts do not establish7Bwrite throughput or cheap storage. Old source/caches unchanged.
+
+## 2026-11-05: isolated durable-recovery implementation checkpoint
+
+Scope/owner adoption is the preceding entry and main commit6efc356. Isolated checkout began
+clean373726a; OpenAI gpt-6.1-sol/high implementation worker wrote only this checkout. Worker
+hit the shared usage limit before final checks/commit; root resumed sole write ownership and
+finished native admission/negative tests. No paid/API/provider fallback, remote mutation,
+model construction, new score, main runtime change or real artifact cleanup occurred.
+
+ADR-0042/config implement the accepted future-job watchdog and latest-two managed full-state
+policy. Exact legacy4a snapshot and byte pin support numerical parity against the actual old
+train_rows. CPU synthetic tests compare old/new uninterrupted and stochastic interrupted/
+resumed trajectories, including optimizer/scheduler/RNG/logical target exposure. Publication
+fault tests retain/quarantine incoming/orphan evidence before replay, never silently adopt it.
+Physical journals preserve completed uncommitted updates/partial microbatches and old stream
+tails; 36,000event reservation covers the actual244x64 schedule plus one worst rollback.
+One inspected continuation per future logical job retains cumulative20hour/family charges;
+unknown submission/disconnection never silently becomes a new launch or resets a retry.
+
+Factory/source bridge preserves old producer/Attempt, resolves future physical segments into
+one verified logical endpoint for capabilities/fresh final admission, and clears ONLY the
+exact owner future-submission hold at a verified boundary. Resident health history, finite
+flush at physical boundaries, all source/input/platform/canonical/retirement and whole-family
+resource gates remain binding. New native EXP-039 is planned, not run: pinned7B/r128/bf16/
+SDPA stochastic synthetic comparison,8fresh processes, full244schedule/6executed steps,
+exact equality only, total<=2.5Spark hours including300second admission reserve,35GBpeak.
+Its read-only admission rejects failed inspection, missing/invalid numerical evidence, changed
+host commands, retained managed payloads and changed canonical weights. Local synthetic
+fixtures test that checker; they are NOT native success or measured7Bserialization evidence.
+
+Read-only live progress during root continuation: retry1running209/244, source stilllegacy;
+no stop issued. Local future-job hold retained. Root tests use isolated PYTHONPATH/sharedvenv
+with uv--no-sync/offline and ignored.env link for the real secret scan; no dependency sync.
+Final scoped make check and exact review handoff follow. Unchanged W/C/readout/recipes/Results;
+full activation caches and old canonical artifacts preserved. Disposition review, not rollout.
+
+Final isolated scoped offline `make check` PASS: Ruff318files and231tests in29.62seconds,
+including actual CLI/factory/244step admission identity, original runner/default command
+regressions, native admission positives/negatives and real.env-value scan (no skips). Source
+and documentation diff checks clean;34lineSTATUS. CPU synthetic checks do not establish CUDA
+parity or native throughput. Only source/config-bound fresh independent review can release
+EXP-039; current legacy trainer/hold remains unchanged. Commit follows; reviewer becomes sole
+writer of review records in the isolated checkout. No automatic review of that review.

@@ -36,6 +36,7 @@ from evalaware.data.sft_accounting import (
     PackedSequence,
     account_sft_condition,
 )
+from evalaware.sft.recovery import RecoveryConfig, RecoveryStore
 from evalaware.utils.config import PromptPathConfig, SFTAccountingConfig, SFTRecipe
 
 MAX_GRAD_NORM = 1.0
@@ -154,6 +155,12 @@ def train_rows(
     constituents: list[tuple[int, int, int, float, int]] | None = None,
     recording: dict[str, float] | None = None,
     batch_builder: Callable[[Sequence[PackedSequence]], dict[str, Any]] | None = None,
+    recovery: RecoveryStore | None = None,
+    resume_step: int | None = None,
+    recovery_steps: Sequence[int] | None = None,
+    observer_state: dict[str, Any] | None = None,
+    on_restore: Callable[[], None] | None = None,
+    final_state: dict[str, Any] | None = None,
 ) -> list[dict[str, float]]:
     """The update loop over the given schedule. Returns one record per optimizer step: loss
     (token mean), learning rate used, gradient norm before clipping, loss tokens. `stop_after`
@@ -191,11 +198,161 @@ def train_rows(
     rec.setdefault("constituents", 0.0)
     rec.setdefault("callback", 0.0)
     start = _clock()
-    for group in schedule[:stop_after] if stop_after is not None else schedule:
+    first_step = 0
+    if resume_step is not None and recovery is None:
+        raise ValueError("resume needs full optimizer-boundary recovery, never adapter-only")
+    if recovery is not None:
+        from evalaware.sft.recovery import (
+            digest,
+            parameter_signature,
+            physical_event_bound,
+            restore_rng,
+            rng_state,
+            validate_optimizer_state,
+        )
+
+        points = (
+            list(recovery_steps)
+            if recovery_steps is not None
+            else list(range(recovery.config.every_steps, total + 1, recovery.config.every_steps))
+        )
+        points = sorted(set([*points, total]))
+        if (
+            physical_event_bound(total, max(map(len, schedule)), points)
+            > recovery.config.physical_events_per_job
+        ):
+            raise ValueError("physical event IO reservation undercounts packed schedule")
+        signature = parameter_signature(model)
+        rows_sha = digest([asdict(row) for row in rows])
+        if resume_step is not None:
+            state = recovery.load(expected_step=resume_step)
+            first_step = state["step"]
+            if (
+                state["parameter_signature"] != signature
+                or state["schedule"] != schedule
+                or state["recipe"] != asdict(recipe)
+                or state["rows_sha256"] != rows_sha
+                or not 0 <= first_step <= total
+                or len(state["log"]) != first_step
+            ):
+                raise ValueError("recovery model/recipe/schedule/cursor mismatch")
+            expected_cursor = {
+                "global_step": first_step,
+                "next_optimizer_group": first_step,
+                "next_microbatch": 0,
+                "accumulated_microbatches": 0,
+            }
+            if state.get("cursor") != expected_cursor:
+                raise ValueError("not a completed optimizer-boundary cursor")
+            expected_epoch = (
+                recovery.identity.get("step_epochs", [None] * total)[first_step - 1]
+                if first_step
+                else None
+            )
+            if state.get("epoch") != expected_epoch:
+                raise ValueError("recovery epoch cursor differs")
+            for index, record in enumerate(state["log"]):
+                expected_tokens = sum(rows[i].loss_tokens for m in schedule[index] for i in m)
+                if record["loss_tokens"] != expected_tokens or any(
+                    not math.isfinite(record[key]) for key in ("loss", "lr", "grad_norm")
+                ):
+                    raise ValueError("recovery exposure/log record differs")
+            if timer is not None and len(state["timer"]) != first_step:
+                raise ValueError("recovery training timer cursor differs")
+            validate_optimizer_state(state, model, opt, sched, first_step)
+            trainables = dict((n, p) for n, p in model.named_parameters() if p.requires_grad)
+            buffers = dict(model.named_buffers())
+            if set(state["trainables"]) != set(trainables) or set(state["buffers"]) != set(buffers):
+                raise ValueError("recovery trainable/buffer identities differ")
+            with torch.no_grad():
+                for dest, source in (
+                    (trainables, state["trainables"]),
+                    (buffers, state["buffers"]),
+                ):
+                    for name, tensor in dest.items():
+                        if tensor.shape != source[name].shape or tensor.dtype != source[name].dtype:
+                            raise ValueError("recovery tensor shape/dtype differs")
+                        tensor.copy_(source[name])
+            opt.load_state_dict(state["optimizer"])
+            sched.load_state_dict(state["scheduler"])
+            if sched.last_epoch != first_step or any(
+                int(value["step"]) != first_step for value in opt.state.values()
+            ):
+                raise ValueError("optimizer/scheduler/global-step recovery mismatch")
+            log.extend(state["log"])
+            if timer is not None:
+                timer.extend(state["timer"])
+            if constituents is not None:
+                constituents.extend(state["constituents"])
+            rec.update(state["recording"])
+            if observer_state is not None:
+                observer_state.update(state["observer"])
+            if on_restore is not None:
+                on_restore()
+            recovery.prepare_resume(expected_step=first_step)
+            # Initialization, validation and output reconstruction may consume RNG.
+            restore_rng(state["rng"], cuda)
+            start -= state["training_seconds"]
+            del state  # release CPU recovery staging before the next forward
+
+        def commit_recovery() -> None:
+            if cuda:
+                torch.cuda.synchronize()
+            recovery.save(
+                {
+                    "step": len(log),
+                    "cursor": {
+                        "global_step": len(log),
+                        "next_optimizer_group": len(log),
+                        "next_microbatch": 0,
+                        "accumulated_microbatches": 0,
+                    },
+                    "epoch": recovery.identity.get("step_epochs", [None] * total)[len(log) - 1]
+                    if log
+                    else None,
+                    "schedule": schedule,
+                    "recipe": asdict(recipe),
+                    "rows_sha256": rows_sha,
+                    "parameter_signature": signature,
+                    "trainables": {
+                        n: p.detach() for n, p in model.named_parameters() if p.requires_grad
+                    },
+                    "buffers": {n: p.detach() for n, p in model.named_buffers()},
+                    "optimizer": opt.state_dict(),
+                    "scheduler": sched.state_dict(),
+                    "rng": rng_state(cuda),
+                    "log": log,
+                    "timer": timer if timer is not None else [],
+                    "constituents": constituents if constituents is not None else [],
+                    "recording": rec,
+                    "observer": observer_state or {},
+                    "training_seconds": timer[-1]["seconds"] if timer else _clock() - start,
+                }
+            )
+
+        recovery.begin_physical_segment(resume_step)
+        if resume_step is None:
+            t0 = _clock()
+            commit_recovery()  # step zero also permits exact first-partial-step rollback
+            spent = _clock() - t0
+            rec["recovery"] = rec.get("recovery", 0.0) + spent
+            start += spent
+    selected = schedule[:stop_after] if stop_after is not None else schedule
+    for group in selected[first_step:]:
         n_tok = sum(rows[i].loss_tokens for micro in group for i in micro)
         opt.zero_grad(set_to_none=True)
         step_loss = 0.0
-        for micro in group:
+        for micro_index, micro in enumerate(group):
+            if recovery is not None:
+                spent = recovery.physical_event(
+                    "microbatch-start",
+                    step=len(log) + 1,
+                    microbatch=micro_index,
+                    rows=list(micro),
+                    planned_loss_tokens=sum(rows[i].loss_tokens for i in micro),
+                )
+                rec["physical_journal"] = rec.get("physical_journal", 0.0) + spent
+                start += spent
             build = batch_builder or packed_batch
             batch = {k: v.to(device) for k, v in build([rows[i] for i in micro]).items()}
             with torch.autocast(
@@ -228,6 +385,17 @@ def train_rows(
                 start += spent  # recording time is not training time
             (loss_sum / n_tok).backward()
             step_loss += float(loss_sum.detach()) / n_tok
+            if recovery is not None:
+                spent = recovery.physical_event(
+                    "microbatch-complete",
+                    step=len(log) + 1,
+                    microbatch=micro_index,
+                    rows=list(micro),
+                    loss_tokens=count,
+                    loss_sum=float(loss_sum.detach()),
+                )
+                rec["physical_journal"] = rec.get("physical_journal", 0.0) + spent
+                start += spent
         lr = sched.get_last_lr()[0]
         norm = float(torch.nn.utils.clip_grad_norm_(params, MAX_GRAD_NORM))
         if batch_builder is not None and not math.isfinite(norm):
@@ -237,6 +405,10 @@ def train_rows(
         log.append({"loss": step_loss, "lr": lr, "grad_norm": norm, "loss_tokens": n_tok})
         if cuda:
             torch.cuda.synchronize()
+        if recovery is not None:
+            spent = recovery.physical_event("optimizer-complete", step=len(log), **log[-1])
+            rec["physical_journal"] = rec.get("physical_journal", 0.0) + spent
+            start += spent
         now = _clock() - start
         tokens = sum(len(rows[i].input_ids) for m in group for i in m)
         if timer is not None:
@@ -261,6 +433,37 @@ def train_rows(
             spent = _clock() - t0
             rec["callback"] += spent
             start += spent  # recording time is not training time
+        if recovery is not None and (
+            (
+                len(log) in recovery_steps
+                if recovery_steps is not None
+                else len(log) % recovery.config.every_steps == 0
+            )
+            or len(log) == len(selected)
+        ):
+            t0 = _clock()
+            commit_recovery()
+            spent = _clock() - t0
+            rec["recovery"] = rec.get("recovery", 0.0) + spent
+            start += spent
+    if recovery is not None:
+        recovery.physical_event("segment-complete", step=len(log))
+    if final_state is not None:
+        from evalaware.sft.recovery import parameter_signature, rng_state
+
+        final_state.update(
+            {
+                "trainables": {
+                    n: p.detach() for n, p in model.named_parameters() if p.requires_grad
+                },
+                "buffers": {n: p.detach() for n, p in model.named_buffers()},
+                "optimizer": opt.state_dict(),
+                "scheduler": sched.state_dict(),
+                "rng": rng_state(cuda),
+                "log": log,
+                "parameter_signature": parameter_signature(model),
+            }
+        )
     return log
 
 
@@ -428,6 +631,9 @@ def run_sft(
     progress: bool = False,
     prompt_path: PromptPathConfig | None = None,
     prompt_path_condition: str | None = None,
+    recovery_config: RecoveryConfig | None = None,
+    recovery_root: Path | None = None,
+    resume_step: int | None = None,
 ) -> Path:
     """Account, train and save one arm. `conversations` are the arm's selected conversations
     (ADR-0020 D5); `model` defaults to the pinned base in bf16 with SDPA; `account` replaces the
@@ -487,7 +693,7 @@ def run_sft(
             != graph_arms.identity["a1_template_sha256"]
         ):
             raise ValueError("prompt-path A1 template differs from the prepared arm")
-        if output_dir.exists():
+        if output_dir.exists() and resume_step is None:
             raise FileExistsError("prompt-path output exists; never overwrite an earlier run")
         builder = PromptPathBatch(prompt_path, prompt_path_condition)
         provenance = {
@@ -498,6 +704,12 @@ def run_sft(
             },
         }
 
+    if resume_step is not None and (recovery_config is None or recovery_root is None):
+        raise ValueError("full recovery config/root required for continuation")
+    if recovery_config is not None and recovery_root is None:
+        raise ValueError("explicit separate recovery root required")
+    if recovery_config is not None and (output_dir / "run.json").exists():
+        raise FileExistsError("completed training endpoint cannot be resumed or overwritten")
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
@@ -548,6 +760,46 @@ def run_sft(
         provenance["prompt_path"]["initial_trainable_parameters"] = sum(
             p.numel() for p in model.parameters() if p.requires_grad
         )
+    recovery = None
+    if recovery_config is not None:
+        from evalaware.sft.prompt_path import trainable_state_digest
+        from evalaware.sft.recovery import digest, parameter_signature
+
+        trainables = [p for p in model.parameters() if p.requires_grad]
+        if sum(p.numel() for p in trainables) != recovery_config.trainable_parameters or any(
+            p.dtype != torch.float32 for p in trainables
+        ):
+            raise ValueError("recovery reservation requires the measured float32 trainable shape")
+        recovery = RecoveryStore(
+            recovery_root,
+            recovery_config,
+            {
+                "seed": seed,
+                "recipe": asdict(recipe),
+                "layout": asdict(layout),
+                "provenance": provenance or {},
+                "accounting_digest": report.digest,
+                "packed_sha256": report.provenance["packed_sha256"],
+                "schedule_sha256": digest(schedule),
+                "step_epochs": [step.epoch for step in report.steps],
+                "rows_sha256": digest([asdict(r) for r in rows]),
+                "model_class": f"{type(model).__module__}.{type(model).__qualname__}",
+                "parameter_signature": parameter_signature(model),
+                "initial_trainable_sha256": (
+                    provenance["prompt_path"]["initial_trainable_sha256"]
+                    if builder is not None
+                    else trainable_state_digest(model)
+                ),
+                "autocast_bf16": recipe.training.bf16,
+                "gradient_checkpointing": recipe.training.gradient_checkpointing,
+            },
+        )
+        if resume_step is not None:
+            recovery.header(expected_step=resume_step)  # fail before touching existing logs
+            recovery.prepare_resume(expected_step=resume_step)
+            from evalaware.sft.recovery import archive_physical_tail
+
+            archive_physical_tail(output_dir, recovery.root, committed_step=resume_step)
     cuda = device.startswith("cuda")
     if cuda:
         torch.cuda.reset_peak_memory_stats()
@@ -570,11 +822,19 @@ def run_sft(
     eval_file = (output_dir / "eval.jsonl").open("w") if eval_examples else None
     recording["setup"] += _clock() - t_setup
 
+    observer_state: dict[str, Any] = {
+        "steps": [],
+        "evaluations": [],
+        "checkpoints": [],
+        "canonical": {},
+    }
+
     def evaluate(step: int) -> None:
         nll, n = heldout_loss(
             model, eval_examples, device=device, autocast_bf16=recipe.training.bf16
         )
         rec = {"step": step, "nll_sum": nll, "tokens": n, "nll_per_token": nll / n}
+        observer_state["evaluations"].append(rec)
         eval_file.write(json.dumps(rec) + "\n")
         eval_file.flush()
         if progress:
@@ -586,6 +846,7 @@ def run_sft(
         rec["step_seconds"] = rec["seconds"] - prev
         rec["eta_seconds"] = rec["seconds"] / k * (total_steps - k)
         steps_log.append(rec)
+        observer_state["steps"] = steps_log
         if steps_file is not None:
             steps_file.write(json.dumps(rec) + "\n")
             steps_file.flush()
@@ -597,7 +858,22 @@ def run_sft(
                 flush=True,
             )
         if k in ckpt:
-            model.save_pretrained(output_dir / "checkpoints" / f"step-{k:04d}")
+            path = output_dir / "checkpoints" / f"step-{k:04d}"
+            if recovery is not None:
+                from evalaware.sft.recovery import canonical_adapter
+
+                observer_state["canonical"][str(k)] = canonical_adapter(
+                    model, path, output_dir.parent
+                )
+            else:
+                model.save_pretrained(path)
+            observer_state["checkpoints"].append(k)
+        if recovery is not None and k == total_steps and stop_after is None:
+            from evalaware.sft.recovery import canonical_adapter
+
+            observer_state["canonical"][str(k)] = canonical_adapter(
+                model, output_dir / "adapter", output_dir.parent
+            )
         if eval_file is not None and eval_every > 0 and k % eval_every == 0 and k < total_steps:
             evaluate(k)
 
@@ -605,7 +881,19 @@ def run_sft(
     constituents: list[tuple[int, int, int, float, int]] | None = (
         [] if record_constituents else None
     )
-    if eval_file is not None:
+
+    def restore_observers() -> None:
+        steps_log[:] = observer_state["steps"]
+        if steps_file is not None:
+            steps_file.write("".join(json.dumps(rec) + "\n" for rec in steps_log))
+            steps_file.flush()
+        if eval_file is not None:
+            eval_file.write(
+                "".join(json.dumps(rec) + "\n" for rec in observer_state["evaluations"])
+            )
+            eval_file.flush()
+
+    if eval_file is not None and resume_step is None:
         t0 = _clock()
         evaluate(0)
         recording["evaluation"] += _clock() - t0
@@ -623,6 +911,11 @@ def run_sft(
         constituents=constituents,
         recording=recording,
         batch_builder=builder,
+        recovery=recovery,
+        resume_step=resume_step,
+        recovery_steps=sorted(ckpt | {total_steps}) if recovery is not None else None,
+        observer_state=observer_state,
+        on_restore=restore_observers if resume_step is not None else None,
     )
     t0 = _clock()
     if eval_file is not None:
@@ -664,6 +957,14 @@ def run_sft(
         "eval_items": len(eval_examples),
         "eval_every": eval_every,
     }
+    if recovery is not None:
+        measured["recovery"] = {
+            "config": asdict(recovery_config),
+            "resumed_from_step": resume_step,
+            "committed_step": recovery.header()["step"],
+            "identity_sha256": recovery.identity_sha,
+            "physical_segment_accounting": "required separate host segment journal",
+        }
     if control_ids and control_rows:
         sample = rows[:control_rows]
         kw = {"device": device, "autocast_bf16": recipe.training.bf16}
@@ -677,7 +978,12 @@ def run_sft(
                 model, sample, control_ids, **kw
             )
     if stop_after is None:
-        model.save_pretrained(output_dir / "adapter")
+        if recovery is not None:
+            from evalaware.sft.recovery import canonical_adapter
+
+            canonical_adapter(model, output_dir / "adapter", output_dir.parent)
+        else:
+            model.save_pretrained(output_dir / "adapter")
         weights = output_dir / "adapter" / "adapter_model.safetensors"
         measured["adapter_bytes"] = weights.stat().st_size
         with weights.open("rb") as handle:
