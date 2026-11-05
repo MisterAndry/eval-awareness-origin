@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-05 (outage cleanup complete; single retry packet awaits exact review)._
+_Last updated: 2026-11-05 (exact single infrastructure retry packet PASS; one-shot execution next)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design. Owner adopts [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) option 1: fixed eight pairs/unknown power, final precision stop; 400 Spark / 64 local hours, stated storage/retry limits. Complete EXP-037 and freeze/review EXP-038 before primary use; full caches retained. [Adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-owner-adopts-adr-0041-option-1). One writer; no W/validation yet.
 
@@ -16,8 +16,8 @@ _Last updated: 2026-11-05 (outage cleanup complete; single retry packet awaits e
 
 ## Next step
 
-1. Same-context review of the committed single-retry preflight/operator packet under [disposition](log/2026-11-05-review-exp038-reachability-stop.md); parent pauses writes. Cleanup/end/finite history/source/current S3/capacity evidence passed; no retry launch before exact PASS.
-2. If exact gate passes, execute only the versioned one-shot existing-launch transition for open seed0retry1, preserving old attempt/charges and fresh normal admission. No checkpoint resume/source-contract change/generic reset; no second retry. Full family/result review remains required; no new owner release.
+1. [Exact single-retry PASS](log/2026-11-05-review-exp038-single-infra-retry.md) binds packet54060dc/operator/preflight digests. Parent invokes that one-shot operator once with assertions enabled and exact receipt/files; fresh absence/OOM/source/platform/S3/resources still required. No retry launched by review.
+2. Preserve old attempt/charges and full normal admission for open seed0retry1. Submitted unknown intent is polled, refused/failed admission stops; never repeat the operator. No checkpoint resume/source-contract change/generic reset/second retry. Full family/result review remains required; no new owner release.
 3. At a technical/resource stop inspect preserved intent/artifacts; unknown submission is polled, never resubmitted. No silent restart, seed/layer/recipe/sign rescue or automatic successor. Record an interruption/decisive result and retain required changed-risk/result review.
 
 ## Known gaps / limits to carry forward
@@ -30,5 +30,5 @@ _Last updated: 2026-11-05 (outage cleanup complete; single retry packet awaits e
 
 ## Handoff
 
-- [Active batch](log/2026-11-03-batch-causal-training-design.md): reachability-stop adjudication; parent resumes cleanup/conditional infrastructure inspection. Producer4a2d6ba/scientific PASS retained; no pending owner choice, generic reset or duplicate launch.
+- [Active batch](log/2026-11-03-batch-causal-training-design.md): single-retry operator/preflight PASS at54060dc; parent resumes exact one-shot execution/inspection. Producer4a2d6ba/monitorce47784/scientific PASS retained; no pending owner choice, generic reset or duplicate launch.
 - Owner-requested [local storage inventory](log/2026-11-03-local-storage-inventory.md) lists measured paths/sizes and recovery/backup consequences. Inspection only; nothing deleted. Public cache recovery and unique experiment evidence are distinguished; no current backup completeness assumed.

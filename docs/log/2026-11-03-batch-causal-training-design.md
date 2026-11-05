@@ -838,3 +838,34 @@ repeat; no further retry or replacement experiment after a new finite stop.
 
 Pre-use packet checks PASS: scoped offline make check, Ruff300files/14config-repository tests,
 diff check clean. Working scientific source remains exact; commit then reviewer sole writer.
+
+## 2026-11-05: exact single-infrastructure-retry packet passes pre-use review
+
+Same independent OpenAI Codex reviewer context, requested Sol/high, reviews clean exact packet
+`54060dc6260949e84fb49bc12dcf641e87c07211`; [distinct gate](2026-11-05-review-exp038-single-infra-retry.md).
+**PASS for only the exact one-shot operator/preflight and open seed0retry1**, bound by receipt
+`EXP-038/results/infra-retry-review-v1.json`. No production source/config/contract change,
+remote/model/score action, actual ledger transition or launch by reviewer; parent paused writes.
+
+Independently reproduced all old metadata/cleanup/snapshot digests, exact original command/
+supervisor/platform, complete863rowhost monitor,214finite step rows and22finite engineering
+held-out monitor rows; partial correctly not admitted. Actual saved capacity reproduces exactly
+with17.196544586spent/361.95remaining family hours. All297runtime files exact. Exact operator
+on seven scratch-cloned real-ledger cases preserves old attempt/source/charges, persists one
+intent before submission, stops on refusal, retains unknown intent and rejects reused/wrong/
+changed-metadata/live-old states before launch. No second submission. Fresh gates remain binding;
+future reachability not established and no second infrastructure retry is allowed.
+
+Invocation requires PYTHONOPTIMIZE=0/plain uv Python (no -O), exact operator/preflight/review
+digests and existing exclusive lock. Parent regenerates only reviewed bytes and invokes once;
+inspect durable result, then normal monitoring only for a submitted intent. Preserve every
+artifact/charge, no generic reset/checkpoint rescue/new archive. Owner exception already
+authorized, no new owner/full/Astra release. Original scientific/final-result-review gates remain.
+
+Scoped offline make check PASS: Ruff300files/60tests, CPU2.98seconds; independent evidence/
+operator probesCPU.64seconds plus subsecond contract/finite-stream check. Total under180CPU
+seconds. Final record/receipt checks/commit follow; clean checkout returned to parent.
+
+Final records/receipt offline make check PASS: Ruff300files/14config-repository tests;
+exact receipt/operator/preflight/config hashes and git diff --check verified. Records-only
+PASS commit follows; parent resumes sole writer for the exact authorized one-shot invocation.

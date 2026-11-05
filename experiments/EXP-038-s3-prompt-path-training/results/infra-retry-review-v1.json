@@ -1,0 +1,13 @@
+{
+ "verdict": "pass",
+ "allow_single_infrastructure_retry": true,
+ "packet_commit": "54060dc6260949e84fb49bc12dcf641e87c07211",
+ "producer_commit": "4a2d6ba38430bdb318c99e8dad747489dc4a6323",
+ "monitor_commit": "ce477842d9be4f5bb5a6e1e27270ed2f3024b567",
+ "config_sha256": "aa2cd30f6e38b65d8b18eba554cb357d8f0fb369a912147aaa42934767075cb9",
+ "old_run": "open-seed0-exp038",
+ "retry_run": "open-seed0-retry1-exp038",
+ "operator_sha256": "34b258264f6cdab382d08635e7a977947d7aa135dff4f32c345b58591da4b3b3",
+ "preflight_sha256": "1ccefceea57dc24c7b3b2005e13f41a3eb6a346878ad681a550f4c539dd5ecaf",
+ "review_record": "docs/log/2026-11-05-review-exp038-single-infra-retry.md"
+}
