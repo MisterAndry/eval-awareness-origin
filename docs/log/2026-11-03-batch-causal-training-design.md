@@ -769,3 +769,31 @@ full caches when later reached and automatic guarded flush at eligible job bound
 Next: existing finite loop, no duplicate/reset; final independent result review after fixed
 chain/analysis, or inspect finite technical stop. STATUS/REGISTRY aligned; final checks/commit
 follow. Disposition continue, no owner action; experiment remains running, not done.
+
+## 2026-11-05: reachability-stop operational adjudication
+
+Same OpenAI Codex reviewer context, requested Sol/high, reads clean76d511e and the saved ledger/
+coordinator-v2 evidence; parent pauses checkout writes. [Narrow disposition](2026-11-05-review-exp038-reachability-stop.md).
+Ledger is stopped beyond the1hour recovery window with pending owned cleanup for the original
+single attempt. All297runtime-contract files remain exact. Parent reports restored access/
+healthy technical progress, which does not waive the already triggered stop.
+
+Reviewed source services pending_stop before fresh polling/reachability clearing. Synthetic
+actual-step control-flow probe confirms that ordering without remote actions. Parent should
+execute existing exact-role cleanup with grace/absence verification;20hour host cap is not a
+wait-to-finish exception. Natural prior completion still leaves family stopped/no primary branch.
+No remote/termination/retry/ledger/source/model/score action by reviewer; original scientific
+and monitor PASS remain scoped, no full/Astra repeat/new owner question.
+
+ADR-0041 already authorizes one infrastructure retry after inspection; no extra owner choice
+or inherently new source change is required. Narrow record specifies verified cleanup/end/
+technical infrastructure diagnosis independentW, preserved full charges/failed attempt, fresh
+source/platform/S3/cumulative capacity, exclusive lock and append-only inspected transition
+before one existing reviewed retry1launch. Unknown submission remains durable, no resubmission.
+Actual prerequisites are not yet certified; current task is pending cleanup. No generic reset,
+checkpoint resume, alternate seed/recipe or second retry. Final record checks/commit follow;
+parent resumes sole writer for authorized cleanup and bounded eligibility inspection.
+
+Final records-only offline make check PASS: Ruff300files/14config-repository tests and
+git diff --check. Records-only disposition commit follows; clean ownership returns to parent
+for pending cleanup, then concrete inspected-transition evidence/versioned record before use.

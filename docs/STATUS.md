@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-05 (reviewed monitor restored; original training continues)._
+_Last updated: 2026-11-05 (reachability window exceeded; owned cleanup pending)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design. Owner adopts [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) option 1: fixed eight pairs/unknown power, final precision stop; 400 Spark / 64 local hours, stated storage/retry limits. Complete EXP-037 and freeze/review EXP-038 before primary use; full caches retained. [Adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-owner-adopts-adr-0041-option-1). One writer; no W/validation yet.
 
@@ -11,13 +11,13 @@ _Last updated: 2026-11-05 (reviewed monitor restored; original training continue
 - **Stage 3:** hypothesis contract [ADR-0026](decisions/ADR-0026-stage3-hypothesis-contract.md) (accepted). First step [EXP-022 Results/Conclusion/Next](../experiments/EXP-022-s3-wildbench-r128/README.md#results), reviewed by the [fresh OpenAI result reviewer](log/2026-10-31-review-exp022-result.md). Its registered branch and failed C5 claim condition concern scoped raw W; no source/awareness-origin result or isolated rank/dose attribution follows.
 - **Data:** EXP-020's prepared paired arms (`configs/sft/arms-wildchat-strengthen.yaml`), never reselected; `wild_bench` `db10c3a1…`.
 - **Trainer / capability / runner:** EXP-020's execution version `447cb70` (byte-identical staged archive); ADR-0024 routing; the Stage 2 runner with a reused arm and the format branch.
-- **Spark:** EXP-038 `open-seed0-exp038` continues from4a2d6ba without restart. Reviewed local monitorce47784 resumed with cumulative evidence/resource admission; coordinator-v2 active. No final endpoint/new-arm W.
+- **Spark:** EXP-038 coordinator-v2 stopped after the finite reachability window; pending owned cleanup for `open-seed0-exp038`. Access restored per operator; original producer4a2d6ba, no restart/final endpoint/new-arm W. Health does not clear the stop.
 - **Workflow:** OpenAI-only agents/reviews, Plus-aware role defaults ([ADR-0027](decisions/ADR-0027-openai-only-agent-workflow.md)); fresh reviewers without inherited worker context. Codex is the continuation writer; one writer per checkout.
 
 ## Next step
 
-1. Supervise the existing coordinator-v2, `artifacts/EXP-038/coordinator-v2.log`, ledger and observations; never start a duplicate. [Targeted PASS](log/2026-11-05-review-exp038-monitor-repair.md#exact-protocol-changed-risk-re-review--2026-11-05) covers monitorce47784; producer4a2d6ba/scientific PASS/attempts/charges retained. One-time recovery receipt in EXP-038.
-2. Existing loop completes the fixed16training/51capability family, full raw caches and paired analysis within adopted ceilings, then ends for fresh independent result review. Guarded flush on S3 RAM-only failures, once per boundary; unverified outcome stops. No new owner release.
+1. Perform existing pending owned-container cleanup; preserve the outage/attempt evidence and charge actual elapsed use. [Disposition](log/2026-11-05-review-exp038-reachability-stop.md): no deliberate wait-to-finish or generic stop reset; natural absence still leaves family stopped.
+2. Inspect the already authorized single infrastructure-retry branch under that record's technical/source/resource prerequisites; record one exceptional transition before any retry1launch. No retry yet admitted/new owner release. Further source changes require versioned review; full family/result review still required.
 3. At a technical/resource stop inspect preserved intent/artifacts; unknown submission is polled, never resubmitted. No silent restart, seed/layer/recipe/sign rescue or automatic successor. Record an interruption/decisive result and retain required changed-risk/result review.
 
 ## Known gaps / limits to carry forward
@@ -30,5 +30,5 @@ _Last updated: 2026-11-05 (reviewed monitor restored; original training continue
 
 ## Handoff
 
-- [Active batch](log/2026-11-03-batch-causal-training-design.md): coordinator-v2 restored from reviewed monitorce47784; producer4a2d6ba continues unchanged. No pending owner action; preserve runtime source/one writer/no duplicate launch.
+- [Active batch](log/2026-11-03-batch-causal-training-design.md): reachability-stop adjudication; parent resumes cleanup/conditional infrastructure inspection. Producer4a2d6ba/scientific PASS retained; no pending owner choice, generic reset or duplicate launch.
 - Owner-requested [local storage inventory](log/2026-11-03-local-storage-inventory.md) lists measured paths/sizes and recovery/backup consequences. Inspection only; nothing deleted. Public cache recovery and unique experiment evidence are distinguished; no current backup completeness assumed.
