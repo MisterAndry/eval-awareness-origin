@@ -1,0 +1,36 @@
+{
+ "scope": "technical launch of sole approved infrastructure retry; no scientific result",
+ "producer_commit": "4a2d6ba38430bdb318c99e8dad747489dc4a6323",
+ "monitor_commit": "ce477842d9be4f5bb5a6e1e27270ed2f3024b567",
+ "inspection": {
+  "time": "2026-11-05T05:18:24Z",
+  "previous_stop": "job exited nonzero; no automatic model/seed retry",
+  "old_run": "open-seed0-exp038",
+  "retry_run": "open-seed0-retry1-exp038",
+  "review_sha256": "7b33d4fbf04741f31d5a182412adf9151b23e48379dbb76af4d9ec7c5a16b90f",
+  "preflight_sha256": "1ccefceea57dc24c7b3b2005e13f41a3eb6a346878ad681a550f4c539dd5ecaf",
+  "operator_sha256": "34b258264f6cdab382d08635e7a977947d7aa135dff4f32c345b58591da4b3b3",
+  "outage_since": "2026-11-04T23:41:47Z",
+  "capacity": {
+   "charged_spark_hours": 17.196840896817225,
+   "remaining_family_hours": 361.9499999999994,
+   "retry_reserve_hours": 0.0,
+   "job_wall_seconds": 72000,
+   "required_local_free_bytes": 152999528629
+  },
+  "scope": "single owner-authorized inspected infrastructure retry; no checkpoint resume/source change"
+ },
+ "run": "open-seed0-retry1-exp038",
+ "launched": "2026-11-05T05:18:27Z",
+ "old_attempt": {
+  "run": "open-seed0-exp038",
+  "ended": "2026-11-05T05:03:07Z",
+  "exit_code": 137,
+  "admitted": false
+ },
+ "retry_allowance_remaining": 0,
+ "background_start_receipt": "artifacts/EXP-038/background-coordinator-started-v3.json",
+ "manifest_sha256": "a4a9fe23274b098e3f7c88be553b49e5ec8150f813cf4072e20e5760b4a9006f",
+ "s3_sha256": "555b689e2dea6783677e00f44dc5e1060f4a1dd4e878d533c2aa40e582f649d9",
+ "limits": "Retrains full original dose from base, no partial checkpoint recovery; future network reliability unproven. No second retry, primary result requires complete admitted family."
+}

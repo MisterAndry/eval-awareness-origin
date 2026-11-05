@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-05 (exact single infrastructure retry packet PASS; one-shot execution next)._
+_Last updated: 2026-11-05 (sole infrastructure retry running; coordinator-v3 active)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design. Owner adopts [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) option 1: fixed eight pairs/unknown power, final precision stop; 400 Spark / 64 local hours, stated storage/retry limits. Complete EXP-037 and freeze/review EXP-038 before primary use; full caches retained. [Adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-owner-adopts-adr-0041-option-1). One writer; no W/validation yet.
 
@@ -11,13 +11,13 @@ _Last updated: 2026-11-05 (exact single infrastructure retry packet PASS; one-sh
 - **Stage 3:** hypothesis contract [ADR-0026](decisions/ADR-0026-stage3-hypothesis-contract.md) (accepted). First step [EXP-022 Results/Conclusion/Next](../experiments/EXP-022-s3-wildbench-r128/README.md#results), reviewed by the [fresh OpenAI result reviewer](log/2026-10-31-review-exp022-result.md). Its registered branch and failed C5 claim condition concern scoped raw W; no source/awareness-origin result or isolated rank/dose attribution follows.
 - **Data:** EXP-020's prepared paired arms (`configs/sft/arms-wildchat-strengthen.yaml`), never reselected; `wild_bench` `db10c3a1…`.
 - **Trainer / capability / runner:** EXP-020's execution version `447cb70` (byte-identical staged archive); ADR-0024 routing; the Stage 2 runner with a reused arm and the format branch.
-- **Spark:** outage-triggered owned cleanup verified; original `open-seed0-exp038` ended/not admitted, all partial artifacts retained. Single infrastructure retry not yet launched; producer4a2d6ba/monitorce47784 unchanged, no W.
+- **Spark:** sole authorized `open-seed0-retry1-exp038` running from base/full dose under coordinator-v3. Original attempt ended/not admitted, partial artifacts retained. Producer4a2d6ba/monitorce47784 unchanged; no W/remaining retry.
 - **Workflow:** OpenAI-only agents/reviews, Plus-aware role defaults ([ADR-0027](decisions/ADR-0027-openai-only-agent-workflow.md)); fresh reviewers without inherited worker context. Codex is the continuation writer; one writer per checkout.
 
 ## Next step
 
-1. [Exact single-retry PASS](log/2026-11-05-review-exp038-single-infra-retry.md) binds packet54060dc/operator/preflight digests. Parent invokes that one-shot operator once with assertions enabled and exact receipt/files; fresh absence/OOM/source/platform/S3/resources still required. No retry launched by review.
-2. Preserve old attempt/charges and full normal admission for open seed0retry1. Submitted unknown intent is polled, refused/failed admission stops; never repeat the operator. No checkpoint resume/source-contract change/generic reset/second retry. Full family/result review remains required; no new owner release.
+1. Supervise the existing coordinator-v3 (`artifacts/EXP-038/coordinator-v3.log`, ledger/observations); no duplicate. [Exact retry PASS](log/2026-11-05-review-exp038-single-infra-retry.md) used once, all fresh launch gates passed; receipt in EXP-038. Producer/monitor/source contract unchanged.
+2. Complete ordinary family/full-cache/analysis gates if feasible; retain old failed attempt/charges. No checkpoint resume/operator repeat/generic reset/second retry. Unknown intent is polled; further finite failure stops. Full family/result review still required, no new owner release.
 3. At a technical/resource stop inspect preserved intent/artifacts; unknown submission is polled, never resubmitted. No silent restart, seed/layer/recipe/sign rescue or automatic successor. Record an interruption/decisive result and retain required changed-risk/result review.
 
 ## Known gaps / limits to carry forward
@@ -30,5 +30,5 @@ _Last updated: 2026-11-05 (exact single infrastructure retry packet PASS; one-sh
 
 ## Handoff
 
-- [Active batch](log/2026-11-03-batch-causal-training-design.md): single-retry operator/preflight PASS at54060dc; parent resumes exact one-shot execution/inspection. Producer4a2d6ba/monitorce47784/scientific PASS retained; no pending owner choice, generic reset or duplicate launch.
+- [Active batch](log/2026-11-03-batch-causal-training-design.md): sole retry1 running under coordinator-v3; operator already consumed, never repeat. Producer4a2d6ba/monitorce47784/scientific PASS retained; no pending owner choice or duplicate launch.
 - Owner-requested [local storage inventory](log/2026-11-03-local-storage-inventory.md) lists measured paths/sizes and recovery/backup consequences. Inspection only; nothing deleted. Public cache recovery and unique experiment evidence are distinguished; no current backup completeness assumed.

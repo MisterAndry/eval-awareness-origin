@@ -271,3 +271,10 @@ seed0from base, full fixed dose, separate retry1name, all normal admission and c
 flush. No old checkpoint resume or source/config change; previous partial attempt/charges
 retained. Unknown intent is polled rather than resubmitted. No second retry or automatic
 replacement experiment after another finite failure. No retry launched by preparing the packet.
+
+The [exact one-shot gate](../../docs/log/2026-11-05-review-exp038-single-infra-retry.md) passed
+before use. Its exact operator ran once with assertions enabled; fresh source/absence/OOM/
+resources/current platform/S3 passed and `open-seed0-retry1-exp038` launched from the original
+base/full recipe. Actual launch/inspection receipt: `results/infra-retry-launch-v1.json`.
+One coordinator-v3 monitors it. The original attempt/charges/partial artifacts remain; the
+single infrastructure allowance is consumed. No further retry, checkpoint recovery or W result.

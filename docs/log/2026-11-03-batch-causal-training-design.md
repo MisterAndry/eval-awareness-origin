@@ -869,3 +869,32 @@ seconds. Final record/receipt checks/commit follow; clean checkout returned to p
 Final records/receipt offline make check PASS: Ruff300files/14config-repository tests;
 exact receipt/operator/preflight/config hashes and git diff --check verified. Records-only
 PASS commit follows; parent resumes sole writer for the exact authorized one-shot invocation.
+
+## 2026-11-05: sole reviewed infrastructure retry launched
+
+Parent resumes sole writer after clean1d84d62 reviewer handback. Exact packet54060dc/one-shot
+operator/preflight/source gate PASS, independently reproduced on seven scratch scenarios;
+original scientific PASS retained. Invoke exact operator once with PYTHONOPTIMIZE=0 and gate/
+preflight paths. Fresh exact absence/OOM/source and resource checks pass; immutable inspection
+record/one-shot marker appended before clearing only resolved stop and invoking existing launch.
+Live S3/platform/whole-family capacity pass again; no flush needed (RAM admission passed).
+Launch `open-seed0-retry1-exp038` from pinned base/full unchanged recipe/dose, no adapter resume.
+Both attempt histories and every spent charge retained. First run not admitted, no W/effect.
+
+Start one detached coordinator-v3 under caffeinate, exclusive intent/PID/start receipt and
+coordinator-v3.log in artifacts. Read-only progress confirms retry container up and weights
+loaded; renewed observation heartbeat, source verifier exact, no pending/stopped state.
+Technical inspection/launch receipt committed in EXP-038 results/infra-retry-launch-v1.json;
+normal manifest/S3 receipts accompany it. Previous runtime sources remain producer4a2d6ba,
+monitorce47784, no source-contract transition. No second infrastructure retry remains.
+Future connection reliability is unproven; fixed1hrecovery and all other stops remain binding.
+The Mac/control connection must stay available for the automatic chain; no VPN/network setting
+changed. Do not run the one-shot operator again or reset any marker/attempt/cost.
+
+Next: existing coordinator/normal full family/full-cache/analysis gates, then independent
+result review if complete; otherwise preserve finite failure and stop without a primary branch.
+STATUS/REGISTRY aligned, final checks/commit follow. Disposition continue, no owner approval
+needed; experiment remains incomplete, sole infrastructure allowance consumed.
+
+Final scoped offline make check PASS: Ruff300files/14config-repository tests, diff check clean.
+Committed running handoff follows; preserve active source and all old/new receipts/artifacts.
