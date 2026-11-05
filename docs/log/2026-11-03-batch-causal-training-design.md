@@ -1096,3 +1096,34 @@ no owner action/new design/fresh experimental variant. Main current trainer/hold
 R3 final scoped offline make check PASS: Ruff319files/248tests in29.98seconds, actual.env
 scan included; diff check clean. Native/source-bridge hold remains. Correction commit follows;
 return isolated sole writer to existing independent reviewer for exact R3 changed-risk check.
+
+## 2026-11-05: exact durable source passes native pre-use after R3 correction
+
+Original fresh independent OpenAI Codex Sol/high reviewer context covers correction
+d151e3e..1ccc527 and combined373726a..1ccc527; [distinct R3 PASS record](2026-11-05-review-durable-recovery-r3-pass.md).
+Independent original actual-native tuple identity save0/3/freshload3/save6 now passes with
+unchanged caller/digest and nonfinite rejection.65selected tests PASS in13.49seconds, including
+full actual tuple-identity stochastic CPU producer-to-physical-proof consumer and R1/R2
+semantic/continuation/actual CLI controls. Same requested model/family/provider limits retained.
+
+**PASS for exact source1ccc527 pre-use and one bounded EXP-039 native smoke**, bound by
+`EXP-039/results/preuse-review-v1.json`. R1/R2/R3 resolved. Receipt binds exact full source,
+native/recovery/study config digests; allow_native_smoke=true, allow_future_source=false,
+post-native changed-risk review required. Checker accepted as the required read-only evidence
+consumer; no actual native success, future digest or prospective conditional bridge invented.
+Native smoke waits for unchanged legacy endpoint admission/free-job boundary/fresh S3 and
+whole-family resource admission; all charges/35GBpeak/finite total scope remain binding.
+
+No owner decision/full/Astra repeat/review-of-review. After native, targeted actual result/
+resource/retention and concrete source-bridge review before clearing the exact owner hold.
+Original producer/monitor/attempts/spent retry/caches/scientific gates retained. Reviewer
+performed no HF/model construction/native/remote/deletion/new score. Record/receipt checks
+and clean handback commit follow; then parent resumes sole isolated ownership.
+
+Final staged record/receipt offline `make check` PASS: Ruff319files/14config-repository tests
+in0.57seconds, real.env-value scan includes staged new JSON/records with no skips. Independently
+verified all313archived runtime files equal exact1ccc527 and the receipt's dataclass digests,
+native-only flags and hash-mounted command. Pre-use receipt file SHA256 is
+`9042dfe9f5bd3d5dd3893ba7a80832c09820dbf6399b62edb5a4fc5f8d44be85`.
+Diff check clean; STATUS34lines. Commit and clean sole-writer handback follow; no future
+training/source rollout release or native resource use.

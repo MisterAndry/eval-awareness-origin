@@ -3,7 +3,7 @@
 **Status:** planned
 **Stage / plan step:** Stage3 engineering gate for ADR-0042; no scientific branch.
 **Owner / session:** OpenAI implementation worker, 2026-11-05
-**Git commit of the code used:** pending fresh pre-use review
+**Git commit of the code used:** pending native execution; pre-use-approved source `1ccc5270f11c6f6ffdf192282c99b337c478b371`
 
 ## Question
 
@@ -93,13 +93,15 @@ Not run. Storage preflight is descriptive engineering arithmetic, not a native s
 
 ## Conclusion
 
-Pending pre-use review and separately authorized native execution.
+Native execution remains pending the free-job boundary and fresh resource/S3 gates; exact
+pre-use approval is [recorded](results/preuse-review-v1.json). No native result exists.
 
 ## Next
 
-Fresh independent pre-use review, then the fixed once-only engineering check at the reviewed
-between-job boundary. Exact bridge gate before future-source adoption; original EXP-038
-scientific rules/results remain unchanged.
+Fixed once-only engineering check at the reviewed between-job boundary, then targeted review
+of actual native/resource evidence and the concrete bridge before future-source adoption.
+The pre-use receipt grants no automatic conditional bridge. Original EXP-038 scientific
+rules/results remain unchanged.
 
 ## Artifacts
 

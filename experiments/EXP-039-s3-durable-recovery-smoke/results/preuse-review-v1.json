@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "verdict": "pass",
+  "review_date": "2026-11-05",
+  "source_commit": "1ccc5270f11c6f6ffdf192282c99b337c478b371",
+  "native_config_sha256": "cf81e2dbdaab33ed36ae10a8bfe9cdeb80932f3742b56e1f0da35e7fa30fe566",
+  "recovery_config_sha256": "1e2ac206d23cf2be431837fcdbec38c27b4c5460823823da97343477875f2eba",
+  "study_config_sha256": "aa2cd30f6e38b65d8b18eba554cb357d8f0fb369a912147aaa42934767075cb9",
+  "allow_native_smoke": true,
+  "allow_future_source": false,
+  "approve_conditional_source_bridge": false,
+  "require_post_native_changed_risk_review": true,
+  "native_execution_observed": false,
+  "required_legacy_producer_commit": "4a2d6ba38430bdb318c99e8dad747489dc4a6323",
+  "required_legacy_monitor_commit": "ce477842d9be4f5bb5a6e1e27270ed2f3024b567",
+  "review_record": "docs/log/2026-11-05-review-durable-recovery-r3-pass.md",
+  "scope": "One EXP-039 engineering smoke after unchanged legacy endpoint admission and a verified free-job boundary; no future training source rollout or scientific score.",
+  "conditions": [
+    "Stage and verify the exact source/config and this exact receipt; keep the owner future-submission hold and all old attempts/charges.",
+    "Fresh S3, whole-family compute/storage and remaining cumulative admission must pass; no concurrent own GPU job or download.",
+    "Enforce the registered total 9000 Spark seconds including initialization, I/O, cleanup and admission, with the fixed 8640-second native command cap, 60-second cleanup and remaining 300-second admission allowance; charge all additional staging/fetch/control overhead.",
+    "Reserve the registered 35000000000-byte new remote peak and count all native/code/failed-attempt/quarantine artifacts in the unchanged 200GB family envelope.",
+    "Submit once using the fixed native_command and normal S3/reserve/manifest/detached-wrapper path; unknown submission is polled only, never resubmitted.",
+    "Fetch all 21 native_metadata_files paths plus full normal manifest/launch/host/monitor/exit/watchdog records under the finite remaining allowance; missing proof stops.",
+    "Run the exact check_durable_recovery_smoke consumer; preserve every artifact/charge on failure, with no repeat, tolerance adaptation or from-base retry.",
+    "After smoke obtain targeted changed-risk review of actual native admission/resource/retention and the concrete source-bridge packet before clearing any owner hold or launching future training."
+  ]
+}
