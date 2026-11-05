@@ -52,6 +52,13 @@ STOP with original family hold retained; no repeated native fresh check or toler
 No Stage3 W/precision/capability decision rule applies. Source-bound rollout requires the fresh
 reviewer's explicit pre-use/conditional checker or a post-smoke review.
 
+The checker reads the actual three physical journals per condition and interruption record,
+checks hashes/host time bounds/checkpoint3 identity, exact row/target/event order, completed
+uncommitted update4, partial update5 and numerical replay4..6. Per condition:24logical versus
+30completed physical target tokens, seven physical optimizer completions, one unfinished
+microbatch. Every small proof path in `native_recovery_proof.native_metadata_files(config)`
+is required alongside full normal host/launch/watchdog metadata; absent proof is STOP.
+
 Pre-flight: branch PASS and STOP are reachable by exact/corrupt-state controls in offline
 integration. There are two synthetic rows and one excluded seed per condition; all compared
 paths use identical token IDs/labels/lengths. No effect estimate/CI is made (deterministic

@@ -110,6 +110,7 @@ def upgrade(
     from evalaware.sft.recovery_smoke import load_native_smoke
 
     native_config = load_native_smoke()
+    native_loss_tokens = sum(label != -100 for label in native_config.labels)
     if native.get("native_config_sha256") != digest(asdict(native_config)):
         raise ValueError("native smoke procedure differs from fixed source")
     admission = gate.get("native_admission", {})
@@ -120,6 +121,21 @@ def upgrade(
         or admission.get("native_config_sha256") != digest(asdict(native_config))
         or admission.get("host_healthy") is not True
         or admission.get("managed_payloads_retired") is not True
+        or set(admission.get("physical_rollback_proof", {})) != {"open", "blocked"}
+        or any(
+            proof.get("logical_loss_tokens") != native_config.steps * 2 * native_loss_tokens
+            or proof.get("physical_completed_loss_tokens")
+            != (
+                native_config.steps * 2
+                + native_config.fail_microbatch
+                - 1
+                - 2 * native_config.committed_step
+            )
+            * native_loss_tokens
+            or proof.get("completed_physical_updates") != native_config.steps + 1
+            or proof.get("incomplete_microbatches") != 1
+            for proof in admission.get("physical_rollback_proof", {}).values()
+        )
         or gate.get("native_admission_sha256") != digest(admission)
     ):
         raise ValueError("complete automatic native source/host/retention admission required")
@@ -325,6 +341,17 @@ class DurableRunner(Runner):
     def _resources(self, job: co.Job, journal: DurableJob, *, work_seconds: float) -> Path:
         import shutil
 
+        from evalaware.sft.prompt_path_study import family_compute
+
+        family = family_compute(
+            self.config,
+            self.ledger,
+            charged_spark_hours=self.used_hours(),
+            additional_hours_by_kind=self.additional_hours(),
+            current_job_key=job.key,
+            current_remaining_hours=work_seconds / 3600 + self.upgrade["io_hours_per_training"],
+        )
+
         root = sr.sft_root(self.spark)
         raw = (
             self.acc.run(f"df -B1 --output=avail {sr._remote_path(root)} | tail -n1", timeout_s=60)
@@ -360,6 +387,7 @@ class DurableRunner(Runner):
             remote_free_bytes=int(raw),
             next_artifact_bytes=self.operational.nonrecovery_job_bytes,
         )
+        receipt["family_compute"] = family
         identifier = journal.state["identity"]["condition"]
         generation = len(journal.state["segments"])
         path = self.root / "durable-jobs" / f"{identifier}-{job.seed}-resources-{generation}.json"

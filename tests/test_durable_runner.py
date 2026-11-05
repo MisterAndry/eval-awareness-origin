@@ -333,6 +333,15 @@ def setup_boundary(tmp_path, monkeypatch):
         native_config_sha256=digest(asdict(native)),
         host_healthy=True,
         managed_payloads_retired=True,
+        physical_rollback_proof={
+            condition: dict(
+                logical_loss_tokens=24,
+                physical_completed_loss_tokens=30,
+                completed_physical_updates=7,
+                incomplete_microbatches=1,
+            )
+            for condition in ("open", "blocked")
+        },
     )
     gate["native_admission"]["pass"] = gate["native_admission"].pop("pass_")
     gate["native_admission_sha256"] = digest(gate["native_admission"])
@@ -710,3 +719,55 @@ def test_resume_flush_rejects_unverified_boundary_without_side_effect(tmp_path, 
         r.recovery_s3(
             job, co.Attempt("open-seed0", runtime.now()), {"cleaned": False, "healthy": True}
         )
+
+
+@pytest.mark.parametrize("spent, admitted", [(395.0, False), (2.5, True)])
+def test_actual_continuation_submission_rechecks_entire_family_compute(
+    tmp_path, monkeypatch, spent, admitted
+):
+    r, _, _, _ = setup_boundary(tmp_path, monkeypatch)
+    future.upgrade(
+        r,
+        gate_file=tmp_path / "gate.json",
+        native_summary=tmp_path / "native.json",
+        recovery_name="durable-recovery",
+        local_hours=0.1,
+        additional_spark_hours=0.1,
+    )
+    r.__class__ = future.DurableRunner
+    r.upgrade = r.state["durable_upgrade"]
+    r.operational_name, r.operational = "durable-recovery", load_recovery_config()
+    job = r.ledger.jobs[1]
+    attempt = co.Attempt("blocked-seed0-exp038", runtime.now())
+    job.attempts = [attempt]
+    r.state["resources"][attempt.run] = {"job_wall_seconds": 72000}
+    r.used_hours = lambda: spent
+    monkeypatch.setattr(future, "free_machine_failures", lambda *a, **k: [])
+    r.acc.run = lambda *a, **k: RemoteResult(0, "500000000000\n", "")
+    calls = []
+
+    def child(self, *args):
+        calls.append(args)
+        return subprocess.CompletedProcess(args, 0)
+
+    monkeypatch.setattr(runtime.Runner, "child", child)
+    header = tmp_path / "header.json"
+    put(header, {"step": 230})
+    if not admitted:
+        with pytest.raises(ValueError, match="remaining family"):
+            r._submit_training(
+                job, attempt, header_file=header, inspection_file=tmp_path / "inspection.json"
+            )
+        assert not calls and not r.state.get("active_physical_runs")
+    else:
+        assert (
+            r._submit_training(
+                job, attempt, header_file=header, inspection_file=tmp_path / "inspection.json"
+            ).returncode
+            == 0
+        )
+        receipt = json.loads((r.root / "durable-jobs/blocked-0-resources-0.json").read_text())
+        assert receipt["family_compute"]["charged_spark_hours"] == spent
+        assert receipt["seconds"] / 3600 < 2
+        assert receipt["family_compute"]["remaining_family_hours"] > 300
+        assert len(calls) == 1

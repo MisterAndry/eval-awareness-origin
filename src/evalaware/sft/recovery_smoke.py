@@ -260,6 +260,9 @@ def run_segment(
                 "header": header,
                 "microbatch_calls": calls,
                 "partial_step_rolled_back": True,
+                "physical_stream_sha256": {
+                    p.name: file_sha(p) for p in recovery.root.glob("physical-segment-*.jsonl")
+                },
                 "elapsed_seconds": time.monotonic() - started,
             },
         )
@@ -587,7 +590,10 @@ def admit_native(
         raise ValueError("native host safety failed")
     if summary["wall_seconds"] > safety["elapsed_seconds"]:
         raise ValueError("native inner duration exceeds complete host history")
+    from evalaware.sft.native_recovery_proof import native_metadata_files, verify_native_physical
+
     canonical = {}
+    physical = {}
     for condition, parity in summary["conditions"].items():
         if (
             parity.get("pass") is not True
@@ -651,6 +657,15 @@ def admit_native(
         )
         if reference.get("canonical", {}).get("sha256") not in canonical.values():
             raise ValueError("native reference weight counterpart missing")
+        physical[condition] = verify_native_physical(
+            folder / "native" / condition,
+            config,
+            condition=condition,
+            commit=commit,
+            parity=parity,
+            host_bounds=(history[0]["time"], history[-1]["time"]),
+            wall_seconds=summary["wall_seconds"],
+        )
     return {
         "pass": True,
         "source_commit": commit,
@@ -663,6 +678,10 @@ def admit_native(
         "managed_payloads_retired": True,
         "retained_remote_bytes": retained_remote_bytes,
         "canonical_weight_paths": canonical,
+        "physical_rollback_proof": physical,
+        "metadata_sha256": {
+            name: file_sha(folder / name) for name in native_metadata_files(config)
+        },
         "elapsed_seconds": safety["elapsed_seconds"],
     }
 

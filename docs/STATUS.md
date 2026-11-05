@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-05 (isolated recovery pre-use review requires fixes; live trainer unchanged)._
+_Last updated: 2026-11-05 (isolated R1/R2 repairs checked; targeted re-review pending, live trainer unchanged)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design. Owner adopts [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) option 1: fixed eight pairs/unknown power, final precision stop; 400 Spark / 64 local hours, stated storage/retry limits. Complete EXP-037 and freeze/review EXP-038 before primary use; full caches retained. [Adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-owner-adopts-adr-0041-option-1). One writer; no W/validation yet.
 
@@ -17,7 +17,7 @@ _Last updated: 2026-11-05 (isolated recovery pre-use review requires fixes; live
 ## Next step
 
 1. Root monitors/admit current legacy endpoint with original contract; no trainer modification or old coordinator restart. Owner hold in `artifacts/EXP-038/future-integration-hold-v1.json` prevents legacy next-job launch during build.
-2. Isolated `feat/spark-durable-recovery` review at `ecabce7`: [fix-before-use](log/2026-11-05-review-durable-recovery-preuse.md). Repair native physical-proof admission and whole-family compute admission on continuation; targeted changed-risk re-review before any native use. Latest-two retention accepted; no native/checker/source-bridge PASS issued.
+2. Isolated `feat/spark-durable-recovery`: R1 physical-proof and R2 family-compute repairs pass246scoped tests/Ruff; [initial review](log/2026-11-05-review-durable-recovery-preuse.md) remains fix-before-use until targeted re-review. Latest-two retention accepted; no native/checker/source-bridge PASS issued.
 3. Roll out only at a verified job boundary with exact reviewed source/config/legacy-identity bridge and storage/time admission; native smoke waits for free Spark. No unknown-intent resubmission, extra full retry, scientific endpoint/seed/sign change or automatic successor; final result review remains required.
 
 ## Known gaps / limits to carry forward

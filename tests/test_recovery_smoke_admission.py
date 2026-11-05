@@ -26,6 +26,89 @@ def _helper():
     return module
 
 
+def physical_fixture(folder, config, condition, commit, parity, put, epoch):
+    """Invent complete fixed physical evidence; actual train_rows journals tested below."""
+    base = folder / "native" / condition
+    identity = dict(
+        source_commit=commit,
+        condition=condition,
+        seed=config.seed,
+        initial_trainable_sha256="1" * 64,
+        rows=[
+            dict(input_ids=ids, labels=config.labels, seq_lengths=[len(ids)])
+            for ids in (config.original, config.replaced)
+        ],
+        schedule=[[[0], [1]] for _ in range(config.full_schedule_steps)],
+    )
+    put(base / "identity.json", identity)
+    parity.update(
+        initial_trainable_sha256=identity["initial_trainable_sha256"],
+        loss_tokens=24,
+        replayed_microbatches=3,
+    )
+
+    def stream(path, first, last, partial, resumed, start):
+        events = [dict(event="segment-start", resumed_step=resumed)]
+        for step in range(first, last + 1):
+            for micro in (0, 1):
+                fields = dict(step=step, microbatch=micro, rows=[micro])
+                events.append(dict(event="microbatch-start", planned_loss_tokens=2, **fields))
+                events.append(
+                    dict(event="microbatch-complete", loss_tokens=2, loss_sum=8.0, **fields)
+                )
+            events.append(
+                dict(
+                    event="optimizer-complete",
+                    step=step,
+                    loss_tokens=4,
+                    loss=4.0,
+                    lr=0.001,
+                    grad_norm=0.2,
+                )
+            )
+        if partial:
+            for micro in (0, 1):
+                fields = dict(step=last + 1, microbatch=micro, rows=[micro])
+                events.append(dict(event="microbatch-start", planned_loss_tokens=2, **fields))
+                if micro == 0:
+                    events.append(
+                        dict(event="microbatch-complete", loss_tokens=2, loss_sum=8.0, **fields)
+                    )
+        else:
+            events.append(dict(event="segment-complete", step=last))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            "".join(
+                json.dumps({**event, "time": start + i / 100}) + "\n"
+                for i, event in enumerate(events)
+            )
+        )
+        return path.name, file_sha(path)
+
+    complete = dict(
+        [
+            stream(
+                base / "uninterrupted/recovery/physical-segment-0000.jsonl",
+                1,
+                6,
+                False,
+                None,
+                epoch + 2,
+            )
+        ]
+    )
+    prefix = dict(
+        [stream(base / "recovery/physical-segment-0000.jsonl", 1, 4, True, None, epoch + 15)]
+    )
+    resumed = dict(
+        [stream(base / "recovery/physical-segment-0001.jsonl", 4, 6, False, 3, epoch + 25)]
+    )
+    parity["physical_stream_sha256"] = {**prefix, **resumed}
+    put(base / "parity.json", parity)
+    put(base / "continuous-parity.json", {**parity, "physical_stream_sha256": complete})
+    return identity, prefix
+
+
 def fixture(tmp_path, monkeypatch):
     helpers = _helper()
     r, _, _ = helpers._runner(tmp_path, monkeypatch)
@@ -78,18 +161,44 @@ def fixture(tmp_path, monkeypatch):
             max_physical_event_io_seconds=0.001,
         )
         summary["conditions"][condition]["pass"] = summary["conditions"][condition].pop("pass_")
+        epoch = json.loads((folder / "watchdog.jsonl").read_text().splitlines()[0])["time"]
+        identity, prefix = physical_fixture(
+            folder, config, condition, commit, summary["conditions"][condition], helpers.put, epoch
+        )
         for phase in ("", "uninterrupted/"):
             headers = []
             for step in (config.committed_step, config.steps):
                 proof = dict(path=f"canonical/step-{step}", sha256="c" * 64)
-                headers.append(dict(step=step, identity_sha256="d" * 64, canonical=proof))
+                headers.append(
+                    dict(
+                        step=step,
+                        identity_sha256=digest(identity),
+                        identity=identity,
+                        canonical=proof,
+                    )
+                )
                 paths[f"native/{condition}/{phase}{proof['path']}/adapter_model.safetensors"] = (
                     proof["sha256"]
                 )
             helpers.put(
                 folder / "native" / condition / phase / "recovery/retirement.json",
-                dict(final_step=config.steps, identity_sha256="d" * 64, generation_headers=headers),
+                dict(
+                    final_step=config.steps,
+                    identity_sha256=digest(identity),
+                    generation_headers=headers,
+                ),
             )
+            if not phase:
+                helpers.put(
+                    folder / "native" / condition / "interruption.json",
+                    dict(
+                        header=headers[0],
+                        microbatch_calls=10,
+                        partial_step_rolled_back=True,
+                        elapsed_seconds=1.0,
+                        physical_stream_sha256=prefix,
+                    ),
+                )
         helpers.put(
             folder / "native" / condition / "managed-reference/retirement.json",
             dict(canonical=dict(sha256="c" * 64)),
@@ -178,3 +287,139 @@ def test_native_retention_probe_never_certifies_failed_inspection_clean(tmp_path
         timeout=2,
     )
     assert result.returncode == 0 and result.stdout.strip() == "retained"
+
+
+@pytest.mark.parametrize(
+    "defect",
+    [
+        "missing-journal",
+        "missing-interruption",
+        "missing-continuous",
+        "hash",
+        "wrong-partial",
+        "row",
+        "exposure",
+        "missing-update4",
+        "wrong-resume",
+        "checkpoint",
+        "calls",
+        "numerical-replay",
+    ],
+)
+def test_native_actual_consumer_requires_full_physical_rollback_proof(
+    tmp_path, monkeypatch, defect
+):
+    folder, study, kwargs, summary, put = fixture(tmp_path, monkeypatch)
+    base = folder / "native/open"
+    path = base / "recovery/physical-segment-0000.jsonl"
+    if defect == "missing-journal":
+        path.unlink()
+    elif defect == "missing-interruption":
+        (base / "interruption.json").unlink()
+    elif defect == "missing-continuous":
+        (base / "continuous-parity.json").unlink()
+    elif defect in {"checkpoint", "calls"}:
+        record = json.loads((base / "interruption.json").read_text())
+        if defect == "checkpoint":
+            record["header"]["step"] = 2
+        else:
+            record["microbatch_calls"] = 8
+        put(base / "interruption.json", record)
+    else:
+        if defect == "wrong-resume":
+            path = base / "recovery/physical-segment-0001.jsonl"
+        events = [json.loads(line) for line in path.read_text().splitlines()]
+        if defect == "hash":
+            events[0]["time"] += 0.0001
+        elif defect == "wrong-partial":
+            events[-1]["event"] = "microbatch-complete"
+        elif defect == "row":
+            events[1]["rows"] = [1]
+        elif defect == "exposure":
+            events[2]["loss_tokens"] = 1
+        elif defect == "missing-update4":
+            events = [
+                e for e in events if not (e["event"] == "optimizer-complete" and e["step"] == 4)
+            ]
+        elif defect == "wrong-resume":
+            events[0]["resumed_step"] = 4
+        else:
+            events[2]["loss_sum"] += 1.0
+        path.write_text("".join(json.dumps(e) + "\n" for e in events))
+        if defect != "hash":
+            # Rewrite all producer-declared hashes so semantic checks must reject the proof.
+            parity = summary["conditions"]["open"]
+            parity["physical_stream_sha256"][path.name] = file_sha(path)
+            put(base / "parity.json", parity)
+            put(folder / "native/summary.json", summary)
+            interruption = json.loads((base / "interruption.json").read_text())
+            interruption["physical_stream_sha256"]["physical-segment-0000.jsonl"] = file_sha(
+                base / "recovery/physical-segment-0000.jsonl"
+            )
+            put(base / "interruption.json", interruption)
+    with pytest.raises(ValueError):
+        admit_native(folder, study, **kwargs)
+
+
+def test_fixed_journal_admission_accepts_actual_stochastic_cpu_producer(tmp_path):
+    from evalaware.data.sft_accounting import PackedSequence
+    from evalaware.sft.native_recovery_proof import journal
+    from evalaware.sft.train import packed_batch, train_rows
+
+    spec = importlib.util.spec_from_file_location(
+        "native_cpu_fixture", Path(__file__).with_name("test_sft_recovery.py")
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    cfg = load_native_smoke()
+    rows = [
+        PackedSequence(tuple(ids), (-100, -100, -100, -100, -100, 6, 7), (7,))
+        for ids in ((1, 2, 3, 4, 5, 6, 7), (8, 9, 3, 4, 5, 6, 7))
+    ]
+    schedule = [[[0], [1]] for _ in range(cfg.full_schedule_steps)]
+    recipe = module.setup()[2]
+    stores = {}
+    for mode in ("continuous", "interrupt", "resume"):
+        module.seed()
+        model = module.DropoutModel()
+        root = tmp_path / ("continuous" if mode == "continuous" else "recovery")
+        store = module.store(root)
+        stores[mode] = store
+        calls = 0
+
+        def build(items, mode=mode):
+            nonlocal calls
+            calls += 1
+            if mode == "interrupt" and calls == cfg.fail_microbatch:
+                raise RuntimeError("injected builder failure")
+            return packed_batch(items)
+
+        kwargs = dict(
+            device="cpu",
+            autocast_bf16=False,
+            stop_after=6,
+            recovery=store,
+            recovery_steps=[3, 6],
+            batch_builder=build,
+            resume_step=3 if mode == "resume" else None,
+        )
+        if mode == "interrupt":
+            with pytest.raises(RuntimeError, match="injected builder"):
+                train_rows(model, rows, schedule, recipe, **kwargs)
+        else:
+            train_rows(model, rows, schedule, recipe, **kwargs)
+    for key, first, last, resume, partial, index in [
+        ("continuous", 1, 6, None, None, 0),
+        ("interrupt", 1, 4, None, 5, 0),
+        ("resume", 4, 6, 3, None, 1),
+    ]:
+        events = journal(
+            stores[key].root / f"physical-segment-{index:04d}.jsonl",
+            first_step=first,
+            last_step=last,
+            resumed_step=resume,
+            partial_step=partial,
+            loss_tokens_per_microbatch=2,
+            host_bounds=(0, 1e12),
+        )
+        assert events[0]["event"] == "segment-start"

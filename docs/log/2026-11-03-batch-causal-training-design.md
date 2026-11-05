@@ -1027,3 +1027,28 @@ recovery tests and independent scratch probes also PASS as specified in the revi
 counterexamples are the blockers. `git diff --check` clean; STATUS34lines. No scientific score
 or native resource spent. Reviewer commits only the three review/status/log files and hands
 back a clean isolated checkout; disposition continue engineering, no rollout release.
+
+## 2026-11-05: root repairs independent pre-use findings R1/R2
+
+Reviewer ce99209 returned isolated checkout clean and sole write ownership to root. No native
+or rollout PASS was issued; current trainer/legacy source/owner hold remain unchanged. Repair
+R1 adds actual native physical-proof admission: both prefix/resume streams and uninterrupted
+stream, exact producer hashes/order/rows/target counts, host time range and sequential fresh
+processes, checkpoint3 identity in interruption/retirement, update4/partial5 and numerical
+replay4..6. Receipt binds all fetched metadata. The smoke producer now records interruption
+journal digest; no existing result was rewritten. Missing/corrupt proofs STOP, including after
+all producer-declared hashes are recomputed. Actual stochastic CPU train_rows journals also
+exercise the fixed event consumer; invented fixtures do not establish native success.
+
+R2 factors shared entire-family compute forecasting into initial capacity AND continuation
+resources. Already charged attempts/physical time/gaps remain; replace the pending current
+logical job with its suffix plus native I/O, reserve every later job and existing retry/fetch/
+launch/cleanup overhead. Actual submission-path negative refuses395spent hours plus fitting
+~1hour suffix while the remaining family fails; fitting-family positive still submits once.
+No unknown resubmission, extra retry, seed/endpoint/recipe change or real deletion. Targeted
+checks/commit follow, then re-review changed risks in the existing independent reviewer context.
+
+R1/R2 final scoped offline make check PASS: Ruff319files/246tests in29.78seconds, real.env
+scan included. Diff check clean; no native/remote/model action. Freeze correction commit and
+return sole isolated ownership to the existing fresh independent reviewer for changed-risk
+re-review. Current main runtime remains ab86540 docs-only over legacy source; hold retained.

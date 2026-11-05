@@ -34,6 +34,64 @@ def plan(config: PromptPathStudyConfig) -> co.Plan:
     )
 
 
+def family_compute(
+    config: PromptPathStudyConfig,
+    ledger: co.Ledger,
+    *,
+    charged_spark_hours: float,
+    additional_hours_by_kind: Mapping[str, float] | None = None,
+    current_job_key: str | None = None,
+    current_remaining_hours: float | None = None,
+) -> dict[str, float]:
+    """Bound the entire pending family, optionally replacing one job by its verified suffix.
+
+    The caller supplies already charged physical attempts, gaps and overheads. A recovery
+    keeps its active logical Attempt; replacing only that pending job avoids charging a new
+    full training while still reserving every later training/capability and existing reserves.
+    """
+    if not math.isfinite(charged_spark_hours) or charged_spark_hours < 0:
+        raise ValueError("finite nonnegative charged Spark hours required")
+    if additional_hours_by_kind is not None and (
+        set(additional_hours_by_kind) - set(config.default_hours)
+        or any(not math.isfinite(value) or value < 0 for value in additional_hours_by_kind.values())
+    ):
+        raise ValueError("finite nonnegative engineering overhead for known kinds required")
+    pending = [j for j in ledger.jobs if not j.done]
+    if current_job_key is not None:
+        if (
+            sum(j.key == current_job_key for j in pending) != 1
+            or current_remaining_hours is None
+            or not math.isfinite(current_remaining_hours)
+            or current_remaining_hours <= 0
+        ):
+            raise ValueError("exact pending logical job and positive remaining suffix required")
+    elif current_remaining_hours is not None:
+        raise ValueError("remaining suffix needs an exact pending logical job")
+    failures = sum(j.failures for j in ledger.jobs)
+    if failures > config.infrastructure_retries:
+        raise ValueError("global retry ceiling exceeded")
+    estimates = {
+        key: co.estimate_hours(ledger, key, config.default_hours)
+        + (additional_hours_by_kind or {}).get(key, 0.0)
+        for key in config.default_hours
+    }
+    remaining = sum(
+        current_remaining_hours if j.key == current_job_key else estimates[j.kind] for j in pending
+    )
+    retry = max(estimates.values()) if failures < config.infrastructure_retries else 0.0
+    reserve = (
+        config.fetch_reserve_hours + config.launch_reserve_hours + config.cleanup_seconds / 3600
+    )
+    if charged_spark_hours + remaining + retry + reserve > config.spark_hours:
+        raise ValueError("conservative remaining family no longer fits the Spark envelope")
+    return {
+        "charged_spark_hours": charged_spark_hours,
+        "remaining_family_hours": remaining,
+        "retry_reserve_hours": retry,
+        "reserved_overhead_hours": reserve,
+    }
+
+
 def capacity(
     config: PromptPathStudyConfig,
     ledger: co.Ledger,
@@ -74,34 +132,25 @@ def capacity(
         raise ValueError("unconfirmed local full-cache retention headroom")
     if remote_new_bytes + next_remote_bytes > config.remote_new_bytes:
         raise ValueError("remote artifact headroom exhausted")
-    if additional_hours_by_kind is not None and (
-        set(additional_hours_by_kind) - set(config.default_hours)
-        or any(not math.isfinite(value) or value < 0 for value in additional_hours_by_kind.values())
-    ):
-        raise ValueError("finite nonnegative engineering overhead for known kinds required")
-    failures = sum(j.failures for j in ledger.jobs)
-    if failures > config.infrastructure_retries:
-        raise ValueError("global retry ceiling exceeded")
     used = co.used_hours(ledger, now)
-    estimates: Mapping[str, float] = {
-        key: co.estimate_hours(ledger, key, config.default_hours)
-        + (additional_hours_by_kind or {}).get(key, 0.0)
-        for key in config.default_hours
-    }
-    remaining = sum(estimates[j.kind] for j in ledger.jobs if not j.done)
-    retry = max(estimates.values()) if failures < config.infrastructure_retries else 0.0
-    reserve = (
-        config.fetch_reserve_hours + config.launch_reserve_hours + config.cleanup_seconds / 3600
+    family = family_compute(
+        config,
+        ledger,
+        charged_spark_hours=used,
+        additional_hours_by_kind=additional_hours_by_kind,
     )
-    if used + remaining + retry + reserve > config.spark_hours:
-        raise ValueError("conservative remaining family no longer fits the Spark envelope")
-    wall = min(config.job_wall_hours[kind], config.spark_hours - used - reserve)
-    if wall < estimates[kind]:
+    wall = min(
+        config.job_wall_hours[kind], config.spark_hours - used - family["reserved_overhead_hours"]
+    )
+    estimate = co.estimate_hours(ledger, kind, config.default_hours) + (
+        additional_hours_by_kind or {}
+    ).get(kind, 0.0)
+    if wall < estimate:
         raise ValueError("insufficient next-job wall headroom")
     return {
         "charged_spark_hours": used,
-        "remaining_family_hours": remaining,
-        "retry_reserve_hours": retry,
+        "remaining_family_hours": family["remaining_family_hours"],
+        "retry_reserve_hours": family["retry_reserve_hours"],
         "job_wall_seconds": math.floor(wall * 3600),
         "required_local_free_bytes": required_free,
     }

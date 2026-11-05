@@ -73,6 +73,10 @@ keep-two atomic publication reserves THREE states, in addition to the original j
 allowance. Native measured write/hash/read and physical-journal fsync overhead supply a
 conservative per-training I/O estimate. Family capacity adds this overhead for every pending
 training, then enforces the unchanged job and cumulative compute ceilings.
+The shared `family_compute` forecast also runs before every continuation: charged physical
+work/gaps/overhead plus the current suffix and measured I/O, every later training/capability,
+and unchanged retry/fetch/launch/cleanup reserves must fit. The current active logical job is
+replaced by its remaining suffix only; it is never omitted or counted as a second full job.
 
 The remaining-storage forecast counts measured existing remote bytes (including both producer
 archives, original failed attempt, native artifacts and every recovery segment), all remaining
@@ -93,6 +97,15 @@ completion. Disk, RAM, source, platform, images and inputs retain their existing
    declared2.5Spark-hour TOTAL cap, no download and no concurrent own GPU. Fetch its complete
    histories, summary, canonical weight/header/retirement receipts; charge every segment and
    staging/check overhead. Failure or missing complete proof retains the hold.
+   Fetch every small path returned by `native_recovery_proof.native_metadata_files(config)`
+   in addition to the normal manifest/launch/host/monitor/exit/watchdog records. The checker
+   requires the actual uninterrupted, interrupted and resumed journals, their declared hashes,
+   checkpoint3/interruption identity and exact event/row/target order. It verifies completed
+   uncommitted update4, partial update5 and replay4..6 against the uninterrupted numerical
+   events. Per condition the fixed procedure has24logical versus30completed physical loss
+   tokens, seven physical optimizer completions and one unfinished microbatch. These counts
+   describe engineering exposure, not a scientific sample or effect. Missing journals cannot
+   be replaced by summary booleans. The admission receipt binds all fetched metadata hashes.
 4. An exact source-bound bridge gate binds legacy admission digest, old/new runtime contracts,
    native config/summary digests and resource/retention evidence. It may be a prospective
    conditional PASS only if the fresh reviewer explicitly authorizes the fixed native checker;
