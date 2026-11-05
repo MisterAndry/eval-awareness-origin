@@ -1269,3 +1269,20 @@ Ruff320files including control/remaining-cap/prior-inventory/charge regressions 
 scan. Core source frozen separately from the operator/receipt to avoid circular gate hashes.
 No native/model resumption executed; old gate remains unusable. Next freeze exact operator,
 then independent actual zero-exposure/disposition/source/config/operator/remaining-budget review.
+
+Prospective operator v2 frozen against core aceb804 (314runtime files). It computes receipt
+SHA only from the new reviewer-issued file and requires that receipt's exact operator/source/
+config/prior-stop/prior-proof binding; old gate cannot be reused. Fresh prior ended exit1/up0,
+absence and actual host/source hashes are verified before prepare/launch; all prior run/code/
+archive bytes enter inventories. Original total9000 is not renewed. New prelaunch/launch
+transport shares remaining120seconds; fetch/check includes cold import/control under its
+shared300seconds and bounded child group. Unknown flush/submission remains sticky, no overwrite.
+
+Operator c0bc4eed36c54002d3b6880284663a2b33fbf3340059235d8ff99269c61f2a73.
+Fifteen new controller controls +14repository/config checks PASS29tests5.60seconds/Ruff320,
+including real.env scan and exact314file/config/operator offline fixture binding. Fixture
+receipt is test-only in scratch; it never releases execution. Core252tests earlier and targeted
+84tests after prior-charge hardening pass. No native/model action after v1STOP. Freeze this
+operator/test artifact, return sole isolated writer to existing independent reviewer for actual
+failure/disposition/zero-exposure/core/config/operator/remaining-budget pre-use gate. No new
+owner/full/Astra decision or assumed result. Main source/owner hold and admitted endpoint retained.
