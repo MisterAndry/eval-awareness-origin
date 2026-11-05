@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-05 (current trainer unchanged; isolated resilience build, future submissions held)._
+_Last updated: 2026-11-05 (current trainer unchanged; isolated recovery build committed, independent review running)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design. Owner adopts [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) option 1: fixed eight pairs/unknown power, final precision stop; 400 Spark / 64 local hours, stated storage/retry limits. Complete EXP-037 and freeze/review EXP-038 before primary use; full caches retained. [Adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-owner-adopts-adr-0041-option-1). One writer; no W/validation yet.
 
@@ -17,7 +17,7 @@ _Last updated: 2026-11-05 (current trainer unchanged; isolated resilience build,
 ## Next step
 
 1. Root monitors/admit current legacy endpoint with original contract; no trainer modification or old coordinator restart. Owner hold in `artifacts/EXP-038/future-integration-hold-v1.json` prevents legacy next-job launch during build.
-2. Sol/high implementation worker owns isolated `feat/spark-durable-recovery`; new managed latest-two retention explicitly accepted. Build resident watchdog/full optimizer-RNG recovery with finite segments/resources and no old artifact deletion. Fresh independent Sol/high review after build, then fixed smoke before future use.
+2. Isolated `feat/spark-durable-recovery` build `ecabce7` passes 231 scoped tests/Ruff. Worker allowance exhausted; root completed build as sole writer. Fresh independent Sol/high reviewer owns isolated review records; await verdict before native use. Latest-two policy accepted; no real artifact cleanup.
 3. Roll out only at a verified job boundary with exact reviewed source/config/legacy-identity bridge and storage/time admission; native smoke waits for free Spark. No unknown-intent resubmission, extra full retry, scientific endpoint/seed/sign change or automatic successor; final result review remains required.
 
 ## Known gaps / limits to carry forward

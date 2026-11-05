@@ -952,3 +952,30 @@ Read-only actual safetensors-header census of existing EXP-020 open seed0final:4
 have3,837,788,160byte payload before scalar steps/buffers/RNG/serialization. Moment dtype/actual
 checkpoint size and temporary third-generation peak require new integration measurement;
 these counts do not establish7Bwrite throughput or cheap storage. Old source/caches unchanged.
+
+## 2026-11-05: root finishes isolated build, fresh review launched
+
+Main checkout initially clean6efc356; live producer/monitor/ledger hold unchanged. Worker
+OpenAI Sol/high exhausted shared usage before final checks; root explicitly resumed sole
+isolated write ownership, completed native read-only admission/negative tests and froze
+`ecabce7` on feat/spark-durable-recovery at /private/tmp/evalaware-durable-recovery. This is an
+isolated build, not adopted live runtime. Added ADR-0042, full-state recovery/resident safety,
+finite logical/physical attempt integration, actual legacy4a parity and EXP-039 planned native
+smoke/checker; preserve W/C/readout/recipe/Results/full caches/old artifacts. Accepted managed
+latest-two rotation remains confined to the new namespace. Native model never constructed.
+
+Scoped offline make check PASS in isolated source: Ruff318files,231tests in29.62seconds,
+including real.env scan, actual CLI/factory/consumer identity, stochastic CPU full-state
+resume, crash publication/quarantine, native admission negatives and legacy command regression.
+Final14config/repository tests PASS. No paid/provider fallback. Fresh independent OpenAI
+Sol/high reviewer durable_recovery_preuse_review launched with no inherited worker context,
+exact373726a..ecabce7 range and repository evidence only, combined integration/pre-use/native
+and boundary/resource scope. Reviewer is sole writer of isolated review records; root retains
+this main checkout and read-only live supervision. No required independent PASS is presumed.
+
+Read-only correct Spark-B progress reports retry1running209/244; no remote stop or duplicate
+launch. Future owner submission hold stays until legacy endpoint admission and exact reviewed
+source/native/resource bridge. Existing job uses its old quarter weight snapshots, not the
+new recovery code. No full native state/CUDA parity/packed throughput claim follows from CPU
+tests; native smoke waits for job completion/free S3 and pre-use gate. Next: review/fix/recheck
+changed risks, then fixed once-only EXP-039 at the verified boundary. Disposition review.
