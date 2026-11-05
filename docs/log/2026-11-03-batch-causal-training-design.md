@@ -1182,3 +1182,20 @@ Final record-only scoped offline make check PASS: Ruff319files/14config-reposito
 0.69seconds with real.env-value scan; diff check clean, STATUS34lines. Re-read exact operator
 SHA unchanged after review. Commit these records and hand back clean sole ownership; actual
 legacy/native admissions remain root's gated next actions, not presumed review observations.
+
+## 2026-11-06: exact reviewed native operator preserved for invocation
+
+Independent ea188e0 gives narrow operational PASS for exactSHA
+0f646f49cf297b564f1b812f01e3d6966ac3892566671efb9c400ce65e4dfb5b.
+Root mechanically copies identical bytes into EXP-039results/native-operator-v1.py.txt;
+execute this versioned snapshot, not an unrecorded scratch variant. Runtime archive remains
+exact1ccc527, original source/config-bound native-only receipt unchanged. Eight scratch
+control tests and independent actual package preflight positive/six negative risks PASS;
+reviewer record covers fresh launch admission and sticky flush. No native use by reviewer.
+
+Main legacy endpoint actual exit0/up0/OOM0; original locked fetch/admission remains active.
+No source rollout/hold clear/model construction before successful admission and exact free
+resource gates. Native source stays isolated during this engineering gate. Root resumes sole
+write ownership of isolated checkout, records operator/checks and commits before invocation.
+Post-native actual result/resource/retention/concrete bridge review remains mandatory; next
+training already owner-authorized and needs no new owner permission if all finite gates pass.
