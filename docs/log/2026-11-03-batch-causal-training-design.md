@@ -979,3 +979,22 @@ source/native/resource bridge. Existing job uses its old quarter weight snapshot
 new recovery code. No full native state/CUDA parity/packed throughput claim follows from CPU
 tests; native smoke waits for job completion/free S3 and pre-use gate. Next: review/fix/recheck
 changed risks, then fixed once-only EXP-039 at the verified boundary. Disposition review.
+
+## 2026-11-05: independent findings repaired in isolated source
+
+Fresh reviewer ce99209 independently reproduced two fail-before-use gaps in ecabce7: native
+admission could pass absent physical rollback proof, and checkpoint continuation lacked a
+whole-remaining-family compute forecast. Root regained sole isolated writer, repaired exactly
+R1/R2 and committed56cb072. Native producer/consumer now bind actual journal/interruption/
+checkpoint3 hashes and exact update4/partial5/replay evidence; initial and continuation paths
+share the family forecast with current suffix/I/O replacement and all later jobs/reserves.
+Actual-consumer negative cases include self-consistent rehashed malformed proof and395spent
+hours with a fitting current suffix but an impossible family. Original resource/attempt/retry
+and scientific contracts remain. Full details/tests live in the isolated batch/review record.
+
+Scoped offline make check PASS: Ruff319files/246tests29.78seconds including real secret scan;
+no native model, remote mutation or deletion. Same independent reviewer owns targeted changed-
+risk re-review at56cb072; no native/checker/source-bridge PASS presumed. Main runtime unchanged.
+Read-only live retry1now214/244, ETA117.9minutes; minimum available memory healthy/OOM0 at last
+full host query. Future owner hold retained. Next native smoke remains gated on current legacy
+completion/admission and fresh review/S3/whole-family time/storage admission, no owner action.

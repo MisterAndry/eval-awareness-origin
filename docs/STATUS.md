@@ -17,7 +17,7 @@ _Last updated: 2026-11-05 (current trainer unchanged; isolated recovery build co
 ## Next step
 
 1. Root monitors/admit current legacy endpoint with original contract; no trainer modification or old coordinator restart. Owner hold in `artifacts/EXP-038/future-integration-hold-v1.json` prevents legacy next-job launch during build.
-2. Isolated `feat/spark-durable-recovery` build `ecabce7` passes 231 scoped tests/Ruff. Worker allowance exhausted; root completed build as sole writer. Fresh independent Sol/high reviewer owns isolated review records; await verdict before native use. Latest-two policy accepted; no real artifact cleanup.
+2. Isolated `feat/spark-durable-recovery`: root fixed independent R1 physical-proof/R2 family-compute findings in `56cb072`;246scoped tests/Ruff pass. Same fresh Sol/high reviewer owns targeted re-review; no pre-use PASS yet. Latest-two policy accepted; no native/real artifact cleanup.
 3. Roll out only at a verified job boundary with exact reviewed source/config/legacy-identity bridge and storage/time admission; native smoke waits for free Spark. No unknown-intent resubmission, extra full retry, scientific endpoint/seed/sign change or automatic successor; final result review remains required.
 
 ## Known gaps / limits to carry forward
