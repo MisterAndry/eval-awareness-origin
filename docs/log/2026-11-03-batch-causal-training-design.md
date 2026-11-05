@@ -1048,3 +1048,30 @@ Disposition continue at legacy endpoint boundary; no owner input required. Main 
 this split between reviewed isolated build and unchanged live runtime. Main record checks and
 commit follow; both checkouts must remain clean. This is a checkpoint, not native success or
 completion of EXP-038/the research batch.
+
+## 2026-11-06: autonomous continuation toward the next training boundary
+
+Owner explicitly repeats autonomous continuation and launch of the next training without a
+new permission. This reconfirms the accepted remaining EXP-038 family; it does not waive
+native-only/pre-use/post-native bridge gates, resource ceilings, finite failures or the spent
+from-base retry. Main starts clean3a0ddda; isolated recovery branch clean00e9ebe. Root remains
+sole writer of both, no agent writing concurrently. Project-context skill consulted for
+operational hints only; independent reviews retain repository evidence only.
+
+Current legacy producer/source verified unchanged; full read-only host query retains healthy
+RAM/kernelOOM0 and running state. Finish is not presumed. Prepare a one-shot operational
+wrapper around original Runner.finish, under the original lock/hold; while running it only
+polls, and on verified successful end/absence it admits the original endpoint without clearing
+hold or calling old coordinator.run. Native orchestration composes the exact reviewed package
+consumers in /private/tmp/exp039-rollout-20261106; no new numerical/scientific runtime changes.
+The native source remains isolated through staging/smoke; main runtime need not merge until
+the actual reviewed source bridge. This preserves an unchanged legacy tool path.
+
+Native-only gate exactSHA/source/config checks PASS offline,313runtime files/21proof paths.
+Operational preflight will reserve35GBnative peak and whole-family compute/storage, including
+a conditional fixed canonical-native retention forecast; actual retention/I/O/admission still
+must pass before future use. No native model constructed or source staged yet. Guarded flush
+at most once at the verified free boundary only if fresh S3 fails on memory. Every intent/
+resource/staging/fetch/charge receipt is preserved; unknown response never becomes resubmit.
+Next: original endpoint admission, once-only EXP-039, actual result/bridge review, then next
+training if all finite gates pass. No owner input is pending.
