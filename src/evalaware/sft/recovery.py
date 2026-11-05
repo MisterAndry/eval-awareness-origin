@@ -167,8 +167,11 @@ class RecoveryStore:
     """
 
     def __init__(self, root: Path, config: RecoveryConfig, identity: dict[str, Any]):
-        self.root, self.config, self.identity = root, config, identity
-        self.identity_sha = digest(identity)
+        self.root, self.config = root, config
+        # PackedSequence/asdict contains tuples; persisted JSON contains lists. Compare the
+        # same immutable JSON representation before and after a process/checkpoint boundary.
+        self.identity = json.loads(json.dumps(identity, allow_nan=False))
+        self.identity_sha = digest(self.identity)
 
     def prepare_resume(self, *, expected_step: int) -> dict[str, Any] | None:
         """Quarantine uncommitted publication bytes, preserving the verified old pointer.

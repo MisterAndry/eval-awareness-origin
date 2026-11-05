@@ -1075,3 +1075,24 @@ Final targeted-review record-only offline `make check` PASS: Ruff319files/14conf
 tests in0.66seconds with real.env-value secret scan, no skips. Diff check clean; STATUS34lines.
 Commit these three records and return clean isolated sole write ownership to root. Native
 resource use remains zero; no numerical/scientific/source repair by reviewer.
+
+## 2026-11-05: root repairs R3 native identity persistence
+
+Targeted reviewer d151e3e returned clean sole isolated ownership. R1/R2 addressed, but its
+independent actual native-row CPU integration exposed tuple/list identity mismatch at second
+publication: asdict(PackedSequence) retains tuples, decoded JSON uses lists. Root canonicalizes
+identity once in RecoveryStore via finite JSON roundtrip before digest/comparison; caller data
+remains untouched, canonical digest preserved. No native state exists to migrate/overwrite.
+
+Added actual tuple-identity repeated-commit/fresh-restore regression and complete stochastic
+CPU producer-to-verify_native_physical integration with the native row/schema/schedule shape,
+committed3/uncommitted4/partial5/freshresume4..6. It compares full functional optimizer/model/
+scheduler/RNG/log equality before the actual physical proof consumer certifies24logical versus
+30completed physical targets,7physicalupdates/1unfinishedmicrobatch. Synthetic model/token IDs
+and weight container are declared test fixtures, not7BCUDA/PEFT proof.35focused tests PASS.
+Final scoped checks/commit follow; targeted R3 review in the original independent context,
+no owner action/new design/fresh experimental variant. Main current trainer/hold unchanged.
+
+R3 final scoped offline make check PASS: Ruff319files/248tests in29.98seconds, actual.env
+scan included; diff check clean. Native/source-bridge hold remains. Correction commit follows;
+return isolated sole writer to existing independent reviewer for exact R3 changed-risk check.

@@ -376,3 +376,21 @@ def test_physical_event_io_bound_counts_full_accumulation_replay_and_resumed_suf
     suffix = physical_event_bound(244, 64, quarters, resume_step=214)
     assert suffix == 30 * 129 + 2 == 3872
     assert suffix < full <= load_recovery_config().physical_events_per_job
+
+
+def test_actual_native_tuple_identity_survives_repeated_commits_and_fresh_restore(tmp_path):
+    from evalaware.sft.recovery import digest
+
+    rows, _, _ = setup()
+    identity = {"seed": 44, "rows": [dataclasses.asdict(row) for row in rows]}
+    assert isinstance(identity["rows"][0]["input_ids"], tuple)
+    seed()
+    model = DropoutModel()
+    recovery = RecoveryStore(tmp_path, load_recovery_config(), identity)
+    assert recovery.identity_sha == digest(identity)
+    execute(model, recovery, recovery_steps=[3, 6], stop_after=3)
+    fresh = RecoveryStore(tmp_path, load_recovery_config(), identity)
+    execute(DropoutModel(), fresh, recovery_steps=[3, 6], resume_step=3)
+    assert fresh.header()["step"] == 6
+    assert fresh.identity["rows"][0]["input_ids"] == list(rows[0].input_ids)
+    assert isinstance(identity["rows"][0]["input_ids"], tuple)  # caller never mutated

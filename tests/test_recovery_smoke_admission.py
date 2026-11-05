@@ -423,3 +423,161 @@ def test_fixed_journal_admission_accepts_actual_stochastic_cpu_producer(tmp_path
             host_bounds=(0, 1e12),
         )
         assert events[0]["event"] == "segment-start"
+
+
+def test_actual_tuple_identity_full_producer_to_native_physical_proof(tmp_path):
+    import dataclasses
+    import random
+    import time
+
+    import numpy as np
+    import torch
+
+    from evalaware.data.sft_accounting import PackedSequence
+    from evalaware.sft.native_recovery_proof import verify_native_physical
+    from evalaware.sft.prompt_path import trainable_state_digest
+    from evalaware.sft.recovery import RecoveryStore
+    from evalaware.sft.train import packed_batch, train_rows
+
+    spec = importlib.util.spec_from_file_location(
+        "full_native_cpu_fixture", Path(__file__).with_name("test_sft_recovery.py")
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    cfg = dataclasses.replace(
+        load_native_smoke(),
+        original=[1, 2, 3, 4, 5, 6, 7],
+        replaced=[8, 9, 3, 4, 5, 6, 7],
+        labels=[-100, -100, -100, -100, -100, 6, 7],
+    )
+    rows = [
+        PackedSequence(tuple(ids), tuple(cfg.labels), (len(ids),))
+        for ids in (cfg.original, cfg.replaced)
+    ]
+    schedule = [[[0], [1]] for _ in range(cfg.full_schedule_steps)]
+    recipe = module.setup()[2]
+    commit, base = "a" * 40, tmp_path / "open"
+    started = time.time()
+    stores, finals = {}, {}
+    for mode in ("continuous", "interrupt", "resume"):
+        module.seed()
+        random.seed(cfg.seed)
+        np.random.seed(cfg.seed)
+        torch.manual_seed(cfg.seed)
+        model = module.DropoutModel()
+        identity = dict(
+            source_commit=commit,
+            condition="open",
+            seed=cfg.seed,
+            initial_trainable_sha256=trainable_state_digest(model),
+            rows=[dataclasses.asdict(row) for row in rows],
+            recipe=dataclasses.asdict(recipe),
+            schedule=schedule,
+        )
+        assert isinstance(identity["rows"][0]["input_ids"], tuple)
+        phase = base / "uninterrupted" if mode == "continuous" else base
+        store = RecoveryStore(phase / "recovery", load_recovery_config(), identity)
+        stores[mode] = store
+        observer = {"canonical": {}}
+
+        def canonical(step, record, model=model, phase=phase, observer=observer):
+            if step in (cfg.committed_step, cfg.steps):
+                path = phase / "canonical" / f"step-{step:04d}"
+                path.mkdir(parents=True)
+                weights = path / "adapter_model.safetensors"
+                # Ordinary torch module; fake weight container suffices for this metadata
+                # consumer, whose canonical hashes are separately tested by admit_native.
+                torch.save(model.state_dict(), weights)
+                observer["canonical"][str(step)] = dict(
+                    path=str(path.relative_to(phase)), sha256=file_sha(weights)
+                )
+
+        calls = 0
+
+        def build(items, mode=mode):
+            nonlocal calls
+            calls += 1
+            if mode == "interrupt" and calls == cfg.fail_microbatch:
+                raise RuntimeError("injected native builder interruption")
+            return packed_batch(items)
+
+        final = {}
+        kwargs = dict(
+            device="cpu",
+            autocast_bf16=False,
+            stop_after=cfg.steps,
+            recovery=store,
+            recovery_steps=[cfg.committed_step, cfg.steps],
+            observer_state=observer,
+            on_step=canonical,
+            batch_builder=build,
+            final_state=final,
+            resume_step=cfg.committed_step if mode == "resume" else None,
+        )
+        if mode == "interrupt":
+            with pytest.raises(RuntimeError, match="injected native"):
+                train_rows(model, rows, schedule, recipe, **kwargs)
+            _helper().put(
+                base / "interruption.json",
+                dict(
+                    header=store.header(expected_step=cfg.committed_step),
+                    microbatch_calls=calls,
+                    partial_step_rolled_back=True,
+                    elapsed_seconds=time.time() - started,
+                    physical_stream_sha256={
+                        p.name: file_sha(p) for p in store.root.glob("physical-segment-*.jsonl")
+                    },
+                ),
+            )
+        else:
+            train_rows(model, rows, schedule, recipe, **kwargs)
+            finals[mode] = final
+            _helper().put(
+                store.root / "retirement.json",
+                dict(
+                    identity_sha256=store.identity_sha,
+                    generation_headers=[
+                        json.loads((p / "header.json").read_text()) for p in store._generations()
+                    ],
+                ),
+            )
+    # Full functional state equality is checked before certifying any physical proof.
+    module.equal(finals["continuous"], finals["resume"])
+    put = _helper().put
+    put(base / "identity.json", identity)
+    parity = dict(
+        pass_=True,
+        full_state_exact=True,
+        continuous_full_state_exact=True,
+        initial_trainable_sha256=identity["initial_trainable_sha256"],
+        loss_tokens=24,
+        replayed_microbatches=3,
+        physical_stream_sha256={
+            p.name: file_sha(p) for p in stores["resume"].root.glob("physical-segment-*.jsonl")
+        },
+    )
+    parity["pass"] = parity.pop("pass_")
+    put(base / "parity.json", parity)
+    put(
+        base / "continuous-parity.json",
+        {
+            **parity,
+            "physical_stream_sha256": {
+                p.name: file_sha(p)
+                for p in stores["continuous"].root.glob("physical-segment-*.jsonl")
+            },
+        },
+    )
+    proof = verify_native_physical(
+        base,
+        cfg,
+        condition="open",
+        commit=commit,
+        parity=parity,
+        host_bounds=(started, time.time()),
+        wall_seconds=time.time() - started,
+    )
+    assert proof["logical_loss_tokens"] == 24
+    assert proof["physical_completed_loss_tokens"] == 30
+    assert proof["completed_physical_updates"] == 7
+    assert proof["incomplete_microbatches"] == 1

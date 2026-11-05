@@ -16,6 +16,10 @@ and stale temporary pointers with byte/hash receipts. Replayed steps can then pu
 their original generation names. Quarantined evidence remains retained and counted: peak
 admission includes an additional orphan state beyond the ordinary three-state atomic ring.
 
+Identity is canonicalized once to its JSON representation on store construction; tuple-valued
+PackedSequence/asdict fields therefore compare identically with persisted/reloaded lists.
+The caller's identity is not mutated, and its canonical digest is unchanged.
+
 The model's ordered parameter signature and immutable base/package/input/recipe/source pins
 bind trainables and buffers; optimizer groups/moments/dtypes and scheduler LR/counters are
 validated before restoration. The cursor contains the full schedule and completed global step,
