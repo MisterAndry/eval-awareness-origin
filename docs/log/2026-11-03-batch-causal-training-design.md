@@ -1153,3 +1153,32 @@ Final scoped offline record `make check` PASS: Ruff319files/14config-repository 
 0.58seconds with real.env-value scan; diff check clean, STATUS34lines. Both new-glue
 counterexamples used only temporary files/fake transport and under one CPU second of final
 successful probes. Commit records only and return clean ownership; native remains held.
+
+## 2026-11-06: corrected exact native operational composition passes
+
+Original independent Sol/high reviewer context rechecks new-glue O1/O2 on clean86a5db0;
+[distinct narrow PASS](2026-11-06-review-exp039-native-operator-pass.md) binds operator SHA
+`0f646f49cf297b564f1b812f01e3d6966ac3892566671efb9c400ce65e4dfb5b`.
+Shared full_admission now executes after staging and immediately before launch intent with
+fresh source/archive/gate/platform/resources and entire-family forecasts; pending unknown
+flush persists before mutation and resolution is verified before clearing. Named code10
+is correct; single intent/no resubmit and finite shared21proof-path fetch/check remain.
+
+Independent eight actual-operator tests PASS in0.60seconds. Additional real full_admission
+with actual package safety/resource functions and fake transport admits a fitting positive,
+rejects peak-disk/family-compute/family-storage/cumulative-local/platform/staged-source cases.
+Actual local source_check313files/native-only receipt exact. No native/remote/model/main write.
+
+**PASS only exact operator composition, not actual native success or future-source bridge.**
+Parent mechanically copies/commits exact bytes to EXP-039/results/native-operator-v1.py.txt
+and verifies full SHA before execution; no review repeat for an identical relocation. First
+complete unchanged legacy admission, then actual fresh S3/full resource/free-boundary checks
+and one native run. Preserve owner hold/old attempts/spent retry/full caches and every charge.
+Post-native targeted actual result/resource/retention/concrete bridge review still required.
+No owner permission/full/Astra/review-of-review. Final record checks/commit follow, then
+return sole operator/isolated ownership; no reviewer code or real remote mutation.
+
+Final record-only scoped offline make check PASS: Ruff319files/14config-repository tests in
+0.69seconds with real.env-value scan; diff check clean, STATUS34lines. Re-read exact operator
+SHA unchanged after review. Commit these records and hand back clean sole ownership; actual
+legacy/native admissions remain root's gated next actions, not presumed review observations.
