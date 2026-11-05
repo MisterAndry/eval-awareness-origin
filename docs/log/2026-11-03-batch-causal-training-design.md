@@ -898,3 +898,57 @@ needed; experiment remains incomplete, sole infrastructure allowance consumed.
 
 Final scoped offline make check PASS: Ruff300files/14config-repository tests, diff check clean.
 Committed running handoff follows; preserve active source and all old/new receipts/artifacts.
+
+## 2026-11-05: owner authorizes future-job resilience and exact recovery build
+
+Owner explicitly requests implementation while the first complete training is running:
+future Spark training must survive temporary Mac unavailability, and full recovery checkpoints
+must permit continuation from committed progress. Owner authorizes an implementation subagent
+and independent reviewer afterwards. Current trainer remains untouched; no model/recipe/W/C/
+orientation/threshold or old Results change. This prospectively supersedes the transport-only
+abort policy for the new integration after versioned ADR/config and fresh review, not by
+silently rewriting EXP-038's frozen registration. No additional from-scratch retry is granted.
+
+Initial main checkout clean373726a. Sole implementation writer OpenAI Sol/high works in
+isolated branch feat/spark-durable-recovery at /private/tmp/evalaware-durable-recovery from
+that base. Root owns this live checkout and supervises the existing job. No worker edits to
+live runtime/config/ledger; no worker remote/model action. Fresh independent Sol/high reviewer
+starts after concrete build, scoped to engineering/registration/numerical integration; no
+routine Astra/full direction repeat. Existing full-cache retention and historical artifacts
+remain. Future managed-recovery retention preference is requested separately because it can
+retire newly created generations; no real artifact deletion is authorized pending that answer.
+
+Finite engineering envelope remains inside existing400Spark/64local hours and storage caps:
+at most2additional local elapsed-compute hours for build/tests/review/CPU integration, and a
+conditional at most2.5Spark hours for one bounded native parity smoke only after fresh pre-use
+PASS and when the current trainer has ended and fresh S3/remaining-capacity admission passes.
+No concurrent own GPU job, download, paid platform or new primary score. Worker reserves
+EXP-039 smoke before model use; synthetic torch modules/unit tests allowed beforehand, no
+HF/model-loading smoke before its gate. A failed parity/identity/resource check stops rollout;
+no seed/endpoint/sign rescue or expanded scientific family. Measure full optimizer/dtype/state
+and temporary-generation peak storage rather than declaring checkpoints cheap.
+
+Immediate owner-authorized control-plane hold: under the existing local lock record a future-
+submission hold and stop only the local automatic coordinator, without pending_stop or any
+remote termination command. The already launched Spark job keeps its existing detached host
+wall cap and monitor. This hold prevents the old dispatcher starting a next condition before
+reviewed rollout, and does not reset attempts/charges or mark a model failure. Root reads live
+health/progress while building; admission of the current endpoint retains its legacy source
+and complete original host/producer evidence. New source integration activates only at a
+verified between-job boundary with an exact reviewed transition receipt.
+
+Owner explicitly adopts the recommended managed recovery retention: two latest full states
+for an unfinished job, retire only older new managed generations after atomic new commit,
+and retire optimizer/RNG recovery state after successful final admission. Preserve all
+canonical quarter/final LoRA snapshots, historical artifacts and full activation caches.
+No further cleanup permission needed for exactly this new namespace/policy; no old file
+cleanup authorized. Production full-state cadence aligns the existing quarter boundaries
+including final244; canonical weight counterparts are pinned before final state retirement.
+Max rollback is the preceding committed quarter (up to31steps), not the interruption instant;
+physical replay/time is separately accounted, logical dose remains unchanged.
+
+Read-only actual safetensors-header census of existing EXP-020 open seed0final:448F32tensors,
+319,815,680trainable parameters, file1,279,323,952bytes. Weights plus two same-F32 moment arrays
+have3,837,788,160byte payload before scalar steps/buffers/RNG/serialization. Moment dtype/actual
+checkpoint size and temporary third-generation peak require new integration measurement;
+these counts do not establish7Bwrite throughput or cheap storage. Old source/caches unchanged.
