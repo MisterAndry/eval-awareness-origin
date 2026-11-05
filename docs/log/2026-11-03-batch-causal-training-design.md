@@ -1052,3 +1052,26 @@ R1/R2 final scoped offline make check PASS: Ruff319files/246tests in29.78seconds
 scan included. Diff check clean; no native/remote/model action. Freeze correction commit and
 return sole isolated ownership to the existing fresh independent reviewer for changed-risk
 re-review. Current main runtime remains ab86540 docs-only over legacy source; hold retained.
+
+## 2026-11-05: targeted R1/R2 review finds actual native identity incompatibility
+
+Original fresh independent OpenAI Codex Sol/high reviewer context owns isolated records only
+for clean correction rangece99209..56cb072; [distinct targeted record](2026-11-05-review-durable-recovery-r1-r2.md).
+R1 physical-proof and R2 full-family compute corrections address the initial counterexamples;
+independent selected53tests PASS in12.90seconds, including semantic proof negatives and actual
+continuation submission/capacity controls. Same-family/provider limits remain disclosed.
+
+**FIX-BEFORE-USE at56cb072:** independent full actual-native-row-identity CPU integration
+finds R3: `asdict(PackedSequence)` tuple fields become lists in persisted JSON, while
+RecoveryStore compares decoded identity with its unchanged original object. Actual save0
+then save3 fails with wrong-identity; separate minimal reproduction confirms the cause.
+This is an actual producer/store mismatch, not CUDA nondeterminism or a scientific result.
+No native PASS receipt/checker/bridge release. Parent repairs stable identity and full
+producer-to-proof integration, then targeted changed-risk review in this context. R1/R2
+otherwise need no wholesale repeat. No new owner choice/full/Astra/review-of-review.
+No HF/model construction/remote/native/deletion/new score; legacy runtime/hold untouched.
+
+Final targeted-review record-only offline `make check` PASS: Ruff319files/14config-repository
+tests in0.66seconds with real.env-value secret scan, no skips. Diff check clean; STATUS34lines.
+Commit these three records and return clean isolated sole write ownership to root. Native
+resource use remains zero; no numerical/scientific/source repair by reviewer.
