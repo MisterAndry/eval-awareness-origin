@@ -1127,3 +1127,29 @@ native-only flags and hash-mounted command. Pre-use receipt file SHA256 is
 `9042dfe9f5bd3d5dd3893ba7a80832c09820dbf6399b62edb5a4fc5f8d44be85`.
 Diff check clean; STATUS34lines. Commit and clean sole-writer handback follow; no future
 training/source rollout release or native resource use.
+
+## 2026-11-06: new EXP-039 operational wrapper requires corrections
+
+Original independent OpenAI Codex Sol/high reviewer context checks new scratch operator
+`/private/tmp/exp039-rollout-20261106/native_operator.py` at exact SHA
+`7e89e07e8f1b93a31535ddf0c709b23b76cb22b19d0fa86233758cfe6e8c6ddc`, on clean00e9ebe;
+[narrow operational review](2026-11-06-review-exp039-native-operator.md). No repeated scientific
+gate, source/config/model/native/remote/main runtime change. Root paused operator/isolated writes.
+
+**FIX-BEFORE-USE for new glue:** launch refreshes only ordinary S3, omitting complete peak/
+family/cumulative/platform/staged-source admission after prepare; unknown guarded flush is
+not sticky in the shared ledger or checked before a later healthy-RAM prepare. Independent
+actual-main scratch/fake-transport probes reproduce both: SUBMITTED after only S3; new
+prepared record/two fake uploads despite unresolved old flush intent. Also correct inspected
+flush-code tuple0/4 to0/FLUSH_NOTHING_DONE(10). No real operator/flush/native action occurred.
+
+Parent repairs bounded operational risks, freezes actual new SHA and requests targeted
+operational recheck. Exact1ccc527/native-only receipt remains valid; it does not approve
+this new wrapper or any future-source bridge. Post-native actual evidence/bridge review
+and all original scientific gates retained. No owner choice/full/Astra/review-of-review.
+Records/checks/commit follow, then root resumes sole operator/isolated ownership.
+
+Final scoped offline record `make check` PASS: Ruff319files/14config-repository tests in
+0.58seconds with real.env-value scan; diff check clean, STATUS34lines. Both new-glue
+counterexamples used only temporary files/fake transport and under one CPU second of final
+successful probes. Commit records only and return clean ownership; native remains held.

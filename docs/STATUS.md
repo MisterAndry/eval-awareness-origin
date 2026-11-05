@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-05 (exact recovery source passes native pre-use; live trainer unchanged, rollout held)._
+_Last updated: 2026-11-06 (native source pre-use retained; new operational wrapper needs fixes before launch)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design. Owner adopts [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) option 1: fixed eight pairs/unknown power, final precision stop; 400 Spark / 64 local hours, stated storage/retry limits. Complete EXP-037 and freeze/review EXP-038 before primary use; full caches retained. [Adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-owner-adopts-adr-0041-option-1). One writer; no W/validation yet.
 
@@ -17,7 +17,7 @@ _Last updated: 2026-11-05 (exact recovery source passes native pre-use; live tra
 ## Next step
 
 1. Root monitors/admit current legacy endpoint with original contract; no trainer modification or old coordinator restart. Owner hold in `artifacts/EXP-038/future-integration-hold-v1.json` prevents legacy next-job launch during build.
-2. Isolated `feat/spark-durable-recovery` source `1ccc527`: [native pre-use PASS](log/2026-11-05-review-durable-recovery-r3-pass.md), exact EXP-039 receipt committed; R1/R2/R3 resolved. Once-only native smoke waits for legacy admission/free S3/resources. No automatic future-source bridge approval; post-native changed-risk review required.
+2. Source `1ccc527` [native pre-use PASS](log/2026-11-05-review-durable-recovery-r3-pass.md) retained. New EXP-039 wrapper [fix-before-use](log/2026-11-06-review-exp039-native-operator.md): refresh launch resource/platform/source admission and persist unresolved flush; recheck corrected exact operator before native. Post-native result/bridge review remains required.
 3. Roll out only at a verified job boundary with exact reviewed source/config/legacy-identity bridge and storage/time admission; native smoke waits for free Spark. No unknown-intent resubmission, extra full retry, scientific endpoint/seed/sign change or automatic successor; final result review remains required.
 
 ## Known gaps / limits to carry forward
