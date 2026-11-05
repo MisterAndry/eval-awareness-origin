@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-05 (current trainer unchanged; isolated recovery build committed, independent review running)._
+_Last updated: 2026-11-05 (current trainer unchanged; isolated recovery passes native-only pre-use review)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design. Owner adopts [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) option 1: fixed eight pairs/unknown power, final precision stop; 400 Spark / 64 local hours, stated storage/retry limits. Complete EXP-037 and freeze/review EXP-038 before primary use; full caches retained. [Adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-owner-adopts-adr-0041-option-1). One writer; no W/validation yet.
 
@@ -17,8 +17,8 @@ _Last updated: 2026-11-05 (current trainer unchanged; isolated recovery build co
 ## Next step
 
 1. Root monitors/admit current legacy endpoint with original contract; no trainer modification or old coordinator restart. Owner hold in `artifacts/EXP-038/future-integration-hold-v1.json` prevents legacy next-job launch during build.
-2. Isolated `feat/spark-durable-recovery`: root fixed independent R1 physical-proof/R2 family-compute findings in `56cb072`;246scoped tests/Ruff pass. Same fresh Sol/high reviewer owns targeted re-review; no pre-use PASS yet. Latest-two policy accepted; no native/real artifact cleanup.
-3. Roll out only at a verified job boundary with exact reviewed source/config/legacy-identity bridge and storage/time admission; native smoke waits for free Spark. No unknown-intent resubmission, extra full retry, scientific endpoint/seed/sign change or automatic successor; final result review remains required.
+2. Isolated `feat/spark-durable-recovery` head `00e9ebe`: fresh Sol/high PASS for exact source `1ccc527`, one EXP-039 native smoke only. R1/R2/R3 fixed;248worker/65reviewer tests pass. Native gate/records live in that checkout; no runtime merge, native run or real cleanup yet.
+3. Admit legacy endpoint first; then exact source/native-only gate, free S3 and finite resource checks permit once-only EXP-039. Post-native changed-risk review of actual proof/resources/concrete source bridge is required before future-source rollout/hold clearance. No extra retry/endpoint/seed/sign change; final scientific result review retained.
 
 ## Known gaps / limits to carry forward
 

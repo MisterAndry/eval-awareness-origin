@@ -998,3 +998,53 @@ risk re-review at56cb072; no native/checker/source-bridge PASS presumed. Main ru
 Read-only live retry1now214/244, ETA117.9minutes; minimum available memory healthy/OOM0 at last
 full host query. Future owner hold retained. Next native smoke remains gated on current legacy
 completion/admission and fresh review/S3/whole-family time/storage admission, no owner action.
+
+## 2026-11-05: isolated recovery native pre-use PASS, live endpoint still running
+
+Root leaves main runtime untouched, initially cleana464033. Independent targeted review
+found R3 native tuple/list identity persistence mismatch before any7Buse. Root canonicalized
+RecoveryStore identity without caller mutation/digest change and added repeated-commit/fresh-
+restore plus full actual-schema stochastic CPU producer-to-physical-proof integration.
+Correction1ccc527, isolated scoped make check PASS248tests29.98seconds/Ruff319/real.env scan.
+No model-loading/native/remote action or real cleanup. R1/R2 remain addressed; no protocol,
+W/C/readout/recipe/Results/cache/attempt/spent retry change.
+
+Fresh original independent Sol/high reviewer completed targeted R3 review, independently
+reproduced original native-schema counterexample now passing, checked all313runtime files
+against exact source and65selected tests13.49seconds. PASS review head00e9ebe, isolated branch
+feat/spark-durable-recovery clean and returned to root. Record/receipt checks14tests/Ruff/real
+secret scan PASS. Shared OpenAI/Sol family/provider limits disclosed in its records; no
+routine Astra/full review or review-of-review. Independent records and gate remain in
+/private/tmp/evalaware-durable-recovery (also available via git show00e9ebe:<path>).
+
+Exact source1ccc5270f11c6f6ffdf192282c99b337c478b371; gate
+experiments/EXP-039-s3-durable-recovery-smoke/results/preuse-review-v1.json,
+SHA2569042dfe9f5bd3d5dd3893ba7a80832c09820dbf6399b62edb5a4fc5f8d44be85.
+Review docs/log/2026-11-05-review-durable-recovery-r3-pass.md. Native-only permission true,
+future-source/conditional-bridge permission FALSE. Native7B/CUDA/full-state byte/time/real
+resource fit remain unknown; EXP-039 NOTRUN. Current legacy read-only progress217/244/healthy
+at last query. Owner future-submission hold remains exactly unchanged.
+
+Runnable continuation without a new owner permission:
+1. Keep this main runtime until ended current container is verified absent; under original
+   coordinator lock verify source, use legacy Runner.finish with exact ended reading to fetch/
+   admit that endpoint and retain owner hold. Do not call old coordinator run/clear its hold.
+2. At that free-job boundary bring exact reviewed runtime/config bytes from isolated branch
+   into live checkout, preserving all current docs/log history. No new source edits; archive
+   and stage exact1ccc527. This changes local tools for the next gate, not the ended producer.
+3. Follow native-only gate and review's fixed native_command/normal S3/reserve/manifest/
+   detached-wrapper procedure ONCE. Fresh whole-family compute/storage/cumulative admission,
+   no other own GPU job/download. Enforce9000seconds TOTAL/35GBpeak including the finite
+   cleanup/fetch/check allowances; keep intent on uncertain response and poll, never resubmit.
+   Fetch all21native_metadata_files plus normal complete host/watchdog metadata, run exact
+   check_durable_recovery_smoke consumer. Charge all actual staging/native/control overhead;
+   close the separate local engineering charge conservatively (full reserved2hours is allowed).
+4. On successful fixed smoke, obtain targeted changed-risk review of actual admission,
+   resource/I/O/retention evidence and concrete old/new source bridge. Only that review can
+   release upgrade-durable/clear the exact owner hold for remaining jobs. No future digest or
+   resource proof may be invented; failure retains finite stop, artifacts and charges.
+
+Disposition continue at legacy endpoint boundary; no owner input required. Main STATUS records
+this split between reviewed isolated build and unchanged live runtime. Main record checks and
+commit follow; both checkouts must remain clean. This is a checkpoint, not native success or
+completion of EXP-038/the research batch.
