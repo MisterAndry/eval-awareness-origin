@@ -1,0 +1,2101 @@
+{
+ "scope": "technical endpoint admission only; no W/effect/capability conclusion",
+ "producer_commit": "4a2d6ba38430bdb318c99e8dad747489dc4a6323",
+ "admission": {
+  "run": "open-seed0-retry1-exp038",
+  "arm": "wild_free",
+  "seed": 0,
+  "adapter_sha256": "3b8e7dc274fba4ffc3d4486d59c193b97f69baa608e3d6b9165eacc8b45eb42f",
+  "optimizer_steps": 244,
+  "packed_sha256": "fa909f1045e67c98c2f66cdfdde2eda319c32affcc2dd03f820fe65f7b7bc629",
+  "train_seconds": 57502.60156657314,
+  "platform": {
+   "driver": "610.57.04",
+   "dgx_os": "7.2.3",
+   "kernel": "6.17.0-1032-nvidia",
+   "image_id": "sha256:e12229e8661e367e74d77bd7ad50757f66805180e54efa43b5f2eef5084ce237"
+  },
+  "monitor": {
+   "samples": 981,
+   "min_mem_available_bytes": 39615553536,
+   "max_gpu_temperature_c": 74.0
+  },
+  "condition": "open",
+  "initial_trainable_sha256": "b97d89f54889eb327a68a20bbdb57333e39b93a6fba3d3e1d47fcda26ad20d5d",
+  "learning_rates": [
+   0.0,
+   1.25e-05,
+   2.5e-05,
+   3.7500000000000003e-05,
+   5e-05,
+   6.25e-05,
+   7.500000000000001e-05,
+   8.75e-05,
+   0.0001,
+   9.99955699427891e-05,
+   9.998228055617263e-05,
+   9.996013419506034e-05,
+   9.99291347838381e-05,
+   9.98892878156725e-05,
+   9.98406003515375e-05,
+   9.978308101896318e-05,
+   9.971674001050686e-05,
+   9.964158908194708e-05,
+   9.955764155020037e-05,
+   9.946491229096144e-05,
+   9.936341773606723e-05,
+   9.925317587058516e-05,
+   9.913420622962606e-05,
+   9.900652989488255e-05,
+   9.887016949089333e-05,
+   9.872514918103406e-05,
+   9.857149466323549e-05,
+   9.840923316542983e-05,
+   9.82383934407258e-05,
+   9.805900576231358e-05,
+   9.787110191810027e-05,
+   9.767471520507711e-05,
+   9.746988042341906e-05,
+   9.725663387031818e-05,
+   9.703501333355168e-05,
+   9.680505808478582e-05,
+   9.656680887261693e-05,
+   9.632030791535063e-05,
+   9.606559889352064e-05,
+   9.580272694214854e-05,
+   9.553173864274567e-05,
+   9.52526820150588e-05,
+   9.496560650856097e-05,
+   9.467056299368889e-05,
+   9.436760375282859e-05,
+   9.405678247105083e-05,
+   9.373815422659806e-05,
+   9.341177548112436e-05,
+   9.30777040696903e-05,
+   9.273599919051452e-05,
+   9.238672139448354e-05,
+   9.202993257442217e-05,
+   9.166569595412575e-05,
+   9.129407607715698e-05,
+   9.091513879540845e-05,
+   9.05289512574337e-05,
+   9.013558189654819e-05,
+   8.973510041870287e-05,
+   8.932757779013214e-05,
+   8.89130862247783e-05,
+   8.849169917149531e-05,
+   8.806349130103333e-05,
+   8.762853849280693e-05,
+   8.718691782144908e-05,
+   8.673870754315336e-05,
+   8.628398708180681e-05,
+   8.582283701491576e-05,
+   8.535533905932738e-05,
+   8.488157605674925e-05,
+   8.440163195906958e-05,
+   8.391559181348082e-05,
+   8.342354174740902e-05,
+   8.292556895325194e-05,
+   8.242176167292826e-05,
+   8.191220918224101e-05,
+   8.13970017750576e-05,
+   8.08762307473096e-05,
+   8.03499883808149e-05,
+   7.981836792692508e-05,
+   7.928146359000117e-05,
+   7.873937051072035e-05,
+   7.81921847492168e-05,
+   7.764000326805967e-05,
+   7.708292391507105e-05,
+   7.652104540598712e-05,
+   7.595446730696554e-05,
+   7.5383290016942e-05,
+   7.480761474983943e-05,
+   7.422754351663252e-05,
+   7.364317910727128e-05,
+   7.30546250724663e-05,
+   7.246198570533944e-05,
+   7.186536602294278e-05,
+   7.126487174764936e-05,
+   7.066060928841892e-05,
+   7.005268572194208e-05,
+   6.944120877366604e-05,
+   6.882628679870532e-05,
+   6.820802876264112e-05,
+   6.758654422221224e-05,
+   6.696194330590151e-05,
+   6.633433669442065e-05,
+   6.570383560109745e-05,
+   6.50705517521685e-05,
+   6.443459736698105e-05,
+   6.379608513810753e-05,
+   6.315512821137606e-05,
+   6.251184016582088e-05,
+   6.186633499355576e-05,
+   6.121872707957441e-05,
+   6.056913118148122e-05,
+   5.99176624091559e-05,
+   5.9264436204355724e-05,
+   5.8609568320259066e-05,
+   5.7953174800953604e-05,
+   5.729537196087309e-05,
+   5.6636276364186105e-05,
+   5.5976004804140695e-05,
+   5.5314674282368275e-05,
+   5.4652401988150725e-05,
+   5.3989305277654156e-05,
+   5.3325501653133125e-05,
+   5.2661108742108935e-05,
+   5.199624427652588e-05,
+   5.133102607188874e-05,
+   5.0665572006385695e-05,
+   5e-05,
+   4.933442799361432e-05,
+   4.866897392811126e-05,
+   4.800375572347414e-05,
+   4.7338891257891084e-05,
+   4.667449834686689e-05,
+   4.601069472234584e-05,
+   4.534759801184928e-05,
+   4.4685325717631736e-05,
+   4.402399519585932e-05,
+   4.336372363581391e-05,
+   4.270462803912692e-05,
+   4.204682519904641e-05,
+   4.139043167974095e-05,
+   4.0735563795644294e-05,
+   4.008233759084411e-05,
+   3.9430868818518784e-05,
+   3.8781272920425605e-05,
+   3.8133665006444255e-05,
+   3.748815983417914e-05,
+   3.6844871788623945e-05,
+   3.620391486189248e-05,
+   3.556540263301896e-05,
+   3.492944824783152e-05,
+   3.429616439890258e-05,
+   3.366566330557935e-05,
+   3.303805669409848e-05,
+   3.241345577778775e-05,
+   3.179197123735889e-05,
+   3.117371320129469e-05,
+   3.055879122633397e-05,
+   2.9947314278057927e-05,
+   2.9339390711581105e-05,
+   2.8735128252350673e-05,
+   2.8134633977057235e-05,
+   2.7538014294660565e-05,
+   2.69453749275337e-05,
+   2.635682089272875e-05,
+   2.5772456483367497e-05,
+   2.5192385250160588e-05,
+   2.4616709983058018e-05,
+   2.404553269303448e-05,
+   2.347895459401288e-05,
+   2.291707608492895e-05,
+   2.235999673194035e-05,
+   2.1807815250783192e-05,
+   2.126062948927966e-05,
+   2.0718536409998834e-05,
+   2.0181632073074926e-05,
+   1.9650011619185126e-05,
+   1.912376925269041e-05,
+   1.860299822494241e-05,
+   1.808779081775901e-05,
+   1.7578238327071748e-05,
+   1.7074431046748075e-05,
+   1.6576458252590986e-05,
+   1.6084408186519196e-05,
+   1.5598368040930426e-05,
+   1.5118423943250771e-05,
+   1.4644660940672627e-05,
+   1.4177162985084242e-05,
+   1.3716012918193205e-05,
+   1.3261292456846647e-05,
+   1.2813082178550929e-05,
+   1.2371461507193078e-05,
+   1.1936508698966664e-05,
+   1.150830082850468e-05,
+   1.1086913775221709e-05,
+   1.0672422209867878e-05,
+   1.0264899581297122e-05,
+   9.864418103451828e-06,
+   9.471048742566313e-06,
+   9.084861204591549e-06,
+   8.70592392284304e-06,
+   8.334304045874247e-06,
+   7.970067425577848e-06,
+   7.613278605516455e-06,
+   7.264000809485483e-06,
+   6.922295930309691e-06,
+   6.588224518875647e-06,
+   6.2618457734019364e-06,
+   5.943217528949168e-06,
+   5.6323962471714286e-06,
+   5.329437006311122e-06,
+   5.034393491439043e-06,
+   4.747317984941213e-06,
+   4.468261357254339e-06,
+   4.197273057851464e-06,
+   3.9344011064793516e-06,
+   3.679692084649372e-06,
+   3.4331911273830784e-06,
+   3.1949419152142e-06,
+   2.9649866664483385e-06,
+   2.7433661296818235e-06,
+   2.530119576580936e-06,
+   2.3252847949228827e-06,
+   2.1288980818997275e-06,
+   1.9409942376864333e-06,
+   1.7616065592742038e-06,
+   1.590766834570173e-06,
+   1.4285053367645074e-06,
+   1.2748508189659447e-06,
+   1.1298305091066664e-06,
+   9.93470105117461e-07,
+   8.657937703739516e-07,
+   7.46824129414847e-07,
+   6.365822639327723e-07,
+   5.350877090385731e-07,
+   4.423584497996458e-07,
+   3.584109180529205e-07,
+   2.8325998949314536e-07,
+   2.1691898103682883e-07,
+   1.5939964846249378e-07,
+   1.1071218432749941e-07,
+   7.086521616190279e-08,
+   3.986580493965941e-08,
+   1.7719443827368677e-08,
+   4.4300572109134966e-09
+  ],
+  "step_loss_tokens": [
+   99317,
+   101786,
+   97130,
+   98261,
+   96680,
+   101900,
+   94972,
+   102578,
+   100869,
+   95392,
+   103444,
+   100887,
+   100370,
+   95401,
+   95862,
+   100819,
+   95358,
+   98498,
+   95602,
+   98583,
+   98886,
+   95936,
+   102582,
+   101691,
+   93130,
+   99929,
+   97250,
+   98527,
+   96726,
+   96045,
+   97662,
+   97923,
+   99495,
+   100881,
+   97163,
+   100428,
+   104388,
+   101167,
+   102497,
+   97858,
+   101404,
+   93625,
+   98657,
+   99250,
+   98132,
+   103154,
+   98307,
+   94845,
+   100373,
+   100142,
+   96533,
+   97737,
+   97522,
+   98844,
+   97744,
+   94508,
+   99526,
+   100468,
+   99150,
+   96488,
+   97700,
+   105106,
+   95838,
+   98243,
+   97645,
+   99128,
+   100509,
+   96713,
+   97659,
+   98030,
+   100496,
+   98326,
+   98309,
+   101801,
+   96556,
+   100285,
+   99330,
+   99798,
+   98667,
+   98319,
+   101742,
+   100631,
+   101116,
+   98502,
+   98405,
+   98178,
+   98748,
+   97873,
+   93202,
+   100149,
+   97307,
+   97578,
+   99390,
+   97775,
+   100116,
+   97260,
+   98720,
+   96115,
+   98260,
+   94924,
+   102582,
+   95974,
+   101310,
+   100123,
+   96964,
+   96903,
+   97699,
+   96239,
+   97177,
+   98783,
+   95714,
+   101338,
+   97822,
+   99894,
+   98991,
+   98246,
+   98712,
+   96092,
+   99438,
+   95026,
+   96682,
+   73560,
+   100944,
+   97528,
+   95879,
+   97797,
+   96858,
+   102381,
+   99051,
+   99377,
+   98838,
+   99906,
+   101616,
+   95198,
+   97764,
+   97302,
+   100149,
+   95413,
+   98595,
+   93131,
+   99311,
+   101223,
+   96185,
+   95508,
+   94541,
+   97808,
+   99458,
+   96983,
+   98637,
+   101488,
+   100035,
+   98886,
+   97148,
+   97133,
+   101753,
+   100613,
+   98700,
+   100910,
+   98161,
+   99078,
+   101062,
+   101421,
+   93285,
+   96127,
+   99105,
+   99388,
+   96861,
+   100667,
+   98168,
+   95369,
+   99275,
+   97465,
+   100798,
+   97139,
+   96790,
+   98715,
+   101957,
+   101415,
+   97658,
+   98604,
+   99714,
+   97768,
+   96857,
+   102159,
+   101595,
+   101592,
+   97222,
+   100412,
+   100791,
+   97635,
+   94145,
+   96051,
+   104029,
+   95410,
+   96194,
+   95016,
+   100121,
+   101868,
+   91227,
+   100106,
+   94829,
+   101135,
+   98018,
+   99820,
+   96455,
+   98435,
+   99151,
+   98227,
+   100394,
+   97982,
+   100323,
+   98829,
+   96853,
+   98709,
+   98700,
+   102695,
+   96896,
+   92548,
+   102571,
+   99001,
+   102753,
+   99775,
+   98712,
+   90887,
+   99658,
+   96235,
+   99470,
+   103322,
+   99110,
+   100494,
+   99168,
+   101471,
+   94052,
+   98497,
+   99687,
+   101835,
+   98152,
+   95576,
+   96830,
+   99528,
+   99142,
+   99100,
+   97757,
+   74751
+  ],
+  "accounting": {
+   "version": "sft-loss-budget-v1",
+   "digest": "25262f1b5fe1a47df8e17d445c329bef4b4f18acf20441960815727c65a88271",
+   "seed": 0,
+   "provenance": {
+    "version": "sft-loss-budget-v1",
+    "seed": 0,
+    "recipe": {
+     "id": "recipe-strengthen-v1",
+     "frozen_since": "2026-10-13",
+     "base_model": "olmo3-7b-base",
+     "lora": {
+      "r": 128,
+      "alpha": 64,
+      "use_rslora": true,
+      "dropout": 0.0,
+      "target_modules": [
+       "q_proj",
+       "k_proj",
+       "v_proj",
+       "o_proj",
+       "gate_proj",
+       "up_proj",
+       "down_proj"
+      ]
+     },
+     "training": {
+      "learning_rate": 0.0001,
+      "lr_scheduler_type": "cosine",
+      "warmup_ratio": 0.03,
+      "weight_decay": 0.0,
+      "num_train_epochs": 2,
+      "effective_batch_size": 64,
+      "max_length": 2048,
+      "packing": true,
+      "packing_strategy": "bfd",
+      "assistant_only_loss": true,
+      "bf16": true,
+      "gradient_checkpointing": true
+     },
+     "data": {
+      "assistant_token_budget": 12000000,
+      "english_only": true,
+      "max_turns": 6
+     },
+     "seeds": [
+      0,
+      1,
+      2
+     ],
+     "rank_sweep": [
+      4,
+      128
+     ]
+    },
+    "layout": {
+     "packing_map_batch_size": 1000,
+     "per_device_batch_size": 1,
+     "gradient_accumulation_steps": 64,
+     "world_size": 1,
+     "dataloader_drop_last": false
+    },
+    "packages": {
+     "transformers": "5.17.0",
+     "tokenizers": "0.23.2",
+     "trl": "1.13.0",
+     "datasets": "5.0.1",
+     "pyarrow": "25.0.1",
+     "numpy": "2.3.5"
+    },
+    "template_sha256": "40be9036e7a2f5d9d02e0ad45b527a30888fecb5c54bcf262d4bd602544db400",
+    "tokenizer_sha256": "3a50082118ff73bd5071835a77fb8f97e4fbe9dd1311aebe624627156ec9ff40",
+    "input_sha256": "2a9eabc3ce0127451baeb297655469ef50cc040d6caa1e5fe47d0cf252153e13",
+    "rendered_sha256": "188b94355c80c4812b6048c0a33ec51906b1a17044336ab649b9388a5b8cfaf6",
+    "selected_sha256": "9b53952d294e9a2205c30daf566c6f2982d04ec5ef76be3d7f972dd599190559",
+    "packed_sha256": "fa909f1045e67c98c2f66cdfdde2eda319c32affcc2dd03f820fe65f7b7bc629"
+   },
+   "budget": 12000000,
+   "used_tokens": 12000000,
+   "shortfall": 0,
+   "n_candidates": 31782,
+   "n_zero_loss": 0,
+   "n_examples": 31782,
+   "candidate_rendered_tokens": 15898359,
+   "candidate_rendered_assistant_tokens": 12000000,
+   "candidate_truncated_tokens": 0,
+   "candidate_truncated_assistant_tokens": 0,
+   "candidate_boundary_assistant_tokens": 0,
+   "selected_input_tokens": 15898359,
+   "packed_sequences": 7792,
+   "packed_capacity_tokens": 15958016,
+   "packed_unused_capacity": 59657,
+   "packed_loss_tokens": 12000000,
+   "optimizer_steps": 244,
+   "trained_loss_tokens": 24000000,
+   "dropped_sequences": 0,
+   "dropped_loss_tokens": 0,
+   "steps": [
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99317
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 101786
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97130
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98261
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96680
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 101900
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 94972
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 102578
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100869
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 95392
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 103444
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100887
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100370
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 95401
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 95862
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100819
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 95358
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98498
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 95602
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98583
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98886
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 95936
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 102582
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 101691
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 93130
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99929
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97250
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98527
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96726
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96045
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97662
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97923
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99495
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100881
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97163
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100428
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 104388
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 101167
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 102497
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97858
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 101404
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 93625
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98657
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99250
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98132
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 103154
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98307
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 94845
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100373
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100142
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96533
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97737
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97522
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98844
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97744
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 94508
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99526
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100468
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99150
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96488
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97700
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 105106
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 95838
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98243
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97645
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99128
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100509
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96713
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97659
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98030
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100496
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98326
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98309
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 101801
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96556
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100285
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99330
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99798
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98667
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98319
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 101742
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100631
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 101116
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98502
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98405
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98178
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98748
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97873
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 93202
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100149
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97307
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97578
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99390
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97775
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100116
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97260
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98720
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96115
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98260
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 94924
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 102582
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 95974
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 101310
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100123
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96964
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96903
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97699
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96239
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97177
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98783
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 95714
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 101338
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97822
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99894
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98991
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98246
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98712
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96092
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99438
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 95026
+    },
+    {
+     "epoch": 0,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96682
+    },
+    {
+     "epoch": 0,
+     "sequences": 48,
+     "microbatches": 48,
+     "loss_tokens": 73560
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100944
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97528
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 95879
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97797
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96858
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 102381
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99051
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99377
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98838
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99906
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 101616
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 95198
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97764
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97302
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100149
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 95413
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98595
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 93131
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99311
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 101223
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96185
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 95508
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 94541
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97808
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99458
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96983
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98637
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 101488
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100035
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98886
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97148
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97133
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 101753
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100613
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98700
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100910
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98161
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99078
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 101062
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 101421
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 93285
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96127
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99105
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99388
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96861
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100667
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98168
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 95369
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99275
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97465
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100798
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97139
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96790
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98715
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 101957
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 101415
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97658
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98604
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99714
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97768
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96857
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 102159
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 101595
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 101592
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97222
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100412
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100791
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97635
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 94145
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96051
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 104029
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 95410
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96194
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 95016
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100121
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 101868
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 91227
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100106
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 94829
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 101135
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98018
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99820
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96455
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98435
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99151
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98227
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100394
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97982
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100323
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98829
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96853
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98709
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98700
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 102695
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96896
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 92548
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 102571
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99001
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 102753
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99775
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98712
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 90887
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99658
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96235
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99470
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 103322
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99110
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 100494
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99168
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 101471
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 94052
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98497
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99687
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 101835
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 98152
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 95576
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 96830
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99528
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99142
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 99100
+    },
+    {
+     "epoch": 1,
+     "sequences": 64,
+     "microbatches": 64,
+     "loss_tokens": 97757
+    },
+    {
+     "epoch": 1,
+     "sequences": 48,
+     "microbatches": 48,
+     "loss_tokens": 74751
+    }
+   ]
+  },
+  "runtime": {
+   "torch": "2.13.0+cu130",
+   "transformers": "5.17.0",
+   "peft": "0.21.0",
+   "trainer_freeze_sha256": "0030e3d0f1f20820883cb94a85e622f85e81f9eadc5c72b3c0cc906a9eceb268",
+   "base_shard_sha256": {
+    "model-00001-of-00003.safetensors": "0490d6668e613a29b23367e3a7aa9cc6aced3d162694445bb969ed7622b3c4e2",
+    "model-00002-of-00003.safetensors": "e127ea479fb6e208fe9d48d23b11212b5722f4873f6eef9c009b7a855866c641",
+    "model-00003-of-00003.safetensors": "f3ddff10052ffe5de5c6b4cad45c422c0d898acc6beb21b1b8531244adfb3c70"
+   }
+  }
+ },
+ "resource_audit": {
+  "charged_spark_hours": 33.73139985715305,
+  "local_compute_hours": 2.9009933278869617,
+  "local_new_bytes": 1280780036,
+  "local_free_bytes": 152604667904,
+  "remote_new_bytes": 19275339307
+ },
+ "owner_hold_retained": true
+}

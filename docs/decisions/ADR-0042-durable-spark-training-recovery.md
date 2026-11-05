@@ -73,3 +73,23 @@ That can replay roughly a quarter epoch; both physical compute and discarded upd
 CUDA/backend nondeterminism is not waived by a tolerance selected after smoke observations.
 An unreachable/unresponsive daemon or incomplete/corrupt history remains unverified and stops
 new actions. Fresh result review and all original EXP-038 scientific gates remain required.
+
+## 2026-11-06 implementation addendum: known pre-model startup failure
+
+EXP-039v1 fails at host journal.open before guarded Popen/Docker/model construction. Preserve
+old run/intent/gate/Result and all charges. This is not a numerical parity failure. AGENTS §5's
+necessary-code-fix→build/version/review→resumption route applies only after independent review
+of actual known zero exposure, remaining resources and exact new packet. The old receipt
+cannot authorize another submission. No model/source-rollout permission is inferred here.
+
+One prospective results/v2 resumes the UNEXECUTED native numerical procedure at a unique run,
+separate operational config and exact new source/operator/gate. Original9000seconds is not
+renewed: reserve600prior startup/diagnostic seconds and120new control, leaving7920native,
+60cleanup and300shared fetch/check. Retain35GBpeak and unchanged family/local/storage ceilings.
+Numerical inputs/algorithm/equality are unchanged. Old failed native run/code/archive enter
+all future inventories/bridge. No further startup replacement/numerical rerun. If known zero
+exposure/source/remaining resources or exact native equality fail, retain technical STOP.
+Actual-native/retention/resource/concrete-bridge review still gates future measured training.
+This is bounded implementation resumption, no new scientific/resource owner choice or
+successor experiment. The latest owner continuation/next-training instruction retains its
+original finite prerequisites; no permission question is needed for the build/review work.

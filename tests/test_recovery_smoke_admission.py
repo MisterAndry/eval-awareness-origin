@@ -581,3 +581,23 @@ def test_actual_tuple_identity_full_producer_to_native_physical_proof(tmp_path):
     assert proof["physical_completed_loss_tokens"] == 30
     assert proof["completed_physical_updates"] == 7
     assert proof["incomplete_microbatches"] == 1
+
+
+def test_startup_resumption_does_not_renew_original_native_budget():
+    from dataclasses import replace
+
+    cfg = load_native_smoke()
+    assert (
+        cfg.prior_budget_seconds
+        + cfg.prelaunch_budget_seconds
+        + cfg.max_wall_seconds
+        + cfg.cleanup_seconds
+        + cfg.admission_reserve_seconds
+        == 9000
+    )
+    assert cfg.prior_run == "durable-recovery-seed1000-exp039"
+    with pytest.raises(ValueError):
+        replace(cfg, max_wall_seconds=cfg.max_wall_seconds + 1)
+    old = load_native_smoke("durable-recovery-smoke")
+    assert old.prior_budget_seconds == old.prelaunch_budget_seconds == 0
+    assert old.run_name != cfg.run_name

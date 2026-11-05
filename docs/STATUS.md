@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-06 (exact native operator passes narrow recheck; legacy admission/native resources still gate launch)._
+_Last updated: 2026-11-06 (legacy endpoint admitted; native pre-model startup STOP, repair build underway)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design. Owner adopts [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) option 1: fixed eight pairs/unknown power, final precision stop; 400 Spark / 64 local hours, stated storage/retry limits. Complete EXP-037 and freeze/review EXP-038 before primary use; full caches retained. [Adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-owner-adopts-adr-0041-option-1). One writer; no W/validation yet.
 
@@ -11,14 +11,14 @@ _Last updated: 2026-11-06 (exact native operator passes narrow recheck; legacy a
 - **Stage 3:** hypothesis contract [ADR-0026](decisions/ADR-0026-stage3-hypothesis-contract.md) (accepted). First step [EXP-022 Results/Conclusion/Next](../experiments/EXP-022-s3-wildbench-r128/README.md#results), reviewed by the [fresh OpenAI result reviewer](log/2026-10-31-review-exp022-result.md). Its registered branch and failed C5 claim condition concern scoped raw W; no source/awareness-origin result or isolated rank/dose attribution follows.
 - **Data:** EXP-020's prepared paired arms (`configs/sft/arms-wildchat-strengthen.yaml`), never reselected; `wild_bench` `db10c3a1…`.
 - **Trainer / capability / runner:** EXP-020's execution version `447cb70` (byte-identical staged archive); ADR-0024 routing; the Stage 2 runner with a reused arm and the format branch.
-- **Spark:** `open-seed0-retry1-exp038` continues unchanged from4a2d6ba. Owner-authorized local submission hold stops only coordinator-v3; no pending remote stop. Existing host deadline/monitor retained, no W/remaining from-scratch retry.
+- **Spark:** original `open-seed0-retry1-exp038` final endpoint admitted; [technical record](../experiments/EXP-038-s3-prompt-path-training/results/legacy-open-seed0-admission-v1.json). EXP-039 host startup failed before Docker/model; no native numerical result. Future owner hold retained; no W/remaining from-base retry.
 - **Workflow:** OpenAI-only agents/reviews, Plus-aware role defaults ([ADR-0027](decisions/ADR-0027-openai-only-agent-workflow.md)); fresh reviewers without inherited worker context. Codex is the continuation writer; one writer per checkout.
 
 ## Next step
 
-1. Root monitors/admit current legacy endpoint with original contract; no trainer modification or old coordinator restart. Owner hold in `artifacts/EXP-038/future-integration-hold-v1.json` prevents legacy next-job launch during build.
-2. Source `1ccc527` [native pre-use PASS](log/2026-11-05-review-durable-recovery-r3-pass.md) retained; corrected exact operator [PASS](log/2026-11-06-review-exp039-native-operator-pass.md). Version/hash identical operator bytes before one native run, only after original legacy admission/free boundary/fresh full resources. Post-native actual result/bridge review remains required.
-3. Roll out only at a verified job boundary with exact reviewed source/config/legacy-identity bridge and storage/time admission; native smoke waits for free Spark. No unknown-intent resubmission, extra full retry, scientific endpoint/seed/sign change or automatic successor; final result review remains required.
+1. Preserve admitted legacy endpoint/old attempts and owner hold; no old coordinator restart. Next full training remains blockedseed0, already owner-authorized without a new permission.
+2. Isolated `feat/spark-durable-recovery`: preserve EXP-039v1 technical STOP/old intent/gate/charges. Build shell journal-path fix, real-Bash regression and prospective results/v2 same-scope startup resumption. No model/exposure occurred in v1; old gate cannot be reused.
+3. Independent exact failure/zero-exposure/remaining-budget/source/config/operator review must release any code-fix resumption. Original9000seconds/35GB/400h/64h not renewed. Then actual native/result/resource/bridge review before hold clearance/next training; no automatic third startup/numerical rerun or scientific change.
 
 ## Known gaps / limits to carry forward
 

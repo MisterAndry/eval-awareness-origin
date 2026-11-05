@@ -324,6 +324,9 @@ def setup_boundary(tmp_path, monkeypatch):
             sr.sft_root(r.spark) + "/code/" + LEGACY,
             sr.sft_root(r.spark) + "/code/" + LEGACY + ".tar.gz",
             sr.sft_root(r.spark) + "/runs/" + native.run_name,
+            sr.sft_root(r.spark) + "/runs/" + native.prior_run,
+            sr.sft_root(r.spark) + "/code/" + native.prior_code,
+            sr.sft_root(r.spark) + "/code/" + native.prior_code + ".tar.gz",
         ],
     )
     gate["native_admission"] = dict(
@@ -771,3 +774,21 @@ def test_actual_continuation_submission_rechecks_entire_family_compute(
         assert receipt["seconds"] / 3600 < 2
         assert receipt["family_compute"]["remaining_family_hours"] > 300
         assert len(calls) == 1
+
+
+def test_upgrade_cannot_drop_failed_startup_run_or_source_inventory(tmp_path, monkeypatch):
+    r, _, _, _ = setup_boundary(tmp_path, monkeypatch)
+    path = tmp_path / "gate.json"
+    gate = json.loads(path.read_text())
+    cfg = load_native_smoke()
+    gate["remote_extra_paths"].remove(sr.sft_root(r.spark) + "/code/" + cfg.prior_code + ".tar.gz")
+    put(path, gate)
+    with pytest.raises(ValueError, match="inventory"):
+        future.upgrade(
+            r,
+            gate_file=path,
+            native_summary=tmp_path / "native.json",
+            recovery_name="durable-recovery",
+            local_hours=0.1,
+            additional_spark_hours=0.1,
+        )

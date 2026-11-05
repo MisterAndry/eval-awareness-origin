@@ -1199,3 +1199,66 @@ resource gates. Native source stays isolated during this engineering gate. Root 
 write ownership of isolated checkout, records operator/checks and commits before invocation.
 Post-native actual result/resource/retention/concrete bridge review remains mandatory; next
 training already owner-authorized and needs no new owner permission if all finite gates pass.
+
+## 2026-11-06: once-only EXP-039 native run submitted
+
+Main original Runner.finish admits legacy open0retry1 with its original producer/monitor/
+identity/exposure and retained hold. Canonical final adapter local, old partial/quarter states
+preserved. Technical record in main EXP-038results/legacy-open-seed0-admission-v1.json;
+no W/effect/capability verdict. Native operator remains exact reviewed0f646f49/versioned2c8bdaa.
+
+Exact operator prepare runs once: S3 memory-only failure triggers one reviewed guarded flush,
+verified health/other-container/owned-absence checks; known success/receipt persisted before
+ledger.flush_pending clears. Complete fresh source/platform/whole-family/cumulative/peak/local
+cache gates pass again immediately before intent. Exact313runtime files/archive and gate
+staged/verified. Native peak35GB and conditional fixed retention forecast fit200GB; actual
+native retained bytes and I/O remain required before future-source use. No old artifact deleted.
+
+Launch intent/manifest/S3 then normal detached resident watchdog submit
+`durable-recovery-seed1000-exp039` once at2026-11-05T21:53UTC. Operator returns0; source1ccc527,
+excludedseed1000, exact once-only two-condition native procedure and9000second TOTAL scope.
+Immutable technical launch/preflight/flush packet results/native-launch-v1.json preserves
+actual values/digests. No unknown resubmit, paid platform, download or scientific score.
+Main runtime remains old; future owner hold retained. Native result is not presumed.
+
+Next: observe fixed native procedure, ended-success/absence then fetch21proof paths plus
+normal host/watchdog under shared remaining<=300second allowance, run exact fixed checker.
+Stop on failure, preserve artifacts/charges. If successful, prepare concrete actual bridge
+and obtain targeted independent changed-risk result/resource/retention/bridge review, then
+upgrade and start next authorized blockedseed0without another owner permission. Both checkout
+histories/old Results preserved. Root sole writer; independent reviewer currently idle.
+
+## 2026-11-06: native v1 technical startup STOP; code-fix build only
+
+Exact reviewed operator submits v1once, but host exits1before native construction. shlex.join
+quotes journal's $HOME literally; watchdog journal.open precedes try/Popen, so no Docker/model/
+native segment. Native/watchdog output absent. Gitignored raw failed-host artifacts and their
+SHA-pinned redacted projection startup-stop-v1.json retain evidence. No native trajectory,
+effect or tolerance observation. V1 is immutable technical STOP; legacy endpoint already
+admitted, main source/owner hold retained. No new native/full-training execution is released.
+
+Repair double-quotes only the known journal path; actual Bash argument tests for trainer/eval
+pass without replacing HOME. Independent reviewer read-only protocol interpretation allows a
+possible necessary-code-fix→build/version/review→resumption only after actual known pre-Popen
+zero-exposure proof. Old gate/intent cannot be reused. Prospective results/v2/source/config/
+unique-run packet preserves the numerical procedure and9000seconds TOTAL:600prior conservative
+startup/diagnostics +120new control +7920native +60cleanup +300shared fetch/check. No automatic
+third startup/numerical rerun. Preserve prior failed run/code/archive in all future inventories.
+Freeze/check complete packet before independent exact disposition/pre-use review; no source
+rollout/model action assumed. No owner input pending for the build/review work.
+
+A scratch uv helper omitted shared-venv flags and attempted offline sync; it failed before
+executing, downloaded/installed nothing and did not touch the main venv. Corrected invocation
+uses explicit shared venv/no-sync/offline. Numerical/scientific inputs unchanged.
+
+The prospective packet now pins actual raw failed-host path/hashes, independently re-queryable
+old exit1/up0/native+watchdog absence and untouched first legacy admission. Numerical config
+comparison excludes only operational id/run/source-budget fields and is exact; no model path
+was exercised in v1. Separate config prior600+new120+native7920+cleanup60+fetch300=9000checked.
+Future bridge requires both old failed-native run/code/archive and legacy scientific source;
+test rejects omitted prior archive. Real Bash trainer/eval expansion tests pass. Final scoped
+checks/freeze follow; old native execution gate remains unusable and no execution is released.
+
+Final repair scoped offline make check PASS: Ruff319files/252tests31.41seconds, actual.env
+scan included. No model/native resumption after v1stop. Freeze source before constructing the
+exact prospective v2 operator/gate packet. No owner input, source rollout or old-data cleanup.

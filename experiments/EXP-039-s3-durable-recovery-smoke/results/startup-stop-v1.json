@@ -1,0 +1,25 @@
+{
+ "scope": "actual pre-model host startup failure; not native numerical result",
+ "source_commit": "1ccc5270f11c6f6ffdf192282c99b337c478b371",
+ "exit_code": 1,
+ "model_constructor_reached": false,
+ "native_output_absent": true,
+ "watchdog_journal_absent": true,
+ "failure": "literal $HOME in journal argument; journal.open before guarded subprocess creation",
+ "start_time": "2026-11-05T21:53:47Z",
+ "end_time": "2026-11-05T21:53:47Z",
+ "host_artifact_sha256": {
+  "launch.sh": "40d5731f85b7c53428bb1f8d70705a342207481611d45966545a69b6e72dea9f",
+  "train-redacted.txt": "b3211f25b76457682272ce35ed873983cbebca7f9ddcdcac9df7ada2f1ebfa84",
+  "end.txt": "8e6c45e82b5965fb70c6ce5a1368652649a7dc5a1de093b76b78f04392ddd440",
+  "exit_code": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+  "monitor.tsv": "63dec02e785b0902ebde3d3507e1494c29d32e8786a2cefda00f89ec25a530b4",
+  "manifest.json": "387c02611a72c84c65c4bc79c11c55c371355a0ee68e70f778c99f8402bbe103",
+  "launch.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "start.txt": "4eaae1332e398e168820dd7ecdc08f2a9b748ac7cdbf5c90aea5c832006182fb",
+  "train.log": "fd3fb8f450c28837b5da18b100c9aa672c970ccf8e301e66c7d08df72ab9e0d7"
+ },
+ "traceback_redacted": "Traceback (most recent call last):\n  File \"<redacted>/evalaware/work/sft-train/code/1ccc5270f11c6f6ffdf192282c99b337c478b371/scripts/guard_spark_command.py\", line 33, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"<redacted>/evalaware/work/sft-train/code/1ccc5270f11c6f6ffdf192282c99b337c478b371/scripts/guard_spark_command.py\", line 20, in main\n    return run_guarded(\n           ^^^^^^^^^^^^\n  File \"<redacted>/evalaware/work/sft-train/code/1ccc5270f11c6f6ffdf192282c99b337c478b371/src/evalaware/compute/watchdog.py\", line 72, in run_guarded\n    with journal.open(\"x\") as stream:\n         ^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/pathlib.py\", line 1015, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '$HOME/evalaware/work/sft-train/runs/durable-recovery-seed1000-exp039/watchdog.jsonl'\n",
+ "native_procedure_retried": false,
+ "owner_hold_retained": true
+}

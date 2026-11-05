@@ -6,6 +6,7 @@ import json
 import math
 import os
 import random
+import re
 import subprocess
 import sys
 import time
@@ -49,6 +50,10 @@ class NativeSmokeConfig:
     legacy_commit: str
     run_name: str
     admission_reserve_seconds: int
+    prior_run: str | None = None
+    prior_code: str | None = None
+    prior_budget_seconds: int = 0
+    prelaunch_budget_seconds: int = 0
 
     def __post_init__(self) -> None:
         if (
@@ -59,14 +64,35 @@ class NativeSmokeConfig:
             or self.steps != 6
             or self.committed_step != 3
             or self.fail_microbatch != 10
-            or self.max_wall_seconds + self.cleanup_seconds + self.admission_reserve_seconds > 9000
+            or self.max_wall_seconds
+            + self.cleanup_seconds
+            + self.admission_reserve_seconds
+            + self.prior_budget_seconds
+            + self.prelaunch_budget_seconds
+            > 9000
             or len(self.original) != len(self.replaced)
             or len(self.original) != len(self.labels)
         ):
             raise ValueError("only the finite EXP-039 synthetic excluded-seed native procedure")
+        if (
+            type(self.prior_budget_seconds) is not int
+            or type(self.prelaunch_budget_seconds) is not int
+            or min(self.prior_budget_seconds, self.prelaunch_budget_seconds) < 0
+            or bool(self.prior_run) != bool(self.prior_code)
+            or (
+                self.prior_run
+                and (
+                    not re.fullmatch(r"[a-z0-9][a-z0-9-]*", self.prior_run)
+                    or not re.fullmatch(r"[a-f0-9]{40}", self.prior_code)
+                    or not self.prior_budget_seconds
+                    or not self.prelaunch_budget_seconds
+                )
+            )
+        ):
+            raise ValueError("closed prior-startup identity and finite reserved charges required")
 
 
-def load_native_smoke(name: str = "durable-recovery-smoke") -> NativeSmokeConfig:
+def load_native_smoke(name: str = "durable-recovery-startup-resume") -> NativeSmokeConfig:
     """Load the separately pre-registered actual-model engineering procedure."""
     return _load("compute", name, NativeSmokeConfig)
 
@@ -470,7 +496,7 @@ def native_command(
     name: str,
     commit: str,
     preuse_sha256: str,
-    config_name: str = "durable-recovery-smoke",
+    config_name: str = "durable-recovery-startup-resume",
 ) -> tuple[str, str]:
     """Return exact pinned native inner/resident commands; starts nothing."""
     from evalaware.sft import spark_run as sr

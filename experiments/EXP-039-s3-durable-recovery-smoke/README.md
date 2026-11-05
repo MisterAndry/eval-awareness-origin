@@ -1,6 +1,6 @@
 # EXP-039-s3-durable-recovery-smoke: smoke of native full-state recovery
 
-**Status:** planned
+**Status:** done, branch technical-startup-stop (v1 run 2026-11-06, code 1ccc527); prospective v2 build not used
 **Stage / plan step:** Stage3 engineering gate for ADR-0042; no scientific branch.
 **Owner / session:** OpenAI implementation worker, 2026-11-05
 **Git commit of the code used:** pending native execution; pre-use-approved source `1ccc5270f11c6f6ffdf192282c99b337c478b371`
@@ -89,19 +89,35 @@ host snapshots/monitor/exit/watchdog records. Running the inner CLI alone is not
 
 ## Results
 
-Not run. Storage preflight is descriptive engineering arithmetic, not a native smoke result.
+V1 stopped before watchdog journal.open: shell quoting passed literal `$HOME` to the host
+Python path. The exception preceded guarded Popen/Docker/native construction; native output
+and watchdog journal are absent. No numerical trajectory/checkpoint exists. Immutable
+[launch evidence](results/native-launch-v1.json) and [technical stop](results/startup-stop-v1.json)
+pin the retained host artifacts. No parity/throughput/effect result follows. Storage preflight
+remains descriptive arithmetic.
 
 ## Conclusion
 
-Native execution remains pending the free-job boundary and fresh resource/S3 gates; exact
-pre-use approval is [recorded](results/preuse-review-v1.json). No native result exists.
+V1 does not admit the integration. Its known pre-model startup failure supplies no native
+numerical result. Original EXP-038 W/seed/recipe/Results remain unchanged.
 
 ## Next
 
-Fixed once-only engineering check at the reviewed between-job boundary, then targeted review
-of actual native/resource evidence and the concrete bridge before future-source adoption.
-The pre-use receipt grants no automatic conditional bridge. Original EXP-038 scientific
-rules/results remain unchanged.
+Necessary-code-fix build/version/review precedes any resumption (AGENTS §5). Prospective v2
+can resume the UNEXECUTED numerical procedure only after independent known zero-exposure
+proof and a new exact remaining-budget/source/config/operator gate. No existing intent,
+receipt, physical run or Result is reset/reused. No automatic third startup/numerical rerun.
+
+## Prospective v2 startup resumption (not used)
+
+Separate operational config `configs/compute/durable-recovery-startup-resume.yaml` changes only
+the host-path fix/source, unique physical run name and remaining resource allocation. Synthetic
+rows/labels, two conditions/seed1000, six updates/full244schedule, stochastic dropout, comparisons
+and exact-equality/stop rule are unchanged. Reserve600seconds conservatively for all prior
+startup/diagnostics,120for new staging/launch,7920native,60cleanup and300shared fetch/admission:
+total9000seconds, unchanged35GBpeak/400h/64h. Exact targeted independent pre-use PASS is required.
+Old failed run/code/archive stay in every future inventory/bridge. New records go to results/v2;
+v1 stays immutable. Any failure after native exposure is terminal for this route.
 
 ## Artifacts
 

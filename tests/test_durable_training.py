@@ -295,3 +295,41 @@ esac
         assert "kill " not in calls and running.exists()
     else:
         assert "kill evalaware-train-test" in calls and not running.exists()
+
+
+@pytest.mark.parametrize("role", ["trainer", "eval"])
+def test_actual_shell_expands_remote_home_for_watchdog_journal(tmp_path, role):
+    import subprocess
+    import sys
+
+    fake_python = tmp_path / "fake host python"
+    fake_python.write_text(
+        "#!"
+        + sys.executable
+        + "\nimport json,os,sys\n"
+        + 'print(json.dumps({"args":sys.argv[1:],"pythonpath":os.environ["PYTHONPATH"]}))\n'
+    )
+    fake_python.chmod(0o700)
+    command = guarded_command(
+        "echo safe",
+        code_rel="evalaware/code/exact",
+        host_python=str(fake_python),
+        run_rel="evalaware/runs/actual",
+        container="evalaware-train-actual",
+        role=role,
+        remaining_seconds=30,
+        config=load_recovery_config(),
+    )
+    output = subprocess.run(
+        ["bash", "-c", command], check=True, capture_output=True, text=True, timeout=5
+    )
+    reading = json.loads(output.stdout)
+    journal = reading["args"][reading["args"].index("--journal") + 1]
+    assert journal == os.environ["HOME"] + "/evalaware/runs/actual/watchdog.jsonl"
+    assert "$HOME" not in journal
+    assert reading["pythonpath"] == os.environ["HOME"] + "/evalaware/code/exact/src"
+    assert (
+        reading["args"][0]
+        == os.environ["HOME"] + "/evalaware/code/exact/scripts/guard_spark_command.py"
+    )
+    assert reading["args"][reading["args"].index("--command") + 1] == "echo safe"

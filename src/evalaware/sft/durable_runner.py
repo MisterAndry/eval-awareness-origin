@@ -145,6 +145,14 @@ def upgrade(
         f"{root}/code/{old_commit}.tar.gz",
         f"{root}/runs/{native_config.run_name}",
     }
+    if native_config.prior_run:
+        required_extra.update(
+            {
+                f"{root}/runs/{native_config.prior_run}",
+                f"{root}/code/{native_config.prior_code}",
+                f"{root}/code/{native_config.prior_code}.tar.gz",
+            }
+        )
     if set(gate.get("remote_extra_paths", [])) != required_extra:
         raise ValueError("complete exact legacy/native remote inventory required")
     parity = list(native["conditions"].values())

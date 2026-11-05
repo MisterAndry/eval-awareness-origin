@@ -130,3 +130,15 @@ completion. Disk, RAM, source, platform, images and inputs retain their existing
 No rollout, native model construction, remote mutation, W score or real-file deletion is part
 of the implementation worker's build. Tests use isolated ordinary synthetic torch modules and
 fake transport/Docker; native CUDA/PEFT proof remains explicitly gated by EXP-039.
+
+## EXP-039 known startup stop and prospective v2
+
+V1's literal journal $HOME argument fails before guarded Popen, Docker or model loading.
+Preserve that technical STOP and the exact old source/run/artifact hashes. The journal path
+is now shell-expanded inside explicit double quotes, exercised by real Bash argument tests.
+A separate startup-resume config and results/v2 require independent zero-exposure/known-end/
+remaining-resource/source/operator review before use. Numerical procedure is unchanged.
+Original9000seconds includes600prior reserved diagnostics,120new prelaunch,7920native,
+60cleanup and300shared fetch/check; no budget renewal or automatic third startup/numerical
+rerun. All future bridge/inventory gates include v1's failed run and source/archive alongside
+legacy scientific source and current native run. No old cleanup or implicit source rollout.

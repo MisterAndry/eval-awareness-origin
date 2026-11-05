@@ -125,13 +125,11 @@ def guarded_command(
             str(config.watchdog_interval_seconds),
             "--min-available-bytes",
             str(config.min_available_bytes),
-            "--journal",
-            f"{run}/watchdog.jsonl",
         ]
     )
     return (
         f'PYTHONPATH="{code}/src" {shlex.quote(host_python)} '
-        f'"{code}/scripts/guard_spark_command.py" {args}'
+        f'"{code}/scripts/guard_spark_command.py" {args} --journal "{run}/watchdog.jsonl"'
     )
 
 

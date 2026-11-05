@@ -278,3 +278,13 @@ resources/current platform/S3 passed and `open-seed0-retry1-exp038` launched fro
 base/full recipe. Actual launch/inspection receipt: `results/infra-retry-launch-v1.json`.
 One coordinator-v3 monitors it. The original attempt/charges/partial artifacts remain; the
 single infrastructure allowance is consumed. No further retry, checkpoint recovery or W result.
+
+## First complete endpoint: original-source admission (2026-11-06)
+
+Original `open-seed0-retry1-exp038` completed and passed the unchanged original producer/
+monitor/identity/exposure/host/final-adapter admission. Technical evidence is
+[legacy-open-seed0-admission-v1.json](results/legacy-open-seed0-admission-v1.json). Final adapter
+is in `artifacts/EXP-038/attempts/runs/open-seed0-retry1-exp038/result/adapter/`; all old failed
+attempts/quarter snapshots and charges remain. This is one technical endpoint, no W/effect/
+capability result or primary branch. The future submission hold remains for the separately
+versioned resilience integration; no old coordinator restarts or extra from-base retry.
