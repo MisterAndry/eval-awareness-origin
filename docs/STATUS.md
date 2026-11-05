@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-05 (current trainer unchanged; isolated recovery passes native-only pre-use review)._
+_Last updated: 2026-11-06 (legacy training exited0; original endpoint fetch/admission in progress)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design. Owner adopts [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) option 1: fixed eight pairs/unknown power, final precision stop; 400 Spark / 64 local hours, stated storage/retry limits. Complete EXP-037 and freeze/review EXP-038 before primary use; full caches retained. [Adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-owner-adopts-adr-0041-option-1). One writer; no W/validation yet.
 
@@ -11,12 +11,12 @@ _Last updated: 2026-11-05 (current trainer unchanged; isolated recovery passes n
 - **Stage 3:** hypothesis contract [ADR-0026](decisions/ADR-0026-stage3-hypothesis-contract.md) (accepted). First step [EXP-022 Results/Conclusion/Next](../experiments/EXP-022-s3-wildbench-r128/README.md#results), reviewed by the [fresh OpenAI result reviewer](log/2026-10-31-review-exp022-result.md). Its registered branch and failed C5 claim condition concern scoped raw W; no source/awareness-origin result or isolated rank/dose attribution follows.
 - **Data:** EXP-020's prepared paired arms (`configs/sft/arms-wildchat-strengthen.yaml`), never reselected; `wild_bench` `db10c3a1…`.
 - **Trainer / capability / runner:** EXP-020's execution version `447cb70` (byte-identical staged archive); ADR-0024 routing; the Stage 2 runner with a reused arm and the format branch.
-- **Spark:** `open-seed0-retry1-exp038` continues unchanged from4a2d6ba. Owner-authorized local submission hold stops only coordinator-v3; no pending remote stop. Existing host deadline/monitor retained, no W/remaining from-scratch retry.
+- **Spark:** `open-seed0-retry1-exp038` ended exit0/container absent/kernelOOM0 from unchanged4a2d6ba. Original locked Runner.finish is fetching its final adapter; admission not presumed. Future submission hold retained; no W/remaining from-scratch retry.
 - **Workflow:** OpenAI-only agents/reviews, Plus-aware role defaults ([ADR-0027](decisions/ADR-0027-openai-only-agent-workflow.md)); fresh reviewers without inherited worker context. Codex is the continuation writer; one writer per checkout.
 
 ## Next step
 
-1. Root monitors/admit current legacy endpoint with original contract; no trainer modification or old coordinator restart. Owner hold in `artifacts/EXP-038/future-integration-hold-v1.json` prevents legacy next-job launch during build.
+1. Complete original legacy endpoint fetch/admission under original lock/contract; no old coordinator restart. Owner hold in `artifacts/EXP-038/future-integration-hold-v1.json` prevents legacy next-job launch. Owner explicitly reconfirms next training without new permission.
 2. Isolated `feat/spark-durable-recovery` head `00e9ebe`: fresh Sol/high PASS for exact source `1ccc527`, one EXP-039 native smoke only. R1/R2/R3 fixed;248worker/65reviewer tests pass. Native gate/records live in that checkout; no runtime merge, native run or real cleanup yet.
 3. Admit legacy endpoint first; then exact source/native-only gate, free S3 and finite resource checks permit once-only EXP-039. Post-native changed-risk review of actual proof/resources/concrete source bridge is required before future-source rollout/hold clearance. No extra retry/endpoint/seed/sign change; final scientific result review retained.
 

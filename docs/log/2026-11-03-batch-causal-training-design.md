@@ -1075,3 +1075,22 @@ at most once at the verified free boundary only if fresh S3 fails on memory. Eve
 resource/staging/fetch/charge receipt is preserved; unknown response never becomes resubmit.
 Next: original endpoint admission, once-only EXP-039, actual result/bridge review, then next
 training if all finite gates pass. No owner input is pending.
+
+## 2026-11-06: legacy trainer ended, original final-adapter fetch active
+
+Original source verified; cumulative host poll confirms retry1exit0, container absent,
+kernelOOM start/end0 and healthy retained minimum RAM. Under the original exclusive lock,
+main legacy Runner.finish is fetching the canonical final adapter and metadata; process is
+active, admission not presumed. Source/monitor/owner hold/attempt history unchanged. No W or
+capability score read, next measured training remains the registered blockedseed0.
+
+New operational wrapper composes exact reviewed native consumers, outside runtime source.
+A narrow independent check found stale prepare-to-launch resource admission and nonsticky
+unknown flush state before any use. Root corrected both: full fresh launch source/platform/
+peak/family checks and durable ledger.flush_pending plus receipt-bound local resolution,
+actual named no-op code10. Eight scratch control tests pass. Same independent reviewer owns
+narrow operator recheck at its exact SHA; no native source/model/staging/flush/launch has run.
+Core native-only source1ccc527/gate00e9ebe remains unchanged; no future-source bridge PASS.
+Parallel work remains within finite local engineering envelope. Next: complete legacy
+admission, verified once-only native operation, actual result/resource/bridge review, then
+next authorized training without another owner permission. No owner input pending.
