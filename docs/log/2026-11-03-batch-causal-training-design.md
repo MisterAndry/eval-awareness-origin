@@ -1094,3 +1094,27 @@ Core native-only source1ccc527/gate00e9ebe remains unchanged; no future-source b
 Parallel work remains within finite local engineering envelope. Next: complete legacy
 admission, verified once-only native operation, actual result/resource/bridge review, then
 next authorized training without another owner permission. No owner input pending.
+
+## 2026-11-06: admitted first endpoint; known pre-model native failure retained
+
+Original Runner.finish admits the legacy final endpoint, canonical adapter fetched/verified;
+technical projection results/legacy-open-seed0-admission-v1.json records exact identity and
+cumulative resources, no W/effect/capability conclusion. Source4a/monitorce and failed attempt/
+quarter snapshots remain. Owner hold retained. Reviewed native operator passed fresh resources
+and one guarded flush, raising availableRAM from42to68GiB, then submitted once at exact1ccc527.
+
+Actual native host fails at journal.open before Popen/Docker/model: shlex.quote preserves literal
+$HOME in a normal Python argument. No watchdog/native output or numerical exposure. Failure
+host files/intent/manifest and all charges retained in artifacts/EXP-039; versioned redacted
+projection and exact hashes in isolated EXP-039. No parity/effect/cheap-training inference or
+model rerun. Initial registration/gate cannot be reused. This is a technical STOP, not success.
+
+Root builds minimal path fix plus actual Bash expansion tests. Independent reviewer read-only
+protocol disposition permits considering necessary-code-fix build/version/review/resumption
+only with independently proven known zero exposure, exact new source/config/operator and
+remaining original budget. Prospective results/v2 reserves600prior diagnostic/startup seconds,
+120new control,7920native,60cleanup,300shared fetch/check: original9000seconds/35GB/400h/64h,
+not renewed. No numerical algorithm/input/tolerance/seed/recipe/W/C/old Results change, no third
+startup/numerical rerun. No execution release presumed; concrete packet is still being frozen.
+After exact new pre-use gate and actual native success, actual-resource/retention/bridge review
+still gates next owner-authorized blockedseed0. No new owner permission needed for build/review.
