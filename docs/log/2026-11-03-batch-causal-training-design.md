@@ -1262,3 +1262,10 @@ checks/freeze follow; old native execution gate remains unusable and no executio
 Final repair scoped offline make check PASS: Ruff319files/252tests31.41seconds, actual.env
 scan included. No model/native resumption after v1stop. Freeze source before constructing the
 exact prospective v2 operator/gate packet. No owner input, source rollout or old-data cleanup.
+
+Prospective v2 controller additionally enforces reserved prior startup cost in upgrade; it
+cannot count only the new native wall. Targeted scoped make check PASS84tests16.78seconds/
+Ruff320files including control/remaining-cap/prior-inventory/charge regressions and real.env
+scan. Core source frozen separately from the operator/receipt to avoid circular gate hashes.
+No native/model resumption executed; old gate remains unusable. Next freeze exact operator,
+then independent actual zero-exposure/disposition/source/config/operator/remaining-budget review.

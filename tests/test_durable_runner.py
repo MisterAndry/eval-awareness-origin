@@ -362,7 +362,7 @@ def test_exact_upgrade_preserves_legacy_admission_attempts_retry_and_factory(tmp
         native_summary=tmp_path / "native.json",
         recovery_name="durable-recovery",
         local_hours=0.1,
-        additional_spark_hours=0.1,
+        additional_spark_hours=0.3,
     )
     assert r.ledger.stopped is None and r.state["commit"] == source
     assert json.dumps(r.state["ledger"]["jobs"][0], sort_keys=True) == before
@@ -406,7 +406,7 @@ def test_upgrade_never_resets_unrelated_incident_or_active_job(tmp_path, monkeyp
             native_summary=tmp_path / "native.json",
             recovery_name="durable-recovery",
             local_hours=0.1,
-            additional_spark_hours=0.1,
+            additional_spark_hours=0.3,
         )
     assert json.dumps(r.state, sort_keys=True) == before
 
@@ -511,7 +511,7 @@ def test_real_cli_unknown_disconnect_inspected_resume_join_and_analysis_identity
         native_summary=tmp_path / "native.json",
         recovery_name="durable-recovery",
         local_hours=0.1,
-        additional_spark_hours=0.1,
+        additional_spark_hours=0.3,
     )
     r.__class__ = future.DurableRunner
     r.upgrade = r.state["durable_upgrade"]
@@ -735,7 +735,7 @@ def test_actual_continuation_submission_rechecks_entire_family_compute(
         native_summary=tmp_path / "native.json",
         recovery_name="durable-recovery",
         local_hours=0.1,
-        additional_spark_hours=0.1,
+        additional_spark_hours=0.3,
     )
     r.__class__ = future.DurableRunner
     r.upgrade = r.state["durable_upgrade"]
@@ -787,6 +787,19 @@ def test_upgrade_cannot_drop_failed_startup_run_or_source_inventory(tmp_path, mo
         future.upgrade(
             r,
             gate_file=path,
+            native_summary=tmp_path / "native.json",
+            recovery_name="durable-recovery",
+            local_hours=0.1,
+            additional_spark_hours=0.3,
+        )
+
+
+def test_upgrade_preserves_reserved_prior_startup_charge(tmp_path, monkeypatch):
+    r, _, _, _ = setup_boundary(tmp_path, monkeypatch)
+    with pytest.raises(ValueError, match="prior startup charge"):
+        future.upgrade(
+            r,
+            gate_file=tmp_path / "gate.json",
             native_summary=tmp_path / "native.json",
             recovery_name="durable-recovery",
             local_hours=0.1,

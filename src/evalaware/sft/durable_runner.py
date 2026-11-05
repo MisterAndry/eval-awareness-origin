@@ -110,6 +110,8 @@ def upgrade(
     from evalaware.sft.recovery_smoke import load_native_smoke
 
     native_config = load_native_smoke()
+    if additional_spark_hours * 3600 < native_config.prior_budget_seconds + native["wall_seconds"]:
+        raise ValueError("prior startup charge and new native wall cannot be omitted")
     native_loss_tokens = sum(label != -100 for label in native_config.labels)
     if native.get("native_config_sha256") != digest(asdict(native_config)):
         raise ValueError("native smoke procedure differs from fixed source")
