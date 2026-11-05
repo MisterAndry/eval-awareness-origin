@@ -995,3 +995,35 @@ and documentation diff checks clean;34lineSTATUS. CPU synthetic checks do not es
 parity or native throughput. Only source/config-bound fresh independent review can release
 EXP-039; current legacy trainer/hold remains unchanged. Commit follows; reviewer becomes sole
 writer of review records in the isolated checkout. No automatic review of that review.
+
+## 2026-11-05: fresh durable-recovery pre-use review requires two fixes
+
+Fresh independent OpenAI Codex reviewer, requested Sol/high, reviews exact clean isolated
+`373726a7e29bb90c778b91cbcb7f0496ca383471..ecabce74cf4caa866e9706f65b361e3c49849556`;
+[distinct combined engineering/numerical/EXP-039 pre-use record](2026-11-05-review-durable-recovery-preuse.md).
+Same requested worker/reviewer model/family/provider disclosed; fresh context does not claim
+cross-family validation. Parent paused isolated writes; main/live runtime never modified.
+
+**FIX-BEFORE-USE:** actual native checker accepts missing physical rollback proof; actual
+continuation resource consumer checks only current suffix/cumulative allowance rather than
+whole remaining-family compute reachability. Independently reproduced both with scratch
+invented metadata/fake transport: native PASS with no physical/interruption records; accepted
+395charged-hour plus1.01hour current receipt despite a much larger pending family. These are
+engineering counterexamples, not actual native/resource observations or scientific numbers.
+Legacy4a snapshot independently byte-exact. Selected recovery/control/CLI/retirement/native
+admission tests pass, including stochastic CPU parity and full244step logical-consumer joins.
+
+No native/checker/conditional bridge PASS issued; EXP-039 not run. Parent repairs R1/R2 and
+negative actual-consumer tests within the existing finite scope, then requests targeted
+changed-risk re-review in this context. No new owner decision/full/Astra repeat or review of
+this review; original scientific/final-result review remains. Native bytes/CUDA/throughput
+remain unproved; future smoke still waits for current legacy admission/free S3/source gate.
+No HF/model/remote/deletion action; current producer4a/monitorce47784/hold/charges preserved.
+Reviewer owns records only until final checks/commit; then parent resumes sole isolated writer.
+
+Final record-only scoped offline `make check` PASS: Ruff318files and14config/repository tests
+in0.62seconds, including the real ignored.env-value secret scan without skips. Selected
+recovery tests and independent scratch probes also PASS as specified in the review; the two
+counterexamples are the blockers. `git diff --check` clean; STATUS34lines. No scientific score
+or native resource spent. Reviewer commits only the three review/status/log files and hands
+back a clean isolated checkout; disposition continue engineering, no rollout release.
