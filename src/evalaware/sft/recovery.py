@@ -56,13 +56,18 @@ class RecoveryConfig:
     local_new_bytes: int
     local_free_bytes: int
     remote_new_bytes: int
+    defer_future_cache_headroom: bool = False
 
     def __post_init__(self) -> None:
         for name, value in asdict(self).items():
-            if name not in {"id", "permit_retirement"} and (type(value) is not int or value < 1):
+            if name not in {"id", "permit_retirement", "defer_future_cache_headroom"} and (
+                type(value) is not int or value < 1
+            ):
                 raise ValueError("positive integer recovery parameters required")
         if type(self.permit_retirement) is not bool:
             raise ValueError("explicit retirement policy required")
+        if type(self.defer_future_cache_headroom) is not bool:
+            raise ValueError("explicit future-cache headroom timing policy required")
         if self.schema != 1 or self.keep_generations != 2 or self.max_recoveries != 1:
             raise ValueError("reviewed schema/latest-two/one-recovery policy required")
         if self.parameter_bytes != 4 or self.moment_bytes != 4:

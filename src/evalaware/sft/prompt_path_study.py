@@ -104,6 +104,8 @@ def capacity(
     next_remote_bytes: int,
     local_compute_hours: float,
     additional_hours_by_kind: Mapping[str, float] | None = None,
+    reserve_full_local_allocation: bool = True,
+    next_local_bytes: int | None = None,
 ) -> dict[str, float]:
     """Admit a job with reserved family/retry/fetch headroom or raise a finite stop.
 
@@ -126,10 +128,25 @@ def capacity(
         raise ValueError("local compute ceiling exhausted")
     if local_new_bytes > config.local_new_bytes:
         raise ValueError("local artifact ceiling exceeded")
-    # Preserve room for the remaining adopted peak allocation, not just this adapter.
-    required_free = config.local_reserve_bytes + config.local_new_bytes - local_new_bytes
+    if type(reserve_full_local_allocation) is not bool or (
+        next_local_bytes is not None and (type(next_local_bytes) is not int or next_local_bytes < 0)
+    ):
+        raise ValueError(
+            "explicit local allocation timing and nonnegative next-write bound required"
+        )
+    immediate = next_remote_bytes if next_local_bytes is None else next_local_bytes
+    if not reserve_full_local_allocation and local_new_bytes + immediate > config.local_new_bytes:
+        raise ValueError("next local operation exceeds unchanged artifact ceiling")
+    allocation = (
+        config.local_new_bytes - local_new_bytes if reserve_full_local_allocation else immediate
+    )
+    required_free = config.local_reserve_bytes + allocation
     if local_free_bytes < required_free:
-        raise ValueError("unconfirmed local full-cache retention headroom")
+        raise ValueError(
+            "unconfirmed local full-cache retention headroom"
+            if reserve_full_local_allocation
+            else "unconfirmed current local operation headroom"
+        )
     if remote_new_bytes + next_remote_bytes > config.remote_new_bytes:
         raise ValueError("remote artifact headroom exhausted")
     used = co.used_hours(ledger, now)

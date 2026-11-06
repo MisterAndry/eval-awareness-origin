@@ -588,6 +588,14 @@ class Runner:
         """Return additional conservative future-only engineering overhead per job."""
         return {}
 
+    def reserve_full_local_allocation(self) -> bool:
+        """Keep the historical whole-future-cache launch guard unless explicitly opted out."""
+        return True
+
+    def next_local_bytes(self, job: co.Job) -> int:
+        """Conservative current transfer/write bound; recovery states remain remote."""
+        return self.config.next_remote_bytes[job.kind]
+
     def admit(self, job: co.Job, attempt: co.Attempt) -> dict[str, Any]:
         """Admit a final training endpoint or unchanged complete capability producer."""
         from evalaware.evals import capability as cap
@@ -716,6 +724,8 @@ class Runner:
             remote_new_bytes=self.remote_bytes(),
             next_remote_bytes=self.next_remote_bytes(job),
             additional_hours_by_kind=self.additional_hours(),
+            reserve_full_local_allocation=self.reserve_full_local_allocation(),
+            next_local_bytes=self.next_local_bytes(job),
             local_compute_hours=self.state["local_compute_hours"],
         )
         self.reachable()
@@ -866,6 +876,11 @@ class Runner:
             self.resource_gate()
         except (ValueError, KeyError, OSError, RuntimeError, SparkUnreachableError):
             return self.stop("pre-analysis cumulative resource admission failed")
+        required = (
+            self.config.local_reserve_bytes + self.config.local_new_bytes - self.local_bytes()
+        )
+        if shutil.disk_usage(REPO_ROOT).free < required:
+            return self.stop("full-cache allocation unconfirmed before local extraction")
         remaining = self.config.local_compute_hours - self.state["local_compute_hours"]
         if remaining <= self.config.analysis_reserve_hours:
             return self.stop("insufficient remaining local compute envelope")

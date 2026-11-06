@@ -1330,3 +1330,25 @@ commands match, total9000/no-third/no-future-source flags verified. New gate SHA
 `818250da92263a3a0547a2dddc893c217dbd5474e3b3cc34c3fe369c94297858`.
 Diff check clean; STATUS34lines. Commit records/gate only and return clean sole ownership;
 new resource-timing code still needs version/rebind and no native execution is presumed.
+
+## 2026-11-06: owner explicitly defers future-cache headroom timing
+
+Owner answers the measured~1.48GBfuture-allocation deficit: "I will delete later; so this is
+not a blocker." ADR-0043 accepts timing option2without another permission: bounded current
+local writes +20GBreserve and133GBartifact cap now; actual full remaining cache allocation
+freshly verified BEFORE local extraction/analysis. Full caches and ceilings remain; cleanup
+is not reported as measured or performed, no general deletion permission is inferred.
+
+Independent reviewer5d3e325 completed actual zero-exposure/failure/resumption/coreaceb804/
+operatorc0bc PASS after quota reset. Old exactgate still uses old allocation guard and is NOT
+reused with this timing change. Root regains sole isolated ownership, versions operational
+flag/id, optional capacity policy/default-historical behavior, mandatory late full-cache gate,
+and a separate exact operator snapshot. Numerical training inputs/algorithm/9000scope unchanged.
+Only new timing risks/source/config/operator binding need targeted re-review, not the completed
+actual9artifact/numerical-projection/full direction review. No native v2/model/training launched.
+
+Timing implementation scoped offline make check PASS259tests35.36seconds/Ruff320files,
+actual.env scan included. Current-write/floor/ceiling/default-historical behavior and pre-local-
+intent full allocation stop are exercised. No native v2/model or source bridge use. Freeze
+resource-timing core separately, then bind a separate operator snapshot/fresh gate; preserve
+prioraceb804/operatorc0bc/gate818250without reuse or edits. Scientific/9000scope unchanged.

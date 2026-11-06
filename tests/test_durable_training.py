@@ -333,3 +333,13 @@ def test_actual_shell_expands_remote_home_for_watchdog_journal(tmp_path, role):
         == os.environ["HOME"] + "/evalaware/code/exact/scripts/guard_spark_command.py"
     )
     assert reading["args"][reading["args"].index("--command") + 1] == "echo safe"
+
+
+def test_deferred_future_cache_policy_requires_explicit_bool():
+    from dataclasses import replace
+
+    cfg = load_recovery_config()
+    assert cfg.defer_future_cache_headroom is True
+    assert replace(cfg, defer_future_cache_headroom=False).defer_future_cache_headroom is False
+    with pytest.raises(ValueError, match="future-cache headroom timing"):
+        replace(cfg, defer_future_cache_headroom="later")

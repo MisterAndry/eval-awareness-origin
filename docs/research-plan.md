@@ -231,6 +231,12 @@ A change of W is a response to the full benchmark/free rewrite bundle. Report Δ
 
 **Future-job resilience direction (2026-11-05).** [ADR-0042](decisions/ADR-0042-durable-spark-training-recovery.md) records the owner's Spark-resident safety/full-state recovery and narrow managed-retention authorization. Existing running producer, W/C/recipe/seed rules and spent from-base retry remain unchanged. EXP-039 and exact future-source bridge require fresh independent pre-use review, native numerical/resource admission and the unchanged cumulative envelope before rollout.
 
+**Operational cache-headroom timing (2026-11-06).** Owner-selected ADR-0043 defers whole-future
+local cache allocation confirmation until the local extraction/analysis boundary. Current
+remote/native writes plus20GBfloor and133GBartifact cap remain measured/enforced; full caches,
+scientific endpoints/recipes/seed rules and resource ceilings are unchanged. Future cleanup
+is not presumed performed; late insufficient headroom stops before local use.
+
 | Cell | Source | Format | Construction |
 |---|---|---|---|
 | `curated_bench` | UltraChat | benchmark target | `to_benchmark`, problem style |

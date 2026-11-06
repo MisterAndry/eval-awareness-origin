@@ -295,6 +295,10 @@ class DurableRunner(Runner):
     def additional_hours(self) -> dict[str, float]:
         return {"train": self.upgrade["io_hours_per_training"]}
 
+    def reserve_full_local_allocation(self) -> bool:
+        """Apply ADR-0043 only through the explicitly reviewed operational config."""
+        return not self.operational.defer_future_cache_headroom
+
     def next_remote_bytes(self, job: co.Job) -> int:
         return super().next_remote_bytes(job) + (
             self.operational.peak_ring_bytes if job.kind == "train" else 0

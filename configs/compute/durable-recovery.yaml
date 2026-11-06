@@ -1,4 +1,4 @@
-id: durable-recovery-v1
+id: durable-recovery-v2-deferred-cache
 schema: 1
 every_steps: 1
 keep_generations: 2
@@ -23,3 +23,4 @@ canonical_adapters_per_job: 8
 retained_training_metadata_bytes: 100000000
 retained_capability_bytes_per_job: 100000000
 physical_events_per_job: 36000
+defer_future_cache_headroom: true

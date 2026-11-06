@@ -142,3 +142,12 @@ Original9000seconds includes600prior reserved diagnostics,120new prelaunch,7920n
 60cleanup and300shared fetch/check; no budget renewal or automatic third startup/numerical
 rerun. All future bridge/inventory gates include v1's failed run and source/archive alongside
 legacy scientific source and current native run. No old cleanup or implicit source rollout.
+
+## Owner-deferred future cache headroom (ADR-0043)
+
+The explicit operational flag defers full future local allocation during remote work. Each
+remote admission still checks bounded next local writes +20GB and the133GBtotal artifact cap;
+native metadata uses its configured100MBbound. Receipts must say future cache space remains
+unconfirmed. Before ANY local extraction/analysis intent or process, freshly require the full
+remaining allocation +20GB or stop. Default/nonopted launch behavior remains historical.
+The owner will clean later; that promise is not a measured resource or a cleanup authorization.
