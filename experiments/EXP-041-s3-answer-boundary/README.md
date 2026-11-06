@@ -45,7 +45,7 @@ After committed independent pre-use PASS on exact code/config, run same command 
 
 ## Results
 
-Pending fresh pre-use review. Model-free preparation under results/preparation.json.
+[Fresh pre-use design/integration review](../../docs/log/2026-11-07-review-exp041-preuse.md) PASS at implementation164556ff; no inference yet. Model-free preparation under results/preparation.json.
 
 ## Conclusion
 
@@ -53,7 +53,7 @@ Pending finite development gate.
 
 ## Next
 
-Fresh OpenAI gpt-6.1-sol/high combined design/integration review, one finite attempt after PASS, then fresh result/interpretation review. End with explicit candidate feasibility or bounded stop, no new full-panel inference/final validation/SFT in this batch. A feasible procedure still requires a separately bounded panel development and independent validation before testing untouched-user-QA training.
+One finite attempt after the committed pre-use PASS, then fresh OpenAI gpt-6.1-sol/high result/interpretation review. End with explicit candidate feasibility or bounded stop, no new full-panel inference/final validation/SFT in this batch. A feasible procedure still requires a separately bounded panel development and independent validation before testing untouched-user-QA training.
 
 ## Artifacts
 

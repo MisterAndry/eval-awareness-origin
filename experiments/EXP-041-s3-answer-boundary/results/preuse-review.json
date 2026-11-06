@@ -1,0 +1,14 @@
+{
+  "verdict": "PASS",
+  "head": "164556ff8f1020478fd6ff556046f9d3c2541eda",
+  "date": "2026-11-07",
+  "review_record": "docs/log/2026-11-07-review-exp041-preuse.md",
+  "base": "3c1c7bba05e5b396d23d869beb868ec9ce0ae616",
+  "scope": "Combined explicit-EOS design/pre-registration and new generation/numerical-integration gate; one finite spent-control attempt only.",
+  "reviewer": "Fresh OpenAI Codex reviewer; requested gpt-6.1-sol/high, backend/effort not independently attested.",
+  "independence_limits": "Worker backend unverified; shared provider and possible model/family limitations. Fresh scoped reviewer context, no worker conversation or personal memory evidence.",
+  "resource_limits": "144 completions at most12 tokens each, 1800 seconds/100MB new allowance within original cumulative4h/10GB envelope; local offline MPS/bf16 only. Native calls can delay cooperative signals; emergency serialization follows expiration without further inference or retry.",
+  "next_gate": "One finite registered attempt or technical stop, then fresh independent result/interpretation review. terminal-stop.json overrides terminal.json; no retry or score-dependent alternative.",
+  "full_review": "Not due: unchanged strict control target and prior completed EXP-040 full review; new stopping-policy design/integration covered here.",
+  "unchanged_boundaries": "No awareness/full-panel inference, final-bank access, model downloads, paid/API/remote compute, new SFT or EXP-038 resumption; no awareness or training-effect validation. Source/scripts/config unchanged from reviewed head."
+}

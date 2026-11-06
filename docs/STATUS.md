@@ -1,15 +1,15 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-07 (answer-boundary feasibility build)._
+_Last updated: 2026-11-07 (answer-boundary pre-use PASS)._
 
 **Authorised batch:** B-2026-11-07-answer-boundary. [Batch log](log/2026-11-07-batch-answer-boundary.md). Owner requests next gate without repeated permissions, under ADR-0031; required independent reviews remain.
 
 ## Current gate
 
 - [EXP-041](../experiments/EXP-041-s3-answer-boundary/README.md), [ADR-0045](decisions/ADR-0045-answer-boundary-feasibility.md): explicit training EOS versus inherited-call reference on spent EXP-040 controls only.
-- No new model outputs. Model-free historical summary/artifact reproduction and pinned preparation precede fresh design/integration review.
+- [Fresh design/integration review](log/2026-11-07-review-exp041-preuse.md) PASS at164556ff; no new model outputs. Historical reproduction and pinned preparation independently verified.
 - Finite144 completions,12tokens maximum each;1800s/100MB new allowance, within original4h/10GB cumulatively. Same3 saved seed0 family/A1, no candidate/prompt search.
-- Commit and fresh OpenAI gpt-6.1-sol/high pre-use review via $review-step; worker suspends writes. Run once after PASS autonomously; fresh result review afterward.
+- Worker resumes sole writing after records-only review commit. Run once autonomously under the registered limits; fresh OpenAI result review afterward.
 
 ## Preserved constraints
 
@@ -20,4 +20,4 @@ _Last updated: 2026-11-07 (answer-boundary feasibility build)._
 
 ## Next
 
-Complete preparation/checks/commit, fresh pre-use gate, one finite attempt, fresh result review and runnable handoff. No owner action required.
+One finite local/offline attempt or technical stop, then fresh result review and runnable handoff. No owner action required.
