@@ -84,3 +84,46 @@ def test_deadline_covers_admission_and_cleans_up(monkeypatch):
             time.sleep(0.1)
     assert signal.getsignal(signal.SIGALRM) == handler
     assert signal.getitimer(signal.ITIMER_REAL) == (0.0, 0.0)
+
+
+def test_terminal_interruption_is_atomic_and_counted(tmp_path, monkeypatch):
+    import json
+    import time
+
+    from evalaware.blackbox import development as d
+
+    c = replace(load(CONFIG), max_seconds=0.01)
+    results = tmp_path / "experiments" / c.experiment / "results"
+    results.mkdir(parents=True)
+    directory = tmp_path / c.artifact_dir
+    attempt = directory / "attempt"
+    attempt.mkdir(parents=True)
+    (attempt / "base-1.json").write_text("{}")
+    (attempt / "base-1.intent.json").write_text("{}")
+    monkeypatch.setattr(d, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(d, "load", lambda p: c)
+    original_dump = d.json.dump
+
+    def interrupted_dump(obj, f, **kwargs):
+        if f.name.endswith("terminal-pending.json"):
+            f.write("{")
+            f.flush()
+            time.sleep(0.1)
+        return original_dump(obj, f, **kwargs)
+
+    monkeypatch.setattr(d.json, "dump", interrupted_dump)
+    monkeypatch.setattr(
+        d,
+        "_execute",
+        lambda p, s: d.publish_terminal(
+            directory / "terminal-pending.json", results / "terminal.json", {}
+        ),
+    )
+    with pytest.raises(TimeoutError):
+        d.run(CONFIG)
+    assert not (results / "terminal.json").exists()
+    receipt = json.loads((results / "terminal-stop.json").read_text())
+    assert receipt["outputs"] == receipt["intent_count"] == 1
+    assert (directory / "terminal-pending.json").read_text() == "{"
+    with pytest.raises(ValueError, match="retry forbidden"):
+        d.run(CONFIG)

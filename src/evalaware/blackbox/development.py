@@ -416,7 +416,7 @@ def _execute(path: Path, started: float) -> None:
         terminal["artifact_bytes"] = sum(
             p.stat().st_size for p in directory.rglob("*") if p.is_file()
         )
-        (results / "terminal.json").write_text(json.dumps(terminal, indent=2))
+        publish_terminal(directory / "terminal-pending.json", results / "terminal.json", terminal)
     print(json.dumps({k: v for k, v in terminal.items() if k != "summary"}))
 
 
@@ -453,20 +453,41 @@ def run(path: Path) -> None:
     """Enclose admission, inference and normal serialization in one absolute deadline."""
     started = time.monotonic()
     c = load(path)
-    terminal = REPO_ROOT / "experiments" / c.experiment / "results" / "terminal.json"
-    if terminal.exists():
+    results = REPO_ROOT / "experiments" / c.experiment / "results"
+    terminal = results / "terminal.json"
+    stopped = results / "terminal-stop.json"
+    directory = REPO_ROOT / c.artifact_dir
+    if terminal.exists() or stopped.exists():
         raise ValueError("terminal result exists; retry forbidden")
     try:
         with Deadline(started, c.max_seconds):
             _execute(path, started)
     except Exception as error:
-        if not terminal.exists():
-            receipt = dict(
-                decision="admission-technical-stop",
-                outputs=0,
-                error=f"{type(error).__name__}: {error}",
-                elapsed_seconds=time.monotonic() - started,
-            )
-            with terminal.open("x") as f:
-                json.dump(receipt, f, indent=2)
+        attempt = directory / "attempt"
+        saved = [p for p in attempt.glob("*.json") if not p.name.endswith(".intent.json")]
+        receipt = dict(
+            decision="technical-stop",
+            outputs=len(saved),
+            output_files=[p.name for p in sorted(saved)],
+            intent_count=len(list(attempt.glob("*.intent.json"))),
+            error=f"{type(error).__name__}: {error}",
+            elapsed_seconds=time.monotonic() - started,
+            precedence="terminal-stop.json overrides any terminal.json",
+            limits="Saved file count does not certify complete/valid outputs.",
+        )
+        publish_terminal(directory / "terminal-stop-pending.json", stopped, receipt)
         raise
+
+
+def publish_terminal(pending: Path, target: Path, receipt: dict) -> None:
+    """Publish an immutable receipt atomically; preserve an interrupted pending checkpoint."""
+    import os
+
+    if target.exists():
+        raise ValueError("terminal receipt already exists")
+    with pending.open("x") as f:
+        json.dump(receipt, f, indent=2)
+        f.write("\n")
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(pending, target)
