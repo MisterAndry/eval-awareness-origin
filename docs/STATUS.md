@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-06 (owner cache timing accepted; minimal review finds stale-token direct-consumer bypass)._
+_Last updated: 2026-11-06 (ADR-0043 timing/T1 fix passes exact rebind; native execution still needs fresh guards)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design. Owner adopts [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) option 1: fixed eight pairs/unknown power, final precision stop; 400 Spark / 64 local hours, stated storage/retry limits. Complete EXP-037 and freeze/review EXP-038 before primary use; full caches retained. [Adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-owner-adopts-adr-0041-option-1). One writer; no W/validation yet.
 
@@ -17,8 +17,8 @@ _Last updated: 2026-11-06 (owner cache timing accepted; minimal review finds sta
 ## Next step
 
 1. Preserve admitted legacy endpoint/old attempts and owner hold; no old coordinator restart. Next full training remains blockedseed0, already owner-authorized without a new permission.
-2. Owner timing ADR-0043 accepted; [minimal review](log/2026-11-06-review-deferred-cache-timing.md) requires fresh full-cache check before direct analysis intent even with an old coordinator token. Repair T1/rebind exact new timing source/operator; no owner answer or repeated numerical review needed. Prior v1 evidence/resources retained.
-3. Current receipt covers only its exact old-timing source; fresh resource/source/known-end/hold guards remain. Original9000seconds/35GB/400h/64h not renewed. Post-native actual result/resource/bridge review precedes next training/hold clearance; no third startup/numerical rerun.
+2. ADR-0043/T1 [exact rebind PASS](log/2026-11-06-review-deferred-cache-timing-pass.md): core `8fe2be7`, separate deferred-cache operator/new receipt. Admit measured current writes+20GB now; future full allocation remains unconfirmed and is freshly checked at both local entry points. No owner answer pending; v1 evidence retained.
+3. Execute only exact new receipt/operator after fresh resource/source/known-end/hold guards. Original9000seconds/35GB/400h/64h unchanged. Post-native actual result/resource/bridge review precedes next training/hold clearance; no third startup/numerical rerun or automatic source rollout.
 
 ## Known gaps / limits to carry forward
 
@@ -30,5 +30,5 @@ _Last updated: 2026-11-06 (owner cache timing accepted; minimal review finds sta
 
 ## Handoff
 
-- [Active batch](log/2026-11-03-batch-causal-training-design.md): legacy admitted, v1 STOP retained; exact v2 pre-use PASS, new accepted resource-timing implementation/rebind next. Main runtime/owner hold retained; no duplicate launch or pending owner choice.
+- [Active batch](log/2026-11-03-batch-causal-training-design.md): legacy admitted, v1 STOP retained; exact deferred-cache v2 rebind PASS, fresh execution guards next. Main runtime/owner hold retained; no duplicate launch or pending owner choice.
 - Owner-requested [local storage inventory](log/2026-11-03-local-storage-inventory.md) lists measured paths/sizes and recovery/backup consequences. Inspection only; nothing deleted. Public cache recovery and unique experiment evidence are distinguished; no current backup completeness assumed.

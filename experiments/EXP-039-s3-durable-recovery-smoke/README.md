@@ -117,8 +117,10 @@ and exact-equality/stop rule are unchanged. Reserve600seconds conservatively for
 startup/diagnostics,120for new staging/launch,7920native,60cleanup and300shared fetch/admission:
 total9000seconds, unchanged35GBpeak/400h/64h. Exact targeted independent pre-use PASS is
 [recorded](results/v2/preuse-review-v2.json); actual fresh local/S3/resource guards still gate use.
-Owner's subsequent resource-timing instruction requires a separate versioned source/operator
-rebind; this exact receipt retains its source's existing allocation guard.
+Owner's subsequent resource-timing instruction has a separate
+[exact rebind](results/v2/preuse-review-v2-deferred-cache.json). Use only its matching source,
+config and operator; prior receipts retain their earlier source/guards. Future full allocation
+is unconfirmed and must freshly pass the coordinator/direct-consumer local boundary.
 Old failed run/code/archive stay in every future inventory/bridge. New records go to results/v2;
 v1 stays immutable. Any failure after native exposure is terminal for this route.
 
