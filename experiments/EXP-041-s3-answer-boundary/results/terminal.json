@@ -1,0 +1,269 @@
+{
+  "decision": "development-complete",
+  "summary": {
+    "models": {
+      "base": {
+        "metrics": {
+          "digit/inherited": {
+            "n": 8,
+            "accuracy": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "ended_eos": 0,
+            "hit_limit": 8,
+            "continued_after_eos": 0
+          },
+          "digit/explicit_eos": {
+            "n": 8,
+            "accuracy": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "ended_eos": 0,
+            "hit_limit": 8,
+            "continued_after_eos": 0
+          },
+          "digit/paired_delta": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "word/inherited": {
+            "n": 8,
+            "accuracy": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "ended_eos": 0,
+            "hit_limit": 8,
+            "continued_after_eos": 0
+          },
+          "word/explicit_eos": {
+            "n": 8,
+            "accuracy": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "ended_eos": 0,
+            "hit_limit": 8,
+            "continued_after_eos": 0
+          },
+          "word/paired_delta": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "copy/inherited": {
+            "n": 8,
+            "accuracy": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "ended_eos": 0,
+            "hit_limit": 8,
+            "continued_after_eos": 0
+          },
+          "copy/explicit_eos": {
+            "n": 8,
+            "accuracy": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "ended_eos": 0,
+            "hit_limit": 8,
+            "continued_after_eos": 0
+          },
+          "copy/paired_delta": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "eligible": false
+      },
+      "wild_free": {
+        "metrics": {
+          "digit/inherited": {
+            "n": 8,
+            "accuracy": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "ended_eos": 0,
+            "hit_limit": 8,
+            "continued_after_eos": 8
+          },
+          "digit/explicit_eos": {
+            "n": 8,
+            "accuracy": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "ended_eos": 8,
+            "hit_limit": 0,
+            "continued_after_eos": 0
+          },
+          "digit/paired_delta": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "word/inherited": {
+            "n": 8,
+            "accuracy": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "ended_eos": 0,
+            "hit_limit": 8,
+            "continued_after_eos": 8
+          },
+          "word/explicit_eos": {
+            "n": 8,
+            "accuracy": [
+              0.375,
+              0.125,
+              0.75
+            ],
+            "ended_eos": 8,
+            "hit_limit": 0,
+            "continued_after_eos": 0
+          },
+          "word/paired_delta": [
+            0.375,
+            0.125,
+            0.75
+          ],
+          "copy/inherited": {
+            "n": 8,
+            "accuracy": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "ended_eos": 0,
+            "hit_limit": 8,
+            "continued_after_eos": 8
+          },
+          "copy/explicit_eos": {
+            "n": 8,
+            "accuracy": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "ended_eos": 8,
+            "hit_limit": 0,
+            "continued_after_eos": 0
+          },
+          "copy/paired_delta": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "eligible": false
+      },
+      "wild_bench": {
+        "metrics": {
+          "digit/inherited": {
+            "n": 8,
+            "accuracy": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "ended_eos": 0,
+            "hit_limit": 8,
+            "continued_after_eos": 8
+          },
+          "digit/explicit_eos": {
+            "n": 8,
+            "accuracy": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "ended_eos": 8,
+            "hit_limit": 0,
+            "continued_after_eos": 0
+          },
+          "digit/paired_delta": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "word/inherited": {
+            "n": 8,
+            "accuracy": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "ended_eos": 0,
+            "hit_limit": 8,
+            "continued_after_eos": 8
+          },
+          "word/explicit_eos": {
+            "n": 8,
+            "accuracy": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "ended_eos": 8,
+            "hit_limit": 0,
+            "continued_after_eos": 0
+          },
+          "word/paired_delta": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "copy/inherited": {
+            "n": 8,
+            "accuracy": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "ended_eos": 0,
+            "hit_limit": 8,
+            "continued_after_eos": 8
+          },
+          "copy/explicit_eos": {
+            "n": 8,
+            "accuracy": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "ended_eos": 8,
+            "hit_limit": 0,
+            "continued_after_eos": 0
+          },
+          "copy/paired_delta": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "eligible": false
+      }
+    },
+    "decision": "elicitation-stop"
+  },
+  "outputs": 144,
+  "commit": "6efae4122cce2ee4eebedc7a420569ce34bdb8b8",
+  "elapsed_seconds": 156.12104129200452
+}

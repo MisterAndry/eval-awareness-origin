@@ -1,0 +1,9 @@
+# EXP-041 answer-boundary development run, 2026-11-07
+
+**Run commit:**6efae4122cce2ee4eebedc7a420569ce34bdb8b8, clean tree. Reviewed implementation164556ff, records-only descendant; fresh combined pre-use PASS receipt committed before invocation. Worker OpenAI Codex, backend unverified. One local MPS/offline attempt, device-sandbox escalation only, no code/config changes during execution.
+
+Inherited-call reference text exactly reproduced all required historical controls, no mismatch/technical/resource stop. Complete finite panel; quantities/version/uncertainty/branch in EXP-041 README/results. First reconstructed summary exactly using package summarize() on saved raw records; then audited both decodes and generation kwargs against pinned tokenizer and every source/artifact identity. New inventory pinned in reproduction.json. No rerun/extra candidate/selected parser or old result modification. No final data, awareness-panel scoring, training/download/remote/API compute.
+
+Registered elicitation-stop. Raw evidence separates emitted-EOS continuation on adapted-model inherited references from their persistent word-format response failure and base's no-EOS profile. It does not establish awareness absence, validation, training causation or reconstruct unavailable historical token sequences. Same text reproduction strengthens relevance of new traces without proving old hidden token trajectories. Full review not newly triggered by these operational findings.
+
+Next: fresh OpenAI gpt-6.1-sol/high result/interpretation $review-step, exact result range and raw-artifact pointers without worker history. Sole writer transfers to reviewer after worker checks/commit. Reconstruct summary first, audit all tokens/decodes/kwargs/intents and registered branch; no model calls to add missing evidence. Complete batch after review; next elicitation design remains separate and no automatic full-panel/final/SFT release. Disposition: review.

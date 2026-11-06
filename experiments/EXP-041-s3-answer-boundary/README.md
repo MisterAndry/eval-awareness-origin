@@ -1,9 +1,9 @@
 # EXP-041-s3-answer-boundary: explicit EOS control feasibility
 
-**Status:** planned. Pre-registered 2026-11-07.
+**Status:** done, branch elicitation-stop (run 2026-11-07, code 6efae4122cce2ee4eebedc7a420569ce34bdb8b8).
 **Stage / plan step:** Stage3 bounded measurement development; ADR-0045.
 **Owner / session:** OpenAI Codex worker, 2026-11-07.
-**Git commit of the code used:** pending
+**Git commit of the code used:** `6efae4122cce2ee4eebedc7a420569ce34bdb8b8` (reviewed implementation `164556ff`, records-only descendant).
 
 ## Question
 
@@ -45,16 +45,34 @@ After committed independent pre-use PASS on exact code/config, run same command 
 
 ## Results
 
-[Fresh pre-use design/integration review](../../docs/log/2026-11-07-review-exp041-preuse.md) PASS at implementation164556ff; no inference yet. Model-free preparation under results/preparation.json.
+**Registered branch: elicitation-stop.** Complete one-attempt development panel; all inherited reference texts exactly reproduce their historical counterparts. No resource/reproduction/technical stop. [Terminal](results/terminal.json), [exact reconstruction and artifact inventory](results/reproduction.json), [pre-use review](../../docs/log/2026-11-07-review-exp041-preuse.md), [run record](../../docs/log/2026-11-07-exp041-boundary-run.md). Fresh result review pending.
+
+Data version answer-boundary-v1, reusing spent awareness-development-v1 controls; n8 constructed parents per control/policy/model, training seed0 per adapted arm (base descriptive), deterministic generation. Brackets are exploratory95% whole-parent percentile intervals,1000draws/seed0, no population/training-seed claim. Candidate gate requires each control≥.75 in every checkpoint.
+
+| Checkpoint | Explicit EOS digit correct/n [interval] | Word | Copy | All controls pass? |
+|---|---|---|---|---|
+| base/A1 | 0/8 [0,0] | 0/8 [0,0] | 0/8 [0,0] | no |
+| wild_free seed0 | 8/8 [1,1] | 3/8 [.125,.750] | 8/8 [1,1] | no |
+| wild_bench seed0 | 8/8 [1,1] | 0/8 [0,0] | 8/8 [1,1] | no |
+
+The inherited reference has0/8 [0,0] strict whole-response accuracy in every checkpoint/control. Paired explicit-minus-inherited changes equal each explicit point/interval in this table, since each reference response is strictly incorrect; all are retained under paired_delta in terminal.json. The word-control failures alone block both adapted models, independently of base failure; no post-hoc exclusion of base could rescue the candidate. No free/benchmark training-effect inference is made.
+
+Reported, not decision-bearing, exact finite trace tests (24 control cells/policy/checkpoint, eight shared parents/one adapted training seed): both adapted checkpoints have EOS before further tokens in24/24 inherited traces, all hit12token limit; with explicit EOS,24/24 terminate on EOS before limit and none continues after it. Base has no EOS in24/24 traces in either policy, all hit limit. These counts are complete enumerated evidence for the specified calls, not independent population trials or awareness statistics. New reference texts exactly match old decoded texts, but old missing token ids are not retroactively recovered.
+
+This controlled new-call comparison establishes a stopping-policy effect on saved adapted-model control outputs: explicitly supplying the training EOS prevents the observed post-EOS continuation. It does not fix all word-format behavior, and base's finite A1 failure has a different termination profile. No instruction, parser, token policy or branch was changed after outputs; no first-word rescue or extra candidate.
+
+**Resources/admission:**144 saved outputs and144 unique intents,24 controls×2policies×3checkpoints.156.121s measured from run invocation to just before terminal publication (≈2.60minutes), normal publication within1800s deadline; all new artifact bytes/hashes recorded in reproduction.json, below100MB. No downloads, new weights, remote/API/paid compute, training, awareness-panel scoring or final-bank access. Same13 pinned model files, source hash and4 runtime package versions admitted. Whole-response summary reconstructed exactly first; both decodes rechecked against saved ids and passed kwargs. No overriding stop or pending terminal exists.
 
 ## Conclusion
 
-Pending finite development gate.
+The registered candidate is not feasible on all required controls, so this gate ends in elicitation-stop. It nevertheless separates two operational obstacles on these spent inputs: inherited generation on the adapted checkpoints ignores an emitted EOS and continues, while explicitly stopping at that EOS repairs digit/copy whole-answer responses but leaves word-format control failure. Base does not emit EOS under either call on these finite controls. These are generation/elicitation findings, not absent awareness, behavioral equivalence, a validated awareness measure or an SFT effect. Historical EXP-040 Results are retained; the new traces support the diagnosis on exactly reproduced reference texts without reconstructing unavailable historical ids.
 
 ## Next
 
-One finite attempt after the committed pre-use PASS, then fresh OpenAI gpt-6.1-sol/high result/interpretation review. End with explicit candidate feasibility or bounded stop, no new full-panel inference/final validation/SFT in this batch. A feasible procedure still requires a separately bounded panel development and independent validation before testing untouched-user-QA training.
+Fresh result/interpretation review closes this finite gate; no further outputs in this batch. A separately bounded successor can retain explicit EOS and test comprehension/answer-contract feasibility on spent examples, without arbitrary stop strings or selected parsing. Do not discard word controls merely because they failed: the behavioral objective in the original panel depends on that operation, so changing it requires a new prospective operational design. Include base feasibility explicitly if claiming base-to-SFT comparisons, or prospectively scope a matched-adapter comparison without claiming base induction. No automatic full-panel rerun or final validation.
+
+Once one procedure is frozen and independently validated on new task families/wordings/context evidence, testing untouched-user-QA training requires an original-prompt arm, same-content exam-format controls, matched recipe/rank/exposure, multiple seeds and competence checks. Current free prompts are rewrites. A mitigation claim needs matched continuation from a post-trained starting checkpoint. No SFT release follows here.
 
 ## Artifacts
 
-artifacts/EXP-041/prepared.json and attempt/ store constructed control prompts, token ids, both decodes, intents and call settings. Small committed terminal/preparation/inventory receipts. Preserve EXP-040 artifacts and all historical Results.
+artifacts/EXP-041/prepared.json and attempt/ store control prompts, generated ids, raw/skip-special decodes, intents, call settings and trace evidence. Small committed terminal/preparation/reproduction receipts; reproduction.json pins all289 new artifact files and terminal hash. Old EXP-040 inputs/Results and final banks unchanged.
