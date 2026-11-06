@@ -1183,3 +1183,21 @@ then next authorized blockedseed0 without another owner question. No third start
 
 Main handoff snapshot self-check: full make check PASS, Ruff300files/1191tests111.41seconds;
 runtime remains old and held. Isolated launch-record check PASS14tests/Ruff320, committedee4f946.
+
+## 2026-11-06: admitted native v2; independent actual bridge review active
+
+Exit0/up0/wrapper0/noOOM verified; exact deferred operator fetch-check runs once and admits
+all30small host/native proofs within78.957seconds/shared300. Isolated7a2bf02 commits native
+actual-result-v2 and concrete bridge-request-v2, README/REGISTRY/status/batch. Full isolated
+makecheckPASS1260tests127.63seconds/33optionalartifactskips/Ruff320; separate actualmain.env-value
+scanPASS. No runtime/config change since exact8fe2be7. V1failure/charges remain untouched.
+
+Original independent Sol/high reviewer receives sole isolated ownership for actual result,
+resource/retention and concrete future-source bridge, not another full/design/native review.
+Requested gate binds old onlyopen0admission/sourcecontract, exact configs/nativeadmission,
+all six extra remote paths. Native charges conservatively include old600 +resident1101.515
++fullcontrol120/fetch300 reservations; localengineering full2hours. Package resource projection
+fits400h/200GB; later full-cache local space remains explicitly unconfirmed underADR0043.
+Main runtime stays old/held; no active study attempt/old coordinator. Next after exactPASS:
+merge exact source at freeboundary, preserve admission/history/costs, explicit upgrade, then
+nextblockedseed0 without owner question. No automatic model rerun or historical deletion.
