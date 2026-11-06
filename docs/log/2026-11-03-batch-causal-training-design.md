@@ -1370,3 +1370,23 @@ fail floor/ceiling/historical-policy cases. Scopedmakecheck77tests11.46s, direct
 4.80s, final33tests6.07s/Ruff320/realsecret scanPASS; core259tests previouslyPASS. No native/model
 v2 action. Return sole isolated writer to existing reviewer for only new owner timing risks/
 exact rebind; no repeated full actualfailure/projection review or new owner choice.
+
+## 2026-11-06: minimal owner-timing review finds stale local-admission token
+
+Original independent Sol/high reviewer context covers clean5d3e325..750eaf8, core58840d5;
+[distinct minimal timing review](2026-11-06-review-deferred-cache-timing.md). Owner ADR-0043
+accepted; no pending owner choice. New current-write/floor/ceiling/default and native-policy
+controls pass18selected tests11.77seconds. No unchanged raw9failure/projection/Torch-panel
+repeat, main/remote/model/native/data action or reviewer code change.
+
+**FIX-BEFORE-USE:** deferred direct analysis accepts persistent local_phase_started without
+fresh full-allocation measurement. Independent actualconsumer with stale token creates a
+scratch intent at40GBfree versus152GBrequired, then stops by sentinel before model/data.
+Share fresh full-cache helper at coordinator AND direct-consumer intent, add stale-token/lowdf
+actual-path regression/positive control, then minimal risk recheck/source/operator rebind.
+No deferred-policy gate issued, old exact source gate not reused. Owner timing itself needs
+no new permission; original9000scope/no-third/post-native actual bridge gates remain.
+
+Final record-only scoped offline make check PASS: Ruff320files/14config-repository tests
+in0.45seconds with real.env-value scan; diff check clean. Commit three records and return
+clean isolated sole write ownership; no new gate or execution release.

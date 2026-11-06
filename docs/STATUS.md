@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-06 (exact startup-resumption pre-use PASS; new owner resource-timing answer requires versioned rebind)._
+_Last updated: 2026-11-06 (owner cache timing accepted; minimal review finds stale-token direct-consumer bypass)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design. Owner adopts [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) option 1: fixed eight pairs/unknown power, final precision stop; 400 Spark / 64 local hours, stated storage/retry limits. Complete EXP-037 and freeze/review EXP-038 before primary use; full caches retained. [Adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-owner-adopts-adr-0041-option-1). One writer; no W/validation yet.
 
@@ -17,7 +17,7 @@ _Last updated: 2026-11-06 (exact startup-resumption pre-use PASS; new owner reso
 ## Next step
 
 1. Preserve admitted legacy endpoint/old attempts and owner hold; no old coordinator restart. Next full training remains blockedseed0, already owner-authorized without a new permission.
-2. Preserve v1 STOP/old intent/gate/charges. [V2 pre-use PASS](log/2026-11-06-review-exp039-startup-resumption.md) binds core `aceb804` and exact operator/zero exposure. Owner now defers future full-cache allocation until local phase; version that resource timing and obtain minimal changed-risk rebind before using new code. No owner answer pending.
+2. Owner timing ADR-0043 accepted; [minimal review](log/2026-11-06-review-deferred-cache-timing.md) requires fresh full-cache check before direct analysis intent even with an old coordinator token. Repair T1/rebind exact new timing source/operator; no owner answer or repeated numerical review needed. Prior v1 evidence/resources retained.
 3. Current receipt covers only its exact old-timing source; fresh resource/source/known-end/hold guards remain. Original9000seconds/35GB/400h/64h not renewed. Post-native actual result/resource/bridge review precedes next training/hold clearance; no third startup/numerical rerun.
 
 ## Known gaps / limits to carry forward
