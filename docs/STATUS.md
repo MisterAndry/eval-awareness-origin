@@ -1,14 +1,14 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-06 (crossed measurement development build)._
+_Last updated: 2026-11-06 (EXP-040 pre-use review: repair required)._
 
 **Authorised batch:** B-2026-11-06-awareness-development. [Batch log](log/2026-11-06-batch-awareness-development.md). Owner releases design/build → fresh combined review → development pilot → fresh result review, max4h local inference/10GB new artifacts.
 
 ## Current gate
 
 - EXP-040: one constructed crossed direct/action candidate; matched saved EXP-020/022 base/free/benchmark family, seed0; development only. [Protocol](../experiments/EXP-040-s3-awareness-development/README.md), [ADR-0044](decisions/ADR-0044-crossed-awareness-development.md).
-- No new scientific outputs yet. Prepare local identities/counts and pass checks; commit before fresh OpenAI gpt-6.1-sol/high combined full/design/integration review via local `$review-step`.
-- Worker suspends checkout writes during review. After PASS run one finite pilot autonomously, then fresh result/interpretation review. No other research agents, final-bank scoring or automatic SFT.
+- No new scientific outputs. [Combined review](log/2026-11-06-review-exp040-preuse.md): FIX-BEFORE-USE at a8a3fac; F1 order invalid reporting, F2 exact observation admission, F3 absolute runtime deadline.
+- Worker repairs F1–F3 without inference, commits, then targeted re-review of changed risks. After PASS run one finite pilot autonomously, then fresh result/interpretation review. No other research agents, final-bank scoring or automatic SFT.
 
 ## Preserved constraints
 
@@ -20,4 +20,4 @@ _Last updated: 2026-11-06 (crossed measurement development build)._
 
 ## Next
 
-Read this batch log and EXP-040 protocol; complete preparation/checks and committed pre-use gate, then one pilot or finite feasibility stop, then result review and runnable handoff. No owner action presently required.
+Read the batch log/review; repair and self-check F1–F3, commit, and return exact repair range for targeted pre-use review. No pilot or PASS receipt yet. No owner action presently required.
