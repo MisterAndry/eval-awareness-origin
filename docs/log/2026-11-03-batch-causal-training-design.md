@@ -1434,3 +1434,23 @@ gate mount match. New deferred-cache receipt SHA256
 `e7e07136f28991983f66ef7eaf640ee6b6917f103fb1101bc82a552b9a0d9907`.
 Diff check clean, STATUS34lines. Commit records/gate only and return clean sole ownership;
 actual native/resource success and later bridge remain unpresumed.
+
+## 2026-11-06: exact v2 native procedure started after all pre-use guards
+
+Reviewer cf01c39 passes exactcore8fe2be7/operator1c05d0fa under acceptedADR0043 and fixedT1;
+new gate e7e07136... retains native-only/startup-only/no-third/post-nativebridge requirements.
+Root invokes exactversioned deferred operator. Actual prior exit1/up0/absence/hashes, complete
+source/archive/gate/platform, current metadata+20GB/133GB, RAM/S3 and entire remote/time forecast
+pass before prepare andagainbeforeintent. No new flush needed. Future full-cache headroom is
+explicitly unconfirmed, perowner timing decision; no cleanup/fakecapacity is reported.
+
+Newrun durable-recovery-seed1000-startup-resume1-exp039 submitted once2026-11-06T08:19UTC,
+operator returns0 and actual model-loading progress is observed. This is the first executed
+native numerical procedure; oldv1known pre-model STOP/intent/charges remain. Current original
+9000budget includesprior600/newcontrol120/native7920/cleanup60/sharedfetch300, no reset or
+newfrom-base retry. Launch/realpreflight packet results/v2/launch-v2.json preserves values.
+No parity/I/O/capability/W/effect result presumed. Source remains immutable while running.
+
+Next: ended-success/absence, exact bounded proof fetch/check, actual-native/resource/retention/
+concretebridge independent review, then next owner-authorized blockedseed0ifallgatespass.
+Rootsolewriter; no owner input pending. Mainoldsource/hold and original admittedendpoint kept.

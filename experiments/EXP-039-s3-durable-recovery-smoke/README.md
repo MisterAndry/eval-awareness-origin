@@ -1,9 +1,9 @@
 # EXP-039-s3-durable-recovery-smoke: smoke of native full-state recovery
 
-**Status:** done, branch technical-startup-stop (v1 run 2026-11-06, code 1ccc527); v2 pre-use approved, not executed
+**Status:** running, v2 startup resumption (run 2026-11-06, code 8fe2be7); v1 technical STOP retained
 **Stage / plan step:** Stage3 engineering gate for ADR-0042; no scientific branch.
 **Owner / session:** OpenAI implementation worker, 2026-11-05
-**Git commit of the code used:** v1 host startup `1ccc5270f11c6f6ffdf192282c99b337c478b371`; v2 pre-use source `aceb8048d00a7d2abd1b27316a1e941151d5aeb3` (not executed)
+**Git commit of the code used:** v1 host startup `1ccc5270f11c6f6ffdf192282c99b337c478b371`; v2 `8fe2be7707c8804ee38ee09c6a0c5e3cb5268023`
 
 ## Question
 
