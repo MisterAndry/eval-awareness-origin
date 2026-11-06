@@ -291,3 +291,7 @@ Draft in `docs/paper/` (English). Position as "science of eval-awareness on open
 | Capability degradation masquerading as effect | MMLU/IFEval/perplexity per arm, threshold in ADR-0002 |
 | Licence problems at publication | licence table in methods/datasets.md; Alpaca excluded; LMSYS derivatives not published |
 | Monthly budget too small | launch one seed of everything first; RunPod A100 or DGX Spark as accelerators |
+
+### Bounded crossed measurement development (2026-11-06)
+
+The owner authorises EXP-040 under [ADR-0044](decisions/ADR-0044-crossed-awareness-development.md): one finite generated direct/action panel on saved matched base/free/benchmark models, fresh combined full/design/integration PASS before inference and fresh result/interpretation review afterward. This changes no primary endpoint, old Results or EXP-038 stop. Technical/resource failure yields a finite feasibility stop; otherwise complete the fixed panel. If any model's digit/word/copy control accuracy is below .75, label that model elicitation-stop. Otherwise label it descriptive-panel-only. Neither branch validates awareness or releases a training comparison. Independent final data remain untouched. Full scope, counts and limits belong to the experiment README/config, not a new SFT release.

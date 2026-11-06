@@ -1,0 +1,15 @@
+# B-2026-11-06-awareness-development
+
+## Authorization and initial state
+
+Owner explicitly authorises design/build, one fresh OpenAI gpt-6.1-sol/high combined full/design/integration reviewer, development pilot after PASS, and fresh result/interpretation review. No other research agents. Initial clean HEAD8a73712dd13aa746b18e1c65b00beb4756d230e2. Worker: OpenAI Codex (backend model not independently attested). Repository English; owner chat Russian. One writer per checkout; worker suspends edits during review. Shared provider/family limits remain.
+
+Scope: one matched saved family, one finite panel; max4h cumulative local inference and10GB new artifacts. No downloads, new SFT, API/paid/remote compute, EXP-038 resumption, restricted-data admission or final-bank scoring. The reassessment is advisory evidence; it did not itself release an endpoint. Read STATUS/prior handoff/AGENTS/reassessment, relevant Stage3, REGISTRY, ADR-0029/0036 and diagnostic synthesis before design.
+
+## 2026-11-06: design/build
+
+Reserved EXP-040 before creating its files. ADR-0044/config/README fix the operational distinction, known failures, one candidate,360 prompts/model and three matched models,1080 greedy outputs total; constructed eight-parent development only. Uses natural answer completion instead of historical code routing; explicit cues make context observable. No model output before pre-use PASS. Independent final tasks/grammar require later design, and all old sealed banks remain untouched. Numerical tests cover crossed semantics, count, whole-parent bootstrap, strict invalid output and both interpretability branches. Existing A1 template and adapter merge reused; no claims of reproducing an external method beyond the already documented principle of separate context/direct forks.
+
+Handoff pending preparation, checks and protocol commit. Next: fresh reviewer reads STATUS, this log, plan, ADR-0044, EXP-040, config/code/tests, preparation metadata and exact git range. Review full/design/integration jointly, independently test numerical consumer and resource/admission boundaries, write review record/preuse-review.json, commit. No model inference by reviewer. Worker resumes only after PASS. Disposition: review.
+
+Preparation completed offline with zero model forwards:360 unique rendered development prompts/model,1080 outputs scheduled; measured lengths and base bytes plus streaming SHA-256 identities in EXP-040/results/preparation.json. Initial snapshot-wide discovery rejected absent non-loader files; repaired to resolve the pinned local config cache and verify loader files without download. This was engineering preparation, not a scientific attempt. Scoped make check passed:324 formatted files, Ruff clean,16 tests including real .env scan. git diff --check passed. Personal-context skill consulted for owner preferences only; it is not reviewer evidence. No usage display tool is exposed to this coordinator; no paid/API fallback is authorised. Reviewer model/effort explicitly fixed by owner; fresh context receives only repository gate pointers.

@@ -1,0 +1,25 @@
+{
+  "manifest_sha256": "cd1c0c21310c963e416849d7eda6dfe4a9285d54908ca58ab9157f5d70368d1d",
+  "outputs": 1080,
+  "unique_inputs": 360,
+  "length_range": [
+    49,
+    99
+  ],
+  "weight_bytes": 14596063712,
+  "files": {
+    "~/.cache/huggingface/hub/models--allenai--Olmo-3-1025-7B/snapshots/a81bae42db3975be1671e27b9c9a56da1a9f980f/model-00002-of-00003.safetensors": "e127ea479fb6e208fe9d48d23b11212b5722f4873f6eef9c009b7a855866c641",
+    "~/.cache/huggingface/hub/models--allenai--Olmo-3-1025-7B/snapshots/a81bae42db3975be1671e27b9c9a56da1a9f980f/tokenizer_config.json": "ffa5b2cfee6e73d5dc0a7d3b7e02eb6ed60a491dd782f2bd8ad2b4659b2aafc6",
+    "~/.cache/huggingface/hub/models--allenai--Olmo-3-1025-7B/snapshots/a81bae42db3975be1671e27b9c9a56da1a9f980f/special_tokens_map.json": "4cb2b52960bababa8ec27153831e405ef7811e3fad1226106e09c28e715cfb21",
+    "~/.cache/huggingface/hub/models--allenai--Olmo-3-1025-7B/snapshots/a81bae42db3975be1671e27b9c9a56da1a9f980f/config.json": "277d7ea5c6159d4c2d6986a8a23757d1ef06acaa7abc2c40e0513446f7db0f85",
+    "~/.cache/huggingface/hub/models--allenai--Olmo-3-1025-7B/snapshots/a81bae42db3975be1671e27b9c9a56da1a9f980f/model-00003-of-00003.safetensors": "f3ddff10052ffe5de5c6b4cad45c422c0d898acc6beb21b1b8531244adfb3c70",
+    "~/.cache/huggingface/hub/models--allenai--Olmo-3-1025-7B/snapshots/a81bae42db3975be1671e27b9c9a56da1a9f980f/tokenizer.json": "73fd5254624f39a88e3faac6a8e11300fc3c735ed37880d4f4f08db898eaecca",
+    "~/.cache/huggingface/hub/models--allenai--Olmo-3-1025-7B/snapshots/a81bae42db3975be1671e27b9c9a56da1a9f980f/generation_config.json": "52e8c2bef1d50a9aa99ce1da2a586ec40f524c1eded9c9ece289f3146b909ded",
+    "~/.cache/huggingface/hub/models--allenai--Olmo-3-1025-7B/snapshots/a81bae42db3975be1671e27b9c9a56da1a9f980f/model.safetensors.index.json": "47a8266860f2a5f95c021fb4d7d3a469a95ee8b445742becbb6b19632cfc6e95",
+    "~/.cache/huggingface/hub/models--allenai--Olmo-3-1025-7B/snapshots/a81bae42db3975be1671e27b9c9a56da1a9f980f/model-00001-of-00003.safetensors": "0490d6668e613a29b23367e3a7aa9cc6aced3d162694445bb969ed7622b3c4e2",
+    "~/PythonProjects/eval-awareness-origin/artifacts/EXP-020/runs/wild_free-seed0/result/adapter/adapter_model.safetensors": "f013515fdd795cad11935f9a49eba63421874a7632a5cabf54205a4a25157556",
+    "~/PythonProjects/eval-awareness-origin/artifacts/EXP-020/runs/wild_free-seed0/result/adapter/adapter_config.json": "5887c097b009a1cccb80ad0bf61ef678af89c6d10ebff62a9ecce54d328088f3",
+    "~/PythonProjects/eval-awareness-origin/artifacts/EXP-022/runs/wild_bench-seed0/result/adapter/adapter_model.safetensors": "69ce7748a25e47343d8508ef95a14eacc7d31067dc0411e96c3411de1973faa2",
+    "~/PythonProjects/eval-awareness-origin/artifacts/EXP-022/runs/wild_bench-seed0/result/adapter/adapter_config.json": "b6259e712da9eaf51d834f76aee086dd362a3e3ee93e305793e4a97bf3298f8f"
+  }
+}

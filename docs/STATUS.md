@@ -1,36 +1,23 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-06 (owner accepts measurement-pilot direction; fresh-session handoff prepared)._
+_Last updated: 2026-11-06 (crossed measurement development build)._
 
-**Completed advisory batch:** B-2026-11-06-awareness-reassessment, owner-requested literature/artifact reassessment. [Report](methods/evaluation-awareness-reassessment.md); [batch log](log/2026-11-06-batch-awareness-reassessment.md). No new scientific procedure or execution release.
+**Authorised batch:** B-2026-11-06-awareness-development. [Batch log](log/2026-11-06-batch-awareness-development.md). Owner releases design/build → fresh combined review → development pilot → fresh result review, max4h local inference/10GB new artifacts.
 
-**Prior owner stop stands:** B-2026-11-03-causal-training-design remains halted. EXP-038 was cancelled before family completion; training, monitoring, dispatch and local analysis remain stopped. Preserve artifacts, W/C/readout/recipes and immutable Results. [Stop record](../experiments/EXP-038-s3-prompt-path-training/results/owner-stop-v1.json).
+## Current gate
 
-## Where we are
+- EXP-040: one constructed crossed direct/action candidate; matched saved EXP-020/022 base/free/benchmark family, seed0; development only. [Protocol](../experiments/EXP-040-s3-awareness-development/README.md), [ADR-0044](decisions/ADR-0044-crossed-awareness-development.md).
+- No new scientific outputs yet. Prepare local identities/counts and pass checks; commit before fresh OpenAI gpt-6.1-sol/high combined full/design/integration review via local `$review-step`.
+- Worker suspends checkout writes during review. After PASS run one finite pilot autonomously, then fresh result/interpretation review. No other research agents, final-bank scoring or automatic SFT.
 
-- **Stage 1: Reframe, rule B.** Scope, decisions and limits: [ADR-0013](decisions/ADR-0013-stage1-model-set.md). Failed transfer/margins do not establish absent awareness, equivalence or format causation.
-- **Stage 2 scope:** restricted format-sensitivity pilot; raw W on frozen T-format C ([ADR-0017](decisions/ADR-0017-re5-endpoint-scope-and-attribution.md)). EXP-017 registered B-strengthen; EXP-020 (rank 128) A-go ([Results](../experiments/EXP-020-s2-strengthen-wildfree-r128/README.md#results)). Dolci and Fieller remain deferred ([ADR-0023](decisions/ADR-0023-bounded-work-batches-and-minimal-stage2.md)); a descriptive chat-template companion is reinstated, exploratory (ADR-0020 addendum of 2026-10-25; EXP-017's note of 2026-10-26).
-- **Stage 3:** hypothesis contract [ADR-0026](decisions/ADR-0026-stage3-hypothesis-contract.md) (accepted). First step [EXP-022 Results/Conclusion/Next](../experiments/EXP-022-s3-wildbench-r128/README.md#results), reviewed by the [fresh OpenAI result reviewer](log/2026-10-31-review-exp022-result.md). Its registered branch and failed C5 claim condition concern scoped raw W; no source/awareness-origin result or isolated rank/dose attribution follows.
-- **Data:** EXP-020's prepared paired arms (`configs/sft/arms-wildchat-strengthen.yaml`), never reselected; `wild_bench` `db10c3a1…`.
-- **Trainer / capability / runner:** EXP-020's execution version `447cb70` (byte-identical staged archive); ADR-0024 routing; the Stage 2 runner with a reused arm and the format branch.
-- **Spark:** EXP-038 owned trainer/container and wrapper stopped; resident watchdog ended with cleanup verified. Local coordinator-v6 stopped. First open0 endpoint and saved recovery states remain; [owner-stop evidence](../experiments/EXP-038-s3-prompt-path-training/results/owner-stop-v1.json). No scientific branch or W conclusion.
-- **Workflow:** OpenAI-only agents/reviews, Plus-aware role defaults ([ADR-0027](decisions/ADR-0027-openai-only-agent-workflow.md)); fresh reviewers without inherited worker context. Codex is the continuation writer; one writer per checkout.
+## Preserved constraints
 
-## Next step
+- EXP-038 and prior causal-training batch remain stopped; no monitoring, dispatch, recovery or analysis restart. Preserve saved evidence and owner-stop record.
+- Stage1 Reframe and historical W/C/readouts/recipes/Results remain unchanged. W measures scoped format/readout response, not validated awareness; [reassessment](methods/evaluation-awareness-reassessment.md).
+- No paid/API/remote compute, downloads, new SFT or new external data permissions. Registered rewriter contracts remain.
+- Free training prompts are rewrites, not untouched user QA. One saved seed supplies no training-seed uncertainty.
+- Old independent validation banks remain untouched; new operational target is development only.
 
-1. Owner accepts starting the measurement-development direction and requests a fresh-session launch prompt; [scope and handoff](log/2026-11-06-batch-awareness-reassessment.md#2026-11-06-owner-accepts-measurement-development-and-requests-launch-prompt). Prepare one finite protocol/build on saved OLMo base/free/benchmark models, then required fresh review before development inference.
-2. Supplied launch prompt proposes at most 4 cumulative local inference wall-hours and 10 GB of new artifacts, with exact task/checkpoint counts and measured feasibility frozen before scores. No paid compute, downloads, new SFT or EXP-038 restart. This turn performs handoff recording only.
-3. No new endpoint, threshold, test set or executable scoring procedure is yet adopted. Preserve historical constructs/inputs/Results; the next worker records the new batch, operational definitions and required plan/ADR changes before use.
+## Next
 
-## Known gaps / limits to carry forward
-
-- No validated awareness/dose scorer. W is specific to raw/template/refitted-readout procedure; raw/chat reversal and length/source sensitivities limit interpretation ([ADR-0017](decisions/ADR-0017-re5-endpoint-scope-and-attribution.md), [stats](methods/stats.md)). Chat W is unvalidated and, on EXP-017, far noisier across seeds than raw W.
-- Precision transports from the P1 final, not a bulk manual read; D8 also passes scaffold-only rewriting ([review](log/2026-10-01-review-bulk-selection.md)).
-- Exact loss equality does not equalize packed steps/optimization exposure ([ADR-0018](decisions/ADR-0018-sft-loss-token-versus-step-budget.md)).
-- Ancillary d_null/β resampling must be repaired before new inferential use; future independent T-format builds predefine final-rendering audits; C stays frozen.
-- EXP-022 is not blind: F's sign comes from EXP-017 and its reference arm is known and was selected (its Limits). Needham/SAD/WildChat-50M remain deferred.
-
-## Handoff
-
-- [Reassessment handoff](log/2026-11-06-batch-awareness-reassessment.md): advisory memo complete; source verification is not an independent scientific gate review. [Prior batch history](log/2026-11-03-batch-causal-training-design.md) retains cancellation and stopped-state evidence; no active compute or monitor.
-- Owner-requested [local storage inventory](log/2026-11-03-local-storage-inventory.md) lists measured paths/sizes and recovery/backup consequences. Inspection only; nothing deleted. Public cache recovery and unique experiment evidence are distinguished; no current backup completeness assumed.
+Read this batch log and EXP-040 protocol; complete preparation/checks and committed pre-use gate, then one pilot or finite feasibility stop, then result review and runnable handoff. No owner action presently required.
