@@ -288,3 +288,24 @@ is in `artifacts/EXP-038/attempts/runs/open-seed0-retry1-exp038/result/adapter/`
 attempts/quarter snapshots and charges remain. This is one technical endpoint, no W/effect/
 capability result or primary branch. The future submission hold remains for the separately
 versioned resilience integration; no old coordinator restarts or extra from-base retry.
+
+## Reviewed durable rollout and next training (2026-11-06)
+
+EXP-039 v2 actual result and [independent source bridge](../../docs/log/2026-11-06-review-exp039-result-source-bridge.md)
+pass before rollout. Exact source8fe2be7 integrates in df57b4d; full1293test main check passes.
+Explicit locked upgrade retains the old open0 producer/admission/attempts/charges and assigns
+future jobs to the exact reviewed source. No old-result reinterpretation, recipe/W/C/seed change
+or extra from-base retry. Technical [launch/progress record](results/durable-blocked-seed0-launch-v1.json)
+pins fresh admission and the single coordinator-v4 for already-authorized blockedseed0.
+
+Healthy remote jobs are controlled by the resident RAM/OOM/deadline watchdog. Mac transport
+loss pauses local control, without terminating a healthy job; reconnect polls its existing
+intent. Full-state commits follow existing quarter boundaries; retain two latest generations.
+Initial step0 is recorded, but is not an allowed from-base replacement. First nonzero31 and
+maximum31update rollback; one inspected full-state continuation only, under the same20hour
+logical-job allowance. Keep all canonical snapshots/histories/full activation caches.
+
+Fresh launch S3 passes without another flush; future memory-only failures retain the reviewed
+once-per-boundary guarded flush. Owner's ADR-0043 defers future whole-cache allocation only:
+current writes+20GB/133GB and fresh full allocation at both local entry points remain binding.
+This record is technical progress; no W/capability/effect/precision conclusion or primary branch.

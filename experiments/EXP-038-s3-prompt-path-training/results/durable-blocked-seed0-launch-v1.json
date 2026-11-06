@@ -1,0 +1,85 @@
+{
+ "observed": "2026-11-06T09:21:00Z",
+ "scope": "technical runtime rollout/progress, no W or scientific effect estimate",
+ "run": "blocked-seed0-exp038",
+ "condition": "blocked",
+ "seed": 0,
+ "source_commit": "8fe2be7707c8804ee38ee09c6a0c5e3cb5268023",
+ "source_bridge_gate_sha256": "c7899b6d686629dab249157e923762bbc7ce6bd62717112bf7b7675a76ab8afb",
+ "source_integration_commit": "df57b4d",
+ "legacy_admission_preserved": true,
+ "owner_hold_cleared_by_reviewed_upgrade": true,
+ "controller_start": {
+  "time": "2026-11-06T09:12:14.877847+00:00",
+  "source_commit": "8fe2be7707c8804ee38ee09c6a0c5e3cb5268023",
+  "review_sha256": "c7899b6d686629dab249157e923762bbc7ce6bd62717112bf7b7675a76ab8afb",
+  "upgraded_ledger_sha256": "374e2a6d1d15f40d6cee25edbfbf3cf7cfd0ec1e3305ee326da11e848cb07769",
+  "command": [
+   "/usr/bin/caffeinate",
+   "-i",
+   "/opt/homebrew/bin/uv",
+   "run",
+   "--no-sync",
+   "~/PythonProjects/eval-awareness-origin/.venv/bin/python3",
+   "scripts/coordinate_prompt_path.py",
+   "run"
+  ],
+  "scope": "one sequential registered controller; existing finite guards; no automatic scientific successor",
+  "next_job": "train:blocked:0",
+  "pid": 46475,
+  "start_utc": "2026-11-06T09:12:14.884606+00:00"
+ },
+ "poll": {
+  "present": 1,
+  "wrapper": 2,
+  "finalising": null,
+  "exit": null,
+  "up": 1,
+  "now": 1793956858,
+  "samples": 9,
+  "last_sample": 1793956835,
+  "min_mem": 41198858240,
+  "oom_now": 0,
+  "oom_start": 0,
+  "oom_end": null
+ },
+ "initial_recovery": {
+  "step": 0,
+  "state_bytes": 1279704947,
+  "identity_sha256": "71d071548bd5371e7ad4784273735a89a9d3c79d8e9e5b064d8dc6b1bdf25fab"
+ },
+ "current_checkpoint_usable_for_continuation": false,
+ "next_nonzero_recovery_step": 31,
+ "completed_step": {
+  "step": 1,
+  "epoch": 0,
+  "input_tokens": 130921,
+  "loss_tokens": 99317,
+  "seconds": 240.6054367837496,
+  "step_seconds": 240.6054367837496
+ },
+ "planned_steps": 244,
+ "retention": "two latest managed quarter-boundary full states; preserve canonical snapshots; maximum rollback31updates; no new from-base retry",
+ "fresh_resource_receipt": {
+  "family_compute": {
+   "charged_spark_hours": 34.32070959918829,
+   "remaining_family_hours": 349.5172069844823,
+   "reserved_overhead_hours": 0.7166666666666667,
+   "retry_reserve_hours": 0.0
+  },
+  "peak_ring_bytes": 11714691072,
+  "remaining_job_seconds": 72000,
+  "seconds": 66136.12967627589,
+  "spent_local_hours": 5.071122375572245,
+  "spent_spark_hours": 34.32209848807718,
+  "state_reservation_bytes": 3904897024
+ },
+ "receipt_sha256": {
+  "s3-blocked-seed0-exp038.json": "85d5d11a5a8c2c4fbd065f32405f0847a7c96f2ad981e0fc1ea6816f4d64a7e2",
+  "manifest-blocked-seed0-exp038.json": "c41a8076b38a724c26bc34ac0a885ea5deece320757472f2bc06e05dae5ea248"
+ },
+ "deferred_future_cache_headroom_confirmed": false,
+ "cache_policy": "all layers/both positions; fresh complete allocation before local extraction; ADR-0043",
+ "flush": "not needed: fresh S3 admission passed; guarded flush remains conditional on memory-only failure",
+ "limits": "one controller; resident watchdog; unchanged400Spark/64local hours,20hourlogicaljob,200GBremote/133GBlocal/20GBfree; no new scientific successor"
+}

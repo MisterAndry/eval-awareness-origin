@@ -1772,3 +1772,31 @@ owner-authorized, fresh runtime/resource/S3/guardedflush gates mandatory before 
 
 Integrated main fullmakecheckPASS: Ruff320files/1293tests122.35seconds, no skips; actual.env scan
 included. Runtime314files remains byte-identical8fe2be7. Commit merge before explicit upgrade.
+
+## 2026-11-06: actual durable upgrade applied; blockedseed0 training active
+
+After integrated main1293testPASS/commitdf57b4d, root invokes exact reviewed upgrade CLI under
+existinglock, gatec7899b6d, actualnative summary, recoveryconfigdurable-recovery, +2localhours,
++.5893097420352408Sparkhours. Actualledger phase ready/stopcleared; only oldtrainopen0admitted,
+producer4a preserved and future8fe assigned. No oldattempt/admission/charge/retry reset.
+
+Root reserves exclusive coordinator-v4intent, verifies held-boundary rollout/sourcegate, starts
+one detached caffeinate/uv controller PID46475 at09:12UTC. Startintent/PID/log persisted under
+artifacts/EXP-038. Normal fresh source/platform/S3/currentlocal20GB/133GB/remote200GB/allfamily/
+nativeIO admission passes; RAM sufficient, no additional flush. Actual blocked-seed0-exp038
+container up, resident watchdog/host samples healthy, OOM0. First optimizer update confirmed;
+technical immutable results/durable-blocked-seed0-launch-v1.json and public launch receipts
+preserve actual observation without W/loss/effect inference. Initial managedstate0 is recorded
+but not allowed as another from-base retry; first usable nonzero31, latesttwoquarterstates,
+maximum rollback31updates. Full canonical/historical evidence retained.
+
+Runtime/source/config unchanged after gate. No new design/scientific rule/native rerun or
+owner question; fullfuturecacheheadroom remains UNCONFIRMED under adoptedADR0043, fresh local
+entryguard mandatory. Continuation: monitor existingintent/singlev4; on disconnect poll after
+accessreturns, neverduplicate/aborthealthytrainer. Continue registered eightpair family/caps
+within finite limits, then freshcacheallocation/localprocedure and independent finalresultgate.
+Disposition continue; batch scientific result not yet complete. Root solewriter.
+
+Final runtime-rollout documentation/receipt self-check PASS: makecheckRuff320files and14scoped
+config/repository tests including actual.env scan; full1293integration tests already passed
+on unchanged runtime. Diff clean; commit finaltechnicalhandoff, retain one livecontroller.

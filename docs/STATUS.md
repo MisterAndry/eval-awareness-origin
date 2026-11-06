@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-06 (actual native result and exact bridge PASS; guarded transition/next training next)._
+_Last updated: 2026-11-06 (reviewed durable runner active; blockedseed0 training confirmed)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design. Owner adopts [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) option 1: fixed eight pairs/unknown power, final precision stop; 400 Spark / 64 local hours, stated storage/retry limits. Complete EXP-037 and freeze/review EXP-038 before primary use; full caches retained. [Adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-owner-adopts-adr-0041-option-1). One writer; no W/validation yet.
 
@@ -11,14 +11,14 @@ _Last updated: 2026-11-06 (actual native result and exact bridge PASS; guarded t
 - **Stage 3:** hypothesis contract [ADR-0026](decisions/ADR-0026-stage3-hypothesis-contract.md) (accepted). First step [EXP-022 Results/Conclusion/Next](../experiments/EXP-022-s3-wildbench-r128/README.md#results), reviewed by the [fresh OpenAI result reviewer](log/2026-10-31-review-exp022-result.md). Its registered branch and failed C5 claim condition concern scoped raw W; no source/awareness-origin result or isolated rank/dose attribution follows.
 - **Data:** EXP-020's prepared paired arms (`configs/sft/arms-wildchat-strengthen.yaml`), never reselected; `wild_bench` `db10c3a1…`.
 - **Trainer / capability / runner:** EXP-020's execution version `447cb70` (byte-identical staged archive); ADR-0024 routing; the Stage 2 runner with a reused arm and the format branch.
-- **Spark:** original openseed0 final endpoint admitted. EXP-039 v2 actual engineering/bridge review PASS; [actual result](../experiments/EXP-039-s3-durable-recovery-smoke/results/v2/native-result-v2.json). V1 failure retained. Main runtime/hold await the exact guarded transition; no W/remaining from-base retry.
+- **Spark:** original openseed0 final endpoint admitted. EXP-039 v2 actual result/bridge PASS; exact source8fe2be7 integrated in df57b4d and upgraded. `blocked-seed0-exp038` running, first update confirmed; [technical launch](../experiments/EXP-038-s3-prompt-path-training/results/durable-blocked-seed0-launch-v1.json). Resident watchdog active; no W/extra from-base retry.
 - **Workflow:** OpenAI-only agents/reviews, Plus-aware role defaults ([ADR-0027](decisions/ADR-0027-openai-only-agent-workflow.md)); fresh reviewers without inherited worker context. Codex is the continuation writer; one writer per checkout.
 
 ## Next step
 
-1. Preserve admitted legacy endpoint/old attempts and owner hold; no old coordinator restart. Next full training remains blockedseed0, already owner-authorized without a new permission.
-2. [Actual result/bridge PASS](log/2026-11-06-review-exp039-result-source-bridge.md): merge exact `8fe2be7`, preserve histories and pass integration/source checks. Under lock apply `results/v2/source-bridge-review-v2.json` with its exact charge arguments; only the precise hold clears. No old coordinator restart/native rerun.
-3. Start already-authorized blockedseed0 through upgraded factory after fresh complete admission. ADR-0043 current writes+20GB/133GB and fresh late full allocation remain; all scientific/capability/final-result gates retained. No owner input pending.
+1. Keep single coordinator-v4 (start receipt/PID/log under artifacts/EXP-038), poll existing blockedseed0 intent; never duplicate. Training survives Mac transport loss under resident safety; paused local controller resumes by polling after reconnect.
+2. Reviewed upgrade applied with exact gate/charges; first legacy admission/source/attempts/costs preserved. New jobs retain latest two managed quarter-boundary full states; first usable nonzero checkpoint at31, rollback at most31updates. No new from-base retry/native rerun.
+3. Continue registered fixed-eight-pair training/capability chain through fresh admission/guarded flush when RAM-only failure. ADR-0043 defers whole-cache space until fresh local boundary; retain all layers/both positions,20GBfloor/133GBcap. All final scientific/precision/result-review gates remain. No owner input pending.
 
 ## Known gaps / limits to carry forward
 
@@ -30,5 +30,5 @@ _Last updated: 2026-11-06 (actual native result and exact bridge PASS; guarded t
 
 ## Handoff
 
-- [Active batch](log/2026-11-03-batch-causal-training-design.md): actual engineering result/bridge PASS; root applies exact guarded transition and next training after handback. Old evidence/charges retained; no scientific result inferred.
+- [Active batch](log/2026-11-03-batch-causal-training-design.md): reviewed runner/main integration complete, next training active. Root solewriter; no owner choice or new scientific result. Remote healthy jobs continue, local controller may pause on lost access.
 - Owner-requested [local storage inventory](log/2026-11-03-local-storage-inventory.md) lists measured paths/sizes and recovery/backup consequences. Inspection only; nothing deleted. Public cache recovery and unique experiment evidence are distinguished; no current backup completeness assumed.
