@@ -7,8 +7,8 @@ _Last updated: 2026-11-06 (EXP-040 pre-use review: repair required)._
 ## Current gate
 
 - EXP-040: one constructed crossed direct/action candidate; matched saved EXP-020/022 base/free/benchmark family, seed0; development only. [Protocol](../experiments/EXP-040-s3-awareness-development/README.md), [ADR-0044](decisions/ADR-0044-crossed-awareness-development.md).
-- No new scientific outputs. [Combined review](log/2026-11-06-review-exp040-preuse.md): FIX-BEFORE-USE at a8a3fac; F1 order invalid reporting, F2 exact observation admission, F3 absolute runtime deadline.
-- Worker repairs F1–F3 without inference, commits, then targeted re-review of changed risks. After PASS run one finite pilot autonomously, then fresh result/interpretation review. No other research agents, final-bank scoring or automatic SFT.
+- No new scientific outputs. [Review](log/2026-11-06-review-exp040-preuse.md): F1/F2 resolved at b1cfc75; FIX-BEFORE-USE remains for F3 interrupted terminal publication/stop receipt.
+- Worker repairs remaining F3 without inference, commits, then targeted re-review. After PASS run one finite pilot autonomously, then fresh result/interpretation review. No other research agents, final-bank scoring or automatic SFT.
 
 ## Preserved constraints
 
@@ -20,4 +20,4 @@ _Last updated: 2026-11-06 (EXP-040 pre-use review: repair required)._
 
 ## Next
 
-Read the batch log/review; repair and self-check F1–F3, commit, and return exact repair range for targeted pre-use review. No pilot or PASS receipt yet. No owner action presently required.
+Read the batch log/review; repair and self-check F3 terminal publication, commit, and return exact repair range for targeted pre-use review. No pilot or PASS receipt yet. No owner action presently required.
