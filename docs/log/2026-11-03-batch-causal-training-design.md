@@ -1118,3 +1118,68 @@ not renewed. No numerical algorithm/input/tolerance/seed/recipe/W/C/old Results 
 startup/numerical rerun. No execution release presumed; concrete packet is still being frozen.
 After exact new pre-use gate and actual native success, actual-resource/retention/bridge review
 still gates next owner-authorized blockedseed0. No new owner permission needed for build/review.
+
+## 2026-11-06: frozen startup-repair review resumed after allowance reset
+
+Last night root freezes isolated dce07d3/coreaceb804/operatordigestc0bc4eed and requests exact
+independent review. Reviewer turn fails immediately on shared usage limit; no v2gate is
+issued and no native/full training starts. No paid/API/provider/Claude fallback or self-review
+substitution. Main remains cleanb1ce99c, original endpoint admitted/hold retained; no active
+study attempt/pending stop/flush. All v1failed records and frozen v2plan remain.
+
+Owner asks status; actual time now2026-11-06T07:13UTC is after the announced reset, so root
+retries the same independent Sol/high reviewer context once with the exact frozen packet.
+Reviewer alone may write isolated review records; root owns main. This resumes already
+explicitly authorized work without an owner permission question. Core/operator are unchanged;
+prospective startup execution and next full training still need their finite technical gates.
+
+## 2026-11-06: explicit owner timing decision implemented, exact rebind pending
+
+Owner replies to manual cleanup notice: "I will delete later; so this is not a blocker."
+This prospectively changes timing, not measured free space or the20GB/133GBlimits/full caches.
+Isolated acceptedADR0043 records remote/native current next-write+20GB admission and full
+remaining-allocation check before any local extraction intent/directanalysis use. No cleanup
+performed/presumed. Earlier independent5d3e325 passes actual knownzero-exposure failure/source/
+operator/resumption proof; its old exactsource cannot be silently reused for the new policy.
+
+Root implements and freezes core58840d5/operator10b805a3 on isolated750eaf8. Configoptinbool,
+historical/default fullguard retained; native metadata100MBbound+20GB andartifactceiling,
+remotejobs conservative nextwrites+20GB, fullallocation fresh beforelocalphase, directconsumer
+requires that coordinator token. No training/graph/optimizer/W/seed/recipe/9000scope change.
+259tests35.36sPASS, targeted77/17/33tests+Ruff320/real.envscanPASS. Currentcontroller package
+checks use fake transport/ordinary CPU, no model. New receipts explicitly say full future
+headroom UNCONFIRMED. Oldrecords/Results/operator snapshots are preserved unchanged.
+
+Original fresh independent Sol/high reviewer now owns isolated minimalresource-risk/exact
+source/config/operator rebind; no repeatfullactual9artifact/direction/Astrareview or newowner
+question. Main current source remains old4a/monitorce; firstendpointadmitted, hold/attempts/
+charges/fullcachechoice retained. Nativev2/fullnexttraining neverlaunched. Next: exact gate,
+actual freshresources then once-only unexecuted numerical procedure, actualresult/bridge
+review, upgrade/startblockedseed0 without another ownerpermission. No owner input pending.
+
+Owner's explicit later-cleanup reply is adopted prospectively in isolatedADR0043/core58840d5:
+current bounded writes+20GB/133GBcap now, actual fullremaining cache space before localphase.
+New separate operator10b805a3 reports future space unconfirmed; no oldgate/code silently
+changed. Main remains old/held/admittedfirstendpoint, no new native or model. Existing reviewer
+checks only new timing/source/config/operator risks. A stale local-phase token is being
+hardened so direct analysis also measures actual headroom rather than trusting historical
+admission; this is pre-use engineering within the owner-selected timing, not an owner block.
+
+## 2026-11-06: exact owner-timing gate passed; native v2 in progress
+
+Isolated independent cf01c39 passes exactcore8fe2be7/operator1c05d0fa/recoveryconfig89259999,
+gate e7e07136. Actual stale-token guard tests and source/config/operator binding pass. Owner's
+later-cleanup answer changes allocation timing only: current writes+20GB/133GB now, fresh full
+cache allocation before local extraction/direct analysis. No cleanup or future capacity presumed.
+
+Root submits unique durable-recovery-seed1000-startup-resume1-exp039 once08:19UTC after fresh
+prior failure/source/platform/S3/storage/time guards. Launch receipt committed isolatedee4f946;
+original9000seconds/35GB includes prior600/control120/native7920/cleanup60/sharedfetch300.
+Read-only08:31UTC poll confirms live container/noOOM, open parity/interruption/continuous proof
+files and blocked identity exist. Numerical admission is not presumed from file presence.
+Main old runtime/hold and admitted legacy endpoint remain unchanged. Next: exact bounded
+fetch/check after success, actual-result/resource/retention/concretebridge independent review,
+then next authorized blockedseed0 without another owner question. No third startup/numerical rerun.
+
+Main handoff snapshot self-check: full make check PASS, Ruff300files/1191tests111.41seconds;
+runtime remains old and held. Isolated launch-record check PASS14tests/Ruff320, committedee4f946.

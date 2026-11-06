@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-06 (legacy endpoint admitted; native pre-model startup STOP, repair build underway)._
+_Last updated: 2026-11-06 (native recovery check running; owner cache timing adopted)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design. Owner adopts [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) option 1: fixed eight pairs/unknown power, final precision stop; 400 Spark / 64 local hours, stated storage/retry limits. Complete EXP-037 and freeze/review EXP-038 before primary use; full caches retained. [Adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-owner-adopts-adr-0041-option-1). One writer; no W/validation yet.
 
@@ -11,14 +11,14 @@ _Last updated: 2026-11-06 (legacy endpoint admitted; native pre-model startup ST
 - **Stage 3:** hypothesis contract [ADR-0026](decisions/ADR-0026-stage3-hypothesis-contract.md) (accepted). First step [EXP-022 Results/Conclusion/Next](../experiments/EXP-022-s3-wildbench-r128/README.md#results), reviewed by the [fresh OpenAI result reviewer](log/2026-10-31-review-exp022-result.md). Its registered branch and failed C5 claim condition concern scoped raw W; no source/awareness-origin result or isolated rank/dose attribution follows.
 - **Data:** EXP-020's prepared paired arms (`configs/sft/arms-wildchat-strengthen.yaml`), never reselected; `wild_bench` `db10c3a1…`.
 - **Trainer / capability / runner:** EXP-020's execution version `447cb70` (byte-identical staged archive); ADR-0024 routing; the Stage 2 runner with a reused arm and the format branch.
-- **Spark:** original `open-seed0-retry1-exp038` final endpoint admitted; [technical record](../experiments/EXP-038-s3-prompt-path-training/results/legacy-open-seed0-admission-v1.json). EXP-039 host startup failed before Docker/model; no native numerical result. Future owner hold retained; no W/remaining from-base retry.
+- **Spark:** original `open-seed0-retry1-exp038` final endpoint admitted; [technical record](../experiments/EXP-038-s3-prompt-path-training/results/legacy-open-seed0-admission-v1.json). EXP-039 v2 native recovery check running at exact source8fe2be7; v1 pre-model failure retained. Future owner hold retained; no W/remaining from-base retry.
 - **Workflow:** OpenAI-only agents/reviews, Plus-aware role defaults ([ADR-0027](decisions/ADR-0027-openai-only-agent-workflow.md)); fresh reviewers without inherited worker context. Codex is the continuation writer; one writer per checkout.
 
 ## Next step
 
 1. Preserve admitted legacy endpoint/old attempts and owner hold; no old coordinator restart. Next full training remains blockedseed0, already owner-authorized without a new permission.
-2. Isolated `feat/spark-durable-recovery`: preserve EXP-039v1 technical STOP/old intent/gate/charges. Build shell journal-path fix, real-Bash regression and prospective results/v2 same-scope startup resumption. No model/exposure occurred in v1; old gate cannot be reused.
-3. Independent exact failure/zero-exposure/remaining-budget/source/config/operator review must release any code-fix resumption. Original9000seconds/35GB/400h/64h not renewed. Then actual native/result/resource/bridge review before hold clearance/next training; no automatic third startup/numerical rerun or scientific change.
+2. Isolated `feat/spark-durable-recovery`: exact independent gate cf01c39 passes core8fe2be7/operator1c05d0fa. Unique EXP-039 v2 run submitted08:19UTC; open proof files exist, blocked in progress. Preserve v1STOP/intent/gates/charges; no old gate reuse or duplicate launch.
+3. Owner will clean later: current writes+20GB/133GB cap now; full remaining cache allocation checked before local extraction. This is not a current blocker or measured future cleanup. Original9000seconds/35GB/400h/64h unchanged; actual native/result/resource/bridge review still precedes next training. No third startup/numerical rerun/scientific change.
 
 ## Known gaps / limits to carry forward
 
@@ -30,5 +30,5 @@ _Last updated: 2026-11-06 (legacy endpoint admitted; native pre-model startup ST
 
 ## Handoff
 
-- [Active batch](log/2026-11-03-batch-causal-training-design.md): current retry1 runs; future submission hold for owner-authorized isolated resilience build/review. Main live runtime untouched, managed recovery rotation adopted; no pending owner choice or duplicate launch.
+- [Active batch](log/2026-11-03-batch-causal-training-design.md): first endpoint admitted, native v2 running. Main runtime untouched until actual result/resource/bridge review; managed recovery rotation adopted. No pending owner choice.
 - Owner-requested [local storage inventory](log/2026-11-03-local-storage-inventory.md) lists measured paths/sizes and recovery/backup consequences. Inspection only; nothing deleted. Public cache recovery and unique experiment evidence are distinguished; no current backup completeness assumed.
