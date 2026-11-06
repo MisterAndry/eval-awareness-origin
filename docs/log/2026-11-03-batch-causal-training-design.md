@@ -1478,3 +1478,33 @@ Actual-result packet self-check fullmakecheckPASS: Ruff320files/1260tests127.63s
 33skipped due isolated optional local artifacts/environment. Separate actualmain.env-value
 scan over all committable isolated files PASS, values withheld. Diff clean. Source/config
 remain exact8fe2be7; freeze packet and return isolated sole writer to independent reviewer.
+
+
+## 2026-11-06: independent actual native result and exact bridge PASS
+
+Original independent Sol/high context reviews actual packet at clean7a2bf02;
+[distinct actual-result/bridge record](2026-11-06-review-exp039-result-source-bridge.md).
+All30raw local hashes/21proof files and saved summary/admission reproduce. Fresh authorized
+read-only8canonical SHA/hardlink/state-absence/retained-size inspection lets exact admit_native
+reproduce the admission. Actual journals/host/identity pass; no model/native rerun or cleanup.
+Scratch-only actual upgrade preserves real old ledger jobs/attempts/admissions and reproduces
+charge/source mapping, nextblocked0, IO/family/storage/current-local admission. Main untouched.
+
+**PASS actual engineering result and exact source bridge**, bound by
+EXP-039/results/v2/source-bridge-review-v2.json: source8fe2be7/native-summaryec42a4d0/actual
+admissione81549d6, exact0.5893097420352408Spark +2local charge arguments, six retained extras.
+No source/code/config/numerical change. Actual canonical/state/IO and resource projections
+are engineering evidence; future packed throughput/full-cache headroom remain unconfirmed.
+Root merges exact source/preserves both histories, integration/source checks, then exclusive
+locked upgrade with exact gate/summary/charges and fresh normal admission before already-
+authorized blockedseed0. Only exact owner hold clears; old coordinator never restarted.
+Old attempts/charges/results/full caches and all scientific/capability/final-result gates
+remain. No owner question/full/Astra/review-of-review/native repeat. Final record checks and
+commit/clean handback follow; reviewer never changes main ledger/runtime or performs upgrade.
+
+Final staged gate/record offline make check PASS: Ruff320files/14config-repository tests
+in0.42seconds with real.env-value scan over staged new gate/records. Exact gate/request/
+admission-digest/charge binding PASS; gate SHA256
+`c7899b6d686629dab249157e923762bbc7ce6bd62717112bf7b7675a76ab8afb`.
+Diff check clean. Commit records/gate and return clean sole isolated ownership; actual main
+upgrade/next training remain root actions under the exact reviewed gate and fresh guards.

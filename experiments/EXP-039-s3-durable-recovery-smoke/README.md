@@ -112,14 +112,15 @@ No packed throughput, production effect or 7B training-cost claim follows from t
 ## Conclusion
 
 V1 does not admit the integration. V2 passes its exact numerical/physical/host/retention rule
-within the original finite budget. Actual source-bridge review remains required before rollout;
-original EXP-038 W/seed/recipe/Results remain unchanged.
+within the original finite budget. [Actual source-bridge review passes](results/v2/source-bridge-review-v2.json)
+for the exact transition/charge arguments; fresh execution guards remain mandatory. Original
+EXP-038 W/seed/recipe/Results remain unchanged.
 
 ## Next
 
-Independently review actual result/resources/retention and the concrete held-boundary
-[bridge request](results/v2/bridge-request-v2.json). Only an exact PASS allows source upgrade and
-the already authorized next blockedseed0 training. Preserve all old charges/attempts/admissions;
+Apply the reviewed [exact bridge gate](results/v2/source-bridge-review-v2.json) under lock after
+source integration/checks, then fresh normal admission before the already authorized next
+blockedseed0 training. Preserve all old charges/attempts/admissions;
 no third startup/numerical rerun. Local full-cache allocation remains unconfirmed until its
 fresh late guard, as explicitly accepted in ADR-0043.
 
