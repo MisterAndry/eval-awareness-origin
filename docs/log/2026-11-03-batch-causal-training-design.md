@@ -1454,3 +1454,27 @@ No parity/I/O/capability/W/effect result presumed. Source remains immutable whil
 Next: ended-success/absence, exact bounded proof fetch/check, actual-native/resource/retention/
 concretebridge independent review, then next owner-authorized blockedseed0ifallgatespass.
 Rootsolewriter; no owner input pending. Mainoldsource/hold and original admittedendpoint kept.
+
+## 2026-11-06: actual native v2 admitted; concrete source bridge frozen for review
+
+Root observes exit0/up0/wrapper0 and invokes the exact reviewed fetch-check ONCE. Its78.957
+seconds fit shared300deadline and original9000scope; all30small proof/host files persist.
+Native-result-v2.json records exact legacy/continuous/resume equality in both conditions,
+full-state size, actual checkpoint/restore/event IO, raw journal rollback/replay identity,
+healthy host/noOOM and canonical retention with managed payload absence. Two synthetic rows,
+one excludedseed1000, no effect/packed-throughput/statisticalCI claim. V1 STOP stays immutable.
+
+Bridge-request-v2.json binds exact legacy admission/sourcecontract/config, actualnativeadmission,
+all six legacy/native extra inventory paths and unchanged source8fe2be7. Proposed conservative
+charges include prior600reserved seconds plus actual resident/full original control120/fetch300 reservations and full2local
+engineering hours. Shared package family/remaining-storage functions pass actual projections;
+full future local-cache headroom explicitly UNCONFIRMED under acceptedADR0043. Main remains
+old source/held; no upgrade/newscientificjob. No owner input pending. Root freezes docs/result
+packet, checks and commits, then existing independent Sol/high reviewer receives sole isolated
+ownership for actual result/resource/retention and concrete future-source gate. No unchanged
+full/design/Astra review or new native execution. Next exact PASS enables next blockedseed0.
+
+Actual-result packet self-check fullmakecheckPASS: Ruff320files/1260tests127.63seconds,
+33skipped due isolated optional local artifacts/environment. Separate actualmain.env-value
+scan over all committable isolated files PASS, values withheld. Diff clean. Source/config
+remain exact8fe2be7; freeze packet and return isolated sole writer to independent reviewer.

@@ -1,6 +1,6 @@
 # EXP-039-s3-durable-recovery-smoke: smoke of native full-state recovery
 
-**Status:** running, v2 startup resumption (run 2026-11-06, code 8fe2be7); v1 technical STOP retained
+**Status:** done, v2 engineering PASS (run 2026-11-06, code 8fe2be7); v1 technical STOP retained
 **Stage / plan step:** Stage3 engineering gate for ADR-0042; no scientific branch.
 **Owner / session:** OpenAI implementation worker, 2026-11-05
 **Git commit of the code used:** v1 host startup `1ccc5270f11c6f6ffdf192282c99b337c478b371`; v2 `8fe2be7707c8804ee38ee09c6a0c5e3cb5268023`
@@ -96,19 +96,34 @@ and watchdog journal are absent. No numerical trajectory/checkpoint exists. Immu
 pin the retained host artifacts. No parity/throughput/effect result follows. Storage preflight
 remains descriptive arithmetic.
 
+V2 completes the once-only numerical procedure: [actual result/admission](results/v2/native-result-v2.json).
+Both conditions match legacy, uninterrupted recovery and resumed full state exactly. There are
+two synthetic rows, one excluded seed1000, six nominal updates per condition; this is a
+deterministic engineering equality check with no statistical effect estimate/CI. Per condition,
+24logical/30completed physical target tokens, seven completed physical updates and one unfinished
+microbatch are independently checked from journals. Wrong-seed restore is rejected.
+
+Native wall1093.906seconds, healthy resident1101.515seconds, fetch/check78.957seconds; host exit0,
+container absent, kernelOOM unchanged0. Full serialized state3,838,476,881bytes per generation;
+maximum checkpoint write7.451seconds, restore2.147seconds. Four canonical native adapters retain
+5,117,480,335bytes; retired managed optimizer/RNG payloads are absent and canonical hashes match.
+No packed throughput, production effect or 7B training-cost claim follows from this tiny input.
+
 ## Conclusion
 
-V1 does not admit the integration. Its known pre-model startup failure supplies no native
-numerical result. Original EXP-038 W/seed/recipe/Results remain unchanged.
+V1 does not admit the integration. V2 passes its exact numerical/physical/host/retention rule
+within the original finite budget. Actual source-bridge review remains required before rollout;
+original EXP-038 W/seed/recipe/Results remain unchanged.
 
 ## Next
 
-Necessary-code-fix build/version/review precedes any resumption (AGENTS §5). Prospective v2
-can resume the UNEXECUTED numerical procedure only after independent known zero-exposure
-proof and a new exact remaining-budget/source/config/operator gate. No existing intent,
-receipt, physical run or Result is reset/reused. No automatic third startup/numerical rerun.
+Independently review actual result/resources/retention and the concrete held-boundary
+[bridge request](results/v2/bridge-request-v2.json). Only an exact PASS allows source upgrade and
+the already authorized next blockedseed0 training. Preserve all old charges/attempts/admissions;
+no third startup/numerical rerun. Local full-cache allocation remains unconfirmed until its
+fresh late guard, as explicitly accepted in ADR-0043.
 
-## Reviewed v2 startup resumption (not executed)
+## Reviewed v2 startup resumption (execution completed)
 
 Separate operational config `configs/compute/durable-recovery-startup-resume.yaml` changes only
 the host-path fix/source, unique physical run name and remaining resource allocation. Synthetic
