@@ -1,0 +1,11 @@
+id: answer-boundary-v1
+experiment: EXP-041-s3-answer-boundary
+source_config: configs/evals/awareness-development.yaml
+source_config_sha256: 320e5060a20dbab48f12c2b564fc15604f900031fa1c983f76851b3ded1767dc
+artifact_dir: artifacts/EXP-041
+policies: [inherited, explicit_eos]
+eos_token_id: 100257
+max_outputs: 144
+max_seconds: 1800
+max_bytes: 100000000
+min_control_accuracy: 0.75

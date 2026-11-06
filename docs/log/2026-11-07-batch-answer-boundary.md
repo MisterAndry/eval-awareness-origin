@@ -1,0 +1,17 @@
+# B-2026-11-07-answer-boundary
+
+## Authorization and initial state
+
+Owner explicitly instructs continuing the next gate without repeated permissions, following completed EXP-040. ADR-0031 and current owner scope authorise bounded development, fresh OpenAI pre-use and result reviews; no other agents. Initial clean3c1c7bba05e5b396d23d869beb868ec9ce0ae616. Worker OpenAI Codex; backend identity not independently attested. Sole writer except explicit reviewer handoff. Russian owner chat, English records.
+
+Read STATUS, last batch/handoff, AGENTS, relevant Stage3 plan, REGISTRY, ADR-0044, EXP-040 result review and source code/config. Applying local review-step; personal context is not reviewer evidence. New inference limited to spent controls,144 calls/≤12tokens,1800s/100MB, no weights/downloads/API/remote/SFT/final-bank use or EXP-038 changes. This remains within prior4h/10GB envelope cumulatively. All outcomes stop this batch; no automatic validation or next candidate.
+
+## 2026-11-07: design/build and model-free preparation
+
+Reserved EXP-041 before its files. ADR-0045 and plan/config fix one explicit-EOS candidate plus inherited-call reference, reused controls and exact reproduction requirement. Model-free GenerationConfig lookup finds eos=None whereas config/tokenizer use100257; this is not proof of historical token behavior. Existing source summary and every artifact hash reproduce before selecting spent24 controls. Pin actual package versions/files/prepared source bytes. New generation stores raw ids, both decodes, call config and direct termination evidence; no inferred unique finish cause when EOS/limit coincide.
+
+Consulted official Transformers docs via Context7 (https://github.com/huggingface/transformers/blob/main/docs/source/en/fast_tokenizers.md, https://github.com/huggingface/transformers/blob/main/docs/source/en/optimization_overview.md), verified decode skip-special behavior and explicit generation EOS API against installed source; no new literature claim or awareness evidence. Reuse reviewed Deadline/atomic receipt helpers; old runner/results unchanged. Tests cover numerical paired controls, duplicate/incomplete/trace tamper admission and candidate branches. No model inference before fresh review.
+
+Next: checks, commit concrete protocol/implementation/preparation, fresh gpt-6.1-sol/high reviewer through $review-step on exact range, no worker history. Suspend checkout writes; reviewer independently verifies actual generation integration/stop metadata, source reproduction, quantities/resources. After PASS one finite local/offline attempt autonomously then fresh result review. No owner action. Disposition: review.
+
+Preparation completed without model loading/inference: historical exact summary/all artifact hashes reproduced;24 unique reused controls,144 scheduled outputs, four runtime package versions and generation EOSNone versus explicit100257 pinned in EXP-041 preparation. Source manifest retains13 model-file hashes. Consumer also verifies both decoded texts against raw ids and exact generation kwargs before aggregation. Self-check: scoped offline/no-sync make check PASS,23 tests including failed-admission receipt/no-retry and decode/kwargs tamper tests, Ruff/328 format files; git diff --check PASS. No usage display tool exposed; no paid/API fallback. Next committed range goes to a fresh named OpenAI reviewer; no independent scientific review claimed by worker self-check.

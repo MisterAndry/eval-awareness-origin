@@ -1,0 +1,14 @@
+{
+  "manifest_sha256": "104425b552adaf171f016c17a01867cd426a8f7df2a9f00c50db183cc9cb87a1",
+  "unique_inputs": 24,
+  "max_outputs": 144,
+  "versions": {
+    "torch": "2.14.0",
+    "transformers": "5.17.0",
+    "peft": "0.21.0",
+    "numpy": "2.4.6"
+  },
+  "inherited_eos": null,
+  "explicit_eos": 100257,
+  "historical_reproduced": true
+}

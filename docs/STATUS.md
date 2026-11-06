@@ -1,23 +1,23 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-06 (EXP-040 result review PASS; bounded batch complete)._
+_Last updated: 2026-11-07 (answer-boundary feasibility build)._
 
-**Completed batch:** B-2026-11-06-awareness-development. [Batch log](log/2026-11-06-batch-awareness-development.md). Design/build, fresh combined review, one development pilot and fresh result review complete within the max4h local inference/10GB envelope.
+**Authorised batch:** B-2026-11-07-answer-boundary. [Batch log](log/2026-11-07-batch-answer-boundary.md). Owner requests next gate without repeated permissions, under ADR-0031; required independent reviews remain.
 
 ## Current gate
 
-- EXP-040: one constructed crossed direct/action candidate; matched saved EXP-020/022 base/free/benchmark family, seed0; development only. [Protocol](../experiments/EXP-040-s3-awareness-development/README.md), [ADR-0044](decisions/ADR-0044-crossed-awareness-development.md).
-- One registered development attempt complete; all checkpoints reached elicitation-stop on strict whole-answer controls. [Run record](log/2026-11-06-exp040-development-run.md). Continuation/answer-boundary limitation prevents awareness interpretation.
-- [Fresh result/interpretation review](log/2026-11-06-review-exp040-result.md) PASS. No further inference or retries in this batch. [Pre-use gate](log/2026-11-06-review-exp040-preuse.md) and immutable outputs retained.
+- [EXP-041](../experiments/EXP-041-s3-answer-boundary/README.md), [ADR-0045](decisions/ADR-0045-answer-boundary-feasibility.md): explicit training EOS versus inherited-call reference on spent EXP-040 controls only.
+- No new model outputs. Model-free historical summary/artifact reproduction and pinned preparation precede fresh design/integration review.
+- Finite144 completions,12tokens maximum each;1800s/100MB new allowance, within original4h/10GB cumulatively. Same3 saved seed0 family/A1, no candidate/prompt search.
+- Commit and fresh OpenAI gpt-6.1-sol/high pre-use review via $review-step; worker suspends writes. Run once after PASS autonomously; fresh result review afterward.
 
 ## Preserved constraints
 
-- EXP-038 and prior causal-training batch remain stopped; no monitoring, dispatch, recovery or analysis restart. Preserve saved evidence and owner-stop record.
-- Stage1 Reframe and historical W/C/readouts/recipes/Results remain unchanged. W measures scoped format/readout response, not validated awareness; [reassessment](methods/evaluation-awareness-reassessment.md).
-- No paid/API/remote compute, downloads, new SFT or new external data permissions. Registered rewriter contracts remain.
-- Free training prompts are rewrites, not untouched user QA. One saved seed supplies no training-seed uncertainty.
-- Old independent validation banks remain untouched; new operational target is development only.
+- EXP-040 finite elicitation-stop/Results remain immutable; no post-hoc prefix scoring. Raw token evidence was absent there.
+- EXP-038 and prior causal-training batch remain stopped. Historical W/C/readouts/recipes/test definitions unchanged.
+- No paid/API/remote compute, downloads, new SFT, new external data/rewriter permissions, final-bank access or full awareness-panel scoring.
+- Feasible controls cannot validate awareness or release training; free training prompts are rewrites, not untouched user QA.
 
 ## Next
 
-Separately bound and pre-register answer-boundary/elicitation feasibility on spent development data; fresh pre-use review before new outputs. Independent assay validation must precede any untouched-user-QA training experiment. Preserve the completed stop; no automatic retry, validation or SFT. No owner action presently required.
+Complete preparation/checks/commit, fresh pre-use gate, one finite attempt, fresh result review and runnable handoff. No owner action required.
