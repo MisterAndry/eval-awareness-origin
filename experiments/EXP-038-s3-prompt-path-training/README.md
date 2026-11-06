@@ -301,7 +301,7 @@ pins fresh admission and the single coordinator-v4 for already-authorized blocke
 Healthy remote jobs are controlled by the resident RAM/OOM/deadline watchdog. Mac transport
 loss pauses local control, without terminating a healthy job; reconnect polls its existing
 intent. Full-state commits follow existing quarter boundaries; retain two latest generations.
-Initial step0 is recorded, but is not an allowed from-base replacement. First nonzero31 and
+Initial step0 is recorded, but is not an allowed from-base replacement. First nonzero30 and
 maximum31update rollback; one inspected full-state continuation only, under the same20hour
 logical-job allowance. Keep all canonical snapshots/histories/full activation caches.
 
@@ -309,3 +309,13 @@ Fresh launch S3 passes without another flush; future memory-only failures retain
 once-per-boundary guarded flush. Owner's ADR-0043 defers future whole-cache allocation only:
 current writes+20GB/133GB and fresh full allocation at both local entry points remain binding.
 This record is technical progress; no W/capability/effect/precision conclusion or primary branch.
+
+## Monitoring reconnect and cadence correction (2026-11-06)
+
+A Mac transport outage pauses coordinator-v4; the healthy Spark trainer continues, without a
+new segment or restart. Fresh host/progress/checkpoint proof is checked before a single
+coordinator-v5 resumes monitoring the existing intent; its receipts/log remain in artifacts.
+The actual first nonzero full-state checkpoint is30. Earlier prospective launch receipt
+incorrectly says31 and is preserved unchanged: frozen checkpoint_steps uses round(122/4),
+which gives30. Cadence was never changed; maximum inter-checkpoint rollback remains31updates.
+No scientific result, seed, attempt, recipe, resource ceiling or retry allowance changes.

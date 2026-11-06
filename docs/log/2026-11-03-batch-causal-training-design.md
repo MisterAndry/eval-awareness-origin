@@ -1800,3 +1800,30 @@ Disposition continue; batch scientific result not yet complete. Root solewriter.
 Final runtime-rollout documentation/receipt self-check PASS: makecheckRuff320files and14scoped
 config/repository tests including actual.env scan; full1293integration tests already passed
 on unchanged runtime. Diff clean; commit finaltechnicalhandoff, retain one livecontroller.
+
+## 2026-11-06: healthy training survives outage; local monitoring reconnected
+
+Status request: root reads currentSTATUS/batch and clean dc0935e tree. Actual ledger is
+paused-disconnected, with no stop/pendingstop/flush and the same activeblockedseed0. Fresh
+Spark poll shows trainer up/noexit/noOOM, progressing with fullstatecheckpoint30. Old local
+coordinator-v4/PID46475 is absent; actual healthy trainer survived the Mac transport outage.
+Under exclusive coordinator lock root verifies exactsource8fe2be7, unchanged activeintent,
+healthy freshpoll and clearstopstate, reserves exclusivev5intent, then starts one monitoring
+loop PID52518. No remote submission/newsegment/retry/reset/flush occurs. V5 clears historical
+unreachable_since through ordinary successfulpoll; phase label may remain historically
+paused-disconnected while fresh observations/activePID prove current monitoring. Existing
+logical attempt remains the onlyblocked0attempt. Technical snapshot monitor-reconnect-v1.json
+pins observations/progress/checkpoint and local restart receipt, not a scientific result.
+
+Cadence documentation correction: earlier prospective launchreceipt/STATUS claimed first31.
+Actual frozen packagecheckpoint_steps for two122updateepochs returns30,61,92,122,152,183,214
+and final244. Firstcheckpoint30 exists; maximum gap/rollback31 remains correct. Fix current
+STATUS/README, retain immutable earlierlaunchreceipt and historicalrecords with this explicit
+correction. No code/config/schedule/recipe/scientificdecision/result change or newreview needed
+for monitoring/editorial update (AGENTS§5). Full caches and unchangedfinite envelope retained.
+Dispositioncontinue: singlev5 polls existingrun, nextjobs remain alreadyauthorized after normal
+gates; no owner action. Scopedrecord/config/actual.env check andcommit follow.
+
+FinalselfcheckPASS: scopedmakecheckRuff320files/14config-repository tests including actual.env
+scan; no runtimechange or newnumericalrisk, fullunchangedintegration1293testPASS retained.
+Diffclean; commit monitoring/cadencehandoff and keep singlelivev5. No old Result rewritten.

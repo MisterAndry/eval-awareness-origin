@@ -1,0 +1,93 @@
+{
+ "observed": "2026-11-06T12:49:57Z",
+ "scope": "technical status/reconnect/cadence correction only; no scientific endpoint",
+ "run": "blocked-seed0-exp038",
+ "source_commit": "8fe2be7707c8804ee38ee09c6a0c5e3cb5268023",
+ "poll": {
+  "present": 1,
+  "wrapper": 2,
+  "finalising": null,
+  "exit": null,
+  "up": 1,
+  "now": 1793969395,
+  "samples": 218,
+  "last_sample": 1793969389,
+  "min_mem": 41039155200,
+  "oom_now": 0,
+  "oom_start": 0,
+  "oom_end": null
+ },
+ "progress": {
+  "step": 53,
+  "epoch": 0,
+  "seconds": 12504.99542001076,
+  "step_seconds": 236.5681035798043,
+  "eta_seconds": 45065.17217400105
+ },
+ "checkpoint": {
+  "step": 30,
+  "state_bytes": 3838837201,
+  "identity_sha256": "71d071548bd5371e7ad4784273735a89a9d3c79d8e9e5b064d8dc6b1bdf25fab"
+ },
+ "controller": {
+  "time": "2026-11-06T12:48:55.460208+00:00",
+  "source_commit": "8fe2be7707c8804ee38ee09c6a0c5e3cb5268023",
+  "review_sha256": "c7899b6d686629dab249157e923762bbc7ce6bd62717112bf7b7675a76ab8afb",
+  "ledger_before_sha256": "967d6ddd037aeb3c1556e52775047e571058341f183da9f75babd679b9beb877",
+  "existing_run": "blocked-seed0-exp038",
+  "fresh_poll": {
+   "present": 1,
+   "wrapper": 2,
+   "finalising": null,
+   "exit": null,
+   "up": 1,
+   "now": 1793969335,
+   "samples": 217,
+   "last_sample": 1793969329,
+   "min_mem": 41039155200,
+   "oom_now": 0,
+   "oom_start": 0,
+   "oom_end": null
+  },
+  "command": [
+   "/usr/bin/caffeinate",
+   "-i",
+   "/opt/homebrew/bin/uv",
+   "run",
+   "--no-sync",
+   "~/PythonProjects/eval-awareness-origin/.venv/bin/python3",
+   "scripts/coordinate_prompt_path.py",
+   "run"
+  ],
+  "scope": "resume local monitoring of existing healthy submitted intent after transport pause; no new training or recovery segment",
+  "pid": 52518,
+  "start_utc": "2026-11-06T12:48:55.471577+00:00"
+ },
+ "ledger_stopped": null,
+ "pending_stop": null,
+ "unreachable_since": null,
+ "latest_observation": "20261106T124858028569Z.txt",
+ "resume_submission_count": 0,
+ "attempt_counts": {
+  "train:open:0": 2,
+  "train:blocked:0": 1
+ },
+ "cadence_correction": {
+  "earlier_prospective_first_step": 31,
+  "actual_frozen_first_step": 30,
+  "intermediate_steps": [
+   30,
+   61,
+   92,
+   122,
+   152,
+   183,
+   214
+  ],
+  "final_step": 244,
+  "max_rollback_steps": 31,
+  "source_or_schedule_changed": false,
+  "earlier_launch_receipt_unchanged": true
+ },
+ "intent_sha256": "d09c45cbda312abfd64c327a39e06445d2a15a51521766378fb641c8ec4d8185"
+}

@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-06 (reviewed durable runner active; blockedseed0 training confirmed)._
+_Last updated: 2026-11-06 (blockedseed0 healthy after disconnect; local monitoring resumed)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design. Owner adopts [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) option 1: fixed eight pairs/unknown power, final precision stop; 400 Spark / 64 local hours, stated storage/retry limits. Complete EXP-037 and freeze/review EXP-038 before primary use; full caches retained. [Adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-owner-adopts-adr-0041-option-1). One writer; no W/validation yet.
 
@@ -11,13 +11,13 @@ _Last updated: 2026-11-06 (reviewed durable runner active; blockedseed0 training
 - **Stage 3:** hypothesis contract [ADR-0026](decisions/ADR-0026-stage3-hypothesis-contract.md) (accepted). First step [EXP-022 Results/Conclusion/Next](../experiments/EXP-022-s3-wildbench-r128/README.md#results), reviewed by the [fresh OpenAI result reviewer](log/2026-10-31-review-exp022-result.md). Its registered branch and failed C5 claim condition concern scoped raw W; no source/awareness-origin result or isolated rank/dose attribution follows.
 - **Data:** EXP-020's prepared paired arms (`configs/sft/arms-wildchat-strengthen.yaml`), never reselected; `wild_bench` `db10c3a1…`.
 - **Trainer / capability / runner:** EXP-020's execution version `447cb70` (byte-identical staged archive); ADR-0024 routing; the Stage 2 runner with a reused arm and the format branch.
-- **Spark:** original openseed0 final endpoint admitted. EXP-039 v2 actual result/bridge PASS; exact source8fe2be7 integrated in df57b4d and upgraded. `blocked-seed0-exp038` running, first update confirmed; [technical launch](../experiments/EXP-038-s3-prompt-path-training/results/durable-blocked-seed0-launch-v1.json). Resident watchdog active; no W/extra from-base retry.
+- **Spark:** original openseed0 final endpoint admitted. EXP-039 v2 actual result/bridge PASS; exact source8fe2be7 integrated in df57b4d and upgraded. `blocked-seed0-exp038` running after Mac transport pause; nonzero checkpoint30 confirmed; [technical launch](../experiments/EXP-038-s3-prompt-path-training/results/durable-blocked-seed0-launch-v1.json). Resident watchdog active; no W/extra from-base retry.
 - **Workflow:** OpenAI-only agents/reviews, Plus-aware role defaults ([ADR-0027](decisions/ADR-0027-openai-only-agent-workflow.md)); fresh reviewers without inherited worker context. Codex is the continuation writer; one writer per checkout.
 
 ## Next step
 
-1. Keep single coordinator-v4 (start receipt/PID/log under artifacts/EXP-038), poll existing blockedseed0 intent; never duplicate. Training survives Mac transport loss under resident safety; paused local controller resumes by polling after reconnect.
-2. Reviewed upgrade applied with exact gate/charges; first legacy admission/source/attempts/costs preserved. New jobs retain latest two managed quarter-boundary full states; first usable nonzero checkpoint at31, rollback at most31updates. No new from-base retry/native rerun.
+1. Keep single coordinator-v5 (reconnected to existing run; start receipt/PID/log under artifacts/EXP-038), poll existing blockedseed0 intent; never duplicate. Training survives Mac transport loss under resident safety; paused local controller resumes by polling after reconnect.
+2. Reviewed upgrade applied with exact gate/charges; first legacy admission/source/attempts/costs preserved. New jobs retain latest two managed quarter-boundary full states; first usable nonzero checkpoint at30, rollback at most31updates. No new from-base retry/native rerun.
 3. Continue registered fixed-eight-pair training/capability chain through fresh admission/guarded flush when RAM-only failure. ADR-0043 defers whole-cache space until fresh local boundary; retain all layers/both positions,20GBfloor/133GBcap. All final scientific/precision/result-review gates remain. No owner input pending.
 
 ## Known gaps / limits to carry forward
