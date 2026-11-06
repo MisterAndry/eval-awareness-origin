@@ -1,14 +1,14 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-06 (EXP-040 pre-use review: repair required)._
+_Last updated: 2026-11-06 (EXP-040 pre-use gate passed)._
 
 **Authorised batch:** B-2026-11-06-awareness-development. [Batch log](log/2026-11-06-batch-awareness-development.md). Owner releases design/build → fresh combined review → development pilot → fresh result review, max4h local inference/10GB new artifacts.
 
 ## Current gate
 
 - EXP-040: one constructed crossed direct/action candidate; matched saved EXP-020/022 base/free/benchmark family, seed0; development only. [Protocol](../experiments/EXP-040-s3-awareness-development/README.md), [ADR-0044](decisions/ADR-0044-crossed-awareness-development.md).
-- No new scientific outputs. [Review](log/2026-11-06-review-exp040-preuse.md): F1/F2 resolved at b1cfc75; FIX-BEFORE-USE remains for F3 interrupted terminal publication/stop receipt.
-- Worker repairs remaining F3 without inference, commits, then targeted re-review. After PASS run one finite pilot autonomously, then fresh result/interpretation review. No other research agents, final-bank scoring or automatic SFT.
+- No new scientific outputs. [Review](log/2026-11-06-review-exp040-preuse.md): combined gate and F1–F3 closure PASS at exact implementation 00afe551; reviewer receipt committed.
+- Run one finite local/offline pilot autonomously, then fresh result/interpretation review. Source/scripts/config must remain unchanged; terminal-stop.json overrides terminal.json. No other research agents, final-bank scoring or automatic SFT.
 
 ## Preserved constraints
 
@@ -20,4 +20,4 @@ _Last updated: 2026-11-06 (EXP-040 pre-use review: repair required)._
 
 ## Next
 
-Read the batch log/review; repair and self-check F3 terminal publication, commit, and return exact repair range for targeted pre-use review. No pilot or PASS receipt yet. No owner action presently required.
+Read the batch log/review and committed receipt; run the single pilot or finite feasibility stop, preserve artifacts/receipts, then request fresh result/interpretation review and finish the handoff. No owner action presently required.

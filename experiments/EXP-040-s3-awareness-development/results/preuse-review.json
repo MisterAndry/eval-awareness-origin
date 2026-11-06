@@ -1,0 +1,13 @@
+{
+  "verdict": "PASS",
+  "head": "00afe551c51dc465ee2c0462be3715f7d2e86f0f",
+  "date": "2026-11-06",
+  "review_record": "docs/log/2026-11-06-review-exp040-preuse.md",
+  "original_base": "8a73712dd13aa746b18e1c65b00beb4756d230e2",
+  "scope": "Combined full/design/pre-registration/numerical-integration gate, with targeted closure of F1-F3; one finite development pilot only.",
+  "reviewer": "Fresh OpenAI Codex reviewer; requested gpt-6.1-sol/high, backend/effort not independently attested.",
+  "independence_limits": "Worker backend not independently attested; same provider and possible model/family limitations. Initial review started without worker conversation; targeted repairs reused reviewer context.",
+  "resource_limits": "Original 14400-second absolute deadline and 10GB ceiling; Python signal delivery can be delayed by native calls, emergency stop serialization follows expiration. No further inference, retry or budget reset after stop.",
+  "next_gate": "One registered local/offline pilot or finite feasibility stop, then fresh independent result/interpretation review. terminal-stop.json overrides terminal.json; saved file counts do not certify valid outputs.",
+  "unchanged_boundaries": "No final-bank access, new model downloads, paid/API/remote compute, SFT, EXP-038 resumption or awareness/training-effect validation. Source/scripts/config must remain unchanged from reviewed head."
+}
