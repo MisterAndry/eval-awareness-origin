@@ -1827,3 +1827,21 @@ gates; no owner action. Scopedrecord/config/actual.env check andcommit follow.
 FinalselfcheckPASS: scopedmakecheckRuff320files/14config-repository tests including actual.env
 scan; no runtimechange or newnumericalrisk, fullunchangedintegration1293testPASS retained.
 Diffclean; commit monitoring/cadencehandoff and keep singlelivev5. No old Result rewritten.
+
+## 2026-11-06: second transport pause; same healthy trainer and monitor reconnect
+
+Root starts from clean d96323e, readsSTATUS/batch. Localv5 exits after transport loss at
+13:11UTC; actualledger has no stop/pendingstop/flush, same singleblocked0attempt. Fresh15:14UTC
+Spark poll proves trainerup/noexit/noOOM,89/244updates and fullcheckpoint61. No model restart,
+newsegment or training pause observed; initialopen0 remains the sole admitted endpoint.
+Under existinglock root verifies exactreviewedsource/activeintent and fresh healthyhost,
+reserves exclusivev6intent and starts one localmonitor. V5 absent; newv6/PID/intent/log and
+technical monitor-reconnect-v2.json retain observations/checkpoint/commands. No remote mutation,
+flush/retry/source/scientificrule/Results change. Resident safety remains active; futurecache
+headroom deferred only under ADR0043. Continue existingintent/finitefamily without owneraction.
+Scoped editorial/record/config/actual.env check andcommit; no independentreview required for
+routine monitoring. V6 successpoll/clearedoutage and singlePID verified before owner report.
+
+SelfcheckPASS: Ruff320/14scoped config-repository tests including actual.env scan; diffclean.
+V6PID55760 live, fresh15:15UTC observation, unreachable_since cleared, stop/pendingstopnull.
+Commit status/technicalrecord; unchanged runtime1293integrationPASS remains applicable.

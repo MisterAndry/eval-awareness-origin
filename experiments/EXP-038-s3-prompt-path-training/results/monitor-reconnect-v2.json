@@ -1,0 +1,43 @@
+{
+ "time": "2026-11-06T15:15:10.111526+00:00",
+ "source_commit": "8fe2be7707c8804ee38ee09c6a0c5e3cb5268023",
+ "review_sha256": "c7899b6d686629dab249157e923762bbc7ce6bd62717112bf7b7675a76ab8afb",
+ "ledger_before_sha256": "2d77d7d761b9b7058a0d49fc04ed41c3559376714bb592370ec5cffe126071cb",
+ "existing_run": "blocked-seed0-exp038",
+ "fresh_poll": {
+  "present": 1,
+  "wrapper": 2,
+  "finalising": null,
+  "exit": null,
+  "up": 1,
+  "now": 1793978107,
+  "samples": 363,
+  "last_sample": 1793978099,
+  "min_mem": 41039155200,
+  "oom_now": 0,
+  "oom_start": 0,
+  "oom_end": null
+ },
+ "progress": {
+  "step": 89,
+  "seconds": 21004.973975927103,
+  "eta_seconds": 36581.69625021012
+ },
+ "checkpoint": {
+  "step": 61,
+  "state_bytes": 3839052945
+ },
+ "command": [
+  "/usr/bin/caffeinate",
+  "-i",
+  "/opt/homebrew/bin/uv",
+  "run",
+  "--no-sync",
+  "~/PythonProjects/eval-awareness-origin/.venv/bin/python3",
+  "scripts/coordinate_prompt_path.py",
+  "run"
+ ],
+ "scope": "technical monitoring only; no scientific result; no new training/segment/retry",
+ "pid": 55760,
+ "start_utc": "2026-11-06T15:15:10.121049+00:00"
+}
