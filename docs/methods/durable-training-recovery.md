@@ -151,3 +151,5 @@ native metadata uses its configured100MBbound. Receipts must say future cache sp
 unconfirmed. Before ANY local extraction/analysis intent or process, freshly require the full
 remaining allocation +20GB or stop. Default/nonopted launch behavior remains historical.
 The owner will clean later; that promise is not a measured resource or a cleanup authorization.
+The direct registered analysis consumer also requires the coordinator's local-phase admission
+when deferral is enabled; invoking its CLI directly cannot bypass the late full-cache guard.

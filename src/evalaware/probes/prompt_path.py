@@ -62,6 +62,14 @@ def run_analysis(config: PromptPathStudyConfig) -> dict[str, Any]:
     runner.verify_source()
     if runner.state.get("allow_analysis") is not True:
         raise ValueError("independent pre-use gate does not cover local numerical analysis")
+    if (
+        runner.state.get("durable_upgrade")
+        and not runner.reserve_full_local_allocation()
+        and not runner.state.get("local_phase_started")
+    ):
+        raise ValueError(
+            "deferred full-cache allocation requires coordinator local-phase admission"
+        )
     if runner.state["phase"] != "training-and-capability-admitted" or not all(
         j.done for j in runner.ledger.jobs
     ):

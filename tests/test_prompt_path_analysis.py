@@ -150,3 +150,20 @@ def test_complete_local_consumer_and_reproduction_stop(tmp_path, monkeypatch, co
         with pytest.raises(FileExistsError):
             consumer.run_analysis(config)
     assert len(extraction_calls) == 32 and len(set(extraction_calls)) == 32
+
+
+def test_direct_consumer_cannot_bypass_deferred_full_cache_boundary(tmp_path, monkeypatch):
+    config = load_prompt_path_study_config()
+    runner = SimpleNamespace(
+        state={"allow_analysis": True, "durable_upgrade": {"owner_deferred": True}},
+        verify_source=lambda: None,
+        reserve_full_local_allocation=lambda: False,
+    )
+    monkeypatch.setattr(consumer, "runner_for", lambda c: runner)
+    monkeypatch.setattr(
+        consumer,
+        "experiment_dir",
+        lambda name: pytest.fail("no local intent before coordinator headroom admission"),
+    )
+    with pytest.raises(ValueError, match="coordinator local-phase admission"):
+        consumer.run_analysis(config)

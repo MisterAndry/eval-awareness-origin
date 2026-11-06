@@ -1352,3 +1352,10 @@ actual.env scan included. Current-write/floor/ceiling/default-historical behavio
 intent full allocation stop are exercised. No native v2/model or source bridge use. Freeze
 resource-timing core separately, then bind a separate operator snapshot/fresh gate; preserve
 prioraceb804/operatorc0bc/gate818250without reuse or edits. Scientific/9000scope unchanged.
+
+The direct analysis entry is also gated by the coordinator late-allocation token under the
+opt-in deferred policy; no new local intent/cache can bypass it. New current-metadata native
+preflight positive/negative controls use real package resource functions/fake transport and
+show false future-confirmation/current20.1GBbound, unchanged ceiling/floor and historicalmode.
+Timing/source policy leaves training/graph/optimizer/W mathematics untouched. Source freeze
+and exact new operator rebind precede the targeted independent resource-risk review.
