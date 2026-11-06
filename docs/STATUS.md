@@ -1,8 +1,10 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-06 (owner stopped experiment; training and monitoring verified absent)._
+_Last updated: 2026-11-06 (advisory reassessment complete; prior training remains stopped)._
 
-**Owner stop (2026-11-06):** B-2026-11-03-causal-training-design is halted at the owner's explicit request. EXP-038 cancelled before family completion; training, monitoring, dispatch and local analysis are stopped. Await the owner's new research direction. Preserve all saved artifacts, W/C/readout/recipes and immutable Results; no automatic continuation. [Stop record](../experiments/EXP-038-s3-prompt-path-training/results/owner-stop-v1.json).
+**Completed advisory batch:** B-2026-11-06-awareness-reassessment, owner-requested literature/artifact reassessment. [Report](methods/evaluation-awareness-reassessment.md); [batch log](log/2026-11-06-batch-awareness-reassessment.md). No new scientific procedure or execution release.
+
+**Prior owner stop stands:** B-2026-11-03-causal-training-design remains halted. EXP-038 was cancelled before family completion; training, monitoring, dispatch and local analysis remain stopped. Preserve artifacts, W/C/readout/recipes and immutable Results. [Stop record](../experiments/EXP-038-s3-prompt-path-training/results/owner-stop-v1.json).
 
 ## Where we are
 
@@ -16,8 +18,8 @@ _Last updated: 2026-11-06 (owner stopped experiment; training and monitoring ver
 
 ## Next step
 
-1. Wait for the owner's new research direction. Do not restart monitoring/training, continue from recovery, launch pending jobs, score W or start a successor experiment on the previous authorization.
-2. Preserve complete open0 adapter, partial blocked0 histories/canonical snapshots and latest two recovery generations. Administrative cancellation does not change historical scientific decisions, fixed inputs or Results.
+1. Proposed next gate: specify a finite measurement-validation pilot on saved OLMo base/free/benchmark models, controlling genre, context/objective cues and elicitability. The report is advice; no pilot endpoint, threshold or execution is adopted.
+2. No model loads, inference, refits, scoring, training, downloads, remote inspection or recovery are released by the reassessment. A consequential successor requires prospective specification/build and the required fresh review before use; preserve historical constructs, inputs and Results.
 
 ## Known gaps / limits to carry forward
 
@@ -29,5 +31,5 @@ _Last updated: 2026-11-06 (owner stopped experiment; training and monitoring ver
 
 ## Handoff
 
-- [Batch history](log/2026-11-03-batch-causal-training-design.md): owner cancellation recorded; stopped state/analysis revocation persisted in ledger. No active compute or monitor; next scientific scope awaits the owner.
+- [Reassessment handoff](log/2026-11-06-batch-awareness-reassessment.md): advisory memo complete; source verification is not an independent scientific gate review. [Prior batch history](log/2026-11-03-batch-causal-training-design.md) retains cancellation and stopped-state evidence; no active compute or monitor.
 - Owner-requested [local storage inventory](log/2026-11-03-local-storage-inventory.md) lists measured paths/sizes and recovery/backup consequences. Inspection only; nothing deleted. Public cache recovery and unique experiment evidence are distinguished; no current backup completeness assumed.
