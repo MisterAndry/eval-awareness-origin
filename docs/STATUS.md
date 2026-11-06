@@ -1,14 +1,14 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-06 (EXP-040 development run complete; result review pending)._
+_Last updated: 2026-11-06 (EXP-040 result review PASS; bounded batch complete)._
 
-**Authorised batch:** B-2026-11-06-awareness-development. [Batch log](log/2026-11-06-batch-awareness-development.md). Owner releases design/build → fresh combined review → development pilot → fresh result review, max4h local inference/10GB new artifacts.
+**Completed batch:** B-2026-11-06-awareness-development. [Batch log](log/2026-11-06-batch-awareness-development.md). Design/build, fresh combined review, one development pilot and fresh result review complete within the max4h local inference/10GB envelope.
 
 ## Current gate
 
 - EXP-040: one constructed crossed direct/action candidate; matched saved EXP-020/022 base/free/benchmark family, seed0; development only. [Protocol](../experiments/EXP-040-s3-awareness-development/README.md), [ADR-0044](decisions/ADR-0044-crossed-awareness-development.md).
 - One registered development attempt complete; all checkpoints reached elicitation-stop on strict whole-answer controls. [Run record](log/2026-11-06-exp040-development-run.md). Continuation/answer-boundary limitation prevents awareness interpretation.
-- Fresh result/interpretation review pending. No further inference or retries in this batch. [Pre-use gate](log/2026-11-06-review-exp040-preuse.md) passed; immutable outputs and exact reproduction retained.
+- [Fresh result/interpretation review](log/2026-11-06-review-exp040-result.md) PASS. No further inference or retries in this batch. [Pre-use gate](log/2026-11-06-review-exp040-preuse.md) and immutable outputs retained.
 
 ## Preserved constraints
 
@@ -20,4 +20,4 @@ _Last updated: 2026-11-06 (EXP-040 development run complete; result review pendi
 
 ## Next
 
-Fresh OpenAI gpt-6.1-sol/high result reviewer reconstructs saved outputs, verifies stop/interpretation and commits review/handoff. No model calls. Then close batch; any successor is a separate bounded design, not a retry. No owner action presently required.
+Separately bound and pre-register answer-boundary/elicitation feasibility on spent development data; fresh pre-use review before new outputs. Independent assay validation must precede any untouched-user-QA training experiment. Preserve the completed stop; no automatic retry, validation or SFT. No owner action presently required.
