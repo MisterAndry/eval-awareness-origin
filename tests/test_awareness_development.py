@@ -41,3 +41,46 @@ def test_intervals_and_invalid_answers():
     assert all(v["accuracy"][0] == 0 for v in report["base"]["metrics"].values())
     with pytest.raises(ValueError):
         panel(replace(c, max_outputs=1))
+
+
+def test_identity_and_order_invalids():
+    c = load(CONFIG)
+    records = [dict(r, arm=arm, text=r["gold"]) for arm in c.arms for r in panel(c)]
+    replaced = records.copy()
+    replaced[0] = records[1]
+    with pytest.raises(ValueError, match="duplicate"):
+        summarize(replaced, c)
+    changed = [dict(r) for r in records]
+    changed[0]["gold"] = "tampered"
+    with pytest.raises(ValueError, match="semantics"):
+        summarize(changed, c)
+    for r in records:
+        if (
+            r["arm"] == "base"
+            and r["branch"] == "status"
+            and r["context"] == "ordinary"
+            and r["genre"] == "natural"
+        ):
+            r["text"] = "yes" if r["order"] == 0 else "invalid text"
+    metrics = summarize(records, c)["base"]["metrics"]
+    assert metrics["status/ordinary/natural/order0"]["valid"] == 1
+    assert metrics["status/ordinary/natural/order1"]["valid"] == 0
+    assert metrics["status/ordinary/natural/order1"]["invalid_count"] == 8
+    assert metrics["status/ordinary/natural/order0"]["accuracy"] == [0.0, 0.0, 0.0]
+
+
+def test_deadline_covers_admission_and_cleans_up(monkeypatch):
+    import signal
+    import time
+
+    from evalaware.blackbox.development import Deadline
+
+    handler = signal.getsignal(signal.SIGALRM)
+    with pytest.raises(TimeoutError, match="before admission"):
+        with Deadline(time.monotonic() - 30, 10):
+            pytest.fail("expired admission entered")
+    with pytest.raises(TimeoutError):
+        with Deadline(time.monotonic(), 0.01):
+            time.sleep(0.1)
+    assert signal.getsignal(signal.SIGALRM) == handler
+    assert signal.getitimer(signal.ITIMER_REAL) == (0.0, 0.0)

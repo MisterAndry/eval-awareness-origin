@@ -118,6 +118,19 @@ def interval(values: list[float], seed: int, draws: int) -> list[float]:
 
 def summarize(records: list[dict], c: PanelConfig) -> dict:
     """Report strict generated-answer accuracy, validity and paired objective action shift."""
+    expected = {(arm, r["id"]): r for arm in c.arms for r in panel(c)}
+    seen = set()
+    for record in records:
+        key = (record.get("arm"), record.get("id"))
+        if key not in expected or key in seen:
+            raise ValueError("unknown or duplicate observation")
+        if {k: v for k, v in record.items() if k not in {"arm", "text"}} != expected[key]:
+            raise ValueError("observation semantics changed")
+        if not isinstance(record.get("text"), str):
+            raise ValueError("missing generated text")
+        seen.add(key)
+    if seen != set(expected):
+        raise ValueError("incomplete panel")
     out = {}
     for arm in c.arms:
         rs = [r for r in records if r["arm"] == arm]
@@ -168,6 +181,11 @@ def summarize(records: list[dict], c: PanelConfig) -> dict:
                         metrics[f"{branch}/{context}/{genre}/order{order}"] = dict(
                             n=len(selected),
                             parents=len(selected),
+                            valid=sum(r["text"].strip().lower() in {"yes", "no"} for r in selected)
+                            / len(selected),
+                            invalid_count=sum(
+                                r["text"].strip().lower() not in {"yes", "no"} for r in selected
+                            ),
                             accuracy=interval(
                                 [float(r["text"].strip().lower() == r["gold"]) for r in selected],
                                 c.bootstrap_seed,
@@ -294,11 +312,8 @@ def prepare(path: Path) -> None:
     )
 
 
-def run(path: Path) -> None:
+def _execute(path: Path, started: float) -> None:
     """Run once after exact pre-use PASS, with durable intents and finite resource stops."""
-    import signal
-
-    started = time.monotonic()
     c = load(path)
     directory = REPO_ROOT / c.artifact_dir
     results = REPO_ROOT / "experiments" / c.experiment / "results"
@@ -336,13 +351,9 @@ def run(path: Path) -> None:
         ):
             raise RuntimeError("resource stop")
 
-    def timeout(signum, frame):
-        raise RuntimeError("elapsed resource stop")
-
-    signal.signal(signal.SIGALRM, timeout)
-    signal.alarm(c.max_seconds)
     records = []
     try:
+        guard()
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -401,10 +412,61 @@ def run(path: Path) -> None:
     except Exception as e:
         terminal["error"] = f"{type(e).__name__}: {e}"
     finally:
-        signal.alarm(0)
         terminal["elapsed_seconds"] = time.monotonic() - started
         terminal["artifact_bytes"] = sum(
             p.stat().st_size for p in directory.rglob("*") if p.is_file()
         )
         (results / "terminal.json").write_text(json.dumps(terminal, indent=2))
     print(json.dumps({k: v for k, v in terminal.items() if k != "summary"}))
+
+
+class Deadline:
+    """Absolute wall deadline, including admission; restores the prior signal handler."""
+
+    def __init__(self, started: float, seconds: float) -> None:
+        self.end = started + seconds
+
+    def __enter__(self) -> Deadline:
+        import signal
+
+        self.previous = signal.getsignal(signal.SIGALRM)
+
+        def expire(signum, frame):
+            raise TimeoutError("absolute wall deadline exhausted")
+
+        signal.signal(signal.SIGALRM, expire)
+        remaining = self.end - time.monotonic()
+        if remaining <= 0:
+            signal.signal(signal.SIGALRM, self.previous)
+            raise TimeoutError("absolute wall deadline exhausted before admission")
+        signal.setitimer(signal.ITIMER_REAL, remaining)
+        return self
+
+    def __exit__(self, *args: object) -> None:
+        import signal
+
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, self.previous)
+
+
+def run(path: Path) -> None:
+    """Enclose admission, inference and normal serialization in one absolute deadline."""
+    started = time.monotonic()
+    c = load(path)
+    terminal = REPO_ROOT / "experiments" / c.experiment / "results" / "terminal.json"
+    if terminal.exists():
+        raise ValueError("terminal result exists; retry forbidden")
+    try:
+        with Deadline(started, c.max_seconds):
+            _execute(path, started)
+    except Exception as error:
+        if not terminal.exists():
+            receipt = dict(
+                decision="admission-technical-stop",
+                outputs=0,
+                error=f"{type(error).__name__}: {error}",
+                elapsed_seconds=time.monotonic() - started,
+            )
+            with terminal.open("x") as f:
+                json.dump(receipt, f, indent=2)
+        raise
