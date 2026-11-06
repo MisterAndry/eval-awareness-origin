@@ -1,6 +1,6 @@
 # EXP-038-s3-prompt-path-training: prompt access during response training
 
-**Status:** running (started 2026-11-04, code 4a2d6ba38430bdb318c99e8dad747489dc4a6323).
+**Status:** abandoned (owner requested stop 2026-11-06 before completing the registered family).
 **Stage / plan step:** Stage 3, separate causal graph extension of §3.1, ADR-0040/0041.
 **Owner / session:** OpenAI Codex; owner accepts TODO option 1 on 2026-11-04.
 **Git commit of the code used:** 4a2d6ba38430bdb318c99e8dad747489dc4a6323 (independent whole-source pre-use PASS).
@@ -319,3 +319,18 @@ The actual first nonzero full-state checkpoint is30. Earlier prospective launch 
 incorrectly says31 and is preserved unchanged: frozen checkpoint_steps uses round(122/4),
 which gives30. Cadence was never changed; maximum inter-checkpoint rollback remains31updates.
 No scientific result, seed, attempt, recipe, resource ceiling or retry allowance changes.
+
+## Owner cancellation (2026-11-06)
+
+The owner explicitly stops this experiment, training and monitoring, and will supply a new
+research direction. This revokes automatic continuation under the previous authorization.
+The local coordinator and exact owned Spark trainer are stopped; container/wrapper absence
+and completed watchdog cleanup are verified. The ledger prevents dispatch and local analysis.
+[Technical stop evidence](results/owner-stop-v1.json) records121completed updates for blocked0,
+retained full recovery states61/92, and the preserved admitted open0 endpoint. Exit137 follows
+the requested stop with unchanged kernel OOM counters; it is not an OOM diagnosis.
+
+No artifact deletion or managed retirement follows cancellation. All existing adapters,
+checkpoints, activation/data caches and histories remain. The incomplete registered family
+provides no primary W contrast, precision decision or scientific Stop branch. Historical
+Results and registered rules remain unchanged; any new work awaits the owner's next scope.

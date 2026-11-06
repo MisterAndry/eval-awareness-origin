@@ -1,0 +1,75 @@
+{
+ "recorded": "2026-11-06T17:26:27Z",
+ "disposition": "owner cancelled experiment before completing registered family; no scientific branch or W conclusion",
+ "reason": "Owner explicitly requested training and monitor stop, then will supply a new research direction",
+ "source_commit": "8fe2be7707c8804ee38ee09c6a0c5e3cb5268023",
+ "verification": {
+  "poll": {
+   "present": 1,
+   "wrapper": 0,
+   "finalising": null,
+   "exit": 137,
+   "up": 0,
+   "now": 1793985908,
+   "samples": 492,
+   "last_sample": 1793985848,
+   "min_mem": 39720783872,
+   "oom_now": 0,
+   "oom_start": 0,
+   "oom_end": 0
+  },
+  "checkpoint": {
+   "step": 92,
+   "state_bytes": 3839265425,
+   "identity_sha256": "71d071548bd5371e7ad4784273735a89a9d3c79d8e9e5b064d8dc6b1bdf25fab"
+  },
+  "progress": {
+   "step": 121,
+   "epoch": 0,
+   "seconds": 28547.6111642872
+  },
+  "watchdog_end": {
+   "event": "end",
+   "time": 1793985861.2047577,
+   "code": 137,
+   "cleaned": true,
+   "reason": "command-exit"
+  },
+  "retained_generations": [
+   "generation-00000061",
+   "generation-00000092"
+  ]
+ },
+ "local_monitor_stopped": true,
+ "automatic_continuation_disabled": true,
+ "local_analysis_disabled": true,
+ "attempt_closed": {
+  "run": "blocked-seed0-exp038",
+  "ended": "2026-11-06T17:24:21Z",
+  "exit_code": 137,
+  "admitted": false,
+  "note": "Owner-requested experiment cancellation; incomplete training, not an OOM or scientific branch; no automatic continuation"
+ },
+ "admitted_endpoints_preserved": [
+  "train:open:0"
+ ],
+ "cumulative_spark_hours": 42.520709599188294,
+ "local_compute_hours": 5.353961750852037,
+ "artifacts_policy": "preserve all existing recovery states, canonical adapters, activations, datasets and histories; no artifact deletion",
+ "receipt_sha256": {
+  "intent.json": "24fdd48af7416189ee3c8f0a2e63e9aeecad053b0e6c223fef6acbc818743ece",
+  "state.json": "ec395312374b13308f3fa3361ba64310b1ffd1723839b30b2b74eb3c4f8fbafa",
+  "local-monitor-stop.json": "eea058de6aecf05c5efe92c3fb83ed781b1d5a44470f29837b3ccf3dd52044f5",
+  "before-blocked-seed0-exp038.json": "8e644a0df71d842412df5900c201cc4c4ca3258f2d2ffa3d4ad194063014126b",
+  "verified-stop.json": "a6df2ebfc00bfa67a61572f8d851a716cad76e5096f9afe7d3a5a711787730de",
+  "stop-blocked-seed0-exp038.json": "f110974110848e8159008900574a8b5d7fce70a97f371bbe38d9d3f08c793cb3"
+ },
+ "host_metadata_sha256": {
+  "end.txt": "530536d2b0c375b42fd93dcf1ceb9413997d886c5758b795f8c94e8006dde839",
+  "exit_code": "e3b9c2844b5a5c2677b3a2279db2ec8487491dd9a23d6b22fac153391b3bb63c",
+  "monitor.tsv": "2692ba539804df1a7950c0d990250b4744e785c4c5f08e8c5bd725ec002f0586",
+  "manifest.json": "c41a8076b38a724c26bc34ac0a885ea5deece320757472f2bc06e05dae5ea248",
+  "start.txt": "04c5ba339a576ff298deb5ad45a7cf5a127671d19ca39053ca2e36413aa5fd6b"
+ },
+ "no_restart_or_new_experiment_authorized": true
+}

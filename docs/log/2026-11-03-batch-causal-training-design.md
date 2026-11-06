@@ -1845,3 +1845,34 @@ routine monitoring. V6 successpoll/clearedoutage and singlePID verified before o
 SelfcheckPASS: Ruff320/14scoped config-repository tests including actual.env scan; diffclean.
 V6PID55760 live, fresh15:15UTC observation, unreachable_since cleared, stop/pendingstopnull.
 Commit status/technicalrecord; unchanged runtime1293integrationPASS remains applicable.
+
+## 2026-11-06: owner cancels experiment; training and monitoring stopped
+
+Owner explicitly requests stopping current experiment/training/monitoring and will supply a
+new research direction. This supersedes previous autonomous continuation authorization.
+Root begins cleanb364858, readsSTATUS/batch and existing stop/ownership code. Write exclusive
+owner-stop intent, verify localv6process group against its saved receipt, then TERM that exact
+monitor group. No unrelated process/container targeted. Under coordinatorlock persist owner
+stop, disable localanalysis, phaseowner-stopped and pending exactownedremote stop before call.
+Existing role-labelled stop_script stops only blocked-seed0-exp038. Fresh poll verifies up0,
+wrapper0, exit137, kernelOOM unchanged0 and resident watchdog end/cleanedtrue. Local monitor
+absent. No new submission/recovery/flush, no artifact deletion/retirement or scientific run.
+
+Small stop/host metadata remain under artifacts/EXP-038/owner-stop-20261106T172312Z, hash-pinned
+by results/owner-stop-v1.json. Saved host endpoints/coverage/platform checked with existing
+check_host(require_success=False); this verifies stopped infrastructure, not training admission.
+Close physical attempt at actual17:24:21UTC/exit137/admittedfalse with explicit owner-cancel
+note; freeze actual costs without resetting earlierattempts/admissions/charges. Last completed
+blocked0update121; full generations61/92 preserved, no final blocked0endpoint. Complete open0
+remains admitted. These are technical counters, not effect estimates/CI or a scientific branch.
+
+Update EXP-038 README/REGISTRY to abandoned by owner and STATUS to halt/await new direction.
+Frozen scientific header/rules/Results stay unchanged except permitted Status line. No ADR
+needed for administrative cancellation, no new design adopted or review-of-review requested.
+Scopedmakecheck/actual.envscan/diffcheck andcommit complete stop archival. Next: await owner;
+no restart, pending familyjob, W/inference/localanalysis or successor is authorized. Rootsole
+writer; dispositionowner-stopped, previous batch no longer active scientific work.
+
+Stop archival selfcheckPASS: Ruff320files/14scoped config-repository tests including actual.env
+scan; STATUS33lines, diffclean. No numerical source/config change; prior1293test integration
+coverage remains applicable. Commit owner stop/technical evidence and leave clean halted tree.
