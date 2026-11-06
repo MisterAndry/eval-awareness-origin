@@ -1359,3 +1359,14 @@ preflight positive/negative controls use real package resource functions/fake tr
 show false future-confirmation/current20.1GBbound, unchanged ceiling/floor and historicalmode.
 Timing/source policy leaves training/graph/optimizer/W mathematics untouched. Source freeze
 and exact new operator rebind precede the targeted independent resource-risk review.
+
+Owner-timing exact core58840d5 and separate operator
+10b805a3cf0984ec97a601fcd77e2813914fe4166e482b1e2190555eeec70bcd are frozen next.
+Oldcoreaceb804/oldc0operator/gate818250 remain untouched and unused. New snapshot requires
+allow_deferred_future_cache_headroom in its fresh receipt and reports future full allocation
+UNCONFIRMED while admitting only configured current metadata +20GB; ceiling still133GB.
+Actual resource-function controls prove current-write success below future allocation and
+fail floor/ceiling/historical-policy cases. Scopedmakecheck77tests11.46s, directanalysis17tests
+4.80s, final33tests6.07s/Ruff320/realsecret scanPASS; core259tests previouslyPASS. No native/model
+v2 action. Return sole isolated writer to existing reviewer for only new owner timing risks/
+exact rebind; no repeated full actualfailure/projection review or new owner choice.
