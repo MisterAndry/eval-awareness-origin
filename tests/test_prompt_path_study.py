@@ -129,3 +129,44 @@ def test_cumulative_audit_checks_every_actual_hard_ceiling(change):
     assert cumulative_resources(cfg, **exact) == exact
     with pytest.raises(ValueError):
         cumulative_resources(cfg, **{**exact, **change})
+
+
+def test_owner_deferred_cache_headroom_keeps_current_floor_and_ceiling():
+    cfg = load_prompt_path_study_config()
+    ledger = co.new_ledger(2.5, plan(cfg))
+    args = {**_resources(), "local_free_bytes": 40_000_000_000}
+    with pytest.raises(ValueError, match="full-cache"):
+        capacity(cfg, ledger, **args)
+    result = capacity(
+        cfg, ledger, **args, reserve_full_local_allocation=False, next_local_bytes=12_000_000_000
+    )
+    assert result["required_local_free_bytes"] == 32_000_000_000
+    with pytest.raises(ValueError, match="current local operation"):
+        capacity(
+            cfg,
+            ledger,
+            **{**args, "local_free_bytes": 31_999_999_999},
+            reserve_full_local_allocation=False,
+            next_local_bytes=12_000_000_000,
+        )
+    with pytest.raises(ValueError, match="unchanged artifact ceiling"):
+        capacity(
+            cfg,
+            ledger,
+            **{**args, "local_new_bytes": 132_000_000_000},
+            reserve_full_local_allocation=False,
+            next_local_bytes=2_000_000_000,
+        )
+
+
+@pytest.mark.parametrize("policy,next_bytes", [(None, 1), (False, -1), (False, True)])
+def test_cache_timing_policy_is_explicit_and_write_bound_validated(policy, next_bytes):
+    cfg = load_prompt_path_study_config()
+    with pytest.raises(ValueError, match="allocation timing"):
+        capacity(
+            cfg,
+            co.new_ledger(2.5, plan(cfg)),
+            **_resources(),
+            reserve_full_local_allocation=policy,
+            next_local_bytes=next_bytes,
+        )

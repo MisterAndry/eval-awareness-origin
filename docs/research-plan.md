@@ -229,6 +229,14 @@ A change of W is a response to the full benchmark/free rewrite bundle. Report Δ
 
 **Training-start instruction and precision adoption (2026-11-04).** The owner explicitly requests the documented guarded flush and then training, and accepts [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) option1from TODO. EXP-037 first checks real7B/LoRA integration prefixes with a fresh numerical pre-use gate and finite resources, no W/capability/validation. The decisive contrast fixes eight paired seeds with unknown power; the final95%CI half-width≤.025 gate remains mandatory and wider uncertainty is inconclusive, with no added seeds. Adopt the finite full envelope in ADR-0041; complete engineering/resource admission and fresh concrete decisive pre-use review before use. No extra owner training release; W/orientation/C/recipes/historical outcomes stay fixed.
 
+**Future-job resilience direction (2026-11-05).** [ADR-0042](decisions/ADR-0042-durable-spark-training-recovery.md) records the owner's Spark-resident safety/full-state recovery and narrow managed-retention authorization. Existing running producer, W/C/recipe/seed rules and spent from-base retry remain unchanged. EXP-039 and exact future-source bridge require fresh independent pre-use review, native numerical/resource admission and the unchanged cumulative envelope before rollout.
+
+**Operational cache-headroom timing (2026-11-06).** Owner-selected ADR-0043 defers whole-future
+local cache allocation confirmation until the local extraction/analysis boundary. Current
+remote/native writes plus20GBfloor and133GBartifact cap remain measured/enforced; full caches,
+scientific endpoints/recipes/seed rules and resource ceilings are unchanged. Future cleanup
+is not presumed performed; late insufficient headroom stops before local use.
+
 | Cell | Source | Format | Construction |
 |---|---|---|---|
 | `curated_bench` | UltraChat | benchmark target | `to_benchmark`, problem style |

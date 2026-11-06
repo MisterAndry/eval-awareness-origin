@@ -394,3 +394,23 @@ def test_monitor_resume_cannot_reset_other_stops_or_adverse_evidence(
     assert r.ledger.stopped and not r.state.get("monitor_repair")
     assert r.state["commit"] == "a" * 40 and r.ledger.jobs[0].attempts == [a]
     assert a.ended is None and a.admitted is None and not r.ledger.resumes
+
+
+def test_full_cache_headroom_is_rechecked_before_local_phase_intent(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    r, _, _ = _runner(tmp_path, monkeypatch)
+    r.state["phase"] = "training-and-capability-admitted"
+    r.state["allow_analysis"] = True
+    r.resource_gate = lambda **k: None
+    monkeypatch.setattr(
+        runtime.shutil, "disk_usage", lambda p: SimpleNamespace(free=150_000_000_000)
+    )
+    monkeypatch.setattr(
+        runtime.subprocess,
+        "Popen",
+        lambda *a, **k: pytest.fail("no local extraction before full allocation"),
+    )
+    assert r.local_phase() == 3
+    assert r.ledger.stopped == "full-cache allocation unconfirmed before local extraction"
+    assert not r.state.get("local_phase_started")

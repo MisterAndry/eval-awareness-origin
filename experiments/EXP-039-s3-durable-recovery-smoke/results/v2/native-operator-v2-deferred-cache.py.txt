@@ -1,0 +1,587 @@
+# ruff: noqa: E402
+# Start the shared control clock before package imports.
+"""Finite operational composition of reviewed EXP-039 consumers; no scientific rule changes."""
+
+import argparse
+import fcntl
+import hashlib
+import importlib.util
+import json
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import time
+
+OPERATOR_STARTED = time.monotonic()
+
+from dataclasses import asdict
+from pathlib import Path
+
+from evalaware.compute.spark import (
+    FLUSH_NOTHING_DONE,
+    disk_guard,
+    free_machine_failures,
+    memory_only,
+)
+from evalaware.sft import coordinator as co
+from evalaware.sft import spark_run as sr
+from evalaware.sft.durable_training import remaining_storage
+from evalaware.sft.native_recovery_proof import native_metadata_files
+from evalaware.sft.prompt_path_runner import Runner, now
+from evalaware.sft.prompt_path_study import cumulative_resources, family_compute
+from evalaware.sft.recovery import digest, file_sha, load_recovery_config
+from evalaware.sft.recovery_smoke import load_native_smoke, native_command
+from evalaware.utils.config import load_prompt_path_study_config
+from evalaware.utils.paths import ARTIFACTS_DIR, REPO_ROOT
+
+SOURCE = "8fe2be7707c8804ee38ee09c6a0c5e3cb5268023"
+HOLD = "owner-authorized future-job integration hold; active Spark trainer unchanged"
+REVIEW = (
+    REPO_ROOT
+    / "experiments/EXP-039-s3-durable-recovery-smoke/results/v2"
+    / "preuse-review-v2-deferred-cache.json"
+)
+REVIEW_SHA = ""
+ROOT = ARTIFACTS_DIR / "EXP-039" / "v2"
+
+
+def put(path, obj):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x") as out:
+        json.dump(obj, out, indent=1, allow_nan=False)
+        out.write("\n")
+        out.flush()
+        os.fsync(out.fileno())
+
+
+def driver():
+    spec = importlib.util.spec_from_file_location(
+        "reviewed_spark_driver", REPO_ROOT / "scripts/run_spark_sft.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def source_check():
+    global REVIEW_SHA
+    REVIEW_SHA = file_sha(REVIEW)
+    gate = json.loads(REVIEW.read_text())
+    cfg = load_native_smoke()
+    recovery = load_recovery_config()
+    study = load_prompt_path_study_config()
+    if (
+        gate.get("verdict") != "pass"
+        or gate.get("allow_deferred_future_cache_headroom") is not True
+        or gate.get("allow_startup_resumption") is not True
+        or gate.get("operator_sha256") != file_sha(Path(__file__))
+        or gate.get("prior_startup_stop_sha256")
+        != file_sha(
+            REPO_ROOT / "experiments/EXP-039-s3-durable-recovery-smoke/results/startup-stop-v1.json"
+        )
+        or gate.get("prior_startup_proof_sha256")
+        != file_sha(
+            REPO_ROOT
+            / "experiments/EXP-039-s3-durable-recovery-smoke/results/v2/prior-startup-proof.json"
+        )
+        or gate["source_commit"] != SOURCE
+        or gate["native_config_sha256"] != digest(asdict(cfg))
+        or gate["recovery_config_sha256"] != digest(asdict(recovery))
+        or gate["allow_native_smoke"] is not True
+    ):
+        raise ValueError("exact native-only source/config gate required")
+    names = subprocess.check_output(
+        ["git", "ls-tree", "-r", "--name-only", SOURCE, "--", *sr.ARCHIVE_PATHS],
+        cwd=REPO_ROOT,
+        text=True,
+    ).splitlines()
+    hashes = {
+        name: hashlib.sha256(
+            subprocess.check_output(["git", "show", SOURCE + ":" + name], cwd=REPO_ROOT)
+        ).hexdigest()
+        for name in names
+    }
+    if any(file_sha(REPO_ROOT / name) != sha for name, sha in hashes.items()):
+        raise ValueError("local native source drift")
+    return cfg, recovery, study, hashes
+
+
+def check_flush_resolution(r):
+    """Block unresolved/unknown native flush durably across controller/process boundaries."""
+    if r.ledger.flush_pending:
+        raise ValueError("unresolved native ledger flush; no staging or launch")
+    intent, returned = ROOT / "flush-intent.json", ROOT / "flush-return.json"
+    if not intent.exists():
+        if returned.exists():
+            raise ValueError("native flush return without intent")
+        return
+    if not returned.is_file():
+        raise ValueError("unknown native flush outcome; inspection required")
+    proof = json.loads(returned.read_text())
+    if (
+        proof.get("verified") is not True
+        or proof.get("code") not in (0, FLUSH_NOTHING_DONE)
+        or proof.get("intent_sha256") != file_sha(intent)
+    ):
+        raise ValueError("native flush resolution not verified")
+    for name, sha in proof["receipt_sha256"].items():
+        if Path(name).name != name or file_sha(ROOT / "receipts" / name) != sha:
+            raise ValueError("native flush receipt changed")
+
+
+def require_free_boundary(r, cfg, operational):
+    """One guarded flush per native boundary; unknown mutation always remains sticky."""
+    check_flush_resolution(r)
+    spark, acc = r.spark, r.acc
+
+    def failures(reading):
+        return free_machine_failures(
+            reading,
+            sr.s3_memory_gib(spark, "train") + operational.state_bytes / 2**30,
+            max_other_gpu_processes=int(spark.thresholds.get("max_other_gpu_processes", 0)),
+        )
+
+    reading = acc.probe()
+    problems = failures(reading)
+    if memory_only(problems) and not (ROOT / "flush-intent.json").exists():
+        r.ledger.flush_pending = now()
+        r.save()
+        put(
+            ROOT / "flush-intent.json",
+            {"time": now(), "before_new_native_boundary": True, "run": cfg.run_name},
+        )
+        code = driver().flush(acc, "train", ROOT / "receipts", operational.state_bytes)
+        proof = {
+            "time": now(),
+            "code": code,
+            "verified": code in (0, FLUSH_NOTHING_DONE),
+            "intent_sha256": file_sha(ROOT / "flush-intent.json"),
+            "receipt_sha256": {
+                p.name: file_sha(p) for p in (ROOT / "receipts").glob("flush-*.json")
+            },
+        }
+        put(ROOT / "flush-return.json", proof)
+        if code not in (0, FLUSH_NOTHING_DONE):
+            raise ValueError("native flush failed; pending mutation retained")
+        r.ledger.flush_pending = None
+        r.save()
+        check_flush_resolution(r)
+        reading = acc.probe()
+        problems = failures(reading)
+    if problems:
+        raise ValueError("native fresh free-machine admission failed")
+    return reading
+
+
+def full_admission(r, cfg, operational, study, source_hashes, *, charged_stage_seconds):
+    """Fresh full source/platform/storage/family admission immediately before submission."""
+    started = time.monotonic()
+    spark, acc = r.spark, r.acc
+    root = sr.sft_root(spark)
+    code = root + "/code/" + SOURCE
+    reading = require_free_boundary(r, cfg, operational)
+    if not disk_guard(
+        reading.free_disk_bytes, cfg.remote_peak_bytes, spark.thresholds["min_free_disk_gib"]
+    )[0]:
+        raise ValueError("native peak/free disk reserve does not fit")
+    images = {key: spark.images[key]["image_id"] for key in ("trainer", "eval")}
+    machine = sr.machine_reading(
+        acc.run(sr.machine_script(images), timeout_s=120).check().stdout, images
+    )
+    if machine["images"] != images or any(
+        machine[key] != r.state["reference_platform"][key] for key in sr.MACHINE_FIELDS
+    ):
+        raise ValueError("native platform/image pins changed")
+    archive_sha = hashlib.sha256(sr.code_archive(SOURCE)).hexdigest()
+    targets = {code + "/" + name: sha for name, sha in source_hashes.items()}
+    targets[code + ".tar.gz"] = archive_sha
+    targets[root + "/gates/" + REVIEW_SHA + ".json"] = REVIEW_SHA
+    checks = (
+        "set -e\nset -o pipefail\n"
+        + "".join(
+            'test "$(sha256sum ' + sr._remote_path(path) + ' | cut -c1-64)" = "' + sha + '"\n'
+            for path, sha in targets.items()
+        )
+        + "echo exact\n"
+    )
+    if acc.run(checks, timeout_s=120).check().stdout.strip() != "exact":
+        raise ValueError("remote staged source/archive/gate changed")
+    inventory_paths = [
+        code,
+        code + ".tar.gz",
+        root + "/runs/" + cfg.prior_run,
+        root + "/code/" + cfg.prior_code,
+        root + "/code/" + cfg.prior_code + ".tar.gz",
+    ]
+    values = (
+        acc.run(
+            "set -e\nset -o pipefail\ndu -sb "
+            + " ".join(sr._remote_path(path) for path in inventory_paths)
+            + " | cut -f1",
+            timeout_s=60,
+        )
+        .check()
+        .stdout.split()
+    )
+    if len(values) != len(inventory_paths) or any(not x.isdigit() for x in values):
+        raise ValueError("native staged source size unreadable")
+    remote = r.remote_bytes() + sum(map(int, values))
+    local = r.local_bytes() + sum(
+        p.stat().st_size
+        for p in (ARTIFACTS_DIR / "EXP-039").rglob("*")
+        if p.is_file() and not p.is_symlink()
+    )
+    free = shutil.disk_usage(REPO_ROOT).free
+    immediate = operational.retained_training_metadata_bytes
+    if operational.defer_future_cache_headroom:
+        if local + immediate > study.local_new_bytes:
+            raise ValueError("native current metadata would exceed local artifact ceiling")
+        required_free = study.local_reserve_bytes + immediate
+    else:
+        required_free = study.local_reserve_bytes + study.local_new_bytes - local
+    if free < required_free:
+        raise ValueError("native current-write/floor or full-cache local headroom failed")
+    elapsed = charged_stage_seconds + time.monotonic() - started
+    used = co.used_hours(r.ledger, now()) + (elapsed + cfg.prior_budget_seconds) / 3600
+    cumulative = cumulative_resources(
+        study,
+        charged_spark_hours=used,
+        local_compute_hours=r.state["local_compute_hours"] + 2,
+        local_new_bytes=local,
+        local_free_bytes=free,
+        remote_new_bytes=remote,
+    )
+    compute = family_compute(
+        study,
+        r.ledger,
+        charged_spark_hours=used
+        + (cfg.max_wall_seconds + cfg.cleanup_seconds + cfg.admission_reserve_seconds) / 3600,
+    )
+    if remote + cfg.remote_peak_bytes > study.remote_new_bytes:
+        raise ValueError("native peak exceeds cumulative storage envelope")
+    retained = (
+        2 * len(cfg.conditions) * operational.canonical_adapter_bytes
+        + operational.retained_training_metadata_bytes
+    )
+    forecast = remaining_storage(
+        operational,
+        measured_remote_bytes=remote + retained,
+        pending_trainings=sum(j.kind == "train" and not j.done for j in r.ledger.jobs),
+        pending_capabilities=sum(j.kind != "train" and not j.done for j in r.ledger.jobs),
+    )
+    return {
+        "time": now(),
+        "stage_seconds": elapsed,
+        "deferred_future_cache_headroom": operational.defer_future_cache_headroom,
+        "required_local_free_bytes": required_free,
+        "future_full_cache_headroom_confirmed": not operational.defer_future_cache_headroom,
+        "platform": machine,
+        "cumulative": cumulative,
+        "family_compute": compute,
+        "native_peak_bytes": cfg.remote_peak_bytes,
+        "conditional_native_retained_bytes": retained,
+        "conditional_future_storage_forecast": forecast,
+        "remote_bytes": remote,
+        "staged_source_verified": True,
+        "legacy_admission_sha256": digest(r.state["admitted"]),
+    }
+
+
+def verify_prior_startup(r, cfg):
+    """Fresh known ended/zero-exposure/hash proof; never adopt unknown or exposed work."""
+    prefix = REPO_ROOT / "experiments/EXP-039-s3-durable-recovery-smoke/results"
+    stop = json.loads((prefix / "startup-stop-v1.json").read_text())
+    proof = json.loads((prefix / "v2/prior-startup-proof.json").read_text())
+    if (
+        cfg.prior_code != stop["source_commit"]
+        or proof["native_numerical_procedure_executions"] != 0
+        or stop["model_constructor_reached"] is not False
+        or cfg.prior_budget_seconds != 600
+        or cfg.prelaunch_budget_seconds != 120
+    ):
+        raise ValueError("known pre-model failure/budget identity not proved")
+    base = sr.sft_root(r.spark)
+    prior = base + "/runs/" + cfg.prior_run
+    reading, _ = sr.poll_once(r.acc, prior, "evalaware-train-" + cfg.prior_run)
+    if reading["up"] != 0 or reading["exit"] != 1 or reading["wrapper"] != 0:
+        raise ValueError("prior startup outcome unknown or changed")
+    targets = {
+        prior + "/" + name: sha
+        for name, sha in stop["host_artifact_sha256"].items()
+        if name != "train-redacted.txt"
+    }
+    for name in (
+        "src/evalaware/compute/watchdog.py",
+        "scripts/guard_spark_command.py",
+        "src/evalaware/sft/durable_training.py",
+    ):
+        targets[base + "/code/" + cfg.prior_code + "/" + name] = hashlib.sha256(
+            subprocess.check_output(["git", "show", cfg.prior_code + ":" + name], cwd=REPO_ROOT)
+        ).hexdigest()
+    script = (
+        "set -e\nset -o pipefail\n[ ! -e "
+        + sr._remote_path(prior + "/native")
+        + " ]\n[ ! -e "
+        + sr._remote_path(prior + "/watchdog.jsonl")
+        + " ]\n"
+        + "".join(
+            'test "$(sha256sum ' + sr._remote_path(path) + ' | cut -c1-64)" = "' + sha + '"\n'
+            for path, sha in targets.items()
+        )
+        + "echo known-pre-model\n"
+    )
+    if r.acc.run(script, timeout_s=60).check().stdout.strip() != "known-pre-model":
+        raise ValueError("prior exact host/source/absence proof failed")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("command", choices=["prepare", "launch", "fetch-check"])
+    args = ap.parse_args()
+    cfg, operational, study, source_hashes = source_check()
+    ROOT.mkdir(parents=True, exist_ok=True)
+    with (ARTIFACTS_DIR / "EXP-038/coordinator.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        r = Runner(study)
+        if (
+            r.ledger.stopped != HOLD
+            or r.ledger.pending_stop
+            or r.ledger.flush_pending
+            or r.state["commit"] != "4a2d6ba38430bdb318c99e8dad747489dc4a6323"
+        ):
+            raise ValueError("exact retained legacy hold required")
+        if [j.key for j in r.ledger.jobs if j.done] != ["train:open:0"] or any(
+            a.ended is None for j in r.ledger.jobs for a in j.attempts
+        ):
+            raise ValueError("legacy endpoint admission/free intent boundary required")
+        check_flush_resolution(r)
+        verify_prior_startup(r, cfg)
+        spark = r.spark
+        acc = r.acc
+        root = sr.sft_root(spark)
+        code = root + "/code/" + SOURCE
+        run = root + "/runs/" + cfg.run_name
+        inner, outer = native_command(
+            study, name=cfg.run_name, commit=SOURCE, preuse_sha256=REVIEW_SHA
+        )
+        if args.command == "prepare":
+            if (ROOT / "launch-intent.json").exists() or (ROOT / "prepared.json").exists():
+                raise ValueError("native preparation/launch exists; inspect/poll only")
+            drv = driver()
+            stage_started = OPERATOR_STARTED
+            require_free_boundary(r, cfg, operational)
+            archive = sr.code_archive(SOURCE)
+            archive_sha = acc.put_bytes(archive, code + ".tar.gz", timeout_s=300)
+            if acc.run(
+                sr.unpack_script(code + ".tar.gz", code), timeout_s=120
+            ).check().stdout.strip() not in ("unpacked", "exists"):
+                raise ValueError("native source staging unknown")
+            if (
+                acc.put_bytes(REVIEW.read_bytes(), root + "/gates/" + REVIEW_SHA + ".json")
+                != REVIEW_SHA
+            ):
+                raise ValueError("native gate staging unknown")
+            resource = full_admission(
+                r,
+                cfg,
+                operational,
+                study,
+                source_hashes,
+                charged_stage_seconds=time.monotonic() - stage_started,
+            )
+            stage_seconds = resource["stage_seconds"]
+            put(
+                ROOT / "prepared.json",
+                {
+                    "time": now(),
+                    "source_commit": SOURCE,
+                    "review_sha256": REVIEW_SHA,
+                    "source_files": source_hashes,
+                    "archive_sha256": archive_sha,
+                    "stage_seconds": stage_seconds,
+                    "platform": resource["platform"],
+                    "cumulative": resource["cumulative"],
+                    "family_compute": resource["family_compute"],
+                    "native_peak_bytes": cfg.remote_peak_bytes,
+                    "conditional_native_retained_bytes": resource[
+                        "conditional_native_retained_bytes"
+                    ],
+                    "conditional_future_storage_forecast": resource[
+                        "conditional_future_storage_forecast"
+                    ],
+                    "legacy_admission_sha256": digest(r.state["admitted"]),
+                    "inner_sha256": hashlib.sha256(inner.encode()).hexdigest(),
+                    "outer_sha256": hashlib.sha256(outer.encode()).hexdigest(),
+                },
+            )
+            print(
+                json.dumps(
+                    {
+                        "prepared": True,
+                        "stage_seconds": stage_seconds,
+                        "platform": resource["platform"],
+                        "remote_bytes": resource["remote_bytes"],
+                        "family_storage_forecast": resource["conditional_future_storage_forecast"],
+                        "family_compute": resource["family_compute"],
+                    }
+                ),
+                flush=True,
+            )
+        elif args.command == "launch":
+            prepared = json.loads((ROOT / "prepared.json").read_text())
+            if prepared["legacy_admission_sha256"] != digest(r.state["admitted"]):
+                raise ValueError("legacy boundary changed")
+            if (ROOT / "launch-intent.json").exists():
+                raise ValueError("native launch intent exists; poll only, never resubmit")
+            resource = full_admission(
+                r,
+                cfg,
+                operational,
+                study,
+                source_hashes,
+                charged_stage_seconds=prepared["stage_seconds"]
+                + time.monotonic()
+                - OPERATOR_STARTED,
+            )
+            if resource["stage_seconds"] + 10 > cfg.prelaunch_budget_seconds:
+                raise ValueError("new staging/launch control reserve exhausted; no resumption")
+            put(ROOT / "prelaunch-resources.json", resource)
+            drv = driver()
+            put(
+                ROOT / "launch-intent.json",
+                {
+                    "time": now(),
+                    "epoch": time.time(),
+                    "source_commit": SOURCE,
+                    "review_sha256": REVIEW_SHA,
+                    "prepared_sha256": file_sha(ROOT / "prepared.json"),
+                    "operator_sha256": file_sha(Path(__file__)),
+                    "run": cfg.run_name,
+                    "total_seconds": cfg.max_wall_seconds
+                    + cfg.cleanup_seconds
+                    + cfg.admission_reserve_seconds,
+                    "original_total_seconds": 9000,
+                    "prior_reserved_seconds": cfg.prior_budget_seconds,
+                    "new_control_reserved_seconds": cfg.prelaunch_budget_seconds,
+                    "inner_sha256": hashlib.sha256(inner.encode()).hexdigest(),
+                    "outer_sha256": hashlib.sha256(outer.encode()).hexdigest(),
+                },
+            )
+            control_deadline = (
+                OPERATOR_STARTED + cfg.prelaunch_budget_seconds - prepared["stage_seconds"]
+            )
+            original_run = acc.run
+
+            def bounded_run(script, *, timeout_s=600, **kwargs):
+                left = control_deadline - time.monotonic()
+                if left <= 0:
+                    raise TimeoutError("shared startup control deadline exhausted; keep intent")
+                return original_run(script, timeout_s=min(timeout_s, left), **kwargs)
+
+            acc.run = bounded_run
+            result = drv.start_run(
+                acc,
+                name=cfg.run_name,
+                run_rel=run,
+                command=inner,
+                image_id=spark.images["trainer"]["image_id"],
+                inputs={"code_archive": SOURCE, "native_preuse_review_sha256": REVIEW_SHA},
+                receipts=ROOT / "receipts",
+                commit=SOURCE,
+                code_rel=code,
+                supervised_command=outer,
+                extra_memory_bytes=operational.state_bytes,
+            )
+            put(
+                ROOT / "launch-return.json",
+                {
+                    "time": now(),
+                    "code": result,
+                    "control_seconds": prepared["stage_seconds"]
+                    + time.monotonic()
+                    - OPERATOR_STARTED,
+                },
+            )
+            if result:
+                raise SystemExit(result)
+        else:
+            intent = json.loads((ROOT / "launch-intent.json").read_text())
+            poll, _ = sr.poll_once(acc, run, "evalaware-train-" + cfg.run_name)
+            if poll["up"] != 0 or poll["exit"] != 0:
+                raise ValueError("native ended-success/container absence not verified")
+            started = OPERATOR_STARTED
+            deadline = min(
+                started + cfg.admission_reserve_seconds,
+                time.monotonic() + intent["epoch"] + intent["total_seconds"] - time.time(),
+            )
+
+            def remaining():
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    raise TimeoutError("native shared fetch/check allowance exhausted")
+                return min(60, left)
+
+            folder = ROOT / "run"
+            files = tuple(driver().RUN_FILES) + ("watchdog.jsonl",) + native_metadata_files(cfg)
+            for name in files:
+                dest = folder / name
+                if dest.exists():
+                    raise FileExistsError("native evidence exists; no overwrite")
+                data = acc.fetch_bytes(run + "/" + name, timeout_s=remaining())
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(data)
+            left = deadline - time.monotonic()
+            if left <= 0:
+                raise TimeoutError("native checker shared allowance exhausted")
+            proc = subprocess.Popen(
+                [
+                    sys.executable,
+                    "scripts/check_durable_recovery_smoke.py",
+                    "--folder",
+                    str(folder),
+                    "--preuse-review",
+                    str(REVIEW),
+                    "--commit",
+                    SOURCE,
+                    "--out",
+                    str(ROOT / "admission.json"),
+                ],
+                cwd=REPO_ROOT,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                start_new_session=True,
+            )
+            try:
+                checker_stdout, checker_stderr = proc.communicate(timeout=left)
+            except subprocess.TimeoutExpired:
+                os.killpg(proc.pid, signal.SIGKILL)
+                if proc.stdout:
+                    proc.stdout.close()
+                if proc.stderr:
+                    proc.stderr.close()
+                raise TimeoutError("native shared checker deadline exhausted") from None
+            if proc.returncode:
+                raise RuntimeError("fixed native checker refused admission; raw withheld")
+            put(
+                ROOT / "fetch-check.json",
+                {
+                    "time": now(),
+                    "seconds": time.monotonic() - started,
+                    "files": {name: file_sha(folder / name) for name in files},
+                    "checker_stdout": checker_stdout,
+                    "operator_sha256": file_sha(Path(__file__)),
+                },
+            )
+            print(
+                json.dumps(
+                    {"native_admitted": True, "fetch_check_seconds": time.monotonic() - started}
+                ),
+                flush=True,
+            )
+
+
+if __name__ == "__main__":
+    main()

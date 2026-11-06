@@ -346,12 +346,13 @@ def check_host(
     *,
     config: PromptPath7BSmokeConfig | PromptPathStudyConfig,
     image_id: str | None = None,
+    require_success: bool = True,
 ) -> dict[str, Any]:
     """Admit complete host/exit/platform/monitor/OOM records, without reading model scores."""
     from evalaware.sft.spark_run import machine_fields, parse_monitor, parse_snapshot
     from evalaware.utils.config import load_spark_config
 
-    if (folder / "exit_code").read_text().strip() != "0":
+    if require_success and (folder / "exit_code").read_text().strip() != "0":
         raise ValueError("smoke job did not exit successfully")
     start = parse_snapshot((folder / "start.txt").read_text())
     end = parse_snapshot((folder / "end.txt").read_text())

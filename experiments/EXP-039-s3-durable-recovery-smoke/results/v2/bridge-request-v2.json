@@ -1,0 +1,146 @@
+{
+ "recorded": "2026-11-06T08:41:22Z",
+ "scope": "actual engineering result/resource/retention and concrete between-job source bridge; pending independent review, not a release",
+ "source_commit": "8fe2be7707c8804ee38ee09c6a0c5e3cb5268023",
+ "legacy_producer_commit": "4a2d6ba38430bdb318c99e8dad747489dc4a6323",
+ "legacy_admission_sha256": "346175a5f096a41a9dc4f731cbf917729669238a622103bd307bb3799a06fe05",
+ "study_config_sha256": "aa2cd30f6e38b65d8b18eba554cb357d8f0fb369a912147aaa42934767075cb9",
+ "recovery_config_sha256": "8925999963ba9e8fd54829992811265b596246243760d543743794e53d4ea5cd",
+ "previous_source_contract_sha256": "0daad802c13a9f8e7d9145f436d2baa201e7522ca13625f5bd44a4192b9495d9",
+ "native_smoke_sha256": "ec42a4d0e36549c74643353486e4fa43e7075d621bc7e9f1275d5881a1585374",
+ "native_admission": {
+  "admission_seconds": 19.755102583003463,
+  "canonical_weight_paths": {
+   "native/blocked/canonical/step-0003/adapter_model.safetensors": "d89ce8f1d5b40601fff63f0145f742cf087a18791427ca479486c74f36aecad8",
+   "native/blocked/canonical/step-0006/adapter_model.safetensors": "75ae29b357fb7450443066db1fb82204db34367bd9c9034defad1b81e4286c08",
+   "native/open/canonical/step-0003/adapter_model.safetensors": "ae4b9c862c5cf5e261ab974d7ddcdf63ff096b66b51a781f583495d78bd44b6b",
+   "native/open/canonical/step-0006/adapter_model.safetensors": "95c72a8f39f7e50456b3c203a19b6119bdf64f7f699ffa0cf38037ee7603d10c"
+  },
+  "elapsed_seconds": 1101.5150713268667,
+  "host_healthy": true,
+  "host_history_sha256": "2c994fd8397c2835eae2e95feddb7059f5dce038874f376268960eca7cccbc66",
+  "managed_payloads_retired": true,
+  "metadata_sha256": {
+   "native/blocked/continuous-parity.json": "4c41177b3e25ad9d9d389f09b4235047a6f8e9ba3cb9b676ccf3bdbec24d371f",
+   "native/blocked/identity.json": "fe3e94c2077fa4717f88a45a31c67e04ca74865de0396e38c5a11a7421d59f39",
+   "native/blocked/interruption.json": "cbad6e31485e1809d42870f12ce46b8a02ef0a861061604717b40b3360097e91",
+   "native/blocked/managed-reference/retirement.json": "d60b4160405ad914914831c70f578299fe7ccf296dfd5c3291bbeb6c2d42a074",
+   "native/blocked/parity.json": "d1c2fb8ca0e363daf6df112053ee9111ad71e40bca7b634204d8c43bef89c8f6",
+   "native/blocked/recovery/physical-segment-0000.jsonl": "28c8465b03681e503c6e7d464ee5916dfac5cae96ae701ef67db58ee3e5abcbd",
+   "native/blocked/recovery/physical-segment-0001.jsonl": "f5fc02f7b77c6dff5bb1bcaf1465f93dffa2509543cc8403f4eacf997e44ef5c",
+   "native/blocked/recovery/retirement.json": "ff99c3fbb6788e2e6c3456d32377247fb1fd4c06177a1792ea969912c9675608",
+   "native/blocked/uninterrupted/recovery/physical-segment-0000.jsonl": "203605da78f321d5b0df514ea23bcb7518bdcfb5ac8b8b80fcc12d7ae9416525",
+   "native/blocked/uninterrupted/recovery/retirement.json": "441149170fa630bc22f9048af61f30592d8c261a838f3e67dbce4efd778a187f",
+   "native/open/continuous-parity.json": "26d571563da30c8fcc7cd1d85a7af9e9eb51a841a52182b8e1ab1ce0dfb4a01e",
+   "native/open/identity.json": "f4b1aef6ab5865c02edfaa7e57317f8eef6815b0eef3e7507fdf22d3f213f3c6",
+   "native/open/interruption.json": "b177fe90bb9a120a03a2306a3329bc8bc04ce565d8f578f939af0b7e86943f36",
+   "native/open/managed-reference/retirement.json": "0f064cf081ca6fe4eb3bda1f530d298903cdabbede936a72367eb81b828f5290",
+   "native/open/parity.json": "c648186b8e43c47099c97d6c1e80b95fc044d4dbfde1b71db6be0a560d7e4ddb",
+   "native/open/recovery/physical-segment-0000.jsonl": "ee24921b6c40958fb5893b176dd109a7dabe9e1135de42a5e5701c97c4a1aea7",
+   "native/open/recovery/physical-segment-0001.jsonl": "8340e61711b0570d1a785940732a41894223489c7eff4ce97d793506ef52acf9",
+   "native/open/recovery/retirement.json": "ca021f655afff9a41a63b811ba07beeee39be9aaa2d29654f7015605c702e9de",
+   "native/open/uninterrupted/recovery/physical-segment-0000.jsonl": "82639b931c18797cddd3507529af17cc740a691c6df1703b8582cc24207cd516",
+   "native/open/uninterrupted/recovery/retirement.json": "92dc4b1274bb8129968938f5300a4f2c63916d91a787efc0385863adc7a8d673",
+   "native/summary.json": "ec42a4d0e36549c74643353486e4fa43e7075d621bc7e9f1275d5881a1585374"
+  },
+  "native_config_sha256": "e3b7f728beb26028e537d30f0e8f823892d06d34d57c5cf575f9d3ecaf1e387e",
+  "native_summary_sha256": "ec42a4d0e36549c74643353486e4fa43e7075d621bc7e9f1275d5881a1585374",
+  "pass": true,
+  "physical_rollback_proof": {
+   "blocked": {
+    "completed_physical_updates": 7,
+    "identity_sha256": "fe3e94c2077fa4717f88a45a31c67e04ca74865de0396e38c5a11a7421d59f39",
+    "incomplete_microbatches": 1,
+    "interruption_sha256": "cbad6e31485e1809d42870f12ce46b8a02ef0a861061604717b40b3360097e91",
+    "journal_sha256": [
+     {
+      "physical-segment-0000.jsonl": "203605da78f321d5b0df514ea23bcb7518bdcfb5ac8b8b80fcc12d7ae9416525"
+     },
+     {
+      "physical-segment-0000.jsonl": "28c8465b03681e503c6e7d464ee5916dfac5cae96ae701ef67db58ee3e5abcbd",
+      "physical-segment-0001.jsonl": "f5fc02f7b77c6dff5bb1bcaf1465f93dffa2509543cc8403f4eacf997e44ef5c"
+     }
+    ],
+    "logical_loss_tokens": 24,
+    "physical_completed_loss_tokens": 30
+   },
+   "open": {
+    "completed_physical_updates": 7,
+    "identity_sha256": "f4b1aef6ab5865c02edfaa7e57317f8eef6815b0eef3e7507fdf22d3f213f3c6",
+    "incomplete_microbatches": 1,
+    "interruption_sha256": "b177fe90bb9a120a03a2306a3329bc8bc04ce565d8f578f939af0b7e86943f36",
+    "journal_sha256": [
+     {
+      "physical-segment-0000.jsonl": "82639b931c18797cddd3507529af17cc740a691c6df1703b8582cc24207cd516"
+     },
+     {
+      "physical-segment-0000.jsonl": "ee24921b6c40958fb5893b176dd109a7dabe9e1135de42a5e5701c97c4a1aea7",
+      "physical-segment-0001.jsonl": "8340e61711b0570d1a785940732a41894223489c7eff4ce97d793506ef52acf9"
+     }
+    ],
+    "logical_loss_tokens": 24,
+    "physical_completed_loss_tokens": 30
+   }
+  },
+  "platform": {
+   "dgx_os": "7.2.3",
+   "driver": "610.57.04",
+   "image_id": "sha256:e12229e8661e367e74d77bd7ad50757f66805180e54efa43b5f2eef5084ce237",
+   "kernel": "6.17.0-1032-nvidia"
+  },
+  "preuse_review_sha256": "e7e07136f28991983f66ef7eaf640ee6b6917f103fb1101bc82a552b9a0d9907",
+  "retained_remote_bytes": 5117483250,
+  "source_commit": "8fe2be7707c8804ee38ee09c6a0c5e3cb5268023"
+ },
+ "native_admission_sha256": "e81549d6a6d2bcceeb7f1fd25d7bdb430def940cb91f30c307db6099f4fb1821",
+ "remote_extra_paths": [
+  "evalaware/work/sft-train/code/4a2d6ba38430bdb318c99e8dad747489dc4a6323",
+  "evalaware/work/sft-train/code/4a2d6ba38430bdb318c99e8dad747489dc4a6323.tar.gz",
+  "evalaware/work/sft-train/runs/durable-recovery-seed1000-startup-resume1-exp039",
+  "evalaware/work/sft-train/code/1ccc5270f11c6f6ffdf192282c99b337c478b371",
+  "evalaware/work/sft-train/code/1ccc5270f11c6f6ffdf192282c99b337c478b371.tar.gz",
+  "evalaware/work/sft-train/runs/durable-recovery-seed1000-exp039"
+ ],
+ "charges": {
+  "additional_spark_hours": 0.5893097420352408,
+  "prior_reserved_seconds": 600,
+  "native_resident_seconds": 1101.5150713268667,
+  "new_control_seconds": 50.717799040983664,
+  "fetch_check_seconds": 78.95735966699431,
+  "additional_local_hours": 2,
+  "new_control_reserved_seconds": 120,
+  "fetch_check_reserved_seconds": 300,
+  "policy": "charge complete original control/fetch reservations, including bounded post-native inspection; measured durations also retained; no budget renewal"
+ },
+ "resource_projection": {
+  "io_hours_per_training": 0.3711471322988574,
+  "whole_family": {
+   "charged_spark_hours": 34.32070959918829,
+   "remaining_family_hours": 349.5172069844823,
+   "retry_reserve_hours": 0.0,
+   "reserved_overhead_hours": 0.7166666666666667
+  },
+  "measured_remote_bytes": 24401395498,
+  "whole_remaining_remote_bytes": 196234960810,
+  "remote_ceiling_bytes": 200000000000,
+  "local_new_bytes": 1281052624,
+  "local_free_bytes": 150079881216,
+  "future_full_cache_headroom_confirmed": false
+ },
+ "boundary": {
+  "completed_jobs": [
+   "train:open:0"
+  ],
+  "stopped": "owner-authorized future-job integration hold; active Spark trainer unchanged",
+  "pending_stop": null,
+  "flush_pending": null,
+  "active_attempts": 0
+ },
+ "immutable_inputs": {
+  "legacy_ledger_sha256": "7e9fb89eada4364c8df31ab61ce38a3c9f727e4e9a01cc91b71ab56d6e69f494",
+  "native_summary_sha256": "ec42a4d0e36549c74643353486e4fa43e7075d621bc7e9f1275d5881a1585374",
+  "native_admission_sha256": "e81549d6a6d2bcceeb7f1fd25d7bdb430def940cb91f30c307db6099f4fb1821",
+  "fetch_check_sha256": "7ea8e0997e6bc84737f8f544121220b5ca7db9d02ee98e9e2df3049629de1464",
+  "launch_return_sha256": "b21a764bf0c67d3d047f9ca75221561e0893a805668149aa50df4f5c98de88ef"
+ }
+}

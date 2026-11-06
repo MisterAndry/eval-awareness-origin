@@ -1,0 +1,4 @@
+procedure: configs/compute/durable-recovery-smoke.yaml
+recovery: configs/compute/durable-recovery.yaml
+adr: docs/decisions/ADR-0042-durable-spark-training-recovery.md
+scope: engineering-only; no W/capability/effect

@@ -1201,3 +1201,574 @@ fits400h/200GB; later full-cache local space remains explicitly unconfirmed unde
 Main runtime stays old/held; no active study attempt/old coordinator. Next after exactPASS:
 merge exact source at freeboundary, preserve admission/history/costs, explicit upgrade, then
 nextblockedseed0 without owner question. No automatic model rerun or historical deletion.
+
+## 2026-11-05: isolated durable-recovery implementation checkpoint
+
+Scope/owner adoption is the preceding entry and main commit6efc356. Isolated checkout began
+clean373726a; OpenAI gpt-6.1-sol/high implementation worker wrote only this checkout. Worker
+hit the shared usage limit before final checks/commit; root resumed sole write ownership and
+finished native admission/negative tests. No paid/API/provider fallback, remote mutation,
+model construction, new score, main runtime change or real artifact cleanup occurred.
+
+ADR-0042/config implement the accepted future-job watchdog and latest-two managed full-state
+policy. Exact legacy4a snapshot and byte pin support numerical parity against the actual old
+train_rows. CPU synthetic tests compare old/new uninterrupted and stochastic interrupted/
+resumed trajectories, including optimizer/scheduler/RNG/logical target exposure. Publication
+fault tests retain/quarantine incoming/orphan evidence before replay, never silently adopt it.
+Physical journals preserve completed uncommitted updates/partial microbatches and old stream
+tails; 36,000event reservation covers the actual244x64 schedule plus one worst rollback.
+One inspected continuation per future logical job retains cumulative20hour/family charges;
+unknown submission/disconnection never silently becomes a new launch or resets a retry.
+
+Factory/source bridge preserves old producer/Attempt, resolves future physical segments into
+one verified logical endpoint for capabilities/fresh final admission, and clears ONLY the
+exact owner future-submission hold at a verified boundary. Resident health history, finite
+flush at physical boundaries, all source/input/platform/canonical/retirement and whole-family
+resource gates remain binding. New native EXP-039 is planned, not run: pinned7B/r128/bf16/
+SDPA stochastic synthetic comparison,8fresh processes, full244schedule/6executed steps,
+exact equality only, total<=2.5Spark hours including300second admission reserve,35GBpeak.
+Its read-only admission rejects failed inspection, missing/invalid numerical evidence, changed
+host commands, retained managed payloads and changed canonical weights. Local synthetic
+fixtures test that checker; they are NOT native success or measured7Bserialization evidence.
+
+Read-only live progress during root continuation: retry1running209/244, source stilllegacy;
+no stop issued. Local future-job hold retained. Root tests use isolated PYTHONPATH/sharedvenv
+with uv--no-sync/offline and ignored.env link for the real secret scan; no dependency sync.
+Final scoped make check and exact review handoff follow. Unchanged W/C/readout/recipes/Results;
+full activation caches and old canonical artifacts preserved. Disposition review, not rollout.
+
+Final isolated scoped offline `make check` PASS: Ruff318files and231tests in29.62seconds,
+including actual CLI/factory/244step admission identity, original runner/default command
+regressions, native admission positives/negatives and real.env-value scan (no skips). Source
+and documentation diff checks clean;34lineSTATUS. CPU synthetic checks do not establish CUDA
+parity or native throughput. Only source/config-bound fresh independent review can release
+EXP-039; current legacy trainer/hold remains unchanged. Commit follows; reviewer becomes sole
+writer of review records in the isolated checkout. No automatic review of that review.
+
+## 2026-11-05: fresh durable-recovery pre-use review requires two fixes
+
+Fresh independent OpenAI Codex reviewer, requested Sol/high, reviews exact clean isolated
+`373726a7e29bb90c778b91cbcb7f0496ca383471..ecabce74cf4caa866e9706f65b361e3c49849556`;
+[distinct combined engineering/numerical/EXP-039 pre-use record](2026-11-05-review-durable-recovery-preuse.md).
+Same requested worker/reviewer model/family/provider disclosed; fresh context does not claim
+cross-family validation. Parent paused isolated writes; main/live runtime never modified.
+
+**FIX-BEFORE-USE:** actual native checker accepts missing physical rollback proof; actual
+continuation resource consumer checks only current suffix/cumulative allowance rather than
+whole remaining-family compute reachability. Independently reproduced both with scratch
+invented metadata/fake transport: native PASS with no physical/interruption records; accepted
+395charged-hour plus1.01hour current receipt despite a much larger pending family. These are
+engineering counterexamples, not actual native/resource observations or scientific numbers.
+Legacy4a snapshot independently byte-exact. Selected recovery/control/CLI/retirement/native
+admission tests pass, including stochastic CPU parity and full244step logical-consumer joins.
+
+No native/checker/conditional bridge PASS issued; EXP-039 not run. Parent repairs R1/R2 and
+negative actual-consumer tests within the existing finite scope, then requests targeted
+changed-risk re-review in this context. No new owner decision/full/Astra repeat or review of
+this review; original scientific/final-result review remains. Native bytes/CUDA/throughput
+remain unproved; future smoke still waits for current legacy admission/free S3/source gate.
+No HF/model/remote/deletion action; current producer4a/monitorce47784/hold/charges preserved.
+Reviewer owns records only until final checks/commit; then parent resumes sole isolated writer.
+
+Final record-only scoped offline `make check` PASS: Ruff318files and14config/repository tests
+in0.62seconds, including the real ignored.env-value secret scan without skips. Selected
+recovery tests and independent scratch probes also PASS as specified in the review; the two
+counterexamples are the blockers. `git diff --check` clean; STATUS34lines. No scientific score
+or native resource spent. Reviewer commits only the three review/status/log files and hands
+back a clean isolated checkout; disposition continue engineering, no rollout release.
+
+## 2026-11-05: root repairs independent pre-use findings R1/R2
+
+Reviewer ce99209 returned isolated checkout clean and sole write ownership to root. No native
+or rollout PASS was issued; current trainer/legacy source/owner hold remain unchanged. Repair
+R1 adds actual native physical-proof admission: both prefix/resume streams and uninterrupted
+stream, exact producer hashes/order/rows/target counts, host time range and sequential fresh
+processes, checkpoint3 identity in interruption/retirement, update4/partial5 and numerical
+replay4..6. Receipt binds all fetched metadata. The smoke producer now records interruption
+journal digest; no existing result was rewritten. Missing/corrupt proofs STOP, including after
+all producer-declared hashes are recomputed. Actual stochastic CPU train_rows journals also
+exercise the fixed event consumer; invented fixtures do not establish native success.
+
+R2 factors shared entire-family compute forecasting into initial capacity AND continuation
+resources. Already charged attempts/physical time/gaps remain; replace the pending current
+logical job with its suffix plus native I/O, reserve every later job and existing retry/fetch/
+launch/cleanup overhead. Actual submission-path negative refuses395spent hours plus fitting
+~1hour suffix while the remaining family fails; fitting-family positive still submits once.
+No unknown resubmission, extra retry, seed/endpoint/recipe change or real deletion. Targeted
+checks/commit follow, then re-review changed risks in the existing independent reviewer context.
+
+R1/R2 final scoped offline make check PASS: Ruff319files/246tests in29.78seconds, real.env
+scan included. Diff check clean; no native/remote/model action. Freeze correction commit and
+return sole isolated ownership to the existing fresh independent reviewer for changed-risk
+re-review. Current main runtime remains ab86540 docs-only over legacy source; hold retained.
+
+## 2026-11-05: targeted R1/R2 review finds actual native identity incompatibility
+
+Original fresh independent OpenAI Codex Sol/high reviewer context owns isolated records only
+for clean correction rangece99209..56cb072; [distinct targeted record](2026-11-05-review-durable-recovery-r1-r2.md).
+R1 physical-proof and R2 full-family compute corrections address the initial counterexamples;
+independent selected53tests PASS in12.90seconds, including semantic proof negatives and actual
+continuation submission/capacity controls. Same-family/provider limits remain disclosed.
+
+**FIX-BEFORE-USE at56cb072:** independent full actual-native-row-identity CPU integration
+finds R3: `asdict(PackedSequence)` tuple fields become lists in persisted JSON, while
+RecoveryStore compares decoded identity with its unchanged original object. Actual save0
+then save3 fails with wrong-identity; separate minimal reproduction confirms the cause.
+This is an actual producer/store mismatch, not CUDA nondeterminism or a scientific result.
+No native PASS receipt/checker/bridge release. Parent repairs stable identity and full
+producer-to-proof integration, then targeted changed-risk review in this context. R1/R2
+otherwise need no wholesale repeat. No new owner choice/full/Astra/review-of-review.
+No HF/model construction/remote/native/deletion/new score; legacy runtime/hold untouched.
+
+Final targeted-review record-only offline `make check` PASS: Ruff319files/14config-repository
+tests in0.66seconds with real.env-value secret scan, no skips. Diff check clean; STATUS34lines.
+Commit these three records and return clean isolated sole write ownership to root. Native
+resource use remains zero; no numerical/scientific/source repair by reviewer.
+
+## 2026-11-05: root repairs R3 native identity persistence
+
+Targeted reviewer d151e3e returned clean sole isolated ownership. R1/R2 addressed, but its
+independent actual native-row CPU integration exposed tuple/list identity mismatch at second
+publication: asdict(PackedSequence) retains tuples, decoded JSON uses lists. Root canonicalizes
+identity once in RecoveryStore via finite JSON roundtrip before digest/comparison; caller data
+remains untouched, canonical digest preserved. No native state exists to migrate/overwrite.
+
+Added actual tuple-identity repeated-commit/fresh-restore regression and complete stochastic
+CPU producer-to-verify_native_physical integration with the native row/schema/schedule shape,
+committed3/uncommitted4/partial5/freshresume4..6. It compares full functional optimizer/model/
+scheduler/RNG/log equality before the actual physical proof consumer certifies24logical versus
+30completed physical targets,7physicalupdates/1unfinishedmicrobatch. Synthetic model/token IDs
+and weight container are declared test fixtures, not7BCUDA/PEFT proof.35focused tests PASS.
+Final scoped checks/commit follow; targeted R3 review in the original independent context,
+no owner action/new design/fresh experimental variant. Main current trainer/hold unchanged.
+
+R3 final scoped offline make check PASS: Ruff319files/248tests in29.98seconds, actual.env
+scan included; diff check clean. Native/source-bridge hold remains. Correction commit follows;
+return isolated sole writer to existing independent reviewer for exact R3 changed-risk check.
+
+## 2026-11-05: exact durable source passes native pre-use after R3 correction
+
+Original fresh independent OpenAI Codex Sol/high reviewer context covers correction
+d151e3e..1ccc527 and combined373726a..1ccc527; [distinct R3 PASS record](2026-11-05-review-durable-recovery-r3-pass.md).
+Independent original actual-native tuple identity save0/3/freshload3/save6 now passes with
+unchanged caller/digest and nonfinite rejection.65selected tests PASS in13.49seconds, including
+full actual tuple-identity stochastic CPU producer-to-physical-proof consumer and R1/R2
+semantic/continuation/actual CLI controls. Same requested model/family/provider limits retained.
+
+**PASS for exact source1ccc527 pre-use and one bounded EXP-039 native smoke**, bound by
+`EXP-039/results/preuse-review-v1.json`. R1/R2/R3 resolved. Receipt binds exact full source,
+native/recovery/study config digests; allow_native_smoke=true, allow_future_source=false,
+post-native changed-risk review required. Checker accepted as the required read-only evidence
+consumer; no actual native success, future digest or prospective conditional bridge invented.
+Native smoke waits for unchanged legacy endpoint admission/free-job boundary/fresh S3 and
+whole-family resource admission; all charges/35GBpeak/finite total scope remain binding.
+
+No owner decision/full/Astra repeat/review-of-review. After native, targeted actual result/
+resource/retention and concrete source-bridge review before clearing the exact owner hold.
+Original producer/monitor/attempts/spent retry/caches/scientific gates retained. Reviewer
+performed no HF/model construction/native/remote/deletion/new score. Record/receipt checks
+and clean handback commit follow; then parent resumes sole isolated ownership.
+
+Final staged record/receipt offline `make check` PASS: Ruff319files/14config-repository tests
+in0.57seconds, real.env-value scan includes staged new JSON/records with no skips. Independently
+verified all313archived runtime files equal exact1ccc527 and the receipt's dataclass digests,
+native-only flags and hash-mounted command. Pre-use receipt file SHA256 is
+`9042dfe9f5bd3d5dd3893ba7a80832c09820dbf6399b62edb5a4fc5f8d44be85`.
+Diff check clean; STATUS34lines. Commit and clean sole-writer handback follow; no future
+training/source rollout release or native resource use.
+
+## 2026-11-06: new EXP-039 operational wrapper requires corrections
+
+Original independent OpenAI Codex Sol/high reviewer context checks new scratch operator
+`/private/tmp/exp039-rollout-20261106/native_operator.py` at exact SHA
+`7e89e07e8f1b93a31535ddf0c709b23b76cb22b19d0fa86233758cfe6e8c6ddc`, on clean00e9ebe;
+[narrow operational review](2026-11-06-review-exp039-native-operator.md). No repeated scientific
+gate, source/config/model/native/remote/main runtime change. Root paused operator/isolated writes.
+
+**FIX-BEFORE-USE for new glue:** launch refreshes only ordinary S3, omitting complete peak/
+family/cumulative/platform/staged-source admission after prepare; unknown guarded flush is
+not sticky in the shared ledger or checked before a later healthy-RAM prepare. Independent
+actual-main scratch/fake-transport probes reproduce both: SUBMITTED after only S3; new
+prepared record/two fake uploads despite unresolved old flush intent. Also correct inspected
+flush-code tuple0/4 to0/FLUSH_NOTHING_DONE(10). No real operator/flush/native action occurred.
+
+Parent repairs bounded operational risks, freezes actual new SHA and requests targeted
+operational recheck. Exact1ccc527/native-only receipt remains valid; it does not approve
+this new wrapper or any future-source bridge. Post-native actual evidence/bridge review
+and all original scientific gates retained. No owner choice/full/Astra/review-of-review.
+Records/checks/commit follow, then root resumes sole operator/isolated ownership.
+
+Final scoped offline record `make check` PASS: Ruff319files/14config-repository tests in
+0.58seconds with real.env-value scan; diff check clean, STATUS34lines. Both new-glue
+counterexamples used only temporary files/fake transport and under one CPU second of final
+successful probes. Commit records only and return clean ownership; native remains held.
+
+## 2026-11-06: corrected exact native operational composition passes
+
+Original independent Sol/high reviewer context rechecks new-glue O1/O2 on clean86a5db0;
+[distinct narrow PASS](2026-11-06-review-exp039-native-operator-pass.md) binds operator SHA
+`0f646f49cf297b564f1b812f01e3d6966ac3892566671efb9c400ce65e4dfb5b`.
+Shared full_admission now executes after staging and immediately before launch intent with
+fresh source/archive/gate/platform/resources and entire-family forecasts; pending unknown
+flush persists before mutation and resolution is verified before clearing. Named code10
+is correct; single intent/no resubmit and finite shared21proof-path fetch/check remain.
+
+Independent eight actual-operator tests PASS in0.60seconds. Additional real full_admission
+with actual package safety/resource functions and fake transport admits a fitting positive,
+rejects peak-disk/family-compute/family-storage/cumulative-local/platform/staged-source cases.
+Actual local source_check313files/native-only receipt exact. No native/remote/model/main write.
+
+**PASS only exact operator composition, not actual native success or future-source bridge.**
+Parent mechanically copies/commits exact bytes to EXP-039/results/native-operator-v1.py.txt
+and verifies full SHA before execution; no review repeat for an identical relocation. First
+complete unchanged legacy admission, then actual fresh S3/full resource/free-boundary checks
+and one native run. Preserve owner hold/old attempts/spent retry/full caches and every charge.
+Post-native targeted actual result/resource/retention/concrete bridge review still required.
+No owner permission/full/Astra/review-of-review. Final record checks/commit follow, then
+return sole operator/isolated ownership; no reviewer code or real remote mutation.
+
+Final record-only scoped offline make check PASS: Ruff319files/14config-repository tests in
+0.69seconds with real.env-value scan; diff check clean, STATUS34lines. Re-read exact operator
+SHA unchanged after review. Commit these records and hand back clean sole ownership; actual
+legacy/native admissions remain root's gated next actions, not presumed review observations.
+
+## 2026-11-06: exact reviewed native operator preserved for invocation
+
+Independent ea188e0 gives narrow operational PASS for exactSHA
+0f646f49cf297b564f1b812f01e3d6966ac3892566671efb9c400ce65e4dfb5b.
+Root mechanically copies identical bytes into EXP-039results/native-operator-v1.py.txt;
+execute this versioned snapshot, not an unrecorded scratch variant. Runtime archive remains
+exact1ccc527, original source/config-bound native-only receipt unchanged. Eight scratch
+control tests and independent actual package preflight positive/six negative risks PASS;
+reviewer record covers fresh launch admission and sticky flush. No native use by reviewer.
+
+Main legacy endpoint actual exit0/up0/OOM0; original locked fetch/admission remains active.
+No source rollout/hold clear/model construction before successful admission and exact free
+resource gates. Native source stays isolated during this engineering gate. Root resumes sole
+write ownership of isolated checkout, records operator/checks and commits before invocation.
+Post-native actual result/resource/retention/concrete bridge review remains mandatory; next
+training already owner-authorized and needs no new owner permission if all finite gates pass.
+
+## 2026-11-06: once-only EXP-039 native run submitted
+
+Main original Runner.finish admits legacy open0retry1 with its original producer/monitor/
+identity/exposure and retained hold. Canonical final adapter local, old partial/quarter states
+preserved. Technical record in main EXP-038results/legacy-open-seed0-admission-v1.json;
+no W/effect/capability verdict. Native operator remains exact reviewed0f646f49/versioned2c8bdaa.
+
+Exact operator prepare runs once: S3 memory-only failure triggers one reviewed guarded flush,
+verified health/other-container/owned-absence checks; known success/receipt persisted before
+ledger.flush_pending clears. Complete fresh source/platform/whole-family/cumulative/peak/local
+cache gates pass again immediately before intent. Exact313runtime files/archive and gate
+staged/verified. Native peak35GB and conditional fixed retention forecast fit200GB; actual
+native retained bytes and I/O remain required before future-source use. No old artifact deleted.
+
+Launch intent/manifest/S3 then normal detached resident watchdog submit
+`durable-recovery-seed1000-exp039` once at2026-11-05T21:53UTC. Operator returns0; source1ccc527,
+excludedseed1000, exact once-only two-condition native procedure and9000second TOTAL scope.
+Immutable technical launch/preflight/flush packet results/native-launch-v1.json preserves
+actual values/digests. No unknown resubmit, paid platform, download or scientific score.
+Main runtime remains old; future owner hold retained. Native result is not presumed.
+
+Next: observe fixed native procedure, ended-success/absence then fetch21proof paths plus
+normal host/watchdog under shared remaining<=300second allowance, run exact fixed checker.
+Stop on failure, preserve artifacts/charges. If successful, prepare concrete actual bridge
+and obtain targeted independent changed-risk result/resource/retention/bridge review, then
+upgrade and start next authorized blockedseed0without another owner permission. Both checkout
+histories/old Results preserved. Root sole writer; independent reviewer currently idle.
+
+## 2026-11-06: native v1 technical startup STOP; code-fix build only
+
+Exact reviewed operator submits v1once, but host exits1before native construction. shlex.join
+quotes journal's $HOME literally; watchdog journal.open precedes try/Popen, so no Docker/model/
+native segment. Native/watchdog output absent. Gitignored raw failed-host artifacts and their
+SHA-pinned redacted projection startup-stop-v1.json retain evidence. No native trajectory,
+effect or tolerance observation. V1 is immutable technical STOP; legacy endpoint already
+admitted, main source/owner hold retained. No new native/full-training execution is released.
+
+Repair double-quotes only the known journal path; actual Bash argument tests for trainer/eval
+pass without replacing HOME. Independent reviewer read-only protocol interpretation allows a
+possible necessary-code-fix→build/version/review→resumption only after actual known pre-Popen
+zero-exposure proof. Old gate/intent cannot be reused. Prospective results/v2/source/config/
+unique-run packet preserves the numerical procedure and9000seconds TOTAL:600prior conservative
+startup/diagnostics +120new control +7920native +60cleanup +300shared fetch/check. No automatic
+third startup/numerical rerun. Preserve prior failed run/code/archive in all future inventories.
+Freeze/check complete packet before independent exact disposition/pre-use review; no source
+rollout/model action assumed. No owner input pending for the build/review work.
+
+A scratch uv helper omitted shared-venv flags and attempted offline sync; it failed before
+executing, downloaded/installed nothing and did not touch the main venv. Corrected invocation
+uses explicit shared venv/no-sync/offline. Numerical/scientific inputs unchanged.
+
+The prospective packet now pins actual raw failed-host path/hashes, independently re-queryable
+old exit1/up0/native+watchdog absence and untouched first legacy admission. Numerical config
+comparison excludes only operational id/run/source-budget fields and is exact; no model path
+was exercised in v1. Separate config prior600+new120+native7920+cleanup60+fetch300=9000checked.
+Future bridge requires both old failed-native run/code/archive and legacy scientific source;
+test rejects omitted prior archive. Real Bash trainer/eval expansion tests pass. Final scoped
+checks/freeze follow; old native execution gate remains unusable and no execution is released.
+
+Final repair scoped offline make check PASS: Ruff319files/252tests31.41seconds, actual.env
+scan included. No model/native resumption after v1stop. Freeze source before constructing the
+exact prospective v2 operator/gate packet. No owner input, source rollout or old-data cleanup.
+
+Prospective v2 controller additionally enforces reserved prior startup cost in upgrade; it
+cannot count only the new native wall. Targeted scoped make check PASS84tests16.78seconds/
+Ruff320files including control/remaining-cap/prior-inventory/charge regressions and real.env
+scan. Core source frozen separately from the operator/receipt to avoid circular gate hashes.
+No native/model resumption executed; old gate remains unusable. Next freeze exact operator,
+then independent actual zero-exposure/disposition/source/config/operator/remaining-budget review.
+
+Prospective operator v2 frozen against core aceb804 (314runtime files). It computes receipt
+SHA only from the new reviewer-issued file and requires that receipt's exact operator/source/
+config/prior-stop/prior-proof binding; old gate cannot be reused. Fresh prior ended exit1/up0,
+absence and actual host/source hashes are verified before prepare/launch; all prior run/code/
+archive bytes enter inventories. Original total9000 is not renewed. New prelaunch/launch
+transport shares remaining120seconds; fetch/check includes cold import/control under its
+shared300seconds and bounded child group. Unknown flush/submission remains sticky, no overwrite.
+
+Operator c0bc4eed36c54002d3b6880284663a2b33fbf3340059235d8ff99269c61f2a73.
+Fifteen new controller controls +14repository/config checks PASS29tests5.60seconds/Ruff320,
+including real.env scan and exact314file/config/operator offline fixture binding. Fixture
+receipt is test-only in scratch; it never releases execution. Core252tests earlier and targeted
+84tests after prior-charge hardening pass. No native/model action after v1STOP. Freeze this
+operator/test artifact, return sole isolated writer to existing independent reviewer for actual
+failure/disposition/zero-exposure/core/config/operator/remaining-budget pre-use gate. No new
+owner/full/Astra decision or assumed result. Main source/owner hold and admitted endpoint retained.
+
+## 2026-11-06: actual zero-exposure failure verified; exact v2 startup resumption passes pre-use
+
+Original fresh independent OpenAI Codex Sol/high context reviews clean2c8bdaa..dce07d3,
+coreaceb804 and exact versioned operatorc0bc4eed; [distinct actual-failure/disposition/pre-use record](2026-11-06-review-exp039-startup-resumption.md).
+All nine raw failed-host digests reproduce; actual historical inner/outer/launch/manifest and
+host evidence match. Source/traceback establish journal.open before guarded Popen, so no
+Docker/model/native numerical exposure. Original preparation/prelaunch/intent/return and313
+old runtime hashes reproduce independently. V1 STOP/old intent/gate/results/charges remain.
+
+Numerical old/new config equality and plan projection8a53 reproduced with explicit operational
+field exclusions recorded in review. Real Bash trainer/eval path tests, prior charge/inventory
+and exact source/operator controls pass. Independent71selected tests PASS21.62seconds; actual
+v2 full_admission/package-functions positive and seven resource/source/inventory negatives
+pass with fake transport. Fixture values do not establish actual current resource admission.
+
+**PASS one bounded code-fix resumption of the UNEXECUTED procedure**, not a repeated numerical
+check/new owner choice: AGENTS necessary-code-fix→build/version/review→resumption applies to
+this proven known pre-model case. Fresh results/v2/preuse-review-v2.json binds coreaceb804,
+operator/config and exact prior evidence; old gate unusable, allow_future_source=false.
+Original9000seconds=600prior+120control+7920native+60cleanup+300shared fetch,35GB/400h/64h
+not renewed. No third startup replacement/numerical rerun/tolerance rescue. Post-native actual
+result/resource/retention/concrete bridge review remains required before hold clearance.
+
+Parent reports current local full-cache headroom short; wait for fresh actual guard, no
+reviewer deletion or waiver. Native not executed after v1 by reviewer; no main/remote/model
+action. Gate/record checks and clean commit handback follow; parent resumes sole isolated
+writer. No full/Astra/review-of-review or additional owner permission for the reviewed route.
+
+Before review handback, owner explicitly answers the local future-cache allocation issue:
+"I will delete later; so this is not a blocker" (Russian chat, root supplied). This prospectively
+defers full future allocation headroom until the local phase; it does not alter measured free
+space,20GBfloor/133GBceiling or full-cache retention. Exact current gate/source keeps its old
+guard and does not authorize the future timing change. Parent versions accepted timing and
+requests minimal changed-risk source/operator rebind before use; no owner answer is pending
+and no need to repeat unchanged actual failure/numerical evidence. Reviewer changed no code.
+
+Final staged gate/record scoped offline make check PASS: Ruff320files/14config-repository
+tests in0.68seconds, real.env-value scan includes new JSON/records. Actual new operator
+source_check passes against issued receipt and all314runtime files; exact hash-mounted
+commands match, total9000/no-third/no-future-source flags verified. New gate SHA256
+`818250da92263a3a0547a2dddc893c217dbd5474e3b3cc34c3fe369c94297858`.
+Diff check clean; STATUS34lines. Commit records/gate only and return clean sole ownership;
+new resource-timing code still needs version/rebind and no native execution is presumed.
+
+## 2026-11-06: owner explicitly defers future-cache headroom timing
+
+Owner answers the measured~1.48GBfuture-allocation deficit: "I will delete later; so this is
+not a blocker." ADR-0043 accepts timing option2without another permission: bounded current
+local writes +20GBreserve and133GBartifact cap now; actual full remaining cache allocation
+freshly verified BEFORE local extraction/analysis. Full caches and ceilings remain; cleanup
+is not reported as measured or performed, no general deletion permission is inferred.
+
+Independent reviewer5d3e325 completed actual zero-exposure/failure/resumption/coreaceb804/
+operatorc0bc PASS after quota reset. Old exactgate still uses old allocation guard and is NOT
+reused with this timing change. Root regains sole isolated ownership, versions operational
+flag/id, optional capacity policy/default-historical behavior, mandatory late full-cache gate,
+and a separate exact operator snapshot. Numerical training inputs/algorithm/9000scope unchanged.
+Only new timing risks/source/config/operator binding need targeted re-review, not the completed
+actual9artifact/numerical-projection/full direction review. No native v2/model/training launched.
+
+Timing implementation scoped offline make check PASS259tests35.36seconds/Ruff320files,
+actual.env scan included. Current-write/floor/ceiling/default-historical behavior and pre-local-
+intent full allocation stop are exercised. No native v2/model or source bridge use. Freeze
+resource-timing core separately, then bind a separate operator snapshot/fresh gate; preserve
+prioraceb804/operatorc0bc/gate818250without reuse or edits. Scientific/9000scope unchanged.
+
+The direct analysis entry is also gated by the coordinator late-allocation token under the
+opt-in deferred policy; no new local intent/cache can bypass it. New current-metadata native
+preflight positive/negative controls use real package resource functions/fake transport and
+show false future-confirmation/current20.1GBbound, unchanged ceiling/floor and historicalmode.
+Timing/source policy leaves training/graph/optimizer/W mathematics untouched. Source freeze
+and exact new operator rebind precede the targeted independent resource-risk review.
+
+Owner-timing exact core58840d5 and separate operator
+10b805a3cf0984ec97a601fcd77e2813914fe4166e482b1e2190555eeec70bcd are frozen next.
+Oldcoreaceb804/oldc0operator/gate818250 remain untouched and unused. New snapshot requires
+allow_deferred_future_cache_headroom in its fresh receipt and reports future full allocation
+UNCONFIRMED while admitting only configured current metadata +20GB; ceiling still133GB.
+Actual resource-function controls prove current-write success below future allocation and
+fail floor/ceiling/historical-policy cases. Scopedmakecheck77tests11.46s, directanalysis17tests
+4.80s, final33tests6.07s/Ruff320/realsecret scanPASS; core259tests previouslyPASS. No native/model
+v2 action. Return sole isolated writer to existing reviewer for only new owner timing risks/
+exact rebind; no repeated full actualfailure/projection review or new owner choice.
+
+## 2026-11-06: minimal owner-timing review finds stale local-admission token
+
+Original independent Sol/high reviewer context covers clean5d3e325..750eaf8, core58840d5;
+[distinct minimal timing review](2026-11-06-review-deferred-cache-timing.md). Owner ADR-0043
+accepted; no pending owner choice. New current-write/floor/ceiling/default and native-policy
+controls pass18selected tests11.77seconds. No unchanged raw9failure/projection/Torch-panel
+repeat, main/remote/model/native/data action or reviewer code change.
+
+**FIX-BEFORE-USE:** deferred direct analysis accepts persistent local_phase_started without
+fresh full-allocation measurement. Independent actualconsumer with stale token creates a
+scratch intent at40GBfree versus152GBrequired, then stops by sentinel before model/data.
+Share fresh full-cache helper at coordinator AND direct-consumer intent, add stale-token/lowdf
+actual-path regression/positive control, then minimal risk recheck/source/operator rebind.
+No deferred-policy gate issued, old exact source gate not reused. Owner timing itself needs
+no new permission; original9000scope/no-third/post-native actual bridge gates remain.
+
+Final record-only scoped offline make check PASS: Ruff320files/14config-repository tests
+in0.45seconds with real.env-value scan; diff check clean. Commit three records and return
+clean isolated sole write ownership; no new gate or execution release.
+
+## 2026-11-06: timing T1 repaired before use
+
+Reviewer27c7424 returns isolatedclean/soleownership with one stale-token risk. Root adds a
+shared fresh full-headroom measurement used by coordinator AND direct registered consumer
+immediately before local intent. Historical token no longer substitutes for df/inventory.
+Actual-consumer stale-token/40GBnegative,200GBpositive and historical-mode controls stop
+before any data/model call. Scopedmakecheck68tests9.32s/Ruff320/actual.envscanPASS. No nativev2
+or measured nexttraining. Core/operator exact rebind follows; no newowner/fullreview needed.
+
+T1 exact repaired core8fe2be7 now binds operator
+1c05d0fa6ece3e9e3b22350e2f2c10b471a2d1c3fdf553c2ef7a7e0cd1dce1f8.
+Fresh shared measurement covers both entry points; stale token/lowdfnegative, sufficientspace
+and historical controls pass. Finalbindingmakecheck33tests6.87s/Ruff320/real.envscanPASS;
+no numerical training/9000cap/owner timing change and no v2execution. Return sole isolated
+ownership for minimal T1changed-risk/exact-rebind check, not completedfullreview repetition.
+
+## 2026-11-06: T1 fresh late-allocation guard passes exact owner-timing rebind
+
+Original independent Sol/high context checks clean27c7424..0e064c1/core8fe2be7;
+[distinct minimal PASS](2026-11-06-review-deferred-cache-timing-pass.md). Common real helper
+freshly validates inventory/df/full remaining133GBallocation+20GB before coordinator AND
+deferred direct-consumer local intent, regardless of old token. Independent21selected tests
+PASS11.30seconds including stale-token negative/sufficient-space/historical controls and
+native current-write/floor/ceiling policy; direct helper boundary/invalid-inventory probes
+also pass. T1 resolved; no unchanged raw9/projection/Torch/full direction repeat.
+
+**PASS exact core8fe2be7/operator1c05d0fa/recoveryconfig89259999**, bound by new
+results/v2/preuse-review-v2-deferred-cache.json. Owner ADR-0043 timing already accepted:
+current bounded writes+20GB/133GBcap now, future full allocation UNCONFIRMED until fresh late
+guard. No cleanup presumed or performed. Old source/operator/gates preserved, not reused.
+Native-only/startup-resumption/deferred-policy permissions true, future-source false;
+unchanged9000seconds/35GB/400h/64h/no-third/no-numerical-rerun. Fresh actual execution guards
+still mandatory; post-native actual result/resource/retention/concrete bridge review retained.
+No owner question/full/Astra/review-of-review. Gate/checks/commit follow, then clean sole
+isolated ownership returns to root. No reviewer model/native/remote/main/code action.
+
+Final staged record/gate offline make check PASS: Ruff320files/14config-repository tests
+in0.52seconds with real.env-value scan including new JSON/records. Actual operator source_check
+accepts issued exact gate and314runtime files; policy/no-future/no-third/9000flags and hashed
+gate mount match. New deferred-cache receipt SHA256
+`e7e07136f28991983f66ef7eaf640ee6b6917f103fb1101bc82a552b9a0d9907`.
+Diff check clean, STATUS34lines. Commit records/gate only and return clean sole ownership;
+actual native/resource success and later bridge remain unpresumed.
+
+## 2026-11-06: exact v2 native procedure started after all pre-use guards
+
+Reviewer cf01c39 passes exactcore8fe2be7/operator1c05d0fa under acceptedADR0043 and fixedT1;
+new gate e7e07136... retains native-only/startup-only/no-third/post-nativebridge requirements.
+Root invokes exactversioned deferred operator. Actual prior exit1/up0/absence/hashes, complete
+source/archive/gate/platform, current metadata+20GB/133GB, RAM/S3 and entire remote/time forecast
+pass before prepare andagainbeforeintent. No new flush needed. Future full-cache headroom is
+explicitly unconfirmed, perowner timing decision; no cleanup/fakecapacity is reported.
+
+Newrun durable-recovery-seed1000-startup-resume1-exp039 submitted once2026-11-06T08:19UTC,
+operator returns0 and actual model-loading progress is observed. This is the first executed
+native numerical procedure; oldv1known pre-model STOP/intent/charges remain. Current original
+9000budget includesprior600/newcontrol120/native7920/cleanup60/sharedfetch300, no reset or
+newfrom-base retry. Launch/realpreflight packet results/v2/launch-v2.json preserves values.
+No parity/I/O/capability/W/effect result presumed. Source remains immutable while running.
+
+Next: ended-success/absence, exact bounded proof fetch/check, actual-native/resource/retention/
+concretebridge independent review, then next owner-authorized blockedseed0ifallgatespass.
+Rootsolewriter; no owner input pending. Mainoldsource/hold and original admittedendpoint kept.
+
+## 2026-11-06: actual native v2 admitted; concrete source bridge frozen for review
+
+Root observes exit0/up0/wrapper0 and invokes the exact reviewed fetch-check ONCE. Its78.957
+seconds fit shared300deadline and original9000scope; all30small proof/host files persist.
+Native-result-v2.json records exact legacy/continuous/resume equality in both conditions,
+full-state size, actual checkpoint/restore/event IO, raw journal rollback/replay identity,
+healthy host/noOOM and canonical retention with managed payload absence. Two synthetic rows,
+one excludedseed1000, no effect/packed-throughput/statisticalCI claim. V1 STOP stays immutable.
+
+Bridge-request-v2.json binds exact legacy admission/sourcecontract/config, actualnativeadmission,
+all six legacy/native extra inventory paths and unchanged source8fe2be7. Proposed conservative
+charges include prior600reserved seconds plus actual resident/full original control120/fetch300 reservations and full2local
+engineering hours. Shared package family/remaining-storage functions pass actual projections;
+full future local-cache headroom explicitly UNCONFIRMED under acceptedADR0043. Main remains
+old source/held; no upgrade/newscientificjob. No owner input pending. Root freezes docs/result
+packet, checks and commits, then existing independent Sol/high reviewer receives sole isolated
+ownership for actual result/resource/retention and concrete future-source gate. No unchanged
+full/design/Astra review or new native execution. Next exact PASS enables next blockedseed0.
+
+Actual-result packet self-check fullmakecheckPASS: Ruff320files/1260tests127.63seconds,
+33skipped due isolated optional local artifacts/environment. Separate actualmain.env-value
+scan over all committable isolated files PASS, values withheld. Diff clean. Source/config
+remain exact8fe2be7; freeze packet and return isolated sole writer to independent reviewer.
+
+
+## 2026-11-06: independent actual native result and exact bridge PASS
+
+Original independent Sol/high context reviews actual packet at clean7a2bf02;
+[distinct actual-result/bridge record](2026-11-06-review-exp039-result-source-bridge.md).
+All30raw local hashes/21proof files and saved summary/admission reproduce. Fresh authorized
+read-only8canonical SHA/hardlink/state-absence/retained-size inspection lets exact admit_native
+reproduce the admission. Actual journals/host/identity pass; no model/native rerun or cleanup.
+Scratch-only actual upgrade preserves real old ledger jobs/attempts/admissions and reproduces
+charge/source mapping, nextblocked0, IO/family/storage/current-local admission. Main untouched.
+
+**PASS actual engineering result and exact source bridge**, bound by
+EXP-039/results/v2/source-bridge-review-v2.json: source8fe2be7/native-summaryec42a4d0/actual
+admissione81549d6, exact0.5893097420352408Spark +2local charge arguments, six retained extras.
+No source/code/config/numerical change. Actual canonical/state/IO and resource projections
+are engineering evidence; future packed throughput/full-cache headroom remain unconfirmed.
+Root merges exact source/preserves both histories, integration/source checks, then exclusive
+locked upgrade with exact gate/summary/charges and fresh normal admission before already-
+authorized blockedseed0. Only exact owner hold clears; old coordinator never restarted.
+Old attempts/charges/results/full caches and all scientific/capability/final-result gates
+remain. No owner question/full/Astra/review-of-review/native repeat. Final record checks and
+commit/clean handback follow; reviewer never changes main ledger/runtime or performs upgrade.
+
+Final staged gate/record offline make check PASS: Ruff320files/14config-repository tests
+in0.42seconds with real.env-value scan over staged new gate/records. Exact gate/request/
+admission-digest/charge binding PASS; gate SHA256
+`c7899b6d686629dab249157e923762bbc7ce6bd62717112bf7b7675a76ab8afb`.
+Diff check clean. Commit records/gate and return clean sole isolated ownership; actual main
+upgrade/next training remain root actions under the exact reviewed gate and fresh guards.
+
+## 2026-11-06: reviewed source merged at held free boundary
+
+Independent actual-result/bridge reviewer returns clean69b4e85 with explicit future-source
+PASS gatec7899b6d. Root integrates feat/spark-durable-recovery into main after clean d6969eb.
+Only STATUS/REGISTRY/batch log conflict: use latest reviewed status/registry and retain both
+complete log continuations, omitting only exact duplicate complete sections. No runtime,
+config, source archive or immutable Result conflict/change. All314execution/config files
+match exact8fe2be7; actualgateSHA/permissions/source verified. Main ledger still old/held until
+integration checks pass and explicit upgrade underlock with exact approved charge arguments.
+No coordinator/model launch occurs from merge. Root solewriter; next blockedseed0 remains
+owner-authorized, fresh runtime/resource/S3/guardedflush gates mandatory before submission.
+
+Integrated main fullmakecheckPASS: Ruff320files/1293tests122.35seconds, no skips; actual.env scan
+included. Runtime314files remains byte-identical8fe2be7. Commit merge before explicit upgrade.

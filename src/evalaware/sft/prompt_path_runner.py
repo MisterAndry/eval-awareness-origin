@@ -415,6 +415,14 @@ class Runner:
             raise ValueError("remote artifact inventory unreadable")
         return sum(map(int, output))
 
+    def poll_launched_epoch(self, attempt: co.Attempt) -> float:
+        """Return the physical segment startup clock; legacy uses its sole intent time."""
+        return co.epoch(attempt.launched)
+
+    def physical_run(self, attempt: co.Attempt) -> str:
+        """Return this intent's current physical container name; legacy has one segment."""
+        return attempt.run
+
     def where(self, job: co.Job, attempt: co.Attempt) -> Path:
         """Return the unique fetched attempt path."""
         return (
@@ -430,8 +438,16 @@ class Runner:
             if len(owners) != 1 or owners[0].kind not in self.config.job_wall_hours:
                 return self.stop("termination ownership unverified")
             role = "trainer" if owners[0].kind == "train" else "eval"
+            attempt = next(a for a in owners[0].attempts if a.run == run)
+            physical = self.physical_run(attempt)
             output = (
-                self.acc.run(sr.stop_script(f"evalaware-train-{run}", role=role), timeout_s=120)
+                self.acc.run(
+                    sr.stop_script(
+                        f"evalaware-train-{physical}",
+                        role=role,
+                    ),
+                    timeout_s=120,
+                )
                 .check()
                 .stdout.strip()
             )
@@ -467,7 +483,7 @@ class Runner:
         pending_local = 0 if step_started is None else (time.monotonic() - step_started) / 3600
         self.state["last_resource_audit"] = cumulative_resources(
             self.config,
-            charged_spark_hours=co.used_hours(self.ledger, now()),
+            charged_spark_hours=self.used_hours(),
             local_compute_hours=self.state["local_compute_hours"] + pending_local,
             local_new_bytes=local,
             local_free_bytes=free,
@@ -487,9 +503,7 @@ class Runner:
             return self.stop("fetch did not complete within its finite recovery window")
         self.save()
         if (
-            co.used_hours(self.ledger, now())
-            + self.config.fetch_reserve_hours
-            + self.config.cleanup_seconds / 3600
+            self.used_hours() + self.config.fetch_reserve_hours + self.config.cleanup_seconds / 3600
             > self.config.spark_hours
         ):
             return self.stop("insufficient bounded fetch/admission headroom")
@@ -550,12 +564,53 @@ class Runner:
         print(f"admitted {attempt.run}", flush=True)
         return 0
 
+    def used_hours(self) -> float:
+        """Return actual/provisional Spark charges; future active jobs have resident caps."""
+        return co.used_hours(self.ledger, now())
+
+    def producer_commit(self, job: co.Job) -> str:
+        """Return the contracted producer; legacy families have exactly one source."""
+        return self.state["commit"]
+
+    def recovery_name(self, job: co.Job) -> str | None:
+        """Return opt-in future operational policy; legacy commands remain unchanged."""
+        return None
+
+    def s3_memory_gib(self, job: co.Job) -> float:
+        """Return the existing fresh-job RAM floor; recovery adds a staging reservation."""
+        return sr.s3_memory_gib(self.spark, job.kind)
+
+    def next_remote_bytes(self, job: co.Job) -> int:
+        """Reserve existing job artifacts; future recovery adds its complete atomic ring."""
+        return self.config.next_remote_bytes[job.kind]
+
+    def additional_hours(self) -> dict[str, float]:
+        """Return additional conservative future-only engineering overhead per job."""
+        return {}
+
+    def reserve_full_local_allocation(self) -> bool:
+        """Keep the historical whole-future-cache launch guard unless explicitly opted out."""
+        return True
+
+    def next_local_bytes(self, job: co.Job) -> int:
+        """Conservative current transfer/write bound; recovery states remain remote."""
+        return self.config.next_remote_bytes[job.kind]
+
+    def check_full_cache_headroom(self) -> None:
+        """Freshly require the complete remaining allocation before local use (ADR-0043)."""
+        local = self.local_bytes()
+        if type(local) is not int or not 0 <= local <= self.config.local_new_bytes:
+            raise ValueError("invalid current local artifact inventory")
+        required = self.config.local_reserve_bytes + self.config.local_new_bytes - local
+        if shutil.disk_usage(REPO_ROOT).free < required:
+            raise ValueError("full-cache allocation unconfirmed before local extraction")
+
     def admit(self, job: co.Job, attempt: co.Attempt) -> dict[str, Any]:
         """Admit a final training endpoint or unchanged complete capability producer."""
         from evalaware.evals import capability as cap
 
         config = self.config
-        commit = self.state["commit"]
+        commit = self.producer_commit(job)
         folder = self.where(job, attempt)
         manifest = json.loads((folder / "manifest.json").read_text())
         wall = int(self.state["resources"][attempt.run]["job_wall_seconds"])
@@ -566,6 +621,7 @@ class Runner:
             run=attempt.run,
             commit=commit,
             wall_seconds=wall,
+            recovery_name=self.recovery_name(job),
         )
         if job.kind == "train":
             return admit_training(
@@ -576,6 +632,7 @@ class Runner:
                 run=attempt.run,
                 commit=commit,
                 expected_supervisor=expected_outer,
+                recovery_name=self.recovery_name(job),
             )
         cconf = load_capability_config(config.capability_config)
         adapter = None
@@ -633,7 +690,7 @@ class Runner:
         reading = self.acc.probe()
         failures = free_machine_failures(
             reading,
-            sr.s3_memory_gib(self.spark, job.kind),
+            self.s3_memory_gib(job),
             max_other_gpu_processes=int(self.spark.thresholds.get("max_other_gpu_processes", 0)),
         )
         if memory_only(failures) and co.flush_due(self.ledger, self.ledger.last_flush):
@@ -647,7 +704,7 @@ class Runner:
             reading = self.acc.probe()
             failures = free_machine_failures(
                 reading,
-                sr.s3_memory_gib(self.spark, job.kind),
+                self.s3_memory_gib(job),
                 max_other_gpu_processes=int(
                     self.spark.thresholds.get("max_other_gpu_processes", 0)
                 ),
@@ -674,7 +731,10 @@ class Runner:
             local_free_bytes=shutil.disk_usage(REPO_ROOT).free,
             local_new_bytes=self.local_bytes(),
             remote_new_bytes=self.remote_bytes(),
-            next_remote_bytes=self.config.next_remote_bytes[job.kind],
+            next_remote_bytes=self.next_remote_bytes(job),
+            additional_hours_by_kind=self.additional_hours(),
+            reserve_full_local_allocation=self.reserve_full_local_allocation(),
+            next_local_bytes=self.next_local_bytes(job),
             local_compute_hours=self.state["local_compute_hours"],
         )
         self.reachable()
@@ -745,11 +805,15 @@ class Runner:
                 self.state["local_compute_hours"] + self.config.local_operation_reserve_hours
                 > self.config.local_compute_hours
             ):
+                if active and self.state.get("durable_upgrade"):
+                    self.state["phase"] = "paused-local-budget"
+                    self.save()
+                    return 4
                 if active:
                     self.ledger.stopped = "local checks no longer fit the remaining envelope"
                     return self.terminate(active[0][1].run)
                 return self.stop("local checks no longer fit the remaining envelope")
-            if co.used_hours(self.ledger, now()) > self.config.spark_hours:
+            if self.used_hours() > self.config.spark_hours:
                 if active:
                     self.ledger.stopped = "cumulative Spark ceiling exhausted"
                     return self.terminate(active[0][1].run)
@@ -758,8 +822,9 @@ class Runner:
                 return self.stop("multiple submission intents")
             if active:
                 job, attempt = active[0]
-                rel = f"{sr.sft_root(self.spark)}/runs/{attempt.run}"
-                poll, raw = sr.poll_once(self.acc, rel, f"evalaware-train-{attempt.run}")
+                physical = self.physical_run(attempt)
+                rel = f"{sr.sft_root(self.spark)}/runs/{physical}"
+                poll, raw = sr.poll_once(self.acc, rel, f"evalaware-train-{physical}")
                 observations = self.root / "observations" / attempt.run
                 observations.mkdir(parents=True, exist_ok=True)
                 stamp = dt.datetime.now(dt.UTC).strftime("%Y%m%dT%H%M%S%fZ")
@@ -770,7 +835,7 @@ class Runner:
                     return self.terminate(attempt.run)
                 action, reason = co.poll_decision(
                     poll,
-                    launched_epoch=co.epoch(attempt.launched),
+                    launched_epoch=self.poll_launched_epoch(attempt),
                     stale_s=self.config.monitor_interval_seconds
                     + self.config.monitor_slack_seconds,
                     floor_gib=self.config.min_available_gib_observed,
@@ -791,6 +856,11 @@ class Runner:
                 return self.stop("failed job; no automatic retry or reset")
             return self.launch(pending[0])
         except SparkUnreachableError:
+            if self.state.get("durable_upgrade"):
+                self.state["phase"] = "paused-disconnected"
+                self.state.setdefault("unreachable_since", now())
+                self.save()
+                return 4  # finite pause; Spark watchdog owns active healthy job safety
             since = self.state.setdefault("unreachable_since", now())
             if co.epoch(now()) - co.epoch(since) > self.config.unreachable_seconds:
                 active = [a for j in self.ledger.jobs for a in j.attempts if a.ended is None]
@@ -815,6 +885,10 @@ class Runner:
             self.resource_gate()
         except (ValueError, KeyError, OSError, RuntimeError, SparkUnreachableError):
             return self.stop("pre-analysis cumulative resource admission failed")
+        try:
+            self.check_full_cache_headroom()
+        except (ValueError, OSError):
+            return self.stop("full-cache allocation unconfirmed before local extraction")
         remaining = self.config.local_compute_hours - self.state["local_compute_hours"]
         if remaining <= self.config.analysis_reserve_hours:
             return self.stop("insufficient remaining local compute envelope")
@@ -879,3 +953,13 @@ class Runner:
         self.state["phase"] = "awaiting-independent-result-review"
         self.save()
         return 4
+
+
+def runner_for(config: PromptPathStudyConfig) -> Runner:
+    """Dispatch only explicitly upgraded future families; preserve legacy source admission."""
+    path = ARTIFACTS_DIR / config.artifact_root / "coordinator-ledger.json"
+    if json.loads(path.read_text()).get("durable_upgrade"):
+        from evalaware.sft.durable_runner import DurableRunner
+
+        return DurableRunner(config)
+    return Runner(config)

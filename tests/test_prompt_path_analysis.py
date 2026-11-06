@@ -52,7 +52,7 @@ def test_complete_local_consumer_and_reproduction_stop(tmp_path, monkeypatch, co
     )
     runner.admit = lambda job, attempt: admitted[job.key]
     runner.where = lambda job, attempt: root / job.kind / f"{job.arm}-seed{job.seed}"
-    monkeypatch.setattr(consumer, "Runner", lambda cfg: runner)
+    monkeypatch.setattr(consumer, "runner_for", lambda cfg: runner)
     monkeypatch.setattr(cap, "heldout_expectations", lambda conf: (np.asarray([1]), ["held"]))
     monkeypatch.setattr(cap, "checkpoint_outputs", lambda *a, **kw: {})
     monkeypatch.setattr(
@@ -150,3 +150,61 @@ def test_complete_local_consumer_and_reproduction_stop(tmp_path, monkeypatch, co
         with pytest.raises(FileExistsError):
             consumer.run_analysis(config)
     assert len(extraction_calls) == 32 and len(set(extraction_calls)) == 32
+
+
+def test_direct_consumer_cannot_bypass_deferred_full_cache_boundary(tmp_path, monkeypatch):
+    config = load_prompt_path_study_config()
+    runner = SimpleNamespace(
+        state={"allow_analysis": True, "durable_upgrade": {"owner_deferred": True}},
+        verify_source=lambda: None,
+        reserve_full_local_allocation=lambda: False,
+    )
+    monkeypatch.setattr(consumer, "runner_for", lambda c: runner)
+    monkeypatch.setattr(
+        consumer,
+        "experiment_dir",
+        lambda name: pytest.fail("no local intent before coordinator headroom admission"),
+    )
+    with pytest.raises(ValueError, match="coordinator local-phase admission"):
+        consumer.run_analysis(config)
+
+
+@pytest.mark.parametrize(
+    "deferred,free,blocked",
+    [(True, 40_000_000_000, True), (True, 200_000_000_000, False), (False, 40_000_000_000, False)],
+)
+def test_stale_local_token_never_replaces_fresh_full_cache_measurement(
+    tmp_path, monkeypatch, deferred, free, blocked
+):
+    from types import MethodType
+
+    from evalaware.sft import prompt_path_runner as runtime
+
+    config = load_prompt_path_study_config()
+    runner = SimpleNamespace(
+        config=config,
+        state={
+            "allow_analysis": True,
+            "durable_upgrade": {"owner_deferred": True},
+            "local_phase_started": "old-admission",
+            "phase": "training-and-capability-admitted",
+        },
+        ledger=SimpleNamespace(jobs=[SimpleNamespace(done=True)]),
+        verify_source=lambda: None,
+        reserve_full_local_allocation=lambda: not deferred,
+        local_bytes=lambda: 1_000_000_000,
+    )
+    runner.check_full_cache_headroom = MethodType(runtime.Runner.check_full_cache_headroom, runner)
+    monkeypatch.setattr(runtime.shutil, "disk_usage", lambda p: SimpleNamespace(free=free))
+    monkeypatch.setattr(consumer, "runner_for", lambda c: runner)
+
+    def intent(name):
+        raise RuntimeError("reached next intent only after resource gate")
+
+    monkeypatch.setattr(consumer, "experiment_dir", intent)
+    if blocked:
+        with pytest.raises(ValueError, match="full-cache allocation unconfirmed"):
+            consumer.run_analysis(config)
+    else:
+        with pytest.raises(RuntimeError, match="reached next intent"):
+            consumer.run_analysis(config)

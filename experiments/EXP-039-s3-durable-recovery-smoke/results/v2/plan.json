@@ -1,0 +1,32 @@
+{
+ "schema": 1,
+ "scope": "one code-fix startup resumption of the unexecuted native procedure; not an additional numerical fresh check",
+ "execution_released": false,
+ "required_fresh_targeted_gate": true,
+ "old_gate_or_intent_reusable": false,
+ "numerical_procedure_unchanged": true,
+ "numerical_config_sha256": "8a53b8600ac98ec7ea66712bba08c2e5a0397e8fb380f389233ec55c68d4aab8",
+ "new_native_config_sha256": "e3b7f728beb26028e537d30f0e8f823892d06d34d57c5cf575f9d3ecaf1e387e",
+ "prior_startup_stop_sha256": "842d67519f8833cd96a9b0b651164ce0a281134b30a87adf495470a34b9c9001",
+ "prior_zero_exposure_proof_sha256": "2282d7d0a4098f2ff5222856961938567014bba32b440951a6f41488ac331959",
+ "local_failed_host_artifacts": "artifacts/EXP-039/failed-host",
+ "original_total_seconds": 9000,
+ "prior_budget_seconds": 600,
+ "new_prelaunch_budget_seconds": 120,
+ "native_seconds": 7920,
+ "cleanup_seconds": 60,
+ "shared_fetch_check_seconds": 300,
+ "remote_peak_bytes": 35000000000,
+ "new_run": "durable-recovery-seed1000-startup-resume1-exp039",
+ "prior_run": "durable-recovery-seed1000-exp039",
+ "prior_source": "1ccc5270f11c6f6ffdf192282c99b337c478b371",
+ "further_startup_replacements": 0,
+ "numerical_reruns": 0,
+ "stop_conditions": [
+  "unknown/nonzero native exposure in v1",
+  "unverified source/config/identity/budget/resource/cleanup/flush",
+  "any native numerical/equality failure",
+  "insufficient entire family resource precision/remaining capacity"
+ ],
+ "post_native_actual_result_resource_retention_bridge_review_required": true
+}

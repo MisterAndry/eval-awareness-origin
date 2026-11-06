@@ -15,6 +15,8 @@ def main() -> None:
     for name in ("conversations", "template-file", "eval-items", "out"):
         parser.add_argument(f"--{name}", type=Path, required=True)
     parser.add_argument("--commit", required=True)
+    parser.add_argument("--recovery-config")
+    parser.add_argument("--resume-step", type=int)
     parser.add_argument("--released", action="store_true")
     args = parser.parse_args()
     if not args.released:
@@ -28,6 +30,8 @@ def main() -> None:
         eval_items=args.eval_items,
         output=args.out,
         commit=args.commit,
+        recovery_name=args.recovery_config,
+        resume_step=args.resume_step,
     )
 
 

@@ -21,6 +21,8 @@ def run_training(
     eval_items: Path,
     output: Path,
     commit: str,
+    recovery_name: str | None = None,
+    resume_step: int | None = None,
 ) -> Path:
     """Train one complete fixed endpoint after content/runtime/accounting admission.
 
@@ -50,7 +52,7 @@ def run_training(
         load_spark_config,
     )
 
-    if output.exists():
+    if output.exists() and resume_step is None:
         raise FileExistsError("training output exists; never silently repeat")
     if condition not in {"open", "blocked"} or seed not in config.seeds:
         raise ValueError("unregistered condition/seed")
@@ -99,6 +101,11 @@ def run_training(
             raise ValueError("runtime accounting differs before model loading")
         return rows, report
 
+    from evalaware.sft.recovery import load_recovery_config
+
+    recovery = load_recovery_config(recovery_name) if recovery_name is not None else None
+    if resume_step is not None and recovery is None:
+        raise ValueError("adapter-only continuation is forbidden")
     return run_sft(
         recipe,
         selected,
@@ -134,11 +141,22 @@ def run_training(
         progress=recording.progress,
         prompt_path=graph,
         prompt_path_condition=condition,
+        recovery_config=recovery,
+        recovery_root=output.parent / "recovery" if recovery is not None else None,
+        resume_step=resume_step,
     )
 
 
 def command(
-    config: PromptPathStudyConfig, *, condition: str, seed: int, run: str, commit: str
+    config: PromptPathStudyConfig,
+    *,
+    condition: str,
+    seed: int,
+    run: str,
+    commit: str,
+    recovery_name: str | None = None,
+    resume_step: int | None = None,
+    output_run: str | None = None,
 ) -> str:
     """Return the pinned inner Docker command; its supervisor is separately recorded."""
 
@@ -165,7 +183,7 @@ def command(
             (f"{root}/arms/{graph.arms_config}", "/arms"),
             (f"{root}/capability", "/cap"),
         ],
-        run_rel=f"{root}/runs/{run}",
+        run_rel=f"{root}/runs/{output_run or run}",
         script="scripts/run_prompt_path_training.py",
         script_args=[
             "--config",
@@ -185,6 +203,8 @@ def command(
             "--commit",
             commit,
             "--released",
+            *(["--recovery-config", recovery_name] if recovery_name is not None else []),
+            *(["--resume-step", str(resume_step)] if resume_step is not None else []),
         ],
     )
 
@@ -197,6 +217,7 @@ def supervise(
     run: str,
     commit: str,
     wall_seconds: int,
+    recovery_name: str | None = None,
 ) -> str:
     """Build the declared bounded host controller without changing the inner command."""
     from evalaware.sft import spark_run as sr
@@ -209,6 +230,20 @@ def supervise(
         raise ValueError("supervisor exceeds registered job cap")
     pins = load_prompt_path_7b_smoke_config(config.smoke_config)
     root = sr.sft_root(load_spark_config(config.spark))
+    if recovery_name is not None:
+        from evalaware.sft.durable_training import guarded_command
+        from evalaware.sft.recovery import load_recovery_config
+
+        return guarded_command(
+            inner,
+            code_rel=f"{root}/code/{commit}",
+            host_python=pins.host_python,
+            run_rel=f"{root}/runs/{run}",
+            container=f"evalaware-train-{run}",
+            role="trainer" if kind == "train" else "eval",
+            remaining_seconds=wall_seconds,
+            config=load_recovery_config(recovery_name),
+        )
     return limited_command(
         inner,
         container=f"evalaware-train-{run}",
@@ -240,6 +275,9 @@ def admit_training(
     run: str,
     commit: str,
     expected_supervisor: str,
+    recovery_name: str | None = None,
+    resume_step: int | None = None,
+    output_run: str | None = None,
 ) -> dict[str, Any]:
     """Admit full final adapter/recipe/graph/runtime/step identities; host checked separately."""
     import math
@@ -278,12 +316,34 @@ def admit_training(
         image_id=spark.images["trainer"]["image_id"],
         commit=commit,
         uv_lock_sha256=co.lock_sha256(commit),
-        expected_command=command(config, condition=condition, seed=seed, run=run, commit=commit),
+        expected_command=command(
+            config,
+            condition=condition,
+            seed=seed,
+            run=run,
+            commit=commit,
+            recovery_name=recovery_name,
+            resume_step=resume_step,
+            output_run=output_run,
+        ),
     )
     manifest = json.loads((folder / "manifest.json").read_text())
     actual = json.loads((folder / "result/run.json").read_text())
     accounting = json.loads((folder / "result/accounting.json").read_text())
     steps = json.loads((folder / "result/steps.json").read_text())
+    if recovery_name is not None:
+        from evalaware.sft.recovery import load_recovery_config
+
+        saved_recovery = actual["measurements"].get("recovery", {})
+        if (
+            saved_recovery.get("config") != asdict(load_recovery_config(recovery_name))
+            or saved_recovery.get("resumed_from_step") != resume_step
+            or saved_recovery.get("committed_step")
+            != config.expected_accounting[seed]["optimizer_steps"]
+        ):
+            raise ValueError(
+                "full-state final producer record missing; resumed join needs its gate"
+            )
     provenance = actual["provenance"]
     intervention = provenance["prompt_path"]
     if (

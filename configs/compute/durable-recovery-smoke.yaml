@@ -1,0 +1,23 @@
+id: durable-recovery-native-smoke-v1
+seed: 1000
+recovery_config: durable-recovery
+graph_config: prompt-path-7b-smoke
+pins_config: prompt-path-7b-smoke
+conditions: [open, blocked]
+full_schedule_steps: 244
+steps: 6
+committed_step: 3
+fail_microbatch: 10
+original: [1, 2, 100264, 78191, 198, 21, 22]
+replaced: [3, 4, 100264, 78191, 198, 21, 22]
+labels: [-100, -100, -100, -100, -100, 21, 22]
+max_wall_seconds: 8640
+cleanup_seconds: 60
+remote_peak_bytes: 35000000000
+# Smoke-only stochastic variant; production recipe dropout remains exactly 0.0.
+lora_dropout: 0.2
+legacy_source: configs/compute/legacy-train-4a2d6ba.txt
+legacy_source_sha256: 55969083bc2d02a0be970a51f008caf88590c7522b561654327eac32aaa4b295
+legacy_commit: 4a2d6ba38430bdb318c99e8dad747489dc4a6323
+run_name: durable-recovery-seed1000-exp039
+admission_reserve_seconds: 300

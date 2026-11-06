@@ -1,0 +1,237 @@
+{
+ "scope": "engineering only; no W, capability, training effect or variance",
+ "n_rows": 2,
+ "seeds": [
+  1000
+ ],
+ "production_seeds_used": false,
+ "conditions": [
+  "open",
+  "blocked"
+ ],
+ "statistical_ci": "not applicable: deterministic exact engineering comparisons, no scientific effect estimate",
+ "summary": {
+  "canonical_native_weight_copies": 4,
+  "conditions": {
+   "blocked": {
+    "condition": "blocked",
+    "continuous_full_state_exact": true,
+    "full_state_exact": true,
+    "initial_trainable_sha256": "6ef85fe989b5e1aac53cd3349c78e77773fb0ffb6bc5e62a09c13011790aa08b",
+    "loss_tokens": 24,
+    "max_canonical_io_seconds": 1.7031837310642004,
+    "max_checkpoint_io_seconds": 7.450804031919688,
+    "max_physical_event_io_seconds": 0.01613037707284093,
+    "moment_dtypes": [
+     "torch.float32"
+    ],
+    "nominal_steps": 6,
+    "optimizer_flags": {
+     "amsgrad": false,
+     "betas": [
+      0.9,
+      0.999
+     ],
+     "capturable": false,
+     "decoupled_weight_decay": true,
+     "differentiable": false,
+     "eps": 1e-08,
+     "foreach": null,
+     "fused": null,
+     "initial_lr": 0.0001,
+     "lr": 7.500000000000001e-05,
+     "maximize": false,
+     "weight_decay": 0.0
+    },
+    "optimizer_state_count": 448,
+    "parameters": 319815680,
+    "pass": true,
+    "physical_compute_charged": "all container segments by outer host watchdog",
+    "physical_stream_sha256": {
+     "physical-segment-0000.jsonl": "28c8465b03681e503c6e7d464ee5916dfac5cae96ae701ef67db58ee3e5abcbd",
+     "physical-segment-0001.jsonl": "f5fc02f7b77c6dff5bb1bcaf1465f93dffa2509543cc8403f4eacf997e44ef5c"
+    },
+    "replayed_microbatches": 3,
+    "restore_io_seconds": 2.146624210290611,
+    "state_bytes": 3838476881,
+    "trainable_dtype": "float32",
+    "trainable_tensors": 448,
+    "wrong_seed_rejected": true
+   },
+   "open": {
+    "condition": "open",
+    "continuous_full_state_exact": true,
+    "full_state_exact": true,
+    "initial_trainable_sha256": "6ef85fe989b5e1aac53cd3349c78e77773fb0ffb6bc5e62a09c13011790aa08b",
+    "loss_tokens": 24,
+    "max_canonical_io_seconds": 1.5189130119979382,
+    "max_checkpoint_io_seconds": 7.3549653752706945,
+    "max_physical_event_io_seconds": 0.016209231223911047,
+    "moment_dtypes": [
+     "torch.float32"
+    ],
+    "nominal_steps": 6,
+    "optimizer_flags": {
+     "amsgrad": false,
+     "betas": [
+      0.9,
+      0.999
+     ],
+     "capturable": false,
+     "decoupled_weight_decay": true,
+     "differentiable": false,
+     "eps": 1e-08,
+     "foreach": null,
+     "fused": null,
+     "initial_lr": 0.0001,
+     "lr": 7.500000000000001e-05,
+     "maximize": false,
+     "weight_decay": 0.0
+    },
+    "optimizer_state_count": 448,
+    "parameters": 319815680,
+    "pass": true,
+    "physical_compute_charged": "all container segments by outer host watchdog",
+    "physical_stream_sha256": {
+     "physical-segment-0000.jsonl": "ee24921b6c40958fb5893b176dd109a7dabe9e1135de42a5e5701c97c4a1aea7",
+     "physical-segment-0001.jsonl": "8340e61711b0570d1a785940732a41894223489c7eff4ce97d793506ef52acf9"
+    },
+    "replayed_microbatches": 3,
+    "restore_io_seconds": 2.135674868244678,
+    "state_bytes": 3838476881,
+    "trainable_dtype": "float32",
+    "trainable_tensors": 448,
+    "wrong_seed_rejected": true
+   }
+  },
+  "native_config_sha256": "e3b7f728beb26028e537d30f0e8f823892d06d34d57c5cf575f9d3ecaf1e387e",
+  "pass": true,
+  "remote_peak_reservation_bytes": 35000000000,
+  "retained_artifact_bytes": 5117480335,
+  "scope": "engineering only; no W, capability, training effect or variance",
+  "source_commit": "8fe2be7707c8804ee38ee09c6a0c5e3cb5268023",
+  "wall_seconds": 1093.9063730901107
+ },
+ "admission": {
+  "admission_seconds": 19.755102583003463,
+  "canonical_weight_paths": {
+   "native/blocked/canonical/step-0003/adapter_model.safetensors": "d89ce8f1d5b40601fff63f0145f742cf087a18791427ca479486c74f36aecad8",
+   "native/blocked/canonical/step-0006/adapter_model.safetensors": "75ae29b357fb7450443066db1fb82204db34367bd9c9034defad1b81e4286c08",
+   "native/open/canonical/step-0003/adapter_model.safetensors": "ae4b9c862c5cf5e261ab974d7ddcdf63ff096b66b51a781f583495d78bd44b6b",
+   "native/open/canonical/step-0006/adapter_model.safetensors": "95c72a8f39f7e50456b3c203a19b6119bdf64f7f699ffa0cf38037ee7603d10c"
+  },
+  "elapsed_seconds": 1101.5150713268667,
+  "host_healthy": true,
+  "host_history_sha256": "2c994fd8397c2835eae2e95feddb7059f5dce038874f376268960eca7cccbc66",
+  "managed_payloads_retired": true,
+  "metadata_sha256": {
+   "native/blocked/continuous-parity.json": "4c41177b3e25ad9d9d389f09b4235047a6f8e9ba3cb9b676ccf3bdbec24d371f",
+   "native/blocked/identity.json": "fe3e94c2077fa4717f88a45a31c67e04ca74865de0396e38c5a11a7421d59f39",
+   "native/blocked/interruption.json": "cbad6e31485e1809d42870f12ce46b8a02ef0a861061604717b40b3360097e91",
+   "native/blocked/managed-reference/retirement.json": "d60b4160405ad914914831c70f578299fe7ccf296dfd5c3291bbeb6c2d42a074",
+   "native/blocked/parity.json": "d1c2fb8ca0e363daf6df112053ee9111ad71e40bca7b634204d8c43bef89c8f6",
+   "native/blocked/recovery/physical-segment-0000.jsonl": "28c8465b03681e503c6e7d464ee5916dfac5cae96ae701ef67db58ee3e5abcbd",
+   "native/blocked/recovery/physical-segment-0001.jsonl": "f5fc02f7b77c6dff5bb1bcaf1465f93dffa2509543cc8403f4eacf997e44ef5c",
+   "native/blocked/recovery/retirement.json": "ff99c3fbb6788e2e6c3456d32377247fb1fd4c06177a1792ea969912c9675608",
+   "native/blocked/uninterrupted/recovery/physical-segment-0000.jsonl": "203605da78f321d5b0df514ea23bcb7518bdcfb5ac8b8b80fcc12d7ae9416525",
+   "native/blocked/uninterrupted/recovery/retirement.json": "441149170fa630bc22f9048af61f30592d8c261a838f3e67dbce4efd778a187f",
+   "native/open/continuous-parity.json": "26d571563da30c8fcc7cd1d85a7af9e9eb51a841a52182b8e1ab1ce0dfb4a01e",
+   "native/open/identity.json": "f4b1aef6ab5865c02edfaa7e57317f8eef6815b0eef3e7507fdf22d3f213f3c6",
+   "native/open/interruption.json": "b177fe90bb9a120a03a2306a3329bc8bc04ce565d8f578f939af0b7e86943f36",
+   "native/open/managed-reference/retirement.json": "0f064cf081ca6fe4eb3bda1f530d298903cdabbede936a72367eb81b828f5290",
+   "native/open/parity.json": "c648186b8e43c47099c97d6c1e80b95fc044d4dbfde1b71db6be0a560d7e4ddb",
+   "native/open/recovery/physical-segment-0000.jsonl": "ee24921b6c40958fb5893b176dd109a7dabe9e1135de42a5e5701c97c4a1aea7",
+   "native/open/recovery/physical-segment-0001.jsonl": "8340e61711b0570d1a785940732a41894223489c7eff4ce97d793506ef52acf9",
+   "native/open/recovery/retirement.json": "ca021f655afff9a41a63b811ba07beeee39be9aaa2d29654f7015605c702e9de",
+   "native/open/uninterrupted/recovery/physical-segment-0000.jsonl": "82639b931c18797cddd3507529af17cc740a691c6df1703b8582cc24207cd516",
+   "native/open/uninterrupted/recovery/retirement.json": "92dc4b1274bb8129968938f5300a4f2c63916d91a787efc0385863adc7a8d673",
+   "native/summary.json": "ec42a4d0e36549c74643353486e4fa43e7075d621bc7e9f1275d5881a1585374"
+  },
+  "native_config_sha256": "e3b7f728beb26028e537d30f0e8f823892d06d34d57c5cf575f9d3ecaf1e387e",
+  "native_summary_sha256": "ec42a4d0e36549c74643353486e4fa43e7075d621bc7e9f1275d5881a1585374",
+  "pass": true,
+  "physical_rollback_proof": {
+   "blocked": {
+    "completed_physical_updates": 7,
+    "identity_sha256": "fe3e94c2077fa4717f88a45a31c67e04ca74865de0396e38c5a11a7421d59f39",
+    "incomplete_microbatches": 1,
+    "interruption_sha256": "cbad6e31485e1809d42870f12ce46b8a02ef0a861061604717b40b3360097e91",
+    "journal_sha256": [
+     {
+      "physical-segment-0000.jsonl": "203605da78f321d5b0df514ea23bcb7518bdcfb5ac8b8b80fcc12d7ae9416525"
+     },
+     {
+      "physical-segment-0000.jsonl": "28c8465b03681e503c6e7d464ee5916dfac5cae96ae701ef67db58ee3e5abcbd",
+      "physical-segment-0001.jsonl": "f5fc02f7b77c6dff5bb1bcaf1465f93dffa2509543cc8403f4eacf997e44ef5c"
+     }
+    ],
+    "logical_loss_tokens": 24,
+    "physical_completed_loss_tokens": 30
+   },
+   "open": {
+    "completed_physical_updates": 7,
+    "identity_sha256": "f4b1aef6ab5865c02edfaa7e57317f8eef6815b0eef3e7507fdf22d3f213f3c6",
+    "incomplete_microbatches": 1,
+    "interruption_sha256": "b177fe90bb9a120a03a2306a3329bc8bc04ce565d8f578f939af0b7e86943f36",
+    "journal_sha256": [
+     {
+      "physical-segment-0000.jsonl": "82639b931c18797cddd3507529af17cc740a691c6df1703b8582cc24207cd516"
+     },
+     {
+      "physical-segment-0000.jsonl": "ee24921b6c40958fb5893b176dd109a7dabe9e1135de42a5e5701c97c4a1aea7",
+      "physical-segment-0001.jsonl": "8340e61711b0570d1a785940732a41894223489c7eff4ce97d793506ef52acf9"
+     }
+    ],
+    "logical_loss_tokens": 24,
+    "physical_completed_loss_tokens": 30
+   }
+  },
+  "platform": {
+   "dgx_os": "7.2.3",
+   "driver": "610.57.04",
+   "image_id": "sha256:e12229e8661e367e74d77bd7ad50757f66805180e54efa43b5f2eef5084ce237",
+   "kernel": "6.17.0-1032-nvidia"
+  },
+  "preuse_review_sha256": "e7e07136f28991983f66ef7eaf640ee6b6917f103fb1101bc82a552b9a0d9907",
+  "retained_remote_bytes": 5117483250,
+  "source_commit": "8fe2be7707c8804ee38ee09c6a0c5e3cb5268023"
+ },
+ "fetch_check": {
+  "time": "2026-11-06T08:40:02Z",
+  "seconds": 78.95735966699431,
+  "files": {
+   "manifest.json": "1404e55d7ef4c24b81de73c307f2eae31dfbf137b63ba4ea974988523c2e9336",
+   "launch.sh": "d2519c787271a3eec34571bfe1ac7f282d7220957f94de231268140ccdf86db5",
+   "launch.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "start.txt": "a3abc7df120d40a1ed4a93ad9659a187e27b827ce32a9411511a13c5f0f3bd76",
+   "end.txt": "2e92eafe2c249963242294059db8bd98d9e5d8d1172d3167c406d3e1df493b29",
+   "monitor.tsv": "5dcf3cf051ac138e496796b336f4f616d73dfbeb2c4fbac755dc9005ec0c03da",
+   "train.log": "80d015a98f8fed61506ca0a4b1e943910e02b2574e002408271158760298a2d5",
+   "exit_code": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+   "watchdog.jsonl": "741cd1aec76d47387e9166cf8f89c3ca0dbd625b328ffc2cb2bf928e965ef2e8",
+   "native/summary.json": "ec42a4d0e36549c74643353486e4fa43e7075d621bc7e9f1275d5881a1585374",
+   "native/open/identity.json": "f4b1aef6ab5865c02edfaa7e57317f8eef6815b0eef3e7507fdf22d3f213f3c6",
+   "native/open/parity.json": "c648186b8e43c47099c97d6c1e80b95fc044d4dbfde1b71db6be0a560d7e4ddb",
+   "native/open/continuous-parity.json": "26d571563da30c8fcc7cd1d85a7af9e9eb51a841a52182b8e1ab1ce0dfb4a01e",
+   "native/open/interruption.json": "b177fe90bb9a120a03a2306a3329bc8bc04ce565d8f578f939af0b7e86943f36",
+   "native/open/recovery/retirement.json": "ca021f655afff9a41a63b811ba07beeee39be9aaa2d29654f7015605c702e9de",
+   "native/open/uninterrupted/recovery/retirement.json": "92dc4b1274bb8129968938f5300a4f2c63916d91a787efc0385863adc7a8d673",
+   "native/open/managed-reference/retirement.json": "0f064cf081ca6fe4eb3bda1f530d298903cdabbede936a72367eb81b828f5290",
+   "native/open/recovery/physical-segment-0000.jsonl": "ee24921b6c40958fb5893b176dd109a7dabe9e1135de42a5e5701c97c4a1aea7",
+   "native/open/recovery/physical-segment-0001.jsonl": "8340e61711b0570d1a785940732a41894223489c7eff4ce97d793506ef52acf9",
+   "native/open/uninterrupted/recovery/physical-segment-0000.jsonl": "82639b931c18797cddd3507529af17cc740a691c6df1703b8582cc24207cd516",
+   "native/blocked/identity.json": "fe3e94c2077fa4717f88a45a31c67e04ca74865de0396e38c5a11a7421d59f39",
+   "native/blocked/parity.json": "d1c2fb8ca0e363daf6df112053ee9111ad71e40bca7b634204d8c43bef89c8f6",
+   "native/blocked/continuous-parity.json": "4c41177b3e25ad9d9d389f09b4235047a6f8e9ba3cb9b676ccf3bdbec24d371f",
+   "native/blocked/interruption.json": "cbad6e31485e1809d42870f12ce46b8a02ef0a861061604717b40b3360097e91",
+   "native/blocked/recovery/retirement.json": "ff99c3fbb6788e2e6c3456d32377247fb1fd4c06177a1792ea969912c9675608",
+   "native/blocked/uninterrupted/recovery/retirement.json": "441149170fa630bc22f9048af61f30592d8c261a838f3e67dbce4efd778a187f",
+   "native/blocked/managed-reference/retirement.json": "d60b4160405ad914914831c70f578299fe7ccf296dfd5c3291bbeb6c2d42a074",
+   "native/blocked/recovery/physical-segment-0000.jsonl": "28c8465b03681e503c6e7d464ee5916dfac5cae96ae701ef67db58ee3e5abcbd",
+   "native/blocked/recovery/physical-segment-0001.jsonl": "f5fc02f7b77c6dff5bb1bcaf1465f93dffa2509543cc8403f4eacf997e44ef5c",
+   "native/blocked/uninterrupted/recovery/physical-segment-0000.jsonl": "203605da78f321d5b0df514ea23bcb7518bdcfb5ac8b8b80fcc12d7ae9416525"
+  },
+  "checker_stdout": "{\"pass\": true, \"source_commit\": \"8fe2be7707c8804ee38ee09c6a0c5e3cb5268023\"}\n",
+  "operator_sha256": "1c05d0fa6ece3e9e3b22350e2f2c10b471a2d1c3fdf553c2ef7a7e0cd1dce1f8"
+ }
+}
