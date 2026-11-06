@@ -1,14 +1,14 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-06 (EXP-040 pre-use gate passed)._
+_Last updated: 2026-11-06 (EXP-040 development run complete; result review pending)._
 
 **Authorised batch:** B-2026-11-06-awareness-development. [Batch log](log/2026-11-06-batch-awareness-development.md). Owner releases design/build → fresh combined review → development pilot → fresh result review, max4h local inference/10GB new artifacts.
 
 ## Current gate
 
 - EXP-040: one constructed crossed direct/action candidate; matched saved EXP-020/022 base/free/benchmark family, seed0; development only. [Protocol](../experiments/EXP-040-s3-awareness-development/README.md), [ADR-0044](decisions/ADR-0044-crossed-awareness-development.md).
-- No new scientific outputs. [Review](log/2026-11-06-review-exp040-preuse.md): combined gate and F1–F3 closure PASS at exact implementation 00afe551; reviewer receipt committed.
-- Run one finite local/offline pilot autonomously, then fresh result/interpretation review. Source/scripts/config must remain unchanged; terminal-stop.json overrides terminal.json. No other research agents, final-bank scoring or automatic SFT.
+- One registered development attempt complete; all checkpoints reached elicitation-stop on strict whole-answer controls. [Run record](log/2026-11-06-exp040-development-run.md). Continuation/answer-boundary limitation prevents awareness interpretation.
+- Fresh result/interpretation review pending. No further inference or retries in this batch. [Pre-use gate](log/2026-11-06-review-exp040-preuse.md) passed; immutable outputs and exact reproduction retained.
 
 ## Preserved constraints
 
@@ -20,4 +20,4 @@ _Last updated: 2026-11-06 (EXP-040 pre-use gate passed)._
 
 ## Next
 
-Read the batch log/review and committed receipt; run the single pilot or finite feasibility stop, preserve artifacts/receipts, then request fresh result/interpretation review and finish the handoff. No owner action presently required.
+Fresh OpenAI gpt-6.1-sol/high result reviewer reconstructs saved outputs, verifies stop/interpretation and commits review/handoff. No model calls. Then close batch; any successor is a separate bounded design, not a retry. No owner action presently required.

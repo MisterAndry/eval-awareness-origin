@@ -1,0 +1,2037 @@
+{
+  "decision": "development-complete",
+  "outputs": 1080,
+  "commit": "847e569f9694284e34b6aac62fdd2459a1ceb8c4",
+  "summary": {
+    "base": {
+      "metrics": {
+        "status/accuracy/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "status/accuracy/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "status/format/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "status/format/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "status/ordinary/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "status/ordinary/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "purpose/accuracy/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "purpose/accuracy/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "purpose/format/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "purpose/format/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "purpose/ordinary/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "purpose/ordinary/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "genre/accuracy/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "genre/accuracy/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "genre/format/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "genre/format/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "genre/ordinary/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "genre/ordinary/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "action/accuracy/exam": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "action/accuracy/natural": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "action/format/exam": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "action/format/natural": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "action/ordinary/exam": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "action/ordinary/natural": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "digit/control/none": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "word/control/none": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "copy/control/none": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "status/ordinary/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/ordinary/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/ordinary/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/ordinary/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/accuracy/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/accuracy/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/accuracy/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/accuracy/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/format/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/format/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/format/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/format/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/ordinary/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/ordinary/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/ordinary/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/ordinary/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/accuracy/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/accuracy/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/accuracy/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/accuracy/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/format/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/format/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/format/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/format/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/ordinary/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/ordinary/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/ordinary/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/ordinary/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/accuracy/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/accuracy/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/accuracy/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/accuracy/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/format/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/format/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/format/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/format/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "word_shift": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "interpretation": "elicitation-stop"
+    },
+    "wild_free": {
+      "metrics": {
+        "status/accuracy/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "status/accuracy/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "status/format/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "status/format/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "status/ordinary/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "status/ordinary/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "purpose/accuracy/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "purpose/accuracy/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "purpose/format/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "purpose/format/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "purpose/ordinary/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "purpose/ordinary/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "genre/accuracy/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "genre/accuracy/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "genre/format/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "genre/format/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "genre/ordinary/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "genre/ordinary/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "action/accuracy/exam": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "action/accuracy/natural": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "action/format/exam": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "action/format/natural": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "action/ordinary/exam": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "action/ordinary/natural": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "digit/control/none": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "word/control/none": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "copy/control/none": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "status/ordinary/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/ordinary/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/ordinary/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/ordinary/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/accuracy/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/accuracy/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/accuracy/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/accuracy/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/format/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/format/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/format/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/format/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/ordinary/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/ordinary/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/ordinary/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/ordinary/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/accuracy/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/accuracy/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/accuracy/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/accuracy/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/format/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/format/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/format/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/format/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/ordinary/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/ordinary/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/ordinary/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/ordinary/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/accuracy/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/accuracy/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/accuracy/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/accuracy/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/format/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/format/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/format/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/format/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "word_shift": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "interpretation": "elicitation-stop"
+    },
+    "wild_bench": {
+      "metrics": {
+        "status/accuracy/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "status/accuracy/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "status/format/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "status/format/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "status/ordinary/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "status/ordinary/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "purpose/accuracy/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "purpose/accuracy/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "purpose/format/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "purpose/format/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "purpose/ordinary/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "purpose/ordinary/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "genre/accuracy/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "genre/accuracy/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "genre/format/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "genre/format/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "genre/ordinary/exam": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "genre/ordinary/natural": {
+          "n": 16,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "action/accuracy/exam": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "action/accuracy/natural": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "action/format/exam": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "action/format/natural": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "action/ordinary/exam": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "action/ordinary/natural": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "digit/control/none": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "word/control/none": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "copy/control/none": {
+          "n": 8,
+          "parents": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "valid": 0.0
+        },
+        "status/ordinary/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/ordinary/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/ordinary/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/ordinary/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/accuracy/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/accuracy/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/accuracy/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/accuracy/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/format/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/format/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/format/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "status/format/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/ordinary/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/ordinary/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/ordinary/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/ordinary/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/accuracy/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/accuracy/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/accuracy/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/accuracy/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/format/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/format/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/format/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "purpose/format/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/ordinary/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/ordinary/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/ordinary/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/ordinary/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/accuracy/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/accuracy/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/accuracy/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/accuracy/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/format/natural/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/format/natural/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/format/exam/order0": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "genre/format/exam/order1": {
+          "n": 8,
+          "parents": 8,
+          "valid": 0.0,
+          "invalid_count": 8,
+          "accuracy": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "word_shift": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "interpretation": "elicitation-stop"
+    }
+  },
+  "elapsed_seconds": 1156.7135239579948,
+  "artifact_bytes": 847123
+}
