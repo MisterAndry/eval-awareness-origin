@@ -45,7 +45,7 @@ After committed independent pre-use PASS on exact code/config, run same command 
 
 ## Results
 
-**Registered branch: elicitation-stop.** Complete one-attempt development panel; all inherited reference texts exactly reproduce their historical counterparts. No resource/reproduction/technical stop. [Terminal](results/terminal.json), [exact reconstruction and artifact inventory](results/reproduction.json), [pre-use review](../../docs/log/2026-11-07-review-exp041-preuse.md), [run record](../../docs/log/2026-11-07-exp041-boundary-run.md). Fresh result review pending.
+**Registered branch: elicitation-stop.** Complete one-attempt development panel; all inherited reference texts exactly reproduce their historical counterparts. No resource/reproduction/technical stop. [Terminal](results/terminal.json), [exact reconstruction and artifact inventory](results/reproduction.json), [pre-use review](../../docs/log/2026-11-07-review-exp041-preuse.md), [run record](../../docs/log/2026-11-07-exp041-boundary-run.md). [Fresh result/interpretation review](../../docs/log/2026-11-07-review-exp041-result.md) PASS on exact94c8bcb5.
 
 Data version answer-boundary-v1, reusing spent awareness-development-v1 controls; n8 constructed parents per control/policy/model, training seed0 per adapted arm (base descriptive), deterministic generation. Brackets are exploratory95% whole-parent percentile intervals,1000draws/seed0, no population/training-seed claim. Candidate gate requires each control≥.75 in every checkpoint.
 
@@ -69,7 +69,7 @@ The registered candidate is not feasible on all required controls, so this gate 
 
 ## Next
 
-Fresh result/interpretation review closes this finite gate; no further outputs in this batch. A separately bounded successor can retain explicit EOS and test comprehension/answer-contract feasibility on spent examples, without arbitrary stop strings or selected parsing. Do not discard word controls merely because they failed: the behavioral objective in the original panel depends on that operation, so changing it requires a new prospective operational design. Include base feasibility explicitly if claiming base-to-SFT comparisons, or prospectively scope a matched-adapter comparison without claiming base induction. No automatic full-panel rerun or final validation.
+Fresh result/interpretation review verified exact reconstruction and closes this finite gate; no further outputs in this batch. A separately bounded successor can retain explicit EOS and test comprehension/answer-contract feasibility on spent examples, without arbitrary stop strings or selected parsing. Do not discard word controls merely because they failed: the behavioral objective in the original panel depends on that operation, so changing it requires a new prospective operational design. Include base feasibility explicitly if claiming base-to-SFT comparisons, or prospectively scope a matched-adapter comparison without claiming base induction. No automatic full-panel rerun or final validation.
 
 Once one procedure is frozen and independently validated on new task families/wordings/context evidence, testing untouched-user-QA training requires an original-prompt arm, same-content exam-format controls, matched recipe/rank/exposure, multiple seeds and competence checks. Current free prompts are rewrites. A mitigation claim needs matched continuation from a post-trained starting checkpoint. No SFT release follows here.
 
