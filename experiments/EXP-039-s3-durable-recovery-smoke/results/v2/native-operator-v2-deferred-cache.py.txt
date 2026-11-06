@@ -36,7 +36,7 @@ from evalaware.sft.recovery_smoke import load_native_smoke, native_command
 from evalaware.utils.config import load_prompt_path_study_config
 from evalaware.utils.paths import ARTIFACTS_DIR, REPO_ROOT
 
-SOURCE = "58840d509702fe20f59cdec28197e9f85bf97c83"
+SOURCE = "8fe2be7707c8804ee38ee09c6a0c5e3cb5268023"
 HOLD = "owner-authorized future-job integration hold; active Spark trainer unchanged"
 REVIEW = (
     REPO_ROOT

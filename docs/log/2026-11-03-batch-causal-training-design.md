@@ -1399,3 +1399,10 @@ immediately before local intent. Historical token no longer substitutes for df/i
 Actual-consumer stale-token/40GBnegative,200GBpositive and historical-mode controls stop
 before any data/model call. Scopedmakecheck68tests9.32s/Ruff320/actual.envscanPASS. No nativev2
 or measured nexttraining. Core/operator exact rebind follows; no newowner/fullreview needed.
+
+T1 exact repaired core8fe2be7 now binds operator
+1c05d0fa6ece3e9e3b22350e2f2c10b471a2d1c3fdf553c2ef7a7e0cd1dce1f8.
+Fresh shared measurement covers both entry points; stale token/lowdfnegative, sufficientspace
+and historical controls pass. Finalbindingmakecheck33tests6.87s/Ruff320/real.envscanPASS;
+no numerical training/9000cap/owner timing change and no v2execution. Return sole isolated
+ownership for minimal T1changed-risk/exact-rebind check, not completedfullreview repetition.
