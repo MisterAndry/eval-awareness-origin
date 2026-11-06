@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-06 (legacy endpoint admitted; native pre-model startup STOP, repair build underway)._
+_Last updated: 2026-11-06 (exact startup-resumption pre-use PASS; new owner resource-timing answer requires versioned rebind)._
 
 **Authorised batch:** B-2026-11-03-causal-training-design. Owner adopts [ADR-0041](decisions/ADR-0041-fixed-pair-precision-risk.md) option 1: fixed eight pairs/unknown power, final precision stop; 400 Spark / 64 local hours, stated storage/retry limits. Complete EXP-037 and freeze/review EXP-038 before primary use; full caches retained. [Adoption/scope](log/2026-11-03-batch-causal-training-design.md#2026-11-04-owner-adopts-adr-0041-option-1). One writer; no W/validation yet.
 
@@ -17,8 +17,8 @@ _Last updated: 2026-11-06 (legacy endpoint admitted; native pre-model startup ST
 ## Next step
 
 1. Preserve admitted legacy endpoint/old attempts and owner hold; no old coordinator restart. Next full training remains blockedseed0, already owner-authorized without a new permission.
-2. Isolated `feat/spark-durable-recovery`: preserve EXP-039v1 technical STOP/old intent/gate/charges. Build shell journal-path fix, real-Bash regression and prospective results/v2 same-scope startup resumption. No model/exposure occurred in v1; old gate cannot be reused.
-3. Independent exact failure/zero-exposure/remaining-budget/source/config/operator review must release any code-fix resumption. Original9000seconds/35GB/400h/64h not renewed. Then actual native/result/resource/bridge review before hold clearance/next training; no automatic third startup/numerical rerun or scientific change.
+2. Preserve v1 STOP/old intent/gate/charges. [V2 pre-use PASS](log/2026-11-06-review-exp039-startup-resumption.md) binds core `aceb804` and exact operator/zero exposure. Owner now defers future full-cache allocation until local phase; version that resource timing and obtain minimal changed-risk rebind before using new code. No owner answer pending.
+3. Current receipt covers only its exact old-timing source; fresh resource/source/known-end/hold guards remain. Original9000seconds/35GB/400h/64h not renewed. Post-native actual result/resource/bridge review precedes next training/hold clearance; no third startup/numerical rerun.
 
 ## Known gaps / limits to carry forward
 
@@ -30,5 +30,5 @@ _Last updated: 2026-11-06 (legacy endpoint admitted; native pre-model startup ST
 
 ## Handoff
 
-- [Active batch](log/2026-11-03-batch-causal-training-design.md): current retry1 runs; future submission hold for owner-authorized isolated resilience build/review. Main live runtime untouched, managed recovery rotation adopted; no pending owner choice or duplicate launch.
+- [Active batch](log/2026-11-03-batch-causal-training-design.md): legacy admitted, v1 STOP retained; exact v2 pre-use PASS, new accepted resource-timing implementation/rebind next. Main runtime/owner hold retained; no duplicate launch or pending owner choice.
 - Owner-requested [local storage inventory](log/2026-11-03-local-storage-inventory.md) lists measured paths/sizes and recovery/backup consequences. Inspection only; nothing deleted. Public cache recovery and unique experiment evidence are distinguished; no current backup completeness assumed.

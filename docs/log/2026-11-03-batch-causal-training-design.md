@@ -1286,3 +1286,47 @@ receipt is test-only in scratch; it never releases execution. Core252tests earli
 operator/test artifact, return sole isolated writer to existing independent reviewer for actual
 failure/disposition/zero-exposure/core/config/operator/remaining-budget pre-use gate. No new
 owner/full/Astra decision or assumed result. Main source/owner hold and admitted endpoint retained.
+
+## 2026-11-06: actual zero-exposure failure verified; exact v2 startup resumption passes pre-use
+
+Original fresh independent OpenAI Codex Sol/high context reviews clean2c8bdaa..dce07d3,
+coreaceb804 and exact versioned operatorc0bc4eed; [distinct actual-failure/disposition/pre-use record](2026-11-06-review-exp039-startup-resumption.md).
+All nine raw failed-host digests reproduce; actual historical inner/outer/launch/manifest and
+host evidence match. Source/traceback establish journal.open before guarded Popen, so no
+Docker/model/native numerical exposure. Original preparation/prelaunch/intent/return and313
+old runtime hashes reproduce independently. V1 STOP/old intent/gate/results/charges remain.
+
+Numerical old/new config equality and plan projection8a53 reproduced with explicit operational
+field exclusions recorded in review. Real Bash trainer/eval path tests, prior charge/inventory
+and exact source/operator controls pass. Independent71selected tests PASS21.62seconds; actual
+v2 full_admission/package-functions positive and seven resource/source/inventory negatives
+pass with fake transport. Fixture values do not establish actual current resource admission.
+
+**PASS one bounded code-fix resumption of the UNEXECUTED procedure**, not a repeated numerical
+check/new owner choice: AGENTS necessary-code-fix→build/version/review→resumption applies to
+this proven known pre-model case. Fresh results/v2/preuse-review-v2.json binds coreaceb804,
+operator/config and exact prior evidence; old gate unusable, allow_future_source=false.
+Original9000seconds=600prior+120control+7920native+60cleanup+300shared fetch,35GB/400h/64h
+not renewed. No third startup replacement/numerical rerun/tolerance rescue. Post-native actual
+result/resource/retention/concrete bridge review remains required before hold clearance.
+
+Parent reports current local full-cache headroom short; wait for fresh actual guard, no
+reviewer deletion or waiver. Native not executed after v1 by reviewer; no main/remote/model
+action. Gate/record checks and clean commit handback follow; parent resumes sole isolated
+writer. No full/Astra/review-of-review or additional owner permission for the reviewed route.
+
+Before review handback, owner explicitly answers the local future-cache allocation issue:
+"I will delete later; so this is not a blocker" (Russian chat, root supplied). This prospectively
+defers full future allocation headroom until the local phase; it does not alter measured free
+space,20GBfloor/133GBceiling or full-cache retention. Exact current gate/source keeps its old
+guard and does not authorize the future timing change. Parent versions accepted timing and
+requests minimal changed-risk source/operator rebind before use; no owner answer is pending
+and no need to repeat unchanged actual failure/numerical evidence. Reviewer changed no code.
+
+Final staged gate/record scoped offline make check PASS: Ruff320files/14config-repository
+tests in0.68seconds, real.env-value scan includes new JSON/records. Actual new operator
+source_check passes against issued receipt and all314runtime files; exact hash-mounted
+commands match, total9000/no-third/no-future-source flags verified. New gate SHA256
+`818250da92263a3a0547a2dddc893c217dbd5474e3b3cc34c3fe369c94297858`.
+Diff check clean; STATUS34lines. Commit records/gate only and return clean sole ownership;
+new resource-timing code still needs version/rebind and no native execution is presumed.

@@ -1,9 +1,9 @@
 # EXP-039-s3-durable-recovery-smoke: smoke of native full-state recovery
 
-**Status:** done, branch technical-startup-stop (v1 run 2026-11-06, code 1ccc527); prospective v2 build not used
+**Status:** done, branch technical-startup-stop (v1 run 2026-11-06, code 1ccc527); v2 pre-use approved, not executed
 **Stage / plan step:** Stage3 engineering gate for ADR-0042; no scientific branch.
 **Owner / session:** OpenAI implementation worker, 2026-11-05
-**Git commit of the code used:** pending native execution; pre-use-approved source `1ccc5270f11c6f6ffdf192282c99b337c478b371`
+**Git commit of the code used:** v1 host startup `1ccc5270f11c6f6ffdf192282c99b337c478b371`; v2 pre-use source `aceb8048d00a7d2abd1b27316a1e941151d5aeb3` (not executed)
 
 ## Question
 
@@ -108,14 +108,17 @@ can resume the UNEXECUTED numerical procedure only after independent known zero-
 proof and a new exact remaining-budget/source/config/operator gate. No existing intent,
 receipt, physical run or Result is reset/reused. No automatic third startup/numerical rerun.
 
-## Prospective v2 startup resumption (not used)
+## Reviewed v2 startup resumption (not executed)
 
 Separate operational config `configs/compute/durable-recovery-startup-resume.yaml` changes only
 the host-path fix/source, unique physical run name and remaining resource allocation. Synthetic
 rows/labels, two conditions/seed1000, six updates/full244schedule, stochastic dropout, comparisons
 and exact-equality/stop rule are unchanged. Reserve600seconds conservatively for all prior
 startup/diagnostics,120for new staging/launch,7920native,60cleanup and300shared fetch/admission:
-total9000seconds, unchanged35GBpeak/400h/64h. Exact targeted independent pre-use PASS is required.
+total9000seconds, unchanged35GBpeak/400h/64h. Exact targeted independent pre-use PASS is
+[recorded](results/v2/preuse-review-v2.json); actual fresh local/S3/resource guards still gate use.
+Owner's subsequent resource-timing instruction requires a separate versioned source/operator
+rebind; this exact receipt retains its source's existing allocation guard.
 Old failed run/code/archive stay in every future inventory/bridge. New records go to results/v2;
 v1 stays immutable. Any failure after native exposure is terminal for this route.
 
