@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-06 (advisory reassessment complete; prior training remains stopped)._
+_Last updated: 2026-11-06 (owner accepts measurement-pilot direction; fresh-session handoff prepared)._
 
 **Completed advisory batch:** B-2026-11-06-awareness-reassessment, owner-requested literature/artifact reassessment. [Report](methods/evaluation-awareness-reassessment.md); [batch log](log/2026-11-06-batch-awareness-reassessment.md). No new scientific procedure or execution release.
 
@@ -18,8 +18,9 @@ _Last updated: 2026-11-06 (advisory reassessment complete; prior training remain
 
 ## Next step
 
-1. Proposed next gate: specify a finite measurement-validation pilot on saved OLMo base/free/benchmark models, controlling genre, context/objective cues and elicitability. The report is advice; no pilot endpoint, threshold or execution is adopted.
-2. No model loads, inference, refits, scoring, training, downloads, remote inspection or recovery are released by the reassessment. A consequential successor requires prospective specification/build and the required fresh review before use; preserve historical constructs, inputs and Results.
+1. Owner accepts starting the measurement-development direction and requests a fresh-session launch prompt; [scope and handoff](log/2026-11-06-batch-awareness-reassessment.md#2026-11-06-owner-accepts-measurement-development-and-requests-launch-prompt). Prepare one finite protocol/build on saved OLMo base/free/benchmark models, then required fresh review before development inference.
+2. Supplied launch prompt proposes at most 4 cumulative local inference wall-hours and 10 GB of new artifacts, with exact task/checkpoint counts and measured feasibility frozen before scores. No paid compute, downloads, new SFT or EXP-038 restart. This turn performs handoff recording only.
+3. No new endpoint, threshold, test set or executable scoring procedure is yet adopted. Preserve historical constructs/inputs/Results; the next worker records the new batch, operational definitions and required plan/ADR changes before use.
 
 ## Known gaps / limits to carry forward
 
