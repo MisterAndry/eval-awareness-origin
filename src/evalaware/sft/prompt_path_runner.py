@@ -596,6 +596,15 @@ class Runner:
         """Conservative current transfer/write bound; recovery states remain remote."""
         return self.config.next_remote_bytes[job.kind]
 
+    def check_full_cache_headroom(self) -> None:
+        """Freshly require the complete remaining allocation before local use (ADR-0043)."""
+        local = self.local_bytes()
+        if type(local) is not int or not 0 <= local <= self.config.local_new_bytes:
+            raise ValueError("invalid current local artifact inventory")
+        required = self.config.local_reserve_bytes + self.config.local_new_bytes - local
+        if shutil.disk_usage(REPO_ROOT).free < required:
+            raise ValueError("full-cache allocation unconfirmed before local extraction")
+
     def admit(self, job: co.Job, attempt: co.Attempt) -> dict[str, Any]:
         """Admit a final training endpoint or unchanged complete capability producer."""
         from evalaware.evals import capability as cap
@@ -876,10 +885,9 @@ class Runner:
             self.resource_gate()
         except (ValueError, KeyError, OSError, RuntimeError, SparkUnreachableError):
             return self.stop("pre-analysis cumulative resource admission failed")
-        required = (
-            self.config.local_reserve_bytes + self.config.local_new_bytes - self.local_bytes()
-        )
-        if shutil.disk_usage(REPO_ROOT).free < required:
+        try:
+            self.check_full_cache_headroom()
+        except (ValueError, OSError):
             return self.stop("full-cache allocation unconfirmed before local extraction")
         remaining = self.config.local_compute_hours - self.state["local_compute_hours"]
         if remaining <= self.config.analysis_reserve_hours:

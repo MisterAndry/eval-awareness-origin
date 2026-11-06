@@ -74,6 +74,8 @@ def run_analysis(config: PromptPathStudyConfig) -> dict[str, Any]:
         j.done for j in runner.ledger.jobs
     ):
         raise ValueError("complete admitted training/capability family required")
+    if runner.state.get("durable_upgrade") and not runner.reserve_full_local_allocation():
+        runner.check_full_cache_headroom()
     output = experiment_dir(config.experiment) / "results/primary"
     if output.exists():
         raise FileExistsError("analysis intent/results already exist; no repeat until success")

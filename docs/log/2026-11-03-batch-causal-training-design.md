@@ -1390,3 +1390,12 @@ no new permission; original9000scope/no-third/post-native actual bridge gates re
 Final record-only scoped offline make check PASS: Ruff320files/14config-repository tests
 in0.45seconds with real.env-value scan; diff check clean. Commit three records and return
 clean isolated sole write ownership; no new gate or execution release.
+
+## 2026-11-06: timing T1 repaired before use
+
+Reviewer27c7424 returns isolatedclean/soleownership with one stale-token risk. Root adds a
+shared fresh full-headroom measurement used by coordinator AND direct registered consumer
+immediately before local intent. Historical token no longer substitutes for df/inventory.
+Actual-consumer stale-token/40GBnegative,200GBpositive and historical-mode controls stop
+before any data/model call. Scopedmakecheck68tests9.32s/Ruff320/actual.envscanPASS. No nativev2
+or measured nexttraining. Core/operator exact rebind follows; no newowner/fullreview needed.
