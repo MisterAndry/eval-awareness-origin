@@ -72,7 +72,7 @@ Saved audit reproduction: saved_tokens.audit(Path(source_config), scratch_output
 
 ## Results
 
-**Registered branch: conditional-feasibility.** The sole quoted candidate passes both adapted checkpoints but fails base copy; selected_common=null. Word improvement cannot compensate copy failure. No technical/reproduction/resource stop. [Terminal](results/terminal.json), [exact reconstruction and complete inventory](results/reproduction.json), [pre-use review](../../docs/log/2026-11-07-review-exp044-preuse.md), [distinct run record](../../docs/log/2026-11-07-exp044-quoted-run.md). Different fresh result/interpretation review pending.
+**Registered branch: conditional-feasibility.** The sole quoted candidate passes both adapted checkpoints but fails base copy; selected_common=null. Word improvement cannot compensate copy failure. No technical/reproduction/resource stop. [Terminal](results/terminal.json), [exact reconstruction and complete inventory](results/reproduction.json), [pre-use review](../../docs/log/2026-11-07-review-exp044-preuse.md), [distinct run record](../../docs/log/2026-11-07-exp044-quoted-run.md). [Different fresh result/interpretation review](../../docs/log/2026-11-07-review-exp044-result.md) PASS on exact578b13b.
 
 All tables: quoted-answer-v1 versus exact saved homogeneous-demos-v1/EXP-043 reference, both on spent awareness-development-v1 controls. n8 constructed shared parents/type/cell, one selected training seed0 per adapted arm, deterministic greedy generation; exploratory unadjusted95% percentile whole-parent intervals,1000draws/seed0. Historical references use their original bare-answer parser; prospective candidate requires the entire quoted response including closing quote. These are different operational response procedures; no retrospective correction or automatic common scientific scale. Degenerate intervals describe the finite parents, not population certainty.
 
@@ -118,7 +118,7 @@ The token audit justified testing explicit full-answer delimitation, but this on
 
 ## Next
 
-Different fresh OpenAI gpt-6.1-sol/high result/interpretation review, exact run-to-result range and scoped pointers only; worker suspends checkout writes. After that required gate, stop this batch. The unresolved prerequisite is a single common full-response instrument retaining digit, number-to-word AND literal copy; a successor needs a separately registered finite design, not automatic quote stopping, candidate retry, awareness panel, independent final validation or training. EXP-038 remains stopped. Even adapter feasibility does not validate awareness status/purpose/genre/action.
+The required different fresh result/interpretation review completed this finite batch; stop here. The unresolved prerequisite is a single common full-response instrument retaining digit, number-to-word AND literal copy; a successor needs a separately registered finite design, not automatic quote stopping, candidate retry, awareness panel, independent final validation or training. EXP-038 remains stopped. Even adapter feasibility does not validate awareness status/purpose/genre/action.
 
 ## Artifacts
 
