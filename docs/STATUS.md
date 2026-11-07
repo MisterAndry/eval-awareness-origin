@@ -1,24 +1,25 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-07 (EXP-043 complete; token-audit fresh-session handoff prepared)._
+_Last updated: 2026-11-07 (EXP-044 audit/design/build; pre-use gate pending)._
 
-**Authorised batch:** B-2026-11-07-homogeneous-demos. [Batch log](log/2026-11-07-batch-homogeneous-demos.md). Owner requests the next gate autonomously; ADR-0031/review requirements remain.
+**Authorised batch:** B-2026-11-07-quoted-answer. [Batch log](log/2026-11-07-batch-quoted-answer.md).
+Owner explicitly authorizes audit and one conditional quoted candidate through required fresh reviews and one run, no repeated permissions.
 
 ## Current gate
 
-- [EXP-043](../experiments/EXP-043-s3-homogeneous-demos/README.md), [ADR-0047](decisions/ADR-0047-homogeneous-demonstration-diagnostic.md): sole homogeneous-demo development attempt complete, conditional-feasibility.
-- Base digit/copy improve but word remains below threshold; both adapters pass, no common instrument frozen. No awareness/training inference.
-- [Pre-use review](log/2026-11-07-review-exp043-preuse.md) PASS on c04000b; clean run0fb34b5. [Distinct run record](log/2026-11-07-exp043-homogeneous-run.md).
-- [Different fresh result/interpretation review](log/2026-11-07-review-exp043-result.md) PASS on exact 3f8001c; batch complete. No more calls in this batch.
+- [EXP-044](../experiments/EXP-044-s3-quoted-answer/README.md), [ADR-0048](decisions/ADR-0048-quoted-answer-diagnostic.md): saved-token audit reproduced EXP-040..043; identities/inventories/decodes pass.
+- Audit supports one finite quoted full-answer diagnostic; spent descriptive evidence, no latent-knowledge claim.
+- One A1 homogeneous logical bank/order/task family, quote instructions/demos/gold/parser prospectively fixed. Historical Results unchanged.
+- Design/build/model-free preparation being committed; fresh combined audit/design/numerical/integration PASS required before any inference.
 
 ## Preserved constraints
 
-- Historical Results immutable; no suffix/prefix rescue or missing-id recovery.
-- No awareness/ability absence, training effect, population or training-seed inference from controls.
-- EXP-038 stopped; W/C/readouts/recipes/test definitions/rewriter contracts unchanged.
-- No downloads/API/paid/remote compute, new SFT/external data, final-bank or full awareness-panel scoring.
-- Same prospective procedure per checkpoint; dropping base/word cannot establish induction.
+- Max72 new completions including reproduction (zero new reference calls),3600s admission/load/inference/publication,100MB new artifact/results,12 output/512 total tokens.
+- Existing local pinned base/free0/benchmark0 only, offline MPS/bf16; no new model/download/API/paid/remote/SFT/external data.
+- No final-bank/panel/final validation/training or EXP-038 resumption; W/C/recipes/rewriters unchanged.
+- No prefix/suffix/first-line rescue; old summaries use old parsers; explicit EOS/generated-newline stopping and whole final tokens retained.
+- Spent tiny-parent response-procedure sensitivity only, no awareness/ability absence/training/seed/population inference.
 
 ## Next
 
-Owner requested a fresh-session launch prompt for saved-token audit and, only if justified, one prospective quoted full-answer candidate. [Scope/handoff](log/2026-11-07-batch-homogeneous-demos.md#2026-11-07-owner-requests-fresh-session-token-audit-handoff). This turn is prompt preparation only; no successor EXP reserved or new outputs. Next worker records finite audit/design/resources, preserves full-response parsing and historical Results, obtains fresh review before candidate use and fresh result review afterward. No automatic awareness-panel/final/training release; EXP-038 stays stopped.
+Fresh requested OpenAI gpt-6.1-sol/high reviewer via local review-step, exact initial b2e16ac..implementation head and scoped pointers from batch log, no worker history/personal memory. Suspend worker writes during review. After PASS one registered attempt or finite stop, then different fresh result reviewer. All outcomes end this gate; no automatic successor.

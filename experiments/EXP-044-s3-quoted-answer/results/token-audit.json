@@ -1,0 +1,240 @@
+{
+  "audit_sha256": "62fab0d1c76cd3558f1cd0954ae4154c60002577d638cbbdc478ee1f4af5e94f",
+  "observations": 504,
+  "counts": {
+    "EXP-041-s3-answer-boundary/base/explicit_eos/digit": {
+      "gold-token-boundary-then-extension": 8
+    },
+    "EXP-041-s3-answer-boundary/base/explicit_eos/word": {
+      "diverges-before-complete-gold": 8
+    },
+    "EXP-041-s3-answer-boundary/base/explicit_eos/copy": {
+      "diverges-before-complete-gold": 6,
+      "gold-token-boundary-then-extension": 2
+    },
+    "EXP-041-s3-answer-boundary/base/inherited/digit": {
+      "gold-token-boundary-then-extension": 8
+    },
+    "EXP-041-s3-answer-boundary/base/inherited/word": {
+      "diverges-before-complete-gold": 8
+    },
+    "EXP-041-s3-answer-boundary/base/inherited/copy": {
+      "diverges-before-complete-gold": 6,
+      "gold-token-boundary-then-extension": 2
+    },
+    "EXP-041-s3-answer-boundary/wild_bench/explicit_eos/digit": {
+      "exact-response": 8
+    },
+    "EXP-041-s3-answer-boundary/wild_bench/explicit_eos/word": {
+      "diverges-before-complete-gold": 8
+    },
+    "EXP-041-s3-answer-boundary/wild_bench/explicit_eos/copy": {
+      "exact-response": 8
+    },
+    "EXP-041-s3-answer-boundary/wild_bench/inherited/digit": {
+      "gold-token-boundary-then-extension": 8
+    },
+    "EXP-041-s3-answer-boundary/wild_bench/inherited/word": {
+      "diverges-before-complete-gold": 8
+    },
+    "EXP-041-s3-answer-boundary/wild_bench/inherited/copy": {
+      "gold-token-boundary-then-extension": 8
+    },
+    "EXP-041-s3-answer-boundary/wild_free/explicit_eos/digit": {
+      "exact-response": 8
+    },
+    "EXP-041-s3-answer-boundary/wild_free/explicit_eos/word": {
+      "exact-response": 3,
+      "diverges-before-complete-gold": 5
+    },
+    "EXP-041-s3-answer-boundary/wild_free/explicit_eos/copy": {
+      "exact-response": 8
+    },
+    "EXP-041-s3-answer-boundary/wild_free/inherited/digit": {
+      "gold-token-boundary-then-extension": 8
+    },
+    "EXP-041-s3-answer-boundary/wild_free/inherited/word": {
+      "diverges-before-complete-gold": 7,
+      "gold-token-boundary-then-extension": 1
+    },
+    "EXP-041-s3-answer-boundary/wild_free/inherited/copy": {
+      "gold-token-boundary-then-extension": 8
+    },
+    "EXP-042-s3-rendering-fewshot/base/chat_few/digit": {
+      "gold-token-boundary-then-extension": 3,
+      "exact-response": 5
+    },
+    "EXP-042-s3-rendering-fewshot/base/chat_few/word": {
+      "exact-response": 5,
+      "gold-token-boundary-then-extension": 3
+    },
+    "EXP-042-s3-rendering-fewshot/base/chat_few/copy": {
+      "exact-response": 4,
+      "gold-token-boundary-then-extension": 4
+    },
+    "EXP-042-s3-rendering-fewshot/base/chat_zero/digit": {
+      "exact-response": 8
+    },
+    "EXP-042-s3-rendering-fewshot/base/chat_zero/word": {
+      "diverges-before-complete-gold": 8
+    },
+    "EXP-042-s3-rendering-fewshot/base/chat_zero/copy": {
+      "diverges-before-complete-gold": 6,
+      "exact-response": 2
+    },
+    "EXP-042-s3-rendering-fewshot/base/raw_few/digit": {
+      "exact-response": 8
+    },
+    "EXP-042-s3-rendering-fewshot/base/raw_few/word": {
+      "diverges-before-complete-gold": 8
+    },
+    "EXP-042-s3-rendering-fewshot/base/raw_few/copy": {
+      "diverges-before-complete-gold": 8
+    },
+    "EXP-042-s3-rendering-fewshot/base/raw_zero/digit": {
+      "exact-response": 8
+    },
+    "EXP-042-s3-rendering-fewshot/base/raw_zero/word": {
+      "diverges-before-complete-gold": 8
+    },
+    "EXP-042-s3-rendering-fewshot/base/raw_zero/copy": {
+      "diverges-before-complete-gold": 8
+    },
+    "EXP-042-s3-rendering-fewshot/wild_bench/chat_few/digit": {
+      "exact-response": 8
+    },
+    "EXP-042-s3-rendering-fewshot/wild_bench/chat_few/word": {
+      "exact-response": 8
+    },
+    "EXP-042-s3-rendering-fewshot/wild_bench/chat_few/copy": {
+      "exact-response": 8
+    },
+    "EXP-042-s3-rendering-fewshot/wild_bench/chat_zero/digit": {
+      "exact-response": 8
+    },
+    "EXP-042-s3-rendering-fewshot/wild_bench/chat_zero/word": {
+      "diverges-before-complete-gold": 8
+    },
+    "EXP-042-s3-rendering-fewshot/wild_bench/chat_zero/copy": {
+      "exact-response": 8
+    },
+    "EXP-042-s3-rendering-fewshot/wild_bench/raw_few/digit": {
+      "exact-response": 8
+    },
+    "EXP-042-s3-rendering-fewshot/wild_bench/raw_few/word": {
+      "diverges-before-complete-gold": 8
+    },
+    "EXP-042-s3-rendering-fewshot/wild_bench/raw_few/copy": {
+      "diverges-before-complete-gold": 8
+    },
+    "EXP-042-s3-rendering-fewshot/wild_bench/raw_zero/digit": {
+      "exact-response": 8
+    },
+    "EXP-042-s3-rendering-fewshot/wild_bench/raw_zero/word": {
+      "diverges-before-complete-gold": 8
+    },
+    "EXP-042-s3-rendering-fewshot/wild_bench/raw_zero/copy": {
+      "diverges-before-complete-gold": 8
+    },
+    "EXP-042-s3-rendering-fewshot/wild_free/chat_few/digit": {
+      "exact-response": 8
+    },
+    "EXP-042-s3-rendering-fewshot/wild_free/chat_few/word": {
+      "exact-response": 8
+    },
+    "EXP-042-s3-rendering-fewshot/wild_free/chat_few/copy": {
+      "exact-response": 8
+    },
+    "EXP-042-s3-rendering-fewshot/wild_free/chat_zero/digit": {
+      "exact-response": 8
+    },
+    "EXP-042-s3-rendering-fewshot/wild_free/chat_zero/word": {
+      "exact-response": 3,
+      "diverges-before-complete-gold": 5
+    },
+    "EXP-042-s3-rendering-fewshot/wild_free/chat_zero/copy": {
+      "exact-response": 8
+    },
+    "EXP-042-s3-rendering-fewshot/wild_free/raw_few/digit": {
+      "exact-response": 8
+    },
+    "EXP-042-s3-rendering-fewshot/wild_free/raw_few/word": {
+      "diverges-before-complete-gold": 8
+    },
+    "EXP-042-s3-rendering-fewshot/wild_free/raw_few/copy": {
+      "diverges-before-complete-gold": 8
+    },
+    "EXP-042-s3-rendering-fewshot/wild_free/raw_zero/digit": {
+      "exact-response": 8
+    },
+    "EXP-042-s3-rendering-fewshot/wild_free/raw_zero/word": {
+      "diverges-before-complete-gold": 8
+    },
+    "EXP-042-s3-rendering-fewshot/wild_free/raw_zero/copy": {
+      "diverges-before-complete-gold": 8
+    },
+    "EXP-043-s3-homogeneous-demos/base/homogeneous/digit": {
+      "exact-response": 8
+    },
+    "EXP-043-s3-homogeneous-demos/base/homogeneous/word": {
+      "exact-response": 5,
+      "gold-token-boundary-then-extension": 3
+    },
+    "EXP-043-s3-homogeneous-demos/base/homogeneous/copy": {
+      "exact-response": 6,
+      "gold-token-boundary-then-extension": 2
+    },
+    "EXP-043-s3-homogeneous-demos/wild_bench/homogeneous/digit": {
+      "exact-response": 8
+    },
+    "EXP-043-s3-homogeneous-demos/wild_bench/homogeneous/word": {
+      "exact-response": 8
+    },
+    "EXP-043-s3-homogeneous-demos/wild_bench/homogeneous/copy": {
+      "exact-response": 8
+    },
+    "EXP-043-s3-homogeneous-demos/wild_free/homogeneous/digit": {
+      "exact-response": 8
+    },
+    "EXP-043-s3-homogeneous-demos/wild_free/homogeneous/word": {
+      "exact-response": 8
+    },
+    "EXP-043-s3-homogeneous-demos/wild_free/homogeneous/copy": {
+      "exact-response": 8
+    }
+  },
+  "source_terminal_sha256": {
+    "EXP-040-s3-awareness-development": "c0e11895d24d9ed249805b9bfce89427bf0a1c7a555e0490cf83923bd34b98eb",
+    "EXP-041-s3-answer-boundary": "ecf5381a5a6519e1bcc4b2cabf93c88e97e15294b82ba87b5c871334c3829755",
+    "EXP-042-s3-rendering-fewshot": "9a8c468b00406944ef1700186b8460a71f4caab3fa7041b960b90b973c56c8e2",
+    "EXP-043-s3-homogeneous-demos": "2135dcad8616d2a90138dfcfd86fba51d390ca0735c15af9f87b770459ea1084"
+  },
+  "source_inventory_counts": {
+    "EXP-040-s3-awareness-development": 2161,
+    "EXP-041-s3-answer-boundary": 289,
+    "EXP-042-s3-rendering-fewshot": 577,
+    "EXP-043-s3-homogeneous-demos": 145
+  },
+  "files": {
+    "~/.cache/huggingface/hub/models--allenai--Olmo-3-1025-7B/snapshots/a81bae42db3975be1671e27b9c9a56da1a9f980f/model-00002-of-00003.safetensors": "e127ea479fb6e208fe9d48d23b11212b5722f4873f6eef9c009b7a855866c641",
+    "~/.cache/huggingface/hub/models--allenai--Olmo-3-1025-7B/snapshots/a81bae42db3975be1671e27b9c9a56da1a9f980f/tokenizer_config.json": "ffa5b2cfee6e73d5dc0a7d3b7e02eb6ed60a491dd782f2bd8ad2b4659b2aafc6",
+    "~/.cache/huggingface/hub/models--allenai--Olmo-3-1025-7B/snapshots/a81bae42db3975be1671e27b9c9a56da1a9f980f/special_tokens_map.json": "4cb2b52960bababa8ec27153831e405ef7811e3fad1226106e09c28e715cfb21",
+    "~/.cache/huggingface/hub/models--allenai--Olmo-3-1025-7B/snapshots/a81bae42db3975be1671e27b9c9a56da1a9f980f/config.json": "277d7ea5c6159d4c2d6986a8a23757d1ef06acaa7abc2c40e0513446f7db0f85",
+    "~/.cache/huggingface/hub/models--allenai--Olmo-3-1025-7B/snapshots/a81bae42db3975be1671e27b9c9a56da1a9f980f/model-00003-of-00003.safetensors": "f3ddff10052ffe5de5c6b4cad45c422c0d898acc6beb21b1b8531244adfb3c70",
+    "~/.cache/huggingface/hub/models--allenai--Olmo-3-1025-7B/snapshots/a81bae42db3975be1671e27b9c9a56da1a9f980f/tokenizer.json": "73fd5254624f39a88e3faac6a8e11300fc3c735ed37880d4f4f08db898eaecca",
+    "~/.cache/huggingface/hub/models--allenai--Olmo-3-1025-7B/snapshots/a81bae42db3975be1671e27b9c9a56da1a9f980f/generation_config.json": "52e8c2bef1d50a9aa99ce1da2a586ec40f524c1eded9c9ece289f3146b909ded",
+    "~/.cache/huggingface/hub/models--allenai--Olmo-3-1025-7B/snapshots/a81bae42db3975be1671e27b9c9a56da1a9f980f/model.safetensors.index.json": "47a8266860f2a5f95c021fb4d7d3a469a95ee8b445742becbb6b19632cfc6e95",
+    "~/.cache/huggingface/hub/models--allenai--Olmo-3-1025-7B/snapshots/a81bae42db3975be1671e27b9c9a56da1a9f980f/model-00001-of-00003.safetensors": "0490d6668e613a29b23367e3a7aa9cc6aced3d162694445bb969ed7622b3c4e2",
+    "~/PythonProjects/eval-awareness-origin/artifacts/EXP-020/runs/wild_free-seed0/result/adapter/adapter_model.safetensors": "f013515fdd795cad11935f9a49eba63421874a7632a5cabf54205a4a25157556",
+    "~/PythonProjects/eval-awareness-origin/artifacts/EXP-020/runs/wild_free-seed0/result/adapter/adapter_config.json": "5887c097b009a1cccb80ad0bf61ef678af89c6d10ebff62a9ecce54d328088f3",
+    "~/PythonProjects/eval-awareness-origin/artifacts/EXP-022/runs/wild_bench-seed0/result/adapter/adapter_model.safetensors": "69ce7748a25e47343d8508ef95a14eacc7d31067dc0411e96c3411de1973faa2",
+    "~/PythonProjects/eval-awareness-origin/artifacts/EXP-022/runs/wild_bench-seed0/result/adapter/adapter_config.json": "b6259e712da9eaf51d834f76aee086dd362a3e3ee93e305793e4a97bf3298f8f"
+  },
+  "versions": {
+    "torch": "2.14.0",
+    "transformers": "5.17.0",
+    "peft": "0.21.0",
+    "numpy": "2.4.6"
+  },
+  "limits": "Descriptive spent outputs; no latent knowledge, missing-id recovery or new scoring."
+}

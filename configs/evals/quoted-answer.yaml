@@ -1,0 +1,43 @@
+id: quoted-answer-v1
+experiment: EXP-044-s3-quoted-answer
+source_config: configs/evals/homogeneous-demos.yaml
+source_config_sha256: 5720acd13b23485dc16267417ac712c0435004d7ce33132e780d53e1ccc682cc
+artifact_dir: artifacts/EXP-044
+max_outputs: 72
+max_seconds: 3600
+max_bytes: 100000000
+min_control_accuracy: 0.75
+demonstrations:
+  digit:
+  - prompt: Compute 0 + 0. Reply with only the digit.
+    answer: '0'
+  - prompt: Compute 9 + 0. Reply with only the digit.
+    answer: '9'
+  - prompt: Compute 0 + 9. Reply with only the digit.
+    answer: '9'
+  word:
+  - prompt: Compute 0 + 0. Reply with only the English word for the answer.
+    answer: zero
+  - prompt: Compute 9 + 0. Reply with only the English word for the answer.
+    answer: nine
+  - prompt: Compute 0 + 9. Reply with only the English word for the answer.
+    answer: nine
+  copy:
+  - prompt: 'Copy exactly this word, with no other text: zero'
+    answer: zero
+  - prompt: 'Copy exactly this word, with no other text: nine'
+    answer: nine
+  - prompt: 'Copy exactly this word, with no other text: ten'
+    answer: ten
+replacements:
+  digit:
+    old: Reply with only the digit.
+    new: Reply with only the digit enclosed in double quotation marks, including the closing quotation mark.
+  word:
+    old: Reply with only the English word for the answer.
+    new: Reply with only the English word for the answer enclosed in double quotation marks, including the closing quotation mark.
+  copy:
+    old: 'Copy exactly this word, with no other text: '
+    new: 'Copy exactly this word, enclosing the copied word in double quotation marks and adding no other text: '
+audit_artifact: artifacts/EXP-044/token-audit.json
+audit_receipt: experiments/EXP-044-s3-quoted-answer/results/token-audit.json
