@@ -66,7 +66,7 @@ Commit protocol/source/tests/model-free preparation, obtain fresh combined desig
 
 ## Results
 
-**Registered branch: conditional-feasibility.** Only both adapted checkpoints pass; base copy remains below6/8, selected_common=null. No technical/reproduction/resource stop. [Terminal](results/terminal.json), [exact reproduction/complete new inventory and reuse pins](results/reproduction.json), [pre-use review](../../docs/log/2026-11-07-review-exp045-preuse.md), [distinct run record](../../docs/log/2026-11-07-exp045-contract-last-run.md). Different fresh result/interpretation review pending.
+**Registered branch: conditional-feasibility.** Only both adapted checkpoints pass; base copy remains below6/8, selected_common=null. No technical/reproduction/resource stop. [Terminal](results/terminal.json), [exact reproduction/complete new inventory and reuse pins](results/reproduction.json), [pre-use review](../../docs/log/2026-11-07-review-exp045-preuse.md), [distinct run record](../../docs/log/2026-11-07-exp045-contract-last-run.md). Different fresh [result/interpretation review](../../docs/log/2026-11-07-review-exp045-result.md) PASS on exact792b4ce closes this gate.
 
 All tables: contract-last-copy-v1 versus known quoted-answer-v1/EXP-044, same spent awareness-development-v1 constructed parents. n8 common parents/type/cell, selected training seed0 per adapted arm, greedy generation. Exploratory unadjusted95% whole-parent percentile intervals1000draws/seed0; finite-parent uncertainty, no population/training-seed inference. Candidate arithmetic cells reuse48 exact EXP-044 records after byte/id/gold/config/parser equality; ONLY candidate copy has24 new observations. Reference all72 records are known/spent. Candidate/reference have the same strict whole-quoted parser. The48 reused candidate records are a subset of the72 reference records, not additional independent observations. This is partly reused development feasibility, not72 fresh calls or independent validation.
 
@@ -112,7 +112,7 @@ The sole task-then-contract copy rendering yields conditional feasibility again 
 
 ## Next
 
-Different fresh OpenAI gpt-6.1-sol/high result/interpretation review with exact run-to-result range and scoped pointers, no worker history/personal memory; suspend worker checkout writes. After that required review stop this finite gate. Any successor needs a separately registered finite design addressing common full-response copy reliability; this result does not release another wording candidate, quote stopping/rescue, awareness panel, independent final validation, training or EXP-038 resumption. Even adapter control success does not validate status/purpose/genre/action or awareness.
+Required different fresh OpenAI result/interpretation review is complete; stop this finite gate. Any successor needs a separately registered finite design addressing common full-response copy reliability; this result does not release another wording candidate, quote stopping/rescue, awareness panel, independent final validation, training or EXP-038 resumption. Even adapter control success does not validate status/purpose/genre/action or awareness.
 
 ## Artifacts
 
