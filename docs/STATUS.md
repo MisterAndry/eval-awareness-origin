@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-07 (ADR-0050 option1 explicitly adopted; EXP-046 pre-use gate)._
+_Last updated: 2026-11-07 (EXP-046 combined pre-use PASS; one bounded attempt next)._
 
 **Current batch:** B-2026-11-07-content-termination.
 [Authorization / batch log](log/2026-11-07-batch-content-termination.md).
@@ -12,7 +12,8 @@ _Last updated: 2026-11-07 (ADR-0050 option1 explicitly adopted; EXP-046 pre-use 
 - EXP-040..045 entire original summaries/inventories reproduced before new quantities.
 - Build: eight complete quoted alternatives per input, summed S, separate S+EOS, actual saved-id replay.
 - [Protocol](../experiments/EXP-046-s3-content-termination/README.md); [method](methods/control-content-boundary-diagnostic.md).
-- No new registered-family score; model-free pins/source/tests committed for combined fresh pre-use gate.
+- [Fresh combined pre-use PASS](log/2026-11-07-review-exp046-preuse.md) binds exact implementation fd01469.
+- No new registered-family score; all historical summaries and model-free pins independently verified.
 
 ## Preserved constraints
 
@@ -27,7 +28,7 @@ _Last updated: 2026-11-07 (ADR-0050 option1 explicitly adopted; EXP-046 pre-use 
 
 ## Next
 
-Build/preparation and scoped107-test make check PASS.
-Launch named fresh gpt-6.1-sol/high Standard combined full/design/numerical/actual-consumer review;
-worker pauses writes. After PASS one bounded run/finite stop, exact reproduction,
-then different fresh result/interpretation review. No owner input currently required.
+Pre-use review complete; numerical/actual-consumer scoped102-test make check PASS.
+Worker resumes sole writing: one bounded offline MPS/bf16 run or finite stop,
+exact historical/new reconstruction, then different fresh result/interpretation review.
+No owner input currently required; batch remains open through that result gate.

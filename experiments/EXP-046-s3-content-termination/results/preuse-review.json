@@ -1,0 +1,17 @@
+{
+  "verdict": "PASS",
+  "head": "fd01469d0fcdead7754044de1f74ca5e4f5c19f8",
+  "base": "3765ff94c137429cdb6ea1cdf6ce074e509a05e5",
+  "date": "2026-11-07",
+  "review_record": "docs/log/2026-11-07-review-exp046-preuse.md",
+  "scope": "Combined FULL/design/pre-registration/numerical/actual-consumer pre-use gate for accepted ADR-0050 and EXP-046; one finite attempt only.",
+  "reviewer": "Fresh OpenAI Codex reviewer; requested gpt-6.1-sol/high Standard; actual backend/effort/speed not independently attested; no exposed usage display available.",
+  "independence_limits": "Worker backend unverified; shared OpenAI provider and possible shared model/family. Fresh scoped repository evidence, no worker conversation or personal-memory evidence used. Independent verification, not cross-family validation.",
+  "manifest_sha256": "761afe86c8c7840887017c27f942f79951d18551f53d9dda45bb4a90af9eb1d9",
+  "historical_reproduction": "EXP-040..045 complete original-consumer summaries and registered seeds reproduced first; complete historical inventories/source/config/preparation/terminal/local identity/runtime pins verified. Complete model-free EXP-046 manifest matches exactly.",
+  "full_review": "Completed: owner-requested changed diagnostic observable, accepted ADR-0050 and this fixed EXP-046 design/pre-registration/numerical/actual-consumer gate.",
+  "checks": "Scoped offline/no-sync make check PASS: Ruff,350 formatted files,102 numerical/consumer/historical/config/repository tests including actual .env scan. Random tiny CPU float32/bfloat16 and synthetic fixtures only; zero registered-family evaluations in review.",
+  "resource_limits": "Zero completions/fits; at most648 total registered-family sequence evaluations including every check,3600s admission/load/forward/normal publication,100000000 combined artifact/result bytes,512 total tokens/sequence, one attempt. Existing pinned local offline MPS/bf16 only, no fallback/download/API/paid/remote/new model/data/SFT/sealed input/EXP-038. Native signal delay and finite emergency publication after expiry grant no further inference or retry.",
+  "next_gate": "One registered bounded run or finite technical stop; original-summary and entire new profile/stop reconstruction; different fresh authorized result/interpretation reviewer.",
+  "unchanged_boundaries": "All checkpoints/operations/eight complete alternatives mandatory. Only summed S selects branch; S+EOS and actual saved-id replay remain separate visible evidence. Common S success permits separate context-judgment design only. Conditional/no S success ends route in batch without wording successor. No awareness, latent-knowledge, absent-ability, SFT/data-cause or population/seed inference. Historical Results/W/C/recipes/test definitions/rewriters remain fixed. Source/scripts/configs/tests must equal exact reviewed implementation."
+}
