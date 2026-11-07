@@ -1,0 +1,16 @@
+{
+  "verdict": "PASS",
+  "head": "45f14c79327b31857945bf8e7d147c9e236dcc6b",
+  "base": "b2e16ac5deffde0b1996c7ffcecd47cd400ef652",
+  "date": "2026-11-07",
+  "review_record": "docs/log/2026-11-07-review-exp044-preuse.md",
+  "scope": "Combined saved-token audit, design/pre-registration, numerical/reference admission and actual generation-consumer integration; one finite quoted-answer attempt only.",
+  "reviewer": "Fresh OpenAI Codex reviewer; requested gpt-6.1-sol/high, Standard; actual backend/effort not independently attested.",
+  "independence_limits": "Worker backend unverified; shared provider and possible shared model/family. Fresh scoped context without worker conversation or personal-memory evidence; independent evidence verification, not cross-family validation.",
+  "manifest_sha256": "cba312906ae68e01265ec39788f3d609eb69bb64ad7405db3a99000abf84bddb",
+  "audit_sha256": "62fab0d1c76cd3558f1cd0954ae4154c60002577d638cbbdc478ee1f4af5e94f",
+  "resource_limits": "At most72 new completions including reproduction (zero new reference calls planned),12 output/512 total tokens per call,3600 seconds admission/load/inference/normal publication,100000000 combined new artifact/result bytes including audit. Existing local offline MPS/bf16 only, no CPU fallback. Native signal delivery can be delayed; finite emergency serialization may follow expiry without further inference or retry.",
+  "full_review": "Not due: unchanged whole-answer control-feasibility target after completed EXP-040 full gate; new response-procedure design and integration covered here, without changing awareness/W endpoint or training identification.",
+  "next_gate": "One registered local attempt or finite technical/resource stop, then a different fresh result/interpretation reviewer. terminal-stop.json overrides terminal.json. All outcomes end this gate.",
+  "unchanged_boundaries": "No retry, candidate expansion, prefix/suffix/first-line rescue, model download, API/paid/remote compute, new model/data/SFT, final-bank/panel/final validation or EXP-038 resumption. Source/scripts/config must equal reviewed implementation. Historical references retain old parsers; only the new quoted candidate determines feasibility. No awareness, latent-knowledge, absent-ability, pure boundary-cause or training-effect inference."
+}

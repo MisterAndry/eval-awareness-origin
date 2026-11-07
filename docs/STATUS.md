@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-07 (EXP-044 audit/design/build; pre-use gate pending)._
+_Last updated: 2026-11-07 (EXP-044 combined pre-use review PASS; one attempt next)._
 
 **Authorised batch:** B-2026-11-07-quoted-answer. [Batch log](log/2026-11-07-batch-quoted-answer.md).
 Owner explicitly authorizes audit and one conditional quoted candidate through required fresh reviews and one run, no repeated permissions.
@@ -10,7 +10,7 @@ Owner explicitly authorizes audit and one conditional quoted candidate through r
 - [EXP-044](../experiments/EXP-044-s3-quoted-answer/README.md), [ADR-0048](decisions/ADR-0048-quoted-answer-diagnostic.md): saved-token audit reproduced EXP-040..043; identities/inventories/decodes pass.
 - Audit supports one finite quoted full-answer diagnostic; spent descriptive evidence, no latent-knowledge claim.
 - One A1 homogeneous logical bank/order/task family, quote instructions/demos/gold/parser prospectively fixed. Historical Results unchanged.
-- Design/build/model-free preparation being committed; fresh combined audit/design/numerical/integration PASS required before any inference.
+- Combined fresh audit/design/numerical/integration [review](log/2026-11-07-review-exp044-preuse.md) PASS binds implementation45f14c7; exact receipt committed before inference.
 
 ## Preserved constraints
 
@@ -22,4 +22,4 @@ Owner explicitly authorizes audit and one conditional quoted candidate through r
 
 ## Next
 
-Fresh requested OpenAI gpt-6.1-sol/high reviewer via local review-step, exact initial b2e16ac..implementation head and scoped pointers from batch log, no worker history/personal memory. Suspend worker writes during review. After PASS one registered attempt or finite stop, then different fresh result reviewer. All outcomes end this gate; no automatic successor.
+Worker resumes sole writing after review handback: one registered local offline MPS/bf16 attempt or finite stop, then different fresh requested OpenAI gpt-6.1-sol/high result reviewer via review-step, scoped pointers only. All outcomes end this gate; no automatic successor.
