@@ -57,7 +57,7 @@ Commit protocol/code/preparation, then fresh combined pre-use review PASS bound 
 
 ## Results
 
-**Registered branch: conditional-feasibility.** The sole new homogeneous candidate passes both adapted checkpoints but fails base word; selected_common=null. No technical/reproduction/resource stop. [Terminal](results/terminal.json), [exact reconstruction/inventory](results/reproduction.json), [pre-use review](../../docs/log/2026-11-07-review-exp043-preuse.md), [distinct run record](../../docs/log/2026-11-07-exp043-homogeneous-run.md). Different fresh result/interpretation review pending.
+**Registered branch: conditional-feasibility.** The sole new homogeneous candidate passes both adapted checkpoints but fails base word; selected_common=null. No technical/reproduction/resource stop. [Terminal](results/terminal.json), [exact reconstruction/inventory](results/reproduction.json), [pre-use review](../../docs/log/2026-11-07-review-exp043-preuse.md), [distinct run record](../../docs/log/2026-11-07-exp043-homogeneous-run.md). [Different fresh result/interpretation review](../../docs/log/2026-11-07-review-exp043-result.md) PASS on exact 3f8001c.
 
 All tables: homogeneous-demos-v1 on spent awareness-development-v1 controls; n8 constructed parents/type/checkpoint/condition, one selected training seed0 per adapted arm, deterministic greedy generation. Mixed is the immutable known EXP-042/chat_few reference, not new inference. Exploratory unadjusted95% parent percentile intervals,1000draws/seed0; degenerate intervals describe these finite parents, not population certainty. A candidate passes only when each type point accuracy>=.75; no compensation across controls.
 
@@ -103,7 +103,7 @@ The single task-homogeneous demonstration replacement yields conditional feasibi
 
 ## Next
 
-Complete the different fresh result/interpretation review, then stop this batch without additional candidates or calls. The immediate unresolved prerequisite is base whole-word surface-form reliability under a common instrument. A next gate should first design a bounded diagnostic distinguishing literal word copying from number-to-word response formation on explicitly spent material, or explicitly adopt a changed scientific scope without base-to-SFT induction claims; no such candidate is released here. Retain word/copy failures and all historical Results. No full awareness-panel, independent final validation, new SFT or EXP-038 resumption. Even adapter-only feasibility does not validate status/purpose/genre or unqueried action measures.
+The different fresh result/interpretation review verified exact reconstruction and closes this batch without additional candidates or calls. The immediate unresolved prerequisite is base whole-word surface-form reliability under a common instrument. A next gate should first design a bounded diagnostic distinguishing literal word copying from number-to-word response formation on explicitly spent material, or explicitly adopt a changed scientific scope without base-to-SFT induction claims; no such candidate is released here. Retain word/copy failures and all historical Results. No full awareness-panel, independent final validation, new SFT or EXP-038 resumption. Even adapter-only feasibility does not validate status/purpose/genre or unqueried action measures.
 
 ## Artifacts
 
