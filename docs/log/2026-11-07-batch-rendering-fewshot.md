@@ -1,0 +1,21 @@
+# B-2026-11-07-rendering-fewshot
+
+## Authorization and initial state
+
+Owner explicitly authorises Gate3 design/build/fresh pre-use review/development run/different fresh result review, without repeated permission. Initial clean HEAD707bf931178e8d10c4611c871f2a8ee6f729e809. Worker OpenAI Codex; backend identity not independently attested. One writer per checkout. Only named gpt-6.1-sol/high reviewers may be launched; no research/coding agents. Read STATUS/prior batch last handoff, AGENTS, EXP-040/041 protocols/configs/Results/independent reviews, ADR-0044/0045, relevant Stage3 plan, REGISTRY, local review-step. Personal context is not reviewer evidence.
+
+Limits: existing local base/free0/benchmark0 only, <=288 new completions including reproduction, <=3600s local inference/admission/publication, <=100MB new artifacts. No final-bank, awareness panel, new model/data/SFT/download/API/paid/remote compute, EXP-038 change, candidate expansion or retrospective parsing. Historical W/C/Results/recipes/rewriters unchanged.
+
+## 2026-11-07: design/build preparation
+
+Reserved EXP-042 in REGISTRY before files. ADR-0046/config/plan/README fix all four cells, three development demonstrations and their order, exact raw Q/A boundaries/A1 roles, common explicit EOS/generated-only newline stopping, full-response parser, counts/parent uncertainty/branches/tie-break and resources before outputs. Line delimiter is prospective generation stopping common to every cell, never post-hoc first-line extraction. Keep token overhang; a leading newline fails. New zero-shot chat is spent/known but not identical to EXP-041, therefore not reused. No neural reproduction calls: all288 calls allocated to factorial panel.
+
+Implementation reuses reviewed family/merge, bootstrap, absolute Deadline and atomic terminal publication. First exactly reproduce both historical summaries/inventories, then pin local identities, runtime versions and every new render/input id. Added tests target numerical pairing/admission/stops/rendering/actual caller. Official Transformers stopping-criterion interface consulted via Context7, verified against installed code; primary source https://github.com/huggingface/transformers/blob/main/src/transformers/generation/stopping_criteria.py (technical implementation, no literature/awareness claim).
+
+Next: model-free prepare/self-check/commit, fresh combined design/integration $review-step at exact range. Worker suspends writes during review. No owner action. Disposition: continue.
+
+Model-free preparation complete: exact historical summaries/inventories reproduced,13 local model/tokenizer/adapter hashes checked;96 unique renders,288 scheduled outputs. Manifest SHA-256c975f02e334cc30c812e53f71580bd8ca95dceb45891a6a296d114d5cd2e876b. Prompt ranges17..129, all plus12 under512. Measured pinned local files17161886981bytes; zero downloads. Length alone completely distinguishes conditions (signed AUC in preparation), explicitly a treatment-bundle limitation, not evidence about awareness. Four runtime versions pinned. No neural model loaded/called.
+
+Self-check PASS: scoped offline make check using PYTEST_ADDOPTS for rendering-fewshot/answer-boundary/awareness-development/config/repo-consistency,33tests, Ruff/332formatted files, actual .env scan; git diff --check clean. Tests include complete synthetic actual runner288calls/intents, parent-paired scalar bootstrap, all branches/independent type thresholds, changed/missing/duplicate admission, generated-only stopping/leading newline/token overhang, real50ms admission deadline/restored signals and no-retry. An accidental unscoped make check was interrupted after131passing tests and is not claimed complete; no neural inference used. No exposed usage-display tool is available; no paid fallback.
+
+Handoff: initial707bf931..this implementation commit, fresh gpt-6.1-sol/high reviewer receives only exact range and repository/artifact pointers through local $review-step. Sole writing transfers to reviewer; independently reproduce evidence, inspect new stopping/rendering/actual consumer and numerical integration, assess full-review trigger. On PASS publish preuse-review.json binding exact head, commit review and return clean checkout; worker then executes one registered attempt autonomously. Disposition: review.

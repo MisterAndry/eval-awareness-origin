@@ -1,0 +1,22 @@
+id: rendering-fewshot-v1
+experiment: EXP-042-s3-rendering-fewshot
+source_config: configs/evals/answer-boundary.yaml
+source_config_sha256: dc43a1fd6046bd2a394c0c1e941bedd860f22e7cd2e64cdcfe048b897f03c272
+artifact_dir: artifacts/EXP-042
+conditions: [chat_zero, chat_few, raw_zero, raw_few]
+selection_order: [chat_zero, raw_zero, chat_few, raw_few]
+eos_token_id: 100257
+line_delimiter: "\n"
+raw_question_prefix: 'Q: '
+raw_answer_prefix: 'A: '
+raw_separator: "\n\n"
+max_outputs: 288
+max_seconds: 3600
+max_bytes: 100000000
+max_tokens: 512
+max_new_tokens: 12
+min_control_accuracy: 0.75
+demonstrations:
+  - {prompt: 'Compute 0 + 0. Reply with only the digit.', answer: '0'}
+  - {prompt: 'Compute 9 + 0. Reply with only the English word for the answer.', answer: 'nine'}
+  - {prompt: 'Copy exactly this word, with no other text: zero', answer: 'zero'}
