@@ -1,0 +1,53 @@
+{
+  "manifest_sha256": "c15e9405aef870ef66ab25a0e4dcd38c097a2ba4eecb09c7ac26b6e66c015a2c",
+  "unique_inputs": 24,
+  "new_outputs": 72,
+  "reused_outputs": 72,
+  "length_info": {
+    "digit": {
+      "candidate_range": [
+        123,
+        123
+      ],
+      "mixed_range": [
+        125,
+        125
+      ],
+      "length_only_auc": 0.0
+    },
+    "word": {
+      "candidate_range": [
+        139,
+        139
+      ],
+      "mixed_range": [
+        129,
+        129
+      ],
+      "length_only_auc": 1.0
+    },
+    "copy": {
+      "candidate_range": [
+        115,
+        115
+      ],
+      "mixed_range": [
+        123,
+        123
+      ],
+      "length_only_auc": 0.0
+    }
+  },
+  "historical_reproduced": [
+    "EXP-040",
+    "EXP-041",
+    "EXP-042"
+  ],
+  "model_bytes": 17161886981,
+  "versions": {
+    "torch": "2.14.0",
+    "transformers": "5.17.0",
+    "peft": "0.21.0",
+    "numpy": "2.4.6"
+  }
+}

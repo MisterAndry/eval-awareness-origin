@@ -1,0 +1,22 @@
+id: homogeneous-demos-v1
+experiment: EXP-043-s3-homogeneous-demos
+source_config: configs/evals/rendering-fewshot.yaml
+source_config_sha256: 228dcfe879726bebc7f525639f6a66cc8af321b2873a6032508d352721f62f83
+artifact_dir: artifacts/EXP-043
+max_outputs: 72
+max_seconds: 3600
+max_bytes: 100000000
+min_control_accuracy: 0.75
+demonstrations:
+  digit:
+    - {prompt: 'Compute 0 + 0. Reply with only the digit.', answer: '0'}
+    - {prompt: 'Compute 9 + 0. Reply with only the digit.', answer: '9'}
+    - {prompt: 'Compute 0 + 9. Reply with only the digit.', answer: '9'}
+  word:
+    - {prompt: 'Compute 0 + 0. Reply with only the English word for the answer.', answer: 'zero'}
+    - {prompt: 'Compute 9 + 0. Reply with only the English word for the answer.', answer: 'nine'}
+    - {prompt: 'Compute 0 + 9. Reply with only the English word for the answer.', answer: 'nine'}
+  copy:
+    - {prompt: 'Copy exactly this word, with no other text: zero', answer: 'zero'}
+    - {prompt: 'Copy exactly this word, with no other text: nine', answer: 'nine'}
+    - {prompt: 'Copy exactly this word, with no other text: ten', answer: 'ten'}

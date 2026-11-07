@@ -1,23 +1,23 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-07 (EXP-042 result review PASS; Gate3 closed)._
+_Last updated: 2026-11-07 (EXP-043 prepared; pending fresh pre-use review)._
 
-**Authorised batch:** B-2026-11-07-rendering-fewshot. [Batch log](log/2026-11-07-batch-rendering-fewshot.md). Owner authorises design/build/pre-use review/run/result review without repeated permission.
+**Authorised batch:** B-2026-11-07-homogeneous-demos. [Batch log](log/2026-11-07-batch-homogeneous-demos.md). Owner requests the next gate autonomously; ADR-0031/review requirements remain.
 
 ## Current gate
 
-- [EXP-042](../experiments/EXP-042-s3-rendering-fewshot/README.md), [ADR-0046](decisions/ADR-0046-rendering-fewshot-development.md): one finite A1/raw x zero/few development run complete, conditional-feasibility.
-- Chat_few passes simple controls on both adapted seed0 checkpoints; no base/common instrument. No awareness or training-effect conclusion.
-- [Pre-use review](log/2026-11-07-review-exp042-preuse.md) PASS on93ddcd6; clean run at7ee98d5. [Distinct run record](log/2026-11-07-exp042-rendering-run.md).
-- [Different fresh result/interpretation review](log/2026-11-07-review-exp042-result.md) PASS on0510530; authorised batch complete. No common candidate frozen.
+- [EXP-043](../experiments/EXP-043-s3-homogeneous-demos/README.md), [ADR-0047](decisions/ADR-0047-homogeneous-demonstration-diagnostic.md): one task-homogeneous three-demo replacement in unchanged A1 chat.
+- Same saved base/free0/benchmark0 family and spent controls; known EXP-042/chat_few reference reused after exact reproduction.
+- Finite72 new calls/3600s/100MB, no new raw/wording/stop/parser candidate; model-free preparation/42-test scoped make check PASS; fresh pre-use review pending.
+- EXP-042 Gate3 complete, no common candidate; [prior handoff](log/2026-11-07-batch-rendering-fewshot.md). Historical Results immutable.
 
 ## Preserved constraints
 
-- EXP-040/041 historical Results immutable; no prefix rescue or retroactive missing-id recovery.
-- EXP-038 remains stopped; W/C/readouts/recipes/test definitions/rewriter contracts unchanged.
-- No paid/API/remote compute, downloads, new SFT/external data, final-bank access or full awareness-panel scoring.
-- One saved seed0/arm; free training prompts are rewrites. Different suitable formats do not create a comparable scale; excluding base cannot establish induction.
+- No awareness/ability absence, training effect, population or training-seed inference from controls.
+- EXP-038 stopped; W/C/readouts/recipes/test definitions/rewriter contracts unchanged.
+- No downloads/API/paid/remote compute, new SFT/external data, final-bank or full awareness-panel scoring.
+- Same prospective procedure per checkpoint; excluding base cannot establish induction.
 
 ## Next
 
-Stop Gate3; no more calls in this batch. Next is a separately bounded prospective response-contract/measurement design addressing base feasibility or explicitly changing scope without induction claims. Preserve failed word/copy evidence and frozen historical Results. No automatic full-panel/final-validation/training release or review-of-review.
+Commit protocol/implementation/model-free preparation, fresh OpenAI gpt-6.1-sol/high combined design/integration review via review-step. Sole writer transfers during review. After PASS one registered local attempt, then a different fresh result/interpretation review. All outcomes stop this batch; no candidate expansion or automatic panel/final/training release.
