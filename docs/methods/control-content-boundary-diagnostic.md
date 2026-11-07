@@ -1,6 +1,6 @@
-# Proposed complete-alternative content and termination diagnostic
+# Complete-alternative content and termination diagnostic
 
-**Advisory design, 2026-11-07.** [ADR-0050](../decisions/ADR-0050-content-boundary-readout-diagnostic.md) is proposed. This is not a pre-registration or inference release. The [research review](../log/2026-11-07-control-feasibility-reassessment.md) gives evidence and the owner choice. No new model scores have been read for this design.
+**Adopted design, 2026-11-07.** Owner explicitly accepted [ADR-0050](../decisions/ADR-0050-content-boundary-readout-diagnostic.md) option1. The prospective EXP-046 protocol and fresh pre-use gate control inference. The [research review](../log/2026-11-07-control-feasibility-reassessment.md) gives evidence and the owner choice. No new model scores have been read for this design.
 
 ## Question, known evidence and limits
 

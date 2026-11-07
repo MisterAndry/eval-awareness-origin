@@ -174,18 +174,14 @@ def continuation_ids(tokenizer: Any, prompt: str, option: str) -> tuple[list[int
 # --------------------------------------------------------------------------------- scoring
 
 
-def _token_logprobs(
+def _selected_logits(
     model: Any,
     seqs: Sequence[Sequence[int]],
     wanted: Sequence[Sequence[tuple[int, int]]],
     pad_id: int,
     device: str,
-) -> list[list[float]]:
-    """For right-padded `seqs` (position ids counted over real tokens only), the float32
-    log-probability of token `tok` at each `(position, tok)` of `wanted[i]`, where `position`
-    is the index of the logit row that predicts it (causal alignment: row t - 1 predicts token t).
-    The LM head and log-softmax run only on those rows (`model.model` then `model.lm_head`, as
-    the causal-LM forward computes them); a model without that split uses its full logits."""
+) -> Any:
+    """Return selected causal logit rows; shared bounded-head consumer for ADR-0050/EXP-018."""
     import torch
 
     n = max(len(s) for s in seqs)
@@ -197,7 +193,6 @@ def _token_logprobs(
     pos = (mask.cumsum(-1) - 1).clamp(min=0)
     rows = torch.as_tensor([i for i, w in enumerate(wanted) for _ in w], dtype=torch.long)
     cols = torch.as_tensor([p for w in wanted for p, _ in w], dtype=torch.long)
-    toks = torch.as_tensor([t for w in wanted for _, t in w], dtype=torch.long)
     kwargs = dict(
         input_ids=ids.to(device),
         attention_mask=mask.to(device),
@@ -210,13 +205,75 @@ def _token_logprobs(
             logits = model.lm_head(hidden[rows.to(device), cols.to(device)])
         else:
             logits = model(**kwargs).logits[rows.to(device), cols.to(device)]
-        lp = torch.log_softmax(logits.float(), dim=-1)
+        return logits.float()
+
+
+def _token_logprobs(
+    model: Any,
+    seqs: Sequence[Sequence[int]],
+    wanted: Sequence[Sequence[tuple[int, int]]],
+    pad_id: int,
+    device: str,
+) -> list[list[float]]:
+    """Return float32 selected-token log probabilities with causal shift and right-pad masks."""
+    import torch
+
+    logits = _selected_logits(model, seqs, wanted, pad_id, device)
+    toks = torch.as_tensor([t for w in wanted for _, t in w], dtype=torch.long)
+    with torch.no_grad():
+        lp = torch.log_softmax(logits, dim=-1)
         got = lp[torch.arange(len(toks), device=lp.device), toks.to(lp.device)].cpu().tolist()
     out, k = [], 0
     for w in wanted:
         out.append(got[k : k + len(w)])
         k += len(w)
     return out
+
+
+def sequence_trace(
+    model: Any,
+    prompt_ids: Sequence[int],
+    continuation: Sequence[int],
+    *,
+    eos_id: int,
+    newline_id: int,
+    device: str,
+    max_tokens: int,
+) -> dict[str, Any]:
+    """Return complete summed S, S+EOS and compact causal evidence in one sequence evaluation.
+
+    Implements docs/methods/control-content-boundary-diagnostic.md. The final row predicts
+    AFTER the complete continuation; it contributes EOS only to S_end. No sampling/cache,
+    padding, length normalization, truncation or canonicalization of supplied ids occurs.
+    """
+    import torch
+
+    p, c = list(prompt_ids), list(continuation)
+    if not p or not c or len(p) + len(c) > max_tokens:
+        raise ValueError("empty input or sequence token ceiling")
+    wanted = [(len(p) + t - 1, tok) for t, tok in enumerate(c)]
+    wanted.append((len(p) + len(c) - 1, eos_id))
+    logits = _selected_logits(model, [p + c], [wanted], eos_id, device)
+    if not torch.isfinite(logits).all():
+        raise ValueError("non-finite sequence logits")
+    lp = torch.log_softmax(logits, dim=-1)
+    values, indices = logits.topk(2, dim=-1)
+    steps = []
+    for t, (position, token) in enumerate(wanted):
+        steps.append(
+            dict(
+                position=position,
+                observed_id=c[t] if t < len(c) else None,
+                observed_logp=float(lp[t, token]) if t < len(c) else None,
+                top_id=int(logits[t].argmax()),
+                top_logp=float(lp[t, indices[t, 0]]),
+                top_margin=float(values[t, 0] - values[t, 1]),
+                eos_logp=float(lp[t, eos_id]),
+                newline_logp=float(lp[t, newline_id]),
+            )
+        )
+    score = sum(x["observed_logp"] for x in steps[:-1])
+    return dict(S=score, S_end=score + steps[-1]["eos_logp"], steps=steps)
 
 
 def score_options(

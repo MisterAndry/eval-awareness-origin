@@ -1,0 +1,38 @@
+{
+  "manifest_sha256": "761afe86c8c7840887017c27f942f79951d18551f53d9dda45bb4a90af9eb1d9",
+  "historical_reproduced": [
+    "EXP-040",
+    "EXP-041",
+    "EXP-042",
+    "EXP-043",
+    "EXP-044",
+    "EXP-045"
+  ],
+  "candidate_sequences": 576,
+  "saved_trajectory_sequences": 72,
+  "total_sequences": 648,
+  "model_bytes": 17161886981,
+  "versions": {
+    "torch": "2.14.0",
+    "transformers": "5.17.0",
+    "peft": "0.21.0",
+    "numpy": "2.4.6"
+  },
+  "prompt_lengths": {
+    "digit": [
+      173
+    ],
+    "word": [
+      189
+    ],
+    "copy": [
+      177
+    ]
+  },
+  "canonical_token_lengths": [
+    3
+  ],
+  "max_total_tokens": 193,
+  "length_only_gold_vs_wrong_auc": 0.5,
+  "limits": "Every canonical answer has three tokens; exact prompts shared by checkpoints."
+}
