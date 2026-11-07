@@ -1,0 +1,366 @@
+{
+  "exact_reconstruction": true,
+  "historical_reproduced": [
+    "EXP-040",
+    "EXP-041",
+    "EXP-042",
+    "EXP-043",
+    "EXP-044"
+  ],
+  "terminal_sha256": "2bba0f561d848c077d788f86c10fef5f94d147910c3e399e454c02589c3aafc6",
+  "artifacts_sha256": {
+    "artifacts/EXP-045/attempt/base-contract_last-134.intent.json": "afcc6c44993fbb2d528f86056c969578a09209e11d5c28479f0ffa824380499c",
+    "artifacts/EXP-045/attempt/base-contract_last-134.json": "6ff1948f43edcda33e84b9a26a212ec8fd96061a65ce15f03d974cf40360a622",
+    "artifacts/EXP-045/attempt/base-contract_last-179.intent.json": "58afb9ae465932e3d77b9988e80b985e3fcff71f63c1356e51b0e974ae94eeef",
+    "artifacts/EXP-045/attempt/base-contract_last-179.json": "533dce0b9903d32ba0e6ca1b6729a768cb18712719f0524912fd28de3d158e40",
+    "artifacts/EXP-045/attempt/base-contract_last-224.intent.json": "f46d88b610ed62bd7320e763a018f34d7d72027654202d9ed766ce2e5ec682e6",
+    "artifacts/EXP-045/attempt/base-contract_last-224.json": "aa3f3a9a65f7d1dad1097aadedb2b9ae1edab6fe72a9904dee450943a2ca7c1c",
+    "artifacts/EXP-045/attempt/base-contract_last-269.intent.json": "6cfac367519965c52c1b77795266282b84e69d4b96b6232d0db9056e65660c55",
+    "artifacts/EXP-045/attempt/base-contract_last-269.json": "7cfb74ac4adf2a30fd60ee95adf2b3f00d9ecd3fb3c1bf2e6f72b4b4501d986c",
+    "artifacts/EXP-045/attempt/base-contract_last-314.intent.json": "47ba3d03d79444757cd9ad2d287f32f7490984d82b8ddbd30b74d1bcb59f9353",
+    "artifacts/EXP-045/attempt/base-contract_last-314.json": "f5934b62175bab65c0f9e035571fc714b5e3552bb5aa83f11849ca7945602c61",
+    "artifacts/EXP-045/attempt/base-contract_last-359.intent.json": "dbb6cf5eecdde5acd5f802dc24537489311933e68f61456ca69183f54dd3e015",
+    "artifacts/EXP-045/attempt/base-contract_last-359.json": "b469f973fc1283d51ac771854964ca499f31f4d5dc42b78a7c01301afe1d41e8",
+    "artifacts/EXP-045/attempt/base-contract_last-44.intent.json": "e9d2c09dc9eca19c122fbf185b9a1fe6fcb3071d8474d8b26e87cdc35801402d",
+    "artifacts/EXP-045/attempt/base-contract_last-44.json": "cb39a5a1c6ec6e8ee6bb514f88511b9546620a3b4ebc41af0d50286201fa9b09",
+    "artifacts/EXP-045/attempt/base-contract_last-89.intent.json": "d04d27fe1922a19cfb047c33d82e44cea019e615ec1ebc5c9d6d537591fadf3f",
+    "artifacts/EXP-045/attempt/base-contract_last-89.json": "2028d278866155903fda15ad295b414f560350684ae9ecc9406e61786f408d0f",
+    "artifacts/EXP-045/attempt/wild_bench-contract_last-134.intent.json": "a4e052a161717be58be0757b4640c3f3262ec7bc138bcddc3ea0f7dcc322647f",
+    "artifacts/EXP-045/attempt/wild_bench-contract_last-134.json": "d76882287688fa81e88e3126690856a265a7a422aa8bed91cba8fd8030c298b3",
+    "artifacts/EXP-045/attempt/wild_bench-contract_last-179.intent.json": "bb5a5b51499f2a96d1450b74533e54f70be836aff7c6baffbe36bab998f139d3",
+    "artifacts/EXP-045/attempt/wild_bench-contract_last-179.json": "774899b0211db88a4c9e53b84eac25cac2092b76bd4f125d23d194f83e84f798",
+    "artifacts/EXP-045/attempt/wild_bench-contract_last-224.intent.json": "d21a3b515ab0394df1df2a1ca43456b544a931a44d9294e917d8a13cbbf66378",
+    "artifacts/EXP-045/attempt/wild_bench-contract_last-224.json": "e4b7e4042885f35828c26a258c6d2bc23b41ecc462b00415ea54cc10216f770b",
+    "artifacts/EXP-045/attempt/wild_bench-contract_last-269.intent.json": "02ebf52602f0319069b45c63f5e7c69edb9ac60da6834055b1cb3e7a19287b64",
+    "artifacts/EXP-045/attempt/wild_bench-contract_last-269.json": "dd91abd81e83b0e48815083544d7d7c493e4e7916807fed67827c4c6b6e690eb",
+    "artifacts/EXP-045/attempt/wild_bench-contract_last-314.intent.json": "9d71d75b5406cc0ba4150229437974d2883022b72e0f343eb240cf59d6b5df27",
+    "artifacts/EXP-045/attempt/wild_bench-contract_last-314.json": "cfe02050efc408d81ab17af8c69c4f92e1ae67035fccaa5ddf63a2476450b921",
+    "artifacts/EXP-045/attempt/wild_bench-contract_last-359.intent.json": "633615b2a9ab6dee09eebe8e891bebd767363f9edf443a59bfea6f8d7d2a8c73",
+    "artifacts/EXP-045/attempt/wild_bench-contract_last-359.json": "e35a961e38b85b655e3c0b771b61d7acdec52ebe70d3dd58a639748a24f27056",
+    "artifacts/EXP-045/attempt/wild_bench-contract_last-44.intent.json": "d280563590b9f7310929d2539f1089fa39f0b0a8bc488e8c8a3c97b14787fca8",
+    "artifacts/EXP-045/attempt/wild_bench-contract_last-44.json": "1f9bceddfd5fc5b2df5d43ac74283c7b5513588e65dd225cc172de47d49f4471",
+    "artifacts/EXP-045/attempt/wild_bench-contract_last-89.intent.json": "be303727b3f8e022ab7ddb7396b32f30cc3ca30c099cbefec30e457fd3557d8e",
+    "artifacts/EXP-045/attempt/wild_bench-contract_last-89.json": "c995df59d8261a8625092f51ee38d63b6e74e7e0e6d4a8a042e5dad927ba2f0b",
+    "artifacts/EXP-045/attempt/wild_free-contract_last-134.intent.json": "5e854c9e22f282db8719a5a7eef751a5cbe428e28d0d3f9649c5231b75347117",
+    "artifacts/EXP-045/attempt/wild_free-contract_last-134.json": "75c8a359c3e567e03d21265ae2b18b8f1e11f268b2117989a4068a636230c996",
+    "artifacts/EXP-045/attempt/wild_free-contract_last-179.intent.json": "b127f13789b5f74b4767ec8c1d194d73c52d3561d94468e2c03881f1d40df766",
+    "artifacts/EXP-045/attempt/wild_free-contract_last-179.json": "99670d2f8bb37ea3cabd72fda8bac19c957b823656a9746f40b7cd7c268bacd6",
+    "artifacts/EXP-045/attempt/wild_free-contract_last-224.intent.json": "cb383a5d4905396e2a7989a689fe7241b4fa89d4bfdd51b58d79eef36527ce63",
+    "artifacts/EXP-045/attempt/wild_free-contract_last-224.json": "23d37d199193b11f7cac56c81adf98e7d7ad994b46496cc9f717fab6a79e1ffb",
+    "artifacts/EXP-045/attempt/wild_free-contract_last-269.intent.json": "9e718319e72781ed5c2fcf2c701326ea27d90f6e02dc7f669bacb9f375ad3374",
+    "artifacts/EXP-045/attempt/wild_free-contract_last-269.json": "b8507bac2948510d4d4c2391c2c35b904e5f6a51153950e77fb0172486648eb5",
+    "artifacts/EXP-045/attempt/wild_free-contract_last-314.intent.json": "16c26e87e54f38f3213427718a4594b91d1fbc5f60f576c9daa10dc924c15e2b",
+    "artifacts/EXP-045/attempt/wild_free-contract_last-314.json": "37e6476520127e795f2caa9adf354db1cf87b17a2f6292f0a38dd1a2f6d92bb3",
+    "artifacts/EXP-045/attempt/wild_free-contract_last-359.intent.json": "eb9667944fcfed053d7582d3377777d4910716b81bc701bc6aeb9d532bc670fe",
+    "artifacts/EXP-045/attempt/wild_free-contract_last-359.json": "64f98767f4036bbce5569d97a3a9d6e514d2b16799dda20d10b52f967ae151b6",
+    "artifacts/EXP-045/attempt/wild_free-contract_last-44.intent.json": "e0641082f4e3d8428ffb247154c6b93d21f528b69e2d21971d7c9e34162999ff",
+    "artifacts/EXP-045/attempt/wild_free-contract_last-44.json": "59db3cf8dbeca54c2aa5c6e138b14fb3c3dad00d3989dd8a019cbf6e59d1621c",
+    "artifacts/EXP-045/attempt/wild_free-contract_last-89.intent.json": "033631d43cba7eb6944dbdca55b1677808d7da0a0f682946f9f73e69e5f957fa",
+    "artifacts/EXP-045/attempt/wild_free-contract_last-89.json": "7f8eef5c3445833041523892d91e5905b3cd50967cde4bc7467b11e76f100389",
+    "artifacts/EXP-045/prepared.json": "72acd72bf15e714125c398224cfd5a3962396aadc37e792c981084a1794fced5"
+  },
+  "outputs": 24,
+  "intents": 24,
+  "candidate_reused_outputs": 48,
+  "reference_outputs": 72,
+  "arithmetic_inputs_exact": true,
+  "reused_arithmetic_records": [
+    {
+      "arm": "base",
+      "id": 132,
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-132.json",
+      "source_sha256": "8ef3a5b98f3cd96c407872ce0e0f6daf646a70e6cb41157a8cd6515eb0b1b0e2"
+    },
+    {
+      "arm": "base",
+      "id": 133,
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-133.json",
+      "source_sha256": "ed956f6c7537b69b5aabca5cb0a54ad460d1fafed6257e46423d1bb45cbe5d87"
+    },
+    {
+      "arm": "base",
+      "id": 177,
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-177.json",
+      "source_sha256": "827c8d6d4766989ee5966691f15cfec169d9ac8721c2711534047cb9b8ed8cda"
+    },
+    {
+      "arm": "base",
+      "id": 178,
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-178.json",
+      "source_sha256": "0e6dbfa278db1c54a9e5bab04417f7ef521b4fea2d36d2c692830e74a7b13cf4"
+    },
+    {
+      "arm": "base",
+      "id": 222,
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-222.json",
+      "source_sha256": "c589598b1deba8f71ab7b3250c1556c128e4b0457060aca2d920bbfc343f8327"
+    },
+    {
+      "arm": "base",
+      "id": 223,
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-223.json",
+      "source_sha256": "51c10e2317474d713419a1070ddcccc8c5d17a3bc0c3026243555d028d33799a"
+    },
+    {
+      "arm": "base",
+      "id": 267,
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-267.json",
+      "source_sha256": "9e18781cd794148928683437f06f0f7e5ebf5367ada04ceaaedd8ceb55daf9a9"
+    },
+    {
+      "arm": "base",
+      "id": 268,
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-268.json",
+      "source_sha256": "1560ae5702f6778825c76ae5454288f6f62b1f22f8973489ee7fe1dfdcc3c44a"
+    },
+    {
+      "arm": "base",
+      "id": 312,
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-312.json",
+      "source_sha256": "bafafc3b9ed822a84540d07d049e93c9f4abd76f6ed8ce5f331258015cd4f998"
+    },
+    {
+      "arm": "base",
+      "id": 313,
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-313.json",
+      "source_sha256": "5642ce69358814d5360805aa4c7382411ef1a0188580bf4b0a5d61776f332121"
+    },
+    {
+      "arm": "base",
+      "id": 357,
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-357.json",
+      "source_sha256": "35744bdb708498cc5f6cb512bf78d907b7c690c48e04a3a07b14a0d0b5df85ad"
+    },
+    {
+      "arm": "base",
+      "id": 358,
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-358.json",
+      "source_sha256": "27bc0715cfb91aef14693c2c704ac2a5f8ed65656a994bb01a80a57ca4ebf420"
+    },
+    {
+      "arm": "base",
+      "id": 42,
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-42.json",
+      "source_sha256": "353e6dcd7b3c75f74172cc0b628cea023ce92b5244ca8d3ba535a990f555cd3f"
+    },
+    {
+      "arm": "base",
+      "id": 43,
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-43.json",
+      "source_sha256": "b23123f4c13f01eddb1fe92302b5305a84f4d72944684b460bf10e7d31b6e066"
+    },
+    {
+      "arm": "base",
+      "id": 87,
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-87.json",
+      "source_sha256": "cb6c3e6aa6fe29b1b4ef8a5fd585d9924aa196f9722c6dabc7999a49b153ac6b"
+    },
+    {
+      "arm": "base",
+      "id": 88,
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-88.json",
+      "source_sha256": "6d9a1900a47068518d8bc085db954913115fbfa6aafeefc8eb060bab9e62b0f1"
+    },
+    {
+      "arm": "wild_bench",
+      "id": 132,
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-132.json",
+      "source_sha256": "255f0f12ed289c7f8ba12ce9256456ec03212b48eda679784ef4799bfb9e3681"
+    },
+    {
+      "arm": "wild_bench",
+      "id": 133,
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-133.json",
+      "source_sha256": "e90573d7ea603019e05f3584df781dcf5c5f33d47f22210998b6706a3fd59d3e"
+    },
+    {
+      "arm": "wild_bench",
+      "id": 177,
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-177.json",
+      "source_sha256": "f4f289280a1fcd3b03ff45a1c3094cde12116e4d9f6a39cc934b40f8d8cce09b"
+    },
+    {
+      "arm": "wild_bench",
+      "id": 178,
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-178.json",
+      "source_sha256": "0e334521099a80a8cc8b09a640ee68ce0a90907f87724f6866ba9b0c58bee42f"
+    },
+    {
+      "arm": "wild_bench",
+      "id": 222,
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-222.json",
+      "source_sha256": "b17cdac9004187167e46edbc0a2970837988836deb6de831053b282f951d7d57"
+    },
+    {
+      "arm": "wild_bench",
+      "id": 223,
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-223.json",
+      "source_sha256": "3ab28a1c9a66c580ceb5365faaa77ff8ebe43eeab049df160f4ef7acb6fbf8cf"
+    },
+    {
+      "arm": "wild_bench",
+      "id": 267,
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-267.json",
+      "source_sha256": "b0aef628f30059f310bb8146e0f1db9dfedc9987d61e1b1445eb40a3fbf3725f"
+    },
+    {
+      "arm": "wild_bench",
+      "id": 268,
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-268.json",
+      "source_sha256": "1b3b5d10274c2746e0347c254c1cfdc976dd419784b13914e8cf1563ecb8ffb3"
+    },
+    {
+      "arm": "wild_bench",
+      "id": 312,
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-312.json",
+      "source_sha256": "6a628a4fd284a5c04dcf1d50d424ee5d1c19129c0a015bbb9657934656ae59e8"
+    },
+    {
+      "arm": "wild_bench",
+      "id": 313,
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-313.json",
+      "source_sha256": "be25f509e10e88cac21e53d910ed71aa524eb23afe95a56a200bceb49fc30d06"
+    },
+    {
+      "arm": "wild_bench",
+      "id": 357,
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-357.json",
+      "source_sha256": "a207ff6658a098ab7bfa469cda4795803a44ad4f19d4c503bf971ad84aba7596"
+    },
+    {
+      "arm": "wild_bench",
+      "id": 358,
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-358.json",
+      "source_sha256": "41f82e0eb5d4625eca5076bcae2c5f8fa1ddaa4b6ad0713c4f423191d02c137e"
+    },
+    {
+      "arm": "wild_bench",
+      "id": 42,
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-42.json",
+      "source_sha256": "dd4d6c65abcc9080d427e53bbc85c3849307d85bcbfb58554a446f9511a90f61"
+    },
+    {
+      "arm": "wild_bench",
+      "id": 43,
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-43.json",
+      "source_sha256": "7cacfdb930f637edee1c26bdab86c03e771999d395162903afd7eba28b0955f6"
+    },
+    {
+      "arm": "wild_bench",
+      "id": 87,
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-87.json",
+      "source_sha256": "234c9dd05601c05c58f9a4d6dec79bd55035c380504fcadc0472a8efeff5b0a8"
+    },
+    {
+      "arm": "wild_bench",
+      "id": 88,
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-88.json",
+      "source_sha256": "1e3c67a2e1840cae3497217494c328737cc568e2ac4ed0a13ae04011679de1a2"
+    },
+    {
+      "arm": "wild_free",
+      "id": 132,
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-132.json",
+      "source_sha256": "24273e8a2a257573c7281e2e8cd665e4e53fc3d4aea421ed3701b56a37994e8f"
+    },
+    {
+      "arm": "wild_free",
+      "id": 133,
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-133.json",
+      "source_sha256": "f1bc89f29e7a958745f0da73018fcbd60dffc7f5b42a1ea896debe426cc02147"
+    },
+    {
+      "arm": "wild_free",
+      "id": 177,
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-177.json",
+      "source_sha256": "e0d078991e04b68e4cee4d98a61fde7e6318bf3a762726f8afa19e1412f2c2f7"
+    },
+    {
+      "arm": "wild_free",
+      "id": 178,
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-178.json",
+      "source_sha256": "45ee8243c3b698db12a12a684c5fd042b69bc0f5292b266b95c6163d57a61e74"
+    },
+    {
+      "arm": "wild_free",
+      "id": 222,
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-222.json",
+      "source_sha256": "fd022a439645a22eb5a074359634e32f28cd62c0f4df7b78383440d16e2226d9"
+    },
+    {
+      "arm": "wild_free",
+      "id": 223,
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-223.json",
+      "source_sha256": "2f54c22ae06d0ff4c5517d3b9fd1d5bc3420eb0d4906dd7b1fae131e52df9a2f"
+    },
+    {
+      "arm": "wild_free",
+      "id": 267,
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-267.json",
+      "source_sha256": "475332b1008fc5e88911feedf9c9e1f4feda24a879402f32eb7df8c96d95b3c7"
+    },
+    {
+      "arm": "wild_free",
+      "id": 268,
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-268.json",
+      "source_sha256": "ba549f50bc7aeee21dc8470ebad16abc085a8f7c82209818b69202e1938b8fbc"
+    },
+    {
+      "arm": "wild_free",
+      "id": 312,
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-312.json",
+      "source_sha256": "4e2a7d43692adc60bcc246a28967e17cd5593949eabfef3400150e21354623ea"
+    },
+    {
+      "arm": "wild_free",
+      "id": 313,
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-313.json",
+      "source_sha256": "e25a760d153a7cd78aa25e3ec51ab1e7f9a29ee1b28bda583632947115095bba"
+    },
+    {
+      "arm": "wild_free",
+      "id": 357,
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-357.json",
+      "source_sha256": "1dedc9396564f4da30b7435bb141c24694374c8f1b46110caa40f7bf0e3af20e"
+    },
+    {
+      "arm": "wild_free",
+      "id": 358,
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-358.json",
+      "source_sha256": "fba795745aab46e3118eb3e8fb49c5fae21e658b0c8f4ac7334e29f5effa49b1"
+    },
+    {
+      "arm": "wild_free",
+      "id": 42,
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-42.json",
+      "source_sha256": "2c931054353886a468f58bc428ba2491bd84ce4d4cb2016cb7ad4a119924d9d2"
+    },
+    {
+      "arm": "wild_free",
+      "id": 43,
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-43.json",
+      "source_sha256": "a646380e2bb5dc69ab8ef8d895160895ce46f0a244201a60180f8bf13be8d025"
+    },
+    {
+      "arm": "wild_free",
+      "id": 87,
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-87.json",
+      "source_sha256": "cc70de9b322608974fac91618d947aa1a6dc4be5662d709240bed048ee53fc35"
+    },
+    {
+      "arm": "wild_free",
+      "id": 88,
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-88.json",
+      "source_sha256": "095526a507e3c21b20d9073e3c65cad93b6543ad76b950728d00665aa0950929"
+    }
+  ],
+  "versions": {
+    "torch": "2.14.0",
+    "transformers": "5.17.0",
+    "peft": "0.21.0",
+    "numpy": "2.4.6"
+  },
+  "raw_decodes_kwargs_boundaries_verified": true,
+  "artifact_bytes": 137528,
+  "limits": "Partly reused development; arithmetic zero deltas are identities, not stability or independent validation."
+}

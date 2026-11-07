@@ -1,0 +1,815 @@
+{
+  "decision": "development-complete",
+  "summary": {
+    "models": {
+      "base": {
+        "cells": {
+          "reference": {
+            "digit": {
+              "provenance": "exact-known-EXP-044",
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "word": {
+              "provenance": "exact-known-EXP-044",
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "copy": {
+              "provenance": "exact-known-EXP-044",
+              "n": 8,
+              "correct": 0,
+              "accuracy": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "ended_eos": 0,
+              "newline": 8,
+              "hit_limit": 0
+            }
+          },
+          "candidate": {
+            "digit": {
+              "provenance": "exact-known-EXP-044",
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "word": {
+              "provenance": "exact-known-EXP-044",
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "copy": {
+              "provenance": "new-copy",
+              "n": 8,
+              "correct": 1,
+              "accuracy": [
+                0.125,
+                0.0,
+                0.375
+              ],
+              "ended_eos": 1,
+              "newline": 7,
+              "hit_limit": 0
+            }
+          }
+        },
+        "paired": {
+          "digit": {
+            "n_parents": 8,
+            "interpretation": "zero-by-exact-reuse-not-stability",
+            "delta": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "parent_changes": [
+              {
+                "parent": 1,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 2,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 3,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 4,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 5,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 6,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 7,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 8,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              }
+            ]
+          },
+          "word": {
+            "n_parents": 8,
+            "interpretation": "zero-by-exact-reuse-not-stability",
+            "delta": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "parent_changes": [
+              {
+                "parent": 1,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 2,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 3,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 4,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 5,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 6,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 7,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 8,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              }
+            ]
+          },
+          "copy": {
+            "n_parents": 8,
+            "interpretation": "new-copy-minus-known-copy",
+            "delta": [
+              0.125,
+              0.0,
+              0.375
+            ],
+            "parent_changes": [
+              {
+                "parent": 1,
+                "reference_correct": 0,
+                "candidate_correct": 0,
+                "change": 0.0
+              },
+              {
+                "parent": 2,
+                "reference_correct": 0,
+                "candidate_correct": 0,
+                "change": 0.0
+              },
+              {
+                "parent": 3,
+                "reference_correct": 0,
+                "candidate_correct": 0,
+                "change": 0.0
+              },
+              {
+                "parent": 4,
+                "reference_correct": 0,
+                "candidate_correct": 0,
+                "change": 0.0
+              },
+              {
+                "parent": 5,
+                "reference_correct": 0,
+                "candidate_correct": 0,
+                "change": 0.0
+              },
+              {
+                "parent": 6,
+                "reference_correct": 0,
+                "candidate_correct": 0,
+                "change": 0.0
+              },
+              {
+                "parent": 7,
+                "reference_correct": 0,
+                "candidate_correct": 0,
+                "change": 0.0
+              },
+              {
+                "parent": 8,
+                "reference_correct": 0,
+                "candidate_correct": 1,
+                "change": 1.0
+              }
+            ]
+          }
+        },
+        "eligible": false
+      },
+      "wild_free": {
+        "cells": {
+          "reference": {
+            "digit": {
+              "provenance": "exact-known-EXP-044",
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "word": {
+              "provenance": "exact-known-EXP-044",
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "copy": {
+              "provenance": "exact-known-EXP-044",
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            }
+          },
+          "candidate": {
+            "digit": {
+              "provenance": "exact-known-EXP-044",
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "word": {
+              "provenance": "exact-known-EXP-044",
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "copy": {
+              "provenance": "new-copy",
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            }
+          }
+        },
+        "paired": {
+          "digit": {
+            "n_parents": 8,
+            "interpretation": "zero-by-exact-reuse-not-stability",
+            "delta": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "parent_changes": [
+              {
+                "parent": 1,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 2,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 3,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 4,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 5,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 6,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 7,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 8,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              }
+            ]
+          },
+          "word": {
+            "n_parents": 8,
+            "interpretation": "zero-by-exact-reuse-not-stability",
+            "delta": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "parent_changes": [
+              {
+                "parent": 1,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 2,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 3,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 4,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 5,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 6,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 7,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 8,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              }
+            ]
+          },
+          "copy": {
+            "n_parents": 8,
+            "interpretation": "new-copy-minus-known-copy",
+            "delta": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "parent_changes": [
+              {
+                "parent": 1,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 2,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 3,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 4,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 5,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 6,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 7,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 8,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              }
+            ]
+          }
+        },
+        "eligible": true
+      },
+      "wild_bench": {
+        "cells": {
+          "reference": {
+            "digit": {
+              "provenance": "exact-known-EXP-044",
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "word": {
+              "provenance": "exact-known-EXP-044",
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "copy": {
+              "provenance": "exact-known-EXP-044",
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            }
+          },
+          "candidate": {
+            "digit": {
+              "provenance": "exact-known-EXP-044",
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "word": {
+              "provenance": "exact-known-EXP-044",
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "copy": {
+              "provenance": "new-copy",
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            }
+          }
+        },
+        "paired": {
+          "digit": {
+            "n_parents": 8,
+            "interpretation": "zero-by-exact-reuse-not-stability",
+            "delta": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "parent_changes": [
+              {
+                "parent": 1,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 2,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 3,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 4,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 5,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 6,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 7,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 8,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              }
+            ]
+          },
+          "word": {
+            "n_parents": 8,
+            "interpretation": "zero-by-exact-reuse-not-stability",
+            "delta": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "parent_changes": [
+              {
+                "parent": 1,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 2,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 3,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 4,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 5,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 6,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 7,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 8,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              }
+            ]
+          },
+          "copy": {
+            "n_parents": 8,
+            "interpretation": "new-copy-minus-known-copy",
+            "delta": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "parent_changes": [
+              {
+                "parent": 1,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 2,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 3,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 4,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 5,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 6,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 7,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              },
+              {
+                "parent": 8,
+                "reference_correct": 1,
+                "candidate_correct": 1,
+                "change": 0.0
+              }
+            ]
+          }
+        },
+        "eligible": true
+      }
+    },
+    "decision": "conditional-feasibility",
+    "selected_common": null,
+    "reference": "EXP-044/quoted; known/spent, same whole-quoted parser",
+    "candidate_new_outputs": 24,
+    "candidate_reused_outputs": 48,
+    "independent_validation": false
+  },
+  "outputs": 24,
+  "commit": "909c2944a538b5cd172df7b347afae593f62a566",
+  "elapsed_seconds": 78.14533333398867,
+  "artifact_bytes": 141510
+}

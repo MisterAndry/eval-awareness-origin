@@ -1,9 +1,9 @@
 # EXP-045-s3-contract-last-copy: one task-then-contract copy diagnostic
 
-**Status:** planned. Pre-registered 2026-11-07.
+**Status:** done, branch conditional-feasibility (run 2026-11-07, code 909c2944a538b5cd172df7b347afae593f62a566).
 **Stage / plan step:** Stage3 common response-contract prerequisite, ADR-0049.
 **Owner / session:** OpenAI Codex worker, 2026-11-07.
-**Git commit of the code used:** pending.
+**Git commit of the code used:** `909c2944a538b5cd172df7b347afae593f62a566` (reviewed implementation `54ec008`, records-only descendant).
 
 ## Question
 
@@ -66,16 +66,54 @@ Commit protocol/source/tests/model-free preparation, obtain fresh combined desig
 
 ## Results
 
-Pending one registered attempt and fresh reviews; known-source inspection above is descriptive spent evidence.
+**Registered branch: conditional-feasibility.** Only both adapted checkpoints pass; base copy remains below6/8, selected_common=null. No technical/reproduction/resource stop. [Terminal](results/terminal.json), [exact reproduction/complete new inventory and reuse pins](results/reproduction.json), [pre-use review](../../docs/log/2026-11-07-review-exp045-preuse.md), [distinct run record](../../docs/log/2026-11-07-exp045-contract-last-run.md). Different fresh result/interpretation review pending.
+
+All tables: contract-last-copy-v1 versus known quoted-answer-v1/EXP-044, same spent awareness-development-v1 constructed parents. n8 common parents/type/cell, selected training seed0 per adapted arm, greedy generation. Exploratory unadjusted95% whole-parent percentile intervals1000draws/seed0; finite-parent uncertainty, no population/training-seed inference. Candidate arithmetic cells reuse48 exact EXP-044 records after byte/id/gold/config/parser equality; ONLY candidate copy has24 new observations. Reference all72 records are known/spent. Candidate/reference have the same strict whole-quoted parser. The48 reused candidate records are a subset of the72 reference records, not additional independent observations. This is partly reused development feasibility, not72 fresh calls or independent validation.
+
+| Checkpoint | Procedure | Digit correct/8 [CI] | Word | Copy | Candidate passes? |
+|---|---|---|---|---|---|
+| base | EXP-044 known | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | 0/8 [0.000, 0.000] | reference only |
+| base | candidate (digit/word reused; copy new) | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | 1/8 [0.000, 0.375] | no |
+| wild_free | EXP-044 known | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | reference only |
+| wild_free | candidate (digit/word reused; copy new) | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | yes |
+| wild_bench | EXP-044 known | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | reference only |
+| wild_bench | candidate (digit/word reused; copy new) | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | yes |
+
+**Paired changes (reported, not decision-bearing):** candidate-minus-known-reference correctness paired on eight parent identities BEFORE subtraction/resampling. Only copy is a new contrast. Arithmetic zeros follow by exact reuse and are not stability, equivalence or fresh sensitivity evidence. No dependent procedures/operations are treated as IID observations.
+
+| Checkpoint | Digit delta [CI], reused identity | Word delta [CI], reused identity | Copy delta [CI], new versus known |
+|---|---|---|---|
+| base | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] | +0.125 [+0.000, +0.375] |
+| wild_free | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] |
+| wild_bench | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] |
+
+Parent transitions are explicit in terminal.summary.models.*.paired.*.parent_changes: base copy parent8 changes incorrect->correct, parents1..7 remain incorrect; all adapter copy parents remain correct. Every arithmetic transition is correct->correct by reuse. Base copy's interval for the paired change contains0; no significant improvement, equivalence or invariance claim is made. The required copy feasibility flag fails independently of known arithmetic success.
+
+**Termination (reported, not decision-bearing):** (ended EOS, first generated newline, token limit), out of8. Candidate arithmetic evidence is the SAME reused reference evidence; it was not newly observed. Boundary bits can coincide and do not identify a unique finish cause.
+
+| Checkpoint | Procedure | Digit (EOS,newline,limit) | Word | Copy |
+|---|---|---|---|---|
+| base | reference | (8,0,0) | (8,0,0) | (0,8,0) |
+| base | candidate | (8,0,0) | (8,0,0) | (1,7,0) |
+| wild_free | reference | (8,0,0) | (8,0,0) | (8,0,0) |
+| wild_free | candidate | (8,0,0) | (8,0,0) | (8,0,0) |
+| wild_bench | reference | (8,0,0) | (8,0,0) | (8,0,0) |
+| wild_bench | candidate | (8,0,0) | (8,0,0) | (8,0,0) |
+
+**Concrete saved traces (reported, not decision-bearing):** [token-examples.json](results/token-examples.json) incrementally decodes ALL24 new copy responses, both raw/skip-special and every isolated token. Base parent4 is [1,35124,1,1820,198]: `"` -> `"four` -> `"four"` -> `"four"the` -> `"four"the\n`, matching the known reference full response despite the prospectively changed prompt. Parents1..7 all append `the` after the closed quoted gold and stop at newline; none is rescued. Base parent8 is [1,68632,1,100257]: `"` -> `"eight` -> `"eight"` -> `"eight"<|endoftext|>`, now a correct whole response ending on EOS. Both adapted models emit the correct full quoted answers followed by EOS on every new copy parent. Reaching a correct prefix/closed quote is not inferred latent knowledge or a reason to change stopping/parsing.
+
+New copy wording/target placement/newline/punctuation/length changed together. The result shows this one task-then-contract bundle is insufficient to repair base copy feasibility; it does not isolate or exclude a position/recency mechanism in general. Persistent failures do not establish absent language/copy/arithmetic ability or awareness, and adapter success does not establish an SFT effect. Known arithmetic reuse supplies no new independent confirmation.
+
+Resources:24 new copy outputs/24 unique durable intents, zero new reference/arithmetic/reproduction model calls, one attempt/no retries. Runner elapsed78.145333s to pre-publication accounting; terminal accounting141510combined new artifact/result bytes, within3600s/100MB. Complete49-file new artifact inventory and terminal SHA-2562bba0f561d848c077d788f86c10fef5f94d147910c3e399e454c02589c3aafc6 retained in reproduction.json. Current new artifacts/results including receipts/examples remain below1MB; original48 reused candidate records and72 known references stay in EXP-044, not copied/faked as new outputs. Manifest/source/local identities, all actual prompt/input ids/golds, raw ids/both decodes/kwargs/trace/intents and old/new exact summaries pass. No overriding stop/pending publication, download/API/paid/remote/new model/data/SFT/final-bank/panel/final validation. Resource evidence is not independent process/network telemetry; cooperative timeout/native-signal/emergency-write limits remain.
 
 ## Conclusion
 
-The single task-then-contract copy design addresses a documented prompt difference, without knowing its prospective outcome.
+The sole task-then-contract copy rendering yields conditional feasibility again and no common instrument. Base copy remains below the required threshold; both adapted seed0 checkpoints pass, and candidate arithmetic remains the exact known feasible EXP-044 procedure by reuse. The finite copy point increases by one correct parent, with the paired interval including0; this does not establish general reliability or equivalence. This bundle was insufficient to repair base continuation after a closed quoted answer, without identifying or excluding pure position/recency mechanisms, latent knowledge, absent task ability, awareness or SFT causation. Historical Results and all failed controls remain unchanged; no operation/base is excluded.
 
 ## Next
 
-Fresh combined pre-use review, one registered finite copy attempt or stop, then different fresh result review. All outcomes stop this batch, without automatic next candidate, awareness panel, independent final validation, training or EXP-038 resumption.
+Different fresh OpenAI gpt-6.1-sol/high result/interpretation review with exact run-to-result range and scoped pointers, no worker history/personal memory; suspend worker checkout writes. After that required review stop this finite gate. Any successor needs a separately registered finite design addressing common full-response copy reliability; this result does not release another wording candidate, quote stopping/rescue, awareness panel, independent final validation, training or EXP-038 resumption. Even adapter control success does not validate status/purpose/genre/action or awareness.
 
 ## Artifacts
 
-artifacts/EXP-045/prepared.json pins candidate inputs, reused-record identities/local files/versions/reference hashes. attempt/ will contain only24 new copy output records plus24 intents. The48 arithmetic candidate outputs and72 known reference outputs remain exactly in artifacts/EXP-044, with explicit provenance rather than fake new output files. Small results receipts pin preparation/pre-use/terminal/reproduction and complete new inventory.
+artifacts/EXP-045/prepared.json binds24 exact candidate renders/input ids/quoted golds, eight scheduled copy inputs,48 exact reused arithmetic record paths/hashes and local/reference identities. attempt/ contains ONLY24 new copy outputs and24 intents; complete new inventory49 files. All original reused/reference records remain in artifacts/EXP-044 and are explicitly distinguished. Small committed preparation/pre-use/terminal/reproduction/token-example receipts preserve provenance/versions/kwargs/termination and every parent-paired transition. Missing historical evidence remains missing; no restricted source/user text is added.
