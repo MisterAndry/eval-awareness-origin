@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-07 (EXP-045 design/build; pre-use review pending)._
+_Last updated: 2026-11-07 (EXP-045 pre-use review PASS; one attempt next)._
 
 **Authorised batch:** B-2026-11-07-contract-last-copy. [Batch log](log/2026-11-07-batch-contract-last-copy.md).
 Owner requests the next bounded gate after EXP-044 under ADR-0031, through required fresh reviews and one attempt.
@@ -10,7 +10,7 @@ Owner requests the next bounded gate after EXP-044 under ADR-0031, through requi
 - [EXP-045](../experiments/EXP-045-s3-contract-last-copy/README.md), [ADR-0049](decisions/ADR-0049-contract-last-copy-diagnostic.md): one task-then-contract copy rendering; quoted whole-response contract retained.
 - EXP-040..044 summaries/inventories reproduced before new quantities; source ending difference is descriptive, not causal identification.
 - Exact arithmetic procedures/48 saved outputs reused; only24 new copy completions. Known arithmetic zeros are identities, not fresh sensitivity evidence.
-- Design/build/model-free preparation being committed. Fresh combined design/numerical/reuse-admission/actual-consumer PASS required before inference.
+- Fresh combined design/numerical/reuse-admission/actual-consumer [pre-use review](log/2026-11-07-review-exp045-preuse.md) PASS on exact54ec008; no inference yet.
 
 ## Preserved constraints
 
@@ -23,4 +23,4 @@ Owner requests the next bounded gate after EXP-044 under ADR-0031, through requi
 
 ## Next
 
-Fresh requested OpenAI gpt-6.1-sol/high pre-use reviewer via local review-step, exact4018dc1..implementation head and scoped repository/artifact pointers in batch log, no worker history/personal memory. Worker suspends checkout writes during review. After PASS one finite copy attempt or stop, then different fresh result reviewer. All outcomes end this gate; no automatic successor.
+Worker resumes sole writing after records-only review commit. Run one registered local offline MPS/bf16 copy-only attempt or finite stop on clean reviewed tree; different fresh requested OpenAI gpt-6.1-sol/high result reviewer then checks exact run/result range and saved evidence. All outcomes end this gate; no automatic successor. See batch handoff/pre-use receipt for pins and limits.

@@ -1,0 +1,17 @@
+{
+  "verdict": "PASS",
+  "head": "54ec008a7f63f3939314d59ac14b1ed6730ccd5b",
+  "base": "4018dc1ffc06f4d8419e6f68ea8d86191c7e1eea",
+  "date": "2026-11-07",
+  "review_record": "docs/log/2026-11-07-review-exp045-preuse.md",
+  "scope": "Combined design/pre-registration, numerical integration, exact arithmetic/reference reuse admission and actual copy-only generation-consumer pre-use review; one finite EXP-045 attempt only.",
+  "reviewer": "Fresh OpenAI Codex reviewer; requested gpt-6.1-sol/high, Standard; actual backend/effort not independently attested.",
+  "independence_limits": "Worker backend unverified; shared provider and possible shared model/family. Fresh scoped context without worker conversation or personal-memory evidence; independently verified artifacts and computations, not cross-family validation.",
+  "manifest_sha256": "72acd72bf15e714125c398224cfd5a3962396aadc37e792c981084a1794fced5",
+  "reference_terminal_sha256": "f9e1f11178b06bfbd9c3c813443a4228d3cf918576c06acbf2a8153739ba87ac",
+  "historical_reproduction": "EXP-040..044 original package summaries and registered seeds exactly reproduced first; complete inventories 2161/289/577/145/146 and terminal/preparation/config/local identities checked. Entire 504-observation prior saved-token audit byte-identical.",
+  "resource_limits": "At most24 new copy completions including reproduction (zero historical calls planned),12 output/512 total tokens per call,3600 seconds admission/load/inference/normal publication,100000000 combined new artifact/result bytes. Existing local offline MPS/bf16 only, no CPU fallback. Native signal delivery can be delayed; finite emergency serialization after expiry permits no further inference or retry.",
+  "full_review": "Not due: unchanged whole-answer control-feasibility target after EXP-040's completed full gate; no Stage transition, changed awareness/W construct or primary endpoint/training-identification design, cross-experiment contradiction or explicit owner full-review request.",
+  "next_gate": "One registered local copy-only attempt or finite technical/resource/reproduction stop, then a different fresh result/interpretation reviewer. terminal-stop.json overrides terminal.json. Every outcome ends this gate.",
+  "unchanged_boundaries": "Only24 new copy outputs;48 exact known EXP-044 arithmetic candidate records reused, all72 known records reference. Arithmetic zeros are identities, not stability evidence. Partly reused development feasibility, not independent validation or pure position-cause identification. No retry, wording/bank/model expansion, quote stop, prefix/suffix/first-line rescue, download/API/paid/remote/new model/data/SFT, final-bank/panel/final validation or EXP-038 resumption. Source/scripts/config must equal reviewed implementation; historical Results/W/C/recipes/test definitions/rewriters stay fixed. No awareness, latent-knowledge, absent-ability, training-effect or seed/population inference."
+}
