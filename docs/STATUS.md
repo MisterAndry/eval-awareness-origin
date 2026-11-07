@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-07 (EXP-041 result review PASS; bounded batch complete)._
+_Last updated: 2026-11-07 (EXP-041 complete; Gate 3 fresh-session launch handoff prepared)._
 
 **Authorised batch:** B-2026-11-07-answer-boundary. [Batch log](log/2026-11-07-batch-answer-boundary.md). Owner requests next gate without repeated permissions, under ADR-0031; required independent reviews remain.
 
@@ -20,4 +20,4 @@ _Last updated: 2026-11-07 (EXP-041 result review PASS; bounded batch complete)._
 
 ## Next
 
-A successor first records a separate finite prospective elicitation design on spent examples addressing word-format and base feasibility, then obtains fresh pre-use review before new outputs. Preserve failed controls and strict historical parsing; no automatic full-panel run/validation/SFT. No owner action required for this completed gate.
+Owner requested a fresh-session Gate 3 launch prompt for a finite rendering × few-shot elicitation diagnostic; [scope/handoff](log/2026-11-07-batch-answer-boundary.md#2026-11-07-owner-requests-gate-3-fresh-session-launch-prompt). Next worker records protocol/resources before outputs, then fresh pre-use review, development run and fresh result review. This turn records handoff only; no Gate 3 outputs or experiment reserved. Preserve failed controls/historical parsing; no full-panel/final-validation/SFT release.
