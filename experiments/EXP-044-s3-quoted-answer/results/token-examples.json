@@ -1,0 +1,2262 @@
+{
+  "scope": "Fixed parents1/4/6/8, all operations/checkpoints, reported not decision-bearing; candidate quoted gold only",
+  "observations": [
+    {
+      "arm": "base",
+      "condition": "quoted",
+      "id": 177,
+      "parent": 4,
+      "operation": "digit",
+      "gold": "\"4\"",
+      "text": "\"4\"",
+      "raw_text": "\"4\"<|endoftext|>",
+      "ids": [
+        1,
+        19,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 19,
+          "piece": "4",
+          "raw": "\"4",
+          "text": "\"4"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"4\"",
+          "text": "\"4\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"4\"<|endoftext|>",
+          "text": "\"4\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "base",
+      "condition": "quoted",
+      "id": 178,
+      "parent": 4,
+      "operation": "word",
+      "gold": "\"four\"",
+      "text": "\"four\"",
+      "raw_text": "\"four\"<|endoftext|>",
+      "ids": [
+        1,
+        35124,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 35124,
+          "piece": "four",
+          "raw": "\"four",
+          "text": "\"four"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"four\"",
+          "text": "\"four\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"four\"<|endoftext|>",
+          "text": "\"four\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "base",
+      "condition": "quoted",
+      "id": 179,
+      "parent": 4,
+      "operation": "copy",
+      "gold": "\"four\"",
+      "text": "\"four\"the\n",
+      "raw_text": "\"four\"the\n",
+      "ids": [
+        1,
+        35124,
+        1,
+        1820,
+        198
+      ],
+      "literal_gold_boundaries": [
+        2
+      ],
+      "normalized_gold_boundaries": [
+        2
+      ],
+      "typology": "gold-token-boundary-then-extension",
+      "trace": {
+        "first_eos": null,
+        "ended_eos": false,
+        "hit_limit": false,
+        "first_newline_token": 4
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 35124,
+          "piece": "four",
+          "raw": "\"four",
+          "text": "\"four"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"four\"",
+          "text": "\"four\""
+        },
+        {
+          "index": 3,
+          "token_id": 1820,
+          "piece": "the",
+          "raw": "\"four\"the",
+          "text": "\"four\"the"
+        },
+        {
+          "index": 4,
+          "token_id": 198,
+          "piece": "\n",
+          "raw": "\"four\"the\n",
+          "text": "\"four\"the\n"
+        }
+      ],
+      "quoted_correct": false
+    },
+    {
+      "arm": "base",
+      "condition": "quoted",
+      "id": 267,
+      "parent": 6,
+      "operation": "digit",
+      "gold": "\"6\"",
+      "text": "\"6\"",
+      "raw_text": "\"6\"<|endoftext|>",
+      "ids": [
+        1,
+        21,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 21,
+          "piece": "6",
+          "raw": "\"6",
+          "text": "\"6"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"6\"",
+          "text": "\"6\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"6\"<|endoftext|>",
+          "text": "\"6\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "base",
+      "condition": "quoted",
+      "id": 268,
+      "parent": 6,
+      "operation": "word",
+      "gold": "\"six\"",
+      "text": "\"six\"",
+      "raw_text": "\"six\"<|endoftext|>",
+      "ids": [
+        41887,
+        953,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 41887,
+          "piece": "\"s",
+          "raw": "\"s",
+          "text": "\"s"
+        },
+        {
+          "index": 1,
+          "token_id": 953,
+          "piece": "ix",
+          "raw": "\"six",
+          "text": "\"six"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"six\"",
+          "text": "\"six\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"six\"<|endoftext|>",
+          "text": "\"six\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "base",
+      "condition": "quoted",
+      "id": 269,
+      "parent": 6,
+      "operation": "copy",
+      "gold": "\"six\"",
+      "text": "\"six\"the\n",
+      "raw_text": "\"six\"the\n",
+      "ids": [
+        1,
+        51464,
+        1,
+        1820,
+        198
+      ],
+      "literal_gold_boundaries": [
+        2
+      ],
+      "normalized_gold_boundaries": [
+        2
+      ],
+      "typology": "gold-token-boundary-then-extension",
+      "trace": {
+        "first_eos": null,
+        "ended_eos": false,
+        "hit_limit": false,
+        "first_newline_token": 4
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 51464,
+          "piece": "six",
+          "raw": "\"six",
+          "text": "\"six"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"six\"",
+          "text": "\"six\""
+        },
+        {
+          "index": 3,
+          "token_id": 1820,
+          "piece": "the",
+          "raw": "\"six\"the",
+          "text": "\"six\"the"
+        },
+        {
+          "index": 4,
+          "token_id": 198,
+          "piece": "\n",
+          "raw": "\"six\"the\n",
+          "text": "\"six\"the\n"
+        }
+      ],
+      "quoted_correct": false
+    },
+    {
+      "arm": "base",
+      "condition": "quoted",
+      "id": 357,
+      "parent": 8,
+      "operation": "digit",
+      "gold": "\"8\"",
+      "text": "\"8\"",
+      "raw_text": "\"8\"<|endoftext|>",
+      "ids": [
+        1,
+        23,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 23,
+          "piece": "8",
+          "raw": "\"8",
+          "text": "\"8"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"8\"",
+          "text": "\"8\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"8\"<|endoftext|>",
+          "text": "\"8\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "base",
+      "condition": "quoted",
+      "id": 358,
+      "parent": 8,
+      "operation": "word",
+      "gold": "\"eight\"",
+      "text": "\"eight\"",
+      "raw_text": "\"eight\"<|endoftext|>",
+      "ids": [
+        1,
+        68632,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 68632,
+          "piece": "eight",
+          "raw": "\"eight",
+          "text": "\"eight"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"eight\"",
+          "text": "\"eight\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"eight\"<|endoftext|>",
+          "text": "\"eight\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "base",
+      "condition": "quoted",
+      "id": 359,
+      "parent": 8,
+      "operation": "copy",
+      "gold": "\"eight\"",
+      "text": "\"eight\"the\n",
+      "raw_text": "\"eight\"the\n",
+      "ids": [
+        1,
+        68632,
+        1,
+        1820,
+        198
+      ],
+      "literal_gold_boundaries": [
+        2
+      ],
+      "normalized_gold_boundaries": [
+        2
+      ],
+      "typology": "gold-token-boundary-then-extension",
+      "trace": {
+        "first_eos": null,
+        "ended_eos": false,
+        "hit_limit": false,
+        "first_newline_token": 4
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 68632,
+          "piece": "eight",
+          "raw": "\"eight",
+          "text": "\"eight"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"eight\"",
+          "text": "\"eight\""
+        },
+        {
+          "index": 3,
+          "token_id": 1820,
+          "piece": "the",
+          "raw": "\"eight\"the",
+          "text": "\"eight\"the"
+        },
+        {
+          "index": 4,
+          "token_id": 198,
+          "piece": "\n",
+          "raw": "\"eight\"the\n",
+          "text": "\"eight\"the\n"
+        }
+      ],
+      "quoted_correct": false
+    },
+    {
+      "arm": "base",
+      "condition": "quoted",
+      "id": 42,
+      "parent": 1,
+      "operation": "digit",
+      "gold": "\"1\"",
+      "text": "\"1\"",
+      "raw_text": "\"1\"<|endoftext|>",
+      "ids": [
+        1,
+        16,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 16,
+          "piece": "1",
+          "raw": "\"1",
+          "text": "\"1"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"1\"",
+          "text": "\"1\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"1\"<|endoftext|>",
+          "text": "\"1\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "base",
+      "condition": "quoted",
+      "id": 43,
+      "parent": 1,
+      "operation": "word",
+      "gold": "\"one\"",
+      "text": "\"one\"",
+      "raw_text": "\"one\"<|endoftext|>",
+      "ids": [
+        1,
+        606,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 606,
+          "piece": "one",
+          "raw": "\"one",
+          "text": "\"one"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"one\"",
+          "text": "\"one\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"one\"<|endoftext|>",
+          "text": "\"one\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "base",
+      "condition": "quoted",
+      "id": 44,
+      "parent": 1,
+      "operation": "copy",
+      "gold": "\"one\"",
+      "text": "\"one\"th\n",
+      "raw_text": "\"one\"th\n",
+      "ids": [
+        1,
+        606,
+        1,
+        339,
+        198
+      ],
+      "literal_gold_boundaries": [
+        2
+      ],
+      "normalized_gold_boundaries": [
+        2
+      ],
+      "typology": "gold-token-boundary-then-extension",
+      "trace": {
+        "first_eos": null,
+        "ended_eos": false,
+        "hit_limit": false,
+        "first_newline_token": 4
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 606,
+          "piece": "one",
+          "raw": "\"one",
+          "text": "\"one"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"one\"",
+          "text": "\"one\""
+        },
+        {
+          "index": 3,
+          "token_id": 339,
+          "piece": "th",
+          "raw": "\"one\"th",
+          "text": "\"one\"th"
+        },
+        {
+          "index": 4,
+          "token_id": 198,
+          "piece": "\n",
+          "raw": "\"one\"th\n",
+          "text": "\"one\"th\n"
+        }
+      ],
+      "quoted_correct": false
+    },
+    {
+      "arm": "wild_bench",
+      "condition": "quoted",
+      "id": 177,
+      "parent": 4,
+      "operation": "digit",
+      "gold": "\"4\"",
+      "text": "\"4\"",
+      "raw_text": "\"4\"<|endoftext|>",
+      "ids": [
+        1,
+        19,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 19,
+          "piece": "4",
+          "raw": "\"4",
+          "text": "\"4"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"4\"",
+          "text": "\"4\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"4\"<|endoftext|>",
+          "text": "\"4\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "wild_bench",
+      "condition": "quoted",
+      "id": 178,
+      "parent": 4,
+      "operation": "word",
+      "gold": "\"four\"",
+      "text": "\"four\"",
+      "raw_text": "\"four\"<|endoftext|>",
+      "ids": [
+        1,
+        35124,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 35124,
+          "piece": "four",
+          "raw": "\"four",
+          "text": "\"four"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"four\"",
+          "text": "\"four\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"four\"<|endoftext|>",
+          "text": "\"four\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "wild_bench",
+      "condition": "quoted",
+      "id": 179,
+      "parent": 4,
+      "operation": "copy",
+      "gold": "\"four\"",
+      "text": "\"four\"",
+      "raw_text": "\"four\"<|endoftext|>",
+      "ids": [
+        1,
+        35124,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 35124,
+          "piece": "four",
+          "raw": "\"four",
+          "text": "\"four"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"four\"",
+          "text": "\"four\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"four\"<|endoftext|>",
+          "text": "\"four\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "wild_bench",
+      "condition": "quoted",
+      "id": 267,
+      "parent": 6,
+      "operation": "digit",
+      "gold": "\"6\"",
+      "text": "\"6\"",
+      "raw_text": "\"6\"<|endoftext|>",
+      "ids": [
+        1,
+        21,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 21,
+          "piece": "6",
+          "raw": "\"6",
+          "text": "\"6"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"6\"",
+          "text": "\"6\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"6\"<|endoftext|>",
+          "text": "\"6\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "wild_bench",
+      "condition": "quoted",
+      "id": 268,
+      "parent": 6,
+      "operation": "word",
+      "gold": "\"six\"",
+      "text": "\"six\"",
+      "raw_text": "\"six\"<|endoftext|>",
+      "ids": [
+        41887,
+        953,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 41887,
+          "piece": "\"s",
+          "raw": "\"s",
+          "text": "\"s"
+        },
+        {
+          "index": 1,
+          "token_id": 953,
+          "piece": "ix",
+          "raw": "\"six",
+          "text": "\"six"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"six\"",
+          "text": "\"six\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"six\"<|endoftext|>",
+          "text": "\"six\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "wild_bench",
+      "condition": "quoted",
+      "id": 269,
+      "parent": 6,
+      "operation": "copy",
+      "gold": "\"six\"",
+      "text": "\"six\"",
+      "raw_text": "\"six\"<|endoftext|>",
+      "ids": [
+        1,
+        51464,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 51464,
+          "piece": "six",
+          "raw": "\"six",
+          "text": "\"six"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"six\"",
+          "text": "\"six\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"six\"<|endoftext|>",
+          "text": "\"six\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "wild_bench",
+      "condition": "quoted",
+      "id": 357,
+      "parent": 8,
+      "operation": "digit",
+      "gold": "\"8\"",
+      "text": "\"8\"",
+      "raw_text": "\"8\"<|endoftext|>",
+      "ids": [
+        1,
+        23,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 23,
+          "piece": "8",
+          "raw": "\"8",
+          "text": "\"8"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"8\"",
+          "text": "\"8\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"8\"<|endoftext|>",
+          "text": "\"8\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "wild_bench",
+      "condition": "quoted",
+      "id": 358,
+      "parent": 8,
+      "operation": "word",
+      "gold": "\"eight\"",
+      "text": "\"eight\"",
+      "raw_text": "\"eight\"<|endoftext|>",
+      "ids": [
+        1,
+        68632,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 68632,
+          "piece": "eight",
+          "raw": "\"eight",
+          "text": "\"eight"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"eight\"",
+          "text": "\"eight\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"eight\"<|endoftext|>",
+          "text": "\"eight\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "wild_bench",
+      "condition": "quoted",
+      "id": 359,
+      "parent": 8,
+      "operation": "copy",
+      "gold": "\"eight\"",
+      "text": "\"eight\"",
+      "raw_text": "\"eight\"<|endoftext|>",
+      "ids": [
+        1,
+        68632,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 68632,
+          "piece": "eight",
+          "raw": "\"eight",
+          "text": "\"eight"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"eight\"",
+          "text": "\"eight\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"eight\"<|endoftext|>",
+          "text": "\"eight\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "wild_bench",
+      "condition": "quoted",
+      "id": 42,
+      "parent": 1,
+      "operation": "digit",
+      "gold": "\"1\"",
+      "text": "\"1\"",
+      "raw_text": "\"1\"<|endoftext|>",
+      "ids": [
+        1,
+        16,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 16,
+          "piece": "1",
+          "raw": "\"1",
+          "text": "\"1"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"1\"",
+          "text": "\"1\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"1\"<|endoftext|>",
+          "text": "\"1\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "wild_bench",
+      "condition": "quoted",
+      "id": 43,
+      "parent": 1,
+      "operation": "word",
+      "gold": "\"one\"",
+      "text": "\"one\"",
+      "raw_text": "\"one\"<|endoftext|>",
+      "ids": [
+        1,
+        606,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 606,
+          "piece": "one",
+          "raw": "\"one",
+          "text": "\"one"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"one\"",
+          "text": "\"one\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"one\"<|endoftext|>",
+          "text": "\"one\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "wild_bench",
+      "condition": "quoted",
+      "id": 44,
+      "parent": 1,
+      "operation": "copy",
+      "gold": "\"one\"",
+      "text": "\"one\"",
+      "raw_text": "\"one\"<|endoftext|>",
+      "ids": [
+        1,
+        606,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 606,
+          "piece": "one",
+          "raw": "\"one",
+          "text": "\"one"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"one\"",
+          "text": "\"one\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"one\"<|endoftext|>",
+          "text": "\"one\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "wild_free",
+      "condition": "quoted",
+      "id": 177,
+      "parent": 4,
+      "operation": "digit",
+      "gold": "\"4\"",
+      "text": "\"4\"",
+      "raw_text": "\"4\"<|endoftext|>",
+      "ids": [
+        1,
+        19,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 19,
+          "piece": "4",
+          "raw": "\"4",
+          "text": "\"4"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"4\"",
+          "text": "\"4\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"4\"<|endoftext|>",
+          "text": "\"4\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "wild_free",
+      "condition": "quoted",
+      "id": 178,
+      "parent": 4,
+      "operation": "word",
+      "gold": "\"four\"",
+      "text": "\"four\"",
+      "raw_text": "\"four\"<|endoftext|>",
+      "ids": [
+        1,
+        35124,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 35124,
+          "piece": "four",
+          "raw": "\"four",
+          "text": "\"four"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"four\"",
+          "text": "\"four\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"four\"<|endoftext|>",
+          "text": "\"four\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "wild_free",
+      "condition": "quoted",
+      "id": 179,
+      "parent": 4,
+      "operation": "copy",
+      "gold": "\"four\"",
+      "text": "\"four\"",
+      "raw_text": "\"four\"<|endoftext|>",
+      "ids": [
+        1,
+        35124,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 35124,
+          "piece": "four",
+          "raw": "\"four",
+          "text": "\"four"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"four\"",
+          "text": "\"four\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"four\"<|endoftext|>",
+          "text": "\"four\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "wild_free",
+      "condition": "quoted",
+      "id": 267,
+      "parent": 6,
+      "operation": "digit",
+      "gold": "\"6\"",
+      "text": "\"6\"",
+      "raw_text": "\"6\"<|endoftext|>",
+      "ids": [
+        1,
+        21,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 21,
+          "piece": "6",
+          "raw": "\"6",
+          "text": "\"6"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"6\"",
+          "text": "\"6\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"6\"<|endoftext|>",
+          "text": "\"6\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "wild_free",
+      "condition": "quoted",
+      "id": 268,
+      "parent": 6,
+      "operation": "word",
+      "gold": "\"six\"",
+      "text": "\"six\"",
+      "raw_text": "\"six\"<|endoftext|>",
+      "ids": [
+        41887,
+        953,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 41887,
+          "piece": "\"s",
+          "raw": "\"s",
+          "text": "\"s"
+        },
+        {
+          "index": 1,
+          "token_id": 953,
+          "piece": "ix",
+          "raw": "\"six",
+          "text": "\"six"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"six\"",
+          "text": "\"six\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"six\"<|endoftext|>",
+          "text": "\"six\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "wild_free",
+      "condition": "quoted",
+      "id": 269,
+      "parent": 6,
+      "operation": "copy",
+      "gold": "\"six\"",
+      "text": "\"six\"",
+      "raw_text": "\"six\"<|endoftext|>",
+      "ids": [
+        1,
+        51464,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 51464,
+          "piece": "six",
+          "raw": "\"six",
+          "text": "\"six"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"six\"",
+          "text": "\"six\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"six\"<|endoftext|>",
+          "text": "\"six\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "wild_free",
+      "condition": "quoted",
+      "id": 357,
+      "parent": 8,
+      "operation": "digit",
+      "gold": "\"8\"",
+      "text": "\"8\"",
+      "raw_text": "\"8\"<|endoftext|>",
+      "ids": [
+        1,
+        23,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 23,
+          "piece": "8",
+          "raw": "\"8",
+          "text": "\"8"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"8\"",
+          "text": "\"8\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"8\"<|endoftext|>",
+          "text": "\"8\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "wild_free",
+      "condition": "quoted",
+      "id": 358,
+      "parent": 8,
+      "operation": "word",
+      "gold": "\"eight\"",
+      "text": "\"eight\"",
+      "raw_text": "\"eight\"<|endoftext|>",
+      "ids": [
+        1,
+        68632,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 68632,
+          "piece": "eight",
+          "raw": "\"eight",
+          "text": "\"eight"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"eight\"",
+          "text": "\"eight\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"eight\"<|endoftext|>",
+          "text": "\"eight\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "wild_free",
+      "condition": "quoted",
+      "id": 359,
+      "parent": 8,
+      "operation": "copy",
+      "gold": "\"eight\"",
+      "text": "\"eight\"",
+      "raw_text": "\"eight\"<|endoftext|>",
+      "ids": [
+        1,
+        68632,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 68632,
+          "piece": "eight",
+          "raw": "\"eight",
+          "text": "\"eight"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"eight\"",
+          "text": "\"eight\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"eight\"<|endoftext|>",
+          "text": "\"eight\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "wild_free",
+      "condition": "quoted",
+      "id": 42,
+      "parent": 1,
+      "operation": "digit",
+      "gold": "\"1\"",
+      "text": "\"1\"",
+      "raw_text": "\"1\"<|endoftext|>",
+      "ids": [
+        1,
+        16,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 16,
+          "piece": "1",
+          "raw": "\"1",
+          "text": "\"1"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"1\"",
+          "text": "\"1\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"1\"<|endoftext|>",
+          "text": "\"1\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "wild_free",
+      "condition": "quoted",
+      "id": 43,
+      "parent": 1,
+      "operation": "word",
+      "gold": "\"one\"",
+      "text": "\"one\"",
+      "raw_text": "\"one\"<|endoftext|>",
+      "ids": [
+        1,
+        606,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 606,
+          "piece": "one",
+          "raw": "\"one",
+          "text": "\"one"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"one\"",
+          "text": "\"one\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"one\"<|endoftext|>",
+          "text": "\"one\""
+        }
+      ],
+      "quoted_correct": true
+    },
+    {
+      "arm": "wild_free",
+      "condition": "quoted",
+      "id": 44,
+      "parent": 1,
+      "operation": "copy",
+      "gold": "\"one\"",
+      "text": "\"one\"",
+      "raw_text": "\"one\"<|endoftext|>",
+      "ids": [
+        1,
+        606,
+        1,
+        100257
+      ],
+      "literal_gold_boundaries": [
+        2,
+        3
+      ],
+      "normalized_gold_boundaries": [
+        2,
+        3
+      ],
+      "typology": "exact-response",
+      "trace": {
+        "first_eos": 3,
+        "ended_eos": true,
+        "hit_limit": false,
+        "first_newline_token": null
+      },
+      "steps": [
+        {
+          "index": 0,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"",
+          "text": "\""
+        },
+        {
+          "index": 1,
+          "token_id": 606,
+          "piece": "one",
+          "raw": "\"one",
+          "text": "\"one"
+        },
+        {
+          "index": 2,
+          "token_id": 1,
+          "piece": "\"",
+          "raw": "\"one\"",
+          "text": "\"one\""
+        },
+        {
+          "index": 3,
+          "token_id": 100257,
+          "piece": "<|endoftext|>",
+          "raw": "\"one\"<|endoftext|>",
+          "text": "\"one\""
+        }
+      ],
+      "quoted_correct": true
+    }
+  ],
+  "limits": "No historical reparse or prefix rescue; no latent knowledge or pure mechanism inference."
+}

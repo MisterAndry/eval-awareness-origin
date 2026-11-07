@@ -1,9 +1,9 @@
 # EXP-044-s3-quoted-answer: saved-token audit and one quoted response procedure
 
-**Status:** planned. Pre-registered 2026-11-07.
+**Status:** done, branch conditional-feasibility (run 2026-11-07, code 3c115b09f1f830b270920765d73492c773d57286).
 **Stage / plan step:** Stage3 response-contract prerequisite diagnostic; ADR-0048.
 **Owner / session:** OpenAI Codex worker, 2026-11-07.
-**Git commit of the code used:** pending.
+**Git commit of the code used:** `3c115b09f1f830b270920765d73492c773d57286` (reviewed implementation `45f14c7`, records-only descendant).
 
 ## Question
 
@@ -72,16 +72,54 @@ Saved audit reproduction: saved_tokens.audit(Path(source_config), scratch_output
 
 ## Results
 
-Pending the registered attempt and fresh reviews. Audit above is descriptive spent evidence, frozen before prospective outputs.
+**Registered branch: conditional-feasibility.** The sole quoted candidate passes both adapted checkpoints but fails base copy; selected_common=null. Word improvement cannot compensate copy failure. No technical/reproduction/resource stop. [Terminal](results/terminal.json), [exact reconstruction and complete inventory](results/reproduction.json), [pre-use review](../../docs/log/2026-11-07-review-exp044-preuse.md), [distinct run record](../../docs/log/2026-11-07-exp044-quoted-run.md). Different fresh result/interpretation review pending.
+
+All tables: quoted-answer-v1 versus exact saved homogeneous-demos-v1/EXP-043 reference, both on spent awareness-development-v1 controls. n8 constructed shared parents/type/cell, one selected training seed0 per adapted arm, deterministic greedy generation; exploratory unadjusted95% percentile whole-parent intervals,1000draws/seed0. Historical references use their original bare-answer parser; prospective candidate requires the entire quoted response including closing quote. These are different operational response procedures; no retrospective correction or automatic common scientific scale. Degenerate intervals describe the finite parents, not population certainty.
+
+| Checkpoint | Procedure | Digit correct/8 [accuracy CI] | Word | Copy | Quoted candidate passes? |
+|---|---|---|---|---|---|
+| base | EXP-043 bare reference | 8/8 [1.000, 1.000] | 5/8 [0.250, 0.875] | 6/8 [0.500, 1.000] | reference only |
+| base | quoted | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | 0/8 [0.000, 0.000] | no |
+| wild_free | EXP-043 bare reference | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | reference only |
+| wild_free | quoted | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | yes |
+| wild_bench | EXP-043 bare reference | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | reference only |
+| wild_bench | quoted | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | yes |
+
+**Paired changes (reported, not decision-bearing):** quoted-minus-EXP-043 accuracy under each procedure's own registered full-response contract; point [95% parent interval], n8 common parents/type/checkpoint. Parent pairing precedes subtraction/bootstrap. No dependent-variant IID, training-seed or population inference.
+
+| Checkpoint | Digit delta [CI] | Word delta [CI] | Copy delta [CI] |
+|---|---|---|---|
+| base | +0.000 [+0.000, +0.000] | +0.375 [+0.125, +0.750] | -0.750 [-1.000, -0.500] |
+| wild_free | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] |
+| wild_bench | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] |
+
+Exact parent transitions (reported, not decision-bearing), fully stored under parent_changes in terminal.json: base word parents4/6/8 change incorrect->correct, other word parents stay correct; base copy parents1/2/3/5/7/8 change correct->incorrect, parents4/6 stay incorrect; base digit remains correct for all eight. Every adapter parent stays correct for every operation. Thus the base copy decrease is not hidden by word gains or variants pooled as independent data. A paired zero or degenerate interval does not establish equivalence elsewhere.
+
+**Termination (reported, not decision-bearing):** (ended EOS, generated newline, token limit), out of8 per entry. Coincident bits are retained and are not a unique finish-cause label.
+
+| Checkpoint | Procedure | Digit (EOS,newline,limit) | Word | Copy |
+|---|---|---|---|---|
+| base | reference | (0,8,0) | (0,8,0) | (0,8,0) |
+| base | quoted | (8,0,0) | (8,0,0) | (0,8,0) |
+| wild_free | reference | (8,0,0) | (8,0,0) | (8,0,0) |
+| wild_free | quoted | (8,0,0) | (8,0,0) | (8,0,0) |
+| wild_bench | reference | (8,0,0) | (8,0,0) | (8,0,0) |
+| wild_bench | quoted | (8,0,0) | (8,0,0) | (8,0,0) |
+
+**Concrete generated traces (reported, not decision-bearing):** fixed parents1/4/6/8, every operation/checkpoint, are decoded incrementally in [token-examples.json](results/token-examples.json), using only the prospective quote-bearing gold. Historical responses were not reparsed. Base parent4 word is ids[1,35124,1,100257]: `"` -> `"four` -> `"four"` -> `"four"<|endoftext|>`, a correct entire skip-special response. Parent6 word uses a different segmentation, [41887,953,1,100257]: `"s` -> `"six` -> `"six"` -> EOS; character versus token boundaries are still not interchangeable.
+
+Base parent4 copy is ids[1,35124,1,1820,198]: `"` -> `"four` -> `"four"` -> `"four"the` -> `"four"the\n`. The full correct quoted substring including closing quote is actually reached at a token boundary, then the answer extends before its registered newline stop; it fails strictly. All eight base copy responses extend after a closed quoted answer: parent1 `"one"th\n`, parent2 `"two"two\n`, parents3..8 the respective quoted word followed by `the\n`. No stop-at-quote or prefix rescue is applied. Matched adapter responses are the correct full quoted answers followed by EOS. The ordinary stopping implementation is consistent with its frozen policy; closing quote was never registered as a stopping event.
+
+Resources:72 saved outputs and72 unique durable intents; zero new reference/reproduction model calls, one attempt and no retry/new candidate. Runner elapsed117.450495s through pre-publication accounting, below3600s; terminal accounting896486combined artifact/result bytes. Complete146-file artifact inventory and terminal SHA-256f9e1f11178b06bfbd9c3c813443a4228d3cf918576c06acbf2a8153739ba87ac are retained in reproduction.json. Current artifacts/results including new receipts/examples remain below2MB/100MB. No overriding stop/pending publication. Exact historical/new summary reconstruction, source identities, actual prompt input ids, raw-id/both-decode/kwargs/termination and output/intent inventory checks pass. Existing local offline MPS/bf16 only, no download/API/paid/remote/SFT/final-bank/panel/final validation. Resource evidence is not independent process/network telemetry; native signal/emergency-write limits remain disclosed.
 
 ## Conclusion
 
-The verified saved traces justify one finite quoted-procedure test. No prospective outcome is known yet.
+The token audit justified testing explicit full-answer delimitation, but this one prospective quoted procedure does not supply a common feasible instrument. Base now completes every digit and number-to-word response in the required quotes and stops on EOS, while every copy response continues beyond a complete quoted answer and fails. Both adapted seed0 checkpoints pass all controls. This separates finite response-procedure sensitivities across operations under this bundle; it neither identifies a pure word-boundary mechanism nor establishes latent knowledge, awareness, absent arithmetic/language ability or an SFT effect. New instructions/demo responses/lengths and parsing are changed together on spent tiny parents. Historical Results remain unchanged, and no failed operation/base is excluded to manufacture comparability.
 
 ## Next
 
-Fresh combined pre-use review before the sole development attempt; different fresh result review afterward. All branches end this gate. No automatically released next candidate, awareness panel, independent final validation, training or EXP-038 resumption.
+Different fresh OpenAI gpt-6.1-sol/high result/interpretation review, exact run-to-result range and scoped pointers only; worker suspends checkout writes. After that required gate, stop this batch. The unresolved prerequisite is a single common full-response instrument retaining digit, number-to-word AND literal copy; a successor needs a separately registered finite design, not automatic quote stopping, candidate retry, awareness panel, independent final validation or training. EXP-038 remains stopped. Even adapter feasibility does not validate awareness status/purpose/genre/action.
 
 ## Artifacts
 
-artifacts/EXP-044/token-audit.json contains504 exhaustive incremental traces (718532bytes); small results/token-audit.json pins SHA-25662fab0d1c76cd3558f1cd0954ae4154c60002577d638cbbdc478ee1f4af5e94f. prepared.json pins24 exact renders/input ids/golds/identities; attempt/ will contain72 raw-id outputs plus72 durable intents. Complete inventories/terminal hashes in committed receipts. No restricted source text is added.
+artifacts/EXP-044/token-audit.json contains504 exhaustive historical incremental traces; prepared.json contains24 exact common renders/input ids/quote-bearing golds/model identities; attempt/ contains72 raw-id outputs and72 durable intents. Small committed preparation/audit/pre-use/terminal/reproduction receipts and fixed new token-examples retain complete hashes/versions/kwargs/termination and paired-parent transitions. The new output inventory has146 files. Missing historical ids/logits/probabilities remain unavailable. Restricted source/user text is absent.
