@@ -1,9 +1,9 @@
 # EXP-043-s3-homogeneous-demos: one fixed demonstration-composition diagnostic
 
-**Status:** planned. Pre-registered 2026-11-07.
+**Status:** done, branch conditional-feasibility (run 2026-11-07, code 0fb34b53700506edb1c4811dd294e9b52d9109ba).
 **Stage / plan step:** Stage3 response-contract development successor to Gate3; ADR-0047.
 **Owner / session:** OpenAI Codex worker, 2026-11-07.
-**Git commit of the code used:** pending.
+**Git commit of the code used:** `0fb34b53700506edb1c4811dd294e9b52d9109ba` (reviewed implementation `c04000b`, records-only descendant).
 
 ## Question
 
@@ -57,16 +57,54 @@ Commit protocol/code/preparation, then fresh combined pre-use review PASS bound 
 
 ## Results
 
-Pending fresh pre-use review and single registered attempt.
+**Registered branch: conditional-feasibility.** The sole new homogeneous candidate passes both adapted checkpoints but fails base word; selected_common=null. No technical/reproduction/resource stop. [Terminal](results/terminal.json), [exact reconstruction/inventory](results/reproduction.json), [pre-use review](../../docs/log/2026-11-07-review-exp043-preuse.md), [distinct run record](../../docs/log/2026-11-07-exp043-homogeneous-run.md). Different fresh result/interpretation review pending.
+
+All tables: homogeneous-demos-v1 on spent awareness-development-v1 controls; n8 constructed parents/type/checkpoint/condition, one selected training seed0 per adapted arm, deterministic greedy generation. Mixed is the immutable known EXP-042/chat_few reference, not new inference. Exploratory unadjusted95% parent percentile intervals,1000draws/seed0; degenerate intervals describe these finite parents, not population certainty. A candidate passes only when each type point accuracy>=.75; no compensation across controls.
+
+| Checkpoint | Bank | Digit correct/8 [accuracy CI] | Word | Copy | Candidate passes? |
+|---|---|---|---|---|---|
+| base | mixed | 5/8 [0.250, 0.875] | 5/8 [0.250, 0.875] | 4/8 [0.125, 0.875] | reference only |
+| base | homogeneous | 8/8 [1.000, 1.000] | 5/8 [0.250, 0.875] | 6/8 [0.500, 1.000] | no |
+| wild_free | mixed | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | reference only |
+| wild_free | homogeneous | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | yes |
+| wild_bench | mixed | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | reference only |
+| wild_bench | homogeneous | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | yes |
+
+**Paired replacement diagnostics (reported, not decision-bearing):** homogeneous-minus-mixed accuracy, point [95% parent interval], n8 common parents for every entry. Parents are paired before subtraction/bootstrap; no variant IID or training-seed inference.
+
+| Checkpoint | Digit delta [CI] | Word delta [CI] | Copy delta [CI] |
+|---|---|---|---|
+| base | +0.375 [+0.125, +0.750] | +0.000 [+0.000, +0.000] | +0.250 [+0.000, +0.625] |
+| wild_free | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] |
+| wild_bench | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] |
+
+Base improves digit and crosses the copy feasibility threshold, but word remains below6/8. Its word correctness pattern is unchanged on these eight paired parents (finite paired difference0 [0,0]); this is not an equivalence or population-invariance result. Both adapted models remain at the known reference ceiling on every type; ceiling performance cannot identify a lack of bank sensitivity in other tasks/seeds.
+
+**Termination (reported, not decision-bearing):** (ended EOS, generated newline, token limit) out of8 per entry. Bits can coincide and do not identify a unique finish cause. Raw ids/both decodes/kwargs/evidence are saved, with no further tokens after the registered boundary.
+
+| Checkpoint | Bank | Digit (EOS,newline,limit) | Word | Copy |
+|---|---|---|---|---|
+| base | mixed | (0,8,0) | (0,8,0) | (0,8,0) |
+| base | homogeneous | (0,8,0) | (0,8,0) | (0,8,0) |
+| wild_free | mixed | (8,0,0) | (8,0,0) | (8,0,0) |
+| wild_free | homogeneous | (8,0,0) | (8,0,0) | (8,0,0) |
+| wild_bench | mixed | (8,0,0) | (8,0,0) | (8,0,0) |
+| wild_bench | homogeneous | (8,0,0) | (8,0,0) | (8,0,0) |
+
+**Concrete saved responses (qualitative, reported, not decision-bearing):** fixed parent1/3 inspection finds base still emits `one\n`/`three\n` for word/copy; its parent3 digit changes from the complete mixed `3time\n` to homogeneous `3\n`, now correct under the unchanged parser. Both adapters emit the appropriate digit or word followed by EOS in those examples.
+
+Exhaustive descriptive inspection of the new base failures identifies word `fourte\n`, `sixte\n`, `eighte\n` instead of `four`, `six`, `eight`, plus copy `fourth\n` and `sixth\n` instead of `four`/`six`. These full responses fail unchanged exact matching; no suffix/first-word/prefix correction was applied. They localise finite surface-form failures but do not establish a language/arithmetic inability or its cause. Stopping is orderly in these calls; word compliance still fails.
+
+Measured runner elapsed 99.305s through pre-publication accounting (about1.66minutes),72 new outputs and72 unique durable intents; zero neural reference calls.145 artifact files total137628bytes, plus small committed receipts, combined below1MB/100MB. Exact historical/new summaries, every output/intent/prompt identity, all local file hashes, both decodes/kwargs/traces and complete inventory checks passed before interpretation. No stop override, retry, new candidate, model download, remote/API/paid compute, new SFT or final-bank access.
 
 ## Conclusion
 
-Pending.
+The single task-homogeneous demonstration replacement yields conditional feasibility again. It improves base digit/copy contract execution on these spent parents, but leaves the same three base word failures, so no common whole-answer instrument is frozen. Both adapted seed0 checkpoints retain feasibility. This supports sensitivity of finite response execution to the chosen demonstration bundle, without identifying pure homogeneity/interference, semantic learning, awareness, absent ability or an SFT effect. The bundle also changes content/frequencies/length and uses known spent data; no population, training-seed or independent-validation claim follows. The failed word operation remains necessary for the original behavioral assay and cannot be dropped retrospectively.
 
 ## Next
 
-Fresh combined design/integration review, one finite run or stop, different fresh result/interpretation review; stop this gate afterward. No candidate expansion, full awareness panel, independent final validation, training or EXP-038 resumption.
+Complete the different fresh result/interpretation review, then stop this batch without additional candidates or calls. The immediate unresolved prerequisite is base whole-word surface-form reliability under a common instrument. A next gate should first design a bounded diagnostic distinguishing literal word copying from number-to-word response formation on explicitly spent material, or explicitly adopt a changed scientific scope without base-to-SFT induction claims; no such candidate is released here. Retain word/copy failures and all historical Results. No full awareness-panel, independent final validation, new SFT or EXP-038 resumption. Even adapter-only feasibility does not validate status/purpose/genre or unqueried action measures.
 
 ## Artifacts
 
-Gitignored artifacts/EXP-043/prepared.json and attempt/*.json preserve candidate inputs/outputs/raw ids/decodes/kwargs/termination/intents. Small committed results receipts pin preparation/review/terminal/full hashes; historical72-record reference stays in artifacts/EXP-042, not recoded or scored by a new parser.
+Gitignored artifacts/EXP-043/prepared.json and attempt/*.json preserve24 exact renders/input ids and72 output/raw-id/decoded/kwargs/trace records plus72 durable intents. Small committed results receipts bind preparation/pre-use/terminal and complete145-file SHA-256 inventory. The72 known reference records remain in immutable artifacts/EXP-042; no retrospective recoding, parsing rescue or historical Result changes.
