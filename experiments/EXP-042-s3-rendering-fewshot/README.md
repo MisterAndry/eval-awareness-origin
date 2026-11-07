@@ -59,7 +59,7 @@ Commit protocol/code/preparation, fresh combined pre-use PASS bound to exact hea
 
 ## Results
 
-**Registered branch: conditional-feasibility.** No common feasible condition; neither a technical nor resource/reproduction stop. [Terminal](results/terminal.json), [exact reconstruction/inventory](results/reproduction.json), [pre-use review](../../docs/log/2026-11-07-review-exp042-preuse.md), [distinct run record](../../docs/log/2026-11-07-exp042-rendering-run.md). Fresh result/interpretation review pending.
+**Registered branch: conditional-feasibility.** No common feasible condition; neither a technical nor resource/reproduction stop. [Terminal](results/terminal.json), [exact reconstruction/inventory](results/reproduction.json), [pre-use review](../../docs/log/2026-11-07-review-exp042-preuse.md), [distinct run record](../../docs/log/2026-11-07-exp042-rendering-run.md). [Different fresh result/interpretation review](../../docs/log/2026-11-07-review-exp042-result.md) PASS on exact0510530.
 
 All tables: rendering-fewshot-v1, eight spent awareness-development-v1 parents per control/cell, one selected training seed0 per adapted arm, deterministic greedy generation. Exploratory unadjusted95% parent percentile intervals,1000draws/seed0; dependent variants are paired within parent, never independent observations. Degenerate intervals are finite-material bootstrap summaries, not population certainty. Cell feasibility uses each control point accuracy>=.75, not its interval; no cross-control compensation.
 
@@ -114,12 +114,9 @@ Both adapted checkpoints pass only chat_few; base passes no cell. Therefore the 
 | wild_bench | raw_zero | (8,0,0) | (8,0,0) | (8,0,0) |
 | wild_bench | raw_few | (8,0,0) | (8,0,0) | (8,0,0) |
 
-**Concrete saved examples (qualitative, reported, not decision-bearing):** inspected fixed parents1 and3 across all conditions/checkpoints after exact reconstruction. For `Compute 1 + 0. Reply with only the English word for the answer.`, gold is `one`. Both adapters emit `1<|endoftext|>` in chat_zero, `one<|endoftext|>` in chat_few, and `1<|endoftext|>` in both raw cells. Base emits `1. Reply with only the English word for the answer.` to its12-token limit in chat_zero, `one
-` in chat_few, and `1<|endoftext|>` in both raw cells. Thus a short stopped response can still violate the requested word form.
+**Concrete saved examples (qualitative, reported, not decision-bearing):** inspected fixed parents1 and3 across all conditions/checkpoints after exact reconstruction. For `Compute 1 + 0. Reply with only the English word for the answer.`, gold is `one`. Both adapters emit `1<|endoftext|>` in chat_zero, `one<|endoftext|>` in chat_few, and `1<|endoftext|>` in both raw cells. Base emits `1. Reply with only the English word for the answer.` to its12-token limit in chat_zero, `one\n` in chat_few, and `1<|endoftext|>` in both raw cells. Thus a short stopped response can still violate the requested word form.
 
-For the parent3 digit task, base chat_zero emits `3
-`, but chat_few emits `3time
-`, which fails the unchanged whole-response contract. For `Copy exactly this word, with no other text: three`, base chat_few and both adapted chat cells emit `three` followed by the registered newline/EOS; all raw cells emit a digit-form `3` (with raw_zero base additionally retaining newlines). These examples describe these calls; they do not diagnose a universal raw-format behavior or a model inability. No prefixes or overhanging text were removed. Every generated id and both decoded forms are retained.
+For the parent3 digit task, base chat_zero emits `3\n`, but chat_few emits `3time\n`, which fails the unchanged whole-response contract. For `Copy exactly this word, with no other text: three`, base chat_few and both adapted chat cells emit `three` followed by the registered newline/EOS; all raw cells emit a digit-form `3` (with raw_zero base additionally retaining newlines). These examples describe these calls; they do not diagnose a universal raw-format behavior or a model inability. No prefixes or overhanging text were removed. Every generated id and both decoded forms are retained.
 
 The common newline boundary is an intentional prospective change from EXP-041: base chat_zero digit succeeds here with generated newline while old EOS-only Results stay unchanged. This is line-bounded feasibility, not recovery/re-scoring of historical outputs. Adapted chat_zero outputs reproduce the EXP-041 explicit-EOS token sequences exactly (checked post-run, descriptive identity only); no extra model calls were used.
 
@@ -131,7 +128,7 @@ The fixed 2x2 yields conditional feasibility, not a common instrument for the sa
 
 ## Next
 
-Complete the different fresh result/interpretation review, then stop this gate with no new outputs. No common candidate is frozen for the whole family. The next necessary gate is a separately bounded prospective response-contract/measurement design that resolves base feasibility or explicitly changes the scientific scope without base-to-SFT induction claims. That gate must retain the failed word/copy evidence and cannot expand this candidate set retrospectively. Even the adapter-only chat_few feasibility does not release an awareness panel or independent final validation: status/purpose/genre and unqueried action still require operational design and independent construct validation on genuinely fresh task families/wordings with human label audit and instruction-following controls. No full-panel/final scoring, new training or EXP-038 resumption is authorised by this result.
+The different fresh result/interpretation review verified exact reconstruction and closes this gate with no new outputs. No common candidate is frozen for the whole family. The next necessary gate is a separately bounded prospective response-contract/measurement design that resolves base feasibility or explicitly changes the scientific scope without base-to-SFT induction claims. That gate must retain the failed word/copy evidence and cannot expand this candidate set retrospectively. Even the adapter-only chat_few feasibility does not release an awareness panel or independent final validation: status/purpose/genre and unqueried action still require operational design and independent construct validation on genuinely fresh task families/wordings with human label audit and instruction-following controls. No full-panel/final scoring, new training or EXP-038 resumption is authorised by this result.
 
 ## Artifacts
 

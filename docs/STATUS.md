@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-07 (EXP-042 run complete; pending fresh result review)._
+_Last updated: 2026-11-07 (EXP-042 result review PASS; Gate3 closed)._
 
 **Authorised batch:** B-2026-11-07-rendering-fewshot. [Batch log](log/2026-11-07-batch-rendering-fewshot.md). Owner authorises design/build/pre-use review/run/result review without repeated permission.
 
@@ -9,7 +9,7 @@ _Last updated: 2026-11-07 (EXP-042 run complete; pending fresh result review)._
 - [EXP-042](../experiments/EXP-042-s3-rendering-fewshot/README.md), [ADR-0046](decisions/ADR-0046-rendering-fewshot-development.md): one finite A1/raw x zero/few development run complete, conditional-feasibility.
 - Chat_few passes simple controls on both adapted seed0 checkpoints; no base/common instrument. No awareness or training-effect conclusion.
 - [Pre-use review](log/2026-11-07-review-exp042-preuse.md) PASS on93ddcd6; clean run at7ee98d5. [Distinct run record](log/2026-11-07-exp042-rendering-run.md).
-- Historical summaries/identities and new summary/raw-evidence reconstruction PASS; required different fresh result/interpretation review pending.
+- [Different fresh result/interpretation review](log/2026-11-07-review-exp042-result.md) PASS on0510530; authorised batch complete. No common candidate frozen.
 
 ## Preserved constraints
 
@@ -20,4 +20,4 @@ _Last updated: 2026-11-07 (EXP-042 run complete; pending fresh result review)._
 
 ## Next
 
-Commit result deliverable, then different fresh OpenAI gpt-6.1-sol/high $review-step on exact range/pointers without worker history. Sole writer transfers to reviewer. Reconstruct from saved outputs, audit branch/interpretation/resources, record/commit completion. No more model calls; after review stop Gate3 and leave separately bounded next response-contract design. No automatic full-panel/final-validation/training release.
+Stop Gate3; no more calls in this batch. Next is a separately bounded prospective response-contract/measurement design addressing base feasibility or explicitly changing scope without induction claims. Preserve failed word/copy evidence and frozen historical Results. No automatic full-panel/final-validation/training release or review-of-review.
