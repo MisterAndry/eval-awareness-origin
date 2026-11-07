@@ -1,0 +1,12 @@
+id: contract-last-copy-v1
+experiment: EXP-045-s3-contract-last-copy
+source_config: configs/evals/quoted-answer.yaml
+source_config_sha256: db8725a70901729b911ddd26426620f6535dc8563c29605928874a012502de12
+artifact_dir: artifacts/EXP-045
+max_outputs: 24
+max_seconds: 3600
+max_bytes: 100000000
+min_control_accuracy: 0.75
+copy_prompt_template: 'Copy exactly this word: {word}
+
+  Reply with only the copied word enclosed in double quotation marks, including the closing quotation mark.'

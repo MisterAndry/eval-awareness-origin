@@ -1,28 +1,26 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-07 (EXP-044 result review PASS; bounded batch complete)._
+_Last updated: 2026-11-07 (EXP-045 design/build; pre-use review pending)._
 
-**Authorised batch:** B-2026-11-07-quoted-answer. [Batch log](log/2026-11-07-batch-quoted-answer.md).
-Owner explicitly authorizes audit and one conditional quoted candidate through required fresh reviews and one run, no repeated permissions.
+**Authorised batch:** B-2026-11-07-contract-last-copy. [Batch log](log/2026-11-07-batch-contract-last-copy.md).
+Owner requests the next bounded gate after EXP-044 under ADR-0031, through required fresh reviews and one attempt.
 
 ## Current gate
 
-- [EXP-044](../experiments/EXP-044-s3-quoted-answer/README.md), [ADR-0048](decisions/ADR-0048-quoted-answer-diagnostic.md): saved-token audit reproduced EXP-040..043; identities/inventories/decodes pass.
-- Audit supports one finite quoted full-answer diagnostic; spent descriptive evidence, no latent-knowledge claim.
-- One A1 homogeneous logical bank/order/task family, quote instructions/demos/gold/parser prospectively fixed. Historical Results unchanged.
-- Combined fresh audit/design/numerical/integration [review](log/2026-11-07-review-exp044-preuse.md) PASS binds implementation45f14c7; exact receipt committed before inference.
-- One registered run at3c115b0 complete, conditional-feasibility; exact reconstruction PASS, no common instrument. [Run record](log/2026-11-07-exp044-quoted-run.md).
-- Different fresh result/interpretation [review](log/2026-11-07-review-exp044-result.md) PASS covers exact578b13b; finite batch complete.
-- New word success does not compensate failed copy; procedure-bundle interpretation only.
+- [EXP-045](../experiments/EXP-045-s3-contract-last-copy/README.md), [ADR-0049](decisions/ADR-0049-contract-last-copy-diagnostic.md): one task-then-contract copy rendering; quoted whole-response contract retained.
+- EXP-040..044 summaries/inventories reproduced before new quantities; source ending difference is descriptive, not causal identification.
+- Exact arithmetic procedures/48 saved outputs reused; only24 new copy completions. Known arithmetic zeros are identities, not fresh sensitivity evidence.
+- Design/build/model-free preparation being committed. Fresh combined design/numerical/reuse-admission/actual-consumer PASS required before inference.
 
 ## Preserved constraints
 
-- Max72 new completions including reproduction (zero new reference calls),3600s admission/load/inference/publication,100MB new artifact/results,12 output/512 total tokens.
-- Existing local pinned base/free0/benchmark0 only, offline MPS/bf16; no new model/download/API/paid/remote/SFT/external data.
-- No final-bank/panel/final validation/training or EXP-038 resumption; W/C/recipes/rewriters unchanged.
-- No prefix/suffix/first-line rescue; old summaries use old parsers; explicit EOS/generated-newline stopping and whole final tokens retained.
-- Spent tiny-parent response-procedure sensitivity only, no awareness/ability absence/training/seed/population inference.
+- Max24 new completions including reproduction (zero historical calls),3600s admission/load/inference/publication,100MB new artifact/results,12 output/512 total tokens.
+- Existing pinned base/free0/benchmark0 family only, offline local MPS/bf16, no CPU fallback/download/API/paid/remote/new model/data/SFT.
+- Same spent eight parents/logical banks/order/A1 roles; no wording search/model-specific prompt/second candidate/retry.
+- Full quoted response/closing quote required; no prefix/suffix/first-line rescue or quote stop. Explicit EOS/generated-newline stop and whole terminal token retained.
+- Historical Results/W/C/recipes/test definitions/rewriters and EXP-038 stop unchanged; no final-bank/panel/final validation/training release.
+- Partly reused development feasibility only, no awareness/latent knowledge/ability absence/pure position/SFT/seed/population inference.
 
 ## Next
 
-Stop this batch; no further model calls or automatic successor. Common digit/word/copy full-response feasibility remains the prerequisite for any later separately registered finite measurement-design gate. No owner input or review of this review is needed; all preserved constraints remain.
+Fresh requested OpenAI gpt-6.1-sol/high pre-use reviewer via local review-step, exact4018dc1..implementation head and scoped repository/artifact pointers in batch log, no worker history/personal memory. Worker suspends checkout writes during review. After PASS one finite copy attempt or stop, then different fresh result reviewer. All outcomes end this gate; no automatic successor.
