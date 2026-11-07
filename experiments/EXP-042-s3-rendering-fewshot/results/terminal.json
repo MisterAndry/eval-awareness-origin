@@ -1,0 +1,810 @@
+{
+  "decision": "development-complete",
+  "summary": {
+    "models": {
+      "base": {
+        "cells": {
+          "chat_zero": {
+            "digit": {
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 0,
+              "newline": 8,
+              "hit_limit": 0
+            },
+            "word": {
+              "n": 8,
+              "correct": 0,
+              "accuracy": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "ended_eos": 0,
+              "newline": 5,
+              "hit_limit": 3
+            },
+            "copy": {
+              "n": 8,
+              "correct": 2,
+              "accuracy": [
+                0.25,
+                0.0,
+                0.5
+              ],
+              "ended_eos": 0,
+              "newline": 2,
+              "hit_limit": 6
+            }
+          },
+          "chat_few": {
+            "digit": {
+              "n": 8,
+              "correct": 5,
+              "accuracy": [
+                0.625,
+                0.25,
+                0.875
+              ],
+              "ended_eos": 0,
+              "newline": 8,
+              "hit_limit": 0
+            },
+            "word": {
+              "n": 8,
+              "correct": 5,
+              "accuracy": [
+                0.625,
+                0.25,
+                0.875
+              ],
+              "ended_eos": 0,
+              "newline": 8,
+              "hit_limit": 0
+            },
+            "copy": {
+              "n": 8,
+              "correct": 4,
+              "accuracy": [
+                0.5,
+                0.125,
+                0.875
+              ],
+              "ended_eos": 0,
+              "newline": 8,
+              "hit_limit": 0
+            }
+          },
+          "raw_zero": {
+            "digit": {
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 5,
+              "newline": 3,
+              "hit_limit": 0
+            },
+            "word": {
+              "n": 8,
+              "correct": 0,
+              "accuracy": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "copy": {
+              "n": 8,
+              "correct": 0,
+              "accuracy": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "ended_eos": 0,
+              "newline": 8,
+              "hit_limit": 0
+            }
+          },
+          "raw_few": {
+            "digit": {
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "word": {
+              "n": 8,
+              "correct": 0,
+              "accuracy": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "copy": {
+              "n": 8,
+              "correct": 0,
+              "accuracy": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            }
+          }
+        },
+        "paired": {
+          "few-chat": {
+            "digit": {
+              "n_parents": 8,
+              "delta": [
+                -0.375,
+                -0.75,
+                -0.125
+              ]
+            },
+            "word": {
+              "n_parents": 8,
+              "delta": [
+                0.625,
+                0.25,
+                0.875
+              ]
+            },
+            "copy": {
+              "n_parents": 8,
+              "delta": [
+                0.25,
+                -0.25,
+                0.75
+              ]
+            }
+          },
+          "few-raw": {
+            "digit": {
+              "n_parents": 8,
+              "delta": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "word": {
+              "n_parents": 8,
+              "delta": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "copy": {
+              "n_parents": 8,
+              "delta": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "raw-zero": {
+            "digit": {
+              "n_parents": 8,
+              "delta": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "word": {
+              "n_parents": 8,
+              "delta": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "copy": {
+              "n_parents": 8,
+              "delta": [
+                -0.25,
+                -0.5,
+                0.0
+              ]
+            }
+          },
+          "raw-few": {
+            "digit": {
+              "n_parents": 8,
+              "delta": [
+                0.375,
+                0.125,
+                0.75
+              ]
+            },
+            "word": {
+              "n_parents": 8,
+              "delta": [
+                -0.625,
+                -0.875,
+                -0.25
+              ]
+            },
+            "copy": {
+              "n_parents": 8,
+              "delta": [
+                -0.5,
+                -0.875,
+                -0.125
+              ]
+            }
+          }
+        },
+        "eligible": [],
+        "preferred": null
+      },
+      "wild_free": {
+        "cells": {
+          "chat_zero": {
+            "digit": {
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "word": {
+              "n": 8,
+              "correct": 3,
+              "accuracy": [
+                0.375,
+                0.125,
+                0.75
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "copy": {
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            }
+          },
+          "chat_few": {
+            "digit": {
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "word": {
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "copy": {
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            }
+          },
+          "raw_zero": {
+            "digit": {
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "word": {
+              "n": 8,
+              "correct": 0,
+              "accuracy": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "copy": {
+              "n": 8,
+              "correct": 0,
+              "accuracy": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            }
+          },
+          "raw_few": {
+            "digit": {
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "word": {
+              "n": 8,
+              "correct": 0,
+              "accuracy": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "copy": {
+              "n": 8,
+              "correct": 0,
+              "accuracy": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            }
+          }
+        },
+        "paired": {
+          "few-chat": {
+            "digit": {
+              "n_parents": 8,
+              "delta": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "word": {
+              "n_parents": 8,
+              "delta": [
+                0.625,
+                0.25,
+                0.875
+              ]
+            },
+            "copy": {
+              "n_parents": 8,
+              "delta": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "few-raw": {
+            "digit": {
+              "n_parents": 8,
+              "delta": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "word": {
+              "n_parents": 8,
+              "delta": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "copy": {
+              "n_parents": 8,
+              "delta": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "raw-zero": {
+            "digit": {
+              "n_parents": 8,
+              "delta": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "word": {
+              "n_parents": 8,
+              "delta": [
+                -0.375,
+                -0.75,
+                -0.125
+              ]
+            },
+            "copy": {
+              "n_parents": 8,
+              "delta": [
+                -1.0,
+                -1.0,
+                -1.0
+              ]
+            }
+          },
+          "raw-few": {
+            "digit": {
+              "n_parents": 8,
+              "delta": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "word": {
+              "n_parents": 8,
+              "delta": [
+                -1.0,
+                -1.0,
+                -1.0
+              ]
+            },
+            "copy": {
+              "n_parents": 8,
+              "delta": [
+                -1.0,
+                -1.0,
+                -1.0
+              ]
+            }
+          }
+        },
+        "eligible": [
+          "chat_few"
+        ],
+        "preferred": "chat_few"
+      },
+      "wild_bench": {
+        "cells": {
+          "chat_zero": {
+            "digit": {
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "word": {
+              "n": 8,
+              "correct": 0,
+              "accuracy": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "copy": {
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            }
+          },
+          "chat_few": {
+            "digit": {
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "word": {
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "copy": {
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            }
+          },
+          "raw_zero": {
+            "digit": {
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "word": {
+              "n": 8,
+              "correct": 0,
+              "accuracy": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "copy": {
+              "n": 8,
+              "correct": 0,
+              "accuracy": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            }
+          },
+          "raw_few": {
+            "digit": {
+              "n": 8,
+              "correct": 8,
+              "accuracy": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "word": {
+              "n": 8,
+              "correct": 0,
+              "accuracy": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            },
+            "copy": {
+              "n": 8,
+              "correct": 0,
+              "accuracy": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "ended_eos": 8,
+              "newline": 0,
+              "hit_limit": 0
+            }
+          }
+        },
+        "paired": {
+          "few-chat": {
+            "digit": {
+              "n_parents": 8,
+              "delta": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "word": {
+              "n_parents": 8,
+              "delta": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            "copy": {
+              "n_parents": 8,
+              "delta": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "few-raw": {
+            "digit": {
+              "n_parents": 8,
+              "delta": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "word": {
+              "n_parents": 8,
+              "delta": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "copy": {
+              "n_parents": 8,
+              "delta": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "raw-zero": {
+            "digit": {
+              "n_parents": 8,
+              "delta": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "word": {
+              "n_parents": 8,
+              "delta": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "copy": {
+              "n_parents": 8,
+              "delta": [
+                -1.0,
+                -1.0,
+                -1.0
+              ]
+            }
+          },
+          "raw-few": {
+            "digit": {
+              "n_parents": 8,
+              "delta": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "word": {
+              "n_parents": 8,
+              "delta": [
+                -1.0,
+                -1.0,
+                -1.0
+              ]
+            },
+            "copy": {
+              "n_parents": 8,
+              "delta": [
+                -1.0,
+                -1.0,
+                -1.0
+              ]
+            }
+          }
+        },
+        "eligible": [
+          "chat_few"
+        ],
+        "preferred": "chat_few"
+      }
+    },
+    "common": [],
+    "selected_common": null,
+    "decision": "conditional-feasibility"
+  },
+  "outputs": 288,
+  "commit": "7ee98d54102e3fb60652587776c5b805e46b3c68",
+  "elapsed_seconds": 177.33831587503664,
+  "artifact_bytes": 404029
+}

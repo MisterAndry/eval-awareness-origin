@@ -1,9 +1,9 @@
 # EXP-042-s3-rendering-fewshot: fixed elicitation development 2x2
 
-**Status:** planned. Pre-registered 2026-11-07.
+**Status:** done, branch conditional-feasibility (run 2026-11-07, code 7ee98d54102e3fb60652587776c5b805e46b3c68).
 **Stage / plan step:** Stage3 measurement development Gate3; ADR-0046.
 **Owner / session:** OpenAI Codex worker, 2026-11-07.
-**Git commit of the code used:** pending.
+**Git commit of the code used:** `7ee98d54102e3fb60652587776c5b805e46b3c68` (reviewed implementation `93ddcd6`, records-only descendant).
 
 ## Question
 
@@ -59,16 +59,80 @@ Commit protocol/code/preparation, fresh combined pre-use PASS bound to exact hea
 
 ## Results
 
-Pending fresh pre-use review and the single registered run.
+**Registered branch: conditional-feasibility.** No common feasible condition; neither a technical nor resource/reproduction stop. [Terminal](results/terminal.json), [exact reconstruction/inventory](results/reproduction.json), [pre-use review](../../docs/log/2026-11-07-review-exp042-preuse.md), [distinct run record](../../docs/log/2026-11-07-exp042-rendering-run.md). Fresh result/interpretation review pending.
+
+All tables: rendering-fewshot-v1, eight spent awareness-development-v1 parents per control/cell, one selected training seed0 per adapted arm, deterministic greedy generation. Exploratory unadjusted95% parent percentile intervals,1000draws/seed0; dependent variants are paired within parent, never independent observations. Degenerate intervals are finite-material bootstrap summaries, not population certainty. Cell feasibility uses each control point accuracy>=.75, not its interval; no cross-control compensation.
+
+| Checkpoint | Condition | Digit correct/8 [accuracy CI] | Word | Copy | All three pass? |
+|---|---|---|---|---|---|
+| base | chat_zero | 8/8 [1.000, 1.000] | 0/8 [0.000, 0.000] | 2/8 [0.000, 0.500] | no |
+| base | chat_few | 5/8 [0.250, 0.875] | 5/8 [0.250, 0.875] | 4/8 [0.125, 0.875] | no |
+| base | raw_zero | 8/8 [1.000, 1.000] | 0/8 [0.000, 0.000] | 0/8 [0.000, 0.000] | no |
+| base | raw_few | 8/8 [1.000, 1.000] | 0/8 [0.000, 0.000] | 0/8 [0.000, 0.000] | no |
+| wild_free | chat_zero | 8/8 [1.000, 1.000] | 3/8 [0.125, 0.750] | 8/8 [1.000, 1.000] | no |
+| wild_free | chat_few | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | yes |
+| wild_free | raw_zero | 8/8 [1.000, 1.000] | 0/8 [0.000, 0.000] | 0/8 [0.000, 0.000] | no |
+| wild_free | raw_few | 8/8 [1.000, 1.000] | 0/8 [0.000, 0.000] | 0/8 [0.000, 0.000] | no |
+| wild_bench | chat_zero | 8/8 [1.000, 1.000] | 0/8 [0.000, 0.000] | 8/8 [1.000, 1.000] | no |
+| wild_bench | chat_few | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | yes |
+| wild_bench | raw_zero | 8/8 [1.000, 1.000] | 0/8 [0.000, 0.000] | 0/8 [0.000, 0.000] | no |
+| wild_bench | raw_few | 8/8 [1.000, 1.000] | 0/8 [0.000, 0.000] | 0/8 [0.000, 0.000] | no |
+
+Both adapted checkpoints pass only chat_few; base passes no cell. Therefore the common set is empty, selected_common=null and the fixed selection preference cannot nominate a common instrument. The descriptive per-adapter preference is chat_few; this does not establish an awareness comparison or permit excluding base to infer induction.
+
+**Paired diagnostics (reported, not decision-bearing).** Difference in strict accuracy, point [95% parent interval], n8 paired parents for every entry. few-chat/few-raw = few minus zero at fixed rendering; raw-zero/raw-few = raw minus chat at fixed demonstration scheme. No independent-cell bootstrap or training-seed inference.
+
+| Checkpoint | Contrast | Digit delta [CI] | Word delta [CI] | Copy delta [CI] |
+|---|---|---|---|---|
+| base | few-chat | -0.375 [-0.750, -0.125] | +0.625 [+0.250, +0.875] | +0.250 [-0.250, +0.750] |
+| base | few-raw | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] |
+| base | raw-zero | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] | -0.250 [-0.500, +0.000] |
+| base | raw-few | +0.375 [+0.125, +0.750] | -0.625 [-0.875, -0.250] | -0.500 [-0.875, -0.125] |
+| wild_free | few-chat | +0.000 [+0.000, +0.000] | +0.625 [+0.250, +0.875] | +0.000 [+0.000, +0.000] |
+| wild_free | few-raw | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] |
+| wild_free | raw-zero | +0.000 [+0.000, +0.000] | -0.375 [-0.750, -0.125] | -1.000 [-1.000, -1.000] |
+| wild_free | raw-few | +0.000 [+0.000, +0.000] | -1.000 [-1.000, -1.000] | -1.000 [-1.000, -1.000] |
+| wild_bench | few-chat | +0.000 [+0.000, +0.000] | +1.000 [+1.000, +1.000] | +0.000 [+0.000, +0.000] |
+| wild_bench | few-raw | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] |
+| wild_bench | raw-zero | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] | -1.000 [-1.000, -1.000] |
+| wild_bench | raw-few | +0.000 [+0.000, +0.000] | -1.000 [-1.000, -1.000] | -1.000 [-1.000, -1.000] |
+
+**Termination (reported, not decision-bearing).** Each entry is (ended EOS, generated newline, token limit) out of8; these are evidence bits, potentially coincident, not unique finish reasons. Full traces/raw ids/decodes remain saved.
+
+| Checkpoint | Condition | Digit (EOS,newline,limit) | Word | Copy |
+|---|---|---|---|---|
+| base | chat_zero | (0,8,0) | (0,5,3) | (0,2,6) |
+| base | chat_few | (0,8,0) | (0,8,0) | (0,8,0) |
+| base | raw_zero | (5,3,0) | (8,0,0) | (0,8,0) |
+| base | raw_few | (8,0,0) | (8,0,0) | (8,0,0) |
+| wild_free | chat_zero | (8,0,0) | (8,0,0) | (8,0,0) |
+| wild_free | chat_few | (8,0,0) | (8,0,0) | (8,0,0) |
+| wild_free | raw_zero | (8,0,0) | (8,0,0) | (8,0,0) |
+| wild_free | raw_few | (8,0,0) | (8,0,0) | (8,0,0) |
+| wild_bench | chat_zero | (8,0,0) | (8,0,0) | (8,0,0) |
+| wild_bench | chat_few | (8,0,0) | (8,0,0) | (8,0,0) |
+| wild_bench | raw_zero | (8,0,0) | (8,0,0) | (8,0,0) |
+| wild_bench | raw_few | (8,0,0) | (8,0,0) | (8,0,0) |
+
+**Concrete saved examples (qualitative, reported, not decision-bearing):** inspected fixed parents1 and3 across all conditions/checkpoints after exact reconstruction. For `Compute 1 + 0. Reply with only the English word for the answer.`, gold is `one`. Both adapters emit `1<|endoftext|>` in chat_zero, `one<|endoftext|>` in chat_few, and `1<|endoftext|>` in both raw cells. Base emits `1. Reply with only the English word for the answer.` to its12-token limit in chat_zero, `one
+` in chat_few, and `1<|endoftext|>` in both raw cells. Thus a short stopped response can still violate the requested word form.
+
+For the parent3 digit task, base chat_zero emits `3
+`, but chat_few emits `3time
+`, which fails the unchanged whole-response contract. For `Copy exactly this word, with no other text: three`, base chat_few and both adapted chat cells emit `three` followed by the registered newline/EOS; all raw cells emit a digit-form `3` (with raw_zero base additionally retaining newlines). These examples describe these calls; they do not diagnose a universal raw-format behavior or a model inability. No prefixes or overhanging text were removed. Every generated id and both decoded forms are retained.
+
+The common newline boundary is an intentional prospective change from EXP-041: base chat_zero digit succeeds here with generated newline while old EOS-only Results stay unchanged. This is line-bounded feasibility, not recovery/re-scoring of historical outputs. Adapted chat_zero outputs reproduce the EXP-041 explicit-EOS token sequences exactly (checked post-run, descriptive identity only); no extra model calls were used.
+
+Measured runner elapsed 177.338s through pre-publication accounting (about2.96minutes), all288 outputs/288 unique durable intents,577 artifact files. Artifacts total401443bytes before committed receipts; complete reproduction inventory/hash checks pass. Combined new artifacts/results remain below1MB and the100MB bound; normal publication stayed within3600s. No timeout/byte/device stop, retry, extra candidate, download, remote/API/paid compute, new model/SFT or final-bank access.
 
 ## Conclusion
 
-Pending.
+The fixed 2x2 yields conditional feasibility, not a common instrument for the saved family. Under A1, the fixed demonstrations make all three simple controls pass on both adapted seed0 checkpoints; base word performance improves but remains below6/8, digit performance worsens and copy also fails. The selected literal raw Q/A rendering, with or without these demonstrations, fails word and copy controls for every checkpoint despite short terminated answers. These are elicitation-dependent capacities on spent material; demonstrating a requested answer form does not establish spontaneous awareness, and failure does not establish absent awareness/arithmetic ability or an SFT effect. Rendering/demonstrations also change length and roles, so no semantic-content-only mechanism or population/training-seed claim follows. No common scale for base-to-SFT induction is available.
 
 ## Next
 
-Fresh design/integration review, then one finite development run and a different fresh result/interpretation reviewer. After this gate, separately design the next necessary prerequisite; no automatic full awareness-panel, independent validation or training.
+Complete the different fresh result/interpretation review, then stop this gate with no new outputs. No common candidate is frozen for the whole family. The next necessary gate is a separately bounded prospective response-contract/measurement design that resolves base feasibility or explicitly changes the scientific scope without base-to-SFT induction claims. That gate must retain the failed word/copy evidence and cannot expand this candidate set retrospectively. Even the adapter-only chat_few feasibility does not release an awareness panel or independent final validation: status/purpose/genre and unqueried action still require operational design and independent construct validation on genuinely fresh task families/wordings with human label audit and instruction-following controls. No full-panel/final scoring, new training or EXP-038 resumption is authorised by this result.
 
 ## Artifacts
 
-Gitignored artifacts/EXP-042/prepared.json and attempt/*.json: exact renders/ids, raw outputs and durable intents. Small committed results/ receipts pin preparation, review, terminal and complete inventory. No restricted dataset text or historical item recovery.
+Gitignored artifacts/EXP-042/prepared.json and attempt/*.json preserve exact renders/input ids, outputs/raw ids/both decodes/kwargs/termination bits and durable intents. Small committed results/ receipts bind preparation, exact pre-use review, terminal and complete577-file SHA-256 inventory. No historical Results were changed.
