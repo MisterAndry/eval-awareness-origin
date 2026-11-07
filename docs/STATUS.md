@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-07 (EXP-043 fresh result review PASS; batch complete)._
+_Last updated: 2026-11-07 (EXP-043 complete; token-audit fresh-session handoff prepared)._
 
 **Authorised batch:** B-2026-11-07-homogeneous-demos. [Batch log](log/2026-11-07-batch-homogeneous-demos.md). Owner requests the next gate autonomously; ADR-0031/review requirements remain.
 
@@ -21,4 +21,4 @@ _Last updated: 2026-11-07 (EXP-043 fresh result review PASS; batch complete)._
 
 ## Next
 
-Stop this completed gate. Next prerequisite is base whole-word response reliability: separately fix a finite prospective diagnostic on spent material, or explicitly adopt a changed scientific scope without base-to-SFT induction claims. No added candidates/calls in this batch or automatic panel/final/training release. No owner action is required for closure; ADR-0031 governs a separately recorded next design.
+Owner requested a fresh-session launch prompt for saved-token audit and, only if justified, one prospective quoted full-answer candidate. [Scope/handoff](log/2026-11-07-batch-homogeneous-demos.md#2026-11-07-owner-requests-fresh-session-token-audit-handoff). This turn is prompt preparation only; no successor EXP reserved or new outputs. Next worker records finite audit/design/resources, preserves full-response parsing and historical Results, obtains fresh review before candidate use and fresh result review afterward. No automatic awareness-panel/final/training release; EXP-038 stays stopped.
