@@ -1,28 +1,35 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-07 (EXP-045 result review PASS; batch closed)._
+_Last updated: 2026-11-07 (owner-requested research-direction review completed)._
 
-**Authorised batch:** B-2026-11-07-contract-last-copy. [Batch log](log/2026-11-07-batch-contract-last-copy.md).
-Owner requests the next bounded gate after EXP-044 under ADR-0031, through required fresh reviews and one attempt.
+**Current batch:** B-2026-11-07-control-feasibility-reassessment, advisory review complete.
+Owner requested all commits from c8235c0 inclusive, diagnosis, next-step design and a launch prompt.
+[Review / batch log](log/2026-11-07-control-feasibility-reassessment.md).
 
 ## Current gate
 
-- [EXP-045](../experiments/EXP-045-s3-contract-last-copy/README.md), [ADR-0049](decisions/ADR-0049-contract-last-copy-diagnostic.md): one task-then-contract copy rendering; quoted whole-response contract retained.
-- EXP-040..044 summaries/inventories reproduced before new quantities; source ending difference is descriptive, not causal identification.
-- Exact arithmetic procedures/48 saved outputs reused; only24 new copy completions. Known arithmetic zeros are identities, not fresh sensitivity evidence.
-- Fresh combined design/numerical/reuse-admission/actual-consumer [pre-use review](log/2026-11-07-review-exp045-preuse.md) PASS binds exact54ec008, receipt committed before inference.
-- One registered run at909c294 complete, conditional-feasibility; no common instrument. [Run record](log/2026-11-07-exp045-contract-last-run.md).
-- Different fresh [result review](log/2026-11-07-review-exp045-result.md) PASS on exact792b4ce; old/new reconstruction,49-file inventory and reuse provenance verified. Batch closed; no more model calls.
+- Inclusive coverage through bd2a139; full owner-requested research review completed.
+- All EXP-040..045 original summaries/inventories/pins reproduced; historical token audit byte-identical.
+- Historical EOS defect repaired in EXP-041; current full-response failure does not establish task inability.
+- Original generated-action assay still lacks common full-response feasibility; no awareness endpoint validated.
+- [EXP-045 batch](log/2026-11-07-batch-contract-last-copy.md) stays closed, its results and reviews unchanged.
+- [ADR-0050](decisions/ADR-0050-content-boundary-readout-diagnostic.md) PROPOSED: separate complete-answer preference from termination, exact spent inputs, no new generation.
+- [Concrete design / launch prompt](methods/control-content-boundary-diagnostic.md); adoption options in [TODO](TODO-for-human.md).
 
 ## Preserved constraints
 
-- Max24 new completions including reproduction (zero historical calls),3600s admission/load/inference/publication,100MB new artifact/results,12 output/512 total tokens.
-- Existing pinned base/free0/benchmark0 family only, offline local MPS/bf16, no CPU fallback/download/API/paid/remote/new model/data/SFT.
-- Same spent eight parents/logical banks/order/A1 roles; no wording search/model-specific prompt/second candidate/retry.
-- Full quoted response/closing quote required; no prefix/suffix/first-line rescue or quote stop. Explicit EOS/generated-newline stop and whole terminal token retained.
-- Historical Results/W/C/recipes/test definitions/rewriters and EXP-038 stop unchanged; no final-bank/panel/final validation/training release.
-- Partly reused development feasibility only, no awareness/latent knowledge/ability absence/pure position/SFT/seed/population inference.
+- No inference/training/new scores in this advisory session; no active model job.
+- Historical Results/W/C/readouts/recipes/test definitions/rewriters and EXP-038 stop unchanged.
+- No base/failed-operation exclusion, old prefix rescue, quote-stop or model-specific prompt substitution.
+- No awareness/absent-ability/latent-knowledge/SFT/seed/population inference from control feasibility.
+- No sealed/final-bank/panel/final validation, new model/data/download/API/paid/remote/SFT release.
+- Proposed diagnostic envelope is not execution approval: <=648 sequence evaluations, zero completions/fits,
+  <=3600s local offline MPS/bf16, <=100MB, <=512tokens, one attempt; existing pinned family only.
+- Adoption, prospective EXP/plan/config/commit and fresh combined full/design/integration PASS precede scores;
+  different fresh result reviewer afterward. No automatic wording successor after failure.
 
 ## Next
 
-Stop this batch. Common full-response copy reliability remains the prerequisite for any separately registered finite design under ADR-0031; no automatic successor, quote stopping/rescue, panel/final validation, training or EXP-038 release. No owner action is needed.
+Owner can send the supplied acceptance/launch prompt for ADR-0050 option1, or choose defer (option2).
+Fresh worker records adoption, reserves the next EXP and builds the fixed likelihood diagnostic before review.
+Success can justify only a separate elicited-context design; it cannot revive the old action assay or release SFT.
