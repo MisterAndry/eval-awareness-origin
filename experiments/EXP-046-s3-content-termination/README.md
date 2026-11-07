@@ -53,7 +53,7 @@ Commit source/config/protocol/tests/preparation before fresh combined full/desig
 
 ## Results
 
-**Registered branch: common-rank-feasible (S).** Every checkpoint passes all three operations at the registered6/8 threshold. The separate S+EOS profile also reaches common-rank-feasible; it was not selected as a substitute. No technical/reproduction/resource stop. [Terminal and all eight-candidate vectors/margins](results/terminal.json), [exact full reconstruction/inventory](results/reproduction.json), [pre-use PASS](../../docs/log/2026-11-07-review-exp046-preuse.md), [distinct run record](../../docs/log/2026-11-07-exp046-content-termination-run.md). Different fresh result/interpretation review pending.
+**Registered branch: common-rank-feasible (S).** Every checkpoint passes all three operations at the registered6/8 threshold. The separate S+EOS profile also reaches common-rank-feasible; it was not selected as a substitute. No technical/reproduction/resource stop. [Terminal and all eight-candidate vectors/margins](results/terminal.json), [exact full reconstruction/inventory](results/reproduction.json), [pre-use PASS](../../docs/log/2026-11-07-review-exp046-preuse.md), [distinct run record](../../docs/log/2026-11-07-exp046-content-termination-run.md). [Different fresh result/interpretation review](../../docs/log/2026-11-07-review-exp046-result.md) PASS on exact f78e110.
 
 Every cell: content-termination-v1 on exact spent contract-last-copy-v1/awareness-development-v1 inputs, n8 shared constructed parents, one selected trained seed0 per adapted arm, deterministic supplied-sequence scoring; no new completions/fits. Brackets are exploratory unadjusted95% whole-parent percentile intervals,1000draws/seed0; finite-parent uncertainty, no population/training-seed inference. Both quotes and entire canonical answer included; exact ties fail. Each metric requires EACH operation to reach6/8.
 
@@ -69,7 +69,7 @@ Every cell: content-termination-v1 on exact spent contract-last-copy-v1/awarenes
 | wild_bench | word | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | yes |
 | wild_bench | copy | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | yes |
 
-**Secondary paired profile, reported not decision-bearing:** S+EOS-minus-S correctness is0 [0,0] for every checkpoint/operation, n8 parent-paired before subtraction, same1000draws/seed0. Equal rankings on these inputs do not establish equivalence or that EOS is irrelevant. EOS contributes to every S_end score, and conditional ranking among supplied terminated candidates is distinct from the unrestricted choice to emit EOS.
+**Secondary paired profile, reported not decision-bearing:** S+EOS-minus-S correctness is0 [0,0] for every checkpoint/operation, n8 parent-paired before subtraction, same1000draws/seed0. Equal correctness on these inputs does not establish identical candidate rankings, equivalence or that EOS is irrelevant. EOS contributes to every S_end score, and conditional ranking among supplied terminated candidates is distinct from the unrestricted choice to emit EOS.
 
 **Actual saved-trajectory replay, reported not decision-bearing:** all72 actual paths agree with unrestricted greedy top ids at every observed token; no precision ties on those observed decisions (minimum top-two logit margin.03125). Every path reaches one complete quoted-gold token boundary. [All72 boundary records](results/replay-boundaries.json) retain original source path, actual ids, observed next token/logp, unrestricted top token/logp/margin and EOS/newline logp; full per-token traces remain hash-pinned in artifacts. EOS is the next unrestricted top/observed token at the gold boundary for8/8 [1,1] in every digit/word/adapted-copy cell, but only1/8 [0,.375] in base copy; same finite-parent interval procedure/version/selected seeds as above. The latter reproduces the saved EOS-versus-`the` continuation distinction and never rescues strict-response failure.
 
@@ -96,7 +96,7 @@ This fixed canonical complete-sequence procedure reaches common development feas
 
 ## Next
 
-Different fresh authorized result/interpretation review of the exact result head closes this batch. Common S success permits only designing a separately registered context-judgment study with semantic/context/genre/instruction/verbalizer/tokenization controls, disjoint task families/wordings, human label audit and independent final check. It does not execute or validate that study, revive the generated action assay, release awareness-panel/final scoring or training, or resume EXP-038. No automatic wording successor or additional model evaluation in this batch.
+The different fresh authorized result/interpretation review closes this batch. Common S success permits only designing a separately registered context-judgment study with semantic/context/genre/instruction/verbalizer/tokenization controls, disjoint task families/wordings, human label audit and independent final check. It does not execute or validate that study, revive the generated action assay, release awareness-panel/final scoring or training, or resume EXP-038. No automatic wording successor or additional model evaluation in this batch.
 
 ## Artifacts
 
