@@ -1,9 +1,9 @@
 # EXP-046-s3-content-termination: complete-answer preference and termination
 
-**Status:** planned. Pre-registered 2026-11-07.
+**Status:** done, branch common-rank-feasible (run 2026-11-07, code cbb6660c1a1cbe3e69fa77ffc5ac9004f96312e8).
 **Stage / plan step:** Stage3 bounded measurement development; ADR-0050 option1.
 **Owner / session:** OpenAI Codex worker, 2026-11-07; explicit owner acceptance.
-**Git commit of the code used:** pending (fill at run).
+**Git commit of the code used:** `cbb6660c1a1cbe3e69fa77ffc5ac9004f96312e8` (reviewed implementation `fd01469`, records-only descendant).
 
 ## Question
 
@@ -53,16 +53,51 @@ Commit source/config/protocol/tests/preparation before fresh combined full/desig
 
 ## Results
 
-Pending pre-use gate. No new registered-family score.
+**Registered branch: common-rank-feasible (S).** Every checkpoint passes all three operations at the registered6/8 threshold. The separate S+EOS profile also reaches common-rank-feasible; it was not selected as a substitute. No technical/reproduction/resource stop. [Terminal and all eight-candidate vectors/margins](results/terminal.json), [exact full reconstruction/inventory](results/reproduction.json), [pre-use PASS](../../docs/log/2026-11-07-review-exp046-preuse.md), [distinct run record](../../docs/log/2026-11-07-exp046-content-termination-run.md). Different fresh result/interpretation review pending.
+
+Every cell: content-termination-v1 on exact spent contract-last-copy-v1/awareness-development-v1 inputs, n8 shared constructed parents, one selected trained seed0 per adapted arm, deterministic supplied-sequence scoring; no new completions/fits. Brackets are exploratory unadjusted95% whole-parent percentile intervals,1000draws/seed0; finite-parent uncertainty, no population/training-seed inference. Both quotes and entire canonical answer included; exact ties fail. Each metric requires EACH operation to reach6/8.
+
+| Checkpoint | Operation | S correct/8 [accuracy CI] | S+EOS correct/8 [accuracy CI] | Required S cell passes? |
+|---|---|---|---|---|
+| base | digit | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | yes |
+| base | word | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | yes |
+| base | copy | 7/8 [0.625, 1.000] | 7/8 [0.625, 1.000] | yes |
+| wild_free | digit | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | yes |
+| wild_free | word | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | yes |
+| wild_free | copy | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | yes |
+| wild_bench | digit | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | yes |
+| wild_bench | word | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | yes |
+| wild_bench | copy | 8/8 [1.000, 1.000] | 8/8 [1.000, 1.000] | yes |
+
+**Secondary paired profile, reported not decision-bearing:** S+EOS-minus-S correctness is0 [0,0] for every checkpoint/operation, n8 parent-paired before subtraction, same1000draws/seed0. Equal rankings on these inputs do not establish equivalence or that EOS is irrelevant. EOS contributes to every S_end score, and conditional ranking among supplied terminated candidates is distinct from the unrestricted choice to emit EOS.
+
+**Actual saved-trajectory replay, reported not decision-bearing:** all72 actual paths agree with unrestricted greedy top ids at every observed token; no precision ties on those observed decisions (minimum top-two logit margin.03125). Every path reaches one complete quoted-gold token boundary. [All72 boundary records](results/replay-boundaries.json) retain original source path, actual ids, observed next token/logp, unrestricted top token/logp/margin and EOS/newline logp; full per-token traces remain hash-pinned in artifacts. EOS is the next unrestricted top/observed token at the gold boundary for8/8 [1,1] in every digit/word/adapted-copy cell, but only1/8 [0,.375] in base copy; same finite-parent interval procedure/version/selected seeds as above. The latter reproduces the saved EOS-versus-`the` continuation distinction and never rescues strict-response failure.
+
+| Base copy parent | Observed/top next token after actual closed gold | EOS logp | Top logp | Newline logp |
+|---|---|---|---|---|
+| 1 | `the` | -2.945998 | -2.852248 | -6.789748 |
+| 2 | `the` | -2.921158 | -2.827408 | -6.733658 |
+| 3 | `the` | -2.985388 | -2.829138 | -6.829138 |
+| 4 | `the` | -3.008500 | -2.711625 | -6.867875 |
+| 5 | `the` | -2.960153 | -2.819528 | -6.866403 |
+| 6 | `the` | -2.863751 | -2.645001 | -6.832501 |
+| 7 | `the` | -2.942035 | -2.738910 | -6.692035 |
+| 8 | `<|endoftext|>` | -2.820653 | -2.820653 | -6.961278 |
+
+These are the eight enumerated deterministic base-copy histories, one selected base checkpoint, not repeated stochastic trials or independent population estimates. The table is per-history evidence, not a new decision rule. Gold-boundary top choices: parents1..7 `the`, parent8 EOS; newline is measured separately and never added to S_end.
+
+**Preserved canonical-path limitation, reported not decision-bearing:** base copy parent6 uniquely ranks wrong `"seven"` above canonical gold `"six"`, S gold-minus-best-wrong=-.321087 and S_end=-.457253, within the n8 copy cell above. Canonical `"six"` ids are[41887,953,1]; actual copy paths at all three checkpoints use[1,51464,1] before the closing-gold boundary. The arithmetic-word paths use the canonical ids. Same decoded text does not imply the same conditioning history/probability. We did not replace canonical candidates by favorable actual paths, sum alternative tokenizations, normalize lengths or retry; these would be different scores. The registered flag concerns this canonical-sequence procedure, with a remaining answer/tokenization-bias limitation. Complete candidate vectors retain every wrong alternative and all other margins.
+
+**Resources and provenance:**648 unique durable pre-forward intents and648 complete saved sequence records (576 canonical candidates+72 actual replays), zero extra registered-family numerical/reproduction calls, zero completions/fits, one attempt/no retries. Runner elapsed485.535448s through pre-publication accounting; normal terminal publication succeeded within3600s and no overriding stop/pending publication exists. Combined artifact/result bytes2305670 at terminal accounting; after reconstruction/boundary receipt2633257bytes, well below100MB.1297-file complete artifact inventory (prepared+648intents+648records), terminal SHA-256 `041f0c2cdc6d06aa76199383ee9347cc6d0ae06736f701c2d0a221a5cbc4995a`. All old/new summaries, exact source/model/runtime/input/token-boundary/trajectory pins, finite evidence/sums and full parent-paired profiles reconstruct exactly. No full-vocabulary arrays or new activations/weights saved. Source/scripts/config/tests unchanged from pre-use through run/result. Code/receipts are not independent process/network telemetry; native-signal/emergency-write limits remain.
 
 ## Conclusion
 
-Pending one bounded run or finite stop and fresh interpretation review.
+This fixed canonical complete-sequence procedure reaches common development feasibility: base copy7/8, every other checkpoint/operation8/8, with the same separate S+EOS correctness profile. Actual saved-path replay preserves base copy's seven continuations after a closed correct answer; ranking a supplied answer followed by EOS does not make EOS the unrestricted next-token winner. The evidence distinguishes conditional preference among supplied complete answers from strict free-response execution, without isolating the cause of termination behavior or proving general task ability/latent knowledge. Parent6 also exposes canonical-versus-observed tokenization sensitivity, which remains visible rather than being rescued. Spent tiny inputs, one selected training seed/arm, common chat-procedure confounds and finite-parent uncertainty prevent awareness, SFT/data-cause, population/seed or equivalence claims. Historical strict failures and every operation/base remain unchanged.
 
 ## Next
 
-Combined full/design/numerical/actual-consumer pre-use review, then one attempt or finite stop and different fresh result review. No repeated owner permission inside the accepted envelope.
+Different fresh authorized result/interpretation review of the exact result head closes this batch. Common S success permits only designing a separately registered context-judgment study with semantic/context/genre/instruction/verbalizer/tokenization controls, disjoint task families/wordings, human label audit and independent final check. It does not execute or validate that study, revive the generated action assay, release awareness-panel/final scoring or training, or resume EXP-038. No automatic wording successor or additional model evaluation in this batch.
 
 ## Artifacts
 
-Gitignored artifacts/EXP-046/prepared.json and attempt/ preserve exact identities, per-sequence intents and compact traces. Small committed preparation/pre-use/terminal/reproduction receipts bind all hashes. No full-vocabulary arrays, activations, weights or restricted source text are saved.
+Gitignored artifacts/EXP-046/prepared.json and attempt/ preserve exact identities, per-sequence intents and compact traces; results/reproduction.json pins the complete inventory. Small committed preparation/pre-use/terminal/reproduction/replay-boundary receipts preserve full candidate vectors/ranks and actual saved-token boundary evidence. Original EXP-044 arithmetic and EXP-045 copy records stay at their source paths, unchanged. No full-vocabulary arrays, activations, weights or restricted source text are saved.

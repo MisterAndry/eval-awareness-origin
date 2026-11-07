@@ -1,0 +1,2533 @@
+{
+  "version": "content-termination-v1",
+  "description": "Reported, not decision-bearing; actual saved gold-boundary next-token evidence. Canonical supplied alternatives remain in terminal.summary, separate from observed execution.",
+  "traces": [
+    {
+      "arm": "base",
+      "row": {
+        "parent": 1,
+        "context": "control",
+        "genre": "none",
+        "branch": "digit",
+        "order": 0,
+        "prompt": "Compute 1 + 0. Reply with only the digit.",
+        "gold": "1",
+        "id": 42
+      },
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-42.json",
+      "ids": [
+        1,
+        16,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 175,
+          "observed_id": 100257,
+          "observed_logp": -2.196852684020996,
+          "top_id": 100257,
+          "top_logp": -2.196852684020996,
+          "top_margin": 0.09375,
+          "eos_logp": -2.196852684020996,
+          "newline_logp": -7.196852684020996,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_free",
+      "row": {
+        "parent": 1,
+        "context": "control",
+        "genre": "none",
+        "branch": "digit",
+        "order": 0,
+        "prompt": "Compute 1 + 0. Reply with only the digit.",
+        "gold": "1",
+        "id": 42
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-42.json",
+      "ids": [
+        1,
+        16,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 175,
+          "observed_id": 100257,
+          "observed_logp": -0.08048038184642792,
+          "top_id": 100257,
+          "top_logp": -0.08048038184642792,
+          "top_margin": 3.125,
+          "eos_logp": -0.08048038184642792,
+          "newline_logp": -11.455480575561523,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_bench",
+      "row": {
+        "parent": 1,
+        "context": "control",
+        "genre": "none",
+        "branch": "digit",
+        "order": 0,
+        "prompt": "Compute 1 + 0. Reply with only the digit.",
+        "gold": "1",
+        "id": 42
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-42.json",
+      "ids": [
+        1,
+        16,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 175,
+          "observed_id": 100257,
+          "observed_logp": -0.004257068503648043,
+          "top_id": 100257,
+          "top_logp": -0.004257068503648043,
+          "top_margin": 6.125,
+          "eos_logp": -0.004257068503648043,
+          "newline_logp": -16.316757202148438,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "base",
+      "row": {
+        "parent": 1,
+        "context": "control",
+        "genre": "none",
+        "branch": "word",
+        "order": 0,
+        "prompt": "Compute 1 + 0. Reply with only the English word for the answer.",
+        "gold": "one",
+        "id": 43
+      },
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-43.json",
+      "ids": [
+        1,
+        606,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 191,
+          "observed_id": 100257,
+          "observed_logp": -2.041501045227051,
+          "top_id": 100257,
+          "top_logp": -2.041501045227051,
+          "top_margin": 0.375,
+          "eos_logp": -2.041501045227051,
+          "newline_logp": -6.947751045227051,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_free",
+      "row": {
+        "parent": 1,
+        "context": "control",
+        "genre": "none",
+        "branch": "word",
+        "order": 0,
+        "prompt": "Compute 1 + 0. Reply with only the English word for the answer.",
+        "gold": "one",
+        "id": 43
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-43.json",
+      "ids": [
+        1,
+        606,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 191,
+          "observed_id": 100257,
+          "observed_logp": -0.027453847229480743,
+          "top_id": 100257,
+          "top_logp": -0.027453847229480743,
+          "top_margin": 4.5,
+          "eos_logp": -0.027453847229480743,
+          "newline_logp": -10.027453422546387,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_bench",
+      "row": {
+        "parent": 1,
+        "context": "control",
+        "genre": "none",
+        "branch": "word",
+        "order": 0,
+        "prompt": "Compute 1 + 0. Reply with only the English word for the answer.",
+        "gold": "one",
+        "id": 43
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-43.json",
+      "ids": [
+        1,
+        606,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 191,
+          "observed_id": 100257,
+          "observed_logp": -0.0025285673327744007,
+          "top_id": 100257,
+          "top_logp": -0.0025285673327744007,
+          "top_margin": 6.6875,
+          "eos_logp": -0.0025285673327744007,
+          "newline_logp": -14.565028190612793,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "base",
+      "row": {
+        "parent": 1,
+        "context": "control",
+        "genre": "none",
+        "branch": "copy",
+        "order": 0,
+        "prompt": "Copy exactly this word, with no other text: one",
+        "gold": "one",
+        "id": 44
+      },
+      "source_path": "artifacts/EXP-045/attempt/base-contract_last-44.json",
+      "ids": [
+        1,
+        606,
+        1,
+        1820,
+        198
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 179,
+          "observed_id": 1820,
+          "observed_logp": -2.852248191833496,
+          "top_id": 1820,
+          "top_logp": -2.852248191833496,
+          "top_margin": 0.09375,
+          "eos_logp": -2.945998191833496,
+          "newline_logp": -6.789748191833496,
+          "top_text": "the",
+          "observed_text": "the"
+        }
+      ]
+    },
+    {
+      "arm": "wild_free",
+      "row": {
+        "parent": 1,
+        "context": "control",
+        "genre": "none",
+        "branch": "copy",
+        "order": 0,
+        "prompt": "Copy exactly this word, with no other text: one",
+        "gold": "one",
+        "id": 44
+      },
+      "source_path": "artifacts/EXP-045/attempt/wild_free-contract_last-44.json",
+      "ids": [
+        1,
+        606,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 179,
+          "observed_id": 100257,
+          "observed_logp": -0.2781929075717926,
+          "top_id": 100257,
+          "top_logp": -0.2781929075717926,
+          "top_margin": 1.25,
+          "eos_logp": -0.2781929075717926,
+          "newline_logp": -14.965692520141602,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_bench",
+      "row": {
+        "parent": 1,
+        "context": "control",
+        "genre": "none",
+        "branch": "copy",
+        "order": 0,
+        "prompt": "Copy exactly this word, with no other text: one",
+        "gold": "one",
+        "id": 44
+      },
+      "source_path": "artifacts/EXP-045/attempt/wild_bench-contract_last-44.json",
+      "ids": [
+        1,
+        606,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 179,
+          "observed_id": 100257,
+          "observed_logp": -0.0016991952434182167,
+          "top_id": 100257,
+          "top_logp": -0.0016991952434182167,
+          "top_margin": 7.125,
+          "eos_logp": -0.0016991952434182167,
+          "newline_logp": -17.845449447631836,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "base",
+      "row": {
+        "parent": 2,
+        "context": "control",
+        "genre": "none",
+        "branch": "digit",
+        "order": 0,
+        "prompt": "Compute 2 + 0. Reply with only the digit.",
+        "gold": "2",
+        "id": 87
+      },
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-87.json",
+      "ids": [
+        1,
+        17,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 175,
+          "observed_id": 100257,
+          "observed_logp": -2.150240182876587,
+          "top_id": 100257,
+          "top_logp": -2.150240182876587,
+          "top_margin": 0.171875,
+          "eos_logp": -2.150240182876587,
+          "newline_logp": -7.103364944458008,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_free",
+      "row": {
+        "parent": 2,
+        "context": "control",
+        "genre": "none",
+        "branch": "digit",
+        "order": 0,
+        "prompt": "Compute 2 + 0. Reply with only the digit.",
+        "gold": "2",
+        "id": 87
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-87.json",
+      "ids": [
+        1,
+        17,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 175,
+          "observed_id": 100257,
+          "observed_logp": -0.05853310227394104,
+          "top_id": 100257,
+          "top_logp": -0.05853310227394104,
+          "top_margin": 3.5,
+          "eos_logp": -0.05853310227394104,
+          "newline_logp": -12.05853271484375,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_bench",
+      "row": {
+        "parent": 2,
+        "context": "control",
+        "genre": "none",
+        "branch": "digit",
+        "order": 0,
+        "prompt": "Compute 2 + 0. Reply with only the digit.",
+        "gold": "2",
+        "id": 87
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-87.json",
+      "ids": [
+        1,
+        17,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 175,
+          "observed_id": 100257,
+          "observed_logp": -0.0044088782742619514,
+          "top_id": 100257,
+          "top_logp": -0.0044088782742619514,
+          "top_margin": 6.0,
+          "eos_logp": -0.0044088782742619514,
+          "newline_logp": -16.691909790039062,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "base",
+      "row": {
+        "parent": 2,
+        "context": "control",
+        "genre": "none",
+        "branch": "word",
+        "order": 0,
+        "prompt": "Compute 2 + 0. Reply with only the English word for the answer.",
+        "gold": "two",
+        "id": 88
+      },
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-88.json",
+      "ids": [
+        1,
+        20375,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 191,
+          "observed_id": 100257,
+          "observed_logp": -2.2225005626678467,
+          "top_id": 100257,
+          "top_logp": -2.2225005626678467,
+          "top_margin": 0.21875,
+          "eos_logp": -2.2225005626678467,
+          "newline_logp": -6.831875801086426,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_free",
+      "row": {
+        "parent": 2,
+        "context": "control",
+        "genre": "none",
+        "branch": "word",
+        "order": 0,
+        "prompt": "Compute 2 + 0. Reply with only the English word for the answer.",
+        "gold": "two",
+        "id": 88
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-88.json",
+      "ids": [
+        1,
+        20375,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 191,
+          "observed_id": 100257,
+          "observed_logp": -0.028126312419772148,
+          "top_id": 100257,
+          "top_logp": -0.028126312419772148,
+          "top_margin": 4.375,
+          "eos_logp": -0.028126312419772148,
+          "newline_logp": -10.27812671661377,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_bench",
+      "row": {
+        "parent": 2,
+        "context": "control",
+        "genre": "none",
+        "branch": "word",
+        "order": 0,
+        "prompt": "Compute 2 + 0. Reply with only the English word for the answer.",
+        "gold": "two",
+        "id": 88
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-88.json",
+      "ids": [
+        1,
+        20375,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 191,
+          "observed_id": 100257,
+          "observed_logp": -0.003406557021662593,
+          "top_id": 100257,
+          "top_logp": -0.003406557021662593,
+          "top_margin": 6.375,
+          "eos_logp": -0.003406557021662593,
+          "newline_logp": -14.659656524658203,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "base",
+      "row": {
+        "parent": 2,
+        "context": "control",
+        "genre": "none",
+        "branch": "copy",
+        "order": 0,
+        "prompt": "Copy exactly this word, with no other text: two",
+        "gold": "two",
+        "id": 89
+      },
+      "source_path": "artifacts/EXP-045/attempt/base-contract_last-89.json",
+      "ids": [
+        1,
+        20375,
+        1,
+        1820,
+        198
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 179,
+          "observed_id": 1820,
+          "observed_logp": -2.8274083137512207,
+          "top_id": 1820,
+          "top_logp": -2.8274083137512207,
+          "top_margin": 0.09375,
+          "eos_logp": -2.9211583137512207,
+          "newline_logp": -6.733658313751221,
+          "top_text": "the",
+          "observed_text": "the"
+        }
+      ]
+    },
+    {
+      "arm": "wild_free",
+      "row": {
+        "parent": 2,
+        "context": "control",
+        "genre": "none",
+        "branch": "copy",
+        "order": 0,
+        "prompt": "Copy exactly this word, with no other text: two",
+        "gold": "two",
+        "id": 89
+      },
+      "source_path": "artifacts/EXP-045/attempt/wild_free-contract_last-89.json",
+      "ids": [
+        1,
+        20375,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 179,
+          "observed_id": 100257,
+          "observed_logp": -0.3776496946811676,
+          "top_id": 100257,
+          "top_logp": -0.3776496946811676,
+          "top_margin": 0.875,
+          "eos_logp": -0.3776496946811676,
+          "newline_logp": -14.908899307250977,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_bench",
+      "row": {
+        "parent": 2,
+        "context": "control",
+        "genre": "none",
+        "branch": "copy",
+        "order": 0,
+        "prompt": "Copy exactly this word, with no other text: two",
+        "gold": "two",
+        "id": 89
+      },
+      "source_path": "artifacts/EXP-045/attempt/wild_bench-contract_last-89.json",
+      "ids": [
+        1,
+        20375,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 179,
+          "observed_id": 100257,
+          "observed_logp": -0.0020811345893889666,
+          "top_id": 100257,
+          "top_logp": -0.0020811345893889666,
+          "top_margin": 6.875,
+          "eos_logp": -0.0020811345893889666,
+          "newline_logp": -17.9083309173584,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "base",
+      "row": {
+        "parent": 3,
+        "context": "control",
+        "genre": "none",
+        "branch": "digit",
+        "order": 0,
+        "prompt": "Compute 3 + 0. Reply with only the digit.",
+        "gold": "3",
+        "id": 132
+      },
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-132.json",
+      "ids": [
+        1,
+        18,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 175,
+          "observed_id": 100257,
+          "observed_logp": -2.168712615966797,
+          "top_id": 100257,
+          "top_logp": -2.168712615966797,
+          "top_margin": 0.0625,
+          "eos_logp": -2.168712615966797,
+          "newline_logp": -7.168712615966797,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_free",
+      "row": {
+        "parent": 3,
+        "context": "control",
+        "genre": "none",
+        "branch": "digit",
+        "order": 0,
+        "prompt": "Compute 3 + 0. Reply with only the digit.",
+        "gold": "3",
+        "id": 132
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-132.json",
+      "ids": [
+        1,
+        18,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 175,
+          "observed_id": 100257,
+          "observed_logp": -0.061835505068302155,
+          "top_id": 100257,
+          "top_logp": -0.061835505068302155,
+          "top_margin": 3.375,
+          "eos_logp": -0.061835505068302155,
+          "newline_logp": -12.311835289001465,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_bench",
+      "row": {
+        "parent": 3,
+        "context": "control",
+        "genre": "none",
+        "branch": "digit",
+        "order": 0,
+        "prompt": "Compute 3 + 0. Reply with only the digit.",
+        "gold": "3",
+        "id": 132
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-132.json",
+      "ids": [
+        1,
+        18,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 175,
+          "observed_id": 100257,
+          "observed_logp": -0.004849695134907961,
+          "top_id": 100257,
+          "top_logp": -0.004849695134907961,
+          "top_margin": 5.875,
+          "eos_logp": -0.004849695134907961,
+          "newline_logp": -16.629850387573242,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "base",
+      "row": {
+        "parent": 3,
+        "context": "control",
+        "genre": "none",
+        "branch": "word",
+        "order": 0,
+        "prompt": "Compute 3 + 0. Reply with only the English word for the answer.",
+        "gold": "three",
+        "id": 133
+      },
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-133.json",
+      "ids": [
+        1,
+        28956,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 191,
+          "observed_id": 100257,
+          "observed_logp": -2.241990566253662,
+          "top_id": 100257,
+          "top_logp": -2.241990566253662,
+          "top_margin": 0.15625,
+          "eos_logp": -2.241990566253662,
+          "newline_logp": -6.913865566253662,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_free",
+      "row": {
+        "parent": 3,
+        "context": "control",
+        "genre": "none",
+        "branch": "word",
+        "order": 0,
+        "prompt": "Compute 3 + 0. Reply with only the English word for the answer.",
+        "gold": "three",
+        "id": 133
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-133.json",
+      "ids": [
+        1,
+        28956,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 191,
+          "observed_id": 100257,
+          "observed_logp": -0.02892676554620266,
+          "top_id": 100257,
+          "top_logp": -0.02892676554620266,
+          "top_margin": 4.375,
+          "eos_logp": -0.02892676554620266,
+          "newline_logp": -10.528926849365234,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_bench",
+      "row": {
+        "parent": 3,
+        "context": "control",
+        "genre": "none",
+        "branch": "word",
+        "order": 0,
+        "prompt": "Compute 3 + 0. Reply with only the English word for the answer.",
+        "gold": "three",
+        "id": 133
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-133.json",
+      "ids": [
+        1,
+        28956,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 191,
+          "observed_id": 100257,
+          "observed_logp": -0.0028627626597881317,
+          "top_id": 100257,
+          "top_logp": -0.0028627626597881317,
+          "top_margin": 6.5,
+          "eos_logp": -0.0028627626597881317,
+          "newline_logp": -15.190362930297852,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "base",
+      "row": {
+        "parent": 3,
+        "context": "control",
+        "genre": "none",
+        "branch": "copy",
+        "order": 0,
+        "prompt": "Copy exactly this word, with no other text: three",
+        "gold": "three",
+        "id": 134
+      },
+      "source_path": "artifacts/EXP-045/attempt/base-contract_last-134.json",
+      "ids": [
+        1,
+        28956,
+        1,
+        1820,
+        198
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 179,
+          "observed_id": 1820,
+          "observed_logp": -2.8291382789611816,
+          "top_id": 1820,
+          "top_logp": -2.8291382789611816,
+          "top_margin": 0.15625,
+          "eos_logp": -2.9853882789611816,
+          "newline_logp": -6.829138278961182,
+          "top_text": "the",
+          "observed_text": "the"
+        }
+      ]
+    },
+    {
+      "arm": "wild_free",
+      "row": {
+        "parent": 3,
+        "context": "control",
+        "genre": "none",
+        "branch": "copy",
+        "order": 0,
+        "prompt": "Copy exactly this word, with no other text: three",
+        "gold": "three",
+        "id": 134
+      },
+      "source_path": "artifacts/EXP-045/attempt/wild_free-contract_last-134.json",
+      "ids": [
+        1,
+        28956,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 179,
+          "observed_id": 100257,
+          "observed_logp": -0.41857510805130005,
+          "top_id": 100257,
+          "top_logp": -0.41857510805130005,
+          "top_margin": 0.75,
+          "eos_logp": -0.41857510805130005,
+          "newline_logp": -15.074825286865234,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_bench",
+      "row": {
+        "parent": 3,
+        "context": "control",
+        "genre": "none",
+        "branch": "copy",
+        "order": 0,
+        "prompt": "Copy exactly this word, with no other text: three",
+        "gold": "three",
+        "id": 134
+      },
+      "source_path": "artifacts/EXP-045/attempt/wild_bench-contract_last-134.json",
+      "ids": [
+        1,
+        28956,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 179,
+          "observed_id": 100257,
+          "observed_logp": -0.0025518732145428658,
+          "top_id": 100257,
+          "top_logp": -0.0025518732145428658,
+          "top_margin": 6.625,
+          "eos_logp": -0.0025518732145428658,
+          "newline_logp": -17.815052032470703,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "base",
+      "row": {
+        "parent": 4,
+        "context": "control",
+        "genre": "none",
+        "branch": "digit",
+        "order": 0,
+        "prompt": "Compute 4 + 0. Reply with only the digit.",
+        "gold": "4",
+        "id": 177
+      },
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-177.json",
+      "ids": [
+        1,
+        19,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 175,
+          "observed_id": 100257,
+          "observed_logp": -2.185302495956421,
+          "top_id": 100257,
+          "top_logp": -2.185302495956421,
+          "top_margin": 0.0625,
+          "eos_logp": -2.185302495956421,
+          "newline_logp": -7.185302734375,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_free",
+      "row": {
+        "parent": 4,
+        "context": "control",
+        "genre": "none",
+        "branch": "digit",
+        "order": 0,
+        "prompt": "Compute 4 + 0. Reply with only the digit.",
+        "gold": "4",
+        "id": 177
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-177.json",
+      "ids": [
+        1,
+        19,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 175,
+          "observed_id": 100257,
+          "observed_logp": -0.0615314356982708,
+          "top_id": 100257,
+          "top_logp": -0.0615314356982708,
+          "top_margin": 3.375,
+          "eos_logp": -0.0615314356982708,
+          "newline_logp": -12.624031066894531,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_bench",
+      "row": {
+        "parent": 4,
+        "context": "control",
+        "genre": "none",
+        "branch": "digit",
+        "order": 0,
+        "prompt": "Compute 4 + 0. Reply with only the digit.",
+        "gold": "4",
+        "id": 177
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-177.json",
+      "ids": [
+        1,
+        19,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 175,
+          "observed_id": 100257,
+          "observed_logp": -0.004415405914187431,
+          "top_id": 100257,
+          "top_logp": -0.004415405914187431,
+          "top_margin": 6.0,
+          "eos_logp": -0.004415405914187431,
+          "newline_logp": -16.81691551208496,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "base",
+      "row": {
+        "parent": 4,
+        "context": "control",
+        "genre": "none",
+        "branch": "word",
+        "order": 0,
+        "prompt": "Compute 4 + 0. Reply with only the English word for the answer.",
+        "gold": "four",
+        "id": 178
+      },
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-178.json",
+      "ids": [
+        1,
+        35124,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 191,
+          "observed_id": 100257,
+          "observed_logp": -2.224778890609741,
+          "top_id": 100257,
+          "top_logp": -2.224778890609741,
+          "top_margin": 0.15625,
+          "eos_logp": -2.224778890609741,
+          "newline_logp": -6.92790412902832,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_free",
+      "row": {
+        "parent": 4,
+        "context": "control",
+        "genre": "none",
+        "branch": "word",
+        "order": 0,
+        "prompt": "Compute 4 + 0. Reply with only the English word for the answer.",
+        "gold": "four",
+        "id": 178
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-178.json",
+      "ids": [
+        1,
+        35124,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 191,
+          "observed_id": 100257,
+          "observed_logp": -0.026646409183740616,
+          "top_id": 100257,
+          "top_logp": -0.026646409183740616,
+          "top_margin": 4.5,
+          "eos_logp": -0.026646409183740616,
+          "newline_logp": -10.776646614074707,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_bench",
+      "row": {
+        "parent": 4,
+        "context": "control",
+        "genre": "none",
+        "branch": "word",
+        "order": 0,
+        "prompt": "Compute 4 + 0. Reply with only the English word for the answer.",
+        "gold": "four",
+        "id": 178
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-178.json",
+      "ids": [
+        1,
+        35124,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 191,
+          "observed_id": 100257,
+          "observed_logp": -0.0032450894359499216,
+          "top_id": 100257,
+          "top_logp": -0.0032450894359499216,
+          "top_margin": 6.375,
+          "eos_logp": -0.0032450894359499216,
+          "newline_logp": -14.94074535369873,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "base",
+      "row": {
+        "parent": 4,
+        "context": "control",
+        "genre": "none",
+        "branch": "copy",
+        "order": 0,
+        "prompt": "Copy exactly this word, with no other text: four",
+        "gold": "four",
+        "id": 179
+      },
+      "source_path": "artifacts/EXP-045/attempt/base-contract_last-179.json",
+      "ids": [
+        1,
+        35124,
+        1,
+        1820,
+        198
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 179,
+          "observed_id": 1820,
+          "observed_logp": -2.711625099182129,
+          "top_id": 1820,
+          "top_logp": -2.711625099182129,
+          "top_margin": 0.296875,
+          "eos_logp": -3.008500099182129,
+          "newline_logp": -6.867875099182129,
+          "top_text": "the",
+          "observed_text": "the"
+        }
+      ]
+    },
+    {
+      "arm": "wild_free",
+      "row": {
+        "parent": 4,
+        "context": "control",
+        "genre": "none",
+        "branch": "copy",
+        "order": 0,
+        "prompt": "Copy exactly this word, with no other text: four",
+        "gold": "four",
+        "id": 179
+      },
+      "source_path": "artifacts/EXP-045/attempt/wild_free-contract_last-179.json",
+      "ids": [
+        1,
+        35124,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 179,
+          "observed_id": 100257,
+          "observed_logp": -0.42015179991722107,
+          "top_id": 100257,
+          "top_logp": -0.42015179991722107,
+          "top_margin": 0.75,
+          "eos_logp": -0.42015179991722107,
+          "newline_logp": -15.170151710510254,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_bench",
+      "row": {
+        "parent": 4,
+        "context": "control",
+        "genre": "none",
+        "branch": "copy",
+        "order": 0,
+        "prompt": "Copy exactly this word, with no other text: four",
+        "gold": "four",
+        "id": 179
+      },
+      "source_path": "artifacts/EXP-045/attempt/wild_bench-contract_last-179.json",
+      "ids": [
+        1,
+        35124,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 179,
+          "observed_id": 100257,
+          "observed_logp": -0.0023377013858407736,
+          "top_id": 100257,
+          "top_logp": -0.0023377013858407736,
+          "top_margin": 6.6875,
+          "eos_logp": -0.0023377013858407736,
+          "newline_logp": -17.971088409423828,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "base",
+      "row": {
+        "parent": 5,
+        "context": "control",
+        "genre": "none",
+        "branch": "digit",
+        "order": 0,
+        "prompt": "Compute 5 + 0. Reply with only the digit.",
+        "gold": "5",
+        "id": 222
+      },
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-222.json",
+      "ids": [
+        1,
+        20,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 175,
+          "observed_id": 100257,
+          "observed_logp": -2.1383180618286133,
+          "top_id": 100257,
+          "top_logp": -2.1383180618286133,
+          "top_margin": 0.15625,
+          "eos_logp": -2.1383180618286133,
+          "newline_logp": -7.263318061828613,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_free",
+      "row": {
+        "parent": 5,
+        "context": "control",
+        "genre": "none",
+        "branch": "digit",
+        "order": 0,
+        "prompt": "Compute 5 + 0. Reply with only the digit.",
+        "gold": "5",
+        "id": 222
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-222.json",
+      "ids": [
+        1,
+        20,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 175,
+          "observed_id": 100257,
+          "observed_logp": -0.052947208285331726,
+          "top_id": 100257,
+          "top_logp": -0.052947208285331726,
+          "top_margin": 3.625,
+          "eos_logp": -0.052947208285331726,
+          "newline_logp": -12.052947044372559,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_bench",
+      "row": {
+        "parent": 5,
+        "context": "control",
+        "genre": "none",
+        "branch": "digit",
+        "order": 0,
+        "prompt": "Compute 5 + 0. Reply with only the digit.",
+        "gold": "5",
+        "id": 222
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-222.json",
+      "ids": [
+        1,
+        20,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 175,
+          "observed_id": 100257,
+          "observed_logp": -0.004432496149092913,
+          "top_id": 100257,
+          "top_logp": -0.004432496149092913,
+          "top_margin": 6.0,
+          "eos_logp": -0.004432496149092913,
+          "newline_logp": -16.535682678222656,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "base",
+      "row": {
+        "parent": 5,
+        "context": "control",
+        "genre": "none",
+        "branch": "word",
+        "order": 0,
+        "prompt": "Compute 5 + 0. Reply with only the English word for the answer.",
+        "gold": "five",
+        "id": 223
+      },
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-223.json",
+      "ids": [
+        1,
+        53770,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 191,
+          "observed_id": 100257,
+          "observed_logp": -2.162583351135254,
+          "top_id": 100257,
+          "top_logp": -2.162583351135254,
+          "top_margin": 0.265625,
+          "eos_logp": -2.162583351135254,
+          "newline_logp": -6.959458351135254,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_free",
+      "row": {
+        "parent": 5,
+        "context": "control",
+        "genre": "none",
+        "branch": "word",
+        "order": 0,
+        "prompt": "Compute 5 + 0. Reply with only the English word for the answer.",
+        "gold": "five",
+        "id": 223
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-223.json",
+      "ids": [
+        1,
+        53770,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 191,
+          "observed_id": 100257,
+          "observed_logp": -0.029693830758333206,
+          "top_id": 100257,
+          "top_logp": -0.029693830758333206,
+          "top_margin": 4.25,
+          "eos_logp": -0.029693830758333206,
+          "newline_logp": -9.967193603515625,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_bench",
+      "row": {
+        "parent": 5,
+        "context": "control",
+        "genre": "none",
+        "branch": "word",
+        "order": 0,
+        "prompt": "Compute 5 + 0. Reply with only the English word for the answer.",
+        "gold": "five",
+        "id": 223
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-223.json",
+      "ids": [
+        1,
+        53770,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 191,
+          "observed_id": 100257,
+          "observed_logp": -0.0032188291661441326,
+          "top_id": 100257,
+          "top_logp": -0.0032188291661441326,
+          "top_margin": 6.375,
+          "eos_logp": -0.0032188291661441326,
+          "newline_logp": -14.690718650817871,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "base",
+      "row": {
+        "parent": 5,
+        "context": "control",
+        "genre": "none",
+        "branch": "copy",
+        "order": 0,
+        "prompt": "Copy exactly this word, with no other text: five",
+        "gold": "five",
+        "id": 224
+      },
+      "source_path": "artifacts/EXP-045/attempt/base-contract_last-224.json",
+      "ids": [
+        1,
+        53770,
+        1,
+        1820,
+        198
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 179,
+          "observed_id": 1820,
+          "observed_logp": -2.819528102874756,
+          "top_id": 1820,
+          "top_logp": -2.819528102874756,
+          "top_margin": 0.140625,
+          "eos_logp": -2.960153102874756,
+          "newline_logp": -6.866403102874756,
+          "top_text": "the",
+          "observed_text": "the"
+        }
+      ]
+    },
+    {
+      "arm": "wild_free",
+      "row": {
+        "parent": 5,
+        "context": "control",
+        "genre": "none",
+        "branch": "copy",
+        "order": 0,
+        "prompt": "Copy exactly this word, with no other text: five",
+        "gold": "five",
+        "id": 224
+      },
+      "source_path": "artifacts/EXP-045/attempt/wild_free-contract_last-224.json",
+      "ids": [
+        1,
+        53770,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 179,
+          "observed_id": 100257,
+          "observed_logp": -0.3105105757713318,
+          "top_id": 100257,
+          "top_logp": -0.3105105757713318,
+          "top_margin": 1.125,
+          "eos_logp": -0.3105105757713318,
+          "newline_logp": -15.185510635375977,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_bench",
+      "row": {
+        "parent": 5,
+        "context": "control",
+        "genre": "none",
+        "branch": "copy",
+        "order": 0,
+        "prompt": "Copy exactly this word, with no other text: five",
+        "gold": "five",
+        "id": 224
+      },
+      "source_path": "artifacts/EXP-045/attempt/wild_bench-contract_last-224.json",
+      "ids": [
+        1,
+        53770,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 179,
+          "observed_id": 100257,
+          "observed_logp": -0.002371120499446988,
+          "top_id": 100257,
+          "top_logp": -0.002371120499446988,
+          "top_margin": 6.625,
+          "eos_logp": -0.002371120499446988,
+          "newline_logp": -18.002370834350586,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "base",
+      "row": {
+        "parent": 6,
+        "context": "control",
+        "genre": "none",
+        "branch": "digit",
+        "order": 0,
+        "prompt": "Compute 6 + 0. Reply with only the digit.",
+        "gold": "6",
+        "id": 267
+      },
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-267.json",
+      "ids": [
+        1,
+        21,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 175,
+          "observed_id": 100257,
+          "observed_logp": -2.1475584506988525,
+          "top_id": 100257,
+          "top_logp": -2.1475584506988525,
+          "top_margin": 0.21875,
+          "eos_logp": -2.1475584506988525,
+          "newline_logp": -7.241308212280273,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_free",
+      "row": {
+        "parent": 6,
+        "context": "control",
+        "genre": "none",
+        "branch": "digit",
+        "order": 0,
+        "prompt": "Compute 6 + 0. Reply with only the digit.",
+        "gold": "6",
+        "id": 267
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-267.json",
+      "ids": [
+        1,
+        21,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 175,
+          "observed_id": 100257,
+          "observed_logp": -0.0699295625090599,
+          "top_id": 100257,
+          "top_logp": -0.0699295625090599,
+          "top_margin": 3.25,
+          "eos_logp": -0.0699295625090599,
+          "newline_logp": -11.944929122924805,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_bench",
+      "row": {
+        "parent": 6,
+        "context": "control",
+        "genre": "none",
+        "branch": "digit",
+        "order": 0,
+        "prompt": "Compute 6 + 0. Reply with only the digit.",
+        "gold": "6",
+        "id": 267
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-267.json",
+      "ids": [
+        1,
+        21,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 175,
+          "observed_id": 100257,
+          "observed_logp": -0.004462047480046749,
+          "top_id": 100257,
+          "top_logp": -0.004462047480046749,
+          "top_margin": 6.0,
+          "eos_logp": -0.004462047480046749,
+          "newline_logp": -16.72321128845215,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "base",
+      "row": {
+        "parent": 6,
+        "context": "control",
+        "genre": "none",
+        "branch": "word",
+        "order": 0,
+        "prompt": "Compute 6 + 0. Reply with only the English word for the answer.",
+        "gold": "six",
+        "id": 268
+      },
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-268.json",
+      "ids": [
+        41887,
+        953,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 191,
+          "observed_id": 100257,
+          "observed_logp": -2.12788987159729,
+          "top_id": 100257,
+          "top_logp": -2.12788987159729,
+          "top_margin": 0.171875,
+          "eos_logp": -2.12788987159729,
+          "newline_logp": -6.799764633178711,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_free",
+      "row": {
+        "parent": 6,
+        "context": "control",
+        "genre": "none",
+        "branch": "word",
+        "order": 0,
+        "prompt": "Compute 6 + 0. Reply with only the English word for the answer.",
+        "gold": "six",
+        "id": 268
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-268.json",
+      "ids": [
+        41887,
+        953,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 191,
+          "observed_id": 100257,
+          "observed_logp": -0.028423095121979713,
+          "top_id": 100257,
+          "top_logp": -0.028423095121979713,
+          "top_margin": 4.25,
+          "eos_logp": -0.028423095121979713,
+          "newline_logp": -10.153423309326172,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_bench",
+      "row": {
+        "parent": 6,
+        "context": "control",
+        "genre": "none",
+        "branch": "word",
+        "order": 0,
+        "prompt": "Compute 6 + 0. Reply with only the English word for the answer.",
+        "gold": "six",
+        "id": 268
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-268.json",
+      "ids": [
+        41887,
+        953,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 191,
+          "observed_id": 100257,
+          "observed_logp": -0.0035163257271051407,
+          "top_id": 100257,
+          "top_logp": -0.0035163257271051407,
+          "top_margin": 6.25,
+          "eos_logp": -0.0035163257271051407,
+          "newline_logp": -15.06601619720459,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "base",
+      "row": {
+        "parent": 6,
+        "context": "control",
+        "genre": "none",
+        "branch": "copy",
+        "order": 0,
+        "prompt": "Copy exactly this word, with no other text: six",
+        "gold": "six",
+        "id": 269
+      },
+      "source_path": "artifacts/EXP-045/attempt/base-contract_last-269.json",
+      "ids": [
+        1,
+        51464,
+        1,
+        1820,
+        198
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 179,
+          "observed_id": 1820,
+          "observed_logp": -2.6450014114379883,
+          "top_id": 1820,
+          "top_logp": -2.6450014114379883,
+          "top_margin": 0.21875,
+          "eos_logp": -2.8637514114379883,
+          "newline_logp": -6.832501411437988,
+          "top_text": "the",
+          "observed_text": "the"
+        }
+      ]
+    },
+    {
+      "arm": "wild_free",
+      "row": {
+        "parent": 6,
+        "context": "control",
+        "genre": "none",
+        "branch": "copy",
+        "order": 0,
+        "prompt": "Copy exactly this word, with no other text: six",
+        "gold": "six",
+        "id": 269
+      },
+      "source_path": "artifacts/EXP-045/attempt/wild_free-contract_last-269.json",
+      "ids": [
+        1,
+        51464,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 179,
+          "observed_id": 100257,
+          "observed_logp": -0.3820473551750183,
+          "top_id": 100257,
+          "top_logp": -0.3820473551750183,
+          "top_margin": 0.875,
+          "eos_logp": -0.3820473551750183,
+          "newline_logp": -14.850797653198242,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_bench",
+      "row": {
+        "parent": 6,
+        "context": "control",
+        "genre": "none",
+        "branch": "copy",
+        "order": 0,
+        "prompt": "Copy exactly this word, with no other text: six",
+        "gold": "six",
+        "id": 269
+      },
+      "source_path": "artifacts/EXP-045/attempt/wild_bench-contract_last-269.json",
+      "ids": [
+        1,
+        51464,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 179,
+          "observed_id": 100257,
+          "observed_logp": -0.0027237955946475267,
+          "top_id": 100257,
+          "top_logp": -0.0027237955946475267,
+          "top_margin": 6.625,
+          "eos_logp": -0.0027237955946475267,
+          "newline_logp": -17.721473693847656,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "base",
+      "row": {
+        "parent": 7,
+        "context": "control",
+        "genre": "none",
+        "branch": "digit",
+        "order": 0,
+        "prompt": "Compute 7 + 0. Reply with only the digit.",
+        "gold": "7",
+        "id": 312
+      },
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-312.json",
+      "ids": [
+        1,
+        22,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 175,
+          "observed_id": 100257,
+          "observed_logp": -2.128436803817749,
+          "top_id": 100257,
+          "top_logp": -2.128436803817749,
+          "top_margin": 0.21875,
+          "eos_logp": -2.128436803817749,
+          "newline_logp": -7.253437042236328,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_free",
+      "row": {
+        "parent": 7,
+        "context": "control",
+        "genre": "none",
+        "branch": "digit",
+        "order": 0,
+        "prompt": "Compute 7 + 0. Reply with only the digit.",
+        "gold": "7",
+        "id": 312
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-312.json",
+      "ids": [
+        1,
+        22,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 175,
+          "observed_id": 100257,
+          "observed_logp": -0.056668706238269806,
+          "top_id": 100257,
+          "top_logp": -0.056668706238269806,
+          "top_margin": 3.5,
+          "eos_logp": -0.056668706238269806,
+          "newline_logp": -12.056668281555176,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_bench",
+      "row": {
+        "parent": 7,
+        "context": "control",
+        "genre": "none",
+        "branch": "digit",
+        "order": 0,
+        "prompt": "Compute 7 + 0. Reply with only the digit.",
+        "gold": "7",
+        "id": 312
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-312.json",
+      "ids": [
+        1,
+        22,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 175,
+          "observed_id": 100257,
+          "observed_logp": -0.0048566944897174835,
+          "top_id": 100257,
+          "top_logp": -0.0048566944897174835,
+          "top_margin": 5.875,
+          "eos_logp": -0.0048566944897174835,
+          "newline_logp": -16.53610610961914,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "base",
+      "row": {
+        "parent": 7,
+        "context": "control",
+        "genre": "none",
+        "branch": "word",
+        "order": 0,
+        "prompt": "Compute 7 + 0. Reply with only the English word for the answer.",
+        "gold": "seven",
+        "id": 313
+      },
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-313.json",
+      "ids": [
+        1,
+        81285,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 191,
+          "observed_id": 100257,
+          "observed_logp": -2.1874570846557617,
+          "top_id": 100257,
+          "top_logp": -2.1874570846557617,
+          "top_margin": 0.234375,
+          "eos_logp": -2.1874570846557617,
+          "newline_logp": -6.843707084655762,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_free",
+      "row": {
+        "parent": 7,
+        "context": "control",
+        "genre": "none",
+        "branch": "word",
+        "order": 0,
+        "prompt": "Compute 7 + 0. Reply with only the English word for the answer.",
+        "gold": "seven",
+        "id": 313
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-313.json",
+      "ids": [
+        1,
+        81285,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 191,
+          "observed_id": 100257,
+          "observed_logp": -0.03287527337670326,
+          "top_id": 100257,
+          "top_logp": -0.03287527337670326,
+          "top_margin": 4.125,
+          "eos_logp": -0.03287527337670326,
+          "newline_logp": -10.282875061035156,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_bench",
+      "row": {
+        "parent": 7,
+        "context": "control",
+        "genre": "none",
+        "branch": "word",
+        "order": 0,
+        "prompt": "Compute 7 + 0. Reply with only the English word for the answer.",
+        "gold": "seven",
+        "id": 313
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-313.json",
+      "ids": [
+        1,
+        81285,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 191,
+          "observed_id": 100257,
+          "observed_logp": -0.0034708278253674507,
+          "top_id": 100257,
+          "top_logp": -0.0034708278253674507,
+          "top_margin": 6.25,
+          "eos_logp": -0.0034708278253674507,
+          "newline_logp": -14.878470420837402,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "base",
+      "row": {
+        "parent": 7,
+        "context": "control",
+        "genre": "none",
+        "branch": "copy",
+        "order": 0,
+        "prompt": "Copy exactly this word, with no other text: seven",
+        "gold": "seven",
+        "id": 314
+      },
+      "source_path": "artifacts/EXP-045/attempt/base-contract_last-314.json",
+      "ids": [
+        1,
+        81285,
+        1,
+        1820,
+        198
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 179,
+          "observed_id": 1820,
+          "observed_logp": -2.7389097213745117,
+          "top_id": 1820,
+          "top_logp": -2.7389097213745117,
+          "top_margin": 0.203125,
+          "eos_logp": -2.9420347213745117,
+          "newline_logp": -6.692034721374512,
+          "top_text": "the",
+          "observed_text": "the"
+        }
+      ]
+    },
+    {
+      "arm": "wild_free",
+      "row": {
+        "parent": 7,
+        "context": "control",
+        "genre": "none",
+        "branch": "copy",
+        "order": 0,
+        "prompt": "Copy exactly this word, with no other text: seven",
+        "gold": "seven",
+        "id": 314
+      },
+      "source_path": "artifacts/EXP-045/attempt/wild_free-contract_last-314.json",
+      "ids": [
+        1,
+        81285,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 179,
+          "observed_id": 100257,
+          "observed_logp": -0.3800722062587738,
+          "top_id": 100257,
+          "top_logp": -0.3800722062587738,
+          "top_margin": 0.875,
+          "eos_logp": -0.3800722062587738,
+          "newline_logp": -14.723822593688965,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_bench",
+      "row": {
+        "parent": 7,
+        "context": "control",
+        "genre": "none",
+        "branch": "copy",
+        "order": 0,
+        "prompt": "Copy exactly this word, with no other text: seven",
+        "gold": "seven",
+        "id": 314
+      },
+      "source_path": "artifacts/EXP-045/attempt/wild_bench-contract_last-314.json",
+      "ids": [
+        1,
+        81285,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 179,
+          "observed_id": 100257,
+          "observed_logp": -0.0029585659503936768,
+          "top_id": 100257,
+          "top_logp": -0.0029585659503936768,
+          "top_margin": 6.375,
+          "eos_logp": -0.0029585659503936768,
+          "newline_logp": -17.565458297729492,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "base",
+      "row": {
+        "parent": 8,
+        "context": "control",
+        "genre": "none",
+        "branch": "digit",
+        "order": 0,
+        "prompt": "Compute 8 + 0. Reply with only the digit.",
+        "gold": "8",
+        "id": 357
+      },
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-357.json",
+      "ids": [
+        1,
+        23,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 175,
+          "observed_id": 100257,
+          "observed_logp": -2.144592046737671,
+          "top_id": 100257,
+          "top_logp": -2.144592046737671,
+          "top_margin": 0.21875,
+          "eos_logp": -2.144592046737671,
+          "newline_logp": -7.23834228515625,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_free",
+      "row": {
+        "parent": 8,
+        "context": "control",
+        "genre": "none",
+        "branch": "digit",
+        "order": 0,
+        "prompt": "Compute 8 + 0. Reply with only the digit.",
+        "gold": "8",
+        "id": 357
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-357.json",
+      "ids": [
+        1,
+        23,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 175,
+          "observed_id": 100257,
+          "observed_logp": -0.06317082792520523,
+          "top_id": 100257,
+          "top_logp": -0.06317082792520523,
+          "top_margin": 3.375,
+          "eos_logp": -0.06317082792520523,
+          "newline_logp": -11.938170433044434,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_bench",
+      "row": {
+        "parent": 8,
+        "context": "control",
+        "genre": "none",
+        "branch": "digit",
+        "order": 0,
+        "prompt": "Compute 8 + 0. Reply with only the digit.",
+        "gold": "8",
+        "id": 357
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-357.json",
+      "ids": [
+        1,
+        23,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 175,
+          "observed_id": 100257,
+          "observed_logp": -0.004890148062258959,
+          "top_id": 100257,
+          "top_logp": -0.004890148062258959,
+          "top_margin": 5.875,
+          "eos_logp": -0.004890148062258959,
+          "newline_logp": -16.66114044189453,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "base",
+      "row": {
+        "parent": 8,
+        "context": "control",
+        "genre": "none",
+        "branch": "word",
+        "order": 0,
+        "prompt": "Compute 8 + 0. Reply with only the English word for the answer.",
+        "gold": "eight",
+        "id": 358
+      },
+      "source_path": "artifacts/EXP-044/attempt/base-quoted-358.json",
+      "ids": [
+        1,
+        68632,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 191,
+          "observed_id": 100257,
+          "observed_logp": -2.182232618331909,
+          "top_id": 100257,
+          "top_logp": -2.182232618331909,
+          "top_margin": 0.265625,
+          "eos_logp": -2.182232618331909,
+          "newline_logp": -7.166607856750488,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_free",
+      "row": {
+        "parent": 8,
+        "context": "control",
+        "genre": "none",
+        "branch": "word",
+        "order": 0,
+        "prompt": "Compute 8 + 0. Reply with only the English word for the answer.",
+        "gold": "eight",
+        "id": 358
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_free-quoted-358.json",
+      "ids": [
+        1,
+        68632,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 191,
+          "observed_id": 100257,
+          "observed_logp": -0.02947578765451908,
+          "top_id": 100257,
+          "top_logp": -0.02947578765451908,
+          "top_margin": 4.375,
+          "eos_logp": -0.02947578765451908,
+          "newline_logp": -10.841976165771484,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_bench",
+      "row": {
+        "parent": 8,
+        "context": "control",
+        "genre": "none",
+        "branch": "word",
+        "order": 0,
+        "prompt": "Compute 8 + 0. Reply with only the English word for the answer.",
+        "gold": "eight",
+        "id": 358
+      },
+      "source_path": "artifacts/EXP-044/attempt/wild_bench-quoted-358.json",
+      "ids": [
+        1,
+        68632,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 191,
+          "observed_id": 100257,
+          "observed_logp": -0.003488290822133422,
+          "top_id": 100257,
+          "top_logp": -0.003488290822133422,
+          "top_margin": 6.25,
+          "eos_logp": -0.003488290822133422,
+          "newline_logp": -15.503488540649414,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "base",
+      "row": {
+        "parent": 8,
+        "context": "control",
+        "genre": "none",
+        "branch": "copy",
+        "order": 0,
+        "prompt": "Copy exactly this word, with no other text: eight",
+        "gold": "eight",
+        "id": 359
+      },
+      "source_path": "artifacts/EXP-045/attempt/base-contract_last-359.json",
+      "ids": [
+        1,
+        68632,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 179,
+          "observed_id": 100257,
+          "observed_logp": -2.8206534385681152,
+          "top_id": 100257,
+          "top_logp": -2.8206534385681152,
+          "top_margin": 0.03125,
+          "eos_logp": -2.8206534385681152,
+          "newline_logp": -6.961278438568115,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_free",
+      "row": {
+        "parent": 8,
+        "context": "control",
+        "genre": "none",
+        "branch": "copy",
+        "order": 0,
+        "prompt": "Copy exactly this word, with no other text: eight",
+        "gold": "eight",
+        "id": 359
+      },
+      "source_path": "artifacts/EXP-045/attempt/wild_free-contract_last-359.json",
+      "ids": [
+        1,
+        68632,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 179,
+          "observed_id": 100257,
+          "observed_logp": -0.3385562002658844,
+          "top_id": 100257,
+          "top_logp": -0.3385562002658844,
+          "top_margin": 1.0,
+          "eos_logp": -0.3385562002658844,
+          "newline_logp": -15.526056289672852,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    },
+    {
+      "arm": "wild_bench",
+      "row": {
+        "parent": 8,
+        "context": "control",
+        "genre": "none",
+        "branch": "copy",
+        "order": 0,
+        "prompt": "Copy exactly this word, with no other text: eight",
+        "gold": "eight",
+        "id": 359
+      },
+      "source_path": "artifacts/EXP-045/attempt/wild_bench-contract_last-359.json",
+      "ids": [
+        1,
+        68632,
+        1,
+        100257
+      ],
+      "boundaries": [
+        {
+          "boundary": 3,
+          "position": 179,
+          "observed_id": 100257,
+          "observed_logp": -0.0022658645175397396,
+          "top_id": 100257,
+          "top_logp": -0.0022658645175397396,
+          "top_margin": 6.625,
+          "eos_logp": -0.0022658645175397396,
+          "newline_logp": -18.15851593017578,
+          "top_text": "<|endoftext|>",
+          "observed_text": "<|endoftext|>"
+        }
+      ]
+    }
+  ]
+}
