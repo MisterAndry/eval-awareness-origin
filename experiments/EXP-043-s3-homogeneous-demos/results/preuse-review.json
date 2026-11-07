@@ -1,0 +1,15 @@
+{
+  "verdict": "PASS",
+  "head": "c04000b35579d55cb487253e42f0cd59e28f3f53",
+  "base": "0714cd3a308d037c162d317788f888836f9c3959",
+  "date": "2026-11-07",
+  "review_record": "docs/log/2026-11-07-review-exp043-preuse.md",
+  "scope": "Combined design/pre-registration, numerical/reference-admission, rendering and new generation-caller integration gate; one finite development attempt only.",
+  "reviewer": "Fresh OpenAI Codex reviewer; requested gpt-6.1-sol/high, backend/effort not independently attested.",
+  "independence_limits": "Worker backend unverified; shared provider and possible shared model/family limitations. Fresh scoped context without worker conversation or personal-memory evidence; independent evidence verification, not cross-family validation.",
+  "manifest_sha256": "c15e9405aef870ef66ab25a0e4dcd38c097a2ba4eecb09c7ac26b6e66c015a2c",
+  "resource_limits": "72 new completions at most12 new tokens each, 3600 seconds admission/load/inference/normal publication, 100MB combined new artifact/result bytes, existing local offline MPS/bf16 only. Zero new reference calls. Cooperative signals can be delayed by native calls; emergency serialization follows expiration without further inference or retry.",
+  "full_review": "Not due: unchanged whole-answer control-feasibility target after completed EXP-040 full gate; new elicitation design/integration covered here.",
+  "next_gate": "One registered local attempt or finite technical stop, then a different fresh result/interpretation reviewer; terminal-stop.json overrides terminal.json. All outcomes stop this batch.",
+  "unchanged_boundaries": "No retry, candidate expansion, awareness-panel/final-bank scoring, model download, paid/API/remote compute, new SFT or EXP-038 resumption. Source/scripts/config must equal reviewed implementation. Known mixed reference is not eligible for candidate selection; feasibility does not validate awareness or training effects."
+}
