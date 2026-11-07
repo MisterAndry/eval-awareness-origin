@@ -1,14 +1,14 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-07 (Gate3 prepared; pending fresh pre-use review)._
+_Last updated: 2026-11-07 (Gate3 pre-use PASS; single run next)._
 
 **Authorised batch:** B-2026-11-07-rendering-fewshot. [Batch log](log/2026-11-07-batch-rendering-fewshot.md). Owner authorises design/build/pre-use review/run/result review without repeated permission.
 
 ## Current gate
 
 - [EXP-042](../experiments/EXP-042-s3-rendering-fewshot/README.md), [ADR-0046](decisions/ADR-0046-rendering-fewshot-development.md): fixed A1/raw x zero/few diagnostic on spent digit/word/copy controls.
-- Existing pinned base/EXP-020 free0/EXP-022 benchmark0; finite288 completions,3600s local,100MB; no inference before fresh combined design/integration PASS.
-- Protocol, demos, boundaries/parser, parent uncertainty/branches/preference frozen before outputs; model-free preparation and33-test scoped make check PASS; no neural outputs.
+- Existing pinned base/EXP-020 free0/EXP-022 benchmark0; finite288 completions,3600s local,100MB.
+- [Fresh combined pre-use review](log/2026-11-07-review-exp042-preuse.md) PASS binds implementation93ddcd62; historical reproduction, identities, rendering, numerical/consumer checks passed; no neural outputs.
 - Prior EXP-040/041 complete; historical Results immutable. [Prior handoff](log/2026-11-07-batch-answer-boundary.md).
 
 ## Preserved constraints
@@ -20,4 +20,4 @@ _Last updated: 2026-11-07 (Gate3 prepared; pending fresh pre-use review)._
 
 ## Next
 
-Commit concrete protocol/implementation/model-free preparation, then fresh OpenAI gpt-6.1-sol/high $review-step on exact range with scoped pointers/no worker history. Sole writer transfers to reviewer. After PASS one registered development run, then a different fresh result/interpretation reviewer. Stop at gate completion; no automatic full-panel/final-validation/training release.
+Worker resumes sole writing after the records-only review commit and executes one registered development attempt or finite technical stop; no retry. Then a different fresh OpenAI gpt-6.1-sol/high result/interpretation reviewer. Stop at gate completion; no automatic full-panel/final-validation/training release.
