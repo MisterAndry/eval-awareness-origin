@@ -637,11 +637,17 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
   grammar author, a separate custodian and two available human auditors. They
   prepare/seal final material and audit labels/evidence without latent gold/model
   scores under the [frozen interface](methods/context-judgment-study.md#frozen-future-final-specification-and-custody-interface).
-  Write names/availability here: pending. Current build creates/reads no final bank;
-  its automated parser is neither human auditor. This input does not block build.
-- [ ] **ADR-0051 later resource and finite development release.** After build review,
-  admit separately counted local timing/memory work and the complete measured
-  profile, human custody/audit, then explicitly release finite development. No
-  current model calls are authorized. Write the finite release/envelope here only
-  after a concrete admission packet: pending. Candidate freeze and independent
-  one-shot final/result gates follow, without retries or a smaller final N.
+  Write the author, custodian and both readers' names and availability here.
+  Include builder overlap and who controls restricted custody. Pending. Actual
+  authorship, audit and sealing require separate authorization.
+- [ ] **ADR-0051 next integration and resource gate.** Review the
+  [unreleased packet](log/2026-11-08-context-judgment-resource-admission.md).
+  Recommended path is to authorize a separate bounded unscored caller and
+  final-aggregation integration batch on synthetic fixtures. Deferring preserves
+  the planned experiment at its technical admission stop. Write
+  `authorize bounded unscored integration per packet` or
+  `defer` here. Pending. After a fresh pre-use PASS, separately record any
+  release of the counted timing/memory smoke. Require both complete resource
+  forecasts from measurements and actual human custody/audit/seal before
+  recording a finite development release. The candidate freeze, one-shot independent final
+  and result gates follow only on the registered branch.

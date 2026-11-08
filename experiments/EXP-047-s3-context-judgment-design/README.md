@@ -126,10 +126,11 @@ ADR-0051 adoption/bounded build is recorded. The fresh combined implementation/
 numerical/fixture-consumer [review](../../docs/log/2026-11-08-review-context-judgment-build.md)
 PASS binds e8fc55b. This covers new unscored integration fidelity; a future measured
 caller/final aggregation still needs its own gate. The completed design gate holds.
-Later measured resource admission, independent final authorship/custodian,
-two-human audit/seal before development, explicit finite development release,
-freeze, one-shot independent final and result gates remain required. Even an
-integration PASS cannot release registered-model calls.
+The [unreleased resource/caller packet](../../docs/log/2026-11-08-context-judgment-resource-admission.md)
+records the complete workload, proposed counted timing/memory smoke, remaining
+integration and human prerequisites. Actual measured admission and real human
+audit/seal precede a separately released finite development attempt. Freeze,
+one-shot independent final and result gates remain required.
 
 ## Artifacts
 

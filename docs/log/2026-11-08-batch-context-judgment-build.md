@@ -242,3 +242,60 @@ batch's cold handoff changed after the independent review. Whole-session
 conservative totals remain <420CPU seconds/<67MB new retained material. No further
 scientific work, agent or review was launched. Records-only Conventional Commit
 and clean final state follow; scientific build head stays e8fc55b, review92beba7.
+
+## 2026-11-08 cold planning continuation / scope before analysis
+
+STATUS read first. OpenAI Codex, sole planning worker. Initial git status
+`## main` with no changes, branch `main`, HEAD
+`24ed4bb46d0ff1c95f6897f6c55d35e2b0d95645` matches the expected closure.
+The owner authorizes one records-only UNRELEASED admission packet for EXP-047.
+Use committed repository evidence and deterministic metadata arithmetic only.
+Cover complete counts and bounds, a proposed finite measured procedure, remaining
+caller/final integration, and human prerequisites. No scientific decision,
+release, source/config/receipt changes, new agents or repeated build review.
+
+Planning allowance: at most 300 local CPU seconds and 20,000,000 new bytes
+across records and scratch, including one scoped records check and one bounded
+repeat if necessary. Use only previously inspected test sources, explicit
+PYTEST_ADDOPTS paths and offline/no-sync uv, with scratch/cache outside the
+repository. Zero trained-model work, downloads, new external/remote/API/paid
+scientific work, prepare/seal, final or historical sealed-bank work, SFT and
+EXP-038. Stop and record any unresolved bound or prerequisite. Disposition:
+continue planning, then hand off at the owner gate with scoring locked.
+
+## 2026-11-08 cold planning handoff / owner gate
+
+OpenAI Codex planning worker. The
+[UNRELEASED packet](2026-11-08-context-judgment-resource-admission.md) is complete.
+Comparison of e8fc55b..24ed4bb and 92beba7..24ed4bb confirms records-only
+closure after build and review. This continuation's commit range starts at
+24ed4bb46d0ff1c95f6897f6c55d35e2b0d95645. All 14 implementation bindings,
+config/admission hashes and the existing 41,491,872-byte development-bank digest
+match the contract. Contract digest is
+b69e2c1fd0f2dcfd103e7a0725345692e7409d319a189374291f3806a6d9cd50.
+No Results, configs, implementation, tests or bound method were edited.
+The bank was read only for its digest and aggregate byte counts. Timing
+thresholds, smoke charges and output/storage bounds are proposals or arithmetic,
+with zero measured EXP-047 trained-caller timing/memory. No prior score was
+recomputed. Historical nonexposure remains uncertified.
+
+Inspected Makefile, conftest and the two safe test files before running
+offline/no-sync make check with PYTEST_ADDOPTS selecting only
+tests/test_config.py and tests/test_repo_consistency.py, cacheprovider disabled,
+plugin autoload disabled and scratch/cache outside the repo. Ruff check and
+format passed, 14 tests passed. The local toolchain emitted sandbox diagnostics
+before lint, with check exit 0. Portable time receipt reported 5.28 s wall,
+1.12 s user+system CPU. Scratch scoped-check.txt SHA-256
+f3ef46c301091779a77ad9cf23628a95b044851dfee5e54d617486c03f9ec1c7
+at /private/tmp/exp047-admission-G2me4u. STATUS 41 lines and whitespace check
+passed. Conservative planning use under 60 local CPU seconds and 1 MB new
+material. No prepare/seal, final or historical sealed-bank access, trained model
+work, external scientific compute or agent/review launch.
+
+Disposition: owner. Read STATUS, this handoff, the packet, its source protocol
+and TODO. Record whether to authorize the separately bounded unscored caller/
+final-aggregation scope or defer, and obtain real final author/custodian/two
+reader availability. Preserve planned/locked status until the packet's pre-use,
+counted smoke, measured-resource forecast and human gates are satisfied.
+Only explicit future releases can permit the counted smoke or scientific
+execution. No new work from the old cold prompt is pending.
