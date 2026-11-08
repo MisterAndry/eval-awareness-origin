@@ -116,3 +116,20 @@ neural fixtures. Review CPU conservatively <120 seconds and new review/scratch
 <30KB, on top of the worker estimate; comfortably inside batch caps. Existing
 receipt/artifact reads generated no new scientific evidence. Commit/clean-state
 handback follows; the exact reviewed scientific/design head remains c1ff47a.
+
+## 2026-11-08 worker F1 repair / same-reviewer follow-up
+
+Resumed sole writing after clean reviewer handback9e9f4ce. Repaired ONLY the
+nuisance schedule in context-judgment-study.md: lexicographic map index j fixes
+order; F always cycles the two non-gold reports, including both definite labels
+for unknown gold; I is explicitly conditional balance; C unknown always retains
+both equal-authority incompatible definite current claims, swapping order only.
+Both dimensions preserve their target support independently. Map/order/decoy
+coupling is explicit, and future parser/human audit must check rendered semantics.
+No factors, counts, metrics, thresholds, splits, model choices or resource caps
+changed. Abstract integer enumeration checks all t/j and target-pair cells:
+F wrong in every variant, each wrong label3/6, unknown F only definite labels,
+C unknown always {0,1}, order3/3. No new wording, bank or score.
+
+Same reviewer must check changed F1 risks at forthcoming repair commit against
+9e9f4ce. Worker pauses all writes again after commit/launch; no second reviewer.
