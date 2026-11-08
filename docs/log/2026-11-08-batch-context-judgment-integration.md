@@ -111,3 +111,25 @@ full-profile overhead forecasts before any scientific release. No reviewer, smok
 development or final execution follows from this checkpoint. Human participation
 is unavailable by owner direction. An AI audit would be a different protocol
 condition, so neither the old audit nor scoring gate is discharged.
+
+## 2026-11-08 owner release of independent pre-use review
+
+Owner explicitly authorizes coordinator launch of one fresh OpenAI reviewer,
+requested gpt-6.1-sol/high, Standard workflow. STATUS read first; initial clean
+main at dfcdc9f181d65299ccf55054e1f10ae4b5ebac69. Exact implementation range:
+9b83bd8d5d48e89bb599af00942f5d5c66924dc5..dfcdc9f181d65299ccf55054e1f10ae4b5ebac69.
+This authorization commit changes records only. Coordinator pauses all writes
+while the reviewer owns the checkout. Reviewer gets scoped repository evidence
+and scratch pointers without inherited worker conversation. Record any limits
+on backend verification and shared provider/family independence.
+
+One combined numerical/actual-consumer and resource-guard review, <=600 local
+CPU seconds and <=40 MB new material. Inspect exact safe tests and conftest
+before explicit PYTEST_ADDOPTS offline/no-sync scoped checks. Read only existing
+synthetic dry evidence; no full-size dry repeat. Model-free read-only Darwin
+telemetry checks are in scope. Use installed pre-commit hooks with network
+transports and indexing disabled. Review records only; material fixes return
+to the worker and require same-reviewer changed-risk follow-up. No extra agents,
+trained-model calls, smoke, bank generation/access, external access/downloads,
+scientific release, protocol amendment or custody substitution. Provide the
+owner a cold handoff prompt for the appropriate next step after verdict.
