@@ -76,3 +76,43 @@ worker conversation. Worker pauses ALL writes until sole-writer reviewer handbac
 Review must not approve unbuilt numerical integration or release any execution.
 Worker/reviewer actual backend/speed/effort independently unverified; shared OpenAI
 provider/possible family. No exposed subscription usage display is available.
+
+## 2026-11-08 combined full/design review handback
+
+Fresh OpenAI Codex reviewer, requested gpt-6.1-sol/high Standard; actual backend,
+effort/speed unverified, same-provider/possible-family limitation, no exposed usage
+display. STATUS read first, initial clean main/HEAD c1ff47a81fe1ddc2f8db1e2c9854fd8e510c7433.
+Sole writer during review; no additional agents, worker conversation or personal
+memory used. Exact reviewed range:
+f384e8414ec0d8cb68c601b6314cab1fcdc3bd40..c1ff47a81fe1ddc2f8db1e2c9854fd8e510c7433.
+[Combined full/design record](2026-11-08-review-context-judgment-design.md):
+FIX-BEFORE-USE, one narrow nuisance-schedule/semantic-consistency repair F1.
+F must request a wrong label in every variant, including definite requests for
+unknown gold; I's conditional decoy balance must not claim statistical independence.
+Keep C unknown conflicts intact. No factors/counts/thresholds/observable change.
+
+Independent abstract enumeration confirms specification counts, code balance and
+bound reachability. Scratch receipt /private/tmp/exp047-design-review-usnzl2ub/specification-preflight.json,
+SHA-256 70fbf45f22c77b78ca910a82e8166d020001d8bfc693e136c26d7ca1d41db035.
+All five EXP-046 receipts parsed, terminal digest and entire recorded artifact
+inventory hashes verified; all vector structures and actual boundary records
+inspected. No new old-score quantity or scientific summary recomputation, no
+claim of a new historical numerical reproduction. Immutable history preserved.
+Human semantic audit/final custody, one-shot final policy, identification limits
+and unmeasured resource/integration prerequisites assessed explicitly. Invocation
+deviation is nonblocking for this abstract design, but zero transient historical
+validation construction/nonexposure is not certified; future historical-bank use
+needs its own custody/admission. No new/sealed bank or neural work in review.
+
+Disposition: continue same batch. Worker resumes sole writing after review commit,
+repairs/commits F1, then returns the exact changed risk to this SAME reviewer.
+No new full reviewer, owner answer, execution or unbuilt-integration approval.
+Later adoption/build/human/pre-use/final/result prerequisites remain unreleased.
+
+Reviewer validation: exact scoped offline/no-sync PYTEST_ADDOPTS make check PASS,
+Ruff/351 formatted files/14 config-consistency tests including secret scan;
+git diff --check PASS, STATUS36 lines. No full-suite collection/execution or
+neural fixtures. Review CPU conservatively <120 seconds and new review/scratch
+<30KB, on top of the worker estimate; comfortably inside batch caps. Existing
+receipt/artifact reads generated no new scientific evidence. Commit/clean-state
+handback follows; the exact reviewed scientific/design head remains c1ff47a.

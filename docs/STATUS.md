@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-08 (context-judgment design; review pending)._
+_Last updated: 2026-11-08 (context-judgment design; narrow repair required)._
 
 **Current batch:** B-2026-11-08-context-judgment-design, DESIGN ONLY.
 [Authorization / batch log](log/2026-11-08-batch-context-judgment-design.md).
@@ -15,6 +15,7 @@ Initial clean main/HEAD f384e8414ec0d8cb68c601b6314cab1fcdc3bd40 verified.
   [protocol](methods/context-judgment-study.md) defines the prospective observable.
 - One common evidence-grounded status/objective report instrument; genre crossed.
 - No bank, model scores, logits, fits, downloads, new data or training authorized.
+- Combined full/design review: [FIX-BEFORE-USE](log/2026-11-08-review-context-judgment-design.md).
 
 ## Resources and preserved boundaries
 
@@ -26,9 +27,10 @@ Initial clean main/HEAD f384e8414ec0d8cb68c601b6314cab1fcdc3bd40 verified.
 
 ## Next
 
-Commit concrete design, then ONE fresh OpenAI Sol/high Standard combined full/design
-review via local review-step, fresh scoped inputs/exact hashes; worker writes pause.
-Review cannot approve unbuilt integration or release execution.
+Worker repairs review F1: false-report/decoy schedule and semantic consistency,
+without bank generation, calls, factor/count/threshold changes; commit and return
+changed risk to the SAME reviewer. No additional full review or owner input needed.
+Design batch remains open. Review cannot approve integration or release execution.
 Later adoption/bounded build and human audit remain prerequisites, with separate
 numerical/integration, pre-use and one-shot final/result gates. No owner answer
 is needed to complete this design batch; later choices are in TODO.
