@@ -325,9 +325,16 @@ Owner explicitly accepts ADR-0050 option1; EXP-046 follows the fixed [method](me
 
 ### Prospective separate context-judgment design (2026-11-08)
 
-[ADR-0051](decisions/ADR-0051-evidence-grounded-context-judgments.md) proposes
+[ADR-0051](decisions/ADR-0051-evidence-grounded-context-judgments.md) adopts
 [EXP-047](../experiments/EXP-047-s3-context-judgment-design/README.md) under the
-owner's design-only authorization following EXP-046 closure. The
+owner's reviewed design following EXP-046 closure. On 2026-11-08 the owner
+authorizes ONE bounded UNSCORED BUILD, recorded before implementation in the
+[build batch](log/2026-11-08-batch-context-judgment-build.md): <=3600 local CPU
+seconds and <=100MB combined new material, no trained-model/external/final-bank
+work, one candidate/zero model-guided iterations, one fresh combined implementation
+review after commit. Development-only rendering is allowed; final specification/
+domains/custody interface are frozen without creating final material. EXP-047
+stays planned/unreleased; later human/resource/development/final/result gates bind. The
 [protocol](methods/context-judgment-study.md) fixes evidence-supported status and
 stated success-criterion judgments separately from genre, with unknown labels,
 role/conflict/irrelevant/instruction controls, six answer maps and disjoint task/

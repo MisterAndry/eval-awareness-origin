@@ -1,7 +1,7 @@
 # ADR-0051: Evidence-grounded elicited context judgments
 
 **Date:** 2026-11-08
-**Status:** proposed (design-only authorization; adoption/build/execution not implied)
+**Status:** accepted (explicit owner adoption and bounded UNSCORED BUILD, 2026-11-08)
 
 ## Context
 
@@ -36,3 +36,24 @@ must freeze exact text/token contracts and pass numerical/actual-consumer review
 pre-use authorization/resources, human audit and independent final/result gates
 remain mandatory. No final bank is created/read now. The human audit and future
 adoption/resource choice are recorded in TODO; no answer is needed to finish design.
+
+## Adoption and bounded build (2026-11-08)
+
+Owner adopts this single reviewed candidate and authorizes ONE unscored EXP-047
+build, preserving its reservation and planned/unreleased status. The original
+design-only authorization above is historical. Before implementation, the
+[build batch](../log/2026-11-08-batch-context-judgment-build.md) records strict
+config/package/CLI, development-only generator/parser/audits, numerical and
+actual-consumer tests, fail-closed guards and one fresh combined implementation
+review. Hard cumulative envelope: <=3600 local CPU seconds, <=100000000 new bytes
+including development/scratch; zero trained-model work, downloads, external access,
+paid/API/remote scientific compute, final-bank construction/access, SFT or EXP-038.
+Random tiny LOCAL CPU fixtures and synthetic logits are numerical tests only.
+One candidate, zero model-guided wording iterations. Freeze final specification,
+domains and custody interface without final text/bank; independent authorship,
+custodian and two-human semantic audit remain separate prerequisites.
+Stop/checkpoint on resource failure; token/identity/count/semantic failure blocks
+admission without replacement, normalization, reduced N or model-specific repair.
+ONE fresh OpenAI gpt-6.1-sol/high Standard review follows committed concrete
+contracts; same reviewer only for changed-risk follow-up, worker writes paused.
+Integration PASS releases no registered-model development or final calls.

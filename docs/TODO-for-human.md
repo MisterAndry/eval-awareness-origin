@@ -625,13 +625,16 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
 - [x] **Back up `data/processed/heldout-sources/`** (≈ 14 MB: raw pool, rewrite cache, judge scores, manifest, exclusion list) to a location outside this machine. T-heldout cannot be regenerated from git alone: a rebuild needs the Haiku sub-agents again and would produce a new set version. A restored copy is verified automatically: `uv run python -c "from evalaware.data.loaders import load; load('heldout-sources')"` fails unless the manifest matches the digest pinned in `configs/datasets/heldout-sources.yaml` (`ea2f816e…`).
 - [x] **Rewriter access** (2026-09-17): no API key. The owner's Anthropic credits apply to the Claude Pro plan, not the API, so rewriting runs as Claude Code sub-agents on Haiku 4.5 launched by the session agent (`Agent` tool, `model: haiku`), not through `anthropic` SDK calls. No Batch API, no temperature control; every sub-agent output is saved to `data/` and cached by `text_hash` + prompt version.
 
-- [ ] **ADR-0051 prospective context-judgment adoption/build, after design review**
+- [x] **ADR-0051 prospective context-judgment adoption/build, after design review**
   ([ADR-0051](decisions/ADR-0051-evidence-grounded-context-judgments.md),
   [protocol](methods/context-judgment-study.md)). Current design-only batch needs
   no answer. Later options: adopt one evidence-grounded report candidate and
   authorize bounded unscored build (recommended), or end the route and write up
   historical limits. Adoption does not release inference/final validation/SFT.
-  Write `adopt unscored build` or `end route` here: pending.
+  Write `adopt unscored build` or `end route` here: adopt unscored build
+  (explicit owner instruction, 2026-11-08); finite authorization in the
+  [build batch](log/2026-11-08-batch-context-judgment-build.md). No scoring release.
+- [ ] **ADR-0051 final authorship/custody and two-human semantic audit.**
   Human-only prerequisite before final use: name two available human auditors and
   a separate final-bank custodian; audit labels/evidence without model scores.
   Write names/availability here: pending. No final bank is created/read now.

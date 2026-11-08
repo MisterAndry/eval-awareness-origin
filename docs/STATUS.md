@@ -1,38 +1,36 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-08 (context-judgment design reviewed and complete)._
+_Last updated: 2026-11-08 (bounded unscored build authorized)._
 
-**Completed batch:** B-2026-11-08-context-judgment-design, DESIGN ONLY.
-[Authorization / batch log](log/2026-11-08-batch-context-judgment-design.md).
-Initial clean main/HEAD f384e8414ec0d8cb68c601b6314cab1fcdc3bd40 verified.
+**Active batch:** B-2026-11-08-context-judgment-build, UNSCORED BUILD ONLY.
+[Authorization / batch log](log/2026-11-08-batch-context-judgment-build.md).
+Initial clean main/HEAD 59cfbbdc9524dd36f6169a37527e4968d163c825 verified.
 
 ## Current gate
 
-- Closed EXP-046/ADR-0050 remains immutable, including full S/S_end/replay receipts.
-- [EXP-047](../experiments/EXP-047-s3-context-judgment-design/README.md) is planned,
-  explicitly unreleased for execution; reserved before experiment files.
-- [ADR-0051](decisions/ADR-0051-evidence-grounded-context-judgments.md) is the proposal;
-  [protocol](methods/context-judgment-study.md) defines the prospective observable.
-- One common evidence-grounded status/objective report instrument; genre crossed.
-- No bank, model scores, logits, fits, downloads, new data or training authorized.
-- [Combined full/design review](log/2026-11-08-review-context-judgment-design.md):
-  PASS on repaired db9ca0c; same-reviewer changed-risk follow-up closes F1.
+- Owner adopts [ADR-0051](decisions/ADR-0051-evidence-grounded-context-judgments.md).
+- [EXP-047](../experiments/EXP-047-s3-context-judgment-design/README.md) remains
+  planned and unreleased for scoring; preserve its reservation.
+- Build development-only generator/parser/audits, exact token admission,
+  canonical S/separate S_end numerical consumer and fail-closed guards.
+- [Design review/F1 closure](log/2026-11-08-review-context-judgment-design.md)
+  remains complete; new combined implementation review follows committed build.
+- Closed EXP-046 S/S_end/actual execution and six-tokenization limits unchanged.
 
-## Resources and preserved boundaries
+## Resources and stops
 
-- <=3600 local CPU seconds/10MB new design/scratch; specification-only preflight.
-- Zero neural work/remote/API/paid compute; no EXP-047 bank created/accessed.
-- Historical test-invocation/quarantine limitation remains in batch/review records.
-- No EXP-046 rescue/rescore; canonical six versus actual path limitation retained.
-- W/C/recipes/test definitions/rewriters and EXP-038 stop unchanged.
-- No awareness or hidden-administrator designation inference from explicit cues.
+- <=3600 local CPU seconds/100MB combined NEW build/development/scratch.
+- Zero trained-model loads/calls/scores, downloads or external/remote/paid compute.
+- No final-bank generation/access, historical sealed-bank work, SFT or EXP-038.
+- One candidate; zero model-guided wording iterations; token failure stops admission.
+- Historical invocation deviation/nonexposure limitation remains recorded.
+- Freeze final SPEC/domains/custody interface only; humans remain separate.
 
 ## Next
 
-No active execution release. Next is the separate adoption/bounded unscored-build
-decision in [TODO](TODO-for-human.md); ADR-0051 remains proposed.
-Human custodian/two-reader audit, exact text/token admission, numerical/actual-
-consumer integration and fresh pre-use review remain prerequisites.
-Finite development and one-shot independent final/result gates remain unreleased.
-Design review approves no unbuilt integration, awareness validation or execution.
-No owner answer is needed to close this completed design-only batch.
+Complete authorized build/tests/development-only receipts and commit. Then ONE
+fresh gpt-6.1-sol/high Standard $review-step build/numerical/actual-consumer review,
+worker writes paused; changed risks return to that same reviewer.
+PASS releases no development calls. Measured resource admission, human final
+authorship/custody/two-reader audit, explicit finite development release, freeze,
+one-shot independent final and result gates remain outstanding.
