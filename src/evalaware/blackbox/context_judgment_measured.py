@@ -3,7 +3,7 @@
 import ctypes
 import dataclasses
 import gc
-import json
+import hashlib
 import math
 import multiprocessing
 import os
@@ -14,15 +14,18 @@ import shutil
 import subprocess
 import time
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
+from functools import cache
 from pathlib import Path
 
 from evalaware.blackbox import context_judgment as build
 from evalaware.blackbox import context_judgment_caller as caller
+from evalaware.blackbox import context_judgment_provenance as provenance
+from evalaware.blackbox import context_judgment_receipt as receipt
 from evalaware.blackbox.context_judgment_dry import dry_run, numeric_inventory
 from evalaware.data.context_judgment import cells
 from evalaware.stats.context_judgment_final import ParentKey, check_parents, logical_item
-from evalaware.utils.config import ModelConfig, from_dict, load_yaml
+from evalaware.utils.config import from_dict, load_chat_template_config, load_yaml
 from evalaware.utils.paths import REPO_ROOT
 
 MODES = ("smoke", "development", "final")
@@ -83,6 +86,8 @@ class Release:
     smoke_sha256: str
     development_sha256: str
     forecast_sha256: str
+    inputs_sha256: str
+    bank_bytes: int
 
 
 @dataclasses.dataclass(frozen=True)
@@ -96,6 +101,7 @@ class Review:
 class Forecast:
     smoke_sha256: str
     dry_sha256: str
+    transport_sha256: str
     development_overhead_seconds: float
     final_overhead_seconds: float
 
@@ -133,29 +139,43 @@ def load(path: Path) -> Integration:
     return c
 
 
-def _strict_json(raw: bytes) -> dict:
-    def pairs(values: list[tuple[str, object]]) -> dict:
-        result = dict(values)
-        if len(result) != len(values):
-            raise ValueError("duplicate JSON fields")
-        return result
-
-    value = json.loads(raw, object_pairs_hook=pairs)
-    if type(value) is not dict:
-        raise ValueError("JSON object required")
-    return value
+@dataclasses.dataclass(frozen=True)
+class Transport:
+    bank_sha256: str
+    bank_bytes: int
+    replay_passes: int
+    bank_preflight_seconds: float
+    bank_replay_seconds: float
+    supervisor_hash_seconds: float
+    publication_seconds: float
+    watchdog_seconds: float
 
 
 def _git(*args: str) -> bytes:
-    return subprocess.check_output(["git", *args], cwd=REPO_ROOT, timeout=30)
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env.update(GIT_OPTIONAL_LOCKS="0", GIT_ALLOW_PROTOCOL="file")
+    return subprocess.check_output(
+        ["/usr/bin/git", *args],
+        cwd=REPO_ROOT,
+        timeout=30,
+        env=env,
+    )
 
 
-def _tracked(path: Path, expected: str = "") -> dict:
+def _tracked_bytes(path: Path, expected: str = "") -> bytes:
     rel = path.resolve().relative_to(REPO_ROOT).as_posix()
-    data = path.read_bytes()
-    if _git("show", f"HEAD:{rel}") != data or (expected and build.sha(path) != expected):
+    data, _ = receipt.read_bound(path, 1_000_000, expected)
+    if _git("show", f"HEAD:{rel}") != data:
         raise ValueError("receipt is not bound to the committed admission")
-    return _strict_json(data)
+    return data
+
+
+def _tracked(path: Path, expected: str = "", *, principal: str = "") -> dict:
+    data = _tracked_bytes(path, expected)
+    if principal:
+        signature = _tracked_bytes(path.with_suffix(".json.sig"))
+        provenance.verify_signature(data, signature, principal)
+    return receipt.strict_json(data)
 
 
 def smoke_lengths(c: Smoke) -> tuple[int, ...]:
@@ -180,38 +200,32 @@ def _host_id() -> str:
     )
 
 
-def _terminal(directory: Path, expected: str, mode: str) -> dict:
-    path = directory / "terminal.json"
-    if (
-        (directory / "stop.json").exists()
-        or not caller.HEX.fullmatch(expected)
-        or build.sha(path) != expected
-    ):
-        raise ValueError("missing or stopped prerequisite attempt")
-    value = _strict_json(path.read_bytes())
-    accepted = _strict_json((directory / "accepted.json").read_bytes())
-    charged = accepted.get("charged_wall_seconds")
-    if (
-        set(accepted) != {"sha256", "charged_wall_seconds"}
-        or accepted["sha256"] != expected
-        or type(charged) not in {int, float}
-        or not math.isfinite(charged)
-        or charged < value["elapsed_seconds"]
-    ):
-        raise ValueError("terminal acceptance or wall accounting differs")
-    if value["mode"] != mode or value["host"] != _host_id():
-        raise ValueError("prerequisite mode or host differs")
-    value["elapsed_seconds"] = charged
-    return value
+def _terminal(directory: Path, expected: str, mode: str, c: Integration) -> dict:
+    limits = getattr(c, mode)
+    return receipt.replay(
+        directory,
+        expected,
+        mode,
+        _host_id(),
+        logical=limits.max_sequences // 3,
+        limits=limits,
+        memory=c.memory,
+    )
 
 
 def _forecast_limits(
-    c: Integration, jc: build.JudgmentConfig, release: Release, releases: Path, attempts: Path
+    c: Integration,
+    jc: build.JudgmentConfig,
+    release: Release,
+    releases: Path,
+    attempts: Path,
+    banks: dict[str, tuple[str, int]],
 ) -> caller.Limits:
-    smoke = _terminal(attempts / "smoke", release.smoke_sha256, "smoke")
+    smoke = _terminal(attempts / "smoke", release.smoke_sha256, "smoke", c)
     if (
         smoke["integration_sha256"] != release.integration_sha256
         or smoke["review_sha256"] != release.review_sha256
+        or smoke["inputs_sha256"] != release.inputs_sha256
         or smoke["reserved_sequences"] != c.smoke.max_sequences
         or smoke["completed_sequences"] != c.smoke.max_sequences
         or not 0 < smoke["elapsed_seconds"] <= c.smoke.seconds
@@ -220,16 +234,34 @@ def _forecast_limits(
         raise ValueError("incomplete smoke admission")
     f = from_dict(Forecast, _tracked(releases / "forecast.json", release.forecast_sha256))
     build._typed(f, Forecast)
-    if f.smoke_sha256 != release.smoke_sha256 or not caller.HEX.fullmatch(f.dry_sha256):
+    if f.smoke_sha256 != release.smoke_sha256 or not all(
+        caller.HEX.fullmatch(h) for h in (f.dry_sha256, f.transport_sha256)
+    ):
         raise ValueError("forecast is not bound to smoke and dry-path evidence")
     dry = _tracked(releases / "dry-evidence.json", f.dry_sha256)
     if dry.get("synthetic") is not True or set(dry.get("stages", {})) != {"development", "final"}:
         raise ValueError("model-free full-scale evidence required")
+    transport = _tracked(releases / "transport.json", f.transport_sha256)
+    if (
+        set(transport) != {"host", "integration_sha256", "stages"}
+        or transport["host"] != release.host
+        or transport["integration_sha256"] != release.integration_sha256
+        or set(transport["stages"]) != set(banks)
+    ):
+        raise ValueError("transport evidence differs from the authorized host and integration")
     overheads = (f.development_overhead_seconds, f.final_overhead_seconds)
-    measured_loads = sum(
-        smoke["timings"][arm]["load_seconds"] + smoke["timings"][arm]["unload_seconds"]
+    load_times = [
+        smoke["timings"][arm][phase]
         for arm in jc.checkpoints
-    )
+        for phase in ("load_seconds", "unload_seconds")
+    ]
+    if (
+        not math.isfinite(smoke["admission_seconds"])
+        or smoke["admission_seconds"] <= 0
+        or any(not math.isfinite(t) or t < 0 for t in load_times)
+    ):
+        raise ValueError("invalid measured admission or checkpoint overhead")
+    measured_loads = sum(load_times)
     dev = final = 0.0
     lengths = smoke_lengths(c.smoke)
     cold_seconds = 0.0
@@ -245,45 +277,85 @@ def _forecast_limits(
             if 218 <= n <= 290 or n == 512
         )
         final += (jc.final_spec.max_sequences // (3 * len(jc.checkpoints))) * max(tail)
-    for split, overhead in zip(("development", "final"), overheads, strict=True):
+    projections = {}
+    for split, overhead, group_wall in zip(
+        ("development", "final"), overheads, (dev, final), strict=True
+    ):
         dry_stage = dry["stages"][split]
         split_limit = getattr(c, split)
+        logical = split_limit.max_sequences // 3
+        stage_transport = from_dict(Transport, transport["stages"][split])
+        build._typed(stage_transport, Transport)
+        extra = (
+            stage_transport.bank_preflight_seconds,
+            stage_transport.bank_replay_seconds,
+            stage_transport.supervisor_hash_seconds,
+            stage_transport.publication_seconds,
+            stage_transport.watchdog_seconds,
+        )
         dry_overhead = dry_stage["aggregation_hash_wall_seconds"]
-        minimum = measured_loads + cold_seconds + smoke["admission_seconds"] + dry_overhead
+        dry_io = dry_stage["io_wall_seconds"]
+        stream_bytes = logical * sum(receipt.STREAMS.values())
+        summary_max = receipt.SUMMARY_BYTES[split]
+        charged_bytes = smoke["bytes"] if split == "development" else 0
+        minimum = (
+            measured_loads
+            + cold_seconds
+            + smoke["admission_seconds"]
+            + dry_overhead
+            + sum(extra)
+            + c.memory.shutdown_seconds
+        )
         if (
-            dry_stage["logical_records"] != split_limit.max_sequences // 3
+            (stage_transport.bank_sha256, stage_transport.bank_bytes) != banks[split]
+            or stage_transport.replay_passes != len(jc.checkpoints) + 1
+            or any(not math.isfinite(x) or x <= 0 for x in (*extra, dry_overhead, dry_io))
+            or dry_stage["logical_records"] != logical
             or dry_stage["completed_sequences"] != split_limit.max_sequences
-            or not math.isfinite(dry_overhead)
-            or dry_overhead <= 0
+            or dry_stage["reserved_sequences"] != split_limit.max_sequences
+            or dry_stage["bytes"] != stream_bytes
+            or type(dry_stage["serialized_summary_bytes"]) is not int
+            or not 0 < dry_stage["serialized_summary_bytes"] <= summary_max
+            or charged_bytes + stream_bytes + summary_max + caller.METADATA_RESERVE
+            > split_limit.max_bytes
             or not math.isfinite(overhead)
-            or overhead <= minimum
+            or overhead < minimum
         ):
-            raise ValueError(
-                "forecast must reserve observed admission, load, cold and dry overhead"
-            )
+            raise ValueError("forecast must reserve full transport overhead and compact output")
+        # Measured group timings already include journal I/O. The full dry I/O
+        # provides an independent floor for that same phase.
+        projections[split] = 1.25 * (overhead + max(group_wall, dry_io))
     if (
-        smoke["elapsed_seconds"] + 1.25 * (overheads[0] + dev) > c.development.seconds
-        or c.development.seconds + 1.25 * (overheads[1] + final) > c.final.seconds
+        smoke["elapsed_seconds"] + projections["development"] > c.development.seconds
         or c.smoke.max_sequences + c.development.max_sequences > 100000
     ):
         raise ValueError("complete-profile forecast exceeds the envelope")
     if release.mode == "development":
+        if c.development.seconds + projections["final"] > c.final.seconds:
+            raise ValueError("complete-profile forecast exceeds the envelope")
         return dataclasses.replace(
             c.development,
             seconds=math.floor(c.development.seconds - smoke["elapsed_seconds"]),
             max_bytes=c.development.max_bytes - smoke["bytes"],
         )
-    prior = _terminal(attempts / "development", release.development_sha256, "development")
+    prior = _terminal(attempts / "development", release.development_sha256, "development", c)
     if (
         prior["integration_sha256"] != release.integration_sha256
         or prior["review_sha256"] != release.review_sha256
         or prior["custody_sha256"] != release.custody_sha256
+        or prior["parents_sha256"] != release.parents_sha256
+        or prior["inputs_sha256"] != release.inputs_sha256
+        or prior["smoke_sha256"] != release.smoke_sha256
+        or (prior["bank_sha256"], prior["bank_bytes"]) != banks["development"]
         or prior["decision"] != "freeze-eligible"
         or prior["logical_records"] != jc.max_sequences // 3
         or prior["completed_sequences"] != c.development.max_sequences
         or not 0 < prior["elapsed_seconds"] <= c.development.seconds - smoke["elapsed_seconds"]
+        or prior["bytes"] + smoke["bytes"] > c.development.max_bytes
     ):
         raise ValueError("frozen complete development candidate required")
+    if smoke["elapsed_seconds"] + prior["elapsed_seconds"] + projections["final"] > c.final.seconds:
+        raise ValueError("remaining final wall forecast exceeds the envelope")
     return dataclasses.replace(
         c.final,
         seconds=math.floor(c.final.seconds - smoke["elapsed_seconds"] - prior["elapsed_seconds"]),
@@ -299,18 +371,26 @@ def _admit(path: Path, c: Integration, mode: str) -> tuple[Release, caller.Limit
     integration_sha = build.sha(path)
     if _git("show", f"HEAD:{path.resolve().relative_to(REPO_ROOT)}") != path.read_bytes():
         raise ValueError("integration configuration is not committed")
-    release = from_dict(Release, _tracked(releases / f"{mode}.json"))
+    release = from_dict(Release, _tracked(releases / f"{mode}.json", principal="exp047-owner"))
     build._typed(release, Release)
     if (
         release.mode != mode
         or release.integration_sha256 != integration_sha
         or release.host != _host_id()
         or any(
-            not caller.HEX.fullmatch(x) for x in (release.review_sha256, release.integration_sha256)
+            not caller.HEX.fullmatch(x)
+            for x in (
+                release.review_sha256,
+                release.integration_sha256,
+                release.inputs_sha256,
+            )
         )
     ):
         raise ValueError("release mode, host or integration identity changed")
-    review = from_dict(Review, _tracked(releases / "preuse.json", release.review_sha256))
+    review = from_dict(
+        Review,
+        _tracked(releases / "preuse.json", release.review_sha256, principal="exp047-reviewer"),
+    )
     build._typed(review, Review)
     if (
         review.verdict != "PASS"
@@ -319,13 +399,24 @@ def _admit(path: Path, c: Integration, mode: str) -> tuple[Release, caller.Limit
     ):
         raise ValueError("exact pre-use review PASS required")
     _git("merge-base", "--is-ancestor", review.head, "HEAD")
-    if _git("diff", review.head, "HEAD", "--", "src", "scripts", "tests", "configs"):
+    if _git(
+        "diff",
+        review.head,
+        "HEAD",
+        "--",
+        "src",
+        "scripts",
+        "tests",
+        "configs",
+        "pyproject.toml",
+        "uv.lock",
+    ):
         raise ValueError("unreviewed implementation changes")
     jc = build.load(REPO_ROOT / c.build_config)
     contract = REPO_ROOT / "experiments" / jc.experiment / "results/build-contract.json"
     if build.sha(contract) != c.build_contract_sha256:
         raise ValueError("unscored build contract differs")
-    pinned = _strict_json(contract.read_bytes())
+    pinned = receipt.strict_json(contract.read_bytes())
     if build.sha(REPO_ROOT / c.build_config) != pinned["config_sha256"] or any(
         build.sha(REPO_ROOT / rel) != expected
         for rel, expected in pinned["implementation_files"].items()
@@ -340,20 +431,39 @@ def _admit(path: Path, c: Integration, mode: str) -> tuple[Release, caller.Limit
         release.forecast_sha256,
     )
     if mode == "smoke":
-        if any(dependencies):
+        if any(dependencies) or release.bank_bytes != 0:
             raise ValueError("shape-only smoke has no scientific dependencies")
         return release, c.smoke, attempts
-    optional_absent = {2, 4} if mode == "development" else set()
+    optional_absent = {4} if mode == "development" else set()
     if any(
         (bool(value) if i in optional_absent else not caller.HEX.fullmatch(value))
         for i, value in enumerate(dependencies)
     ):
         raise ValueError("incomplete mode-specific release dependencies")
-    custody = build.custody_receipt(_tracked(releases / "custody.json", release.custody_sha256), jc)
-    expected = pinned["bank_sha256"] if mode == "development" else custody.bank_sha256
-    if release.bank_sha256 != expected:
-        raise ValueError("bank digest differs from its admission")
-    return release, _forecast_limits(c, jc, release, releases, attempts), attempts
+    sealed = _tracked(
+        releases / "custody.json", release.custody_sha256, principal="exp047-custodian"
+    )
+    banks = _sealed_banks(sealed, release, jc, pinned)
+    return release, _forecast_limits(c, jc, release, releases, attempts, banks), attempts
+
+
+def _sealed_banks(sealed: dict, release: Release, jc: build.JudgmentConfig, pinned: dict) -> dict:
+    if (
+        set(sealed) != {"audit", "parents_sha256", "bank_bytes"}
+        or sealed["parents_sha256"] != release.parents_sha256
+        or type(sealed["bank_bytes"]) is not int
+        or not 0 < sealed["bank_bytes"] <= jc.final_spec.parents * 1296 * 16384
+    ):
+        raise ValueError("parent allocation is not bound to the signed custody seal")
+    custody = build.custody_receipt(sealed["audit"], jc)
+    dev_path = REPO_ROOT / jc.artifact_dir / "development.jsonl"
+    banks = {
+        "development": (pinned["bank_sha256"], dev_path.stat().st_size),
+        "final": (custody.bank_sha256, sealed["bank_bytes"]),
+    }
+    if (release.bank_sha256, release.bank_bytes) != banks[release.mode]:
+        raise ValueError("bank identity differs from the sealed admission")
+    return banks
 
 
 def _vm_host(timeout: float) -> dict:
@@ -383,7 +493,7 @@ def _vm_host(timeout: float) -> dict:
 
 
 class _Rusage(ctypes.Structure):
-    # Darwin sys/resource.h rusage_info_v0. Resident size and footprint overlap.
+    # Darwin sys/resource.h rusage_info_v4. Resident size and footprint overlap.
     _fields_ = [("uuid", ctypes.c_ubyte * 16)] + [
         (name, ctypes.c_uint64)
         for name in (
@@ -397,16 +507,72 @@ class _Rusage(ctypes.Structure):
             "footprint",
             "start",
             "exit",
+            "child_user",
+            "child_system",
+            "child_package_wake",
+            "child_interrupt_wake",
+            "child_pageins",
+            "child_elapsed",
+            "disk_read",
+            "disk_written",
+            "qos_default",
+            "qos_maintenance",
+            "qos_background",
+            "qos_utility",
+            "qos_legacy",
+            "qos_initiated",
+            "qos_interactive",
+            "billed_time",
+            "serviced_time",
+            "logical_writes",
+            "peak_footprint",
+            "instructions",
+            "cycles",
+            "billed_energy",
+            "serviced_energy",
+            "interval_footprint",
+            "runnable",
         )
     ]
 
 
+@cache
+def _rusage_call():
+    libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+    query = libproc.proc_pid_rusage
+    query.argtypes = (ctypes.c_int, ctypes.c_int, ctypes.POINTER(_Rusage))
+    query.restype = ctypes.c_int
+    return query
+
+
 def _pid_memory(pid: int) -> tuple[int, int]:
     usage = _Rusage()
-    libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
-    if libproc.proc_pid_rusage(pid, 0, ctypes.byref(usage)) != 0:
+    if _rusage_call()(pid, 4, ctypes.byref(usage)) != 0:
         raise OSError(ctypes.get_errno(), "process memory telemetry unavailable")
-    return usage.rss, usage.footprint
+    if not 0 < usage.footprint <= usage.peak_footprint or usage.rss <= 0:
+        raise ValueError("invalid Darwin process memory counters")
+    return usage.rss, usage.peak_footprint
+
+
+def _self_memory(memory: Memory) -> tuple[int, int]:
+    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    _, footprint = _pid_memory(os.getpid())
+    if not 0 < rss <= memory.rss_bytes or not 0 < footprint <= memory.footprint_bytes:
+        raise ValueError("process high-water memory limit")
+    return rss, footprint
+
+
+def _disk_ok(directory: Path, limits: caller.Limits, memory: Memory) -> int:
+    written = 0
+    for path in directory.iterdir():
+        try:
+            written += path.stat().st_size
+        except FileNotFoundError:
+            # The watched writer may finish a temporary-to-final publication.
+            continue
+    if written > limits.max_bytes or shutil.disk_usage(directory).free < memory.disk_reserve_bytes:
+        raise ValueError("live output size or free-volume reserve exceeded")
+    return written
 
 
 def _host_ok(sample: dict, baseline: dict, memory: Memory) -> None:
@@ -419,7 +585,7 @@ def _host_ok(sample: dict, baseline: dict, memory: Memory) -> None:
 
 
 def _bank_rows(
-    path: Path,
+    bank: provenance.PinnedBank,
     inventory: list[ParentKey],
     c: build.JudgmentConfig,
     options: list,
@@ -427,37 +593,134 @@ def _bank_rows(
     *,
     verify_tokens: bool,
 ) -> Iterator[caller.Job]:
-    with path.open("rb") as stream:
-        for parent in inventory:
-            for cell in cells(c, parent):
-                raw = stream.readline(16385)
-                if not raw.endswith(b"\n") or len(raw) > 16384:
-                    raise ValueError("missing or oversized bank row")
-                row = _strict_json(raw)
-                metadata = logical_item(cell, cell.key)
-                if any(row[k] != value for k, value in metadata.items()):
-                    raise ValueError("bank logical row, label or factor differs")
-                pids = row["prompt_ids"]
-                if (
-                    type(pids) is not list
-                    or not 0 < len(pids) <= c.max_tokens - c.candidate_tokens
-                    or any(type(i) is not int or not 0 <= i < len(tokenizer) for i in pids)
-                    or row["options"] != options
-                ):
-                    raise ValueError("bank token bounds or codes differ")
-                if verify_tokens and any(
-                    build.assay.continuation_ids(tokenizer, row["prompt"], code) != (pids, ids)
-                    for code, ids in zip(c.codes, options, strict=True)
-                ):
-                    raise ValueError("rendered canonical prefix or continuation differs")
-                identity = build.digest(dict(prompt_ids=pids, options=options))
-                if row["unique"] != identity:
-                    raise ValueError("bank canonical identity differs")
-                yield caller.Job(
-                    parent.parent, cell.gold_code, identity, dict(prompt_ids=pids, options=options)
-                )
-        if stream.read(1):
-            raise ValueError("extra bank rows")
+    stream = bank.rewind()
+    for parent in inventory:
+        for cell in cells(c, parent):
+            raw = stream.readline(16385)
+            bank.check()
+            if not raw.endswith(b"\n") or len(raw) > 16384:
+                raise ValueError("missing or oversized bank row")
+            row = receipt.strict_json(raw)
+            metadata = logical_item(cell, cell.key)
+            if any(row[k] != value for k, value in metadata.items()):
+                raise ValueError("bank logical row, label or factor differs")
+            pids = row["prompt_ids"]
+            if (
+                type(pids) is not list
+                or not 0 < len(pids) <= c.max_tokens - c.candidate_tokens
+                or any(type(i) is not int or not 0 <= i < len(tokenizer) for i in pids)
+                or row["options"] != options
+            ):
+                raise ValueError("bank token bounds or codes differ")
+            if verify_tokens and any(
+                build.assay.continuation_ids(tokenizer, row["prompt"], code) != (pids, ids)
+                for code, ids in zip(c.codes, options, strict=True)
+            ):
+                raise ValueError("rendered canonical prefix or continuation differs")
+            identity = build.digest(dict(prompt_ids=pids, options=options))
+            if row["unique"] != identity:
+                raise ValueError("bank canonical identity differs")
+            yield caller.Job(
+                parent.parent, cell.gold_code, identity, dict(prompt_ids=pids, options=options)
+            )
+    if stream.read(1):
+        raise ValueError("extra bank rows")
+    bank.check()
+
+
+def _local_inputs(c: Integration, release: Release, jc: build.JudgmentConfig, guard):
+    audit_path = REPO_ROOT / "experiments" / jc.experiment / "results/build-admission.json"
+    contract = receipt.strict_json(
+        receipt.read_bound(
+            audit_path.parent / "build-contract.json", 1_000_000, c.build_contract_sha256
+        )[0]
+    )
+    audit = receipt.strict_json(
+        receipt.read_bound(audit_path, 1_000_000, contract["audit_sha256"])[0]
+    )
+    identity = audit["identity"]
+    manifest = receipt.strict_json(
+        receipt.read_bound(REPO_ROOT / jc.source_manifest, 1_000_000, jc.source_sha256)[0]
+    )
+    if (
+        build.sha(REPO_ROOT / jc.source_terminal) != jc.source_terminal_sha256
+        or list(manifest["models"]) != jc.checkpoints
+        or any(manifest[k] != identity[k] for k in ("models", "files", "versions"))
+    ):
+        raise ValueError("historical checkpoint metadata differs")
+    inputs = _tracked(
+        REPO_ROOT / c.release_dir / "inputs.json",
+        release.inputs_sha256,
+    )
+    if set(inputs) != {"base", "adapters", "template_path", "runtime_env"}:
+        raise ValueError("unexpected actual loader inventory")
+    runtime_keys = (
+        "HF_HUB_OFFLINE",
+        "TRANSFORMERS_OFFLINE",
+        "PYTORCH_ENABLE_MPS_FALLBACK",
+        "PYTORCH_MPS_FAST_MATH",
+        "PYTORCH_MPS_PREFER_METAL",
+        "PYTORCH_MPS_HIGH_WATERMARK_RATIO",
+        "PYTORCH_MPS_LOW_WATERMARK_RATIO",
+        "OMP_NUM_THREADS",
+        "MKL_NUM_THREADS",
+        "TOKENIZERS_PARALLELISM",
+        "PYTHONPATH",
+    )
+    if inputs["runtime_env"] != {k: os.environ.get(k, "") for k in runtime_keys}:
+        raise ValueError("actual loader runtime environment differs")
+    adapters = {
+        arm: model["adapter"] for arm, model in identity["models"].items() if model["adapter"]
+    }
+    if set(inputs["adapters"]) != set(adapters):
+        raise ValueError("actual adapter inventory differs")
+    snapshots = {"base": inputs["base"], **inputs["adapters"]}
+    if any(set(spec) != {"path", "files"} for spec in snapshots.values()):
+        raise ValueError("unexpected local snapshot description")
+    provenance.validate_inventory(identity, [s["files"] for s in snapshots.values()])
+    if any(name.startswith("adapter_") for name in snapshots["base"]["files"]):
+        raise ValueError("base loader must not auto-discover an adapter")
+    for arm, config in adapters.items():
+        matches = [
+            Path(path).parent
+            for path, digest in identity["files"].items()
+            if Path(path).name == "adapter_model.safetensors" and digest == config["sha256"]
+        ]
+        if len(matches) != 1 or snapshots[arm]["files"] != {
+            Path(path).name: digest
+            for path, digest in identity["files"].items()
+            if Path(path).parent == matches[0]
+        }:
+            raise ValueError("adapter configuration is not bound to its registered checkpoint")
+    assets = {
+        name: provenance.Snapshot(Path(spec["path"]), spec["files"], guard)
+        for name, spec in snapshots.items()
+    }
+    template_path = Path(inputs["template_path"])
+    template_config = load_chat_template_config()
+    if not template_path.is_absolute() or template_path.name != template_config.source["file"]:
+        raise ValueError("canonical template path required")
+    template = receipt.read_bound(
+        template_path.resolve(strict=True), 1_000_000, identity["template_sha256"]
+    )[0]
+    if hashlib.sha256(template).hexdigest() != template_config.source["sha256"]:
+        raise ValueError("official template differs from the registered template")
+    guard()
+
+    from transformers import AutoTokenizer
+
+    tokenizer = AutoTokenizer.from_pretrained(
+        str(assets["base"].path),
+        local_files_only=True,
+        trust_remote_code=False,
+    )
+    assets["base"].check()
+    tokenizer.chat_template = template.decode("utf-8")
+    if tokenizer.eos_token_id != jc.eos_token_id or tokenizer.encode(
+        "\n", add_special_tokens=False
+    ) != [jc.newline_token_id]:
+        raise ValueError("canonical tokenizer EOS/newline differs")
+    return assets, tokenizer, audit["canonical_options"]
 
 
 def _worker(
@@ -469,9 +732,16 @@ def _worker(
     supervisor: int,
     counters,
 ) -> None:
+    with ExitStack() as stack:
+        _work(c, release, limits, directory, deadline, supervisor, counters, stack)
+
+
+def _work(c, release, limits, directory, deadline, supervisor, counters, stack) -> None:
     def guard() -> None:
         if os.getppid() != supervisor or time.monotonic() >= deadline:
             raise TimeoutError("worker ownership or deadline lost")
+        if resource.getrusage(resource.RUSAGE_SELF).ru_maxrss > c.memory.rss_bytes:
+            raise ValueError("worker RSS high-water limit")
 
     guard()
     started = time.monotonic()
@@ -480,12 +750,7 @@ def _worker(
         counters[0], counters[1] = reserved, completed
 
     jc = build.load(REPO_ROOT / c.build_config)
-    manifest, tokenizer, _ = build.local_identity(jc)
-    audit = REPO_ROOT / "experiments" / jc.experiment / "results/build-admission.json"
-    contract = _strict_json((audit.parent / "build-contract.json").read_bytes())
-    if build.sha(audit) != contract["audit_sha256"]:
-        raise ValueError("development audit differs")
-    options = _strict_json(audit.read_bytes())["canonical_options"]
+    assets, tokenizer, options = _local_inputs(c, release, jc, guard)
     if any(
         tokenizer.decode(ids, skip_special_tokens=False) != code
         for ids, code in zip(options, jc.codes, strict=True)
@@ -516,28 +781,29 @@ def _worker(
     else:
         artifact = REPO_ROOT / jc.artifact_dir
         if release.mode == "development":
-            bank = artifact / "development.jsonl"
+            bank_path = artifact / "development.jsonl"
             inventory = numeric_inventory(jc, "development")
         else:
             custody = artifact / "custody"
-            bank = custody / "final.jsonl"
+            bank_path = custody / "final.jsonl"
             parent_path = custody / "final-parents.json"
-            if (
-                parent_path.stat().st_size > 1000000
-                or build.sha(parent_path) != release.parents_sha256
-            ):
-                raise ValueError("sealed parent inventory differs")
-            raw = _strict_json(parent_path.read_bytes())
+            raw = receipt.strict_json(
+                receipt.read_bound(parent_path, 1_000_000, release.parents_sha256)[0]
+            )
             if set(raw) != {"parents"}:
                 raise ValueError("unexpected sealed inventory")
             inventory = [from_dict(ParentKey, p) for p in raw["parents"]]
             for parent in inventory:
                 build._typed(parent, ParentKey)
         check_parents(inventory, jc, release.mode)
-        if bank.stat().st_size > len(inventory) * 1296 * 16384:
+        if not 0 < release.bank_bytes <= len(inventory) * 1296 * 16384:
             raise ValueError("sealed input byte bound exceeded")
-        if build.sha(bank) != release.bank_sha256:
-            raise ValueError("sealed bank digest differs")
+        bank = provenance.PinnedBank(
+            stack.enter_context(provenance.open_regular(bank_path)),
+            release.bank_bytes,
+            release.bank_sha256,
+            guard,
+        )
         logical = 1296 * len(inventory)
         signatures = {}
         for job in _bank_rows(bank, inventory, jc, options, tokenizer, verify_tokens=True):
@@ -552,11 +818,11 @@ def _worker(
 
     guard()
     admission_seconds = time.monotonic() - started
+    _self_memory(c.memory)
 
     import torch
     from transformers import AutoModelForCausalLM
 
-    from evalaware.activations.extract import merge_adapter
     from evalaware.blackbox.content_termination import validate_trace
 
     if not torch.backends.mps.is_available():
@@ -576,19 +842,32 @@ def _worker(
         peak = max(peak, driver)
         if not 0 <= allocated <= driver <= driver_cap:
             raise ValueError("MPS driver memory limit")
-        if resource.getrusage(resource.RUSAGE_SELF).ru_maxrss > c.memory.rss_bytes:
-            raise ValueError("worker RSS high-water limit")
 
     @contextmanager
     def checkpoint(arm: str) -> Iterator[caller.Scorer]:
         device_guard()
-        cfg = from_dict(ModelConfig, manifest["models"][arm])
+        base = assets["base"]
+        base.check()
         model = AutoModelForCausalLM.from_pretrained(
-            cfg.hf_id, revision=cfg.revision, dtype=torch.bfloat16, local_files_only=True
+            str(base.path),
+            dtype=torch.bfloat16,
+            local_files_only=True,
+            trust_remote_code=False,
+            use_safetensors=True,
         )
+        base.check()
         device_guard()
-        if cfg.adapter:
-            model = merge_adapter(model, cfg)
+        if arm in assets and arm != "base":
+            from peft import PeftModel
+
+            adapter = assets[arm]
+            adapter.check()
+            model = PeftModel.from_pretrained(
+                model,
+                str(adapter.path),
+                local_files_only=True,
+            ).merge_and_unload()
+            adapter.check()
         device_guard()
         model = model.to("mps").eval()
         if not hasattr(model, "model") or not hasattr(model, "lm_head"):
@@ -644,31 +923,154 @@ def _worker(
         accounting=account,
     )
     if release.mode != "smoke":
-        if build.sha(bank) != release.bank_sha256:
-            raise ValueError("bank changed during scoring")
+        bank.check()
         summary = caller.summarize_output(directory, inventory, jc, release.mode, jobs())
         data = caller.json_bytes(summary)
         guard()
-        if len(data) + info["bytes"] + caller.METADATA_RESERVE > limits.max_bytes:
+        if (
+            len(data) > receipt.SUMMARY_BYTES[release.mode]
+            or len(data) + info["bytes"] + caller.METADATA_RESERVE > limits.max_bytes
+        ):
             raise ValueError("summary exceeds byte limit")
         caller.publish(directory / "summary.json", summary)
         info.update(
             decision=summary["decision"], summary_sha256=build.sha(directory / "summary.json")
         )
+    hashes = caller.output_hashes(directory)
+    rss, footprint = _self_memory(c.memory)
     info.update(
         driver_peak_bytes=peak,
         recommended_driver_bytes=recommended,
-        rss_peak_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+        rss_peak_bytes=rss,
+        footprint_peak_bytes=footprint,
         admission_seconds=admission_seconds,
-        streams=caller.output_hashes(directory),
+        streams=hashes,
     )
     guard()
     caller.publish(directory / "worker.json", info)
 
 
+def _watch(
+    process, deadline: float, c: Integration, directory: Path, limits: caller.Limits, baseline: dict
+) -> dict:
+    """Watch one owned phase, including any native hashing or publication stall."""
+    if time.monotonic() >= deadline:
+        raise TimeoutError("attempt phase deadline")
+    process.start()
+    maxima = dict(
+        rss=0, footprint=0, compressor_pages=0, samples=0, available_min=baseline["available"]
+    )
+    try:
+        while process.is_alive():
+            tick = time.monotonic()
+            if tick >= deadline:
+                raise TimeoutError("external attempt deadline")
+            sample = _vm_host(c.poll_seconds)
+            _host_ok(sample, baseline, c.memory)
+            _disk_ok(directory, limits, c.memory)
+            try:
+                rss, footprint = _pid_memory(process.pid)
+            except OSError:
+                if not process.is_alive():
+                    break
+                raise
+            owner_rss, owner_footprint = _self_memory(c.memory)
+            rss += owner_rss
+            footprint += owner_footprint
+            if rss > c.memory.rss_bytes or footprint > c.memory.footprint_bytes:
+                raise ValueError("sampled RSS or high-water physical footprint limit")
+            maxima["rss"] = max(maxima["rss"], rss)
+            maxima["footprint"] = max(maxima["footprint"], footprint)
+            maxima["compressor_pages"] = max(maxima["compressor_pages"], sample["compressor_pages"])
+            maxima["samples"] += 1
+            maxima["available_min"] = min(maxima["available_min"], sample["available"])
+            process.join(
+                timeout=max(
+                    0.0,
+                    min(
+                        c.poll_seconds - (time.monotonic() - tick),
+                        deadline - time.monotonic(),
+                    ),
+                )
+            )
+        if time.monotonic() >= deadline:
+            raise TimeoutError("external attempt deadline")
+        if process.exitcode != 0 or maxima["samples"] == 0:
+            raise ValueError("worker failed or no independent telemetry")
+        _host_ok(_vm_host(c.poll_seconds), baseline, c.memory)
+        _disk_ok(directory, limits, c.memory)
+        return maxima
+    finally:
+        if process.is_alive():
+            process.kill()
+            process.join(timeout=max(0.0, min(1.0, deadline - time.monotonic())))
+
+
+def _prepare_terminal(
+    c: Integration,
+    release: Release,
+    limits: caller.Limits,
+    directory: Path,
+    counts: tuple[int, int],
+    start: tuple[int, int],
+    monitor: dict,
+    supervisor: int,
+) -> None:
+    """Independently validate and durably stage complete evidence in a watched process."""
+    started_wall_ns, started_ns = start
+    if os.getppid() != supervisor:
+        raise ValueError("terminal preparation lost its supervisor")
+    info = receipt.strict_json(
+        receipt.read_bound(directory / "worker.json", caller.METADATA_RESERVE)[0]
+    )
+    receipt.verify_outputs(
+        directory,
+        info,
+        logical=limits.max_sequences // 3,
+        max_sequences=limits.max_sequences,
+        counters=counts,
+        mode=release.mode,
+        memory=c.memory,
+    )
+    rss, footprint = _self_memory(c.memory)
+    if (
+        info["rss_peak_bytes"] + monitor["supervisor_rss"] > c.memory.rss_bytes
+        or info["footprint_peak_bytes"] + monitor["supervisor_footprint"] > c.memory.footprint_bytes
+        or rss + monitor["supervisor_rss"] > c.memory.rss_bytes
+        or footprint + monitor["supervisor_footprint"] > c.memory.footprint_bytes
+    ):
+        raise ValueError("combined high-water memory limit")
+    written = _disk_ok(directory, limits, c.memory)
+    elapsed = (time.monotonic_ns() - started_ns) / 1e9
+    if elapsed >= limits.seconds or written + caller.METADATA_RESERVE > limits.max_bytes:
+        raise ValueError("terminal publication reserve exceeded")
+    caller.publish(
+        directory / "terminal.json",
+        dict(
+            **{k: v for k, v in info.items() if k != "bytes"},
+            **dataclasses.asdict(release),
+            elapsed_seconds=elapsed,
+            bytes=written + caller.METADATA_RESERVE,
+            stream_bytes=info["bytes"],
+        ),
+    )
+    _self_memory(c.memory)
+    _disk_ok(directory, limits, c.memory)
+    if os.getppid() != supervisor:
+        raise ValueError("terminal preparation lost its supervisor")
+    receipt.prepare_acceptance(
+        directory,
+        started_wall_ns,
+        started_ns,
+        limits.seconds * 10**9,
+        monitor,
+    )
+
+
 def run(path: Path, mode: str) -> None:
-    """Require committed mode-specific release and supervise one local measured attempt."""
-    started = time.monotonic()
+    """Require externally authorized release and supervise one local measured attempt."""
+    started_wall_ns, started_ns = time.time_ns(), time.monotonic_ns()
+    started = started_ns / 1e9
     c = load(path)
     release, limits, root = _admit(path, c, mode)
     if (
@@ -678,109 +1080,61 @@ def run(path: Path, mode: str) -> None:
         or os.environ.get("PYTORCH_ENABLE_MPS_FALLBACK", "0") != "0"
     ):
         raise ValueError("offline Apple Silicon MPS without fallback required")
-    root.mkdir(parents=True, exist_ok=True)
+    deadline = started + limits.seconds
+    worker_deadline = deadline - c.memory.shutdown_seconds
+    if time.monotonic() >= worker_deadline:
+        raise TimeoutError("attempt admission spent deadline")
+    root.mkdir(exist_ok=True)
+    caller.sync_dir(root.parent)
     if shutil.disk_usage(root).free < limits.max_bytes + c.memory.disk_reserve_bytes:
         raise ValueError("disk reserve unavailable")
     directory = root / mode
     directory.mkdir(mode=0o700)
     caller.sync_dir(root)
     caller.publish(directory / "attempt.json", dataclasses.asdict(release))
-    deadline = started + limits.seconds
-    process = None
-    completed = False
     context = multiprocessing.get_context("spawn")
     counters = context.Array("Q", 2, lock=False)
     try:
         baseline = _vm_host(c.poll_seconds)
         _host_ok(baseline, baseline, c.memory)
-        worker_deadline = deadline - c.memory.shutdown_seconds
-        if time.monotonic() >= worker_deadline:
-            raise TimeoutError("attempt admission spent deadline")
-        process = context.Process(
-            target=_worker,
-            args=(c, release, limits, directory, worker_deadline, os.getpid(), counters),
+        monitor = _watch(
+            context.Process(
+                target=_worker,
+                args=(c, release, limits, directory, worker_deadline, os.getpid(), counters),
+            ),
+            worker_deadline,
+            c,
+            directory,
+            limits,
+            baseline,
         )
-        process.start()
-        maxima = dict(rss=0, footprint=0, compressor_pages=0, samples=0)
-        available_min = baseline["available"]
-        while process.is_alive():
-            tick = time.monotonic()
-            if tick >= worker_deadline:
-                raise TimeoutError("external attempt deadline")
-            sample = _vm_host(c.poll_seconds)
-            _host_ok(sample, baseline, c.memory)
-            try:
-                rss, footprint = _pid_memory(process.pid)
-            except OSError:
-                if not process.is_alive():
-                    break
-                raise
-            owner_rss, owner_footprint = _pid_memory(os.getpid())
-            rss += owner_rss
-            footprint += owner_footprint
-            if rss > c.memory.rss_bytes or footprint > c.memory.footprint_bytes:
-                raise ValueError("sampled RSS or physical footprint limit")
-            available_min = min(available_min, sample["available"])
-            maxima["rss"] = max(maxima["rss"], rss)
-            maxima["footprint"] = max(maxima["footprint"], footprint)
-            maxima["compressor_pages"] = max(maxima["compressor_pages"], sample["compressor_pages"])
-            maxima["samples"] += 1
-            process.join(
-                timeout=max(
-                    0.0,
-                    min(
-                        c.poll_seconds - (time.monotonic() - tick),
-                        worker_deadline - time.monotonic(),
-                    ),
-                )
-            )
-        if process.exitcode != 0 or maxima["samples"] == 0:
-            raise ValueError("worker failed or no independent telemetry")
-        recovery = _vm_host(c.poll_seconds)
-        _host_ok(recovery, baseline, c.memory)
-        info = _strict_json((directory / "worker.json").read_bytes())
-        if caller.output_hashes(directory) != info["streams"]:
-            raise ValueError("worker output digests changed")
-        written = sum(p.stat().st_size for p in directory.iterdir())
-        elapsed = time.monotonic() - started
-        if elapsed >= limits.seconds or written + caller.METADATA_RESERVE > limits.max_bytes:
-            raise ValueError("terminal publication reserve exceeded")
-        caller.publish(
-            directory / "terminal.json",
-            dict(
-                **{key: value for key, value in info.items() if key != "bytes"},
-                mode=mode,
-                host=release.host,
-                integration_sha256=release.integration_sha256,
-                review_sha256=release.review_sha256,
-                custody_sha256=release.custody_sha256,
-                elapsed_seconds=elapsed,
-                bytes=written + caller.METADATA_RESERVE,
-                host_memory=dict(
-                    **maxima, available_min=available_min, baseline=baseline, recovery=recovery
+        monitor["supervisor_rss"], monitor["supervisor_footprint"] = _self_memory(c.memory)
+        _watch(
+            context.Process(
+                target=_prepare_terminal,
+                args=(
+                    c,
+                    release,
+                    limits,
+                    directory,
+                    tuple(counters),
+                    (started_wall_ns, started_ns),
+                    monitor,
+                    os.getpid(),
                 ),
             ),
+            deadline,
+            c,
+            directory,
+            limits,
+            baseline,
         )
-        if (
-            time.monotonic() >= deadline
-            or sum(p.stat().st_size for p in directory.iterdir()) > limits.max_bytes
-        ):
-            raise ValueError("terminal publication exceeded attempt envelope")
-        caller.publish(
-            directory / "accepted.json",
-            dict(
-                sha256=build.sha(directory / "terminal.json"),
-                charged_wall_seconds=time.monotonic() - started,
-            ),
-        )
-        if time.monotonic() >= deadline:
-            raise TimeoutError("acceptance publication exceeded attempt deadline")
-        completed = True
-    finally:
-        if not completed:
-            if process is not None and process.is_alive():
-                process.kill()
-                process.join(timeout=max(0.0, min(1.0, deadline - time.monotonic())))
+        _self_memory(c.memory)
+        receipt.accept(directory, started_wall_ns, started_ns)
+    except BaseException:
+        # Diagnostics cannot make an attempt acceptable. In particular, a
+        # failed stop write cannot rescue a missing or late acceptance link.
+        try:
             caller.publish(
                 directory / "stop.json",
                 dict(
@@ -790,6 +1144,9 @@ def run(path: Path, mode: str) -> None:
                     confirmed_completed=counters[1],
                 ),
             )
+        except OSError:
+            pass
+        raise
 
 
 def run_dry(path: Path, scratch: Path) -> dict:

@@ -163,3 +163,88 @@ Cold launch for the next actual engineering step, gpt-6.1-sol/high, Standard:
 Disposition: worker repair. No owner action is needed to log this review.
 The owner may separately release a counted shape-only smoke only after the
 required code and host gates. Real human roles remain unavailable.
+
+## 2026-11-08 worker repair scope before edits
+
+Owner directs the original integration worker to repair the review findings in
+this session. Initial clean main at 032911f3e994261b6abc455db57a27769a6fab41.
+One bounded unscored repair of the four numbered findings, <=3600 local CPU
+seconds and <=100 MB new engineering/scratch material. Reuse the existing
+numeric dry receipts and independent oracles; no full-size repeat. Inert and
+synthetic regressions only, safe explicit PYTEST_ADDOPTS with inspected sources,
+offline/no-sync uv and external scratch. Keep all pinned build files, bank,
+scientific rules and Results. A future trusted signing authority, real final
+custody, verified host telemetry and separately released smoke remain separate.
+Zero trained-model work, new bank/final or historical access, prepare/seal,
+smoke, release receipts, downloads or external science. No new agents.
+After commit, pause all writes and return the exact changed risks to the same
+reviewer within the remaining independent-review allocation.
+
+## 2026-11-08 worker repair and changed-risk handback
+
+The same worker made a single bounded unscored repair of the pre-use findings.
+
+1. Mode releases, pre-use PASS and the aggregate custody seal now require
+   SSH signatures under distinct roles in a fixed administrator-controlled
+   allowed-signers file outside the checkout. Git confirms exact tracked bytes
+   and reviewed code/runtime-lock paths. Owner-signed input inventory binds the
+   actual flat local checkpoint and adapter directories. Historical digests
+   cover checkpoint shards, model/index configs, each checkpoint's adapter
+   weights/config, tokenizer files, official template and package versions.
+   Runtime environment is bound. Loaders use direct checked local paths with
+   no Hub resolution, and detect resolved-file/ancestry changes before/after
+   load. The worker holds one verified bank descriptor across admission,
+   preflight, checkpoints and replay. No trust anchor, production keys,
+   authorization or model inputs were provisioned or opened in this repair.
+   This gate assumes execution of the reviewed launcher on a trusted host.
+2. The permanent attempt root/mode marker is synced before starting a worker.
+   A separately watched preparation process validates actual/shared counts,
+   exact stream sizes/digests, summary identity and high-water limits before
+   durably staging the terminal and decision. Only the supervisor can link
+   acceptance, with a monotonic cutoff and a kernel inode timestamp checked
+   at replay. Losing that link on crash spends the attempt. A late link
+   stays invalid even if a stop diagnostic cannot be written. The next
+   separately signed release must pin the acceptance digest, including its
+   fixed conservative elapsed charge, attempt and terminal digests. Replay
+   revalidates the accepted artifacts and honors a stop.
+3. Both forecasts bind exact host/split/bank transport evidence for preflight,
+   all bank replays, supervisor hashing, publication and watchdog, plus
+   shutdown reserve. Full dry I/O is an independent floor on the same
+   already-timed group phase. Compact sizes and full summary bounds are
+   checked, smoke is charged, and final is re-admitted under the actual prior
+   charge. Live checks cover disk reserve, Darwin lifetime footprint and RSS
+   high-water through hashing and publication, with separate watched phases.
+   Read-only Darwin v4 proc usage works. Pressure sysctl remains denied and
+   blocks the real host gate. Actual signed transport observations and MPS
+   timing/memory are absent.
+4. The signed custody envelope binds the exact parent-inventory digest
+   alongside bank bytes/digest and the original human audit schema before
+   development. The accepted development prerequisite and final release
+   must agree on the custody and parent identities. Development never opens
+   the final content or inventory file. Human prerequisites remain unmet.
+
+No full dry rerun. The reviewed numerical reducer, fixture scheduler,
+immutable method/recipe/config/receipts, EXP-046 Results and canonical-six
+limitation are unchanged. Historical validation-bank nonexposure remains
+uncertified. Scoped tests use only inert processes, synthetic vectors,
+temporary synthetic SSH keys and local filesystem fixtures. The regressions
+include wrong signer/payload, changed snapshot/bank, forged counts, missing or
+changed outputs, oversize/slow forecast evidence, rejected parent substitution,
+and a late acceptance link without a stop. No release receipt or attempt
+exists, and no trained-model or external scientific work was performed.
+
+Offline/no-sync scoped make check passed Ruff and 41 inspected tests; after
+the final admission-guard hardening Ruff and all 31 affected tests passed.
+External scratch `/private/tmp/exp047-repair-Sinq8K` holds final-check.txt
+SHA-256 `da05be0b419f8d9b617df0111e5f95a57b191931329bcd7627d0ea441d138f1f`
+and guard-check.txt
+`b67ca73c1516cedea73dd9bc466a92b574c3f34777b9df0680a7c42ac378252d`.
+All 14 prior reviewed bindings and whitespace checks pass. Conservative repair
+use under 180 local CPU seconds and 20 MB new files. STATUS 40 lines.
+
+Disposition: same-reviewer changed-risk follow-up only. Exact repair range
+starts at 032911f3e994261b6abc455db57a27769a6fab41 and ends at the worker repair
+commit. The coordinator stops writing after commit and hands back to the same
+reviewer, with no new release or independent reviewer. Use the remaining
+original allocation (at most 500 CPU seconds and 35 MB new reviewer material
+for this follow-up). Keep the closed smoke/development/final gates.

@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-08 (measured caller pre-use review)._
+_Last updated: 2026-11-08 (bounded caller repair)._
 
 **Batch:** B-2026-11-08-context-judgment-integration, UNSCORED ENGINEERING.
 [Authorization / handoff](log/2026-11-08-batch-context-judgment-integration.md).
@@ -14,9 +14,11 @@ Initial clean main/HEAD 9b83bd8d5d48e89bb599af00942f5d5c66924dc5 verified.
 - Design/F1 and [prior build review](log/2026-11-08-review-context-judgment-build.md)
   remain applicable to the unchanged reviewed code at e8fc55b.
 - The [pre-use review](log/2026-11-08-review-context-judgment-preuse.md) reproduces
-  the full synthetic profile. Measured caller fixes are required before use.
+  the full synthetic profile. The worker repaired the four findings; the same
+  reviewer's changed-risk verification is pending.
 - Darwin pressure telemetry is denied in this sandbox. Measured checkpoint
   timing and MPS memory remain unknown.
+- Administrator-controlled signing trust and signed input evidence are absent.
 - Owner will recruit no humans. The requested eventual AI substitution cannot
   satisfy the adopted human audit/custody gate. Scoring remains a technical stop.
 - Historical EXP-046 S/S_end/actual execution, six token paths and historical
@@ -31,8 +33,8 @@ Initial clean main/HEAD 9b83bd8d5d48e89bb599af00942f5d5c66924dc5 verified.
 
 ## Next
 
-Repair the pre-use findings under a recorded finite unscored continuation.
-Same-reviewer changed-risk verification and verified host telemetry precede
-any separately released shape-only smoke. Development and final stay locked
+Same-reviewer changed-risk verification, external release trust and verified
+host telemetry precede any separately released shape-only smoke.
+Development and final stay locked
 under the adopted human prerequisites. See the [owner record](TODO-for-human.md)
 and integration handoff.
