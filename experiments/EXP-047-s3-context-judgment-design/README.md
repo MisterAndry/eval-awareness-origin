@@ -1,9 +1,9 @@
 # EXP-047-s3-context-judgment-design: evidence-grounded elicited reports
 
-**Status:** planned. Design only; explicitly unreleased for execution.
+**Status:** planned. Unscored build; explicitly unreleased for scoring.
 **Stage / plan step:** Stage3 prospective context-judgment design, ADR-0051.
 **Owner / session:** OpenAI Codex worker, 2026-11-08.
-**Git commit of the code used:** not run; no implementation or bank.
+**Git commit of the code used:** not scientifically run; implementation bound by build-contract.json and Git history.
 
 ## Question
 
@@ -51,32 +51,91 @@ EXP-046 rescue, rescoring or operation/checkpoint omission.
 
 ## Cost estimate
 
-Current design batch <=3600 local CPU seconds/10MB, zero neural/new data calls.
+Completed design batch <=3600 local CPU seconds/10MB. Adopted build <=3600 local
+CPU seconds/100MB combined new build/development/scratch; zero trained-model/new
+data calls. Random tiny local CPU/synthetic fixtures only, no scientific score.
 Future bounded envelopes/counts are proposed in the protocol and not execution
 permission or measured runtime. Human-audit availability remains a prerequisite.
 
 ## How to run
 
-No run command: implementation, prompt bank, label audit, numerical integration,
-pre-use gate and execution authorization are absent. Do not invoke old runners.
+Offline/no-sync commands, with cache/scratch outside repository:
+
+```sh
+export UV_CACHE_DIR=/private/tmp/evalaware-uv-cache UV_OFFLINE=1 UV_NO_SYNC=1
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1
+uv run --offline --no-sync python scripts/build_context_judgment.py verify --config configs/evals/context-judgment.yaml --scratch /private/tmp/exp047-build
+```
+
+The single `prepare` was already used; its persistent build intent prevents retry.
+`seal` binds the finished code/tests/method to the immutable admission receipt.
+`run` always rejects before a scientific model load/call. Legacy schemas reject
+this config. No scoring command or execution authorization is supplied.
+
+Inspect the exact new/config/repository tests and conftest first, then use only:
+
+```sh
+PYTEST_ADDOPTS='tests/test_context_judgment.py tests/test_config.py tests/test_repo_consistency.py --basetemp=/private/tmp/exp047-build/tests -p no:cacheprovider' make check
+```
+
+Never bare make check/full pytest/broad collection: the historical validation-bank
+invocation deviation/nonexposure limitation remains in the design batch/review.
 
 ## Results
 
-Not run. Specification-only preflight is in the batch log; no model results.
+No scientific run/model results. The UNSCORED development admission
+[receipt](results/build-admission.json) pins version context-judgment-build-v1,
+generation seed0, n8 parents, all10368 logical inputs/checkpoint (31104 total,
+93312 conservative candidate evaluations),1152 complete nine-partner cells,
+all six maps and432 family/grammar/regime/target/order patterns. All inputs are
+unique; no operational duplicate was observed. All development text facts match
+the independent parser. These are deterministic audit counts, not scientific
+estimates, training-seed replication or awareness evidence; no CI is claimed for
+an exhaustive mechanical audit.
+
+Actual prompt lengths216..288, maximum total290 below512. Every canonical
+ASCII-quoted A/B/C adds exactly TWO tokens, respectively [30233,1], [64690,1],
+[47416,1], with exact prompt prefix and decode. Full label-conditional lengths,
+pairwise empirical length AUC, lexical/character-position counts and balanced
+code baselines are retained. Empirical length-contingency ceiling varies between
+.4167 and .5556 across the24 query/regime/genre cells, each n432 variants from
+the same n8 parents; this descriptive finite-development table has no sampling CI
+or fitted/generalizing-classifier interpretation. Record semantics encode labels
+intentionally; outside-record target changes are absent. Neither those checks nor
+balanced labels establish format independence or replace the two-human audit.
+
+Development bank SHA-256 `d4871a025a88e865387655d25ea3f8404c2b94b11f2fa829a4bf0e2e116affbb`,
+41491872 bytes, kept gitignored. Build receipt is147903 bytes; local identity/
+runtime rehash includes every historical selected checkpoint without loading
+weights. Zero final material or trained-model score was generated/accessed.
+Exact build/test/resource/review records are in the
+[build batch](../../docs/log/2026-11-08-batch-context-judgment-build.md).
 
 ## Conclusion
 
-Pending separately authorized development/final stages. Design review alone
-cannot validate the instrument or approve unbuilt integration.
+The concrete development-only instrument and numerical/fixture consumer are built.
+Admission remains a technical stop for absent human custody/audit, measured
+resources and explicit finite development release. No scientific branch was
+evaluated, and no awareness validation follows from build/test success.
 
 ## Next
 
 Combined full/design review and same-reviewer F1 follow-up
 [PASS at db9ca0c](../../docs/log/2026-11-08-review-context-judgment-design.md).
-Next is the separate adoption/bounded unscored-build decision; ADR-0051 remains proposed.
-All later integration, pre-use, one-shot final and result gates remain required.
+ADR-0051 adoption/bounded build is recorded. ONE fresh combined implementation/
+numerical/actual-consumer review follows the committed concrete build. This covers
+new integration fidelity, not a routine repeat of the completed design review.
+Later measured resource admission, independent final authorship/custodian,
+two-human audit/seal before development, explicit finite development release,
+freeze, one-shot independent final and result gates remain required. Even an
+integration PASS cannot release registered-model calls.
 
 ## Artifacts
 
-No prompt bank, heavy artifact or score created. Method/ADR and batch log are the
-complete design handoff; old Results are immutable.
+Gitignored artifacts/EXP-047 holds development.jsonl, durable build intent and
+terminal; no final bank. Small committed build-admission/build-contract receipts
+bind canonical inputs, exhaustive model-free audit and exact implementation.
+The YAML and method freeze final specification/domains/custody interface only;
+independently authored final grammar text/digests and real human receipts remain
+absent. Historical EXP-046 Results and S/S_end/actual saved execution, including
+canonical-versus-observed quoted-six limitation, are immutable and unreanalyzed.

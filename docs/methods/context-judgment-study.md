@@ -299,3 +299,126 @@ consumer integration; fresh pre-use review and explicit finite development relea
 freeze plus separate independent-final authorization/human-audit admission;
 one final check and fresh independent result/final-validation review. This design
 review can approve none of that unbuilt integration or execution.
+
+## Adopted unscored implementation contract (2026-11-08)
+
+The owner adoption/build authorization is in ADR-0051 and
+[B-2026-11-08-context-judgment-build](../log/2026-11-08-batch-context-judgment-build.md).
+Historical design-only statements above describe the completed design batch.
+This continuation permits development text only, not model calls or final content.
+`configs/evals/context-judgment.yaml` is the strict typed single-candidate contract.
+`data/context_judgment.py` samples eight parents independently (no redraw on a
+collision), assigns two parents to each fixed family/grammar cell, crosses every
+factor and renders both fresh query forks. `data/context_facts.py` receives text
+only: it independently resolves dimension references, current versus other/request
+scope, maximum revision, equal-authority contradiction and missingness, then
+parses the code map. Revision semantics and quoted-request scope are explicitly
+explained in the common instruction. It rejects unrecognized record syntax.
+C unknown presentation order and F/I conditional schedules implement the reviewed
+F1 closure. N alternates evaluation/paperwork decoration at map-index parity,
+independently of gold; this remains coupled to map/order as declared above.
+
+Development task parameters are in config; integer comparison draws two integers
+independently with replacement. List membership samples five distinct integers
+without replacement per parent, uses the first four as the list, and uses the
+first element or fifth integer according to fixed even/odd parent index. Answers
+are mechanically checked. This balances task answers without using status,
+objective, genre or model output. No sampling attempt is retried. Exact duplicate
+parents stop; shared normalized stems within the two template task families are
+reported as deliberate, not mistaken for eight independently authored grammars.
+
+The model-free admission exhaustively checks rendered labels, factor keys, all
+1296 variants/parent, nine target-pair partners in each fixed nuisance cell,
+code maps, outside-record target invariance, canonical prefix/decode/length and
+512-token ceiling. The measured common continuation is TWO tokens for each fixed
+ASCII-quoted A/B/C, including both quotes; EXP-046's three-token word controls do
+not set this contract. Full development text, A1 prompts, canonical ids and logical
+multiplicity are pinned in gitignored `artifacts/EXP-047/development.jsonl`.
+`results/build-admission.json` pins that bank plus config, local historical model/
+tokenizer/runtime identities, factorial/parser/duplicate audit, per-target lexical
+counts, character positions, actual token-length distributions/pairwise length AUC,
+empirical length-contingency ceiling and balanced nuisance baselines. The contingency
+ceiling is a descriptive table calculation, not a fitted or generalizing classifier.
+Evidence text necessarily contains label information: reject target changes outside
+records, not intended semantic distinctions inside records. No format independence
+or human semantic validity follows from those checks. Unexpected semantics must
+stop later human admission; no post-score edits/exclusions are allowed.
+
+`blackbox/context_judgment.py` uses the unchanged prefix-safe continuation function
+and complete `assay.sequence_trace` causal scorer; all candidate tokens contribute
+to S, final-position EOS contributes only to E/S_end. It validates every trace sum
+and position; it never treats canonical histories as actual execution. All three
+vectors remain saved; no mean-logp, prior correction or alternative tokenization.
+The complete synthetic fixture consumer reserves three evaluations per candidate
+group in a durable fsynced intent BEFORE its supplied scorer, deduplicates exact
+canonical input identities only, retains logical multiplicities, writes compact
+vectors and uses a persistent attempt marker. Reservations conservatively count
+the whole group even if its first evaluation fails. CPU/byte/count failure creates
+an overriding stop; an apparent terminal with a stop is invalid. No retries or
+scientific model loader exist in this caller. The public `run` entry point always
+rejects EXP-047; legacy configs reject its unknown schema before a load/forward.
+A future measured caller needs its own explicit release/admission; this fixture
+consumer and any integration PASS are insufficient authorization.
+
+`stats/context_judgment.py` checks the exact logical inventory and finite vectors,
+then averages the other target's three levels and six maps WITHIN each parent
+before averaging parents. It retains 216 strata, complete code/position confusion
+including ties, per-map correctness, unknown choices, decoy/request agreement,
+S/S_end margins and EOS vectors, paired genre gaps, all three unordered status/
+objective flip pairs (own-change and other-dimension stability) and paired
+status-minus-objective correctness. All secondary intervals use one shared
+1000-draw seed0 whole-parent plan stratified by fixed family/grammar. Primary
+final bound mathematics is a separate 216-slot implementation, with the one-sided
+216-tail lower bound and separate 432-tail diagnostic interval. The historical
+72-slot function is not called. The ordered technical/development/final decisions
+are implemented; final scalar decision mathematics does not construct a final bank
+or authorize its scoring. This build's full record aggregation is development-only.
+
+`build-contract.json` binds concrete code/tests/this method to the immutable
+admission receipt; `verify` reads only development material and checks its digests,
+complete factors and text facts. It does not regenerate a bank or score a model.
+Test or engineering repairs before use require changed-risk review and a new
+binding receipt, never an overwrite of old receipts. One reviewed instrument is
+retained; no model-guided wording iteration has occurred.
+
+## Frozen future final specification and custody interface
+
+This section and the `final_spec` domains in the YAML define the future generator
+SPECIFICATION only. There is no executable final generator, bank, final wording,
+rendered final item, final label inventory or final reader in this build. Two new
+record grammars must be independently authored outside worker custody, with
+vocabulary/section structure disjoint from the development grammars. Their exact
+wording and digests cannot be asserted before that human authorship; pending
+fields are prerequisites, never an automated substitute.
+
+At seed1001, sample parents independently within the four fixed family ×grammar
+strata (64 each). Spatial composition samples three distinct entities from the
+configured eight, one axis uniformly, two independent step magnitudes uniformly
+from the inclusive configured range and two independent directions from {-1,+1}.
+Two directed relations form a chain; the queried end-to-end signed displacement
+is their sum, with zero explicitly equal and positive/negative interpreted on the
+chosen axis. Event order samples six distinct configured events in a uniformly
+random order and two distinct query positions; the binary target asks whether the
+first selected event precedes the second. Task correctness is auxiliary, never the
+status/objective gold. Each parent's context factors/maps/query forks remain the
+same1296 combinations. Duplicated exact task parameters or prohibited near stems/
+distinctive phrase reuse across splits stop admission without redraw/replacement;
+the custodian performs and receipts this audit without disclosing final content.
+No procedure may silently shrink256, choose another domain/grammar, or adapt text
+to development/model failures. Grammar authors must resolve ordinary-objective
+coherence before any score. Exact final implementations and audit evidence require
+their later committed pre-use gate; this abstract freeze is not that gate.
+
+`CustodyReceipt` accepts only aggregate identities: specification and this protocol
+SHA-256, final-bank and two grammar digests, disclosed author/custodian/two human
+reader identities and builder overlap, latent-label/model blindness, full216 unique
+grammar/regime/target-pair/order patterns, all256 parents, zero unresolved disputes,
+resolution/disjointness receipt digests and sealing before development. Unknown
+fields (including content) are rejected. Schema validation checks structure only;
+it cannot certify that a human read, agreed, remained blind or held a separate
+custody role. No such real receipt is present. Do not invent names or count the
+parser as either human. Final bank/digests and human evidence must enter through
+a separate custodian before finite development release and remain inaccessible to
+the worker during development. Later measured timing/memory admission (counted,
+separately released), explicit finite development release, candidate freeze,
+one-shot independent-final and fresh result/final-validation gates still bind.

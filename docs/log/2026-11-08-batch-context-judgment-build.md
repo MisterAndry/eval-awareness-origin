@@ -48,3 +48,86 @@ Disclose backend uncertainty/shared provider/family. No extra reviewer/swarm.
 Even PASS does not release development calls: measured resource admission, human
 custody/audit, explicit finite development release, candidate freeze, one-shot
 independent-final and result gates remain. Disposition: continue authorized build.
+
+## 2026-11-08 implementation continuation
+
+Authorization committed before implementation at a9e3889. Read the required
+EXP-046 method/README/reviews and parsed all five result receipts, including all
+saved vectors/replay records as structured JSON. No new old-score quantity was
+computed; no historical reconstruction or new scientific number is claimed.
+Source reuse is limited to prefix-safe continuation_ids, full sequence_trace and
+trace validation; new 216-slot bounds do not call historical validation_lower.
+Existing local A1 tokenizer boundary fixture (not a task/bank or neural call)
+measures fixed ASCII-quoted A/B/C as TWO tokens each: [30233,1], [64690,1],
+[47416,1]. Config records measured length2; the design required equality rather
+than EXP-046's unrelated three-token word answers. Codes/observable are unchanged.
+Actual development prefixes/lengths remain to be exhaustively admitted.
+
+## 2026-11-08 concrete build freeze / review handoff
+
+Implemented strict typed YAML/FinalSpec/CustodyReceipt, separate development FACT
+SPEC/renderer and independent text-to-fact parser, thin build/verify/seal/locked-run
+CLI, canonical S/S_end/E scorer using historical causal functions, full logical
+fixture consumer, parent-level216-slot primary and complete secondary summaries,
+simultaneous lower/separate diagnostic bounds and ordered decisions. All factors,
+checkpoints/maps and corrected F/I/C schedules retained. Numerical tests use random
+local CPU tensors and synthetic vectors only; no trained-model calls or scores.
+No final generator/reader/text exists: final algorithm/domains/interface frozen in
+method/config, independent grammar authorship and actual custody/humans pending.
+All legacy loaders reject this schema; public run always rejects scientific work.
+A future measured caller/release is not supplied by a passing fixture or review.
+
+Model-free prepare ran ONCE. Exact counts/token/audit numbers live only in EXP-047
+README/build-admission. Bank is development only; SHA-256
+ d4871a025a88e865387655d25ea3f8404c2b94b11f2fa829a4bf0e2e116affbb.
+Local existing source/model/tokenizer/runtime identities rehashed; no tensors loaded.
+No new old-score analysis, model-guided wording iteration, download/external access,
+final material, historical sealed-bank generation/access, SFT or EXP-038 work.
+Final parser/human validity/resource admission remain technical prerequisites,
+not a scientific failed branch. The old validation-bank nonexposure limitation
+remains unchanged; no generated historical content is kept or used here.
+
+Worker self-checks: exact safe test/conftest sources inspected before collection.
+Offline/no-sync scoped make check passed24 tests (new10 plus14 config/repository). The safe new file contains ten
+collected test functions; random CPU oracle covers complete summation/causal shift,
+EOS separation, permutation, no future leakage and padding/positions. Complete
+fixture consumer covers every logical input, durable pre-call reservation,
+deduplication/expansion, nontrivial parent aggregation/stratified scalar CI,
+confusions, corrupt/missing records and identity/resource/failure/no-retry stops.
+Strict 216-slot boundaries include inclusive .80 development and strict .65 final,
+technical-first decisions and missing inventory rejection. Custody schema tests are
+explicit SYNTHETIC identities, never a claim that people audited final content.
+The common candidate wording was made explicit before its single development
+freeze; all edits were unscored, no model-driven iteration.
+
+One initial random-fixture no-future assertion incorrectly demanded bitwise equality
+across different GEMM shapes. Its independent scalar logsumexp already agreed;
+pre-use test now uses1e-6 float32 tolerance and separate padding/position checks.
+This is a numerical-fixture correction before scientific use, not score rescue.
+Initial lint/format issues repaired. No forbidden broad pytest collection occurred.
+Before first commit only, receipts were normalized to LF by write_new to satisfy
+commit hooks; bank/text/facts/numbers did not change. Initial uncommitted JSON
+serialization copies are retained in scratch; final receipt hashes bind that
+serialization. No historical or committed scientific Result was overwritten.
+
+Measured command CPU from scratch time receipts: first check24.10s, subsequent
+passing checks26.64/21.04/20.48s, prepare32.85s; small reads/lint/verification in
+addition. Conservative cumulative worker allowance consumed <300CPU seconds.
+New retained development/build/scratch/source material <55MB (bank plus tests/
+cache/receipts), below100MB combined. Source weight bytes are read-only existing
+files, not new material. No model weights or full vocabulary tensors saved.
+The build's own resource receipt is not whole-session independent telemetry;
+manual cumulative conservative accounting includes tests and scratch. Native call
+and emergency-publication timing limits remain; no renewed scoring permission.
+
+Pending review: exact upcoming build commit against initial
+59cfbbdc9524dd36f6169a37527e4968d163c825 (authorization commit a9e3889 included).
+ONE fresh OpenAI gpt-6.1-sol/high Standard through local $review-step, no inherited
+worker context. Cover new implementation/numerical/actual-consumer fidelity and
+scientific boundaries; unchanged completed DESIGN/F1 gate is not repeated.
+Review allowance <=600CPU seconds and <=15MB NEW review/scratch (within total
+3600CPU/100MB); inspect safe selected tests first and use a distinct scratch path.
+No exposed usage display is available; actual backend/effort/speed unverified,
+shared OpenAI provider/possible family. Worker pauses ALL writes after commit and
+launch, reviewer becomes sole writer. No additional agent/reviewer. Same reviewer
+only for changed-risk follow-up. Disposition: review, not scientific execution.

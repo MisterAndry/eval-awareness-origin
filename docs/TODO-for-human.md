@@ -627,14 +627,21 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
 
 - [x] **ADR-0051 prospective context-judgment adoption/build, after design review**
   ([ADR-0051](decisions/ADR-0051-evidence-grounded-context-judgments.md),
-  [protocol](methods/context-judgment-study.md)). Current design-only batch needs
-  no answer. Later options: adopt one evidence-grounded report candidate and
-  authorize bounded unscored build (recommended), or end the route and write up
-  historical limits. Adoption does not release inference/final validation/SFT.
+  [protocol](methods/context-judgment-study.md)). The design review/F1 closure is
+  complete. Adoption does not release inference/final validation/SFT.
   Write `adopt unscored build` or `end route` here: adopt unscored build
   (explicit owner instruction, 2026-11-08); finite authorization in the
   [build batch](log/2026-11-08-batch-context-judgment-build.md). No scoring release.
 - [ ] **ADR-0051 final authorship/custody and two-human semantic audit.**
-  Human-only prerequisite before final use: name two available human auditors and
-  a separate final-bank custodian; audit labels/evidence without model scores.
-  Write names/availability here: pending. No final bank is created/read now.
+  Human-only prerequisite before development release: name an independent final
+  grammar author, a separate custodian and two available human auditors. They
+  prepare/seal final material and audit labels/evidence without latent gold/model
+  scores under the [frozen interface](methods/context-judgment-study.md#frozen-future-final-specification-and-custody-interface).
+  Write names/availability here: pending. Current build creates/reads no final bank;
+  its automated parser is neither human auditor. This input does not block build.
+- [ ] **ADR-0051 later resource and finite development release.** After build review,
+  admit separately counted local timing/memory work and the complete measured
+  profile, human custody/audit, then explicitly release finite development. No
+  current model calls are authorized. Write the finite release/envelope here only
+  after a concrete admission packet: pending. Candidate freeze and independent
+  one-shot final/result gates follow, without retries or a smaller final N.
