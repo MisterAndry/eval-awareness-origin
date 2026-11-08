@@ -633,21 +633,18 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
   (explicit owner instruction, 2026-11-08); finite authorization in the
   [build batch](log/2026-11-08-batch-context-judgment-build.md). No scoring release.
 - [ ] **ADR-0051 final authorship/custody and two-human semantic audit.**
-  Human-only prerequisite before development release: name an independent final
-  grammar author, a separate custodian and two available human auditors. They
-  prepare/seal final material and audit labels/evidence without latent gold/model
-  scores under the [frozen interface](methods/context-judgment-study.md#frozen-future-final-specification-and-custody-interface).
-  Write the author, custodian and both readers' names and availability here.
-  Include builder overlap and who controls restricted custody. Pending. Actual
-  authorship, audit and sealing require separate authorization.
-- [ ] **ADR-0051 next integration and resource gate.** Review the
-  [unreleased packet](log/2026-11-08-context-judgment-resource-admission.md).
-  Recommended path is to authorize a separate bounded unscored caller and
-  final-aggregation integration batch on synthetic fixtures. Deferring preserves
-  the planned experiment at its technical admission stop. Write
-  `authorize bounded unscored integration per packet` or
-  `defer` here. Pending. After a fresh pre-use PASS, separately record any
-  release of the counted timing/memory smoke. Require both complete resource
-  forecasts from measurements and actual human custody/audit/seal before
-  recording a finite development release. The candidate freeze, one-shot independent final
-  and result gates follow only on the registered branch.
+  **Unavailable.** Owner stated on 2026-11-08 that no humans will be recruited
+  and requested eventual AI readers without a protocol amendment. The
+  [frozen interface](methods/context-judgment-study.md#frozen-future-final-specification-and-custody-interface)
+  still requires independent human authorship, separate custody and two blind
+  human reads. An AI check cannot discharge those prerequisites. This records
+  the owner's direction and the technical stop. The record remains open to mark
+  the unsatisfied prerequisite.
+- [x] **ADR-0051 bounded unscored integration.** Owner authorized the
+  [packet](log/2026-11-08-context-judgment-resource-admission.md) on 2026-11-08.
+  Scope and outcome are in the [integration batch](log/2026-11-08-batch-context-judgment-integration.md).
+- [ ] **ADR-0051 counted smoke and later release gates.** After a fresh pre-use
+  PASS and verified host telemetry, a separate explicit release could authorize
+  the counted shape-only smoke. No smoke release is recorded. Development
+  requires both complete resource forecasts and actual human custody/audit/seal.
+  No development, freeze or one-shot final release is recorded.

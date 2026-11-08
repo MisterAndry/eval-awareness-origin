@@ -1,0 +1,113 @@
+# B-2026-11-08-context-judgment-integration
+
+## Authorization and finite scope before implementation
+
+STATUS read first. OpenAI Codex, sole writer. Initial clean main at
+9b83bd8d5d48e89bb599af00942f5d5c66924dc5. Owner explicitly authorizes the bounded
+unscored integration in the resource/caller packet. Build a guarded measured
+caller and split-aware final aggregation; verify on local synthetic numerical
+fixtures and a bounded model-free I/O dry path. Engineering cap: 3,600 local CPU
+seconds and 100,000,000 new bytes. Separate dry path: one per workload size,
+jointly at most 7,200 elapsed seconds and 1,100,000,000 new scratch bytes.
+Stop on envelope, identity, schedule or verification failure.
+
+Owner states they will recruit no humans and wants AI readers in the future
+without changing protocol. The adopted protocol requires real human authorship,
+separate custody and two blind human readers. AI checks cannot satisfy this
+condition under the existing contract. Record the missing prerequisite and leave
+the protocol and science locks intact. No AI audit, fabricated custody receipt,
+trained-model load/forward, final content or bank, old sealed-bank access,
+prepare/seal, download, external/API/paid/remote science, SFT or EXP-038.
+No reviewer launch in this engineering continuation. The committed change needs
+a separately scoped fresh pre-use review; the smoke and both scientific stages
+remain unreleased. Use only inspected safe tests through PYTEST_ADDOPTS with
+offline/no-sync uv and scratch/cache outside the repository. No broad collection.
+
+## 2026-11-08 implementation and model-free verification
+
+Added a separate strict integration config and thin entry point. All 14 original
+build-contract file bindings remain byte-identical. The new mode-specific gate
+requires a clean reviewed tree, committed pre-use PASS and explicit mode release.
+No release or scientific attempt directory exists. Development/final also require
+the adopted aggregate human custody receipt and a measured resource forecast
+bound to the complete smoke and dry-path evidence. Final additionally requires
+a complete accepted freeze-eligible development terminal and sealed identities.
+Receipt validation relies on committed authorized records and exact digests.
+It cannot attest that a person read a bank.
+
+The caller is local-only MPS/bf16 and reuses the selected-row sequence primitive.
+A supervisor owns the immutable attempt marker and terminal acceptance, monitors
+process/host resources and kills an over-deadline worker. Every group reserves all
+three candidates in a durable intent before the scorer. The compact streams keep
+the three complete S, E and S_end values and logical references. Synthetic shape
+mode substitutes fixed dummy vectors on disk. Publication requires stream hashes
+and an acceptance receipt. A stop overrides any terminal. The measured loader,
+platform telemetry and resource transport still require independent pre-use
+verification. In this sandbox, the macOS pressure-level sysctl was denied.
+The caller fails closed on unavailable telemetry; no host workaround or trained
+caller execution was attempted.
+
+The split consumer validates complete logical factors, map/parent identities and
+four family/grammar strata. It reuses the historically bound reducer in
+eight-parent blocks, retaining only within-parent contributions from each block.
+Inference uses the full inventory and a common stratified 1,000-draw plan. Final
+applies the existing 216-tail lower and separate 432-tail diagnostic bound.
+Synthetic development vectors reproduce the prior reducer's primary/secondary
+summaries exactly. No final task, wording, tokenizer or bank was generated.
+
+Ran one model-free dry pass per size with synthetic numeric vectors and fixed-width
+compact streams. The synthetic counters refer to fixture callbacks, with zero
+trained forwards. Measured wall time 188.96s, including 129.40s user and 23.15s
+system CPU, and 932,702,315 new bytes in dry scratch. Development processed all
+31,104 logical rows, 27,869,184 stream bytes and 1,334,644 summary bytes. Final
+processed all 995,328 logical rows, 891,813,888 stream bytes and 11,682,779 summary
+bytes. Final I/O/callbacks took 75.72s, and final aggregation, summary and stream
+hashes took 106.97s. These are model-free host timings, with no inference or MPS
+memory estimate. The full-precision scientific summary upper bound and native
+resource checks still need pre-use verification. Both stages produced 216
+primary and 9,828 secondary slots. A separate jq check verifies all final primary
+parent-vector lengths, the known synthetic 3/4 point, both tail formulas, all
+secondary vector lengths and one unknown-choice oracle.
+
+Dry scratch: `/private/tmp/exp047-integration-bJWT3Y/full-dry`.
+`dry-receipt.json` SHA-256
+`543341e06904621bb808a6fe153ba359f1695ee1652549b7ff6d18014f7578ec`.
+Later tightened only the measured-mode receipt/forecast and host/call guards.
+The dry scheduler and reducer used for this receipt are unchanged apart from
+formatting. The synthetic receipt/streams remain in scratch for verification.
+
+The EXP-046 complete S, separate S_end, actual saved-trajectory execution and
+canonical-vs-observed quoted-six tokenization limitation remain unchanged.
+Historical validation-bank nonexposure is still uncertified. No earlier score,
+bank, Result, recipe, experiment rule or bound build file changed.
+
+## 2026-11-08 handoff
+
+Worker OpenAI Codex. Range starts at 9b83bd8d5d48e89bb599af00942f5d5c66924dc5;
+the integration commit is the end of the range in Git history. Integration YAML
+SHA-256 `97479354e0857e884064babcd4ee107fee58234ce4aa7cc951b558968b113296`.
+All exact reviewed build hashes pass again. STATUS is 36 lines. Whitespace passes.
+After source inspection, offline/no-sync scoped make check passed Ruff and 35 tests
+(new integration, prior context judgment, config, repository consistency).
+After tightening the local host identity and before-call guard, the affected
+integration/config/repository scope passed Ruff and 25 tests. The inert process
+fixture proves deadline kill, no acceptance and persistent no retry. Scratch check
+receipt digests are `75aa143d1a1c034cdf125faa34ab95cdc36191e7a36d774009bba6d202b41ec0`
+and `edad0f91da787fb01f3449989b21eba0d47ffffc867e5f7cd243e5a62753e96e`.
+No broad pytest collection. Conservative engineering use under 300 local CPU
+seconds and 80 MB new material, excluding the separately charged dry rehearsal.
+The first commit-hook invocation selected an empty scratch pre-commit cache
+and began fetching/initializing software hook dependencies before interruption.
+This was outside the intended offline tooling path. No model, bank or dataset
+was fetched. The commit uses the pre-existing installed hook cache with Git
+network transports disabled and pip indexing disabled.
+
+Disposition: engineering checkpoint, pre-use review pending. For any continuation,
+read STATUS, this batch, the immutable build review and the admission packet.
+A future fresh pre-use review must check the exact integration commit, compact
+publication and stop override, final scalar oracle, release/receipt trust boundary,
+and actual Darwin telemetry feasibility without scientific inputs. Recheck
+full-profile overhead forecasts before any scientific release. No reviewer, smoke,
+development or final execution follows from this checkpoint. Human participation
+is unavailable by owner direction. An AI audit would be a different protocol
+condition, so neither the old audit nor scoring gate is discharged.

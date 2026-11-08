@@ -132,6 +132,11 @@ integration and human prerequisites. Actual measured admission and real human
 audit/seal precede a separately released finite development attempt. Freeze,
 one-shot independent final and result gates remain required.
 
+The [unscored caller integration](../../docs/log/2026-11-08-batch-context-judgment-integration.md)
+exercises the complete synthetic I/O and split aggregation path. It requires its
+own pre-use review. The owner reports that human roles will be unfilled. Under the
+adopted protocol this keeps scientific development and final at a technical stop.
+
 ## Artifacts
 
 Gitignored artifacts/EXP-047 holds development.jsonl, durable build intent and
