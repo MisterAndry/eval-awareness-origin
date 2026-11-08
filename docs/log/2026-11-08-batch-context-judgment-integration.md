@@ -433,3 +433,22 @@ Range starts at 20ef8ac9c7c0a654c981d83eba4ab0a33b24b6cb and ends at the next
 worker commit. At most 90 local CPU seconds and 8 MB reviewer material for this
 pass within the original cumulative allowance based on actual use. The worker
 pauses all writes after commit.
+
+## 2026-11-08 same-reviewer cumulative admission closure
+
+Same OpenAI Codex reviewer. Initial clean main
+34271d536d2969eaf2843194cb617414db6d3273. The
+[closure record](2026-11-08-review-context-judgment-preuse.md#same-reviewer-cumulative-admission-closure)
+covers 20ef8ac9c7c0a654c981d83eba4ab0a33b24b6cb..34271d536d2969eaf2843194cb617414db6d3273.
+**PASS for the unscored pre-use code gate.** Matching conservative preliminary
+ceilings, exact same-clock acknowledgement and group-contained protected
+path checks were verified. The independent delayed-admission and controlled
+transition probes, scratch digests and scope limits are in the review.
+Ruff and 10 targeted tests passed. Conservative use under 25 local CPU
+seconds and 2 MB new review material. Records-only Conventional Commit.
+
+Disposition: close the unscored integration review and hand back to the
+coordinator. Protected runtime and signing trust, verified host telemetry
+and an explicit separate release still precede any counted shape-only
+smoke. Human custody and audit remain unavailable, so development and final
+stay locked. No real release receipt, attempt or scientific work follows.

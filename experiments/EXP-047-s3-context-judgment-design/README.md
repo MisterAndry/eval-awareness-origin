@@ -134,10 +134,11 @@ one-shot independent final and result gates remain required.
 
 The [unscored caller integration](../../docs/log/2026-11-08-batch-context-judgment-integration.md)
 exercises the complete synthetic I/O and split aggregation path. The
-[pre-use review](../../docs/log/2026-11-08-review-context-judgment-preuse.md)
-requires measured caller fixes. The owner reports that human roles will be
-unfilled. Under the adopted protocol this keeps development and final at a
-technical stop.
+[pre-use code review](../../docs/log/2026-11-08-review-context-judgment-preuse.md#same-reviewer-cumulative-admission-closure)
+passes for the repaired caller. Protected execution, verified host telemetry
+and separate authorization precede a counted shape-only smoke. The owner
+reports that human roles will be unfilled. Under the adopted protocol this
+keeps development and final at a technical stop.
 
 ## Artifacts
 

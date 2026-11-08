@@ -480,3 +480,63 @@ remain unmet. The protected launcher presumes a trusted OS and operator
 and the signed replay digest must come from a successful launch. No
 science gate or frozen result changes. Records-only handback to the
 original worker within the existing unscored scope.
+
+## Same-reviewer cumulative admission closure
+
+**Verdict: PASS for the unscored pre-use code gate** at
+`34271d536d2969eaf2843194cb617414db6d3273`. This closes the combined
+review and its changed-risk findings. Read STATUS first. Clean main matched
+the exact repair head. Reviewed only
+`20ef8ac9c7c0a654c981d83eba4ab0a33b24b6cb..34271d536d2969eaf2843194cb617414db6d3273`
+in this follow-up. Same OpenAI Codex reviewer and previously disclosed
+backend/effort/provider limits. Worker writes were paused. No extra reviewer,
+protected provisioning, model/data access, real release or attempt, network,
+or dry rerun. Prior design, F1 and unscored-build conclusions still hold.
+
+Both preliminary watchdogs reserve the maximum permitted prior charge.
+The exact matching outer and inner defaults are 1,200 s smoke, 6,000 s
+development and 165,600 s final before the inner shutdown reserve.
+The [outer admission handshake](../../scripts/run_context_judgment.py#L111)
+requires a valid exact allowance before extending the deadline.
+The [replay-based limits](../../src/evalaware/blackbox/context_judgment_measured.py#L333)
+subtract accepted prerequisite wall charges and round down. Replay and
+forecast checks finish before
+[the inner caller reports the exact limit](../../src/evalaware/blackbox/context_judgment_measured.py#L1191).
+The child waits for the outer acknowledgement before initial lock, marker
+and model worker. The acknowledgement changes the allowance while preserving
+the original launch clock. The inner deadline also preserves that origin
+and subtracts shutdown time for the worker. The
+[isolated bootstrap](../../scripts/run_context_judgment.py#L70)
+now resolves protected launcher/runtime paths and checks for an archive from
+inside the watched process group. The pre-import archive removal operates
+only on search-path strings.
+
+The original scaled late admission now stops before completion. A real inert
+child with a 0.75 s preliminary allowance and 0.10 s shutdown reserve was
+stopped at about 0.658 s, before marker or worker creation. A separate real
+outer child with a 1 s preliminary allowance successfully acknowledged a
+2 s exact allowance and finished at about 1.254 s. A delayed completion
+under the same exact allowance stopped at about 2.005 s measured from the
+original launch. The earlier charge, archive, publication and process-group
+findings were not reopened. These timings exercise only inert local fixtures.
+
+The previously recorded worker Ruff and 41 safe tests passed at this repair
+head. Independent scoped offline/no-sync `make check` passed Ruff and all
+10 targeted cases, including the two previous scaled-timeout regressions,
+budget transition and record consistency. The remaining 22 cases were
+deselected in that review command. After record edits, the five repository
+consistency tests and whitespace check passed. Scratch
+`/private/tmp/exp047-cumulative-review-hwX17ZdP` retains:
+
+- `cumulative-probe.json` SHA-256 `9bf8c451de71afacf13bdaef424490e3f6ae83bbcd5cf56a9f91ae4c1999ad2a`.
+- `targeted-check.log` SHA-256 `f75c68b0514cee70668749dd64d2ed0330c5fbc5ee7ac8db043efa81d33a732b`.
+
+PASS is scoped to the reviewed code and inert evidence. Actual protected
+runtime deployment, external administrator signing trust, signed inputs and
+a working Darwin pressure query remain separate preconditions for any
+separately authorized shape-only smoke. The prior host pressure denial and
+lack of measured transport/MPS timing and memory persist. Human authorship,
+separate custody and two independent blind human audits remain unavailable.
+Development and final are technically locked. No release receipt, scientific
+branch, or change to the experiment rules or historical records follows.
+**Full review: not due (targeted verification of the unchanged gate).**
