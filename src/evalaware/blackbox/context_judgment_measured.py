@@ -1156,9 +1156,11 @@ def _stop_attempt(context, directory: Path, mode: str, counts: tuple[int, int], 
         process.join(timeout=0)
 
 
-def run(path: Path, mode: str) -> str:
+def run(path: Path, mode: str, *, start: tuple[int, int] | None = None) -> tuple[str, int]:
     """Return the acceptance digest only after a complete supervised attempt."""
-    started_wall_ns, started_ns = time.time_ns(), time.monotonic_ns()
+    started_wall_ns, started_ns = (
+        start if start is not None else (time.time_ns(), time.monotonic_ns())
+    )
     started = started_ns / 1e9
     c = load(path)
     _require_release(c, mode)
@@ -1233,7 +1235,7 @@ def run(path: Path, mode: str) -> str:
             baseline,
         )
         _self_memory(c.memory)
-        return _watched_response(
+        digest, charge_ns = _watched_response(
             _accept_phase,
             (directory, started_wall_ns, started_ns),
             context,
@@ -1243,6 +1245,8 @@ def run(path: Path, mode: str) -> str:
             limits,
             baseline,
         )
+        receipt.check_charge(started_ns, charge_ns, limits.seconds)
+        return digest, charge_ns
     except BaseException:
         # Diagnostics cannot make an attempt acceptable. In particular, a
         # failed stop write cannot rescue a missing or late acceptance link.

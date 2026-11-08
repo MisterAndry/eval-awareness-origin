@@ -197,7 +197,7 @@ def accepted_payload(directory: Path, expected: str = "") -> tuple[dict, bytes]:
     return decision, raw
 
 
-def accept(directory: Path, started_wall_ns: int, started_ns: int) -> str:
+def accept(directory: Path, started_wall_ns: int, started_ns: int) -> tuple[str, int]:
     """Publish the payload, then emit a witnessed receipt only after observing its clocks."""
     _clock_guard(started_wall_ns, started_ns)
     pending = strict_json(read_bound(directory / "decision.json", caller.METADATA_RESERVE)[0])
@@ -227,7 +227,17 @@ def accept(directory: Path, started_wall_ns: int, started_ns: int) -> str:
     if time.monotonic_ns() - started_ns >= pending["charged_ns"]:
         raise TimeoutError("clock witness publication exceeded charge")
     _, raw = accepted_payload(directory)
-    return hashlib.sha256(raw).hexdigest()
+    return hashlib.sha256(raw).hexdigest(), pending["charged_ns"]
+
+
+def check_charge(started_ns: int, charged_ns: int, limit_seconds: int) -> None:
+    """Require the successful supervisor return to fit the replay charge."""
+    if (
+        type(charged_ns) is not int
+        or not 0 < charged_ns <= limit_seconds * 10**9
+        or time.monotonic_ns() - started_ns >= charged_ns
+    ):
+        raise TimeoutError("watched completion exceeded the accepted wall charge")
 
 
 def replay(

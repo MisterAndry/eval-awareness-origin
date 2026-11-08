@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-08 (remaining caller risk verification)._
+_Last updated: 2026-11-08 (protected launcher boundary repair)._
 
 **Batch:** B-2026-11-08-context-judgment-integration, UNSCORED ENGINEERING.
 [Authorization / handoff](log/2026-11-08-batch-context-judgment-integration.md).
@@ -14,7 +14,8 @@ Initial clean main/HEAD 9b83bd8d5d48e89bb599af00942f5d5c66924dc5 verified.
 - Design/F1 and [prior build review](log/2026-11-08-review-context-judgment-build.md)
   remain applicable to the unchanged reviewed code at e8fc55b.
 - The [remaining-risk follow-up](log/2026-11-08-review-context-judgment-preuse.md#same-reviewer-remaining-risk-verification)
-  retains FIX-BEFORE-USE for effective import coverage and total wall charging.
+  identified import coverage and total wall charging gaps. Worker fixes await
+  targeted verification.
   Full synthetic reproduction still holds.
 - Darwin pressure telemetry is denied in this sandbox. Measured checkpoint
   timing and MPS memory remain unknown.
@@ -33,7 +34,7 @@ Initial clean main/HEAD 9b83bd8d5d48e89bb599af00942f5d5c66924dc5 verified.
 
 ## Next
 
-Resolve the remaining verification findings in the unscored worker scope.
-Protected execution, external release trust and host telemetry precede any
+Same-reviewer verification, protected execution, external release trust and
+host telemetry precede any
 separately released shape-only smoke. Development and final stay locked under
 the adopted human prerequisites. See the [owner record](TODO-for-human.md).

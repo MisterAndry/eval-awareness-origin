@@ -10,6 +10,7 @@ from types import SimpleNamespace
 
 import pytest
 import yaml
+from scripts import run_context_judgment as launcher
 
 from evalaware.blackbox import context_judgment as build
 from evalaware.blackbox import context_judgment_caller as caller
@@ -315,9 +316,10 @@ def test_replay_requires_accepted_complete_unchanged_artifacts(tmp_path):
     expected = build.sha(tmp_path / "decision.json")
     with pytest.raises(FileNotFoundError):
         _replay(tmp_path, expected, release)
-    expected = receipt.accept(tmp_path, *started)
+    expected, charge = receipt.accept(tmp_path, *started)
     value = _replay(tmp_path, expected, release)
     assert 1 < value["elapsed_seconds"] < 2
+    assert value["elapsed_seconds"] == charge / 1e9
     with pytest.raises(ValueError, match="changed receipt"):
         _replay(tmp_path, "0" * 64, release)
     stream = tmp_path / "intents.jsonl"
@@ -420,7 +422,7 @@ def test_terminal_preparation_cannot_commit_acceptance(tmp_path, monkeypatch):
     assert not (tmp_path / "accepted.json").exists()
     with pytest.raises(FileNotFoundError):
         _replay(tmp_path, expected, release)
-    expected = receipt.accept(tmp_path, *started)
+    expected, _ = receipt.accept(tmp_path, *started)
     assert _replay(tmp_path, expected, release)["completed_sequences"] == 3
 
 
@@ -518,6 +520,44 @@ def test_effective_module_origin_checked_against_authenticated_install(tmp_path,
     spec.origin = str(tmp_path / "shadow.py")
     with pytest.raises(ValueError, match="effective module origin"):
         provenance.check_module_origins(*args)
+
+
+def test_launcher_rejects_extra_archive_import_root(tmp_path):
+    stdlib = tmp_path / "lib" / "python3.11"
+    roots = [str(stdlib), str(stdlib / "lib-dynload")]
+    assert launcher._normalize_import_roots(stdlib, roots) == list(map(Path, roots))
+    archive = stdlib.parent / "shadow.zip"
+    with pytest.raises(ValueError, match="unauthenticated interpreter import root"):
+        launcher._normalize_import_roots(stdlib, [str(archive), *roots])
+
+
+def _inert_launcher_job(sleep_seconds, charge_ns, sender):
+    with sender:
+        sender.send(("a" * 64, charge_ns))
+        time.sleep(sleep_seconds)
+
+
+def test_outer_deadline_covers_bootstrap_and_checks_charge_after_reaping():
+    with pytest.raises(TimeoutError, match="outer EXP-047 deadline"):
+        launcher._bounded_job(_inert_launcher_job, (30.0, 500000000), time.monotonic_ns(), 0.5)
+    with pytest.raises(TimeoutError, match="completion exceeded"):
+        launcher._bounded_job(_inert_launcher_job, (0.35, 100000000), time.monotonic_ns(), 4)
+    assert (
+        launcher._bounded_job(
+            _inert_launcher_job,
+            (0.0, 2000000000),
+            time.monotonic_ns(),
+            4,
+        )
+        == "a" * 64
+    )
+
+
+def test_inner_supervisor_cannot_export_an_undercharged_success(monkeypatch):
+    monkeypatch.setattr(receipt.time, "monotonic_ns", lambda: 1252000000)
+    with pytest.raises(TimeoutError, match="accepted wall charge"):
+        receipt.check_charge(0, 1050000000, 5)
+    receipt.check_charge(0, 1500000000, 5)
 
 
 def test_signed_custody_seal_binds_parent_stratum_bytes(tmp_path, monkeypatch):

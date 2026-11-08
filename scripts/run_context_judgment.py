@@ -1,14 +1,35 @@
 """EXP-047 measured or model-free dry path, with separate release admission."""
 
-import argparse
-import os
-import stat
+# This check precedes normal stdlib imports on the isolated launch path.
+# ruff: noqa: E402
 import sys
+
+if sys.flags.isolated and sys.flags.no_site:
+    import posix
+
+    _default_archive = (
+        f"{sys.base_prefix}/{sys.platlibdir}/python"
+        f"{sys.version_info.major}{sys.version_info.minor}.zip"
+    )
+    try:
+        posix.lstat(_default_archive)
+    except FileNotFoundError:
+        sys.path[:] = [entry for entry in sys.path if entry != _default_archive]
+    else:
+        raise ValueError("unauthenticated interpreter archive")
+
+import argparse
+import multiprocessing
+import os
+import signal
+import stat
+import time
 from pathlib import Path
 
 # The bootstrap runs before any repository or third-party import. The
 # administrator installs the reviewed checkout and isolated runtime here.
 _RUNTIME = Path("/private/etc/evalaware/exp047-runtime")
+_MODE_SECONDS = {"smoke": 1200, "development": 7200, "final": 172800}
 
 
 def _protected(path: Path) -> None:
@@ -22,7 +43,7 @@ def _protected(path: Path) -> None:
         raise ValueError("EXP-047 requires an administrator-protected execution tree")
 
 
-def _bootstrap() -> None:
+def _launcher_identity() -> tuple[Path, Path]:
     script = Path(__file__).resolve()
     python = Path(sys.executable).resolve()
     if (
@@ -31,27 +52,102 @@ def _bootstrap() -> None:
         or not (sys.flags.isolated and sys.flags.no_site and sys.flags.dont_write_bytecode)
     ):
         raise ValueError("EXP-047 measured mode requires the protected -I -S -B launcher")
+    return script, python
+
+
+def _normalize_import_roots(stdlib: Path, entries: list[str]) -> list[Path]:
+    roots = [stdlib, stdlib / "lib-dynload"]
+    absent_zip = stdlib.parent / f"python{sys.version_info.major}{sys.version_info.minor}.zip"
+    for entry in entries:
+        path = Path(entry)
+        if path == absent_zip and not path.exists() and not path.is_symlink():
+            continue
+        if path not in roots:
+            raise ValueError("unauthenticated interpreter import root")
+    return roots
+
+
+def _bootstrap() -> None:
+    script, python = _launcher_identity()
     for path in (script, python, *script.parents, *python.parents):
         _protected(path)
     source = _RUNTIME / "checkout/src"
     site = _RUNTIME / "site-packages"
     # With -S, no .pth, sitecustomize or user-site code is executed. Inspect
     # the actual import roots before the first third-party import.
-    roots = [source, site]
-    for entry in sys.path:
-        path = Path(entry)
-        if not entry or not path.is_absolute() or not path.resolve().is_relative_to(_RUNTIME):
-            raise ValueError("unexpected interpreter import root")
-        if path.exists():
-            roots.append(path)
+    stdlib = (
+        Path(sys.base_prefix)
+        / sys.platlibdir
+        / f"python{sys.version_info.major}.{sys.version_info.minor}"
+    )
+    if not stdlib.is_relative_to(_RUNTIME):
+        raise ValueError("unprotected interpreter standard library")
+    roots = [*_normalize_import_roots(stdlib, sys.path), source, site]
+    sys.path[:] = [str(path) for path in roots]
     for root in roots:
         _protected(root)
         for path in root.rglob("*"):
             _protected(path)
-    sys.path.extend((str(source), str(site)))
+
+
+def _measured_job(config: Path, mode: str, start: tuple[int, int], sender) -> None:
+    with sender:
+        _bootstrap()
+
+        from evalaware.blackbox.context_judgment_measured import run
+
+        sender.send(run(config, mode, start=start))
+
+
+def _owned_job(target, args, sender) -> None:
+    # All inner workers inherit a group owned by the outer launcher.
+    os.setsid()
+    target(*args, sender)
+
+
+def _bounded_job(target, args, started_ns: int, seconds: float) -> str:
+    deadline_ns = started_ns + int(seconds * 1e9)
+    if time.monotonic_ns() >= deadline_ns:
+        raise TimeoutError("outer EXP-047 deadline")
+    ctx = multiprocessing.get_context("spawn")
+    receive, send = ctx.Pipe(duplex=False)
+    with receive, send:
+        process = ctx.Process(target=_owned_job, args=(target, args, send))
+        process.start()
+        accepted = False
+        try:
+            process.join(timeout=max(0, (deadline_ns - time.monotonic_ns()) / 1e9))
+            if time.monotonic_ns() >= deadline_ns or process.is_alive():
+                raise TimeoutError("outer EXP-047 deadline")
+            if process.exitcode != 0 or not receive.poll():
+                raise ValueError("protected measurement did not complete successfully")
+            digest, charge_ns = receive.recv()
+            if (
+                type(charge_ns) is not int
+                or not 0 < charge_ns <= int(seconds * 1e9)
+                or time.monotonic_ns() - started_ns >= charge_ns
+            ):
+                raise TimeoutError("launcher completion exceeded the accepted wall charge")
+            if (
+                not isinstance(digest, str)
+                or len(digest) != 64
+                or any(char not in "0123456789abcdef" for char in digest)
+            ):
+                raise ValueError("invalid successful acceptance digest")
+            accepted = True
+            return digest
+        finally:
+            if not accepted:
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    if process.is_alive():
+                        process.kill()
+                process.join(timeout=0)
 
 
 if __name__ == "__main__":
+    started = time.time_ns(), time.monotonic_ns()
     parser = argparse.ArgumentParser(__doc__)
     parser.add_argument("mode", choices=["dry", "smoke", "development", "final"])
     parser.add_argument("--config", type=Path, required=True)
@@ -67,8 +163,12 @@ if __name__ == "__main__":
     else:
         if args.scratch is not None:
             parser.error("measured attempts use the pinned attempt location")
-        _bootstrap()
-
-        from evalaware.blackbox.context_judgment_measured import run
-
-        print(run(args.config, args.mode))
+        _launcher_identity()
+        print(
+            _bounded_job(
+                _measured_job,
+                (args.config, args.mode, started),
+                started[1],
+                _MODE_SECONDS[args.mode],
+            )
+        )

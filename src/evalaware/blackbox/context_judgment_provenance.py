@@ -189,21 +189,23 @@ def _protected(path: Path) -> os.stat_result:
 def check_execution_root(root: Path) -> Path:
     """Require actual measured imports to come from the protected isolated launcher."""
     python = Path(sys.executable).resolve(strict=True)
+    stdlib = Path(sysconfig.get_path("stdlib")).resolve(strict=True)
+    site = EXECUTION_ROOT / "site-packages"
+    expected = [stdlib, stdlib / "lib-dynload", root / "src", site]
     if (
         root != EXECUTION_ROOT / "checkout"
         or not python.is_relative_to(EXECUTION_ROOT)
         or not (sys.flags.isolated and sys.flags.no_site and sys.flags.dont_write_bytecode)
+        or sys.path != [str(path) for path in expected]
         or any(
-            not entry
-            or not Path(entry).is_absolute()
-            or not Path(entry).resolve().is_relative_to(EXECUTION_ROOT)
-            for entry in sys.path
+            path.resolve(strict=True) != path or not path.is_relative_to(EXECUTION_ROOT)
+            for path in expected
         )
     ):
         raise ValueError("protected isolated EXP-047 launcher and runtime required")
     for path in (python, root, *python.parents, *root.parents):
         _protected(path)
-    return EXECUTION_ROOT / "site-packages"
+    return site
 
 
 def verify_working_tree(root: Path, tree: bytes, roots: tuple[str, ...]) -> None:

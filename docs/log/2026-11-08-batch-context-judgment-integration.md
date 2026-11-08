@@ -337,3 +337,49 @@ Records-only Conventional Commit.
 
 Disposition: return the remaining changes to the original worker. Keep
 all releases closed. No new reviewer or production provisioning was used.
+
+## 2026-11-08 worker continuation on protected launcher boundary
+
+STATUS first; clean main at 2b423c2e523499e8a5a13936c834268ed23e52c6. Owner asks
+the original worker to continue. Same finite cumulative unscored scope and
+resource ceilings. Address the last reproduced issues only: exact authenticated
+Python import roots, fixed charge through the successful supervisor exit, and an
+outer deadline including protected bootstrap and initial config/native reads.
+Verify with inert regressions, preserve all science/inputs, and return to the
+same reviewer within the original allocation. No runtime provisioning, actual
+release, model/bank access, network or full dry rerun.
+
+### Protected launcher repair handback
+
+The isolated bootstrap now rejects an installed default Python archive before
+ordinary Python imports and permits only the authenticated stdlib and its
+lib-dynload directory, reviewed project source and authenticated site-packages
+as effective import roots. A non-existent standard archive placeholder is
+discarded. The admission checks that exact ordered inventory, with no extra
+protected zip or alternate directory.
+
+A stdlib-only outer launcher starts the common wall charge before argument
+parsing and supervises the isolated child process group with the mode ceiling.
+Bootstrap scanning, configuration reads, preliminary checks and the inner
+watchdog are inside that boundary. Inner and outer supervisors each reject a
+successful digest return after the exact fixed replay charge, including child
+exit and recovery. Deadline/charge failures export no digest; the external
+operator must pin only the digest returned on successful protected launch.
+Process-group cleanup is local and bounded; the usual trusted OS/process
+supervision assumption remains.
+
+Scoped Ruff and all 38 inspected integration/config/repository tests pass.
+Inert cases cover a sibling archive, a stalled outer bootstrap, return after
+charge and normal watched completion. The real CLI refuses measured mode in
+the ordinary checkout before loading project code. Scratch check digest
+`ed02d28016ce2eb6e0c9ac9cd4848ffe2afc25cf80dc824f3cf4e38ec321897f`.
+Cumulative worker repair conservatively under 300 CPU seconds and 30 MB new
+material. No protected provisioning, real release, data/model access, shape
+smoke, downloads or full dry rerun. All scientific gates and immutable inputs
+remain intact. STATUS 40 lines and whitespace pass.
+
+Disposition: same-reviewer targeted verification of
+2b423c2e523499e8a5a13936c834268ed23e52c6 through the next worker repair commit.
+At most 120 local CPU seconds and 10 MB new reviewer material for this pass,
+within the original cumulative allowance based on actual usage. The worker
+pauses writes after commit; no extra agent or scientific release.
