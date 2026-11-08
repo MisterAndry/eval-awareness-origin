@@ -248,3 +248,24 @@ commit. The coordinator stops writing after commit and hands back to the same
 reviewer, with no new release or independent reviewer. Use the remaining
 original allocation (at most 500 CPU seconds and 35 MB new reviewer material
 for this follow-up). Keep the closed smoke/development/final gates.
+
+## 2026-11-08 same-reviewer changed-risk handback
+
+Same OpenAI Codex reviewer, requested gpt-6.1-sol/high Standard. Clean main
+at the exact repair head on entry. The
+[follow-up](2026-11-08-review-context-judgment-preuse.md#same-reviewer-changed-risk-follow-up)
+covers
+032911f3e994261b6abc455db57a27769a6fab41..492218388e03774c0f6d09f2b4f05c0ec13a2c90.
+**FIX-BEFORE-USE** remains for the actual execution tree/runtime provenance,
+acceptance when clocks diverge during publication, and the preliminary
+admission wall guard. Signed custody parent binding, replay artifact checks,
+the full forecast arithmetic and live watched child resource checks were
+verified within their recorded assumptions. The independent probes,
+test receipts and distinct environmental blockers are in the follow-up.
+Review use conservatively under 40 local CPU seconds and 2 MB new material.
+No full dry repeat, release or scored work. Records-only Conventional Commit.
+
+Disposition: hand back to the original worker for the remaining scoped
+repairs in this session. No new reviewer or scientific release. Same-reviewer
+verification covers only any new changed risks. A usable external trust and
+host gate would still precede separately authorized shape-only smoke.

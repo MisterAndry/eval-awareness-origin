@@ -207,3 +207,121 @@ closed, and this is numerical integration and resource/receipt review).**
 Disposition is a records-only handback to the authorized engineering worker.
 Material fixes return for changed-risk follow-up by this reviewer. No extra
 reviewer, repeat full dry or new release receipt follows from this verdict.
+
+## Same-reviewer changed-risk follow-up
+
+**Verdict: FIX-BEFORE-USE** at `492218388e03774c0f6d09f2b4f05c0ec13a2c90`.
+Read STATUS first. Clean main matched the repair head. Reviewed only
+`032911f3e994261b6abc455db57a27769a6fab41..492218388e03774c0f6d09f2b4f05c0ec13a2c90`.
+Same OpenAI Codex reviewer, requested gpt-6.1-sol/high Standard, with the same
+backend and shared-provider limits. The coordinator paused writes. No additional
+reviewer or full review was due. No model input, model or smoke call, scientific
+score, final/historical access, bank work, real receipt, or network access.
+
+### Verified repairs
+
+- The SSH verifier uses exact tracked payload bytes, a fixed administrator
+  trust location, an absolute verifier path, a namespace and role principals.
+  The release binds review and input-manifest digests. The trusted operator
+  must provision distinct role keys and protect the anchor. The historical
+  inventory is compared with the actual flat local model and adapter paths,
+  including per-adapter configuration. Template bytes are hashed and held in
+  memory. Local-only direct loads and checks flank file resolution and load.
+  One verified bank descriptor is reused for all passes, with a mutation stamp
+  checked on every row. The assumed operator and execution boundary is discussed
+  below.
+- The prepared terminal is written in a watched child. The checker validates
+  shared counts, widths, stream and scientific summary digests, and worker
+  high-water RSS and footprint. The supervisor alone makes the acceptance
+  link. In the ordinary stable-clock late-link fixture, replay rejects a
+  late link even without a stop. Replay requires the pinned acceptance bytes,
+  original attempt and terminal digests, a single fixed charge and unchanged
+  outputs. A written stop wins.
+- The signed custody envelope binds the exact parent allocation digest before
+  development. Development receives only that identity. Final opens the exact
+  pinned bytes and compares the accepted development custody and parent
+  identities. A synthetic changed parent binding is rejected. This closes
+  the stratum substitution through the final release.
+- Forecasts validate the compact widths and the independently derived summary
+  size bounds, charge smoke and include explicit preflight, bank replays,
+  independent stream hashing, publication, monitoring and shutdown allowance.
+  The full dry I/O is a floor on the same journal/group phase. Using the
+  existing dry receipt and synthetic shape/transport times, an independent
+  calculation and the caller both reject a final projection of 168,274.1 s
+  with a prospective 7,200 s charge and accept it with a synthetic actual
+  prior charge of 1,200.25 s. The fixture demonstrates arithmetic only.
+  Live disk and high-water checks run during the two watched child phases.
+  Darwin v4 RSS and lifetime physical footprint returned positive values.
+
+### Remaining code findings
+
+1. **The checked source tree and package versions can differ from the code
+   actually executed.** In a scratch Git repository, setting
+   `assume-unchanged` before editing a tracked source file leaves both
+   `git status --porcelain` and the review-to-HEAD diff empty. Those are
+   the gates at
+   [measured:369](../../src/evalaware/blackbox/context_judgment_measured.py#L369)
+   and [401](../../src/evalaware/blackbox/context_judgment_measured.py#L401).
+   The exact receipts and build pins are useful, but they do not cover all
+   working-tree code the launcher already imported. Separately, an inert
+   alternate module won import resolution while the registered distribution
+   metadata still passed
+   [provenance:161](../../src/evalaware/blackbox/context_judgment_provenance.py#L161).
+   The runtime environment map at
+   [measured:657](../../src/evalaware/blackbox/context_judgment_measured.py#L657)
+   does not pin the Python executable, effective module origins, installed
+   package contents or `site`/user-site injection. This is an execution
+   integrity gap even when all three SSH role keys are protected. State and
+   enforce the trusted launch boundary before imports. An external launcher
+   running the reviewed tree and runtime from a verified, protected execution
+   root is one way to enforce it. Defense against a compromised administrator
+   or kernel is outside this boundary.
+2. **The last acceptance step can miss a clock divergence.** The repaired
+   [acceptance](../../src/evalaware/blackbox/context_judgment_receipt.py#L179)
+   checks wall/monotonic drift before reading the decision and calling
+   `link()`. Replay checks the resulting wall-clock inode ctime, not
+   monotonic time. In a scratch clock-divergence simulation during a real
+   APFS hard link, the link occurred 1.2 s later in the simulated monotonic
+   domain, past a 1.1 s hard deadline. Acceptance and replay both succeeded
+   with an approximately 1.05 s charge. A live clock check immediately
+   afterward rejected the divergence. This is a clock simulation, not an
+   OS clock change or a failure on an observed stable-wall link. The current
+   claim requires wall time to remain within the drift margin through the
+   kernel timestamp update. An early point check does not establish that
+   assumption. The authoritative receipt must remain unavailable on
+   a divergent or late publication even if diagnostics cannot be written.
+3. **Preliminary admission can overrun the wall envelope without supervision.**
+   [run:1070](../../src/evalaware/blackbox/context_judgment_measured.py#L1070)
+   starts the wall charge then calls `_admit` synchronously before either
+   watched phase. That path includes full prior-stream/summary verification
+   in [receipt replay](../../src/evalaware/blackbox/context_judgment_receipt.py#L194).
+   The absolute deadline is checked after admission returns, and the initial
+   durable marker is also written outside the watcher. An inert admitted call
+   delayed 130 ms ran past a 50 ms envelope before any timeout was raised.
+   No worker started in that probe. The prior-cost projection is useful,
+   but it cannot enforce a hard elapsed limit while this native work stalls.
+   Enforce an outer wall bound around initial admission and pre-worker
+   publication, preserving no-load and spent-attempt semantics.
+
+### Evidence, limits and handback
+
+The original independent oracle and probe receipt SHA-256s still match. The
+numeric reducer, fixture scheduler and full-size dry artifacts were unchanged
+and the dry run was not repeated. Scoped offline/no-sync `make check` passed
+Ruff and 31 tests after reading the exact safe integration, config,
+repository-consistency and conftest sources. After the record edits, all five
+repository-consistency tests and the whitespace check passed. Scratch
+`/private/tmp/exp047-followup-review-Ubc5H7Pt` retains these compact receipts:
+
+- `changed-risk-probes.json` SHA-256 `050fb008347bc21e926210e5090e4685c8c0490ab1a1b5bda0df7e9b7c329d58`.
+- `forecast-probe.json` SHA-256 `c529498b89ca05d9ac6e8c9032f320f82dd9140846eec26acd311aaf3a8bc90e`.
+- `scoped-check.log` SHA-256 `db7faed5f0a84fca9d659006f0c79bebe734435a1f306dec9ba0e40bcac026c6`.
+
+The pressure sysctl still returned `Operation not permitted` without
+escalation. Administrator trust, signed production input evidence, measured
+transport and MPS timing/memory are absent. There is no real release or attempt.
+These are separate prerequisites from the three code findings. Authorship,
+custody and human audit remain unavailable under the adopted procedure. The
+prior EXP-046 interpretation and historical nonexposure limitation are
+unchanged. No scientific branch follows. The original worker owns remaining
+repairs in this session. This follow-up changes records only.
