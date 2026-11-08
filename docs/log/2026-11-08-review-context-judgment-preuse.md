@@ -325,3 +325,101 @@ custody and human audit remain unavailable under the adopted procedure. The
 prior EXP-046 interpretation and historical nonexposure limitation are
 unchanged. No scientific branch follows. The original worker owns remaining
 repairs in this session. This follow-up changes records only.
+
+## Same-reviewer remaining-risk verification
+
+**Verdict: FIX-BEFORE-USE** at `d5f758665c6aa5f70d1d32057c09e8d16c545c64`.
+Read STATUS first. Clean main matched the repair head. Scope was only the
+three reproduced defects and material changes in
+`b6dbcd72abeb5110884519b6e03d8a8dafdf5a19..d5f758665c6aa5f70d1d32057c09e8d16c545c64`.
+Same OpenAI Codex reviewer, requested gpt-6.1-sol/high Standard, with prior
+backend and shared-provider limits. The coordinator paused writes. No extra
+reviewer, full review, live deployment, model input or call, final/historical
+material, bank work, real release or network access.
+
+### Prior reproducers
+
+- The launcher at
+  [run_context_judgment.py:25](../../scripts/run_context_judgment.py#L25)
+  gates project imports on the protected execution path and actual
+  `-I -S -B` flags. Working source verification reads exact blob bytes
+  independently of the Git index. An `assume-unchanged` edit is rejected.
+  Selected distribution checks reject a shadowed effective origin even when
+  metadata versions match. The additional search-root gap is below.
+- The tested clock divergence during the original decision hard link now
+  leaves only `linked.json`. It creates no post-link witness and replay
+  rejects it. The witness binds the exact linked decision, inode ctime and
+  observed elapsed and wall clocks. The protected launcher obtains its
+  digest only after a watched acceptance returns. A trusted operator must
+  pin that successful launch output in a later signed release. A file hash
+  obtained independently from an attempt directory does not attest launcher
+  completion.
+- `_admit` and its prerequisite replay, the durable initial marker, model
+  worker, terminal preparation and final witness publication run in separate
+  watched children. The earlier blocking admission fixture is killed before
+  any mode directory is created. The hard-stage watcher checks the clock
+  after recovery too. The remaining wall-accounting gaps are below.
+
+### Remaining defects
+
+1. **The authenticated runtime inventory omits allowed executable search
+   entries.** The [bootstrap](../../scripts/run_context_judgment.py#L36)
+   and [execution-root check](../../src/evalaware/blackbox/context_judgment_provenance.py#L189)
+   allow any protected absolute `sys.path` entry under the execution root.
+   The [runtime verifier](../../src/evalaware/blackbox/context_judgment_provenance.py#L263)
+   hashes only the binary, configured stdlib directory and site tree.
+   With fixture ownership checks stubbed to represent a protected runtime,
+   an actual inert import from a sibling zip archive changed implementation
+   while both the execution-root and signed-inventory checks continued to
+   pass under the same digests. The four historical package origin checks
+   do not constrain other imports. An optional Python stdlib archive can
+   sit on the default isolated search path. Bind every effective import
+   entry, or reject entries outside the authenticated inventory. The
+   trust boundary remains the administrator and OS; this probe represents
+   undetected installed-byte drift, not an attack on those principals.
+2. **The successful launcher can export a receipt after its fixed charge.**
+   [The child](../../src/evalaware/blackbox/context_judgment_receipt.py#L200)
+   checks elapsed time around witness publication. The
+   [parent](../../src/evalaware/blackbox/context_judgment_measured.py#L1236)
+   watches to the outer hard-stage deadline, then exports the digest
+   without comparing the total elapsed time with the witness's fixed
+   charge. In a real spawned inert acceptance, a simulated slow parent
+   disk check after witness publication delayed successful export to
+   about 1.252 s. Replay charged 1.050 s. There was no clock shift or
+   operator misuse in this probe. The hard stage still fit its synthetic
+   5 s limit, so the parent legitimately returned success under its
+   current rule. The next signed release would undercharge the prior
+   attempt in the cumulative wall budget. Make successful export
+   contingent on a charge covering the complete watched operation.
+3. **Synchronous preliminary work still sits outside supervision.** The
+   protected [bootstrap](../../scripts/run_context_judgment.py#L25)
+   recursively scans the runtime before `run` starts its wall clock.
+   [run](../../src/evalaware/blackbox/context_judgment_measured.py#L1159)
+   then reads the CLI config, checks release and attempt paths and samples
+   baseline before its first watcher. The repaired `_admit` stall is
+   closed, but the hard wall envelope still starts after part of admission
+   and can block in an initial native read before the watcher starts.
+   An inert 130 ms delay in config loading completed before any watcher
+   ran. Include this preliminary work in the bounded launcher or explicitly
+   enforce a protected outer deadline. No model worker started in the
+   fixture.
+
+### Checks and disposition
+
+Scoped offline/no-sync `make check` passed Ruff and 35 safe explicit tests.
+The original synthetic dry receipts and numerical evidence were reused.
+No full dry rehearsal or scientific path ran. After the record edits, five
+repository-consistency tests and the whitespace check passed.
+Scratch `/private/tmp/exp047-remaining-review-8g1Q1HSw` retains:
+
+- `remaining-probes.json` SHA-256 `21b3eb0b281ba72106b1672cd45dd7c7f80795aa89ce03c7cf3641bbd66615d2`.
+- `scoped-check.log` SHA-256 `87bcc2354fd2ce4572acc1a2cb4030db2a7413673edff86b40e400f8d0f0861a`.
+
+The administrator-protected runtime and signing anchor are absent. The
+pressure sysctl still returned `Operation not permitted` without escalation.
+No authenticated production inputs, measured transport, MPS timing or
+memory evidence exists. Real final authorship, custody and human audit
+remain unavailable. These are separate prerequisites. EXP-047 remains
+planned and unreleased. Prior design, scientific limits and EXP-046
+nonexposure limits are preserved. Records-only handback to the original
+worker. No additional review or launch is created by this record.

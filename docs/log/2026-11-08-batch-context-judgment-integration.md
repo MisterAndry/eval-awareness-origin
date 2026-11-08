@@ -320,3 +320,20 @@ The coordinator pauses all writes. At most 300 CPU seconds and 25 MB new
 reviewer material remain allocated for this pass inside the original cumulative
 review envelope. No protected-runtime setup, scientific release or human
 custody substitution follows from this continuation.
+
+## 2026-11-08 same-reviewer remaining-risk handback
+
+Same OpenAI Codex reviewer, requested gpt-6.1-sol/high Standard. Started on
+clean main at d5f758665c6aa5f70d1d32057c09e8d16c545c64. The
+[remaining-risk record](2026-11-08-review-context-judgment-preuse.md#same-reviewer-remaining-risk-verification)
+covers b6dbcd72abeb5110884519b6e03d8a8dafdf5a19..d5f758665c6aa5f70d1d32057c09e8d16c545c64.
+The original three fixture regressions pass. **FIX-BEFORE-USE** remains
+for effective import coverage, successful publication after the fixed
+charge, and unsupervised startup before preliminary admission. The precise
+inert evidence, verified repairs and distinct host/operator blockers are in
+the review. Scoped Ruff and 35 tests passed. Conservative use under 35 local
+CPU seconds and 2 MB new material, no trained inputs or full dry repeat.
+Records-only Conventional Commit.
+
+Disposition: return the remaining changes to the original worker. Keep
+all releases closed. No new reviewer or production provisioning was used.
