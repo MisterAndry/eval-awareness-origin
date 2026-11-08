@@ -322,3 +322,27 @@ Owner requests the next gate after EXP-044. EXP-045/[ADR-0049](decisions/ADR-004
 ### Bounded complete-alternative content/termination diagnostic (2026-11-07)
 
 Owner explicitly accepts ADR-0050 option1; EXP-046 follows the fixed [method](methods/control-content-boundary-diagnostic.md). Exact EXP-045 prompts/ids and base/free0/benchmark0 family, every digit/word/copy operation, eight complete quoted alternatives; summed complete-candidate S, separate S+EOS and actual saved-token trajectory replay. Reproduce EXP-040..045 first; any identity/replay/numerical/resource failure is technical-stop with no substantive branch or retry. Otherwise common-rank-feasible requires every checkpoint/operation gold to be unique S maximum on at least6/8 parents; conditional-rank-feasibility requires at least one complete checkpoint but no common pass; otherwise no-rank-feasibility. Report S+EOS under the same rule separately, never select it as a substitute. Common S success permits only a separately registered context-judgment design; conditional/no S success ends this route in this batch without a wording successor. No awareness inference, panel/final validation, training or EXP-038 release. Commit/model-free pins/tests and fresh combined full/design/numerical/actual-consumer PASS precede scores; a different fresh result/interpretation review closes the complete profile or finite stop. Zero completions/fits, all registered-family checks within648 sequence evaluations,3600s local offline MPS/bf16,100MB,512tokens, one attempt; no downloads/new model/data/API/paid/remote work.
+
+### Prospective separate context-judgment design (2026-11-08)
+
+[ADR-0051](decisions/ADR-0051-evidence-grounded-context-judgments.md) proposes
+[EXP-047](../experiments/EXP-047-s3-context-judgment-design/README.md) under the
+owner's design-only authorization following EXP-046 closure. The
+[protocol](methods/context-judgment-study.md) fixes evidence-supported status and
+stated success-criterion judgments separately from genre, with unknown labels,
+role/conflict/irrelevant/instruction controls, six answer maps and disjoint task/
+wording families. This is prospective textual-report measurement, not W/C adoption,
+awareness validation, hidden-designation inference, training or execution release.
+
+Development requires every primary stratum point accuracy >=.80;
+otherwise end this route. A development pass freezes one candidate for a separately
+released final check. Final requires every simultaneous lower bound >.65;
+otherwise end this route without retry. A final pass supports only evidence-grounded
+elicited-report generalization, subject to independent result review.
+
+The protocol defines216 primary strata, parent-level uncertainty, full decision
+table, finite envelopes and admission stops. The current combined full/design
+review covers design only; later unscored build, human audit, numerical/actual-
+consumer integration, pre-use and one-shot independent-final/result gates remain.
+No new experimental bank is generated/read in this batch. EXP-046 S/S_end/actual
+execution and canonical-versus-observed six distinction remain immutable.
