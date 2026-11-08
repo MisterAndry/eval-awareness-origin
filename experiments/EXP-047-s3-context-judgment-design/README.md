@@ -122,9 +122,10 @@ evaluated, and no awareness validation follows from build/test success.
 
 Combined full/design review and same-reviewer F1 follow-up
 [PASS at db9ca0c](../../docs/log/2026-11-08-review-context-judgment-design.md).
-ADR-0051 adoption/bounded build is recorded. ONE fresh combined implementation/
-numerical/actual-consumer review follows the committed concrete build. This covers
-new integration fidelity, not a routine repeat of the completed design review.
+ADR-0051 adoption/bounded build is recorded. The fresh combined implementation/
+numerical/fixture-consumer [review](../../docs/log/2026-11-08-review-context-judgment-build.md)
+PASS binds e8fc55b. This covers new unscored integration fidelity; a future measured
+caller/final aggregation still needs its own gate. The completed design gate holds.
 Later measured resource admission, independent final authorship/custodian,
 two-human audit/seal before development, explicit finite development release,
 freeze, one-shot independent final and result gates remain required. Even an

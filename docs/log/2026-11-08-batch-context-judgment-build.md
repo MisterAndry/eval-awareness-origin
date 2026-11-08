@@ -131,3 +131,40 @@ No exposed usage display is available; actual backend/effort/speed unverified,
 shared OpenAI provider/possible family. Worker pauses ALL writes after commit and
 launch, reviewer becomes sole writer. No additional agent/reviewer. Same reviewer
 only for changed-risk follow-up. Disposition: review, not scientific execution.
+
+## 2026-11-08 independent build-review closure
+
+ONE fresh OpenAI Codex review, requested gpt-6.1-sol/high Standard, completed on
+exact range59cfbbdc9524dd36f6169a37527e4968d163c825..e8fc55b54bee7a8ccc2b0dfed67325907a023465.
+Actual backend/effort/speed remain independently unverified; shared provider and
+possible family limit independence. No exposed usage display, inherited worker
+conversation/personal-memory evidence or additional agent. Reviewer sole writer
+while worker paused. [Independent record](2026-11-08-review-context-judgment-build.md)
+PASS covers adopted unscored implementation, canonical numerical consumer and
+complete synthetic fixture schedule; unchanged completed FULL/design gate holds.
+
+Actual producer verify exits0. Every contract/dependency hash, every DEVELOPMENT
+row and the entire admission audit reproduce with package/local pinned tokenizer;
+all recorded EXP-046 artifact digests agree without recomputing any old score.
+Reviewer causal-table fallback-path oracle, all216 heterogeneous parent vectors,
+independently stratified scalar intervals and216/432-tail mathematics agree.
+Exact inspected safe suite passes24 tests with Ruff; no broad collection. The
+time-l wrapper's unavailable sysctl is a telemetry limitation after test success;
+later producer/oracle commands exit0 under time-p. One reviewer-only exact-float
+assertion was corrected for reduction-order rounding, no source/result repair.
+
+No scientific/code defect or consequential choice blocks build closure. Records
+only changed here; all build/scientific receipts remain immutable. Review scratch
+receipts/digests and full limits live in the independent record. Conservative
+review<120CPU/<12MB, within600CPU/15MB and cumulative3600CPU/100MB. Zero trained-model
+work, external/remote/paid access, final/historical sealed-bank work, old-score
+analysis, SFT or EXP-038. Historical nonexposure is still NOT certified.
+
+Next: separately recorded finite measured-resource/caller admission plus real
+human final authorship/custodian/two-reader blind semantic/disjointness audit/seal
+before any explicitly released development. Future measured caller/final aggregate,
+freeze, one-shot independent final and fresh result gates remain. PASS supplies no
+model release or human audit. Same reviewer for changed risks only. Disposition:
+done (unscored build/review); EXP-047 planned/unreleased. Records-only scoped
+offline/no-sync make check PASS (Ruff,14 config/consistency tests), whitespace PASS.
+Conventional Commit and clean handback are recorded in Git history.
