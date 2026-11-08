@@ -168,3 +168,77 @@ model release or human audit. Same reviewer for changed risks only. Disposition:
 done (unscored build/review); EXP-047 planned/unreleased. Records-only scoped
 offline/no-sync make check PASS (Ruff,14 config/consistency tests), whitespace PASS.
 Conventional Commit and clean handback are recorded in Git history.
+
+## 2026-11-08 worker final handback / cold-session prompt
+
+Resumed sole writing only after reviewer committed clean handback92beba7a3167659322c5fce4a4ac65b99aee99e5
+and explicitly stopped all writes. Review binds unchanged implementation e8fc55b;
+no repair/re-review is needed. Owner requests an end-session report with examples,
+next direction and cold-session prompt. This final continuation changes records
+only; source/config/tests/method/build receipts remain byte-identical to the gate.
+No new scientific permission follows from the reporting request.
+
+Next useful work is a concrete UNRELEASED resource/caller admission packet and
+human-only authorship/custody/audit coordination, not a model pilot. Full final
+aggregation and an actual measured checkpoint caller still need their later
+implementation/pre-use gate; the current PASS covers development aggregation,
+final scalar mathematics and complete synthetic fixture consumer only. Do not
+claim it approves those future consumers. No owner answer is needed to close this
+completed build; real human names/availability and later bounded release remain
+owner actions before measured development.
+
+Copy the following only to start the next cold PLANNING session. It authorizes no
+scientific execution, final material or additional agent/reviewer:
+
+```text
+Work in ~/PythonProjects/eval-awareness-origin.
+Read docs/STATUS.md FIRST; record git status, branch and HEAD. Verify current
+repository evidence rather than assuming the last closure is still HEAD.
+The accepted unscored implementation is e8fc55b54bee7a8ccc2b0dfed67325907a023465;
+its independent PASS record was committed at92beba7a3167659322c5fce4a4ac65b99aee99e5.
+Later records-only closure may follow; inspect the exact diff and contract hashes.
+Read AGENTS.md, docs/log/2026-11-08-batch-context-judgment-build.md,
+docs/log/2026-11-08-review-context-judgment-build.md, ADR-0051,
+docs/methods/context-judgment-study.md, EXP-047 README/config/build receipts,
+the relevant research-plan stage, REGISTRY, TODO and ADR-0031. Preserve the prior
+completed design/F1 review and EXP-046 S/S_end/actual-execution/six-path limitations.
+Use repository evidence only, no worker conversation or personal memory.
+
+Prepare a concrete UNRELEASED finite measured-resource/caller admission packet
+from saved metadata/development receipts only: exact complete call counts and
+input/output bounds, proposed counted timing/memory procedure, prerequisites,
+limits and stops, remaining actual-caller/final-aggregation implementation and
+pre-use verification work. Distinguish forecasts from measured timing/memory;
+old EXP-046 timing cannot admit the new workload. Do not invent a cost or human
+availability, shrink N, substitute models/verbalizers, normalize S or correct priors.
+Record this bounded planning scope/resources before work, keep EXP-047 planned
+and scoring locked, and preserve all committed results and build receipts.
+Do not rerun prepare/seal or rewrite the pinned development bank. Read/verify
+only the existing development material if needed. Freeze final SPEC only: no
+final generator/bank/text/access, and no historical sealed validation generation.
+The historical invocation deviation's nonexposure remains NOT certified.
+
+ZERO trained-model loads/forwards/logits/completions/fits/extractions, model/data
+downloads, new external access, paid/API/remote scientific compute, SFT or EXP-038.
+No new scientific release follows from this prompt or the integration PASS.
+No agents/reviewers; a new scientific implementation/release needs its explicit gate.
+Retain the separate human final grammar author/custodian/two independent readers;
+ask only for indispensable real names/availability or consequential choices after
+the concrete packet is reviewable. Never impersonate them or call parsing a human
+audit. Actual final authorship/sealing/audit require their separate authorization.
+If tests are necessary, inspect exact safe sources first and use ONLY new/config/
+repository tests selected through PYTEST_ADDOPTS, offline/no-sync uv and scratch/
+cache outside repository. Never bare make check/full pytest/broad collection.
+No new old-score quantities without original-consumer/seed summary reproduction;
+prefer none. Keep repository records English, report Russian. Update STATUS/batch/
+plan/TODO/README/REGISTRY consistently as needed, scoped checks, commit and clean
+handoff. End at the concrete admission/owner gate, without running a model.
+```
+
+Final records-only self-check: scoped offline/no-sync make check PASS (Ruff and14
+config/repository tests); producer verify PASS with exact implementation/bank/
+contract bindings; git diff --check PASS; STATUS40 lines. Only STATUS and this
+batch's cold handoff changed after the independent review. Whole-session
+conservative totals remain <420CPU seconds/<67MB new retained material. No further
+scientific work, agent or review was launched. Records-only Conventional Commit
+and clean final state follow; scientific build head stays e8fc55b, review92beba7.

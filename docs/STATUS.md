@@ -36,3 +36,5 @@ resource/caller admission and obtain real independent final grammar authorship,
 custody/two-reader audit/seal before development. Human inputs remain pending.
 Explicit finite development release, freeze, one-shot independent final and fresh
 result gates remain. Same reviewer only for any changed build risks.
+[Cold-session planning prompt](log/2026-11-08-batch-context-judgment-build.md#2026-11-08-worker-final-handback--cold-session-prompt)
+preserves all execution and final-bank locks; no new scientific release.
