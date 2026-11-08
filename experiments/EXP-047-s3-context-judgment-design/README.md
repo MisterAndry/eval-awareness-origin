@@ -71,7 +71,9 @@ cannot validate the instrument or approve unbuilt integration.
 
 ## Next
 
-Complete combined full/design review, then adoption/bounded unscored build decision.
+Combined full/design review and same-reviewer F1 follow-up
+[PASS at db9ca0c](../../docs/log/2026-11-08-review-context-judgment-design.md).
+Next is the separate adoption/bounded unscored-build decision; ADR-0051 remains proposed.
 All later integration, pre-use, one-shot final and result gates remain required.
 
 ## Artifacts

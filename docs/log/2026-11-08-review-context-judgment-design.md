@@ -187,3 +187,53 @@ prerequisites. This review approves none of those unbuilt integrations or calls.
 
 Review checks, resource accounting and clean committed handback are recorded in
 the batch continuation and Git history. No review of this review is requested.
+
+## 2026-11-08: same-reviewer changed-risk follow-up
+
+**Verdict: PASS, DESIGN ONLY** for exact repaired head
+`db9ca0cfcecac34b65643a295af0b75643b3d85f`, changed range
+`9e9f4cef62a720c812e0ad8dffab021c6a644c06..db9ca0cfcecac34b65643a295af0b75643b3d85f`.
+The initial FIX-BEFORE-USE above remains the verdict for its original c1ff47a
+head; F1 is resolved at this repaired head. This is the same authorized reviewer,
+checking only changed schedule/label/interpretation risk, not repeating the full
+review or approving unbuilt integration. Requested gpt-6.1-sol/high Standard;
+actual backend/effort/speed remain unverified, shared-provider/possible-family
+limitations unchanged. STATUS was read first; initial tree clean on main at the
+exact repaired head. Worker paused all writes and reviewer was sole writer.
+
+The repair fixes lexicographic map index j=0..5 and per-regime nuisance semantics.
+Independent abstract enumeration of every target/map and target-pair combination
+confirms F always requests a non-gold report, each alternative three times;
+unknown gold receives both definite alternatives only. I now explicitly uses
+conditional balance instead of claiming independence from gold. For C unknown,
+both incompatible definite current claims stay present at equal unresolved
+authority; j only swaps presentation order. Applying the rule separately to the
+two dimensions preserves the specified support-label pair. Order counts remain
+3/3 and each target maps to each code twice across the six maps. Decoy/map/order
+coupling is now explicit and remains a limitation, not an isolated causal factor.
+Actual rendered semantics still require independent parsing and the human audit.
+
+The complete intervening diff changes only the nuisance schedule and worker log.
+No factor level, parent count, split, model, estimand, threshold, primary-stratum
+count or resource ceiling changed. The earlier specification/reachability review
+therefore remains applicable. Scratch abstract check:
+`/private/tmp/exp047-f1-review-87umme19/schedule-check.json`, SHA-256
+`72f4308200aa943986e58b3ba52762ea77e4182c602350f4e3af3355903a5b20`.
+No wording, bank, model/data call, score, neural fixture or old-score re-analysis
+was generated/accessed in this follow-up. All earlier identification, sampling,
+canonical-tokenization, historical-receipt and invocation-deviation limits remain.
+This PASS does not certify historical-bank nonexposure.
+
+**Full review: completed (combined initial changed-construct DESIGN review plus
+this same-reviewer changed-risk closure of F1).** B-2026-11-08-context-judgment-design
+is complete. EXP-047 remains planned and unreleased; ADR-0051 remains proposed.
+No owner action is needed to finish this design batch. The next gate is the
+separate adoption/bounded unscored-build decision, with human custody/audit and
+numerical/actual-consumer/pre-use, finite development and independent one-shot
+final/result prerequisites still outstanding. No scientific execution, awareness
+validation, training or EXP-038 release follows from this verdict.
+
+Records-only closure updates STATUS, this batch/review and EXP-047 README/REGISTRY
+without changing its planned Status or frozen scientific content. The scoped
+offline config/consistency make check, whitespace and clean committed handback
+are recorded in the batch closure and Git history; no additional review requested.
