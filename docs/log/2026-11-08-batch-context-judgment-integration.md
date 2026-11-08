@@ -383,3 +383,17 @@ Disposition: same-reviewer targeted verification of
 At most 120 local CPU seconds and 10 MB new reviewer material for this pass,
 within the original cumulative allowance based on actual usage. The worker
 pauses writes after commit; no extra agent or scientific release.
+
+## 2026-11-08 same-reviewer protected launcher handback
+
+Same OpenAI Codex reviewer. Initial clean main f91564addce9971d39c4f5b1acc709c85cb2cfd3.
+The [targeted record](2026-11-08-review-context-judgment-preuse.md#same-reviewer-protected-launcher-verification)
+covers 2b423c2e523499e8a5a13936c834268ed23e52c6..f91564addce9971d39c4f5b1acc709c85cb2cfd3.
+Verified exact import roots, fixed-charge return and outer process-group kill.
+**FIX-BEFORE-USE** remains for the cumulative preliminary admission deadline.
+The exact inert probe and remaining synchronous entry path are in the review.
+Scoped Ruff and 38 tests passed. Conservative reviewer use under 30 local CPU
+seconds and 2 MB new material. Records-only Conventional Commit.
+
+Disposition: original worker retains the remaining unscored repair. Keep all
+model, data and release gates closed. No protected provisioning or extra reviewer.

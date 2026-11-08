@@ -423,3 +423,60 @@ remain unavailable. These are separate prerequisites. EXP-047 remains
 planned and unreleased. Prior design, scientific limits and EXP-046
 nonexposure limits are preserved. Records-only handback to the original
 worker. No additional review or launch is created by this record.
+
+## Same-reviewer protected launcher verification
+
+**Verdict: FIX-BEFORE-USE** at `f91564addce9971d39c4f5b1acc709c85cb2cfd3`.
+Read STATUS first. Clean main matched the worker repair head. Checked only
+`2b423c2e523499e8a5a13936c834268ed23e52c6..f91564addce9971d39c4f5b1acc709c85cb2cfd3`.
+Same OpenAI Codex reviewer and prior model/provenance limits. The worker
+paused all writes. No extra reviewer, protected deployment, release, model
+or data access, smoke, network, or full dry repeat.
+
+Exact ordered import roots now pass the positive fixture and an extra
+archive or a present standard-library zip fails. Both guards reject elapsed
+time above the fixed charge at the inner return and after outer child exit.
+The outer deadline stopped a real spawned inert job and removed its
+inert grandchild from the process group. The child receives the launch
+clock from before argument parsing. Protected bootstrap scanning, initial
+configuration, baseline and the inner watched phases now run in the
+supervised group. These are fixture and code results, not verification
+of a provisioned protected launcher.
+
+**Remaining wall enforcement defect.** The outer launch at
+[run_context_judgment.py:166](../../scripts/run_context_judgment.py#L166)
+uses the full mode ceiling. The preliminary inner watcher at
+[context_judgment_measured.py:1104](../../src/evalaware/blackbox/context_judgment_measured.py#L1104)
+also uses the full stage ceiling. The prior charge is subtracted only
+after preliminary admission has returned
+[at 1178](../../src/evalaware/blackbox/context_judgment_measured.py#L1178).
+Thus native input or prerequisite replay can spend beyond the cumulative
+remaining allowance without the outer or inner watchdog intervening.
+In a scaled inert probe with 0.75 s of remaining final allowance and a
+3 s full-stage ceiling, real watched admission ran about 1.347 s. Only
+after return did the code reject the spent deadline. No worker or
+attempt marker started. This confirms a hard resource-bound defect even
+though it cannot produce a late scientific acceptance. The packet's
+cumulative ceiling explicitly includes final admission. Use a safe
+preliminary deadline within the cumulative allowance before any
+potentially blocking replay. The outer
+[identity check](../../scripts/run_context_judgment.py#L46) is still
+called synchronously before the supervised process and performs two
+native path resolutions. Keep those resolutions in the bounded group
+as well, or make the outer entry check free of filesystem reads.
+
+Scoped offline/no-sync Ruff and all 38 inspected integration, config
+and repository-consistency tests passed. Whitespace checks passed.
+Scratch `/private/tmp/exp047-protected-review-HrDbJWPY` retains:
+
+- `targeted-probe.json` SHA-256 `75026afbf6520eb4422062e924a4b87ef7a74984061d8bfc9e78ac0c568c415d`.
+- `scoped-check.log` SHA-256 `62449b3cc9332442cc3bf8291a2b6fa6a50cbcc30740cfd9dd07e4c0db946595`.
+
+Protected execution and administrator signing trust are still absent.
+The Darwin pressure query again failed with `Operation not permitted`.
+These are distinct from the admission deadline defect. Real release
+and input evidence, transport, MPS resource evidence and human custody
+remain unmet. The protected launcher presumes a trusted OS and operator
+and the signed replay digest must come from a successful launch. No
+science gate or frozen result changes. Records-only handback to the
+original worker within the existing unscored scope.
