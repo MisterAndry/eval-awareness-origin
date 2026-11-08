@@ -13,7 +13,7 @@ import resource
 import shutil
 import subprocess
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import ExitStack, contextmanager
 from functools import cache
 from pathlib import Path
@@ -1101,13 +1101,18 @@ def _watched_response(target, args, context, deadline, c, directory, limits, bas
         return receive.recv()
 
 
+def _preliminary_seconds(c: Integration, mode: str) -> int:
+    prior_max = {"smoke": 0, "development": c.smoke.seconds, "final": c.development.seconds}
+    return getattr(c, mode).seconds - prior_max[mode]
+
+
 def _supervised_admit(path, c, mode, context, started, directory, baseline):
     limits = getattr(c, mode)
     return _watched_response(
         _admission_phase,
         (path, c, mode),
         context,
-        started + limits.seconds - c.memory.shutdown_seconds,
+        started + _preliminary_seconds(c, mode) - c.memory.shutdown_seconds,
         c,
         directory,
         limits,
@@ -1156,7 +1161,13 @@ def _stop_attempt(context, directory: Path, mode: str, counts: tuple[int, int], 
         process.join(timeout=0)
 
 
-def run(path: Path, mode: str, *, start: tuple[int, int] | None = None) -> tuple[str, int]:
+def run(
+    path: Path,
+    mode: str,
+    *,
+    start: tuple[int, int] | None = None,
+    report_limit: Callable[[int], None] | None = None,
+) -> tuple[str, int]:
     """Return the acceptance digest only after a complete supervised attempt."""
     started_wall_ns, started_ns = (
         start if start is not None else (time.time_ns(), time.monotonic_ns())
@@ -1192,6 +1203,8 @@ def run(path: Path, mode: str, *, start: tuple[int, int] | None = None) -> tuple
     worker_deadline = deadline - c.memory.shutdown_seconds
     if time.monotonic() >= worker_deadline:
         raise TimeoutError("attempt admission spent deadline")
+    if report_limit is not None:
+        report_limit(limits.seconds)
     _watch(
         context.Process(target=_start_attempt, args=(directory, release, limits, c.memory)),
         worker_deadline,

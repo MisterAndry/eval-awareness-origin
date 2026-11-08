@@ -397,3 +397,39 @@ seconds and 2 MB new material. Records-only Conventional Commit.
 
 Disposition: original worker retains the remaining unscored repair. Keep all
 model, data and release gates closed. No protected provisioning or extra reviewer.
+
+## 2026-11-08 worker continuation on cumulative admission
+
+STATUS first; clean main at 20ef8ac9c7c0a654c981d83eba4ab0a33b24b6cb.
+Same authorized cumulative unscored scope and original worker. Repair only
+preliminary wall accounting before prerequisite replay and move identity
+path resolution into the outer watched group. Add scaled inert timing
+regressions. No actual provisioning, release, model work or new agent.
+
+### Cumulative admission handback
+
+Both preliminary watchdogs now reserve the maximum permissible prior charge.
+The preliminary ceilings are 1200 seconds for smoke, 6000 for development
+(7200 minus 1200), and 165600 for final (172800 minus 7200). The inner admission
+also reserves shutdown. These are guaranteed lower bounds on the authorized
+remaining allowances. Prerequisite replay computes the exact remaining limit
+under the original shared launch clock. The inner runner reports it to the
+outer supervisor and waits for its acknowledgement before creating an attempt
+or starting a model worker. Both use that exact absolute deadline after
+acknowledgement. The outer protected path resolutions and archive presence
+check are now inside the watched group; the pre-import archive removal is
+string-only.
+
+Scaled inert tests cover a stalled final preflight, withheld or invalid outer
+budget handshakes and valid same-clock transition. Ruff and all 41 inspected
+integration/config/repository tests pass offline/no-sync. Scratch check SHA-256
+`f0bb54a47adbd283d00731b99e4a99e76247ad069cf2424225fbf7a3e403bba4`.
+Cumulative worker repair conservatively under 350 CPU seconds and 35 MB new
+material. STATUS 39 lines, whitespace passes. No real release or attempt,
+model or data access, protected provisioning, full dry repeat, or network.
+
+Disposition: same reviewer, cumulative admission and launcher path risks only.
+Range starts at 20ef8ac9c7c0a654c981d83eba4ab0a33b24b6cb and ends at the next
+worker commit. At most 90 local CPU seconds and 8 MB reviewer material for this
+pass within the original cumulative allowance based on actual use. The worker
+pauses all writes after commit.

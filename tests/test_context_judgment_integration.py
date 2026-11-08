@@ -243,13 +243,16 @@ def _inert_blocking_admission(_path, _c, _mode, sender):
         time.sleep(30)
 
 
-def test_watched_admission_timeout_precedes_attempt_marker(tmp_path, monkeypatch):
+@pytest.mark.parametrize("mode", ["smoke", "final"])
+def test_watched_admission_timeout_precedes_attempt_marker(tmp_path, monkeypatch, mode):
     c = measured.load(CONFIG)
     c = dataclasses.replace(
         c,
         attempt_dir=str(tmp_path),
         smoke=dataclasses.replace(c.smoke, seconds=2),
-        memory=dataclasses.replace(c.memory, shutdown_seconds=1),
+        development=dataclasses.replace(c.development, seconds=2),
+        final=dataclasses.replace(c.final, seconds=3),
+        memory=dataclasses.replace(c.memory, shutdown_seconds=0.1),
     )
     monkeypatch.setattr(measured, "load", lambda _path: c)
     monkeypatch.setattr(measured, "_require_release", lambda *_: None)
@@ -267,9 +270,18 @@ def test_watched_admission_timeout_precedes_attempt_marker(tmp_path, monkeypatch
     )
     start = time.monotonic()
     with pytest.raises(TimeoutError, match="external attempt deadline"):
-        measured.run(CONFIG, "smoke")
-    assert time.monotonic() - start < 5
-    assert not (tmp_path / "smoke").exists()
+        measured.run(CONFIG, mode)
+    assert time.monotonic() - start < (2 if mode == "final" else 3)
+    assert not (tmp_path / mode).exists()
+
+
+def test_preliminary_deadlines_reserve_maximum_prior_charge():
+    c = measured.load(CONFIG)
+    assert [measured._preliminary_seconds(c, mode) for mode in measured.MODES] == [
+        1200,
+        6000,
+        165600,
+    ]
 
 
 def _terminal_fixture(tmp_path):
@@ -537,6 +549,14 @@ def _inert_launcher_job(sleep_seconds, charge_ns, sender):
         time.sleep(sleep_seconds)
 
 
+def _inert_admitted_job(preliminary_sleep, effective, charge_ns, sender):
+    with sender:
+        time.sleep(preliminary_sleep)
+        sender.send(("admitted-seconds", effective))
+        assert sender.recv() == "proceed"
+        sender.send(("b" * 64, charge_ns))
+
+
 def test_outer_deadline_covers_bootstrap_and_checks_charge_after_reaping():
     with pytest.raises(TimeoutError, match="outer EXP-047 deadline"):
         launcher._bounded_job(_inert_launcher_job, (30.0, 500000000), time.monotonic_ns(), 0.5)
@@ -550,6 +570,35 @@ def test_outer_deadline_covers_bootstrap_and_checks_charge_after_reaping():
             4,
         )
         == "a" * 64
+    )
+
+
+def test_outer_group_requires_admission_before_using_larger_exact_budget():
+    with pytest.raises(TimeoutError, match="preliminary deadline"):
+        launcher._bounded_job(
+            _inert_admitted_job,
+            (30, 3, 2000000000),
+            time.monotonic_ns(),
+            4,
+            preliminary_seconds=1,
+        )
+    with pytest.raises(ValueError, match="invalid admitted wall"):
+        launcher._bounded_job(
+            _inert_admitted_job,
+            (0, 5, 2000000000),
+            time.monotonic_ns(),
+            4,
+            preliminary_seconds=1,
+        )
+    assert (
+        launcher._bounded_job(
+            _inert_admitted_job,
+            (0, 3, 2000000000),
+            time.monotonic_ns(),
+            4,
+            preliminary_seconds=1,
+        )
+        == "b" * 64
     )
 
 
