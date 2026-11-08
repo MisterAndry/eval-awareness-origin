@@ -133,3 +133,33 @@ to the worker and require same-reviewer changed-risk follow-up. No extra agents,
 trained-model calls, smoke, bank generation/access, external access/downloads,
 scientific release, protocol amendment or custody substitution. Provide the
 owner a cold handoff prompt for the appropriate next step after verdict.
+
+## 2026-11-08 independent pre-use review handback
+
+OpenAI Codex fresh reviewer, requested gpt-6.1-sol/high Standard. Initial clean
+main at f5cc4064ff0374b489ec8b83e2f1dbe356dfbc1e. The
+[review record](2026-11-08-review-context-judgment-preuse.md) covers
+9b83bd8d5d48e89bb599af00942f5d5c66924dc5..dfcdc9f181d65299ccf55054e1f10ae4b5ebac69,
+with FIX-BEFORE-USE. The full compact/scalar oracle, inert failure probes,
+telemetry results, exact artifact digests and preserved boundaries are in the
+review. Worker fixes and same-reviewer changed-risk verification remain due.
+No release was issued. Review handback is a records-only Conventional Commit.
+
+Cold launch for the next actual engineering step, gpt-6.1-sol/high, Standard:
+
+> Read STATUS first, then the integration batch, resource packet and exact
+> pre-use review. Verify the clean Git state and record a finite unscored
+> repair scope before edits. Own the only writer. Repair the four numbered
+> findings with small inert or synthetic regressions. Use no trained inputs,
+> model loads/forwards, smoke, release receipts, new bank, final/historical
+> access, prepare/seal, external access, SFT or EXP-038. Preserve the
+> instrument, registered rules, immutable receipts and human gate. Reuse
+> the dry receipt and independent oracles without repeating the full dry run.
+> Distinguish the sandbox telemetry restriction from implementation defects.
+> Inspect exact safe tests before offline/no-sync scoped make check. Record
+> checks, limits and exact changed range, commit and hand back to this
+> reviewer for changed-risk verification. Keep smoke and science locked.
+
+Disposition: worker repair. No owner action is needed to log this review.
+The owner may separately release a counted shape-only smoke only after the
+required code and host gates. Real human roles remain unavailable.

@@ -133,9 +133,11 @@ audit/seal precede a separately released finite development attempt. Freeze,
 one-shot independent final and result gates remain required.
 
 The [unscored caller integration](../../docs/log/2026-11-08-batch-context-judgment-integration.md)
-exercises the complete synthetic I/O and split aggregation path. It requires its
-own pre-use review. The owner reports that human roles will be unfilled. Under the
-adopted protocol this keeps scientific development and final at a technical stop.
+exercises the complete synthetic I/O and split aggregation path. The
+[pre-use review](../../docs/log/2026-11-08-review-context-judgment-preuse.md)
+requires measured caller fixes. The owner reports that human roles will be
+unfilled. Under the adopted protocol this keeps development and final at a
+technical stop.
 
 ## Artifacts
 
