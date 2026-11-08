@@ -154,11 +154,8 @@ def _clock_guard(started_wall_ns: int, started_ns: int) -> None:
         raise TimeoutError("host clocks diverged during acceptance")
 
 
-def accepted_payload(directory: Path, expected: str = "") -> tuple[dict, bytes]:
-    """Verify exact hard-link identity and kernel timestamp of the acceptance point."""
-    if (directory / "stop.json").exists():
-        raise ValueError("stopped prerequisite attempt")
-    raw, marker = read_bound(directory / "accepted.json", caller.METADATA_RESERVE, expected)
+def _linked_payload(directory: Path) -> tuple[dict, bytes, os.stat_result]:
+    raw, marker = read_bound(directory / "linked.json", caller.METADATA_RESERVE)
     decision = strict_json(raw)
     prepared = (directory / "decision.json").stat()
     start, charge = decision["started_wall_ns"], decision["charged_ns"]
@@ -173,22 +170,64 @@ def accepted_payload(directory: Path, expected: str = "") -> tuple[dict, bytes]:
         or not start <= marker.st_ctime_ns < start + charge - CLOCK_GUARD_NS
     ):
         raise ValueError("acceptance identity or kernel deadline differs")
+    return decision, raw, marker
+
+
+def accepted_payload(directory: Path, expected: str = "") -> tuple[dict, bytes]:
+    """Require the post-link clock witness in addition to the kernel timestamp."""
+    if (directory / "stop.json").exists():
+        raise ValueError("stopped prerequisite attempt")
+    raw, witness_stamp = read_bound(directory / "accepted.json", caller.METADATA_RESERVE, expected)
+    witness = strict_json(raw)
+    decision, decision_bytes, marker = _linked_payload(directory)
+    start, charge = decision["started_wall_ns"], decision["charged_ns"]
+    elapsed, wall = witness["observed_elapsed_ns"], witness["observed_wall_ns"]
+    if (
+        set(witness)
+        != {"decision_sha256", "linked_ctime_ns", "observed_elapsed_ns", "observed_wall_ns"}
+        or witness["decision_sha256"] != hashlib.sha256(decision_bytes).hexdigest()
+        or witness["linked_ctime_ns"] != marker.st_ctime_ns
+        or type(elapsed) is not int
+        or type(wall) is not int
+        or not 0 < elapsed < charge - CLOCK_GUARD_NS
+        or not marker.st_ctime_ns <= wall <= witness_stamp.st_ctime_ns < start + charge
+        or abs((wall - start) - elapsed) > CLOCK_GUARD_NS
+    ):
+        raise ValueError("acceptance clock witness or deadline differs")
     return decision, raw
 
 
-def accept(directory: Path, started_wall_ns: int, started_ns: int) -> None:
-    """Publish the prepared decision via one atomic link with a kernel deadline.
-
-    All payloads and decision bytes are durable first. This link is the last
-    publication step. If lost on a crash, replay refuses the attempt. An
-    interrupted or delayed link cannot rely on a subsequently written stop.
-    """
+def accept(directory: Path, started_wall_ns: int, started_ns: int) -> str:
+    """Publish the payload, then emit a witnessed receipt only after observing its clocks."""
     _clock_guard(started_wall_ns, started_ns)
     pending = strict_json(read_bound(directory / "decision.json", caller.METADATA_RESERVE)[0])
     if time.monotonic_ns() - started_ns >= pending["charged_ns"] - CLOCK_GUARD_NS:
         raise TimeoutError("prepared acceptance has expired")
-    os.link(directory / "decision.json", directory / "accepted.json")
-    accepted_payload(directory)
+    if pending["started_wall_ns"] != started_wall_ns:
+        raise ValueError("prepared acceptance start differs")
+    os.link(directory / "decision.json", directory / "linked.json")
+    _, decision_bytes, marker = _linked_payload(directory)
+    observed_wall_ns = time.time_ns()
+    observed_elapsed_ns = time.monotonic_ns() - started_ns
+    if (
+        observed_elapsed_ns >= pending["charged_ns"] - CLOCK_GUARD_NS
+        or abs((observed_wall_ns - started_wall_ns) - observed_elapsed_ns) > CLOCK_GUARD_NS
+    ):
+        raise TimeoutError("late or divergent clock after publication link")
+    caller.publish(
+        directory / "accepted.json",
+        dict(
+            decision_sha256=hashlib.sha256(decision_bytes).hexdigest(),
+            linked_ctime_ns=marker.st_ctime_ns,
+            observed_elapsed_ns=observed_elapsed_ns,
+            observed_wall_ns=observed_wall_ns,
+        ),
+    )
+    _clock_guard(started_wall_ns, started_ns)
+    if time.monotonic_ns() - started_ns >= pending["charged_ns"]:
+        raise TimeoutError("clock witness publication exceeded charge")
+    _, raw = accepted_payload(directory)
+    return hashlib.sha256(raw).hexdigest()
 
 
 def replay(

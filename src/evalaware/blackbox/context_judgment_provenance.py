@@ -4,9 +4,13 @@ from __future__ import annotations
 
 import hashlib
 import importlib.metadata
+import importlib.util
+import json
 import os
 import stat
 import subprocess
+import sys
+import sysconfig
 import tempfile
 from collections import Counter
 from collections.abc import Callable
@@ -16,6 +20,7 @@ from typing import BinaryIO
 # This path is deliberately outside the checkout and cannot come from a release,
 # configuration file, or the environment. Provisioning is an operator action.
 ALLOWED_SIGNERS = Path("/private/etc/evalaware/exp047.allowed_signers")
+EXECUTION_ROOT = Path("/private/etc/evalaware/exp047-runtime")
 NAMESPACE = "evalaware-exp047-v1"
 
 
@@ -167,3 +172,113 @@ def validate_inventory(identity: dict, files: list[dict[str, str]]) -> None:
     for package, version in identity["versions"].items():
         if importlib.metadata.version(package) != version:
             raise ValueError("runtime differs from the historical receipt")
+
+
+def _protected(path: Path) -> os.stat_result:
+    info = path.lstat()
+    if (
+        not (stat.S_ISREG(info.st_mode) or stat.S_ISDIR(info.st_mode))
+        or info.st_uid != 0
+        or info.st_mode & 0o022
+        or os.access(path, os.W_OK)
+    ):
+        raise ValueError("working execution tree is writable or not administrator-protected")
+    return info
+
+
+def check_execution_root(root: Path) -> Path:
+    """Require actual measured imports to come from the protected isolated launcher."""
+    python = Path(sys.executable).resolve(strict=True)
+    if (
+        root != EXECUTION_ROOT / "checkout"
+        or not python.is_relative_to(EXECUTION_ROOT)
+        or not (sys.flags.isolated and sys.flags.no_site and sys.flags.dont_write_bytecode)
+        or any(
+            not entry
+            or not Path(entry).is_absolute()
+            or not Path(entry).resolve().is_relative_to(EXECUTION_ROOT)
+            for entry in sys.path
+        )
+    ):
+        raise ValueError("protected isolated EXP-047 launcher and runtime required")
+    for path in (python, root, *python.parents, *root.parents):
+        _protected(path)
+    return EXECUTION_ROOT / "site-packages"
+
+
+def verify_working_tree(root: Path, tree: bytes, roots: tuple[str, ...]) -> None:
+    """Compare real bytes to reviewed Git blobs independent of index hints and filters."""
+    expected = {}
+    for entry in tree.split(b"\0"):
+        if not entry:
+            continue
+        info, raw_path = entry.split(b"\t", 1)
+        mode, kind, git_digest = info.split(b" ")
+        path = root / os.fsdecode(raw_path)
+        if kind != b"blob" or mode not in {b"100644", b"100755"}:
+            raise ValueError("non-regular reviewed execution entry")
+        expected[path] = git_digest
+    actual = set()
+    for name in roots:
+        path = root / name
+        for candidate in (path, *path.rglob("*")):
+            if candidate.is_dir() and not candidate.is_symlink():
+                continue
+            actual.add(candidate)
+    if not expected or actual != set(expected):
+        raise ValueError("working execution inventory differs from reviewed tree")
+    for path, expected_hash in expected.items():
+        with open_regular(path) as stream:
+            identity = stamp(os.fstat(stream.fileno()))
+            digest = hashlib.sha1(f"blob {identity[2]}\0".encode(), usedforsecurity=False)
+            for block in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(block)
+            if (
+                digest.hexdigest().encode() != expected_hash
+                or stamp(os.fstat(stream.fileno())) != identity
+            ):
+                raise ValueError("working execution bytes differ from reviewed tree")
+
+
+def check_module_origins(site: Path, modules: dict[str, str], versions: dict[str, str]) -> None:
+    """Compare effective module origins to the authenticated installed distributions."""
+    if set(modules) != set(versions):
+        raise ValueError("missing authenticated package module origins")
+    for package, origin in modules.items():
+        dist = importlib.metadata.distribution(package)
+        expected = site / origin
+        spec = importlib.util.find_spec(package)
+        if (
+            not expected.resolve(strict=True).is_relative_to(site)
+            or dist.version != versions[package]
+            or dist.locate_file(f"{package}/__init__.py").resolve() != expected
+            or spec is None
+            or spec.origin is None
+            or Path(spec.origin).resolve() != expected
+            or list(spec.submodule_search_locations or ()) != [str(expected.parent)]
+        ):
+            raise ValueError(f"effective module origin differs for {package}")
+
+
+def verify_runtime(site: Path, runtime: dict, versions: dict[str, str]) -> None:
+    """Authenticate the isolated Python binary and protected package bytes before release."""
+    if set(runtime) != {"python_sha256", "stdlib_sha256", "site_sha256", "modules"}:
+        raise ValueError("missing authenticated Python/runtime inventory")
+    python = Path(sys.executable).resolve(strict=True)
+    with open_regular(python) as stream:
+        if hash_stream(stream, lambda: None) != runtime["python_sha256"]:
+            raise ValueError("actual Python executable differs")
+    stdlib = Path(sysconfig.get_path("stdlib")).resolve(strict=True)
+    for root, expected in [(site, runtime["site_sha256"]), (stdlib, runtime["stdlib_sha256"])]:
+        if not root.is_relative_to(EXECUTION_ROOT):
+            raise ValueError("unprotected installed runtime root")
+        _protected(root)
+        inventory = {}
+        for path in root.rglob("*"):
+            if stat.S_ISREG(_protected(path).st_mode):
+                with open_regular(path) as stream:
+                    inventory[path.relative_to(root).as_posix()] = hash_stream(stream, lambda: None)
+        canonical = json.dumps(inventory, sort_keys=True, separators=(",", ":")).encode()
+        if hashlib.sha256(canonical).hexdigest() != expected:
+            raise ValueError("actual installed runtime files differ")
+    check_module_origins(site, runtime["modules"], versions)

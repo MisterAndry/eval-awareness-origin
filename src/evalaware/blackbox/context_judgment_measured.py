@@ -155,7 +155,7 @@ def _git(*args: str) -> bytes:
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     env.update(GIT_OPTIONAL_LOCKS="0", GIT_ALLOW_PROTOCOL="file")
     return subprocess.check_output(
-        ["/usr/bin/git", *args],
+        ["/usr/bin/git", "-c", f"safe.directory={REPO_ROOT}", *args],
         cwd=REPO_ROOT,
         timeout=30,
         env=env,
@@ -362,10 +362,16 @@ def _forecast_limits(
     )
 
 
-def _admit(path: Path, c: Integration, mode: str) -> tuple[Release, caller.Limits, Path]:
-    releases, attempts = (REPO_ROOT / p for p in (c.release_dir, c.attempt_dir))
+def _require_release(c: Integration, mode: str) -> Path:
+    releases = REPO_ROOT / c.release_dir
     if mode not in MODES or not (releases / f"{mode}.json").is_file():
         raise ValueError("EXP-047 measured mode is unreleased")
+    return releases
+
+
+def _admit(path: Path, c: Integration, mode: str) -> tuple[Release, caller.Limits, Path]:
+    releases, attempts = _require_release(c, mode), REPO_ROOT / c.attempt_dir
+    site = provenance.check_execution_root(REPO_ROOT)
     if _git("status", "--porcelain"):
         raise ValueError("clean committed tree required")
     integration_sha = build.sha(path)
@@ -399,19 +405,14 @@ def _admit(path: Path, c: Integration, mode: str) -> tuple[Release, caller.Limit
     ):
         raise ValueError("exact pre-use review PASS required")
     _git("merge-base", "--is-ancestor", review.head, "HEAD")
-    if _git(
-        "diff",
-        review.head,
-        "HEAD",
-        "--",
-        "src",
-        "scripts",
-        "tests",
-        "configs",
-        "pyproject.toml",
-        "uv.lock",
-    ):
+    roots = ("src", "scripts", "tests", "configs", "pyproject.toml", "uv.lock")
+    if _git("diff", review.head, "HEAD", "--", *roots):
         raise ValueError("unreviewed implementation changes")
+    provenance.verify_working_tree(
+        REPO_ROOT,
+        _git("ls-tree", "-rz", review.head, "--", *roots),
+        roots,
+    )
     jc = build.load(REPO_ROOT / c.build_config)
     contract = REPO_ROOT / "experiments" / jc.experiment / "results/build-contract.json"
     if build.sha(contract) != c.build_contract_sha256:
@@ -422,6 +423,15 @@ def _admit(path: Path, c: Integration, mode: str) -> tuple[Release, caller.Limit
         for rel, expected in pinned["implementation_files"].items()
     ):
         raise ValueError("bound unscored inputs changed")
+    audit = receipt.strict_json(
+        receipt.read_bound(
+            contract.parent / "build-admission.json",
+            1_000_000,
+            pinned["audit_sha256"],
+        )[0]
+    )
+    inputs = _tracked(releases / "inputs.json", release.inputs_sha256)
+    provenance.verify_runtime(site, inputs["runtime"], audit["identity"]["versions"])
     dependencies = (
         release.custody_sha256,
         release.bank_sha256,
@@ -564,13 +574,14 @@ def _self_memory(memory: Memory) -> tuple[int, int]:
 
 def _disk_ok(directory: Path, limits: caller.Limits, memory: Memory) -> int:
     written = 0
-    for path in directory.iterdir():
+    for path in directory.iterdir() if directory.is_dir() else ():
         try:
             written += path.stat().st_size
         except FileNotFoundError:
             # The watched writer may finish a temporary-to-final publication.
             continue
-    if written > limits.max_bytes or shutil.disk_usage(directory).free < memory.disk_reserve_bytes:
+    volume = next(path for path in (directory, *directory.parents) if path.is_dir())
+    if written > limits.max_bytes or shutil.disk_usage(volume).free < memory.disk_reserve_bytes:
         raise ValueError("live output size or free-volume reserve exceeded")
     return written
 
@@ -652,7 +663,7 @@ def _local_inputs(c: Integration, release: Release, jc: build.JudgmentConfig, gu
         REPO_ROOT / c.release_dir / "inputs.json",
         release.inputs_sha256,
     )
-    if set(inputs) != {"base", "adapters", "template_path", "runtime_env"}:
+    if set(inputs) != {"base", "adapters", "template_path", "runtime_env", "runtime"}:
         raise ValueError("unexpected actual loader inventory")
     runtime_keys = (
         "HF_HUB_OFFLINE",
@@ -999,6 +1010,8 @@ def _watch(
             raise ValueError("worker failed or no independent telemetry")
         _host_ok(_vm_host(c.poll_seconds), baseline, c.memory)
         _disk_ok(directory, limits, c.memory)
+        if time.monotonic() >= deadline:
+            raise TimeoutError("attempt phase recovery spent deadline")
         return maxima
     finally:
         if process.is_alive():
@@ -1067,12 +1080,88 @@ def _prepare_terminal(
     )
 
 
-def run(path: Path, mode: str) -> None:
-    """Require externally authorized release and supervise one local measured attempt."""
+def _admission_phase(path: Path, c: Integration, mode: str, sender) -> None:
+    with sender:
+        sender.send(_admit(path, c, mode))
+
+
+def _watched_response(target, args, context, deadline, c, directory, limits, baseline):
+    receive, send = context.Pipe(duplex=False)
+    with receive, send:
+        _watch(
+            context.Process(target=target, args=(*args, send)),
+            deadline,
+            c,
+            directory,
+            limits,
+            baseline,
+        )
+        if not receive.poll():
+            raise ValueError("watched phase did not return verified evidence")
+        return receive.recv()
+
+
+def _supervised_admit(path, c, mode, context, started, directory, baseline):
+    limits = getattr(c, mode)
+    return _watched_response(
+        _admission_phase,
+        (path, c, mode),
+        context,
+        started + limits.seconds - c.memory.shutdown_seconds,
+        c,
+        directory,
+        limits,
+        baseline,
+    )
+
+
+def _accept_phase(directory: Path, started_wall_ns: int, started_ns: int, sender) -> None:
+    with sender:
+        sender.send(receipt.accept(directory, started_wall_ns, started_ns))
+
+
+def _start_attempt(
+    directory: Path, release: Release, limits: caller.Limits, memory: Memory
+) -> None:
+    root = directory.parent
+    root.mkdir(exist_ok=True)
+    caller.sync_dir(root.parent)
+    if shutil.disk_usage(root).free < limits.max_bytes + memory.disk_reserve_bytes:
+        raise ValueError("disk reserve unavailable")
+    directory.mkdir(mode=0o700)
+    caller.sync_dir(root)
+    caller.publish(directory / "attempt.json", dataclasses.asdict(release))
+
+
+def _stop_attempt(context, directory: Path, mode: str, counts: tuple[int, int], deadline: float):
+    # This receipt is diagnostic only. No digest is exported on failure.
+    if time.monotonic() >= deadline:
+        return
+    process = context.Process(
+        target=caller.publish,
+        args=(
+            directory / "stop.json",
+            dict(
+                status="technical-stop",
+                mode=mode,
+                observed_reserved=counts[0],
+                confirmed_completed=counts[1],
+            ),
+        ),
+    )
+    process.start()
+    process.join(timeout=max(0.0, deadline - time.monotonic()))
+    if process.is_alive():
+        process.kill()
+        process.join(timeout=0)
+
+
+def run(path: Path, mode: str) -> str:
+    """Return the acceptance digest only after a complete supervised attempt."""
     started_wall_ns, started_ns = time.time_ns(), time.monotonic_ns()
     started = started_ns / 1e9
     c = load(path)
-    release, limits, root = _admit(path, c, mode)
+    _require_release(c, mode)
     if (
         platform.system() != "Darwin"
         or platform.machine() != "arm64"
@@ -1080,23 +1169,37 @@ def run(path: Path, mode: str) -> None:
         or os.environ.get("PYTORCH_ENABLE_MPS_FALLBACK", "0") != "0"
     ):
         raise ValueError("offline Apple Silicon MPS without fallback required")
+    directory = REPO_ROOT / c.attempt_dir / mode
+    if directory.exists():
+        raise FileExistsError("measured attempt is already spent")
+    context = multiprocessing.get_context("spawn")
+    baseline = _vm_host(c.poll_seconds)
+    _host_ok(baseline, baseline, c.memory)
+    release, limits, root = _supervised_admit(
+        path,
+        c,
+        mode,
+        context,
+        started,
+        directory,
+        baseline,
+    )
+    if root / mode != directory:
+        raise ValueError("admission returned a different attempt directory")
     deadline = started + limits.seconds
     worker_deadline = deadline - c.memory.shutdown_seconds
     if time.monotonic() >= worker_deadline:
         raise TimeoutError("attempt admission spent deadline")
-    root.mkdir(exist_ok=True)
-    caller.sync_dir(root.parent)
-    if shutil.disk_usage(root).free < limits.max_bytes + c.memory.disk_reserve_bytes:
-        raise ValueError("disk reserve unavailable")
-    directory = root / mode
-    directory.mkdir(mode=0o700)
-    caller.sync_dir(root)
-    caller.publish(directory / "attempt.json", dataclasses.asdict(release))
-    context = multiprocessing.get_context("spawn")
+    _watch(
+        context.Process(target=_start_attempt, args=(directory, release, limits, c.memory)),
+        worker_deadline,
+        c,
+        directory,
+        limits,
+        baseline,
+    )
     counters = context.Array("Q", 2, lock=False)
     try:
-        baseline = _vm_host(c.poll_seconds)
-        _host_ok(baseline, baseline, c.memory)
         monitor = _watch(
             context.Process(
                 target=_worker,
@@ -1130,20 +1233,21 @@ def run(path: Path, mode: str) -> None:
             baseline,
         )
         _self_memory(c.memory)
-        receipt.accept(directory, started_wall_ns, started_ns)
+        return _watched_response(
+            _accept_phase,
+            (directory, started_wall_ns, started_ns),
+            context,
+            deadline,
+            c,
+            directory,
+            limits,
+            baseline,
+        )
     except BaseException:
         # Diagnostics cannot make an attempt acceptable. In particular, a
         # failed stop write cannot rescue a missing or late acceptance link.
         try:
-            caller.publish(
-                directory / "stop.json",
-                dict(
-                    status="technical-stop",
-                    mode=mode,
-                    observed_reserved=counters[0],
-                    confirmed_completed=counters[1],
-                ),
-            )
+            _stop_attempt(context, directory, mode, tuple(counters), deadline)
         except OSError:
             pass
         raise

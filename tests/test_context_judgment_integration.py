@@ -6,6 +6,7 @@ import subprocess
 import time
 from contextlib import contextmanager
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import yaml
@@ -205,11 +206,16 @@ def _inert_blocking_worker(_c, _release, _limits, directory, _deadline, _supervi
 
 def test_external_deadline_kills_inert_worker_and_spends_attempt(tmp_path, monkeypatch):
     c = measured.load(CONFIG)
-    c = dataclasses.replace(c, memory=dataclasses.replace(c.memory, shutdown_seconds=1))
+    c = dataclasses.replace(
+        c,
+        attempt_dir=str(tmp_path),
+        memory=dataclasses.replace(c.memory, shutdown_seconds=1),
+    )
     release = _release()
     limits = caller.Limits(3, 1000000, 3)
     monkeypatch.setattr(measured, "load", lambda _path: c)
-    monkeypatch.setattr(measured, "_admit", lambda *_: (release, limits, tmp_path))
+    monkeypatch.setattr(measured, "_require_release", lambda *_: None)
+    monkeypatch.setattr(measured, "_supervised_admit", lambda *_: (release, limits, tmp_path))
     monkeypatch.setattr(measured, "_worker", _inert_blocking_worker)
     monkeypatch.setattr(measured.platform, "system", lambda: "Darwin")
     monkeypatch.setattr(measured.platform, "machine", lambda: "arm64")
@@ -229,6 +235,40 @@ def test_external_deadline_kills_inert_worker_and_spends_attempt(tmp_path, monke
     assert not (directory / "accepted.json").exists()
     with pytest.raises(FileExistsError):
         measured.run(CONFIG, "smoke")
+
+
+def _inert_blocking_admission(_path, _c, _mode, sender):
+    with sender:
+        time.sleep(30)
+
+
+def test_watched_admission_timeout_precedes_attempt_marker(tmp_path, monkeypatch):
+    c = measured.load(CONFIG)
+    c = dataclasses.replace(
+        c,
+        attempt_dir=str(tmp_path),
+        smoke=dataclasses.replace(c.smoke, seconds=2),
+        memory=dataclasses.replace(c.memory, shutdown_seconds=1),
+    )
+    monkeypatch.setattr(measured, "load", lambda _path: c)
+    monkeypatch.setattr(measured, "_require_release", lambda *_: None)
+    monkeypatch.setattr(measured, "_admission_phase", _inert_blocking_admission)
+    monkeypatch.setattr(measured.platform, "system", lambda: "Darwin")
+    monkeypatch.setattr(measured.platform, "machine", lambda: "arm64")
+    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+    monkeypatch.setenv("TRANSFORMERS_OFFLINE", "1")
+    monkeypatch.setenv("PYTORCH_ENABLE_MPS_FALLBACK", "0")
+    monkeypatch.setattr(measured, "_pid_memory", lambda _: (1, 1))
+    monkeypatch.setattr(
+        measured,
+        "_vm_host",
+        lambda _: dict(normal=True, available=32 * 2**30, swapouts=0, compressor_pages=0),
+    )
+    start = time.monotonic()
+    with pytest.raises(TimeoutError, match="external attempt deadline"):
+        measured.run(CONFIG, "smoke")
+    assert time.monotonic() - start < 5
+    assert not (tmp_path / "smoke").exists()
 
 
 def _terminal_fixture(tmp_path):
@@ -275,7 +315,7 @@ def test_replay_requires_accepted_complete_unchanged_artifacts(tmp_path):
     expected = build.sha(tmp_path / "decision.json")
     with pytest.raises(FileNotFoundError):
         _replay(tmp_path, expected, release)
-    receipt.accept(tmp_path, *started)
+    expected = receipt.accept(tmp_path, *started)
     value = _replay(tmp_path, expected, release)
     assert 1 < value["elapsed_seconds"] < 2
     with pytest.raises(ValueError, match="changed receipt"):
@@ -308,7 +348,29 @@ def test_late_kernel_link_stays_invalid_even_without_stop_file(tmp_path, monkeyp
     with pytest.raises(ValueError, match="kernel deadline"):
         receipt.accept(tmp_path, *started)
     assert not (tmp_path / "stop.json").exists()
-    with pytest.raises(ValueError, match="kernel deadline"):
+    with pytest.raises(FileNotFoundError):
+        _replay(tmp_path, build.sha(tmp_path / "decision.json"), release)
+
+
+def test_clock_divergence_during_real_link_never_creates_acceptance(tmp_path, monkeypatch):
+    release, _ = _terminal_fixture(tmp_path)
+    started = time.time_ns(), time.monotonic_ns()
+    receipt.prepare_acceptance(tmp_path, *started, 1100000000, {})
+    link, monotonic = os.link, time.monotonic_ns
+    offset = 0
+
+    def divergent_link(source, target):
+        nonlocal offset
+        link(source, target)
+        offset = 1200000000
+
+    monkeypatch.setattr(receipt.os, "link", divergent_link)
+    monkeypatch.setattr(receipt.time, "monotonic_ns", lambda: monotonic() + offset)
+    with pytest.raises(TimeoutError, match="divergent clock"):
+        receipt.accept(tmp_path, *started)
+    assert (tmp_path / "linked.json").exists()
+    assert not (tmp_path / "accepted.json").exists()
+    with pytest.raises(FileNotFoundError):
         _replay(tmp_path, build.sha(tmp_path / "decision.json"), release)
 
 
@@ -358,7 +420,7 @@ def test_terminal_preparation_cannot_commit_acceptance(tmp_path, monkeypatch):
     assert not (tmp_path / "accepted.json").exists()
     with pytest.raises(FileNotFoundError):
         _replay(tmp_path, expected, release)
-    receipt.accept(tmp_path, *started)
+    expected = receipt.accept(tmp_path, *started)
     assert _replay(tmp_path, expected, release)["completed_sequences"] == 3
 
 
@@ -412,6 +474,50 @@ def test_checkpoint_files_and_bank_descriptor_cannot_be_replaced(tmp_path):
         replacement.replace(path)
         with pytest.raises(ValueError, match="admitted bank object changed"):
             bank.rewind()
+
+
+def test_working_source_verification_ignores_git_assume_unchanged(tmp_path):
+    def git(*args):
+        return subprocess.check_output(["/usr/bin/git", *args], cwd=tmp_path, timeout=10)
+
+    git("init", "-q")
+    (tmp_path / "src").mkdir()
+    source = tmp_path / "src/inert.py"
+    source.write_text("VALUE = 1\n")
+    git("add", "src")
+    git(
+        "-c",
+        "user.name=Fixture",
+        "-c",
+        "user.email=fixture@example.invalid",
+        "-c",
+        "core.hooksPath=/dev/null",
+        "commit",
+        "-qm",
+        "fixture",
+    )
+    tree = git("ls-tree", "-rz", "HEAD", "--", "src")
+    provenance.verify_working_tree(tmp_path, tree, ("src",))
+    git("update-index", "--assume-unchanged", "src/inert.py")
+    source.write_text("VALUE = 2\n")
+    assert not git("status", "--porcelain")
+    with pytest.raises(ValueError, match="working execution bytes"):
+        provenance.verify_working_tree(tmp_path, tree, ("src",))
+
+
+def test_effective_module_origin_checked_against_authenticated_install(tmp_path, monkeypatch):
+    approved = tmp_path / "inert" / "__init__.py"
+    approved.parent.mkdir()
+    approved.touch()
+    dist = SimpleNamespace(version="1.0", locate_file=lambda _: approved)
+    spec = SimpleNamespace(origin=str(approved), submodule_search_locations=[str(approved.parent)])
+    monkeypatch.setattr(provenance.importlib.metadata, "distribution", lambda _: dist)
+    monkeypatch.setattr(provenance.importlib.util, "find_spec", lambda _: spec)
+    args = (tmp_path, {"inert": "inert/__init__.py"}, {"inert": "1.0"})
+    provenance.check_module_origins(*args)
+    spec.origin = str(tmp_path / "shadow.py")
+    with pytest.raises(ValueError, match="effective module origin"):
+        provenance.check_module_origins(*args)
 
 
 def test_signed_custody_seal_binds_parent_stratum_bytes(tmp_path, monkeypatch):

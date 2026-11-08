@@ -269,3 +269,54 @@ Disposition: hand back to the original worker for the remaining scoped
 repairs in this session. No new reviewer or scientific release. Same-reviewer
 verification covers only any new changed risks. A usable external trust and
 host gate would still precede separately authorized shape-only smoke.
+
+## 2026-11-08 worker continuation on remaining changed risks
+
+STATUS first; clean main at b6dbcd72abeb5110884519b6e03d8a8dafdf5a19 after
+same-reviewer records-only handback. Same original worker, same unscored
+repair scope and cumulative 3600 CPU seconds/100 MB ceiling. Address only
+the three reproduced residual defects: actual protected execution, post-link
+clock evidence and watched preliminary admission/marker. Use small inert
+regressions and existing immutable dry evidence; no full-size repeat, real
+provisioning, model access, scientific release or new agents. Return remaining
+changed risks to the existing reviewer under the original cumulative review
+allocation.
+
+### Remaining-risk repair handback
+
+The measured script now verifies the administrator-protected execution root
+before any repository or third-party import. It requires an isolated Python
+launched with -I -S -B and protected source/import trees. The watched admission
+validates actual working bytes against the signed reviewed Git tree independently
+of the index, authenticates the interpreter and complete stdlib/site byte
+inventories, and compares effective module origins with the approved installed
+distributions. The administrator must provision and operate this reviewed
+launcher and runtime at `/private/etc/evalaware/exp047-runtime`; this boundary
+assumes a trusted OS and administrator. No protected runtime was provisioned.
+
+The durable candidate link alone is insufficient for replay. A distinct witness
+is emitted only after observing the actual link and checking both clocks.
+Replay binds its signed digest to the linked decision, original kernel
+timestamp, observation, unchanged artifacts and fixed charge. A failed or late
+watched phase exports no digest. Future authorized replay pins the digest
+returned by the trusted launcher after successful supervision. Preparatory
+authorization/runtime/prerequisite replay, initial lock and marker fsync, worker,
+terminal preparation and clock witness all use watched phases. Emergency stop
+diagnostics are best effort within the remaining deadline. A timed-out
+pre-admission has no attempt marker. A created mode directory remains spent.
+
+Inert regressions reproduce hidden Git edits, a shadow module with matching
+distribution metadata, actual APFS link with simulated clock divergence, and
+an admission stall. No final data, trained model or real release artifact was
+used. Scoped offline/no-sync make check passed Ruff and all 35 selected tests.
+Scratch check SHA-256
+`6a3db3b63ece4bf826024a676bfdd7d3095a4852abc3f57e01761138982e39a3`.
+Whitespace passes. Worker repair cumulative conservative use remains under
+240 local CPU seconds and 30 MB new material. STATUS 39 lines.
+
+Disposition: same reviewer, remaining risks only. Changed range begins at
+b6dbcd72abeb5110884519b6e03d8a8dafdf5a19 and ends at the following repair commit.
+The coordinator pauses all writes. At most 300 CPU seconds and 25 MB new
+reviewer material remain allocated for this pass inside the original cumulative
+review envelope. No protected-runtime setup, scientific release or human
+custody substitution follows from this continuation.
