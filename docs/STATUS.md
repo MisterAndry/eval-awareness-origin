@@ -1,16 +1,18 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-08 (unscored caller pre-use code review complete)._
+_Last updated: 2026-11-16 (development AI-reader pilot)._
 
-**Batch:** B-2026-11-08-context-judgment-integration, UNSCORED ENGINEERING.
-[Authorization / handoff](log/2026-11-08-batch-context-judgment-integration.md).
-Initial clean main/HEAD 9b83bd8d5d48e89bb599af00942f5d5c66924dc5 verified.
+**Batch:** B-2026-11-16-ai-reader-pilot, supplementary feasibility only.
+[Authorization / scope](log/2026-11-16-batch-ai-reader-pilot.md).
+Initial clean main/HEAD 84deca4f1f5ea5840b7a63049aa26cf7ffab5308 verified.
 
 ## Current gate
 
 - [EXP-047](../experiments/EXP-047-s3-context-judgment-design/README.md) stays
   planned and unreleased. The adopted [ADR-0051](decisions/ADR-0051-evidence-grounded-context-judgments.md)
   instrument, development bank and build receipts retain their bindings.
+- Owner requests a blind Luna reader pilot; Terra fallback only if it fails.
+  Twelve existing development texts, coordinator checks before expansion.
 - Design/F1 and [prior build review](log/2026-11-08-review-context-judgment-build.md)
   remain applicable to the unchanged reviewed code at e8fc55b.
 - The [pre-use code review](log/2026-11-08-review-context-judgment-preuse.md#same-reviewer-cumulative-admission-closure)
@@ -28,12 +30,12 @@ Initial clean main/HEAD 9b83bd8d5d48e89bb599af00942f5d5c66924dc5 verified.
 
 - [Packet](log/2026-11-08-context-judgment-resource-admission.md) bounds engineering
   and a separate model-free dry rehearsal. No model release receipt exists.
-- Zero trained-model loads/calls, final material, historical sealed-bank work,
+- No checkpoint calls, final material, historical sealed-bank work,
   downloads, external/remote/paid science, SFT or EXP-038.
+- Only the specifically authorized subscription AI reader task(s) are allowed.
 
 ## Next
 
-Protected execution, external release trust and verified host telemetry
-precede any separately released shape-only smoke. Development and final stay
-locked under the adopted human prerequisites. See the
-[owner record](TODO-for-human.md).
+Evaluate the pilot's labels, exact evidence and semantic issues. A broader
+AI-audit proposal follows only if useful. Adopted human/final and resource
+gates remain open. See the [owner record](TODO-for-human.md).
