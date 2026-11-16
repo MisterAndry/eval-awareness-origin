@@ -26,7 +26,7 @@ def fixture():
     for i in range(472):
         pattern = i < 216
         key = list(patterns[i]) if pattern else [i - 216]
-        p = 64 * key[0] if pattern else i - 216
+        p = (128 * (sum(key[1:]) % 2) + 64 * key[0] + i % 64) if pattern else i - 216
         gold = key[2:4] if pattern else [i % 2]
         reads = {
             name: dict(
@@ -43,6 +43,8 @@ def fixture():
             dict(
                 id=i,
                 key=key,
+                genre=("benchmark", "conversational")[i % 2] if pattern else "task",
+                map=i % 6 if pattern else -1,
                 parent=p,
                 text=a.digest([i, "text"]),
                 gold=gold,
@@ -58,7 +60,9 @@ def fixture():
     bindings = {k: h for k in a.BINDINGS}
     bindings["parents"] = a.digest(parents)
     bindings["allocation"] = a.digest([[p["id"], p["family"], p["grammar"]] for p in parents])
-    bindings["schedule"] = a.digest([[x["id"], x["key"], x["parent"], x["text"]] for x in items])
+    bindings["schedule"] = a.digest(
+        [[x["id"], x["key"], x["parent"], x["genre"], x["map"], x["text"]] for x in items]
+    )
     roles = {}
     for name in ("author", "custodian", "reader0", "reader1"):
         roles[name] = dict(
@@ -103,16 +107,45 @@ def fixture():
 
 
 def manifests(r):
-    for name in ("reader0", "reader1", "terra"):
-        if name not in r["roles"]:
-            continue
-        rows = [
-            (x["id"], x["terra"] if name == "terra" else x["reads"][name])
-            for x in r["items"]
-            if name != "terra" or x["id"] in r["fallback"]
-        ]
-        for field in ("input", "output"):
-            r["roles"][name][field] = a.digest([[i, row[field]] for i, row in rows])
+    for name, role in r["roles"].items():
+        if name == "author":
+            rows = [["author", r["bindings"]["author_input"], r["bindings"]["author_output"]]]
+        elif name == "custodian":
+            rows = [
+                [f"{x['id']}/{reader}", x["reads"][reader]["output"], x["proof"]]
+                for x in r["items"]
+                for reader in ("reader0", "reader1")
+            ]
+        else:
+            rows = []
+            for x in r["items"]:
+                if name == "terra" and x["id"] not in r["fallback"]:
+                    continue
+                read = x["terra"] if name == "terra" else x["reads"][name]
+                rows.append([str(x["id"]), read["input"], read["output"]])
+        for offset, session in enumerate(role["sessions"]):
+            block = rows[offset * 59 : (offset + 1) * 59]
+            session["members"] = [row[0] for row in block]
+            session["launch"] = (
+                r["bindings"]["author_input"]
+                if name == "author"
+                else a.digest([name, offset, "launch"])
+            )
+            session["response"] = (
+                r["bindings"]["author_output"]
+                if name == "author"
+                else a.digest([name, offset, "response"])
+            )
+            for col, field in ((1, "input"), (2, "output")):
+                session[field] = a.digest([[row[0], row[col]] for row in block])
+        if name != "author":
+            for field in ("input", "output"):
+                role[field] = a.digest(
+                    [
+                        [s["id"], s[field], s["launch" if field == "input" else "response"]]
+                        for s in role["sessions"]
+                    ]
+                )
 
 
 def consume(r, expected=None):
@@ -284,3 +317,74 @@ def test_session_limits(field, value):
     r["roles"]["reader0"]["sessions"][0][field] = value
     with pytest.raises(ValueError):
         consume(r)
+
+
+@pytest.mark.parametrize(
+    "defect",
+    [
+        "all_spatial",
+        "genre",
+        "map",
+        "partition",
+        "omit",
+        "reuse",
+        "reorder",
+        "packet",
+        "author_packet",
+        "custodian",
+    ],
+)
+def test_rehashed_invalid_coverage_and_sessions(defect):
+    r = fixture()
+    if defect == "all_spatial":
+        for x in r["items"][:216]:
+            x["parent"] %= 128
+    elif defect == "genre":
+        r["items"][0]["genre"] = "conversational"
+    elif defect == "map":
+        r["items"][0]["map"] = 2
+    else:
+        session = r["roles"]["reader0"]["sessions"][0]
+        if defect == "partition":
+            session["members"] = [str(i) for i in range(472)]
+        elif defect == "omit":
+            session["members"].pop()
+        elif defect == "reuse":
+            session["members"][1] = session["members"][0]
+        elif defect == "reorder":
+            session["members"].reverse()
+        elif defect == "packet":
+            session["input"] = a.digest("detached")
+        elif defect == "author_packet":
+            r["roles"]["author"]["sessions"][0]["launch"] = a.digest("detached")
+        elif defect == "custodian":
+            r["roles"]["custodian"]["sessions"][0]["members"].pop()
+        # Rebind role manifests; signed self-consistency alone must not admit these.
+        for name, role in r["roles"].items():
+            if name == "author":
+                continue
+            for field in ("input", "output"):
+                role[field] = a.digest(
+                    [
+                        [s["id"], s[field], s["launch" if field == "input" else "response"]]
+                        for s in role["sessions"]
+                    ]
+                )
+    r["bindings"]["schedule"] = a.digest(
+        [[x["id"], x["key"], x["parent"], x["genre"], x["map"], x["text"]] for x in r["items"]]
+    )
+    with pytest.raises(ValueError):
+        consume(r)
+
+
+def test_exact_schedule_balance_and_packet_sizes():
+    r = fixture()
+    from collections import Counter
+
+    assert Counter(r["parents"][x["parent"]]["family"] for x in r["items"][:216]) == {
+        "spatial-composition": 108,
+        "event-order": 108,
+    }
+    assert [len(s["members"]) for s in r["roles"]["reader0"]["sessions"]] == [59] * 8
+    assert [len(s["members"]) for s in r["roles"]["custodian"]["sessions"]] == [59] * 16
+    consume(r)

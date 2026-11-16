@@ -325,3 +325,22 @@ After record edits, the same safe config/repository selection passes14 tests;
 whitespace passes and STATUS has38 lines. External records-check.txt SHA-256
 f14df75fd40dae6ebfb16f601409e42d77dec9f26b9d097bb413589587ec3576
 in /private/tmp/exp047-ai-v2-review. Review commit records the handoff.
+
+## Worker repair of final v2 review findings
+
+Resumed after reviewer handed clean1cf43bd back; no concurrent writes. Fixed both
+material findings: deterministic family-balanced parent/genre/map schedule is
+validated even against a rehashed wrong schedule. Every author/reader/custodian/
+Terra session now binds exact ordered assignments, input/output submanifest and
+full raw transport hashes; role manifests bind those sessions. Custodian exactly
+16x59 audits covers both reads of all472 entries; reader tracks8x59; Terra uses
+sorted fallback partitions. Author session links exact author packet hashes.
+Raw transport equivalence remains signed evidence, not semantic proof.
+Added rehashed all-spatial/genre/map, wrong partition/omission/reuse/order,
+detached packet, author and custodian refusal tests plus exact coverage checks.
+58 selected tests pass, targeted Ruff lint/format passes; check receipt
+/private/tmp/exp047-ai-v2/repair-check.txt. Scope/resources unchanged: conservative
+worker cumulative <180 CPU seconds/<8MB including scratch, below1800/40MB.
+No final material, models, historical banks, prepare/seal, runtime setup or network.
+Return only changed risks to same reviewer after this repair commit. Disposition:
+review; no owner choice or model/material release implied.

@@ -208,3 +208,36 @@ parser, disjointness detector, final generator, packet transport/token counters,
 signed two-phase launch ledger and scoring-caller wiring are future protected
 integration work. Their absence cannot be bypassed by this PASS or a self-signed
 receipt. This design is reviewable before material; it is not a complete runtime.
+
+## Reviewed-risk repair: exact aggregate schedule and sessions
+
+This paragraph refines the earlier cycling description. Parent inventory is
+ordered by family (spatial then event), grammar index (0 then1), then local
+index0..63. For lexicographic pattern ordinal i and key (g,r,s,o,p), select
+family f=(r+s+o+p) mod2, parent128*f+64*g+(i mod64), genre benchmark for even i
+and conversational for odd i, map i mod6. Map parity matches order p. This gives
+exactly108 representatives per family and108 per grammar, with each genre and
+map cycled before reading. Task audit ordinal216+k selects parent k, genre task,
+map-1. Receipt items now include genre/map, and schedule hashes cover
+[id,key,parent,genre,map,text]. Consumer verifies the rule independently of the
+externally pinned schedule hash, including representative family membership.
+
+Every role session has a unique ID, strict input/output token counts, ordered
+`members`, input/output submanifest digests and full transport `launch`/`response`
+byte hashes. Reader membership is string item IDs, partitioned consecutively into
+59 entries; Terra partitions its sorted fallback union likewise. Custodian uses
+exactly16 sessions of59 read audits: enumerate item0/reader0, item0/reader1,
+item1/reader0, ... item471/reader1. Thus its earlier at-most16 allowance is
+fully allocated, not optional partial coverage. Custodian submanifests bind each
+raw reader response digest and the item's sufficiency/independent-check proof.
+The proof must include the text identity and relevant raw responses. Author has
+one member `author`; its launch/response equal author_input/author_output.
+
+Session input/output submanifests are canonical hashes of ordered
+[member, exact-input-or-output-reference] pairs. Role manifests for readers,
+Terra and custodian hash ordered [session-id, submanifest-hash, full-packet-hash]
+triples, so token/session declarations are tied to exact packet identities.
+Author role fields remain its exact raw packet hashes. Packet membership and
+raw transport equivalence are custodian attestations, not inferred from hashes;
+protected evidence must retain both exact packets and item extraction manifests.
+These assertions cannot be used to prove actual backend/session independence.

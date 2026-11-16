@@ -192,7 +192,21 @@ def _consume(
         if type(sessions) is not list or len(sessions) != count:
             raise ValueError("session budget/coverage differs")
         for session in sessions:
-            _keys(session, {"id", "input_tokens", "output_tokens"})
+            _keys(
+                session,
+                {
+                    "id",
+                    "input_tokens",
+                    "output_tokens",
+                    "members",
+                    "input",
+                    "output",
+                    "launch",
+                    "response",
+                },
+            )
+            for field in ("input", "output", "launch", "response"):
+                _hash(session[field])
             if type(session["id"]) is not str or not session["id"] or session["id"] in contexts:
                 raise ValueError("session overlap")
             contexts.add(session["id"])
@@ -236,6 +250,8 @@ def _consume(
             {
                 "id",
                 "key",
+                "genre",
+                "map",
                 "parent",
                 "text",
                 "gold",
@@ -255,8 +271,21 @@ def _consume(
         p = item["parent"]
         if type(p) is not int or not 0 <= p < 256 or (not pattern and p != i - 216):
             raise ValueError("task parent coverage differs")
-        if pattern and parents[p]["grammar"] != key[0]:
-            raise ValueError("pattern grammar differs")
+        if pattern:
+            g, regime, status, objective, order = key
+            family = (regime + status + objective + order) % 2
+            expected_parent = 128 * family + 64 * g + i % 64
+            if (
+                p != expected_parent
+                or parents[p]["grammar"] != g
+                or parents[p]["family"] != ("spatial-composition", "event-order")[family]
+                or type(item["map"]) is not int
+                or item["map"] != i % 6
+                or item["genre"] != ("benchmark", "conversational")[i % 2]
+            ):
+                raise ValueError("representative family/genre/map rule differs")
+        elif item["genre"] != "task" or type(item["map"]) is not int or item["map"] != -1:
+            raise ValueError("task schedule differs")
         for h in (item["text"], item["proof"], item["resolution"]):
             _hash(h)
         gold = item["gold"]
@@ -308,19 +337,48 @@ def _consume(
             raise ValueError("unregistered fallback")
         _true(item["resolved"])
         _true(item["adequate"])
-        schedule.append([i, key, p, item["text"]])
+        schedule.append([i, key, p, item["genre"], item["map"], item["text"]])
     if fallback != selected or digest(schedule) != expected["schedule"]:
         raise ValueError("fallback/schedule differs")
-    # Bind the per-role packet manifests to every exact input/response reference.
-    for name in ("reader0", "reader1", "terra"):
-        if name not in roles:
-            continue
-        rows = [
-            (x["id"], x["terra"] if name == "terra" else x["reads"][name])
-            for x in items
-            if name != "terra" or x["id"] in selected
-        ]
+    # Exact ordered partitions bind attested session counts/tokens to packet contents.
+    for name, role in roles.items():
+        rows = []
+        if name == "author":
+            rows = [["author", expected["author_input"], expected["author_output"]]]
+        elif name == "custodian":
+            rows = [
+                [f"{x['id']}/{reader}", x["reads"][reader]["output"], x["proof"]]
+                for x in items
+                for reader in ("reader0", "reader1")
+            ]
+        else:
+            for x in items:
+                if name == "terra" and x["id"] not in selected:
+                    continue
+                read = x["terra"] if name == "terra" else x["reads"][name]
+                rows.append([str(x["id"]), read["input"], read["output"]])
+        for offset, session in enumerate(role["sessions"]):
+            block = rows[offset * 59 : (offset + 1) * 59]
+            if name == "author" and (
+                session["launch"] != expected["author_input"]
+                or session["response"] != expected["author_output"]
+            ):
+                raise ValueError("author session packet differs")
+            if session["members"] != [row[0] for row in block]:
+                raise ValueError("session partition/order differs")
+            for column, field in ((1, "input"), (2, "output")):
+                if session[field] != digest([[row[0], row[column]] for row in block]):
+                    raise ValueError("session packet manifest differs")
         for field in ("input", "output"):
-            if roles[name][field] != digest([[i, row[field]] for i, row in rows]):
+            # Launch/response are hashes of the exact full transport bytes; manifest
+            # hashes link their attested item membership, without parsing plaintext.
+            manifest = [
+                [s["id"], s[field], s["launch" if field == "input" else "response"]]
+                for s in role["sessions"]
+            ]
+            if name == "author":
+                if role[field] != expected["author_" + field]:
+                    raise ValueError("author packet differs")
+            elif role[field] != digest(manifest):
                 raise ValueError("role transcript manifest differs")
     return AuditIdentity(hashlib.sha256(raw).hexdigest(), expected["bank"], expected["parents"])
