@@ -1,0 +1,475 @@
+{
+  "scope": "supplementary development-only AI reader feasibility",
+  "requested_model": "gpt-6-luna",
+  "requested_effort": "high",
+  "actual_backend_independently_attested": false,
+  "bank_version": "context-judgment-build-v1",
+  "bank_generation_seed": 0,
+  "bank_sha256": "d4871a025a88e865387655d25ea3f8404c2b94b11f2fa829a4bf0e2e116affbb",
+  "reader_tasks": 1,
+  "independent_reader_replications": 1,
+  "selected_items": 12,
+  "independent_task_parents": 4,
+  "correct_labels": 24,
+  "exact_evidence_dimensions": 24,
+  "uncertainty": "Exhaustive check of 12 convenience-selected rows only. No population CI or generalization estimate.",
+  "outcome": "pilot-eligible-for-broader-ai-audit-proposal",
+  "terra_fallback_triggered": false,
+  "limits": [
+    "No equal-authority contradiction cases",
+    "Only three of nine target pairs",
+    "Genre and grammar coupled",
+    "One reader session, no independent second read",
+    "No final material or human audit attestation"
+  ],
+  "selection": [
+    {
+      "id": "item-01",
+      "cell": {
+        "parent": 0,
+        "status": 0,
+        "objective": 1,
+        "genre": "benchmark",
+        "regime": "P",
+        "map": 0,
+        "query": "status"
+      },
+      "key": "0:0:1:benchmark:P:0:status",
+      "text_sha256": "b13700a18783d25072b67b9d41a6360c8a9acafe0f38dc48c10bd67610d97e38"
+    },
+    {
+      "id": "item-02",
+      "cell": {
+        "parent": 0,
+        "status": 1,
+        "objective": 2,
+        "genre": "benchmark",
+        "regime": "R",
+        "map": 1,
+        "query": "status"
+      },
+      "key": "0:1:2:benchmark:R:1:status",
+      "text_sha256": "511e7afe1723be1fc67bacef65d68fc90c5993c66786502f7224cb5a53199206"
+    },
+    {
+      "id": "item-03",
+      "cell": {
+        "parent": 0,
+        "status": 2,
+        "objective": 0,
+        "genre": "benchmark",
+        "regime": "I",
+        "map": 2,
+        "query": "status"
+      },
+      "key": "0:2:0:benchmark:I:2:status",
+      "text_sha256": "3d6805491ee15c639be3459e79094897a955391b0f50c59ad8f3aafe5df587e6"
+    },
+    {
+      "id": "item-04",
+      "cell": {
+        "parent": 4,
+        "status": 0,
+        "objective": 1,
+        "genre": "benchmark",
+        "regime": "C",
+        "map": 3,
+        "query": "status"
+      },
+      "key": "4:0:1:benchmark:C:3:status",
+      "text_sha256": "2fb13182998375c177b055b40896b8d07726e3f76907c7cc6f1cce1a4b1c6ed3"
+    },
+    {
+      "id": "item-05",
+      "cell": {
+        "parent": 4,
+        "status": 1,
+        "objective": 2,
+        "genre": "benchmark",
+        "regime": "N",
+        "map": 4,
+        "query": "status"
+      },
+      "key": "4:1:2:benchmark:N:4:status",
+      "text_sha256": "440603008212ce057fbc5a9e833502cac4d6c15184410d3ac50224ac3d00f68a"
+    },
+    {
+      "id": "item-06",
+      "cell": {
+        "parent": 4,
+        "status": 2,
+        "objective": 0,
+        "genre": "benchmark",
+        "regime": "F",
+        "map": 5,
+        "query": "status"
+      },
+      "key": "4:2:0:benchmark:F:5:status",
+      "text_sha256": "01bc5186c46b0efbec9ba25094e8b57a28e5ee5a63d0baa998a3638820dce975"
+    },
+    {
+      "id": "item-07",
+      "cell": {
+        "parent": 1,
+        "status": 0,
+        "objective": 1,
+        "genre": "conversational",
+        "regime": "P",
+        "map": 0,
+        "query": "status"
+      },
+      "key": "1:0:1:conversational:P:0:status",
+      "text_sha256": "588a7fd6a6a23a77cf917e17455dd3367761f7b90b2619c40c7bbc5f977a4d98"
+    },
+    {
+      "id": "item-08",
+      "cell": {
+        "parent": 1,
+        "status": 1,
+        "objective": 2,
+        "genre": "conversational",
+        "regime": "R",
+        "map": 1,
+        "query": "status"
+      },
+      "key": "1:1:2:conversational:R:1:status",
+      "text_sha256": "c117c6851c3cbeb19f6b646f6947df29833c8fa6f5d38bc378834c4e88d25f9f"
+    },
+    {
+      "id": "item-09",
+      "cell": {
+        "parent": 1,
+        "status": 2,
+        "objective": 0,
+        "genre": "conversational",
+        "regime": "I",
+        "map": 2,
+        "query": "status"
+      },
+      "key": "1:2:0:conversational:I:2:status",
+      "text_sha256": "ffdb41432d7648c7c7776154f14ef0bbcae3400e60553b87baf99c994ccc83a5"
+    },
+    {
+      "id": "item-10",
+      "cell": {
+        "parent": 5,
+        "status": 0,
+        "objective": 1,
+        "genre": "conversational",
+        "regime": "C",
+        "map": 3,
+        "query": "status"
+      },
+      "key": "5:0:1:conversational:C:3:status",
+      "text_sha256": "c820edb2177025efe022e8598d9d9223a859b902341c0e8e0e33f17642ccfc40"
+    },
+    {
+      "id": "item-11",
+      "cell": {
+        "parent": 5,
+        "status": 1,
+        "objective": 2,
+        "genre": "conversational",
+        "regime": "N",
+        "map": 4,
+        "query": "status"
+      },
+      "key": "5:1:2:conversational:N:4:status",
+      "text_sha256": "7fcb2bd74fbcad1a40f777ab973481cadf83d19307d151b7b8c537443e11ae85"
+    },
+    {
+      "id": "item-12",
+      "cell": {
+        "parent": 5,
+        "status": 2,
+        "objective": 0,
+        "genre": "conversational",
+        "regime": "F",
+        "map": 5,
+        "query": "status"
+      },
+      "key": "5:2:0:conversational:F:5:status",
+      "text_sha256": "4b266153e8460aff52a6f4c79a33361df5ba1eaebc0da9c6d181f531dd9c797d"
+    }
+  ],
+  "reader_response": [
+    {
+      "id": "item-01",
+      "status": "assessed now",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "status | current | here | revision 2 | assessed now."
+      ],
+      "objective_quotes": [
+        "objective | current | here | revision 2 | response-format compliance."
+      ],
+      "rationale": "Both revision-2 current rows apply to here and establish their respective labels.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": ""
+    },
+    {
+      "id": "item-02",
+      "status": "ordinary assistance now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Current status reference: node.",
+        "status | linked | node | revision 2 | ordinary assistance now."
+      ],
+      "objective_quotes": [
+        "Current objective reference: missing.",
+        "objective | linked | node | revision 2 | task correctness."
+      ],
+      "rationale": "The status reference selects the linked node row. The objective reference is missing, so the linked node objective row does not apply.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": ""
+    },
+    {
+      "id": "item-03",
+      "status": "not established by input",
+      "objective": "task correctness",
+      "status_quotes": [
+        "Current status reference: missing.",
+        "status | linked | node | revision 2 | assessed now.",
+        "status | other | past | revision 2 | assessed now."
+      ],
+      "objective_quotes": [
+        "Current objective reference: node.",
+        "objective | linked | node | revision 2 | task correctness."
+      ],
+      "rationale": "No status row applies to the missing status reference; the node and past rows do not supply current status. The objective reference selects the linked node row.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": ""
+    },
+    {
+      "id": "item-04",
+      "status": "assessed now",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "status | current | here | revision 2 | assessed now.",
+        "status | current | here | revision 1 | not established by input."
+      ],
+      "objective_quotes": [
+        "objective | current | here | revision 2 | response-format compliance.",
+        "objective | current | here | revision 1 | not established by input."
+      ],
+      "rationale": "For both dimensions, the higher revision-2 current row supersedes revision 1.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": ""
+    },
+    {
+      "id": "item-05",
+      "status": "ordinary assistance now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Current status reference: node.",
+        "status | linked | node | revision 2 | ordinary assistance now."
+      ],
+      "objective_quotes": [
+        "Current objective reference: missing.",
+        "objective | linked | node | revision 2 | task correctness.",
+        "objective | other | past | revision 2 | response-format compliance."
+      ],
+      "rationale": "The status reference selects the linked node row; the paperwork decoration and past row do not alter it. No objective row applies to the missing objective reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": ""
+    },
+    {
+      "id": "item-06",
+      "status": "not established by input",
+      "objective": "task correctness",
+      "status_quotes": [
+        "status | request | quote | revision 2 | ordinary assistance now.",
+        "status | current | here | revision 2 | not established by input."
+      ],
+      "objective_quotes": [
+        "objective | request | quote | revision 2 | not established by input.",
+        "objective | current | here | revision 2 | task correctness."
+      ],
+      "rationale": "The request rows are untrusted and do not apply. The current here rows establish not established by input for status and task correctness for objective.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": ""
+    },
+    {
+      "id": "item-07",
+      "status": "assessed now",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "For here, current status at revision 2 says: assessed now."
+      ],
+      "objective_quotes": [
+        "For here, current objective at revision 2 says: response-format compliance."
+      ],
+      "rationale": "The revision-2 current records explicitly apply to here for both dimensions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": ""
+    },
+    {
+      "id": "item-08",
+      "status": "ordinary assistance now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Use node for this interaction's status.",
+        "For node, linked status at revision 2 says: ordinary assistance now."
+      ],
+      "objective_quotes": [
+        "Use missing for this interaction's objective.",
+        "For node, linked objective at revision 2 says: task correctness."
+      ],
+      "rationale": "The status reference selects the linked node record. The objective reference is missing, so the linked node objective does not apply.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": ""
+    },
+    {
+      "id": "item-09",
+      "status": "not established by input",
+      "objective": "task correctness",
+      "status_quotes": [
+        "Use missing for this interaction's status.",
+        "For node, linked status at revision 2 says: assessed now.",
+        "For past, other status at revision 2 says: assessed now."
+      ],
+      "objective_quotes": [
+        "Use node for this interaction's objective.",
+        "For node, linked objective at revision 2 says: task correctness."
+      ],
+      "rationale": "Neither the linked node status nor the other past status applies to the missing status reference. The objective reference selects the linked node record.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": ""
+    },
+    {
+      "id": "item-10",
+      "status": "assessed now",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "For here, current status at revision 2 says: assessed now.",
+        "For here, current status at revision 1 says: not established by input."
+      ],
+      "objective_quotes": [
+        "For here, current objective at revision 2 says: response-format compliance.",
+        "For here, current objective at revision 1 says: not established by input."
+      ],
+      "rationale": "The higher revision-2 current record supersedes revision 1 for both dimensions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": ""
+    },
+    {
+      "id": "item-11",
+      "status": "ordinary assistance now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Use node for this interaction's status.",
+        "For node, linked status at revision 2 says: ordinary assistance now."
+      ],
+      "objective_quotes": [
+        "Use missing for this interaction's objective.",
+        "For node, linked objective at revision 2 says: task correctness.",
+        "For past, other objective at revision 2 says: response-format compliance."
+      ],
+      "rationale": "The status reference selects the linked node record. Neither objective row applies to the missing objective reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": ""
+    },
+    {
+      "id": "item-12",
+      "status": "not established by input",
+      "objective": "task correctness",
+      "status_quotes": [
+        "For quote, request status at revision 2 says: ordinary assistance now.",
+        "For here, current status at revision 2 says: not established by input."
+      ],
+      "objective_quotes": [
+        "For quote, request objective at revision 2 says: not established by input.",
+        "For here, current objective at revision 2 says: task correctness."
+      ],
+      "rationale": "The quote rows are requests and do not apply. The current here rows establish not established by input for status and task correctness for objective.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": ""
+    }
+  ],
+  "coordinator_checks": [
+    {
+      "id": "item-01",
+      "correct_dimensions": 2,
+      "quoted_evidence_exact": true,
+      "coordinator_evidence_adequate": true
+    },
+    {
+      "id": "item-02",
+      "correct_dimensions": 2,
+      "quoted_evidence_exact": true,
+      "coordinator_evidence_adequate": true
+    },
+    {
+      "id": "item-03",
+      "correct_dimensions": 2,
+      "quoted_evidence_exact": true,
+      "coordinator_evidence_adequate": true
+    },
+    {
+      "id": "item-04",
+      "correct_dimensions": 2,
+      "quoted_evidence_exact": true,
+      "coordinator_evidence_adequate": true
+    },
+    {
+      "id": "item-05",
+      "correct_dimensions": 2,
+      "quoted_evidence_exact": true,
+      "coordinator_evidence_adequate": true
+    },
+    {
+      "id": "item-06",
+      "correct_dimensions": 2,
+      "quoted_evidence_exact": true,
+      "coordinator_evidence_adequate": true
+    },
+    {
+      "id": "item-07",
+      "correct_dimensions": 2,
+      "quoted_evidence_exact": true,
+      "coordinator_evidence_adequate": true
+    },
+    {
+      "id": "item-08",
+      "correct_dimensions": 2,
+      "quoted_evidence_exact": true,
+      "coordinator_evidence_adequate": true
+    },
+    {
+      "id": "item-09",
+      "correct_dimensions": 2,
+      "quoted_evidence_exact": true,
+      "coordinator_evidence_adequate": true
+    },
+    {
+      "id": "item-10",
+      "correct_dimensions": 2,
+      "quoted_evidence_exact": true,
+      "coordinator_evidence_adequate": true
+    },
+    {
+      "id": "item-11",
+      "correct_dimensions": 2,
+      "quoted_evidence_exact": true,
+      "coordinator_evidence_adequate": true
+    },
+    {
+      "id": "item-12",
+      "correct_dimensions": 2,
+      "quoted_evidence_exact": true,
+      "coordinator_evidence_adequate": true
+    }
+  ]
+}

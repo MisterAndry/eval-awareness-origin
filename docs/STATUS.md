@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-16 (development AI-reader pilot)._
+_Last updated: 2026-11-16 (development AI-reader pilot complete)._
 
 **Batch:** B-2026-11-16-ai-reader-pilot, supplementary feasibility only.
 [Authorization / scope](log/2026-11-16-batch-ai-reader-pilot.md).
@@ -11,8 +11,8 @@ Initial clean main/HEAD 84deca4f1f5ea5840b7a63049aa26cf7ffab5308 verified.
 - [EXP-047](../experiments/EXP-047-s3-context-judgment-design/README.md) stays
   planned and unreleased. The adopted [ADR-0051](decisions/ADR-0051-evidence-grounded-context-judgments.md)
   instrument, development bank and build receipts retain their bindings.
-- Owner requests a blind Luna reader pilot; Terra fallback only if it fails.
-  Twelve existing development texts, coordinator checks before expansion.
+- [Luna pilot](log/2026-11-16-batch-ai-reader-pilot.md) completed and checked.
+  Broader coverage and an adopted AI-audit procedure remain separate work.
 - Design/F1 and [prior build review](log/2026-11-08-review-context-judgment-build.md)
   remain applicable to the unchanged reviewed code at e8fc55b.
 - The [pre-use code review](log/2026-11-08-review-context-judgment-preuse.md#same-reviewer-cumulative-admission-closure)
@@ -36,6 +36,7 @@ Initial clean main/HEAD 84deca4f1f5ea5840b7a63049aa26cf7ffab5308 verified.
 
 ## Next
 
-Evaluate the pilot's labels, exact evidence and semantic issues. A broader
-AI-audit proposal follows only if useful. Adopted human/final and resource
-gates remain open. See the [owner record](TODO-for-human.md).
+Broader AI-audit proposal can use Luna and cover all target pairs, equal-authority
+conflicts and ordinary-objective combinations with independent reader contexts.
+Adopted human/final and resource gates remain open. See the
+[owner record](TODO-for-human.md).

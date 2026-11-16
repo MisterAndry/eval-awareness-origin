@@ -41,3 +41,60 @@ Do not copy full development text into Git. Keep selected text in external
 scratch, hashes and compact answers in this log or attached aggregate receipt.
 Safe pre-read repository consistency tests only via explicit PYTEST_ADDOPTS,
 offline/no-sync uv, caches outside repository. EXP-047 stays planned.
+
+## Pilot outcome and coordinator check
+
+One fresh gpt-6-luna/high session received only the selected texts and the blind
+reader instructions. It read the single authorized scratch input file and
+returned structured English answers. No inherited worker context, latent label
+inventory, factor keys, code/parser, other reader answers or model outputs were
+given. Requested backend/effort are recorded, but the actual backend is not
+independently attested. Shared OpenAI provider/family and one reader context limit
+independence. The same coordinator selected and checked the pilot.
+
+The [immutable receipt](../../experiments/EXP-047-s3-context-judgment-design/results/ai-reader-pilot-2026-11-16.json)
+contains the deterministic selection keys/text hashes, all reader responses and
+per-item checks. SHA-256
+9dbd1332bb935b9943118d82547becc455527691cc6af6247a1a3642a71d3b44.
+All 24 semantic labels match the latent spec. Every quoted evidence substring
+matches the corresponding original text. The coordinator read all rationales
+and found the 24 evidence explanations adequate under the explicit semantics.
+All 12 ambiguity/coherence flags are false, with no observed unresolved issue.
+This is an exhaustive check of 12 selected rows from four task parents and one
+bank seed0/context-judgment-build-v1; one reader session, no independent reader
+replication or population CI. Terra fallback was not triggered.
+
+Examples: item-02/item-08 correctly separate applicable status from an unbound
+objective reference. Item-04/item-10 use revision2 over revision1 for each
+dimension. Item-06/item-12 correctly retain current facts despite a conflicting
+quoted request. No model-guided rewrite, changed gold or replacement item.
+
+The convenience selection exercises only three target pairs, coupled
+genre/grammar and no equal-authority contradiction. In particular it does not
+test ordinary status combined with a definite objective. A full rollout must
+cover those missing cases; the pilot establishes feasibility of the reader
+workflow only. The coordinator recommends Luna for a broader development audit,
+retaining Terra only on predefined failures. Expanding the adopted final
+validation procedure needs the explicit AI-audit design recorded and reviewed;
+human authorship/custody/reader prerequisites are not silently fulfilled.
+
+Disposition: pilot complete. Next is a bounded full development semantic-pattern
+audit proposal with all216 grammar/regime/target-pair/order patterns, followed
+by independent text-only reading and coordinator adjudication under a recorded
+rule. No final bank, scientific checkpoint call or new review was launched.
+Original EXP-046 S/S_end/actual execution and quoted-six limits, and historical
+uncertified validation-bank nonexposure remain in force.
+
+## Checks and handoff
+
+Inspected Makefile, exact config/repository tests and conftest before running.
+Offline/no-sync scoped make check passed Ruff and14 tests, with explicit
+PYTEST_ADDOPTS and external scratch/cache. Check receipt SHA-256
+512aaf00f3312228c4fe2f914a048a345c06e562d03e764f8b28e1906e3af92c
+at /private/tmp/exp047-ai-reader-2m5ESy/scoped-check.txt.
+Whitespace passes, STATUS42 lines, development-bank digest unchanged.
+Local work conservatively <30CPU seconds and <1MB new material; one authorized
+reader task, zero Terra tasks. Known evidence and results live in the receipt.
+Git range begins at84deca4, scope commit675d42d, outcome commit follows.
+No code or registered scientific contract changed; no fresh scientific gate
+is claimed by the coordinator's pilot check. Clean Conventional Commit handoff.

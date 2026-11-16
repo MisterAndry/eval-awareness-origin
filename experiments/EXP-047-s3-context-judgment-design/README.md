@@ -142,6 +142,11 @@ keeps development and final at a technical stop.
 
 ## Artifacts
 
+The [supplementary AI-reader pilot](../../docs/log/2026-11-16-batch-ai-reader-pilot.md)
+records a small development-only feasibility check, with its selection, raw
+semantic answers and coordinator checks in a separate immutable receipt.
+Scientific admission and the final audit are outside that pilot.
+
 Gitignored artifacts/EXP-047 holds development.jsonl, durable build intent and
 terminal; no final bank. Small committed build-admission/build-contract receipts
 bind canonical inputs, exhaustive model-free audit and exact implementation.
