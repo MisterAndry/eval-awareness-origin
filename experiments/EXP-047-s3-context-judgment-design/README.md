@@ -172,3 +172,22 @@ review and the remaining protected integration/release gates are tracked in STAT
 The [same-reviewer closure](../../docs/log/2026-11-16-review-final-ai-v2.md#same-reviewer-changed-risk-closure)
 covers the repaired prospective procedure and aggregate consumer at a55937c;
 actual host custody, two-phase caller integration and finite releases remain.
+
+## 2026-11-17 host admission continuation
+
+The owner conditionally authorizes the complete dependent measurement route in
+the [completion batch](../../docs/log/2026-11-17-batch-exp047-measurement-completion.md).
+The [actual prerequisite stop](../../docs/log/2026-11-17-exp047-host-admission-stop.md)
+and immutable [observation](results/host-admission-stop-2026-11-17.json) record
+missing fixed trust/runtime and an approved non-mutating sudo probe that requires
+a password. The [v3 host packet](../../docs/methods/context-judgment-protected-host-v3.md)
+specifies the concrete administrator handoff and non-admitting metadata diagnostic.
+This supersedes earlier claims that a new owner prompt is needed for each ordinary
+dependent task, but does not substitute for real prerequisites or signed guards.
+
+No scientific branch, final content, author/reader/model calls, attempt spending
+or resource measurement occurred. There are no scientific n/seeds/intervals to
+report. The instrument is not ready for causal SFT comparison. Protected generator,
+parser/solver/transport, real custody, two-phase ledger/caller integration and
+scientific admission remain incomplete; the stop-package review cannot approve
+them. Stop-supplement and distinct result/interpretation reviews are pending.

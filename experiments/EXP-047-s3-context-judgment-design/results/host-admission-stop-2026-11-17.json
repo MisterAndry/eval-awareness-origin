@@ -1,0 +1,44 @@
+{
+  "version": "exp047-host-admission-stop-v3",
+  "scope": "engineering prerequisite evidence, not scientific results",
+  "initial_head": "c7fce4f1b8466745c51af4f3b58c999c93881ca4",
+  "branch": "main",
+  "initial_tree_clean": true,
+  "diagnostic": {
+    "version": "exp047-host-diagnostic-v3",
+    "observed_ns": 1794868164470280000,
+    "uid": 501,
+    "host": {"system": "Darwin", "machine": "arm64"},
+    "status": "technical-stop",
+    "scientific_admission": false,
+    "custody_verified": false,
+    "isolation_verified": false,
+    "external_trust_verified": false,
+    "reason": "administrator-substrate-unavailable",
+    "paths": [
+      {"path": "/private/etc/evalaware/exp047.allowed_signers", "state": "missing"},
+      {"path": "/private/etc/evalaware/exp047-runtime", "state": "missing"}
+    ]
+  },
+  "privilege_probe": {
+    "command": "sudo -n -v",
+    "execution": "normal require_escalated approval; no host mutation",
+    "exit_code": 1,
+    "stderr": "sudo: a password is required",
+    "automatic_approval_rejected": false,
+    "interpretation": "noninteractive administrator privilege unavailable to worker"
+  },
+  "alternative_runtime_probe": {
+    "command": "docker info --format '{{.ServerVersion}}'",
+    "outcome": "local daemon socket absent",
+    "interpretation": "installed client is not an available isolated runtime"
+  },
+  "prerequisite_decision": "technical-admission-stop",
+  "scientific_decision": null,
+  "author_reader_model_calls": 0,
+  "scientific_sequence_evaluations": 0,
+  "scientific_attempts_spent": 0,
+  "final_material_created": false,
+  "candidate_changed": false,
+  "limits": "Unsigned worker observation; not administrator custody, semantic evidence or resource admission. No scientific point estimate, n, training-seed replication or uncertainty interval exists."
+}

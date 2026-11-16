@@ -1,37 +1,40 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-17 (obsolete engineering quotas removed)._
+_Last updated: 2026-11-17 (EXP-047 host prerequisite stop; reviews pending)._
 
-**Batch:** B-2026-11-16-ai-reader-rollout, bounded final AI design/build complete.
-[Authorization / scope](log/2026-11-16-batch-ai-reader-rollout.md).
-Initial clean main bc0275185137a8b3a239c81541f997c9c3ec9e6f verified.
+**Batch:** B-2026-11-17-exp047-measurement-completion.
+[Scope/resources/handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
+Initial clean main c7fce4f1b8466745c51af4f3b58c999c93881ca4.
+Owner conditionally authorizes the whole dependent development/final route;
+unmet real prerequisites still stop execution. No human recruitment decision.
 
 ## Current gate
 
-- [EXP-047](../experiments/EXP-047-s3-context-judgment-design/README.md)
-  retains its registered rule and old pinned Results/config/code.
-- [Development review](log/2026-11-16-review-ai-reader-rollout.md) holds.
-  [ADR-0052](decisions/ADR-0052-ai-context-audit-roles.md) adopts AI roles.
-- [Final AI v2 review](log/2026-11-16-review-final-ai-v2.md) PASS at a55937c;
-  representative coverage and session-to-packet repairs independently checked.
-- The consumer verifies signed audit claims, not plaintext semantics or OS rights.
-  It cannot authorize scientific execution or replace the old caller receipt.
-- Protected host isolation, administrator trust, signed inputs, two-phase launch
-  integration and measured resources are absent. No final material exists.
-- Prior design/build/caller PASS coverage remains as linked in the batch.
-- Historical EXP-046 execution/six-token and validation-bank nonexposure limits hold.
+- [EXP-047](../experiments/EXP-047-s3-context-judgment-design/README.md):
+  technical admission stop; no scientific decision or attempts spent.
+- [Actual host stop](log/2026-11-17-exp047-host-admission-stop.md): fixed trust/
+  runtime absent; approved non-mutating sudo probe requires a password.
+- [Protected-host packet](methods/context-judgment-protected-host-v3.md) and
+  metadata-only diagnostic are built; no isolation or deployment is claimed.
+- Fresh combined review of this new stop supplement is pending; full protected
+  integration remains unbuilt and cannot inherit an aggregate-consumer PASS.
+- Different fresh result/interpretation review of the stop follows that gate.
+- Prior [development audit](log/2026-11-16-review-ai-reader-rollout.md),
+  [final-v2](log/2026-11-16-review-final-ai-v2.md) and caller PASS boundaries hold.
+  Old pins/configs/Results and historical nonexposure limits are unchanged.
 
 ## Resources and stops
 
-- Explicitly selected pre-read tests only, uv offline/no-sync, external caches.
-- No reader/model calls, final content, prepare/seal, historical-bank access,
-  full dry-run, downloads/API, provisioning/keys, SFT or EXP-038.
+- No final material, keys, author/reader/scientific calls or provisioning occurred.
+- No API/download/remote science, historical-bank access, SFT or EXP-038.
+- Pre-read explicit test selection, uv offline/no-sync, external scratch/caches.
 - [Resource packet](log/2026-11-08-context-judgment-resource-admission.md)
-  and separate release gates remain; no model release receipt exists.
+  counts, caps/no-retry/one-shot and v2 role/token caps remain unchanged.
+- No administrator trust, signed release or measured resource admission exists.
 
 ## Next
 
-Separately bounded protected integration/admission work before any final material;
-then actual custody/isolation evidence and explicit finite material release.
-Two-phase seal/caller wiring and measured resource/scoring gates remain.
-No human recruitment decision is pending.
+Commit stop supplement/evidence; one fresh Sol/high scoped pre-use/engineering
+review, then a different fresh Sol/high result/interpretation reviewer.
+Scientific continuation requires the actual administrator custody/execution
+substrate, still-unbuilt protected integration/full pre-use gate and admission.
