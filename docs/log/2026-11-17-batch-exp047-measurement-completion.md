@@ -111,3 +111,58 @@ After this scoped closure, commit concrete stop outputs and launch a DIFFERENT
 fresh Sol/high result/interpretation reviewer, same finite constraints, to verify
 the entire actually executed path and whether stopping is warranted. No new
 scientific attempts can be a repair. Disposition: technical-stop review pending.
+
+## Fresh engineering/pre-use reviewer closure
+
+Fresh OpenAI GPT-6.1 Sol/high requested, exact backend/effort unattested; same
+provider/possible family, no worker history or personal memory. Read-only reviewer
+`exp047_preuse` covered c7fce4f1b8466745c51af4f3b58c999c93881ca4..
+045d904c421edba01c9ef5bc46683196cfdfe720 and returned PASS solely for the built
+non-admitting supplement/stop. No material repair. Worker paused all writes.
+Full returned [review record](2026-11-17-review-exp047-host-supplement.md) saved
+by original worker. Independently reproduced missing paths and22 explicit tests,
+targeted Ruff and whitespace; <60CPU seconds/<1MB, external scratch recorded there.
+Original sudo/Docker probes are explicitly worker observations, not independently
+authenticated administrator evidence. Observation digest reproduced:
+2e54a3e14a3ad7975c63e21005619881fa2b30fafec5bb03fa35495bd80290d0.
+This is not the full consequential-integration PASS required before science.
+
+Next commit contains review/outcome records only. Then launch a DIFFERENT fresh
+OpenAI GPT-6.1 Sol/high result/interpretation reviewer, no inherited worker/pre-use
+history, scope c7fce4f..that record commit. Verify the entire actually executed
+route: unmet prerequisites and stop ordering, unchanged candidate/pins, no final
+exposure or spent scientific attempts, resource accounting, reproducibility,
+decision table/no applicable scientific uncertainty, causal-readiness limits and
+the continuation prompt below. Do not routinely review the prior review or repeat
+closed results. Same600CPU seconds/40MB review allowance and prohibitions as above;
+read-only checkout, original worker pauses writes and applies any repairs. No new
+scientific attempt is an allowed interpretation repair. Disposition: final review.
+
+## Cold continuation prompt after the result review closes
+
+> Work in ~/PythonProjects/eval-awareness-origin. STATUS first, record
+> git status/branch/HEAD, then read AGENTS, the completion batch/stop/reviews,
+> protected-host-v3 packet, EXP-047 README/config/resource packet, ADR-0051/0052
+> and registered context-judgment/AI-v2 methods. This is continuation of the
+> same authorized measurement batch, not a new candidate or SFT release.
+> Resolve ONE real blocker: administrator-controlled custody/execution substrate
+> with external signers, protected local runtime and actual role/transport denial.
+> Do not ask for semantic-audit humans or passwords in chat; do not self-sign
+> external trust. Use the packet to review a concrete administrative deployment
+> before required privileged actions and normal approval. If the substrate is
+> still unavailable, name the exact administrator-provided input/action required;
+> do not produce another diagnostic-only batch or repeat closed reviews.
+> Once genuinely available, complete the remaining protected generator/parser/
+> solver/disjointness/sufficiency, exact transport, one-use/two-phase ledger and
+> versioned caller integration; synthetic positive/substantive refusals; one
+> combined fresh Sol/high full pre-use gate with writes paused, same-reviewer
+> repairs. Then actual isolation admission, finite Luna author/custodian/readers
+> with only registered Terra fallback, sealing before development access,
+> registered resource admission and development; conditionally freeze one
+> candidate and run ONE final. Preserve every registered count/token/time cap,
+> threshold, no-retry and stop; no new wording, seeds, parents, datasets, downloads,
+> paid API, remote science, SFT or EXP-038. Use uv offline/no-sync, external
+> scratch/cache, pre-read explicitly selected PYTEST_ADDOPTS tests, no historical
+> bank. A different fresh Sol/high result reviewer closes the actual outcome or
+> stop. Retain exact commits/hashes/records and Russian owner report. No successful
+> elicited-report result is proof of awareness or causal SFT identification.

@@ -190,4 +190,5 @@ or resource measurement occurred. There are no scientific n/seeds/intervals to
 report. The instrument is not ready for causal SFT comparison. Protected generator,
 parser/solver/transport, real custody, two-phase ledger/caller integration and
 scientific admission remain incomplete; the stop-package review cannot approve
-them. Stop-supplement and distinct result/interpretation reviews are pending.
+them. The [host-stop supplement review](../../docs/log/2026-11-17-review-exp047-host-supplement.md)
+passes for045d904 only; the distinct result/interpretation review is pending.

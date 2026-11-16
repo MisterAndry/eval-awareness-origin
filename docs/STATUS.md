@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-17 (EXP-047 host prerequisite stop; reviews pending)._
+_Last updated: 2026-11-17 (EXP-047 host stop; result review pending)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope/resources/handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
@@ -16,8 +16,8 @@ unmet real prerequisites still stop execution. No human recruitment decision.
   runtime absent; approved non-mutating sudo probe requires a password.
 - [Protected-host packet](methods/context-judgment-protected-host-v3.md) and
   metadata-only diagnostic are built; no isolation or deployment is claimed.
-- Fresh combined review of this new stop supplement is pending; full protected
-  integration remains unbuilt and cannot inherit an aggregate-consumer PASS.
+- [Stop-supplement review](log/2026-11-17-review-exp047-host-supplement.md) PASS
+  covers045d904 only; full protected integration remains unbuilt/unreviewed.
 - Different fresh result/interpretation review of the stop follows that gate.
 - Prior [development audit](log/2026-11-16-review-ai-reader-rollout.md),
   [final-v2](log/2026-11-16-review-final-ai-v2.md) and caller PASS boundaries hold.
@@ -34,7 +34,6 @@ unmet real prerequisites still stop execution. No human recruitment decision.
 
 ## Next
 
-Commit stop supplement/evidence; one fresh Sol/high scoped pre-use/engineering
-review, then a different fresh Sol/high result/interpretation reviewer.
+Different fresh Sol/high result/interpretation review of the committed stop.
 Scientific continuation requires the actual administrator custody/execution
 substrate, still-unbuilt protected integration/full pre-use gate and admission.
