@@ -62,3 +62,14 @@ authorized dependent route, including still-unbuilt integration and required
 pre-use review, without retrying or changing the instrument. Do not resume from
 authoring/scoring merely because metadata now exists. A different fresh independent
 result/interpretation review of this stop follows the committed evidence.
+
+## Independent closure
+
+The [host-supplement review](2026-11-17-review-exp047-host-supplement.md) covers
+the built non-admitting code at045d904 only. The DIFFERENT fresh
+[result/interpretation review](2026-11-17-review-exp047-stop-result.md) accepts
+the complete actually executed technical-stop path through fcd5ddb, without a
+scientific branch, validation or release. Both independently reproduced missing
+fixed paths; original sudo/Docker outcomes remain unsigned worker observations.
+No report repair or new attempt was required. The genuine host prerequisite and
+the explicitly incomplete downstream integration remain the substantive next gate.

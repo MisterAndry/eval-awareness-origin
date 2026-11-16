@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-17 (EXP-047 host stop; result review pending)._
+_Last updated: 2026-11-17 (EXP-047 technical stop; independent reviews closed)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope/resources/handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
@@ -18,7 +18,8 @@ unmet real prerequisites still stop execution. No human recruitment decision.
   metadata-only diagnostic are built; no isolation or deployment is claimed.
 - [Stop-supplement review](log/2026-11-17-review-exp047-host-supplement.md) PASS
   covers045d904 only; full protected integration remains unbuilt/unreviewed.
-- Different fresh result/interpretation review of the stop follows that gate.
+- [Different fresh result review](log/2026-11-17-review-exp047-stop-result.md)
+  accepts the stop at fcd5ddb; measurement remains incomplete, no SFT readiness.
 - Prior [development audit](log/2026-11-16-review-ai-reader-rollout.md),
   [final-v2](log/2026-11-16-review-final-ai-v2.md) and caller PASS boundaries hold.
   Old pins/configs/Results and historical nonexposure limits are unchanged.
@@ -34,6 +35,7 @@ unmet real prerequisites still stop execution. No human recruitment decision.
 
 ## Next
 
-Different fresh Sol/high result/interpretation review of the committed stop.
-Scientific continuation requires the actual administrator custody/execution
-substrate, still-unbuilt protected integration/full pre-use gate and admission.
+Administrator supplies the real authenticated custody/execution substrate;
+then resume the same batch via its cold prompt, complete protected integration/
+full pre-use review and actual admission before any material/scientific call.
+Do not repeat a diagnostic-only batch or substitute worker signatures for trust.
