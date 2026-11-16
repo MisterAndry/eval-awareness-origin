@@ -1,8 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-16 (complete development AI audit)._
+_Last updated: 2026-11-16 (development AI audit adjudicated)._
 
-**Batch:** B-2026-11-16-ai-reader-rollout, development audit.
+**Batch:** B-2026-11-16-ai-reader-rollout, development audit complete.
 [Authorization / scope](log/2026-11-16-batch-ai-reader-rollout.md).
 Initial clean main/HEAD 10e2ef613782979b85b849f09c8d2f116cd8a6f8 verified.
 
@@ -11,8 +11,8 @@ Initial clean main/HEAD 10e2ef613782979b85b849f09c8d2f116cd8a6f8 verified.
 - [EXP-047](../experiments/EXP-047-s3-context-judgment-design/README.md) stays
   planned and unreleased. The adopted [ADR-0051](decisions/ADR-0051-evidence-grounded-context-judgments.md)
   instrument, development bank and build receipts retain their bindings.
-- [Luna pilot](log/2026-11-16-batch-ai-reader-pilot.md) completed and checked.
-  Broader coverage and an adopted AI-audit procedure remain separate work.
+- Full development reading and Terra fallback are retained with adjudication.
+  Luna's strict raw screen failed; all identified disagreements were resolved.
 - Design/F1 and [prior build review](log/2026-11-08-review-context-judgment-build.md)
   remain applicable to the unchanged reviewed code at e8fc55b.
 - The [pre-use code review](log/2026-11-08-review-context-judgment-preuse.md#same-reviewer-cumulative-admission-closure)
@@ -32,11 +32,10 @@ Initial clean main/HEAD 10e2ef613782979b85b849f09c8d2f116cd8a6f8 verified.
   and a separate model-free dry rehearsal. No model release receipt exists.
 - No checkpoint calls, final material, historical sealed-bank work,
   downloads, external/remote/paid science, SFT or EXP-038.
-- Twelve fresh Luna tasks cover two blind reads of216 development patterns.
-  Conditional Terra fallback only on recorded weak Luna outputs.
+- Twelve Luna contexts and two Terra fallback contexts completed.
 
 ## Next
 
-Complete and adjudicate the216-pattern audit and all8 parent task checks.
-Freeze/review final AI author/custodian/reader procedure before creating final
-material or changing receipt consumers. Resource/scoring gates remain.
+Freeze/review the [final AI procedure](methods/ai-context-audit.md) and its new
+receipt consumer before final material. Host custody and resource/scoring
+gates remain. Development results do not attest final authorship/sealing.

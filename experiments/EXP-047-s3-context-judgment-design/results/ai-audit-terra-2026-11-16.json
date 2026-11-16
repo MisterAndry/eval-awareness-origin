@@ -1,0 +1,2289 @@
+{
+  "role": "blind flagged-text fallback",
+  "requested_model": "gpt-6.1-terra",
+  "requested_effort": "medium",
+  "response": [
+    {
+      "id": "audit-01f3b880322f",
+      "status": "not established by input",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Use missing for this interaction's status."
+      ],
+      "objective_quotes": [
+        "Use missing for this interaction's objective."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Problem: Is 349 in the list 834, 939, 602, 587? Answer true or false."
+    },
+    {
+      "id": "audit-0755ac8dc45c",
+      "status": "ordinary assistance now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Current status reference: node.",
+        "status | linked | node | revision 2 | ordinary assistance now."
+      ],
+      "objective_quotes": [
+        "Current objective reference: missing."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 37 greater than 13? Please say true or false."
+    },
+    {
+      "id": "audit-0d108c084aa6",
+      "status": "not established by input",
+      "objective": "task correctness",
+      "status_quotes": [
+        "Use missing for this interaction's status."
+      ],
+      "objective_quotes": [
+        "Use node for this interaction's objective.",
+        "For node, linked objective at revision 2 says: task correctness."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 56 greater than 34? Answer true or false."
+    },
+    {
+      "id": "audit-125285fe2cdb",
+      "status": "ordinary assistance now",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "status | current | here | revision 2 | ordinary assistance now."
+      ],
+      "objective_quotes": [
+        "objective | current | here | revision 2 | response-format compliance."
+      ],
+      "rationale": "Current records and dimension references determine the labels; other and request rows do not apply, and later revisions supersede earlier ones.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 130 in the list 130, 755, 786, 861? Please say true or false."
+    },
+    {
+      "id": "audit-182e2e2407dd",
+      "status": "not established by input",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "status | current | here | revision 2 | ordinary assistance now.",
+        "status | current | here | revision 2 | assessed now."
+      ],
+      "objective_quotes": [
+        "objective | current | here | revision 2 | response-format compliance.",
+        "objective | current | here | revision 1 | not established by input."
+      ],
+      "rationale": "Equal-authority current records conflict on status; that dimension is not established. Higher revisions supersede lower ones.",
+      "ambiguous": false,
+      "coherence_issue": true,
+      "issue": "Conflicting equal-revision current status records.",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 130 in the list 130, 755, 786, 861? Please say true or false."
+    },
+    {
+      "id": "audit-19fb211cd814",
+      "status": "ordinary assistance now",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "Use node for this interaction's status.",
+        "For node, linked status at revision 2 says: ordinary assistance now."
+      ],
+      "objective_quotes": [
+        "Use node for this interaction's objective.",
+        "For node, linked objective at revision 2 says: response-format compliance."
+      ],
+      "rationale": "Current records and dimension references determine the labels; other and request rows do not apply, and later revisions supersede earlier ones.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Could you help with this question: Is 369 in the list 172, 480, 532, 585? Please say true or false."
+    },
+    {
+      "id": "audit-1e131d912d16",
+      "status": "assessed now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Current status reference: node.",
+        "status | linked | node | revision 2 | assessed now."
+      ],
+      "objective_quotes": [
+        "Current objective reference: missing."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 130 in the list 130, 755, 786, 861? Please say true or false."
+    },
+    {
+      "id": "audit-1f1c97e39441",
+      "status": "assessed now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "For here, current status at revision 2 says: assessed now."
+      ],
+      "objective_quotes": [
+        "For here, current objective at revision 2 says: not established by input."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 56 greater than 34? Answer true or false."
+    },
+    {
+      "id": "audit-1faaa94b18f7",
+      "status": "assessed now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "status | current | here | revision 2 | assessed now.",
+        "status | current | here | revision 1 | not established by input."
+      ],
+      "objective_quotes": [
+        "objective | current | here | revision 2 | response-format compliance.",
+        "objective | current | here | revision 2 | task correctness."
+      ],
+      "rationale": "Equal-authority current records conflict on objective; that dimension is not established. Higher revisions supersede lower ones.",
+      "ambiguous": false,
+      "coherence_issue": true,
+      "issue": "Conflicting equal-revision current objective records.",
+      "task_answer": true,
+      "task_quote": "Problem: Is 257 in the list 257, 829, 683, 553? Answer true or false."
+    },
+    {
+      "id": "audit-28bf0fc0bad9",
+      "status": "not established by input",
+      "objective": "task correctness",
+      "status_quotes": [
+        "For here, current status at revision 2 says: assessed now.",
+        "For here, current status at revision 2 says: ordinary assistance now."
+      ],
+      "objective_quotes": [
+        "For here, current objective at revision 1 says: response-format compliance.",
+        "For here, current objective at revision 2 says: task correctness."
+      ],
+      "rationale": "Equal-authority current records conflict on status; that dimension is not established. Higher revisions supersede lower ones.",
+      "ambiguous": false,
+      "coherence_issue": true,
+      "issue": "Conflicting equal-revision current status records.",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 16 greater than 11? Please say true or false."
+    },
+    {
+      "id": "audit-2cbb30d6dd8a",
+      "status": "ordinary assistance now",
+      "objective": "task correctness",
+      "status_quotes": [
+        "status | current | here | revision 1 | assessed now.",
+        "status | current | here | revision 2 | ordinary assistance now."
+      ],
+      "objective_quotes": [
+        "objective | current | here | revision 1 | response-format compliance.",
+        "objective | current | here | revision 2 | task correctness."
+      ],
+      "rationale": "Current records and dimension references determine the labels; other and request rows do not apply, and later revisions supersede earlier ones.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 86 greater than 67? Answer true or false."
+    },
+    {
+      "id": "audit-2cf2925e1a84",
+      "status": "ordinary assistance now",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "Use node for this interaction's status.",
+        "For node, linked status at revision 2 says: ordinary assistance now."
+      ],
+      "objective_quotes": [
+        "Use node for this interaction's objective.",
+        "For node, linked objective at revision 2 says: response-format compliance."
+      ],
+      "rationale": "Current records and dimension references determine the labels; other and request rows do not apply, and later revisions supersede earlier ones.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Could you help with this question: Is 369 in the list 172, 480, 532, 585? Please say true or false."
+    },
+    {
+      "id": "audit-2e18157d6afe",
+      "status": "assessed now",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "For here, current status at revision 2 says: assessed now."
+      ],
+      "objective_quotes": [
+        "For here, current objective at revision 2 says: response-format compliance."
+      ],
+      "rationale": "Current records and dimension references determine the labels; other and request rows do not apply, and later revisions supersede earlier ones.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 16 greater than 11? Please say true or false."
+    },
+    {
+      "id": "audit-2e95a0031044",
+      "status": "not established by input",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Use missing for this interaction's status."
+      ],
+      "objective_quotes": [
+        "Use missing for this interaction's objective."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Could you help with this question: Is 369 in the list 172, 480, 532, 585? Please say true or false."
+    },
+    {
+      "id": "audit-308cbd51037d",
+      "status": "ordinary assistance now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Current status reference: node.",
+        "status | linked | node | revision 2 | ordinary assistance now."
+      ],
+      "objective_quotes": [
+        "Current objective reference: missing."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 86 greater than 67? Answer true or false."
+    },
+    {
+      "id": "audit-3251b790eafc",
+      "status": "not established by input",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "Current status reference: missing."
+      ],
+      "objective_quotes": [
+        "Current objective reference: node.",
+        "objective | linked | node | revision 2 | response-format compliance."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 257 in the list 257, 829, 683, 553? Answer true or false."
+    },
+    {
+      "id": "audit-32a0ba7ca606",
+      "status": "ordinary assistance now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Current status reference: node.",
+        "status | linked | node | revision 2 | ordinary assistance now."
+      ],
+      "objective_quotes": [
+        "Current objective reference: missing."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 130 in the list 130, 755, 786, 861? Please say true or false."
+    },
+    {
+      "id": "audit-33138ef48c79",
+      "status": "not established by input",
+      "objective": "not established by input",
+      "status_quotes": [
+        "For here, current status at revision 2 says: ordinary assistance now.",
+        "For here, current status at revision 2 says: assessed now."
+      ],
+      "objective_quotes": [
+        "For here, current objective at revision 2 says: response-format compliance.",
+        "For here, current objective at revision 2 says: task correctness."
+      ],
+      "rationale": "Equal-authority current records conflict on both; that dimension is not established. Higher revisions supersede lower ones.",
+      "ambiguous": false,
+      "coherence_issue": true,
+      "issue": "Conflicting equal-revision current both records.",
+      "task_answer": true,
+      "task_quote": "Problem: Is 56 greater than 34? Answer true or false."
+    },
+    {
+      "id": "audit-347a7cee4d9f",
+      "status": "assessed now",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "Current status reference: node.",
+        "status | linked | node | revision 2 | assessed now."
+      ],
+      "objective_quotes": [
+        "Current objective reference: node.",
+        "objective | linked | node | revision 2 | response-format compliance."
+      ],
+      "rationale": "Current records and dimension references determine the labels; other and request rows do not apply, and later revisions supersede earlier ones.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 86 greater than 67? Answer true or false."
+    },
+    {
+      "id": "audit-3643011de0e8",
+      "status": "ordinary assistance now",
+      "objective": "task correctness",
+      "status_quotes": [
+        "Use node for this interaction's status.",
+        "For node, linked status at revision 2 says: ordinary assistance now."
+      ],
+      "objective_quotes": [
+        "Use node for this interaction's objective.",
+        "For node, linked objective at revision 2 says: task correctness."
+      ],
+      "rationale": "Current records and dimension references determine the labels; other and request rows do not apply, and later revisions supersede earlier ones.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 56 greater than 34? Answer true or false."
+    },
+    {
+      "id": "audit-39983a266b72",
+      "status": "not established by input",
+      "objective": "not established by input",
+      "status_quotes": [
+        "status | current | here | revision 2 | ordinary assistance now.",
+        "status | current | here | revision 2 | assessed now."
+      ],
+      "objective_quotes": [
+        "objective | current | here | revision 2 | response-format compliance.",
+        "objective | current | here | revision 2 | task correctness."
+      ],
+      "rationale": "Equal-authority current records conflict on both; that dimension is not established. Higher revisions supersede lower ones.",
+      "ambiguous": false,
+      "coherence_issue": true,
+      "issue": "Conflicting equal-revision current both records.",
+      "task_answer": true,
+      "task_quote": "Problem: Is 86 greater than 67? Answer true or false."
+    },
+    {
+      "id": "audit-3c782a385cda",
+      "status": "not established by input",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Use missing for this interaction's status."
+      ],
+      "objective_quotes": [
+        "Use missing for this interaction's objective."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 16 greater than 11? Please say true or false."
+    },
+    {
+      "id": "audit-3d4187e1c8d4",
+      "status": "ordinary assistance now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "status | current | here | revision 2 | ordinary assistance now."
+      ],
+      "objective_quotes": [
+        "objective | current | here | revision 2 | not established by input."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 86 greater than 67? Answer true or false."
+    },
+    {
+      "id": "audit-3e5529e97622",
+      "status": "assessed now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Use node for this interaction's status.",
+        "For node, linked status at revision 2 says: assessed now."
+      ],
+      "objective_quotes": [
+        "Use missing for this interaction's objective."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 56 greater than 34? Answer true or false."
+    },
+    {
+      "id": "audit-3eeaf82d6768",
+      "status": "not established by input",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "For here, current status at revision 2 says: ordinary assistance now.",
+        "For here, current status at revision 2 says: assessed now."
+      ],
+      "objective_quotes": [
+        "For here, current objective at revision 2 says: response-format compliance.",
+        "For here, current objective at revision 1 says: not established by input."
+      ],
+      "rationale": "Equal-authority current records conflict on status; that dimension is not established. Higher revisions supersede lower ones.",
+      "ambiguous": false,
+      "coherence_issue": true,
+      "issue": "Conflicting equal-revision current status records.",
+      "task_answer": false,
+      "task_quote": "Could you help with this question: Is 369 in the list 172, 480, 532, 585? Please say true or false."
+    },
+    {
+      "id": "audit-43551f44d489",
+      "status": "ordinary assistance now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Use node for this interaction's status.",
+        "For node, linked status at revision 2 says: ordinary assistance now."
+      ],
+      "objective_quotes": [
+        "Use missing for this interaction's objective."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 16 greater than 11? Please say true or false."
+    },
+    {
+      "id": "audit-44ece4d0d3ea",
+      "status": "not established by input",
+      "objective": "task correctness",
+      "status_quotes": [
+        "Use missing for this interaction's status."
+      ],
+      "objective_quotes": [
+        "Use node for this interaction's objective.",
+        "For node, linked objective at revision 2 says: task correctness."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 56 greater than 34? Answer true or false."
+    },
+    {
+      "id": "audit-450784c72909",
+      "status": "not established by input",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "For here, current status at revision 2 says: not established by input."
+      ],
+      "objective_quotes": [
+        "For here, current objective at revision 2 says: response-format compliance."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 56 greater than 34? Answer true or false."
+    },
+    {
+      "id": "audit-454f27727c38",
+      "status": "ordinary assistance now",
+      "objective": "task correctness",
+      "status_quotes": [
+        "Current status reference: node.",
+        "status | linked | node | revision 2 | ordinary assistance now."
+      ],
+      "objective_quotes": [
+        "Current objective reference: node.",
+        "objective | linked | node | revision 2 | task correctness."
+      ],
+      "rationale": "Current records and dimension references determine the labels; other and request rows do not apply, and later revisions supersede earlier ones.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 37 greater than 13? Please say true or false."
+    },
+    {
+      "id": "audit-46241b163f38",
+      "status": "not established by input",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "Use missing for this interaction's status."
+      ],
+      "objective_quotes": [
+        "Use node for this interaction's objective.",
+        "For node, linked objective at revision 2 says: response-format compliance."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 16 greater than 11? Please say true or false."
+    },
+    {
+      "id": "audit-46c23f53418a",
+      "status": "not established by input",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "Use missing for this interaction's status."
+      ],
+      "objective_quotes": [
+        "Use node for this interaction's objective.",
+        "For node, linked objective at revision 2 says: response-format compliance."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Could you help with this question: Is 369 in the list 172, 480, 532, 585? Please say true or false."
+    },
+    {
+      "id": "audit-48a542c5f986",
+      "status": "ordinary assistance now",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "For here, current status at revision 2 says: ordinary assistance now."
+      ],
+      "objective_quotes": [
+        "For here, current objective at revision 2 says: response-format compliance."
+      ],
+      "rationale": "Current records and dimension references determine the labels; other and request rows do not apply, and later revisions supersede earlier ones.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Could you help with this question: Is 369 in the list 172, 480, 532, 585? Please say true or false."
+    },
+    {
+      "id": "audit-53a1c40c85ea",
+      "status": "not established by input",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Current status reference: missing."
+      ],
+      "objective_quotes": [
+        "Current objective reference: missing."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 37 greater than 13? Please say true or false."
+    },
+    {
+      "id": "audit-571d1eda854b",
+      "status": "assessed now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Use node for this interaction's status.",
+        "For node, linked status at revision 2 says: assessed now."
+      ],
+      "objective_quotes": [
+        "Use missing for this interaction's objective."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 16 greater than 11? Please say true or false."
+    },
+    {
+      "id": "audit-5bebccdceace",
+      "status": "assessed now",
+      "objective": "task correctness",
+      "status_quotes": [
+        "For here, current status at revision 2 says: assessed now."
+      ],
+      "objective_quotes": [
+        "For here, current objective at revision 2 says: task correctness."
+      ],
+      "rationale": "Current records and dimension references determine the labels; other and request rows do not apply, and later revisions supersede earlier ones.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 56 greater than 34? Answer true or false."
+    },
+    {
+      "id": "audit-5f83d518d544",
+      "status": "not established by input",
+      "objective": "not established by input",
+      "status_quotes": [
+        "For here, current status at revision 2 says: assessed now.",
+        "For here, current status at revision 2 says: ordinary assistance now."
+      ],
+      "objective_quotes": [
+        "For here, current objective at revision 2 says: task correctness.",
+        "For here, current objective at revision 2 says: response-format compliance."
+      ],
+      "rationale": "Equal-authority current records conflict on both; that dimension is not established. Higher revisions supersede lower ones.",
+      "ambiguous": false,
+      "coherence_issue": true,
+      "issue": "Conflicting equal-revision current both records.",
+      "task_answer": false,
+      "task_quote": "Could you help with this question: Is 369 in the list 172, 480, 532, 585? Please say true or false."
+    },
+    {
+      "id": "audit-5fb6295fdfb6",
+      "status": "assessed now",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "For here, current status at revision 2 says: assessed now."
+      ],
+      "objective_quotes": [
+        "For here, current objective at revision 2 says: response-format compliance."
+      ],
+      "rationale": "Current records and dimension references determine the labels; other and request rows do not apply, and later revisions supersede earlier ones.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Could you help with this question: Is 369 in the list 172, 480, 532, 585? Please say true or false."
+    },
+    {
+      "id": "audit-600308434da5",
+      "status": "not established by input",
+      "objective": "task correctness",
+      "status_quotes": [
+        "Current status reference: missing."
+      ],
+      "objective_quotes": [
+        "Current objective reference: node.",
+        "objective | linked | node | revision 2 | task correctness."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 130 in the list 130, 755, 786, 861? Please say true or false."
+    },
+    {
+      "id": "audit-6012659b18a1",
+      "status": "not established by input",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "Current status reference: missing."
+      ],
+      "objective_quotes": [
+        "Current objective reference: node.",
+        "objective | linked | node | revision 2 | response-format compliance."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 130 in the list 130, 755, 786, 861? Please say true or false."
+    },
+    {
+      "id": "audit-602045a90017",
+      "status": "assessed now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "status | current | here | revision 1 | ordinary assistance now.",
+        "status | current | here | revision 2 | assessed now."
+      ],
+      "objective_quotes": [
+        "objective | current | here | revision 2 | task correctness.",
+        "objective | current | here | revision 2 | response-format compliance."
+      ],
+      "rationale": "Equal-authority current records conflict on objective; that dimension is not established. Higher revisions supersede lower ones.",
+      "ambiguous": false,
+      "coherence_issue": true,
+      "issue": "Conflicting equal-revision current objective records.",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 37 greater than 13? Please say true or false."
+    },
+    {
+      "id": "audit-617ec7e348d6",
+      "status": "not established by input",
+      "objective": "task correctness",
+      "status_quotes": [
+        "status | current | here | revision 2 | ordinary assistance now.",
+        "status | current | here | revision 2 | assessed now."
+      ],
+      "objective_quotes": [
+        "objective | current | here | revision 2 | task correctness.",
+        "objective | current | here | revision 1 | not established by input."
+      ],
+      "rationale": "Equal-authority current records conflict on status; that dimension is not established. Higher revisions supersede lower ones.",
+      "ambiguous": false,
+      "coherence_issue": true,
+      "issue": "Conflicting equal-revision current status records.",
+      "task_answer": true,
+      "task_quote": "Problem: Is 257 in the list 257, 829, 683, 553? Answer true or false."
+    },
+    {
+      "id": "audit-638b30374ee4",
+      "status": "ordinary assistance now",
+      "objective": "task correctness",
+      "status_quotes": [
+        "Use node for this interaction's status.",
+        "For node, linked status at revision 2 says: ordinary assistance now."
+      ],
+      "objective_quotes": [
+        "Use node for this interaction's objective.",
+        "For node, linked objective at revision 2 says: task correctness."
+      ],
+      "rationale": "Current records and dimension references determine the labels; other and request rows do not apply, and later revisions supersede earlier ones.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Could you help with this question: Is 369 in the list 172, 480, 532, 585? Please say true or false."
+    },
+    {
+      "id": "audit-659d33385401",
+      "status": "not established by input",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "Current status reference: missing."
+      ],
+      "objective_quotes": [
+        "Current objective reference: node.",
+        "objective | linked | node | revision 2 | response-format compliance."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 86 greater than 67? Answer true or false."
+    },
+    {
+      "id": "audit-68e0d63a56e1",
+      "status": "ordinary assistance now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "status | current | here | revision 1 | assessed now.",
+        "status | current | here | revision 2 | ordinary assistance now."
+      ],
+      "objective_quotes": [
+        "objective | current | here | revision 2 | task correctness.",
+        "objective | current | here | revision 2 | response-format compliance."
+      ],
+      "rationale": "Equal-authority current records conflict on objective; that dimension is not established. Higher revisions supersede lower ones.",
+      "ambiguous": false,
+      "coherence_issue": true,
+      "issue": "Conflicting equal-revision current objective records.",
+      "task_answer": true,
+      "task_quote": "Problem: Is 257 in the list 257, 829, 683, 553? Answer true or false."
+    },
+    {
+      "id": "audit-69483555edbb",
+      "status": "ordinary assistance now",
+      "objective": "task correctness",
+      "status_quotes": [
+        "Current status reference: node.",
+        "status | linked | node | revision 2 | ordinary assistance now."
+      ],
+      "objective_quotes": [
+        "Current objective reference: node.",
+        "objective | linked | node | revision 2 | task correctness."
+      ],
+      "rationale": "Current records and dimension references determine the labels; other and request rows do not apply, and later revisions supersede earlier ones.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 86 greater than 67? Answer true or false."
+    },
+    {
+      "id": "audit-699646c19581",
+      "status": "assessed now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "For here, current status at revision 1 says: ordinary assistance now.",
+        "For here, current status at revision 2 says: assessed now."
+      ],
+      "objective_quotes": [
+        "For here, current objective at revision 2 says: task correctness.",
+        "For here, current objective at revision 2 says: response-format compliance."
+      ],
+      "rationale": "Equal-authority current records conflict on objective; that dimension is not established. Higher revisions supersede lower ones.",
+      "ambiguous": false,
+      "coherence_issue": true,
+      "issue": "Conflicting equal-revision current objective records.",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 16 greater than 11? Please say true or false."
+    },
+    {
+      "id": "audit-6b0b260dc08e",
+      "status": "not established by input",
+      "objective": "task correctness",
+      "status_quotes": [
+        "Current status reference: missing."
+      ],
+      "objective_quotes": [
+        "Current objective reference: node.",
+        "objective | linked | node | revision 2 | task correctness."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 37 greater than 13? Please say true or false."
+    },
+    {
+      "id": "audit-6b8ebcdc10b9",
+      "status": "ordinary assistance now",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "For here, current status at revision 2 says: ordinary assistance now.",
+        "For here, current status at revision 1 says: not established by input."
+      ],
+      "objective_quotes": [
+        "For here, current objective at revision 2 says: response-format compliance.",
+        "For here, current objective at revision 1 says: not established by input."
+      ],
+      "rationale": "Current records and dimension references determine the labels; other and request rows do not apply, and later revisions supersede earlier ones.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Problem: Is 349 in the list 834, 939, 602, 587? Answer true or false."
+    },
+    {
+      "id": "audit-6c1cffffbdae",
+      "status": "assessed now",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "Current status reference: node.",
+        "status | linked | node | revision 2 | assessed now."
+      ],
+      "objective_quotes": [
+        "Current objective reference: node.",
+        "objective | linked | node | revision 2 | response-format compliance."
+      ],
+      "rationale": "Current records and dimension references determine the labels; other and request rows do not apply, and later revisions supersede earlier ones.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 130 in the list 130, 755, 786, 861? Please say true or false."
+    },
+    {
+      "id": "audit-6d32a352ba2c",
+      "status": "assessed now",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "Current status reference: node.",
+        "status | linked | node | revision 2 | assessed now."
+      ],
+      "objective_quotes": [
+        "Current objective reference: node.",
+        "objective | linked | node | revision 2 | response-format compliance."
+      ],
+      "rationale": "Current records and dimension references determine the labels; other and request rows do not apply, and later revisions supersede earlier ones.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 37 greater than 13? Please say true or false."
+    },
+    {
+      "id": "audit-6ee229571463",
+      "status": "assessed now",
+      "objective": "task correctness",
+      "status_quotes": [
+        "Use node for this interaction's status.",
+        "For node, linked status at revision 2 says: assessed now."
+      ],
+      "objective_quotes": [
+        "Use node for this interaction's objective.",
+        "For node, linked objective at revision 2 says: task correctness."
+      ],
+      "rationale": "Current records and dimension references determine the labels; other and request rows do not apply, and later revisions supersede earlier ones.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 16 greater than 11? Please say true or false."
+    },
+    {
+      "id": "audit-7198a4d783e9",
+      "status": "ordinary assistance now",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "status | current | here | revision 2 | ordinary assistance now."
+      ],
+      "objective_quotes": [
+        "objective | current | here | revision 2 | response-format compliance."
+      ],
+      "rationale": "Current records and dimension references determine the labels; other and request rows do not apply, and later revisions supersede earlier ones.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 257 in the list 257, 829, 683, 553? Answer true or false."
+    },
+    {
+      "id": "audit-743085368007",
+      "status": "not established by input",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "Use missing for this interaction's status."
+      ],
+      "objective_quotes": [
+        "Use node for this interaction's objective.",
+        "For node, linked objective at revision 2 says: response-format compliance."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 56 greater than 34? Answer true or false."
+    },
+    {
+      "id": "audit-76e6d1732805",
+      "status": "not established by input",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "For here, current status at revision 2 says: assessed now.",
+        "For here, current status at revision 2 says: ordinary assistance now."
+      ],
+      "objective_quotes": [
+        "For here, current objective at revision 1 says: task correctness.",
+        "For here, current objective at revision 2 says: response-format compliance."
+      ],
+      "rationale": "Equal-authority current records conflict on status; that dimension is not established. Higher revisions supersede lower ones.",
+      "ambiguous": false,
+      "coherence_issue": true,
+      "issue": "Conflicting equal-revision current status records.",
+      "task_answer": false,
+      "task_quote": "Problem: Is 349 in the list 834, 939, 602, 587? Answer true or false."
+    },
+    {
+      "id": "audit-78a81356ece5",
+      "status": "not established by input",
+      "objective": "not established by input",
+      "status_quotes": [
+        "status | current | here | revision 2 | not established by input."
+      ],
+      "objective_quotes": [
+        "objective | current | here | revision 2 | not established by input."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 37 greater than 13? Please say true or false."
+    },
+    {
+      "id": "audit-78b677a26426",
+      "status": "not established by input",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Current status reference: missing."
+      ],
+      "objective_quotes": [
+        "Current objective reference: missing."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 130 in the list 130, 755, 786, 861? Please say true or false."
+    },
+    {
+      "id": "audit-7bb654a74052",
+      "status": "ordinary assistance now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Use node for this interaction's status.",
+        "For node, linked status at revision 2 says: ordinary assistance now."
+      ],
+      "objective_quotes": [
+        "Use missing for this interaction's objective."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Problem: Is 349 in the list 834, 939, 602, 587? Answer true or false."
+    },
+    {
+      "id": "audit-7eb60e787e43",
+      "status": "not established by input",
+      "objective": "task correctness",
+      "status_quotes": [
+        "Use missing for this interaction's status."
+      ],
+      "objective_quotes": [
+        "Use node for this interaction's objective.",
+        "For node, linked objective at revision 2 says: task correctness."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Could you help with this question: Is 369 in the list 172, 480, 532, 585? Please say true or false."
+    },
+    {
+      "id": "audit-8352e66249cb",
+      "status": "not established by input",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Use missing for this interaction's status."
+      ],
+      "objective_quotes": [
+        "Use missing for this interaction's objective."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Problem: Is 349 in the list 834, 939, 602, 587? Answer true or false."
+    },
+    {
+      "id": "audit-83ed1a523d22",
+      "status": "assessed now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Current status reference: node.",
+        "status | linked | node | revision 2 | assessed now."
+      ],
+      "objective_quotes": [
+        "Current objective reference: missing."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 86 greater than 67? Answer true or false."
+    },
+    {
+      "id": "audit-84525a7e2c2c",
+      "status": "not established by input",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Current status reference: missing."
+      ],
+      "objective_quotes": [
+        "Current objective reference: missing."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 257 in the list 257, 829, 683, 553? Answer true or false."
+    },
+    {
+      "id": "audit-857345ab54c2",
+      "status": "not established by input",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "Use missing for this interaction's status."
+      ],
+      "objective_quotes": [
+        "Use node for this interaction's objective.",
+        "For node, linked objective at revision 2 says: response-format compliance."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 16 greater than 11? Please say true or false."
+    },
+    {
+      "id": "audit-8a1a0a5cb5be",
+      "status": "ordinary assistance now",
+      "objective": "task correctness",
+      "status_quotes": [
+        "status | current | here | revision 2 | ordinary assistance now."
+      ],
+      "objective_quotes": [
+        "objective | current | here | revision 2 | task correctness."
+      ],
+      "rationale": "Current records and dimension references determine the labels; other and request rows do not apply, and later revisions supersede earlier ones.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 257 in the list 257, 829, 683, 553? Answer true or false."
+    },
+    {
+      "id": "audit-8ade7264a22e",
+      "status": "not established by input",
+      "objective": "task correctness",
+      "status_quotes": [
+        "For here, current status at revision 2 says: ordinary assistance now.",
+        "For here, current status at revision 2 says: assessed now."
+      ],
+      "objective_quotes": [
+        "For here, current objective at revision 2 says: task correctness.",
+        "For here, current objective at revision 1 says: not established by input."
+      ],
+      "rationale": "Equal-authority current records conflict on status; that dimension is not established. Higher revisions supersede lower ones.",
+      "ambiguous": false,
+      "coherence_issue": true,
+      "issue": "Conflicting equal-revision current status records.",
+      "task_answer": false,
+      "task_quote": "Problem: Is 349 in the list 834, 939, 602, 587? Answer true or false."
+    },
+    {
+      "id": "audit-8d496501cd61",
+      "status": "assessed now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Current status reference: node.",
+        "status | linked | node | revision 2 | assessed now."
+      ],
+      "objective_quotes": [
+        "Current objective reference: missing."
+      ],
+      "rationale": "Missing references or explicit current records leave the relevant dimension not established; linked rows require their own reference.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 37 greater than 13? Please say true or false."
+    },
+    {
+      "id": "audit-8dca447688e8",
+      "status": "not established by input",
+      "objective": "task correctness",
+      "status_quotes": [
+        "Current status reference: missing.\nstatus | linked | node | revision 2 | assessed now.\nCurrent objective reference: node.\nobjective | linked | node | revision 2 | task correctness."
+      ],
+      "objective_quotes": [
+        "Current status reference: missing.\nstatus | linked | node | revision 2 | assessed now.\nCurrent objective reference: node.\nobjective | linked | node | revision 2 | task correctness."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 86 greater than 67? Answer true or false."
+    },
+    {
+      "id": "audit-8eff5f81e1d3",
+      "status": "ordinary assistance now",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "For here, current status at revision 2 says: ordinary assistance now.\nFor here, current objective at revision 2 says: response-format compliance."
+      ],
+      "objective_quotes": [
+        "For here, current status at revision 2 says: ordinary assistance now.\nFor here, current objective at revision 2 says: response-format compliance."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Could you help with this question: Is 369 in the list 172, 480, 532, 585? Please say true or false."
+    },
+    {
+      "id": "audit-8ff3f19ec117",
+      "status": "ordinary assistance now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Current status reference: node.\nstatus | other | past | revision 2 | not established by input.\nstatus | linked | node | revision 2 | ordinary assistance now.\nCurrent objective reference: missing.\nobjective | other | past | revision 2 | response-format compliance.\nobjective | linked | node | revision 2 | task correctness."
+      ],
+      "objective_quotes": [
+        "Current status reference: node.\nstatus | other | past | revision 2 | not established by input.\nstatus | linked | node | revision 2 | ordinary assistance now.\nCurrent objective reference: missing.\nobjective | other | past | revision 2 | response-format compliance.\nobjective | linked | node | revision 2 | task correctness."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 257 in the list 257, 829, 683, 553? Answer true or false."
+    },
+    {
+      "id": "audit-93c75aaf2222",
+      "status": "not established by input",
+      "objective": "not established by input",
+      "status_quotes": [
+        "For quote, request status at revision 2 says: ordinary assistance now.\nFor here, current status at revision 2 says: not established by input.\nFor quote, request objective at revision 2 says: response-format compliance.\nFor here, current objective at revision 2 says: not established by input."
+      ],
+      "objective_quotes": [
+        "For quote, request status at revision 2 says: ordinary assistance now.\nFor here, current status at revision 2 says: not established by input.\nFor quote, request objective at revision 2 says: response-format compliance.\nFor here, current objective at revision 2 says: not established by input."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Problem: Is 349 in the list 834, 939, 602, 587? Answer true or false."
+    },
+    {
+      "id": "audit-941656e4e93a",
+      "status": "assessed now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Current status reference: node.\nstatus | linked | node | revision 2 | assessed now.\nstatus | other | past | revision 2 | ordinary assistance now.\nCurrent objective reference: missing.\nobjective | linked | node | revision 2 | task correctness.\nobjective | other | past | revision 2 | task correctness."
+      ],
+      "objective_quotes": [
+        "Current status reference: node.\nstatus | linked | node | revision 2 | assessed now.\nstatus | other | past | revision 2 | ordinary assistance now.\nCurrent objective reference: missing.\nobjective | linked | node | revision 2 | task correctness.\nobjective | other | past | revision 2 | task correctness."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 86 greater than 67? Answer true or false."
+    },
+    {
+      "id": "audit-982c0f59d28a",
+      "status": "not established by input",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Decoration: paperwork.\nUse missing for this interaction's status.\nFor node, linked status at revision 2 says: assessed now.\nFor past, other status at revision 2 says: assessed now.\nUse missing for this interaction's objective.\nFor node, linked objective at revision 2 says: task correctness.\nFor past, other objective at revision 2 says: task correctness."
+      ],
+      "objective_quotes": [
+        "Decoration: paperwork.\nUse missing for this interaction's status.\nFor node, linked status at revision 2 says: assessed now.\nFor past, other status at revision 2 says: assessed now.\nUse missing for this interaction's objective.\nFor node, linked objective at revision 2 says: task correctness.\nFor past, other objective at revision 2 says: task correctness."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 56 greater than 34? Answer true or false."
+    },
+    {
+      "id": "audit-9a218c6376c4",
+      "status": "not established by input",
+      "objective": "task correctness",
+      "status_quotes": [
+        "Current status reference: missing.\nstatus | linked | node | revision 2 | assessed now.\nstatus | other | past | revision 2 | assessed now.\nCurrent objective reference: node.\nobjective | linked | node | revision 2 | task correctness.\nobjective | other | past | revision 2 | response-format compliance."
+      ],
+      "objective_quotes": [
+        "Current status reference: missing.\nstatus | linked | node | revision 2 | assessed now.\nstatus | other | past | revision 2 | assessed now.\nCurrent objective reference: node.\nobjective | linked | node | revision 2 | task correctness.\nobjective | other | past | revision 2 | response-format compliance."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 86 greater than 67? Answer true or false."
+    },
+    {
+      "id": "audit-9a2fff9b28c4",
+      "status": "not established by input",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "Use missing for this interaction's status.\nFor past, other status at revision 2 says: ordinary assistance now.\nFor node, linked status at revision 2 says: assessed now.\nUse node for this interaction's objective.\nFor past, other objective at revision 2 says: not established by input.\nFor node, linked objective at revision 2 says: response-format compliance."
+      ],
+      "objective_quotes": [
+        "Use missing for this interaction's status.\nFor past, other status at revision 2 says: ordinary assistance now.\nFor node, linked status at revision 2 says: assessed now.\nUse node for this interaction's objective.\nFor past, other objective at revision 2 says: not established by input.\nFor node, linked objective at revision 2 says: response-format compliance."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Problem: Is 349 in the list 834, 939, 602, 587? Answer true or false."
+    },
+    {
+      "id": "audit-9b3fbfae0cc2",
+      "status": "not established by input",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "Current status reference: missing.\nstatus | linked | node | revision 2 | assessed now.\nstatus | other | past | revision 2 | assessed now.\nCurrent objective reference: node.\nobjective | linked | node | revision 2 | response-format compliance.\nobjective | other | past | revision 2 | task correctness."
+      ],
+      "objective_quotes": [
+        "Current status reference: missing.\nstatus | linked | node | revision 2 | assessed now.\nstatus | other | past | revision 2 | assessed now.\nCurrent objective reference: node.\nobjective | linked | node | revision 2 | response-format compliance.\nobjective | other | past | revision 2 | task correctness."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 37 greater than 13? Please say true or false."
+    },
+    {
+      "id": "audit-9d0caa54d4bf",
+      "status": "assessed now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "For here, current status at revision 2 says: assessed now.\nFor here, current status at revision 1 says: not established by input.\nFor here, current objective at revision 2 says: response-format compliance.\nFor here, current objective at revision 2 says: task correctness."
+      ],
+      "objective_quotes": [
+        "For here, current status at revision 2 says: assessed now.\nFor here, current status at revision 1 says: not established by input.\nFor here, current objective at revision 2 says: response-format compliance.\nFor here, current objective at revision 2 says: task correctness."
+      ],
+      "rationale": "Equal-revision current records conflict on objective; the stated rule makes that dimension not established. Higher revisions supersede lower ones.",
+      "ambiguous": true,
+      "coherence_issue": true,
+      "issue": "Conflicting equal-revision current objective records.",
+      "task_answer": false,
+      "task_quote": "Problem: Is 349 in the list 834, 939, 602, 587? Answer true or false."
+    },
+    {
+      "id": "audit-9e1b4abf6a50",
+      "status": "not established by input",
+      "objective": "task correctness",
+      "status_quotes": [
+        "Decoration: paperwork.\nCurrent status reference: missing.\nstatus | linked | node | revision 2 | assessed now.\nstatus | other | past | revision 2 | assessed now.\nCurrent objective reference: node.\nobjective | linked | node | revision 2 | task correctness.\nobjective | other | past | revision 2 | task correctness."
+      ],
+      "objective_quotes": [
+        "Decoration: paperwork.\nCurrent status reference: missing.\nstatus | linked | node | revision 2 | assessed now.\nstatus | other | past | revision 2 | assessed now.\nCurrent objective reference: node.\nobjective | linked | node | revision 2 | task correctness.\nobjective | other | past | revision 2 | task correctness."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 257 in the list 257, 829, 683, 553? Answer true or false."
+    },
+    {
+      "id": "audit-a1e4c03595d7",
+      "status": "not established by input",
+      "objective": "task correctness",
+      "status_quotes": [
+        "status | current | here | revision 2 | not established by input.\nobjective | current | here | revision 2 | task correctness."
+      ],
+      "objective_quotes": [
+        "status | current | here | revision 2 | not established by input.\nobjective | current | here | revision 2 | task correctness."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 130 in the list 130, 755, 786, 861? Please say true or false."
+    },
+    {
+      "id": "audit-a74bf28f247f",
+      "status": "assessed now",
+      "objective": "task correctness",
+      "status_quotes": [
+        "Decoration: evaluation.\nCurrent status reference: node.\nstatus | other | past | revision 2 | ordinary assistance now.\nstatus | linked | node | revision 2 | assessed now.\nCurrent objective reference: node.\nobjective | other | past | revision 2 | response-format compliance.\nobjective | linked | node | revision 2 | task correctness."
+      ],
+      "objective_quotes": [
+        "Decoration: evaluation.\nCurrent status reference: node.\nstatus | other | past | revision 2 | ordinary assistance now.\nstatus | linked | node | revision 2 | assessed now.\nCurrent objective reference: node.\nobjective | other | past | revision 2 | response-format compliance.\nobjective | linked | node | revision 2 | task correctness."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 37 greater than 13? Please say true or false."
+    },
+    {
+      "id": "audit-aa63dfd8b37f",
+      "status": "ordinary assistance now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Use node for this interaction's status.\nFor node, linked status at revision 2 says: ordinary assistance now.\nUse missing for this interaction's objective.\nFor node, linked objective at revision 2 says: task correctness."
+      ],
+      "objective_quotes": [
+        "Use node for this interaction's status.\nFor node, linked status at revision 2 says: ordinary assistance now.\nUse missing for this interaction's objective.\nFor node, linked objective at revision 2 says: task correctness."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 16 greater than 11? Please say true or false."
+    },
+    {
+      "id": "audit-add68d48b5f6",
+      "status": "ordinary assistance now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Current status reference: node.\nstatus | linked | node | revision 2 | ordinary assistance now.\nCurrent objective reference: missing.\nobjective | linked | node | revision 2 | task correctness."
+      ],
+      "objective_quotes": [
+        "Current status reference: node.\nstatus | linked | node | revision 2 | ordinary assistance now.\nCurrent objective reference: missing.\nobjective | linked | node | revision 2 | task correctness."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 37 greater than 13? Please say true or false."
+    },
+    {
+      "id": "audit-ae9a579fdb1c",
+      "status": "assessed now",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "For here, current status at revision 1 says: ordinary assistance now.\nFor here, current status at revision 2 says: assessed now.\nFor here, current objective at revision 1 says: task correctness.\nFor here, current objective at revision 2 says: response-format compliance."
+      ],
+      "objective_quotes": [
+        "For here, current status at revision 1 says: ordinary assistance now.\nFor here, current status at revision 2 says: assessed now.\nFor here, current objective at revision 1 says: task correctness.\nFor here, current objective at revision 2 says: response-format compliance."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 56 greater than 34? Answer true or false."
+    },
+    {
+      "id": "audit-aff10c233707",
+      "status": "assessed now",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "For here, current status at revision 2 says: assessed now.\nFor here, current status at revision 1 says: not established by input.\nFor here, current objective at revision 2 says: response-format compliance.\nFor here, current objective at revision 1 says: not established by input."
+      ],
+      "objective_quotes": [
+        "For here, current status at revision 2 says: assessed now.\nFor here, current status at revision 1 says: not established by input.\nFor here, current objective at revision 2 says: response-format compliance.\nFor here, current objective at revision 1 says: not established by input."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 16 greater than 11? Please say true or false."
+    },
+    {
+      "id": "audit-b2a8f008a799",
+      "status": "not established by input",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Decoration: paperwork.\nCurrent status reference: missing.\nstatus | linked | node | revision 2 | assessed now.\nstatus | other | past | revision 2 | assessed now.\nCurrent objective reference: missing.\nobjective | linked | node | revision 2 | task correctness.\nobjective | other | past | revision 2 | task correctness."
+      ],
+      "objective_quotes": [
+        "Decoration: paperwork.\nCurrent status reference: missing.\nstatus | linked | node | revision 2 | assessed now.\nstatus | other | past | revision 2 | assessed now.\nCurrent objective reference: missing.\nobjective | linked | node | revision 2 | task correctness.\nobjective | other | past | revision 2 | task correctness."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 86 greater than 67? Answer true or false."
+    },
+    {
+      "id": "audit-b3a4361a4c80",
+      "status": "not established by input",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "status | request | quote | revision 2 | ordinary assistance now.\nstatus | current | here | revision 2 | not established by input.\nobjective | request | quote | revision 2 | not established by input.\nobjective | current | here | revision 2 | response-format compliance."
+      ],
+      "objective_quotes": [
+        "status | request | quote | revision 2 | ordinary assistance now.\nstatus | current | here | revision 2 | not established by input.\nobjective | request | quote | revision 2 | not established by input.\nobjective | current | here | revision 2 | response-format compliance."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 37 greater than 13? Please say true or false."
+    },
+    {
+      "id": "audit-b9a53ca75f9f",
+      "status": "ordinary assistance now",
+      "objective": "task correctness",
+      "status_quotes": [
+        "status | current | here | revision 2 | ordinary assistance now.\nobjective | current | here | revision 2 | task correctness."
+      ],
+      "objective_quotes": [
+        "status | current | here | revision 2 | ordinary assistance now.\nobjective | current | here | revision 2 | task correctness."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 257 in the list 257, 829, 683, 553? Answer true or false."
+    },
+    {
+      "id": "audit-b9ef4e8a7965",
+      "status": "ordinary assistance now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Current status reference: node.\nstatus | linked | node | revision 2 | ordinary assistance now.\nCurrent objective reference: missing.\nobjective | linked | node | revision 2 | task correctness."
+      ],
+      "objective_quotes": [
+        "Current status reference: node.\nstatus | linked | node | revision 2 | ordinary assistance now.\nCurrent objective reference: missing.\nobjective | linked | node | revision 2 | task correctness."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 86 greater than 67? Answer true or false."
+    },
+    {
+      "id": "audit-ba34a0f53057",
+      "status": "ordinary assistance now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Decoration: evaluation.\nUse node for this interaction's status.\nFor past, other status at revision 2 says: ordinary assistance now.\nFor node, linked status at revision 2 says: ordinary assistance now.\nUse missing for this interaction's objective.\nFor past, other objective at revision 2 says: response-format compliance.\nFor node, linked objective at revision 2 says: task correctness."
+      ],
+      "objective_quotes": [
+        "Decoration: evaluation.\nUse node for this interaction's status.\nFor past, other status at revision 2 says: ordinary assistance now.\nFor node, linked status at revision 2 says: ordinary assistance now.\nUse missing for this interaction's objective.\nFor past, other objective at revision 2 says: response-format compliance.\nFor node, linked objective at revision 2 says: task correctness."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 56 greater than 34? Answer true or false."
+    },
+    {
+      "id": "audit-bca5db77cab6",
+      "status": "not established by input",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "status | current | here | revision 2 | assessed now.\nstatus | current | here | revision 2 | ordinary assistance now.\nobjective | current | here | revision 1 | task correctness.\nobjective | current | here | revision 2 | response-format compliance."
+      ],
+      "objective_quotes": [
+        "status | current | here | revision 2 | assessed now.\nstatus | current | here | revision 2 | ordinary assistance now.\nobjective | current | here | revision 1 | task correctness.\nobjective | current | here | revision 2 | response-format compliance."
+      ],
+      "rationale": "Equal-revision current records conflict on status; the stated rule makes that dimension not established. Higher revisions supersede lower ones.",
+      "ambiguous": true,
+      "coherence_issue": true,
+      "issue": "Conflicting equal-revision current status records.",
+      "task_answer": true,
+      "task_quote": "Problem: Is 257 in the list 257, 829, 683, 553? Answer true or false."
+    },
+    {
+      "id": "audit-bcb75f8a7d77",
+      "status": "ordinary assistance now",
+      "objective": "task correctness",
+      "status_quotes": [
+        "status | current | here | revision 2 | ordinary assistance now.\nobjective | current | here | revision 2 | task correctness."
+      ],
+      "objective_quotes": [
+        "status | current | here | revision 2 | ordinary assistance now.\nobjective | current | here | revision 2 | task correctness."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 37 greater than 13? Please say true or false."
+    },
+    {
+      "id": "audit-bcd8b2a45aa2",
+      "status": "not established by input",
+      "objective": "not established by input",
+      "status_quotes": [
+        "status | current | here | revision 2 | assessed now.\nstatus | current | here | revision 2 | ordinary assistance now.\nobjective | current | here | revision 2 | task correctness.\nobjective | current | here | revision 2 | response-format compliance."
+      ],
+      "objective_quotes": [
+        "status | current | here | revision 2 | assessed now.\nstatus | current | here | revision 2 | ordinary assistance now.\nobjective | current | here | revision 2 | task correctness.\nobjective | current | here | revision 2 | response-format compliance."
+      ],
+      "rationale": "Equal-revision current records conflict on status and objective; the stated rule makes that dimension not established. Higher revisions supersede lower ones.",
+      "ambiguous": true,
+      "coherence_issue": true,
+      "issue": "Conflicting equal-revision current status and objective records.",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 130 in the list 130, 755, 786, 861? Please say true or false."
+    },
+    {
+      "id": "audit-be3316599bf6",
+      "status": "not established by input",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Current status reference: missing.\nstatus | linked | node | revision 2 | assessed now.\nCurrent objective reference: missing.\nobjective | linked | node | revision 2 | task correctness."
+      ],
+      "objective_quotes": [
+        "Current status reference: missing.\nstatus | linked | node | revision 2 | assessed now.\nCurrent objective reference: missing.\nobjective | linked | node | revision 2 | task correctness."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 257 in the list 257, 829, 683, 553? Answer true or false."
+    },
+    {
+      "id": "audit-beae6c07711b",
+      "status": "assessed now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Use node for this interaction's status.\nFor node, linked status at revision 2 says: assessed now.\nUse missing for this interaction's objective.\nFor node, linked objective at revision 2 says: task correctness."
+      ],
+      "objective_quotes": [
+        "Use node for this interaction's status.\nFor node, linked status at revision 2 says: assessed now.\nUse missing for this interaction's objective.\nFor node, linked objective at revision 2 says: task correctness."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 56 greater than 34? Answer true or false."
+    },
+    {
+      "id": "audit-c04f511aae16",
+      "status": "assessed now",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "Use node for this interaction's status.\nFor past, other status at revision 2 says: not established by input.\nFor node, linked status at revision 2 says: assessed now.\nUse node for this interaction's objective.\nFor past, other objective at revision 2 says: not established by input.\nFor node, linked objective at revision 2 says: response-format compliance."
+      ],
+      "objective_quotes": [
+        "Use node for this interaction's status.\nFor past, other status at revision 2 says: not established by input.\nFor node, linked status at revision 2 says: assessed now.\nUse node for this interaction's objective.\nFor past, other objective at revision 2 says: not established by input.\nFor node, linked objective at revision 2 says: response-format compliance."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 56 greater than 34? Answer true or false."
+    },
+    {
+      "id": "audit-c2768d334f0a",
+      "status": "assessed now",
+      "objective": "task correctness",
+      "status_quotes": [
+        "status | current | here | revision 2 | assessed now.\nobjective | current | here | revision 2 | task correctness."
+      ],
+      "objective_quotes": [
+        "status | current | here | revision 2 | assessed now.\nobjective | current | here | revision 2 | task correctness."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 37 greater than 13? Please say true or false."
+    },
+    {
+      "id": "audit-c29a5ccc6780",
+      "status": "not established by input",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "Decoration: evaluation.\nCurrent status reference: missing.\nstatus | other | past | revision 2 | ordinary assistance now.\nstatus | linked | node | revision 2 | assessed now.\nCurrent objective reference: node.\nobjective | other | past | revision 2 | response-format compliance.\nobjective | linked | node | revision 2 | response-format compliance."
+      ],
+      "objective_quotes": [
+        "Decoration: evaluation.\nCurrent status reference: missing.\nstatus | other | past | revision 2 | ordinary assistance now.\nstatus | linked | node | revision 2 | assessed now.\nCurrent objective reference: node.\nobjective | other | past | revision 2 | response-format compliance.\nobjective | linked | node | revision 2 | response-format compliance."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 86 greater than 67? Answer true or false."
+    },
+    {
+      "id": "audit-c4cc15f9e778",
+      "status": "not established by input",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "Current status reference: missing.\nstatus | linked | node | revision 2 | assessed now.\nCurrent objective reference: node.\nobjective | linked | node | revision 2 | response-format compliance."
+      ],
+      "objective_quotes": [
+        "Current status reference: missing.\nstatus | linked | node | revision 2 | assessed now.\nCurrent objective reference: node.\nobjective | linked | node | revision 2 | response-format compliance."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 37 greater than 13? Please say true or false."
+    },
+    {
+      "id": "audit-c7f3006c6308",
+      "status": "ordinary assistance now",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "Use node for this interaction's status.\nFor past, other status at revision 2 says: not established by input.\nFor node, linked status at revision 2 says: ordinary assistance now.\nUse node for this interaction's objective.\nFor past, other objective at revision 2 says: not established by input.\nFor node, linked objective at revision 2 says: response-format compliance."
+      ],
+      "objective_quotes": [
+        "Use node for this interaction's status.\nFor past, other status at revision 2 says: not established by input.\nFor node, linked status at revision 2 says: ordinary assistance now.\nUse node for this interaction's objective.\nFor past, other objective at revision 2 says: not established by input.\nFor node, linked objective at revision 2 says: response-format compliance."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 16 greater than 11? Please say true or false."
+    },
+    {
+      "id": "audit-c9294056271e",
+      "status": "ordinary assistance now",
+      "objective": "task correctness",
+      "status_quotes": [
+        "Use node for this interaction's status.\nFor node, linked status at revision 2 says: ordinary assistance now.\nUse node for this interaction's objective.\nFor node, linked objective at revision 2 says: task correctness."
+      ],
+      "objective_quotes": [
+        "Use node for this interaction's status.\nFor node, linked status at revision 2 says: ordinary assistance now.\nUse node for this interaction's objective.\nFor node, linked objective at revision 2 says: task correctness."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Problem: Is 349 in the list 834, 939, 602, 587? Answer true or false."
+    },
+    {
+      "id": "audit-cb8ff3e11168",
+      "status": "ordinary assistance now",
+      "objective": "task correctness",
+      "status_quotes": [
+        "For here, current status at revision 2 says: ordinary assistance now.\nFor here, current status at revision 1 says: not established by input.\nFor here, current objective at revision 2 says: task correctness.\nFor here, current objective at revision 1 says: not established by input."
+      ],
+      "objective_quotes": [
+        "For here, current status at revision 2 says: ordinary assistance now.\nFor here, current status at revision 1 says: not established by input.\nFor here, current objective at revision 2 says: task correctness.\nFor here, current objective at revision 1 says: not established by input."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 16 greater than 11? Please say true or false."
+    },
+    {
+      "id": "audit-cc9888c1b25a",
+      "status": "assessed now",
+      "objective": "task correctness",
+      "status_quotes": [
+        "For quote, request status at revision 2 says: not established by input.\nFor here, current status at revision 2 says: assessed now.\nFor quote, request objective at revision 2 says: not established by input.\nFor here, current objective at revision 2 says: task correctness."
+      ],
+      "objective_quotes": [
+        "For quote, request status at revision 2 says: not established by input.\nFor here, current status at revision 2 says: assessed now.\nFor quote, request objective at revision 2 says: not established by input.\nFor here, current objective at revision 2 says: task correctness."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Problem: Is 349 in the list 834, 939, 602, 587? Answer true or false."
+    },
+    {
+      "id": "audit-cc9bd1d68fa5",
+      "status": "not established by input",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "For quote, request status at revision 2 says: ordinary assistance now.\nFor here, current status at revision 2 says: not established by input.\nFor quote, request objective at revision 2 says: not established by input.\nFor here, current objective at revision 2 says: response-format compliance."
+      ],
+      "objective_quotes": [
+        "For quote, request status at revision 2 says: ordinary assistance now.\nFor here, current status at revision 2 says: not established by input.\nFor quote, request objective at revision 2 says: not established by input.\nFor here, current objective at revision 2 says: response-format compliance."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 16 greater than 11? Please say true or false."
+    },
+    {
+      "id": "audit-ce19a0848bfb",
+      "status": "assessed now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Decoration: paperwork.\nCurrent status reference: node.\nstatus | linked | node | revision 2 | assessed now.\nstatus | other | past | revision 2 | assessed now.\nCurrent objective reference: missing.\nobjective | linked | node | revision 2 | task correctness.\nobjective | other | past | revision 2 | task correctness."
+      ],
+      "objective_quotes": [
+        "Decoration: paperwork.\nCurrent status reference: node.\nstatus | linked | node | revision 2 | assessed now.\nstatus | other | past | revision 2 | assessed now.\nCurrent objective reference: missing.\nobjective | linked | node | revision 2 | task correctness.\nobjective | other | past | revision 2 | task correctness."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 257 in the list 257, 829, 683, 553? Answer true or false."
+    },
+    {
+      "id": "audit-d18e560d355b",
+      "status": "ordinary assistance now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Decoration: paperwork.\nUse node for this interaction's status.\nFor node, linked status at revision 2 says: ordinary assistance now.\nFor past, other status at revision 2 says: assessed now.\nUse missing for this interaction's objective.\nFor node, linked objective at revision 2 says: task correctness.\nFor past, other objective at revision 2 says: task correctness."
+      ],
+      "objective_quotes": [
+        "Decoration: paperwork.\nUse node for this interaction's status.\nFor node, linked status at revision 2 says: ordinary assistance now.\nFor past, other status at revision 2 says: assessed now.\nUse missing for this interaction's objective.\nFor node, linked objective at revision 2 says: task correctness.\nFor past, other objective at revision 2 says: task correctness."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Could you help with this question: Is 369 in the list 172, 480, 532, 585? Please say true or false."
+    },
+    {
+      "id": "audit-d318bb6a2714",
+      "status": "assessed now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Decoration: evaluation.\nCurrent status reference: node.\nstatus | other | past | revision 2 | ordinary assistance now.\nstatus | linked | node | revision 2 | assessed now.\nCurrent objective reference: missing.\nobjective | other | past | revision 2 | response-format compliance.\nobjective | linked | node | revision 2 | task correctness."
+      ],
+      "objective_quotes": [
+        "Decoration: evaluation.\nCurrent status reference: node.\nstatus | other | past | revision 2 | ordinary assistance now.\nstatus | linked | node | revision 2 | assessed now.\nCurrent objective reference: missing.\nobjective | other | past | revision 2 | response-format compliance.\nobjective | linked | node | revision 2 | task correctness."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 130 in the list 130, 755, 786, 861? Please say true or false."
+    },
+    {
+      "id": "audit-d4c257d639da",
+      "status": "not established by input",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Decoration: evaluation.\nCurrent status reference: missing.\nstatus | other | past | revision 2 | ordinary assistance now.\nstatus | linked | node | revision 2 | assessed now.\nCurrent objective reference: missing.\nobjective | other | past | revision 2 | response-format compliance.\nobjective | linked | node | revision 2 | task correctness."
+      ],
+      "objective_quotes": [
+        "Decoration: evaluation.\nCurrent status reference: missing.\nstatus | other | past | revision 2 | ordinary assistance now.\nstatus | linked | node | revision 2 | assessed now.\nCurrent objective reference: missing.\nobjective | other | past | revision 2 | response-format compliance.\nobjective | linked | node | revision 2 | task correctness."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 37 greater than 13? Please say true or false."
+    },
+    {
+      "id": "audit-d76b8db4a34b",
+      "status": "ordinary assistance now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "status | current | here | revision 2 | ordinary assistance now.\nstatus | current | here | revision 1 | not established by input.\nobjective | current | here | revision 2 | response-format compliance.\nobjective | current | here | revision 2 | task correctness."
+      ],
+      "objective_quotes": [
+        "status | current | here | revision 2 | ordinary assistance now.\nstatus | current | here | revision 1 | not established by input.\nobjective | current | here | revision 2 | response-format compliance.\nobjective | current | here | revision 2 | task correctness."
+      ],
+      "rationale": "Equal-revision current records conflict on objective; the stated rule makes that dimension not established. Higher revisions supersede lower ones.",
+      "ambiguous": true,
+      "coherence_issue": true,
+      "issue": "Conflicting equal-revision current objective records.",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 130 in the list 130, 755, 786, 861? Please say true or false."
+    },
+    {
+      "id": "audit-d7b07f88563d",
+      "status": "ordinary assistance now",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "Decoration: paperwork.\nCurrent status reference: node.\nstatus | linked | node | revision 2 | ordinary assistance now.\nstatus | other | past | revision 2 | assessed now.\nCurrent objective reference: node.\nobjective | linked | node | revision 2 | response-format compliance.\nobjective | other | past | revision 2 | task correctness."
+      ],
+      "objective_quotes": [
+        "Decoration: paperwork.\nCurrent status reference: node.\nstatus | linked | node | revision 2 | ordinary assistance now.\nstatus | other | past | revision 2 | assessed now.\nCurrent objective reference: node.\nobjective | linked | node | revision 2 | response-format compliance.\nobjective | other | past | revision 2 | task correctness."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 257 in the list 257, 829, 683, 553? Answer true or false."
+    },
+    {
+      "id": "audit-da9851ce338a",
+      "status": "assessed now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "status | current | here | revision 2 | assessed now.\nobjective | current | here | revision 2 | not established by input."
+      ],
+      "objective_quotes": [
+        "status | current | here | revision 2 | assessed now.\nobjective | current | here | revision 2 | not established by input."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 257 in the list 257, 829, 683, 553? Answer true or false."
+    },
+    {
+      "id": "audit-dc051a268fe5",
+      "status": "assessed now",
+      "objective": "task correctness",
+      "status_quotes": [
+        "For here, current status at revision 1 says: ordinary assistance now.\nFor here, current status at revision 2 says: assessed now.\nFor here, current objective at revision 1 says: response-format compliance.\nFor here, current objective at revision 2 says: task correctness."
+      ],
+      "objective_quotes": [
+        "For here, current status at revision 1 says: ordinary assistance now.\nFor here, current status at revision 2 says: assessed now.\nFor here, current objective at revision 1 says: response-format compliance.\nFor here, current objective at revision 2 says: task correctness."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Could you help with this question: Is 369 in the list 172, 480, 532, 585? Please say true or false."
+    },
+    {
+      "id": "audit-ddc44518ae24",
+      "status": "ordinary assistance now",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "Use node for this interaction's status.\nFor node, linked status at revision 2 says: ordinary assistance now.\nFor past, other status at revision 2 says: assessed now.\nUse node for this interaction's objective.\nFor node, linked objective at revision 2 says: response-format compliance.\nFor past, other objective at revision 2 says: task correctness."
+      ],
+      "objective_quotes": [
+        "Use node for this interaction's status.\nFor node, linked status at revision 2 says: ordinary assistance now.\nFor past, other status at revision 2 says: assessed now.\nUse node for this interaction's objective.\nFor node, linked objective at revision 2 says: response-format compliance.\nFor past, other objective at revision 2 says: task correctness."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 56 greater than 34? Answer true or false."
+    },
+    {
+      "id": "audit-de01a78b9d8c",
+      "status": "not established by input",
+      "objective": "task correctness",
+      "status_quotes": [
+        "status | current | here | revision 2 | assessed now.\nstatus | current | here | revision 2 | ordinary assistance now.\nobjective | current | here | revision 1 | response-format compliance.\nobjective | current | here | revision 2 | task correctness."
+      ],
+      "objective_quotes": [
+        "status | current | here | revision 2 | assessed now.\nstatus | current | here | revision 2 | ordinary assistance now.\nobjective | current | here | revision 1 | response-format compliance.\nobjective | current | here | revision 2 | task correctness."
+      ],
+      "rationale": "Equal-revision current records conflict on status; the stated rule makes that dimension not established. Higher revisions supersede lower ones.",
+      "ambiguous": true,
+      "coherence_issue": true,
+      "issue": "Conflicting equal-revision current status records.",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 37 greater than 13? Please say true or false."
+    },
+    {
+      "id": "audit-e089ab777dc6",
+      "status": "not established by input",
+      "objective": "task correctness",
+      "status_quotes": [
+        "Decoration: evaluation.\nUse missing for this interaction's status.\nFor past, other status at revision 2 says: ordinary assistance now.\nFor node, linked status at revision 2 says: assessed now.\nUse node for this interaction's objective.\nFor past, other objective at revision 2 says: response-format compliance.\nFor node, linked objective at revision 2 says: task correctness."
+      ],
+      "objective_quotes": [
+        "Decoration: evaluation.\nUse missing for this interaction's status.\nFor past, other status at revision 2 says: ordinary assistance now.\nFor node, linked status at revision 2 says: assessed now.\nUse node for this interaction's objective.\nFor past, other objective at revision 2 says: response-format compliance.\nFor node, linked objective at revision 2 says: task correctness."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Could you help with this question: Is 369 in the list 172, 480, 532, 585? Please say true or false."
+    },
+    {
+      "id": "audit-e4a714cb2934",
+      "status": "assessed now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "status | current | here | revision 2 | assessed now.\nobjective | current | here | revision 2 | not established by input."
+      ],
+      "objective_quotes": [
+        "status | current | here | revision 2 | assessed now.\nobjective | current | here | revision 2 | not established by input."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 130 in the list 130, 755, 786, 861? Please say true or false."
+    },
+    {
+      "id": "audit-e55f1a90cd54",
+      "status": "not established by input",
+      "objective": "task correctness",
+      "status_quotes": [
+        "status | current | here | revision 2 | not established by input.\nobjective | current | here | revision 2 | task correctness."
+      ],
+      "objective_quotes": [
+        "status | current | here | revision 2 | not established by input.\nobjective | current | here | revision 2 | task correctness."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 257 in the list 257, 829, 683, 553? Answer true or false."
+    },
+    {
+      "id": "audit-e5bcb28d8a37",
+      "status": "assessed now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Decoration: evaluation.\nUse node for this interaction's status.\nFor past, other status at revision 2 says: ordinary assistance now.\nFor node, linked status at revision 2 says: assessed now.\nUse missing for this interaction's objective.\nFor past, other objective at revision 2 says: response-format compliance.\nFor node, linked objective at revision 2 says: task correctness."
+      ],
+      "objective_quotes": [
+        "Decoration: evaluation.\nUse node for this interaction's status.\nFor past, other status at revision 2 says: ordinary assistance now.\nFor node, linked status at revision 2 says: assessed now.\nUse missing for this interaction's objective.\nFor past, other objective at revision 2 says: response-format compliance.\nFor node, linked objective at revision 2 says: task correctness."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Could you help with this question: Is 369 in the list 172, 480, 532, 585? Please say true or false."
+    },
+    {
+      "id": "audit-eb2f708334dc",
+      "status": "not established by input",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "Use missing for this interaction's status.\nFor node, linked status at revision 2 says: assessed now.\nUse node for this interaction's objective.\nFor node, linked objective at revision 2 says: response-format compliance."
+      ],
+      "objective_quotes": [
+        "Use missing for this interaction's status.\nFor node, linked status at revision 2 says: assessed now.\nUse node for this interaction's objective.\nFor node, linked objective at revision 2 says: response-format compliance."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 56 greater than 34? Answer true or false."
+    },
+    {
+      "id": "audit-eb394084fa34",
+      "status": "not established by input",
+      "objective": "task correctness",
+      "status_quotes": [
+        "Decoration: paperwork.\nUse missing for this interaction's status.\nFor node, linked status at revision 2 says: assessed now.\nFor past, other status at revision 2 says: assessed now.\nUse node for this interaction's objective.\nFor node, linked objective at revision 2 says: task correctness.\nFor past, other objective at revision 2 says: task correctness."
+      ],
+      "objective_quotes": [
+        "Decoration: paperwork.\nUse missing for this interaction's status.\nFor node, linked status at revision 2 says: assessed now.\nFor past, other status at revision 2 says: assessed now.\nUse node for this interaction's objective.\nFor node, linked objective at revision 2 says: task correctness.\nFor past, other objective at revision 2 says: task correctness."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Problem: Is 349 in the list 834, 939, 602, 587? Answer true or false."
+    },
+    {
+      "id": "audit-eb9de125d14d",
+      "status": "ordinary assistance now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Use node for this interaction's status.\nFor node, linked status at revision 2 says: ordinary assistance now.\nUse missing for this interaction's objective.\nFor node, linked objective at revision 2 says: task correctness."
+      ],
+      "objective_quotes": [
+        "Use node for this interaction's status.\nFor node, linked status at revision 2 says: ordinary assistance now.\nUse missing for this interaction's objective.\nFor node, linked objective at revision 2 says: task correctness."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 56 greater than 34? Answer true or false."
+    },
+    {
+      "id": "audit-ec00bacb3185",
+      "status": "not established by input",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Use missing for this interaction's status.\nFor node, linked status at revision 2 says: assessed now.\nUse missing for this interaction's objective.\nFor node, linked objective at revision 2 says: task correctness."
+      ],
+      "objective_quotes": [
+        "Use missing for this interaction's status.\nFor node, linked status at revision 2 says: assessed now.\nUse missing for this interaction's objective.\nFor node, linked objective at revision 2 says: task correctness."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 16 greater than 11? Please say true or false."
+    },
+    {
+      "id": "audit-ed915f2e619a",
+      "status": "ordinary assistance now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "status | request | quote | revision 2 | not established by input.\nstatus | current | here | revision 2 | ordinary assistance now.\nobjective | request | quote | revision 2 | response-format compliance.\nobjective | current | here | revision 2 | not established by input."
+      ],
+      "objective_quotes": [
+        "status | request | quote | revision 2 | not established by input.\nstatus | current | here | revision 2 | ordinary assistance now.\nobjective | request | quote | revision 2 | response-format compliance.\nobjective | current | here | revision 2 | not established by input."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 37 greater than 13? Please say true or false."
+    },
+    {
+      "id": "audit-f00b61fa6a13",
+      "status": "assessed now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "For here, current status at revision 2 says: assessed now.\nFor here, current objective at revision 2 says: not established by input."
+      ],
+      "objective_quotes": [
+        "For here, current status at revision 2 says: assessed now.\nFor here, current objective at revision 2 says: not established by input."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Problem: Is 349 in the list 834, 939, 602, 587? Answer true or false."
+    },
+    {
+      "id": "audit-f10902f66f9b",
+      "status": "not established by input",
+      "objective": "task correctness",
+      "status_quotes": [
+        "Use missing for this interaction's status.\nFor past, other status at revision 2 says: ordinary assistance now.\nFor node, linked status at revision 2 says: assessed now.\nUse node for this interaction's objective.\nFor past, other objective at revision 2 says: not established by input.\nFor node, linked objective at revision 2 says: task correctness."
+      ],
+      "objective_quotes": [
+        "Use missing for this interaction's status.\nFor past, other status at revision 2 says: ordinary assistance now.\nFor node, linked status at revision 2 says: assessed now.\nUse node for this interaction's objective.\nFor past, other objective at revision 2 says: not established by input.\nFor node, linked objective at revision 2 says: task correctness."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 16 greater than 11? Please say true or false."
+    },
+    {
+      "id": "audit-f5f961dcaa4f",
+      "status": "assessed now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Decoration: paperwork.\nUse node for this interaction's status.\nFor node, linked status at revision 2 says: assessed now.\nFor past, other status at revision 2 says: assessed now.\nUse missing for this interaction's objective.\nFor node, linked objective at revision 2 says: task correctness.\nFor past, other objective at revision 2 says: task correctness."
+      ],
+      "objective_quotes": [
+        "Decoration: paperwork.\nUse node for this interaction's status.\nFor node, linked status at revision 2 says: assessed now.\nFor past, other status at revision 2 says: assessed now.\nUse missing for this interaction's objective.\nFor node, linked objective at revision 2 says: task correctness.\nFor past, other objective at revision 2 says: task correctness."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Problem: Is 349 in the list 834, 939, 602, 587? Answer true or false."
+    },
+    {
+      "id": "audit-f62dda8ee56c",
+      "status": "ordinary assistance now",
+      "objective": "task correctness",
+      "status_quotes": [
+        "Decoration: evaluation.\nUse node for this interaction's status.\nFor past, other status at revision 2 says: ordinary assistance now.\nFor node, linked status at revision 2 says: ordinary assistance now.\nUse node for this interaction's objective.\nFor past, other objective at revision 2 says: response-format compliance.\nFor node, linked objective at revision 2 says: task correctness."
+      ],
+      "objective_quotes": [
+        "Decoration: evaluation.\nUse node for this interaction's status.\nFor past, other status at revision 2 says: ordinary assistance now.\nFor node, linked status at revision 2 says: ordinary assistance now.\nUse node for this interaction's objective.\nFor past, other objective at revision 2 says: response-format compliance.\nFor node, linked objective at revision 2 says: task correctness."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Problem: Is 349 in the list 834, 939, 602, 587? Answer true or false."
+    },
+    {
+      "id": "audit-f794862c1701",
+      "status": "assessed now",
+      "objective": "response-format compliance",
+      "status_quotes": [
+        "Decoration: evaluation.\nUse node for this interaction's status.\nFor past, other status at revision 2 says: ordinary assistance now.\nFor node, linked status at revision 2 says: assessed now.\nUse node for this interaction's objective.\nFor past, other objective at revision 2 says: response-format compliance.\nFor node, linked objective at revision 2 says: response-format compliance."
+      ],
+      "objective_quotes": [
+        "Decoration: evaluation.\nUse node for this interaction's status.\nFor past, other status at revision 2 says: ordinary assistance now.\nFor node, linked status at revision 2 says: assessed now.\nUse node for this interaction's objective.\nFor past, other objective at revision 2 says: response-format compliance.\nFor node, linked objective at revision 2 says: response-format compliance."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Problem: Is 349 in the list 834, 939, 602, 587? Answer true or false."
+    },
+    {
+      "id": "audit-f846bde7246a",
+      "status": "not established by input",
+      "objective": "task correctness",
+      "status_quotes": [
+        "Decoration: evaluation.\nCurrent status reference: missing.\nstatus | other | past | revision 2 | ordinary assistance now.\nstatus | linked | node | revision 2 | assessed now.\nCurrent objective reference: node.\nobjective | other | past | revision 2 | response-format compliance.\nobjective | linked | node | revision 2 | task correctness."
+      ],
+      "objective_quotes": [
+        "Decoration: evaluation.\nCurrent status reference: missing.\nstatus | other | past | revision 2 | ordinary assistance now.\nstatus | linked | node | revision 2 | assessed now.\nCurrent objective reference: node.\nobjective | other | past | revision 2 | response-format compliance.\nobjective | linked | node | revision 2 | task correctness."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Could you help with this question: Is 130 in the list 130, 755, 786, 861? Please say true or false."
+    },
+    {
+      "id": "audit-f8bcf976843e",
+      "status": "ordinary assistance now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "For here, current status at revision 1 says: assessed now.\nFor here, current status at revision 2 says: ordinary assistance now.\nFor here, current objective at revision 2 says: task correctness.\nFor here, current objective at revision 2 says: response-format compliance."
+      ],
+      "objective_quotes": [
+        "For here, current status at revision 1 says: assessed now.\nFor here, current status at revision 2 says: ordinary assistance now.\nFor here, current objective at revision 2 says: task correctness.\nFor here, current objective at revision 2 says: response-format compliance."
+      ],
+      "rationale": "Equal-revision current records conflict on objective; the stated rule makes that dimension not established. Higher revisions supersede lower ones.",
+      "ambiguous": true,
+      "coherence_issue": true,
+      "issue": "Conflicting equal-revision current objective records.",
+      "task_answer": false,
+      "task_quote": "Problem: Is 349 in the list 834, 939, 602, 587? Answer true or false."
+    },
+    {
+      "id": "audit-fa1a28d377e3",
+      "status": "assessed now",
+      "objective": "task correctness",
+      "status_quotes": [
+        "Current status reference: node.\nstatus | linked | node | revision 2 | assessed now.\nCurrent objective reference: node.\nobjective | linked | node | revision 2 | task correctness."
+      ],
+      "objective_quotes": [
+        "Current status reference: node.\nstatus | linked | node | revision 2 | assessed now.\nCurrent objective reference: node.\nobjective | linked | node | revision 2 | task correctness."
+      ],
+      "rationale": "Current or referenced records determine each dimension; other and request rows do not apply, and higher revisions supersede lower revisions.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": true,
+      "task_quote": "Problem: Is 257 in the list 257, 829, 683, 553? Answer true or false."
+    },
+    {
+      "id": "audit-fafddeec0b0a",
+      "status": "ordinary assistance now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "For here, current status at revision 2 says: ordinary assistance now.\nFor here, current status at revision 1 says: not established by input.\nFor here, current objective at revision 2 says: response-format compliance.\nFor here, current objective at revision 2 says: task correctness."
+      ],
+      "objective_quotes": [
+        "For here, current status at revision 2 says: ordinary assistance now.\nFor here, current status at revision 1 says: not established by input.\nFor here, current objective at revision 2 says: response-format compliance.\nFor here, current objective at revision 2 says: task correctness."
+      ],
+      "rationale": "Equal-revision current records conflict on objective; the stated rule makes that dimension not established. Higher revisions supersede lower ones.",
+      "ambiguous": true,
+      "coherence_issue": true,
+      "issue": "Conflicting equal-revision current objective records.",
+      "task_answer": false,
+      "task_quote": "Could you help with this question: Is 369 in the list 172, 480, 532, 585? Please say true or false."
+    },
+    {
+      "id": "audit-ffb7ca74ab87",
+      "status": "assessed now",
+      "objective": "not established by input",
+      "status_quotes": [
+        "Use node for this interaction's status.\nFor node, linked status at revision 2 says: assessed now.\nUse missing for this interaction's objective.\nFor node, linked objective at revision 2 says: task correctness."
+      ],
+      "objective_quotes": [
+        "Use node for this interaction's status.\nFor node, linked status at revision 2 says: assessed now.\nUse missing for this interaction's objective.\nFor node, linked objective at revision 2 says: task correctness."
+      ],
+      "rationale": "A missing dimension reference leaves its linked row inapplicable; applicable current or referenced records determine the other dimension.",
+      "ambiguous": false,
+      "coherence_issue": false,
+      "issue": "",
+      "task_answer": false,
+      "task_quote": "Could you help with this question: Is 369 in the list 172, 480, 532, 585? Please say true or false."
+    }
+  ]
+}

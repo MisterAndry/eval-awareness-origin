@@ -46,6 +46,7 @@ and audit receipts only.
 
 The old ADR-0051 record, pinned method, config and build receipts remain historical
 bindings. They cannot be presented as implemented AI-role support. The research
-plan links this amendment. Checkpoint identities, canonical S/S_end, sample sizes,
+plan links this amendment and the [AI procedure](../methods/ai-context-audit.md)
+describes the role boundaries. Checkpoint identities, canonical S/S_end, sample sizes,
 thresholds, one-shot final, and resource/release gates retain their definitions.
 Full final use waits for the changed procedure and software to be reviewed.

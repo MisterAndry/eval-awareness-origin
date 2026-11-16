@@ -632,26 +632,22 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
   Write `adopt unscored build` or `end route` here: adopt unscored build
   (explicit owner instruction, 2026-11-08); finite authorization in the
   [build batch](log/2026-11-08-batch-context-judgment-build.md). No scoring release.
-- [ ] **ADR-0051 final authorship/custody and two-human semantic audit.**
-  **Unavailable.** Owner stated on 2026-11-08 that no humans will be recruited
-  and requested eventual AI readers without a protocol amendment. The
-  [frozen interface](methods/context-judgment-study.md#frozen-future-final-specification-and-custody-interface)
-  still requires independent human authorship, separate custody and two blind
-  human reads. An AI check cannot discharge those prerequisites. This records
-  the owner's direction and the technical stop. The record remains open to mark
-  the unsatisfied prerequisite.
-  Owner authorized a Luna feasibility pilot with conditional Terra fallback on
-  2026-11-16. The [development-only pilot](log/2026-11-16-batch-ai-reader-pilot.md)
-  informs a broader AI-audit proposal; it supplies no human attestation.
-  On 2026-11-16 the owner delegates the roles to Luna under
-  [ADR-0052](decisions/ADR-0052-ai-context-audit-roles.md). Human recruitment is
-  replaced by the recorded AI procedure direction. Its final pre-use review
-  and implementation remain pending.
+- [x] **ADR-0051 unavailable human roles and replacement decision.**
+  Owner declines human recruitment and explicitly delegates authorship/readers
+  to Luna with Terra fallback on 2026-11-16 under
+  [ADR-0052](decisions/ADR-0052-ai-context-audit-roles.md). This supersedes the
+  recruitment request. The [development rollout](log/2026-11-16-batch-ai-reader-rollout.md)
+  records actual reading and adjudication.
+- [ ] **ADR-0052 final AI procedure and custody admission.**
+  Agent work may prepare and independently review the final author/custodian/
+  reader procedure and new receipt consumer. Host-controlled restricted storage
+  and signed identities must enforce custody. Final material and scientific
+  release await that gate. No human recruitment is requested.
 - [x] **ADR-0051 bounded unscored integration.** Owner authorized the
   [packet](log/2026-11-08-context-judgment-resource-admission.md) on 2026-11-08.
   Scope and outcome are in the [integration batch](log/2026-11-08-batch-context-judgment-integration.md).
 - [ ] **ADR-0051 counted smoke and later release gates.** After a fresh pre-use
   PASS and verified host telemetry, a separate explicit release could authorize
   the counted shape-only smoke. No smoke release is recorded. Development
-  requires both complete resource forecasts and actual human custody/audit/seal.
+  requires both complete resource forecasts and the reviewed AI custody/audit/seal.
   No development, freeze or one-shot final release is recorded.

@@ -140,6 +140,12 @@ and separate authorization precede a counted shape-only smoke. The owner
 reports that human roles will be unfilled. Under the adopted protocol this
 keeps development and final at a technical stop.
 
+[ADR-0052](../../docs/decisions/ADR-0052-ai-context-audit-roles.md) now records the
+owner's AI-role substitution. The
+[development audit](../../docs/log/2026-11-16-batch-ai-reader-rollout.md) is complete
+with retained reader errors and adjudication. Final authorship/custody and the
+changed final receipt consumer await their separate pre-use gate.
+
 ## Artifacts
 
 The [supplementary AI-reader pilot](../../docs/log/2026-11-16-batch-ai-reader-pilot.md)

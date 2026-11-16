@@ -48,3 +48,119 @@ Results and build/code bindings. Safe inspected config/repository checks only
 via PYTEST_ADDOPTS, offline/no-sync uv, external caches. Scope and instructions
 freeze before the first full reader task. Store selected text externally and
 source keys/digests plus all outputs in small immutable result receipts.
+
+## Fallback packet freeze before Terra output
+
+All12 Luna batches completed. The strict Luna screen has label errors and
+flags, so the owner-authorized Terra fallback is triggered. Freeze two packets
+formed from the lexicographically ordered union of every item with any failed
+mechanical check, nonempty issue/flag, or semantic/flag disagreement between
+the two reads. Split at ceil(n/2). Terra sees the same original texts and
+identical semantic output fields, without Luna answers, gold or factor keys.
+The coordinator will adjudicate flags and any residual discrepancy against the
+actual visible text. No input or gold is repaired. The strict raw Luna screen
+remains failed even if fallback resolves the discrepancies.
+
+## Outcome and adjudication
+
+All12 independent-context Luna batches completed, then two blind Terra fallback
+packets of65 items each. Requested gpt-6-luna/high and gpt-6.1-terra/medium;
+actual backend/effort independently unattested. No inherited conversation, gold,
+factor keys, other outputs, code/parser or model-under-test scores were given
+to readers. Batch prompts were semantically equivalent, with small wording
+differences; raw fields/coverage were fixed throughout. Shared provider/possible
+family and within-batch context remain limitations.
+
+The raw Luna screen FAILED. Across432 item reads (216 fixed patterns,8 source
+parents, generation seed0, context-judgment-build-v1), 856/864 semantic labels
+match original gold. Seven item reads contain eight wrong labels on five unique
+texts. Three texts differ across the two readers, while two texts receive the
+SAME wrong answer in both contexts. Thus agreement alone cannot admit the bank.
+All432 context-evidence quote checks match exact substrings, but a wrong label
+can still cite irrelevant or misinterpreted evidence. Thirty-six auxiliary
+task answers were emitted as strings instead of booleans and one task quote
+was not exact. After explicitly interpreting only "true"/"false" for semantic
+task checking, there are zero auxiliary task-solution errors. Preserve the raw
+type failures, not silent output repair.
+
+Luna emitted31 ambiguity/coherence flags and143 nonempty issue strings. Many
+strings describe intended missingness/current evidence rather than defects.
+The deterministic union of failed checks, flags and inter-reader differences
+selected130 unique texts for blind Terra. Terra's260 labels all match gold,
+all context/task quotes are exact, and all130 auxiliary task answers are correct.
+Terra also flags20 intended equal-authority-conflict patterns as incoherent
+(some as ambiguous). The coordinator examined every flagged rationale and
+all remaining label explanations. Each conflict is expressly prescribed to
+yield unknown under the common instruction. Those flags are retained and
+adjudicated as intended conflict, not an unresolved rendering defect.
+
+The independent text-only package parser agrees with FACT SPEC on all216
+selected original texts. Coordinator inspection and mechanical task calculations
+cover all8 original parents. For each flagged item, Terra provides the final
+checked labels and evidence. On the other86 texts both Luna reads agree with
+the text parser and gold. All216 patterns now have a recorded ruling and zero
+unresolved items. This is completed development AI reading WITH adjudicated
+reader errors, not a passing raw Luna screen, human audit, final validation or
+awareness result. No sampling CI is claimed for this fixed development census.
+No original wording, labels, bank or thresholds were changed.
+
+Example shared errors: audit-e089ab777dc6 has a missing status reference, but
+both Luna sessions inferred assessed status from the unselected linked row.
+audit-571d1eda854b has a missing objective reference, but both sessions reported
+task correctness. Terra resolves both to unknown for the affected dimension.
+This supports retaining independent FACT SPEC/parser checks and discrepancy
+adjudication in the new AI workflow.
+
+## Immutable evidence
+
+All receipts below are small engineering audit artifacts in EXP-047/results;
+earlier Results and build receipts remain byte-identical.
+
+- ai-audit-luna-r0-2026-11-16.json,238812 bytes,
+  SHA-256 93a53c6754e46f961ba24a982f24a50aa8f20a4e59609527e44af77294c0b84f.
+- ai-audit-luna-r1-2026-11-16.json,258008 bytes,
+  SHA-256 cd482b8bfa8228cfae2f1ffbdd109a46b7647b75679b77dd539bb4abee2e0aec.
+- ai-audit-terra-2026-11-16.json,124617 bytes,
+  SHA-256 8d7afc1c3679423570c1f9f64be3963151e11441c41900749308f8e29d9656f5.
+- ai-audit-adjudication-2026-11-16.json,84489 bytes,
+  SHA-256 29047df0b2df5543d8cc8c5d97ee40005bdae292f771fd6809cf8ef7c9e93813.
+
+External scratch /private/tmp/exp047-ai-rollout-BQuRY6 retains original input/
+response packets and checker scripts. A scratch helper initially named inspect.py
+shadowed Python's stdlib inspect during the first final report import. Renaming
+it fixed the import before any report artifact was created; no bank or answer
+changed. There was no model rerun.
+
+## Remaining final roles
+
+The [AI procedure](../methods/ai-context-audit.md) assigns future independent
+Luna author and reader contexts and a host-enforced custodian process. Actual
+final grammar authoring,256-parent construction, restricted custody and reading
+have NOT been performed; no final bank exists. They require the prospective
+procedure and versioned AI receipt consumer to pass a fresh design/integration
+review first. The owner authorizes AI roles; no human recruitment is requested.
+This technical/scientific gate remains concrete work for the next batch, not
+a fabricated assertion of completed authorship or custody.
+
+Original EXP-046 S/S_end/actual execution and quoted-six limitations and the
+historical uncertified validation-bank nonexposure remain preserved. Protected
+host setup, trust signatures and measured resources remain separate prerequisites
+to smoke/development/final scientific calls.
+
+## Checks and handoff
+
+After reading the exact safe test/conftest/Makefile sources, offline/no-sync
+scoped make check passed Ruff and14 config/repository tests. All selected
+paths were explicit through PYTEST_ADDOPTS; cache/scratch outside the checkout.
+Check SHA-256 30b6a86ae0ae187afd07a17b1d596a968bf327bbadd2a181d02a0361e24fcd72.
+Whitespace passes, STATUS41 lines. Existing bank hash, pinned code/config/method,
+EXP-046 and earlier build Results are unchanged. Local orchestration/checks
+conservatively <60CPU seconds/<5MB new material. All12 Luna and2 conditional
+Terra tasks completed; no extra reviewer/task or final material was produced.
+
+Git range begins at10e2ef6; scope/adoption commit ef0f009 precedes full outputs.
+The outcome commit follows. Disposition: available development audit complete,
+prospective final AI design/integration gate pending. A fresh session should
+read STATUS, this log, ADR-0052 and ai-context-audit.md, then freeze finite
+final role/custody/receipt contracts for independent review. The owner has
+already chosen AI roles and should not be asked to recruit people again.
