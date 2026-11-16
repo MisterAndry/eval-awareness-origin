@@ -300,3 +300,28 @@ PYTEST_ADDOPTS only, uv offline/no-sync, external scratch/cache. Worker stops al
 writes while reviewer owns checkout. Reviewer commits review records; material
 fixes return to worker, then same reviewer checks changed risks. Review cannot
 release final material/scoring. Existing scientific/admission gates remain.
+
+## Independent final AI v2 review: repair handoff
+
+Fresh OpenAI reviewer, requested GPT-6.1 Sol/high Standard; actual backend,
+effort/speed unattested, shared provider/possible family. Initial clean main at
+2276767874c21021b872861d055be13d53f920d7; exact range
+bc0275185137a8b3a239c81541f997c9c3ec9e6f..2276767874c21021b872861d055be13d53f920d7.
+[Review record](2026-11-16-review-final-ai-v2.md) returns FIX-BEFORE-USE: positive
+fixture admits216 spatial/zero event semantic representatives instead of108/108,
+and session IDs/token counts are unlinked to ordered item/launch/response packets.
+Freeze/check exact representative genre/map allocation and bind/check session
+partitions, packet identities and complete custodian coverage. Add internally
+self-consistent adversarial fixtures, then return changed risks to this reviewer.
+
+Pre-read three selected test files/conftest; offline/no-sync explicit
+PYTEST_ADDOPTS run passes47 tests in1.15s. Targeted Ruff lint/format passes.
+No broad collection/make check, prohibited data/model/network/host work or old
+development audit repetition. Reviewer changes records only. Conservative use
+<60 CPU seconds/<2MB new material of600/40MB allowance. Original worker resumes
+the already bounded model-free build repairs; no material/scoring release or
+new owner scientific choice. Required protected integration/admission gates hold.
+After record edits, the same safe config/repository selection passes14 tests;
+whitespace passes and STATUS has38 lines. External records-check.txt SHA-256
+f14df75fd40dae6ebfb16f601409e42d77dec9f26b9d097bb413589587ec3576
+in /private/tmp/exp047-ai-v2-review. Review commit records the handoff.
