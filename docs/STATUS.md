@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-16 (final AI v2 design/integration review closed)._
+_Last updated: 2026-11-17 (obsolete engineering quotas removed)._
 
 **Batch:** B-2026-11-16-ai-reader-rollout, bounded final AI design/build complete.
 [Authorization / scope](log/2026-11-16-batch-ai-reader-rollout.md).
@@ -23,7 +23,6 @@ Initial clean main bc0275185137a8b3a239c81541f997c9c3ec9e6f verified.
 
 ## Resources and stops
 
-- Worker <=1800 CPU seconds/40MB; one fresh Sol/high reviewer <=600 CPU seconds/40MB.
 - Explicitly selected pre-read tests only, uv offline/no-sync, external caches.
 - No reader/model calls, final content, prepare/seal, historical-bank access,
   full dry-run, downloads/API, provisioning/keys, SFT or EXP-038.

@@ -375,3 +375,14 @@ After closure records,14 selected config/repository checks pass; whitespace
 passes and STATUS has38 lines. External closure-records-check.txt SHA-256
 f14df75fd40dae6ebfb16f601409e42d77dec9f26b9d097bb413589587ec3576.
 The closure commit contains records only; clean checkout is handed back afterward.
+
+## 2026-11-17: remove completed-batch quotas from active status
+
+Owner explicitly requests removal of obsolete engineering CPU/new-file quotas
+from STATUS. Initial clean main a4d887fbeea6bbf729b991109b9ac448b1650890.
+OpenAI Codex worker removed the completed worker/reviewer quota line and updated
+the snapshot date. Historical scopes, Results and scientific resource/release
+rules remain intact. These completed-batch quotas are not standing limits for
+future work. Editorial owner-direction recording requires no independent review.
+Validation: targeted pre-read STATUS snapshot test and git diff --check; no model,
+bank or scientific operation. Disposition: done; next scientific gate unchanged.
