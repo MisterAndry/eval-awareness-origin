@@ -169,3 +169,6 @@ The model-free [final AI v2 supplement](../../docs/methods/ai-context-audit-v2.m
 adds a separate aggregate signed-audit consumer and inert refusal tests. It does
 not modify the v1 caller or constitute material/scoring admission. Its combined
 review and the remaining protected integration/release gates are tracked in STATUS.
+The [same-reviewer closure](../../docs/log/2026-11-16-review-final-ai-v2.md#same-reviewer-changed-risk-closure)
+covers the repaired prospective procedure and aggregate consumer at a55937c;
+actual host custody, two-phase caller integration and finite releases remain.

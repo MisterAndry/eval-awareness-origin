@@ -344,3 +344,34 @@ worker cumulative <180 CPU seconds/<8MB including scratch, below1800/40MB.
 No final material, models, historical banks, prepare/seal, runtime setup or network.
 Return only changed risks to same reviewer after this repair commit. Disposition:
 review; no owner choice or model/material release implied.
+
+## Same-reviewer final AI v2 closure
+
+Same fresh OpenAI reviewer, requested GPT-6.1 Sol/high Standard; actual backend,
+effort/speed unattested, shared provider/possible family. Initial clean main
+a55937c415732d597cf32554804910b8e41ee91c; changed-risk range
+1cf43bd2e0dc1fa955573d69e8950bf93a99d023..a55937c415732d597cf32554804910b8e41ee91c.
+[Review closure](2026-11-16-review-final-ai-v2.md#same-reviewer-changed-risk-closure)
+returns PASS for cumulative procedure/aggregate integration coverage
+bc0275185137a8b3a239c81541f997c9c3ec9e6f..a55937c415732d597cf32554804910b8e41ee91c.
+Exact allocation constraints now reject even rehashed wrong schedules; ordered
+session assignments/submanifests/raw transport identities, author linkage and
+complete custodian coverage close both findings. Genuine isolation, packet
+equivalence, semantics and token measurements remain protected attestations.
+
+Explicit pre-read test selection passes58 tests in1.51s, offline/no-sync with
+external caches; targeted Ruff passes. External repair-check.txt digest
+0ed234aa2af22c78265535f9f6e9937dfdc704506b8458f8dd0a4f32fcf1588f
+under /private/tmp/exp047-ai-v2-review. Independent finite schedule/batch
+arithmetic confirms the allocation and partition sizes. No prohibited work.
+Conservative cumulative reviewer use <120 CPU seconds/<4MB new material within
+the original600/40MB envelope. Records only changed; final record checks follow.
+Disposition: this bounded design/build/review deliverable is done. Next is a
+separately bounded protected integration/admission continuation; actual custody
+and explicit finite material release still precede final authoring/construction.
+Two-phase caller wiring, measured resources and scientific releases remain.
+No new reviewer, human recruitment or owner scientific choice required here.
+After closure records,14 selected config/repository checks pass; whitespace
+passes and STATUS has38 lines. External closure-records-check.txt SHA-256
+f14df75fd40dae6ebfb16f601409e42d77dec9f26b9d097bb413589587ec3576.
+The closure commit contains records only; clean checkout is handed back afterward.

@@ -119,3 +119,77 @@ Next: original worker makes the two bounded repairs and negative tests, commits
 them and returns only changed risks to this reviewer. After their PASS, separately
 bounded protected integration/admission and actual custody/isolation evidence
 still precede any explicit finite material release. No human recruitment request.
+
+## Same-reviewer changed-risk closure
+
+Resumed this same independent reviewer after the original worker's bounded
+repair. Initial clean main/HEAD a55937c415732d597cf32554804910b8e41ee91c.
+Exact changed-risk range: 1cf43bd2e0dc1fa955573d69e8950bf93a99d023..
+a55937c415732d597cf32554804910b8e41ee91c. The cumulative implementation review
+now covers bc0275185137a8b3a239c81541f997c9c3ec9e6f..
+a55937c415732d597cf32554804910b8e41ee91c. No new reviewer/context or owner
+scientific choice; original 600 CPU seconds/40MB review envelope retained.
+Worker again paused all writes. Read STATUS and full changed code/method/test
+diffs before verification. No previously closed development audit was repeated.
+
+**Finding1 closed.** The method freezes exact family/parent/genre/map selection
+from each lexicographic pattern ordinal. The consumer checks those fields against
+the pattern and parent inventory, then includes them in the pinned schedule hash.
+Task-only items have an explicit separate genre/map convention and retain exact
+parent0..255 coverage. Independent enumeration of the 216 symbolic keys, without
+calling the consumer or fixture helper, confirms 108/108 family, 108/108 grammar,
+108/108 genre, 36 representatives per each of six maps and correct map/order
+parity throughout. This is finite schedule arithmetic, not a scientific estimate.
+The all-spatial and wrong-genre/map adversarial cases recompute the expected
+schedule hash before consumption; their rejection therefore tests the actual
+constraints rather than merely detecting hash drift.
+
+**Finding2 closed.** Sessions now carry exact ordered membership, per-item
+input/output submanifest hashes and full launch/response transport hashes. The
+consumer reconstructs memberships and submanifests from the checked inventory;
+role manifests bind each session ID, its submanifest and full transport identity.
+Reader tracks partition all472 entries into eight consecutive59-entry sessions.
+Custodian coverage is expressly allocated as16x59=944 read audits, item-major
+reader0/reader1 order, binding each raw reader response to its item's proof.
+This reconciles the earlier at-most16 language with exact complete coverage.
+Terra partitions the sorted selected union, with the final short packet allowed;
+the zero-fallback case has no Terra role. Independent boundary arithmetic for
+fallback sizes0,1,58,59,60,471,472 gives0,1,1,1,2,8,8 sessions. Author's single
+session launch/response must equal the externally pinned author packet identities.
+Wrong partitions, omissions, reused/reordered members, detached submanifests,
+author packet and custodian omissions are rejected even after role rehashing.
+
+This proves consistency of the signed allocation and transcript identities,
+not that raw packet bytes truly contain the attested extracts or that sessions
+were independent. The repaired method explicitly retains protected exact packets
+and extraction manifests as evidence for that attestation. Custodian proof hashes
+must cover the actual text and applicable responses. Neither a self-consistent
+receipt nor this review establishes semantic adequacy, actual token measurements,
+OS access rights, backend independence or absence of exposure. These limits are
+consistent with the public consumer's aggregate-only responsibility.
+
+Re-read the changed selected test file before execution; the unchanged safe
+config/repository tests and conftest had already been read in this reviewer
+context. Same explicit PYTEST_ADDOPTS, offline/no-sync uv and external caches:
+**58 passed in1.51s.** Targeted Ruff lint/format passed. Receipt
+/private/tmp/exp047-ai-v2-review/repair-check.txt SHA-256
+0ed234aa2af22c78265535f9f6e9937dfdc704506b8458f8dd0a4f32fcf1588f.
+No broad collection, model/reader call, final/historical content, prepare/seal,
+network/API/download or host/key provisioning occurred. Conservative cumulative
+review use <120 CPU seconds/<4MB new material, within the original envelope.
+
+**Final verdict: PASS** for the concrete prospective procedure and aggregate
+receipt design/integration at a55937c415732d597cf32554804910b8e41ee91c. This
+supersedes the initial fix-before-use verdict only after the two changed-risk
+repairs above. **Full review: not due** for the same reason previously recorded.
+No unresolved material finding remains in this scoped deliverable. Review records
+only are updated; no old pins/config/Results or scientific rules change.
+
+The next actual gate is separately bounded protected integration/admission:
+implement and verify actual custody/OS separation and protected evidence transport,
+generator/parser/solution/disjointness checks, two-phase seal/one-shot ledger and
+the reviewed caller amendment, with required changed-risk review and measured
+resource admission. Explicit finite material release and actual successful
+isolation must still precede authoring/construction; subsequent model/scoring
+releases remain separate. No final material exists or is authorized by this PASS.
+No human recruitment or owner scientific decision is needed to close this review.
