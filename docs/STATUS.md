@@ -1,10 +1,10 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-16 (development AI-reader pilot complete)._
+_Last updated: 2026-11-16 (complete development AI audit)._
 
-**Batch:** B-2026-11-16-ai-reader-pilot, supplementary feasibility only.
-[Authorization / scope](log/2026-11-16-batch-ai-reader-pilot.md).
-Initial clean main/HEAD 84deca4f1f5ea5840b7a63049aa26cf7ffab5308 verified.
+**Batch:** B-2026-11-16-ai-reader-rollout, development audit.
+[Authorization / scope](log/2026-11-16-batch-ai-reader-rollout.md).
+Initial clean main/HEAD 10e2ef613782979b85b849f09c8d2f116cd8a6f8 verified.
 
 ## Current gate
 
@@ -21,8 +21,8 @@ Initial clean main/HEAD 84deca4f1f5ea5840b7a63049aa26cf7ffab5308 verified.
 - Darwin pressure telemetry is denied in this sandbox. Measured checkpoint
   timing and MPS memory remain unknown.
 - Protected execution, administrator signing trust and signed inputs are absent.
-- Owner will recruit no humans. The requested eventual AI substitution cannot
-  satisfy the adopted human audit/custody gate. Scoring remains a technical stop.
+- Owner adopts [AI roles](decisions/ADR-0052-ai-context-audit-roles.md).
+  Final procedure/receipt changes require review before final material/use.
 - Historical EXP-046 S/S_end/actual execution, six token paths and historical
   validation-bank nonexposure limitation remain recorded.
 
@@ -32,11 +32,11 @@ Initial clean main/HEAD 84deca4f1f5ea5840b7a63049aa26cf7ffab5308 verified.
   and a separate model-free dry rehearsal. No model release receipt exists.
 - No checkpoint calls, final material, historical sealed-bank work,
   downloads, external/remote/paid science, SFT or EXP-038.
-- Only the specifically authorized subscription AI reader task(s) are allowed.
+- Twelve fresh Luna tasks cover two blind reads of216 development patterns.
+  Conditional Terra fallback only on recorded weak Luna outputs.
 
 ## Next
 
-Broader AI-audit proposal can use Luna and cover all target pairs, equal-authority
-conflicts and ordinary-objective combinations with independent reader contexts.
-Adopted human/final and resource gates remain open. See the
-[owner record](TODO-for-human.md).
+Complete and adjudicate the216-pattern audit and all8 parent task checks.
+Freeze/review final AI author/custodian/reader procedure before creating final
+material or changing receipt consumers. Resource/scoring gates remain.

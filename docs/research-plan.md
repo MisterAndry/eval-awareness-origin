@@ -363,3 +363,9 @@ The owner authorized the bounded unscored
 [caller integration](log/2026-11-08-batch-context-judgment-integration.md)
 and reports no human participation. The adopted audit gate therefore remains
 unmet. Numerical dry-path completion supplies no model or final-data release.
+
+On 2026-11-16 the owner adopts [ADR-0052](decisions/ADR-0052-ai-context-audit-roles.md)
+to replace unavailable human audit/authorship with explicitly separated AI roles.
+The [development rollout](log/2026-11-16-batch-ai-reader-rollout.md) is authorized.
+Independent final authoring/custody and the changed receipt consumer still require
+a frozen procedure and fresh pre-use review before final material or scoring.

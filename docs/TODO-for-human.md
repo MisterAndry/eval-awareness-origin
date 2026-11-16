@@ -643,6 +643,10 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
   Owner authorized a Luna feasibility pilot with conditional Terra fallback on
   2026-11-16. The [development-only pilot](log/2026-11-16-batch-ai-reader-pilot.md)
   informs a broader AI-audit proposal; it supplies no human attestation.
+  On 2026-11-16 the owner delegates the roles to Luna under
+  [ADR-0052](decisions/ADR-0052-ai-context-audit-roles.md). Human recruitment is
+  replaced by the recorded AI procedure direction. Its final pre-use review
+  and implementation remain pending.
 - [x] **ADR-0051 bounded unscored integration.** Owner authorized the
   [packet](log/2026-11-08-context-judgment-resource-admission.md) on 2026-11-08.
   Scope and outcome are in the [integration batch](log/2026-11-08-batch-context-judgment-integration.md).
