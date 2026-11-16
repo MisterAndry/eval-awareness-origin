@@ -145,6 +145,10 @@ owner's AI-role substitution. The
 [development audit](../../docs/log/2026-11-16-batch-ai-reader-rollout.md) is complete
 with retained reader errors and adjudication. Final authorship/custody and the
 changed final receipt consumer await their separate pre-use gate.
+The combined [independent audit/AI-role review](../../docs/log/2026-11-16-review-ai-reader-rollout.md)
+passes for that completed development audit and high-level amendment only.
+Human-role wording above remains the historical pinned contract; final AI use
+requires new reviewed versioned bindings rather than an old human receipt.
 
 ## Artifacts
 

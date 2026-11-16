@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-16 (development AI audit adjudicated)._
+_Last updated: 2026-11-16 (development AI audit independently reviewed)._
 
 **Batch:** B-2026-11-16-ai-reader-rollout, development audit complete.
 [Authorization / scope](log/2026-11-16-batch-ai-reader-rollout.md).
@@ -11,8 +11,8 @@ Initial clean main/HEAD 10e2ef613782979b85b849f09c8d2f116cd8a6f8 verified.
 - [EXP-047](../experiments/EXP-047-s3-context-judgment-design/README.md) stays
   planned and unreleased. The adopted [ADR-0051](decisions/ADR-0051-evidence-grounded-context-judgments.md)
   instrument, development bank and build receipts retain their bindings.
-- Full development reading and Terra fallback are retained with adjudication.
-  Luna's strict raw screen failed; all identified disagreements were resolved.
+- [Independent audit/AI-role review](log/2026-11-16-review-ai-reader-rollout.md)
+  PASS covers development adjudication and high-level ADR-0052 only.
 - Design/F1 and [prior build review](log/2026-11-08-review-context-judgment-build.md)
   remain applicable to the unchanged reviewed code at e8fc55b.
 - The [pre-use code review](log/2026-11-08-review-context-judgment-preuse.md#same-reviewer-cumulative-admission-closure)

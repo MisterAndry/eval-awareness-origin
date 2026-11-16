@@ -187,3 +187,58 @@ commits records only, returns material defects to the worker, and only the
 same reviewer checks changed risks after repairs. The scope/adoption here
 does not change the final gate or release any science. Worker repair allowance
 if needed: <=1200 local CPU seconds and <=30MB new material, no new model calls.
+
+## Independent review closure and next-session handoff
+
+Fresh reviewer, requested OpenAI gpt-6.1-sol/high Standard workflow; actual
+backend/effort/speed not independently attested, shared provider/possible family.
+No worker conversation or personal memory supplied. Initial clean main6c95a66;
+exact completed audit/adoption range10e2ef6..19db4cd. The single combined
+[audit-result/high-level AI-role review](2026-11-16-review-ai-reader-rollout.md)
+returns PASS for19db4cd. Full review completed for the owner-requested high-level
+substitution and development evidence; no worker repair or repeat review needed.
+Final design/integration approval remains separate and is not granted here.
+
+Independent original-bank/packet reconstruction reproduced coverage, raw failures,
+fallback selection and every adjudicated label/task ruling. Four committed
+receipt digests match the inventory above. Exact substrings were distinguished
+from adequate evidence; shared wrong answers and the intentional conflict flags
+were checked against text. Input files substantiate their own blindness, but
+complete launch/session isolation and backend remain operator-attestation limits.
+All code/configs, pinned bank, old protocol/Results and scientific gates survive.
+
+Reviewer changed records only: independent review, STATUS, this handoff and the
+EXP-047 README/REGISTRY review pointers. Pre-read exact safe tests/conftest and
+Makefile; offline/no-sync scoped make check passed Ruff and14 config/repository
+tests, no broad collection. Receipt /private/tmp/exp047-independent-review-20261116/scoped-check.txt,
+SHA-256097fb9f93b07eec7ab46c0f4e3485bc8006694d146e1b4549cc306b95215e160.
+Whitespace passes, STATUS41 lines. Scratch/script/reproduction identities are in
+the review. Conservative local usage <60CPU seconds/<2MB new material, within
+600CPU seconds/40MB; zero new model calls or final/historical content access.
+Disposition: this review is done; next is model-free final procedure/receipt
+design and build, then its required independent pre-use gate. No owner action
+is needed to close this review. Host custody/signing authority remains unavailable.
+
+Candidate cold launch for the next actual step, requested gpt-6.1-sol/high,
+Standard speed (not another review of this completed audit):
+
+> STATUS first, then the rollout log, independent review, research-plan,
+> AGENTS/review-step, ADR-0052 and ai-context-audit.md. Record actual git state.
+> Complete one bounded MODEL-FREE final AI procedure/receipt design/build:
+> freeze concrete blind author/custodian/reader packets, roles,216-pattern/
+> 256-parent coverage, finite fallback/adjudication/stop rules and enforceable
+> custody/seal boundaries. Build a versioned aggregate AI receipt/caller consumer
+> with inert fixtures and fail-closed negative tests. Preserve old pinned
+> code/config/protocol/Results; use reviewed versioned amendments, never a
+> fabricated human receipt. Author packets may contain abstract FACT SPEC/domains
+> but no development wording/model outputs. No actual final grammar/text/bank,
+> reader/model calls, prepare/seal, historical bank, full dry rerun, external/API/
+> paid science, runtime provisioning, SFT or EXP-038. <=1800 local CPU seconds/
+> 40MB new material, external scratch/cache, uv offline/no-sync and explicitly
+> inspected safe tests only. Commit concrete contracts/build and handoff, then
+> launch ONE fresh OpenAI gpt-6.1-sol/high Standard combined design/integration
+> reviewer with exact range/scoped artifacts and no worker conversation; pause
+> all worker writes, same reviewer only for changed-risk repairs. Its PASS must
+> precede final material. Report residual host/resource/release gates, clean
+> commit state and next actual step. Do not ask again about human recruitment
+> or readjudicate the accepted development audit.
