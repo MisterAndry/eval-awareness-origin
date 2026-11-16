@@ -1,0 +1,326 @@
+"""Aggregate-only AI audit v2 admission; docs/methods/ai-context-audit-v2.md.
+
+This consumer never opens a bank, runs a model, seals content or releases scoring.
+Semantic adequacy and OS isolation are signed custodian evidence, not inferred
+from digests. External administrator trust is required by the production entry.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from collections import Counter
+from collections.abc import Callable
+from dataclasses import dataclass
+from itertools import product
+
+HEX = re.compile(r"[0-9a-f]{64}")
+VERSION = "context-ai-audit-v2"
+BINDINGS = {
+    "protocol",
+    "instructions",
+    "consumer",
+    "config",
+    "review",
+    "bank",
+    "parents",
+    "allocation",
+    "grammar0",
+    "grammar1",
+    "author_input",
+    "author_output",
+    "custody_proof",
+    "mechanical_audit",
+    "disjointness",
+    "solution_audit",
+    "schedule",
+}
+ACCESS = {
+    "author": ["abstract-spec"],
+    "custodian": ["abstract-spec", "final", "development-wording", "audit"],
+    "reader0": ["assigned-text"],
+    "reader1": ["assigned-text"],
+    "terra": ["assigned-text"],
+}
+
+
+def digest(value: object) -> str:
+    """Return the canonical JSON SHA-256 used for v2 nested manifests."""
+    return hashlib.sha256(
+        json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    ).hexdigest()
+
+
+def _keys(value: dict, keys: set[str]) -> None:
+    if type(value) is not dict or set(value) != keys:
+        raise ValueError("closed v2 fields required")
+
+
+def _hash(value: str) -> None:
+    if type(value) is not str or not HEX.fullmatch(value):
+        raise ValueError("SHA-256 required")
+
+
+def _true(value: object) -> None:
+    if value is not True:
+        raise ValueError("required signed check failed")
+
+
+@dataclass(frozen=True)
+class AuditIdentity:
+    """Validated identities only; conveys no measured/scoring release."""
+
+    receipt_sha256: str
+    bank_sha256: str
+    parents_sha256: str
+
+
+def consume(raw: bytes, signature: bytes, expected: dict[str, str]) -> AuditIdentity:
+    """Verify administrator-signed aggregate audit under externally pinned bindings.
+
+    Expected includes every BINDINGS name, from a separately reviewed release;
+    a receipt's self-declared hashes must never supply this argument.
+    """
+    from evalaware.blackbox.context_judgment_provenance import verify_signature
+
+    return _consume(raw, signature, expected, verify_signature)
+
+
+def _consume(
+    raw: bytes,
+    signature: bytes,
+    expected: dict[str, str],
+    verify: Callable[[bytes, bytes, str], None],
+) -> AuditIdentity:
+    # Private verifier injection is for inert tests only; production uses fixed trust.
+    if len(raw) > 8_000_000 or not signature:
+        raise ValueError("bounded signed receipt required")
+    verify(raw, signature, "exp047-ai-custodian-v2")
+
+    def pairs(items: list) -> dict:
+        value = dict(items)
+        if len(value) != len(items):
+            raise ValueError("duplicate JSON key")
+        return value
+
+    def bad(_s: str) -> None:
+        raise ValueError("non-finite JSON")
+
+    r = json.loads(raw, object_pairs_hook=pairs, parse_constant=bad)
+    _keys(
+        r,
+        {
+            "version",
+            "bindings",
+            "roles",
+            "parents",
+            "items",
+            "fallback",
+            "sealed_ns",
+            "audit_ns",
+            "development_first_ns",
+            "checks",
+        },
+    )
+    if r["version"] != VERSION or set(expected) != BINDINGS or r["bindings"] != expected:
+        raise ValueError("unreviewed/legacy binding")
+    for h in expected.values():
+        _hash(h)
+    times = [r[k] for k in ("audit_ns", "sealed_ns", "development_first_ns")]
+    if any(type(t) is not int or t <= 0 for t in times) or not times[0] < times[1] < times[2]:
+        raise ValueError("audit/seal must precede development access")
+    _keys(
+        r["checks"],
+        {
+            "os_isolation",
+            "no_prior_exposure",
+            "all_variants",
+            "exact_near_disjoint",
+            "task_solutions",
+            "no_retries",
+        },
+    )
+    for check in r["checks"].values():
+        _true(check)
+    roles = r["roles"]
+    fallback = r["fallback"]
+    names = {"author", "custodian", "reader0", "reader1"} | ({"terra"} if fallback else set())
+    _keys(roles, names)
+    contexts, processes = set(), set()
+    for name, role in roles.items():
+        _keys(
+            role,
+            {
+                "context",
+                "process",
+                "model",
+                "effort",
+                "provider",
+                "backend",
+                "access",
+                "sessions",
+                "input",
+                "output",
+            },
+        )
+        for key in ("context", "process", "backend"):
+            if type(role[key]) is not str or not role[key].strip():
+                raise ValueError("role identity missing")
+        if role["context"] in contexts or role["process"] in processes:
+            raise ValueError("role overlap")
+        contexts.add(role["context"])
+        processes.add(role["process"])
+        model, effort = ("gpt-6.1-terra", "medium") if name == "terra" else ("gpt-6-luna", "high")
+        if (role["model"], role["effort"], role["provider"], role["access"]) != (
+            model,
+            effort,
+            "OpenAI",
+            ACCESS[name],
+        ):
+            raise ValueError("role model/access differs")
+        _hash(role["input"])
+        _hash(role["output"])
+        sessions = role["sessions"]
+        count = {
+            "author": 1,
+            "custodian": 16,
+            "reader0": 8,
+            "reader1": 8,
+            "terra": (len(fallback) + 58) // 59,
+        }[name]
+        if type(sessions) is not list or len(sessions) != count:
+            raise ValueError("session budget/coverage differs")
+        for session in sessions:
+            _keys(session, {"id", "input_tokens", "output_tokens"})
+            if type(session["id"]) is not str or not session["id"] or session["id"] in contexts:
+                raise ValueError("session overlap")
+            contexts.add(session["id"])
+            for field, cap in (
+                ("input_tokens", 12000 if name == "author" else 48000),
+                ("output_tokens", 16000 if name == "author" else 24000),
+            ):
+                if type(session[field]) is not int or not 0 < session[field] <= cap:
+                    raise ValueError("token budget differs")
+    if (
+        roles["author"]["input"] != expected["author_input"]
+        or roles["author"]["output"] != expected["author_output"]
+    ):
+        raise ValueError("author packet differs")
+    parents = r["parents"]
+    if type(parents) is not list or len(parents) != 256:
+        raise ValueError("256 parents required")
+    allocation = []
+    for i, p in enumerate(parents):
+        _keys(p, {"id", "family", "grammar", "task", "solution"})
+        if type(p["id"]) is not int or p["id"] != i or type(p["grammar"]) is not int:
+            raise ValueError("parent order/identity")
+        _hash(p["task"])
+        _hash(p["solution"])
+        allocation.append([p["id"], p["family"], p["grammar"]])
+    if Counter((p["family"], p["grammar"]) for p in parents) != Counter(
+        {(f, g): 64 for f in ("spatial-composition", "event-order") for g in (0, 1)}
+    ):
+        raise ValueError("parent strata differ")
+    if digest(parents) != expected["parents"] or digest(allocation) != expected["allocation"]:
+        raise ValueError("inventory binding differs")
+    patterns = list(product(range(2), range(6), range(3), range(3), range(2)))
+    items = r["items"]
+    if type(items) is not list or len(items) != 472:
+        raise ValueError("216 patterns plus 256 tasks required")
+    selected = []
+    schedule = []
+    for i, item in enumerate(items):
+        _keys(
+            item,
+            {
+                "id",
+                "key",
+                "parent",
+                "text",
+                "gold",
+                "parsed",
+                "proof",
+                "reads",
+                "terra",
+                "resolution",
+                "resolved",
+                "adequate",
+            },
+        )
+        pattern = i < 216
+        key = list(patterns[i]) if pattern else [i - 216]
+        if item["id"] != i or type(item["id"]) is not int or item["key"] != key:
+            raise ValueError("coverage/order differs")
+        p = item["parent"]
+        if type(p) is not int or not 0 <= p < 256 or (not pattern and p != i - 216):
+            raise ValueError("task parent coverage differs")
+        if pattern and parents[p]["grammar"] != key[0]:
+            raise ValueError("pattern grammar differs")
+        for h in (item["text"], item["proof"], item["resolution"]):
+            _hash(h)
+        gold = item["gold"]
+        if (
+            type(gold) is not list
+            or len(gold) != (2 if pattern else 1)
+            or any(type(v) is not int or v not in range(3 if pattern else 2) for v in gold)
+            or type(item["parsed"]) is not list
+            or any(type(v) is not int for v in item["parsed"])
+            or item["parsed"] != gold
+        ):
+            raise ValueError("independent parser/solver differs from FACT SPEC")
+        if pattern and gold != key[2:4]:
+            raise ValueError("pattern target differs")
+        reads = item["reads"]
+        _keys(reads, {"reader0", "reader1"})
+        flagged = False
+        for read in reads.values():
+            _keys(read, {"labels", "exact", "sufficient", "flag", "input", "output"})
+            _hash(read["input"])
+            _hash(read["output"])
+            if any(type(read[k]) is not bool for k in ("exact", "sufficient", "flag")):
+                raise ValueError("strict reader checks required")
+            flagged |= (
+                type(read["labels"]) is not list
+                or any(type(v) is not int for v in read["labels"])
+                or read["labels"] != gold
+                or not read["exact"]
+                or not read["sufficient"]
+                or read["flag"]
+            )
+        if flagged:
+            selected.append(i)
+            t = item["terra"]
+            _keys(t, {"labels", "input", "output", "exact", "sufficient", "flag"})
+            for h in (t["input"], t["output"]):
+                _hash(h)
+            if (
+                type(t["labels"]) is not list
+                or any(type(v) is not int for v in t["labels"])
+                or t["labels"] != gold
+            ):
+                raise ValueError("unresolved Terra label")
+            _true(t["exact"])
+            _true(t["sufficient"])
+            if type(t["flag"]) is not bool:
+                raise ValueError("strict Terra flag required")
+        elif item["terra"] is not None:
+            raise ValueError("unregistered fallback")
+        _true(item["resolved"])
+        _true(item["adequate"])
+        schedule.append([i, key, p, item["text"]])
+    if fallback != selected or digest(schedule) != expected["schedule"]:
+        raise ValueError("fallback/schedule differs")
+    # Bind the per-role packet manifests to every exact input/response reference.
+    for name in ("reader0", "reader1", "terra"):
+        if name not in roles:
+            continue
+        rows = [
+            (x["id"], x["terra"] if name == "terra" else x["reads"][name])
+            for x in items
+            if name != "terra" or x["id"] in selected
+        ]
+        for field in ("input", "output"):
+            if roles[name][field] != digest([[i, row[field]] for i, row in rows]):
+                raise ValueError("role transcript manifest differs")
+    return AuditIdentity(hashlib.sha256(raw).hexdigest(), expected["bank"], expected["parents"])

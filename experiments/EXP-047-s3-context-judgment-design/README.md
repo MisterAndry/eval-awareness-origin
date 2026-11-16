@@ -164,3 +164,8 @@ The YAML and method freeze final specification/domains/custody interface only;
 independently authored final grammar text/digests and real human receipts remain
 absent. Historical EXP-046 Results and S/S_end/actual saved execution, including
 canonical-versus-observed quoted-six limitation, are immutable and unreanalyzed.
+
+The model-free [final AI v2 supplement](../../docs/methods/ai-context-audit-v2.md)
+adds a separate aggregate signed-audit consumer and inert refusal tests. It does
+not modify the v1 caller or constitute material/scoring admission. Its combined
+review and the remaining protected integration/release gates are tracked in STATUS.

@@ -265,3 +265,38 @@ GPT-6.1 Sol/high reviewer, no inherited history, <=600 CPU seconds/40MB.
 Worker pauses writes; same reviewer checks repairs. Review covers final procedure
 and new consumer, not old completed development evidence or resource/scoring
 release. Next gate remains actual host custody/signing and finite material release.
+
+## Final AI v2 implementation handoff
+
+Added ai-context-audit-v2.md and context_judgment_ai_audit.py, separate from
+historical pins. Concrete abstract-only author attachment, custodian/reader
+packets, 216+256 schedule, 64-per-stratum inventory, independent parser/solver
+and evidence-sufficiency checks, shared-error fallback, finite session/token
+budgets, zero-unresolved resolutions, access and seal requirements are specified.
+Consumer checks externally pinned identities and administrator signatures,
+closed schemas, allocation/schedule, raw response manifests, roles, finite session
+budgets, fallback union, resolutions and pre-development seal event order.
+It returns audit identities only. Actual OS boundary, semantic proofs, final
+producer, two-phase launch and scoring wiring are explicitly not implemented or
+released. No final content or model work occurred. No v1 binding or Result changed.
+
+Self-check: 47 explicitly selected tests pass (33 inert audit plus14 config/repo),
+Ruff check/format pass on changed Python; external check receipt
+/private/tmp/exp047-ai-v2/check.txt. No broad collection or make check. Conservative
+worker use <120 CPU seconds/<5MB cumulative new files+scratch, within1800/40MB.
+Git scope started a6a5ba3; implementation commit follows this entry. Original
+worker model backend/effort unattested, OpenAI provider. Disposition: review.
+
+## Independent final AI v2 review authorization (before launch)
+
+Review exact range bc0275185137a8b3a239c81541f997c9c3ec9e6f..the implementation
+commit carrying this entry (resolve HEAD at launch and record full hash).
+ONE fresh OpenAI GPT-6.1 Sol/high, no worker history or personal memory,
+<=600 local CPU seconds/40,000,000 bytes cumulative new material. Review changed
+procedure/consumer and synthetic tests, not already closed development results.
+No material/model calls/prepare/seal/historical access/full dry-run/network/API/
+provisioning/keys/SFT/EXP-038. Pre-read exact selected tests before any execution;
+PYTEST_ADDOPTS only, uv offline/no-sync, external scratch/cache. Worker stops all
+writes while reviewer owns checkout. Reviewer commits review records; material
+fixes return to worker, then same reviewer checks changed risks. Review cannot
+release final material/scoring. Existing scientific/admission gates remain.

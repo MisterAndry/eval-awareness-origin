@@ -78,3 +78,10 @@ authorship, custody or generalization. The separate final author/custodian
 procedure, its finite resource limits and new receipt consumer require independent
 review before any final-bank construction or scoring. Existing canonical S/S_end,
 model pins, counts, thresholds, no-retry and one-shot final rules continue.
+
+## Versioned final implementation supplement
+
+The prospective [v2 contract](ai-context-audit-v2.md) supplies concrete packets,
+coverage, bounds, custody and the aggregate receipt consumer without changing
+this historical procedure or v1 bindings. Its gate and limitations apply before
+final material; it is not a scientific execution release.
