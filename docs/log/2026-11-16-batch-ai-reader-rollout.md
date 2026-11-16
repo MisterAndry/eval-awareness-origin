@@ -242,3 +242,26 @@ Standard speed (not another review of this completed audit):
 > precede final material. Report residual host/resource/release gates, clean
 > commit state and next actual step. Do not ask again about human recruitment
 > or readjudicate the accepted development audit.
+
+## 2026-11-16 final AI v2 design/build scope (before edits)
+
+Worker: OpenAI Codex, backend/effort not independently attested. Initial clean
+main bc0275185137a8b3a239c81541f997c9c3ec9e6f verified against owner expectation.
+One model-free implementation of ADR-0052: separate v2 protocol/instructions,
+strict aggregate audit consumer, signed custody boundary and synthetic negative
+checks. Preserve every old pin, config, bank and Results. No final content,
+model/reader calls, prepare/seal, historical-bank access, full dry-run, downloads,
+external API, provisioning/keys, SFT or EXP-038. No human recruitment.
+Development including repairs <=1800 local CPU seconds/40,000,000 cumulative new
+bytes; scratch/cache external. Use /private/tmp/exp047-ai-v2; single writer.
+Read relevant plan, registry, ADR-0052, AI method, rollout/review, resource packet,
+README, receipt/provenance/final aggregator and safe check sources. Select only
+new tests/test_context_judgment_ai_audit.py (read before execution),
+tests/test_config.py and tests/test_repo_consistency.py, with PYTEST_ADDOPTS,
+uv offline/no-sync, no cacheprovider, external caches. Ruff targets changed code.
+No broad make/pytest. Synthetic receipts cannot admit scientific execution.
+After implementation commit: record exact range and launch ONE fresh OpenAI
+GPT-6.1 Sol/high reviewer, no inherited history, <=600 CPU seconds/40MB.
+Worker pauses writes; same reviewer checks repairs. Review covers final procedure
+and new consumer, not old completed development evidence or resource/scoring
+release. Next gate remains actual host custody/signing and finite material release.
