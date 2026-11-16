@@ -164,3 +164,26 @@ prospective final AI design/integration gate pending. A fresh session should
 read STATUS, this log, ADR-0052 and ai-context-audit.md, then freeze finite
 final role/custody/receipt contracts for independent review. The owner has
 already chosen AI roles and should not be asked to recruit people again.
+
+## Owner release of independent audit/design review
+
+Owner explicitly requests one fresh subagent review, repairs by this original
+worker if needed, and a cold next-session prompt after closure. Initial clean
+main at 19db4cd9b3980a6888d942001813d2275c000d54. Review exact audit/adoption range
+10e2ef613782979b85b849f09c8d2f116cd8a6f8..19db4cd9b3980a6888d942001813d2275c000d54.
+One fresh OpenAI gpt-6.1-sol/high Standard workflow reviewer, no worker history
+or personal memory. Independently verify development coverage, raw outcomes,
+quote/label/task checks, fallback selection, adjudication and the scope/limits
+of ADR-0052 and the AI-role procedure. No approval of unbuilt final custody,
+receipt consumers, final material or scoring is sought.
+
+<=600 local CPU seconds and <=40MB new review material. Safe explicitly
+inspected tests only, offline/no-sync uv and outside-repo scratch/cache.
+Read the existing authorized development bank and AI packets only if needed.
+No new reader calls, final/historical banks, model-under-test work, full dry
+rerun, download/network/API/paid science, runtime provisioning, SFT or EXP-038.
+Coordinator pauses all writes while reviewer owns the checkout. Reviewer
+commits records only, returns material defects to the worker, and only the
+same reviewer checks changed risks after repairs. The scope/adoption here
+does not change the final gate or release any science. Worker repair allowance
+if needed: <=1200 local CPU seconds and <=30MB new material, no new model calls.
