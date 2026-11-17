@@ -1276,3 +1276,11 @@ identity and refused Sol/high and the historical default author. New route
 preserves token/call/reader/semantic/fallback/scientific bounds. No real
 bank or score was used. Commit and require independent changed-boundary
 pre-use before the single material call.
+
+Committed implementation `cc3e1dfeda17ddd3d6e7ab0aa372a551cf0f88ae`.
+The 64921-byte scoped pre-use packet and actual auth-ready local preview
+are bound by the committed exact release pointer (the packet's exact byte
+size is retained in its context receipt). Fresh Sol 6.2/high preview matched
+the reviewer boundary. Available input, base, all tool descriptions, argv/
+environment and pins are retained under `reviews/preuse/session/evidence`
+in external scratch. No model turn occurred during preparation.
