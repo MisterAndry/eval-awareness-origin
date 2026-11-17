@@ -1517,3 +1517,9 @@ pins exact actual contexts and estimates. Scoped make check passes Ruff
 and16 selected tests in2.83s. Scientific and original model token caps
 unchanged. Next: commit, exact fresh pre-use, then separate material
 assembly and its sole audit if admitted.
+
+Storage implementation `18a17537175486bf75c7921d9a8f30a080c285c5`.
+Exact 37005-byte pre-use packet and actual clean auth-ready available
+input/base/tools/argv/environment retained, pinned by the committed release.
+Reviewer normalized context matches the original Sol/high pin. No prior
+raw material in this scope. Pause worker writes through the review.
