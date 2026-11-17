@@ -64,7 +64,7 @@ def load_profile(path: Path) -> Profile:
     if not Path(p.credential_source).is_absolute() or not Path(p.scratch_root).is_absolute():
         raise ValueError("explicit external client/credential locations required")
     if p.reviewer_role != dict(
-        model="gpt-6.1-sol", effort="high", input_tokens=64000, output_tokens=16000
+        model="gpt-6.1-sol", effort="high", input_tokens=128000, output_tokens=16000
     ):
         raise ValueError("changed authorized reviewer allocation")
     if (
@@ -83,7 +83,13 @@ def policy(p: Profile, role: str) -> Profile:
     if role != "reviewer":
         return p
     settings = dict(p.settings)
-    settings.update({"features.shell_tool": True, "sandbox_mode": "workspace-write"})
+    settings.update(
+        {
+            "features.shell_tool": True,
+            "sandbox_mode": "workspace-write",
+            "shell_environment_policy.inherit": "all",
+        }
+    )
     return replace(p, developer_instructions=p.reviewer_instructions, settings=settings)
 
 
@@ -169,6 +175,7 @@ def capture(
         (session / name).mkdir()
     evidence = session / "evidence"
     env = v1.environment(session)
+    env.update(PYTHONDONTWRITEBYTECODE="1", PYTHONPYCACHEPREFIX=str(session / "unused-bytecode"))
     auth_ready(executable, session, p, env)
     initial = {
         "packet.bin": packet,

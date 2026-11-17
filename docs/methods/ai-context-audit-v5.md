@@ -79,6 +79,9 @@ tokenizer fit, provider independence, complete journal behavior or deliberate
 same-UID bypass. Current preview is not historical full-request recovery. Bytes
 are not exact token estimates. A new failure remains a technical stop without
 utility, awareness, absence/equivalence or SFT-readiness inference.
+The fixed child environment also disables Python bytecode and assigns an unused
+external per-session prefix. Reviewer verification inherits only this sanitized
+child environment, so its Python tests cannot select existing project bytecode.
 
 ## Fresh independent reviews
 
@@ -93,7 +96,7 @@ exception is explicit and does not apply to material roles. All initial instruct
 messages/tool descriptions and any later available own-session context must be
 retained before use; an unsupported follow-up is a stop, never a fresh replacement.
 
-Each review has one context, cumulative64000 input/16000 output,600 local CPU seconds/
+Each review has one context, cumulative128000 input/16000 output,600 local CPU seconds/
 40MB external material. V2 uses an additional conservative600-second wall ceiling.
 No extra review context/paid route exists. Pre-use covers changed context/allocation/
 producer-consumer bindings and actual local previews, not repeated closed numerical

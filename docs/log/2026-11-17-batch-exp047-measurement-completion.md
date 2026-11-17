@@ -764,3 +764,18 @@ independently runs the single declared29-test command, including retained actual
 previews. Same reviewer handles changed risks. No routine repeat of unchanged
 scientific gates. After PASS continue material/resource/development/conditional
 one-shot final and DIFFERENT actual-result review, or first registered stop.
+
+Before any new model call, self-contained pre-use packet measured93250 bytes.
+Under the owner's subsequent explicit technical-blocker delegation, prospectively
+adjust ONLY each reviewer's cumulative input cap64000→128000 for independent
+verification plus same-context fixes; same two contexts/16000 output/600CPU/40MB,
+author24000, material/scientific rules unchanged. ADR-0054 records the reason and
+new combined total. No overrun/old response is accepted. Preserve first auth-ready
+Results immutable; append a v2 evidence revision for the changed profile bytes.
+Revision2 safe receipt15635 bytes, SHA-256
+92bb712ebec339ddff57bbadb794c1311d5715cfb08d040238bb7fc9667e0a3a,
+under Results/role-launch-auth-ready-v2-2026-11-17-v2.json; all five role pins
+match. Revalidated29 selected tests in2.90s. New child environment additionally
+disables bytecode/uses an unused per-session prefix; only that sanitized environment
+is inherited by reviewer verification commands. The actual review launch snapshot
+will capture these final exec/environment bytes before the first call.

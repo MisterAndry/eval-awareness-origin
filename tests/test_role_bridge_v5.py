@@ -33,7 +33,7 @@ def test_retained_actual_auth_ready_previews_match_available_client_boundaries()
     path = (
         ROOT
         / "experiments/EXP-047-s3-context-judgment-design/results"
-        / "role-launch-auth-ready-v2-2026-11-17.json"
+        / "role-launch-auth-ready-v2-2026-11-17-v2.json"
     )
     data = json.loads(path.read_bytes())
     if not all(Path(row["session"]).exists() for row in data["previews"]):
@@ -246,6 +246,9 @@ def test_exact_transport_exec_uses_captured_packet_and_stops_reuse(tmp_path, mon
     def fake_popen(argv, **kw):
         assert "--ephemeral" in argv and argv[1] == "exec"
         assert "OPENAI_API_KEY" not in kw["env"] and "HTTPS_PROXY" not in kw["env"]
+        assert kw["env"]["PYTHONDONTWRITEBYTECODE"] == "1"
+        assert kw["env"]["PYTHONPYCACHEPREFIX"] == str(session / "unused-bytecode")
+        assert not (session / "unused-bytecode").exists()
         assert kw["stdin"].read() == v1.abstract_packet(ROOT, launch.load_profile(PROFILE))
         kw["stdout"].write(b"\n".join(v1.packed(e) for e in events))
         launches.append(argv)

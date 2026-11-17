@@ -75,7 +75,7 @@ credential_source: /nonexistent/researcher/.codex/auth.json
 reviewer_role:
   model: gpt-6.1-sol
   effort: high
-  input_tokens: 64000
+  input_tokens: 128000
   output_tokens: 16000
 reviewer_instructions: Independent scoped reviewer. Work only from the assigned evidence packet and explicitly listed read-only verification commands. No global skills, memory, prior conversations, integrations, external model calls or delegation. Do not mutate the repository. Do not inspect any rejected author answer or bank. Review the exact gate/range independently and return strict JSON with verdict, findings, evidence and limits. Use no tools unless a specific evidence gap requires a listed verification command. End this single review turn when done.
 review_verification_command: cd /nonexistent/researcher/PythonProjects/eval-awareness-origin && env UV_OFFLINE=1 UV_NO_SYNC=1 UV_CACHE_DIR=/private/tmp/exp047-clean-v5-20261117/reviewer-uv RUFF_CACHE_DIR=/private/tmp/exp047-clean-v5-20261117/reviewer-ruff PYTHONDONTWRITEBYTECODE=1 TMPDIR=/private/tmp/exp047-clean-v5-20261117/tmp PYTEST_ADDOPTS='tests/test_role_bridge_v5.py tests/test_repo_consistency.py -p no:cacheprovider --basetemp=/private/tmp/exp047-clean-v5-20261117/reviewer-pytest' /opt/homebrew/bin/uv run --offline --no-sync pytest

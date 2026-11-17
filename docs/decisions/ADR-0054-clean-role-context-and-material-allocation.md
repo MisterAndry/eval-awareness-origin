@@ -81,7 +81,7 @@ uncertainty. Actual journal/usage checks remain mandatory with no transport retr
 
 Authorize ONE fresh OpenAI GPT-6.1 Sol/high scoped pre-use reviewer and a DIFFERENT
 fresh Sol/high actual-result reviewer, each <=600 local CPU seconds/40MB external
-material, one fresh context with <=64000 cumulative reported input/16000 output
+material, one fresh context with <=128000 cumulative reported input/16000 output
 tokens, including same-context changed-risk follow-up. No inherited worker history
 or personal memory; same provider/possible family and unattested backend disclosed.
 The pre-use reviewer checks the committed range from3245603 through the exact new
@@ -98,8 +98,8 @@ explicitly disclose the intended repository context. Do not use a fresh-context
 label as proof of a clean client launch. Capture/reviewer-launch wiring belongs
 to the same finite bridge scope, not a separate unbounded preliminary review.
 
-The two reviews add at most2 contexts/128000 input/32000 output to this authorization:
-ALL new model-role/review ceilings are43 contexts/2072000 input/1008000 output.
+The two reviews add at most2 contexts/256000 input/32000 output to this authorization:
+ALL new model-role/review ceilings are43 contexts/2200000 input/1008000 output.
 No additional author, calibration, retry or reviewer context is released. Review
 usage breaches also stop; no silent switch to paid API or a new context.
 
@@ -128,3 +128,18 @@ Owner explicitly answered "I authorize" to the concrete ADR-0054 proposal on
 2026-11-17. Adopt option1 and release its complete conditional batch. The final
 preparation-only sentence above records the historical pre-adoption boundary;
 new calls now have finite conditional authority, never a waiver of pre-use gates.
+
+### Delegated prospective review-input adjustment (before any new model call)
+
+The owner additionally instructs the worker to finish without more permission
+requests and delegates technical blocker decisions, keeping the route simple.
+Actual self-contained pre-use packet is93250 UTF-8 bytes before client instructions/
+tools; one independent verification command repeats substantial context. Bytes
+do not prove token counts, but the original64000 cumulative-input review allowance
+provides poor headroom for that command and same-context changed-risk work.
+Prospectively choose128000 cumulative input tokens per authorized reviewer, keeping
+one context each,16000 output/600CPU/40MB and every material/scientific bound fixed.
+The current review resource text/totals above incorporate this adjustment. Original
+adoption at64000 is preserved by Git55c5541 and earlier records. No prior overrun,
+model calibration, accepted response or new context is being repaired. Material
+author cap remains24000; old author output remains spent and unopened.
