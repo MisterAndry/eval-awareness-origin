@@ -388,3 +388,8 @@ The [budgeted author's actual stop](../../docs/log/2026-11-18-exp047-budget-mate
 records first-variant selection and successful complete mechanical assembly.
 The separate reader context-size stop prevented a complete semantic audit
 or a sealed bank. Scientific scoring did not start.
+
+The [actual-stop review](../../docs/log/2026-11-18-review-exp047-budget-result.md)
+agrees that the available metadata support a local context-storage stop.
+It confirms the material execution identity; its original review-head
+field is preserved with the stated base-versus-head limitation.

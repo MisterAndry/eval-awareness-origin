@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-18 (numeric budget passed; reader transport stop)._
+_Last updated: 2026-11-18 (numeric budget passed; reader transport stop reviewed)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope, resources and handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
@@ -12,7 +12,7 @@ _Last updated: 2026-11-18 (numeric budget passed; reader transport stop)._
   passed the full mechanical and length checks.
 - [Actual stop](log/2026-11-18-exp047-budget-material-stop.md): reader0 context1
   exceeded local snapshot/runtime storage. No complete audit or seal.
-- Next: independent actual-stop review and bounded storage diagnosis.
+- Next: bounded storage recovery under delegated authority; previous audit stays closed.
 
 ## Limits
 

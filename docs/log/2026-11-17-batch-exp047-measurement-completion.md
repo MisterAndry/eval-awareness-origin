@@ -1470,3 +1470,31 @@ Actual-stop review source `d66286c877739be7e61d92f7db070f2618ec846e`.
 Distinct fresh Sol/high startup and full available input/base/tools/argv/
 environment pinned by its 21610-byte scoped packet's committed release.
 No raw author response or unsealed bank in the packet. Pause worker writes.
+
+### ADR-0057 actual-stop review and storage recovery scope
+
+The [different fresh result review](2026-11-18-review-exp047-budget-result.md)
+returned PASS for actual stop classification and interpretation. It cites
+the exact run/stop digest, with the original review-head field incorrectly
+naming the base. The launch pin identifies the supplied committed source;
+verification scope is limited as recorded. Three review contexts combined
+115283 reported input/6567 output and24.123623 local CPU seconds, within
+the combined ceiling. Model/provider hidden context and effective effort
+stay unattested. No raw material sent. ADR-0057 material/audit remains
+terminal and raw custody unaltered.
+
+Under the owner's autonomous delegation, now prepare a separate finite
+storage recovery. The old stopped reader exceeded the2MB local context
+guard by5263 bytes. Its largest single static copy was the519kB model
+catalog, and retained sqlite WAL/SHM files add runtime storage. Model-free
+compact catalog experiment saved327726 catalog bytes but changed the
+model-visible collaboration tool description. Retain the original catalog
+and exact context pins; do not revise role permissions or payloads.
+Prospectively test and raise the local ceiling only to3MB each/129MB for
+up to43 contexts, maintaining all token and audit time/storage limits.
+New exclusive material paths and same reviewed numeric preselection;
+one newly assembled fresh candidate selected before its sole semantic
+audit. Never resume or reuse previously exposed bank/role responses. Stop
+on any new transport, audit or resource failure. Model-free transport
+stress before exact fresh pre-use and distinct result review. No paid
+API, downloads, remote science, SFT or EXP-038.
