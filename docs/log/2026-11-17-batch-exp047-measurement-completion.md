@@ -1188,3 +1188,12 @@ projection and relevant unchanged grammar/role-identity guard, no author
 wording or raw banks. Independently verify the stop's sequence and no-retry
 disposition, plus the separate unreached issue. Use the exact command and
 original session polling. No new launch/repair to this spent material branch.
+
+The distinct Sol 6.2/high result review has exact stop source
+`6badb9b3ad1a385f49e16bc9be514afbffbae38d` and a 48639-byte safe packet.
+Its committed release points to the actual fresh auth-ready preview,
+available input/base/tools/argv/environment and context pins at
+`reviews/result/session/evidence`. The normalized boundary matches
+`5631d13d8f99e21f0867a63fea3a2dd6ddc17fb8e28736d53fc431e400b90943`.
+Own context directories are distinct and clean. The reviewer receives no
+author response or bank. Pause worker writes during the review.
