@@ -779,3 +779,27 @@ match. Revalidated29 selected tests in2.90s. New child environment additionally
 disables bytecode/uses an unused per-session prefix; only that sanitized environment
 is inherited by reviewer verification commands. The actual review launch snapshot
 will capture these final exec/environment bytes before the first call.
+
+## Exact pre-use review launch, before first new model turn
+
+Final source head74a943dca04cf0b43b52b4223144def03a4b2f14; last narrow scoped
+make-check7 tests PASS in1.50s plus Ruff lint/format, covering actual retained
+preflights, changed child bytecode environment and repository records. All old
+v4/source/method/config/recipe bytes remain unchanged. New review packet106526
+bytes is self-contained scoped code/derivation diffs, exact rule/profile, selected
+test and inert helper source plus local review-step procedure; no worker history,
+personal memory, rejected response, bank or model-under-test scores. Same-provider/
+possible-family and unattested backend/effort limits disclosed. One declared
+read-only29-test command is the reviewer's only permitted execution.
+
+Prepared ACTUAL auth-ready reviewer preview before a turn; normalized boundary
+matches82eaf9063369a6e3762fc92bb63047485c3de46073ccfbb40df50f38e3fac463.
+Full available instructions/messages/base/tools/argv/environments/packet retained
+at /private/tmp/ai-role-launch-v2-20261117/reviews/preuse/session/evidence.
+Externally pinned receipt SHA-256
+f37eba162d67a135a2b8c08d49c9551d30c1005f8a3fc6e0f6e3fe0eb09f26e0;
+packet SHA-256 b7c684863ad92cb106e855b5f47d16ba8ae16b3b45b8eb93ab0312b2503c302d.
+Exact committed releases-v5/review-preuse.json authorizes this one context only;
+source range3245603..74a943d. Model requested Sol/high,128000 cumulative input/
+16000 output,600 local CPU/600 wall seconds/40MB; no model turn yet. After this
+record commit, invoke the fresh reviewer and pause ALL worker repository writes.
