@@ -399,3 +399,7 @@ a separate prospective local context-storage guard at 3MB. The
 [model-free preflight](results/context-storage-preflight-v1-2026-11-18.json)
 retains the large dummy packet and live local byte aggregates and identical
 startup pins. The earlier partial semantic audit stays terminal.
+
+The [independent storage pre-use PASS](../../docs/log/2026-11-18-review-exp047-storage-preuse.md)
+binds the distinct v2 implementation and its separate
+[material release](releases-v5-budget-v2/material.json).

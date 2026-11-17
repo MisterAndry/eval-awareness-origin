@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-18 (local context-storage recovery; pre-use pending)._
+_Last updated: 2026-11-18 (local context-storage pre-use PASS; fresh material released)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope, resources and handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
@@ -13,7 +13,7 @@ _Last updated: 2026-11-18 (local context-storage recovery; pre-use pending)._
   prevented audit/seal. The [independent interpretation](log/2026-11-18-review-exp047-budget-result.md)
   and its source-head limitation are recorded.
 - [ADR-0058](decisions/ADR-0058-context-storage-recovery.md) permits a fresh
-  route with tested 3MB local context storage. Exact fresh pre-use first.
+  route with tested 3MB local context storage and independent pre-use PASS.
 
 ## Limits
 

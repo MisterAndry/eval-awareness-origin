@@ -1523,3 +1523,15 @@ Exact 37005-byte pre-use packet and actual clean auth-ready available
 input/base/tools/argv/environment retained, pinned by the committed release.
 Reviewer normalized context matches the original Sol/high pin. No prior
 raw material in this scope. Pause worker writes through the review.
+
+### Context storage pre-use PASS and exact fresh material release
+
+[Independent pre-use PASS](2026-11-18-review-exp047-storage-preuse.md) at
+`18a1753` verified retained actual previews and separate v2 storage caps.
+The one declared command delivered 3 passed and exit0. Locally prepared
+13-file offline runtime and loader receipt SHA-256
+`d10f8fc1fdd8e06a4ae2fb7cac91e8d1bde96d2e855cb26c08010bc720d842dd`,
+17161886981 bytes by stat. No downloaded or loaded model. Commit exact
+material release. Execute fresh registered author preselection then one
+full assembly/audit; no old custody access. Conditional original science
+and compute gates remain.
