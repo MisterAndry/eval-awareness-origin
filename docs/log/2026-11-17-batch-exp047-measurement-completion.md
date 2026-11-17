@@ -1014,3 +1014,24 @@ No neural load, download, bank read or scientific score. Preserve exact offline
 runtime values and unused external bytecode prefix. Custody and material client
 roots were absent. Disposition: run the one released material path, with
 auth-ready captures before each role call, and retain only safe aggregates.
+
+### Single material attempt reaches registered stop
+
+Exact run `d89d2da`. The [actual stop record](2026-11-18-exp047-continuation-material-stop.md)
+links safe projected evidence for one observed Luna/high context, actual pinned
+available input and the startup error items. The preserved journal guard refused
+before author response extraction. The literal guard reason is broader than the
+observed event: no actual tool invocation is recorded. Reported usage fits role
+ceilings. Worker inert checks proved reviewer capability and polling but omitted
+blind-profile startup through the CLI turn path. The new material attempt is
+spent with zero accepted author responses. Prior v4 response remains unopened.
+No repair can use another author context or accept the refused response.
+No material/audit/seal/resource/scientific downstream stage is attempted.
+
+Next: commit the exact actual-stop projection and records. A different fresh
+Sol/high result reviewer checks the executed path, source/journal interpretation,
+counts/limits, absence of a scientific branch and preservation of historical
+records. Scope `a39d317` through the committed stop head. Same clean review-only
+profile, different exclusive result session and actual pre-call evidence. No
+bank, wording, credentials, inherited reviewer conversation or personal memory.
+No consequential work remains after independent stop closure.

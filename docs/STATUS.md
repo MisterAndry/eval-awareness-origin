@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-18 (continuation pre-use PASS, material pending)._
+_Last updated: 2026-11-18 (continuation material technical stop, result review pending)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope, resources and handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
@@ -20,9 +20,8 @@ Continuation starts clean main at a39d317; historical v5 stop is closed.
 
 - [ADR-0053](decisions/ADR-0053-procedural-ai-role-separation.md) and
   [ADR-0054](decisions/ADR-0054-clean-role-context-and-material-allocation.md)
-  govern procedural blindness and the one unused material allocation.
-- Conditional path: material, custody/audit/seal, original resource admission,
-  development, eligible one-shot final, distinct actual-result review.
+  govern procedural blindness and the finite material allocation.
+- No accepted author output, bank, seal, resource admission, development or final.
 - Pre-read exact tests; uv offline/no-sync; external scratch/caches.
 - No paid API, download, remote science, SFT or EXP-038. No model-under-test
   scores, new final material, scientific branch or SFT release.

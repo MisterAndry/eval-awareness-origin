@@ -314,3 +314,9 @@ passes the scoped launch boundary at the reviewed commit. The separate
 [material release](releases-v5/material-continuation.json) binds that record and
 the exact producer implementation. Custody, audit, resource and scientific
 attempts are still ordered downstream gates.
+
+The [new material attempt](../../docs/log/2026-11-18-exp047-continuation-material-stop.md)
+spent the single ADR-0054 author context. Startup error items caused journal
+refusal before author response parsing, despite usage within the role ceilings.
+The wording remains unopened. There is no accepted material or scientific
+branch. The no-retry rule applies and a different actual-stop review is pending.

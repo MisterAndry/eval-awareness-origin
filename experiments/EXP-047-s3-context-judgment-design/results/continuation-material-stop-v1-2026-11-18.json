@@ -1,0 +1,99 @@
+{
+  "version": "exp047-continuation-material-stop-v1",
+  "execution_head": "d89d2da5aea0dd50c1e70c1324a9b9c9c79a88e0",
+  "preuse_head": "8b7fb22631b26310b69714bbd0b3af376b099371",
+  "status": "technical-stop",
+  "material_result": {
+    "status": "technical-stop",
+    "reason": "forbidden tool use",
+    "contexts_spent": 1,
+    "stop_sha256": "466ff8ae4d2a17aa74e9568b71ae685fdd55d7d6886cadf9ca31eaea68a377ea"
+  },
+  "author_transport": {
+    "projection": [
+      {
+        "type": "thread.started",
+        "item_type": null
+      },
+      {
+        "type": "item.completed",
+        "item_type": "error",
+        "startup_error": "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in /private/tmp/ai-role-launch-v2-20261117/material/contexts/author-0/client/config.toml."
+      },
+      {
+        "type": "item.completed",
+        "item_type": "error",
+        "startup_error": "Code Mode is unavailable because code-mode host is disabled. Code mode will fail closed; enable `features.code_mode_host` and install `codex-code-mode-host`."
+      },
+      {
+        "type": "turn.started",
+        "item_type": null
+      },
+      {
+        "type": "item.completed",
+        "item_type": "agent_message"
+      },
+      {
+        "type": "turn.completed",
+        "item_type": null,
+        "usage": {
+          "input_tokens": 8716,
+          "cached_input_tokens": 2432,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1824,
+          "reasoning_output_tokens": 815
+        }
+      }
+    ],
+    "input_cap": 24000,
+    "output_cap": 16000,
+    "role": "author",
+    "model_requested": "gpt-6-luna",
+    "effort_requested": "high",
+    "client_context_bytes_after_call": 1483159,
+    "context_pointer": {
+      "captured_before_call_ns": 1794947955138508000,
+      "normalized_context_sha256": "6535963e83bf023ce3214d1666e56f6bfe679c0fe6bf9488dc541fe190f57fc2",
+      "packet_sha256": "14e284f1498db6707019fbcccd40db644e86a1c9e5209498d1ac5ed167e99a49",
+      "profile_sha256": "82c6597fb0a058cd67e24009953e8aa82777f4f04eb3b0a2e50889257545e4fc",
+      "receipt_sha256": "495b7f1684e8106cd3b2f9063014231a42b2dbe60fb7d56dd454d0a7b549cd25",
+      "session": "/private/tmp/ai-role-launch-v2-20261117/material/contexts/author-0"
+    },
+    "attempt_started_ns": 1794947955138842000,
+    "intent_observed_ns": 1794947925998250000,
+    "stop_observed_ns": 1794947990678450000,
+    "elapsed_intent_to_stop_seconds": 64.6802,
+    "elapsed_author_attempt_to_stop_seconds": 35.539608
+  },
+  "files": {
+    "author-0/attempt.json": {
+      "bytes": 50,
+      "sha256": "e42209bf60084398e2cad6b894c4562895decbca9fb575f37e4cbf3ef679cef2"
+    },
+    "author-0/context.json": {
+      "bytes": 472,
+      "sha256": "0436cb45eac4975b6f0ade452d86f3692e201ef3d874598a52a95d7423952ccd"
+    },
+    "author-0/journal.jsonl": {
+      "bytes": 5961,
+      "sha256": "e044aa7d60836e187153a82316b7cec8dd27cccfe2dcf0402cbe589be5b0fafd"
+    },
+    "author-0/stderr.bin": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "intent.json": {
+      "bytes": 149,
+      "sha256": "90fb57b3d8f135982d4c62b10070578daf1bdb99bf2e47d164b1f0921b234872"
+    },
+    "stop.json": {
+      "bytes": 137,
+      "sha256": "466ff8ae4d2a17aa74e9568b71ae685fdd55d7d6886cadf9ca31eaea68a377ea"
+    }
+  },
+  "accepted_author_responses": 0,
+  "readers_custodians_fallback": 0,
+  "sealed": false,
+  "resource_directory_present": false,
+  "measured_directory_present": false
+}
