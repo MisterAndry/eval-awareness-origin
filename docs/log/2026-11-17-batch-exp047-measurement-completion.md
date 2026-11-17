@@ -803,3 +803,32 @@ Exact committed releases-v5/review-preuse.json authorizes this one context only;
 source range3245603..74a943d. Model requested Sol/high,128000 cumulative input/
 16000 output,600 local CPU/600 wall seconds/40MB; no model turn yet. After this
 record commit, invoke the fresh reviewer and pause ALL worker repository writes.
+
+## Preserved pre-thread startup stop and bounded build repair
+
+See separate [actual startup stop](2026-11-17-exp047-review-startup-stop.md) and
+safe immutable receipt89c1d7b30aa53a77d1ccb7090d96b12d81960ab85146714ccca9f2b5f4452770.
+Automatic approval initially rejected payload authorization; SAME command accepted
+after explicit owner/ADR/destination evidence and zero-secret-value checks, not a
+bypass. Actual approved process stopped before any logged thread/turn/session or
+usage. Initial intent/output/client evidence preserved; first process remains
+spent, missing provider usage is not assigned0. No new material author or science.
+
+Stock CLI created two symlinks to the already pinned280704736-byte executable.
+Byte summation followed them and falsely counted562738020 bytes; physical client
+footprint1436KiB. Fixed only exact stock alias paths/targets, counting link bytes,
+all foreign symlinks still refused. Aggregate material accounting uses that same
+function; review uses the existing40MB COMBINED cap, material2MB stays unchanged.
+Re-evaluating preserved actual client with the new counter gives1328722 bytes.
+Source-verified startup ordering supports pre-thread classification; service
+behavior/usage remains unattested. No old failed response is accepted/reused.
+
+The owner's explicit technical-blocker delegation prospectively permits ONE
+pre-thread replacement startup, recorded in ADR-0054, guarded by empty original
+journal/session inventory and exclusive new preuse-repair path. No further repair
+loop or new author/model-material attempt is authorized by this correction.
+Same prospective review/input/output/CPU/byte caps and required DIFFERENT result
+review remain. New real-symlink positive/wrong-target/name/parent boundary tests
+plus changed transport/context-order/actual-preview/repo checks: scoped make check
+Ruff lint/format and16 tests PASS in1.66s. No unchanged numerical gate repeated.
+Commit repair/source/stop before exact fresh replacement review capture and use.

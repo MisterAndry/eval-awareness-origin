@@ -325,16 +325,43 @@ def capture(
         ],
     )
     (evidence / "receipt.json").write_bytes(v1.packed(record))
-    if size(session) > p.max_snapshot_bytes:
+    if size(session) > (p.review_max_bytes if role == "reviewer" else p.max_snapshot_bytes):
         raise ValueError("client context byte ceiling")
     return record
 
 
 def size(session: Path) -> int:
     """Return complete private-runtime/evidence bytes for the context budget."""
-    if any(p.is_symlink() for p in session.rglob("*")):
-        raise ValueError("client context symlink")
-    return sum(p.stat().st_size for p in session.rglob("*") if p.is_file())
+    plan_path = session / "evidence/launch.json"
+    executable = (
+        Path(json.loads(plan_path.read_bytes())["exec_argv"][0]).resolve()
+        if plan_path.exists()
+        else None
+    )
+    total = 0
+    for path in session.rglob("*"):
+        try:
+            if path.is_symlink():
+                parts = path.relative_to(session).parts
+                if not (
+                    len(parts) == 5
+                    and parts[:3] == ("client", "tmp", "arg0-macos")
+                    and parts[3].startswith("codex-arg0")
+                    and parts[4] in {"apply_patch", "applypatch"}
+                    and executable is not None
+                    and path.resolve(strict=True) == executable
+                ):
+                    raise ValueError("client context symlink")
+                # Stock CLI argv0 aliases borrow the already pinned runtime; charge
+                # the link bytes, never the 280MB executable again for each alias.
+                total += path.lstat().st_size
+            elif path.is_file():
+                total += path.stat().st_size
+        except FileNotFoundError:
+            # CLI-owned temporary runtime entries may disappear on graceful exit;
+            # immutable evidence is separately checked after execution.
+            continue
+    return total
 
 
 def verify(session: Path, profile_path: Path, expected: str, *, before_call: bool = False) -> dict:
@@ -345,7 +372,7 @@ def verify(session: Path, profile_path: Path, expected: str, *, before_call: boo
         raise ValueError("externally pinned context receipt changed")
     r = json.loads(raw)
     p = policy(load_profile(profile_path), r["role"])
-    if size(session) > p.max_snapshot_bytes:
+    if size(session) > (p.review_max_bytes if r["role"] == "reviewer" else p.max_snapshot_bytes):
         raise ValueError("client context byte ceiling")
     if {f.name for f in evidence.iterdir()} != set(r["files"]) | {"receipt.json"}:
         raise ValueError("context evidence inventory changed")

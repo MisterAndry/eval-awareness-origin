@@ -20,13 +20,21 @@ def _git(root: Path, *args: str) -> bytes:
 
 def prepare(root: Path, profile: Path, kind: str, packet: Path) -> dict:
     """Prepare one fresh review's auth-ready context without invoking its model."""
-    if kind not in {"preuse", "result"} or _git(root, "status", "--porcelain"):
+    if kind not in {"preuse", "preuse-repair", "result"} or _git(root, "status", "--porcelain"):
         raise ValueError("known review gate and clean committed implementation required")
     head = _git(root, "rev-parse", "HEAD").decode().strip()
     adr = "docs/decisions/ADR-0054-clean-role-context-and-material-allocation.md"
     if b"**Status:** accepted" not in _git(root, "show", f"{head}:{adr}"):
         raise ValueError("explicit review authorization required")
     p = launch.load_profile(profile)
+    if kind == "preuse-repair":
+        old = Path(p.scratch_root) / "reviews/preuse"
+        if (
+            (old / "output/journal.jsonl").read_bytes()
+            or list((old / "session/client").rglob("*.jsonl"))
+            or not (old / "output/attempt.json").is_file()
+        ):
+            raise ValueError("one bounded pre-thread startup repair only")
     session = Path(p.scratch_root) / "reviews" / kind / "session"
     launch.capture(
         root=root,
@@ -71,7 +79,7 @@ def run(root: Path, profile: Path, release: Path) -> dict:
             "packet_sha256",
         }
         or r["version"] != "exp047-review-launch-v5"
-        or r["kind"] not in {"preuse", "result"}
+        or r["kind"] not in {"preuse", "preuse-repair", "result"}
     ):
         raise ValueError("closed review release required")
     _git(root, "merge-base", "--is-ancestor", r["head"], "HEAD")

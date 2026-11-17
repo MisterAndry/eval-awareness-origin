@@ -73,6 +73,14 @@ stops before accepting the response. Capture pointers precede real process start
 custody proof and new launch-profile binding replay every external context against
 its actual journal/process identity before seal and later scientific admission.
 No final text is returned to the worker; scripts return safe aggregates only.
+During live CLI startup, allow only its stock apply_patch/applypatch argv0 symlinks
+at the registered macOS temporary path when they resolve to the exact pinned CLI.
+Charge symlink bytes, not the borrowed executable again. All other symlinks fail.
+Aggregate material storage uses the same counter. Review storage is the approved
+40MB combined context/runtime/output; the2MB per-context bound applies to material.
+An initial pre-thread byte-counter failure is preserved separately. ADR-0054 permits
+ONE committed/tested replacement pre-use startup while its original journal and
+own-session inventory are empty; never reuse that failed process or author output.
 
 Client evidence cannot authenticate hidden service instructions/model/effort,
 tokenizer fit, provider independence, complete journal behavior or deliberate

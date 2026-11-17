@@ -143,3 +143,27 @@ The current review resource text/totals above incorporate this adjustment. Origi
 adoption at64000 is preserved by Git55c5541 and earlier records. No prior overrun,
 model calibration, accepted response or new context is being repaired. Material
 author cap remains24000; old author output remains spent and unopened.
+
+### Delegated pre-thread CLI startup repair
+
+First pre-use transport process stopped before any logged thread/turn or session
+file: the data-byte watcher followed two stock argv0 symlinks into the already
+pinned280704736-byte CLI. Journal/stderr are empty; no usage is available and
+hidden provider activity is not independently authenticated. Preserve that failed
+process/intent and never count it as a successful review or compliant usage.
+Source and observed link targets establish borrowed runtime aliases, not new
+context payload/downloaded executables. Fix only the exact stock alias paths to
+the pinned executable: count link bytes, reject every other symlink. Apply the
+same accounting to material aggregate storage. Review storage remains the approved
+40MB combined context/runtime/output, not the material2MB context bound.
+
+Under the owner's explicit technical-blocker delegation, authorize ONE replacement
+pre-use process after this committed/tested repair, only while the original raw
+journal and own-session inventory remain empty. The failed startup process stays
+spent; this is a finite pre-thread engineering repair, not an author/model-material
+retry. At most three review processes (failed startup, replacement pre-use, different
+result), at most two newly admitted review contexts. First provider usage remains
+unavailable, never silently assigned0 or included as an admitted budget claim.
+All prospective replacement/result caps stay128000/16000/600CPU/40MB, same model/
+effort; every material/scientific cap, blind packet and gate unchanged. Another
+pre-use startup/transport failure ends this repair; no repeated replacement loop.

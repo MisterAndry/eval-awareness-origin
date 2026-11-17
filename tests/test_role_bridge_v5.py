@@ -364,6 +364,39 @@ def test_reviewer_cannot_accept_undeclared_commands_or_excess_total_usage():
         )
 
 
+@pytest.mark.parametrize("defect", [None, "wrong-target", "wrong-name", "wrong-parent"])
+def test_only_stock_aliases_to_pinned_runtime_are_not_counted_as_copied_context(tmp_path, defect):
+    session = tmp_path / "material/contexts/author-0"
+    evidence = session / "evidence"
+    evidence.mkdir(parents=True)
+    executable = tmp_path / "installed-cli"
+    executable.write_bytes(b"R" * (1000001 if defect is None else 32))
+    (evidence / "launch.json").write_bytes(v1.packed(dict(exec_argv=[str(executable), "exec"])))
+    parent = session / "client/tmp/arg0-macos/codex-arg0-INERT"
+    if defect == "wrong-parent":
+        parent = session / "foreign"
+    parent.mkdir(parents=True)
+    target = executable
+    if defect == "wrong-target":
+        target = tmp_path / "foreign-cli"
+        target.write_bytes(b"FOREIGN")
+    alias = parent / ("foreign" if defect == "wrong-name" else "apply_patch")
+    alias.symlink_to(target)
+    if defect:
+        with pytest.raises(ValueError, match="symlink"):
+            launch.size(session)
+    else:
+        second = parent / "applypatch"
+        second.symlink_to(executable)
+        expected = (
+            (evidence / "launch.json").stat().st_size
+            + alias.lstat().st_size
+            + second.lstat().st_size
+        )
+        assert launch.size(session) == expected < 2000000
+        assert transport.context_total(tmp_path / "material") == expected
+
+
 def test_material_gate_rejects_alternate_role_path_before_any_call(tmp_path, monkeypatch):
     head = "a" * 40
     for rel in (

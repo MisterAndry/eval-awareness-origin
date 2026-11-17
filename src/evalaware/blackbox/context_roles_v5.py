@@ -310,8 +310,7 @@ def run_material(config: Path, release_path: Path) -> dict:
             or time.monotonic() >= deadline
             or sealed > rc.max_input_bytes
             or audit_bytes > rc.max_audit_bytes
-            or sum(p.stat().st_size for p in Path(rc.scratch_dir).rglob("*") if p.is_file())
-            > rc.max_context_bytes
+            or transport.context_total(Path(rc.scratch_dir)) > rc.max_context_bytes
         ):
             raise ValueError("material resource ceiling")
 

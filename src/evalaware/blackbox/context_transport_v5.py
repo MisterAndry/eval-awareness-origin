@@ -113,7 +113,8 @@ def execute(
         )
     )
     started = time.time_ns()
-    context_limit = launch.load_profile(profile_path).max_snapshot_bytes
+    policy = launch.load_profile(profile_path)
+    context_limit = policy.review_max_bytes if reviewer else policy.max_snapshot_bytes
     (directory / "attempt.json").write_bytes(v1.packed(dict(started_ns=started, no_retry=True)))
     with (
         (evidence / "packet.bin").open("rb") as source,
@@ -132,11 +133,13 @@ def execute(
         )
         try:
             while process.poll() is None:
+                written = sum(p.stat().st_size for p in directory.rglob("*") if p.is_file())
+                context_bytes = launch.size(session)
                 if (
                     time.monotonic() >= deadline
-                    or sum(p.stat().st_size for p in directory.rglob("*") if p.is_file())
-                    > max_bytes
-                    or launch.size(session) > context_limit
+                    or written > max_bytes
+                    or context_bytes > context_limit
+                    or (reviewer and written + context_bytes > max_bytes)
                 ):
                     raise TimeoutError("role time/output/context-byte ceiling")
                 time.sleep(0.1)
@@ -265,3 +268,18 @@ def verify_contexts(custody: Path, profile_path: Path) -> None:
         expected_total += launch.size(session)
     if len(pointers) > 41 or expected_total > 82000000:
         raise ValueError("client-context total allocation")
+
+
+def context_total(directory: Path) -> int:
+    """Count assigned context data without following verified stock runtime aliases."""
+    if not directory.exists():
+        return 0
+    if any(p.name != "contexts" for p in directory.iterdir()):
+        raise ValueError("unexpected material client root")
+    contexts = directory / "contexts"
+    total = 0
+    for session in contexts.iterdir():
+        if not session.is_dir() or session.is_symlink():
+            raise ValueError("assigned context directory required")
+        total += launch.size(session)
+    return total

@@ -11,7 +11,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(__doc__)
     parser.add_argument("action", choices=["prepare", "run"])
     parser.add_argument("--profile", type=Path, required=True)
-    parser.add_argument("--kind", choices=["preuse", "result"])
+    parser.add_argument("--kind", choices=["preuse", "preuse-repair", "result"])
     parser.add_argument("--packet", type=Path)
     parser.add_argument("--release", type=Path)
     args = parser.parse_args()
