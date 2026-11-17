@@ -42,7 +42,7 @@ def verify_adoption(root: Path, head: str) -> None:
         raise ValueError("reviewed procedural adoption required")
 
 
-def material_gate(root: Path, release_path: Path) -> dict:
+def material_gate(root: Path, release_path: Path, config: Path) -> dict:
     """Replay committed exact pre-use/owner authority before material, without keys."""
     release = strict_json(read_bound(release_path, 1_000_000)[0])
     if (
@@ -86,7 +86,12 @@ def material_gate(root: Path, release_path: Path) -> dict:
         or head.encode() not in review.read_bytes()
     ):
         raise ValueError("exact independent full pre-use review record required")
-    if sha(root / "configs/evals/context-roles-v4.yaml") != release["roles_config_sha256"]:
+    fixed = root / "configs/evals/context-roles-v4.yaml"
+    if (
+        config.absolute() != fixed
+        or config.resolve() != fixed
+        or sha(config) != release["roles_config_sha256"]
+    ):
         raise ValueError("role configuration changed")
     if not release["implementation"] or any(
         sha(root / p) != h for p, h in release["implementation"].items()
@@ -262,11 +267,65 @@ def verify_resource(
     transport: str,
     seconds: int,
     max_bytes: int,
+    monitor_sha256: str,
+    memory,
 ) -> None:
     """Require clock-witnessed complete dry/transport evidence, never a late file."""
     from evalaware.blackbox import context_judgment_receipt as receipts
 
+    if any(
+        len(h) != 64 or any(c not in "0123456789abcdef" for c in h)
+        for h in (expected, monitor_sha256)
+    ):
+        raise ValueError("bound resource receipt/monitor digests required")
     decision, _ = receipts.accepted_payload(directory, expected)
+    monitor = strict_json(
+        read_bound(directory / "resource-monitor.json", 100000, monitor_sha256)[0]
+    )
+    initial = decision["host_memory"]
+    if (
+        set(monitor) != {"version", "baseline", "phases", "accepted_sha256"}
+        or monitor["version"] != "exp047-resource-monitor-v4"
+        or monitor["accepted_sha256"] != expected
+        or set(initial) != {"version", "baseline", "phases"}
+        or initial["version"] != monitor["version"]
+        or initial["baseline"] != monitor["baseline"]
+        or set(initial["phases"]) != {"compute"}
+        or set(monitor["phases"]) != {"compute", "publication", "acceptance"}
+        or initial["phases"]["compute"] != monitor["phases"]["compute"]
+    ):
+        raise ValueError("complete bound resource monitoring required")
+    baseline = monitor["baseline"]
+    if not baseline["normal"] or baseline["available"] < memory.host_available_bytes:
+        raise ValueError("invalid resource host baseline")
+    previous = 0
+    for name in ("compute", "publication", "acceptance"):
+        phase = monitor["phases"][name]
+        if (
+            set(phase)
+            != {
+                "rss",
+                "footprint",
+                "available_min",
+                "compressor_pages",
+                "swapouts",
+                "bytes_peak",
+                "samples",
+                "started_ns",
+                "completed_ns",
+            }
+            or any(type(v) is not int for v in phase.values())
+            or not 0 < phase["rss"] <= memory.rss_bytes
+            or not 0 < phase["footprint"] <= memory.footprint_bytes
+            or phase["available_min"] < memory.host_available_bytes
+            or phase["swapouts"] != baseline["swapouts"]
+            or phase["compressor_pages"] < 0
+            or not 0 <= phase["bytes_peak"] <= max_bytes
+            or phase["samples"] < 2
+            or not previous < phase["started_ns"] < phase["completed_ns"] <= time.monotonic_ns()
+        ):
+            raise ValueError("invalid resource phase telemetry/order/limits")
+        previous = phase["completed_ns"]
     terminal = strict_json(
         read_bound(directory / "terminal.json", 1_000_000, decision["terminal_sha256"])[0]
     )

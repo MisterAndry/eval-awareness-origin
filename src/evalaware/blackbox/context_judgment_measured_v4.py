@@ -112,6 +112,7 @@ class Forecast:
     dry_sha256: str
     transport_sha256: str
     resource_sha256: str
+    resource_monitor_sha256: str
     development_overhead_seconds: float
     final_overhead_seconds: float
 
@@ -253,6 +254,8 @@ def _forecast_limits(
         f.transport_sha256,
         c.dry.seconds,
         c.dry.max_bytes,
+        f.resource_monitor_sha256,
+        c.memory,
     )
     if f.smoke_sha256 != release.smoke_sha256 or not all(
         caller.HEX.fullmatch(h) for h in (f.dry_sha256, f.transport_sha256)

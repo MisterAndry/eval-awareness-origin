@@ -7,7 +7,9 @@ scientific model or inspect final wording. Existing local metadata only.
 from __future__ import annotations
 
 import dataclasses
+import multiprocessing
 import os
+import shutil
 import time
 from collections import defaultdict
 from pathlib import Path
@@ -199,9 +201,6 @@ def _resource_dry(config: Path, scratch: Path) -> dict:
             )
             publication = time.monotonic() - began
             began = time.monotonic()
-            measured._host_ok(
-                measured._vm_host(c.poll_seconds), measured._vm_host(c.poll_seconds), c.memory
-            )
             measured._self_memory(c.memory)
             watchdog = time.monotonic() - began
             stages[split] = dict(
@@ -242,18 +241,161 @@ def _resource_dry(config: Path, scratch: Path) -> dict:
         )
 
 
-def _resource_job(config, scratch, start, sender):
+def _resource_disk(directory: Path, c) -> int:
+    """Charge nested numeric streams and publication files, including free reserve."""
+    written = 0
+    for path in directory.rglob("*") if directory.exists() else ():
+        try:
+            if path.is_file():
+                written += path.stat().st_size
+        except FileNotFoundError:
+            continue  # exclusive writer may atomically rename a pending file
+    volume = next(p for p in (directory, *directory.parents) if p.is_dir())
+    if (
+        written + caller.METADATA_RESERVE > c.dry.max_bytes
+        or shutil.disk_usage(volume).free < c.memory.disk_reserve_bytes
+    ):
+        raise ValueError("combined dry live bytes/free-volume reserve")
+    return written
+
+
+def _resource_sample(pid: int, c, directory: Path, baseline: dict) -> dict:
+    """Fail closed on one independent resource sample against the INITIAL baseline."""
+    sample = measured._vm_host(c.poll_seconds)
+    measured._host_ok(sample, baseline, c.memory)
+    written = _resource_disk(directory, c)
+    rss, footprint = measured._pid_memory(pid)
+    owner_rss, owner_footprint = measured._self_memory(c.memory)
+    rss += owner_rss
+    footprint += owner_footprint
+    if not 0 < rss <= c.memory.rss_bytes or not 0 < footprint <= c.memory.footprint_bytes:
+        raise ValueError("combined dry process RSS/footprint limit")
+    return dict(
+        rss=rss,
+        footprint=footprint,
+        available_min=sample["available"],
+        compressor_pages=sample["compressor_pages"],
+        swapouts=sample["swapouts"],
+        bytes_peak=written,
+        samples=1,
+    )
+
+
+def _resource_watch(target, args, context, c, directory, baseline, deadline) -> tuple[dict, object]:
+    """Independently watch a complete compute/publication/acceptance phase."""
+    receive, send = context.Pipe(duplex=False)
+    with receive, send:
+        process = context.Process(target=target, args=(*args, send))
+        # Sample before launch so short or failed launches cannot evade telemetry.
+        maxima = _resource_sample(os.getpid(), c, directory, baseline)
+        began = time.monotonic_ns()
+        process.start()
+        send.close()
+        try:
+            while process.is_alive():
+                if time.monotonic() >= deadline:
+                    raise TimeoutError("combined dry authoritative deadline")
+                try:
+                    sample = _resource_sample(process.pid, c, directory, baseline)
+                except OSError:
+                    if not process.is_alive():
+                        break
+                    raise
+                for field in ("rss", "footprint", "compressor_pages", "bytes_peak"):
+                    maxima[field] = max(maxima[field], sample[field])
+                maxima["available_min"] = min(maxima["available_min"], sample["available_min"])
+                maxima["samples"] += 1
+                process.join(timeout=max(0, min(c.poll_seconds, deadline - time.monotonic())))
+            if process.exitcode != 0 or not receive.poll():
+                raise ValueError("combined dry watched phase failed")
+            sample = _resource_sample(os.getpid(), c, directory, baseline)
+            for field in ("rss", "footprint", "compressor_pages", "bytes_peak"):
+                maxima[field] = max(maxima[field], sample[field])
+            maxima["available_min"] = min(maxima["available_min"], sample["available_min"])
+            maxima["samples"] += 1
+            if time.monotonic() >= deadline:
+                raise TimeoutError("combined dry recovery deadline")
+            return dict(
+                **maxima, started_ns=began, completed_ns=time.monotonic_ns()
+            ), receive.recv()
+        finally:
+            if process.is_alive():
+                process.kill()
+                process.join(timeout=max(0, min(1, deadline - time.monotonic())))
+
+
+def _resource_compute(config, scratch, sender):
     with sender:
         result = _resource_dry(config, scratch)
         if result["status"] != "resource-dry-complete":
             raise ValueError("resource dry attempt failed")
+        sender.send(result)
+
+
+def _resource_prepare(config, scratch, start, result, monitor, sender):
+    with sender:
         c = measured.load(config)
+        measured._self_memory(c.memory)
         publish(
             scratch / "terminal.json",
             dict(version="exp047-resource-v4", **result, integration_sha256=procedural.sha(config)),
         )
-        measured.receipt.prepare_acceptance(scratch, start[0], start[1], c.dry.seconds * 10**9, {})
-        sender.send(measured.receipt.accept(scratch, start[0], start[1]))
+        measured.receipt.prepare_acceptance(
+            scratch, start[0], start[1], c.dry.seconds * 10**9, monitor
+        )
+        sender.send(True)
+
+
+def _resource_job(config, scratch, start, sender):
+    with sender:
+        c = measured.load(config)
+        context = multiprocessing.get_context("spawn")
+        deadline = start[1] / 1e9 + c.dry.seconds
+        baseline = measured._vm_host(c.poll_seconds)
+        measured._host_ok(baseline, baseline, c.memory)
+        monitor = dict(version="exp047-resource-monitor-v4", baseline=baseline, phases={})
+        try:
+            stats, result = _resource_watch(
+                _resource_compute,
+                (config, scratch),
+                context,
+                c,
+                scratch,
+                baseline,
+                deadline - c.memory.shutdown_seconds,
+            )
+            monitor["phases"]["compute"] = stats
+            stats, _ = _resource_watch(
+                _resource_prepare,
+                (config, scratch, start, result, monitor),
+                context,
+                c,
+                scratch,
+                baseline,
+                deadline,
+            )
+            monitor["phases"]["publication"] = stats
+            stats, accepted = _resource_watch(
+                measured._accept_phase, (scratch, *start), context, c, scratch, baseline, deadline
+            )
+            monitor["phases"]["acceptance"] = stats
+            # The complete monitor is separately pinned in the committed forecast.
+            # The accepted clock receipt already binds the compute baseline/peaks.
+            publish(scratch / "resource-monitor.json", dict(**monitor, accepted_sha256=accepted[0]))
+            _resource_sample(os.getpid(), c, scratch, baseline)
+            measured.receipt.check_charge(start[1], accepted[1], c.dry.seconds)
+            sender.send(accepted)
+        except BaseException:
+            if scratch.is_dir() and not (scratch / "stop.json").exists():
+                publish(
+                    scratch / "stop.json",
+                    dict(
+                        status="technical-stop",
+                        phase="continuous-resource-supervision",
+                        observed_ns=time.time_ns(),
+                    ),
+                )
+            raise
 
 
 def run_resource_dry(config: Path, scratch: Path, *, start: tuple[int, int] | None = None) -> dict:
@@ -316,6 +458,7 @@ def forecast_from_smoke(config: Path, output: Path) -> dict:
         dry_sha256=procedural.sha(releases / "dry-evidence.json"),
         transport_sha256=procedural.sha(releases / "transport.json"),
         resource_sha256=procedural.sha(Path(c.resource_dir) / "accepted.json"),
+        resource_monitor_sha256=procedural.sha(Path(c.resource_dir) / "resource-monitor.json"),
         development_overhead_seconds=overhead["development"],
         final_overhead_seconds=overhead["final"],
     )

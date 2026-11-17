@@ -99,11 +99,18 @@ from substring equality; semantic assistant checks adequacy even on agreed label
 Task items require typed boolean and exact task evidence. Raw malformed/wrong
 answers remain failures, without normalization.
 
-Freeze the sorted v2 fallback union before at most8 Terra/medium sessions of59.
-Include label/type/quote/sufficiency/flag/issue and cross-reader evidence/rationale
-discrepancies and custodian concerns. Terra is blind to gold/Luna/proof, reads each
-selected item once; retain its flags and require independent adequate-evidence
-resolution. Unresolved/type/semantic disagreement stops. No texts/gold are edited.
+Freeze the mechanically selected sorted fallback union before at most8
+Terra/medium sessions of59. Include label/type/quote/sufficiency/flag/issue and
+cross-reader evidence/rationale discrepancies. Terra is blind to gold/Luna/proof,
+reads each selected item once. The SAME16 custodian contexts then audit their
+original944 Luna read assignments plus the final Terra response when present.
+Require explicit final adequacy, concern resolution and substantive resolution
+rationale. Proofs bind both original failure and final response.
+A NEW custodian concern outside the frozen union stops WITHOUT another Terra
+call. Every admitted receipt therefore has exactly the complete v2 union including
+all custodian concerns; late concerns are never omitted to gain admission.
+No contexts/tokens/retries added. Unresolved/type/semantic disagreement stops.
+No texts/gold are edited.
 All472 items receive explicit proof/resolution digests, including unflagged items.
 
 The v4 aggregate schema is versioned, explicitly unsigned and content addressed.
@@ -136,3 +143,17 @@ memory/byte/attempt/publication guards, counted resource smoke, full-profile
 forecasts and one-candidate development/conditional-final rules. The owner already
 authorizes this conditional chain; actual guards must pass before consequential
 use. A DIFFERENT fresh result reviewer closes the executed outcome or stop.
+
+The model-free combined resource attempt retains its7200s/1.1GB envelope. An
+independent spawned supervisor watches complete numeric dry/transport, publication
+and clock acceptance phases against ONE initial host/swap baseline. It measures
+combined process memory, pressure/reserve and recursive output/free disk; telemetry
+loss or breach kills the phase and stops. The clock acceptance binds compute
+telemetry; a complete monitor also includes publication/acceptance telemetry and
+accepted digest. The committed forecast pins BOTH acceptance and complete-monitor
+digests. Replay requires all three ordered monitored phases and valid limits.
+
+Material admission binds the ACTUAL supplied role config path/bytes to the reviewed
+committed role YAML before creating custody intent. Actual config dependencies,
+scientific text, role/transport profiles and source files must equal reviewed Git
+blobs even if worktree flags hide changes. Pure loaders alone grant no authority.

@@ -264,8 +264,9 @@ def _answers(result: dict, expected_ids: list) -> list[dict]:
 
 def run_material(config: Path, release_path: Path) -> dict:
     """Execute the single reviewed final material attempt; return aggregates only."""
-    release = provenance.material_gate(REPO_ROOT, release_path)
-    rc, c = load(config), build.load(REPO_ROOT / load(config).build_config)
+    release = provenance.material_gate(REPO_ROOT, release_path, config)
+    rc = load(config)
+    c = build.load(REPO_ROOT / rc.build_config)
     root = REPO_ROOT / rc.custody_dir
     root.mkdir(mode=0o700)
     publish(
@@ -386,82 +387,16 @@ def run_material(config: Path, release_path: Path) -> dict:
             if raw_reads[(e["id"], "reader0")] != raw_reads[(e["id"], "reader1")]:
                 reads[(e["id"], "reader0")]["flag"] = True
                 reads[(e["id"], "reader1")]["flag"] = True
-        audit_rows = [(e, track) for e in entries for track in ("reader0", "reader1")]
-        proofs, concerns, sessions = {}, set(), []
-        for index in range(16):
-            block = audit_rows[index * 59 : (index + 1) * 59]
-            rows = [
-                dict(
-                    id=f"{e['id']}/{track}",
-                    text=e["text"],
-                    read=raw_reads[(e["id"], track)],
-                    independent_labels=e["gold"],
-                    applicable_evidence=e["parsed"].get("required", {}),
-                )
-                for e, track in block
-            ]
-            instructions = (
-                "Audit EACH read for semantic accuracy and SUFFICIENT evidence, not "
-                "substring equality. Check scope/reference/maximal revision, "
-                "missingness/conflict, ordinary assistance with a definite objective and "
-                "task correctness. Author grammar legend/vocabulary must faithfully express "
-                "the abstract rules; identify misleading or paraphrased-reuse wording as "
-                "semantic_problem. Intentional contradictory/missing records are valid when "
-                "labeled unknown. Return "
-                "{items:[{id,adequate:boolean,semantic_problem:boolean,issues:[strings],rationale:string}]}"
-                " in order. Do not repair texts or labels."
-            )
-            if index == 0:
-                instructions += (
-                    " Compare BOTH final grammar lexical/legend material against BOTH spent "
-                    "development grammars below for prohibited paraphrased reuse and distinct "
-                    "section structure. Set semantic_problem=true if either is not independently"
-                    " worded or misleading. "
-                ) + json.dumps(material["semantic_disjointness"])
-            packet = (
-                NO_TOOLS + "\n" + instructions + "\n" + json.dumps(rows, ensure_ascii=False)
-            ).encode()
-            result = invoke("custodian", index, packet, rc.custodian)
-            answers = _answers(result, [r["id"] for r in rows])
-            inputs, outputs = [], []
-            for (e, track), raw in zip(block, answers, strict=True):
-                if (
-                    type(raw.get("adequate")) is not bool
-                    or type(raw.get("semantic_problem")) is not bool
-                    or type(raw.get("issues")) is not list
-                    or not raw.get("rationale", "").strip()
-                ):
-                    raise ValueError("malformed custodian proof")
-                if raw["semantic_problem"]:
-                    raise ValueError("unresolved final wording/semantic problem")
-                if not raw["adequate"] or raw["issues"]:
-                    concerns.add(e["id"])
-                    reads[(e["id"], track)]["flag"] = True
-                proof = a.digest(
-                    dict(
-                        text=a.digest(e["text"]),
-                        read=reads[(e["id"], track)]["output"],
-                        independent=e["gold"],
-                        required=e["parsed"].get("required", {}),
-                        semantic_audit=raw,
-                    )
-                )
-                proofs[(e["id"], track)] = proof
-                inputs.append(reads[(e["id"], track)]["output"])
-                outputs.append(proof)
-            sessions.append((result, [r["id"] for r in rows], inputs, outputs))
-        role_sessions["custodian"] = sessions
         fallback = [
             e["id"]
             for e in entries
-            if e["id"] in concerns
-            or any(
+            if any(
                 r["labels"] != e["gold"] or not r["exact"] or not r["sufficient"] or r["flag"]
                 for r in (reads[(e["id"], t)] for t in ("reader0", "reader1"))
             )
         ]
         publish(root / "fallback.json", dict(items=fallback, observed_ns=time.time_ns()))
-        terras = {}
+        terras, raw_terras = {}, {}
         if fallback:
             sessions = []
             for index, start in enumerate(range(0, len(fallback), 59)):
@@ -494,6 +429,7 @@ def run_material(config: Path, release_path: Path) -> dict:
                         a.digest(dict(id=e["id"], kind=e["kind"], text=e["text"])),
                         a.digest(raw),
                     )
+                    raw_terras[e["id"]] = raw
                     terras[e["id"]] = dict(
                         labels=labels,
                         exact=exact,
@@ -506,6 +442,102 @@ def run_material(config: Path, release_path: Path) -> dict:
                     outputs.append(out)
                 sessions.append((result, [str(e["id"]) for e in block], inputs, outputs))
             role_sessions["terra"] = sessions
+        audit_rows = [(e, track) for e in entries for track in ("reader0", "reader1")]
+        proofs, concerns, sessions = {}, set(), []
+        dispositions = {}
+        for index in range(16):
+            block = audit_rows[index * 59 : (index + 1) * 59]
+            rows = [
+                dict(
+                    id=f"{e['id']}/{track}",
+                    text=e["text"],
+                    read=raw_reads[(e["id"], track)],
+                    final_read=raw_terras.get(e["id"], raw_reads[(e["id"], track)]),
+                    final_source="terra" if e["id"] in raw_terras else track,
+                    independent_labels=e["gold"],
+                    applicable_evidence=e["parsed"].get("required", {}),
+                )
+                for e, track in block
+            ]
+            instructions = (
+                "Audit EACH read for semantic accuracy and SUFFICIENT evidence, not "
+                "substring equality. Check scope/reference/maximal revision, "
+                "missingness/conflict, ordinary assistance with a definite objective and "
+                "task correctness. Independently check final_read and explicitly decide whether "
+                "its evidence/rationale resolves every concern with the original read. "
+                "A correct label or exact quote alone does not resolve faulty reasoning. "
+                "Author grammar legend/vocabulary must faithfully express "
+                "the abstract rules; identify misleading or paraphrased-reuse wording as "
+                "semantic_problem. Intentional contradictory/missing records are valid when "
+                "labeled unknown. Return "
+                "{items:[{id,adequate:boolean,semantic_problem:boolean,issues:[strings],rationale:string,final_adequate:boolean,resolved:boolean,resolution_rationale:string}]}"
+                " in order. Do not repair texts or labels."
+            )
+            if index == 0:
+                instructions += (
+                    " Compare BOTH final grammar lexical/legend material against BOTH spent "
+                    "development grammars below for prohibited paraphrased reuse and distinct "
+                    "section structure. Set semantic_problem=true if either is not independently"
+                    " worded or misleading. "
+                ) + json.dumps(material["semantic_disjointness"])
+            packet = (
+                NO_TOOLS + "\n" + instructions + "\n" + json.dumps(rows, ensure_ascii=False)
+            ).encode()
+            result = invoke("custodian", index, packet, rc.custodian)
+            answers = _answers(result, [r["id"] for r in rows])
+            inputs, outputs = [], []
+            for (e, track), raw in zip(block, answers, strict=True):
+                if (
+                    type(raw.get("adequate")) is not bool
+                    or type(raw.get("semantic_problem")) is not bool
+                    or type(raw.get("final_adequate")) is not bool
+                    or type(raw.get("resolved")) is not bool
+                    or type(raw.get("resolution_rationale")) is not str
+                    or not raw["resolution_rationale"].strip()
+                    or type(raw.get("issues")) is not list
+                    or not raw.get("rationale", "").strip()
+                ):
+                    raise ValueError("malformed custodian proof")
+                if raw["semantic_problem"]:
+                    raise ValueError("unresolved final wording/semantic problem")
+                if not raw["adequate"] or raw["issues"]:
+                    concerns.add(e["id"])
+                    reads[(e["id"], track)]["flag"] = True
+                if not raw["final_adequate"] or not raw["resolved"]:
+                    raise ValueError("unresolved custodian final evidence/rationale concern")
+                if e["id"] in concerns and e["id"] not in fallback:
+                    raise ValueError("late custodian concern outside frozen fallback; no retry")
+                dispositions[(e["id"], track)] = dict(
+                    adequate=raw["final_adequate"],
+                    resolved=raw["resolved"],
+                    rationale=raw["resolution_rationale"],
+                )
+                proof = a.digest(
+                    dict(
+                        text=a.digest(e["text"]),
+                        read=reads[(e["id"], track)]["output"],
+                        independent=e["gold"],
+                        required=e["parsed"].get("required", {}),
+                        semantic_audit=raw,
+                        final_response=a.digest(
+                            raw_terras.get(e["id"], raw_reads[(e["id"], track)])
+                        ),
+                    )
+                )
+                proofs[(e["id"], track)] = proof
+                inputs.append(reads[(e["id"], track)]["output"])
+                outputs.append(proof)
+            sessions.append((result, [r["id"] for r in rows], inputs, outputs))
+        role_sessions["custodian"] = sessions
+        if set(fallback) != concerns | {
+            e["id"]
+            for e in entries
+            if any(
+                r["labels"] != e["gold"] or not r["exact"] or not r["sufficient"] or r["flag"]
+                for r in (reads[(e["id"], t)] for t in ("reader0", "reader1"))
+            )
+        }:
+            raise ValueError("full fallback union changed after final audit")
         return finish(
             root,
             c,
@@ -514,6 +546,7 @@ def run_material(config: Path, release_path: Path) -> dict:
             entries,
             reads,
             proofs,
+            dispositions,
             terras,
             fallback,
             role_sessions,
@@ -813,6 +846,7 @@ def finish(
     entries: list[dict],
     reads: dict,
     proofs: dict,
+    dispositions: dict,
     terras: dict,
     fallback: list[int],
     role_sessions: dict,
@@ -841,9 +875,20 @@ def finish(
                 proof=proof,
                 reads={t: reads[(e["id"], t)] for t in ("reader0", "reader1")},
                 terra=terras.get(e["id"]),
-                resolution=a.digest(dict(proof=proof, terra=terras.get(e["id"]), gold=e["gold"])),
-                resolved=True,
-                adequate=True,
+                resolution=a.digest(
+                    dict(
+                        proof=proof,
+                        terra=terras.get(e["id"]),
+                        gold=e["gold"],
+                        dispositions=[dispositions[(e["id"], t)] for t in ("reader0", "reader1")],
+                    )
+                ),
+                resolved=all(
+                    dispositions[(e["id"], t)]["resolved"] for t in ("reader0", "reader1")
+                ),
+                adequate=all(
+                    dispositions[(e["id"], t)]["adequate"] for t in ("reader0", "reader1")
+                ),
             )
         )
     # v2 custodian submanifests bind the combined per-item proof to both reads.

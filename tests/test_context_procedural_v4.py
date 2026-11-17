@@ -4,6 +4,7 @@ import copy
 import dataclasses
 import hashlib
 import json
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -295,16 +296,18 @@ def test_durable_attempt_and_access_event_are_one_use(tmp_path):
         measured._start_attempt(directory, release, c.development, c.memory)
 
 
-@pytest.mark.parametrize("shared_wrong", [False, True])
+@pytest.mark.parametrize(
+    "shared_wrong,semantic_failure",
+    [(False, ""), (True, ""), (True, "unresolved-terra"), (False, "late-concern")],
+)
 def test_complete_inert_material_orchestration_no_real_author_or_bank(
-    tmp_path, monkeypatch, shared_wrong
+    tmp_path, monkeypatch, shared_wrong, semantic_failure
 ):
     # Complete role/session/receipt path, with fake transport and a fake assembled
     # inventory. Absolutely no final seed/domain generation or subscription call.
     original = Path.cwd()
     rc = dataclasses.replace(
         roles.load(original / "configs/evals/context-roles-v4.yaml"),
-        build_config=str(original / "configs/evals/context-judgment.yaml"),
         custody_dir="inert-custody",
     )
     fake_integration = dataclasses.replace(
@@ -320,6 +323,7 @@ def test_complete_inert_material_orchestration_no_real_author_or_bank(
         "docs/methods/ai-context-audit-v2.md",
         "docs/methods/ai-context-audit-v4.md",
         "configs/evals/context-roles-v4.yaml",
+        "configs/evals/context-judgment.yaml",
     ):
         target = tmp_path / rel
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -399,8 +403,20 @@ def test_complete_inert_material_orchestration_no_real_author_or_bank(
                             semantic_problem=False,
                             issues=[],
                             rationale="inert independent proof",
+                            final_adequate=not (
+                                semantic_failure == "unresolved-terra"
+                                and item["id"].startswith("0/")
+                            ),
+                            resolved=not (
+                                semantic_failure == "unresolved-terra"
+                                and item["id"].startswith("0/")
+                            ),
+                            resolution_rationale="independently checked final reasoning",
                         )
                     )
+                    if item["id"].startswith("0/") and (shared_wrong or semantic_failure):
+                        answers[-1]["adequate"] = False
+                        answers[-1]["issues"] = ["semantic rationale remains ungrounded"]
                     continue
                 entry = entries[item["id"]]
                 raw = dict(id=item["id"], flag=False, issues=[], flags=[])
@@ -417,6 +433,9 @@ def test_complete_inert_material_orchestration_no_real_author_or_bank(
                         task_evidence=[item["text"]],
                         task_rationale="inert complete task",
                     )
+                if name == "terra" and semantic_failure == "unresolved-terra" and item["id"] == 0:
+                    for d in ("status", "objective"):
+                        raw[d]["rationale"] = "UNSUPPORTED INERT ASSERTION"
                 answers.append(raw)
             answer = dict(items=answers)
         return dict(
@@ -436,6 +455,12 @@ def test_complete_inert_material_orchestration_no_real_author_or_bank(
     result = roles.run_material(
         original / "configs/evals/context-roles-v4.yaml", tmp_path / "inert-release.json"
     )
+    if semantic_failure:
+        assert result["status"] == "technical-stop", result
+        assert "custodian" in result["reason"]
+        assert not (tmp_path / "inert-custody/seal.json").exists()
+        assert calls.count("terra") == int(shared_wrong)
+        return
     assert result["status"] == "sealed", result
     assert calls.count("author") == 1
     assert calls.count("reader0") == calls.count("reader1") == 8
@@ -566,6 +591,7 @@ def test_forecast_overhead_has_independent_scalar_oracle(tmp_path, monkeypatch):
     monkeypatch.setattr(measured, "load", lambda _p: c)
     (tmp_path / "resource").mkdir()
     (tmp_path / "resource/accepted.json").write_bytes(b"INERT")
+    (tmp_path / "resource/resource-monitor.json").write_bytes(b"INERT")
     accepted = tmp_path / c.attempt_dir / "smoke/accepted.json"
     accepted.parent.mkdir(parents=True)
     accepted.write_bytes(b"INERT")
@@ -606,6 +632,139 @@ def test_forecast_overhead_has_independent_scalar_oracle(tmp_path, monkeypatch):
     assert value["final_overhead_seconds"] == pytest.approx(111.9)
 
 
+@pytest.mark.parametrize(
+    "defect",
+    ["external-model", "external-build", "changed-profile", "changed-build", "changed-integration"],
+)
+def test_material_entry_binds_actual_reviewed_config_before_intent(tmp_path, monkeypatch, defect):
+    from evalaware.blackbox.context_judgment_caller import publish
+
+    root = tmp_path / "repo"
+    root.mkdir()
+    for rel in (
+        "configs/evals/context-roles-v4.yaml",
+        "configs/evals/context-judgment.yaml",
+        "configs/evals/context-judgment-integration-v4.yaml",
+        "docs/methods/ai-context-audit-v2.md",
+        "docs/methods/ai-context-audit-v4.md",
+        "docs/decisions/ADR-0053-procedural-ai-role-separation.md",
+        "pyproject.toml",
+        "uv.lock",
+    ):
+        target = root / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(Path(rel).read_bytes())
+    for name in ("src", "scripts", "tests"):
+        (root / name).mkdir()
+        (root / name / "inert.txt").write_text("INERT\n")
+
+    def git(*args):
+        return subprocess.check_output(
+            [
+                "/usr/bin/git",
+                "-c",
+                "user.name=Inert fixture",
+                "-c",
+                "user.email=inert@example.invalid",
+                *args,
+            ],
+            cwd=root,
+        )
+
+    git("init", "-q")
+    git("add", ".")
+    git("commit", "-qm", "test: inert reviewed fixture")
+    head = git("rev-parse", "HEAD").decode().strip()
+    (root / "review.md").write_text(f"**PASS** {head}\n")
+    cfg = root / "configs/evals/context-roles-v4.yaml"
+    publish(
+        root / "release.json",
+        dict(
+            version="exp047-material-release-v4",
+            review_head=head,
+            review_record="review.md",
+            review_sha256=provenance.sha(root / "review.md"),
+            roles_config_sha256=provenance.sha(cfg),
+            implementation={"configs/evals/context-roles-v4.yaml": provenance.sha(cfg)},
+        ),
+    )
+    git("add", ".")
+    git("commit", "-qm", "test: inert release fixture")
+    if defect.startswith("external"):
+        alt = tmp_path / "alternative.yaml"
+        alt.write_bytes(cfg.read_bytes())
+        alt.write_text(
+            alt.read_text().replace("gpt-6-luna", "UNREGISTERED-INERT-MODEL")
+            if defect == "external-model"
+            else alt.read_text().replace(
+                "configs/evals/context-judgment.yaml", "/tmp/unreviewed-text.yaml"
+            )
+        )
+        cfg = alt
+    else:
+        target = (
+            cfg
+            if defect == "changed-profile"
+            else root
+            / (
+                "configs/evals/context-judgment.yaml"
+                if defect == "changed-build"
+                else "configs/evals/context-judgment-integration-v4.yaml"
+            )
+        )
+        target.write_text(target.read_text() + "\n# INERT BYTE SUBSTITUTION\n")
+        # Ordinary git cleanliness may be deceptively quiet; actual-byte checking
+        # must independently reject this hidden worktree mutation.
+        git("update-index", "--assume-unchanged", str(target.relative_to(root)))
+    monkeypatch.setattr(roles, "REPO_ROOT", root)
+    monkeypatch.setattr(sys, "dont_write_bytecode", True)
+    monkeypatch.setattr(sys, "pycache_prefix", str(tmp_path / "unused"))
+
+    def forbidden(*_args, **_kwargs):
+        pytest.fail("configuration refusal must precede tokenizer/transport")
+
+    monkeypatch.setattr(transport, "call", forbidden)
+    monkeypatch.setattr(measured, "_local_inputs", forbidden)
+    with pytest.raises(ValueError):
+        roles.run_material(cfg, root / "release.json")
+    assert not (root / "artifacts").exists()
+
+
+@pytest.mark.parametrize("defect", ["pressure", "swap", "memory", "missing", "disk"])
+def test_resource_monitor_detects_transient_breach_against_fixed_baseline(
+    tmp_path, monkeypatch, defect
+):
+    c = measured.load(Path("configs/evals/context-judgment-integration-v4.yaml"))
+    baseline = dict(normal=True, available=32 * 2**30, swapouts=7, compressor_pages=0)
+    normal = dict(baseline)
+    bad = dict(normal)
+    if defect == "pressure":
+        bad["normal"] = False
+    if defect == "swap":
+        bad["swapouts"] += 1
+    samples = iter([normal, bad, normal])
+    monkeypatch.setattr(measured, "_vm_host", lambda _t: next(samples))
+    monkeypatch.setattr(measured, "_self_memory", lambda _m: (1, 1))
+    monkeypatch.setattr(
+        measured, "_pid_memory", lambda _p: (c.memory.rss_bytes if defect == "memory" else 100, 100)
+    )
+    if defect == "missing":
+
+        def missing(_p):
+            raise OSError("inert telemetry loss")
+
+        monkeypatch.setattr(measured, "_pid_memory", missing)
+    monkeypatch.setattr(
+        admission.shutil,
+        "disk_usage",
+        lambda _p: SimpleNamespace(free=0 if defect == "disk" else 10**12),
+    )
+    if defect in {"pressure", "swap"}:
+        admission._resource_sample(1, c, tmp_path, baseline)
+    with pytest.raises((ValueError, OSError)):
+        admission._resource_sample(1, c, tmp_path, baseline)
+
+
 def test_resource_acceptance_binds_full_evidence_and_charge(tmp_path):
     from evalaware.blackbox import context_judgment_receipt as receipts
     from evalaware.blackbox.context_judgment_caller import publish
@@ -626,9 +785,38 @@ def test_resource_acceptance_binds_full_evidence_and_charge(tmp_path):
             integration_sha256=integration,
         ),
     )
-    receipts.prepare_acceptance(tmp_path, start[0], start[1], 10 * 10**9, {})
+    c = measured.load(Path("configs/evals/context-judgment-integration-v4.yaml"))
+    baseline = dict(normal=True, available=32 * 2**30, swapouts=0, compressor_pages=0)
+    began = time.monotonic_ns() - 10000
+    phase = dict(
+        rss=100,
+        footprint=200,
+        available_min=32 * 2**30,
+        compressor_pages=0,
+        swapouts=0,
+        bytes_peak=100,
+        samples=3,
+        started_ns=began,
+        completed_ns=began + 1,
+    )
+    monitor = dict(
+        version="exp047-resource-monitor-v4", baseline=baseline, phases=dict(compute=phase)
+    )
+    receipts.prepare_acceptance(tmp_path, start[0], start[1], 10 * 10**9, monitor)
     expected, _ = receipts.accept(tmp_path, start[0], start[1])
-    provenance.verify_resource(tmp_path, expected, integration, dry, transport, 10, 1000000)
+    complete = copy.deepcopy(monitor)
+    for i, name in enumerate(("publication", "acceptance"), 1):
+        complete["phases"][name] = dict(
+            phase, started_ns=began + i * 2, completed_ns=began + i * 2 + 1
+        )
+    complete["accepted_sha256"] = expected
+    publish(tmp_path / "resource-monitor.json", complete)
+    monitor_sha = provenance.sha(tmp_path / "resource-monitor.json")
+    provenance.verify_resource(
+        tmp_path, expected, integration, dry, transport, 10, 1000000, monitor_sha, c.memory
+    )
     (tmp_path / "dry-evidence.json").write_bytes(b"SWAPPED")
     with pytest.raises(ValueError, match="changed"):
-        provenance.verify_resource(tmp_path, expected, integration, dry, transport, 10, 1000000)
+        provenance.verify_resource(
+            tmp_path, expected, integration, dry, transport, 10, 1000000, monitor_sha, c.memory
+        )

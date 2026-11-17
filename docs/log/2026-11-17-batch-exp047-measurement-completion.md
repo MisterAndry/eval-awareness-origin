@@ -293,3 +293,44 @@ for changed risks. After PASS commit concrete machine release/input records and
 continue the existing finite author/audit/resource/development/conditional-final
 chain; no renewed owner prompt. A DIFFERENT fresh result reviewer closes the
 actually executed path or stop. Disposition: combined pre-use review pending.
+
+## Combined pre-use findings and repair handoff
+
+The fresh requested Sol/high reviewer returned FIX-BEFORE-USE for exact head
+5cee4d63c71af49b08c05332d88d95e7176a4c56. See the separate
+[review record](2026-11-17-review-exp047-procedural-v4-preuse.md).
+Worker writes stayed paused throughout review. Independent46 selected tests,
+Ruff and648 extra synthetic semantics checks passed; three additional adversarial
+risks still required repair. No actual material/role/resource/model attempt spent.
+
+F1: material_gate now binds the ACTUAL role config path/hash before intent or
+tokenizer. Actual Git-blob source checks include role/build/integration config
+bytes, enforcing their reviewed text/profiles without moving model IDs into code.
+Five actual-entry regressions refuse external role/build paths and hidden
+assume-unchanged config/profile/dependency byte substitutions before any call.
+
+F2: entire combined dry/transport, publication and clock-acceptance phases now run
+under an independent process/resource watcher with ONE initial host/swap baseline.
+Recursive bytes/free reserve and summed process memory are guarded. Clock receipt
+binds compute telemetry; complete monitor binds accepted receipt plus ordered
+compute/publication/acceptance evidence, separately pinned in committed forecast.
+Replay rejects absent/unbound/incomplete monitor. Transient pressure/swap, process
+memory, missing telemetry and disk-reserve refusal tests added. Original envelope,
+outer group/deadline and one-use remain unchanged; no full-sized dry rerun.
+
+F3: Terra runs once on frozen mechanical/discrepancy union BEFORE the same16
+custodian contexts/944 original read assignments. Those audit original Luna plus
+final Terra response, explicitly resolving evidence/rationale concerns. New late
+custodian concern outside frozen union stops without extra Terra; admitted union
+therefore equals complete v2 union including custodian concerns. Proof binds final
+response/disposition. Two new complete inert scenarios refuse unsupported Terra
+rationale and late custodian concern, retaining failures. Positive concordant and
+resolved shared-error paths still seal. No new contexts/tokens/retries/scientific
+definition, and no actual final wording inspected by the worker.
+
+Pre-read tests before selected run. Scoped make check (uv offline/no-sync/external
+caches, explicit PYTEST_ADDOPTS same three files) passes Ruff and58 tests in4.69s.
+Initial import ordering repaired before test execution. Record-only/monitor-digest
+validation additions receive the final scoped check below. Next: commit exact
+repairs and return changed risks to SAME reviewer; pause worker writes again.
+No actual role/model use before closure. Disposition: same-context re-review.
