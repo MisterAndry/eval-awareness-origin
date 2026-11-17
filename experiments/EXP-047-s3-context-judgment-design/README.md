@@ -334,3 +334,7 @@ records a real pinned local CLI turn against an inert fixture and clean
 auth-ready previews. The actual author remains behind the fresh independent
 pre-use gate. The separate route preserves the original resource/scientific
 decision table and one-shot rules.
+
+The [independent pre-use PASS](../../docs/log/2026-11-18-review-exp047-terra-preuse.md)
+covers the changed Terra route. The [separate material release](releases-v5-terra/material.json)
+binds the exact review and implementation before the author call.

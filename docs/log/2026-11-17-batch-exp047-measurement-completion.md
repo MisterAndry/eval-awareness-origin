@@ -1150,3 +1150,17 @@ messages/base/tools/argv/environment and pins are under
 matches the reviewed-candidate reviewer pin and neutral clean HOME. No model
 turn was submitted during preparation. Pause writes for the one pre-use
 review at the exact source head.
+
+### Terra pre-use PASS and material release
+
+Independent [Sol 6.2/high pre-use](2026-11-18-review-exp047-terra-preuse.md)
+returned PASS for the exact changed route. One command ran and its own
+completion reached the reviewer's fresh context. Exact source and original
+returned receipt retained. Locally pinned original loader inventory and
+runtime environment: 13 registered files,17161886981 bytes by stat; manifest
+SHA-256 `9a068b190ecd7c9c446d7dd8d56b2f57efb716aa8d02f9f224c39f91de7f20ab`.
+No load, download or bank read. New material release binds the exact review,
+reviewed head, role config and the reviewed implementation inventory. The new
+exclusive custody and client roots were absent. Run the authorized one-shot
+Terra author/material route with auth-ready capture for each assigned call
+and unchanged downstream conditional gates. No output wording to the worker.
