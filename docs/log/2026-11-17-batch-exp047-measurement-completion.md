@@ -927,3 +927,59 @@ whitespace clean. No changed code or numerical risks justified repeating prior
 tests. Source/config/scripts/tests are identical to reviewed90536da; only records
 follow. Actual artifacts/EXP-047/custody-v5 and measured-v5 remain absent. Commit
 the exact closure/evidence and verify clean main. No pre-existing owner edits.
+
+## 2026-11-18 bounded continuation after the closed v5 stop
+
+Owner explicitly releases this new technical continuation from clean `main`,
+HEAD `a39d317edbeb15afd7859dd155baef30af59148e`, observed after reading STATUS.
+One writer (OpenAI Codex; backend/effort unattested). Preserve later owner edits,
+the original v5 FIX verdicts, historical Results/profiles and the unopened spent
+v4 author response. Use the prior result-only host as technical evidence.
+
+Before consequential use, prove model-free local host and command completion,
+commit the narrow review-path correction, and obtain one fresh independent
+pre-use PASS. A different fresh reviewer closes the actual outcome or stop.
+Both requested Sol/high through ChatGPT subscription, one context each, same-
+context changed-risk work only, combined 128000 input/16000 output tokens,
+600 local CPU seconds and 40MB. Engineering has 1800 CPU seconds and 40MB.
+Use external scratch/caches, offline/no-sync uv, disabled bytecode and pre-read
+explicit tests. Pause repository writes during independent reviews. Retain
+actual available pre-call client evidence and complete the original verification
+process if it yields a session ID. Service-side context remains unknown.
+
+After admitted pre-use only, use exactly the unused ADR-0054 material allocation,
+then run custody/audit/seal and the original resource admission/development/
+conditional one-shot final through the first registered stop or result. No new
+author retry, scientific change, paid API, download, remote science, SFT or EXP-038.
+
+### Local verification and pre-use handoff
+
+Added one separately versioned review-only profile and a successful-completion
+gate for its PASS verdicts. Same installed CLI/host and context pins as the
+working historical result route. The material launch profile, custody path,
+budgets, and scientific source and configuration bytes remain fixed. Split the
+combined reviewer budget into equal reservations of 64000/8000 tokens, 300 CPU
+seconds and 20MB each. Separate roots and exclusive attempts retain no prior
+review history. Final release requires the new review and exact reviewed head.
+
+Actual no-model probe used two fixed SSE replies over loopback with no
+credentials, provider request or inference. The original sandbox denied the
+loopback bind. A normal locally approved execution reproduced the working
+result settings, then the new profile: one original command yielded a session
+ID, polling returned stdout `exp047-inert-host-ok` and the expected nonzero
+exit code 7 in the second captured HTTP request. The CLI exited 0. Only the
+fixture transport and credentials differed from the review path. The local
+probe confirms tool result delivery; actual reviewer preview and acceptance
+still require separate gates. Scratch `/private/tmp/exp047-cont-20261118.EB2tj65y`.
+New-profile probe script SHA-256
+`a76884f3a3377775ba78c0d7f194749a7c79eab830f1970c89a34ce4215f112a`;
+CLI journal `probe-ch3y375q/journal` SHA-256
+`d70109334ee94cfd1e77dd396c6259ca230521dd833db695b1a479e4f210fb2e`.
+
+Worker scoped make check passed Ruff lint/format and 15 selected tests
+(1.67s). The new cases exercise exact-once completion before the final verdict,
+negative event ordering/identity/exit/output cases, material-profile separation,
+previous context replay and journal scope. No numerical gate was repeated.
+Conservative engineering accounting before review preparation: <300 CPU
+seconds and <10MB. Disposition: commit and prepare one exact fresh Sol/high
+pre-use invocation; pause writes throughout the review.

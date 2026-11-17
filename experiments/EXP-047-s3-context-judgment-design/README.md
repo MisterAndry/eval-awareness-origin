@@ -299,3 +299,12 @@ command event (35 passed, exit0), retained alongside its unchanged review in the
 No command/model rerun or new PASS is claimed. The authorized reviewed technical-
 stop deliverable closes; measurement remains incomplete and no material/science/
 SFT gate is released.
+
+### 2026-11-18 bounded technical continuation
+
+The [batch continuation](../../docs/log/2026-11-17-batch-exp047-measurement-completion.md#2026-11-18-bounded-continuation-after-the-closed-v5-stop)
+records the owner release and model-free verification of the local review host,
+including completion of the original asynchronous command. A fresh independent
+pre-use PASS is required before the single unused ADR-0054 material attempt.
+The original scientific resource and one-shot rules apply after custody and
+audit. A different independent result reviewer closes the outcome or stop.

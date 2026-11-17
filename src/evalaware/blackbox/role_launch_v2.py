@@ -38,6 +38,7 @@ def load_profile(path: Path) -> Profile:
     if (p.id, p.status) not in {
         ("ai-role-launch-v2", "pre-use-required"),
         ("ai-review-result-v1", "result-only"),
+        ("ai-review-exp047-continuation-v1", "continuation-review-only"),
     } or p.roles_config != "configs/evals/context-roles-v5.yaml":
         raise ValueError("closed v2 launch policy required")
     # Reuse the strict no-context-source checks without changing the v1 contract.
@@ -63,17 +64,19 @@ def load_profile(path: Path) -> Profile:
         raise ValueError("integrations/history must be absent")
     if not Path(p.credential_source).is_absolute() or not Path(p.scratch_root).is_absolute():
         raise ValueError("explicit external client/credential locations required")
+    continuation = p.status == "continuation-review-only"
+    input_cap, output_cap = (64000, 8000) if continuation else (128000, 16000)
     if p.reviewer_role != dict(
-        model="gpt-6.1-sol", effort="high", input_tokens=128000, output_tokens=16000
+        model="gpt-6.1-sol", effort="high", input_tokens=input_cap, output_tokens=output_cap
     ):
         raise ValueError("changed authorized reviewer allocation")
     if (
-        p.review_cpu_seconds != 600
+        p.review_cpu_seconds != (300 if continuation else 600)
         or not 0 < p.review_elapsed_seconds <= 600
-        or p.review_max_bytes != 40000000
+        or p.review_max_bytes != (20000000 if continuation else 40000000)
     ):
         raise ValueError("changed finite review resources")
-    if p.status == "result-only":
+    if p.status in {"result-only", "continuation-review-only"}:
         host = Path(p.executable).resolve().parent / "codex-code-mode-host"
         with host.open("rb") as stream:
             host_hash = hashlib.file_digest(stream, "sha256").hexdigest()
@@ -91,6 +94,8 @@ def policy(p: Profile, role: str) -> Profile:
         raise ValueError("unknown role")
     if p.status == "result-only" and role != "reviewer":
         raise ValueError("result-only profile cannot launch material roles")
+    if p.status == "continuation-review-only" and role != "reviewer":
+        raise ValueError("continuation review profile cannot launch material roles")
     if role != "reviewer":
         return p
     settings = dict(p.settings)

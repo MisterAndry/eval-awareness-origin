@@ -18,6 +18,38 @@ def _git(root: Path, *args: str) -> bytes:
     return subprocess.check_output(["/usr/bin/git", *args], cwd=root, timeout=30)
 
 
+def _check_kind(profile: launch.Profile, kind: str) -> None:
+    if profile.status == "result-only" and kind != "result":
+        raise ValueError("result-only profile requires actual-stop review")
+    if profile.status == "continuation-review-only" and kind not in {"preuse", "result"}:
+        raise ValueError("continuation has one pre-use and one result review")
+
+
+def require_verification(raw: bytes) -> None:
+    """Accept a continuation PASS only after one successful verification command."""
+    events = [json.loads(line) for line in raw.splitlines() if line]
+    commands = [e for e in events if e.get("item", {}).get("type") == "command_execution"]
+    final = next(
+        (
+            e
+            for e in reversed(events)
+            if e["type"] == "item.completed" and e["item"]["type"] == "agent_message"
+        ),
+        None,
+    )
+    if (
+        [e["type"] for e in commands] != ["item.started", "item.completed"]
+        or commands[0]["item"]["id"] != commands[1]["item"]["id"]
+        or commands[1]["item"].get("status") != "completed"
+        or type(commands[1]["item"].get("exit_code")) is not int
+        or commands[1]["item"]["exit_code"] != 0
+        or not commands[1]["item"].get("aggregated_output")
+        or final is None
+        or events.index(commands[1]) >= events.index(final)
+    ):
+        raise ValueError("one completed successful review verification command required")
+
+
 def prepare(root: Path, profile: Path, kind: str, packet: Path) -> dict:
     """Prepare one fresh review's auth-ready context without invoking its model."""
     if kind not in {"preuse", "preuse-repair", "result"} or _git(root, "status", "--porcelain"):
@@ -27,8 +59,7 @@ def prepare(root: Path, profile: Path, kind: str, packet: Path) -> dict:
     if b"**Status:** accepted" not in _git(root, "show", f"{head}:{adr}"):
         raise ValueError("explicit review authorization required")
     p = launch.load_profile(profile)
-    if p.status == "result-only" and kind != "result":
-        raise ValueError("result-only profile requires actual-stop review")
+    _check_kind(p, kind)
     if kind == "preuse-repair":
         old = Path(p.scratch_root) / "reviews/preuse"
         if (
@@ -103,8 +134,7 @@ def run(root: Path, profile: Path, release: Path) -> dict:
         raise ValueError("review launch profile changed")
     p = launch.load_profile(profile)
     session = Path(p.scratch_root) / "reviews" / r["kind"] / "session"
-    if p.status == "result-only" and r["kind"] != "result":
-        raise ValueError("result-only profile cannot reopen pre-use")
+    _check_kind(p, r["kind"])
     if (
         str(session) != r["session"]
         or v1.digest((session / "evidence/packet.bin").read_bytes()) != r["packet_sha256"]
@@ -135,6 +165,8 @@ def run(root: Path, profile: Path, release: Path) -> dict:
     )
     if used_cpu > p.review_cpu_seconds:
         raise ValueError("review local CPU ceiling")
+    if p.status == "continuation-review-only" and result["answer"].get("verdict") == "PASS":
+        require_verification((directory / "journal.jsonl").read_bytes())
     result["local_cpu_seconds"] = used_cpu
     publish(directory / "accepted-review.json", result)
     return result

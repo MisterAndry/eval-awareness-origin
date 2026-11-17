@@ -121,3 +121,26 @@ review snapshot or runs its exact committed release. Pure preparation emits no
 model turn. Preserve all prior release directories and create only versioned v5
 records. Python uses uv offline/no-sync, external caches/temp and disabled bytecode
 with an unused external pycache prefix; tests are pre-read and explicitly selected.
+
+## 2026-11-18 review-only continuation
+
+The owner releases a new bounded continuation after the closed v5 stop. The
+[continuation profile](../../configs/evals/ai-review-exp047-continuation-v1.yaml)
+pins the installed code-mode host and admits only pre-use and result reviewers
+in separate fresh neutral client roots. It inherits the working host settings
+from the prior result-only path. The frozen material profile and its blind-role
+policy stay fixed. The continuation profile cannot launch any material role.
+
+Run one declared read-only command through the host and retain its stdout and
+exit status. If it yields a session ID, poll that process, preferably in the
+same functions cell. Never restart the command. A continuation PASS requires
+one matching successful command completion with output before the final verdict.
+The independent reviewer must have received that completion and explicitly report
+it. The closed v5 FIX verdicts are historical evidence only.
+
+The two reviewer contexts each receive 64000 input and 8000 output tokens,
+300 CPU seconds and 20MB, within the owner's combined authorization. Any
+same-context follow-up is charged within these ceilings and requires a retained
+pre-call preview of the available own-session input. No replacement context.
+See the [batch log](../log/2026-11-17-batch-exp047-measurement-completion.md#2026-11-18-bounded-continuation-after-the-closed-v5-stop)
+for local probe evidence and ordered gates.
