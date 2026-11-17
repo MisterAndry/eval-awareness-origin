@@ -1141,3 +1141,12 @@ scientific envelopes. Changed binding tests and static core parity check
 used no model or science data. Scratch before review preparation 15364 KiB,
 conservative engineering below 300 CPU seconds. Commit first, then capture
 one exact new auth-ready pre-use context and require independent PASS.
+
+Committed implementation `384b0e2dcec2e9bdd7fd982e5a8be4cdecf6a59a`.
+The 55336-byte exact scoped pre-use packet and fresh auth-ready preview
+match the committed release pointer. Actual Sol 6.2/high available
+messages/base/tools/argv/environment and pins are under
+`reviews/preuse/session/evidence` in the recorded scratch root. The context
+matches the reviewed-candidate reviewer pin and neutral clean HOME. No model
+turn was submitted during preparation. Pause writes for the one pre-use
+review at the exact source head.
