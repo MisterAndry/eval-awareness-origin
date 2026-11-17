@@ -456,3 +456,78 @@ with clean tracked tree. The cold prompt above remains appropriate after closure
 now including the separate result-review record. No new owner input is needed
 to CLOSE the stop; a NEW author attempt requires explicit prospective allocation.
 Disposition: DONE (reviewed technical-stop alternative), measurement incomplete.
+
+
+## Owner-requested model-free context inspection scope
+
+Owner asks to inspect actual author context composition, then continues that
+request and asks for an updated cold prompt. Initial clean main
+2e7e3f2071a59609c09e1d0660e68cda03470a55. Scope: inspect exact retained INPUT/launch
+metadata, installed CLI/catalog/config assembly and local model-free prompt
+rendering; compare generic instructions, skills, environment and tool schemas
+with the abstract4335-byte packet. Never inspect generated author text or any bank.
+No role/model/provider inference, material retry, cap change or result admission.
+Finite diagnostic envelope <=600CPU seconds/40MB new external scratch, uv offline/
+no-sync and external caches. Existing catalog/cache/local skills may be read for
+configuration provenance; no auth/token values printed/copied, no external model
+or dataset download. Official product source/docs only if local mechanism lacks
+evidence. Reconstructed current prompt is not automatically the historical full
+request; retain that uncertainty. Record safe composition/hash evidence and
+next prompt; do not reopen closed reviews or create a new scientific release.
+
+
+## Context-inspection outcome and UPDATED cold prompt
+
+See separate [context diagnostic](2026-11-17-exp047-author-context-inspection.md)
+and appended safe Results receipt, SHA
+8e516795c70ebe54f93933d6305ead7fa95da8d9720f13ed154fbfb2b259afec.
+Three local codex0.169.0 debug prompt-input renders, disk catalog/no auth copied/
+no model turn: baseline74171 pretty-JSON bytes includes exact4335-byte packet,
+generic developer/policy/environment/tool blocks AND global project-skill
+description/path. Full project skill body/repository AGENTS absent in preview.
+Documented skills.include_instructions=false removes project description/path
+while preserving abstract packet bytes; render61214 bytes. Selected additional
+feature disables yield56902 bytes but still leave tools/role instructions.
+NO exact token allocation or historical full-request reconstruction claimed.
+Current catalog fetched after run; diagnostic home/provider/hooks differ.
+Original request body was not captured. These observations establish a NEW
+startup-context hygiene risk; raising the cap alone cannot resolve it or admit
+the rejected author output. No code/config/cap changes, no generated response/
+bank inspection, no auth disclosure, no inference/material/resource/scientific
+attempt. External scratch1104958 bytes; conservative <120CPU seconds/2MB within
+600CPU/40MB. Previous stop/result review remains truthful within exact scope.
+New prospective launch/profile must receive focused context-boundary review before
+actual use; do not repeat unchanged numerical/design results or routinely review
+this model-free observation itself. Record-only check: pre-read repo consistency/
+conftest/Makefile; explicit PYTEST_ADDOPTS scoped make check, offline/no-sync uv
+and external caches. Disposition: context inspection DONE; measurement STOPPED.
+
+The EARLIER token-only cold prompt is superseded by the following task.
+
+Work in ~/PythonProjects/eval-awareness-origin. Read STATUS first,
+record git status/branch/HEAD, then the unified batch, actual v4 stop and result
+review, the NEW author-context inspection, ADR-0053 and pinned v2/v4 role/caller
+contracts. Do not repeat completed context discovery: local current preview already
+shows global project-skill metadata and generic/tool overhead; no-skills setting
+removes project description/path, but full historical request is unavailable.
+Build a separate versioned clean ROLE LAUNCH PROFILE and model-free input
+admission/capture: explicit no-skills/project-memory/history/hooks/integrations,
+neutral cwd, unchanged abstract packet, required policy, exact available assembled
+input/base-instruction/tool identities before any consequential call. Retain
+procedural separation/no-tool journals; do not build OS users/keys/signatures.
+Prove properties with local preview/inert tests, pin actual CLI/catalog/profile
+and distinguish client reconstruction from hidden service context. Keep scientific
+model/candidate/final-definition/counts/thresholds/recipe fixed. Do not assume
+empty tools or absence of history from flag names alone. Do not widen token caps
+silently, attribute hidden overhead without evidence, inspect/reuse rejected
+author output, or launch author/reader/model calls. V4 author attempt is spent.
+Prepare ONE concrete prospective finite continuation/allocation for owner review,
+including any necessary technical budget amendment and focused fresh independent
+pre-use review of changed context boundaries. No paid API/download/model/dataset/
+remote science/SFT/EXP-038; Python uv offline/no-sync, external scratch/caches,
+pre-read explicit tests/PYTEST_ADDOPTS. Once a fresh material attempt is explicitly
+authorized, continue the WHOLE remaining material/resource/development/conditional
+one-shot-final batch, preserving scientific rules and DIFFERENT final result
+reviewer, without per-function owner releases. English records/Russian chat.
+
+This prompt authorizes preparation, not a hidden retry or new material attempt.

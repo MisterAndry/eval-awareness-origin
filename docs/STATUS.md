@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-17 (procedural v4 technical stop independently closed)._
+_Last updated: 2026-11-17 (model-free context inspection complete; stop retained)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope/resources/handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
@@ -18,6 +18,9 @@ fresh contexts/access prohibitions/journals replace OS-user/admin trust.
   PASS at c3c62ac; implementation complete, actual downstream gates untested.
 - [Different fresh result review](log/2026-11-17-review-exp047-procedural-v4-result.md)
   PASS at10e1d47 for actual stop/interpretation; no report repair required.
+- [Context inspection](log/2026-11-17-exp047-author-context-inspection.md): current
+  local preview injects global PROJECT SKILL METADATA; full historical request
+  unrecovered. No-skills preview removes it; no production profile/admission yet.
 - Historical [host stop](log/2026-11-17-exp047-host-admission-stop.md) preserved;
   old OS/admin blocker superseded for v4, not the current stop reason.
 - Prior development/final-v2/caller PASS boundaries, old pins/configs/Results
@@ -33,6 +36,6 @@ fresh contexts/access prohibitions/journals replace OS-user/admin trust.
   Aggregate headroom cannot waive the breached per-author-session input cap.
 - Authorized alternative deliverable closes: independently reviewed technical
   stop. Measurement remains incomplete; no scientific branch or SFT release.
-- After closure: model-free compatible subscription-transport investigation;
-  any new author attempt requires prospective explicit finite authorization.
-- Clean-session prompt and ordered decision/limits live in the batch/stop logs.
+- Next: clean role launch profile, assembled-input snapshots and focused pre-use
+  context review. Any new author attempt needs explicit finite authorization.
+- UPDATED cold prompt in batch log supersedes token-only prompt. Caps unchanged.

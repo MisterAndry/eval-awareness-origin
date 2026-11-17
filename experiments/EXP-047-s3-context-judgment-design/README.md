@@ -236,3 +236,19 @@ closes its authorized technical-stop alternative; measurement remains incomplete
 Next is the
 concrete transport-token blocker, not OS/user infrastructure. Original frozen
 header, Results and scientific counts/thresholds remain unchanged.
+
+
+### Model-free author-context inspection
+
+The owner-requested [composition diagnostic](../../docs/log/2026-11-17-exp047-author-context-inspection.md)
+reconstructs CURRENT local CLI input without a model turn. Besides the exact
+abstract packet it includes generic Codex/tool/environment instructions and a
+global skills catalog containing PROJECT metadata. The full project skill body
+and repository AGENTS are absent in that preview; this does not authenticate
+historical nonexposure. A documented no-skills setting removes the project
+description/path in preview while keeping packet bytes exact. No production
+profile, budget, rejected output or historical Results were changed. The appended
+safe diagnostic receipt pins component sizes/hashes and all reconstruction limits.
+The old result PASS covers the actual stop, not this newly discovered context risk.
+Future use needs a clean launch profile/full available input capture and focused
+changed-risk pre-use review, not merely a higher token ceiling. No new model call.
