@@ -1412,3 +1412,11 @@ with count, packet-order and rejected-session isolation. The first model-free
 stress invocation exposed a nested YAML loading error; corrected it and
 reproduced the actual pinned check before any live attempt. No scientific
 score. Next: commit and exact scoped fresh Sol/high pre-use.
+
+Implementation `f0461e1983644b194eb46ced664e9e18161403a8`. Prepared exact
+55292-byte packet and fresh auth-ready context for the independent review.
+The actual Sol/high startup pin matches, and available instructions/base/
+tools/argv/environment and hashes are retained under
+`reviews/preuse/session/evidence`. Own context clean, no model inference in
+preparation. Exact committed release binds the packet and pre-call receipt.
+Pause worker writes through the review.
