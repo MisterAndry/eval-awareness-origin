@@ -334,3 +334,10 @@ Initial import ordering repaired before test execution. Record-only/monitor-dige
 validation additions receive the final scoped check below. Next: commit exact
 repairs and return changed risks to SAME reviewer; pause worker writes again.
 No actual role/model use before closure. Disposition: same-context re-review.
+
+Same reviewer closed F1–F3 at3913de7 (full record linked above): independent58
+tests/Ruff and actual bounded watcher child/kill probe passed. Worker then noticed
+repeat resource invocation could poison pre-existing evidence through stop write;
+added early existing-directory refusal plus byte-preservation regression before
+any actual attempt. Return only this changed risk to SAME reviewer, no renewed
+full gate or owner prompt. All scientific/material counters remain zero.

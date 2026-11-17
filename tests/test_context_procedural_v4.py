@@ -765,6 +765,17 @@ def test_resource_monitor_detects_transient_breach_against_fixed_baseline(
         admission._resource_sample(1, c, tmp_path, baseline)
 
 
+def test_repeated_resource_attempt_preserves_existing_evidence(tmp_path, monkeypatch):
+    c = measured.load(Path("configs/evals/context-judgment-integration-v4.yaml"))
+    c = dataclasses.replace(c, resource_dir=str(tmp_path))
+    monkeypatch.setattr(measured, "load", lambda _p: c)
+    (tmp_path / "accepted.json").write_bytes(b"INERT ACCEPTANCE")
+    before = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+    with pytest.raises(FileExistsError, match="already spent"):
+        admission.run_resource_dry(Path("inert-config"), tmp_path)
+    assert before == {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+
+
 def test_resource_acceptance_binds_full_evidence_and_charge(tmp_path):
     from evalaware.blackbox import context_judgment_receipt as receipts
     from evalaware.blackbox.context_judgment_caller import publish

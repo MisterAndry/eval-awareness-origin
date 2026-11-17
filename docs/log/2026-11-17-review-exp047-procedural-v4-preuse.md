@@ -77,3 +77,65 @@ awareness nor causal identification.
 Repair F1–F3 within same batch, return exact commits to SAME reviewer; no actual
 role/model use before closure. No new owner decision required. A DIFFERENT fresh
 result reviewer closes the actually executed path/stop.
+
+## Same-reviewer changed-risk closure
+
+**Final verdict: PASS** for exact reviewed head
+`3913de7d97aaa39fbe0ca8d9e37c4f2a8dfa5b54`.
+
+Same fresh independent OpenAI reviewer context as initial; no worker conversation
+or personal memory added as evidence. Requested GPT-6.1 Sol/high; backend/effort
+unattested, shared provider/possible family limits unchanged. Worker paused all
+writes; reviewer read-only; initial/final clean main. The explicitly labelled
+initial condensation faithfully preserves verdict/findings/evidence/limits.
+
+Changed range `5cee4d63c71af49b08c05332d88d95e7176a4c56..3913de7d97aaa39fbe0ca8d9e37c4f2a8dfa5b54`;
+cumulative coverage `c9a4a56a666e61f856b5e9828a81600f492b2c3b..3913de7d97aaa39fbe0ca8d9e37c4f2a8dfa5b54`.
+This supersedes FIX-BEFORE-USE after changed-risk checks, not routine closed gates.
+
+F1 closed: actual config path/bytes checked before custody/tokenizer/transport;
+actual source/Git blobs bind reviewed role/build/integration wording/profiles.
+Keeping model/effort/transport in YAML follows repository configuration rules.
+Five actual-entry regressions reject external inputs/hidden worktree substitution
+before custody/calls. Pure loaders grant no authority.
+
+F2 closed: independent supervision across compute/publication/clock acceptance,
+one initial host/swap baseline, live pressure/reserve/swap/summed-memory/recursive
+bytes/free-disk checks, phase kill and retained outer group/deadline. Clock receipt
+binds compute monitor; forecast separately pins complete three-phase monitoring
+linked to acceptance. Replay checks phases/baseline/compute/limits. Independent
+bounded scratch fixture exercised ACTUAL watcher with real child: normal completion
+five samples; transient violation immediately raised and left no child running.
+Fixture used local fork/inert work, not production full-size spawn/dry; production
+spawn inspected. No actual resource admission claimed.
+
+F3 closed: Terra reads frozen mechanical/discrepancy union once before SAME16
+custodian contexts, retaining944 original Luna-read assignments. Explicit final
+adequacy/concern resolution/rationale and proofs bind final response; aggregate
+derives values from checked dispositions. Prospective scheduling acceptable:
+new concern outside frozen union stops without another Terra, admitted union
+equals complete union including custodian concerns. No omitted concern/extra
+context/retry/positive branch. Documented before use. Concordant/resolved-error
+inert paths seal; unresolved Terra reasoning/late concern stop. Models/assignments/
+token/context ceilings/no-retry unchanged.
+
+Pre-read changes; exact three-file PYTEST_ADDOPTS, uv offline/no-sync/external
+caches:58 passed in5.22s, Ruff lint/format and whitespace passed. No broad
+collection/model/provider/role call/final sampling/bank/full dry/download/API/
+remote science/host provisioning. Conservative cumulative below180CPU seconds/5MB
+of600CPU seconds/40MB.
+
+Full owner-requested combined full/design/integration review completed, including
+F1–F3 closure; no unresolved material finding at this head. Prospective PASS is
+not actual material/transport/compliance/nonexposure/resource admission/scientific
+validation/awareness/SFT readiness. Actual committed release/input records and all
+material/resource/development/freeze/final guards remain. DIFFERENT fresh result
+reviewer closes executed outcome/stop.
+
+## Worker follow-up before actual use
+
+Worker noticed repeat resource invocation could add stop.json to existing evidence
+after a failed exclusive mkdir. Added an ENTRY refusal on an existing resource
+directory, before spawning, preserving all previous bytes. One inert regression
+checks byte-for-byte preservation. No actual attempt; same-reviewer narrow
+verification pending. The preceding PASS remains scoped to its exact head.

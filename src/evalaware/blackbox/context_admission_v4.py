@@ -405,6 +405,8 @@ def run_resource_dry(config: Path, scratch: Path, *, start: tuple[int, int] | No
     c = measured.load(config)
     if scratch.resolve() != Path(c.resource_dir):
         raise ValueError("resource scratch differs from configured one-use evidence path")
+    if scratch.exists():
+        raise FileExistsError("resource attempt already spent; preserve existing evidence")
     start = start or (time.time_ns(), time.monotonic_ns())
     try:
         accepted = _bounded_job(_resource_job, (config, scratch, start), start[1], c.dry.seconds)
