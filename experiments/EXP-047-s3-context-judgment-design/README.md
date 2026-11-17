@@ -378,3 +378,8 @@ route is closed and the measurement remains incomplete.
 a numeric synthetic preselection rule and a finite rotation of fresh blind
 author packets before one full assembly. The full 512-token ceiling, all
 audit requirements and scientific rules stand. Pre-use gates any new call.
+
+[Pre-use repair confirmation](../../docs/log/2026-11-18-review-exp047-budget-preuse.md)
+passes the exact corrected ledger boundary. The
+[committed material release](releases-v5-budget/material.json) binds the
+review and revised source before the registered live selection.

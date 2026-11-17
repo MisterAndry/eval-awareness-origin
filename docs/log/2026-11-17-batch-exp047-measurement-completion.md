@@ -1439,3 +1439,15 @@ second candidate with and without observed usage. The original review
 directory holds3212KiB. The compact20686-byte repair packet and actual
 clean available messages/base/tools/argv/environment are pinned in the
 fresh repair release before the call. Initial FIX remains unchanged.
+
+### Budgeted author pre-use PASS and exact release
+
+[Independent repair confirmation](2026-11-18-review-exp047-budget-preuse.md)
+admits the changed boundary at `fad9560` after receiving 8 passes and exit
+0. Original FIX remains historical. Local inputs available and pinned:
+13 files,17161886981 bytes by stat. Offline runtime manifest SHA-256
+`01accc962470ea4b856f213abb3350b768024bb5d47938128956fbfaaf04475a`.
+No weight load/download or bank read. The separate committed material release
+pins the exact repaired implementation and review. Material and trial roots
+were absent. Invoke the registered fixed trial order once in the new route.
+Exhaustive assembly/audit proceed with the first eligible author only.
