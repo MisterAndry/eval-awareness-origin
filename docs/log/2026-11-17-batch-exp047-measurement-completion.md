@@ -871,3 +871,16 @@ strict final JSON after optional progress but still rejects all error events; ol
 failed stream is never re-admitted. Result-only code/profile changes are mechanical
 closure work, not scientific repair. Capture exact actual result context before
 the allocated final reviewer; pause writes, review actual stop and honest limits.
+
+Result-only closure checks: existing local code-mode-host --help exits0 and exact
+binary hash pinned, no download/install. New result-only/material prohibition and
+last-final-JSON/progress/error/command-cap checks plus repo records: scoped make
+check Ruff PASS and8 tests PASS in0.66s. No old failed review is re-admitted.
+Source90536da9d89114be95a27776ca26ca308893778d contains actual-stop records and
+closure-only changes. DIFFERENT fresh result packet111745 bytes includes exact
+run evidence, usage, source, selected tests/helpers and review-step; no worker/
+pre-use conversation inheritance or personal memory. Actual auth-ready available
+client input/base/tools/launch captured BEFORE its call at reviews/result/session,
+same normalized boundary82eaf9063369a6e3762fc92bb63047485c3de46073ccfbb40df50f38e3fac463.
+Committed review-result.json binds exact packet/profile/context. Only actual-stop
+and honest interpretation review is released; no material or pre-use reopening.
