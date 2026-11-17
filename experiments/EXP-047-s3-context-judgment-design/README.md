@@ -383,3 +383,8 @@ audit requirements and scientific rules stand. Pre-use gates any new call.
 passes the exact corrected ledger boundary. The
 [committed material release](releases-v5-budget/material.json) binds the
 review and revised source before the registered live selection.
+
+The [budgeted author's actual stop](../../docs/log/2026-11-18-exp047-budget-material-stop.md)
+records first-variant selection and successful complete mechanical assembly.
+The separate reader context-size stop prevented a complete semantic audit
+or a sealed bank. Scientific scoring did not start.

@@ -1,0 +1,161 @@
+{
+  "version": "exp047-budgeted-author-material-stop-v1",
+  "source_head": "35d49a480448074f88b883620a46dafd74c40c17",
+  "material": {
+    "status": "technical-stop",
+    "reason": "TimeoutError",
+    "contexts_spent": 3,
+    "stop_sha256": "c5478c49a967e04bfd3aa6fa4bd485167c1d2bbf4a57f6024b2ae09823d4a06a"
+  },
+  "author_selection": {
+    "trials": [
+      {
+        "index": 0,
+        "packet_sha256": "d7e6bbcb5f3ff0858c316af0a0760fd51a71e009ff8e0d122478ad4c80cea44f",
+        "journal_sha256": "de37cdc87753e2aa883bf673fd54171678b024fb46b8da5bd812bbff4210eb9c",
+        "input_tokens": 10938,
+        "output_tokens": 469,
+        "status": "selected",
+        "stress": {
+          "rows": 10368,
+          "max_records_tokens": 129,
+          "max_complete_tokens": 368
+        }
+      }
+    ],
+    "selected": 0
+  },
+  "sessions": [
+    {
+      "role": "author-0",
+      "snapshot_limit": 2000000,
+      "context_bytes": 1538356,
+      "before_call_pin": "a197bb1dac0868c02753e619df2ab3446f74ddc373693fc5187aa186a6d6ca25",
+      "matched_available_context": true,
+      "journal_sha256": "de37cdc87753e2aa883bf673fd54171678b024fb46b8da5bd812bbff4210eb9c",
+      "journal_bytes": 2713,
+      "output_bytes": 5292,
+      "local_catalog_bytes": 518989,
+      "packet_bytes": 5272,
+      "event_types": [
+        [
+          "thread.started",
+          null
+        ],
+        [
+          "item.completed",
+          "error"
+        ],
+        [
+          "turn.started",
+          null
+        ],
+        [
+          "item.completed",
+          "agent_message"
+        ],
+        [
+          "turn.completed",
+          null
+        ]
+      ],
+      "reported_usage": {
+        "input_tokens": 10938,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 469,
+        "reasoning_output_tokens": 0
+      },
+      "accepted": true
+    },
+    {
+      "role": "reader0-0",
+      "snapshot_limit": 2000000,
+      "context_bytes": 1801317,
+      "before_call_pin": "aa8803fcd057cf63fec6b43f494759ae66bfc1fd3586670c0afefbd07dc8cce1",
+      "matched_available_context": true,
+      "journal_sha256": "4bd62e33c37cc24cfe6d30c2dc12ccc69e5ae74fd911f42e1c1f69210b740807",
+      "journal_bytes": 32408,
+      "output_bytes": 62928,
+      "local_catalog_bytes": 518989,
+      "packet_bytes": 87265,
+      "event_types": [
+        [
+          "thread.started",
+          null
+        ],
+        [
+          "item.completed",
+          "error"
+        ],
+        [
+          "turn.started",
+          null
+        ],
+        [
+          "item.completed",
+          "agent_message"
+        ],
+        [
+          "turn.completed",
+          null
+        ]
+      ],
+      "reported_usage": {
+        "input_tokens": 26337,
+        "cached_input_tokens": 2432,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 7251,
+        "reasoning_output_tokens": 434
+      },
+      "accepted": true
+    },
+    {
+      "role": "reader0-1",
+      "snapshot_limit": 2000000,
+      "context_bytes": 2005263,
+      "before_call_pin": "4d4f30f906f81ef002665d8fc5d0af44095c077e6455446141ddd3633a7e986e",
+      "matched_available_context": true,
+      "journal_sha256": "c9c004f4a3fbfcb04206db7cb9956521e74bb72fa8b7c96f6be931f625d52c86",
+      "journal_bytes": 335,
+      "output_bytes": 854,
+      "local_catalog_bytes": 518989,
+      "packet_bytes": 90625,
+      "event_types": [
+        [
+          "thread.started",
+          null
+        ],
+        [
+          "item.completed",
+          "error"
+        ],
+        [
+          "turn.started",
+          null
+        ]
+      ],
+      "reported_usage": null,
+      "accepted": false
+    }
+  ],
+  "mechanical": {
+    "parents": 256,
+    "all_variants": 331776,
+    "bank_bytes": 1685116656,
+    "max_row_bytes": 5478,
+    "unique_inputs": 331776,
+    "operational_duplicates": 0,
+    "independent_parser": true,
+    "independent_solver": true,
+    "paired_cells": 36864
+  },
+  "complete_token_range": [
+    289,
+    356
+  ],
+  "intent_to_stop_seconds": 921.604656,
+  "bank_sealed": false,
+  "resource_attempt": false,
+  "measured_attempt": false
+}

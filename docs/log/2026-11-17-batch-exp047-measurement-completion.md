@@ -1451,3 +1451,17 @@ No weight load/download or bank read. The separate committed material release
 pins the exact repaired implementation and review. Material and trial roots
 were absent. Invoke the registered fixed trial order once in the new route.
 Exhaustive assembly/audit proceed with the first eligible author only.
+
+### Actual budgeted author and reader stop at 35d49a4
+
+The [stop](2026-11-18-exp047-budget-material-stop.md) links the complete safe
+projection. The first96-token legend variant was selected. The synthetic
+check and actual total512 gate passed; the complete331776-row material had
+maximum356 tokens including answer. No second author was invoked.
+Reader0 context0 completed; context1 began but never completed a turn, and
+retained2005263 local context bytes against2000000. Available journal
+metadata supports a client storage overrun; service usage for the stopped
+context is unknown. No substantive audit result, complete seal or scientific
+run. Preserve this terminal route and its raw custody. Next: distinct
+actual-stop review. Assess exact local storage causes without reading
+or forwarding material before any separate prospective continuation.
