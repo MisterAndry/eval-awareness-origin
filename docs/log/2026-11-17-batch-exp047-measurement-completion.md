@@ -1432,3 +1432,10 @@ Assigned the compact repair confirmation and actual-result review separate
 combine with the original observed usage inside the initial combined envelope.
 Same requested provider/model, no inherited conversation, independent exact
 packets. ADR-0057 records the reason and one finite repair boundary.
+
+Repair implementation `fad9560c2ed807ccd9abbcef8668953e84de8384`. Scoped
+checks pass Ruff and13 tests in1.30s, including terminal failures of the
+second candidate with and without observed usage. The original review
+directory holds3212KiB. The compact20686-byte repair packet and actual
+clean available messages/base/tools/argv/environment are pinned in the
+fresh repair release before the call. Initial FIX remains unchanged.
