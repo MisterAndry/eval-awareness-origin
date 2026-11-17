@@ -21,6 +21,7 @@ from evalaware.blackbox import context_judgment as build
 from evalaware.blackbox import context_judgment_ai_audit_v5 as a
 from evalaware.blackbox import context_procedural_v5 as provenance
 from evalaware.blackbox import context_transport_v5 as transport
+from evalaware.blackbox import role_launch_v2 as launch
 from evalaware.blackbox.context_judgment_caller import json_bytes, publish
 from evalaware.data import context_final_parser_v4 as parser
 from evalaware.data import context_final_v4 as generator
@@ -75,7 +76,8 @@ def load(path: Path) -> Roles:
     """Load the closed v5 role contract and enforce frozen material ceilings."""
     c = from_dict(Roles, load_yaml(path))
     build._typed(c, Roles)
-    if c.id != "context-roles-v5" or (
+    terra = c.id == "context-roles-v5-terra"
+    if c.id not in {"context-roles-v5", "context-roles-v5-terra"} or (
         c.max_cpu_seconds,
         c.max_elapsed_seconds,
         c.max_audit_bytes,
@@ -88,11 +90,17 @@ def load(path: Path) -> Roles:
         for r in (c.reader, c.custodian, c.terra)
     ):
         raise ValueError("changed role token contract")
-    if (
-        c.max_context_bytes != 82000000
-        or c.launch_profile != "configs/evals/ai-role-launch-v2.yaml"
-    ):
+    expected_profile = (
+        launch.TERRA_PROFILE_PATH if terra else "configs/evals/ai-role-launch-v2.yaml"
+    )
+    if c.max_context_bytes != 82000000 or c.launch_profile != expected_profile:
         raise ValueError("changed client-context allocation")
+    if terra and (
+        (c.author.model, c.author.effort) != ("gpt-6.1-terra", "medium")
+        or c.integration_config != "configs/evals/context-judgment-integration-v5-terra.yaml"
+        or c.custody_dir != "artifacts/EXP-047/custody-v5-terra"
+    ):
+        raise ValueError("changed Terra material role or custody route")
     if (
         Path(c.custody_dir).is_absolute()
         or ".." in Path(c.custody_dir).parts
@@ -978,7 +986,9 @@ def finish(
         protocol=provenance.sha(REPO_ROOT / "docs/methods/ai-context-audit-v5.md"),
         instructions=a.digest(NO_TOOLS),
         consumer=provenance.sha(Path(a.__file__)),
-        config=provenance.sha(REPO_ROOT / "configs/evals/context-roles-v5.yaml"),
+        config=provenance.sha(
+            REPO_ROOT / launch.load_profile(REPO_ROOT / rc.launch_profile).roles_config
+        ),
         review=release["review_sha256"],
         launch_profile=provenance.sha(REPO_ROOT / rc.launch_profile),
         bank=provenance.sha(root / "final.jsonl"),

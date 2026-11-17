@@ -19,6 +19,32 @@ from evalaware.blackbox.context_judgment_receipt import strict_json
 from evalaware.blackbox.context_transport_v4 import raw_hash, validate_journal
 
 
+def blind_journal(raw: bytes, profile: launch.Profile, *, input_cap: int, output_cap: int) -> dict:
+    """Preserve the tool guard while isolating one observed blind startup diagnostic."""
+    if profile.id == launch.TERRA_PROFILE_ID:
+        lines = raw.splitlines(keepends=True)
+        diagnostic = {
+            "type": "item.completed",
+            "item": {
+                "id": "item_0",
+                "type": "error",
+                "message": (
+                    "Code Mode is unavailable because code-mode host is disabled. "
+                    "Code mode will fail closed; enable `features.code_mode_host` and install "
+                    "`codex-code-mode-host`."
+                ),
+            },
+        }
+        if (
+            len(lines) >= 3
+            and strict_json(lines[0]).get("type") == "thread.started"
+            and strict_json(lines[1]) == diagnostic
+            and strict_json(lines[2]) == {"type": "turn.started"}
+        ):
+            raw = b"".join([lines[0], *lines[2:]])
+    return validate_journal(raw, input_cap=input_cap, output_cap=output_cap)
+
+
 def reviewer_journal(
     raw: bytes, *, input_cap: int, output_cap: int, allowed_commands: list[str]
 ) -> dict:
@@ -161,7 +187,7 @@ def execute(
             allowed_commands=plan["allowed_review_commands"],
         )
         if reviewer
-        else validate_journal(raw, input_cap=input_cap, output_cap=output_cap)
+        else blind_journal(raw, policy, input_cap=input_cap, output_cap=output_cap)
     )
     response = result.pop("response").encode()
     (directory / "response.bin").write_bytes(response)
@@ -255,8 +281,9 @@ def verify_contexts(custody: Path, profile_path: Path) -> None:
         ):
             raise ValueError("context pointer identity changed")
         events = strict_json((path.parent / "process.json").read_bytes())
-        checked = validate_journal(
+        checked = blind_journal(
             (path.parent / "journal.jsonl").read_bytes(),
+            p,
             input_cap=r["input_cap"],
             output_cap=r["output_cap"],
         )

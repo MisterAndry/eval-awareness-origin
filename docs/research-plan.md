@@ -385,3 +385,9 @@ The technical author/snapshot allocation is versioned; historical v2/v4 budgets,
 attempts and evidence remain fixed. Scientific rules, sample sizes, thresholds,
 one-shot final and resource-admission packet are unchanged. Conditional authority
 covers the whole remaining batch through a different result review or first stop.
+
+On 2026-11-18 the owner adopts
+[ADR-0055](decisions/ADR-0055-terra-author-continuation.md): one fresh Terra/medium
+author in a separate blind-launch/custody route, with focused fresh Sol 6.2
+reviews. The original scientific resource and decision rules bind to the
+continuation. The earlier author responses and verdicts keep their scope.

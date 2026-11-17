@@ -17,6 +17,10 @@ from evalaware.blackbox import role_launch_v1 as v1
 from evalaware.blackbox.context_roles_v4 import NO_TOOLS
 from evalaware.utils.config import from_dict, load_yaml
 
+TERRA_PROFILE_ID = "ai-role-launch-v2-terra"
+TERRA_PROFILE_PATH = "configs/evals/ai-role-launch-v2-terra.yaml"
+TERRA_ROLES_PATH = "configs/evals/context-roles-v5-terra.yaml"
+
 
 @dataclass(frozen=True)
 class Profile(v1.LaunchProfile):
@@ -39,7 +43,10 @@ def load_profile(path: Path) -> Profile:
         ("ai-role-launch-v2", "pre-use-required"),
         ("ai-review-result-v1", "result-only"),
         ("ai-review-exp047-continuation-v1", "continuation-review-only"),
-    } or p.roles_config != "configs/evals/context-roles-v5.yaml":
+        (TERRA_PROFILE_ID, "pre-use-required"),
+    } or p.roles_config != (
+        TERRA_ROLES_PATH if p.id == TERRA_PROFILE_ID else "configs/evals/context-roles-v5.yaml"
+    ):
         raise ValueError("closed v2 launch policy required")
     # Reuse the strict no-context-source checks without changing the v1 contract.
     data = {k: getattr(p, k) for k in v1.LaunchProfile.__dataclass_fields__}
@@ -64,10 +71,14 @@ def load_profile(path: Path) -> Profile:
         raise ValueError("integrations/history must be absent")
     if not Path(p.credential_source).is_absolute() or not Path(p.scratch_root).is_absolute():
         raise ValueError("explicit external client/credential locations required")
-    continuation = p.status == "continuation-review-only"
+    terra = p.id == TERRA_PROFILE_ID
+    continuation = p.status == "continuation-review-only" or terra
     input_cap, output_cap = (64000, 8000) if continuation else (128000, 16000)
     if p.reviewer_role != dict(
-        model="gpt-6.1-sol", effort="high", input_tokens=input_cap, output_tokens=output_cap
+        model="gpt-6.2-sol" if terra else "gpt-6.1-sol",
+        effort="high",
+        input_tokens=input_cap,
+        output_tokens=output_cap,
     ):
         raise ValueError("changed authorized reviewer allocation")
     if (
@@ -76,13 +87,20 @@ def load_profile(path: Path) -> Profile:
         or p.review_max_bytes != (20000000 if continuation else 40000000)
     ):
         raise ValueError("changed finite review resources")
-    if p.status in {"result-only", "continuation-review-only"}:
+    if terra and (
+        p.settings.get("features.code_mode_host") is not False
+        or p.settings.get("features.code_mode") is not False
+        or p.settings.get("features.shell_tool") is not False
+        or p.settings.get("suppress_unstable_features_warning") is not True
+    ):
+        raise ValueError("Terra blind launch must keep tools disabled")
+    if terra or p.status in {"result-only", "continuation-review-only"}:
         host = Path(p.executable).resolve().parent / "codex-code-mode-host"
         with host.open("rb") as stream:
             host_hash = hashlib.file_digest(stream, "sha256").hexdigest()
         if (
             host_hash != p.code_mode_host_sha256
-            or p.settings.get("features.code_mode_host") is not True
+            or policy(p, "reviewer").settings.get("features.code_mode_host") is not True
         ):
             raise ValueError("pinned installed verification host required")
     return p
@@ -106,6 +124,8 @@ def policy(p: Profile, role: str) -> Profile:
             "shell_environment_policy.inherit": "all",
         }
     )
+    if p.id == TERRA_PROFILE_ID:
+        settings["features.code_mode_host"] = True
     return replace(p, developer_instructions=p.reviewer_instructions, settings=settings)
 
 

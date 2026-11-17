@@ -144,3 +144,23 @@ same-context follow-up is charged within these ceilings and requires a retained
 pre-call preview of the available own-session input. No replacement context.
 See the [batch log](../log/2026-11-17-batch-exp047-measurement-completion.md#2026-11-18-bounded-continuation-after-the-closed-v5-stop)
 for local probe evidence and ordered gates.
+
+## Terra author continuation
+
+[ADR-0055](../decisions/ADR-0055-terra-author-continuation.md) selects Terra/medium
+for one fresh author and Sol 6.2/high for both independent reviews. The separate
+[launch profile](../../configs/evals/ai-role-launch-v2-terra.yaml) pins the
+available client contexts. The original frozen local catalog entries are
+preserved, with one exact locally cached Sol 6.2 entry appended. Reviewer
+sessions use the verified host. Blind sessions keep the host and shell disabled.
+
+The Terra continuation transport admits the exact observed disabled-host
+diagnostic only at the startup position immediately after thread start and
+before turn start. It preserves the raw journal and validates the other items,
+turn count, response and total usage with the existing blind consumer. Custody
+replay uses the same interpretation. This version is bound to the reviewed
+Terra configuration and uses separate release, custody, resource and measured
+attempt paths. Older profiles still use their original journal behavior.
+The full local blind executable probe passed a fixed fixture response through
+the production journal validator and strict JSON parser. This evidence is
+scoped to client startup and transport.

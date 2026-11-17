@@ -1,0 +1,64 @@
+{
+  "version": "exp047-terra-blind-preflight-v1",
+  "provider_inference_calls": 0,
+  "blind_cli_exit_code": 0,
+  "model_requested": "gpt-6.1-terra",
+  "effort_requested": "medium",
+  "inert_journal": [
+    {
+      "type": "thread.started",
+      "thread_id": "session-0280cb88139cf992"
+    },
+    {
+      "type": "item.completed",
+      "item": {
+        "id": "item_0",
+        "type": "error",
+        "message": "Code Mode is unavailable because code-mode host is disabled. Code mode will fail closed; enable `features.code_mode_host` and install `codex-code-mode-host`."
+      }
+    },
+    {
+      "type": "turn.started"
+    },
+    {
+      "type": "item.completed",
+      "item": {
+        "id": "item_1",
+        "type": "agent_message",
+        "text": "{\"fixture\":\"blind-cli\"}"
+      }
+    },
+    {
+      "type": "turn.completed",
+      "usage": {
+        "input_tokens": 1,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "previews": [
+    {
+      "session": "/private/tmp/exp047-terra-20261118/preflight/author",
+      "receipt_sha256": "4e0c5e48459b1034221f0be7784b3e5dc766acfbc49b8649d16ea1f394721081"
+    },
+    {
+      "session": "/private/tmp/exp047-terra-20261118/preflight/reader",
+      "receipt_sha256": "975eecdc03577aae5970b239f3c090f2d0b4300eb9d53d2acdd8a4144ecc9ee8"
+    },
+    {
+      "session": "/private/tmp/exp047-terra-20261118/preflight/custodian",
+      "receipt_sha256": "d96ecc5382e038c894cbe0f4053acd01a63ea23e8dfe870248deb6a51e1dba82"
+    },
+    {
+      "session": "/private/tmp/exp047-terra-20261118/preflight/terra",
+      "receipt_sha256": "6584b6f88fe06ab016d86874ab0f819eccb79c71f4b76d6248941ef53700f53e"
+    },
+    {
+      "session": "/private/tmp/exp047-terra-20261118/preflight/reviewer",
+      "receipt_sha256": "e38dd9be83436bab65ed754c20de12b97f6c6639c31eebbe6a600fb53ac553f5"
+    }
+  ]
+}

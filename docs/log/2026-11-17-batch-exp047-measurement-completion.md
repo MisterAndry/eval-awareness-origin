@@ -1079,3 +1079,65 @@ STATUS, this log and aligned EXP-047 README/REGISTRY with the final commit.
 Final scoped make check: Ruff lint and format pass, with 5 pre-read and
 explicitly selected repository-consistency tests passing in 1.28s.
 Whitespace check passes. No pre-existing user edits were found.
+
+## 2026-11-18 Terra author continuation, before implementation
+
+Owner continues EXP-047 and selects OpenAI `gpt-6.1-terra` / `medium` for
+the single prospective fresh author. State after reading STATUS: clean main,
+HEAD `59dd0c57cce5e68074d1371cc47dadb9f86ff47b`. The two historical rejected
+author responses remain spent and unopened. Neither prior review authorizes
+use of the new role or filter. Record the adopted model selection separately
+and retain the fresh pre-use and distinct actual-result gates.
+
+First complete bounded local engineering, up to 1800 CPU seconds and 40MB,
+external scratch `/private/tmp/exp047-terra-20261118`, one writer, uv
+offline/no-sync, disabled bytecode and explicitly selected pre-read tests.
+Exercise the real pinned CLI blind launch against inert fixed replies and run
+the actual journal validator and strict JSON parser. Preserve the inactive
+blind host and all no-tool checks. Scope the startup fix to the observed
+diagnostics and verify that unknown errors, actual tool events and usage
+failures are refused. Capture actual local auth-ready available inputs without
+inference. No old output, bank, scientific score, remote compute, download,
+paid API, SFT or EXP-038. New reviewer launches require their fresh finite
+allocation. No consequential use before independently admitted pre-use.
+
+### Terra build evidence and review allocation
+
+Owner supplies the new requested reviewer identity GPT-6.2 Sol in answer to
+the proposed pre-use and separate result allocations. Use high effort with
+their same finite limits, split 64000/8000 tokens,300 CPU seconds and20MB per
+reviewer. [ADR-0055](../decisions/ADR-0055-terra-author-continuation.md)
+records author/reviewer selections and separate prospective route. Preserve
+the successful polling procedure. No reviewer response is treated as a
+service-context/backend attestation.
+
+The installed pinned CLI and host were used without installation. Appended
+the exact locally cached `gpt-6.2-sol` catalog entry to the frozen v5 catalog
+entries (SHA-256
+`9acbc0b6558e620104ecb582c43ba302fe63abc21c81dedb0afd0f72af902392`).
+Actual auth-ready previews for five roles match the new explicit pins.
+Author uses the unchanged exact abstract packet; other previews use inert
+input. Host and shell remain off for the four blind roles. Author Terra
+and both reviewer settings are verified in actual preview metadata.
+
+Two local loopback fixtures used pinned executable/settings, fixed responses,
+neutral client homes, no credentials, no model and no external request. In the
+blind CLI fixture, suppression removed the unstable-feature startup warning.
+The exact remaining host-disabled startup diagnostic was retained in the raw
+journal. Admission strips only that exact second event between thread/turn
+start for this pinned profile, then uses the original no-tool validator, usage
+check and strict JSON parser. The fixed inert response passed. In the reviewer
+fixture, the original command yielded a session ID and polling delivered stdout
+`exp047-inert-host-ok` and expected exit 7 to the next client request.
+Blind journal SHA-256 `6d0e5058cb70c6825999f26adfc7611caa32f11d9b6ed13ce0918820a3251fc2`;
+reviewer journal `973dfeef9cdb83e4c2f2b4140c81c8a187aa9d8f1f751ffa42a9d39066e5cee0`.
+[Safe inert evidence](../../experiments/EXP-047-s3-context-judgment-design/results/terra-blind-preflight-v1-2026-11-18.json)
+pins available previews and embeds only the inert journal.
+
+Scoped make check passes Ruff lint/format and 16 pre-read selected tests
+(2.20s), including error position/identity/duplication, actual tool and
+over-cap refusals, historical refusal, all five actual snapshots and exact
+scientific envelopes. Changed binding tests and static core parity check
+used no model or science data. Scratch before review preparation 15364 KiB,
+conservative engineering below 300 CPU seconds. Commit first, then capture
+one exact new auth-ready pre-use context and require independent PASS.

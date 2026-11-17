@@ -1,29 +1,27 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-18 (reviewed continuation technical stop closed)._
+_Last updated: 2026-11-18 (Terra author continuation; new independent pre-use pending)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope, resources and handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
-Continuation starts clean main at a39d317; the historical v5 stop stands.
+Terra continuation starts clean main at 59dd0c5.
 
 ## Current gate
 
-- [EXP-047](../experiments/EXP-047-s3-context-judgment-design/README.md) remains
-  planned, measurement incomplete.
-- [Fresh continuation pre-use PASS](log/2026-11-18-review-exp047-continuation-preuse.md)
-  covers the reviewed launch boundary at 8b7fb22.
-- [Actual material stop](log/2026-11-18-exp047-continuation-material-stop.md) at
-  d89d2da spent the single ADR-0054 author context at journal admission.
-- [Different fresh result review PASS](log/2026-11-18-review-exp047-continuation-result.md)
-  closes the technical stop. Both author outputs remain unopened and unaccepted.
-- Historical [pre-use FIX](log/2026-11-17-review-exp047-clean-v5-preuse.md) and
-  [result FIX](log/2026-11-17-review-exp047-clean-v5-result.md) retain their scope.
+- [EXP-047](../experiments/EXP-047-s3-context-judgment-design/README.md) is
+  planned. The [prior material stop](log/2026-11-18-exp047-continuation-material-stop.md)
+  and [result review](log/2026-11-18-review-exp047-continuation-result.md) stand.
+- [ADR-0055](decisions/ADR-0055-terra-author-continuation.md) sets one fresh
+  Terra/medium author and two scoped Sol 6.2/high reviews.
+- The pinned blind CLI fixture reached strict JSON parsing. The separate
+  reviewer fixture received stdout and exit status of its original command.
+- Next: commit the exact implementation and require fresh independent pre-use
+  PASS before the one material attempt.
 
 ## Limits and next
 
-- [ADR-0053](decisions/ADR-0053-procedural-ai-role-separation.md) and
-  [ADR-0054](decisions/ADR-0054-clean-role-context-and-material-allocation.md)
-  govern the closed material path. The author allocation is spent; no retry.
-- No accepted author output, bank, seal, resource admission, development, final,
-  scientific decision or SFT release.
-- This bounded continuation is closed. No additional owner action for closure.
+- Both spent historical author responses stay unopened and unaccepted.
+- No retry. After new pre-use PASS, follow the registered custody, resource,
+  development and conditional one-shot final gates. Different actual-result review.
+- Existing scientific rules, resource ceilings and test contract apply.
+  No paid API, downloads, remote science, SFT or EXP-038.

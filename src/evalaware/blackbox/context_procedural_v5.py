@@ -18,6 +18,7 @@ import time
 from pathlib import Path
 
 from evalaware.blackbox import context_judgment_ai_audit_v5 as audit
+from evalaware.blackbox import role_launch_v2 as launch
 from evalaware.blackbox.context_judgment_caller import publish
 from evalaware.blackbox.context_judgment_provenance import open_regular, stamp
 from evalaware.blackbox.context_judgment_receipt import read_bound, strict_json
@@ -51,17 +52,16 @@ def verify_adoption(root: Path, head: str) -> None:
 def material_gate(root: Path, release_path: Path, config: Path) -> dict:
     """Replay committed exact pre-use/owner authority before material, without keys."""
     release = strict_json(read_bound(release_path, 1_000_000)[0])
-    if (
-        set(release)
-        != {
-            "version",
-            "review_head",
-            "review_record",
-            "review_sha256",
-            "roles_config_sha256",
-            "implementation",
-        }
-        or release["version"] != "exp047-material-release-v5"
+    terra = config.absolute() == root / launch.TERRA_ROLES_PATH
+    if set(release) != {
+        "version",
+        "review_head",
+        "review_record",
+        "review_sha256",
+        "roles_config_sha256",
+        "implementation",
+    } or release["version"] != (
+        "exp047-material-release-v5-terra" if terra else "exp047-material-release-v5"
     ):
         raise ValueError("closed committed material release required")
     if subprocess.check_output(["/usr/bin/git", "status", "--porcelain"], cwd=root, timeout=10):
@@ -80,6 +80,13 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
         check=True,
     )
     verify_adoption(root, head)
+    if terra:
+        adr = "docs/decisions/ADR-0055-terra-author-continuation.md"
+        adopted = subprocess.check_output(
+            ["/usr/bin/git", "show", f"{head}:{adr}"], cwd=root, timeout=10
+        )
+        if (root / adr).read_bytes() != adopted or b"**Status:** accepted" not in adopted:
+            raise ValueError("reviewed Terra author adoption required")
     for method in (
         "docs/methods/ai-context-audit-v2.md",
         "docs/methods/ai-context-audit-v4.md",
@@ -97,7 +104,7 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
         or head.encode() not in review.read_bytes()
     ):
         raise ValueError("exact independent full pre-use review record required")
-    fixed = root / "configs/evals/context-roles-v5.yaml"
+    fixed = root / (launch.TERRA_ROLES_PATH if terra else "configs/evals/context-roles-v5.yaml")
     if (
         config.absolute() != fixed
         or config.resolve() != fixed
@@ -237,7 +244,7 @@ def resolve_custody(pointer: dict, root: Path, custody: Path) -> dict:
     return strict_json(read_bound(path, 8_000_000, pointer["sha256"])[0])
 
 
-def verify_evidence(custody: Path, expected: str) -> None:
+def verify_evidence(custody: Path, expected: str, profile_path: Path) -> None:
     """Blindly rehash custodian packet/journal evidence, never open the final bank."""
     if (custody / "stop.json").exists():
         raise ValueError("stopped material cannot be admitted")
@@ -270,9 +277,7 @@ def verify_evidence(custody: Path, expected: str) -> None:
         raise ValueError("unattested custody file")
     from evalaware.blackbox.context_transport_v5 import verify_contexts
 
-    verify_contexts(
-        custody, Path(__file__).resolve().parents[3] / "configs/evals/ai-role-launch-v2.yaml"
-    )
+    verify_contexts(custody, profile_path)
 
 
 def verify_resource(
@@ -490,7 +495,7 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
         sealed = strict_json(read_bound(custody / "seal.json", 8_000_000)[0])
         raw = json.dumps(sealed["audit"], separators=(",", ":"), allow_nan=False).encode()
         audit.consume(raw, sealed["bindings"], phase="seal")
-        verify_evidence(custody, sealed["bindings"]["custody_proof"])
+        verify_evidence(custody, sealed["bindings"]["custody_proof"], REPO_ROOT / c.launch_profile)
         filename = "seal.json"
         alias = "seal.json"
     pointer = dict(

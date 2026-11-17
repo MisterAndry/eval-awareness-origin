@@ -27,6 +27,7 @@ from evalaware.blackbox import context_judgment_caller as caller
 from evalaware.blackbox import context_judgment_provenance as provenance
 from evalaware.blackbox import context_judgment_receipt as receipt
 from evalaware.blackbox import context_procedural_v5 as procedural
+from evalaware.blackbox import role_launch_v2 as launch
 from evalaware.blackbox.context_judgment_dry import dry_run, numeric_inventory
 from evalaware.data.context_judgment import cells
 from evalaware.stats.context_judgment_final import ParentKey, check_parents, logical_item
@@ -80,6 +81,20 @@ class Integration:
     final: caller.Limits
     dry: Dry
 
+    @property
+    def roles_config(self) -> str:
+        """Return the role configuration bound to this integration version."""
+        if self.id == "exp047-caller-integration-v5-terra":
+            return launch.TERRA_ROLES_PATH
+        return "configs/evals/context-roles-v5.yaml"
+
+    @property
+    def launch_profile(self) -> str:
+        """Return the client launch profile bound to this integration version."""
+        if self.id == "exp047-caller-integration-v5-terra":
+            return launch.TERRA_PROFILE_PATH
+        return "configs/evals/ai-role-launch-v2.yaml"
+
 
 @dataclasses.dataclass(frozen=True)
 class Release:
@@ -122,7 +137,7 @@ def load(path: Path) -> Integration:
     c = from_dict(Integration, load_yaml(path))
     build._typed(c, Integration)
     if (
-        c.id != "exp047-caller-integration-v5"
+        c.id not in {"exp047-caller-integration-v5", "exp047-caller-integration-v5-terra"}
         or not caller.HEX.fullmatch(c.build_contract_sha256)
         or not 0 < c.poll_seconds <= 0.1
         or not 0 < c.memory.rss_bytes <= 40 * 2**30
@@ -502,13 +517,15 @@ def _admit(path: Path, c: Integration, mode: str) -> tuple[Release, caller.Limit
     expected_bindings = dict(
         protocol=build.sha(REPO_ROOT / "docs/methods/ai-context-audit-v5.md"),
         consumer=build.sha(Path(procedural.audit.__file__)),
-        config=build.sha(REPO_ROOT / "configs/evals/context-roles-v5.yaml"),
+        config=build.sha(REPO_ROOT / c.roles_config),
         review=review.record_sha256,
-        launch_profile=build.sha(REPO_ROOT / "configs/evals/ai-role-launch-v2.yaml"),
+        launch_profile=build.sha(REPO_ROOT / c.launch_profile),
     )
     if any(sealed["bindings"].get(k) != v for k, v in expected_bindings.items()):
         raise ValueError("custody is not bound to reviewed v5 implementation")
-    procedural.verify_evidence(REPO_ROOT / c.custody_dir, sealed["bindings"]["custody_proof"])
+    procedural.verify_evidence(
+        REPO_ROOT / c.custody_dir, sealed["bindings"]["custody_proof"], REPO_ROOT / c.launch_profile
+    )
     banks = _sealed_banks(sealed, release, jc, pinned, c)
     return release, _forecast_limits(c, jc, release, releases, attempts, banks), attempts
 

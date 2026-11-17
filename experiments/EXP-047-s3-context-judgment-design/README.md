@@ -324,3 +324,13 @@ branch. The no-retry rule applies.
 The [different actual-stop review](../../docs/log/2026-11-18-review-exp047-continuation-result.md)
 passes classification and interpretation of the technical stop. The continuation
 is closed and measurement remains incomplete.
+
+### 2026-11-18 Terra author continuation
+
+[ADR-0055](../../docs/decisions/ADR-0055-terra-author-continuation.md) selects one
+fresh Terra/medium author and two scoped Sol 6.2/high reviewers. The
+[model-free blind-launch evidence](results/terra-blind-preflight-v1-2026-11-18.json)
+records a real pinned local CLI turn against an inert fixture and clean
+auth-ready previews. The actual author remains behind the fresh independent
+pre-use gate. The separate route preserves the original resource/scientific
+decision table and one-shot rules.
