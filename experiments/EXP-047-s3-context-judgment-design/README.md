@@ -371,3 +371,10 @@ decision was accepted. The single author attempt is spent.
 The [distinct actual-stop review](../../docs/log/2026-11-18-review-exp047-sol-result.md)
 passes the bounded stop classification and one-row diagnosis. The Sol author
 route is closed and the measurement remains incomplete.
+
+### 2026-11-18 Numeric author budget continuation
+
+[ADR-0057](../../docs/decisions/ADR-0057-budgeted-author-selection.md) supplies
+a numeric synthetic preselection rule and a finite rotation of fresh blind
+author packets before one full assembly. The full 512-token ceiling, all
+audit requirements and scientific rules stand. Pre-use gates any new call.

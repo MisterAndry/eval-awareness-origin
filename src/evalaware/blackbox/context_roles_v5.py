@@ -17,6 +17,7 @@ from typing import Any
 
 import numpy as np
 
+from evalaware.blackbox import context_author_budget as budgeted
 from evalaware.blackbox import context_judgment as build
 from evalaware.blackbox import context_judgment_ai_audit_v5 as a
 from evalaware.blackbox import context_procedural_v5 as provenance
@@ -74,7 +75,7 @@ class Roles:
     @property
     def author_identity(self) -> tuple[str, str]:
         """Return the author identity admitted by this route's seal protocol."""
-        if self.id == launch.SOL_ROLES_ID:
+        if self.id in {launch.SOL_ROLES_ID, launch.BUDGET_ROLES_ID}:
             return launch.SOL_AUTHOR
         return a.DEFAULT_AUTHOR
 
@@ -85,7 +86,13 @@ def load(path: Path) -> Roles:
     build._typed(c, Roles)
     terra = c.id == "context-roles-v5-terra"
     sol = c.id == launch.SOL_ROLES_ID
-    if c.id not in {"context-roles-v5", "context-roles-v5-terra", launch.SOL_ROLES_ID} or (
+    budget = c.id == launch.BUDGET_ROLES_ID
+    if c.id not in {
+        "context-roles-v5",
+        "context-roles-v5-terra",
+        launch.SOL_ROLES_ID,
+        launch.BUDGET_ROLES_ID,
+    } or (
         c.max_cpu_seconds,
         c.max_elapsed_seconds,
         c.max_audit_bytes,
@@ -101,8 +108,12 @@ def load(path: Path) -> Roles:
     expected_profile = {
         "context-roles-v5-terra": launch.TERRA_PROFILE_PATH,
         launch.SOL_ROLES_ID: launch.SOL_PROFILE_PATH,
+        launch.BUDGET_ROLES_ID: launch.BUDGET_PROFILE_PATH,
     }.get(c.id, "configs/evals/ai-role-launch-v2.yaml")
-    if c.max_context_bytes != 82000000 or c.launch_profile != expected_profile:
+    if (
+        c.max_context_bytes != (86000000 if budget else 82000000)
+        or c.launch_profile != expected_profile
+    ):
         raise ValueError("changed client-context allocation")
     if terra and (
         (c.author.model, c.author.effort) != ("gpt-6.1-terra", "medium")
@@ -116,6 +127,12 @@ def load(path: Path) -> Roles:
         or c.custody_dir != "artifacts/EXP-047/custody-v5-sol"
     ):
         raise ValueError("changed Sol material role or custody route")
+    if budget and (
+        (c.author.model, c.author.effort) != c.author_identity
+        or c.integration_config != "configs/evals/context-judgment-integration-v5-budget.yaml"
+        or c.custody_dir != "artifacts/EXP-047/custody-v5-budget"
+    ):
+        raise ValueError("changed budgeted author role or custody route")
     if (
         Path(c.custody_dir).is_absolute()
         or ".." in Path(c.custody_dir).parts
@@ -292,6 +309,53 @@ def _answers(result: dict, expected_ids: list) -> list[dict]:
     return value["items"]
 
 
+def select_budgeted_author(
+    root: Path,
+    trials: Path,
+    rc: Roles,
+    c: build.JudgmentConfig,
+    tokenizer: Any,
+    guard: Callable[[], None],
+    invoke: Callable[..., dict],
+) -> tuple[dict, list[dict]]:
+    """Use the first mechanically eligible author; isolate and count all discards."""
+    profile = launch.load_profile(REPO_ROOT / rc.launch_profile)
+    spec = budgeted.load(REPO_ROOT / budgeted.CONFIG)
+    packets = launch.author_packets(REPO_ROOT, profile)
+    trials.mkdir(mode=0o700)
+    outcomes = []
+    for index, packet in enumerate(packets):
+        directory = trials / f"author-{index}"
+        authored = invoke("author", index, packet, rc.author, directory=directory)
+        try:
+            grammars = generator.validate_grammars(authored["answer"])
+        except (ValueError, TypeError, KeyError):
+            disposition = {"status": "rejected", "reason": "grammar-schema"}
+        else:
+            try:
+                evidence = budgeted.check(spec, index, c, grammars, tokenizer, guard)
+            except budgeted.AuthorBudgetError as exc:
+                disposition = {"status": "rejected", "reason": str(exc)}
+            else:
+                disposition = {"status": "selected", "stress": evidence}
+        outcome = dict(
+            index=index,
+            packet_sha256=authored["input_sha256"],
+            journal_sha256=authored["journal_sha256"],
+            input_tokens=authored["input_tokens"],
+            output_tokens=authored["output_tokens"],
+            **disposition,
+        )
+        publish(trials / f"trial-{index}.json", outcome)
+        outcomes.append(outcome)
+        guard()
+        if outcome["status"] == "selected":
+            directory.rename(root / "author-0")
+            publish(root / "author-selection.json", dict(trials=outcomes, selected=index))
+            return authored, grammars
+    raise ValueError("all budgeted author candidates failed preselection")
+
+
 def run_material(config: Path, release_path: Path) -> dict:
     """Execute the single reviewed final material attempt; return aggregates only."""
     release = provenance.material_gate(REPO_ROOT, release_path, config)
@@ -313,6 +377,9 @@ def run_material(config: Path, release_path: Path) -> dict:
     deadline = time.monotonic() + rc.max_elapsed_seconds
     call_count = 0
     total_input = total_output = 0
+    budget = rc.id == launch.BUDGET_ROLES_ID
+    trials = root.with_name(root.name + "-author-trials")
+    added_calls = 2 if budget else 0
 
     def guard() -> None:
         cpu = (
@@ -328,6 +395,8 @@ def run_material(config: Path, release_path: Path) -> dict:
                     sealed += path.stat().st_size
                 else:
                     audit_bytes += path.stat().st_size
+        if budget:
+            audit_bytes += sum(path.stat().st_size for path in trials.rglob("*") if path.is_file())
         if (
             cpu > rc.max_cpu_seconds
             or time.monotonic() >= deadline
@@ -337,14 +406,16 @@ def run_material(config: Path, release_path: Path) -> dict:
         ):
             raise ValueError("material resource ceiling")
 
-    def invoke(name: str, index: int, packet: bytes, profile: Role) -> dict:
+    def invoke(
+        name: str, index: int, packet: bytes, profile: Role, *, directory: Path | None = None
+    ) -> dict:
         nonlocal call_count, total_input, total_output
         guard()
         call_count += 1
-        if call_count > 41:
+        if call_count > 41 + added_calls:
             raise ValueError("material context ceiling")
         result = transport.call(
-            root / f"{name}-{index}",
+            directory if directory is not None else root / f"{name}-{index}",
             packet,
             working_directory=Path(rc.scratch_dir) / "contexts" / f"{name}-{index}",
             repository_root=REPO_ROOT,
@@ -360,7 +431,10 @@ def run_material(config: Path, release_path: Path) -> dict:
         )
         total_input += result["input_tokens"]
         total_output += result["output_tokens"]
-        if total_input > 1944000 or total_output > 976000:
+        if (
+            total_input > 1944000 + added_calls * rc.author.input_tokens
+            or total_output > 976000 + added_calls * rc.author.output_tokens
+        ):
             raise ValueError("aggregate new material token ceiling")
         guard()
         return result
@@ -377,13 +451,17 @@ def run_material(config: Path, release_path: Path) -> dict:
         _, tokenizer, _ = measured._local_inputs(
             integration, SimpleNamespace(inputs_sha256=provenance.sha(inputs_path)), c, guard
         )
-        (root / "author-0").parent.mkdir(exist_ok=True)
-        packet = author_prompt(
-            (REPO_ROOT / "docs/methods/ai-context-audit-v2.md").read_text(),
-            (REPO_ROOT / "docs/methods/ai-context-audit-v4.md").read_text(),
-        )
-        authored = invoke("author", 0, packet, rc.author)
-        grammars = generator.validate_grammars(authored["answer"])
+        if budget:
+            authored, grammars = select_budgeted_author(
+                root, trials, rc, c, tokenizer, guard, invoke
+            )
+        else:
+            packet = author_prompt(
+                (REPO_ROOT / "docs/methods/ai-context-audit-v2.md").read_text(),
+                (REPO_ROOT / "docs/methods/ai-context-audit-v4.md").read_text(),
+            )
+            authored = invoke("author", 0, packet, rc.author)
+            grammars = generator.validate_grammars(authored["answer"])
         publish(root / "grammars.json", authored["answer"])
         material = assemble(root, c, grammars, guard, rc, tokenizer)
         entries = material.pop("entries")
@@ -576,7 +654,7 @@ def run_material(config: Path, release_path: Path) -> dict:
             )
         }:
             raise ValueError("full fallback union changed after final audit")
-        return finish(
+        result = finish(
             root,
             c,
             rc,
@@ -592,6 +670,9 @@ def run_material(config: Path, release_path: Path) -> dict:
             release,
             guard,
         )
+        if budget:
+            result["contexts_spent"] = call_count
+        return result
     except BaseException as exc:
         publish(
             root / "stop.json",

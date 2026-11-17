@@ -1,23 +1,23 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-18 (reviewed Sol author first-row stop closed)._
+_Last updated: 2026-11-18 (numeric author budget continuation, pre-use pending)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope, resources and handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
+Initial clean main 547a86d.
 
 ## Current gate
 
 - [EXP-047](../experiments/EXP-047-s3-context-judgment-design/README.md) remains
-  planned; measurement incomplete.
-- [ADR-0056](decisions/ADR-0056-sol-author-continuation.md) supplied the single
-  Sol/low author after [pre-use PASS](log/2026-11-18-review-exp047-sol-preuse.md).
-- [Actual stop and diagnosis](log/2026-11-18-exp047-sol-material-stop.md):
-  author journal and grammar schema admitted; first-row total length failed.
-- [Different actual-stop review PASS](log/2026-11-18-review-exp047-sol-result.md)
-  closes this route and its one-row interpretation. The author attempt is spent.
+  planned; prior [Sol length stop](log/2026-11-18-exp047-sol-material-stop.md) stands.
+- [ADR-0057](decisions/ADR-0057-budgeted-author-selection.md) sets the numerical
+  stress budgets and up to three fresh preset author contexts before assembly.
+- Gate: validate model-free evidence and exact packet pins, then fresh
+  independent pre-use before any material. First eligible candidate only.
 
 ## Limits and next
 
-- Prior and current wording stays in custody. No retry, repair or bank acceptance.
-- Original scientific and resource rules apply. The diagnosis covers one row.
-- No seal, resource admission, development, final, scientific decision or SFT.
+- Historical wording remains closed. No paid API, download, remote science,
+  SFT or EXP-038.
+- Original scientific rules and full 512-token ceiling apply. Conditional
+  audit, resource admission and final one-shot remain mandatory.

@@ -1370,3 +1370,45 @@ endpoint, rules, limits, historical Results, verdicts and SFT recipe preserved.
 
 Final scoped make check passed Ruff lint/format and 5 explicitly selected
 repository-consistency tests (1.16s). Whitespace clean. No initial user edits.
+
+### Autonomous budgeted author continuation, scope before new evidence
+
+Owner requests a numeric author budget, authorizes variant trials and lifts
+the owner-imposed single-attempt limit prospectively. The owner delegates
+continuation without further prompts. Initial Git clean main at
+`547a86d7a252068e0bdc35089a12efa3b8dd1344`. Prior stopped wording and results
+stay closed. Before any fresh model call, measure an empty-record scaffold
+and inert complete renders on a fixed synthetic stress grid covering both
+task families, genres, regimes, targets and answer maps. Use the pinned
+tokenizer/template, without opening actual bank or spent wording. Derive
+a per-record-section cap with explicit headroom, then enforce exact full
+512-token admission. Record the finite trial order and first-pass selection
+before inference. No threshold change, SFT, download, paid API or remote
+science. Fresh independent pre-use and separate result review remain.
+
+### Fixed author budget and independent pre-use handoff
+
+[ADR-0057](../decisions/ADR-0057-budgeted-author-selection.md) records the
+finite three-variant sequence and one downstream bank. Pinned synthetic
+calculation: 5184 empty-record comparisons, maximum238 including the
+answer. Reserve nominal34 tokens and choose240 for the rendered records.
+Then the pinned real tokenizer checked 10368 complete inert variations,
+both grammars and all cells, under the shortest budget. Maximum146 records,
+384 complete with answer, with canonical prefix, exact decode and widths.
+[Safe preflight](../../experiments/EXP-047-s3-context-judgment-design/results/author-budget-preflight-v1-2026-11-18.json).
+No prior grammar or real bank used. Original full512 gate stays.
+
+Local runtime verified five clean auth-ready initial previews. The actual
+blind loopback client used the new first packet and inert valid grammars;
+the unchanged JSON/grammar gates passed. A separate loopback reviewer host
+probe returned expected exit7 and stdout through polling the original
+process. Both used zero provider calls and no credentials. All three
+packets are separately pinned. The numeric YAML and selector are reviewed
+together with the original role and fixed assay bounds.
+
+Scoped make check passes Ruff and12 selected tests in1.26s. The selector
+tests cover the first pass in each of three positions and total refusal,
+with count, packet-order and rejected-session isolation. The first model-free
+stress invocation exposed a nested YAML loading error; corrected it and
+reproduced the actual pinned check before any live attempt. No scientific
+score. Next: commit and exact scoped fresh Sol/high pre-use.

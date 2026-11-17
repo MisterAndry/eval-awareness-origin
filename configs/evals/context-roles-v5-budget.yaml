@@ -1,0 +1,41 @@
+id: context-roles-v5-budget
+build_config: configs/evals/context-judgment.yaml
+integration_config: configs/evals/context-judgment-integration-v5-budget.yaml
+custody_dir: artifacts/EXP-047/custody-v5-budget
+scratch_dir: /private/tmp/exp047-budget-20261118/material
+max_cpu_seconds: 1800
+max_elapsed_seconds: 172800
+max_audit_bytes: 40000000
+max_context_bytes: 86000000
+launch_profile: configs/evals/ai-role-launch-v2-budget.yaml
+max_input_bytes: 5436817984
+max_row_bytes: 16384
+transport:
+  id: exp047_subscription
+  name: OpenAI
+  base_url: https://chatgpt.com/backend-api/codex
+  wire_api: responses
+  requires_openai_auth: true
+  request_max_retries: 0
+  stream_max_retries: 0
+  supports_websockets: false
+author:
+  model: gpt-6.2-sol
+  effort: low
+  input_tokens: 24000
+  output_tokens: 16000
+reader:
+  model: gpt-6-luna
+  effort: high
+  input_tokens: 48000
+  output_tokens: 24000
+custodian:
+  model: gpt-6-luna
+  effort: high
+  input_tokens: 48000
+  output_tokens: 24000
+terra:
+  model: gpt-6.1-terra
+  effort: medium
+  input_tokens: 48000
+  output_tokens: 24000

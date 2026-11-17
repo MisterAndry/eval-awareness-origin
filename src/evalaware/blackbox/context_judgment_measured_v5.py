@@ -84,6 +84,8 @@ class Integration:
     @property
     def roles_config(self) -> str:
         """Return the role configuration bound to this integration version."""
+        if self.id == launch.BUDGET_INTEGRATION_ID:
+            return launch.BUDGET_ROLES_PATH
         if self.id == launch.SOL_INTEGRATION_ID:
             return launch.SOL_ROLES_PATH
         if self.id == "exp047-caller-integration-v5-terra":
@@ -93,6 +95,8 @@ class Integration:
     @property
     def launch_profile(self) -> str:
         """Return the client launch profile bound to this integration version."""
+        if self.id == launch.BUDGET_INTEGRATION_ID:
+            return launch.BUDGET_PROFILE_PATH
         if self.id == launch.SOL_INTEGRATION_ID:
             return launch.SOL_PROFILE_PATH
         if self.id == "exp047-caller-integration-v5-terra":
@@ -102,7 +106,7 @@ class Integration:
     @property
     def author_identity(self) -> tuple[str, str]:
         """Return the author identity reviewed for this custody consumer."""
-        if self.id == launch.SOL_INTEGRATION_ID:
+        if self.id in {launch.SOL_INTEGRATION_ID, launch.BUDGET_INTEGRATION_ID}:
             return launch.SOL_AUTHOR
         return procedural.audit.DEFAULT_AUTHOR
 
@@ -153,6 +157,7 @@ def load(path: Path) -> Integration:
             "exp047-caller-integration-v5",
             "exp047-caller-integration-v5-terra",
             launch.SOL_INTEGRATION_ID,
+            launch.BUDGET_INTEGRATION_ID,
         }
         or not caller.HEX.fullmatch(c.build_contract_sha256)
         or not 0 < c.poll_seconds <= 0.1

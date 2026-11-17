@@ -13,6 +13,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from types import SimpleNamespace
 
+from evalaware.blackbox import context_author_budget
 from evalaware.blackbox import role_launch_v1 as v1
 from evalaware.blackbox.context_roles_v4 import NO_TOOLS
 from evalaware.utils.config import from_dict, load_yaml
@@ -26,7 +27,16 @@ SOL_ROLES_PATH = "configs/evals/context-roles-v5-sol.yaml"
 SOL_ROLES_ID = "context-roles-v5-sol"
 SOL_INTEGRATION_ID = "exp047-caller-integration-v5-sol"
 SOL_AUTHOR = ("gpt-6.2-sol", "low")
-HOST_DISABLED_PROFILES = {TERRA_PROFILE_ID: TERRA_ROLES_PATH, SOL_PROFILE_ID: SOL_ROLES_PATH}
+BUDGET_PROFILE_ID = "ai-role-launch-v2-budget"
+BUDGET_PROFILE_PATH = "configs/evals/ai-role-launch-v2-budget.yaml"
+BUDGET_ROLES_PATH = "configs/evals/context-roles-v5-budget.yaml"
+BUDGET_ROLES_ID = "context-roles-v5-budget"
+BUDGET_INTEGRATION_ID = "exp047-caller-integration-v5-budget"
+HOST_DISABLED_PROFILES = {
+    TERRA_PROFILE_ID: TERRA_ROLES_PATH,
+    SOL_PROFILE_ID: SOL_ROLES_PATH,
+    BUDGET_PROFILE_ID: BUDGET_ROLES_PATH,
+}
 
 
 @dataclass(frozen=True)
@@ -41,6 +51,7 @@ class Profile(v1.LaunchProfile):
     review_elapsed_seconds: int
     review_max_bytes: int
     code_mode_host_sha256: str | None = None
+    author_variant_sha256: list[str] | None = None
 
 
 def load_profile(path: Path) -> Profile:
@@ -52,6 +63,7 @@ def load_profile(path: Path) -> Profile:
         ("ai-review-exp047-continuation-v1", "continuation-review-only"),
         (TERRA_PROFILE_ID, "pre-use-required"),
         (SOL_PROFILE_ID, "pre-use-required"),
+        (BUDGET_PROFILE_ID, "pre-use-required"),
     } or p.roles_config != HOST_DISABLED_PROFILES.get(p.id, "configs/evals/context-roles-v5.yaml"):
         raise ValueError("closed v2 launch policy required")
     # Reuse the strict no-context-source checks without changing the v1 contract.
@@ -59,6 +71,11 @@ def load_profile(path: Path) -> Profile:
     proxy = v1.LaunchProfile(**dict(data, id="ai-role-launch-v1", status="preparation-only"))
     if p.max_snapshot_bytes != 2000000 or p.preview_timeout_seconds != 60:
         raise ValueError("changed context evidence allocation")
+    if p.id == BUDGET_PROFILE_ID:
+        if p.author_variant_sha256 is None or len(set(p.author_variant_sha256)) != 3:
+            raise ValueError("three pinned author packets required")
+    elif p.author_variant_sha256 is not None:
+        raise ValueError("author packet variants unavailable on historical profiles")
     for key in (
         "skills.include_instructions",
         "features.memories",
@@ -110,6 +127,18 @@ def load_profile(path: Path) -> Profile:
         ):
             raise ValueError("pinned installed verification host required")
     return p
+
+
+def author_packets(root: Path, p: Profile) -> tuple[bytes, ...]:
+    """Return the exact packets registered for this profile."""
+    base = v1.abstract_packet(root, p)
+    if p.id != BUDGET_PROFILE_ID:
+        return (base,)
+    b = context_author_budget.load(root / context_author_budget.CONFIG)
+    packets = context_author_budget.packets(base, b)
+    if [v1.digest(packet) for packet in packets] != p.author_variant_sha256:
+        raise ValueError("budgeted author packet pins changed")
+    return packets
 
 
 def policy(p: Profile, role: str) -> Profile:
@@ -203,7 +232,7 @@ def capture(
         raise ValueError("catalog changed")
     rc = load(root / p.roles_config)
     selected = SimpleNamespace(**p.reviewer_role) if role == "reviewer" else getattr(rc, role)
-    if role == "author" and packet != v1.abstract_packet(root, p):
+    if role == "author" and packet not in author_packets(root, p):
         raise ValueError("abstract author attachment changed")
     if role != "reviewer" and not packet.startswith(NO_TOOLS.encode()):
         raise ValueError("material role requires unchanged no-tool packet")
@@ -428,7 +457,9 @@ def verify(session: Path, profile_path: Path, expected: str, *, before_call: boo
         raise ValueError("launch profile changed")
     if r["normalized_context_sha256"] != p.expected_context_sha256.get(r["role"]):
         raise ValueError("actual context differs from reviewed pin")
-    if r["role"] == "author" and r["packet_sha256"] != p.author_packet_sha256:
+    if r["role"] == "author" and r["packet_sha256"] not in (
+        p.author_variant_sha256 or [p.author_packet_sha256]
+    ):
         raise ValueError("author packet changed")
     if before_call and json.loads((evidence / "client-startup.json").read_bytes()) != inventory(
         session / "client"

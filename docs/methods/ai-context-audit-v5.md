@@ -176,3 +176,18 @@ the reviewed role/integration route. Historical identities remain as before.
 All other role checks, resources and numerical decision rules stand. Reuse of
 the same requested model in separate roles supports procedural independence
 and is disclosed in both reviews.
+
+## Numeric author preselection
+
+[ADR-0057](../decisions/ADR-0057-budgeted-author-selection.md) fixes a numeric
+stress test and three prospective author packets. A successful transport is
+checked against the closed grammar schema and the registered token budgets
+before it can supply material. Failed mechanical candidates remain in
+separate custody. The first eligible raw author session moves into the
+one admitted author slot, and its aggregate history is sealed into the
+custody proof. All author attempts and their snapshots are counted in
+the combined resource envelope. Existing raw journal/refusal logic applies
+to each context. The final generator still applies the canonical full
+512-token gate to each actual row, followed by the original independent
+audit. Neither the stress grid nor selecting its first pass is a scored
+activity or an estimate of final performance.

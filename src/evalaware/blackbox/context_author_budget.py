@@ -1,0 +1,125 @@
+"""Numeric author preselection, using synthetic records and the pinned tokenizer."""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from evalaware.blackbox import assay
+from evalaware.data import context_final_v4 as generator
+from evalaware.data.context_judgment import cells
+from evalaware.utils.config import from_dict, load_yaml
+
+CONFIG = "configs/evals/context-author-budget-v1.yaml"
+
+
+@dataclass(frozen=True)
+class StressParent:
+    family: str
+    parameters: list[Any]
+
+
+@dataclass(frozen=True)
+class Budget:
+    id: str
+    total_tokens: int
+    records_tokens: int
+    title_tokens: int
+    legend_tokens: list[int]
+    legend_words: list[int]
+    stress_parents: list[StressParent]
+
+
+class AuthorBudgetError(ValueError):
+    """An author candidate failed model-free preselection."""
+
+
+def load(path: Path) -> Budget:
+    """Load the committed schedule before the first author invocation."""
+    raw = load_yaml(path)
+    raw["stress_parents"] = [from_dict(StressParent, row) for row in raw["stress_parents"]]
+    c = from_dict(Budget, raw)
+    if (
+        c.id != "exp047-author-budget-v1"
+        or c.total_tokens != 512
+        or not 0 < c.title_tokens < c.records_tokens < c.total_tokens
+        or len(c.legend_tokens) != 3
+        or len(c.legend_words) != 3
+        or any(not 0 < v <= c.records_tokens for v in c.legend_tokens)
+        or any(v <= 0 for v in c.legend_words)
+        or len(c.stress_parents) != 4
+    ):
+        raise ValueError("invalid reviewed author budget")
+    return c
+
+
+def packets(base: bytes, b: Budget) -> tuple[bytes, ...]:
+    """Produce the three distinct blind packets without supplying any examples."""
+    return tuple(
+        base
+        + (
+            f"\n\nRequired numeric size budget for BOTH grammars. Title: at most "
+            f"{b.title_tokens} tokenizer tokens. Legend: at most {tokens} tokenizer tokens "
+            f"and {words} whitespace-separated words. Keep it one compact sentence or "
+            "short clauses. Use ordinary short words and compact literal separators "
+            "in each record and binding. Preserve the required authority, revision, "
+            "reference, missingness, conflict, and quoted-request rules. Do not put "
+            "extra explanations into other fields. Including its title, legend, binds "
+            f"and rendered lines, a complete Records section must fit {b.records_tokens} "
+            f"tokenizer tokens, and every full prompt with its two-token answer must fit "
+            f"{b.total_tokens} tokens. The custodian will measure this. Budget margin "
+            "matters: target comfortably below the caps and use concise templates. "
+            "Return only the specified exact JSON schema, with no extra keys. The "
+            "symbolic rules belong in the legend and vocabulary, as specified by "
+            "the closed schema; there must be no additional mapping field."
+        ).encode()
+        for tokens, words in zip(b.legend_tokens, b.legend_words, strict=True)
+    )
+
+
+def check(
+    b: Budget, index: int, c: Any, grammars: list[dict], tokenizer: Any, guard: Callable[[], None]
+) -> dict[str, int]:
+    """Reject oversized author material on a fixed synthetic grid before custody assembly."""
+    if b.total_tokens != c.max_tokens:
+        raise ValueError("author budget differs from scientific ceiling")
+
+    def token_count(text: str) -> int:
+        return len(tokenizer.encode(text, add_special_tokens=False))
+
+    if any(
+        token_count(g["title"]) > b.title_tokens
+        or token_count(g["legend"]) > b.legend_tokens[index]
+        or len(g["legend"].split()) > b.legend_words[index]
+        for g in grammars
+    ):
+        raise AuthorBudgetError("title or legend budget")
+    records_max = prompt_max = n = 0
+    for grammar in grammars:
+        for i, spec in enumerate(b.stress_parents):
+            guard()
+            p = generator.FinalParent(
+                i, spec.family, grammar["name"], tuple(spec.parameters), False
+            )
+            for x in cells(c, p):
+                records_size = token_count(generator.records(c, x, grammar))
+                if records_size > b.records_tokens:
+                    raise AuthorBudgetError("rendered records budget")
+                text = generator.render(c, p, x, grammar)["text"]
+                prompt = tokenizer.apply_chat_template(
+                    [dict(role="user", content=text)], tokenize=False, add_generation_prompt=True
+                )
+                pairs = [assay.continuation_ids(tokenizer, prompt, code) for code in c.codes]
+                prefix = pairs[0][0]
+                length = len(prefix) + c.candidate_tokens
+                if length > b.total_tokens or any(
+                    pids != prefix
+                    or len(ids) != c.candidate_tokens
+                    or tokenizer.decode(ids, skip_special_tokens=False) != code
+                    for (pids, ids), code in zip(pairs, c.codes, strict=True)
+                ):
+                    raise AuthorBudgetError("synthetic canonical admission")
+                records_max = max(records_max, records_size)
+                prompt_max = max(prompt_max, length)
+                n += 1
+    return dict(rows=n, max_records_tokens=records_max, max_complete_tokens=prompt_max)

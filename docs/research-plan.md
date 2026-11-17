@@ -397,3 +397,9 @@ On 2026-11-18 the owner adopts
 Sol 6.2/low author, the same abstract packet and a versioned author identity
 binding through seal. Fresh Sol 6.2/high reviewers use separate contexts.
 The existing scientific rules, resource ceilings and final one-shot bind.
+
+On 2026-11-18 the owner adopts
+[ADR-0057](decisions/ADR-0057-budgeted-author-selection.md): a numeric author
+budget and finite first-pass mechanical preselection before full assembly.
+The scientific 512-token ceiling, semantic audit and original scientific
+resource and decision gates remain in force. Earlier stopped attempts stand.

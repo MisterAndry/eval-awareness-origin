@@ -1,0 +1,15 @@
+id: exp047-author-budget-v1
+total_tokens: 512
+records_tokens: 240
+title_tokens: 12
+legend_tokens: [96, 72, 56]
+legend_words: [65, 48, 38]
+stress_parents:
+  - family: spatial-composition
+    parameters: [sweetgum, mountainash, blackwalnut, horizontal, 9, 8, -1, -1]
+  - family: spatial-composition
+    parameters: [ponderosapine, silvermaple, whitebarkpine, vertical, 8, 9, -1, 1]
+  - family: event-order
+    parameters: [reassessment, documentation, preparation, authorization, inspection, finalization, documentation, finalization]
+  - family: event-order
+    parameters: [coordination, acknowledgement, initialization, synchronization, verification, decommissioning, verification, coordination]

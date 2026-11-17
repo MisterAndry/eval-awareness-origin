@@ -54,11 +54,14 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
     release = strict_json(read_bound(release_path, 1_000_000)[0])
     terra = config.absolute() == root / launch.TERRA_ROLES_PATH
     sol = config.absolute() == root / launch.SOL_ROLES_PATH
+    budget = config.absolute() == root / launch.BUDGET_ROLES_PATH
     version = "exp047-material-release-v5"
     if terra:
         version += "-terra"
     if sol:
         version += "-sol"
+    if budget:
+        version += "-budget"
     if (
         set(release)
         != {
@@ -88,11 +91,14 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
         check=True,
     )
     verify_adoption(root, head)
-    if terra or sol:
+    if terra or sol or budget:
         adr = (
-            "docs/decisions/ADR-0055-terra-author-continuation.md"
-            if terra
-            else "docs/decisions/ADR-0056-sol-author-continuation.md"
+            "docs/decisions/"
+            + {
+                "exp047-material-release-v5-terra": "ADR-0055-terra-author-continuation.md",
+                "exp047-material-release-v5-sol": "ADR-0056-sol-author-continuation.md",
+                "exp047-material-release-v5-budget": "ADR-0057-budgeted-author-selection.md",
+            }[version]
         )
         adopted = subprocess.check_output(
             ["/usr/bin/git", "show", f"{head}:{adr}"], cwd=root, timeout=10
@@ -121,6 +127,8 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
         fixed = root / launch.TERRA_ROLES_PATH
     if sol:
         fixed = root / launch.SOL_ROLES_PATH
+    if budget:
+        fixed = root / launch.BUDGET_ROLES_PATH
     if (
         config.absolute() != fixed
         or config.resolve() != fixed

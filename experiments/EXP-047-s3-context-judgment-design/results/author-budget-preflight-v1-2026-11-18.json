@@ -1,0 +1,24 @@
+{
+  "version": "author-budget-preflight-v1",
+  "provider_inference_calls": 0,
+  "scaffold": {
+    "probe_rows": 5184,
+    "synthetic_parents": 4,
+    "registered_total": 512,
+    "max_scaffold_with_answer": 238,
+    "max_synthetic_complete": 384,
+    "max_synthetic_records_tokens": 146,
+    "max_complete_by_synthetic_parent": [
+      378,
+      384,
+      363,
+      362
+    ],
+    "inputs_sha256": "d69fe54956e26f33949574dad3e23cdfb751a4341bb1d6f8bcf80ef078c978ed"
+  },
+  "stress": {
+    "rows": 10368,
+    "max_records_tokens": 146,
+    "max_complete_tokens": 384
+  }
+}
