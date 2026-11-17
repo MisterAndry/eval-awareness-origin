@@ -218,3 +218,18 @@ Actual committed material/pre-use/input records do not admit science. No final t
 author/reader/model-under-test call or scientific attempt has occurred in v4.
 Instruction compliance/journal completeness replace technical access exclusion;
 successful reports would still not establish awareness or causal SFT effects.
+
+
+### Actual procedural-v4 material stop
+
+The [one actual material attempt](../../docs/log/2026-11-17-exp047-procedural-material-stop.md)
+at e1c45fc98bf3455c02415dc6bd2914f9c8388cd9 stopped on the immutable author input
+token cap before grammar acceptance/assembly/readers/seal. Exact usage/event
+metadata and evidence hashes are preserved in the appended Results receipt; raw
+author text remains gitignored and unexposed to the worker. No retry, accepted
+final bank, resource measurement, development nomination or scientific final.
+No statistical estimate/CI or scientific branch exists; no SFT readiness.
+The prospective combined implementation PASS still holds within its boundary.
+A DIFFERENT fresh result reviewer closes this actual stop path. Next is the
+concrete transport-token blocker, not OS/user infrastructure. Original frozen
+header, Results and scientific counts/thresholds remain unchanged.

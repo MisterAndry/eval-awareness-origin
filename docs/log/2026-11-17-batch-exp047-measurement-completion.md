@@ -372,3 +372,56 @@ with the original relative paths; removed no tracked/scientific input. No code
 change or scientific/material attempt/AI call spent. Commit this mechanical
 prerequisite correction, then enter the STILL unspent reviewed material attempt.
 No model/provider retry or material regeneration has occurred.
+
+
+## Actual v4 material-admission technical stop
+
+Run clean main e1c45fc98bf3455c02415dc6bd2914f9c8388cd9, prospective pre-use
+PASS c3c62ac. See separate [decisive actual stop record](2026-11-17-exp047-procedural-material-stop.md)
+for ordered gates, exact safe receipt/digests/usage and interpretation. One Luna/
+high author context completed, actual input17396 exceeds frozen12000 per-session
+cap; output3744. Guard refuses before grammar acceptance/assembly/readers/seal.
+No tool event, retry, alternate author/model/provider or reuse of rejected output.
+Custodian diagnostic returned ONLY event/usage metadata/file hashes, no wording.
+Exact raw evidence retained gitignored; no worker exposure. Timing104.586842s
+intent-to-stop is an event interval, not instrumented total CPU/charge. No other
+AI role, resource dry/smoke, scientific model load/forward/development/final.
+Actual per-session overrun disclosed; no subtraction of hidden overhead or pooling
+aggregate headroom. No scientific branch/utility/awareness/SFT conclusion.
+
+Implementation and independent useful integration are complete/reviewed. Registered
+no-retry now prevents another author attempt. Commit stop outputs and invoke a
+DIFFERENT fresh OpenAI Sol/high result reviewer, exact cumulative v4 range and
+committed stop head, no worker/pre-use history/personal memory. Cover executed
+prerequisites/source/input/custody/resources/decision/uncertainty/interpretation,
+not a repeat review of unchanged closed numerical components. Reviewer may verify
+raw journal EVENT/USAGE fields and hashes but must not expose generated wording
+to worker; no role/model call/bank/full dry. <=600CPU seconds/40MB external
+scratch/cache. Pause all worker writes; same reviewer for report repairs only.
+
+### Ready next clean-session prompt after result closure
+
+Work in ~/PythonProjects/eval-awareness-origin. Read STATUS first and
+record git status/branch/HEAD, then this batch log, actual procedural material
+stop, its separate result review, ADR-0053, v2/v4 methods and exact role/transport
+config plus relevant plan/registry/resource packet. Preserve old PASS boundaries.
+The concrete blocker is the actual subscription author context using17396 input
+tokens against the fixed12000 cap. V4's one author attempt is spent; NO retry or
+reuse of rejected output, no silent cap/model/threshold/final-definition changes.
+Investigate a compatible subscription transport MODEL-FREE using installed tools
+and official sources/configuration, keeping fresh exact-packet/no-tool/journal
+separation under ADR-0053. Do not rebuild OS users/permissions/signatures. Do not
+open the rejected author response/final wording or historical banks. Determine
+from verifiable metadata how context is constructed and how usage can be admitted
+within the registered cap before a new consequential attempt. No paid API, remote
+science, model/download/dataset, SFT or EXP-038. Python only uv offline/no-sync,
+external scratch/caches, pre-read explicit tests/PYTEST_ADDOPTS. Finish useful
+independent work and present ONE concrete prospective continuation or honest
+transport impossibility. Any new authoring needs explicit finite owner authority
+and prospective independent review; remaining global tokens are not retry budget.
+If this becomes authorized, continue the WHOLE remaining material/resource/
+development/conditional-one-shot-final batch with frozen scientific rules and a
+different fresh result reviewer, not separate owner releases per engineering task.
+English records, Russian communication; do not confuse elicited report with awareness.
+
+Disposition: committed technical stop, different result review pending.

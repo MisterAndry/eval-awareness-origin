@@ -1,42 +1,37 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-17 (procedural v4 pre-use closed; actual material next)._
+_Last updated: 2026-11-17 (actual v4 author-token technical stop; result review pending)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope/resources/handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
-Continuation initial clean main c9a4a56a666e61f856b5e9828a81600f492b2c3b.
+Procedural continuation starts at clean main c9a4a56; actual run e1c45fc.
 Owner adopts [ADR-0053](decisions/ADR-0053-procedural-ai-role-separation.md):
 fresh contexts/access prohibitions/journals replace OS-user/admin trust.
 
 ## Current gate
 
-- [EXP-047](../experiments/EXP-047-s3-context-judgment-design/README.md): v4
-  model-free build complete; no final material or scientific/role attempt yet.
-- [V4 method](methods/ai-context-audit-v4.md): final generator, independent
-  text parser/solver, disjointness/evidence checks, exact no-tool subscription
-  transport, two-phase receipt, one-use freeze and caller/resource integration.
+- [EXP-047](../experiments/EXP-047-s3-context-judgment-design/README.md):
+  [actual material technical stop](log/2026-11-17-exp047-procedural-material-stop.md).
+- One author context spent; actual input exceeds fixed session cap. No retry.
+  No accepted grammar/final bank/seal, readers, resources or scientific attempt.
 - [Combined pre-use review](log/2026-11-17-review-exp047-procedural-v4-preuse.md)
-  found F1 config binding, F2 live resource supervision, F3 semantic resolution.
-- Combined pre-use and same-reviewer repairs PASS at c3c62ac; actual gates remain.
-- Old [host stop](log/2026-11-17-exp047-host-admission-stop.md) and its reviews
-  remain truthful history; its OS/admin blocker is superseded for v4 only.
-- Prior [development audit](log/2026-11-16-review-ai-reader-rollout.md),
-  [final-v2](log/2026-11-16-review-final-ai-v2.md) and caller PASS boundaries hold.
-  Old pins/configs/Results and historical nonexposure limits are unchanged.
+  PASS at c3c62ac; implementation complete, actual downstream gates untested.
+- A DIFFERENT fresh result/interpretation review of executed path is pending.
+- Historical [host stop](log/2026-11-17-exp047-host-admission-stop.md) preserved;
+  old OS/admin blocker superseded for v4, not the current stop reason.
+- Prior development/final-v2/caller PASS boundaries, old pins/configs/Results
+  and historical nonexposure limits remain unchanged. No SFT readiness.
 
-## Resources and stops
+## Limits and next
 
-- No final material, author/reader/scientific calls, keys or provisioning yet.
-- No API/download/remote science, historical-bank access, SFT or EXP-038.
-- Pre-read explicit test selection, uv offline/no-sync, external scratch/caches.
-- [Resource packet](log/2026-11-08-context-judgment-resource-admission.md)
-  counts, caps/no-retry/one-shot and v2 role/token caps remain unchanged.
-- Actual local inputs/runtime metadata pinned externally; no measured model
-  admission exists. Committed material/pre-use/input records grant no science.
-
-## Next
-
-Execute one reviewed material attempt with committed exact inputs/release;
-then, only if accepted, continue resource,
-resource/development and conditional one-shot final without another owner prompt.
-A different fresh result reviewer closes the actual result or registered stop.
+- Preserve raw rejected author journal/intent/stop gitignored; worker reads no
+  author output/final wording. Safe aggregate hashes/usage committed in Results.
+- No paid API/download/remote science, historical bank, SFT or EXP-038.
+- Pre-read explicit test selection; uv offline/no-sync/external scratch/caches.
+- Original resource/scientific caps, v2 roles/tokens/no-retry/one-shot unchanged.
+  Aggregate headroom cannot waive the breached per-author-session input cap.
+- Commit concrete stop, then DIFFERENT fresh Sol/high result review; pause writes,
+  same-reviewer report repairs only. No new scientific attempt as report repair.
+- After closure: model-free compatible subscription-transport investigation;
+  any new author attempt requires prospective explicit finite authorization.
+- Clean-session prompt and ordered decision/limits live in the batch/stop logs.
