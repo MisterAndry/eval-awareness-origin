@@ -1,0 +1,56 @@
+{
+  "version": "exp047-context-storage-preflight-v1",
+  "large_previews": [
+    {
+      "role": "reader",
+      "packet_bytes": 90625,
+      "context_bytes": 1307360,
+      "normalized_context_matches": true
+    },
+    {
+      "role": "custodian",
+      "packet_bytes": 195000,
+      "context_bytes": 1620556,
+      "normalized_context_matches": true
+    }
+  ],
+  "runtime": {
+    "packet_bytes": 195000,
+    "attached_evidence_and_auth_bytes": 1315034,
+    "inert_runtime_peak_bytes": 999652,
+    "combined_estimated_peak_bytes": 2314686,
+    "inert_journal_bytes": 80585,
+    "context_bound_bytes": 3000000,
+    "provider_inference_calls": 0
+  },
+  "contexts": [
+    {
+      "session": "/private/tmp/exp047-storage-20261118/preflight-short/author",
+      "receipt_sha256": "2645737695a3644e79b0de74b83257712a49d8fa5da873c06329ccf330d2659c"
+    },
+    {
+      "session": "/private/tmp/exp047-storage-20261118/preflight-short/custodian",
+      "receipt_sha256": "2ee4c6e47f59ef2e288c46aae8f485b1d491a580fea851e2dd8f077d83d96f88"
+    },
+    {
+      "session": "/private/tmp/exp047-storage-20261118/preflight-short/reader",
+      "receipt_sha256": "255d2be5e078a88fb16cc6c6feb0367889683805acf900d0d5e4f529d18fa517"
+    },
+    {
+      "session": "/private/tmp/exp047-storage-20261118/preflight-short/reviewer",
+      "receipt_sha256": "3b6344ae7c53bf1e70d7695fbb38f40328a6e9d500dc99f04d147ae55aba06f4"
+    },
+    {
+      "session": "/private/tmp/exp047-storage-20261118/preflight-short/terra",
+      "receipt_sha256": "67daa7f65c5a177867167003060b97fcfc4681a7c0c4a7623b8c99eb19fdc252"
+    },
+    {
+      "session": "/private/tmp/exp047-storage-20261118/preflight/custodian",
+      "receipt_sha256": "284612d32f87bb260582a5b2a1fe47f696d36159df44553e5aa4f4b65e6c62af"
+    },
+    {
+      "session": "/private/tmp/exp047-storage-20261118/preflight/reader",
+      "receipt_sha256": "cf504e9c78ce2f894b08e305e8b9ed259b975d4239e6ed4ec0cf737753b3f881"
+    }
+  ]
+}

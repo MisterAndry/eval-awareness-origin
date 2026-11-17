@@ -75,7 +75,7 @@ class Roles:
     @property
     def author_identity(self) -> tuple[str, str]:
         """Return the author identity admitted by this route's seal protocol."""
-        if self.id in {launch.SOL_ROLES_ID, launch.BUDGET_ROLES_ID}:
+        if self.id == launch.SOL_ROLES_ID or self.id in launch.BUDGET_ROLES_IDS:
             return launch.SOL_AUTHOR
         return a.DEFAULT_AUTHOR
 
@@ -86,12 +86,14 @@ def load(path: Path) -> Roles:
     build._typed(c, Roles)
     terra = c.id == "context-roles-v5-terra"
     sol = c.id == launch.SOL_ROLES_ID
-    budget = c.id == launch.BUDGET_ROLES_ID
+    budget = c.id in launch.BUDGET_ROLES_IDS
+    storage = c.id == launch.BUDGET_STORAGE_ROLES_ID
     if c.id not in {
         "context-roles-v5",
         "context-roles-v5-terra",
         launch.SOL_ROLES_ID,
         launch.BUDGET_ROLES_ID,
+        launch.BUDGET_STORAGE_ROLES_ID,
     } or (
         c.max_cpu_seconds,
         c.max_elapsed_seconds,
@@ -109,11 +111,10 @@ def load(path: Path) -> Roles:
         "context-roles-v5-terra": launch.TERRA_PROFILE_PATH,
         launch.SOL_ROLES_ID: launch.SOL_PROFILE_PATH,
         launch.BUDGET_ROLES_ID: launch.BUDGET_PROFILE_PATH,
+        launch.BUDGET_STORAGE_ROLES_ID: launch.BUDGET_STORAGE_PROFILE_PATH,
     }.get(c.id, "configs/evals/ai-role-launch-v2.yaml")
-    if (
-        c.max_context_bytes != (86000000 if budget else 82000000)
-        or c.launch_profile != expected_profile
-    ):
+    expected_context_bytes = 129000000 if storage else 86000000 if budget else 82000000
+    if c.max_context_bytes != expected_context_bytes or c.launch_profile != expected_profile:
         raise ValueError("changed client-context allocation")
     if terra and (
         (c.author.model, c.author.effort) != ("gpt-6.1-terra", "medium")
@@ -127,10 +128,11 @@ def load(path: Path) -> Roles:
         or c.custody_dir != "artifacts/EXP-047/custody-v5-sol"
     ):
         raise ValueError("changed Sol material role or custody route")
+    suffix = "budget-v2" if storage else "budget"
     if budget and (
         (c.author.model, c.author.effort) != c.author_identity
-        or c.integration_config != "configs/evals/context-judgment-integration-v5-budget.yaml"
-        or c.custody_dir != "artifacts/EXP-047/custody-v5-budget"
+        or c.integration_config != f"configs/evals/context-judgment-integration-v5-{suffix}.yaml"
+        or c.custody_dir != f"artifacts/EXP-047/custody-v5-{suffix}"
     ):
         raise ValueError("changed budgeted author role or custody route")
     if (
@@ -397,7 +399,7 @@ def run_material(config: Path, release_path: Path) -> dict:
     deadline = time.monotonic() + rc.max_elapsed_seconds
     call_count = 0
     total_input = total_output = 0
-    budget = rc.id == launch.BUDGET_ROLES_ID
+    budget = rc.id in launch.BUDGET_ROLES_IDS
     trials = root.with_name(root.name + "-author-trials")
     added_calls = 2 if budget else 0
 

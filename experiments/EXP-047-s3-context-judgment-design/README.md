@@ -393,3 +393,9 @@ The [actual-stop review](../../docs/log/2026-11-18-review-exp047-budget-result.m
 agrees that the available metadata support a local context-storage stop.
 It confirms the material execution identity; its original review-head
 field is preserved with the stated base-versus-head limitation.
+
+[ADR-0058](../../docs/decisions/ADR-0058-context-storage-recovery.md) installs
+a separate prospective local context-storage guard at 3MB. The
+[model-free preflight](results/context-storage-preflight-v1-2026-11-18.json)
+retains the large dummy packet and live local byte aggregates and identical
+startup pins. The earlier partial semantic audit stays terminal.

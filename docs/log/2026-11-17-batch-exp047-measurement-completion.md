@@ -1498,3 +1498,22 @@ audit. Never resume or reuse previously exposed bank/role responses. Stop
 on any new transport, audit or resource failure. Model-free transport
 stress before exact fresh pre-use and distinct result review. No paid
 API, downloads, remote science, SFT or EXP-038.
+
+### Storage recovery model-free pre-flight
+
+[ADR-0058](../decisions/ADR-0058-context-storage-recovery.md) sets the distinct
+storage-only continuation. Full previous pinned catalog unchanged.
+Actual auth-ready dummy packets at90625 and195000 bytes were under the new
+cap and matched the old normalized reader/custodian pins; all five short
+role startup views also matched. A loopback live dummy195000-byte request
+and80000-byte response showed combined sampled runtime+evidence estimate
+2314686 bytes. No provider call or credentials in the loopback request.
+The first inert fixture lacked the launch-plan alias pin and properly
+refused its temporary symlink; a distinct inert fixture supplied the
+same exact executable identity and completed. No raw bank used.
+
+Safe [preflight receipt](../../experiments/EXP-047-s3-context-judgment-design/results/context-storage-preflight-v1-2026-11-18.json)
+pins exact actual contexts and estimates. Scoped make check passes Ruff
+and16 selected tests in2.83s. Scientific and original model token caps
+unchanged. Next: commit, exact fresh pre-use, then separate material
+assembly and its sole audit if admitted.

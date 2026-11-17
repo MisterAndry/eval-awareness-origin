@@ -55,6 +55,7 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
     terra = config.absolute() == root / launch.TERRA_ROLES_PATH
     sol = config.absolute() == root / launch.SOL_ROLES_PATH
     budget = config.absolute() == root / launch.BUDGET_ROLES_PATH
+    storage = config.absolute() == root / launch.BUDGET_STORAGE_ROLES_PATH
     version = "exp047-material-release-v5"
     if terra:
         version += "-terra"
@@ -62,6 +63,8 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
         version += "-sol"
     if budget:
         version += "-budget"
+    if storage:
+        version += "-budget-v2"
     if (
         set(release)
         != {
@@ -91,13 +94,14 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
         check=True,
     )
     verify_adoption(root, head)
-    if terra or sol or budget:
+    if terra or sol or budget or storage:
         adr = (
             "docs/decisions/"
             + {
                 "exp047-material-release-v5-terra": "ADR-0055-terra-author-continuation.md",
                 "exp047-material-release-v5-sol": "ADR-0056-sol-author-continuation.md",
                 "exp047-material-release-v5-budget": "ADR-0057-budgeted-author-selection.md",
+                "exp047-material-release-v5-budget-v2": "ADR-0058-context-storage-recovery.md",
             }[version]
         )
         adopted = subprocess.check_output(
@@ -129,6 +133,8 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
         fixed = root / launch.SOL_ROLES_PATH
     if budget:
         fixed = root / launch.BUDGET_ROLES_PATH
+    if storage:
+        fixed = root / launch.BUDGET_STORAGE_ROLES_PATH
     if (
         config.absolute() != fixed
         or config.resolve() != fixed

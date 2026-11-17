@@ -403,3 +403,8 @@ On 2026-11-18 the owner adopts
 budget and finite first-pass mechanical preselection before full assembly.
 The scientific 512-token ceiling, semantic audit and original scientific
 resource and decision gates remain in force. Earlier stopped attempts stand.
+
+On 2026-11-18 [ADR-0058](decisions/ADR-0058-context-storage-recovery.md) records
+a prospective local material storage adjustment after a reader context-size
+stop. Budgeted authoring and all scientific, resource and semantic boundaries
+stay fixed. Use a separate fresh material route.

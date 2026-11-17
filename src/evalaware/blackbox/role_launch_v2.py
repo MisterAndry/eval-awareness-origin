@@ -33,10 +33,18 @@ BUDGET_ROLES_PATH = "configs/evals/context-roles-v5-budget.yaml"
 BUDGET_ROLES_ID = "context-roles-v5-budget"
 BUDGET_INTEGRATION_ID = "exp047-caller-integration-v5-budget"
 BUDGET_FOLLOWUP_ID = "ai-review-budget-followup-v1"
+BUDGET_STORAGE_PROFILE_ID = "ai-role-launch-v2-budget-v2"
+BUDGET_STORAGE_PROFILE_PATH = "configs/evals/ai-role-launch-v2-budget-v2.yaml"
+BUDGET_STORAGE_ROLES_PATH = "configs/evals/context-roles-v5-budget-v2.yaml"
+BUDGET_STORAGE_ROLES_ID = "context-roles-v5-budget-v2"
+BUDGET_STORAGE_INTEGRATION_ID = "exp047-caller-integration-v5-budget-v2"
+BUDGET_PROFILE_IDS = {BUDGET_PROFILE_ID, BUDGET_STORAGE_PROFILE_ID}
+BUDGET_ROLES_IDS = {BUDGET_ROLES_ID, BUDGET_STORAGE_ROLES_ID}
 HOST_DISABLED_PROFILES = {
     TERRA_PROFILE_ID: TERRA_ROLES_PATH,
     SOL_PROFILE_ID: SOL_ROLES_PATH,
     BUDGET_PROFILE_ID: BUDGET_ROLES_PATH,
+    BUDGET_STORAGE_PROFILE_ID: BUDGET_STORAGE_ROLES_PATH,
 }
 
 
@@ -66,6 +74,7 @@ def load_profile(path: Path) -> Profile:
         (TERRA_PROFILE_ID, "pre-use-required"),
         (SOL_PROFILE_ID, "pre-use-required"),
         (BUDGET_PROFILE_ID, "pre-use-required"),
+        (BUDGET_STORAGE_PROFILE_ID, "pre-use-required"),
         (BUDGET_FOLLOWUP_ID, "continuation-review-only"),
     } or p.roles_config != (
         BUDGET_ROLES_PATH
@@ -76,9 +85,10 @@ def load_profile(path: Path) -> Profile:
     # Reuse the strict no-context-source checks without changing the v1 contract.
     data = {k: getattr(p, k) for k in v1.LaunchProfile.__dataclass_fields__}
     proxy = v1.LaunchProfile(**dict(data, id="ai-role-launch-v1", status="preparation-only"))
-    if p.max_snapshot_bytes != 2000000 or p.preview_timeout_seconds != 60:
+    expected_snapshot_bytes = 3000000 if p.id == BUDGET_STORAGE_PROFILE_ID else 2000000
+    if p.max_snapshot_bytes != expected_snapshot_bytes or p.preview_timeout_seconds != 60:
         raise ValueError("changed context evidence allocation")
-    if p.id == BUDGET_PROFILE_ID:
+    if p.id in BUDGET_PROFILE_IDS:
         if p.author_variant_sha256 is None or len(set(p.author_variant_sha256)) != 3:
             raise ValueError("three pinned author packets required")
     elif p.author_variant_sha256 is not None:
@@ -141,7 +151,7 @@ def load_profile(path: Path) -> Profile:
 def author_packets(root: Path, p: Profile) -> tuple[bytes, ...]:
     """Return the exact packets registered for this profile."""
     base = v1.abstract_packet(root, p)
-    if p.id != BUDGET_PROFILE_ID:
+    if p.id not in BUDGET_PROFILE_IDS:
         return (base,)
     b = context_author_budget.load(root / context_author_budget.CONFIG)
     packets = context_author_budget.packets(base, b)

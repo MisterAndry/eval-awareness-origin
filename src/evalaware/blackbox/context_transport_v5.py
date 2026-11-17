@@ -284,10 +284,10 @@ def verify_contexts(custody: Path, profile_path: Path) -> None:
     if not pointers or {p.parent for p in pointers} != {p.parent for p in journals}:
         raise ValueError("complete context/journal coverage required")
     expected_total = 0
+    p = launch.load_profile(profile_path)
     for path in pointers:
         pointer = strict_json(path.read_bytes())
         session = Path(pointer["session"])
-        p = launch.load_profile(profile_path)
         if (
             not session.is_relative_to(Path(p.scratch_root) / "material")
             or session.resolve() != session
@@ -312,7 +312,7 @@ def verify_contexts(custody: Path, profile_path: Path) -> None:
         ):
             raise ValueError("pre-call capture/context identity required")
         expected_total += launch.size(session)
-    if len(pointers) > 41 or expected_total > 82000000:
+    if len(pointers) > 41 or expected_total > 41 * p.max_snapshot_bytes:
         raise ValueError("client-context total allocation")
 
 
