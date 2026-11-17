@@ -983,3 +983,15 @@ previous context replay and journal scope. No numerical gate was repeated.
 Conservative engineering accounting before review preparation: <300 CPU
 seconds and <10MB. Disposition: commit and prepare one exact fresh Sol/high
 pre-use invocation; pause writes throughout the review.
+
+The exact pre-use source is `8b7fb22631b26310b69714bbd0b3af376b099371`.
+The committed continuation release pins the fresh 74144-byte scoped packet,
+profile and pre-call receipt. Actual auth-ready preview has one tool-description
+item and six messages, matching normalized boundary
+`82eaf9063369a6e3762fc92bb63047485c3de46073ccfbb40df50f38e3fac463`.
+Retained configured base, full available instructions/messages/tool descriptions,
+argv/environment and input/CLI/catalog pins under `reviews/preuse/session/evidence`
+in the recorded scratch root. HOME is empty and own client state is fresh.
+Authentication was staged separately, and the evidence manifests omit credentials.
+No model turn has been submitted. The reviewer receives only its allowed evidence
+and one exact verification command with same-process polling.
