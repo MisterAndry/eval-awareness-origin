@@ -57,3 +57,20 @@ Pre-use specifically covers selection isolation, caps, frozen scientific
 rules and synthetic checks. Model calls require the exact committed review
 and material release. Successful material may proceed only through the
 existing sealed audit and resource gates; all earlier failures stay closed.
+
+## Pre-use repair allocation before any author call
+
+The initial pre-use [FIX finding](../log/2026-11-18-review-exp047-budget-initial-preuse.md)
+exposed missing terminal author trial records and a word-limit test confound.
+Keep that verdict unchanged. The initial reviewer used 50633/3247 reported
+tokens and9.262406 CPU seconds. Its remaining original context allocation
+cannot retain the changed-risk replay plus the original context with verified
+pre-call capture. Under the owner's delegated authority, allocate one fresh
+scoped repair confirmation and the existing different actual-result role
+each at38000/4000 tokens,150 CPU seconds and16MB through the review-only profile.
+The combined prospective plus spent known allocation is126633 total input/
+11247 output, at most310 local CPU seconds and under40MB including initial
+measured retained artifacts. No extra review if the repaired boundary fails.
+The fresh confirmation checks the exact fixes and previous finding before a
+material release. Scientific/resource envelopes, author trials and earlier
+pre-use limits and records stay fixed.

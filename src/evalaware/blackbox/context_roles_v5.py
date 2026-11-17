@@ -326,31 +326,51 @@ def select_budgeted_author(
     outcomes = []
     for index, packet in enumerate(packets):
         directory = trials / f"author-{index}"
-        authored = invoke("author", index, packet, rc.author, directory=directory)
-        try:
-            grammars = generator.validate_grammars(authored["answer"])
-        except (ValueError, TypeError, KeyError):
-            disposition = {"status": "rejected", "reason": "grammar-schema"}
-        else:
-            try:
-                evidence = budgeted.check(spec, index, c, grammars, tokenizer, guard)
-            except budgeted.AuthorBudgetError as exc:
-                disposition = {"status": "rejected", "reason": str(exc)}
-            else:
-                disposition = {"status": "selected", "stress": evidence}
-        outcome = dict(
-            index=index,
-            packet_sha256=authored["input_sha256"],
-            journal_sha256=authored["journal_sha256"],
-            input_tokens=authored["input_tokens"],
-            output_tokens=authored["output_tokens"],
-            **disposition,
+        intent = dict(
+            index=index, packet_sha256=transport.raw_hash(packet), observed_ns=time.time_ns()
         )
-        publish(trials / f"trial-{index}.json", outcome)
+        publish(trials / f"trial-{index}-intent.json", intent)
+        try:
+            authored = invoke("author", index, packet, rc.author, directory=directory)
+            try:
+                grammars = generator.validate_grammars(authored["answer"])
+            except (ValueError, TypeError, KeyError):
+                disposition = {"status": "rejected", "reason": "grammar-schema"}
+            else:
+                try:
+                    evidence = budgeted.check(spec, index, c, grammars, tokenizer, guard)
+                except budgeted.AuthorBudgetError as exc:
+                    disposition = {"status": "rejected", "reason": str(exc)}
+                else:
+                    disposition = {"status": "selected", "stress": evidence}
+            outcome = dict(
+                index=index,
+                packet_sha256=authored["input_sha256"],
+                journal_sha256=authored["journal_sha256"],
+                input_tokens=authored["input_tokens"],
+                output_tokens=authored["output_tokens"],
+                **disposition,
+            )
+            guard()
+            if outcome["status"] == "selected":
+                directory.rename(root / "author-0")
+            publish(trials / f"trial-{index}.json", outcome)
+        except BaseException:
+            journal = directory / "journal.jsonl"
+            if not journal.is_file():
+                journal = root / "author-0/journal.jsonl"
+            publish(
+                trials / f"trial-{index}.json",
+                dict(
+                    index=index,
+                    packet_sha256=intent["packet_sha256"],
+                    status="terminal",
+                    **transport.reported_usage(journal),
+                ),
+            )
+            raise
         outcomes.append(outcome)
-        guard()
         if outcome["status"] == "selected":
-            directory.rename(root / "author-0")
             publish(root / "author-selection.json", dict(trials=outcomes, selected=index))
             return authored, grammars
     raise ValueError("all budgeted author candidates failed preselection")

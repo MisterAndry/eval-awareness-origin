@@ -32,6 +32,7 @@ BUDGET_PROFILE_PATH = "configs/evals/ai-role-launch-v2-budget.yaml"
 BUDGET_ROLES_PATH = "configs/evals/context-roles-v5-budget.yaml"
 BUDGET_ROLES_ID = "context-roles-v5-budget"
 BUDGET_INTEGRATION_ID = "exp047-caller-integration-v5-budget"
+BUDGET_FOLLOWUP_ID = "ai-review-budget-followup-v1"
 HOST_DISABLED_PROFILES = {
     TERRA_PROFILE_ID: TERRA_ROLES_PATH,
     SOL_PROFILE_ID: SOL_ROLES_PATH,
@@ -57,6 +58,7 @@ class Profile(v1.LaunchProfile):
 def load_profile(path: Path) -> Profile:
     """Load the explicitly versioned context/credential policy, never a PASS claim."""
     p = from_dict(Profile, load_yaml(path))
+    followup = p.id == BUDGET_FOLLOWUP_ID
     if (p.id, p.status) not in {
         ("ai-role-launch-v2", "pre-use-required"),
         ("ai-review-result-v1", "result-only"),
@@ -64,7 +66,12 @@ def load_profile(path: Path) -> Profile:
         (TERRA_PROFILE_ID, "pre-use-required"),
         (SOL_PROFILE_ID, "pre-use-required"),
         (BUDGET_PROFILE_ID, "pre-use-required"),
-    } or p.roles_config != HOST_DISABLED_PROFILES.get(p.id, "configs/evals/context-roles-v5.yaml"):
+        (BUDGET_FOLLOWUP_ID, "continuation-review-only"),
+    } or p.roles_config != (
+        BUDGET_ROLES_PATH
+        if followup
+        else HOST_DISABLED_PROFILES.get(p.id, "configs/evals/context-roles-v5.yaml")
+    ):
         raise ValueError("closed v2 launch policy required")
     # Reuse the strict no-context-source checks without changing the v1 contract.
     data = {k: getattr(p, k) for k in v1.LaunchProfile.__dataclass_fields__}
@@ -97,17 +104,19 @@ def load_profile(path: Path) -> Profile:
     host_disabled = p.id in HOST_DISABLED_PROFILES
     continuation = p.status == "continuation-review-only" or host_disabled
     input_cap, output_cap = (64000, 8000) if continuation else (128000, 16000)
+    if followup:
+        input_cap, output_cap = 38000, 4000
     if p.reviewer_role != dict(
-        model="gpt-6.2-sol" if host_disabled else "gpt-6.1-sol",
+        model="gpt-6.2-sol" if host_disabled or followup else "gpt-6.1-sol",
         effort="high",
         input_tokens=input_cap,
         output_tokens=output_cap,
     ):
         raise ValueError("changed authorized reviewer allocation")
     if (
-        p.review_cpu_seconds != (300 if continuation else 600)
+        p.review_cpu_seconds != (150 if followup else 300 if continuation else 600)
         or not 0 < p.review_elapsed_seconds <= 600
-        or p.review_max_bytes != (20000000 if continuation else 40000000)
+        or p.review_max_bytes != (16000000 if followup else 20000000 if continuation else 40000000)
     ):
         raise ValueError("changed finite review resources")
     if host_disabled and (

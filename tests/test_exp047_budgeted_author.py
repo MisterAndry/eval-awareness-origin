@@ -52,7 +52,7 @@ def test_legend_word_guard_rejects_before_renderer():
 
     c = budget.load(ROOT / budget.CONFIG)
     grammar = grammars()
-    grammar[0]["legend"] = "word " * 57
+    grammar[0]["legend"] = "word " * 39
     with pytest.raises(budget.AuthorBudgetError, match="title or legend budget"):
         budget.check(c, 2, SimpleNamespace(max_tokens=512), grammar, Tokenizer(), lambda: None)
 
@@ -105,3 +105,37 @@ def test_only_first_eligible_author_reaches_main_custody(tmp_path, monkeypatch, 
         assert (custody / "author-0/response.bin").is_file()
         assert not (trials / f"author-{first_pass}").exists()
         assert all((trials / f"author-{i}/response.bin").exists() for i in range(first_pass))
+
+
+@pytest.mark.parametrize("has_usage", [False, True])
+def test_terminal_second_trial_keeps_intent_and_usage(tmp_path, has_usage):
+    rc = roles.load(ROOT / launch.BUDGET_ROLES_PATH)
+    custody, trials = tmp_path / "custody", tmp_path / "trials"
+    custody.mkdir()
+    calls = []
+
+    def invoke(_name, i, packet, _role, *, directory):
+        calls.append(i)
+        assert (trials / f"trial-{i}-intent.json").exists()
+        directory.mkdir()
+        if i == 1:
+            if has_usage:
+                (directory / "journal.jsonl").write_text(
+                    '{"type":"turn.completed","usage":{"input_tokens":12,"output_tokens":3}}'
+                )
+            raise RuntimeError("inert terminal transport")
+        return dict(
+            answer={},
+            input_sha256=digest(packet),
+            journal_sha256="a" * 64,
+            input_tokens=1,
+            output_tokens=1,
+        )
+
+    with pytest.raises(RuntimeError, match="terminal transport"):
+        roles.select_budgeted_author(custody, trials, rc, None, None, lambda: None, invoke)
+    terminal = json.loads((trials / "trial-1.json").read_bytes())
+    assert calls == [0, 1] and terminal["status"] == "terminal"
+    assert terminal["input_tokens"] == (12 if has_usage else None)
+    assert terminal["output_tokens"] == (3 if has_usage else None)
+    assert not list(custody.iterdir())

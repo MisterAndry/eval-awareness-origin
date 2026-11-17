@@ -19,6 +19,25 @@ from evalaware.blackbox.context_judgment_receipt import strict_json
 from evalaware.blackbox.context_transport_v4 import raw_hash, validate_journal
 
 
+def reported_usage(path: Path) -> dict[str, int | None]:
+    """Project terminal trial counters without admitting or returning the response."""
+    unknown = dict(input_tokens=None, output_tokens=None)
+    try:
+        turns = [
+            event.get("usage", {})
+            for line in path.read_bytes().splitlines()
+            if line and (event := strict_json(line)).get("type") == "turn.completed"
+        ]
+    except (OSError, ValueError):
+        return unknown
+    if len(turns) != 1 or not isinstance(turns[0], dict):
+        return unknown
+    return {
+        key: value if type(value := turns[0].get(key)) is int and value >= 0 else None
+        for key in unknown
+    }
+
+
 def blind_journal(raw: bytes, profile: launch.Profile, *, input_cap: int, output_cap: int) -> dict:
     """Preserve the tool guard while isolating one observed blind startup diagnostic."""
     if profile.id in launch.HOST_DISABLED_PROFILES:

@@ -1420,3 +1420,15 @@ tools/argv/environment and hashes are retained under
 `reviews/preuse/session/evidence`. Own context clean, no model inference in
 preparation. Exact committed release binds the packet and pre-call receipt.
 Pause worker writes through the review.
+
+### Initial pre-use FIX and narrowly repaired ledger
+
+The [retained independent FIX](2026-11-18-review-exp047-budget-initial-preuse.md)
+required a durable trial intent before transport and an exact terminal counter
+projection (nullable when unavailable), plus a word-limit-only test. No author
+context was launched. Implemented both fixes while preserving terminal stops.
+Assigned the compact repair confirmation and actual-result review separate
+38000/4000-token reservations with a dedicated review-only profile. These
+combine with the original observed usage inside the initial combined envelope.
+Same requested provider/model, no inherited conversation, independent exact
+packets. ADR-0057 records the reason and one finite repair boundary.
