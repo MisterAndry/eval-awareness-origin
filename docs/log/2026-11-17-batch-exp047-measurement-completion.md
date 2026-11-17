@@ -359,3 +359,16 @@ content/raw responses/final wording. Only safe program aggregates may return.
 Actual failure stops; no new authoring to repair material. All original finite
 roles, tokens, CPU/time/bytes and scientific rules remain. Resource/model calls
 still unreleased. Disposition: continue existing batch to actual material gate.
+
+
+### Pre-intent inventory refusal and non-code cleanup
+
+Actual material entry at673ccb84d887279a2fc6ba59e1859b0b4e911d34 refused at
+verify_source_tree before custody directory/intent, tokenizer or any role launch.
+Exact source inventory found ONLY three ignored Finder .DS_Store metadata files:
+configs/.DS_Store, src/evalaware/.DS_Store, tests/.DS_Store. No missing source.
+Preserved those bytes at external /private/tmp/exp047-procedural-v4/preserved-finder-metadata/
+with the original relative paths; removed no tracked/scientific input. No code
+change or scientific/material attempt/AI call spent. Commit this mechanical
+prerequisite correction, then enter the STILL unspent reviewed material attempt.
+No model/provider retry or material regeneration has occurred.
