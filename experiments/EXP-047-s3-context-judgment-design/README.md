@@ -212,7 +212,9 @@ Before actual authoring:46 explicitly selected synthetic/config/repository tests
 and Ruff pass. Synthetic fixtures use different seeds/domains, not final material.
 Local metadata preflight confirms the registered loader inventory and existing
 template/runtime; actual timing/memory/forecast admission remains required.
-Combined fresh full/design/integration pre-use review is pending. No final text,
+[Combined full/design/integration pre-use review](../../docs/log/2026-11-17-review-exp047-procedural-v4-preuse.md)
+closes at c3c62ac after same-reviewer F1–F3 repairs and one-use preservation.
+Actual committed material/pre-use/input records do not admit science. No final text,
 author/reader/model-under-test call or scientific attempt has occurred in v4.
 Instruction compliance/journal completeness replace technical access exclusion;
 successful reports would still not establish awareness or causal SFT effects.

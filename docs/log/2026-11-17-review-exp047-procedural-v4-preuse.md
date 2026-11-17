@@ -139,3 +139,19 @@ after a failed exclusive mkdir. Added an ENTRY refusal on an existing resource
 directory, before spawning, preserving all previous bytes. One inert regression
 checks byte-for-byte preservation. No actual attempt; same-reviewer narrow
 verification pending. The preceding PASS remains scoped to its exact head.
+
+## Same-reviewer narrow closure
+
+**PASS**, exact head `c3c62ac6a74ed8a4fe25579d735ea5066194a132`.
+Same reviewer checked only3913de7d97aaa39fbe0ca8d9e37c4f2a8dfa5b54..c3c62ac6a74ed8a4fe25579d735ea5066194a132:
+existing-resource-directory refusal, preservation regression and faithful prior
+closure recording. Refusal precedes attempt start/spawn; repeat cannot add stop
+to prior evidence. Pre-read change; explicit new regression/repo tests, uv
+offline/no-sync/external caches:6 passed in0.62s, Ruff lint/format/whitespace pass.
+Initial/final clean main; reviewer read-only, worker writes paused.
+Prior combined full/design/integration PASS/F1–F3 closure holds. Cumulative
+coverage c9a4a56a666e61f856b5e9828a81600f492b2c3b..c3c62ac6a74ed8a4fe25579d735ea5066194a132;
+full review completed; no unresolved material finding at this head.
+No actual material/role/model/bank/dry/resource/scientific attempt. Prospective
+PASS is not actual admission. Existing release/resource/development/freeze/final
+and DIFFERENT fresh result-review gates remain mandatory.

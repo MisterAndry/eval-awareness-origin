@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-17 (procedural v4 pre-use repairs ready)._
+_Last updated: 2026-11-17 (procedural v4 pre-use closed; actual material next)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope/resources/handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
@@ -17,7 +17,7 @@ fresh contexts/access prohibitions/journals replace OS-user/admin trust.
   transport, two-phase receipt, one-use freeze and caller/resource integration.
 - [Combined pre-use review](log/2026-11-17-review-exp047-procedural-v4-preuse.md)
   found F1 config binding, F2 live resource supervision, F3 semantic resolution.
-- Repairs/tests complete; same reviewer must close changed risks before use.
+- Combined pre-use and same-reviewer repairs PASS at c3c62ac; actual gates remain.
 - Old [host stop](log/2026-11-17-exp047-host-admission-stop.md) and its reviews
   remain truthful history; its OS/admin blocker is superseded for v4 only.
 - Prior [development audit](log/2026-11-16-review-ai-reader-rollout.md),
@@ -32,11 +32,11 @@ fresh contexts/access prohibitions/journals replace OS-user/admin trust.
 - [Resource packet](log/2026-11-08-context-judgment-resource-admission.md)
   counts, caps/no-retry/one-shot and v2 role/token caps remain unchanged.
 - Actual local inputs/runtime metadata pinned externally; no measured model
-  admission or v4 execution release exists. All guards remain conditional.
+  admission exists. Committed material/pre-use/input records grant no science.
 
 ## Next
 
-Commit repairs and return to the same Sol/high pre-use reviewer;
-pause worker writes. After PASS continue material,
+Execute one reviewed material attempt with committed exact inputs/release;
+then, only if accepted, continue resource,
 resource/development and conditional one-shot final without another owner prompt.
 A different fresh result reviewer closes the actual result or registered stop.

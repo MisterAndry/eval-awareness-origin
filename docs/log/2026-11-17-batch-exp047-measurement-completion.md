@@ -341,3 +341,21 @@ repeat resource invocation could poison pre-existing evidence through stop write
 added early existing-directory refusal plus byte-preservation regression before
 any actual attempt. Return only this changed risk to SAME reviewer, no renewed
 full gate or owner prompt. All scientific/material counters remain zero.
+
+
+## Actual material release preparation
+
+Same reviewer closes final narrow one-use risk at
+c3c62ac6a74ed8a4fe25579d735ea5066194a132. Combined full/design/integration coverage
+remains completed; closure recorded in separate review record. Exact committed
+material/pre-use records bind this head, full implementation inventory and review
+bytes. Existing local input metadata recreated under actual offline/no-fallback/
+unused-bytecode environment reproduces SHA
+f2c5e95f5b86d85e19d41ec696613df915e500f61355df15aa6b202c35207025; no download/model
+load. Custody-v4, role contexts and unused bytecode prefix are absent before use.
+Next commit records this prospective authorization, then one no-retry actual
+Luna author/material/audit attempt. Worker must never open resulting custody
+content/raw responses/final wording. Only safe program aggregates may return.
+Actual failure stops; no new authoring to repair material. All original finite
+roles, tokens, CPU/time/bytes and scientific rules remain. Resource/model calls
+still unreleased. Disposition: continue existing batch to actual material gate.
