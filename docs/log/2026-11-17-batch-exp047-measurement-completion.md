@@ -1035,3 +1035,15 @@ records. Scope `a39d317` through the committed stop head. Same clean review-only
 profile, different exclusive result session and actual pre-call evidence. No
 bank, wording, credentials, inherited reviewer conversation or personal memory.
 No consequential work remains after independent stop closure.
+
+The distinct result review packet is 67725 bytes and covers exact stop head
+`f8aab7c0f9f59d3ba7ca4939e42c0c0edefeed9e`. The committed result release
+pins this packet, profile and receipt. Actual auth-ready preview again matches
+normalized boundary
+`82eaf9063369a6e3762fc92bb63047485c3de46073ccfbb40df50f38e3fac463`.
+Exact local available messages/base/tools/argv/environment are retained under
+`reviews/result/session/evidence` in the recorded scratch root. The private
+client role starts fresh without prior history, and credentials remain outside
+evidence. No raw author text or bank was supplied. The result verifier independently
+interprets the safe event projection and can run only the declared verification
+command for the changed reviewer boundary, polling its original process.
