@@ -319,4 +319,8 @@ The [new material attempt](../../docs/log/2026-11-18-exp047-continuation-materia
 spent the single ADR-0054 author context. Startup error items caused journal
 refusal before author response parsing, despite usage within the role ceilings.
 The wording remains unopened. There is no accepted material or scientific
-branch. The no-retry rule applies and a different actual-stop review is pending.
+branch. The no-retry rule applies.
+
+The [different actual-stop review](../../docs/log/2026-11-18-review-exp047-continuation-result.md)
+passes classification and interpretation of the technical stop. The continuation
+is closed and measurement remains incomplete.

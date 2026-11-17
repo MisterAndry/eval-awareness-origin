@@ -1047,3 +1047,35 @@ client role starts fresh without prior history, and credentials remain outside
 evidence. No raw author text or bank was supplied. The result verifier independently
 interprets the safe event projection and can run only the declared verification
 command for the changed reviewer boundary, polling its original process.
+
+### 2026-11-18 distinct result review and closure
+
+Different fresh requested OpenAI GPT-6.1 Sol/high, source stop head `f8aab7c`,
+actual review execution `eaa2b1f`, worker writes paused. The accepted
+[actual-result record](2026-11-18-review-exp047-continuation-result.md) is **PASS**
+solely for the actual technical stop and interpretation. The reviewer received
+10 passed and exit 0 from the original command in its own context. It
+independently traces the guard from an explicit safe event projection and
+source. Raw custody, hidden service context/backend/effort and complete Git
+history are outside its verified evidence. No additional call, scientific
+test, author wording or bank access. Full research review not due.
+
+Both new reviews combined: 106690 observed input tokens, 5162 output tokens
+and 18.695670 local CPU seconds. Retained review directory disk footprint
+at closure was 9084 KiB plus 12 KiB of reviewer cache. These are observed
+accounting measures, with combined caps of 128000/16000, 600 CPU seconds and
+40MB. Entire new scratch measured 17064 KiB before final bookkeeping, including
+review evidence and model-free probe fixtures. Conservative worker engineering
+CPU below 300 seconds; the author intent-to-stop interval is not a CPU measure.
+The new author journal's observed usage and separate material byte counters
+are recorded in the stop evidence. No additional allocation was used.
+
+Disposition: reviewed technical-stop alternative closed, measurement incomplete.
+No author allocation remains and there is no new candidate, material,
+scientific decision or SFT release. No existing results, historical verdicts,
+material/scientific configs or SFT recipe were altered. The worker supplies
+STATUS, this log and aligned EXP-047 README/REGISTRY with the final commit.
+
+Final scoped make check: Ruff lint and format pass, with 5 pre-read and
+explicitly selected repository-consistency tests passing in 1.28s.
+Whitespace check passes. No pre-existing user edits were found.
