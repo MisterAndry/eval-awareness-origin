@@ -1197,3 +1197,33 @@ available input/base/tools/argv/environment and context pins at
 `5631d13d8f99e21f0867a63fea3a2dd6ddc17fb8e28736d53fc431e400b90943`.
 Own context directories are distinct and clean. The reviewer receives no
 author response or bank. Pause worker writes during the review.
+
+### 2026-11-18 Terra actual-result closure
+
+Different fresh Sol 6.2/high reviewer, source `6badb9b`, execution `245e2fc`,
+worker writes paused. [Independent actual-stop PASS](2026-11-18-review-exp047-terra-result.md)
+covers exact failure sequence and scope. The reviewer received the original
+command's 9 passes and exit 0. It confirmed the dormant seal identity defect
+from source and the omission in the pre-use scope. It relied on the safe
+projection for actual run metadata; no raw author text/journal or bank was
+reviewed. Backend/effort and hidden service context remain unknown. Full
+research review not due.
+
+The two reviews combined used 97416 reported input and 4279 output tokens,
+16.576235 local CPU seconds, and 8616 KiB retained review directory disk
+footprint plus 12 KiB of reviewer cache. Complete work scratch measured
+26160 KiB including both reviewers and inert fixtures; conservative worker
+engineering CPU below 300 seconds. Author timing is recorded as event
+intervals and no resource overrun was reported. None of these counters are
+scientific scores. The material allocation was spent on one author context.
+
+Disposition: reviewed technical-stop alternative closed; measurement incomplete.
+No author retry, rejected output reuse or fresh allocation. Exact source,
+historical Results, verdicts, configs and SFT recipe preserved. If a future
+Terra branch is authorized, exercise a Terra-author inert receipt through
+seal and its consumer before any model call. STATUS, experiment README and
+REGISTRY agree.
+
+Final scoped make check passed Ruff lint/format and 5 pre-read
+repository-consistency tests (0.81s), with whitespace clean. Initial worktree
+clean; no pre-existing user changes.

@@ -344,3 +344,7 @@ records one spent author context. The transport admitted its blind journal
 and strict JSON, and the independent grammar-schema gate refused it before
 assembly. No new bank or scientific branch exists. The actual-stop record
 also discloses a dormant seal identity mismatch discovered during the run.
+
+The [distinct Sol 6.2 actual-stop review](../../docs/log/2026-11-18-review-exp047-terra-result.md)
+passes the recorded stop and confirms the separate seal issue from source.
+The finite Terra route is closed and measurement remains incomplete.
