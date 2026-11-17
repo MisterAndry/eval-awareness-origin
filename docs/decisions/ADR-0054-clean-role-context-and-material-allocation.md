@@ -1,7 +1,7 @@
 # ADR-0054: Clean client context and one fresh material allocation
 
 **Date:** 2026-11-17
-**Status:** proposed (owner item in `docs/TODO-for-human.md`; no calls released)
+**Status:** accepted (explicit owner permission, 2026-11-17; pre-use gate remains mandatory)
 
 ## Context
 
@@ -25,7 +25,7 @@ captures actual available client input, configured base and tool identities.
 Raising a cap and reusing/reparsing the rejected response is not an option.
 OS users, administrative permissions and signatures are not part of either choice.
 
-## Proposed decision — effective only on explicit owner adoption
+## Decision — explicitly adopted 2026-11-17
 
 Allow one fresh material attempt in a NEW versioned custody/launch/release path,
 using the unchanged abstract author packet, Luna/high roles, Terra/medium fallback,
@@ -34,7 +34,7 @@ or reuse rejected v4 wording. Scientific model, candidate, datasets, numerical
 rules, development/final thresholds, counts, one-shot final, SFT recipe and EXP-038
 stop remain fixed. Do not edit frozen v2/v4 budgets or historical releases in place.
 
-Proposed NEW material allocation (not remaining headroom in the spent attempt):
+NEW material allocation (not remaining headroom in the spent attempt):
 
 | Resource | Prospective ceiling |
 |---|---:|
@@ -123,3 +123,8 @@ equivalence and independent pre-use review remain pending; local checks are self
 Write **adopt ADR-0054 and release the complete conditional batch** or **end route**
 in the linked owner item. Silence is not adoption; present preparation authorizes
 zero new reviewer, author, reader, fallback or scientific model calls.
+
+Owner explicitly answered "I authorize" to the concrete ADR-0054 proposal on
+2026-11-17. Adopt option1 and release its complete conditional batch. The final
+preparation-only sentence above records the historical pre-adoption boundary;
+new calls now have finite conditional authority, never a waiver of pre-use gates.

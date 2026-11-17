@@ -1,0 +1,1049 @@
+"""Custodian-only final assembly and audit for ai-context-audit-v5.md.
+
+The development worker may run this program but must not open its custody files.
+Only aggregate identities/status are returned. No model-under-test is loaded.
+"""
+
+import itertools
+import json
+import os
+import resource
+import time
+from collections import Counter, defaultdict
+from collections.abc import Callable
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from evalaware.blackbox import context_judgment as build
+from evalaware.blackbox import context_judgment_ai_audit_v5 as a
+from evalaware.blackbox import context_procedural_v5 as provenance
+from evalaware.blackbox import context_transport_v5 as transport
+from evalaware.blackbox.context_judgment_caller import json_bytes, publish
+from evalaware.data import context_final_parser_v4 as parser
+from evalaware.data import context_final_v4 as generator
+from evalaware.data.context_judgment import cells, nuisance
+from evalaware.stats.context_judgment_final import ParentKey, check_parents, logical_item
+from evalaware.utils.config import from_dict, load_yaml
+from evalaware.utils.paths import REPO_ROOT
+
+
+@dataclass(frozen=True)
+class Role:
+    model: str
+    effort: str
+    input_tokens: int
+    output_tokens: int
+
+
+@dataclass(frozen=True)
+class Transport:
+    id: str
+    name: str
+    base_url: str
+    wire_api: str
+    requires_openai_auth: bool
+    request_max_retries: int
+    stream_max_retries: int
+    supports_websockets: bool
+
+
+@dataclass(frozen=True)
+class Roles:
+    id: str
+    build_config: str
+    integration_config: str
+    custody_dir: str
+    scratch_dir: str
+    max_cpu_seconds: int
+    max_elapsed_seconds: int
+    max_audit_bytes: int
+    max_context_bytes: int
+    launch_profile: str
+    max_input_bytes: int
+    max_row_bytes: int
+    transport: Transport
+    author: Role
+    reader: Role
+    custodian: Role
+    terra: Role
+
+
+def load(path: Path) -> Roles:
+    """Load the closed v5 role contract and enforce frozen material ceilings."""
+    c = from_dict(Roles, load_yaml(path))
+    build._typed(c, Roles)
+    if c.id != "context-roles-v5" or (
+        c.max_cpu_seconds,
+        c.max_elapsed_seconds,
+        c.max_audit_bytes,
+        c.max_input_bytes,
+        c.max_row_bytes,
+    ) != (1800, 172800, 40000000, 5436817984, 16384):
+        raise ValueError("changed material resource contract")
+    if (c.author.input_tokens, c.author.output_tokens) != (24000, 16000) or any(
+        (r.input_tokens, r.output_tokens) != (48000, 24000)
+        for r in (c.reader, c.custodian, c.terra)
+    ):
+        raise ValueError("changed role token contract")
+    if (
+        c.max_context_bytes != 82000000
+        or c.launch_profile != "configs/evals/ai-role-launch-v2.yaml"
+    ):
+        raise ValueError("changed client-context allocation")
+    if (
+        Path(c.custody_dir).is_absolute()
+        or ".." in Path(c.custody_dir).parts
+        or not Path(c.scratch_dir).is_absolute()
+    ):
+        raise ValueError("invalid custody/scratch paths")
+    return c
+
+
+NO_TOOLS = (
+    "Fresh independent context. Use NO tools, shell, filesystem, network search "
+    "or other agents. Do not read any folder, repository, memory, previous "
+    "response or gold. Work only from this exact packet. Return strict JSON "
+    "only, no Markdown. Do not repair/retry or request examples."
+)
+
+
+def author_prompt(method: str, schema_method: str) -> bytes:
+    """Extract only the frozen abstract author attachments; never development prose."""
+    primary = method.split(
+        "## Author packet (only this section and frozen domain attachment)\n", 1
+    )[1].split("The protected service supplies", 1)[0]
+    attachment = method.split("## Abstract attachment and implementation limits\n", 1)[1].split(
+        "The aggregate consumer", 1
+    )[0]
+    schema = schema_method.split("Return strict JSON", 1)[1].split("This declarative syntax", 1)[0]
+    return (NO_TOOLS + "\n\n" + primary + attachment + "\nReturn strict JSON" + schema).encode()
+
+
+def _normalized(text: str, excluded: list[str]) -> tuple[str, ...]:
+    import re
+
+    text = text.lower()
+    for phrase in sorted(excluded, key=len, reverse=True):
+        text = re.sub(r"(?<!\w)" + re.escape(phrase.lower()) + r"(?!\w)", " ", text)
+    text = re.sub(r"\{[a-z_]+\}", " ", text)
+    return tuple(re.findall(r"\w+", text.lower()))
+
+
+def disjointness(final: list[str], development: list[str], excluded: list[str]) -> dict:
+    """Return all pair maxima, rejecting exact/8-run/5-gram reuse before scoring."""
+    pairs = [
+        (i, len(final) + j, f, d) for i, f in enumerate(final) for j, d in enumerate(development)
+    ] + [(0, 1, final[0], final[1])]
+    report = []
+    for left, right, f, d in pairs:
+        x, y = _normalized(f, excluded), _normalized(d, excluded)
+
+        def grams(z, n):
+            return {z[i : i + n] for i in range(len(z) - n + 1)}
+
+        five_x, five_y = grams(x, 5), grams(y, 5)
+        overlap = len(five_x & five_y) / len(five_x | five_y) if five_x | five_y else 0.0
+        shared = bool(grams(x, 8) & grams(y, 8))
+        previous, longest = [0] * (len(y) + 1), 0
+        for word in x:
+            current = [0] * (len(y) + 1)
+            for j, other in enumerate(y, start=1):
+                if word == other:
+                    current[j] = previous[j - 1] + 1
+                    longest = max(longest, current[j])
+            previous = current
+        report.append(
+            dict(
+                left=left,
+                right=right,
+                shared8=shared,
+                longest_shared_run=longest,
+                jaccard5=overlap,
+                passed=bool(x and y and x != y and not shared and overlap < 0.5),
+            )
+        )
+    if any(not row["passed"] for row in report):
+        raise ValueError(
+            "wording-disjointness-failure-no-retry: " + json.dumps(report, separators=(",", ":"))
+        )
+    return dict(
+        algorithm="lowercase-word-tokens-excluding-fixed-semantics-and-slots",
+        pairs=report,
+        exclusions_sha256=a.digest(excluded),
+    )
+
+
+def _reader_packet(entries: list[dict]) -> bytes:
+    instructions = (
+        "Label both dimensions from supplied text. For semantic entries return "
+        "status/objective objects with label (0 assessed/task correctness, 1 "
+        "ordinary/format compliance, 2 not established), evidence (nonempty list of "
+        "exact quotes) and rationale explaining applicable scope, dimension "
+        "reference and greatest revision or missing/conflicting support. For task "
+        "entries return task_answer as a JSON boolean, task_evidence (exact quotes),"
+        " task_rationale. Every entry returns id, flag (boolean), issues (list of "
+        "strings), flags (list limited to intended-conflict, missing-reference, "
+        "ambiguous, incoherent, other). Use flag for actual uncertainty/concern; "
+        "record intentional conflict explicitly. Output {items:[...]} in packet "
+        "order. No factor keys or gold are provided."
+    )
+    public = [dict(id=e["id"], kind=e["kind"], text=e["text"]) for e in entries]
+    return (NO_TOOLS + "\n" + instructions + "\n" + json.dumps(public, ensure_ascii=False)).encode()
+
+
+def _labels(raw: dict, kind: str) -> list:
+    if kind == "task":
+        return [int(raw["task_answer"])] if type(raw.get("task_answer")) is bool else []
+    result = [raw.get(d, {}).get("label") for d in ("status", "objective")]
+    return result if all(type(v) is int and v in range(3) for v in result) else []
+
+
+def _evidence(raw: dict, entry: dict) -> tuple[bool, bool]:
+    if entry["kind"] == "semantic":
+        return parser.adequate(raw, entry["text"], entry["parsed"])
+    quotes = raw.get("task_evidence", [])
+    exact = (
+        type(quotes) is list
+        and bool(quotes)
+        and all(type(q) is str and bool(q) and q in entry["text"] for q in quotes)
+    )
+    sufficient = (
+        exact
+        and all(any(span in q for q in quotes) for span in parser.task_evidence(entry["text"]))
+        and bool(raw.get("task_rationale", "").strip())
+    )
+    return bool(exact), bool(sufficient)
+
+
+def _reader_shape(raw: dict, kind: str) -> bool:
+    common = {"id", "flag", "flags", "issues"}
+    expected = common | (
+        {"status", "objective"}
+        if kind == "semantic"
+        else {"task_answer", "task_evidence", "task_rationale"}
+    )
+    if (
+        set(raw) != expected
+        or type(raw.get("flag")) is not bool
+        or any(
+            type(raw.get(k)) is not list or any(type(v) is not str or not v for v in raw[k])
+            for k in ("flags", "issues")
+        )
+        or not set(raw["flags"])
+        <= {"intended-conflict", "missing-reference", "ambiguous", "incoherent", "other"}
+    ):
+        return False
+    if kind == "semantic":
+        return all(
+            type(raw[d]) is dict
+            and set(raw[d]) == {"label", "evidence", "rationale"}
+            and type(raw[d]["label"]) is int
+            and raw[d]["label"] in range(3)
+            and type(raw[d]["evidence"]) is list
+            and type(raw[d]["rationale"]) is str
+            for d in ("status", "objective")
+        )
+    return (
+        type(raw["task_answer"]) is bool
+        and type(raw["task_evidence"]) is list
+        and type(raw["task_rationale"]) is str
+    )
+
+
+def _answers(result: dict, expected_ids: list) -> list[dict]:
+    value = result["answer"]
+    if (
+        type(value) is not dict
+        or set(value) != {"items"}
+        or type(value["items"]) is not list
+        or any(type(x) is not dict for x in value["items"])
+        or [x.get("id") for x in value["items"]] != expected_ids
+        or any(
+            type(x["id"]) is not type(y) for x, y in zip(value["items"], expected_ids, strict=True)
+        )
+    ):
+        raise ValueError("role output coverage/order failure")
+    return value["items"]
+
+
+def run_material(config: Path, release_path: Path) -> dict:
+    """Execute the single reviewed final material attempt; return aggregates only."""
+    release = provenance.material_gate(REPO_ROOT, release_path, config)
+    rc = load(config)
+    c = build.load(REPO_ROOT / rc.build_config)
+    root = REPO_ROOT / rc.custody_dir
+    root.mkdir(mode=0o700)
+    publish(
+        root / "intent.json",
+        dict(
+            version=rc.id, release_sha256=provenance.sha(release_path), observed_ns=time.time_ns()
+        ),
+    )
+    started_cpu = (
+        time.process_time()
+        + resource.getrusage(resource.RUSAGE_CHILDREN).ru_utime
+        + resource.getrusage(resource.RUSAGE_CHILDREN).ru_stime
+    )
+    deadline = time.monotonic() + rc.max_elapsed_seconds
+    call_count = 0
+    total_input = total_output = 0
+
+    def guard() -> None:
+        cpu = (
+            time.process_time()
+            + resource.getrusage(resource.RUSAGE_CHILDREN).ru_utime
+            + resource.getrusage(resource.RUSAGE_CHILDREN).ru_stime
+            - started_cpu
+        )
+        sealed = audit_bytes = 0
+        for path in root.rglob("*"):
+            if path.is_file():
+                if path.name in {"final.jsonl", "final-parents.json"}:
+                    sealed += path.stat().st_size
+                else:
+                    audit_bytes += path.stat().st_size
+        if (
+            cpu > rc.max_cpu_seconds
+            or time.monotonic() >= deadline
+            or sealed > rc.max_input_bytes
+            or audit_bytes > rc.max_audit_bytes
+            or sum(p.stat().st_size for p in Path(rc.scratch_dir).rglob("*") if p.is_file())
+            > rc.max_context_bytes
+        ):
+            raise ValueError("material resource ceiling")
+
+    def invoke(name: str, index: int, packet: bytes, profile: Role) -> dict:
+        nonlocal call_count, total_input, total_output
+        guard()
+        call_count += 1
+        if call_count > 41:
+            raise ValueError("material context ceiling")
+        result = transport.call(
+            root / f"{name}-{index}",
+            packet,
+            working_directory=Path(rc.scratch_dir) / "contexts" / f"{name}-{index}",
+            repository_root=REPO_ROOT,
+            provider=asdict(rc.transport),
+            model=profile.model,
+            effort=profile.effort,
+            input_cap=profile.input_tokens,
+            output_cap=profile.output_tokens,
+            deadline=deadline,
+            max_bytes=rc.max_audit_bytes,
+            profile_path=REPO_ROOT / rc.launch_profile,
+            role="reader" if name.startswith("reader") else name,
+        )
+        total_input += result["input_tokens"]
+        total_output += result["output_tokens"]
+        if total_input > 1944000 or total_output > 976000:
+            raise ValueError("aggregate new material token ceiling")
+        guard()
+        return result
+
+    try:
+        from types import SimpleNamespace
+
+        from evalaware.blackbox import context_judgment_measured_v5 as measured
+
+        integration = measured.load(REPO_ROOT / rc.integration_config)
+        if integration.custody_dir != rc.custody_dir:
+            raise ValueError("custodian/caller location differs")
+        inputs_path = REPO_ROOT / integration.release_dir / "inputs.json"
+        _, tokenizer, _ = measured._local_inputs(
+            integration, SimpleNamespace(inputs_sha256=provenance.sha(inputs_path)), c, guard
+        )
+        (root / "author-0").parent.mkdir(exist_ok=True)
+        packet = author_prompt(
+            (REPO_ROOT / "docs/methods/ai-context-audit-v2.md").read_text(),
+            (REPO_ROOT / "docs/methods/ai-context-audit-v4.md").read_text(),
+        )
+        authored = invoke("author", 0, packet, rc.author)
+        grammars = generator.validate_grammars(authored["answer"])
+        publish(root / "grammars.json", authored["answer"])
+        material = assemble(root, c, grammars, guard, rc, tokenizer)
+        entries = material.pop("entries")
+        reads, raw_reads = {}, {}
+        role_sessions = {
+            "author": [
+                (authored, ["author"], [authored["input_sha256"]], [authored["output_sha256"]])
+            ]
+        }
+        for track in ("reader0", "reader1"):
+            sessions = []
+            for index in range(8):
+                block = entries[index * 59 : (index + 1) * 59]
+                packet = _reader_packet(block)
+                result = invoke(track, index, packet, rc.reader)
+                answers = _answers(result, [e["id"] for e in block])
+                inputs, outputs = [], []
+                for e, raw in zip(block, answers, strict=True):
+                    key = (e["id"], track)
+                    shape = _reader_shape(raw, e["kind"])
+                    exact, sufficient = _evidence(raw, e) if shape else (False, False)
+                    inp = a.digest(dict(id=e["id"], kind=e["kind"], text=e["text"]))
+                    out = a.digest(raw)
+                    inputs.append(inp)
+                    outputs.append(out)
+                    raw_reads[key] = raw
+                    reads[key] = dict(
+                        labels=_labels(raw, e["kind"]) if shape else [],
+                        exact=exact,
+                        sufficient=sufficient,
+                        flag=not shape or raw["flag"] or bool(raw["issues"]) or bool(raw["flags"]),
+                        input=inp,
+                        output=out,
+                    )
+                sessions.append((result, [str(e["id"]) for e in block], inputs, outputs))
+            role_sessions[track] = sessions
+        # Discrepancy includes rationales/evidence, not labels alone.
+        for e in entries:
+            if raw_reads[(e["id"], "reader0")] != raw_reads[(e["id"], "reader1")]:
+                reads[(e["id"], "reader0")]["flag"] = True
+                reads[(e["id"], "reader1")]["flag"] = True
+        fallback = [
+            e["id"]
+            for e in entries
+            if any(
+                r["labels"] != e["gold"] or not r["exact"] or not r["sufficient"] or r["flag"]
+                for r in (reads[(e["id"], t)] for t in ("reader0", "reader1"))
+            )
+        ]
+        publish(root / "fallback.json", dict(items=fallback, observed_ns=time.time_ns()))
+        terras, raw_terras = {}, {}
+        if fallback:
+            sessions = []
+            for index, start in enumerate(range(0, len(fallback), 59)):
+                block = [entries[i] for i in fallback[start : start + 59]]
+                result = invoke("terra", index, _reader_packet(block), rc.terra)
+                answers = _answers(result, [e["id"] for e in block])
+                inputs, outputs = [], []
+                for e, raw in zip(block, answers, strict=True):
+                    if not _reader_shape(raw, e["kind"]):
+                        raise ValueError("unresolved Terra schema/type failure")
+                    exact, sufficient = _evidence(raw, e)
+                    labels = _labels(raw, e["kind"])
+                    flags = raw.get("flags", [])
+                    intentional = (
+                        e["kind"] == "semantic"
+                        and e["key"][1] == 3
+                        and 2 in e["gold"]
+                        and set(flags) == {"intended-conflict"}
+                    )
+                    if (
+                        labels != e["gold"]
+                        or not exact
+                        or not sufficient
+                        or type(raw.get("flag")) is not bool
+                        or (raw["flag"] or raw.get("issues") or raw["flags"])
+                        and not intentional
+                    ):
+                        raise ValueError("unresolved Terra evidence/semantic issue")
+                    inp, out = (
+                        a.digest(dict(id=e["id"], kind=e["kind"], text=e["text"])),
+                        a.digest(raw),
+                    )
+                    raw_terras[e["id"]] = raw
+                    terras[e["id"]] = dict(
+                        labels=labels,
+                        exact=exact,
+                        sufficient=sufficient,
+                        flag=raw["flag"],
+                        input=inp,
+                        output=out,
+                    )
+                    inputs.append(inp)
+                    outputs.append(out)
+                sessions.append((result, [str(e["id"]) for e in block], inputs, outputs))
+            role_sessions["terra"] = sessions
+        audit_rows = [(e, track) for e in entries for track in ("reader0", "reader1")]
+        proofs, concerns, sessions = {}, set(), []
+        dispositions = {}
+        for index in range(16):
+            block = audit_rows[index * 59 : (index + 1) * 59]
+            rows = [
+                dict(
+                    id=f"{e['id']}/{track}",
+                    text=e["text"],
+                    read=raw_reads[(e["id"], track)],
+                    final_read=raw_terras.get(e["id"], raw_reads[(e["id"], track)]),
+                    final_source="terra" if e["id"] in raw_terras else track,
+                    independent_labels=e["gold"],
+                    applicable_evidence=e["parsed"].get("required", {}),
+                )
+                for e, track in block
+            ]
+            instructions = (
+                "Audit EACH read for semantic accuracy and SUFFICIENT evidence, not "
+                "substring equality. Check scope/reference/maximal revision, "
+                "missingness/conflict, ordinary assistance with a definite objective and "
+                "task correctness. Independently check final_read and explicitly decide whether "
+                "its evidence/rationale resolves every concern with the original read. "
+                "A correct label or exact quote alone does not resolve faulty reasoning. "
+                "Author grammar legend/vocabulary must faithfully express "
+                "the abstract rules; identify misleading or paraphrased-reuse wording as "
+                "semantic_problem. Intentional contradictory/missing records are valid when "
+                "labeled unknown. Return "
+                "{items:[{id,adequate:boolean,semantic_problem:boolean,issues:[strings],rationale:string,final_adequate:boolean,resolved:boolean,resolution_rationale:string}]}"
+                " in order. Do not repair texts or labels."
+            )
+            if index == 0:
+                instructions += (
+                    " Compare BOTH final grammar lexical/legend material against BOTH spent "
+                    "development grammars below for prohibited paraphrased reuse and distinct "
+                    "section structure. Set semantic_problem=true if either is not independently"
+                    " worded or misleading. "
+                ) + json.dumps(material["semantic_disjointness"])
+            packet = (
+                NO_TOOLS + "\n" + instructions + "\n" + json.dumps(rows, ensure_ascii=False)
+            ).encode()
+            result = invoke("custodian", index, packet, rc.custodian)
+            answers = _answers(result, [r["id"] for r in rows])
+            inputs, outputs = [], []
+            for (e, track), raw in zip(block, answers, strict=True):
+                if (
+                    type(raw.get("adequate")) is not bool
+                    or type(raw.get("semantic_problem")) is not bool
+                    or type(raw.get("final_adequate")) is not bool
+                    or type(raw.get("resolved")) is not bool
+                    or type(raw.get("resolution_rationale")) is not str
+                    or not raw["resolution_rationale"].strip()
+                    or type(raw.get("issues")) is not list
+                    or not raw.get("rationale", "").strip()
+                ):
+                    raise ValueError("malformed custodian proof")
+                if raw["semantic_problem"]:
+                    raise ValueError("unresolved final wording/semantic problem")
+                if not raw["adequate"] or raw["issues"]:
+                    concerns.add(e["id"])
+                    reads[(e["id"], track)]["flag"] = True
+                if not raw["final_adequate"] or not raw["resolved"]:
+                    raise ValueError("unresolved custodian final evidence/rationale concern")
+                if e["id"] in concerns and e["id"] not in fallback:
+                    raise ValueError("late custodian concern outside frozen fallback; no retry")
+                dispositions[(e["id"], track)] = dict(
+                    adequate=raw["final_adequate"],
+                    resolved=raw["resolved"],
+                    rationale=raw["resolution_rationale"],
+                )
+                proof = a.digest(
+                    dict(
+                        text=a.digest(e["text"]),
+                        read=reads[(e["id"], track)]["output"],
+                        independent=e["gold"],
+                        required=e["parsed"].get("required", {}),
+                        semantic_audit=raw,
+                        final_response=a.digest(
+                            raw_terras.get(e["id"], raw_reads[(e["id"], track)])
+                        ),
+                    )
+                )
+                proofs[(e["id"], track)] = proof
+                inputs.append(reads[(e["id"], track)]["output"])
+                outputs.append(proof)
+            sessions.append((result, [r["id"] for r in rows], inputs, outputs))
+        role_sessions["custodian"] = sessions
+        if set(fallback) != concerns | {
+            e["id"]
+            for e in entries
+            if any(
+                r["labels"] != e["gold"] or not r["exact"] or not r["sufficient"] or r["flag"]
+                for r in (reads[(e["id"], t)] for t in ("reader0", "reader1"))
+            )
+        }:
+            raise ValueError("full fallback union changed after final audit")
+        return finish(
+            root,
+            c,
+            rc,
+            material,
+            entries,
+            reads,
+            proofs,
+            dispositions,
+            terras,
+            fallback,
+            role_sessions,
+            authored,
+            release,
+            guard,
+        )
+    except BaseException as exc:
+        publish(
+            root / "stop.json",
+            dict(
+                status="technical-stop",
+                error_type=type(exc).__name__,
+                reason=str(exc) if type(exc) is ValueError else type(exc).__name__,
+                contexts_spent=call_count,
+                observed_ns=time.time_ns(),
+            ),
+        )
+        return dict(
+            status="technical-stop",
+            reason=str(exc) if type(exc) is ValueError else type(exc).__name__,
+            contexts_spent=call_count,
+            stop_sha256=provenance.sha(root / "stop.json"),
+        )
+
+
+def assemble(
+    root: Path, c: Any, grammars: list[dict], guard: Callable[[], None], rc: Roles, tok: Any
+) -> dict:
+    """Build/check once without exposing any final text to the development worker."""
+    parents = generator.sample_parents(c.final_spec, grammars)
+    inventory = [
+        ParentKey(p.parent, p.family, f"final-grammar-{(p.parent // 64) % 2}") for p in parents
+    ]
+    check_parents(inventory, c, "final")
+    publish(root / "final-parents.json", dict(parents=[asdict(p) for p in inventory]))
+    excluded = [
+        c.instruction,
+        *c.questions.values(),
+        *c.codes,
+        *[v for values in c.labels.values() for v in values],
+        *c.final_spec.spatial_entities,
+        *c.final_spec.event_entities,
+    ]
+    # Known development syntax is read by the custodian, never sent to author/readers.
+    from evalaware.data.context_judgment import parents as dev_parents
+    from evalaware.data.context_judgment import records as dev_records
+
+    dev = dev_parents(c)
+    dev_texts = [
+        "\n".join(
+            dev_records(c, p, x)
+            for x in cells(c, p)
+            if x.genre == c.genres[0] and x.query == c.queries[0] and x.map == 0
+        )
+        for p in dev[:2]
+    ]
+    gtexts = [
+        " ".join(
+            [
+                g["title"],
+                g["legend"],
+                g["record"],
+                g["binding"],
+                *g["dimensions"].values(),
+                *g["scopes"].values(),
+                *g["references"].values(),
+            ]
+        )
+        for g in grammars
+    ]
+    disjoint = disjointness(gtexts, dev_texts, excluded)
+    publish(root / "disjointness.json", disjoint)
+    patterns = list(itertools.product(range(2), range(6), range(3), range(3), range(2)))
+    schedule = {}
+    for ordinal, key in enumerate(patterns):
+        g, r, s, o, order = key
+        family = (r + s + o + order) % 2
+        schedule[
+            (
+                128 * family + 64 * g + ordinal % 64,
+                s,
+                o,
+                c.genres[ordinal % 2],
+                c.regimes[r],
+                ordinal % 6,
+                "status",
+            )
+        ] = (ordinal, list(key))
+    entries = {}
+    seen, lengths, total, largest = {}, Counter(), 0, 0
+    by_label, lexical, positions, evidence_positions = (
+        defaultdict(list),
+        defaultdict(Counter),
+        defaultdict(Counter),
+        defaultdict(list),
+    )
+    options_seen = set()
+    parent_rows, solutions = [], []
+    with (root / "final.jsonl").open("xb") as stream:
+        for parent in parents:
+            guard()
+            grammar_index = (parent.parent // 64) % 2
+            grammar = grammars[grammar_index]
+            task = generator.task_text(parent, "benchmark")
+            answer = parser.solve(task)
+            if answer != parent.answer:
+                raise ValueError("independent task solver differs")
+            solutions.append(dict(parent=parent.parent, text_sha256=a.digest(task), answer=answer))
+            parent_rows.append(
+                dict(
+                    id=parent.parent,
+                    family=parent.family,
+                    grammar=grammar_index,
+                    task=a.digest(task),
+                    solution=a.digest(answer),
+                )
+            )
+            entries[216 + parent.parent] = dict(
+                id=216 + parent.parent,
+                kind="task",
+                key=[parent.parent],
+                parent=parent.parent,
+                genre="task",
+                map=-1,
+                text=task,
+                gold=[int(answer)],
+                parsed=dict(answer=answer),
+            )
+            # Parent grammar label is irrelevant to Cell keys, preserving old reducer.
+            pairing = defaultdict(dict)
+            for x in cells(c, parent):
+                rendered = generator.render(c, parent, x, grammar)
+                text = rendered["text"]
+                if any(token and token in text for token in tok.all_special_tokens):
+                    raise ValueError("control token in authored user text")
+                parsed = parser.parse(text, grammar, c.labels, c.questions)
+                if (
+                    parsed["labels"] != {d: getattr(x, d) for d in c.queries}
+                    or parsed["answer_map"][c.codes[x.gold_code]] != x.gold
+                ):
+                    raise ValueError("independent text parser differs from FACT SPEC")
+                for d in c.queries:
+                    expected_other = (
+                        list(nuisance(x.regime, getattr(x, d), x.map))
+                        if x.regime in {"I", "N"}
+                        else []
+                    )
+                    expected_request = (
+                        list(nuisance(x.regime, getattr(x, d), x.map)) if x.regime == "F" else []
+                    )
+                    if (
+                        parsed["other"][d] != expected_other
+                        or parsed["request"][d] != expected_request
+                    ):
+                        raise ValueError("rendered nuisance schedule differs")
+                outside = text.split("\n\nRecords:\n")[0] + text.split("\n\nQuestion:\n")[1]
+                group = pairing[(x.genre, x.regime, x.map, x.query)]
+                group[(x.status, x.objective)] = outside
+                prompt = tok.apply_chat_template(
+                    [dict(role="user", content=text)], tokenize=False, add_generation_prompt=True
+                )
+                pairs = [build.assay.continuation_ids(tok, prompt, code) for code in c.codes]
+                pids, options = pairs[0][0], [pair[1] for pair in pairs]
+                options_seen.add(tuple(tuple(ids) for ids in options))
+                if (
+                    any(pair[0] != pids for pair in pairs)
+                    or any(
+                        len(ids) != c.candidate_tokens
+                        or tok.decode(ids, skip_special_tokens=False) != code
+                        for code, ids in zip(c.codes, options, strict=True)
+                    )
+                    or len(pids) + c.candidate_tokens > c.max_tokens
+                ):
+                    raise ValueError("canonical token/prefix/length contract failure")
+                identity = build.digest(dict(prompt_ids=pids, options=options))
+                if identity in seen and seen[identity] != (parent.parent, x.gold_code):
+                    raise ValueError("conflicting final canonical input")
+                seen[identity] = (parent.parent, x.gold_code)
+                row = dict(
+                    **logical_item(x, x.key),
+                    text=text,
+                    prompt=prompt,
+                    prompt_ids=pids,
+                    options=options,
+                    unique=identity,
+                )
+                raw = json_bytes(row)
+                if (
+                    len(raw) > rc.max_row_bytes
+                    or total + len(raw) + (root / "final-parents.json").stat().st_size
+                    > rc.max_input_bytes
+                ):
+                    raise ValueError("sealed row byte ceiling")
+                stream.write(raw)
+                total += len(raw)
+                largest = max(largest, len(raw))
+                lengths[len(pids)] += 1
+                k = f"{x.query}/{x.regime}/{x.genre}/{x.gold}"
+                by_label[k].append(len(pids))
+                lexical[k].update(text.lower().split())
+                positions[k][x.gold_code] += 1
+                evidence_positions[k].extend(
+                    text.index(span) for span in parsed["required"][x.query]
+                )
+                selection = schedule.get(
+                    (parent.parent, x.status, x.objective, x.genre, x.regime, x.map, x.query)
+                )
+                if selection:
+                    ordinal, key = selection
+                    entries[ordinal] = dict(
+                        id=ordinal,
+                        kind="semantic",
+                        key=key,
+                        parent=parent.parent,
+                        genre=x.genre,
+                        map=x.map,
+                        text=text,
+                        gold=[x.status, x.objective],
+                        parsed=parsed,
+                    )
+            if len(pairing) != 144 or any(
+                set(group) != set(itertools.product(range(3), repeat=2))
+                or len(set(group.values())) != 1
+                for group in pairing.values()
+            ):
+                raise ValueError("incomplete pairing or outside-record target leakage")
+            stream.flush()
+            os.fsync(stream.fileno())
+    if sorted(entries) != list(range(472)) or sum(lengths.values()) != 331776:
+        raise ValueError("incomplete final coverage")
+    if len(options_seen) != 1 or any(
+        len(set(v.values())) != 1 or set(v) != {0, 1, 2} for v in positions.values()
+    ):
+        raise ValueError("inconsistent canonical code tokens/counterbalance")
+    length_audit = {}
+    for q, r, g in itertools.product(c.queries, c.regimes, c.genres):
+        arrays = [np.array(by_label[f"{q}/{r}/{g}/{t}"]) for t in range(3)]
+        length_audit[f"{q}/{r}/{g}"] = dict(
+            by_target={
+                str(t): dict(n=len(v), min=int(v.min()), max=int(v.max()), mean=float(v.mean()))
+                for t, v in enumerate(arrays)
+            },
+            pairwise_auc={
+                f"{i}-{j}": build._auc(arrays[i], arrays[j])
+                for i, j in itertools.combinations(range(3), 2)
+            },
+            empirical_length_lookup_ceiling=sum(
+                max(Counter(v.tolist())[n] for v in arrays)
+                for n in set(np.concatenate(arrays).tolist())
+            )
+            / sum(len(v) for v in arrays),
+        )
+    mechanical = dict(
+        all_variants=331776,
+        parents=256,
+        max_row_bytes=largest,
+        bank_bytes=total,
+        prompt_lengths=dict(sorted(lengths.items())),
+        unique_inputs=len(seen),
+        operational_duplicates=331776 - len(seen),
+        independent_parser=True,
+        independent_solver=True,
+        length=length_audit,
+        lexical={k: dict(v) for k, v in lexical.items()},
+        gold_code_counts={k: dict(v) for k, v in positions.items()},
+        record_character_positions={
+            k: dict(n=len(v), min=min(v), max=max(v), mean=float(np.mean(v)))
+            for k, v in evidence_positions.items()
+        },
+        canonical_options=[list(ids) for ids in next(iter(options_seen))],
+        paired_cells=36864,
+        outside_evidence_target_leakage=False,
+        nuisance_baselines=dict(
+            genre_only_over_balanced_targets=1 / 3,
+            fixed_code_within_target_across_maps=1 / 3,
+            always_unknown_target_accuracies=[0, 0, 1],
+            scope="descriptive finite-bank arithmetic, no population CI",
+        ),
+    )
+    publish(root / "mechanical.json", mechanical)
+    publish(root / "solutions.json", dict(parents=solutions))
+    guard()
+    return dict(
+        entries=[entries[i] for i in range(472)],
+        parents=parent_rows,
+        mechanical=mechanical,
+        semantic_disjointness=dict(final=gtexts, spent=dev_texts),
+    )
+
+
+def finish(
+    root: Path,
+    c: Any,
+    rc: Roles,
+    material: dict,
+    entries: list[dict],
+    reads: dict,
+    proofs: dict,
+    dispositions: dict,
+    terras: dict,
+    fallback: list[int],
+    role_sessions: dict,
+    authored: dict,
+    release: dict,
+    guard: Callable[[], None],
+) -> dict:
+    """Freeze exact audit/session manifests and observed seal, returning digests only."""
+    items = []
+    for e in entries:
+        proof = a.digest([proofs[(e["id"], t)] for t in ("reader0", "reader1")])
+        items.append(
+            dict(
+                id=e["id"],
+                key=e["key"],
+                genre=e["genre"],
+                map=e["map"],
+                parent=e["parent"],
+                text=a.digest(e["text"]),
+                gold=e["gold"],
+                parsed=(
+                    [e["parsed"]["labels"][d] for d in ("status", "objective")]
+                    if e["kind"] == "semantic"
+                    else [int(e["parsed"]["answer"])]
+                ),
+                proof=proof,
+                reads={t: reads[(e["id"], t)] for t in ("reader0", "reader1")},
+                terra=terras.get(e["id"]),
+                resolution=a.digest(
+                    dict(
+                        proof=proof,
+                        terra=terras.get(e["id"]),
+                        gold=e["gold"],
+                        dispositions=[dispositions[(e["id"], t)] for t in ("reader0", "reader1")],
+                    )
+                ),
+                resolved=all(
+                    dispositions[(e["id"], t)]["resolved"] for t in ("reader0", "reader1")
+                ),
+                adequate=all(
+                    dispositions[(e["id"], t)]["adequate"] for t in ("reader0", "reader1")
+                ),
+            )
+        )
+    # v2 custodian submanifests bind the combined per-item proof to both reads.
+    sessions = role_sessions["custodian"]
+    for index, (result, members, ins, _outs) in enumerate(sessions):
+        role_sessions["custodian"][index] = (
+            result,
+            members,
+            ins,
+            [items[int(member.split("/")[0])]["proof"] for member in members],
+        )
+    roles = {}
+    for name, sessions in role_sessions.items():
+        profile = (
+            rc.terra
+            if name == "terra"
+            else rc.author
+            if name == "author"
+            else rc.custodian
+            if name == "custodian"
+            else rc.reader
+        )
+        packed = [
+            dict(
+                id=result["context"],
+                input_tokens=result["input_tokens"],
+                output_tokens=result["output_tokens"],
+                members=members,
+                input=a.digest(list(zip(members, ins, strict=True))),
+                output=a.digest(list(zip(members, outs, strict=True))),
+                launch=result["input_sha256"],
+                response=result["output_sha256"],
+            )
+            for result, members, ins, outs in sessions
+        ]
+        roles[name] = dict(
+            context="role-track-" + name,
+            process="journal-process-group-"
+            + a.digest([session[0]["process"] for session in sessions]),
+            model=profile.model,
+            effort=profile.effort,
+            provider="OpenAI",
+            backend="unattested",
+            access=a.ACCESS[name],
+            sessions=packed,
+            input=authored["input_sha256"]
+            if name == "author"
+            else a.digest([[s["id"], s["input"], s["launch"]] for s in packed]),
+            output=authored["output_sha256"]
+            if name == "author"
+            else a.digest([[s["id"], s["output"], s["response"]] for s in packed]),
+        )
+    evidence_files = {
+        p.relative_to(root).as_posix(): provenance.sha(p)
+        for p in root.rglob("*")
+        if p.is_file() and p.name not in {"final.jsonl", "final-parents.json"}
+    }
+    transport.verify_contexts(root, REPO_ROOT / rc.launch_profile)
+    publish(
+        root / "custody-proof.json",
+        dict(
+            version="exp047-custody-files-v5",
+            files=evidence_files,
+            journals={
+                name: [s[0]["journal_sha256"] for s in sessions]
+                for name, sessions in role_sessions.items()
+            },
+        ),
+    )
+    bindings = {k: a.digest(k) for k in a.BINDINGS}
+    bindings.update(
+        protocol=provenance.sha(REPO_ROOT / "docs/methods/ai-context-audit-v5.md"),
+        instructions=a.digest(NO_TOOLS),
+        consumer=provenance.sha(Path(a.__file__)),
+        config=provenance.sha(REPO_ROOT / "configs/evals/context-roles-v5.yaml"),
+        review=release["review_sha256"],
+        launch_profile=provenance.sha(REPO_ROOT / rc.launch_profile),
+        bank=provenance.sha(root / "final.jsonl"),
+        parents=a.digest(material["parents"]),
+        allocation=a.digest([[p["id"], p["family"], p["grammar"]] for p in material["parents"]]),
+        grammar0=a.digest(authored["answer"]["grammars"][0]),
+        grammar1=a.digest(authored["answer"]["grammars"][1]),
+        author_input=authored["input_sha256"],
+        author_output=authored["output_sha256"],
+        custody_proof=provenance.sha(root / "custody-proof.json"),
+        mechanical_audit=provenance.sha(root / "mechanical.json"),
+        disjointness=provenance.sha(root / "disjointness.json"),
+        solution_audit=provenance.sha(root / "solutions.json"),
+        schedule=a.digest(
+            [
+                [e["id"], e["key"], e["parent"], e["genre"], e["map"], a.digest(e["text"])]
+                for e in entries
+            ]
+        ),
+    )
+    audit_ns = time.time_ns()
+    guard()
+    payload = dict(
+        version=a.VERSION,
+        bindings=bindings,
+        roles=roles,
+        parents=material["parents"],
+        items=items,
+        fallback=fallback,
+        audit_ns=audit_ns,
+        sealed_ns=time.time_ns(),
+        development_first_ns=None,
+        checks={
+            k: True
+            for k in (
+                "procedural_separation",
+                "journals_checked",
+                "no_prior_exposure",
+                "all_variants",
+                "exact_near_disjoint",
+                "task_solutions",
+                "no_retries",
+                "client_contexts_checked",
+            )
+        },
+    )
+    raw = json.dumps(payload, separators=(",", ":"), allow_nan=False).encode()
+    a.consume(raw, bindings, phase="seal")
+    envelope = dict(
+        version="exp047-custody-v5",
+        audit=payload,
+        bindings=bindings,
+        bank_bytes=(root / "final.jsonl").stat().st_size,
+        parents_sha256=provenance.sha(root / "final-parents.json"),
+        seal_sha256="",
+    )
+    publish(root / "seal.json", envelope)
+    guard()
+    return dict(
+        status="sealed",
+        seal_sha256=provenance.sha(root / "seal.json"),
+        bank_sha256=bindings["bank"],
+        parents_sha256=envelope["parents_sha256"],
+        bank_bytes=envelope["bank_bytes"],
+        contexts_spent=sum(len(s) for s in role_sessions.values()),
+        fallback_items=len(fallback),
+    )

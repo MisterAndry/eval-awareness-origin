@@ -2,7 +2,7 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
-- [ ] **ADR-0054: release one fresh clean-context material attempt, or end route?**
+- [x] **ADR-0054: release one fresh clean-context material attempt, or end route?**
   [Concrete proposed allocation and gates](decisions/ADR-0054-clean-role-context-and-material-allocation.md).
   Recommended: one NEW author/material attempt after fresh independent pre-use
   context/adapter review; author24000 total input tokens, other role caps fixed,
@@ -13,7 +13,8 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
   reuse, scientific rule change, paid API/download/remote science/SFT/EXP-038.
   Alternative: end at the preserved technical stop with zero new calls.
   Write **adopt ADR-0054 and release the complete conditional batch** or
-  **end route** here: **pending**. No model/reviewer call is currently authorized.
+  **end route** here: **adopt ADR-0054 and release the complete conditional batch**
+  (explicit owner permission, 2026-11-17). Registered pre-use/admission gates remain.
 
 - [x] **ADR-0050: adopt the proposed content/termination diagnostic, or defer?** The owner requested analysis/design/a fresh-session prompt after EXP-045, not execution in the review session. [Full review](log/2026-11-07-control-feasibility-reassessment.md), [proposed ADR](decisions/ADR-0050-content-boundary-readout-diagnostic.md), [concrete design and acceptance/launch prompt](methods/control-content-boundary-diagnostic.md#fresh-session-launch-prompt).
   - **1 (recommended):** accept one new development observable, complete-alternative conditional sequence preference with separate EOS/observed-trajectory accounting, on exact spent EXP-045 inputs and the same three checkpoints. No new completions/fits; <=648 sequence evaluations, <=3600s local MPS/bf16, <=100MB, <=512tokens, one attempt, existing weights only. Fresh combined full/design/numerical/actual-consumer pre-use review and a different fresh result review remain mandatory. Success permits a separate context-judgment design only; failure stops this finite route without an automatic prompt successor. No awareness endpoint, final validation, training or EXP-038 release.

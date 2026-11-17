@@ -268,3 +268,13 @@ spent, rejected response unopened, and all prior scientific gates/results fixed.
 [ADR-0054](../../docs/decisions/ADR-0054-clean-role-context-and-material-allocation.md)
 proposes one NEW finite material attempt/technical allocation and mandatory fresh
 pre-use review; explicit owner adoption is pending.
+
+### Owner-authorized v5 bridge
+
+The owner explicitly adopts ADR-0054 on2026-11-17. The separate
+[v5 supplement](../../docs/methods/ai-context-audit-v5.md) binds auth-ready available
+client context, a new finite material allocation and independent pre-use/result
+reviews to versioned custody/release/caller paths. Prior material remains spent,
+unopened and unaccepted. Scientific core/rules/inputs and original resource packet
+are unchanged. Adoption releases the conditional batch, not material before review
+or scoring before custody/resource/development gates. V5 pre-use is pending.

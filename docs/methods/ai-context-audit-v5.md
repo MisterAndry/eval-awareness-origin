@@ -1,0 +1,112 @@
+# Final AI audit v5: clean client context and new allocation
+
+Implements owner-adopted [ADR-0054](../decisions/ADR-0054-clean-role-context-and-material-allocation.md)
+after the spent v4 author stop. Old methods, code, releases, Results and raw rejected
+response are preserved. No old generated wording is opened or reused. This is a
+technical launch/allocation change only; scientific rules and original resource
+packet remain fixed. No OS users/administrator trust/signatures are built.
+
+## Versioned bridge
+
+New v5 modules/configs are static derivations of the reviewed v4 producer/consumer/
+caller/resource/outer path. Original v4 generator/parser/solver and numerical/
+statistical modules are reused unchanged. Version strings, imports, receipt and
+custody/release/resource/attempt paths are separate. The abstract author attachment
+is STILL extracted from immutable v2 plus v4 schema, exactly4335 bytes with the
+original SHA-256. V5 never substitutes this whole method for that abstract packet.
+
+The only role-token change is new author24000/16000; other roles48000/24000,
+max41 material contexts/1944000 input/976000 output, no retry or repair. The semantic
+schedule remains16 reader and16 custodian contexts plus at most8 frozen-union
+Terra contexts. Unknown/new custodian concerns outside that union still stop.
+CPU1800/48h,40MB audit and5436817984 sealed-input bytes stay fixed. New client
+evidence/private client runtime is separately bounded2MB/session/82MB total;
+no pooling with audit bytes. All reported usage is charged without subtraction.
+Old spent usage remains historical, not new attempt headroom.
+
+Material release requires committed accepted ADR-0053/0054, exact independent
+pre-use PASS/head/record, actual role/build/integration/profile source/config bytes,
+reviewed Git blobs and unchanged source inventory before intent/tokenizer/call.
+New directories are exclusive and failed attempts are not overwritten. Caller
+admission retains exact release/runtime/input hashes, original scientific bounds,
+full monitored dry/transport/smoke/forecast, observed seal/access/freeze events,
+one-use development and conditional one-shot final. No gate is waived by adoption.
+
+## Auth-ready available client evidence
+
+[Launch v2](../../configs/evals/ai-role-launch-v2.yaml) uses the v1 cleanup/normalization
+with a fresh neutral HOME/CODEX_HOME/XDG/cwd and fixed environment, explicit skill/
+memory/history/hooks/integration disables and no-tools developer/user instructions.
+The unedited selected catalog instructions_template is retained explicitly as
+configured base; all model-message metadata/catalog/executable bytes are pinned.
+Bundled system skills may be locally unpacked, but no global project skills are
+copied or present in the actual preview. Generic instructions and tool schemas
+remain captured; the no-tool rule is procedural and checked by the actual journal.
+
+Stage ONLY the existing ChatGPT credential file privately, requiring chatgpt mode,
+token structure and absent API key. Local login status must report ChatGPT. Never
+copy global configuration or publish credential values/hashes. Auth itself is
+not client-context evidence. It remains outside public manifests and may refresh
+privately. Credentials' bytes count toward the context storage bound.
+
+BEFORE each call run the actual local `debug prompt-input` using the same explicit
+model/effort/provider/configured base as planned exec. Preserve exact packet, raw
+preview, configured base, all descriptions, model metadata/catalog/profile/role
+config, full argv/environment/cwd, stderr and noncredential startup-file inventory.
+Save an externally pinned receipt. Evidence resides in session/evidence separately
+from the private mutable client runtime. Replay verifies every immutable member,
+actual normalized context pin, CLI, packet and pre-call startup inventory. A mismatch
+stops before exec. No full wire request/service-context proof is claimed.
+Reviewer workspace permission text also contains its assigned private TMPDIR.
+Normalize ONLY that exact path to a separate placeholder, preserving all permission
+language and every other field. This additional nonsemantic normalization was
+identified from actual auth-ready previews before any new model call; blind roles
+retain v1's exact normalization. Raw paths/preview bytes are always retained.
+
+Preview uses unreachable loopback proxies; actual subscription exec removes only
+those proxy entries. This difference, plus review own-session persistence below,
+is recorded explicitly. Actual exec ignores user config/rules, is fresh, forces
+ChatGPT, uses the same endpoint alias/retries0/WebSockets off and retains journals.
+Blind material exec is ephemeral and permits no tools. Any tool/unrecognized event,
+extra context/turn, missing or over-cap reported usage, byte/time/transport failure
+stops before accepting the response. Capture pointers precede real process start;
+custody proof and new launch-profile binding replay every external context against
+its actual journal/process identity before seal and later scientific admission.
+No final text is returned to the worker; scripts return safe aggregates only.
+
+Client evidence cannot authenticate hidden service instructions/model/effort,
+tokenizer fit, provider independence, complete journal behavior or deliberate
+same-UID bypass. Current preview is not historical full-request recovery. Bytes
+are not exact token estimates. A new failure remains a technical stop without
+utility, awareness, absence/equivalence or SFT-readiness inference.
+
+## Fresh independent reviews
+
+Each of the two authorized Sol/high reviewers gets its own clean initial client
+home and exact scoped packet/context snapshot BEFORE its first model call. No
+worker conversation, personal memory, global skills/hooks/integrations or final/
+rejected wording. The reviewer may run ONLY the predeclared read-only verification
+command, in a neutral workspace with repository read-only; unexpected commands/
+tools stop acceptance. Its own fresh review session may persist privately for
+same-context changed-risk follow-up, without loading prior conversations. This
+exception is explicit and does not apply to material roles. All initial instructions/
+messages/tool descriptions and any later available own-session context must be
+retained before use; an unsupported follow-up is a stop, never a fresh replacement.
+
+Each review has one context, cumulative64000 input/16000 output,600 local CPU seconds/
+40MB external material. V2 uses an additional conservative600-second wall ceiling.
+No extra review context/paid route exists. Pre-use covers changed context/allocation/
+producer-consumer bindings and actual local previews, not repeated closed numerical
+results. Worker writes pause during review; fixes go to the same reviewer within
+its remaining context/token budget. A DIFFERENT fresh result reviewer closes the
+actual batch or first stop, with shared provider/family and backend limits explicit.
+
+## Entry points
+
+Use scripts/run_context_judgment_v5.py for material/dry/smoke/development/final;
+scripts/prepare_context_judgment_v5.py prepares immutable input/seal/complete/
+forecast pointers. scripts/review_context_judgment_v5.py prepares an auth-ready
+review snapshot or runs its exact committed release. Pure preparation emits no
+model turn. Preserve all prior release directories and create only versioned v5
+records. Python uses uv offline/no-sync, external caches/temp and disabled bytecode
+with an unused external pycache prefix; tests are pre-read and explicitly selected.

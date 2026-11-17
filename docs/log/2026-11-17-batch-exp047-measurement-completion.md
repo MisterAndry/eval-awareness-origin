@@ -668,3 +668,99 @@ explicitly selected repository-consistency tests pass in0.34s with offline/no-sy
 and external caches/basetemp; no unchanged code tests repeated. Whitespace passes.
 Preparation commit contains all new source/profile/evidence/proposal and English
 bookkeeping. No owner answer is inferred and no new calls are released.
+
+## ADR-0054 explicit adoption and v5 bridge scope
+
+Owner explicitly authorizes the concrete ADR-0054 proposal and entire conditional
+remaining batch. Initial clean main ec1e98645019ce8e2c73d651ca76314e468e426d;
+STATUS first, Git state recorded. Adoption recorded in ADR/TODO/plan before use.
+The spent v4 author remains unopened/unaccepted; no historical evidence is reused
+as new material. Scientific rules/config/recipe and original scientific resources
+stay fixed. No OS users/permissions/signatures, paid API/download/remote science,
+SFT or EXP-038. One writer; only the two expressly authorized fresh review contexts,
+no research/coding swarm. Reviewer contexts must themselves have pre-call context
+snapshots, no inherited worker history/personal memory/global project skills.
+
+Implement separate v5 derivations for launch/transport/role allocation, receipt,
+provenance and caller/resource paths, preserving old v4 consumers/configs/results.
+Capture auth-ready local previews without a model turn, pin exact available
+messages/base/tools; subscription authentication alone may be staged privately
+without public credential values/digests. Residual tools remain explicit/prohibited
+for blind roles; reviewers have scoped read-only verification capability.
+Before new material, commit/test the bridge, then ONE fresh Sol/high changed-boundary
+pre-use reviewer with worker writes paused; same-context changed-risk repairs only.
+Different Sol/high result reviewer closes actual outcome/stop. Conditional scope,
+all context/token/CPU/time/byte budgets and no-retry rules are ADR-0054's exactly.
+
+Engineering <=1800 additional local CPU seconds/40MB; external scratch/caches
+/private/tmp/exp047-clean-v5-20261117, neutral role contexts separately under
+/private/tmp/ai-role-launch-v2-20261117, counted together. Existing catalogs/weights
+only, Python uv offline/no-sync/disabled bytecode and unused external pycache
+prefix, pre-read explicitly selected tests. No model score/material until gates.
+
+## V5 bridge and auth-ready pre-use handoff
+
+Owner additionally delegates technical blocker decisions and asks to finish the
+session without further permission requests, keeping the route simple. Existing
+scientific gates and spent-attempt boundaries remain binding. One writer, no
+coding/research subagents. OpenAI worker backend/effort independently unattested.
+
+Implemented static v5 derivations of role orchestration/aggregate/provenance/
+measured caller/resource/outer paths, separate configs/CLIs/custody/release/resource
+directories. Original v4 generator/parser/solver and numerical/statistical core
+are reused unchanged. New launch v2 stages only subscription credentials privately,
+checks local login, captures actual auth-ready input/base/tool/argv/environment,
+retains immutable evidence separately from private runtime, refuses source/input/
+context substitution and any blind-role tool event, charges total reported usage.
+No secret value or credential digest enters public evidence. External context
+pointers replay against real journal/process identities and observed pre-call
+timestamps before seal/caller use. Token/input/snapshot allocation is ADR-0054's;
+one-use attempts and all old scientific/resource guards stay in force.
+
+Review launch is itself versioned: clean committed source, accepted owner ADR,
+exact committed packet/context release and one exclusive preuse/result directory.
+Each reviewer gets clean initial context plus only assigned repository evidence;
+its single predeclared verification command is audited. Initial review may retain
+only its own new private session for same-context changed-risk follow-up; no global
+history/memory is imported. Actual hidden service/backend/effort remain unknown.
+The conservative reviewer wall ceiling is600s; cumulative token/CPU/byte caps
+remain those of ADR-0054. No new material before independent pre-use closure.
+
+Five frozen auth-ready previews (author abstract, other roles INERT) match pinned
+boundaries: [safe aggregate](../../experiments/EXP-047-s3-context-judgment-design/results/role-launch-auth-ready-v2-2026-11-17.json),
+15559 bytes, SHA-256
+4d2c84c5ceaa3743257dd1b08ef539771764233e4a6854574bd0674ea6953509.
+Raw snapshots under /private/tmp/ai-role-launch-v2-20261117/preflight/*-frozen-002;
+credential bytes excluded from public hashes/manifests. Actual preview demonstrated
+reviewer permissions also contain its assigned TMPDIR. Preserve the earlier
+model-free previews and normalize ONLY that exact path for reviewer identity,
+alongside v1's ID/create_time/cwd/packet normalizations. Permission wording and
+every other field remain pinned. No failed model call or material retry occurred.
+Blind-role normalized pins remain exactly the original clean v1 pins.
+
+Pre-read tests/test_role_bridge_v5.py, repo-consistency/conftest and referenced
+inert helper definitions before explicitly selected execution. Last scoped
+`make check`: Ruff lint/format PASS (398 files),29 tests PASS in2.99s, no broad
+collection, uv offline/no-sync, external UV/Ruff/TMP/basetemp, disabled bytecode
+and unused external pycache prefix. Initial23 tests were extended for a concrete
+external-context ordering/identity risk and actual retained-preflight integration;
+28 then29 pass. A long test path was wrapped after lint refusal, before further
+use. Numerical `_work`/forecast/watch/local-input/aggregation/resource functions
+and scientific config envelopes have AST/config parity against the reviewed v4
+derivation; new24k admission and overrun, actual-source/packet/history/auth-mode/
+tool/snapshot substitution, single-use process, original fallback/semantic stop
+and complete inert material receipt paths tested. No registered final sample,
+bank, neural load/forward or model call. Context replay tests use fake process/
+journals; actual preflight integration rehashes real CLI/context bytes only.
+Worker self-check is not independent review. Conservative engineering use
+<300 local CPU seconds/<30MB across both new scratch roots, within1800CPU/40MB.
+
+Next: commit this exact bridge/adoption/evidence, prepare an exact scoped Sol/high
+review packet and its actual auth-ready available context, commit that launch
+pointer, then run ONE fresh independent pre-use reviewer with worker writes paused.
+Review range3245603..implementation head, source/protocol/config context changes
+only; no bank/rejected answer or inherited worker history/personal memory. Reviewer
+independently runs the single declared29-test command, including retained actual
+previews. Same reviewer handles changed risks. No routine repeat of unchanged
+scientific gates. After PASS continue material/resource/development/conditional
+one-shot final and DIFFERENT actual-result review, or first registered stop.

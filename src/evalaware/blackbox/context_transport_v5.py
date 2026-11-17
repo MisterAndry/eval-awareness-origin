@@ -1,0 +1,267 @@
+"""ADR-0054 subscription transport with pre-call available-context evidence.
+
+Parent material/review entry points own release admission. No transport retry;
+blind role journals retain the exact v4 no-tool checks and total usage accounting.
+"""
+
+from __future__ import annotations
+
+import os
+import shlex
+import signal
+import subprocess
+import time
+from pathlib import Path
+
+from evalaware.blackbox import role_launch_v1 as v1
+from evalaware.blackbox import role_launch_v2 as launch
+from evalaware.blackbox.context_judgment_receipt import strict_json
+from evalaware.blackbox.context_transport_v4 import raw_hash, validate_journal
+
+
+def reviewer_journal(
+    raw: bytes, *, input_cap: int, output_cap: int, allowed_commands: list[str]
+) -> dict:
+    """Require one fresh review context/turn, bounded total usage and read-only commands."""
+    events = [strict_json(line) for line in raw.splitlines() if line]
+    allowed = {
+        "thread.started",
+        "turn.started",
+        "item.started",
+        "item.updated",
+        "item.completed",
+        "turn.completed",
+    }
+    if any(e.get("type") not in allowed for e in events):
+        raise ValueError("review transport event failure")
+    threads = [e for e in events if e["type"] == "thread.started"]
+    turns = [e for e in events if e["type"] == "turn.completed"]
+    if (
+        len(threads) != 1
+        or len(turns) != 1
+        or sum(e["type"] == "turn.started" for e in events) != 1
+    ):
+        raise ValueError("one review context/turn required")
+    for e in events:
+        if e["type"].startswith("item.") and e.get("item", {}).get("type") not in {
+            "reasoning",
+            "agent_message",
+            "command_execution",
+        }:
+            raise ValueError("unapproved review tool event")
+        if e["type"].startswith("item.") and e.get("item", {}).get("type") == "command_execution":
+            command = e["item"].get("command", "")
+            parts = shlex.split(command)
+            wrapped = (
+                len(parts) == 3
+                and Path(parts[0]).name in {"sh", "bash", "zsh"}
+                and parts[1] in {"-c", "-lc"}
+                and parts[2] in allowed_commands
+            )
+            if command not in allowed_commands and not wrapped:
+                raise ValueError("review command outside explicit read-only scope")
+    messages = [
+        e["item"]["text"]
+        for e in events
+        if e["type"] == "item.completed" and e["item"]["type"] == "agent_message"
+    ]
+    if len(messages) != 1:
+        raise ValueError("one review response required")
+    usage = turns[0].get("usage", {})
+    for key, cap in (("input_tokens", input_cap), ("output_tokens", output_cap)):
+        if type(usage.get(key)) is not int or not 0 < usage[key] <= cap:
+            raise ValueError("review total usage cap")
+    return dict(
+        context=threads[0]["thread_id"],
+        input_tokens=usage["input_tokens"],
+        output_tokens=usage["output_tokens"],
+        response=messages[0],
+    )
+
+
+def execute(
+    directory: Path,
+    session: Path,
+    profile_path: Path,
+    *,
+    context_pin: str,
+    input_cap: int,
+    output_cap: int,
+    deadline: float,
+    max_bytes: int,
+    reviewer: bool = False,
+) -> dict:
+    """Spend an exclusive attempt after exact snapshot replay; never retry a process."""
+    checked = launch.verify(session, profile_path, context_pin, before_call=True)
+    if (checked["input_cap"], checked["output_cap"]) != (input_cap, output_cap) or (
+        checked["role"] == "reviewer"
+    ) != reviewer:
+        raise ValueError("role allocation differs from captured input")
+    directory.mkdir()
+    evidence = session / "evidence"
+    plan = strict_json((evidence / "launch.json").read_bytes())
+    (directory / "context.json").write_bytes(
+        v1.packed(
+            dict(
+                session=str(session),
+                receipt_sha256=context_pin,
+                profile_sha256=checked["profile_sha256"],
+                normalized_context_sha256=checked["normalized_context_sha256"],
+                packet_sha256=checked["packet_sha256"],
+                captured_before_call_ns=time.time_ns(),
+            )
+        )
+    )
+    started = time.time_ns()
+    context_limit = launch.load_profile(profile_path).max_snapshot_bytes
+    (directory / "attempt.json").write_bytes(v1.packed(dict(started_ns=started, no_retry=True)))
+    with (
+        (evidence / "packet.bin").open("rb") as source,
+        (directory / "journal.jsonl").open("xb") as log,
+        (directory / "stderr.bin").open("xb") as error,
+    ):
+        process = subprocess.Popen(
+            plan["exec_argv"],
+            stdin=source,
+            stdout=log,
+            stderr=error,
+            cwd=plan["cwd"],
+            env=plan["exec_environment"],
+            close_fds=True,
+            start_new_session=True,
+        )
+        try:
+            while process.poll() is None:
+                if (
+                    time.monotonic() >= deadline
+                    or sum(p.stat().st_size for p in directory.rglob("*") if p.is_file())
+                    > max_bytes
+                    or launch.size(session) > context_limit
+                ):
+                    raise TimeoutError("role time/output/context-byte ceiling")
+                time.sleep(0.1)
+            if process.returncode:
+                raise ValueError("role transport failed; attempt spent")
+        finally:
+            if process.poll() is None:
+                os.killpg(process.pid, signal.SIGKILL)
+                process.wait(timeout=5)
+    raw = (directory / "journal.jsonl").read_bytes()
+    if sum(p.stat().st_size for p in directory.rglob("*") if p.is_file()) > max_bytes:
+        raise ValueError("role output byte ceiling")
+    launch.verify(session, profile_path, context_pin)
+    result = (
+        reviewer_journal(
+            raw,
+            input_cap=input_cap,
+            output_cap=output_cap,
+            allowed_commands=plan["allowed_review_commands"],
+        )
+        if reviewer
+        else validate_journal(raw, input_cap=input_cap, output_cap=output_cap)
+    )
+    response = result.pop("response").encode()
+    (directory / "response.bin").write_bytes(response)
+    ended = time.time_ns()
+    (directory / "process.json").write_bytes(
+        v1.packed(
+            dict(pid=process.pid, started_ns=started, ended_ns=ended, context=result["context"])
+        )
+    )
+    return dict(
+        **result,
+        process=f"{process.pid}/{started}",
+        started_ns=started,
+        ended_ns=ended,
+        input_sha256=checked["packet_sha256"],
+        output_sha256=raw_hash(response),
+        journal_sha256=raw_hash(raw),
+        answer=strict_json(response),
+        backend="unattested",
+    )
+
+
+def call(
+    directory: Path,
+    prompt: bytes,
+    *,
+    working_directory: Path,
+    repository_root: Path,
+    provider: dict,
+    model: str,
+    effort: str,
+    input_cap: int,
+    output_cap: int,
+    deadline: float,
+    max_bytes: int,
+    profile_path: Path,
+    role: str,
+) -> dict:
+    """Capture a fresh exact assigned packet, validate its policy, then call once."""
+    from evalaware.blackbox.context_roles_v5 import load
+
+    p = launch.load_profile(profile_path)
+    rc = load(repository_root / p.roles_config)
+    if provider != vars(rc.transport) or (model, effort) != (
+        getattr(rc, role).model,
+        getattr(rc, role).effort,
+    ):
+        raise ValueError("unreviewed role/provider substitution")
+    launch.capture(
+        root=repository_root,
+        profile_path=profile_path,
+        executable=Path(p.executable),
+        catalog=Path(p.catalog_source),
+        session=working_directory,
+        role=role,
+        packet=prompt,
+    )
+    pin = raw_hash((working_directory / "evidence/receipt.json").read_bytes())
+    return execute(
+        directory,
+        working_directory,
+        profile_path,
+        context_pin=pin,
+        input_cap=input_cap,
+        output_cap=output_cap,
+        deadline=deadline,
+        max_bytes=max_bytes,
+    )
+
+
+def verify_contexts(custody: Path, profile_path: Path) -> None:
+    """Replay every external material-context pointer and bind it to actual journals."""
+    pointers = list(custody.glob("*/context.json"))
+    journals = list(custody.glob("*/journal.jsonl"))
+    if not pointers or {p.parent for p in pointers} != {p.parent for p in journals}:
+        raise ValueError("complete context/journal coverage required")
+    expected_total = 0
+    for path in pointers:
+        pointer = strict_json(path.read_bytes())
+        session = Path(pointer["session"])
+        p = launch.load_profile(profile_path)
+        if (
+            not session.is_relative_to(Path(p.scratch_root) / "material")
+            or session.resolve() != session
+        ):
+            raise ValueError("material context path changed")
+        r = launch.verify(session, profile_path, pointer["receipt_sha256"])
+        if (
+            pointer["packet_sha256"] != r["packet_sha256"]
+            or pointer["normalized_context_sha256"] != r["normalized_context_sha256"]
+        ):
+            raise ValueError("context pointer identity changed")
+        events = strict_json((path.parent / "process.json").read_bytes())
+        checked = validate_journal(
+            (path.parent / "journal.jsonl").read_bytes(),
+            input_cap=r["input_cap"],
+            output_cap=r["output_cap"],
+        )
+        if (
+            checked["context"] != events["context"]
+            or not pointer["captured_before_call_ns"] < events["started_ns"]
+        ):
+            raise ValueError("pre-call capture/context identity required")
+        expected_total += launch.size(session)
+    if len(pointers) > 41 or expected_total > 82000000:
+        raise ValueError("client-context total allocation")

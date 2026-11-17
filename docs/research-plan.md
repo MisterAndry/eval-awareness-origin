@@ -376,3 +376,12 @@ and complete journals instead of mandatory OS-user/admin-signature infrastructur
 This changes custody assurance only. Preserve every scientific rule and budget;
 full v4 pre-use review precedes final material/science, and distinct result review
 follows. The prior host stop and review coverage remain historical evidence.
+
+On 2026-11-17 the owner additionally adopts
+[ADR-0054](decisions/ADR-0054-clean-role-context-and-material-allocation.md):
+one new clean-context material allocation after the spent v4 author stop, with
+available client-input/base/tool snapshots and focused fresh pre-use review.
+The technical author/snapshot allocation is versioned; historical v2/v4 budgets,
+attempts and evidence remain fixed. Scientific rules, sample sizes, thresholds,
+one-shot final and resource-admission packet are unchanged. Conditional authority
+covers the whole remaining batch through a different result review or first stop.
