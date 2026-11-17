@@ -308,3 +308,9 @@ including completion of the original asynchronous command. A fresh independent
 pre-use PASS is required before the single unused ADR-0054 material attempt.
 The original scientific resource and one-shot rules apply after custody and
 audit. A different independent result reviewer closes the outcome or stop.
+
+[Independent continuation pre-use](../../docs/log/2026-11-18-review-exp047-continuation-preuse.md)
+passes the scoped launch boundary at the reviewed commit. The separate
+[material release](releases-v5/material-continuation.json) binds that record and
+the exact producer implementation. Custody, audit, resource and scientific
+attempts are still ordered downstream gates.

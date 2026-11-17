@@ -995,3 +995,22 @@ in the recorded scratch root. HOME is empty and own client state is fresh.
 Authentication was staged separately, and the evidence manifests omit credentials.
 No model turn has been submitted. The reviewer receives only its allowed evidence
 and one exact verification command with same-process polling.
+
+### Independent pre-use PASS and single material release
+
+Fresh OpenAI GPT-6.1 Sol/high requested, worker writes paused at `9398be4`.
+The [independent return and accepted receipt](2026-11-18-review-exp047-continuation-preuse.md)
+cover the scoped range and preserve the full verdict and its limits. The
+reviewer received 10 passed and exit 0 after polling the original verification
+process in its own context. The historical review verdicts keep their scope.
+Full research review not due. No scientific result or inference from tests.
+
+The material release pins the exact PASS record, reviewed head and 478
+implementation files. Locally prepared the exact input/runtime manifest with
+offline retrieval of the already cached template (13 registered files by stat,
+17161886981 bytes). Input manifest SHA-256
+`3edf9ea15ad3f9b65ba75f866f38b28b93230f6a2c9b7aa5b900fe4dbb59d39b`.
+No neural load, download, bank read or scientific score. Preserve exact offline
+runtime values and unused external bytecode prefix. Custody and material client
+roots were absent. Disposition: run the one released material path, with
+auth-ready captures before each role call, and retain only safe aggregates.

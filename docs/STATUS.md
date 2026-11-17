@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-18 (bounded technical continuation, independent pre-use pending)._
+_Last updated: 2026-11-18 (continuation pre-use PASS, material pending)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope, resources and handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
@@ -15,8 +15,6 @@ Continuation starts clean main at a39d317; historical v5 stop is closed.
   verified the stop with its original verdict and retained command completion.
 - The new review-only profile uses the installed pinned host. Its inert local
   probe received stdout and exit status by polling the original command.
-- Commit the correction, capture actual auth-ready review input and require the
-  one new independent pre-use PASS before releasing the unused material attempt.
 
 ## Limits and next
 
