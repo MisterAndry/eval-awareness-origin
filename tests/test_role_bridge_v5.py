@@ -478,22 +478,29 @@ def test_material_gate_rejects_alternate_role_path_before_any_call(tmp_path, mon
 
 
 @pytest.mark.parametrize(
-    "shared_wrong,semantic_failure",
-    [(False, ""), (True, ""), (True, "unresolved-terra"), (False, "late-concern")],
+    "shared_wrong,semantic_failure,sol",
+    [
+        (False, "", False),
+        (True, "", False),
+        (True, "unresolved-terra", False),
+        (False, "late-concern", False),
+        pytest.param(False, "", True, id="sol-author"),
+    ],
 )
 def test_complete_v5_inert_material_allocation_and_receipt(
-    tmp_path, monkeypatch, shared_wrong, semantic_failure
+    tmp_path, monkeypatch, shared_wrong, semantic_failure, sol
 ):
     # Complete role/session/receipt path, with fake transport and a fake assembled
     # inventory. Absolutely no final seed/domain generation or subscription call.
     original = Path.cwd()
+    role_config = launch.SOL_ROLES_PATH if sol else "configs/evals/context-roles-v5.yaml"
     rc = dataclasses.replace(
-        roles.load(original / "configs/evals/context-roles-v5.yaml"),
+        roles.load(original / role_config),
         custody_dir="inert-custody",
         scratch_dir=str(tmp_path / "neutral-material"),
     )
     fake_integration = dataclasses.replace(
-        measured.load(original / "configs/evals/context-judgment-integration-v5.yaml"),
+        measured.load(original / rc.integration_config),
         custody_dir="inert-custody",
         release_dir="inert-releases",
     )
@@ -504,10 +511,10 @@ def test_complete_v5_inert_material_allocation_and_receipt(
     for rel in (
         "docs/methods/ai-context-audit-v2.md",
         "docs/methods/ai-context-audit-v4.md",
-        "configs/evals/context-roles-v5.yaml",
+        role_config,
         "configs/evals/context-judgment.yaml",
         "docs/methods/ai-context-audit-v5.md",
-        "configs/evals/ai-role-launch-v2.yaml",
+        rc.launch_profile,
     ):
         target = tmp_path / rel
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -569,11 +576,12 @@ def test_complete_v5_inert_material_allocation_and_receipt(
     monkeypatch.setattr(parser, "task_evidence", lambda text: [text])
     calls = []
 
-    def fake_call(directory, prompt, **_kwargs):
+    def fake_call(directory, prompt, **kwargs):
         name = directory.name.rsplit("-", 1)[0]
         calls.append(name)
         directory.mkdir()
         if name == "author":
+            assert (kwargs["model"], kwargs["effort"]) == (rc.author.model, rc.author.effort)
             answer = dict(grammars=grammars())
         else:
             public = json.loads(prompt.decode().rsplit("\n", 1)[1])
@@ -637,9 +645,7 @@ def test_complete_v5_inert_material_allocation_and_receipt(
     monkeypatch.setattr(transport, "call", fake_call)
     monkeypatch.setattr(transport, "verify_contexts", lambda *_: None)
     (tmp_path / "inert-release.json").write_text("{}")
-    result = roles.run_material(
-        original / "configs/evals/context-roles-v5.yaml", tmp_path / "inert-release.json"
-    )
+    result = roles.run_material(original / role_config, tmp_path / "inert-release.json")
     if semantic_failure:
         assert result["status"] == "technical-stop", result
         assert "custodian" in result["reason"]
@@ -653,6 +659,4 @@ def test_complete_v5_inert_material_allocation_and_receipt(
     assert calls.count("terra") == int(shared_wrong)
     assert result["fallback_items"] == int(shared_wrong)
     with pytest.raises(FileExistsError):
-        roles.run_material(
-            original / "configs/evals/context-roles-v5.yaml", tmp_path / "inert-release.json"
-        )
+        roles.run_material(original / role_config, tmp_path / "inert-release.json")

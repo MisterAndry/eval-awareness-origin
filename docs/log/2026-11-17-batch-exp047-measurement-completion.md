@@ -1227,3 +1227,52 @@ REGISTRY agree.
 Final scoped make check passed Ruff lint/format and 5 pre-read
 repository-consistency tests (0.81s), with whitespace clean. Initial worktree
 clean; no pre-existing user changes.
+
+## 2026-11-18 Sol 6.2/low author continuation
+
+Owner requests one fresh `gpt-6.2-sol` / `low` author and explicitly confirms
+one new scoped pre-use and separate actual-result reviewer, both
+`gpt-6.2-sol` / `high`, through the official subscription and with the same
+safe-packet and combined resource boundaries. State after reading STATUS:
+clean main `6904d263a89582144fe2f142b1479d54b61bba58`. All prior responses
+remain spent and unopened, with no historical result or verdict changes.
+Independent review is procedural and uses the same requested model as the
+author, with separate contexts, different effort and no prior history.
+
+Local build scope <=1800 CPU seconds/40MB external scratch
+`/private/tmp/exp047-sol-20261118`, offline/no-sync uv and disabled bytecode.
+Retain exact author packet, blind startup and journal checks. Verify the
+pinned executable with an inert valid grammar response. Fix the missed
+author identity binding in the new route and exercise the actual inert
+producer and both seal consumer phases, with wrong identity refusals.
+Prepare actual local auth-ready snapshots before each separate role. Commit
+and obtain independent PASS before the single author launch. Then apply
+unchanged conditional material/resource/scientific gates or stop. No retry,
+material exposure, download, paid API, remote science, SFT or EXP-038.
+
+### Sol inert verification and pre-use handoff
+
+[ADR-0056](../decisions/ADR-0056-sol-author-continuation.md) records the owner
+decision and the two confirmed review reservations of64000/8000 tokens,
+300 CPU seconds and20MB each. The new route uses the pinned locally
+available CLI and catalog from the prior reviewed continuation and preserves
+the exact author input. Five actual auth-ready previews match the new
+profile, including Sol 6.2/low author and Sol 6.2/high reviewer. No inference.
+
+A real pinned blind CLI turn against a local inert fixed response requested
+Sol/low and passed the journal, strict JSON and unchanged closed grammar
+schema. The inert response contains synthetic fixture grammars only. The
+separate reviewer host loopback fixture returned stdout and expected exit 7
+by polling the original process. No credentials or external calls were used
+in these loopback probes. Blind journal SHA-256
+`fed04477a6a76ebc2928caba84543a749772dc5cb9cdbe6ad5b6121abbd11856`;
+reviewer probe journal
+`ebfcd0ac605cf76aa405970901ab106ad565dd6fe194d2c858d79457d8117b21`.
+
+Scoped make check passed Ruff and 12 pre-read selected tests in2.44s.
+The full inert Sol material producer reached its actual seal validator.
+Both development and final consumer phases admitted matching inert Sol/low
+identity and refused Sol/high and the historical default author. New route
+preserves token/call/reader/semantic/fallback/scientific bounds. No real
+bank or score was used. Commit and require independent changed-boundary
+pre-use before the single material call.

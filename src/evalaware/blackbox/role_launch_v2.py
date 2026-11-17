@@ -20,6 +20,13 @@ from evalaware.utils.config import from_dict, load_yaml
 TERRA_PROFILE_ID = "ai-role-launch-v2-terra"
 TERRA_PROFILE_PATH = "configs/evals/ai-role-launch-v2-terra.yaml"
 TERRA_ROLES_PATH = "configs/evals/context-roles-v5-terra.yaml"
+SOL_PROFILE_ID = "ai-role-launch-v2-sol"
+SOL_PROFILE_PATH = "configs/evals/ai-role-launch-v2-sol.yaml"
+SOL_ROLES_PATH = "configs/evals/context-roles-v5-sol.yaml"
+SOL_ROLES_ID = "context-roles-v5-sol"
+SOL_INTEGRATION_ID = "exp047-caller-integration-v5-sol"
+SOL_AUTHOR = ("gpt-6.2-sol", "low")
+HOST_DISABLED_PROFILES = {TERRA_PROFILE_ID: TERRA_ROLES_PATH, SOL_PROFILE_ID: SOL_ROLES_PATH}
 
 
 @dataclass(frozen=True)
@@ -44,9 +51,8 @@ def load_profile(path: Path) -> Profile:
         ("ai-review-result-v1", "result-only"),
         ("ai-review-exp047-continuation-v1", "continuation-review-only"),
         (TERRA_PROFILE_ID, "pre-use-required"),
-    } or p.roles_config != (
-        TERRA_ROLES_PATH if p.id == TERRA_PROFILE_ID else "configs/evals/context-roles-v5.yaml"
-    ):
+        (SOL_PROFILE_ID, "pre-use-required"),
+    } or p.roles_config != HOST_DISABLED_PROFILES.get(p.id, "configs/evals/context-roles-v5.yaml"):
         raise ValueError("closed v2 launch policy required")
     # Reuse the strict no-context-source checks without changing the v1 contract.
     data = {k: getattr(p, k) for k in v1.LaunchProfile.__dataclass_fields__}
@@ -71,11 +77,11 @@ def load_profile(path: Path) -> Profile:
         raise ValueError("integrations/history must be absent")
     if not Path(p.credential_source).is_absolute() or not Path(p.scratch_root).is_absolute():
         raise ValueError("explicit external client/credential locations required")
-    terra = p.id == TERRA_PROFILE_ID
-    continuation = p.status == "continuation-review-only" or terra
+    host_disabled = p.id in HOST_DISABLED_PROFILES
+    continuation = p.status == "continuation-review-only" or host_disabled
     input_cap, output_cap = (64000, 8000) if continuation else (128000, 16000)
     if p.reviewer_role != dict(
-        model="gpt-6.2-sol" if terra else "gpt-6.1-sol",
+        model="gpt-6.2-sol" if host_disabled else "gpt-6.1-sol",
         effort="high",
         input_tokens=input_cap,
         output_tokens=output_cap,
@@ -87,14 +93,14 @@ def load_profile(path: Path) -> Profile:
         or p.review_max_bytes != (20000000 if continuation else 40000000)
     ):
         raise ValueError("changed finite review resources")
-    if terra and (
+    if host_disabled and (
         p.settings.get("features.code_mode_host") is not False
         or p.settings.get("features.code_mode") is not False
         or p.settings.get("features.shell_tool") is not False
         or p.settings.get("suppress_unstable_features_warning") is not True
     ):
-        raise ValueError("Terra blind launch must keep tools disabled")
-    if terra or p.status in {"result-only", "continuation-review-only"}:
+        raise ValueError("blind continuation launch must keep tools disabled")
+    if host_disabled or p.status in {"result-only", "continuation-review-only"}:
         host = Path(p.executable).resolve().parent / "codex-code-mode-host"
         with host.open("rb") as stream:
             host_hash = hashlib.file_digest(stream, "sha256").hexdigest()
@@ -124,7 +130,7 @@ def policy(p: Profile, role: str) -> Profile:
             "shell_environment_policy.inherit": "all",
         }
     )
-    if p.id == TERRA_PROFILE_ID:
+    if p.id in HOST_DISABLED_PROFILES:
         settings["features.code_mode_host"] = True
     return replace(p, developer_instructions=p.reviewer_instructions, settings=settings)
 

@@ -53,15 +53,23 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
     """Replay committed exact pre-use/owner authority before material, without keys."""
     release = strict_json(read_bound(release_path, 1_000_000)[0])
     terra = config.absolute() == root / launch.TERRA_ROLES_PATH
-    if set(release) != {
-        "version",
-        "review_head",
-        "review_record",
-        "review_sha256",
-        "roles_config_sha256",
-        "implementation",
-    } or release["version"] != (
-        "exp047-material-release-v5-terra" if terra else "exp047-material-release-v5"
+    sol = config.absolute() == root / launch.SOL_ROLES_PATH
+    version = "exp047-material-release-v5"
+    if terra:
+        version += "-terra"
+    if sol:
+        version += "-sol"
+    if (
+        set(release)
+        != {
+            "version",
+            "review_head",
+            "review_record",
+            "review_sha256",
+            "roles_config_sha256",
+            "implementation",
+        }
+        or release["version"] != version
     ):
         raise ValueError("closed committed material release required")
     if subprocess.check_output(["/usr/bin/git", "status", "--porcelain"], cwd=root, timeout=10):
@@ -80,13 +88,17 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
         check=True,
     )
     verify_adoption(root, head)
-    if terra:
-        adr = "docs/decisions/ADR-0055-terra-author-continuation.md"
+    if terra or sol:
+        adr = (
+            "docs/decisions/ADR-0055-terra-author-continuation.md"
+            if terra
+            else "docs/decisions/ADR-0056-sol-author-continuation.md"
+        )
         adopted = subprocess.check_output(
             ["/usr/bin/git", "show", f"{head}:{adr}"], cwd=root, timeout=10
         )
         if (root / adr).read_bytes() != adopted or b"**Status:** accepted" not in adopted:
-            raise ValueError("reviewed Terra author adoption required")
+            raise ValueError("reviewed continued author adoption required")
     for method in (
         "docs/methods/ai-context-audit-v2.md",
         "docs/methods/ai-context-audit-v4.md",
@@ -104,7 +116,11 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
         or head.encode() not in review.read_bytes()
     ):
         raise ValueError("exact independent full pre-use review record required")
-    fixed = root / (launch.TERRA_ROLES_PATH if terra else "configs/evals/context-roles-v5.yaml")
+    fixed = root / "configs/evals/context-roles-v5.yaml"
+    if terra:
+        fixed = root / launch.TERRA_ROLES_PATH
+    if sol:
+        fixed = root / launch.SOL_ROLES_PATH
     if (
         config.absolute() != fixed
         or config.resolve() != fixed
@@ -377,6 +393,8 @@ def sealed_banks(
     attempts: Path,
     releases: Path,
     custody: Path,
+    *,
+    author_identity: tuple[str, str] = audit.DEFAULT_AUTHOR,
 ) -> dict:
     """Validate a real seal or complete event replay, preserving both bank identities."""
     if (
@@ -389,7 +407,9 @@ def sealed_banks(
     if release.mode == "development":
         if sealed["seal_sha256"]:
             raise ValueError("pre-development envelope cannot reference future completion")
-        identity = audit.consume(raw, sealed["bindings"], phase="seal")
+        identity = audit.consume(
+            raw, sealed["bindings"], phase="seal", author_identity=author_identity
+        )
     else:
         original_raw = read_bound(releases / "seal.json", 8_000_000, sealed["seal_sha256"])[0]
         original = resolve_custody(strict_json(original_raw), root, custody)
@@ -417,7 +437,11 @@ def sealed_banks(
         ):
             raise ValueError("actual development access not bound to seal")
         identity = audit.consume(
-            raw, sealed["bindings"], phase="complete", first_access_ns=access["observed_ns"]
+            raw,
+            sealed["bindings"],
+            phase="complete",
+            first_access_ns=access["observed_ns"],
+            author_identity=author_identity,
         )
     parent_keys = [
         dict(parent=p["id"], family=p["family"], grammar=f"final-grammar-{p['grammar']}")
@@ -476,7 +500,17 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
             bank_sha256=sealed["bindings"]["bank"],
             bank_bytes=sealed["bank_bytes"],
         )
-        sealed_banks(sealed, check, jc, pinned, REPO_ROOT, attempts, releases, custody)
+        sealed_banks(
+            sealed,
+            check,
+            jc,
+            pinned,
+            REPO_ROOT,
+            attempts,
+            releases,
+            custody,
+            author_identity=c.author_identity,
+        )
         publish(custody / "complete.json", sealed)
         frozen = dict(
             version="exp047-frozen-v5",
@@ -494,7 +528,7 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
     else:
         sealed = strict_json(read_bound(custody / "seal.json", 8_000_000)[0])
         raw = json.dumps(sealed["audit"], separators=(",", ":"), allow_nan=False).encode()
-        audit.consume(raw, sealed["bindings"], phase="seal")
+        audit.consume(raw, sealed["bindings"], phase="seal", author_identity=c.author_identity)
         verify_evidence(custody, sealed["bindings"]["custody_proof"], REPO_ROOT / c.launch_profile)
         filename = "seal.json"
         alias = "seal.json"

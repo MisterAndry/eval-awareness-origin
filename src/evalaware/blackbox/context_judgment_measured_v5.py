@@ -84,6 +84,8 @@ class Integration:
     @property
     def roles_config(self) -> str:
         """Return the role configuration bound to this integration version."""
+        if self.id == launch.SOL_INTEGRATION_ID:
+            return launch.SOL_ROLES_PATH
         if self.id == "exp047-caller-integration-v5-terra":
             return launch.TERRA_ROLES_PATH
         return "configs/evals/context-roles-v5.yaml"
@@ -91,9 +93,18 @@ class Integration:
     @property
     def launch_profile(self) -> str:
         """Return the client launch profile bound to this integration version."""
+        if self.id == launch.SOL_INTEGRATION_ID:
+            return launch.SOL_PROFILE_PATH
         if self.id == "exp047-caller-integration-v5-terra":
             return launch.TERRA_PROFILE_PATH
         return "configs/evals/ai-role-launch-v2.yaml"
+
+    @property
+    def author_identity(self) -> tuple[str, str]:
+        """Return the author identity reviewed for this custody consumer."""
+        if self.id == launch.SOL_INTEGRATION_ID:
+            return launch.SOL_AUTHOR
+        return procedural.audit.DEFAULT_AUTHOR
 
 
 @dataclasses.dataclass(frozen=True)
@@ -137,7 +148,12 @@ def load(path: Path) -> Integration:
     c = from_dict(Integration, load_yaml(path))
     build._typed(c, Integration)
     if (
-        c.id not in {"exp047-caller-integration-v5", "exp047-caller-integration-v5-terra"}
+        c.id
+        not in {
+            "exp047-caller-integration-v5",
+            "exp047-caller-integration-v5-terra",
+            launch.SOL_INTEGRATION_ID,
+        }
         or not caller.HEX.fullmatch(c.build_contract_sha256)
         or not 0 < c.poll_seconds <= 0.1
         or not 0 < c.memory.rss_bytes <= 40 * 2**30
@@ -542,6 +558,7 @@ def _sealed_banks(
         REPO_ROOT / c.attempt_dir,
         REPO_ROOT / c.release_dir,
         REPO_ROOT / c.custody_dir,
+        author_identity=c.author_identity,
     )
 
 

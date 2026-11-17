@@ -348,3 +348,12 @@ also discloses a dormant seal identity mismatch discovered during the run.
 The [distinct Sol 6.2 actual-stop review](../../docs/log/2026-11-18-review-exp047-terra-result.md)
 passes the recorded stop and confirms the separate seal issue from source.
 The finite Terra route is closed and measurement remains incomplete.
+
+### 2026-11-18 Sol 6.2/low author continuation
+
+[ADR-0056](../../docs/decisions/ADR-0056-sol-author-continuation.md) selects one
+fresh Sol 6.2/low author after independent pre-use with the original
+abstract packet, grammar rules and scientific/resource protocol. The separate
+Sol route pins the corrected author identity at seal production and replay.
+[Inert CLI evidence](results/sol-blind-preflight-v1-2026-11-18.json) records
+local probe completion, strict grammar admission and actual available previews.

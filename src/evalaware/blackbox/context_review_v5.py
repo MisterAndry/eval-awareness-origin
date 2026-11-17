@@ -22,7 +22,7 @@ def _check_kind(profile: launch.Profile, kind: str) -> None:
     if profile.status == "result-only" and kind != "result":
         raise ValueError("result-only profile requires actual-stop review")
     if (
-        profile.status == "continuation-review-only" or profile.id == launch.TERRA_PROFILE_ID
+        profile.status == "continuation-review-only" or profile.id in launch.HOST_DISABLED_PROFILES
     ) and kind not in {"preuse", "result"}:
         raise ValueError("continuation has one pre-use and one result review")
 
@@ -167,7 +167,7 @@ def run(root: Path, profile: Path, release: Path) -> dict:
     )
     if used_cpu > p.review_cpu_seconds:
         raise ValueError("review local CPU ceiling")
-    if (p.status == "continuation-review-only" or p.id == launch.TERRA_PROFILE_ID) and result[
+    if (p.status == "continuation-review-only" or p.id in launch.HOST_DISABLED_PROFILES) and result[
         "answer"
     ].get("verdict") == "PASS":
         require_verification((directory / "journal.jsonl").read_bytes())

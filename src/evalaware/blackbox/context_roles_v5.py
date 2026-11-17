@@ -71,13 +71,21 @@ class Roles:
     custodian: Role
     terra: Role
 
+    @property
+    def author_identity(self) -> tuple[str, str]:
+        """Return the author identity admitted by this route's seal protocol."""
+        if self.id == launch.SOL_ROLES_ID:
+            return launch.SOL_AUTHOR
+        return a.DEFAULT_AUTHOR
+
 
 def load(path: Path) -> Roles:
     """Load the closed v5 role contract and enforce frozen material ceilings."""
     c = from_dict(Roles, load_yaml(path))
     build._typed(c, Roles)
     terra = c.id == "context-roles-v5-terra"
-    if c.id not in {"context-roles-v5", "context-roles-v5-terra"} or (
+    sol = c.id == launch.SOL_ROLES_ID
+    if c.id not in {"context-roles-v5", "context-roles-v5-terra", launch.SOL_ROLES_ID} or (
         c.max_cpu_seconds,
         c.max_elapsed_seconds,
         c.max_audit_bytes,
@@ -90,9 +98,10 @@ def load(path: Path) -> Roles:
         for r in (c.reader, c.custodian, c.terra)
     ):
         raise ValueError("changed role token contract")
-    expected_profile = (
-        launch.TERRA_PROFILE_PATH if terra else "configs/evals/ai-role-launch-v2.yaml"
-    )
+    expected_profile = {
+        "context-roles-v5-terra": launch.TERRA_PROFILE_PATH,
+        launch.SOL_ROLES_ID: launch.SOL_PROFILE_PATH,
+    }.get(c.id, "configs/evals/ai-role-launch-v2.yaml")
     if c.max_context_bytes != 82000000 or c.launch_profile != expected_profile:
         raise ValueError("changed client-context allocation")
     if terra and (
@@ -101,6 +110,12 @@ def load(path: Path) -> Roles:
         or c.custody_dir != "artifacts/EXP-047/custody-v5-terra"
     ):
         raise ValueError("changed Terra material role or custody route")
+    if sol and (
+        (c.author.model, c.author.effort) != c.author_identity
+        or c.integration_config != "configs/evals/context-judgment-integration-v5-sol.yaml"
+        or c.custody_dir != "artifacts/EXP-047/custody-v5-sol"
+    ):
+        raise ValueError("changed Sol material role or custody route")
     if (
         Path(c.custody_dir).is_absolute()
         or ".." in Path(c.custody_dir).parts
@@ -1036,7 +1051,7 @@ def finish(
         },
     )
     raw = json.dumps(payload, separators=(",", ":"), allow_nan=False).encode()
-    a.consume(raw, bindings, phase="seal")
+    a.consume(raw, bindings, phase="seal", author_identity=rc.author_identity)
     envelope = dict(
         version="exp047-custody-v5",
         audit=payload,

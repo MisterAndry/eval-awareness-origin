@@ -391,3 +391,9 @@ On 2026-11-18 the owner adopts
 author in a separate blind-launch/custody route, with focused fresh Sol 6.2
 reviews. The original scientific resource and decision rules bind to the
 continuation. The earlier author responses and verdicts keep their scope.
+
+On 2026-11-18 the owner adopts
+[ADR-0056](decisions/ADR-0056-sol-author-continuation.md): a single fresh
+Sol 6.2/low author, the same abstract packet and a versioned author identity
+binding through seal. Fresh Sol 6.2/high reviewers use separate contexts.
+The existing scientific rules, resource ceilings and final one-shot bind.

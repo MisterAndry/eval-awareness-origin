@@ -16,6 +16,7 @@ from itertools import product
 
 HEX = re.compile(r"[0-9a-f]{64}")
 VERSION = "context-ai-audit-v5"
+DEFAULT_AUTHOR = ("gpt-6-luna", "high")
 BINDINGS = {
     "protocol",
     "instructions",
@@ -77,12 +78,18 @@ class AuditIdentity:
 
 
 def consume(
-    raw: bytes, expected: dict[str, str], *, phase: str = "seal", first_access_ns: int | None = None
+    raw: bytes,
+    expected: dict[str, str],
+    *,
+    phase: str = "seal",
+    first_access_ns: int | None = None,
+    author_identity: tuple[str, str] = DEFAULT_AUTHOR,
 ) -> AuditIdentity:
     """Verify unsigned v5 procedural evidence under independently pinned bindings.
 
     Seal receipts have no invented future event. Complete replay supplies an
     already observed access timestamp from the immutable development attempt.
+    The caller supplies the author identity from the reviewed route.
     This verifies consistent claims, not OS separation or external trust.
     """
     if len(raw) > 8_000_000 or phase not in {"seal", "complete"}:
@@ -174,7 +181,12 @@ def consume(
             raise ValueError("role overlap")
         contexts.add(role["context"])
         processes.add(role["process"])
-        model, effort = ("gpt-6.1-terra", "medium") if name == "terra" else ("gpt-6-luna", "high")
+        if name == "author":
+            model, effort = author_identity
+        elif name == "terra":
+            model, effort = "gpt-6.1-terra", "medium"
+        else:
+            model, effort = "gpt-6-luna", "high"
         if (role["model"], role["effort"], role["provider"], role["access"]) != (
             model,
             effort,

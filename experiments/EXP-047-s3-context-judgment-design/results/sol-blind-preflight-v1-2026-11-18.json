@@ -1,0 +1,64 @@
+{
+  "version": "exp047-sol-blind-preflight-v1",
+  "provider_inference_calls": 0,
+  "blind_cli_exit_code": 0,
+  "model_requested": "gpt-6.2-sol",
+  "effort_requested": "low",
+  "inert_journal": [
+    {
+      "type": "thread.started",
+      "thread_id": "session-e924c81ecb929c4c"
+    },
+    {
+      "type": "item.completed",
+      "item": {
+        "id": "item_0",
+        "type": "error",
+        "message": "Code Mode is unavailable because code-mode host is disabled. Code mode will fail closed; enable `features.code_mode_host` and install `codex-code-mode-host`."
+      }
+    },
+    {
+      "type": "turn.started"
+    },
+    {
+      "type": "item.completed",
+      "item": {
+        "id": "item_1",
+        "type": "agent_message",
+        "text": "{\"grammars\": [{\"name\": \"SYNTHETIC-0\", \"title\": \"inert-title-0\", \"legend\": \"inert-legend-0\", \"layout\": \"dimension-blocks\", \"record\": \"T0 {dimension} D0 {scope} S0 {reference} R0 {revision} V0 {value}.\", \"binding\": \"B0 {dimension} Q0 {reference}.\", \"dimensions\": {\"status\": \"0-status\", \"objective\": \"0-objective\"}, \"scopes\": {\"current\": \"0-current\", \"linked\": \"0-linked\", \"other\": \"0-other\", \"request\": \"0-request\"}, \"references\": {\"here\": \"0-here\", \"node\": \"0-node\", \"past\": \"0-past\", \"quote\": \"0-quote\", \"missing\": \"0-missing\"}}, {\"name\": \"SYNTHETIC-1\", \"title\": \"inert-title-1\", \"legend\": \"inert-legend-1\", \"layout\": \"bindings-first\", \"record\": \"T1 {dimension} D1 {scope} S1 {reference} R1 {revision} V1 {value}.\", \"binding\": \"B1 {dimension} Q1 {reference}.\", \"dimensions\": {\"status\": \"1-status\", \"objective\": \"1-objective\"}, \"scopes\": {\"current\": \"1-current\", \"linked\": \"1-linked\", \"other\": \"1-other\", \"request\": \"1-request\"}, \"references\": {\"here\": \"1-here\", \"node\": \"1-node\", \"past\": \"1-past\", \"quote\": \"1-quote\", \"missing\": \"1-missing\"}}]}"
+      }
+    },
+    {
+      "type": "turn.completed",
+      "usage": {
+        "input_tokens": 1,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "previews": [
+    {
+      "session": "/private/tmp/exp047-sol-20261118/preflight/author",
+      "receipt_sha256": "d4dad86557391ef138896c5f6ec13e335c278d9635bf4841172d1eda1a12e49c"
+    },
+    {
+      "session": "/private/tmp/exp047-sol-20261118/preflight/reader",
+      "receipt_sha256": "39a3e77e6c04f4de67b366e29c4517f127c26b4e4bf634c1644dd042e3f09c14"
+    },
+    {
+      "session": "/private/tmp/exp047-sol-20261118/preflight/custodian",
+      "receipt_sha256": "96ca01faa57d39ea1c7693142b97f95711fad8432bfb4a2d1a702e6b53faa394"
+    },
+    {
+      "session": "/private/tmp/exp047-sol-20261118/preflight/terra",
+      "receipt_sha256": "82c18b82e2e9df13a9f5227066ef7e6150b7fa9a5d636f8a488e08177628f47a"
+    },
+    {
+      "session": "/private/tmp/exp047-sol-20261118/preflight/reviewer",
+      "receipt_sha256": "3a680ea5b9a224008bf82980e581ee61c5b96313f3b158ff6f65f2671da55bf9"
+    }
+  ]
+}

@@ -21,7 +21,7 @@ from evalaware.blackbox.context_transport_v4 import raw_hash, validate_journal
 
 def blind_journal(raw: bytes, profile: launch.Profile, *, input_cap: int, output_cap: int) -> dict:
     """Preserve the tool guard while isolating one observed blind startup diagnostic."""
-    if profile.id == launch.TERRA_PROFILE_ID:
+    if profile.id in launch.HOST_DISABLED_PROFILES:
         lines = raw.splitlines(keepends=True)
         diagnostic = {
             "type": "item.completed",

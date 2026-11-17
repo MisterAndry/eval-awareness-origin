@@ -164,3 +164,15 @@ attempt paths. Older profiles still use their original journal behavior.
 The full local blind executable probe passed a fixed fixture response through
 the production journal validator and strict JSON parser. This evidence is
 scoped to client startup and transport.
+
+## Sol 6.2/low author continuation
+
+[ADR-0056](../decisions/ADR-0056-sol-author-continuation.md) replaces the author
+identity for this separate prospective route. The exact abstract author packet
+is unchanged. The blind client uses the same positional single-diagnostic
+interpretation and legacy journal refusal rules. Seal production, pointer
+publication and both measured consumer phases receive the author identity from
+the reviewed role/integration route. Historical identities remain as before.
+All other role checks, resources and numerical decision rules stand. Reuse of
+the same requested model in separate roles supports procedural independence
+and is disclosed in both reviews.
