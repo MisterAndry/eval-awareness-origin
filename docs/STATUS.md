@@ -1,24 +1,23 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-18 (Sol/low pre-use PASS; material released)._
+_Last updated: 2026-11-18 (Sol author first-row length stop; result review pending)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope, resources and handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
-Starts clean main at 6904d26.
 
 ## Current gate
 
 - [EXP-047](../experiments/EXP-047-s3-context-judgment-design/README.md) remains
-  planned. The [Terra technical stop](log/2026-11-18-exp047-terra-material-stop.md)
-  and its independent actual-result review stand.
-- [ADR-0056](decisions/ADR-0056-sol-author-continuation.md) selects one fresh
-  Sol 6.2/low author and distinct scoped Sol 6.2/high review contexts.
+  planned. [ADR-0056](decisions/ADR-0056-sol-author-continuation.md) supplied one
+  fresh Sol/low attempt after [pre-use PASS](log/2026-11-18-review-exp047-sol-preuse.md).
+- [Actual stop and diagnostic](log/2026-11-18-exp047-sol-material-stop.md):
+  journal and grammar schema admitted; first-row length admission failed.
+  Author attempt spent. No reader or downstream model attempt.
+- Next: different independent Sol 6.2/high actual-stop review.
 
 ## Limits and next
 
-- Prior author allocations stay spent and their responses unopened.
-- Original abstract packet and scientific/resource gates bind. After admitted
-  pre-use, one fresh author and unchanged conditional downstream stages.
-- No retry, paid API, download, remote science, SFT or EXP-038.
-- [Independent pre-use PASS](log/2026-11-18-review-exp047-sol-preuse.md)
-  binds the corrected Sol route. Invoke the separate committed release once.
+- Prior and current author wording stays inside custody. No retry or repair.
+- One-row local diagnosis only. Original resource/scientific rules apply.
+- No accepted bank, seal, resource admission, development, final, scientific
+  decision or SFT release.

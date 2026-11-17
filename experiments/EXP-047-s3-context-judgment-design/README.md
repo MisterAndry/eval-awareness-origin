@@ -362,3 +362,8 @@ The [independent pre-use PASS](../../docs/log/2026-11-18-review-exp047-sol-preus
 covers the changed launch, grammar and seal boundary. The
 [material release](releases-v5-sol/material.json) binds that exact review and
 implementation before the author call.
+
+The [actual Sol/low stop and diagnosis](../../docs/log/2026-11-18-exp047-sol-material-stop.md)
+record grammar schema admission followed by a first-row end-to-end length
+refusal. Only safe first-row aggregates were released; no bank or scientific
+decision was accepted. The single author attempt is spent.

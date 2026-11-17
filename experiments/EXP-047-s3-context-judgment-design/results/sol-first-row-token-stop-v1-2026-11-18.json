@@ -1,0 +1,34 @@
+{
+  "version": "exp047-sol-first-row-token-stop-diagnostic-v1",
+  "source_head": "e1db40aedc0ba621aa48abc85161553fad98b37f",
+  "stop_sha256": "0e4be71347b4c5ec32b46c8863696d09d783e8b9a6370d4e437b496f880ae671",
+  "inputs_sha256": "d69fe54956e26f33949574dad3e23cdfb751a4341bb1d6f8bcf80ef078c978ed",
+  "n_rows": 1,
+  "bank_seed": 1001,
+  "reproducible_composite_refusal": true,
+  "matching_prefix": true,
+  "candidate_token_counts": [
+    2,
+    2,
+    2
+  ],
+  "required_candidate_tokens": 2,
+  "candidate_decode_matches": [
+    true,
+    true,
+    true
+  ],
+  "prompt_tokens": 545,
+  "registered_guard_total_tokens": 547,
+  "actual_candidate_total_tokens": [
+    547,
+    547,
+    547
+  ],
+  "max_total_tokens": 512,
+  "within_total": false,
+  "isolated_title_tokens": 6,
+  "isolated_legend_tokens": 276,
+  "elapsed_seconds": 19.363196999998763,
+  "local_cpu_seconds": 16.291128999999998
+}

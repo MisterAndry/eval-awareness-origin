@@ -1298,3 +1298,39 @@ review receipt and role config in the separate material release. The new
 custody and material roots were absent. Next: invoke the single Sol/low
 author with no retry, accept only through registered gates and keep raw
 response and any banks in custody.
+
+### Sol stop diagnosis requested before result review
+
+Owner asks which canonical token/prefix/length condition failed and whether
+the registered contract was too strict. Author transport and grammar schema
+had passed. The one live material attempt already reached a terminal stop
+with a zero-byte final row stream. In a separate local custodian diagnostic,
+reproduce only the first registered row's exact guard under the pinned local
+tokenizer, template, grammar, parent order and config. Return only truth
+values and token counts, including isolated title/legend counts for context.
+First require the exact composite refusal; a mismatch ends diagnosis.
+No new model or writer attempt, no edits to custody, no wording, IDs or labels
+returned, no bank read beyond file metadata, and no proposed cutoff adoption.
+Bound additional work to120 local CPU seconds,120 elapsed seconds and1MB
+new scratch/output. Existing pinned files only. The distinct actual-stop
+review covers the safe diagnostic and its first-row interpretation limits.
+
+### Actual Sol material stop and first-row diagnosis
+
+Exact execution `e1db40a` after the scoped PASS and material release. See
+[material stop and reproduction](2026-11-18-exp047-sol-material-stop.md)
+for safe event/usage/identity records. One observed Sol/low context and two
+schema-admitted grammars. Canonical check refused the first generated row
+before publication. Zero bytes in the row stream, observed by stat. No
+author text opened by the worker or transmitted to a reviewer. Sole context
+spent; no reader/custodian/fallback or scientific downstream stage exists.
+
+The owner-requested local custodian diagnosis reproduces the composite refusal
+and identifies length alone for the first seed1001 row. Shared prefix, exact
+decode and all candidate widths pass. The first row is547 vs512 including
+answer; its isolated legend is276 tokens. No measure across the rest of the
+bank, threshold amendment, prompt variant, score, new model usage or retry.
+Original proof source and local resources recorded in the stop. Next: commit
+and prepare exact safe packet for the different Sol 6.2/high actual-result
+review. Same requested model as author, separate blind/review contexts,
+different requested effort, hidden service context unknown.

@@ -1,0 +1,109 @@
+{
+  "version": "exp047-sol-material-stop-v1",
+  "execution_head": "e1db40aedc0ba621aa48abc85161553fad98b37f",
+  "preuse_head": "cc3e1dfeda17ddd3d6e7ab0aa372a551cf0f88ae",
+  "status": "technical-stop",
+  "material_result": {
+    "status": "technical-stop",
+    "reason": "canonical token/prefix/length contract failure",
+    "contexts_spent": 1,
+    "stop_sha256": "0e4be71347b4c5ec32b46c8863696d09d783e8b9a6370d4e437b496f880ae671"
+  },
+  "author_transport": {
+    "projection": [
+      {
+        "type": "thread.started",
+        "item_type": null
+      },
+      {
+        "type": "item.completed",
+        "item_type": "error",
+        "startup_error": "Code Mode is unavailable because code-mode host is disabled. Code mode will fail closed; enable `features.code_mode_host` and install `codex-code-mode-host`."
+      },
+      {
+        "type": "turn.started",
+        "item_type": null
+      },
+      {
+        "type": "item.completed",
+        "item_type": "agent_message"
+      },
+      {
+        "type": "turn.completed",
+        "item_type": null,
+        "usage": {
+          "input_tokens": 10758,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1072,
+          "reasoning_output_tokens": 68
+        }
+      }
+    ],
+    "input_cap": 24000,
+    "output_cap": 16000,
+    "role": "author",
+    "model_requested": "gpt-6.2-sol",
+    "effort_requested": "low",
+    "client_context_bytes_after_call": 1582111,
+    "context_pointer": {
+      "captured_before_call_ns": 1794951293253649000,
+      "normalized_context_sha256": "0796beafb86aeab41ad2df3df04d77b004cbe5056781c00894e27b1055cecf65",
+      "packet_sha256": "14e284f1498db6707019fbcccd40db644e86a1c9e5209498d1ac5ed167e99a49",
+      "profile_sha256": "8515e46e43690f07a3b380cbb2ccc4ca0f885b5f377843db073c810890d0db7b",
+      "receipt_sha256": "961e254a8d4c60fc3abd96c3cfeb05b6679800ce5bd58a80da23c42de13ec872",
+      "session": "/private/tmp/exp047-sol-20261118/material/contexts/author-0"
+    },
+    "attempt_started_ns": 1794951293253859000,
+    "intent_observed_ns": 1794951266572963000,
+    "stop_observed_ns": 1794951319620525000,
+    "elapsed_intent_to_stop_seconds": 53.047562,
+    "elapsed_author_attempt_to_stop_seconds": 26.366666
+  },
+  "files": {
+    "author-0/attempt.json": {
+      "bytes": 50,
+      "sha256": "70243f298ad352a289a5a888cd6fbef9788925575d2da2e434a1aea6b19cbc85"
+    },
+    "author-0/context.json": {
+      "bytes": 465,
+      "sha256": "5a478d13e707a25870ede79185cb24196b31c5565c3035ba0b4279af6f4f829c"
+    },
+    "author-0/journal.jsonl": {
+      "bytes": 5363,
+      "sha256": "5aca5edac5cf8c9187e52127a1f80065a6f900be9e7ce127b632895676901b0a"
+    },
+    "author-0/process.json": {
+      "bytes": 126,
+      "sha256": "4f3ed6ed89924740146c3e8973af964686957a72f2fe9e8b0d7d7f8026e9275e"
+    },
+    "author-0/response.bin": {
+      "bytes": 4583,
+      "sha256": "625fd42b16fed39dfad3a00a8fab765263f9e282662ac3a5d5abed31df375ea3"
+    },
+    "author-0/stderr.bin": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "intent.json": {
+      "bytes": 153,
+      "sha256": "06771280a9cbeb40bbc09f5e253cb57992655948505c854d538d911f00b69433"
+    },
+    "stop.json": {
+      "bytes": 165,
+      "sha256": "0e4be71347b4c5ec32b46c8863696d09d783e8b9a6370d4e437b496f880ae671"
+    }
+  },
+  "author_transport_admitted": true,
+  "accepted_author_grammars": 2,
+  "assembly_files_bytes": {
+    "grammars.json": 4162,
+    "final-parents.json": 17824,
+    "final.jsonl": 0,
+    "disjointness.json": 634
+  },
+  "downstream_attempts": 0,
+  "sealed": false,
+  "resource_directory_present": false,
+  "measured_directory_present": false
+}
