@@ -1342,3 +1342,31 @@ the pinned startup boundary; full available messages/base/descriptions/argv/
 environment and pins are retained under `reviews/result/session/evidence`.
 No raw author text, final bank or unredacted custody journal was included.
 Pause worker writes until this independent review ends.
+
+### 2026-11-18 Sol distinct actual-result closure
+
+Different fresh Sol 6.2/high reviewer at `99e441d` with source `f1fc2d7`
+and worker writes paused. [Independent actual-stop PASS](2026-11-18-review-exp047-sol-result.md)
+covers the actual stop and the first-row interpretation. Its original command
+completion, 6 passed and exit 0, reached the reviewer. Exact logic verified
+from source and safe evidence, without raw custody or reproduction by the
+reviewer. Same requested Sol as author, distinct context and effort, hidden
+service context/backend unknown. Full research review not due.
+
+The prospective diagnostic used19.363197s wall/16.291129 CPU seconds.
+Scratch diagnostic script SHA-256
+`4922c5edf4acfda9265d79caf95770b1c96fcb51a71e389d13a1f3c2f7241ac1`.
+Pinned abstract packet has one compactness instruction and no explicit512
+or numerical legend budget. The one-row failure identifies the mismatch for
+this render. It does not estimate whole-bank feasibility or justify widening
+the registered resource ceiling. Both reviews used113899 reported input/
+4001 output and15.388855 local CPU seconds. Retained review disk footprint
+8752 KiB plus12 KiB cache; complete external scratch28016 KiB including
+both reviews. Conservative engineering CPU below300s including diagnosis.
+
+Disposition: closed reviewed technical-stop route, measurement incomplete.
+No further calls, author retries, admitted bank, score or SFT release. Original
+endpoint, rules, limits, historical Results, verdicts and SFT recipe preserved.
+
+Final scoped make check passed Ruff lint/format and 5 explicitly selected
+repository-consistency tests (1.16s). Whitespace clean. No initial user edits.

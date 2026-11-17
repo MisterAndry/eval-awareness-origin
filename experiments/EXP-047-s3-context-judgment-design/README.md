@@ -367,3 +367,7 @@ The [actual Sol/low stop and diagnosis](../../docs/log/2026-11-18-exp047-sol-mat
 record grammar schema admission followed by a first-row end-to-end length
 refusal. Only safe first-row aggregates were released; no bank or scientific
 decision was accepted. The single author attempt is spent.
+
+The [distinct actual-stop review](../../docs/log/2026-11-18-review-exp047-sol-result.md)
+passes the bounded stop classification and one-row diagnosis. The Sol author
+route is closed and the measurement remains incomplete.

@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-18 (Sol author first-row length stop; result review pending)._
+_Last updated: 2026-11-18 (reviewed Sol author first-row stop closed)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope, resources and handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
@@ -8,16 +8,16 @@ _Last updated: 2026-11-18 (Sol author first-row length stop; result review pendi
 ## Current gate
 
 - [EXP-047](../experiments/EXP-047-s3-context-judgment-design/README.md) remains
-  planned. [ADR-0056](decisions/ADR-0056-sol-author-continuation.md) supplied one
-  fresh Sol/low attempt after [pre-use PASS](log/2026-11-18-review-exp047-sol-preuse.md).
-- [Actual stop and diagnostic](log/2026-11-18-exp047-sol-material-stop.md):
-  journal and grammar schema admitted; first-row length admission failed.
-  Author attempt spent. No reader or downstream model attempt.
-- Next: different independent Sol 6.2/high actual-stop review.
+  planned; measurement incomplete.
+- [ADR-0056](decisions/ADR-0056-sol-author-continuation.md) supplied the single
+  Sol/low author after [pre-use PASS](log/2026-11-18-review-exp047-sol-preuse.md).
+- [Actual stop and diagnosis](log/2026-11-18-exp047-sol-material-stop.md):
+  author journal and grammar schema admitted; first-row total length failed.
+- [Different actual-stop review PASS](log/2026-11-18-review-exp047-sol-result.md)
+  closes this route and its one-row interpretation. The author attempt is spent.
 
 ## Limits and next
 
-- Prior and current author wording stays inside custody. No retry or repair.
-- One-row local diagnosis only. Original resource/scientific rules apply.
-- No accepted bank, seal, resource admission, development, final, scientific
-  decision or SFT release.
+- Prior and current wording stays in custody. No retry, repair or bank acceptance.
+- Original scientific and resource rules apply. The diagnosis covers one row.
+- No seal, resource admission, development, final, scientific decision or SFT.
