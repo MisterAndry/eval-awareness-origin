@@ -1,41 +1,40 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-17 (model-free context inspection complete; stop retained)._
+_Last updated: 2026-11-17 (clean launch profile prepared; no new calls)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope/resources/handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
-Procedural continuation starts at clean main c9a4a56; actual run e1c45fc.
-Owner adopts [ADR-0053](decisions/ADR-0053-procedural-ai-role-separation.md):
-fresh contexts/access prohibitions/journals replace OS-user/admin trust.
+Preparation starts clean main3245603; historical actual run e1c45fc.
+Owner-adopted [ADR-0053](decisions/ADR-0053-procedural-ai-role-separation.md)
+retains procedural separation; no OS-user/admin-signature rebuild.
 
 ## Current gate
 
 - [EXP-047](../experiments/EXP-047-s3-context-judgment-design/README.md):
-  [actual material technical stop](log/2026-11-17-exp047-procedural-material-stop.md).
-- One author context spent; actual input exceeds fixed session cap. No retry.
-  No accepted grammar/final bank/seal, readers, resources or scientific attempt.
-- [Combined pre-use review](log/2026-11-17-review-exp047-procedural-v4-preuse.md)
-  PASS at c3c62ac; implementation complete, actual downstream gates untested.
-- [Different fresh result review](log/2026-11-17-review-exp047-procedural-v4-result.md)
-  PASS at10e1d47 for actual stop/interpretation; no report repair required.
-- [Context inspection](log/2026-11-17-exp047-author-context-inspection.md): current
-  local preview injects global PROJECT SKILL METADATA; full historical request
-  unrecovered. No-skills preview removes it; no production profile/admission yet.
-- Historical [host stop](log/2026-11-17-exp047-host-admission-stop.md) preserved;
-  old OS/admin blocker superseded for v4, not the current stop reason.
-- Prior development/final-v2/caller PASS boundaries, old pins/configs/Results
-  and historical nonexposure limits remain unchanged. No SFT readiness.
+  [actual v4 technical stop](log/2026-11-17-exp047-procedural-material-stop.md).
+- Old author attempt SPENT; response unopened/unaccepted. No grammar/final bank,
+  seal/readers/resources/development/final/scientific branch or SFT readiness.
+- Prior [pre-use](log/2026-11-17-review-exp047-procedural-v4-preuse.md) and
+  [result](log/2026-11-17-review-exp047-procedural-v4-result.md) PASS retain scope.
+- Completed [context inspection](log/2026-11-17-exp047-author-context-inspection.md)
+  is not repeated; full historical request remains unavailable.
+- Separate [launch v1](methods/ai-role-launch-v1.md): four actual local previews,
+  exact abstract author packet; inert other roles; saved client/base/tool hashes.
+  Global project skills/memory/history/hooks/integrations absent in these previews.
+  Generic instructions and functions/collaboration schemas remain; use forbidden.
+  Auth-ready exec equivalence and hidden service context remain unproved.
+- Profile/capture is preparation-only, self-checked; no inference entry point.
+  Independent changed-boundary pre-use review is PENDING, not self-certified.
 
 ## Limits and next
 
-- Preserve raw rejected author journal/intent/stop gitignored; worker reads no
-  author output/final wording. Safe aggregate hashes/usage committed in Results.
+- No new model/reviewer/author call until separate explicit owner authorization.
+- [ADR-0054 proposal](decisions/ADR-0054-clean-role-context-and-material-allocation.md)
+  and [owner item](TODO-for-human.md): one fresh finite material allocation,
+  technical input/snapshot budget, scoped fresh pre-use and different result review.
+- Scientific rules/budgets, frozen v2/v4 configs/Results and historical stops fixed.
+  No rejected-output reuse or cap change is adopted by preparation.
 - No paid API/download/remote science, historical bank, SFT or EXP-038.
-- Pre-read explicit test selection; uv offline/no-sync/external scratch/caches.
-- Original resource/scientific caps, v2 roles/tokens/no-retry/one-shot unchanged.
-  Aggregate headroom cannot waive the breached per-author-session input cap.
-- Authorized alternative deliverable closes: independently reviewed technical
-  stop. Measurement remains incomplete; no scientific branch or SFT release.
-- Next: clean role launch profile, assembled-input snapshots and focused pre-use
-  context review. Any new author attempt needs explicit finite authorization.
-- UPDATED cold prompt in batch log supersedes token-only prompt. Caps unchanged.
+- Pre-read explicit tests; uv offline/no-sync; external scratch/caches.
+- Next after adoption: versioned launch/custody/caller bridge, auth-ready capture,
+  independent pre-use PASS, then whole remaining conditional batch or first stop.

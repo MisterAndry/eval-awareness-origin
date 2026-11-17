@@ -252,3 +252,19 @@ safe diagnostic receipt pins component sizes/hashes and all reconstruction limit
 The old result PASS covers the actual stop, not this newly discovered context risk.
 Future use needs a clean launch profile/full available input capture and focused
 changed-risk pre-use review, not merely a higher token ceiling. No new model call.
+
+### Clean role launch preparation
+
+The separate [launch-v1 supplement](../../docs/methods/ai-role-launch-v1.md) now
+captures four actual local client previews without model calls: exact abstract
+author input, inert other-role packets, configured base/messages/tool manifests
+and exact CLI/catalog/profile identities. See the appended
+[safe metadata receipt](results/role-launch-preview-v1-2026-11-17.json).
+No global project skills/memory/history/hooks/integrations appear in those previews;
+generic instructions and functions/collaboration schemas remain, with tool use
+forbidden. Auth-ready production equivalence and service context are unproved.
+This preparation grants no inference or material admission. The old author remains
+spent, rejected response unopened, and all prior scientific gates/results fixed.
+[ADR-0054](../../docs/decisions/ADR-0054-clean-role-context-and-material-allocation.md)
+proposes one NEW finite material attempt/technical allocation and mandatory fresh
+pre-use review; explicit owner adoption is pending.

@@ -531,3 +531,140 @@ one-shot-final batch, preserving scientific rules and DIFFERENT final result
 reviewer, without per-function owner releases. English records/Russian chat.
 
 This prompt authorizes preparation, not a hidden retry or new material attempt.
+
+## Clean role profile preparation: prospective model-free scope
+
+Owner explicitly requests a separate versioned launch profile and pre-call
+client-context capture, actual local preview verification, and ONE concrete
+technical-budget/new-material proposal. Start clean main
+3245603046544cf26bf8247ea43bd11cf8bd7a3e. Read STATUS before Git state, unified
+batch, actual v4 stop/result review and completed context inspection. Do not
+repeat the discovery ablations or open the rejected response. No new model calls,
+including reviewers, until separate owner authorization. Required independent
+pre-use context review is prepared here, not claimed completed.
+
+Finite preparation envelope: <=1800 local CPU seconds, <=40MB new external
+scratch at /private/tmp/exp047-role-profile-v1-20261117. This covers profile,
+capture/admission code, inert refusal tests and installed-CLI local previews;
+no model/data download, paid API, remote science, scientific call, OS identity,
+permission/key/signature infrastructure, SFT or EXP-038. Python only uv run
+--offline --no-sync, external caches/temp/bytecode; read selected tests before
+execution and use explicit PYTEST_ADDOPTS. Scientific contracts and historical
+v4 source/config/Results stay fixed. Do not infer historical request bytes from
+current evidence or hide residual client tools/service-context uncertainty.
+
+Deliverable: reviewable committed profile/capture evidence and finite proposed
+authorization, pending fresh scoped pre-use review and explicit owner release.
+Existing spent attempt remains spent; no retry/reuse or automatic budget increase.
+
+## Clean role profile preparation outcome and owner gate
+
+OpenAI Codex worker, exact backend/effort not independently attested; one writer,
+no subagents/reviewers or model turns launched. Added separate preparation-only
+`ai-role-launch-v1` YAML, package capture/replay, thin model-free CLI and inert
+boundary tests; [method and reproducible handoff](../methods/ai-role-launch-v1.md).
+Existing v4 transport/caller/role YAML, frozen scientific methods/recipe/thresholds,
+old releases/Results/stops and rejected response remain untouched. No new material,
+scientific/resource attempt or production adapter admission is claimed.
+
+Installed CLI0.169.0 exact SHA-256
+739cda86e15d30a6e2b40cf8dcbbfb988aaf48b305b27065573bb8e9fd41d002;
+retained existing local catalog SHA-256
+7ac74270decb1e6194f8c4264db80f606808130a1d9e8437639ae812f102f724.
+No catalog/model/data download. Fresh neutral client homes have no imported
+config/skills/memory/history/hooks/integrations/auth; explicit developer prohibition,
+subscription alias/retries0 and selected-model generic base are captured. The CLI
+locally unpacks bundled system skills, absent from model-visible preview. This is
+not importing global project skills and not an OS isolation claim.
+
+Four frozen actual `codex debug prompt-input` previews: author uses the unchanged
+4335-byte abstract packet; reader/custodian/Terra use inert packets only. All have
+seven input items; global project metadata/history/memory/hooks/integration
+manifests absent. Generic developer/multi-agent blocks and functions/collaboration
+schemas REMAIN. Functions describes generic apply_patch/MCP-resource/clock APIs,
+not connected apps. No flag-only empty-tool assertion; tools forbidden by prompt
+and the preserved journal consumer. Actual normalized context/tool pins bind all
+nonvolatile fields; exact raw bytes, configured base, catalog/model metadata,
+environment/argv/profile/role config are saved before any possible later use.
+Separate externally pinned receipt replay detects substitution and extra files.
+It ALWAYS returns inference_enabled=false; no inference entry point exists.
+
+The explicit base-file selection pins the unedited catalog instructions_template;
+it is a NEW client setting for review, not recovery of historical base/service
+instructions. Authentication-ready exec equivalence is untested: no auth staged,
+no turn submitted. Future bridge must save auth-ready preview and review any
+context change; hidden service context/backend/effort/quota/token fit stay unknown.
+No attributed/subtracted overhead, retrospective blindness or old-output acceptance.
+
+Safe appended [preview receipt](../../experiments/EXP-047-s3-context-judgment-design/results/role-launch-preview-v1-2026-11-17.json):
+44876 bytes, SHA-256
+e93dad77a548fc6c7758bb9172e2f1b7b48416504354f12a1846bf54cafa23f7.
+Four final snapshots total3895030 bytes including their receipts, external
+/private/tmp/ai-role-launch-v1-20261117/{author,reader,custodian,terra}-frozen-001.
+Author preview text25966 bytes/tools17248/configured base17799; these are different
+representations, NOT a tokenizer count or proved sum of wire fields. Exact abstract
+packet identity retained. No historical request was recovered or response opened.
+
+Mechanical startup repairs: initial YAML indentation refused before CLI; first
+preview capture required handling CLI's trailing newline in the developer content
+part. Exact raw preview remained retained. Numeric create_time metadata and random
+top-level IDs caused nonsemantic identity drift; normalize ONLY those plus assigned
+cwd/packet, preserving every other field. Inert tests verify tool/instruction/
+history/metadata changes still change/refuse admission. These are model-free
+engineering continuations, not material retries. No completed discovery ablation
+or prior numerical review gate was rerun.
+
+Pre-read new tests in full, repository-consistency tests and conftest/Makefile.
+Explicit PYTEST_ADDOPTS selected ONLY tests/test_role_launch_v1.py and
+tests/test_repo_consistency.py, external basetemp, no pytest cache; uv offline/
+no-sync, external UV/Ruff/TMP, bytecode disabled. Scoped `make check` PASS:
+Ruff lint, all385 files formatted,28 tests in0.84s. Covers inherited credential/
+thread exclusion, exact abstract input, enabled-source refusal, actual injected
+history/skills/hooks, changed tool/instruction metadata, neutral ancestors,
+CLI/catalog/packet substitution before preview, immutable snapshot/no-reuse,
+extra/changed receipt/base/tools/plan/CLI and retained token/tool journal refusals.
+These are worker self-checks, NOT fresh pre-use review. Xcode emitted filesystem
+cache warnings before make; all actual check commands exited0. Whitespace passes.
+STATUS40 lines. Current external disk blocks804+9708KiB (both scratch roots);
+conservative worker use <300 local CPU seconds/<15MB, within1800CPU/40MB scope.
+CPU figure is conservative engineering accounting, not instrumented model usage.
+
+[ADR-0054](../decisions/ADR-0054-clean-role-context-and-material-allocation.md) and
+its open owner item propose ONE new material allocation: author24000/16000,
+other40 potential role contexts48000/24000, total41/1944000 input/976000 output;
+separate82MB client evidence plus unchanged40MB audit,1800CPU/48h/sealed bound.
+Two distinct finite fresh Sol/high pre-use/result review contexts are separately
+included. Exact full arithmetic, historical spent usage, rationale, stop conditions,
+remaining bridge scope and whole conditional continuation are in the ADR only.
+NOT adopted; current scientific plan/configs/budgets stay fixed. No review launched
+because the owner explicitly forbids all new calls pending separate permission.
+
+Disposition: preparation DONE; measurement STOPPED; independent pre-use PENDING;
+owner allocation/release PENDING. Commit follows, then clean Git handoff. This is
+not completion of the remaining measurement batch or a self-certified review PASS.
+
+### Next continuation after an explicit owner answer
+
+Read STATUS, this unified log, actual v4 stop/result review, completed inspection,
+launch-v1 method/profile/evidence and ADR-0054/owner item. Preserve old attempt and
+all prior PASS limits. If adoption is explicit, record it once in ADR/TODO/batch,
+append the procedural link to the plan without changing scientific rules, and
+continue the whole dependent batch within its finite allocation. Build the separate
+launch/custody/caller/release bridge, bind exact code/config/packet/context/attempt,
+retain auth-ready preview before any call and verify subscription routing without
+imported global context. No old-answer inspection/reuse; no retries or OS/signatures.
+Commit inert checks/bridge and pause writes for ONE fresh scoped Sol/high pre-use
+review (no inherited conversation/personal memory, exact3245603..new committed head,
+scoped records/code/preview only, no banks/rejected answer). Same reviewer repairs
+changed risks; no new material before PASS. Then registered material/audit/seal,
+resource admission/development/conditional one-shot final and DIFFERENT result
+review, or first actual stop. Respect exact resources, uv offline/no-sync/external
+caches and pre-read selected tests. No paid API/download/remote science/SFT/EXP-038.
+If no explicit adoption, make NO new model/reviewer calls. If end-route chosen,
+record that disposition without another material attempt or review of this review.
+
+Final record-only check after adding the handoff/ADR owner item: the same5
+explicitly selected repository-consistency tests pass in0.34s with offline/no-sync
+and external caches/basetemp; no unchanged code tests repeated. Whitespace passes.
+Preparation commit contains all new source/profile/evidence/proposal and English
+bookkeeping. No owner answer is inferred and no new calls are released.
