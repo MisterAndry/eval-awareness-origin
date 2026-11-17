@@ -27,6 +27,8 @@ def prepare(root: Path, profile: Path, kind: str, packet: Path) -> dict:
     if b"**Status:** accepted" not in _git(root, "show", f"{head}:{adr}"):
         raise ValueError("explicit review authorization required")
     p = launch.load_profile(profile)
+    if p.status == "result-only" and kind != "result":
+        raise ValueError("result-only profile requires actual-stop review")
     if kind == "preuse-repair":
         old = Path(p.scratch_root) / "reviews/preuse"
         if (
@@ -101,6 +103,8 @@ def run(root: Path, profile: Path, release: Path) -> dict:
         raise ValueError("review launch profile changed")
     p = launch.load_profile(profile)
     session = Path(p.scratch_root) / "reviews" / r["kind"] / "session"
+    if p.status == "result-only" and r["kind"] != "result":
+        raise ValueError("result-only profile cannot reopen pre-use")
     if (
         str(session) != r["session"]
         or v1.digest((session / "evidence/packet.bin").read_bytes()) != r["packet_sha256"]

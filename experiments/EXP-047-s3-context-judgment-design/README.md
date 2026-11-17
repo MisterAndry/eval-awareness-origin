@@ -278,3 +278,15 @@ reviews to versioned custody/release/caller paths. Prior material remains spent,
 unopened and unaccepted. Scientific core/rules/inputs and original resource packet
 are unchanged. Adoption releases the conditional batch, not material before review
 or scoring before custody/resource/development gates. V5 pre-use is pending.
+
+### Actual v5 pre-use technical stop
+
+The [actual v5 stop](../../docs/log/2026-11-17-exp047-clean-v5-preuse-stop.md)
+precedes every new material/scientific attempt. A stock argv0 runtime-alias counter
+startup failure was preserved and repaired once. The replacement independent
+pre-use diagnostic is FIX-BEFORE-USE: its mandatory verification tool host was
+disabled despite the visible tool schema. Transport refused error items; no pre-use
+PASS was admitted. See the [safe diagnostic/usage receipt](results/preuse-transport-stop-v5-2026-11-17.json).
+The one-replacement branch ends; old author remains spent/unopened, new author
+allocation unused, and no scientific decision/SFT readiness follows. A different
+fresh result-only review closes this actual stop, not material/scientific admission.

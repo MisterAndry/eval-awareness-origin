@@ -65,8 +65,8 @@ def reviewer_journal(
         for e in events
         if e["type"] == "item.completed" and e["item"]["type"] == "agent_message"
     ]
-    if len(messages) != 1:
-        raise ValueError("one review response required")
+    if not messages or type(messages[-1]) is not str or type(strict_json(messages[-1])) is not dict:
+        raise ValueError("one final review JSON required")
     usage = turns[0].get("usage", {})
     for key, cap in (("input_tokens", input_cap), ("output_tokens", output_cap)):
         if type(usage.get(key)) is not int or not 0 < usage[key] <= cap:
@@ -75,7 +75,7 @@ def reviewer_journal(
         context=threads[0]["thread_id"],
         input_tokens=usage["input_tokens"],
         output_tokens=usage["output_tokens"],
-        response=messages[0],
+        response=messages[-1],
     )
 
 

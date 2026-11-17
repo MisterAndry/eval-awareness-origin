@@ -29,16 +29,16 @@ class Profile(v1.LaunchProfile):
     review_cpu_seconds: int
     review_elapsed_seconds: int
     review_max_bytes: int
+    code_mode_host_sha256: str | None = None
 
 
 def load_profile(path: Path) -> Profile:
     """Load the explicitly versioned context/credential policy, never a PASS claim."""
     p = from_dict(Profile, load_yaml(path))
-    if (p.id, p.status, p.roles_config) != (
-        "ai-role-launch-v2",
-        "pre-use-required",
-        "configs/evals/context-roles-v5.yaml",
-    ):
+    if (p.id, p.status) not in {
+        ("ai-role-launch-v2", "pre-use-required"),
+        ("ai-review-result-v1", "result-only"),
+    } or p.roles_config != "configs/evals/context-roles-v5.yaml":
         raise ValueError("closed v2 launch policy required")
     # Reuse the strict no-context-source checks without changing the v1 contract.
     data = {k: getattr(p, k) for k in v1.LaunchProfile.__dataclass_fields__}
@@ -73,6 +73,15 @@ def load_profile(path: Path) -> Profile:
         or p.review_max_bytes != 40000000
     ):
         raise ValueError("changed finite review resources")
+    if p.status == "result-only":
+        host = Path(p.executable).resolve().parent / "codex-code-mode-host"
+        with host.open("rb") as stream:
+            host_hash = hashlib.file_digest(stream, "sha256").hexdigest()
+        if (
+            host_hash != p.code_mode_host_sha256
+            or p.settings.get("features.code_mode_host") is not True
+        ):
+            raise ValueError("pinned installed verification host required")
     return p
 
 
@@ -80,6 +89,8 @@ def policy(p: Profile, role: str) -> Profile:
     """Return role-specific instructions; only independent reviewers have tools."""
     if role not in {"author", "reader", "custodian", "terra", "reviewer"}:
         raise ValueError("unknown role")
+    if p.status == "result-only" and role != "reviewer":
+        raise ValueError("result-only profile cannot launch material roles")
     if role != "reviewer":
         return p
     settings = dict(p.settings)

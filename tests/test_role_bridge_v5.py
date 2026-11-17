@@ -364,6 +364,44 @@ def test_reviewer_cannot_accept_undeclared_commands_or_excess_total_usage():
         )
 
 
+def test_result_review_can_have_progress_but_never_accepts_error_events():
+    events = [
+        dict(type="thread.started", thread_id="result-inert"),
+        dict(type="turn.started"),
+        dict(type="item.completed", item=dict(type="agent_message", text="Review progress")),
+        dict(type="item.completed", item=dict(type="agent_message", text='{"verdict":"PASS"}')),
+        dict(type="turn.completed", usage=dict(input_tokens=1, output_tokens=1)),
+    ]
+    raw = b"\n".join(v1.packed(e) for e in events)
+    assert (
+        json.loads(
+            transport.reviewer_journal(
+                raw, input_cap=128000, output_cap=16000, allowed_commands=[]
+            )["response"]
+        )["verdict"]
+        == "PASS"
+    )
+    events.insert(
+        1, dict(type="item.completed", item=dict(type="error", message="startup failure"))
+    )
+    with pytest.raises(ValueError):
+        transport.reviewer_journal(
+            b"\n".join(v1.packed(e) for e in events),
+            input_cap=128000,
+            output_cap=16000,
+            allowed_commands=[],
+        )
+
+
+def test_result_only_profile_cannot_launch_blind_material_roles():
+    p = dataclasses.replace(
+        launch.load_profile(PROFILE), id="ai-review-result-v1", status="result-only"
+    )
+    for role in ("author", "reader", "custodian", "terra"):
+        with pytest.raises(ValueError, match="cannot launch material"):
+            launch.policy(p, role)
+
+
 @pytest.mark.parametrize("defect", [None, "wrong-target", "wrong-name", "wrong-parent"])
 def test_only_stock_aliases_to_pinned_runtime_are_not_counted_as_copied_context(tmp_path, defect):
     session = tmp_path / "material/contexts/author-0"

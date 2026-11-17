@@ -839,3 +839,35 @@ boundary. Saved actual available context under neutral reviews/preuse-repair;
 committed review-preuse-repair.json binds exact packet/context before invocation.
 This is the sole prospectively authorized pre-thread replacement. Pause worker
 repository writes during this review. Original failed startup remains unchanged.
+
+## Actual replacement pre-use FIX and registered technical stop
+
+At06ec678, the replacement produced one observed review context/turn/completion,
+input72463 (cached36224 included)/output1478, reasoning801 not added twice. It
+attempted the exact declared verification command once, but code-mode host was
+explicitly disabled although its tool schema remained. No command_execution
+occurred. Two startup error items plus a progress/final response remain raw and
+unchanged; consumer refused error items. Diagnostic final JSON is FIX-BEFORE-USE,
+not an admitted review. Worker writes were paused throughout the actual model turn.
+Scope3245603..50c2263, fresh Sol/high requested, provider/family/hidden-context limits
+disclosed. Full diagnostic and transport evidence identities are committed in
+preuse-transport-stop-v5-2026-11-17.json, SHA-256
+681dc1a4af4c5faa4919f413378e84f364d5603960994a83ff7c6b6c3f78303e.
+
+The separate [pre-use record](2026-11-17-review-exp047-clean-v5-preuse.md) preserves
+the returned finding; [actual stop](2026-11-17-exp047-clean-v5-preuse-stop.md)
+records ordered gates and no scientific branch. Registered one-replacement repair
+ENDS. No further pre-use/model-material loop; no new author, bank, seal, resource,
+development/final or SFT. Old author remains spent and unopened. The new author
+allocation is unused, not transferred into retries.
+
+Complete the authorized DIFFERENT fresh result review only. For its verification,
+use separate result-only profile with existing pinned code-mode host (local --help
+exits0, no download/install) enabled and declared unstable startup warning suppressed.
+Its actual local preview retains the SAME normalized input/tool identity; enabling
+runtime capability is not inferred from that equality. New profile is prohibited
+from launching material roles/reopening pre-use. Review consumer accepts the last
+strict final JSON after optional progress but still rejects all error events; old
+failed stream is never re-admitted. Result-only code/profile changes are mechanical
+closure work, not scientific repair. Capture exact actual result context before
+the allocated final reviewer; pause writes, review actual stop and honest limits.

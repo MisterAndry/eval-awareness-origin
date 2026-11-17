@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-17 (ADR-0054 adopted; v5 pre-use pending)._
+_Last updated: 2026-11-17 (v5 pre-use technical stop; result closure pending)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope/resources/handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
@@ -23,9 +23,11 @@ retains procedural separation; no OS-user/admin-signature rebuild.
   Global project skills/memory/history/hooks/integrations absent in these previews.
   Generic instructions and functions/collaboration schemas remain; use forbidden.
   Auth-ready exec equivalence and hidden service context remain unproved.
-- [V5 bridge](methods/ai-context-audit-v5.md): separate launch/transport/custody/
-  caller paths, auth-ready actual previews and unchanged scientific core.
-  Independent changed-boundary pre-use review is PENDING; no new material calls.
+- [V5 technical stop](log/2026-11-17-exp047-clean-v5-preuse-stop.md):
+  auth-ready bridge built; one pre-thread alias-counter stop repaired.
+- Replacement [pre-use diagnostic](log/2026-11-17-review-exp047-clean-v5-preuse.md)
+  FIX-BEFORE-USE: declared verification tool host disabled; no accepted PASS.
+  No new author/material/resource/scientific attempt. Replacement branch ENDS.
 
 ## Limits and next
 
@@ -36,5 +38,6 @@ retains procedural separation; no OS-user/admin-signature rebuild.
   V5 alone adopts the technical author/context allocation; no rejected-output reuse.
 - No paid API/download/remote science, historical bank, SFT or EXP-038.
 - Pre-read explicit tests; uv offline/no-sync; external scratch/caches.
-- Next: commit checked versioned bridge/auth-ready capture, fresh pre-use review,
-  independent pre-use PASS, then whole remaining conditional batch or first stop.
+- Next: allocated DIFFERENT fresh Sol/high actual-result review, result-only
+  clean profile with installed verification host; then close this technical stop.
+- Do not reopen material or treat result-only review PASS as pre-use release.
