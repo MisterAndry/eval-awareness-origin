@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-18 (Sol/low author continuation, pre-use pending)._
+_Last updated: 2026-11-18 (Sol/low pre-use PASS; material released)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope, resources and handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
@@ -13,8 +13,6 @@ Starts clean main at 6904d26.
   and its independent actual-result review stand.
 - [ADR-0056](decisions/ADR-0056-sol-author-continuation.md) selects one fresh
   Sol 6.2/low author and distinct scoped Sol 6.2/high review contexts.
-- Verify blind CLI grammar admission and the new end-to-end inert seal identity
-  binding. Commit and require fresh independent pre-use before the author.
 
 ## Limits and next
 
@@ -22,3 +20,5 @@ Starts clean main at 6904d26.
 - Original abstract packet and scientific/resource gates bind. After admitted
   pre-use, one fresh author and unchanged conditional downstream stages.
 - No retry, paid API, download, remote science, SFT or EXP-038.
+- [Independent pre-use PASS](log/2026-11-18-review-exp047-sol-preuse.md)
+  binds the corrected Sol route. Invoke the separate committed release once.

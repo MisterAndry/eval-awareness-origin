@@ -1284,3 +1284,17 @@ size is retained in its context receipt). Fresh Sol 6.2/high preview matched
 the reviewer boundary. Available input, base, all tool descriptions, argv/
 environment and pins are retained under `reviews/preuse/session/evidence`
 in external scratch. No model turn occurred during preparation.
+
+### Sol independent pre-use PASS and material release
+
+Fresh [Sol 6.2/high review](2026-11-18-review-exp047-sol-preuse.md) admits
+the changed route at `cc3e1df`; its own original command's 6 passes and exit
+0 reached the reviewer. Full producer and both seal consumer phases covered.
+Locally pinned 13 existing registered files (17161886981 bytes by stat)
+and offline loader/runtime manifest SHA-256
+`d69fe54956e26f33949574dad3e23cdfb751a4341bb1d6f8bcf80ef078c978ed`.
+No load, download or bank read. Bind the exact reviewed implementation,
+review receipt and role config in the separate material release. The new
+custody and material roots were absent. Next: invoke the single Sol/low
+author with no retry, accept only through registered gates and keep raw
+response and any banks in custody.

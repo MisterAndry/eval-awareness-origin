@@ -357,3 +357,8 @@ abstract packet, grammar rules and scientific/resource protocol. The separate
 Sol route pins the corrected author identity at seal production and replay.
 [Inert CLI evidence](results/sol-blind-preflight-v1-2026-11-18.json) records
 local probe completion, strict grammar admission and actual available previews.
+
+The [independent pre-use PASS](../../docs/log/2026-11-18-review-exp047-sol-preuse.md)
+covers the changed launch, grammar and seal boundary. The
+[material release](releases-v5-sol/material.json) binds that exact review and
+implementation before the author call.
