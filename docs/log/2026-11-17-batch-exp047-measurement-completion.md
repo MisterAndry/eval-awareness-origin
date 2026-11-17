@@ -832,3 +832,10 @@ review remain. New real-symlink positive/wrong-target/name/parent boundary tests
 plus changed transport/context-order/actual-preview/repo checks: scoped make check
 Ruff lint/format and16 tests PASS in1.66s. No unchanged numerical gate repeated.
 Commit repair/source/stop before exact fresh replacement review capture and use.
+
+Replacement pre-use source50c2263ffef50b74a59ffaa2566155be6ace23f4, exact scoped
+packet115922 bytes, fresh auth-ready preview again matches reviewed generic/tool
+boundary. Saved actual available context under neutral reviews/preuse-repair;
+committed review-preuse-repair.json binds exact packet/context before invocation.
+This is the sole prospectively authorized pre-thread replacement. Pause worker
+repository writes during this review. Original failed startup remains unchanged.
