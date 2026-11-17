@@ -338,3 +338,9 @@ decision table and one-shot rules.
 The [independent pre-use PASS](../../docs/log/2026-11-18-review-exp047-terra-preuse.md)
 covers the changed Terra route. The [separate material release](releases-v5-terra/material.json)
 binds the exact review and implementation before the author call.
+
+The [actual Terra stop](../../docs/log/2026-11-18-exp047-terra-material-stop.md)
+records one spent author context. The transport admitted its blind journal
+and strict JSON, and the independent grammar-schema gate refused it before
+assembly. No new bank or scientific branch exists. The actual-stop record
+also discloses a dormant seal identity mismatch discovered during the run.

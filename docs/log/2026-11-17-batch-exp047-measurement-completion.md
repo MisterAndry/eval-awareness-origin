@@ -1164,3 +1164,27 @@ reviewed head, role config and the reviewed implementation inventory. The new
 exclusive custody and client roots were absent. Run the authorized one-shot
 Terra author/material route with auth-ready capture for each assigned call
 and unchanged downstream conditional gates. No output wording to the worker.
+
+### Actual Terra material stop and handoff
+
+Ran committed `3396cf8` after the admitted pre-use at `384b0e2`. The
+[stop record](2026-11-18-exp047-terra-material-stop.md) links exact safe
+event, context, usage and file evidence. Actual Terra/medium transport and
+strict JSON admission passed. The first following grammar-schema guard
+refused the response, with no accepted grammars and one spent context.
+Worker observed only safe projections. No reparse, word repair, retry,
+assembly, reader/custodian/fallback, resource/scientific attempt or SFT.
+
+Worker also found a distinct latent role-identity issue after this material
+process started. The v5 audit consumer still expects Luna/high for the role
+named author. That showed a gap in implementation and scoped pre-use coverage.
+It was not reached and did not cause the observed grammar stop. No live
+changes were made. Preserve it as an unresolved risk before any future
+attempt, without reinterpreting the historical verdicts.
+
+Next: commit actual stop and receipt. Different fresh Sol 6.2/high actual-stop
+reviewer, exact `59dd0c5` through the new stop record. Provide the safe
+projection and relevant unchanged grammar/role-identity guard, no author
+wording or raw banks. Independently verify the stop's sequence and no-retry
+disposition, plus the separate unreached issue. Use the exact command and
+original session polling. No new launch/repair to this spent material branch.
