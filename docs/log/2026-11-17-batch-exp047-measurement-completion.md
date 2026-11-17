@@ -425,3 +425,34 @@ different fresh result reviewer, not separate owner releases per engineering tas
 English records, Russian communication; do not confuse elicited report with awareness.
 
 Disposition: committed technical stop, different result review pending.
+
+
+## Different fresh result review and batch closure
+
+Fresh independent /root/exp047_v4_result, requested OpenAI GPT-6.1 Sol/high,
+without worker/pre-use history or personal memory, returned PASS for ACTUAL
+technical stop/interpretation at10e1d47c7ab9f44e263e7000872745132341615c. Worker
+writes paused; reviewer read-only. Full separate [result review](2026-11-17-review-exp047-procedural-v4-result.md)
+covers cumulative procedural range c9a4a56..10e1d47, actual run e1c45fc.
+Independent455 source Git blobs/366 implementation hashes, exact review/release/
+input bindings,13 local file stats, byte-identical4335-byte abstract input,
+6 retained evidence hashes/event metadata corroborate stop. Generated message
+text not substantively inspected/printed. Complete service context17396 tokens
+is NOT proved abstract-only; hidden context/backend/effort remain unattested.
+No material finding/repair; no new tests/calls were needed. Conservative reviewer
+use <60CPU seconds/<1MB of600CPU/40MB. No closed numerical gate repeated.
+
+The authorized alternative deliverable is complete: genuine technical stop with
+committed outputs and independent result review. The measurement objective itself
+is incomplete. No accepted final material/resource admission/development/freeze/
+scientific final, no utility/awareness/SFT conclusion. Original scientific recipe/
+thresholds/endpoints/material definition/budgets/no-retry stay fixed. One actual
+author context exceeded its per-session input cap; it cannot be retried or
+excused by unused global headroom. Do not erase rejected journal or historical
+stop/PASS/Results. Finder metadata preserved externally; no pre-existing tracked
+foreign changes. Final record-only validation is explicit repo-consistency tests
+through scoped make check, external caches/uv offline/no-sync; final commit closes
+with clean tracked tree. The cold prompt above remains appropriate after closure,
+now including the separate result-review record. No new owner input is needed
+to CLOSE the stop; a NEW author attempt requires explicit prospective allocation.
+Disposition: DONE (reviewed technical-stop alternative), measurement incomplete.

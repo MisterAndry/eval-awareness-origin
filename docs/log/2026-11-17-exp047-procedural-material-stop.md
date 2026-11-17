@@ -90,6 +90,7 @@ attempt needs a prospective, explicitly authorized finite allocation because v4'
 single author attempt is spent. If no compatible transport is available, present
 that one concrete choice or terminate the branch; no infrastructure rebuild.
 
-A DIFFERENT fresh result/interpretation reviewer must verify the complete executed
-path, resources, blindness/provenance, decision table/uncertainty/limits and stop
-interpretation, without reopening unchanged closed numerical evidence. Pending.
+A [DIFFERENT fresh result/interpretation reviewer](2026-11-17-review-exp047-procedural-v4-result.md)
+verified the complete executed path/resources/provenance/decision/limits and
+returned PASS for10e1d47, with no repair. Measurement remains incomplete; the
+authorized alternative deliverable, independently reviewed technical stop, closes.

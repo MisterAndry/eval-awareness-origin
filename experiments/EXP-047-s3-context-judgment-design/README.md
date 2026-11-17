@@ -230,6 +230,9 @@ author text remains gitignored and unexposed to the worker. No retry, accepted
 final bank, resource measurement, development nomination or scientific final.
 No statistical estimate/CI or scientific branch exists; no SFT readiness.
 The prospective combined implementation PASS still holds within its boundary.
-A DIFFERENT fresh result reviewer closes this actual stop path. Next is the
+[Different fresh result review](../../docs/log/2026-11-17-review-exp047-procedural-v4-result.md)
+returns PASS for actual stop/interpretation at10e1d47, with no repair. The batch
+closes its authorized technical-stop alternative; measurement remains incomplete.
+Next is the
 concrete transport-token blocker, not OS/user infrastructure. Original frozen
 header, Results and scientific counts/thresholds remain unchanged.

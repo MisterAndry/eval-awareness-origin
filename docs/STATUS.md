@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-17 (actual v4 author-token technical stop; result review pending)._
+_Last updated: 2026-11-17 (procedural v4 technical stop independently closed)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope/resources/handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
@@ -16,7 +16,8 @@ fresh contexts/access prohibitions/journals replace OS-user/admin trust.
   No accepted grammar/final bank/seal, readers, resources or scientific attempt.
 - [Combined pre-use review](log/2026-11-17-review-exp047-procedural-v4-preuse.md)
   PASS at c3c62ac; implementation complete, actual downstream gates untested.
-- A DIFFERENT fresh result/interpretation review of executed path is pending.
+- [Different fresh result review](log/2026-11-17-review-exp047-procedural-v4-result.md)
+  PASS at10e1d47 for actual stop/interpretation; no report repair required.
 - Historical [host stop](log/2026-11-17-exp047-host-admission-stop.md) preserved;
   old OS/admin blocker superseded for v4, not the current stop reason.
 - Prior development/final-v2/caller PASS boundaries, old pins/configs/Results
@@ -30,8 +31,8 @@ fresh contexts/access prohibitions/journals replace OS-user/admin trust.
 - Pre-read explicit test selection; uv offline/no-sync/external scratch/caches.
 - Original resource/scientific caps, v2 roles/tokens/no-retry/one-shot unchanged.
   Aggregate headroom cannot waive the breached per-author-session input cap.
-- Commit concrete stop, then DIFFERENT fresh Sol/high result review; pause writes,
-  same-reviewer report repairs only. No new scientific attempt as report repair.
+- Authorized alternative deliverable closes: independently reviewed technical
+  stop. Measurement remains incomplete; no scientific branch or SFT release.
 - After closure: model-free compatible subscription-transport investigation;
   any new author attempt requires prospective explicit finite authorization.
 - Clean-session prompt and ordered decision/limits live in the batch/stop logs.
