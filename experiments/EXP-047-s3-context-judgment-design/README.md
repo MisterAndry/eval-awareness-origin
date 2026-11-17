@@ -290,3 +290,12 @@ PASS was admitted. See the [safe diagnostic/usage receipt](results/preuse-transp
 The one-replacement branch ends; old author remains spent/unopened, new author
 allocation unused, and no scientific decision/SFT readiness follows. A different
 fresh result-only review closes this actual stop, not material/scientific admission.
+
+The [different result review](../../docs/log/2026-11-17-review-exp047-clean-v5-result.md)
+is complete with its original FIX-BEFORE-CLOSURE verdict preserved. Its sole
+mechanical completion-retention condition is satisfied by the exact original
+command event (35 passed, exit0), retained alongside its unchanged review in the
+[safe result receipt](results/clean-v5-result-review-v1-2026-11-17.json).
+No command/model rerun or new PASS is claimed. The authorized reviewed technical-
+stop deliverable closes; measurement remains incomplete and no material/science/
+SFT gate is released.

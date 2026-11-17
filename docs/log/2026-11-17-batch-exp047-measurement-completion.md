@@ -884,3 +884,46 @@ client input/base/tools/launch captured BEFORE its call at reviews/result/sessio
 same normalized boundary82eaf9063369a6e3762fc92bb63047485c3de46073ccfbb40df50f38e3fac463.
 Committed review-result.json binds exact packet/profile/context. Only actual-stop
 and honest interpretation review is released; no material or pre-use reopening.
+
+## Different actual-result review and final technical-stop closure
+
+DIFFERENT fresh Sol/high requested, no inherited worker/pre-use history/personal
+memory/global skills; source90536da, actual executionf6eab72. Exact pre-call
+available client input/base/tools/profile retained; worker writes paused. New
+result-only host worked: reviewer launched exactly its declared command once.
+Actual journal retains its completion:35 passed in5.40s, status completed, exit0.
+The model received the command's asynchronous session ID and returned
+FIX-BEFORE-CLOSURE with ONLY the condition to retain that existing completion/exit
+status (no rerun). Worker retrieved the ORIGINAL completed command event and
+retained it without repeating tests or another model/review call. No code/rule
+change or new independent PASS is invented; original reviewer verdict/evidence/
+limits remain unchanged. This satisfies the explicit mechanical retention
+condition, not an admission of failed pre-use. See separate
+[full result record](2026-11-17-review-exp047-clean-v5-result.md).
+
+Safe result receipt5747 bytes, SHA-256
+2d256c4a6efd1d52d257a1bdba89d4bfc619951835ad8e9777ee617cf107c21e.
+Result reported input70653 (cached35328 included), output1464 (reasoning602 not
+added twice), local CPU8.881907s and active process50.483484s. Known two completed
+review-context totals143116 input/2942 output; initial pre-thread provider usage
+remains unavailable, not0 and not an authenticated complete provider bill.
+All observed completed-turn caps fit; no new author/material/scientific/resource
+attempt. Old rejected author remains spent, unopened and never reused. No paid
+API/download/remote science/SFT/EXP-038; scientific rules/old frozen evidence fixed.
+
+Disposition: authorized reviewed technical-stop alternative DONE, measurement
+objective INCOMPLETE. Required fresh pre-use returned FIX and material remained
+blocked; different actual-result review is complete with its original FIX verdict
+and sole reporting condition mechanically satisfied using its own execution.
+No routine review-of-review, replacement loop or further user permission is needed
+to close this session. STATUS/README/REGISTRY reference this exact outcome; no owner
+TODO added or new material permission inferred. Do not resume this ended branch
+or mistake result-only tooling for a blind-material pre-use PASS. Future work must
+respect the preserved spent author and missing production/pre-use admission.
+
+Final record-only scoped make check after closure records: Ruff lint/format PASS,
+5 explicitly selected repository-consistency tests PASS in0.41s, STATUS45 lines,
+whitespace clean. No changed code or numerical risks justified repeating prior
+tests. Source/config/scripts/tests are identical to reviewed90536da; only records
+follow. Actual artifacts/EXP-047/custody-v5 and measured-v5 remain absent. Commit
+the exact closure/evidence and verify clean main. No pre-existing owner edits.

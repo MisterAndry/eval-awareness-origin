@@ -117,8 +117,9 @@ This is a prospective technical context/allocation amendment, not a changed
 scientific rule. If adopted, append its acceptance and a linking procedural note
 to the plan before use; preserve historical methods/configs/Results and stopped
 custody. The actual bridge must be versioned, tested, committed and reviewed.
-Current code intentionally cannot submit inference. Authentication-ready preview
-equivalence and independent pre-use review remain pending; local checks are self-checks.
+The preparation code at ec1e986 intentionally could not submit inference. Later
+versioned bridge execution is recorded in the batch log; its pre-use failure does
+not admit material/science. Local self-checks are never independent pre-use review.
 
 Write **adopt ADR-0054 and release the complete conditional batch** or **end route**
 in the linked owner item. Silence is not adoption; present preparation authorizes

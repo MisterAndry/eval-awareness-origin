@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-17 (v5 pre-use technical stop; result closure pending)._
+_Last updated: 2026-11-17 (reviewed v5 technical stop closed; measurement incomplete)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope/resources/handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
@@ -38,6 +38,8 @@ retains procedural separation; no OS-user/admin-signature rebuild.
   V5 alone adopts the technical author/context allocation; no rejected-output reuse.
 - No paid API/download/remote science, historical bank, SFT or EXP-038.
 - Pre-read explicit tests; uv offline/no-sync; external scratch/caches.
-- Next: allocated DIFFERENT fresh Sol/high actual-result review, result-only
-  clean profile with installed verification host; then close this technical stop.
-- Do not reopen material or treat result-only review PASS as pre-use release.
+- [Different result review](log/2026-11-17-review-exp047-clean-v5-result.md):
+  original FIX-BEFORE-CLOSURE retained; sole completion-retention condition met
+  by original command event (35 passed, exit0); no rerun or invented PASS.
+- Reviewed technical-stop alternative CLOSED; measurement incomplete.
+- No new calls/material/science under this ended branch; no SFT release.

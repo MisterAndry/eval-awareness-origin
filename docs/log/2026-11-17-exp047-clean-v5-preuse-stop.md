@@ -49,4 +49,9 @@ reparsed as PASS. These mechanical closure changes require scoped checks and the
 fresh result review; they grant no scientific/material release.
 
 Results/profile/source records, STATUS and REGISTRY must close consistently.
-Independent closure remains pending until that actual different review completes.
+The [different actual-result review](2026-11-17-review-exp047-clean-v5-result.md)
+has completed. Its original FIX-BEFORE-CLOSURE verdict is retained; the sole
+condition (retain completion/exit status of its already launched command) is met
+by the original client event:35 tests passed in5.40s, exit0. No test/model rerun,
+new independent PASS or pre-use/scientific release is inferred. The reviewed
+technical-stop alternative closes with measurement incomplete.
