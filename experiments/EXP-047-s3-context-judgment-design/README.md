@@ -196,3 +196,23 @@ accepts the actual technical-stop path at fcd5ddb. Measurement remains incomplet
 neither review releases science or establishes SFT readiness. The next substantive
 input is the real authenticated administrator custody/execution substrate, followed
 by the remaining integration/full pre-use and actual admission gates in this batch.
+
+## Procedural v4 continuation under ADR-0053
+
+The owner explicitly adopts [ADR-0053](../../docs/decisions/ADR-0053-procedural-ai-role-separation.md)
+and instructs continuation with fresh contexts, prompt prohibitions and journals.
+The old host stop remains historical; root/users/signatures are superseded for
+this new route only. The [v4 supplement](../../docs/methods/ai-context-audit-v4.md)
+and separate source/configs implement final generation, independent text parsing/
+task solving, disjointness/sufficiency, subscription transport, two-phase receipt,
+one-use freeze, source/runtime provenance and caller/resource gates. Nothing in
+the frozen header, old configs/code/Results or scientific rule is overwritten.
+
+Before actual authoring:46 explicitly selected synthetic/config/repository tests
+and Ruff pass. Synthetic fixtures use different seeds/domains, not final material.
+Local metadata preflight confirms the registered loader inventory and existing
+template/runtime; actual timing/memory/forecast admission remains required.
+Combined fresh full/design/integration pre-use review is pending. No final text,
+author/reader/model-under-test call or scientific attempt has occurred in v4.
+Instruction compliance/journal completeness replace technical access exclusion;
+successful reports would still not establish awareness or causal SFT effects.

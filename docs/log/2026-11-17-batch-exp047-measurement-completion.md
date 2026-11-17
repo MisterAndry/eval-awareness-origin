@@ -201,3 +201,95 @@ pass in0.33s, offline/no-sync with external scratch/cache; whitespace passes and
 STATUS has41 lines. New code's22-test scoped make-check and independent22-test
 reproduction remain the applicable unchanged code checks. Final commit follows;
 verify clean main afterward. No owner edits were present or incorporated.
+
+## Owner-adopted procedural-separation continuation, before new material
+
+Initial clean main c9a4a56a666e61f856b5e9828a81600f492b2c3b. Owner explicitly
+accepts fresh contexts, prompt access prohibitions and journal audit in place of
+OS users/permissions and instructs continuation. ADR-0053 and the plan record this
+choice; no recording-only review. Old stop and all PASS limits remain historical.
+Same full measurement-completion objective/conditional authority; replace the
+unavailable host trust prerequisite only, with separate v4 code/config/receipts.
+No final text or scientific output is inspected before the new pre-use gate.
+
+Implementation: abstract-only author schema; deterministic seed1001 generator,
+independent rendered-text parser/task solver and disjointness/sufficiency audits;
+exact fresh subscription transport plus no-tool journal checks; two-phase actual
+seal/access events and one-use state; v4 caller retaining numerical/resource/
+forecast/review/owner release guards. Synthesize fixtures only before one combined
+fresh Sol/high full/design/integration review, with worker writes paused and same
+reviewer repairs. Then finite author/audit, resource/development and conditional
+one-shot final under unchanged rules; DIFFERENT fresh final result reviewer.
+
+Engineering scope remains the whole named chain, not a new per-function quota.
+Scientific/model-free dry/AI material budgets above remain exact; historical
+host-stop worker quotas are completed, not standing engineering limits. Track
+external scratch at /private/tmp/exp047-procedural-v4. Review allocation600CPU
+seconds/40MB each. Final generation/AI audit remains1800CPU seconds/48h/40MB plus
+sealed input bound. No research/coding swarm. Pre-read new exact tests and select
+via PYTEST_ADDOPTS; uv offline/no-sync, external caches, no historical-bank access.
+
+Read-only reachability: codex login status reports ChatGPT subscription. Actual
+memory_pressure reports64GiB total/94% free under its existing metric; output
+filesystem has149600000 KiB available, no allocation/download inference. Existing
+pressure sysctl is sandbox-denied; first require_escalated approval timed out,
+one permitted retry succeeded with value1. No host mutation, no sudo or model call.
+Measured smoke/forecasts still required; these observations admit no science.
+
+## V4 implementation and combined pre-use handoff
+
+Added separate v4 generator/parser/solver, custodian material engine, subscription
+transport, unsigned aggregate consumer, local source/runtime/event provenance,
+caller/outer supervisor, resource dry/transport/forecast helpers and thin CLIs.
+The measured caller/aggregate consumer are versioned derivations of the reviewed
+v1/v2 code; their numerical/coverage/resource core is retained. Changes replace
+root/signature prerequisites with ADR-0053, bind actual seal/access/freeze phases,
+exact source bytes with unused external bytecode prefix, actual runtime files,
+raw no-tool journals, complete evidence hashes and real observed run HEAD.
+Large receipts remain gitignored; small committed pointers bind exact bytes.
+
+Complete material orchestration was tested with inert assembled packets and fake
+transport, including shared wrong Luna answers requiring one Terra fallback.
+No actual author output, seed1001 parents or final bank exists. Exhaustive synthetic
+FACT SPEC/parser tests cover2592 variants of nonregistered synthetic tasks/grammars;
+independent task/quote, substitution, token/coverage/session, source-byte, actual
+event, one-use and clock-witnessed resource refusals pass. No synthetic PASS claims
+actual model reliability or procedural compliance. Tests import only old inert
+fixture helpers, without executing the old closed test suite or reading banks.
+
+Pre-read full new tests/config/repo/conftest. Explicit PYTEST_ADDOPTS scoped
+`make check`, uv offline/no-sync/external caches:46 tests pass in4.37s; Ruff
+lint/format pass. Engineering collection/import/temp-root errors were repaired
+before any use. No scientific attempt/author retry is hidden in those checks.
+
+Local model-free input preflight:13 registered files,17161886981 bytes by stat;
+base9/adapters2+2 have exact historical loader names, no extras, existing template
+present. Temporary receipt SHA-256
+f2c5e95f5b86d85e19d41ec696613df915e500f61355df15aa6b202c35207025
+at /private/tmp/exp047-procedural-v4/inputs-cache-pinned.json. No model loaded,
+no inference/download. Initial external-XDG template lookup missed its old cache;
+pinning the actual existing base cache fixes lookup without fetching anything.
+This receipt is engineering metadata, not execution admission or throughput.
+
+CLI local startup-config parsing rejects reserved built-in retry overrides but
+accepts a per-launch OpenAI-authenticated ChatGPT endpoint alias with request/
+stream retries0, WebSockets off and forced ChatGPT login. Verified against upstream
+provider/config sources linked in the v4 method; no model request was used to
+test it. Role cwd is a fresh external directory without inherited project AGENTS;
+all tools prohibited and any tool event stops. Auth/backend hidden behavior and
+shared provider/family remain limits. No user/global config or credentials changed.
+
+Next: commit the concrete v4 package and launch ONE fresh OpenAI GPT-6.1 Sol/high
+combined full/design/integration reviewer, exact c9a4a56..implementation commit,
+no worker history/personal memory. Review ADR-0053/v4 custody change and ALL new
+producer/parser/transport/receipt/caller/resource integration before consequential
+use. Reuse unchanged closed numerical/scientific design evidence; no routine
+re-review of old stops. <=600CPU seconds/40MB external scratch/cache; read-only
+checkout, pre-read explicit tests/PYTEST_ADDOPTS, uv offline/no-sync. No final/
+historical bank, author/reader/model call, full-size dry, download/API/paid/remote
+science, host/key provisioning, SFT or EXP-038. Worker pauses all writes; reviewer
+returns a full record/findings, worker writes repairs/records, same reviewer only
+for changed risks. After PASS commit concrete machine release/input records and
+continue the existing finite author/audit/resource/development/conditional-final
+chain; no renewed owner prompt. A DIFFERENT fresh result reviewer closes the
+actually executed path or stop. Disposition: combined pre-use review pending.

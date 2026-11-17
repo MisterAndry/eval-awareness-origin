@@ -638,16 +638,18 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
   [ADR-0052](decisions/ADR-0052-ai-context-audit-roles.md). This supersedes the
   recruitment request. The [development rollout](log/2026-11-16-batch-ai-reader-rollout.md)
   records actual reading and adjudication.
-- [ ] **ADR-0052 final AI procedure and custody admission.**
-  Agent work may prepare and independently review the final author/custodian/
-  reader procedure and new receipt consumer. Host-controlled restricted storage
-  and signed identities must enforce custody. Final material and scientific
-  release await that gate. No human recruitment is requested.
+- [x] **ADR-0052/0053 final AI roles and custody choice.** Owner adopts
+  procedural role separation on2026-11-17 under
+  [ADR-0053](decisions/ADR-0053-procedural-ai-role-separation.md). Fresh scoped
+  contexts, explicit access/tool prohibitions and complete journals replace
+  mandatory OS-user/admin trust. Concrete integration/review/audit remains
+  agent work in the completion batch, not a pending human recruitment decision.
 - [x] **ADR-0051 bounded unscored integration.** Owner authorized the
   [packet](log/2026-11-08-context-judgment-resource-admission.md) on 2026-11-08.
   Scope and outcome are in the [integration batch](log/2026-11-08-batch-context-judgment-integration.md).
-- [ ] **ADR-0051 counted smoke and later release gates.** After a fresh pre-use
-  PASS and verified host telemetry, a separate explicit release could authorize
-  the counted shape-only smoke. No smoke release is recorded. Development
-  requires both complete resource forecasts and the reviewed AI custody/audit/seal.
-  No development, freeze or one-shot final release is recorded.
+- [x] **ADR-0051 conditional smoke/development/final authority.** Owner's
+  2026-11-17 [completion batch](log/2026-11-17-batch-exp047-measurement-completion.md)
+  authorizes the whole dependent route after prerequisites, including conditional
+  one-shot final. This is not actual admission: fresh pre-use review, procedural
+  custody/audit/seal, measured complete forecasts and machine release guards
+  still precede calls. No repeated owner prompt is needed per engineering task.

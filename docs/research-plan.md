@@ -369,3 +369,10 @@ to replace unavailable human audit/authorship with explicitly separated AI roles
 The [development rollout](log/2026-11-16-batch-ai-reader-rollout.md) is authorized.
 Independent final authoring/custody and the changed receipt consumer still require
 a frozen procedure and fresh pre-use review before final material or scoring.
+
+On 2026-11-17 the owner adopts [ADR-0053](decisions/ADR-0053-procedural-ai-role-separation.md):
+the versioned v4 route uses fresh scoped contexts, explicit access/tool prohibitions
+and complete journals instead of mandatory OS-user/admin-signature infrastructure.
+This changes custody assurance only. Preserve every scientific rule and budget;
+full v4 pre-use review precedes final material/science, and distinct result review
+follows. The prior host stop and review coverage remain historical evidence.
