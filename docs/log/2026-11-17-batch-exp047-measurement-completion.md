@@ -1812,3 +1812,13 @@ a self-consistent wrong seal. Actual boot/continuous clock probe passed
 without models. The exact mandatory selection passed14 tests. One targeted
 fresh confirmation of the three changes within the combined reviewer scope
 precedes any live route. Preserve the earlier verdict and data.
+
+### Exact correction PASS and Terra checkpoint material release
+
+The [targeted confirmation](2026-11-18-review-exp047-terra-checkpoints-corrections.md)
+passed all three corrected risks at `287a56d`. The mandatory independent
+command completed with14 passed and exit0. Scoped local make check and
+55 tests passed. The two pre-use contexts report88520 input,5108 output and
+20.666475 local CPU seconds combined. Retain the first FIX. Commit the exact
+release and start one fresh detached run with Terra/medium readers and the
+registered checkpoint policy. No resumption or use of historical custody.

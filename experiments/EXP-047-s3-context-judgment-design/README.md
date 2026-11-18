@@ -484,3 +484,7 @@ closed historical routes stand.
 The [initial combined pre-use](../../docs/log/2026-11-18-review-exp047-terra-checkpoints-preuse.md)
 required clock continuity, an author budget recheck, and independent seal
 bindings. The corrected route still requires targeted verification before use.
+
+The [targeted confirmation](../../docs/log/2026-11-18-review-exp047-terra-checkpoints-corrections.md)
+passed. The [exact material release](releases-v5-terra-readers/material.json)
+admits the one fresh Terra run with the new checkpoint rules.
