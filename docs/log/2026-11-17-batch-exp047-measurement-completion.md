@@ -2068,3 +2068,22 @@ profile, prompt and existing closed packet guard. The earlier gate covered
 the exact prompt and model. This standalone diagnostic adds no scientific
 admission or change to the audit rules. Record actual preview before the call,
 charge the spent transport and preserve the passed first packet.
+
+Live replay at `c3cc0707009de9b186ebe0853920a3abaf2f5487` matched the exact
+second packet digest and original clean profile in its actual auth-ready
+preview. The one fresh Sol 6.2/medium turn completed strict JSON, ordered
+coverage and the existing guard for all 59 assigned items. Worker exit 0.
+Elapsed 221.517486 wall seconds, 29.521863 local CPU seconds, 31247/9825
+reported tokens and 1926919 retained bytes. One live attempt.
+
+The [safe result](../../experiments/EXP-047-s3-context-judgment-design/results/fallback-packet-2-replay-v1.json)
+pins the exact journal and response. Private packet evidence is retained in
+`artifacts/EXP-047/audit-packet-2-replay-v1`, with launch evidence in
+`/private/tmp/exp047-terra-readers-20261118/packet-2-replay/context`.
+The original ADR-0064 stop and accepted first packet remain in their own
+custody. The replay closes ADR-0065's one-packet scope. Any later use in a
+full audit requires a separately reviewed admission. No seal or measurement.
+
+Scoped `make check` passed five repository-consistency tests. Ruff checked
+the frozen private runner with its line-length rule excluded to preserve the
+exact executed bytes. The accepted first journal hash still matches.

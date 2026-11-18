@@ -1,0 +1,21 @@
+{
+  "accepted": 59,
+  "assigned": 59,
+  "blockers": {},
+  "cpu_seconds": 29.521863,
+  "journal_sha256": "2f06904a020075db02c4f7767d110b2bd95e03230aed5ee34a84e513334dfbc3",
+  "launch_head": "c3cc0707009de9b186ebe0853920a3abaf2f5487",
+  "packet_sha256": "9da593273d5c7530265acb135a18a2ecee439ea8bf469c24c323b0cc7e77ed83",
+  "release_sha256": "12f1fa49c9323cb7386a473809ad2dd6433113ce5d4f8cc86ae6877346c61141",
+  "response_sha256": "2a13463d2b8c709dac52ae2be5d19bcfab77543674cf3fce1cd447d39c63d0a1",
+  "retained_bytes": 1926919,
+  "slot": 2,
+  "status": "packet-pass",
+  "usage": {
+    "input_tokens": 31247,
+    "output_tokens": 9825
+  },
+  "version": "exp047-packet-2-replay-v1",
+  "wall_seconds": 221.517486,
+  "worker_exit": 0
+}

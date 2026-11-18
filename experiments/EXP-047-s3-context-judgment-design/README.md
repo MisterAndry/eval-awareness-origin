@@ -522,3 +522,9 @@ fallback packet passed. The second call stopped on an SSE idle timeout
 before a completed response. The bank is unsealed and the scientific
 endpoints are unscored. The [distinct actual-outcome review](../../docs/log/2026-11-18-review-exp047-audit-continuation-transport-stop.md)
 confirmed the stop. The audit-only release is spent.
+
+[ADR-0065](../../docs/decisions/ADR-0065-exp047-second-packet-transport-replay.md)
+authorized one exact replay of the incomplete second packet. It
+[passed all 59 items](results/fallback-packet-2-replay-v1.json). Preserve
+both passed packet receipts and the failed original transport. The full
+audit and scientific measurement remain incomplete.

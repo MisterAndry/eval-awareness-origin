@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-18 (owner authorized replay of fallback packet two)._
+_Last updated: 2026-11-18 (fallback packet two replay passed)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope, resources and handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
@@ -40,6 +40,6 @@ _Last updated: 2026-11-18 (owner authorized replay of fallback packet two)._
   passed the first fallback packet and stopped on second-call transport.
   The [actual-outcome review](log/2026-11-18-review-exp047-audit-continuation-transport-stop.md)
   confirmed the stop. [ADR-0065](decisions/ADR-0065-exp047-second-packet-transport-replay.md)
-  authorizes one exact replay of packet two. The historical material remains unsealed.
+  completed packet two only. Both packet receipts are retained. No active route or seal.
 
 No SFT, downloads, paid API, remote science or EXP-038.
