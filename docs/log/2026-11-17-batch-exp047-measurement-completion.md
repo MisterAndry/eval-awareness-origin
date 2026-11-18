@@ -2006,6 +2006,14 @@ reconciled, and its retained bytes are included in the combined material
 client-storage check. Missing CPU topology fails closed. Preserve the
 original plan and verdict in history and the first preflight artifact.
 
+The [corrected model-free preflight](../../experiments/EXP-047-s3-context-judgment-design/releases-v5-audit-continuation/audit-preflight-correction.json)
+reproduced all 464 assignments, all eight packet pins and the original first
+client preview. It reconciled the separate 28837/2921 diagnostic tokens and
+1868424 retained bytes. Both new custody and the live one-use marker remain
+absent. Scoped `make check` passed Ruff and 22 selected tests, including
+changed packet order, prior-context reuse, a missing CPU count and a second
+activation after custody archival. Exact independent confirmation is pending.
+
 The one authorized pre-use context has exhausted its input ceiling, so its
 raw verdict cannot admit material. No new context was opened following the
 overrun. The corrected route remains gated on a narrowly scoped independent
