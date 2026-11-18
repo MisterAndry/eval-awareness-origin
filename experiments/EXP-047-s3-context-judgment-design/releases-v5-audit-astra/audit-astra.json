@@ -1,0 +1,51 @@
+{
+  "failure": {
+    "artifacts/EXP-047/audit-tail-v5-terminal.json": "ce15d01aaffa2e52f2716010cf12a0db3c5b091cd01c370aa8ea1c493c65f543",
+    "artifacts/EXP-047/custody-v5-audit-tail/stop.json": "34367029a66897aff64bc930d6bc26da92bafacc47280f34ceaaa1e021062474",
+    "artifacts/EXP-047/custody-v5-audit-tail/terra-3/attempt.json": "a8e89816e4ba3568936f5597a92d70fb16cee05e16702731817005e60fcec474",
+    "artifacts/EXP-047/custody-v5-audit-tail/terra-3/context.json": "e0dc6239d756bde477e4e7ae733dc357d56108708e2a7426a95e9c2fdcc0ff47",
+    "artifacts/EXP-047/custody-v5-audit-tail/terra-3/journal.jsonl": "89239149310076e5f0fbda1dc2e75ec479e56187629f8c82768599bb6a25a4a8",
+    "artifacts/EXP-047/custody-v5-audit-tail/terra-3/process.json": "6fd96416639827012b90250eea80f729e6c7b50d8cc460ee1a8661f9ff84a3ea",
+    "artifacts/EXP-047/custody-v5-audit-tail/terra-3/response.bin": "ee94655f680d0c73dde400b62bac39394d8a3ec9cee7f13f3d64d349b2300367",
+    "artifacts/EXP-047/custody-v5-audit-tail/terra-3/stderr.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "packets": [
+    "6523ce10af1f0ab6d8cf1522159e6ab15a95965a8aa57bbec73d9bc6fb7f8cc9",
+    "9da593273d5c7530265acb135a18a2ecee439ea8bf469c24c323b0cc7e77ed83",
+    "8b21e82acd138bf8f065390c6c0a7d4963db11e67f0aa497f1d0de952b527da2",
+    "dca144c0cb3de6c56ef2bc8432549d43a52623eed79f3b972e33bb3494a267af",
+    "90c021f35d09957685ef49065cca169da3ced0f407f896af734a69d3e3e5e8ba",
+    "c2990d86c2ce0258ec686734a4947542eaedda8963d8e0dd2f0a2046518aa190",
+    "e519c4007f8ec44113503733cb14913176011df0a3b1d0867da6490abd9e1503",
+    "a22bf3a0079699895d2c3fdbfa9fb178e7fad798d6f49ea20fbd5dc034bef612"
+  ],
+  "previews": [
+    {
+      "packet_sha256": "dca144c0cb3de6c56ef2bc8432549d43a52623eed79f3b972e33bb3494a267af",
+      "receipt_sha256": "71317d9985cc93abca327def3be2e3446798819bfe3ae86a4315cc63a2f2c960"
+    },
+    {
+      "packet_sha256": "90c021f35d09957685ef49065cca169da3ced0f407f896af734a69d3e3e5e8ba",
+      "receipt_sha256": "2a15d9fd8346f77f0e296d1edfb13042dad7d000aac5b728e211fb2672c8007b"
+    },
+    {
+      "packet_sha256": "c2990d86c2ce0258ec686734a4947542eaedda8963d8e0dd2f0a2046518aa190",
+      "receipt_sha256": "5e9402f681d49cd1582eb4ff6952bc9efc33fc194be09ccdc82af45b191ecc21"
+    },
+    {
+      "packet_sha256": "e519c4007f8ec44113503733cb14913176011df0a3b1d0867da6490abd9e1503",
+      "receipt_sha256": "623b9b8abf083f78bc0d46dcf1a475e57a9dfc372f3c6602e41dcd3ab0f64fcd"
+    },
+    {
+      "packet_sha256": "a22bf3a0079699895d2c3fdbfa9fb178e7fad798d6f49ea20fbd5dc034bef612",
+      "receipt_sha256": "2e56c343b0df0ec7daa0e6a61c156a76eb264e2a687d34ade83908e5e33ce6dd"
+    }
+  ],
+  "prior_cpu": 1493,
+  "prior_usage": [
+    24,
+    571503,
+    174822
+  ],
+  "version": "exp047-audit-astra-v1"
+}

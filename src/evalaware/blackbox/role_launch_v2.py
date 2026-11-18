@@ -50,15 +50,24 @@ TERRA_READERS_PROFILE_PATH = "configs/evals/ai-role-launch-v2-terra-readers.yaml
 TERRA_READERS_ROLES_PATH = "configs/evals/context-roles-v5-terra-readers.yaml"
 TERRA_READERS_ROLES_ID = "context-roles-v5-terra-readers"
 TERRA_READERS_INTEGRATION_ID = "exp047-caller-integration-v5-terra-readers"
+ASTRA_FALLBACK = ("gpt-6-astra", "high")
+ASTRA_FALLBACK_PROFILE_ID = "ai-role-launch-v2-astra-fallback"
+ASTRA_FALLBACK_PROFILE_PATH = "configs/evals/ai-role-launch-v2-astra-fallback.yaml"
 AUDIT_CONTINUATION_INTEGRATION_ID = "exp047-caller-integration-v5-audit-continuation"
 AUDIT_PREFIX_INTEGRATION_ID = "exp047-caller-integration-v5-audit-prefix"
 AUDIT_TAIL_INTEGRATION_ID = "exp047-caller-integration-v5-audit-tail"
-AUDIT_CHECKPOINT_IDS = {AUDIT_PREFIX_INTEGRATION_ID, AUDIT_TAIL_INTEGRATION_ID}
+AUDIT_ASTRA_INTEGRATION_ID = "exp047-caller-integration-v5-audit-astra"
+AUDIT_CHECKPOINT_IDS = {
+    AUDIT_PREFIX_INTEGRATION_ID,
+    AUDIT_TAIL_INTEGRATION_ID,
+    AUDIT_ASTRA_INTEGRATION_ID,
+}
 AUDIT_INTEGRATION_IDS = {AUDIT_CONTINUATION_INTEGRATION_ID, *AUDIT_CHECKPOINT_IDS}
 LARGE_SNAPSHOT_PROFILES = {
     BUDGET_STORAGE_PROFILE_ID,
     SOL_FALLBACK_PROFILE_ID,
     TERRA_READERS_PROFILE_ID,
+    ASTRA_FALLBACK_PROFILE_ID,
 }
 BUDGET_PROFILE_IDS = {BUDGET_PROFILE_ID, *LARGE_SNAPSHOT_PROFILES}
 BUDGET_ROLES_IDS = {
@@ -74,6 +83,7 @@ HOST_DISABLED_PROFILES = {
     BUDGET_STORAGE_PROFILE_ID: BUDGET_STORAGE_ROLES_PATH,
     SOL_FALLBACK_PROFILE_ID: SOL_FALLBACK_ROLES_PATH,
     TERRA_READERS_PROFILE_ID: TERRA_READERS_ROLES_PATH,
+    ASTRA_FALLBACK_PROFILE_ID: TERRA_READERS_ROLES_PATH,
 }
 
 
@@ -121,6 +131,7 @@ def load_profile(path: Path) -> Profile:
         (BUDGET_STORAGE_PROFILE_ID, "pre-use-required"),
         (SOL_FALLBACK_PROFILE_ID, "pre-use-required"),
         (TERRA_READERS_PROFILE_ID, "pre-use-required"),
+        (ASTRA_FALLBACK_PROFILE_ID, "pre-use-required"),
         (BUDGET_FOLLOWUP_ID, "continuation-review-only"),
     } or p.roles_config != (
         BUDGET_ROLES_PATH
@@ -242,6 +253,16 @@ def inventory(directory: Path) -> dict:
     return result
 
 
+def material_role(p: Profile, rc, role: str):
+    """Select the pinned request for this profile without changing the original roles."""
+    assigned = getattr(rc, role)
+    if p.id == ASTRA_FALLBACK_PROFILE_ID:
+        if role != "terra":
+            raise ValueError("Astra profile limited to the assigned fallback role")
+        return replace(assigned, model=ASTRA_FALLBACK[0], effort=ASTRA_FALLBACK[1])
+    return assigned
+
+
 def auth_ready(executable: Path, session: Path, p: Profile, env: dict) -> None:
     """Stage only existing ChatGPT credentials privately and check local login mode."""
     source = Path(p.credential_source)
@@ -299,7 +320,9 @@ def capture(
     if v1.digest(catalog_raw) != p.catalog_sha256:
         raise ValueError("catalog changed")
     rc = load(root / p.roles_config)
-    selected = SimpleNamespace(**p.reviewer_role) if role == "reviewer" else getattr(rc, role)
+    selected = (
+        SimpleNamespace(**p.reviewer_role) if role == "reviewer" else material_role(p, rc, role)
+    )
     if role == "author" and packet not in author_packets(root, p):
         raise ValueError("abstract author attachment changed")
     if role != "reviewer" and not packet.startswith(NO_TOOLS.encode()):

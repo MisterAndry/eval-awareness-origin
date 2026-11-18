@@ -2174,3 +2174,14 @@ stop. The inert verifier and actual fourth-packet preview were pinned before
 review. Verification returned exit 0 with 26 tests. Admit the exact material
 release from packet four. Continue with custody and original resource
 admission when the audit seals.
+
+### 2026-11-19 fallback evidence escalation
+
+The [overnight worker](2026-11-19-exp047-audit-tail-evidence-stop.md) reused
+the accepted prefix and returned a completed fourth packet. The exact
+evidence check rejected its 28 task entries. [ADR-0067](../decisions/ADR-0067-exp047-fallback-evidence-escalation.md)
+uses the owner's escalation authority for the five remaining packets.
+Retain the rejected completion and replay the first three accepted
+packets locally. Confirm the distinct stage-specific context and the same
+no-model verifier. Request both independent review of the evidence stop
+and exact pre-use of the new fallback scope. No scientific gate has run.

@@ -156,6 +156,11 @@ class Integration:
             return launch.SOL_FALLBACK
         return procedural.audit.DEFAULT_FALLBACK
 
+    @property
+    def alternate_fallback(self) -> tuple[str, str] | None:
+        """Return the reviewed second-tier model when this integration uses it."""
+        return launch.ASTRA_FALLBACK if self.id == launch.AUDIT_ASTRA_INTEGRATION_ID else None
+
 
 @dataclasses.dataclass(frozen=True)
 class Release:
@@ -241,7 +246,14 @@ def load(path: Path) -> Integration:
         from evalaware.blackbox import context_audit_continuation_v5 as continuation
         from evalaware.blackbox import context_audit_prefix_v5 as prefix
 
-        if c.id == launch.AUDIT_TAIL_INTEGRATION_ID:
+        if c.id == launch.AUDIT_ASTRA_INTEGRATION_ID:
+            integration, releases, custody, suffix = (
+                prefix.ASTRA_INTEGRATION,
+                prefix.ASTRA_RELEASES,
+                prefix.ASTRA_CUSTODY,
+                prefix.ASTRA_SUFFIX,
+            )
+        elif c.id == launch.AUDIT_TAIL_INTEGRATION_ID:
             integration, releases, custody, suffix = (
                 prefix.TAIL_INTEGRATION,
                 prefix.TAIL_RELEASES,
@@ -636,7 +648,8 @@ def _admit(path: Path, c: Integration, mode: str) -> tuple[Release, caller.Limit
         REPO_ROOT / c.custody_dir,
         sealed["bindings"]["custody_proof"],
         REPO_ROOT / c.launch_profile,
-        reader_replaced=sealed["audit"]["checks"]["no_retries"] is False,
+        reader_replaced=c.id == launch.TERRA_READERS_INTEGRATION_ID
+        and sealed["audit"]["checks"]["no_retries"] is False,
         audit_continuation=c.id in launch.AUDIT_INTEGRATION_IDS,
         bank_sha256=sealed["bindings"]["bank"],
     )
@@ -659,6 +672,7 @@ def _sealed_banks(
         author_identity=c.author_identity,
         reader_identity=c.reader_identity,
         fallback_identity=c.fallback_identity,
+        alternate_fallback=c.alternate_fallback,
         allow_reader_replacement=c.id == launch.TERRA_READERS_INTEGRATION_ID,
         audit_continuation=c.id in launch.AUDIT_INTEGRATION_IDS,
         enforce_token_caps=c.id not in launch.AUDIT_CHECKPOINT_IDS,

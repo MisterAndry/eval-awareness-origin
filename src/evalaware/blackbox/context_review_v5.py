@@ -15,8 +15,8 @@ from evalaware.blackbox.context_transport_v5 import execute
 
 RECOVERY_PROFILE = Path("configs/evals/ai-review-assembly-recovery-v1.yaml")
 RECOVERY_REVIEW_KINDS = {"recovery-preuse", "recovery-result"}
-PREFIX_REVIEW_KINDS = {"prefix-preuse", "prefix-result", "tail-preuse", "tail-result"}
-PREFIX_RESULT_KINDS = {"prefix-result", "tail-result"}
+PREFIX_RESULT_KINDS = {"prefix-result", "tail-result", "astra-result"}
+PREFIX_REVIEW_KINDS = {"prefix-preuse", "tail-preuse", "astra-preuse"} | PREFIX_RESULT_KINDS
 REVIEW_KINDS = {"preuse", "preuse-repair", "result"} | RECOVERY_REVIEW_KINDS | PREFIX_REVIEW_KINDS
 AUDIT_ORIGINAL_JOURNAL = "bea178454249db5858f47023ac8b83c363f251a94e6ad0a6d8cd11261438b8cd"
 AUDIT_CORRECTION_HEADING = b"### Targeted confirmation after the input overrun"
@@ -164,7 +164,9 @@ def prepare(root: Path, profile: Path, kind: str, packet: Path) -> dict:
     if kind in PREFIX_RESULT_KINDS:
         from evalaware.blackbox.context_audit_prefix_v5 import verify_terminal
 
-        terminal_sha256, header = verify_terminal(root, tail=kind == "tail-result")
+        terminal_sha256, header = verify_terminal(
+            root, tail=kind == "tail-result", astra=kind == "astra-result"
+        )
         packet_raw = header + packet_raw
         outcome = {"terminal_sha256": terminal_sha256}
     launch.capture(
@@ -283,7 +285,11 @@ def run(root: Path, profile: Path, release: Path) -> dict:
         prior_reviews.append(_prior_audit_overrun(Path(p.scratch_root)))
         if r["kind"] in PREFIX_RESULT_KINDS:
             verify_result_packet(
-                root, r["terminal_sha256"], packet, tail=r["kind"] == "tail-result"
+                root,
+                r["terminal_sha256"],
+                packet,
+                tail=r["kind"] == "tail-result",
+                astra=r["kind"] == "astra-result",
             )
         max_bytes, cpu_cap = 15_000_000, 160 if r["kind"] in PREFIX_RESULT_KINDS else 120
         cpu_cap = min(cpu_cap, 600 - sum(row["local_cpu_seconds"] for row in prior_reviews))

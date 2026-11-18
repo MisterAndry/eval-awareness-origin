@@ -541,3 +541,8 @@ The overnight continuation preserves the three accepted receipts and the
 original scientific gates.
 The [overnight independent pre-use review](../../docs/log/2026-11-19-review-exp047-audit-tail-preuse.md)
 passed for the exact fourth-packet continuation.
+
+The [fourth fallback packet](../../docs/log/2026-11-19-exp047-audit-tail-evidence-stop.md)
+completed and failed the exact task evidence gate. [ADR-0067](../../docs/decisions/ADR-0067-exp047-fallback-evidence-escalation.md)
+keeps the accepted prefix and prepares the remaining packets for a stronger
+blind fallback under exact pre-use.

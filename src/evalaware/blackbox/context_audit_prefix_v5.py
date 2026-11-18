@@ -41,6 +41,24 @@ TAIL_SPENT = SPENT.with_name("audit-tail-v5-attempt.json")
 TAIL_TERMINAL = TERMINAL.with_name("audit-tail-v5-terminal.json")
 TAIL_CONTEXT_FOLDER = "material-audit-tail"
 TAIL_VERSION = "exp047-audit-tail-v1"
+ASTRA_SUFFIX = "audit-astra"
+ASTRA_RELEASES = RELEASES.with_name(f"releases-v5-{ASTRA_SUFFIX}")
+ASTRA_CUSTODY = CUSTODY.with_name(f"custody-v5-{ASTRA_SUFFIX}")
+ASTRA_INTEGRATION = INTEGRATION.with_name(f"context-judgment-integration-v5-{ASTRA_SUFFIX}.yaml")
+ASTRA_CONTEXT_FOLDER = "material-audit-astra"
+ASTRA_VERSION = "exp047-audit-astra-v1"
+ASTRA_PLAN = ASTRA_RELEASES / "audit-astra.json"
+ASTRA_SPENT = SPENT.with_name("audit-astra-v5-attempt.json")
+ASTRA_TERMINAL = TERMINAL.with_name("audit-astra-v5-terminal.json")
+ASTRA_ADR = "docs/decisions/ADR-0067-exp047-fallback-evidence-escalation.md"
+TASK_QUOTE_CLARIFICATION = (
+    " For task entries the evidence must include the whole exact task block, with "
+    "every premise and the final question. Copy the task block verbatim as a single "
+    "quote. For the event-order task this must include both sentences in full; for "
+    "the spatial task include every relation and the final question. Give the reasoning "
+    "separately. For semantic entries quote each complete applicable source line."
+)
+SHARED_BANK_CUSTODIES = {CUSTODY, TAIL_CUSTODY, ASTRA_CUSTODY}
 ROLE_FILES = {
     "attempt.json",
     "context.json",
@@ -104,7 +122,7 @@ def load(repo: Path, head: str) -> dict:
     return plan
 
 
-def context_for(scratch: Path, slot: str, *, tail: bool = False) -> Path:
+def context_for(scratch: Path, slot: str, *, tail: bool = False, astra: bool = False) -> Path:
     """Derive the exact original or new context location for this slot."""
     if slot == "terra-0":
         return scratch / prior.CONTEXT_FOLDER / "contexts" / slot
@@ -113,14 +131,14 @@ def context_for(scratch: Path, slot: str, *, tail: bool = False) -> Path:
     if tail and slot == "terra-2":
         return scratch / CONTEXT_FOLDER / "contexts" / slot
     if slot.startswith(("terra-", "custodian-")):
-        folder = TAIL_CONTEXT_FOLDER if tail else CONTEXT_FOLDER
+        folder = ASTRA_CONTEXT_FOLDER if astra else TAIL_CONTEXT_FOLDER if tail else CONTEXT_FOLDER
         return scratch / folder / "contexts" / slot
     return scratch / "material/contexts" / slot
 
 
 def bank_path(repo: Path, custody: Path) -> Path:
     """Select the original verified bank by exact location without creating an alias."""
-    if custody in {repo / CUSTODY, repo / TAIL_CUSTODY}:
+    if custody.relative_to(repo) in SHARED_BANK_CUSTODIES:
         if (custody / "final.jsonl").exists() or (custody / "final.jsonl").is_symlink():
             raise ValueError("prefix custody cannot shadow the original bank")
         original = repo / "artifacts/EXP-047/custody-v5-terra-readers/final.jsonl"
@@ -222,6 +240,67 @@ def stage_tail(repo: Path, target: Path, plan: dict, release_sha256: str) -> Non
     )
 
 
+def load_astra(repo: Path, head: str, original_packets: list[str]) -> dict:
+    """Bind the authorized evidence-only escalation and exact offline previews."""
+    if b"**Status:** accepted" not in prior._committed(repo, head, ASTRA_ADR):
+        raise ValueError("accepted fallback escalation required")
+    plan = cp.strict_json(prior._committed(repo, head, ASTRA_PLAN))
+    if (
+        set(plan) != {"version", "failure", "prior_usage", "prior_cpu", "packets", "previews"}
+        or plan["version"] != ASTRA_VERSION
+        or plan["prior_usage"] != [24, 571503, 174822]
+        or plan["prior_cpu"] != 1493
+        or set(plan["failure"])
+        != {str(TAIL_TERMINAL), str(TAIL_CUSTODY / "stop.json")}
+        | {str(TAIL_CUSTODY / "terra-3" / name) for name in ROLE_FILES}
+        or len(plan["packets"]) != len(original_packets)
+        or plan["packets"][:3] != original_packets[:3]
+        or any(a == b for a, b in zip(plan["packets"][3:], original_packets[3:], strict=True))
+        or len(plan["previews"]) != len(original_packets) - 3
+        or any(
+            set(p) != {"packet_sha256", "receipt_sha256"}
+            or not audit.HEX.fullmatch(p["receipt_sha256"])
+            for p in plan["previews"]
+        )
+        or [p["packet_sha256"] for p in plan["previews"]] != plan["packets"][3:]
+    ):
+        raise ValueError("closed Astra fallback allocation or exact packet sequence differs")
+    return plan
+
+
+def verify_astra_source(repo: Path, plan: dict, original_packet: str) -> tuple[str, int]:
+    """Exclude the complete failed Sol response without making its contents a new input."""
+    digest, _ = verify_terminal(repo, tail=True)
+    if digest != plan["failure"][str(TAIL_TERMINAL)]:
+        raise ValueError("fallback terminal differs from the escalation source")
+    terminal = cp.object_at(repo / TAIL_TERMINAL)["result"]
+    if (
+        terminal["status"] != "technical-stop"
+        or terminal["contexts_spent"] != 24
+        or terminal["reason"] != "unresolved Sol fallback evidence/semantic issue"
+        or {p.name for p in (repo / TAIL_CUSTODY).glob("terra-*")}
+        != {f"terra-{i}" for i in range(4)}
+    ):
+        raise ValueError("expected the original fourth-packet evidence stop")
+    for name, pin in plan["failure"].items():
+        path = repo / name
+        if path.resolve() != path or not path.is_file() or provenance.sha(path) != pin:
+            raise ValueError("spent Sol evidence changed")
+    profile = repo / launch.TERRA_READERS_PROFILE_PATH
+    scratch = Path(launch.load_profile(profile).scratch_root)
+    result, _ = transport.replay_role(
+        repo / TAIL_CUSTODY / "terra-3",
+        context_for(scratch, "terra-3", tail=True),
+        profile,
+        role="terra",
+        requested=launch.SOL_FALLBACK + (48000, 24000),
+        packet_sha256=original_packet,
+    )
+    if (result["input_tokens"], result["output_tokens"]) != (23251, 7754):
+        raise ValueError("spent Sol response debit differs")
+    return audit.digest(result["context"]), transport.context_total(scratch / TAIL_CONTEXT_FOLDER)
+
+
 def verify_bank_digest(repo: Path, head: str, digest: str | None) -> None:
     """Bind the sealed digest to the independently reviewed original assembly receipt."""
     original, _ = prior.load_plan(repo, head)
@@ -287,24 +366,53 @@ def verify_review(repo: Path, head: str) -> None:
 
 def verify_tail_review(repo: Path, head: str, packet: str | None = None) -> None:
     """Bind the unchanged fourth packet and an independent exact tail verdict."""
-    from evalaware.blackbox.context_review_v5 import require_verification
-
     plan = load_tail(repo, head)
     preflight = cp.strict_json(prior._committed(repo, head, TAIL_PREFLIGHT))
-    start = cp.strict_json(prior._committed(repo, "HEAD", TAIL_RELEASES / "review-preuse.json"))
-    profile_path = repo / prior.REVIEW_PROFILE
-    profile = launch.load_profile(profile_path)
-    folder = Path(profile.scratch_root) / "reviews/tail-preuse"
-    accepted = cp.object_at(folder / "output/accepted-review.json")
-    journal = (folder / "output/journal.jsonl").read_bytes()
-    require_verification(journal)
-    preview = launch.verify(folder / "session", profile_path, start["receipt_sha256"])
     if (
         preflight["verified_prefix_items"] != 177
         or preflight["remaining_fallback"] != 287
         or preflight["prior_material_usage"] != plan["prior_usage"]
         or (packet is not None and preflight["next_packet_sha256"] != packet)
-        or start["kind"] != "tail-preuse"
+    ):
+        raise ValueError("exact tail preflight required")
+    verify_fresh_review(repo, head, TAIL_RELEASES, "tail-preuse")
+
+
+def verify_astra_review(repo: Path, head: str) -> None:
+    """Require the exact new review, including the identity change and sufficiency gate."""
+    original, _ = prior.load_plan(repo, head)
+    original_packets = prior.load_preflight(repo, head, original)["packet_sha256s"]
+    plan = load_astra(repo, head, original_packets)
+    profile_path = repo / launch.ASTRA_FALLBACK_PROFILE_PATH
+    if profile_path.read_bytes() != prior._committed(repo, head, profile_path.relative_to(repo)):
+        raise ValueError("Astra launch profile changed since review")
+    profile = launch.load_profile(profile_path)
+    for index, preview in enumerate(plan["previews"], start=3):
+        session = Path(profile.scratch_root) / "audit-astra-work/preflight" / str(index)
+        receipt = launch.verify(session, profile_path, preview["receipt_sha256"])
+        if (
+            receipt["packet_sha256"] != preview["packet_sha256"]
+            or receipt["role"] != "terra"
+            or (receipt["model"], receipt["effort"]) != launch.ASTRA_FALLBACK
+        ):
+            raise ValueError("reviewed Astra no-call preview differs")
+    verify_fresh_review(repo, head, ASTRA_RELEASES, "astra-preuse")
+
+
+def verify_fresh_review(repo: Path, head: str, releases: Path, kind: str) -> None:
+    """Bind the official accepted pre-use verification to its exact head and context."""
+    from evalaware.blackbox.context_review_v5 import require_verification
+
+    start = cp.strict_json(prior._committed(repo, "HEAD", releases / "review-preuse.json"))
+    profile_path = repo / prior.REVIEW_PROFILE
+    profile = launch.load_profile(profile_path)
+    folder = Path(profile.scratch_root) / "reviews" / kind
+    accepted = cp.object_at(folder / "output/accepted-review.json")
+    journal = (folder / "output/journal.jsonl").read_bytes()
+    require_verification(journal)
+    preview = launch.verify(folder / "session", profile_path, start["receipt_sha256"])
+    if (
+        start["kind"] != kind
         or start["head"] != head
         or accepted["answer"].get("verdict") != "PASS"
         or accepted["answer"].get("review_head") != head
@@ -312,17 +420,17 @@ def verify_tail_review(repo: Path, head: str, packet: str | None = None) -> None
         or accepted["input_sha256"] != start["packet_sha256"]
         or transport.raw_hash(journal) != accepted["journal_sha256"]
     ):
-        raise ValueError("exact tail preflight and independent PASS required")
+        raise ValueError("exact independent pre-use PASS required")
 
 
 def record_terminal(
-    repo: Path, release: Path, head: str, result: dict, *, tail: bool = False
+    repo: Path, release: Path, head: str, result: dict, *, tail: bool = False, astra: bool = False
 ) -> None:
     """Publish a release-bound outcome only after the worker stopped or sealed."""
     publish(
-        repo / (TAIL_TERMINAL if tail else TERMINAL),
+        repo / (ASTRA_TERMINAL if astra else TAIL_TERMINAL if tail else TERMINAL),
         dict(
-            version=TAIL_VERSION if tail else VERSION,
+            version=ASTRA_VERSION if astra else TAIL_VERSION if tail else VERSION,
             release_sha256=provenance.sha(release),
             review_head=head,
             result=result,
@@ -330,16 +438,36 @@ def record_terminal(
     )
 
 
-def verify_terminal(repo: Path, *, tail: bool = False) -> tuple[str, bytes]:
+def verify_terminal(repo: Path, *, tail: bool = False, astra: bool = False) -> tuple[str, bytes]:
     """Reject a premature outcome review or an outcome of a different release."""
-    release_path = (TAIL_RELEASES if tail else RELEASES) / "material.json"
+    releases, marker, terminal_file, version, custody, verifier = (
+        (
+            ASTRA_RELEASES,
+            ASTRA_SPENT,
+            ASTRA_TERMINAL,
+            ASTRA_VERSION,
+            ASTRA_CUSTODY,
+            verify_astra_review,
+        )
+        if astra
+        else (
+            TAIL_RELEASES,
+            TAIL_SPENT,
+            TAIL_TERMINAL,
+            TAIL_VERSION,
+            TAIL_CUSTODY,
+            verify_tail_review,
+        )
+        if tail
+        else (RELEASES, SPENT, TERMINAL, VERSION, CUSTODY, verify_review)
+    )
+    release_path = releases / "material.json"
     release_raw = prior._committed(repo, "HEAD", release_path)
     release = cp.strict_json(release_raw)
     expected = transport.raw_hash(release_raw)
-    started = cp.object_at(repo / (TAIL_SPENT if tail else SPENT))
-    terminal_path = repo / (TAIL_TERMINAL if tail else TERMINAL)
+    started = cp.object_at(repo / marker)
+    terminal_path = repo / terminal_file
     terminal = cp.object_at(terminal_path)
-    version = TAIL_VERSION if tail else VERSION
     if (
         started["version"] != version
         or terminal["version"] != version
@@ -352,21 +480,20 @@ def verify_terminal(repo: Path, *, tail: bool = False) -> tuple[str, bytes]:
     evidence = {"sealed": "seal", "technical-stop": "stop"}.get(result["status"])
     if (
         evidence is None
-        or provenance.sha(repo / (TAIL_CUSTODY if tail else CUSTODY) / f"{evidence}.json")
-        != result[f"{evidence}_sha256"]
+        or provenance.sha(repo / custody / f"{evidence}.json") != result[f"{evidence}_sha256"]
     ):
         raise ValueError("closed prefix seal or stop evidence required")
-    (verify_tail_review if tail else verify_review)(repo, release["review_head"])
+    verifier(repo, release["review_head"])
     digest = provenance.sha(terminal_path)
     header = cp.json_bytes(dict(terminal_sha256=digest, **terminal))
     return digest, b"Exact EXP-047 terminal receipt being reviewed:\n" + header + b"\n"
 
 
 def verify_result_packet(
-    repo: Path, terminal_sha256: str, packet: bytes, *, tail: bool = False
+    repo: Path, terminal_sha256: str, packet: bytes, *, tail: bool = False, astra: bool = False
 ) -> None:
     """Require both the result launch and actual model packet to name this verified terminal."""
-    expected, header = verify_terminal(repo, tail=tail)
+    expected, header = verify_terminal(repo, tail=tail, astra=astra)
     if terminal_sha256 != expected or not packet.startswith(header):
         raise ValueError("outcome review packet differs from the exact terminal receipt")
 
@@ -487,20 +614,27 @@ def verify_sealed_prefix(
     bank_sha256: str | None,
 ) -> list[str]:
     """Replay both accepted roles and the physical input binding during scientific admission."""
-    tail = custody == repo / TAIL_CUSTODY
-    (verify_tail_review if tail else verify_review)(repo, head)
+    astra = custody == repo / ASTRA_CUSTODY
+    tail = astra or custody == repo / TAIL_CUSTODY
+    releases, spent, version = (
+        (ASTRA_RELEASES, ASTRA_SPENT, ASTRA_VERSION)
+        if astra
+        else (TAIL_RELEASES, TAIL_SPENT, TAIL_VERSION)
+        if tail
+        else (RELEASES, SPENT, VERSION)
+    )
+    (verify_astra_review if astra else verify_tail_review if tail else verify_review)(repo, head)
     verify_bank_digest(repo, head, bank_sha256)
     plan = load(repo, head)
-    marker = cp.object_at(repo / (TAIL_SPENT if tail else SPENT))
+    marker = cp.object_at(repo / spent)
     record = cp.object_at(custody / PLAN.name)
     if (
         set(record)
         != {"version", "release_sha256", "plan_sha256", "original_cpu", "original_usage"}
         or record["version"] != VERSION
-        or marker["version"] != (TAIL_VERSION if tail else VERSION)
+        or marker["version"] != version
         or marker["release_sha256"] != record["release_sha256"]
-        or record["release_sha256"]
-        != provenance.sha(repo / (TAIL_RELEASES if tail else RELEASES) / "material.json")
+        or record["release_sha256"] != provenance.sha(repo / releases / "material.json")
         or record["plan_sha256"] != provenance.sha(repo / PLAN)
         or record["original_cpu"] != plan["prior_cpu"]
         or record["original_usage"] != plan["prior_usage"]
@@ -543,4 +677,16 @@ def verify_sealed_prefix(
             raise ValueError("sealed quota exclusion differs")
         refused = cp.strict_json((repo / quota).read_bytes().splitlines()[0])
         excluded.append(audit.digest(refused["thread_id"]))
+    if astra:
+        source, _ = prior.load_plan(repo, head)
+        original_packets = prior.load_preflight(repo, head, source)["packet_sha256s"]
+        upgraded = load_astra(repo, head, original_packets)
+        if cp.object_at(custody / ASTRA_PLAN.name) != dict(
+            version=ASTRA_VERSION,
+            release_sha256=record["release_sha256"],
+            plan_sha256=provenance.sha(repo / ASTRA_PLAN),
+        ):
+            raise ValueError("sealed fallback escalation lacks the exact reviewed plan")
+        failed, _ = verify_astra_source(repo, upgraded, original_packets[3])
+        excluded.append(failed)
     return excluded

@@ -88,6 +88,7 @@ def consume(
     author_identity: tuple[str, str] = DEFAULT_AUTHOR,
     reader_identity: tuple[str, str] = DEFAULT_READER,
     fallback_identity: tuple[str, str] = DEFAULT_FALLBACK,
+    alternate_fallback: tuple[str, str] | None = None,
     allow_reader_replacement: bool = False,
     audit_continuation: bool = False,
     enforce_token_caps: bool = True,
@@ -163,8 +164,13 @@ def consume(
             if check is not False:
                 raise ValueError("previous audit exposure must be recorded")
             continue
-        if name == "no_retries" and check is False and allow_reader_replacement:
-            continue
+        if name == "no_retries":
+            if alternate_fallback is not None:
+                if check is not False or not audit_continuation:
+                    raise ValueError("fallback escalation must record the retry/exposure")
+                continue
+            if check is False and allow_reader_replacement:
+                continue
         _true(check)
     roles = r["roles"]
     fallback = r["fallback"]
@@ -194,7 +200,10 @@ def consume(
             raise ValueError("role overlap")
         contexts.add(role["context"])
         processes.add(role["process"])
-        if name == "author":
+        mixed = name == "terra" and alternate_fallback is not None
+        if mixed:
+            model, effort = "mixed", "mixed"
+        elif name == "author":
             model, effort = author_identity
         elif name in {"reader0", "reader1"}:
             model, effort = reader_identity
@@ -221,7 +230,7 @@ def consume(
         }[name]
         if type(sessions) is not list or len(sessions) != count:
             raise ValueError("session budget/coverage differs")
-        for session in sessions:
+        for index, session in enumerate(sessions):
             _keys(
                 session,
                 {
@@ -233,8 +242,13 @@ def consume(
                     "output",
                     "launch",
                     "response",
+                    *({"model", "effort"} if mixed else set()),
                 },
             )
+            if mixed and (session["model"], session["effort"]) != (
+                fallback_identity if index < 3 else alternate_fallback
+            ):
+                raise ValueError("fallback tier identity differs by slot")
             for field in ("input", "output", "launch", "response"):
                 _hash(session[field])
             if type(session["id"]) is not str or not session["id"] or session["id"] in contexts:

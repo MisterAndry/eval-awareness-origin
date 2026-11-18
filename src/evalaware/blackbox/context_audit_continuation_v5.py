@@ -275,10 +275,13 @@ def verify_seal_evidence(
     """Independently replay the accepted plan and exposure binding at scientific admission."""
     from evalaware.blackbox import context_audit_prefix_v5 as prefix
 
-    tail = custody == repo / prefix.TAIL_CUSTODY
+    astra = custody == repo / prefix.ASTRA_CUSTODY
+    tail = astra or custody == repo / prefix.TAIL_CUSTODY
     prefixed = tail or custody == repo / prefix.CUSTODY
     released, spent_path, version = (
-        (prefix.TAIL_RELEASES, prefix.TAIL_SPENT, prefix.TAIL_VERSION)
+        (prefix.ASTRA_RELEASES, prefix.ASTRA_SPENT, prefix.ASTRA_VERSION)
+        if astra
+        else (prefix.TAIL_RELEASES, prefix.TAIL_SPENT, prefix.TAIL_VERSION)
         if tail
         else (prefix.RELEASES, prefix.SPENT, prefix.VERSION)
         if prefixed
@@ -323,4 +326,7 @@ def verify_seal_evidence(
         blocked = prefix.verify_sealed_prefix(
             repo, custody, release["review_head"], proof_files, blocked, bank_sha256
         )
-    verify_assignments(custody, preflight["packet_sha256s"], blocked)
+    packets = preflight["packet_sha256s"]
+    if astra:
+        packets = prefix.load_astra(repo, release["review_head"], packets)["packets"]
+    verify_assignments(custody, packets, blocked)

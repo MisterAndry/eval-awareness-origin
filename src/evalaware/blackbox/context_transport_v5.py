@@ -297,9 +297,10 @@ def call(
 
     p = launch.load_profile(profile_path)
     rc = load(repository_root / p.roles_config)
+    selected = launch.material_role(p, rc, role)
     if provider != vars(rc.transport) or (model, effort) != (
-        getattr(rc, role).model,
-        getattr(rc, role).effort,
+        selected.model,
+        selected.effort,
     ):
         raise ValueError("unreviewed role/provider substitution")
     launch.capture(
@@ -392,21 +393,36 @@ def verify_contexts(custody: Path, profile_path: Path, *, audit_continuation: bo
         pointer = strict_json(path.read_bytes())
         session = Path(pointer["session"])
         prefix = Path(p.scratch_root) / "material"
+        assigned_profile = profile_path
+        expected_identity = None
         if audit_continuation:
             from evalaware.blackbox.context_audit_continuation_v5 import CONTEXT_FOLDER
             from evalaware.blackbox.context_audit_prefix_v5 import (
-                CUSTODY,
+                ASTRA_CUSTODY,
+                SHARED_BANK_CUSTODIES,
                 TAIL_CUSTODY,
                 context_for,
             )
 
             slot = path.parent.name
-            if custody.name in {CUSTODY.name, TAIL_CUSTODY.name}:
+            astra = custody.name == ASTRA_CUSTODY.name
+            if custody.name in {path.name for path in SHARED_BANK_CUSTODIES}:
                 uncapped = True
                 expected = context_for(
-                    Path(p.scratch_root), slot, tail=custody.name == TAIL_CUSTODY.name
+                    Path(p.scratch_root),
+                    slot,
+                    tail=astra or custody.name == TAIL_CUSTODY.name,
+                    astra=astra,
                 )
                 prefix = Path(p.scratch_root)
+                if astra and slot.startswith("terra-"):
+                    if slot in {"terra-0", "terra-1", "terra-2"}:
+                        expected_identity = launch.SOL_FALLBACK
+                    else:
+                        expected_identity = launch.ASTRA_FALLBACK
+                        assigned_profile = profile_path.with_name(
+                            Path(launch.ASTRA_FALLBACK_PROFILE_PATH).name
+                        )
             else:
                 if slot.startswith(("terra-", "custodian-")):
                     prefix = prefix.with_name(CONTEXT_FOLDER)
@@ -415,10 +431,12 @@ def verify_contexts(custody: Path, profile_path: Path, *, audit_continuation: bo
                 raise ValueError("audit continuation context assignment differs")
         if not session.is_relative_to(prefix) or session.resolve() != session:
             raise ValueError("material context path changed")
-        r = launch.verify(session, profile_path, pointer["receipt_sha256"])
+        r = launch.verify(session, assigned_profile, pointer["receipt_sha256"])
         if (
             pointer["packet_sha256"] != r["packet_sha256"]
             or pointer["normalized_context_sha256"] != r["normalized_context_sha256"]
+            or expected_identity is not None
+            and (r["model"], r["effort"]) != expected_identity
         ):
             raise ValueError("context pointer identity changed")
         events = strict_json((path.parent / "process.json").read_bytes())

@@ -14,6 +14,7 @@ from evalaware.blackbox import context_procedural_v5 as provenance
 from evalaware.blackbox import context_roles_v5 as roles
 from evalaware.blackbox import context_transport_v5 as transport
 from evalaware.blackbox import role_launch_v2 as launch
+from tests.test_context_judgment_ai_audit import manifests
 from tests.test_role_bridge_v5 import receipt
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -201,6 +202,76 @@ def test_tail_preserves_scientific_limits_and_only_rebinds_fourth_and_later_slot
     assert prefix.context_for(tmp_path, "terra-3", tail=True) == (
         tmp_path / prefix.TAIL_CONTEXT_FOLDER / "contexts/terra-3"
     )
+
+
+def test_astra_escalation_preserves_scientific_limits_and_only_changes_unaccepted_fallback(
+    tmp_path,
+):
+    old = measured.load(ROOT / prefix.TAIL_INTEGRATION)
+    new = measured.load(ROOT / prefix.ASTRA_INTEGRATION)
+    route_fields = ("id", "release_dir", "attempt_dir", "custody_dir", "resource_dir")
+    assert replace(new, **{key: getattr(old, key) for key in route_fields}) == old
+    for slot in ("reader0-0", "reader1-7", "terra-0", "terra-1", "terra-2"):
+        assert prefix.context_for(tmp_path, slot, tail=True, astra=True) == prefix.context_for(
+            tmp_path, slot, tail=True
+        )
+    assert prefix.context_for(tmp_path, "terra-3", tail=True, astra=True) == (
+        tmp_path / prefix.ASTRA_CONTEXT_FOLDER / "contexts/terra-3"
+    )
+    original = launch.load_profile(ROOT / launch.TERRA_READERS_PROFILE_PATH)
+    upgraded = launch.load_profile(ROOT / launch.ASTRA_FALLBACK_PROFILE_PATH)
+    assert upgraded.settings == original.settings
+    rc = roles.load(ROOT / old.roles_config)
+    role = launch.material_role(upgraded, rc, "terra")
+    assert (role.model, role.effort) == new.alternate_fallback == launch.ASTRA_FALLBACK
+    assert (rc.terra.model, rc.terra.effort) == new.fallback_identity == launch.SOL_FALLBACK
+    with pytest.raises(ValueError, match="limited to the assigned fallback"):
+        launch.material_role(upgraded, rc, "custodian")
+
+
+def test_mixed_fallback_seal_records_retry_and_rejects_tier_substitution():
+    value = receipt()
+    value["checks"].update(no_prior_exposure=False, no_retries=False)
+    fallback = list(range(3 * 59 + 1))
+    value["fallback"] = fallback
+    for index in fallback:
+        row = value["items"][index]
+        row["reads"]["reader0"]["flag"] = True
+        row["terra"] = dict(
+            labels=row["gold"][:],
+            input=audit.digest(["fallback", index]),
+            output=audit.digest(["full evidence", index]),
+            exact=True,
+            sufficient=True,
+            flag=False,
+        )
+    tiers = [launch.SOL_FALLBACK] * 3 + [launch.ASTRA_FALLBACK]
+    value["roles"]["terra"] = dict(
+        context="inert-fallback",
+        process="inert-mixed-fallback",
+        model="mixed",
+        effort="mixed",
+        provider="OpenAI",
+        backend="unattested",
+        access=["assigned-text"],
+        sessions=[
+            dict(id=f"fallback-{i}", input_tokens=1, output_tokens=1, model=model, effort=effort)
+            for i, (model, effort) in enumerate(tiers)
+        ],
+    )
+    manifests(value)
+    args = dict(
+        fallback_identity=launch.SOL_FALLBACK,
+        alternate_fallback=launch.ASTRA_FALLBACK,
+        audit_continuation=True,
+    )
+    assert audit.consume(json.dumps(value).encode(), value["bindings"], **args).bank_sha256
+    value["roles"]["terra"]["sessions"][3]["model"] = launch.SOL_FALLBACK[0]
+    with pytest.raises(ValueError, match="fallback tier identity differs"):
+        audit.consume(json.dumps(value).encode(), value["bindings"], **args)
+    value["checks"]["no_retries"] = True
+    with pytest.raises(ValueError, match="record the retry"):
+        audit.consume(json.dumps(value).encode(), value["bindings"], **args)
 
 
 def test_shared_bank_preserves_exact_source_and_prior_stop(tmp_path):

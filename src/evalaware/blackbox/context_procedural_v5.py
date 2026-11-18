@@ -361,6 +361,7 @@ def verify_evidence(
                 REPO_ROOT / continuation.CUSTODY,
                 REPO_ROOT / prefix.CUSTODY,
                 REPO_ROOT / prefix.TAIL_CUSTODY,
+                REPO_ROOT / prefix.ASTRA_CUSTODY,
             }
             or reader_replaced
         ):
@@ -475,6 +476,7 @@ def sealed_banks(
     author_identity: tuple[str, str] = audit.DEFAULT_AUTHOR,
     reader_identity: tuple[str, str] = audit.DEFAULT_READER,
     fallback_identity: tuple[str, str] = audit.DEFAULT_FALLBACK,
+    alternate_fallback: tuple[str, str] | None = None,
     allow_reader_replacement: bool = False,
     audit_continuation: bool = False,
     enforce_token_caps: bool = True,
@@ -497,6 +499,7 @@ def sealed_banks(
             author_identity=author_identity,
             reader_identity=reader_identity,
             fallback_identity=fallback_identity,
+            alternate_fallback=alternate_fallback,
             allow_reader_replacement=allow_reader_replacement,
             audit_continuation=audit_continuation,
             enforce_token_caps=enforce_token_caps,
@@ -535,6 +538,7 @@ def sealed_banks(
             author_identity=author_identity,
             reader_identity=reader_identity,
             fallback_identity=fallback_identity,
+            alternate_fallback=alternate_fallback,
             allow_reader_replacement=allow_reader_replacement,
             audit_continuation=audit_continuation,
             enforce_token_caps=enforce_token_caps,
@@ -594,7 +598,8 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
                 custody,
                 sealed["bindings"]["custody_proof"],
                 REPO_ROOT / c.launch_profile,
-                reader_replaced=sealed["audit"]["checks"]["no_retries"] is False,
+                reader_replaced=allow_replacement
+                and sealed["audit"]["checks"]["no_retries"] is False,
                 audit_continuation=audit_continuation,
                 bank_sha256=sealed["bindings"]["bank"],
             )
@@ -622,6 +627,7 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
             author_identity=c.author_identity,
             reader_identity=c.reader_identity,
             fallback_identity=c.fallback_identity,
+            alternate_fallback=c.alternate_fallback,
             allow_reader_replacement=allow_replacement,
             audit_continuation=audit_continuation,
             enforce_token_caps=enforce_token_caps,
@@ -650,6 +656,7 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
             author_identity=c.author_identity,
             reader_identity=c.reader_identity,
             fallback_identity=c.fallback_identity,
+            alternate_fallback=c.alternate_fallback,
             allow_reader_replacement=allow_replacement,
             audit_continuation=audit_continuation,
             enforce_token_caps=enforce_token_caps,
@@ -658,7 +665,7 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
             custody,
             sealed["bindings"]["custody_proof"],
             REPO_ROOT / c.launch_profile,
-            reader_replaced=sealed["audit"]["checks"]["no_retries"] is False,
+            reader_replaced=allow_replacement and sealed["audit"]["checks"]["no_retries"] is False,
             audit_continuation=audit_continuation,
             bank_sha256=sealed["bindings"]["bank"],
         )

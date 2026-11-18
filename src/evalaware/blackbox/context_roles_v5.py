@@ -405,7 +405,8 @@ def run_material(
     release = provenance.material_gate(REPO_ROOT, release_path, config)
     rc = load(config)
     release_parent = release_path.resolve().parent
-    tail = release_parent == REPO_ROOT / prefix.TAIL_RELEASES
+    astra = release_parent == REPO_ROOT / prefix.ASTRA_RELEASES
+    tail = astra or release_parent == REPO_ROOT / prefix.TAIL_RELEASES
     prefixed = tail or release_parent == REPO_ROOT / prefix.RELEASES
     if prefixed or release_parent == REPO_ROOT / audit_continuation.RELEASES:
         if (
@@ -421,11 +422,18 @@ def run_material(
         preflight = audit_continuation.load_preflight(REPO_ROOT, release["review_head"], plan)
         prefix_plan = prefix.load(REPO_ROOT, release["review_head"]) if prefixed else None
         tail_plan = prefix.load_tail(REPO_ROOT, release["review_head"]) if tail else None
+        astra_plan = (
+            prefix.load_astra(REPO_ROOT, release["review_head"], preflight["packet_sha256s"])
+            if astra
+            else None
+        )
         if prefix_plan is not None:
             prefix.require_preflight(
                 REPO_ROOT, release["review_head"], prefix_plan, preflight["packet_sha256s"][2]
             )
-            if tail:
+            if astra:
+                prefix.verify_astra_review(REPO_ROOT, release["review_head"])
+            elif tail:
                 prefix.verify_tail_review(
                     REPO_ROOT, release["review_head"], preflight["packet_sha256s"][3]
                 )
@@ -442,10 +450,11 @@ def run_material(
                 expected_fallback_packets=preflight["packet_sha256s"],
                 prefix_plan=prefix_plan,
                 tail_plan=tail_plan,
+                astra_plan=astra_plan,
             )
             if prefixed:
                 prefix.record_terminal(
-                    REPO_ROOT, release_path, release["review_head"], result, tail=tail
+                    REPO_ROOT, release_path, release["review_head"], result, tail=tail, astra=astra
                 )
             return result
     if rc.id == launch.TERRA_READERS_ROLES_ID:
@@ -480,6 +489,7 @@ def _run_material(
     expected_fallback_packets: list[str] | None = None,
     prefix_plan: dict | None = None,
     tail_plan: dict | None = None,
+    astra_plan: dict | None = None,
 ) -> dict:
     from evalaware.blackbox import context_audit_prefix_v5 as prefix
     from evalaware.blackbox import context_material_checkpoints as checkpoints
@@ -490,17 +500,18 @@ def _run_material(
         from evalaware.blackbox import context_audit_continuation_v5 as audit_continuation
 
         route = prefix if prefix_plan is not None else audit_continuation
+        custody, integration, context_folder = (
+            (prefix.ASTRA_CUSTODY, prefix.ASTRA_INTEGRATION, prefix.ASTRA_CONTEXT_FOLDER)
+            if astra_plan is not None
+            else (prefix.TAIL_CUSTODY, prefix.TAIL_INTEGRATION, prefix.TAIL_CONTEXT_FOLDER)
+            if tail_plan is not None
+            else (route.CUSTODY, route.INTEGRATION, route.CONTEXT_FOLDER)
+        )
         rc = replace(
             rc,
-            custody_dir=str(prefix.TAIL_CUSTODY if tail_plan is not None else route.CUSTODY),
-            integration_config=str(
-                prefix.TAIL_INTEGRATION if tail_plan is not None else route.INTEGRATION
-            ),
-            scratch_dir=str(
-                original_scratch.with_name(
-                    prefix.TAIL_CONTEXT_FOLDER if tail_plan is not None else route.CONTEXT_FOLDER
-                )
-            ),
+            custody_dir=str(custody),
+            integration_config=str(integration),
+            scratch_dir=str(original_scratch.with_name(context_folder)),
         )
     original_contexts = original_scratch / "contexts"
     c = build.load(REPO_ROOT / rc.build_config)
@@ -520,7 +531,7 @@ def _run_material(
     budget = rc.id in launch.BUDGET_ROLES_IDS
     trials = original_root.with_name(original_root.name + "-author-trials")
     added_calls = 2 if budget else 0
-    context_limit = 41 + added_calls + (1 if tail_plan is not None else 0)
+    context_limit = 41 + added_calls + int(tail_plan is not None) + int(astra_plan is not None)
     prefix_size = 3 if tail_plan is not None else 2
     intent = dict(
         version=rc.id, release_sha256=provenance.sha(release_path), observed_ns=time.time_ns()
@@ -567,6 +578,13 @@ def _run_material(
                 excluded_contexts.update(quota_failed)
                 carried_context_bytes += extra_bytes
                 prior_cpu_charge = tail_plan["prior_cpu"]
+                if astra_plan is not None:
+                    failed, extra_bytes = prefix.verify_astra_source(
+                        REPO_ROOT, astra_plan, expected_fallback_packets[3]
+                    )
+                    excluded_contexts.add(failed)
+                    carried_context_bytes += extra_bytes
+                    prior_cpu_charge = astra_plan["prior_cpu"]
         continuous_deadline = previous["continuous_ns"] + rc.max_elapsed_seconds * 10**9
         if (
             checkpoints.continuous_ns() >= continuous_deadline
@@ -662,6 +680,8 @@ def _run_material(
             )
         if tail_plan is not None:
             directories.append(REPO_ROOT / prefix.CUSTODY)
+        if astra_plan is not None:
+            directories.append(REPO_ROOT / prefix.TAIL_CUSTODY)
         for directory in directories:
             for path in directory.rglob("*"):
                 if path.is_file():
@@ -704,6 +724,12 @@ def _run_material(
             base + "-replacement" if replacement else base
         )
         role = "reader" if name.startswith("reader") else name
+        assigned_profile = profile_path
+        if astra_plan is not None and name == "terra" and not fallback_replay:
+            assigned_profile = REPO_ROOT / launch.ASTRA_FALLBACK_PROFILE_PATH
+            profile = replace(
+                profile, model=launch.ASTRA_FALLBACK[0], effort=launch.ASTRA_FALLBACK[1]
+            )
         directory = root / base if directory is None else directory
         if fallback_replay:
             slot = prefix.context_for(original_scratch.parent, base, tail=tail_plan is not None)
@@ -762,7 +788,7 @@ def _run_material(
                     max_bytes=remaining_audit_bytes
                     if prefix_plan is not None
                     else rc.max_audit_bytes,
-                    profile_path=profile_path,
+                    profile_path=assigned_profile,
                     role=role,
                     deadline_check=(
                         guard_time
@@ -871,9 +897,13 @@ def _run_material(
                 audit_continuation.mark_spent(
                     REPO_ROOT, release_path, marker=prefix.SPENT, version=prefix.VERSION
                 )
-            else:
+            elif astra_plan is None:
                 audit_continuation.mark_spent(
                     REPO_ROOT, release_path, marker=prefix.TAIL_SPENT, version=prefix.TAIL_VERSION
+                )
+            else:
+                audit_continuation.mark_spent(
+                    REPO_ROOT, release_path, marker=prefix.ASTRA_SPENT, version=prefix.ASTRA_VERSION
                 )
             audit_continuation.stage(
                 REPO_ROOT,
@@ -888,6 +918,15 @@ def _run_material(
                 prefix.stage(REPO_ROOT, root, original_root, prefix_plan, intent["release_sha256"])
             if tail_plan is not None:
                 prefix.stage_tail(REPO_ROOT, root, tail_plan, intent["release_sha256"])
+            if astra_plan is not None:
+                publish(
+                    root / prefix.ASTRA_PLAN.name,
+                    dict(
+                        version=prefix.ASTRA_VERSION,
+                        release_sha256=intent["release_sha256"],
+                        plan_sha256=provenance.sha(REPO_ROOT / prefix.ASTRA_PLAN),
+                    ),
+                )
             guard()
         integration = measured.load(REPO_ROOT / rc.integration_config)
         if integration.custody_dir != rc.custody_dir:
@@ -1035,6 +1074,10 @@ def _run_material(
                     call_count += calls
                     total_input += inputs
                     total_output += outputs
+                if astra_plan is not None:
+                    call_count += 1
+                    total_input += 23251
+                    total_output += 7754
             elif audit_preflight:
                 prior_context_bytes = transport.context_total(original_scratch)
                 packets = [
@@ -1072,14 +1115,21 @@ def _run_material(
             sessions = []
             for index, start in enumerate(range(0, len(fallback), 59)):
                 block = [entries[i] for i in fallback[start : start + 59]]
-                packet = _reader_packet(block, clarification if continuation else "")
+                upgraded = astra_plan is not None and index >= prefix_size
+                note = clarification if continuation else ""
+                if upgraded:
+                    note += prefix.TASK_QUOTE_CLARIFICATION
+                packet = _reader_packet(block, note)
+                expected_packets = (
+                    astra_plan["packets"] if astra_plan is not None else expected_fallback_packets
+                )
                 if continuation is not None and (
-                    expected_fallback_packets is None
-                    or transport.raw_hash(packet) != expected_fallback_packets[index]
+                    expected_packets is None
+                    or transport.raw_hash(packet) != expected_packets[index]
                 ):
                     raise ValueError("clarified fallback packet differs from the reviewed preview")
                 if prefix_plan is not None and index == prefix_size:
-                    carried_usage = (tail_plan or prefix_plan)["prior_usage"]
+                    carried_usage = (astra_plan or tail_plan or prefix_plan)["prior_usage"]
                     if [call_count, total_input, total_output] != carried_usage:
                         raise ValueError("accepted prefix or spent material debit differs")
                     remaining_turns = (len(fallback) - start + 58) // 59 + 16
@@ -1105,11 +1155,12 @@ def _run_material(
                             prior_additional_context_bytes=carried_context_bytes,
                         )
                 result = invoke("terra", index, packet, rc.terra)
+                role_name = "Astra fallback" if upgraded else fallback_name
                 answers = _answers(result, [e["id"] for e in block])
                 inputs, outputs = [], []
                 for e, raw in zip(block, answers, strict=True):
                     if not _reader_shape(raw, e["kind"]):
-                        raise ValueError(f"unresolved {fallback_name} schema/type failure")
+                        raise ValueError(f"unresolved {role_name} schema/type failure")
                     exact, sufficient = _evidence(raw, e)
                     labels = _labels(raw, e["kind"])
                     flags = raw.get("flags", [])
@@ -1127,7 +1178,7 @@ def _run_material(
                         or (raw["flag"] or raw.get("issues") or raw["flags"])
                         and not intentional
                     ):
-                        raise ValueError(f"unresolved {fallback_name} evidence/semantic issue")
+                        raise ValueError(f"unresolved {role_name} evidence/semantic issue")
                     inp, out = (
                         a.digest(dict(id=e["id"], kind=e["kind"], text=e["text"])),
                         a.digest(raw),
@@ -1575,6 +1626,7 @@ def finish(
     from evalaware.blackbox import context_audit_prefix_v5 as prefix
 
     bank_path = prefix.bank_path(REPO_ROOT, root)
+    mixed_fallback = root == REPO_ROOT / prefix.ASTRA_CUSTODY
 
     items = []
     for e in entries:
@@ -1645,12 +1697,18 @@ def finish(
             )
             for result, members, ins, outs in sessions
         ]
+        mixed = mixed_fallback and name == "terra"
+        if mixed:
+            for index, session in enumerate(packed):
+                session["model"], session["effort"] = (
+                    launch.SOL_FALLBACK if index < 3 else launch.ASTRA_FALLBACK
+                )
         roles[name] = dict(
             context="role-track-" + name,
             process="journal-process-group-"
             + a.digest([session[0]["process"] for session in sessions]),
-            model=profile.model,
-            effort=profile.effort,
+            model="mixed" if mixed else profile.model,
+            effort="mixed" if mixed else profile.effort,
             provider="OpenAI",
             backend="unattested",
             access=a.ACCESS[name],
@@ -1716,7 +1774,7 @@ def finish(
             ]
         ),
     )
-    if root in {REPO_ROOT / prefix.CUSTODY, REPO_ROOT / prefix.TAIL_CUSTODY}:
+    if root.relative_to(REPO_ROOT) in prefix.SHARED_BANK_CUSTODIES:
         prefix.verify_bank_digest(REPO_ROOT, release["review_head"], bindings["bank"])
     audit_ns = time.time_ns()
     guard()
@@ -1744,7 +1802,7 @@ def finish(
             )
         },
     )
-    payload["checks"]["no_retries"] = not replaced
+    payload["checks"]["no_retries"] = not (replaced or mixed_fallback)
     payload["checks"]["no_prior_exposure"] = not audit_continuation
     raw = json.dumps(payload, separators=(",", ":"), allow_nan=False).encode()
     a.consume(
@@ -1754,10 +1812,10 @@ def finish(
         author_identity=rc.author_identity,
         reader_identity=(rc.reader.model, rc.reader.effort),
         fallback_identity=(rc.terra.model, rc.terra.effort),
+        alternate_fallback=launch.ASTRA_FALLBACK if mixed_fallback else None,
         allow_reader_replacement=checkpointed and not audit_continuation,
         audit_continuation=audit_continuation,
-        enforce_token_caps=root
-        not in {REPO_ROOT / prefix.CUSTODY, REPO_ROOT / prefix.TAIL_CUSTODY},
+        enforce_token_caps=root.relative_to(REPO_ROOT) not in prefix.SHARED_BANK_CUSTODIES,
     )
     envelope = dict(
         version="exp047-custody-v5",
