@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-18 (two fallback checkpoints verified)._
+_Last updated: 2026-11-18 (two-checkpoint continuation admitted)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope, resources and handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
@@ -40,6 +40,6 @@ _Last updated: 2026-11-18 (two fallback checkpoints verified)._
   The [actual-outcome review](log/2026-11-18-review-exp047-audit-continuation-transport-stop.md)
   confirmed the stop. [ADR-0065](decisions/ADR-0065-exp047-second-packet-transport-replay.md)
   completed packet two only. [ADR-0066](decisions/ADR-0066-exp047-admit-two-fallback-checkpoints.md)
-  prepares reuse of both receipts. Exact new independent pre-use is due. No seal.
+  admits reuse of both receipts after the [exact pre-use PASS](log/2026-11-18-review-exp047-audit-prefix-confirmation.md).
 
 No SFT, downloads, paid API, remote science or EXP-038.

@@ -2144,3 +2144,11 @@ Bind the exact terminal receipt to the actual result-review packet, and
 compare the seal's bank digest with the original pinned assembly at seal
 creation and scientific admission. Retain both blocking verdicts and
 complete the same-context verification of these changed facts.
+
+The [same-context final confirmation](2026-11-18-review-exp047-audit-prefix-confirmation.md)
+returned PASS for `0f6d531`, 25 registered tests and exit 0. Both previous
+FIX verdicts remain in history. The final reply reported 231356 input and
+10985 output tokens under the owner's accounting-only instruction. Commit
+the one material release and continue from packet three, preserving both
+accepted responses, the original clock and the remaining material CPU and
+context allowance. A new role can run only after this gate.

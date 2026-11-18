@@ -532,3 +532,5 @@ audit and scientific measurement remain incomplete.
 [ADR-0066](../../docs/decisions/ADR-0066-exp047-admit-two-fallback-checkpoints.md)
 prepares a new audit release from the two saved packet receipts. Its exact
 independent pre-use precedes any new audited fallback packet or custody use.
+The [same-context exact confirmation](../../docs/log/2026-11-18-review-exp047-audit-prefix-confirmation.md)
+passed, opening the versioned material continuation at packet three.
