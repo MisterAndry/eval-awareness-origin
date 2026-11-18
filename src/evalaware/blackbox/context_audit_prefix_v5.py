@@ -20,6 +20,7 @@ CUSTODY = prior.CUSTODY.with_name(f"custody-v5-{SUFFIX}")
 INTEGRATION = prior.INTEGRATION.with_name(f"context-judgment-integration-v5-{SUFFIX}.yaml")
 ADR = "docs/decisions/ADR-0066-exp047-admit-two-fallback-checkpoints.md"
 PLAN = RELEASES / "audit-prefix.json"
+PREFLIGHT = RELEASES / "audit-prefix-preflight.json"
 REPLAY = prior.RELEASES / "packet-2-replay.json"
 REPLAY_RESULT = prior.RELEASES.parent / "results/fallback-packet-2-replay-v1.json"
 REPLAY_CUSTODY = prior.CUSTODY.with_name("audit-packet-2-replay-v1")
@@ -99,6 +100,21 @@ def context_for(scratch: Path, slot: str) -> Path:
     if slot.startswith(("terra-", "custodian-")):
         return scratch / CONTEXT_FOLDER / "contexts" / slot
     return scratch / "material/contexts" / slot
+
+
+def require_preflight(repo: Path, head: str, plan: dict, packet: str) -> None:
+    """Bind the actual model-free replay and third packet preview before launch."""
+    measured = cp.strict_json(prior._committed(repo, head, PREFLIGHT))
+    if (
+        measured["status"] != "audit-prefix-preflight"
+        or measured["verified_prefix_items"] != 118
+        or measured["remaining_fallback"] != 346
+        or measured["prior_cpu"] != plan["prior_cpu"]
+        or measured["prior_material_usage"] != plan["prior_usage"]
+        or measured["next_packet_sha256"] != packet
+        or not audit.HEX.fullmatch(measured["preview_receipt_sha256"])
+    ):
+        raise ValueError("reviewed exact prefix replay and third packet required")
 
 
 def verify_sources(

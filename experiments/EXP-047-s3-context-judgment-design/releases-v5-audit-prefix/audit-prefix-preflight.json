@@ -1,0 +1,15 @@
+{
+  "next_packet_sha256": "8b21e82acd138bf8f065390c6c0a7d4963db11e67f0aa497f1d0de952b527da2",
+  "normalized_context_sha256": "0796beafb86aeab41ad2df3df04d77b004cbe5056781c00894e27b1055cecf65",
+  "preview_receipt_sha256": "5352096f9a4224efd04f72bd11b08701ec72f1564f0605baacceddb9647570ed",
+  "prior_additional_context_bytes": 5744048,
+  "prior_cpu": 1459,
+  "prior_material_usage": [
+    21,
+    468944,
+    132236
+  ],
+  "remaining_fallback": 346,
+  "status": "audit-prefix-preflight",
+  "verified_prefix_items": 118
+}

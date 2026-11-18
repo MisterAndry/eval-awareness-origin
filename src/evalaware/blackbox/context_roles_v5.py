@@ -419,6 +419,10 @@ def run_material(
         plan, clarification = audit_continuation.load_plan(REPO_ROOT, release["review_head"])
         preflight = audit_continuation.load_preflight(REPO_ROOT, release["review_head"], plan)
         prefix_plan = prefix.load(REPO_ROOT, release["review_head"]) if prefixed else None
+        if prefix_plan is not None:
+            prefix.require_preflight(
+                REPO_ROOT, release["review_head"], prefix_plan, preflight["packet_sha256s"][2]
+            )
         with checkpoints.exclusive(Path(rc.scratch_dir)):
             return _run_material(
                 rc,

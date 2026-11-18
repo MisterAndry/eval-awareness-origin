@@ -2121,3 +2121,10 @@ pre-use and a distinct actual-outcome review. Charge the original review
 attempts and retain the existing aggregate 600 CPU seconds/40MB, original
 material CPU, context-count, storage and 48-hour limits, as well as exact
 blindness, resource admission and the original scientific branch rules.
+
+Model-free exact replay of the original author, bank, primary readers and
+two accepted fallback journals verified 118 items and the original reserve
+for the failed call. The actual clean third-packet preview matched its
+original pinned digest. The existing reviewer host passed an inert localhost
+test with delayed stdout and terminal exit 7 after polling. The CLI fixture
+exited 0. No material or scientific inference ran in these probes.
