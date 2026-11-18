@@ -417,3 +417,7 @@ still blocks pre-use because the original release is resolved before choosing
 its Git path. The ADR-0059 continuation stopped without a rebuild, new blind
 call, semantic audit, seal or scientific measurement. The interrupted
 pre-reader custody remains intact.
+
+The [different actual-stop review attempt](../../docs/log/2026-11-18-review-exp047-assembly-recovery-result.md)
+agrees with the stop classification. Its response is unadmitted because the
+required verification command did not execute. No pre-use gate was opened.

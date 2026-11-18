@@ -1619,3 +1619,19 @@ all historical results/profiles and the original two FIX verdicts. Scoped
 make check passed Ruff, format and29 selected tests in2.24s for the correction.
 Two pre-use contexts used64824 reported input,5206 output and26.837150 local
 CPU seconds. One different exact actual-stop review remains in this scope.
+
+### Actual-stop review attempt and closeout
+
+The [distinct actual-stop review attempt](2026-11-18-review-exp047-assembly-recovery-result.md)
+used exact source `215886b`. Its original response agrees with the technical
+stop. The coordinator packet incorrectly made the read-only verifier optional
+for PASS. The reviewer skipped it and the local admission check correctly
+rejected the response. The original candidate answer and journal pin are
+retained, with no admitted actual-stop review and no retry. Three review
+turns reported79672 input and6587 output tokens combined and retained7784736
+bytes. Final scoped make check passed lint, format and29 tests in2.36s.
+The two pre-use FIX verdicts stand. No rebuild or scientific decision occurred.
+Close the bounded ADR-0059 execution as a technical stop with its review
+limitation. Any future bounded pre-use must use the exact lexical repository
+path for the original release, refuse symlinks, and explicitly require
+successful verification for PASS. Retain the original custody and all results.
