@@ -2136,3 +2136,11 @@ recheck the failed context record from its exact pin, and require a separate
 release-bound terminal receipt for actual-outcome review. Check the accepted
 same-context verdict against the corrected head and packet before admitting
 material. Use a single targeted correction in the existing reviewer context.
+
+The retained reviewer verified those changes with 24 tests and exit 0, then
+returned a second `FIX-BEFORE-USE` at `756abb5`. The owner instructed the
+coordinator to keep fixing and continuing directly in the same session.
+Bind the exact terminal receipt to the actual result-review packet, and
+compare the seal's bank digest with the original pinned assembly at seal
+creation and scientific admission. Retain both blocking verdicts and
+complete the same-context verification of these changed facts.

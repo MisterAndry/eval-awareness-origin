@@ -313,6 +313,7 @@ def verify_evidence(
     *,
     reader_replaced: bool = False,
     audit_continuation: bool = False,
+    bank_sha256: str | None = None,
 ) -> None:
     """Blindly rehash custodian packet/journal evidence, never open the final bank."""
     if (custody / "stop.json").exists():
@@ -359,7 +360,7 @@ def verify_evidence(
             or reader_replaced
         ):
             raise ValueError("closed audit continuation custody required")
-        continuation.verify_seal_evidence(REPO_ROOT, custody, proof["files"])
+        continuation.verify_seal_evidence(REPO_ROOT, custody, proof["files"], bank_sha256)
     if ("reader-replacement.json" in proof["files"]) != reader_replaced:
         raise ValueError("reader replacement receipt and seal disagree")
     if reader_replaced:
@@ -590,6 +591,7 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
                 REPO_ROOT / c.launch_profile,
                 reader_replaced=sealed["audit"]["checks"]["no_retries"] is False,
                 audit_continuation=audit_continuation,
+                bank_sha256=sealed["bindings"]["bank"],
             )
         sealed["seal_sha256"] = prior["custody_sha256"]
         event = strict_json(read_bound(attempts / "development/access.json", 10000)[0])
@@ -653,6 +655,7 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
             REPO_ROOT / c.launch_profile,
             reader_replaced=sealed["audit"]["checks"]["no_retries"] is False,
             audit_continuation=audit_continuation,
+            bank_sha256=sealed["bindings"]["bank"],
         )
         filename = "seal.json"
         alias = "seal.json"

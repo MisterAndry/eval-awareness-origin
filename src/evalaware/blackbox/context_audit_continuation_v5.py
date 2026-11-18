@@ -269,7 +269,9 @@ def verify_assignments(custody: Path, packets: list[str], prior_contexts: list[s
             raise ValueError("sealed audit role reused a historical exposure context")
 
 
-def verify_seal_evidence(repo: Path, custody: Path, proof_files: dict) -> None:
+def verify_seal_evidence(
+    repo: Path, custody: Path, proof_files: dict, bank_sha256: str | None = None
+) -> None:
     """Independently replay the accepted plan and exposure binding at scientific admission."""
     from evalaware.blackbox import context_audit_prefix_v5 as prefix
 
@@ -311,6 +313,6 @@ def verify_seal_evidence(repo: Path, custody: Path, proof_files: dict) -> None:
     blocked = plan["prior_context_digests"]
     if prefixed:
         blocked = prefix.verify_sealed_prefix(
-            repo, custody, release["review_head"], proof_files, blocked
+            repo, custody, release["review_head"], proof_files, blocked, bank_sha256
         )
     verify_assignments(custody, preflight["packet_sha256s"], blocked)

@@ -27,7 +27,7 @@ REPLAY_CUSTODY = prior.CUSTODY.with_name("audit-packet-2-replay-v1")
 REPLAY_MARKER = prior.CUSTODY.with_name("audit-packet-2-replay-v1-attempt.json")
 SPENT = prior.CUSTODY.with_name("audit-prefix-v5-attempt.json")
 TERMINAL = prior.CUSTODY.with_name("audit-prefix-v5-terminal.json")
-REVIEW_CONFIRMATION = RELEASES / "review-confirmation.json"
+REVIEW_CONFIRMATION = RELEASES / "review-confirmation-v2.json"
 REVIEW_EVIDENCE = RELEASES / "review-evidence.json"
 CONTEXT_FOLDER = "material-audit-prefix"
 VERSION = "exp047-audit-prefix-v1"
@@ -117,6 +117,15 @@ def bank_path(repo: Path, custody: Path) -> Path:
     return custody / "final.jsonl"
 
 
+def verify_bank_digest(repo: Path, head: str, digest: str | None) -> None:
+    """Bind the sealed digest to the independently reviewed original assembly receipt."""
+    original, _ = prior.load_plan(repo, head)
+    checkpoint = repo / "artifacts/EXP-047/custody-v5-terra-readers/checkpoint-assembly.json"
+    pinned = cp.object_at(checkpoint, original["historical_files"][checkpoint.name])
+    if digest != pinned["files"]["final.jsonl"]:
+        raise ValueError("sealed material bank differs from the original assembly digest")
+
+
 def require_preflight(repo: Path, head: str, plan: dict, packet: str) -> None:
     """Bind the actual model-free replay and third packet preview before launch."""
     measured = cp.strict_json(prior._committed(repo, head, PREFLIGHT))
@@ -142,7 +151,7 @@ def verify_review(repo: Path, head: str) -> None:
     visits = Path(profile.scratch_root) / "reviews"
     old = cp.object_at(visits / "prefix-preuse/output/accepted-review.json")
     initial = cp.strict_json(prior._committed(repo, "HEAD", RELEASES / "review-preuse.json"))
-    followup = visits / "prefix-preuse-followup"
+    followup = visits / "prefix-preuse-followup-v2"
     journal = (followup / "output/journal.jsonl").read_bytes()
     command = profile.review_verification_command
     checked = transport.reviewer_journal(
@@ -181,7 +190,7 @@ def record_terminal(repo: Path, release: Path, head: str, result: dict) -> None:
     )
 
 
-def verify_terminal(repo: Path) -> None:
+def verify_terminal(repo: Path) -> tuple[str, bytes]:
     """Reject a premature outcome review or an outcome of a different release."""
     release_path = RELEASES / "material.json"
     release_raw = prior._committed(repo, "HEAD", release_path)
@@ -205,6 +214,16 @@ def verify_terminal(repo: Path) -> None:
     ):
         raise ValueError("closed prefix seal or stop evidence required")
     verify_review(repo, release["review_head"])
+    digest = provenance.sha(repo / TERMINAL)
+    header = cp.json_bytes(dict(terminal_sha256=digest, **terminal))
+    return digest, b"Exact EXP-047 terminal receipt being reviewed:\n" + header + b"\n"
+
+
+def verify_result_packet(repo: Path, terminal_sha256: str, packet: bytes) -> None:
+    """Require both the result launch and actual model packet to name this verified terminal."""
+    expected, header = verify_terminal(repo)
+    if terminal_sha256 != expected or not packet.startswith(header):
+        raise ValueError("outcome review packet differs from the exact terminal receipt")
 
 
 def verify_sources(
@@ -315,10 +334,16 @@ def stage(repo: Path, target: Path, original: Path, plan: dict, release: str) ->
 
 
 def verify_sealed_prefix(
-    repo: Path, custody: Path, head: str, proof_files: dict, prior_contexts: list[str]
+    repo: Path,
+    custody: Path,
+    head: str,
+    proof_files: dict,
+    prior_contexts: list[str],
+    bank_sha256: str | None,
 ) -> list[str]:
     """Replay both accepted roles and the physical input binding during scientific admission."""
     verify_review(repo, head)
+    verify_bank_digest(repo, head, bank_sha256)
     plan = load(repo, head)
     marker = cp.object_at(repo / SPENT)
     record = cp.object_at(custody / PLAN.name)

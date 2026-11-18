@@ -158,6 +158,14 @@ def prepare(root: Path, profile: Path, kind: str, packet: Path) -> dict:
         ):
             raise ValueError("one bounded pre-thread startup repair only")
     session = Path(p.scratch_root) / "reviews" / kind / "session"
+    packet_raw = packet.read_bytes()
+    outcome = {}
+    if kind == "prefix-result":
+        from evalaware.blackbox.context_audit_prefix_v5 import verify_terminal
+
+        terminal_sha256, header = verify_terminal(root)
+        packet_raw = header + packet_raw
+        outcome = {"terminal_sha256": terminal_sha256}
     launch.capture(
         root=root,
         profile_path=profile,
@@ -165,7 +173,7 @@ def prepare(root: Path, profile: Path, kind: str, packet: Path) -> dict:
         catalog=Path(p.catalog_source),
         session=session,
         role="reviewer",
-        packet=packet.read_bytes(),
+        packet=packet_raw,
     )
     pointer = dict(
         version="exp047-review-launch-v5",
@@ -174,7 +182,8 @@ def prepare(root: Path, profile: Path, kind: str, packet: Path) -> dict:
         session=str(session),
         profile_sha256=v1.digest(profile.read_bytes()),
         receipt_sha256=v1.digest((session / "evidence/receipt.json").read_bytes()),
-        packet_sha256=v1.digest(packet.read_bytes()),
+        packet_sha256=v1.digest(packet_raw),
+        **outcome,
     )
     launch.verify(session, profile, pointer["receipt_sha256"], before_call=True)
     return pointer
@@ -199,6 +208,7 @@ def run(root: Path, profile: Path, release: Path) -> dict:
             "profile_sha256",
             "receipt_sha256",
             "packet_sha256",
+            *({"terminal_sha256"} if r.get("kind") == "prefix-result" else set()),
         }
         or r["version"] != "exp047-review-launch-v5"
         or r["kind"] not in REVIEW_KINDS
@@ -235,10 +245,8 @@ def run(root: Path, profile: Path, release: Path) -> dict:
         checkpoint_correction=checkpoint_correction or audit_continuation,
         prefix_profile=audit_continuation,
     )
-    if (
-        str(session) != r["session"]
-        or v1.digest((session / "evidence/packet.bin").read_bytes()) != r["packet_sha256"]
-    ):
+    packet = (session / "evidence/packet.bin").read_bytes()
+    if str(session) != r["session"] or v1.digest(packet) != r["packet_sha256"]:
         raise ValueError("assigned review packet/context changed")
     directory = session.parent / "output"
     max_bytes = p.review_max_bytes
@@ -268,12 +276,12 @@ def run(root: Path, profile: Path, release: Path) -> dict:
                 )
             max_bytes, cpu_cap, review_caps = 10_000_000, 180, (26184, 7792)
     if prefix_review:
-        from evalaware.blackbox.context_audit_prefix_v5 import verify_terminal
+        from evalaware.blackbox.context_audit_prefix_v5 import verify_result_packet
 
         _check_prefix_authority(root, r["head"])
         prior_reviews.append(_prior_audit_overrun(Path(p.scratch_root)))
         if r["kind"] == "prefix-result":
-            verify_terminal(root)
+            verify_result_packet(root, r["terminal_sha256"], packet)
         max_bytes, cpu_cap = 15_000_000, 120 if r["kind"] == "prefix-preuse" else 160
         cpu_cap = min(cpu_cap, 600 - sum(row["local_cpu_seconds"] for row in prior_reviews))
         if cpu_cap <= 0:

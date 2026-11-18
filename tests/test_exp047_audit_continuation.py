@@ -247,10 +247,38 @@ def test_prefix_result_review_requires_terminal_evidence_not_just_intent(tmp_pat
     with pytest.raises(ValueError, match="exact terminal outcome"):
         prefix.verify_terminal(tmp_path)
     terminal.write_text(json.dumps(row | {"review_head": "exact"}))
-    prefix.verify_terminal(tmp_path)
+    digest, header = prefix.verify_terminal(tmp_path)
+    prefix.verify_result_packet(tmp_path, digest, header + b"safe review scope")
+    with pytest.raises(ValueError, match="packet differs"):
+        prefix.verify_result_packet(tmp_path, digest, b"stale packet")
+    with pytest.raises(ValueError, match="packet differs"):
+        prefix.verify_result_packet(tmp_path, "wrong terminal", header)
     evidence.write_text("different stop")
     with pytest.raises(ValueError, match="closed prefix seal or stop"):
         prefix.verify_terminal(tmp_path)
+    seal = evidence.with_name("seal.json")
+    seal.write_text("inert seal")
+    row.update(review_head="exact", result=dict(status="sealed", seal_sha256=provenance.sha(seal)))
+    terminal.write_text(json.dumps(row))
+    sealed_digest, sealed_header = prefix.verify_terminal(tmp_path)
+    prefix.verify_result_packet(tmp_path, sealed_digest, sealed_header)
+    with pytest.raises(ValueError, match="packet differs"):
+        prefix.verify_result_packet(tmp_path, sealed_digest, header)
+
+
+def test_prefix_seal_digest_must_equal_pinned_original_checkpoint(tmp_path, monkeypatch):
+    checkpoint = tmp_path / "artifacts/EXP-047/custody-v5-terra-readers/checkpoint-assembly.json"
+    checkpoint.parent.mkdir(parents=True)
+    original = audit.digest("original bank")
+    checkpoint.write_text(json.dumps({"files": {"final.jsonl": original}}))
+    plan = {"historical_files": {checkpoint.name: provenance.sha(checkpoint)}}
+    monkeypatch.setattr(continuation, "load_plan", lambda *_: (plan, "inert wording"))
+    prefix.verify_bank_digest(tmp_path, "original review", original)
+    with pytest.raises(ValueError, match="original assembly digest"):
+        prefix.verify_bank_digest(tmp_path, "original review", audit.digest("new bank"))
+    checkpoint.write_text(json.dumps({"files": {"final.jsonl": "different"}}))
+    with pytest.raises(ValueError):
+        prefix.verify_bank_digest(tmp_path, "original review", original)
 
 
 def test_slower_watch_interval_is_denied_to_reviewers(tmp_path, monkeypatch):

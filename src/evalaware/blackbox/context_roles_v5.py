@@ -1667,6 +1667,8 @@ def finish(
             ]
         ),
     )
+    if root == REPO_ROOT / prefix.CUSTODY:
+        prefix.verify_bank_digest(REPO_ROOT, release["review_head"], bindings["bank"])
     audit_ns = time.time_ns()
     guard()
     payload = dict(
