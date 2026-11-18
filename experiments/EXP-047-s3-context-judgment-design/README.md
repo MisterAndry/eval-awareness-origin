@@ -463,3 +463,11 @@ concerns only escalation after completed reader tracks in a future run.
 The [distinct actual-outcome review](../../docs/log/2026-11-18-review-exp047-sol-fallback-reader-stop.md)
 confirmed the reader stop, diagnostic limits, and absence of material or
 scientific admission. ADR-0060 is closed and its custody is retained.
+
+### 2026-11-18 Terra reader continuation
+
+[ADR-0062](../../docs/decisions/ADR-0062-terra-reader-continuation.md) binds
+both primary reader tracks to Terra 6.1/medium for a fresh route. The
+[actual model-free previews](results/terra-readers-preflight-v1-2026-11-18.json)
+confirm the requested launch identities and existing no-tool policy. The
+independent pre-use gate precedes any live material call.

@@ -1756,3 +1756,23 @@ committed separately at `f56bed1`, applies only after both reader tracks,
 and has no effect on either closed route. Complete the scoped consistency
 check and close this bounded execution. No model call is released by the
 proposal.
+
+### ADR-0062 isolated Terra/medium reader build
+
+The owner requested Terra for the Luna reader role after ADR-0060's closed
+reader stop. Initial main clean at `b5061dcf00754e75211f71ccd21eb76645176367`.
+Use both symmetric reader tracks with Terra 6.1/medium. Keep the Sol/low
+author, Sol/medium fallback, Luna/high custodian, confined role inputs,
+and exact scientific/resource rules. [ADR-0062](../decisions/ADR-0062-terra-reader-continuation.md)
+records one fresh finite route. Neither stopped bank is reopened.
+
+Actual auth-ready inert previews matched all five role pins. The Terra reader
+context used1050229 bytes with no inference. Scoped make check passed22 tests,
+including exact reader identity at both downstream receipt phases and rejection
+of Luna or Terra/high. Inputs manifest SHA-256
+`9c3535970fc67da04d84fa647a58512a3197edb6d5ceff27a623a9f145adf297`.
+Fixed detached scratch supervisor SHA-256
+`fb2d1b0200438d9b0e5afe1646e0ecd4e395264fc6074d48f16800590c983f90`.
+Use one fresh independent Sol/high pre-use and a different actual-outcome
+review. Full review not due because the scientific construct, endpoint and
+identification design stay fixed. No material call before scoped pre-use PASS.

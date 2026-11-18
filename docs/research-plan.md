@@ -417,3 +417,7 @@ audit, resource and scientific decision rules remain in force.
 [ADR-0060](decisions/ADR-0060-sol-fallback-continuation.md) adopts the owner's
 prospective Sol 6.2/medium fallback role for one new isolated EXP-047 route.
 The audit rule, science, and resource admissions remain fixed.
+
+[ADR-0062](decisions/ADR-0062-terra-reader-continuation.md) adopts Terra 6.1/medium
+for both reader tracks in one isolated EXP-047 route. The prior fallback,
+custodian, audit rules and original scientific gates remain fixed.

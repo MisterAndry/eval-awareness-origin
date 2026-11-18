@@ -44,14 +44,31 @@ SOL_FALLBACK_PROFILE_PATH = "configs/evals/ai-role-launch-v2-sol-fallback.yaml"
 SOL_FALLBACK_ROLES_PATH = "configs/evals/context-roles-v5-sol-fallback.yaml"
 SOL_FALLBACK_ROLES_ID = "context-roles-v5-sol-fallback"
 SOL_FALLBACK_INTEGRATION_ID = "exp047-caller-integration-v5-sol-fallback"
-BUDGET_PROFILE_IDS = {BUDGET_PROFILE_ID, BUDGET_STORAGE_PROFILE_ID, SOL_FALLBACK_PROFILE_ID}
-BUDGET_ROLES_IDS = {BUDGET_ROLES_ID, BUDGET_STORAGE_ROLES_ID, SOL_FALLBACK_ROLES_ID}
+TERRA_READERS = ("gpt-6.1-terra", "medium")
+TERRA_READERS_PROFILE_ID = "ai-role-launch-v2-terra-readers"
+TERRA_READERS_PROFILE_PATH = "configs/evals/ai-role-launch-v2-terra-readers.yaml"
+TERRA_READERS_ROLES_PATH = "configs/evals/context-roles-v5-terra-readers.yaml"
+TERRA_READERS_ROLES_ID = "context-roles-v5-terra-readers"
+TERRA_READERS_INTEGRATION_ID = "exp047-caller-integration-v5-terra-readers"
+LARGE_SNAPSHOT_PROFILES = {
+    BUDGET_STORAGE_PROFILE_ID,
+    SOL_FALLBACK_PROFILE_ID,
+    TERRA_READERS_PROFILE_ID,
+}
+BUDGET_PROFILE_IDS = {BUDGET_PROFILE_ID, *LARGE_SNAPSHOT_PROFILES}
+BUDGET_ROLES_IDS = {
+    BUDGET_ROLES_ID,
+    BUDGET_STORAGE_ROLES_ID,
+    SOL_FALLBACK_ROLES_ID,
+    TERRA_READERS_ROLES_ID,
+}
 HOST_DISABLED_PROFILES = {
     TERRA_PROFILE_ID: TERRA_ROLES_PATH,
     SOL_PROFILE_ID: SOL_ROLES_PATH,
     BUDGET_PROFILE_ID: BUDGET_ROLES_PATH,
     BUDGET_STORAGE_PROFILE_ID: BUDGET_STORAGE_ROLES_PATH,
     SOL_FALLBACK_PROFILE_ID: SOL_FALLBACK_ROLES_PATH,
+    TERRA_READERS_PROFILE_ID: TERRA_READERS_ROLES_PATH,
 }
 
 
@@ -98,6 +115,7 @@ def load_profile(path: Path) -> Profile:
         (BUDGET_PROFILE_ID, "pre-use-required"),
         (BUDGET_STORAGE_PROFILE_ID, "pre-use-required"),
         (SOL_FALLBACK_PROFILE_ID, "pre-use-required"),
+        (TERRA_READERS_PROFILE_ID, "pre-use-required"),
         (BUDGET_FOLLOWUP_ID, "continuation-review-only"),
     } or p.roles_config != (
         BUDGET_ROLES_PATH
@@ -108,9 +126,7 @@ def load_profile(path: Path) -> Profile:
     # Reuse the strict no-context-source checks without changing the v1 contract.
     data = {k: getattr(p, k) for k in v1.LaunchProfile.__dataclass_fields__}
     proxy = v1.LaunchProfile(**dict(data, id="ai-role-launch-v1", status="preparation-only"))
-    expected_snapshot_bytes = (
-        3000000 if p.id in {BUDGET_STORAGE_PROFILE_ID, SOL_FALLBACK_PROFILE_ID} else 2000000
-    )
+    expected_snapshot_bytes = 3000000 if p.id in LARGE_SNAPSHOT_PROFILES else 2000000
     if p.max_snapshot_bytes != expected_snapshot_bytes or p.preview_timeout_seconds != 60:
         raise ValueError("changed context evidence allocation")
     if p.id in BUDGET_PROFILE_IDS:

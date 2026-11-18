@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-18 (ADR-0060 reader stop independently reviewed)._
+_Last updated: 2026-11-18 (ADR-0062 Terra reader pre-use pending)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope, resources and handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
@@ -20,7 +20,10 @@ _Last updated: 2026-11-18 (ADR-0060 reader stop independently reviewed)._
 - [ADR-0060](decisions/ADR-0060-sol-fallback-continuation.md) pins a fresh
   isolated route with Sol 6.2/medium fallback. Its [live run](log/2026-11-18-exp047-sol-fallback-reader-stop.md)
   stopped at reader1 JSON before fallback or scoring. The [result review](log/2026-11-18-review-exp047-sol-fallback-reader-stop.md)
-  confirmed the stop. Retain the spent custody. No active material route.
+  confirmed the stop. Retain the spent custody.
+- [ADR-0062](decisions/ADR-0062-terra-reader-continuation.md) binds a fresh
+  route with two Terra/medium reader tracks. Exact local previews match.
+  Next: independent pre-use, then one fresh route if admitted.
 - [ADR-0061](decisions/ADR-0061-prospective-fallback-escalation.md) proposes
   a predeclared fallback transition for future routes. No current effect.
 

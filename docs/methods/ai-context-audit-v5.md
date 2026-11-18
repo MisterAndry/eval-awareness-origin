@@ -201,3 +201,11 @@ effort against the versioned configuration throughout sealing and replay.
 Keep the old closed packet and acceptance contract, historical role models,
 and stopped material intact. The new author, fallback and reviewers have
 isolated contexts but share the requested Sol model at different efforts.
+
+## Terra reader continuation
+
+[ADR-0062](../decisions/ADR-0062-terra-reader-continuation.md) binds the
+readers in both fresh tracks to Terra 6.1/medium and verifies that identity
+through seal and replay. The Sol fallback and Luna custodian still receive
+their original assigned packet types. Strict reader coverage, evidence,
+fallback union and stop rules apply. Historical routes retain their pins.

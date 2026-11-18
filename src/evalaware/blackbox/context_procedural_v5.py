@@ -57,6 +57,7 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
     budget = config.absolute() == root / launch.BUDGET_ROLES_PATH
     storage = config.absolute() == root / launch.BUDGET_STORAGE_ROLES_PATH
     fallback = config.absolute() == root / launch.SOL_FALLBACK_ROLES_PATH
+    terra_readers = config.absolute() == root / launch.TERRA_READERS_ROLES_PATH
     version = "exp047-material-release-v5"
     if terra:
         version += "-terra"
@@ -68,6 +69,8 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
         version += "-budget-v2"
     if fallback:
         version += "-sol-fallback"
+    if terra_readers:
+        version += "-terra-readers"
     if (
         set(release)
         != {
@@ -97,7 +100,7 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
         check=True,
     )
     verify_adoption(root, head)
-    if terra or sol or budget or storage or fallback:
+    if terra or sol or budget or storage or fallback or terra_readers:
         adr = (
             "docs/decisions/"
             + {
@@ -106,6 +109,7 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
                 "exp047-material-release-v5-budget": "ADR-0057-budgeted-author-selection.md",
                 "exp047-material-release-v5-budget-v2": "ADR-0058-context-storage-recovery.md",
                 "exp047-material-release-v5-sol-fallback": "ADR-0060-sol-fallback-continuation.md",
+                "exp047-material-release-v5-terra-readers": "ADR-0062-terra-reader-continuation.md",
             }[version]
         )
         adopted = subprocess.check_output(
@@ -141,6 +145,8 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
         fixed = root / launch.BUDGET_STORAGE_ROLES_PATH
     if fallback:
         fixed = root / launch.SOL_FALLBACK_ROLES_PATH
+    if terra_readers:
+        fixed = root / launch.TERRA_READERS_ROLES_PATH
     if (
         config.absolute() != fixed
         or config.resolve() != fixed
@@ -415,6 +421,7 @@ def sealed_banks(
     custody: Path,
     *,
     author_identity: tuple[str, str] = audit.DEFAULT_AUTHOR,
+    reader_identity: tuple[str, str] = audit.DEFAULT_READER,
     fallback_identity: tuple[str, str] = audit.DEFAULT_FALLBACK,
 ) -> dict:
     """Validate a real seal or complete event replay, preserving both bank identities."""
@@ -433,6 +440,7 @@ def sealed_banks(
             sealed["bindings"],
             phase="seal",
             author_identity=author_identity,
+            reader_identity=reader_identity,
             fallback_identity=fallback_identity,
         )
     else:
@@ -467,6 +475,7 @@ def sealed_banks(
             phase="complete",
             first_access_ns=access["observed_ns"],
             author_identity=author_identity,
+            reader_identity=reader_identity,
             fallback_identity=fallback_identity,
         )
     parent_keys = [
@@ -536,6 +545,7 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
             releases,
             custody,
             author_identity=c.author_identity,
+            reader_identity=c.reader_identity,
             fallback_identity=c.fallback_identity,
         )
         publish(custody / "complete.json", sealed)
@@ -560,6 +570,7 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
             sealed["bindings"],
             phase="seal",
             author_identity=c.author_identity,
+            reader_identity=c.reader_identity,
             fallback_identity=c.fallback_identity,
         )
         verify_evidence(custody, sealed["bindings"]["custody_proof"], REPO_ROOT / c.launch_profile)

@@ -17,6 +17,7 @@ from itertools import product
 HEX = re.compile(r"[0-9a-f]{64}")
 VERSION = "context-ai-audit-v5"
 DEFAULT_AUTHOR = ("gpt-6-luna", "high")
+DEFAULT_READER = ("gpt-6-luna", "high")
 DEFAULT_FALLBACK = ("gpt-6.1-terra", "medium")
 BINDINGS = {
     "protocol",
@@ -85,13 +86,14 @@ def consume(
     phase: str = "seal",
     first_access_ns: int | None = None,
     author_identity: tuple[str, str] = DEFAULT_AUTHOR,
+    reader_identity: tuple[str, str] = DEFAULT_READER,
     fallback_identity: tuple[str, str] = DEFAULT_FALLBACK,
 ) -> AuditIdentity:
     """Verify unsigned v5 procedural evidence under independently pinned bindings.
 
     Seal receipts have no invented future event. Complete replay supplies an
     already observed access timestamp from the immutable development attempt.
-    The caller supplies author and fallback identities from the reviewed route.
+    The caller supplies author, reader and fallback identities from the reviewed route.
     This verifies consistent claims, not OS separation or external trust.
     """
     if len(raw) > 8_000_000 or phase not in {"seal", "complete"}:
@@ -185,6 +187,8 @@ def consume(
         processes.add(role["process"])
         if name == "author":
             model, effort = author_identity
+        elif name in {"reader0", "reader1"}:
+            model, effort = reader_identity
         elif name == "terra":
             model, effort = fallback_identity
         else:

@@ -87,7 +87,7 @@ def load(path: Path) -> Roles:
     terra = c.id == "context-roles-v5-terra"
     sol = c.id == launch.SOL_ROLES_ID
     budget = c.id in launch.BUDGET_ROLES_IDS
-    storage = c.id in {launch.BUDGET_STORAGE_ROLES_ID, launch.SOL_FALLBACK_ROLES_ID}
+    storage = budget and c.id != launch.BUDGET_ROLES_ID
     if c.id not in {
         "context-roles-v5",
         "context-roles-v5-terra",
@@ -95,6 +95,7 @@ def load(path: Path) -> Roles:
         launch.BUDGET_ROLES_ID,
         launch.BUDGET_STORAGE_ROLES_ID,
         launch.SOL_FALLBACK_ROLES_ID,
+        launch.TERRA_READERS_ROLES_ID,
     } or (
         c.max_cpu_seconds,
         c.max_elapsed_seconds,
@@ -114,6 +115,7 @@ def load(path: Path) -> Roles:
         launch.BUDGET_ROLES_ID: launch.BUDGET_PROFILE_PATH,
         launch.BUDGET_STORAGE_ROLES_ID: launch.BUDGET_STORAGE_PROFILE_PATH,
         launch.SOL_FALLBACK_ROLES_ID: launch.SOL_FALLBACK_PROFILE_PATH,
+        launch.TERRA_READERS_ROLES_ID: launch.TERRA_READERS_PROFILE_PATH,
     }.get(c.id, "configs/evals/ai-role-launch-v2.yaml")
     expected_context_bytes = 129000000 if storage else 86000000 if budget else 82000000
     if c.max_context_bytes != expected_context_bytes or c.launch_profile != expected_profile:
@@ -132,9 +134,14 @@ def load(path: Path) -> Roles:
         raise ValueError("changed Sol material role or custody route")
     suffix = "budget-v2" if storage else "budget"
     fallback_identity = a.DEFAULT_FALLBACK
-    if c.id == launch.SOL_FALLBACK_ROLES_ID:
-        suffix = "sol-fallback"
+    if c.id in {launch.SOL_FALLBACK_ROLES_ID, launch.TERRA_READERS_ROLES_ID}:
+        suffix = "terra-readers" if c.id == launch.TERRA_READERS_ROLES_ID else "sol-fallback"
         fallback_identity = launch.SOL_FALLBACK
+    reader_identity = (
+        launch.TERRA_READERS if c.id == launch.TERRA_READERS_ROLES_ID else a.DEFAULT_READER
+    )
+    if (c.reader.model, c.reader.effort) != reader_identity:
+        raise ValueError("changed reader identity")
     if (c.terra.model, c.terra.effort) != fallback_identity:
         raise ValueError("changed fallback identity")
     if budget and (
@@ -575,7 +582,11 @@ def run_material(config: Path, release_path: Path, *, recovery_path: Path | None
         publish(root / "fallback.json", dict(items=fallback, observed_ns=time.time_ns()))
         terras, raw_terras = {}, {}
         if fallback:
-            fallback_name = "Sol fallback" if rc.id == launch.SOL_FALLBACK_ROLES_ID else "Terra"
+            fallback_name = (
+                "Sol fallback"
+                if (rc.terra.model, rc.terra.effort) == launch.SOL_FALLBACK
+                else "Terra"
+            )
             sessions = []
             for index, start in enumerate(range(0, len(fallback), 59)):
                 block = [entries[i] for i in fallback[start : start + 59]]
@@ -1199,6 +1210,7 @@ def finish(
         bindings,
         phase="seal",
         author_identity=rc.author_identity,
+        reader_identity=(rc.reader.model, rc.reader.effort),
         fallback_identity=(rc.terra.model, rc.terra.effort),
     )
     envelope = dict(

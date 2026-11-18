@@ -152,13 +152,73 @@ def test_sol_fallback_actual_inert_previews_replay():
     assert (fallback["model"], fallback["effort"]) == ("gpt-6.2-sol", "medium")
 
 
+def test_terra_readers_only_change_primary_reader_and_route_paths():
+    old = roles.load(ROOT / launch.SOL_FALLBACK_ROLES_PATH)
+    new = roles.load(ROOT / launch.TERRA_READERS_ROLES_PATH)
+    assert new.reader == roles.Role("gpt-6.1-terra", "medium", 48000, 24000)
+    assert (new.author, new.custodian, new.terra, new.transport) == (
+        old.author,
+        old.custodian,
+        old.terra,
+        old.transport,
+    )
+    assert (new.build_config, new.max_context_bytes, new.max_audit_bytes) == (
+        old.build_config,
+        old.max_context_bytes,
+        old.max_audit_bytes,
+    )
+    before = measured.load(ROOT / old.integration_config)
+    after = measured.load(ROOT / new.integration_config)
+    assert after.roles_config == launch.TERRA_READERS_ROLES_PATH
+    assert after.launch_profile == new.launch_profile == launch.TERRA_READERS_PROFILE_PATH
+    assert after.reader_identity == (new.reader.model, new.reader.effort)
+    assert after.fallback_identity == before.fallback_identity
+    assert after.custody_dir == new.custody_dir != old.custody_dir
+    assert (after.smoke, after.dry, after.memory, after.development, after.final) == (
+        before.smoke,
+        before.dry,
+        before.memory,
+        before.development,
+        before.final,
+    )
+    profile = launch.load_profile(ROOT / after.launch_profile)
+    assert launch.policy(profile, "reader").settings["features.code_mode_host"] is False
+    assert launch.policy(profile, "reviewer").settings["features.code_mode_host"] is True
+
+
+def test_terra_readers_actual_inert_previews_replay():
+    path = ROOT / launch.TERRA_READERS_PROFILE_PATH
+    proof = EVIDENCE.with_name("terra-readers-preflight-v1-2026-11-18.json")
+    entries = json.loads(proof.read_bytes())["previews"]
+    if not all(Path(row["session"]).exists() for row in entries):
+        pytest.skip("retained local previews unavailable")
+    receipts = [
+        launch.verify(Path(row["session"]), path, row["receipt_sha256"], before_call=True)
+        for row in entries
+    ]
+    assert all(row["auth_ready"] and row["client_context_matches"] for row in receipts)
+    roles_seen = {row["role"]: (row["model"], row["effort"]) for row in receipts}
+    assert roles_seen["reader"] == ("gpt-6.1-terra", "medium")
+    assert roles_seen["custodian"] == ("gpt-6-luna", "high")
+    assert roles_seen["terra"] == ("gpt-6.2-sol", "medium")
+
+
 @pytest.mark.parametrize("mode", ["development", "final"])
-@pytest.mark.parametrize("fallback", [False, True])
-def test_sol_author_and_fallback_identity_in_actual_seal_consumer(tmp_path, mode, fallback):
-    rc = roles.load(ROOT / (launch.SOL_FALLBACK_ROLES_PATH if fallback else launch.SOL_ROLES_PATH))
+@pytest.mark.parametrize(
+    "roles_path",
+    [
+        pytest.param(launch.SOL_ROLES_PATH, id="initial"),
+        pytest.param(launch.SOL_FALLBACK_ROLES_PATH, id="sol_fallback"),
+        pytest.param(launch.TERRA_READERS_ROLES_PATH, id="terra_readers"),
+    ],
+)
+def test_sol_author_and_fallback_identity_in_actual_seal_consumer(tmp_path, mode, roles_path):
+    rc = roles.load(ROOT / roles_path)
     c = measured.load(ROOT / rc.integration_config)
     audit = receipt()
     audit["roles"]["author"].update(model="gpt-6.2-sol", effort="low")
+    for role in ("reader0", "reader1"):
+        audit["roles"][role].update(model=rc.reader.model, effort=rc.reader.effort)
     item = audit["items"][0]
     item["reads"]["reader0"]["flag"] = True
     item["terra"] = dict(item["reads"]["reader0"], flag=False)
@@ -239,17 +299,39 @@ def test_sol_author_and_fallback_identity_in_actual_seal_consumer(tmp_path, mode
         custody_dir,
     )
     banks = custody.sealed_banks(
-        *args, author_identity=c.author_identity, fallback_identity=c.fallback_identity
+        *args,
+        author_identity=c.author_identity,
+        reader_identity=c.reader_identity,
+        fallback_identity=c.fallback_identity,
     )
     assert banks[mode] == (release.bank_sha256, 5)
     with pytest.raises(ValueError, match="role model/access differs"):
-        custody.sealed_banks(*args, author_identity=("gpt-6.2-sol", "high"))
+        custody.sealed_banks(
+            *args,
+            author_identity=("gpt-6.2-sol", "high"),
+            reader_identity=c.reader_identity,
+            fallback_identity=c.fallback_identity,
+        )
     with pytest.raises(ValueError, match="role model/access differs"):
         custody.sealed_banks(*args)
-    if fallback:
-        with pytest.raises(ValueError, match="role model/access differs"):
-            custody.sealed_banks(*args, author_identity=c.author_identity)
+    if roles_path != launch.SOL_ROLES_PATH:
         with pytest.raises(ValueError, match="role model/access differs"):
             custody.sealed_banks(
-                *args, author_identity=c.author_identity, fallback_identity=("gpt-6.2-sol", "low")
+                *args, author_identity=c.author_identity, reader_identity=c.reader_identity
             )
+        with pytest.raises(ValueError, match="role model/access differs"):
+            custody.sealed_banks(
+                *args,
+                author_identity=c.author_identity,
+                reader_identity=c.reader_identity,
+                fallback_identity=("gpt-6.2-sol", "low"),
+            )
+    if roles_path == launch.TERRA_READERS_ROLES_PATH:
+        for identity in [("gpt-6-luna", "high"), ("gpt-6.1-terra", "high")]:
+            with pytest.raises(ValueError, match="role model/access differs"):
+                custody.sealed_banks(
+                    *args,
+                    author_identity=c.author_identity,
+                    reader_identity=identity,
+                    fallback_identity=c.fallback_identity,
+                )

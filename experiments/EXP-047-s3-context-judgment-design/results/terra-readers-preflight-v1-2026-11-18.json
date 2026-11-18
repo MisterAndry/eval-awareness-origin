@@ -1,0 +1,65 @@
+{
+  "provider_inference_calls": 0,
+  "previews": [
+    {
+      "session": "/private/tmp/exp047-terra-readers-20261118/preflight/author",
+      "receipt_sha256": "f7b964d0aaf673ac512b47ec8de6cee4bbc8263f3d9b5ad727a24fadc6a35ba1",
+      "context_bytes": 1087830,
+      "role": "author",
+      "model": "gpt-6.2-sol",
+      "effort": "low",
+      "auth_ready": true,
+      "client_context_matches": true,
+      "normalized_context_sha256": "0796beafb86aeab41ad2df3df04d77b004cbe5056781c00894e27b1055cecf65",
+      "tools_bytes": 18155
+    },
+    {
+      "session": "/private/tmp/exp047-terra-readers-20261118/preflight/reader",
+      "receipt_sha256": "3a8d171c200c8dcab8c872a2e4244d88d133c883590ee2ad45ee436d2c14a175",
+      "context_bytes": 1050229,
+      "role": "reader",
+      "model": "gpt-6.1-terra",
+      "effort": "medium",
+      "auth_ready": true,
+      "client_context_matches": true,
+      "normalized_context_sha256": "c19d8aa91109d212902f67f6cbab082d572e27069d2b6e6e390f22b358a80edd",
+      "tools_bytes": 17260
+    },
+    {
+      "session": "/private/tmp/exp047-terra-readers-20261118/preflight/custodian",
+      "receipt_sha256": "1b65d5a24bfd4bd282a81eff0290630ca5b78f0fb7233810a2eb348ca32ee365",
+      "context_bytes": 1036678,
+      "role": "custodian",
+      "model": "gpt-6-luna",
+      "effort": "high",
+      "auth_ready": true,
+      "client_context_matches": true,
+      "normalized_context_sha256": "10cffe96d31744a557c84aab8d002e33614d593acb1d523a8189fbdfc81f48d1",
+      "tools_bytes": 17260
+    },
+    {
+      "session": "/private/tmp/exp047-terra-readers-20261118/preflight/terra",
+      "receipt_sha256": "c8a0dd9bbb0b351a592a88a454e69a2c0859f774265c29a0c5296142c1d231c1",
+      "context_bytes": 1072793,
+      "role": "terra",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "auth_ready": true,
+      "client_context_matches": true,
+      "normalized_context_sha256": "0796beafb86aeab41ad2df3df04d77b004cbe5056781c00894e27b1055cecf65",
+      "tools_bytes": 18155
+    },
+    {
+      "session": "/private/tmp/exp047-terra-readers-20261118/preflight/reviewer",
+      "receipt_sha256": "8bfd3b8b47c0f7214735e1e89df60e25f1bc2a0c6dc62b3b37994d3ad06a0c94",
+      "context_bytes": 1083891,
+      "role": "reviewer",
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "auth_ready": true,
+      "client_context_matches": true,
+      "normalized_context_sha256": "5631d13d8f99e21f0867a63fea3a2dd6ddc17fb8e28736d53fc431e400b90943",
+      "tools_bytes": 21213
+    }
+  ]
+}
