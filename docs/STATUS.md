@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-18 (owner adopted audit-only continuation)._
+_Last updated: 2026-11-18 (audit-only pre-use unadmitted)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope, resources and handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
@@ -35,6 +35,8 @@ _Last updated: 2026-11-18 (owner adopted audit-only continuation)._
 - The [one-packet diagnostic](log/2026-11-17-batch-exp047-measurement-completion.md#first-packet-flag-diagnostic-outcome)
   compared the rendered source with a fresh blind Terra reading.
   [ADR-0064](decisions/ADR-0064-exp047-fallback-flag-clarification.md) admits
-  one conditional audit-only continuation. Build and exact pre-use are due.
+  one conditional audit-only continuation. The [pre-use attempt](log/2026-11-18-review-exp047-audit-continuation-preuse.md)
+  exceeded its input cap and submitted four findings. Corrected code needs
+  admissible exact pre-use. The historical route is still terminal.
 
 No SFT, downloads, paid API, remote science or EXP-038.

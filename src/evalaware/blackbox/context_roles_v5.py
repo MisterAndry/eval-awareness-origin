@@ -502,7 +502,7 @@ def _run_material(
         ):
             raise ValueError("audit continuation already used")
         previous, prior_cpu_charge = audit_continuation.verify_original(
-            REPO_ROOT, original_root, original_scratch, plan
+            REPO_ROOT, original_root, original_scratch, plan, profile_path
         )
         continuous_deadline = previous["continuous_ns"] + rc.max_elapsed_seconds * 10**9
         if (
@@ -603,6 +603,7 @@ def _run_material(
             or audit_bytes > rc.max_audit_bytes
             or transport.context_total(Path(rc.scratch_dir))
             + (transport.context_total(original_scratch) if continuation is not None else 0)
+            + (plan["diagnostic_usage"][3] if continuation is not None else 0)
             > rc.max_context_bytes
         ):
             raise ValueError("material resource ceiling")
@@ -685,6 +686,12 @@ def _run_material(
             raise
         total_input += result["input_tokens"]
         total_output += result["output_tokens"]
+        if (
+            continuation is not None
+            and not reuse
+            and a.digest(result["context"]) in plan["prior_context_digests"]
+        ):
+            raise ValueError("fresh audit role reused a historical exposure context")
         if total_input > max_input or total_output > max_output:
             raise ValueError("aggregate new material token ceiling")
         guard()
@@ -757,6 +764,7 @@ def _run_material(
 
         guard()
         if continuation is not None and not audit_preflight:
+            audit_continuation.mark_spent(REPO_ROOT, release_path)
             audit_continuation.stage(
                 REPO_ROOT, root, original_root, plan, intent["release_sha256"], prior_cpu_charge
             )
@@ -889,10 +897,10 @@ def _run_material(
             if (
                 len(fallback) != 464
                 or [call_count, total_input, total_output] != plan["historical_usage"]
+                or a.digest(source_result["context"]) != plan["prior_context_digests"][0]
             ):
                 raise ValueError("historical fallback size or material debit differs")
             if audit_preflight:
-                profile = launch.load_profile(profile_path)
                 prior_context_bytes = transport.context_total(original_scratch)
                 packets = [
                     _reader_packet(
@@ -901,27 +909,23 @@ def _run_material(
                     for start in range(0, len(fallback), 59)
                 ]
                 session = original_scratch.with_name("audit-preflight") / "fallback"
-                preview = launch.capture(
-                    root=REPO_ROOT,
-                    profile_path=profile_path,
-                    executable=Path(profile.executable),
-                    catalog=Path(profile.catalog_source),
-                    session=session,
-                    role="terra",
-                    packet=packets[0],
-                )
-                if not preview["client_context_matches"]:
+                pin = provenance.sha(session / "evidence/receipt.json")
+                preview = launch.verify(session, profile_path, pin, before_call=True)
+                if not preview["client_context_matches"] or preview[
+                    "packet_sha256"
+                ] != transport.raw_hash(packets[0]):
                     raise ValueError("clarified fallback preview differs")
                 guard()
                 return dict(
                     status="audit-preflight",
                     original_context_bytes=prior_context_bytes,
                     original_usage=plan["historical_usage"],
+                    diagnostic_usage=plan["diagnostic_usage"],
                     prior_cpu_charge=prior_cpu_charge,
                     fallback_items=len(fallback),
                     packet_sha256s=[transport.raw_hash(p) for p in packets],
                     normalized_context_sha256=preview["normalized_context_sha256"],
-                    receipt_sha256=provenance.sha(session / "evidence/receipt.json"),
+                    receipt_sha256=pin,
                 )
         terras, raw_terras = {}, {}
         if fallback:

@@ -57,6 +57,8 @@ def test_original_cpu_reserves_tail_and_rejects_boot_and_clock_drift():
     assert continuation.original_cpu(intent, saved, phase, **args) == 148.0
     with pytest.raises(ValueError, match="CPU identity"):
         continuation.original_cpu(intent, saved, phase, **(args | {"boot": "changed"}))
+    with pytest.raises(ValueError, match="CPU identity"):
+        continuation.original_cpu(intent, saved, phase, **(args | {"cores": None}))
     with pytest.raises(ValueError, match="clocks diverged"):
         continuation.original_cpu(intent, saved, phase, **(args | {"wall_now": 999 * second}))
     with pytest.raises(ValueError, match="tail exceeds"):
@@ -86,6 +88,7 @@ def test_stage_preserves_stop_and_excludes_old_fallback(tmp_path):
     repo = tmp_path
     (repo / continuation.RELEASES).mkdir(parents=True)
     (repo / continuation.PLAN).write_text("plan")
+    (repo / continuation.PREFLIGHT).write_text("preflight")
     source = repo / "old"
     source.mkdir()
     for name in ("intent.json", "stop.json", "fallback.json"):
@@ -96,6 +99,8 @@ def test_stage_preserves_stop_and_excludes_old_fallback(tmp_path):
     plan = dict(
         historical_files={"stop.json": "stop hash"},
         diagnostic_journal_sha256="diagnostic",
+        diagnostic_usage=[1, 2, 3, 4],
+        prior_context_digests=["old", "diagnostic"],
         historical_usage=[18, 22, 33],
     )
     target = repo / "new"
@@ -107,3 +112,33 @@ def test_stage_preserves_stop_and_excludes_old_fallback(tmp_path):
     assert (target / "reader0-0/response.bin").read_text() == "reader0-0"
     with pytest.raises(FileExistsError):
         continuation.stage(repo, target, source, plan, "release", 1200.0)
+
+
+def test_spent_release_survives_archival_of_the_live_custody(tmp_path):
+    custody = tmp_path / continuation.CUSTODY
+    custody.mkdir(parents=True)
+    release = tmp_path / "material.json"
+    release.write_text("exact release")
+    continuation.mark_spent(tmp_path, release)
+    custody.rename(custody.with_name("archived"))
+    assert (tmp_path / continuation.SPENT).is_file()
+    with pytest.raises(FileExistsError, match="already spent"):
+        continuation.mark_spent(tmp_path, release)
+
+
+def test_sealed_assignments_reject_changed_packet_and_reused_historical_context(tmp_path):
+    packets = [audit.digest(f"packet {i}") for i in range(8)]
+    prior = [audit.digest("failed fallback"), audit.digest("diagnostic")]
+    for role, count in (("terra", 8), ("custodian", 16)):
+        for i in range(count):
+            slot = tmp_path / f"{role}-{i}"
+            slot.mkdir()
+            (slot / "process.json").write_text(json.dumps({"context": f"new-{role}-{i}"}))
+            if role == "terra":
+                (slot / "context.json").write_text(json.dumps({"packet_sha256": packets[i]}))
+    continuation.verify_assignments(tmp_path, packets, prior)
+    with pytest.raises(ValueError, match="reviewed assignment"):
+        continuation.verify_assignments(tmp_path, list(reversed(packets)), prior)
+    (tmp_path / "custodian-4/process.json").write_text(json.dumps({"context": "diagnostic"}))
+    with pytest.raises(ValueError, match="historical exposure"):
+        continuation.verify_assignments(tmp_path, packets, prior)

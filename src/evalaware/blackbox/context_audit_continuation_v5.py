@@ -8,8 +8,11 @@ import subprocess
 import time
 from pathlib import Path
 
+from evalaware.blackbox import context_judgment_ai_audit_v5 as audit
 from evalaware.blackbox import context_material_checkpoints as checkpoints
 from evalaware.blackbox import context_procedural_v5 as provenance
+from evalaware.blackbox import context_transport_v5 as transport
+from evalaware.blackbox import role_launch_v2 as launch
 from evalaware.blackbox.context_judgment_caller import publish
 
 ADR = "docs/decisions/ADR-0064-exp047-fallback-flag-clarification.md"
@@ -19,11 +22,12 @@ INTEGRATION = Path(f"configs/evals/context-judgment-integration-v5-{SUFFIX}.yaml
 CUSTODY = Path(f"artifacts/EXP-047/custody-v5-{SUFFIX}")
 ORIGINAL_RELEASE = RELEASES.with_name("releases-v5-terra-readers") / "material.json"
 PLAN = RELEASES / "audit-continuation.json"
-PREFLIGHT = RELEASES / "audit-preflight.json"
+PREFLIGHT = RELEASES / "audit-preflight-correction.json"
 REVIEW_PROFILE = Path("configs/evals/ai-review-exp047-audit-continuation-v1.yaml")
 CONTEXT_FOLDER = "material-audit-continuation"
 HISTORICAL_ONLY = {"stop.json", "intent.json"}
 VERSION = "exp047-audit-continuation-v1"
+SPENT = CUSTODY.with_name("audit-continuation-v5-attempt.json")
 
 
 def _git(repo: Path, ref: str, path: Path | str) -> bytes:
@@ -52,8 +56,11 @@ def load_plan(repo: Path, head: str) -> tuple[dict, str]:
             "cpu_sha256",
             "exit_sha256",
             "diagnostic_journal_sha256",
+            "diagnostic_usage",
+            "prior_context_digests",
         }
         or plan["version"] != VERSION
+        or len(set(plan["prior_context_digests"])) != 2
         or "**Status:** accepted" not in adr
         or _committed(repo, head, ORIGINAL_RELEASE)
         != _git(repo, plan["original_head"], ORIGINAL_RELEASE)
@@ -74,13 +81,34 @@ def load_preflight(repo: Path, head: str, plan: dict) -> dict:
         or preflight["original_usage"] != plan["historical_usage"]
         or preflight["fallback_items"] != 464
         or len(set(preflight["packet_sha256s"])) != 8
+        or preflight["diagnostic_usage"] != plan["diagnostic_usage"]
     ):
         raise ValueError("audit continuation preflight differs")
     return preflight
 
 
+def mark_spent(repo: Path, release_path: Path) -> None:
+    """Claim the release exactly once outside the custody and scratch stores."""
+    path = repo / SPENT
+    if path.exists() or path.is_symlink():
+        raise FileExistsError("audit continuation release already spent")
+    publish(
+        path,
+        dict(
+            version=VERSION, release_sha256=provenance.sha(release_path), observed_ns=time.time_ns()
+        ),
+    )
+
+
 def original_cpu(
-    intent: dict, saved: dict, exit_record: dict, *, wall_now: int, now: int, boot: str, cores: int
+    intent: dict,
+    saved: dict,
+    exit_record: dict,
+    *,
+    wall_now: int,
+    now: int,
+    boot: str,
+    cores: int | None,
 ) -> float:
     """Charge the stopped worker's last CPU checkpoint and bounded unobserved tail."""
     if (
@@ -91,6 +119,8 @@ def original_cpu(
         or not exit_record["start_ns"] <= intent["observed_ns"] < exit_record["end_ns"] < wall_now
         or not intent["continuous_ns"] < saved["continuous_ns"] < now
         or not 0 <= saved["cpu"] <= 1800
+        or type(cores) is not int
+        or cores <= 0
     ):
         raise ValueError("historical worker CPU identity differs")
     elapsed_wall = wall_now - intent["observed_ns"]
@@ -107,7 +137,9 @@ def original_cpu(
     return saved["cpu"] + (max(tail, 0) / 1e9 + 5) * cores
 
 
-def verify_original(repo: Path, original: Path, scratch: Path, plan: dict) -> tuple[dict, float]:
+def verify_original(
+    repo: Path, original: Path, scratch: Path, plan: dict, profile_path: Path
+) -> tuple[dict, float]:
     """Authenticate closed custody, original process termination, and its CPU charge."""
     if original.resolve() != original or not original.is_dir():
         raise ValueError("original audit source directory differs")
@@ -130,8 +162,26 @@ def verify_original(repo: Path, original: Path, scratch: Path, plan: dict) -> tu
         or stop["contexts_spent"] != plan["historical_usage"][0]
     ):
         raise ValueError("ineligible original fallback stop")
-    diagnostic = scratch.parent / "flag-diagnostic/turn/journal.jsonl"
-    if provenance.sha(diagnostic) != plan["diagnostic_journal_sha256"]:
+    diagnostic = scratch.parent / "flag-diagnostic"
+    turn = diagnostic / "turn"
+    session = diagnostic / "context"
+    profile = launch.load_profile(profile_path)
+    pointer = checkpoints.object_at(turn / "context.json")
+    preview = launch.verify(session, profile_path, pointer["receipt_sha256"])
+    prior = transport.blind_journal(
+        (turn / "journal.jsonl").read_bytes(), profile, input_cap=48000, output_cap=24000
+    )
+    usage = plan["diagnostic_usage"]
+    retained = launch.size(session) + sum(p.stat().st_size for p in turn.iterdir() if p.is_file())
+    if (
+        provenance.sha(turn / "journal.jsonl") != plan["diagnostic_journal_sha256"]
+        or audit.digest(prior["context"]) != plan["prior_context_digests"][1]
+        or [1, prior["input_tokens"], prior["output_tokens"], retained] != usage
+        or usage[3] > 6_000_000
+        or preview["role"] != "reader"
+        or preview["packet_sha256"] != pointer["packet_sha256"]
+        or prior["response"].encode() != (turn / "response.bin").read_bytes()
+    ):
         raise ValueError("prior diagnostic evidence differs")
     saved = checkpoints.object_at(scratch.with_name("material-cpu.json"), plan["cpu_sha256"])
     exit_record = checkpoints.object_at(
@@ -144,7 +194,7 @@ def verify_original(repo: Path, original: Path, scratch: Path, plan: dict) -> tu
         wall_now=time.time_ns(),
         now=checkpoints.continuous_ns(),
         boot=checkpoints.boot_session(),
-        cores=os.cpu_count() or 1,
+        cores=os.cpu_count(),
     )
     return intent, cpu
 
@@ -165,6 +215,9 @@ def stage(
             plan_sha256=provenance.sha(repo / PLAN),
             original_stop_sha256=plan["historical_files"]["stop.json"],
             diagnostic_journal_sha256=plan["diagnostic_journal_sha256"],
+            diagnostic_usage=plan["diagnostic_usage"],
+            prior_context_digests=plan["prior_context_digests"],
+            preflight_sha256=provenance.sha(repo / PREFLIGHT),
             original_cpu=cpu,
             original_usage=plan["historical_usage"],
         ),
@@ -186,3 +239,56 @@ def stage(
                     raise ValueError("staged bank differs from the original checkpoint")
             else:
                 shutil.copyfile(entry, target / entry.name)
+
+
+def verify_assignments(custody: Path, packets: list[str], prior_contexts: list[str]) -> None:
+    """Bind each accepted fallback and each fresh context to the reviewed assignment."""
+    fallback = [custody / f"terra-{i}" for i in range(len(packets))]
+    custodians = [custody / f"custodian-{i}" for i in range(16)]
+    if set(custody.glob("terra-*")) != set(fallback) or set(custody.glob("custodian-*")) != set(
+        custodians
+    ):
+        raise ValueError("accepted audit continuation slot coverage differs")
+    for path, digest in zip(fallback, packets, strict=True):
+        if checkpoints.object_at(path / "context.json")["packet_sha256"] != digest:
+            raise ValueError("sealed fallback packet differs from its reviewed assignment")
+    for path in fallback + custodians:
+        process = checkpoints.object_at(path / "process.json")
+        if audit.digest(process["context"]) in prior_contexts:
+            raise ValueError("sealed audit role reused a historical exposure context")
+
+
+def verify_seal_evidence(repo: Path, custody: Path, proof_files: dict) -> None:
+    """Independently replay the accepted plan and exposure binding at scientific admission."""
+    release_path = RELEASES / "material.json"
+    release = checkpoints.strict_json(_committed(repo, "HEAD", release_path))
+    plan, _ = load_plan(repo, release["review_head"])
+    preflight = load_preflight(repo, release["review_head"], plan)
+    admission = checkpoints.object_at(custody / PLAN.name)
+    spent = checkpoints.object_at(repo / SPENT)
+    identities = {"version": VERSION, "release_sha256": provenance.sha(repo / release_path)}
+    copied_evidence = {
+        name: digest
+        for name, digest in plan["historical_files"].items()
+        if name not in HISTORICAL_ONLY | {"final-parents.json"} and not name.startswith("terra-0/")
+    }
+    if (
+        any(spent.get(key) != value for key, value in identities.items())
+        or admission["version"] != VERSION
+        or admission["plan_sha256"] != provenance.sha(repo / PLAN)
+        or admission["preflight_sha256"] != provenance.sha(repo / PREFLIGHT)
+        or admission["original_stop_sha256"] != plan["historical_files"]["stop.json"]
+        or any(
+            admission[key] != plan[key]
+            for key in (
+                "diagnostic_journal_sha256",
+                "prior_context_digests",
+                "diagnostic_usage",
+            )
+        )
+        or admission["original_usage"] != plan["historical_usage"]
+        or not 0 < admission["original_cpu"] < 1800
+        or any(proof_files.get(name) != digest for name, digest in copied_evidence.items())
+    ):
+        raise ValueError("audit continuation admission record differs")
+    verify_assignments(custody, preflight["packet_sha256s"], plan["prior_context_digests"])

@@ -1,6 +1,12 @@
 {
   "cpu_sha256": "b5c86f5479c1810cf6bc3dbdec22120bda03d670461e1b1e962042e198ae60ec",
   "diagnostic_journal_sha256": "3fd94f4c83d09056c9c0a1caad92800785b6dfba20dcc230beb5a987290ccab4",
+  "diagnostic_usage": [
+    1,
+    28837,
+    2921,
+    1868424
+  ],
   "exit_sha256": "6faea1475d35057dcfb5cf6bc657c4fc41334d9f1ddab9984dc81e88405e1d0c",
   "historical_files": {
     "author-0/attempt.json": "f83dda65efa6a60984b014c4676e753fadd719b5b8ebec8998879bee8a31b928",
@@ -129,5 +135,9 @@
   ],
   "original_head": "e14223c7e99d0a441dd8228d6a8a1614b5e9cdc8",
   "original_release_sha256": "bdd5208ab24459ca2ef5b5da9da38bbed5ad78901969c9ff4b04ae6bdeebb07e",
+  "prior_context_digests": [
+    "48c79a20b9ed0f329a07d16849fe3ddc77af115d219cc2d3d4978a65aa773ffe",
+    "ba91433138f54978dfafefbaf9985d7a756779de001e68658e7ee2c10de3c451"
+  ],
   "version": "exp047-audit-continuation-v1"
 }

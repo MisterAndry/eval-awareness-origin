@@ -74,6 +74,14 @@ require exit status and captured stdout from the same completed verification
 process. Local implementation and preflight use at most 1800 new CPU seconds
 and 40MB scratch, excluding material storage managed by the original allowance.
 
+The earlier diagnostic used its independently recorded descriptive allocation.
+Reconcile its pinned separate journal, usage and preview, and count its
+retained bytes alongside original and new material client storage. Bind the
+two previous context identities as exclusions and the eight ordered fallback
+packet digests through the scientific admission consumer. A durable release
+attempt marker outside both the custody and scratch directories survives
+archival. An unavailable CPU count fails the original-tail calculation.
+
 ## Consequences
 
 The audit change targets a specific observed flagging failure and preserves

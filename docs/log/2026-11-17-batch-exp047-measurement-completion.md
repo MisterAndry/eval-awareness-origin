@@ -1987,3 +1987,27 @@ after polling the original process. The CLI exited 0. No inference ran.
 Exact pre-use and the separate actual-outcome review each use one Sol
 6.2/high context within the finite ADR-0064 allocation. The prepared role
 client exposes only the current assignment. Service context is unknown.
+
+### ADR-0064 pre-use attempt and technical correction
+
+The [first independent attempt](2026-11-18-review-exp047-audit-continuation-preuse.md)
+completed the exact test command and submitted `FIX-BEFORE-USE`. Its 67816
+reported input tokens exceeded the 64000 context allowance. Preserve the
+unadmitted review, actual available client evidence and original journal.
+The actual-outcome review slot and all consequential material remain unspent.
+
+Engineering corrected the four reported risks. Downstream custody admission
+requires the reviewed packet digest in each of the eight ordered fallback
+slots, independently excludes both earlier exposure contexts and requires
+the exact spent-release marker outside the movable directories. The earlier
+descriptive diagnostic uses its separately recorded allocation. Its pinned
+journal, preview, requested role, usage and 1868424 retained bytes are
+reconciled, and its retained bytes are included in the combined material
+client-storage check. Missing CPU topology fails closed. Preserve the
+original plan and verdict in history and the first preflight artifact.
+
+The one authorized pre-use context has exhausted its input ceiling, so its
+raw verdict cannot admit material. No new context was opened following the
+overrun. The corrected route remains gated on a narrowly scoped independent
+confirmation with a separately recorded reviewer allocation. Preserve the
+absolute original boot and 48-hour allowance when evaluating that gate.

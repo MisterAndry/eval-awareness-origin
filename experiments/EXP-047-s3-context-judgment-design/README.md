@@ -506,3 +506,8 @@ missing evidence. [ADR-0064](../../docs/decisions/ADR-0064-exp047-fallback-flag-
 adopts clearer fallback instructions for one independent-review-gated,
 audit-only continuation. The historical stop remains closed. No seal or
 scientific result has been produced.
+
+The [ADR-0064 pre-use attempt](../../docs/log/2026-11-18-review-exp047-audit-continuation-preuse.md)
+exceeded its assigned input allowance and submitted four findings. Prepare
+the changed-risk correction for exact independent confirmation. No new
+material attempt started.
