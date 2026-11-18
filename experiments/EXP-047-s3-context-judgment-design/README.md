@@ -430,3 +430,8 @@ The [exact fixed-path pre-use](../../docs/log/2026-11-18-review-exp047-assembly-
 passed. The [committed recovery release](releases-v5-budget-v2/material-recovery.json)
 admits the one original rebuild. The semantic audit and all scientific gates
 still apply.
+
+The [detached recovery run](../../docs/log/2026-11-18-exp047-assembly-recovery-audit-stop.md)
+completed mechanical assembly and both reader tracks using the retained author.
+The first Terra fallback packet failed the registered evidence/semantic guard.
+The bank remains unsealed and the scientific endpoints remain unscored.

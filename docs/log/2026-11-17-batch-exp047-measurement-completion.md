@@ -1659,3 +1659,15 @@ returned on the exact reviewed head after the mandatory command reported15
 passed and exit0. Commit the exact material release and launch the one
 detached rebuild in the original configured location. Prior CPU and archived
 bytes count. Monitor the same job to the first registered outcome.
+
+### Complete recovered assembly and registered fallback stop
+
+The [actual detached run](2026-11-18-exp047-assembly-recovery-audit-stop.md)
+used `bef9d49`, preserved the original partial tree, and rebuilt the complete
+mechanical 331776-row inventory from the same author. Both reader tracks
+completed. The first Terra fallback packet reached the registered semantic
+and evidence guard, which stopped the route. The result reports no seal,
+resource admission, model score or scientific branch. Preserve the now
+exposed custody. One distinct Sol/high actual-outcome review remains. Its
+verification command is mandatory and scoped to selected regression tests.
+No further material action, retry, or altered scientific rule.
