@@ -511,3 +511,7 @@ The [ADR-0064 pre-use attempt](../../docs/log/2026-11-18-review-exp047-audit-con
 exceeded its assigned input allowance and submitted four findings. Prepare
 the changed-risk correction for exact independent confirmation. No new
 material attempt started.
+
+The [exact changed-risk confirmation](../../docs/log/2026-11-18-review-exp047-audit-continuation-confirmation.md)
+passed. The versioned [material release](releases-v5-audit-continuation/material.json)
+authorizes the single replay-bound audit from the frozen union under ADR-0064.

@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-18 (audit-only pre-use unadmitted)._
+_Last updated: 2026-11-18 (ADR-0064 exact pre-use confirmed)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope, resources and handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
@@ -36,7 +36,7 @@ _Last updated: 2026-11-18 (audit-only pre-use unadmitted)._
   compared the rendered source with a fresh blind Terra reading.
   [ADR-0064](decisions/ADR-0064-exp047-fallback-flag-clarification.md) admits
   one conditional audit-only continuation. The [pre-use attempt](log/2026-11-18-review-exp047-audit-continuation-preuse.md)
-  exceeded its input cap and submitted four findings. Corrected code needs
-  admissible exact pre-use. The historical route is still terminal.
+  exceeded its input cap and submitted four findings. The [targeted confirmation](log/2026-11-18-review-exp047-audit-continuation-confirmation.md)
+  passed. Run the one new audit-only material release from the frozen union.
 
 No SFT, downloads, paid API, remote science or EXP-038.

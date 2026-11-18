@@ -2029,3 +2029,14 @@ Charge the original overrun by its retained complete journal, reserve one
 scoped correction and the distinct result reviewer within the original
 combined bounds, and keep the unchanged reviewer profile. Continue from the
 frozen fallback union after PASS. Stop on transport, gate or resource failure.
+
+The [targeted confirmation](2026-11-18-review-exp047-audit-continuation-confirmation.md)
+passed exact head `d0fbf54`. Its 17051-byte evidence packet used 30129 input
+and 1217 output tokens. The mandatory 18 inert tests returned exit 0. Charge
+the original unadmitted review as recorded and keep the distinct result
+allocation available. Release the one audit-only Sol turn sequence from the
+existing accepted author, bank and 16 reader receipts. The original material
+CPU charge before replay is 1182.233588 seconds of 1800. The same-boot 48-hour
+clock, 43 contexts, 1992000/1008000 tokens, 40MB audit outputs and 129MB combined
+client storage remain in force. Exact project review scope, material release
+hashes and immutable preflight bind the launch.
