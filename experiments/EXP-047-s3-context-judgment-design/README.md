@@ -451,3 +451,11 @@ The [independent pre-use](../../docs/log/2026-11-18-review-exp047-sol-fallback-p
 passed after the same reviewer resumed its original context. The
 [committed release](releases-v5-sol-fallback/material.json) admits one
 fresh material chain. No score or semantic result has yet been produced.
+
+The [live route](../../docs/log/2026-11-18-exp047-sol-fallback-reader-stop.md)
+completed mechanical assembly and the first reader track, then stopped on
+malformed and incomplete JSON from the second reader track. Sol/medium was
+never called in its fallback role. The bank remains unsealed and no
+scientific result exists. The separate
+[ADR-0061 proposal](../../docs/decisions/ADR-0061-prospective-fallback-escalation.md)
+concerns only escalation after completed reader tracks in a future run.

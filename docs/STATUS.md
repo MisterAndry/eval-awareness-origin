@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-18 (ADR-0060 Sol fallback pre-use passed)._
+_Last updated: 2026-11-18 (ADR-0060 stopped upstream of Sol fallback)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope, resources and handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
@@ -18,9 +18,9 @@ _Last updated: 2026-11-18 (ADR-0060 Sol fallback pre-use passed)._
 - The [actual-outcome review](log/2026-11-18-review-exp047-assembly-recovery-audit-stop.md)
   confirmed the stop. No seal, resource admission or score. Preserve custody.
 - [ADR-0060](decisions/ADR-0060-sol-fallback-continuation.md) pins a fresh
-  isolated route with Sol 6.2/medium fallback. Actual model-free previews
-  match, and the [independent pre-use](log/2026-11-18-review-exp047-sol-fallback-preuse.md)
-  passed in its original context. The one fresh material run is in progress.
+  isolated route with Sol 6.2/medium fallback. Its [live run](log/2026-11-18-exp047-sol-fallback-reader-stop.md)
+  stopped at reader1 JSON before fallback or scoring. Next: distinct
+  actual-outcome review. Retain the original custody.
 - [ADR-0061](decisions/ADR-0061-prospective-fallback-escalation.md) proposes
   a predeclared fallback transition for future routes. No current effect.
 

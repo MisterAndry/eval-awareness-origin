@@ -1730,3 +1730,16 @@ records the bounded Terra-to-Sol transition, immutable reader and bank
 reuse, required custodian resolution, capacity and preflight. No adoption,
 implementation, re-opening of a spent bank or other material call under the
 proposal. Observe the same current process to its outcome.
+
+### ADR-0060 actual reader stop before Sol fallback
+
+The [live fresh route](2026-11-18-exp047-sol-fallback-reader-stop.md) used
+`13a8133` with the independently reviewed exact release. Its fresh first
+author passed, the331776-row mechanical inventory completed, and the first
+reader track accepted8/8 packets. In the second track, Luna/high's second
+packet completed transport then failed strict JSON. The fixed projection
+found11 trailing codepoints and29 prefix items for59 assigned. Input/output
+fit the role caps. No restart, repair, fallback union, Sol/medium call, seal
+or scientific measurement. Preserve raw custody and run the distinct
+actual-outcome review on safe aggregates. The proposed ADR-0061 is separate
+and begins only after completed reader tracks.
