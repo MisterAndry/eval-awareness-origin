@@ -431,3 +431,7 @@ scoring remain unchanged.
 versioned audit-only continuation from verified bank and primary-reader
 checkpoints after the first-packet Sol diagnosis. Exact independent pre-use,
 the original material allowance and all original scientific gates bind.
+
+[ADR-0066](decisions/ADR-0066-exp047-admit-two-fallback-checkpoints.md) prepares
+one new audit from two verified fallback checkpoints. Exact independent pre-use
+and the original remaining material and scientific allowances bind.

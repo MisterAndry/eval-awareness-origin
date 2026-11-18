@@ -87,15 +87,17 @@ def load_preflight(repo: Path, head: str, plan: dict) -> dict:
     return preflight
 
 
-def mark_spent(repo: Path, release_path: Path) -> None:
+def mark_spent(
+    repo: Path, release_path: Path, *, marker: Path = SPENT, version: str = VERSION
+) -> None:
     """Claim the release exactly once outside the custody and scratch stores."""
-    path = repo / SPENT
+    path = repo / marker
     if path.exists() or path.is_symlink():
         raise FileExistsError("audit continuation release already spent")
     publish(
         path,
         dict(
-            version=VERSION, release_sha256=provenance.sha(release_path), observed_ns=time.time_ns()
+            version=version, release_sha256=provenance.sha(release_path), observed_ns=time.time_ns()
         ),
     )
 
@@ -200,7 +202,14 @@ def verify_original(
 
 
 def stage(
-    repo: Path, target: Path, original: Path, plan: dict, release_sha256: str, cpu: float
+    repo: Path,
+    target: Path,
+    original: Path,
+    plan: dict,
+    release_sha256: str,
+    cpu: float,
+    *,
+    share_bank: bool = False,
 ) -> None:
     """Write the single new intent and independent byte copies of accepted artifacts."""
     target.mkdir(mode=0o700)
@@ -234,7 +243,10 @@ def stage(
                 ]
                 if entry.stat().st_size > 5436817984 // 2:
                     raise ValueError("combined original and staged bank exceeds storage allowance")
-                shutil.copyfile(entry, target / entry.name)
+                if share_bank:
+                    os.link(entry, target / entry.name, follow_symlinks=False)
+                else:
+                    shutil.copyfile(entry, target / entry.name)
                 if provenance.sha(target / entry.name) != bank:
                     raise ValueError("staged bank differs from the original checkpoint")
             else:
@@ -260,13 +272,19 @@ def verify_assignments(custody: Path, packets: list[str], prior_contexts: list[s
 
 def verify_seal_evidence(repo: Path, custody: Path, proof_files: dict) -> None:
     """Independently replay the accepted plan and exposure binding at scientific admission."""
-    release_path = RELEASES / "material.json"
+    from evalaware.blackbox import context_audit_prefix_v5 as prefix
+
+    prefixed = custody == repo / prefix.CUSTODY
+    release_path = (prefix.RELEASES if prefixed else RELEASES) / "material.json"
     release = checkpoints.strict_json(_committed(repo, "HEAD", release_path))
     plan, _ = load_plan(repo, release["review_head"])
     preflight = load_preflight(repo, release["review_head"], plan)
     admission = checkpoints.object_at(custody / PLAN.name)
-    spent = checkpoints.object_at(repo / SPENT)
-    identities = {"version": VERSION, "release_sha256": provenance.sha(repo / release_path)}
+    spent = checkpoints.object_at(repo / (prefix.SPENT if prefixed else SPENT))
+    identities = {
+        "version": prefix.VERSION if prefixed else VERSION,
+        "release_sha256": provenance.sha(repo / release_path),
+    }
     copied_evidence = {
         name: digest
         for name, digest in plan["historical_files"].items()
@@ -291,4 +309,9 @@ def verify_seal_evidence(repo: Path, custody: Path, proof_files: dict) -> None:
         or any(proof_files.get(name) != digest for name, digest in copied_evidence.items())
     ):
         raise ValueError("audit continuation admission record differs")
-    verify_assignments(custody, preflight["packet_sha256s"], plan["prior_context_digests"])
+    blocked = plan["prior_context_digests"]
+    if prefixed:
+        blocked = prefix.verify_sealed_prefix(
+            repo, custody, release["review_head"], proof_files, blocked
+        )
+    verify_assignments(custody, preflight["packet_sha256s"], blocked)

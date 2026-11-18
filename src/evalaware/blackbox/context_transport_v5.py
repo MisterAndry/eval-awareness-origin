@@ -39,7 +39,9 @@ def reported_usage(path: Path) -> dict[str, int | None]:
     }
 
 
-def blind_journal(raw: bytes, profile: launch.Profile, *, input_cap: int, output_cap: int) -> dict:
+def blind_journal(
+    raw: bytes, profile: launch.Profile, *, input_cap: int | None, output_cap: int | None
+) -> dict:
     """Preserve the tool guard while isolating one observed blind startup diagnostic."""
     if profile.id in launch.HOST_DISABLED_PROFILES:
         lines = raw.splitlines(keepends=True)
@@ -62,11 +64,28 @@ def blind_journal(raw: bytes, profile: launch.Profile, *, input_cap: int, output
             and strict_json(lines[2]) == {"type": "turn.started"}
         ):
             raw = b"".join([lines[0], *lines[2:]])
+    if input_cap is None or output_cap is None:
+        turns = [
+            event["usage"]
+            for line in raw.splitlines()
+            if line and (event := strict_json(line))["type"] == "turn.completed"
+        ]
+        if (
+            len(turns) != 1
+            or type(turns[0]) is not dict
+            or any(
+                type(turns[0].get(key)) is not int or turns[0][key] <= 0
+                for key in ("input_tokens", "output_tokens")
+            )
+        ):
+            raise ValueError("complete reported blind usage required")
+        input_cap = turns[0]["input_tokens"] if input_cap is None else input_cap
+        output_cap = turns[0]["output_tokens"] if output_cap is None else output_cap
     return validate_journal(raw, input_cap=input_cap, output_cap=output_cap)
 
 
 def reviewer_journal(
-    raw: bytes, *, input_cap: int, output_cap: int, allowed_commands: list[str]
+    raw: bytes, *, input_cap: int | None, output_cap: int | None, allowed_commands: list[str]
 ) -> dict:
     """Require one fresh review context/turn, bounded total usage and read-only commands."""
     events = [strict_json(line) for line in raw.splitlines() if line]
@@ -115,7 +134,11 @@ def reviewer_journal(
         raise ValueError("one final review JSON required")
     usage = turns[0].get("usage", {})
     for key, cap in (("input_tokens", input_cap), ("output_tokens", output_cap)):
-        if type(usage.get(key)) is not int or not 0 < usage[key] <= cap:
+        if (
+            type(usage.get(key)) is not int
+            or usage[key] <= 0
+            or (cap is not None and usage[key] > cap)
+        ):
             raise ValueError("review total usage cap")
     return dict(
         context=threads[0]["thread_id"],
@@ -138,6 +161,8 @@ def execute(
     reviewer: bool = False,
     deadline_check: Callable[[], None] | None = None,
     review_caps: tuple[int, int] | None = None,
+    poll_seconds: float = 0.1,
+    enforce_token_caps: bool = True,
 ) -> dict:
     """Spend an exclusive attempt after exact snapshot replay; never retry a process."""
     checked = launch.verify(session, profile_path, context_pin, before_call=True)
@@ -146,9 +171,14 @@ def execute(
     ) != reviewer:
         raise ValueError("role allocation differs from captured input")
     if review_caps is not None and (
-        not reviewer or not 0 < review_caps[0] <= input_cap or not 0 < review_caps[1] <= output_cap
+        not reviewer
+        or not enforce_token_caps
+        or not 0 < review_caps[0] <= input_cap
+        or not 0 < review_caps[1] <= output_cap
     ):
         raise ValueError("declared review caps exceed captured allocation")
+    if poll_seconds not in {0.1, 0.5} or (reviewer and poll_seconds != 0.1):
+        raise ValueError("invalid role watch interval")
     directory.mkdir()
     evidence = session / "evidence"
     plan = strict_json((evidence / "launch.json").read_bytes())
@@ -198,7 +228,7 @@ def execute(
                     or (reviewer and written + context_bytes > max_bytes)
                 ):
                     raise TimeoutError("role time/output/context-byte ceiling")
-                time.sleep(0.1)
+                time.sleep(poll_seconds)
             if process.returncode:
                 raise ValueError("role transport failed; attempt spent")
         finally:
@@ -210,6 +240,8 @@ def execute(
         raise ValueError("role output byte ceiling")
     launch.verify(session, profile_path, context_pin)
     journal_input, journal_output = (input_cap, output_cap) if review_caps is None else review_caps
+    if not enforce_token_caps:
+        journal_input = journal_output = None
     result = (
         reviewer_journal(
             raw,
@@ -218,7 +250,7 @@ def execute(
             allowed_commands=plan["allowed_review_commands"],
         )
         if reviewer
-        else blind_journal(raw, policy, input_cap=input_cap, output_cap=output_cap)
+        else blind_journal(raw, policy, input_cap=journal_input, output_cap=journal_output)
     )
     response = result.pop("response").encode()
     (directory / "response.bin").write_bytes(response)
@@ -257,6 +289,8 @@ def call(
     profile_path: Path,
     role: str,
     deadline_check: Callable[[], None] | None = None,
+    poll_seconds: float = 0.1,
+    enforce_token_caps: bool = True,
 ) -> dict:
     """Capture a fresh exact assigned packet, validate its policy, then call once."""
     from evalaware.blackbox.context_roles_v5 import load
@@ -288,6 +322,8 @@ def call(
         deadline=deadline,
         max_bytes=max_bytes,
         deadline_check=deadline_check,
+        **({"poll_seconds": poll_seconds} if poll_seconds != 0.1 else {}),
+        **({"enforce_token_caps": False} if not enforce_token_caps else {}),
     )
 
 
@@ -351,17 +387,25 @@ def verify_contexts(custody: Path, profile_path: Path, *, audit_continuation: bo
     expected_total = 0
     p = launch.load_profile(profile_path)
     seen = set()
+    uncapped = False
     for path in pointers:
         pointer = strict_json(path.read_bytes())
         session = Path(pointer["session"])
         prefix = Path(p.scratch_root) / "material"
         if audit_continuation:
             from evalaware.blackbox.context_audit_continuation_v5 import CONTEXT_FOLDER
+            from evalaware.blackbox.context_audit_prefix_v5 import CUSTODY, context_for
 
             slot = path.parent.name
-            if slot.startswith(("terra-", "custodian-")):
-                prefix = prefix.with_name(CONTEXT_FOLDER)
-            if session != prefix / "contexts" / slot:
+            if custody.name == CUSTODY.name:
+                uncapped = True
+                expected = context_for(Path(p.scratch_root), slot)
+                prefix = Path(p.scratch_root)
+            else:
+                if slot.startswith(("terra-", "custodian-")):
+                    prefix = prefix.with_name(CONTEXT_FOLDER)
+                expected = prefix / "contexts" / slot
+            if session != expected:
                 raise ValueError("audit continuation context assignment differs")
         if not session.is_relative_to(prefix) or session.resolve() != session:
             raise ValueError("material context path changed")
@@ -375,8 +419,8 @@ def verify_contexts(custody: Path, profile_path: Path, *, audit_continuation: bo
         checked = blind_journal(
             (path.parent / "journal.jsonl").read_bytes(),
             p,
-            input_cap=r["input_cap"],
-            output_cap=r["output_cap"],
+            input_cap=None if uncapped else r["input_cap"],
+            output_cap=None if uncapped else r["output_cap"],
         )
         if (
             checked["context"] != events["context"]

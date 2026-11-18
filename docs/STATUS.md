@@ -1,14 +1,13 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-18 (fallback packet two replay passed)._
+_Last updated: 2026-11-18 (two fallback checkpoints verified)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope, resources and handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
 
 - [EXP-047](../experiments/EXP-047-s3-context-judgment-design/README.md) is planned.
-- ADR-0058 stopped during assembly, before a worker result or downstream audit.
-- The earlier [correction review](log/2026-11-18-review-exp047-assembly-recovery-correction.md)
-  required a fixed Git path. No rebuild was launched.
+- ADR-0058 stopped during assembly. The [correction review](log/2026-11-18-review-exp047-assembly-recovery-correction.md)
+  required a fixed Git path.
 - The [actual-stop review attempt](log/2026-11-18-review-exp047-assembly-recovery-result.md)
   lacked mandatory verification. Its original record and custody are intact.
 - The [fixed-path pre-use](log/2026-11-18-review-exp047-assembly-recovery-fixed-path.md)
@@ -40,6 +39,7 @@ _Last updated: 2026-11-18 (fallback packet two replay passed)._
   passed the first fallback packet and stopped on second-call transport.
   The [actual-outcome review](log/2026-11-18-review-exp047-audit-continuation-transport-stop.md)
   confirmed the stop. [ADR-0065](decisions/ADR-0065-exp047-second-packet-transport-replay.md)
-  completed packet two only. Both packet receipts are retained. No active route or seal.
+  completed packet two only. [ADR-0066](decisions/ADR-0066-exp047-admit-two-fallback-checkpoints.md)
+  prepares reuse of both receipts. Exact new independent pre-use is due. No seal.
 
 No SFT, downloads, paid API, remote science or EXP-038.

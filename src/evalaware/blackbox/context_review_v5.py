@@ -15,9 +15,12 @@ from evalaware.blackbox.context_transport_v5 import execute
 
 RECOVERY_PROFILE = Path("configs/evals/ai-review-assembly-recovery-v1.yaml")
 RECOVERY_REVIEW_KINDS = {"recovery-preuse", "recovery-result"}
-REVIEW_KINDS = {"preuse", "preuse-repair", "result"} | RECOVERY_REVIEW_KINDS
+PREFIX_REVIEW_KINDS = {"prefix-preuse", "prefix-result"}
+REVIEW_KINDS = {"preuse", "preuse-repair", "result"} | RECOVERY_REVIEW_KINDS | PREFIX_REVIEW_KINDS
 AUDIT_ORIGINAL_JOURNAL = "bea178454249db5858f47023ac8b83c363f251a94e6ad0a6d8cd11261438b8cd"
 AUDIT_CORRECTION_HEADING = b"### Targeted confirmation after the input overrun"
+PREFIX_TOKEN_HEADING = b"### Owner token accounting update"
+PREFIX_BATCH_LOG = "docs/log/2026-11-17-batch-exp047-measurement-completion.md"
 
 
 def _prior_audit_overrun(scratch: Path) -> dict:
@@ -44,7 +47,12 @@ def _check_kind(
     correction: bool = False,
     *,
     checkpoint_correction: bool = False,
+    prefix_profile: bool = False,
 ) -> None:
+    if kind in PREFIX_REVIEW_KINDS:
+        if not prefix_profile:
+            raise ValueError("specific audit-prefix review profile required")
+        return
     if kind in RECOVERY_REVIEW_KINDS:
         if not correction:
             raise ValueError("specific recovery review profile required")
@@ -87,6 +95,15 @@ def require_verification(raw: bytes) -> None:
         raise ValueError("one completed successful review verification command required")
 
 
+def _check_prefix_authority(root: Path, head: str) -> None:
+    from evalaware.blackbox.context_audit_prefix_v5 import ADR
+
+    if b"**Status:** accepted" not in _git(root, "show", f"{head}:{ADR}") or (
+        PREFIX_TOKEN_HEADING not in _git(root, "show", f"{head}:{PREFIX_BATCH_LOG}")
+    ):
+        raise ValueError("committed audit-prefix scope and token-accounting instruction required")
+
+
 def prepare(root: Path, profile: Path, kind: str, packet: Path) -> dict:
     """Prepare one fresh review's auth-ready context without invoking its model."""
     if kind not in REVIEW_KINDS or _git(root, "status", "--porcelain"):
@@ -112,8 +129,14 @@ def prepare(root: Path, profile: Path, kind: str, packet: Path) -> dict:
     correction = profile.resolve() == root / RECOVERY_PROFILE
     checkpoint_correction = profile.resolve() == root / launch.TERRA_READERS_PROFILE_PATH
     _check_kind(
-        p, kind, correction, checkpoint_correction=checkpoint_correction or audit_continuation
+        p,
+        kind,
+        correction,
+        checkpoint_correction=checkpoint_correction or audit_continuation,
+        prefix_profile=audit_continuation,
     )
+    if kind in PREFIX_REVIEW_KINDS:
+        _check_prefix_authority(root, head)
     if kind in RECOVERY_REVIEW_KINDS and b"### Owner continuation, 2026-11-18" not in _git(
         root, "show", f"{head}:docs/decisions/ADR-0059-interrupted-assembly-recovery.md"
     ):
@@ -206,7 +229,11 @@ def run(root: Path, profile: Path, release: Path) -> dict:
     checkpoint_correction = profile.resolve() == root / launch.TERRA_READERS_PROFILE_PATH
     audit_continuation = profile.resolve() == root / REVIEW_PROFILE
     _check_kind(
-        p, r["kind"], correction, checkpoint_correction=checkpoint_correction or audit_continuation
+        p,
+        r["kind"],
+        correction,
+        checkpoint_correction=checkpoint_correction or audit_continuation,
+        prefix_profile=audit_continuation,
     )
     if (
         str(session) != r["session"]
@@ -217,6 +244,7 @@ def run(root: Path, profile: Path, release: Path) -> dict:
     max_bytes = p.review_max_bytes
     cpu_cap = p.review_cpu_seconds
     review_caps = None
+    prefix_review = r["kind"] in PREFIX_REVIEW_KINDS
     prior_reviews = []
     if checkpoint_correction or audit_continuation:
         prior_reviews = [
@@ -239,6 +267,24 @@ def run(root: Path, profile: Path, release: Path) -> dict:
                     "actual-outcome review requires admitted pre-use and a material attempt"
                 )
             max_bytes, cpu_cap, review_caps = 10_000_000, 180, (26184, 7792)
+    if prefix_review:
+        from evalaware.blackbox.context_audit_prefix_v5 import SPENT as PREFIX_SPENT
+
+        _check_prefix_authority(root, r["head"])
+        prior_reviews.append(_prior_audit_overrun(Path(p.scratch_root)))
+        if r["kind"] == "prefix-result":
+            preuse = session.parent.parent / "prefix-preuse/output/accepted-review.json"
+            if (
+                not (root / PREFIX_SPENT).is_file()
+                or json.loads(preuse.read_bytes())["answer"]["verdict"] != "PASS"
+            ):
+                raise ValueError(
+                    "actual outcome review requires an accepted prefix release attempt"
+                )
+        max_bytes, cpu_cap = 15_000_000, 120 if r["kind"] == "prefix-preuse" else 160
+        cpu_cap = min(cpu_cap, 600 - sum(row["local_cpu_seconds"] for row in prior_reviews))
+        if cpu_cap <= 0:
+            raise ValueError("aggregate reviewer CPU allowance exhausted")
     if correction or checkpoint_correction or audit_continuation:
         prior_bytes = sum(
             launch.size(attempt / "session") + launch.size(attempt / "output")
@@ -264,6 +310,7 @@ def run(root: Path, profile: Path, release: Path) -> dict:
         max_bytes=max_bytes,
         reviewer=True,
         **({"review_caps": review_caps} if review_caps is not None else {}),
+        **({"enforce_token_caps": False} if prefix_review else {}),
     )
     used_cpu = (
         time.process_time()
@@ -275,8 +322,11 @@ def run(root: Path, profile: Path, release: Path) -> dict:
         raise ValueError("review local CPU ceiling")
     if (checkpoint_correction or audit_continuation) and (
         used_cpu + sum(row["local_cpu_seconds"] for row in prior_reviews) > 600
-        or result["input_tokens"] + sum(row["input_tokens"] for row in prior_reviews) > 128000
-        or result["output_tokens"] + sum(row["output_tokens"] for row in prior_reviews) > 16000
+        or not prefix_review
+        and (
+            result["input_tokens"] + sum(row["input_tokens"] for row in prior_reviews) > 128000
+            or result["output_tokens"] + sum(row["output_tokens"] for row in prior_reviews) > 16000
+        )
     ):
         raise ValueError("checkpoint route aggregate review ceiling")
     if audit_continuation and any(row["context"] == result["context"] for row in prior_reviews):

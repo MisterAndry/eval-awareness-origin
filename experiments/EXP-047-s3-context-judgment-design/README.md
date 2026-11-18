@@ -528,3 +528,7 @@ authorized one exact replay of the incomplete second packet. It
 [passed all 59 items](results/fallback-packet-2-replay-v1.json). Preserve
 both passed packet receipts and the failed original transport. The full
 audit and scientific measurement remain incomplete.
+
+[ADR-0066](../../docs/decisions/ADR-0066-exp047-admit-two-fallback-checkpoints.md)
+prepares a new audit release from the two saved packet receipts. Its exact
+independent pre-use precedes any new audited fallback packet or custody use.

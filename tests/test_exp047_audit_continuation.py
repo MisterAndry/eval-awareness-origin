@@ -7,8 +7,10 @@ from pathlib import Path
 import pytest
 
 from evalaware.blackbox import context_audit_continuation_v5 as continuation
+from evalaware.blackbox import context_audit_prefix_v5 as prefix
 from evalaware.blackbox import context_judgment_ai_audit_v5 as audit
 from evalaware.blackbox import context_judgment_measured_v5 as measured
+from evalaware.blackbox import context_procedural_v5 as provenance
 from evalaware.blackbox import context_roles_v5 as roles
 from evalaware.blackbox import context_transport_v5 as transport
 from evalaware.blackbox import role_launch_v2 as launch
@@ -165,3 +167,105 @@ def test_sealed_assignments_reject_changed_packet_and_reused_historical_context(
     (tmp_path / "custodian-4/process.json").write_text(json.dumps({"context": "diagnostic"}))
     with pytest.raises(ValueError, match="historical exposure"):
         continuation.verify_assignments(tmp_path, packets, prior)
+
+
+def test_prefix_integration_preserves_all_scientific_resources():
+    old = measured.load(ROOT / continuation.INTEGRATION)
+    new = measured.load(ROOT / prefix.INTEGRATION)
+    route_fields = ("id", "release_dir", "attempt_dir", "custody_dir", "resource_dir")
+    assert replace(new, **{key: getattr(old, key) for key in route_fields}) == old
+    assert new.roles_config == old.roles_config and new.launch_profile == old.launch_profile
+    assert new.custody_dir != old.custody_dir
+
+
+def test_exact_context_sources_for_both_historical_slots_and_first_new_slot(tmp_path):
+    assert prefix.context_for(tmp_path, "reader1-7") == tmp_path / "material/contexts/reader1-7"
+    assert prefix.context_for(tmp_path, "terra-0") == (
+        tmp_path / continuation.CONTEXT_FOLDER / "contexts/terra-0"
+    )
+    assert prefix.context_for(tmp_path, "terra-1") == tmp_path / "packet-2-replay/context"
+    for slot in ("terra-2", "custodian-0"):
+        assert (
+            prefix.context_for(tmp_path, slot)
+            == tmp_path / prefix.CONTEXT_FOLDER / "contexts" / slot
+        )
+
+
+def test_shared_bank_preserves_exact_source_and_prior_stop(tmp_path):
+    repo, source, target = tmp_path, tmp_path / "source", tmp_path / "new"
+    source.mkdir()
+    (repo / continuation.RELEASES).mkdir(parents=True)
+    (repo / continuation.PLAN).write_bytes(b"plan")
+    (repo / continuation.PREFLIGHT).write_bytes(b"preflight")
+    bank = source / "final.jsonl"
+    bank.write_bytes(b"inert bank\n")
+    (source / "stop.json").write_bytes(b"original stop")
+    (source / "checkpoint-assembly.json").write_text(
+        f'{{"files":{{"final.jsonl":"{provenance.sha(bank)}"}}}}'
+    )
+    plan = dict(
+        historical_files={"stop.json": "stop"},
+        diagnostic_journal_sha256="diagnostic",
+        diagnostic_usage=[1, 2, 3, 4],
+        prior_context_digests=["old", "diagnostic"],
+        historical_usage=[18, 9, 8],
+    )
+    continuation.stage(repo, target, source, plan, "new release", 1459, share_bank=True)
+    assert (target / "final.jsonl").samefile(bank)
+    assert bank.read_bytes() == b"inert bank\n"
+    assert (source / "stop.json").read_bytes() == b"original stop"
+    assert not (target / "stop.json").exists()
+
+
+def test_slower_watch_interval_is_denied_to_reviewers(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        launch,
+        "verify",
+        lambda *_args, **_kwargs: dict(input_cap=64000, output_cap=8000, role="reviewer"),
+    )
+    with pytest.raises(ValueError, match="invalid role watch interval"):
+        transport.execute(
+            tmp_path / "output",
+            tmp_path / "context",
+            tmp_path / "profile",
+            context_pin="inert",
+            input_cap=64000,
+            output_cap=8000,
+            deadline=0,
+            max_bytes=1000,
+            reviewer=True,
+            poll_seconds=0.5,
+        )
+    assert not (tmp_path / "output").exists()
+
+
+def test_token_accounting_only_keeps_reported_usage_and_no_tool_guard():
+    events = [
+        {"type": "thread.started", "thread_id": "inert"},
+        {"type": "turn.started"},
+        {"type": "item.completed", "item": {"type": "agent_message", "text": "{}"}},
+        {"type": "turn.completed", "usage": {"input_tokens": 130000, "output_tokens": 25001}},
+    ]
+    raw = b"\n".join(continuation.checkpoints.json_bytes(e).strip() for e in events)
+    profile = type("Profile", (), {"id": "inert"})()
+    with pytest.raises(ValueError, match="role token cap"):
+        transport.blind_journal(raw, profile, input_cap=48000, output_cap=24000)
+    assert (
+        transport.blind_journal(raw, profile, input_cap=None, output_cap=None)["input_tokens"]
+        == 130000
+    )
+    assert (
+        transport.reviewer_journal(raw, input_cap=None, output_cap=None, allowed_commands=[])[
+            "output_tokens"
+        ]
+        == 25001
+    )
+    bad = raw.replace(b'"agent_message"', b'"command_execution"')
+    with pytest.raises(ValueError, match="forbidden tool"):
+        transport.blind_journal(bad, profile, input_cap=None, output_cap=None)
+    value = receipt()
+    value["roles"]["author"]["sessions"][0]["input_tokens"] = 24001
+    raw_audit = json.dumps(value).encode()
+    with pytest.raises(ValueError, match="token budget differs"):
+        audit.consume(raw_audit, value["bindings"])
+    assert audit.consume(raw_audit, value["bindings"], enforce_token_caps=False).bank_sha256

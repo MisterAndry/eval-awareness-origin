@@ -2087,3 +2087,37 @@ full audit requires a separately reviewed admission. No seal or measurement.
 Scoped `make check` passed five repository-consistency tests. Ruff checked
 the frozen private runner with its line-length rule excluded to preserve the
 exact executed bytes. The accepted first journal hash still matches.
+
+### ADR-0066 checkpoint admission engineering
+
+The owner instructed continuation after packet two passed. Start from clean
+`main` at `b5a8a561f476e6a5b9a3d58f16ae8cad394d047f`. A read-only replay
+verified both completed packets' exact client contexts, journals and all
+118 assigned guard decisions. The same boot and original deadline match.
+The conservative spent material debit is 1459 CPU seconds and21 contexts,
+including the incompletely reported second transport at the full per-call
+token allowance. The maximum remaining fallback and custodian calls bring
+the total to43 contexts,1524944 input and660236 output tokens, and approximately
+104.5MB client storage including the separate diagnostic. The CPU remainder
+is341 seconds. Carry through the first substantive gate or resource stop.
+
+The existing reviewer allocation spent 123470 of 128000 input tokens. The
+latest owner instruction admits the model-free checkpoint build. Exact
+independent pre-use and a distinct actual-outcome review require their own
+remaining authority before a material release is used.
+
+### Owner token accounting update
+
+The owner explicitly removed project token stop ceilings and requested
+continuation on any reported overrun, with the instruction recorded here
+without a new ADR for token accounting. The new ADR-0066 audit and its two
+scoped review contexts record actual positive per-call token counts. A
+reported overrun alone does not reject a completed journal, audit seal or
+review in this route. The failed historical call remains charged at its
+recorded reserve. Historical release verdicts remain as recorded.
+
+Use the existing clean Sol 6.2/high reviewer profile for one independent
+pre-use and a distinct actual-outcome review. Charge the original review
+attempts and retain the existing aggregate 600 CPU seconds/40MB, original
+material CPU, context-count, storage and 48-hour limits, as well as exact
+blindness, resource admission and the original scientific branch rules.

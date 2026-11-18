@@ -90,6 +90,7 @@ def consume(
     fallback_identity: tuple[str, str] = DEFAULT_FALLBACK,
     allow_reader_replacement: bool = False,
     audit_continuation: bool = False,
+    enforce_token_caps: bool = True,
 ) -> AuditIdentity:
     """Verify unsigned v5 procedural evidence under independently pinned bindings.
 
@@ -243,7 +244,8 @@ def consume(
                 ("input_tokens", 24000 if name == "author" else 48000),
                 ("output_tokens", 16000 if name == "author" else 24000),
             ):
-                if type(session[field]) is not int or not 0 < session[field] <= cap:
+                n = session[field]
+                if type(n) is not int or n <= 0 or (enforce_token_caps and n > cap):
                     raise ValueError("token budget differs")
     if (
         roles["author"]["input"] != expected["author_input"]

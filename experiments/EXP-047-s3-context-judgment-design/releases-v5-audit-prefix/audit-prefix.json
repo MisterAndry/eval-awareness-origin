@@ -1,0 +1,44 @@
+{
+  "files": {
+    "artifacts/EXP-047/audit-packet-2-replay-v1/attempt.json": "2a05baa13a5de6e579fc41d3522645e8cb8daab115a26af51dd381a1612c82b3",
+    "artifacts/EXP-047/audit-packet-2-replay-v1/context.json": "f551535dd88f48191f893c639b34b1424b8f892ce43915cf9ae7d41be0198597",
+    "artifacts/EXP-047/audit-packet-2-replay-v1/journal.jsonl": "2f06904a020075db02c4f7767d110b2bd95e03230aed5ee34a84e513334dfbc3",
+    "artifacts/EXP-047/audit-packet-2-replay-v1/process.json": "c9786b478580f2b5a2862463f8696d664047feeaf1740e07af762af66aa78b58",
+    "artifacts/EXP-047/audit-packet-2-replay-v1/response.bin": "2a13463d2b8c709dac52ae2be5d19bcfab77543674cf3fce1cd447d39c63d0a1",
+    "artifacts/EXP-047/audit-packet-2-replay-v1/stderr.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/EXP-047/custody-v5-audit-continuation/stop.json": "cc3e76c68d7dfbb3ba659c8b0d6a6f6e0d79f91e031c8b4a631e321ab4c05227",
+    "artifacts/EXP-047/custody-v5-audit-continuation/terra-0/attempt.json": "93a20df23b8e718a4928448fb1e77c2a00b3b3447e8c3d26c7a309d9da88b36c",
+    "artifacts/EXP-047/custody-v5-audit-continuation/terra-0/context.json": "148158d549215c719a336be15dec0f6a1a891e6c122ffbba502edde79f6318b0",
+    "artifacts/EXP-047/custody-v5-audit-continuation/terra-0/journal.jsonl": "07ff4eb89e9a480df59cce6493a235c5fa62c72f56ce7569aaec5c7f17698c2c",
+    "artifacts/EXP-047/custody-v5-audit-continuation/terra-0/process.json": "9707172553e38656cdbe31a2b49d3f8368ad8413cfd83e5cd6fbd256c7fd5073",
+    "artifacts/EXP-047/custody-v5-audit-continuation/terra-0/response.bin": "40b0526cc89ed6a9142ae70e5d51bed997daddc87849af1c5d350fe744a84515",
+    "artifacts/EXP-047/custody-v5-audit-continuation/terra-0/stderr.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/EXP-047/custody-v5-audit-continuation/terra-1/attempt.json": "5604a6b5e8422901adc6e1583b388c9445ab1e2137297eb7d2d56fb9c3b5f19f",
+    "artifacts/EXP-047/custody-v5-audit-continuation/terra-1/context.json": "640ad4f7febbe1dc6a259252b44725a3942128d67c236bdf894c4ac77b9751b8",
+    "artifacts/EXP-047/custody-v5-audit-continuation/terra-1/journal.jsonl": "1e8299189f0b7ac0621906407573e57b68d353cb69d97f9a2a87fc8f9eec94bc",
+    "artifacts/EXP-047/custody-v5-audit-continuation/terra-1/stderr.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "previous_job": {
+    "exit.json": "a6121dab5922eb27da052d08ade341a8ed0d5301927c2cce20454769affb3773",
+    "stderr.log": "f64dc893320b3ce86d408f50577786bd412713115c0e053b215b6cca306b947b",
+    "stdout.json": "e458b49f4efd46fb1c45ede71925a5075aa7a210533fe2d3c6c5fe19d9ae687b"
+  },
+  "previous_worker_seconds": 245.76,
+  "prior_cpu": 1459,
+  "prior_usage": [
+    21,
+    468944,
+    132236
+  ],
+  "released": {
+    "experiments/EXP-047-s3-context-judgment-design/releases-v5-audit-continuation/material.json": "b5051c62696e47f3619b5992ccfead605060e9fe56b93f5b385d4a2ec799e0ce",
+    "experiments/EXP-047-s3-context-judgment-design/releases-v5-audit-continuation/packet-2-replay.json": "12f1fa49c9323cb7386a473809ad2dd6433113ce5d4f8cc86ae6877346c61141",
+    "experiments/EXP-047-s3-context-judgment-design/results/fallback-packet-2-replay-v1.json": "257fe7eda9d0057cd461b52bc4f1ede2a4b00d4f6f1416b321ed026ab0a2f8c0"
+  },
+  "unknown_usage_reserve": [
+    1,
+    48000,
+    24000
+  ],
+  "version": "exp047-audit-prefix-v1"
+}

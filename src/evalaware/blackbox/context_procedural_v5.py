@@ -351,9 +351,13 @@ def verify_evidence(
         raise ValueError("audit continuation evidence and seal disagree")
     if audit_continuation:
         from evalaware.blackbox import context_audit_continuation_v5 as continuation
+        from evalaware.blackbox import context_audit_prefix_v5 as prefix
         from evalaware.utils.paths import REPO_ROOT
 
-        if custody != REPO_ROOT / continuation.CUSTODY or reader_replaced:
+        if (
+            custody not in {REPO_ROOT / continuation.CUSTODY, REPO_ROOT / prefix.CUSTODY}
+            or reader_replaced
+        ):
             raise ValueError("closed audit continuation custody required")
         continuation.verify_seal_evidence(REPO_ROOT, custody, proof["files"])
     if ("reader-replacement.json" in proof["files"]) != reader_replaced:
@@ -467,6 +471,7 @@ def sealed_banks(
     fallback_identity: tuple[str, str] = audit.DEFAULT_FALLBACK,
     allow_reader_replacement: bool = False,
     audit_continuation: bool = False,
+    enforce_token_caps: bool = True,
 ) -> dict:
     """Validate a real seal or complete event replay, preserving both bank identities."""
     if (
@@ -488,6 +493,7 @@ def sealed_banks(
             fallback_identity=fallback_identity,
             allow_reader_replacement=allow_reader_replacement,
             audit_continuation=audit_continuation,
+            enforce_token_caps=enforce_token_caps,
         )
     else:
         original_raw = read_bound(releases / "seal.json", 8_000_000, sealed["seal_sha256"])[0]
@@ -525,6 +531,7 @@ def sealed_banks(
             fallback_identity=fallback_identity,
             allow_reader_replacement=allow_reader_replacement,
             audit_continuation=audit_continuation,
+            enforce_token_caps=enforce_token_caps,
         )
     parent_keys = [
         dict(parent=p["id"], family=p["family"], grammar=f"final-grammar-{p['grammar']}")
@@ -562,7 +569,8 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
 
     c = measured.load(config)
     allow_replacement = c.id == launch.TERRA_READERS_INTEGRATION_ID
-    audit_continuation = c.id == launch.AUDIT_CONTINUATION_INTEGRATION_ID
+    audit_continuation = c.id in launch.AUDIT_INTEGRATION_IDS
+    enforce_token_caps = c.id != launch.AUDIT_PREFIX_INTEGRATION_ID
     store = preserve if allow_replacement else publish
     jc = build.load(REPO_ROOT / c.build_config)
     custody, releases, attempts = (
@@ -609,6 +617,7 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
             fallback_identity=c.fallback_identity,
             allow_reader_replacement=allow_replacement,
             audit_continuation=audit_continuation,
+            enforce_token_caps=enforce_token_caps,
         )
         store(custody / "complete.json", sealed)
         frozen = dict(
@@ -636,6 +645,7 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
             fallback_identity=c.fallback_identity,
             allow_reader_replacement=allow_replacement,
             audit_continuation=audit_continuation,
+            enforce_token_caps=enforce_token_caps,
         )
         verify_evidence(
             custody,
