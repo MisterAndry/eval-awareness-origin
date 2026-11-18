@@ -498,3 +498,10 @@ its accepted upstream checkpoints.
 The [fresh actual-outcome review](../../docs/log/2026-11-18-review-exp047-terra-checkpoints-sol-stop.md)
 confirmed the technical stop and the limits of the diagnostic. The finite
 ADR-0062/0063 route is closed. Its upstream work remains in custody.
+
+The [bounded first-packet diagnostic](../../docs/log/2026-11-17-batch-exp047-measurement-completion.md#first-packet-flag-diagnostic-outcome)
+compared the same 59 rendered sources with a fresh blind Terra reading. The
+result identifies a distinction between an explicitly unbound reference and
+missing evidence. [ADR-0064](../../docs/decisions/ADR-0064-exp047-fallback-flag-clarification.md)
+proposes clearer fallback instructions and an audit-only continuation.
+The historical stop remains closed, with no seal or scientific result.

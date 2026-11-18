@@ -11,6 +11,13 @@ Things an agent cannot do for you. Tick them off here and mention them in `docs/
   Write **adopt ADR-0061 for future routes** or **retain one-model fallback**
   here. The current ADR-0060 run proceeds under its existing release.
 
+- [ ] **ADR-0064: authorize one audit-only continuation on the saved Terra route?**
+  [Proposed flag clarification and admission rules](decisions/ADR-0064-exp047-fallback-flag-clarification.md).
+  Recommended: preserve the closed stop, verify the accepted bank and reader
+  receipts, and begin a versioned continuation at fallback after independent
+  pre-use. Alternative: keep the route closed and retain the diagnostic.
+  Write **adopt ADR-0064 audit-only continuation** or **keep the route closed**.
+
 - [x] **ADR-0054: release one fresh clean-context material attempt, or end route?**
   [Concrete proposed allocation and gates](decisions/ADR-0054-clean-role-context-and-material-allocation.md).
   Recommended: one NEW author/material attempt after fresh independent pre-use

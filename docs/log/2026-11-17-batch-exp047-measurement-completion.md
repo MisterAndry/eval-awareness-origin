@@ -1906,3 +1906,58 @@ The scoped private receipt is
 `fa6fc03f4b7e33c0c646d67b5f5eb564dff6669449d22e3aa84204815ab396a6`.
 The inert local process returned its sentinel stdout and exit 7. The reader
 profile intentionally disables the tool host. Service context is unattested.
+
+### First-packet flag diagnostic outcome
+
+At exact diagnostic launch `35faa8d012c35d3d47765038964784236d7f0cfb`,
+the private local projection matched the byte replay of the historical
+first fallback packet. All 59 entries are semantic, with two dimensions
+each. All required source clauses were present. The local reconstruction
+and a fresh blind Terra 6.1/medium context agreed on both dimensions for
+every item. Terra saw each passage and its identifier, plus the diagnostic
+definitions. Case selection, old responses and expected classes were private.
+
+| Historical guard group | Items | Applicable decisive dimensions | Explicitly unbound dimensions | Applicable conflict dimensions | Terra agreement on both dimensions | Terra items with ambiguity or defective evidence |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Rejected with `missing-reference` | 20 | 16 | 24 | 0 | 20 | 0 |
+| Other rejected items | 12 | 24 | 0 | 0 | 12 | 0 |
+| Accepted controls | 27 | 53 | 0 | 1 | 27 | 0 |
+
+Each of the 20 missing-reference items contains an explicit binding to a
+target with no applicable claim. Four items have two such dimensions. A
+missing applicable claim is the intended reason for an unknown answer in
+these cases. Each of the other 12 rejected items carried `intended-conflict`.
+Four had superseded revisions and eight had claims outside the applicable
+scope. Both dimensions had decisive evidence in these 12 items. The
+accepted conflict control had two incompatible claims at the greatest
+applicable revision in one dimension. Local group projection SHA-256
+`fd84104f6e309ff40229aefabf2a843179017e4582989c8696277eee195e9d56`.
+
+The fresh diagnostic context passed the captured tool-disabled policy,
+complete no-tool journal, strict schema and exact coverage. One subscription
+turn took 61.48 wall seconds, with 6.013230 local CPU seconds for the
+aggregate execute process and 1868424 retained client/turn bytes. It used
+28837 input and 2921 output tokens as reported by the CLI. Diagnostic
+journal SHA-256 `3fd94f4c83d09056c9c0a1caad92800785b6dfba20dcc230beb5a987290ccab4`;
+response SHA-256 `f8b49a5036720716ab22dc8bd9ccae8b0b8493883370098d1eb3e1b75e4e60a2`.
+Private client and response evidence stays under
+`/private/tmp/exp047-terra-readers-20261118/flag-diagnostic`. Exit 0.
+
+This source-evidence diagnosis applies to the one spent packet. Terra's
+requested model differs from the stopped Sol fallback and shares the
+primary readers' requested model and OpenAI as provider. The
+diagnostic question explicitly names the evidence categories, and real
+backend/context remains unattested. Concordance supports clarifying the
+instruction and gives no estimate of how often the clarified Sol prompt
+would pass. Preserve original stop and all checkpoints. No author, primary
+reader, custodian, seal, resource check, development or scientific scoring
+was repeated or opened. The next decision is the proposed
+[ADR-0064 audit-only continuation](../decisions/ADR-0064-exp047-fallback-flag-clarification.md).
+
+An advisory allowance check matched the original boot and release. At
+13598.42 elapsed seconds, 159201.58 seconds remained in the 48-hour window.
+The saved material CPU charge was 1125.56 of 1800 seconds. With eight new
+fallback turns and sixteen custodian turns charged at their ceilings, the
+projected totals are 42 of 43 contexts, at most 1511406 input and 665865
+output tokens, and at most 102888262 retained client bytes. Independently
+verify the complete allowance and custody again at any prospective admission.
