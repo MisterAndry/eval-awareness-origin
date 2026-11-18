@@ -446,3 +446,8 @@ prospective fallback on fresh material. The stopped bank remains terminal.
 Sol 6.2/medium for the blind fallback slot only. The [model-free previews](results/sol-fallback-preflight-v1-2026-11-18.json)
 bind the requested identity and unchanged tool policy. Material remains gated
 on the exact independent pre-use. All scientific and resource criteria stand.
+
+The [independent pre-use](../../docs/log/2026-11-18-review-exp047-sol-fallback-preuse.md)
+passed after the same reviewer resumed its original context. The
+[committed release](releases-v5-sol-fallback/material.json) admits one
+fresh material chain. No score or semantic result has yet been produced.

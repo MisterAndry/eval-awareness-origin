@@ -1705,3 +1705,17 @@ Fixed detached scratch supervisor SHA-256
 `9107f49790ee03ba3dd3f25c4a2f5e931cef045df4611a8d442146642f485016`.
 No new blind or science call. Next: fresh independently verified pre-use,
 then exact separate one-use material release and original conditional gates.
+
+### ADR-0060 pre-use PASS in the original reviewer context
+
+Exact source `462ee24`, original pinned review launch `55275fd`. The
+mandatory verification completed once with6 passed and exit0. Original
+connection failed before a verdict. Save the failed journal. Recapture the
+actual startup preview and preserve the own-session rollout before official
+same-context continuation. The same reviewer returned [PASS](2026-11-18-review-exp047-sol-fallback-preuse.md)
+with the original test output, no repeat command and no replacement context.
+Conservatively count combined reported usage63902/1383 within64000/8000,
+original CPU/time/storage guards, and retain both unmodified journals.
+Commit the exact fresh material release; use the previously pinned detached
+supervisor. No old blind material carried over. Advance only on original
+conditional gates and close with the distinct result reviewer.
