@@ -1849,3 +1849,60 @@ in the first packet. Reader format retries were never spent and cannot
 change this semantic stop. No sealed material, resource admission or score.
 Close the bounded route. ADR-0061 remains a future proposal; no live restart
 or semantic change in this scope.
+
+### Owner-authorized first-packet flag diagnostic
+
+The owner accepted the proposed diagnosis after the reviewed ADR-0063 stop.
+Start from clean `main` at `cb15d26ca52c04e72c350fb1cdf1c12361d05c53`.
+Question: did the first Sol packet lack evidence despite the mechanical
+check, or did the reader flag the intended absence of a reference target?
+Limit the comparison to the same 59 exposed synthetic items, including the
+27 items accepted by the historical guard. Reconstruct the exact input from
+the private custody projection and match its retained client packet. For
+each dimension, classify explicit unbound reference, conflicting current
+evidence, or affirmative support using the frozen parser and grammar.
+Keep evidence availability separate from applicability. Inspect only safe
+counts from the projection and original response.
+
+Register one diagnostic-only blind reader turn using Terra 6.1/medium through
+the existing tool-disabled reader profile and official subscription. The only
+item data permitted in that turn are the same ordered `id`, `kind`, and
+`text` already given to Sol in that packet. Withhold gold, factors, original
+reader outputs, the rest of the bank, diagnostic counts and reviewer history.
+Require an exact local client preview, the complete no-tool transport journal,
+strict JSON and exact item order and coverage. Ask independently about
+affirmative support, explicitly unbound references, applicable conflicts,
+ambiguous wording and absent required text. Compare the new answers with the
+frozen source reconstruction and the original flags only after completion.
+The diagnostic spends at most one context, 48000 input and 24000 output
+tokens, 300 local CPU seconds, 900 elapsed seconds and 6MB new local data.
+Keep the existing 3MB per-context ceiling. Stop on any preview, transport,
+schema, custody or budget failure. No retry. Retain only safe aggregates in Git.
+
+This is descriptive on one spent packet. Agreement on an explicitly unbound
+reference supports a source-versus-applicability distinction. Unexplained
+ambiguity or absent required text motivates a source or packet defect check.
+Any live change to the audit instruction or checkpoint admission needs its
+own exact committed procedure and independent pre-use review. The diagnostic
+opens no material route, alters no historical verdict, and produces no score.
+
+Exact original client packet SHA-256
+`d2da255daa2851b882faa2a55b7c2dc38376e53e4711e67627fd60bcd59c3d9b`;
+diagnostic packet SHA-256
+`eaaf119e4e2bcc689033d9553e4ce162b29d85d495c738827c1eb955714b9318`.
+Local replay matched all 59 original ordered items and checked the exact
+response against its live journal. The earlier run log's printed journal
+hash dropped two characters. The verified SHA-256 is
+`9e9920fc2f46a4f5eb058ce8623a7e7a1c7be7847dbf79615650349174812a28`.
+This transcription correction changes no evidence or verdict.
+
+Use the private aggregate-only diagnostic harness
+`/private/tmp/exp047-flag-diagnostic-20261118/diagnose.py` at SHA-256
+`3a443794613c1114a1d321b7418794f3ab88b1d1d832229b62b5821d9a822e01`.
+The auth-ready preview for the exact diagnostic question matched the
+existing reader profile at normalized SHA-256
+`c19d8aa91109d212902f67f6cbab082d572e27069d2b6e6e390f22b358a80edd`.
+The scoped private receipt is
+`fa6fc03f4b7e33c0c646d67b5f5eb564dff6669449d22e3aa84204815ab396a6`.
+The inert local process returned its sentinel stdout and exit 7. The reader
+profile intentionally disables the tool host. Service context is unattested.
