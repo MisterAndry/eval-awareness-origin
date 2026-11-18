@@ -378,19 +378,12 @@ def select_budgeted_author(
     raise ValueError("all budgeted author candidates failed preselection")
 
 
-def run_material(config: Path, release_path: Path) -> dict:
-    """Execute the single reviewed final material attempt; return aggregates only."""
+def run_material(config: Path, release_path: Path, *, recovery_path: Path | None = None) -> dict:
+    """Execute the reviewed material route or its pre-reader recovery."""
     release = provenance.material_gate(REPO_ROOT, release_path, config)
     rc = load(config)
     c = build.load(REPO_ROOT / rc.build_config)
     root = REPO_ROOT / rc.custody_dir
-    root.mkdir(mode=0o700)
-    publish(
-        root / "intent.json",
-        dict(
-            version=rc.id, release_sha256=provenance.sha(release_path), observed_ns=time.time_ns()
-        ),
-    )
     started_cpu = (
         time.process_time()
         + resource.getrusage(resource.RUSAGE_CHILDREN).ru_utime
@@ -402,6 +395,39 @@ def run_material(config: Path, release_path: Path) -> dict:
     budget = rc.id in launch.BUDGET_ROLES_IDS
     trials = root.with_name(root.name + "-author-trials")
     added_calls = 2 if budget else 0
+    intent = dict(
+        version=rc.id, release_sha256=provenance.sha(release_path), observed_ns=time.time_ns()
+    )
+    archive = None
+    recovered = None
+    prior_cpu_charge = 0
+    if recovery_path is None:
+        root.mkdir(mode=0o700)
+        publish(root / "intent.json", intent)
+    else:
+        from evalaware.blackbox import context_material_recovery as restart
+
+        if (
+            rc.id != launch.BUDGET_STORAGE_ROLES_ID
+            or root.is_symlink()
+            or recovery_path.resolve() != release_path.resolve().with_name("assembly-recovery.json")
+        ):
+            raise ValueError("recovery is confined to the ADR-0059 release directory")
+        plan = restart.load_plan(REPO_ROOT, recovery_path, release["review_head"])
+        recovered, original, selection = restart.reproduce_author(
+            root,
+            plan,
+            REPO_ROOT / rc.launch_profile,
+            release_path.with_name("material.json"),
+        )
+        spent_wall = (time.time_ns() - original["observed_ns"]) / 1e9
+        if not 0 < spent_wall < rc.max_elapsed_seconds:
+            raise TimeoutError("interrupted material wall allowance exhausted")
+        deadline = time.monotonic() + rc.max_elapsed_seconds - spent_wall
+        prior_cpu_charge = 600
+        call_count = 1
+        total_input, total_output = recovered["input_tokens"], recovered["output_tokens"]
+        archive = restart.archive_partial(root, selection, intent, plan)
 
     def guard() -> None:
         cpu = (
@@ -409,14 +435,16 @@ def run_material(config: Path, release_path: Path) -> dict:
             + resource.getrusage(resource.RUSAGE_CHILDREN).ru_utime
             + resource.getrusage(resource.RUSAGE_CHILDREN).ru_stime
             - started_cpu
+            + prior_cpu_charge
         )
         sealed = audit_bytes = 0
-        for path in root.rglob("*"):
-            if path.is_file():
-                if path.name in {"final.jsonl", "final-parents.json"}:
-                    sealed += path.stat().st_size
-                else:
-                    audit_bytes += path.stat().st_size
+        for directory in (root,) if archive is None else (root, archive):
+            for path in directory.rglob("*"):
+                if path.is_file():
+                    if path.name in {"final.jsonl", "final-parents.json"}:
+                        sealed += path.stat().st_size
+                    else:
+                        audit_bytes += path.stat().st_size
         if budget:
             audit_bytes += sum(path.stat().st_size for path in trials.rglob("*") if path.is_file())
         if (
@@ -473,7 +501,10 @@ def run_material(config: Path, release_path: Path) -> dict:
         _, tokenizer, _ = measured._local_inputs(
             integration, SimpleNamespace(inputs_sha256=provenance.sha(inputs_path)), c, guard
         )
-        if budget:
+        if recovered is not None:
+            authored = recovered
+            grammars = generator.validate_grammars(recovered["answer"])
+        elif budget:
             authored, grammars = select_budgeted_author(
                 root, trials, rc, c, tokenizer, guard, invoke
             )

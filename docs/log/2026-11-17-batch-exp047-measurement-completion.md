@@ -1535,3 +1535,48 @@ The one declared command delivered 3 passed and exit0. Locally prepared
 material release. Execute fresh registered author preselection then one
 full assembly/audit; no old custody access. Conditional original science
 and compute gates remain.
+
+### Interrupted ADR-0058 assembly, exact recovery scope
+
+Owner asks to continue. Initial clean main `d0e442f9e7824a77f4e6be011025d00c1fe45034`.
+The prior tool session/process is gone, no result, stop or seal exists,
+and the last row stream is immutable at455562583 bytes. The first author
+is fully locally admitted and selected, with 10368 stress rows, 166 Records
+and405 complete maxima. No reader/audit context began; only author-0 exists
+in both custody and client contexts. The interrupted execution is not an
+author or audit failure and reports no scientific result.
+
+Implement and freshly review a distinct assembly-only restart from the exact
+selected author, with no new author call or reuse of any exposed/stopped bank.
+Verify exact committed recovery pins, original live release, journal, full
+available-context receipt and selected response in custody. Archive the whole
+partial root without deleting it. Recreate deterministic assembly from row
+zero in the configured root and enter the one untouched semantic audit.
+Charge conservative600 CPU seconds for prior work and all elapsed wall time
+from original intent. Count the archived partial files in existing sealed
+input and local output guards, all reported author usage already spent.
+Model-free build <=1200 CPU seconds/40MB. One fresh Sol/high pre-use and one
+different actual-result context within64000/8000 tokens,300CPU and20MB each,
+safe source/aggregates only. Run exact reviewed recovery in a detached local
+OS session, persist PID and stdout/status, and monitor before downstream gates.
+No changes to scoring, author choice, 512, storage or audit limits. No paid
+API, download, remote science, SFT or EXP-038.
+
+### Recovery model-free evidence
+
+Reproduced the actual saved pre-reader author identity inside the custodian
+without emitting text: selection0,10938/539 reported tokens, exact journal
+and response, immutable original intent and455562583 partial bytes. All
+original evidence remains untouched. Local storage config and weighted
+length caps stand. The installed CLI alias advanced overnight from0.169.0
+to0.170.0. The retained0.169.0 executable and helper match the existing
+hashes. The resolver chooses that installed version before normal exact
+binary/context validation. No global alias change or download.
+
+Scoped make check passed Ruff and15 tests in2.30s, including archive
+isolation, changed evidence and prior reader/stop refusal, retained CLI
+version resolution, and existing exact storage context replay. The detached
+process probe persisted PID and completion after the launching tool exited.
+No author or reader call, archive write or score has occurred. Commit the
+amendment and exact recovery plan, then one fresh narrow independent
+pre-use. Follow only the reviewed recovery path.

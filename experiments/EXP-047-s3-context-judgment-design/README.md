@@ -403,3 +403,8 @@ startup pins. The earlier partial semantic audit stays terminal.
 The [independent storage pre-use PASS](../../docs/log/2026-11-18-review-exp047-storage-preuse.md)
 binds the distinct v2 implementation and its separate
 [material release](releases-v5-budget-v2/material.json).
+
+The ADR-0058 process was externally interrupted mid-assembly. Its exact first
+author is transport-admitted and selected; no reader was invoked.
+[ADR-0059](../../docs/decisions/ADR-0059-interrupted-assembly-recovery.md) records
+a prospective separately reviewed restart from the exact pre-reader receipt.

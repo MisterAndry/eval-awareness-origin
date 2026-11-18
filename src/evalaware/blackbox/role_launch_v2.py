@@ -63,6 +63,21 @@ class Profile(v1.LaunchProfile):
     author_variant_sha256: list[str] | None = None
 
 
+def installed_executable(p: Profile) -> Path:
+    """Resolve a retained standalone release even if the installed alias advanced."""
+    current = Path(p.executable).resolve(strict=True)
+    release = current.parent.parent
+    if current.name == "codex" and release.parent.name == "releases":
+        _, separator, platform = release.name.partition("-")
+        if separator and p.cli_version.startswith("codex-cli "):
+            version = p.cli_version.removeprefix("codex-cli ")
+            if version and version.replace(".", "").isdigit():
+                pinned = release.with_name(f"{version}-{platform}") / "bin/codex"
+                if pinned.is_file():
+                    return pinned.resolve(strict=True)
+    return current
+
+
 def load_profile(path: Path) -> Profile:
     """Load the explicitly versioned context/credential policy, never a PASS claim."""
     p = from_dict(Profile, load_yaml(path))
@@ -137,7 +152,7 @@ def load_profile(path: Path) -> Profile:
     ):
         raise ValueError("blind continuation launch must keep tools disabled")
     if host_disabled or p.status in {"result-only", "continuation-review-only"}:
-        host = Path(p.executable).resolve().parent / "codex-code-mode-host"
+        host = installed_executable(p).parent / "codex-code-mode-host"
         with host.open("rb") as stream:
             host_hash = hashlib.file_digest(stream, "sha256").hexdigest()
         if (
@@ -242,7 +257,10 @@ def capture(
     v1._neutral(session, root)
     if not session.is_relative_to(Path(p.scratch_root)):
         raise ValueError("session outside neutral profile root")
-    executable = executable.resolve(strict=True)
+    if executable == Path(p.executable):
+        executable = installed_executable(p)
+    else:
+        executable = executable.resolve(strict=True)
     with executable.open("rb") as stream:
         if hashlib.file_digest(stream, "sha256").hexdigest() != p.cli_sha256:
             raise ValueError("installed CLI changed")

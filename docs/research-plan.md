@@ -408,3 +408,8 @@ On 2026-11-18 [ADR-0058](decisions/ADR-0058-context-storage-recovery.md) records
 a prospective local material storage adjustment after a reader context-size
 stop. Budgeted authoring and all scientific, resource and semantic boundaries
 stay fixed. Use a separate fresh material route.
+
+[ADR-0059](decisions/ADR-0059-interrupted-assembly-recovery.md) permits
+rebuilding the interrupted, unexposed ADR-0058 assembly from the same exact
+author receipt. The partial row stream is archived. Existing material,
+audit, resource and scientific decision rules remain in force.
