@@ -421,3 +421,8 @@ The audit rule, science, and resource admissions remain fixed.
 [ADR-0062](decisions/ADR-0062-terra-reader-continuation.md) adopts Terra 6.1/medium
 for both reader tracks in one isolated EXP-047 route. The prior fallback,
 custodian, audit rules and original scientific gates remain fixed.
+
+[ADR-0063](decisions/ADR-0063-exp047-checkpoint-reuse.md) preserves accepted
+stages in the same Terra reader execution and bounds one exact reader packet
+replacement on JSON or coverage failure. Scientific selection and one-shot
+scoring remain unchanged.

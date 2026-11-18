@@ -117,6 +117,13 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
         )
         if (root / adr).read_bytes() != adopted or b"**Status:** accepted" not in adopted:
             raise ValueError("reviewed continued author adoption required")
+    if terra_readers:
+        adr = "docs/decisions/ADR-0063-exp047-checkpoint-reuse.md"
+        adopted = subprocess.check_output(
+            ["/usr/bin/git", "show", f"{head}:{adr}"], cwd=root, timeout=10
+        )
+        if (root / adr).read_bytes() != adopted or b"**Status:** accepted" not in adopted:
+            raise ValueError("reviewed checkpoint adoption required")
     for method in (
         "docs/methods/ai-context-audit-v2.md",
         "docs/methods/ai-context-audit-v4.md",
@@ -286,7 +293,9 @@ def resolve_custody(pointer: dict, root: Path, custody: Path) -> dict:
     return strict_json(read_bound(path, 8_000_000, pointer["sha256"])[0])
 
 
-def verify_evidence(custody: Path, expected: str, profile_path: Path) -> None:
+def verify_evidence(
+    custody: Path, expected: str, profile_path: Path, *, reader_replaced: bool = False
+) -> None:
     """Blindly rehash custodian packet/journal evidence, never open the final bank."""
     if (custody / "stop.json").exists():
         raise ValueError("stopped material cannot be admitted")
@@ -320,6 +329,12 @@ def verify_evidence(custody: Path, expected: str, profile_path: Path) -> None:
     from evalaware.blackbox.context_transport_v5 import verify_contexts
 
     verify_contexts(custody, profile_path)
+    if ("reader-replacement.json" in proof["files"]) != reader_replaced:
+        raise ValueError("reader replacement receipt and seal disagree")
+    if reader_replaced:
+        from evalaware.blackbox.context_material_checkpoints import verify_replacement
+
+        verify_replacement(custody, profile_path)
 
 
 def verify_resource(
@@ -423,6 +438,7 @@ def sealed_banks(
     author_identity: tuple[str, str] = audit.DEFAULT_AUTHOR,
     reader_identity: tuple[str, str] = audit.DEFAULT_READER,
     fallback_identity: tuple[str, str] = audit.DEFAULT_FALLBACK,
+    allow_reader_replacement: bool = False,
 ) -> dict:
     """Validate a real seal or complete event replay, preserving both bank identities."""
     if (
@@ -442,6 +458,7 @@ def sealed_banks(
             author_identity=author_identity,
             reader_identity=reader_identity,
             fallback_identity=fallback_identity,
+            allow_reader_replacement=allow_reader_replacement,
         )
     else:
         original_raw = read_bound(releases / "seal.json", 8_000_000, sealed["seal_sha256"])[0]
@@ -477,6 +494,7 @@ def sealed_banks(
             author_identity=author_identity,
             reader_identity=reader_identity,
             fallback_identity=fallback_identity,
+            allow_reader_replacement=allow_reader_replacement,
         )
     parent_keys = [
         dict(parent=p["id"], family=p["family"], grammar=f"final-grammar-{p['grammar']}")
@@ -509,9 +527,12 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
 
     from evalaware.blackbox import context_judgment as build
     from evalaware.blackbox import context_judgment_measured_v5 as measured
+    from evalaware.blackbox.context_material_checkpoints import preserve
     from evalaware.utils.paths import REPO_ROOT
 
     c = measured.load(config)
+    allow_replacement = c.id == launch.TERRA_READERS_INTEGRATION_ID
+    store = preserve if allow_replacement else publish
     jc = build.load(REPO_ROOT / c.build_config)
     custody, releases, attempts = (
         REPO_ROOT / p for p in (c.custody_dir, c.release_dir, c.attempt_dir)
@@ -523,6 +544,13 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
             raise ValueError("development did not nominate a candidate; no final")
         original_pointer = measured._tracked(releases / "seal.json", prior["custody_sha256"])
         sealed = resolve_custody(original_pointer, REPO_ROOT, custody)
+        if allow_replacement:
+            verify_evidence(
+                custody,
+                sealed["bindings"]["custody_proof"],
+                REPO_ROOT / c.launch_profile,
+                reader_replaced=sealed["audit"]["checks"]["no_retries"] is False,
+            )
         sealed["seal_sha256"] = prior["custody_sha256"]
         event = strict_json(read_bound(attempts / "development/access.json", 10000)[0])
         sealed["audit"]["development_first_ns"] = event["observed_ns"]
@@ -547,8 +575,9 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
             author_identity=c.author_identity,
             reader_identity=c.reader_identity,
             fallback_identity=c.fallback_identity,
+            allow_reader_replacement=allow_replacement,
         )
-        publish(custody / "complete.json", sealed)
+        store(custody / "complete.json", sealed)
         frozen = dict(
             version="exp047-frozen-v5",
             development_sha256=development,
@@ -559,7 +588,7 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
             integration_sha256=prior["integration_sha256"],
             review_sha256=prior["review_sha256"],
         )
-        publish(releases / "freeze.json", frozen)
+        store(releases / "freeze.json", frozen)
         filename = "complete.json"
         alias = "custody.json"
     else:
@@ -572,8 +601,14 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
             author_identity=c.author_identity,
             reader_identity=c.reader_identity,
             fallback_identity=c.fallback_identity,
+            allow_reader_replacement=allow_replacement,
         )
-        verify_evidence(custody, sealed["bindings"]["custody_proof"], REPO_ROOT / c.launch_profile)
+        verify_evidence(
+            custody,
+            sealed["bindings"]["custody_proof"],
+            REPO_ROOT / c.launch_profile,
+            reader_replaced=sealed["audit"]["checks"]["no_retries"] is False,
+        )
         filename = "seal.json"
         alias = "seal.json"
     pointer = dict(
@@ -581,7 +616,7 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
         file=(custody / filename).relative_to(REPO_ROOT).as_posix(),
         sha256=sha(custody / filename),
     )
-    publish(releases / alias, pointer)
+    store(releases / alias, pointer)
     return dict(
         status="frozen-final-eligible" if complete else "seal-pointer-published",
         pointer_sha256=sha(releases / alias),

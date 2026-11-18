@@ -393,12 +393,42 @@ def select_budgeted_author(
     raise ValueError("all budgeted author candidates failed preselection")
 
 
-def run_material(config: Path, release_path: Path, *, recovery_path: Path | None = None) -> dict:
+def run_material(
+    config: Path, release_path: Path, *, recovery_path: Path | None = None, resume: bool = False
+) -> dict:
     """Execute the reviewed material route or its pre-reader recovery."""
     release = provenance.material_gate(REPO_ROOT, release_path, config)
     rc = load(config)
+    if rc.id == launch.TERRA_READERS_ROLES_ID:
+        from evalaware.blackbox import context_material_checkpoints as checkpoints
+
+        if recovery_path is not None:
+            raise ValueError("legacy recovery is unavailable for the Terra reader route")
+        with checkpoints.exclusive(Path(rc.scratch_dir)):
+            root = REPO_ROOT / rc.custody_dir
+            if resume and (root / "seal.json").is_file():
+                return checkpoints.sealed(
+                    root,
+                    REPO_ROOT / rc.launch_profile,
+                    release["review_sha256"],
+                    provenance.sha(release_path),
+                )
+            return _run_material(rc, release, release_path, None, resume=resume)
+    if resume:
+        raise ValueError("checkpoint resume requires the reviewed Terra reader route")
+    return _run_material(rc, release, release_path, recovery_path, resume=False)
+
+
+def _run_material(
+    rc: Roles, release: dict, release_path: Path, recovery_path: Path | None, *, resume: bool
+) -> dict:
+    from evalaware.blackbox import context_material_checkpoints as checkpoints
+
     c = build.load(REPO_ROOT / rc.build_config)
     root = REPO_ROOT / rc.custody_dir
+    profile_path = REPO_ROOT / rc.launch_profile
+    contexts = Path(rc.scratch_dir) / "contexts"
+    checkpointed = rc.id == launch.TERRA_READERS_ROLES_ID
     started_cpu = (
         time.process_time()
         + resource.getrusage(resource.RUSAGE_CHILDREN).ru_utime
@@ -416,7 +446,27 @@ def run_material(config: Path, release_path: Path, *, recovery_path: Path | None
     archive = None
     recovered = None
     prior_cpu_charge = 0
-    if recovery_path is None:
+    accounting = None
+    if checkpointed:
+        accounting = checkpoints.CpuAccounting(
+            Path(rc.scratch_dir).with_name("material-cpu.json"),
+            intent["release_sha256"],
+            resume=resume,
+        )
+        prior_cpu_charge = accounting.prior
+    if resume:
+        if root.is_symlink() or (root / "stop.json").exists():
+            raise ValueError("stopped or linked material cannot resume")
+        previous = checkpoints.object_at(root / "intent.json")
+        spent_wall = (time.time_ns() - previous["observed_ns"]) / 1e9
+        if (
+            previous["release_sha256"] != intent["release_sha256"]
+            or previous["version"] != rc.id
+            or not 0 <= spent_wall < rc.max_elapsed_seconds
+        ):
+            raise ValueError("original material release or wall allowance differs")
+        deadline = time.monotonic() + rc.max_elapsed_seconds - spent_wall
+    elif recovery_path is None:
         root.mkdir(mode=0o700)
         publish(root / "intent.json", intent)
     else:
@@ -452,8 +502,15 @@ def run_material(config: Path, release_path: Path, *, recovery_path: Path | None
             - started_cpu
             + prior_cpu_charge
         )
+        if accounting is not None:
+            accounting.record(cpu)
         sealed = audit_bytes = 0
-        for directory in (root,) if archive is None else (root, archive):
+        directories = [root]
+        if archive is not None:
+            directories.append(archive)
+        if checkpointed:
+            directories.append(root.with_name(root.name + "-partial-assembly"))
+        for directory in directories:
             for path in directory.rglob("*"):
                 if path.is_file():
                     if path.name in {"final.jsonl", "final-parents.json"}:
@@ -472,43 +529,144 @@ def run_material(config: Path, release_path: Path, *, recovery_path: Path | None
             raise ValueError("material resource ceiling")
 
     def invoke(
-        name: str, index: int, packet: bytes, profile: Role, *, directory: Path | None = None
+        name: str,
+        index: int,
+        packet: bytes,
+        profile: Role,
+        *,
+        directory: Path | None = None,
+        replacement: bool = False,
     ) -> dict:
         nonlocal call_count, total_input, total_output
         guard()
         call_count += 1
         if call_count > 41 + added_calls:
             raise ValueError("material context ceiling")
-        result = transport.call(
-            directory if directory is not None else root / f"{name}-{index}",
-            packet,
-            working_directory=Path(rc.scratch_dir) / "contexts" / f"{name}-{index}",
-            repository_root=REPO_ROOT,
-            provider=asdict(rc.transport),
-            model=profile.model,
-            effort=profile.effort,
-            input_cap=profile.input_tokens,
-            output_cap=profile.output_tokens,
-            deadline=deadline,
-            max_bytes=rc.max_audit_bytes,
-            profile_path=REPO_ROOT / rc.launch_profile,
-            role="reader" if name.startswith("reader") else name,
-        )
+        base = f"{name}-{index}"
+        slot = contexts / (base + "-replacement" if replacement else base)
+        role = "reader" if name.startswith("reader") else name
+        directory = root / base if directory is None else directory
+        max_input = 1944000 + added_calls * rc.author.input_tokens
+        max_output = 976000 + added_calls * rc.author.output_tokens
+        reuse = resume and directory.exists()
+        if (
+            checkpointed
+            and not reuse
+            and (
+                total_input + profile.input_tokens > max_input
+                or total_output + profile.output_tokens > max_output
+            )
+        ):
+            raise ValueError("insufficient original material allocation for next packet")
+        try:
+            if reuse:
+                result, raw = transport.replay_role(
+                    directory,
+                    slot,
+                    profile_path,
+                    role=role,
+                    requested=(
+                        profile.model,
+                        profile.effort,
+                        profile.input_tokens,
+                        profile.output_tokens,
+                    ),
+                    packet_sha256=transport.raw_hash(packet),
+                )
+                result["answer"] = checkpoints.strict_json(raw)
+            else:
+                result = transport.call(
+                    directory,
+                    packet,
+                    working_directory=slot,
+                    repository_root=REPO_ROOT,
+                    provider=asdict(rc.transport),
+                    model=profile.model,
+                    effort=profile.effort,
+                    input_cap=profile.input_tokens,
+                    output_cap=profile.output_tokens,
+                    deadline=deadline,
+                    max_bytes=rc.max_audit_bytes,
+                    profile_path=profile_path,
+                    role=role,
+                )
+        except ValueError:
+            if checkpointed:
+                used = transport.reported_usage(directory / "journal.jsonl")
+                total_input += used["input_tokens"] or 0
+                total_output += used["output_tokens"] or 0
+            raise
         total_input += result["input_tokens"]
         total_output += result["output_tokens"]
-        if (
-            total_input > 1944000 + added_calls * rc.author.input_tokens
-            or total_output > 976000 + added_calls * rc.author.output_tokens
-        ):
+        if total_input > max_input or total_output > max_output:
             raise ValueError("aggregate new material token ceiling")
         guard()
         return result
+
+    def read_packet(track: str, index: int, block: list[dict]) -> tuple[dict, list[dict]]:
+        nonlocal call_count, total_input, total_output
+        packet = _reader_packet(block)
+        ids = [entry["id"] for entry in block]
+        if not checkpointed:
+            result = invoke(track, index, packet, rc.reader)
+            return result, _answers(result, ids)
+        marker = root / "reader-replacement.json"
+        slot = f"{track}-{index}"
+        requested = (
+            rc.reader.model,
+            rc.reader.effort,
+            rc.reader.input_tokens,
+            rc.reader.output_tokens,
+        )
+        recorded = marker.is_file() and checkpoints.object_at(marker)["slot"] == slot
+        if recorded:
+            failed = checkpoints.reader_replacement(
+                root,
+                slot,
+                contexts,
+                profile_path,
+                requested,
+                transport.raw_hash(packet),
+                ids,
+                prepare=True,
+            )
+            call_count += 1
+            total_input += failed["input_tokens"]
+            total_output += failed["output_tokens"]
+        else:
+            try:
+                result = invoke(track, index, packet, rc.reader)
+                return result, _answers(result, ids)
+            except ValueError:
+                directory = root / slot
+                if (
+                    marker.exists()
+                    or len(checkpoints.object_at(root / "author-selection.json")["trials"]) > 2
+                    or not (directory / "process.json").is_file()
+                    or not (
+                        checkpoints.coverage_failure((directory / "response.bin").read_bytes(), ids)
+                    )
+                ):
+                    raise
+                checkpoints.reader_replacement(
+                    root,
+                    slot,
+                    contexts,
+                    profile_path,
+                    requested,
+                    transport.raw_hash(packet),
+                    ids,
+                    prepare=True,
+                )
+        result = invoke(track, index, packet, rc.reader, replacement=True)
+        return result, _answers(result, ids)
 
     try:
         from types import SimpleNamespace
 
         from evalaware.blackbox import context_judgment_measured_v5 as measured
 
+        guard()
         integration = measured.load(REPO_ROOT / rc.integration_config)
         if integration.custody_dir != rc.custody_dir:
             raise ValueError("custodian/caller location differs")
@@ -519,6 +677,23 @@ def run_material(config: Path, release_path: Path, *, recovery_path: Path | None
         if recovered is not None:
             authored = recovered
             grammars = generator.validate_grammars(recovered["answer"])
+        elif resume and (root / "author-selection.json").is_file():
+            profile = launch.load_profile(profile_path)
+            authored, usage = checkpoints.author(
+                root,
+                trials,
+                contexts,
+                profile_path,
+                launch.author_packets(REPO_ROOT, profile),
+                (
+                    rc.author.model,
+                    rc.author.effort,
+                    rc.author.input_tokens,
+                    rc.author.output_tokens,
+                ),
+            )
+            call_count, total_input, total_output = usage
+            grammars = generator.validate_grammars(authored["answer"])
         elif budget:
             authored, grammars = select_budgeted_author(
                 root, trials, rc, c, tokenizer, guard, invoke
@@ -530,8 +705,17 @@ def run_material(config: Path, release_path: Path, *, recovery_path: Path | None
             )
             authored = invoke("author", 0, packet, rc.author)
             grammars = generator.validate_grammars(authored["answer"])
-        publish(root / "grammars.json", authored["answer"])
-        material = assemble(root, c, grammars, guard, rc, tokenizer)
+        if checkpointed:
+            checkpoints.preserve(root / "grammars.json", authored["answer"])
+            material = checkpoints.assembly(
+                root,
+                authored["output_sha256"],
+                lambda: assemble(root, c, grammars, guard, rc, tokenizer),
+                guard,
+            )
+        else:
+            publish(root / "grammars.json", authored["answer"])
+            material = assemble(root, c, grammars, guard, rc, tokenizer)
         entries = material.pop("entries")
         reads, raw_reads = {}, {}
         role_sessions = {
@@ -543,9 +727,7 @@ def run_material(config: Path, release_path: Path, *, recovery_path: Path | None
             sessions = []
             for index in range(8):
                 block = entries[index * 59 : (index + 1) * 59]
-                packet = _reader_packet(block)
-                result = invoke(track, index, packet, rc.reader)
-                answers = _answers(result, [e["id"] for e in block])
+                result, answers = read_packet(track, index, block)
                 inputs, outputs = [], []
                 for e, raw in zip(block, answers, strict=True):
                     key = (e["id"], track)
@@ -579,7 +761,12 @@ def run_material(config: Path, release_path: Path, *, recovery_path: Path | None
                 for r in (reads[(e["id"], t)] for t in ("reader0", "reader1"))
             )
         ]
-        publish(root / "fallback.json", dict(items=fallback, observed_ns=time.time_ns()))
+        fallback_path = root / "fallback.json"
+        if resume and fallback_path.exists():
+            if checkpoints.object_at(fallback_path)["items"] != fallback:
+                raise ValueError("saved fallback union changed")
+        else:
+            publish(fallback_path, dict(items=fallback, observed_ns=time.time_ns()))
         terras, raw_terras = {}, {}
         if fallback:
             fallback_name = (
@@ -1133,13 +1320,19 @@ def finish(
             if name == "author"
             else a.digest([[s["id"], s["output"], s["response"]] for s in packed]),
         )
+    from evalaware.blackbox.context_material_checkpoints import preserve, verify_replacement
+
+    checkpointed = rc.id == launch.TERRA_READERS_ROLES_ID
+    replaced = checkpointed and (root / "reader-replacement.json").exists()
     evidence_files = {
         p.relative_to(root).as_posix(): provenance.sha(p)
         for p in root.rglob("*")
-        if p.is_file() and p.name not in {"final.jsonl", "final-parents.json"}
+        if p.is_file() and p.name not in {"final.jsonl", "final-parents.json", "custody-proof.json"}
     }
     transport.verify_contexts(root, REPO_ROOT / rc.launch_profile)
-    publish(
+    if replaced:
+        verify_replacement(root, REPO_ROOT / rc.launch_profile)
+    (preserve if checkpointed else publish)(
         root / "custody-proof.json",
         dict(
             version="exp047-custody-files-v5",
@@ -1204,6 +1397,7 @@ def finish(
             )
         },
     )
+    payload["checks"]["no_retries"] = not replaced
     raw = json.dumps(payload, separators=(",", ":"), allow_nan=False).encode()
     a.consume(
         raw,
@@ -1212,6 +1406,7 @@ def finish(
         author_identity=rc.author_identity,
         reader_identity=(rc.reader.model, rc.reader.effort),
         fallback_identity=(rc.terra.model, rc.terra.effort),
+        allow_reader_replacement=checkpointed,
     )
     envelope = dict(
         version="exp047-custody-v5",

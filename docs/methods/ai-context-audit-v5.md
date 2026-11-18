@@ -209,3 +209,11 @@ readers in both fresh tracks to Terra 6.1/medium and verifies that identity
 through seal and replay. The Sol fallback and Luna custodian still receive
 their original assigned packet types. Strict reader coverage, evidence,
 fallback union and stop rules apply. Historical routes retain their pins.
+
+[ADR-0063](../decisions/ADR-0063-exp047-checkpoint-reuse.md) adds exact
+completed-stage replay to the unstarted Terra reader route. Use the same
+committed `material` command with `--resume` following an eligible local
+interruption. The same flag verifies and returns existing completed `dry`,
+`smoke`, `development`, or `final` receipts. Both original and replacement
+reader journals are required if the single predeclared format replacement
+was needed. Later scoring still uses the originally accepted sealed bank.

@@ -17,25 +17,37 @@ def main() -> None:
     parser.add_argument("--release", type=Path)
     parser.add_argument("--recovery", type=Path)
     parser.add_argument("--scratch", type=Path)
+    parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     if args.mode == "material":
         if args.release is None or args.scratch is not None:
             parser.error("material requires committed release and its configured exclusive store")
         from evalaware.blackbox.context_roles_v5 import run_material
 
-        print(json.dumps(run_material(args.config, args.release, recovery_path=args.recovery)))
+        print(
+            json.dumps(
+                run_material(
+                    args.config,
+                    args.release,
+                    recovery_path=args.recovery,
+                    resume=args.resume,
+                )
+            )
+        )
     elif args.mode == "dry":
         if args.scratch is None or args.recovery is not None:
             parser.error("dry requires exclusive external scratch")
         from evalaware.blackbox.context_admission_v5 import run_resource_dry
 
-        print(json.dumps(run_resource_dry(args.config, args.scratch, start=start)))
+        print(
+            json.dumps(run_resource_dry(args.config, args.scratch, start=start, resume=args.resume))
+        )
     else:
         if args.scratch is not None or args.release is not None or args.recovery is not None:
             parser.error("measured modes use configured committed releases/attempt stores")
         from evalaware.blackbox.context_outer_v5 import run_measured
 
-        print(run_measured(args.config, args.mode, start))
+        print(run_measured(args.config, args.mode, start, resume=args.resume))
 
 
 if __name__ == "__main__":

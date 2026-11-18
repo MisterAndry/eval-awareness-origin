@@ -6,6 +6,7 @@ import multiprocessing
 import os
 import signal
 import time
+from dataclasses import asdict
 from pathlib import Path
 
 
@@ -92,11 +93,25 @@ def _job(config, mode, start, sender):
         sender.send(run(config, mode, start=start, report_limit=report_limit))
 
 
-def run_measured(config: Path, mode: str, start: tuple[int, int]) -> str:
+def run_measured(config: Path, mode: str, start: tuple[int, int], *, resume: bool = False) -> str:
     """Execute the complete watched attempt under the unchanged registered caps."""
-    from evalaware.blackbox.context_judgment_measured_v5 import load
+    from evalaware.blackbox import context_judgment_measured_v5 as measured
+    from evalaware.blackbox import context_procedural_v5 as procedural
+    from evalaware.blackbox.role_launch_v2 import TERRA_READERS_INTEGRATION_ID
+    from evalaware.utils.paths import REPO_ROOT
 
-    c = load(config)
+    c = measured.load(config)
+    if resume:
+        if c.id != TERRA_READERS_INTEGRATION_ID:
+            raise ValueError("measured resume requires the checkpointed route")
+        directory = REPO_ROOT / c.attempt_dir / mode
+        if directory.exists():
+            digest = procedural.sha(directory / "accepted.json")
+            release, _, _ = measured._admit(config, c, mode)
+            terminal = measured._terminal(directory, digest, mode, c)
+            if any(terminal.get(key) != value for key, value in asdict(release).items()):
+                raise ValueError("completed measured attempt differs from the exact release")
+            return digest
     seconds = getattr(c, mode).seconds
     prior = {"smoke": 0, "development": c.smoke.seconds, "final": c.development.seconds}[mode]
     return _bounded_job(

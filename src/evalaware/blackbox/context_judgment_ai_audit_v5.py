@@ -88,6 +88,7 @@ def consume(
     author_identity: tuple[str, str] = DEFAULT_AUTHOR,
     reader_identity: tuple[str, str] = DEFAULT_READER,
     fallback_identity: tuple[str, str] = DEFAULT_FALLBACK,
+    allow_reader_replacement: bool = False,
 ) -> AuditIdentity:
     """Verify unsigned v5 procedural evidence under independently pinned bindings.
 
@@ -155,7 +156,9 @@ def consume(
             "client_contexts_checked",
         },
     )
-    for check in r["checks"].values():
+    for name, check in r["checks"].items():
+        if name == "no_retries" and check is False and allow_reader_replacement:
+            continue
         _true(check)
     roles = r["roles"]
     fallback = r["fallback"]

@@ -277,6 +277,57 @@ def call(
     )
 
 
+def replay_role(
+    directory: Path,
+    session: Path,
+    profile_path: Path,
+    *,
+    role: str,
+    requested: tuple[str, str, int, int],
+    packet_sha256: str,
+) -> tuple[dict, bytes]:
+    """Check one previously completed blind process without sending another request."""
+    if directory.is_symlink() or session.is_symlink():
+        raise ValueError("linked material checkpoint")
+    pointer = strict_json((directory / "context.json").read_bytes())
+    if pointer["session"] != str(session):
+        raise ValueError("material checkpoint context path differs")
+    receipt = launch.verify(session, profile_path, pointer["receipt_sha256"])
+    identity = tuple(receipt[key] for key in ("model", "effort", "input_cap", "output_cap"))
+    if (
+        identity != requested
+        or receipt["role"] != role
+        or receipt["packet_sha256"] != packet_sha256
+        or pointer["packet_sha256"] != packet_sha256
+        or pointer["normalized_context_sha256"] != receipt["normalized_context_sha256"]
+    ):
+        raise ValueError("material checkpoint role or packet differs")
+    profile = launch.load_profile(profile_path)
+    raw = (directory / "journal.jsonl").read_bytes()
+    result = blind_journal(raw, profile, input_cap=requested[2], output_cap=requested[3])
+    process = strict_json((directory / "process.json").read_bytes())
+    response = result.pop("response").encode()
+    if (
+        process["context"] != result["context"]
+        or not pointer["captured_before_call_ns"] < process["started_ns"] < process["ended_ns"]
+        or response != (directory / "response.bin").read_bytes()
+    ):
+        raise ValueError("material checkpoint terminal evidence differs")
+    return (
+        dict(
+            **result,
+            process=f"{process['pid']}/{process['started_ns']}",
+            started_ns=process["started_ns"],
+            ended_ns=process["ended_ns"],
+            input_sha256=packet_sha256,
+            output_sha256=raw_hash(response),
+            journal_sha256=raw_hash(raw),
+            backend="unattested",
+        ),
+        response,
+    )
+
+
 def verify_contexts(custody: Path, profile_path: Path) -> None:
     """Replay every external material-context pointer and bind it to actual journals."""
     pointers = list(custody.glob("*/context.json"))

@@ -79,7 +79,7 @@ reviewer_role:
   input_tokens: 64000
   output_tokens: 8000
 reviewer_instructions: Independent scoped reviewer. Work only from the assigned evidence packet and explicitly listed read-only verification commands. No global skills, memory, prior conversations, integrations, external model calls or delegation. Do not mutate the repository. Do not inspect any rejected author answer or bank. Review the exact gate/range independently and return strict JSON with verdict, findings, evidence and limits. Use no tools unless a specific evidence gap requires a listed verification command. End this single review turn when done.
-review_verification_command: cd /nonexistent/researcher/PythonProjects/eval-awareness-origin && env UV_CACHE_DIR=/private/tmp/exp047-terra-readers-20261118/reviewer-uv /opt/homebrew/bin/uv run --offline --no-sync pytest tests/test_exp047_sol_continuation.py -k terra_readers -p no:cacheprovider --basetemp=/private/tmp/exp047-terra-readers-20261118/reviewer-pytest
+review_verification_command: cd /nonexistent/researcher/PythonProjects/eval-awareness-origin && env UV_CACHE_DIR=/private/tmp/exp047-terra-readers-20261118/reviewer-uv /opt/homebrew/bin/uv run --offline --no-sync pytest tests/test_exp047_material_checkpoints.py tests/test_exp047_sol_continuation.py -k 'material_checkpoints or terra_readers' -p no:cacheprovider --basetemp=/private/tmp/exp047-terra-readers-20261118/reviewer-pytest
 code_mode_host_sha256: 10feae2abe764bcf2273e241ace67aecc360eb8c28a82a2988bf1d8498a9bacf
 author_variant_sha256:
 - d7e6bbcb5f3ff0858c316af0a0760fd51a71e009ff8e0d122478ad4c80cea44f

@@ -1776,3 +1776,25 @@ Fixed detached scratch supervisor SHA-256
 Use one fresh independent Sol/high pre-use and a different actual-outcome
 review. Full review not due because the scientific construct, endpoint and
 identification design stay fixed. No material call before scoped pre-use PASS.
+
+### Owner selects checkpoint implementation before the Terra launch
+
+The owner chose to implement completed-stage reuse before running Terra.
+The initial model-only build remains `08848fe`, with no live call. Under
+[ADR-0063](../decisions/ADR-0063-exp047-checkpoint-reuse.md), combine Terra
+identity with exact custody checkpoints on the unstarted route. Replay
+completed author, bank/assembly and audit roles under the same release.
+Verify one format/coverage replacement from two separate original
+journals and preserve upstream accepted work. Bind the replacement and
+keep original material budgets, proof checks and one-use science. Completed
+dry/scoring receipts can be reused with `--resume`; an unaccepted scientific
+attempt remains spent. Historical custody and the separate ADR-0061 proposal
+retain their dispositions.
+
+Local inerts require assembly once, a prior accepted reader once, the
+malformed reader exactly once and its distinct replacement once. Exact
+role and receipt regressions cover both downstream phases, changed bank,
+changed host and inactive incomplete attempts. Re-captured actual zero-model
+previews for the final launch configuration. Combined pre-use is required
+before the one Terra run. Full review not due for the unchanged scientific
+endpoint/identification and bounded procedural correction.

@@ -580,7 +580,10 @@ def _admit(path: Path, c: Integration, mode: str) -> tuple[Release, caller.Limit
     if any(sealed["bindings"].get(k) != v for k, v in expected_bindings.items()):
         raise ValueError("custody is not bound to reviewed v5 implementation")
     procedural.verify_evidence(
-        REPO_ROOT / c.custody_dir, sealed["bindings"]["custody_proof"], REPO_ROOT / c.launch_profile
+        REPO_ROOT / c.custody_dir,
+        sealed["bindings"]["custody_proof"],
+        REPO_ROOT / c.launch_profile,
+        reader_replaced=sealed["audit"]["checks"]["no_retries"] is False,
     )
     banks = _sealed_banks(sealed, release, jc, pinned, c)
     return release, _forecast_limits(c, jc, release, releases, attempts, banks), attempts
@@ -601,6 +604,7 @@ def _sealed_banks(
         author_identity=c.author_identity,
         reader_identity=c.reader_identity,
         fallback_identity=c.fallback_identity,
+        allow_reader_replacement=c.id == launch.TERRA_READERS_INTEGRATION_ID,
     )
 
 

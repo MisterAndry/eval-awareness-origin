@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-18 (ADR-0062 Terra reader pre-use pending)._
+_Last updated: 2026-11-18 (ADR-0062/0063 Terra and checkpoint pre-use pending)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope, resources and handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
@@ -23,7 +23,9 @@ _Last updated: 2026-11-18 (ADR-0062 Terra reader pre-use pending)._
   confirmed the stop. Retain the spent custody.
 - [ADR-0062](decisions/ADR-0062-terra-reader-continuation.md) binds a fresh
   route with two Terra/medium reader tracks. Exact local previews match.
-  Next: independent pre-use, then one fresh route if admitted.
+  [ADR-0063](decisions/ADR-0063-exp047-checkpoint-reuse.md) preserves accepted
+  stages and bounds one reader format replacement. Next: combined independent
+  pre-use, then one route if admitted.
 - [ADR-0061](decisions/ADR-0061-prospective-fallback-escalation.md) proposes
   a predeclared fallback transition for future routes. No current effect.
 

@@ -1,0 +1,65 @@
+{
+  "provider_inference_calls": 0,
+  "previews": [
+    {
+      "session": "/private/tmp/exp047-terra-readers-20261118/checkpoint-preflight/author",
+      "receipt_sha256": "a4cd0758fe1afd303f111bb25ece837597bbf715ffeff0f713b8c135fdfd56e9",
+      "context_bytes": 1088140,
+      "role": "author",
+      "model": "gpt-6.2-sol",
+      "effort": "low",
+      "auth_ready": true,
+      "client_context_matches": true,
+      "normalized_context_sha256": "0796beafb86aeab41ad2df3df04d77b004cbe5056781c00894e27b1055cecf65",
+      "tools_bytes": 18155
+    },
+    {
+      "session": "/private/tmp/exp047-terra-readers-20261118/checkpoint-preflight/reader",
+      "receipt_sha256": "694952fee5f548203dc9a6f796edb93fed84d86625bb9302078ceaf42bfb57c7",
+      "context_bytes": 1050538,
+      "role": "reader",
+      "model": "gpt-6.1-terra",
+      "effort": "medium",
+      "auth_ready": true,
+      "client_context_matches": true,
+      "normalized_context_sha256": "c19d8aa91109d212902f67f6cbab082d572e27069d2b6e6e390f22b358a80edd",
+      "tools_bytes": 17260
+    },
+    {
+      "session": "/private/tmp/exp047-terra-readers-20261118/checkpoint-preflight/custodian",
+      "receipt_sha256": "028d776d2fe9a5b8c3de9e1d6e6974d140662fba5e8a2666694fd3ab9ffba5d4",
+      "context_bytes": 1036987,
+      "role": "custodian",
+      "model": "gpt-6-luna",
+      "effort": "high",
+      "auth_ready": true,
+      "client_context_matches": true,
+      "normalized_context_sha256": "10cffe96d31744a557c84aab8d002e33614d593acb1d523a8189fbdfc81f48d1",
+      "tools_bytes": 17260
+    },
+    {
+      "session": "/private/tmp/exp047-terra-readers-20261118/checkpoint-preflight/terra",
+      "receipt_sha256": "840977dff0a0fcf13b45780bc0fe25e08df379507e5aa7913bb894fe75e56323",
+      "context_bytes": 1073102,
+      "role": "terra",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "auth_ready": true,
+      "client_context_matches": true,
+      "normalized_context_sha256": "0796beafb86aeab41ad2df3df04d77b004cbe5056781c00894e27b1055cecf65",
+      "tools_bytes": 18155
+    },
+    {
+      "session": "/private/tmp/exp047-terra-readers-20261118/checkpoint-preflight/reviewer",
+      "receipt_sha256": "28e0baedc1775c67f3287136671bcd212ebb1d637e276c76b5da0395c6b50e76",
+      "context_bytes": 1084346,
+      "role": "reviewer",
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "auth_ready": true,
+      "client_context_matches": true,
+      "normalized_context_sha256": "5631d13d8f99e21f0867a63fea3a2dd6ddc17fb8e28736d53fc431e400b90943",
+      "tools_bytes": 21213
+    }
+  ]
+}

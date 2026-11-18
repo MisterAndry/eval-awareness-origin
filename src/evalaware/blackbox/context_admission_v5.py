@@ -398,14 +398,49 @@ def _resource_job(config, scratch, start, sender):
             raise
 
 
-def run_resource_dry(config: Path, scratch: Path, *, start: tuple[int, int] | None = None) -> dict:
+def run_resource_dry(
+    config: Path,
+    scratch: Path,
+    *,
+    start: tuple[int, int] | None = None,
+    resume: bool = False,
+) -> dict:
     """Externally bound full model-free dry/transport work, including publication."""
     from evalaware.blackbox.context_outer_v5 import _bounded_job
+    from evalaware.blackbox.role_launch_v2 import TERRA_READERS_INTEGRATION_ID
 
     c = measured.load(config)
     if scratch.resolve() != Path(c.resource_dir):
         raise ValueError("resource scratch differs from configured one-use evidence path")
+    if resume and c.id != TERRA_READERS_INTEGRATION_ID:
+        raise ValueError("resource resume requires the checkpointed route")
     if scratch.exists():
+        if (
+            resume
+            and (scratch / "accepted.json").is_file()
+            and not (scratch / "stop.json").exists()
+        ):
+            accepted = procedural.sha(scratch / "accepted.json")
+            transport_path = scratch / "transport.json"
+            transport = strict_json(read_bound(transport_path, 1_000_000)[0])
+            integration_sha = procedural.sha(config)
+            if (transport["host"], transport["integration_sha256"]) != (
+                measured._host_id(),
+                integration_sha,
+            ):
+                raise ValueError("completed resource attempt differs from the host or integration")
+            procedural.verify_resource(
+                scratch,
+                accepted,
+                integration_sha,
+                procedural.sha(scratch / "dry-evidence.json"),
+                procedural.sha(transport_path),
+                c.dry.seconds,
+                c.dry.max_bytes,
+                procedural.sha(scratch / "resource-monitor.json"),
+                c.memory,
+            )
+            return dict(status="resource-dry-complete", accepted_sha256=accepted, reused=True)
         raise FileExistsError("resource attempt already spent; preserve existing evidence")
     start = start or (time.time_ns(), time.monotonic_ns())
     try:

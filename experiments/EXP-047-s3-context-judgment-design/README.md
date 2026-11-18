@@ -471,3 +471,12 @@ both primary reader tracks to Terra 6.1/medium for a fresh route. The
 [actual model-free previews](results/terra-readers-preflight-v1-2026-11-18.json)
 confirm the requested launch identities and existing no-tool policy. The
 independent pre-use gate precedes any live material call.
+
+[ADR-0063](../../docs/decisions/ADR-0063-exp047-checkpoint-reuse.md) preserves
+completed stages within the same execution. The final
+[checkpoint-profile previews](results/terra-readers-preflight-v2-2026-11-18.json)
+confirm the requested identities. A bounded format replacement preserves the
+original failed reader response and prior accepted packets. The same release
+can be run with `--resume` after an eligible local worker interruption or to
+retrieve completed resource and scoring receipts. The original final rule and
+closed historical routes stand.

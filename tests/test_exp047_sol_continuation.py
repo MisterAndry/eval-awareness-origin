@@ -188,7 +188,7 @@ def test_terra_readers_only_change_primary_reader_and_route_paths():
 
 def test_terra_readers_actual_inert_previews_replay():
     path = ROOT / launch.TERRA_READERS_PROFILE_PATH
-    proof = EVIDENCE.with_name("terra-readers-preflight-v1-2026-11-18.json")
+    proof = EVIDENCE.with_name("terra-readers-preflight-v2-2026-11-18.json")
     entries = json.loads(proof.read_bytes())["previews"]
     if not all(Path(row["session"]).exists() for row in entries):
         pytest.skip("retained local previews unavailable")
