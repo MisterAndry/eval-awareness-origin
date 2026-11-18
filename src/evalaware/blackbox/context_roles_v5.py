@@ -437,6 +437,7 @@ def _run_material(
     deadline = time.monotonic() + rc.max_elapsed_seconds
     call_count = 0
     total_input = total_output = 0
+    author_trial_count = 0
     budget = rc.id in launch.BUDGET_ROLES_IDS
     trials = root.with_name(root.name + "-author-trials")
     added_calls = 2 if budget else 0
@@ -447,10 +448,15 @@ def _run_material(
     recovered = None
     prior_cpu_charge = 0
     accounting = None
+    continuous_deadline = None
     if checkpointed:
+        boot = checkpoints.boot_session()
+        intent.update(boot=boot, continuous_ns=checkpoints.continuous_ns())
+        continuous_deadline = intent["continuous_ns"] + rc.max_elapsed_seconds * 10**9
         accounting = checkpoints.CpuAccounting(
             Path(rc.scratch_dir).with_name("material-cpu.json"),
             intent["release_sha256"],
+            boot,
             resume=resume,
         )
         prior_cpu_charge = accounting.prior
@@ -458,7 +464,7 @@ def _run_material(
         if root.is_symlink() or (root / "stop.json").exists():
             raise ValueError("stopped or linked material cannot resume")
         previous = checkpoints.object_at(root / "intent.json")
-        spent_wall = (time.time_ns() - previous["observed_ns"]) / 1e9
+        spent_wall = checkpoints.elapsed_seconds(boot, previous["boot"], previous["continuous_ns"])
         if (
             previous["release_sha256"] != intent["release_sha256"]
             or previous["version"] != rc.id
@@ -466,6 +472,7 @@ def _run_material(
         ):
             raise ValueError("original material release or wall allowance differs")
         deadline = time.monotonic() + rc.max_elapsed_seconds - spent_wall
+        continuous_deadline = previous["continuous_ns"] + rc.max_elapsed_seconds * 10**9
     elif recovery_path is None:
         root.mkdir(mode=0o700)
         publish(root / "intent.json", intent)
@@ -494,7 +501,12 @@ def _run_material(
         total_input, total_output = recovered["input_tokens"], recovered["output_tokens"]
         archive = restart.archive_partial(root, selection, intent, plan)
 
+    def check_continuous_deadline() -> None:
+        if continuous_deadline is not None and checkpoints.continuous_ns() >= continuous_deadline:
+            raise TimeoutError("original material wall allowance exhausted")
+
     def guard() -> None:
+        check_continuous_deadline()
         cpu = (
             time.process_time()
             + resource.getrusage(resource.RUSAGE_CHILDREN).ru_utime
@@ -589,6 +601,7 @@ def _run_material(
                     max_bytes=rc.max_audit_bytes,
                     profile_path=profile_path,
                     role=role,
+                    deadline_check=check_continuous_deadline if checkpointed else None,
                 )
         except ValueError:
             if checkpointed:
@@ -619,6 +632,8 @@ def _run_material(
             rc.reader.output_tokens,
         )
         recorded = marker.is_file() and checkpoints.object_at(marker)["slot"] == slot
+        if marker.exists() and author_trial_count > 2:
+            raise ValueError("reader replacement requires at most two author trials")
         if recorded:
             failed = checkpoints.reader_replacement(
                 root,
@@ -641,7 +656,7 @@ def _run_material(
                 directory = root / slot
                 if (
                     marker.exists()
-                    or len(checkpoints.object_at(root / "author-selection.json")["trials"]) > 2
+                    or author_trial_count > 2
                     or not (directory / "process.json").is_file()
                     or not (
                         checkpoints.coverage_failure((directory / "response.bin").read_bytes(), ids)
@@ -706,6 +721,9 @@ def _run_material(
             authored = invoke("author", 0, packet, rc.author)
             grammars = generator.validate_grammars(authored["answer"])
         if checkpointed:
+            author_trial_count = len(
+                checkpoints.object_at(root / "author-selection.json")["trials"]
+            )
             checkpoints.preserve(root / "grammars.json", authored["answer"])
             material = checkpoints.assembly(
                 root,

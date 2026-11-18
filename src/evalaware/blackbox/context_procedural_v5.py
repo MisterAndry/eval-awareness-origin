@@ -277,6 +277,19 @@ def record_access(directory: Path, release) -> None:
     )
 
 
+def implementation_bindings(
+    root: Path, roles_config: Path, launch_profile: Path, review_sha256: str
+) -> dict[str, str]:
+    """Derive reviewed custody protocol identities from the active release and code."""
+    return dict(
+        protocol=sha(root / "docs/methods/ai-context-audit-v5.md"),
+        consumer=sha(Path(audit.__file__)),
+        config=sha(roles_config),
+        review=review_sha256,
+        launch_profile=sha(launch_profile),
+    )
+
+
 def resolve_custody(pointer: dict, root: Path, custody: Path) -> dict:
     """Read an aggregate-only receipt through a small committed hash pointer."""
     if (

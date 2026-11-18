@@ -22,7 +22,13 @@ def _git(root: Path, *args: str) -> bytes:
     return subprocess.check_output(["/usr/bin/git", *args], cwd=root, timeout=30)
 
 
-def _check_kind(profile: launch.Profile, kind: str, correction: bool = False) -> None:
+def _check_kind(
+    profile: launch.Profile,
+    kind: str,
+    correction: bool = False,
+    *,
+    checkpoint_correction: bool = False,
+) -> None:
     if kind in RECOVERY_REVIEW_KINDS:
         if not correction:
             raise ValueError("specific recovery review profile required")
@@ -35,7 +41,7 @@ def _check_kind(profile: launch.Profile, kind: str, correction: bool = False) ->
             or profile.id in launch.HOST_DISABLED_PROFILES
         )
         and kind not in {"preuse", "result"}
-        and not (kind == "preuse-repair" and correction)
+        and not (kind == "preuse-repair" and (correction or checkpoint_correction))
     ):
         raise ValueError("continuation has one pre-use and one result review")
 
@@ -75,14 +81,19 @@ def prepare(root: Path, profile: Path, kind: str, packet: Path) -> dict:
         raise ValueError("explicit review authorization required")
     p = launch.load_profile(profile)
     correction = profile.resolve() == root / RECOVERY_PROFILE
-    _check_kind(p, kind, correction)
+    checkpoint_correction = profile.resolve() == root / launch.TERRA_READERS_PROFILE_PATH
+    _check_kind(p, kind, correction, checkpoint_correction=checkpoint_correction)
     if kind in RECOVERY_REVIEW_KINDS and b"### Owner continuation, 2026-11-18" not in _git(
         root, "show", f"{head}:docs/decisions/ADR-0059-interrupted-assembly-recovery.md"
     ):
         raise ValueError("committed owner continuation required")
     if kind == "preuse-repair":
         old = Path(p.scratch_root) / "reviews/preuse"
-        if correction:
+        if checkpoint_correction and b"### Targeted pre-use confirmation" not in _git(
+            root, "show", f"{head}:docs/decisions/ADR-0063-exp047-checkpoint-reuse.md"
+        ):
+            raise ValueError("committed checkpoint correction authorization required")
+        if correction or checkpoint_correction:
             accepted = json.loads((old / "output/accepted-review.json").read_bytes())
             if accepted["answer"]["verdict"] != "FIX-BEFORE-USE":
                 raise ValueError("recovery correction requires the original blocking verdict")
@@ -159,7 +170,8 @@ def run(root: Path, profile: Path, release: Path) -> dict:
     p = launch.load_profile(profile)
     session = Path(p.scratch_root) / "reviews" / r["kind"] / "session"
     correction = profile.resolve() == root / RECOVERY_PROFILE
-    _check_kind(p, r["kind"], correction)
+    checkpoint_correction = profile.resolve() == root / launch.TERRA_READERS_PROFILE_PATH
+    _check_kind(p, r["kind"], correction, checkpoint_correction=checkpoint_correction)
     if (
         str(session) != r["session"]
         or v1.digest((session / "evidence/packet.bin").read_bytes()) != r["packet_sha256"]
@@ -167,7 +179,13 @@ def run(root: Path, profile: Path, release: Path) -> dict:
         raise ValueError("assigned review packet/context changed")
     directory = session.parent / "output"
     max_bytes = p.review_max_bytes
-    if correction:
+    prior_reviews = []
+    if checkpoint_correction:
+        prior_reviews = [
+            json.loads(receipt.read_bytes())
+            for receipt in session.parent.parent.glob("*/output/accepted-review.json")
+        ]
+    if correction or checkpoint_correction:
         prior_bytes = sum(
             launch.size(attempt / "session") + launch.size(attempt / "output")
             for attempt in session.parent.parent.iterdir()
@@ -200,6 +218,12 @@ def run(root: Path, profile: Path, release: Path) -> dict:
     )
     if used_cpu > p.review_cpu_seconds:
         raise ValueError("review local CPU ceiling")
+    if checkpoint_correction and (
+        used_cpu + sum(row["local_cpu_seconds"] for row in prior_reviews) > 600
+        or result["input_tokens"] + sum(row["input_tokens"] for row in prior_reviews) > 128000
+        or result["output_tokens"] + sum(row["output_tokens"] for row in prior_reviews) > 16000
+    ):
+        raise ValueError("checkpoint route aggregate review ceiling")
     if (p.status == "continuation-review-only" or p.id in launch.HOST_DISABLED_PROFILES) and result[
         "answer"
     ].get("verdict") == "PASS":

@@ -48,6 +48,53 @@ def test_replacement_requires_reviewed_receipt_policy():
     )
 
 
+def test_checkpoint_clock_uses_continuous_boot_clock(tmp_path, monkeypatch):
+    path = tmp_path / "cpu.json"
+    boot = "original boot"
+    monkeypatch.setattr(cp, "continuous_ns", lambda: 100 * 10**9)
+    monkeypatch.setattr(cp.os, "cpu_count", lambda: 4)
+    account = cp.CpuAccounting(path, "release", boot, resume=False)
+    account.record(10, force=True)
+    monkeypatch.setattr(cp, "continuous_ns", lambda: 103 * 10**9)
+    monkeypatch.setattr(cp.time, "time_ns", lambda: 0)
+    assert cp.elapsed_seconds(boot, boot, 90 * 10**9) == 13
+    assert cp.CpuAccounting(path, "release", boot, resume=True).prior == 22
+    with pytest.raises(ValueError, match="clock continuity"):
+        cp.CpuAccounting(path, "release", "other boot", resume=True)
+    with pytest.raises(ValueError, match="clock continuity"):
+        cp.elapsed_seconds(boot, boot, 104 * 10**9)
+
+
+def test_seal_verification_checks_replacement_author_budget(tmp_path, monkeypatch):
+    c = roles.load(ROOT / launch.TERRA_READERS_ROLES_PATH)
+    profile = SimpleNamespace(
+        id=launch.TERRA_READERS_PROFILE_ID, roles_config=launch.TERRA_READERS_ROLES_PATH
+    )
+    monkeypatch.setattr(launch, "load_profile", lambda _: profile)
+    monkeypatch.setattr(launch, "author_packets", lambda *_: (b"first", b"second", b"third"))
+    monkeypatch.setattr(roles, "load", lambda _: c)
+    monkeypatch.setattr(cp, "author", lambda *_: ({}, (3, 0, 0)))
+    with pytest.raises(ValueError, match="at most two author trials"):
+        cp.verify_replacement(tmp_path, ROOT / launch.TERRA_READERS_PROFILE_PATH)
+
+
+def test_seal_checkpoint_rejects_self_consistent_wrong_protocol(tmp_path, monkeypatch):
+    profile = SimpleNamespace(roles_config=launch.TERRA_READERS_ROLES_PATH)
+    monkeypatch.setattr(launch, "load_profile", lambda _: profile)
+    monkeypatch.setattr(cp.provenance, "implementation_bindings", lambda *_: {"protocol": "actual"})
+    (tmp_path / "seal.json").write_text(
+        json.dumps(
+            {
+                "version": "exp047-custody-v5",
+                "bindings": {"protocol": "supplied"},
+                "audit": {"bindings": {"protocol": "supplied"}},
+            }
+        )
+    )
+    with pytest.raises(ValueError, match="saved material seal identity"):
+        cp.sealed(tmp_path, ROOT / launch.TERRA_READERS_PROFILE_PATH, "review", "release")
+
+
 def test_dry_checkpoint_replays_and_refuses_incomplete_attempt(tmp_path, monkeypatch):
     config = tmp_path / "test.yaml"
     config.touch()
@@ -113,6 +160,7 @@ def test_material_resume_reuses_author_bank_and_good_packets(tmp_path, monkeypat
     trials = tmp_path / "custody-author-trials"
     profile = SimpleNamespace()
     monkeypatch.setattr(roles, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(cp, "boot_session", lambda: "same boot")
     monkeypatch.setattr(roles.build, "load", lambda _: None)
     monkeypatch.setattr(
         measured, "load", lambda _: SimpleNamespace(custody_dir="custody", release_dir=".")

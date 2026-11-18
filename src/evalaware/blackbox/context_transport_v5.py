@@ -11,6 +11,7 @@ import shlex
 import signal
 import subprocess
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 from evalaware.blackbox import role_launch_v1 as v1
@@ -135,6 +136,7 @@ def execute(
     deadline: float,
     max_bytes: int,
     reviewer: bool = False,
+    deadline_check: Callable[[], None] | None = None,
 ) -> dict:
     """Spend an exclusive attempt after exact snapshot replay; never retry a process."""
     checked = launch.verify(session, profile_path, context_pin, before_call=True)
@@ -160,6 +162,8 @@ def execute(
     started = time.time_ns()
     policy = launch.load_profile(profile_path)
     context_limit = policy.review_max_bytes if reviewer else policy.max_snapshot_bytes
+    if deadline_check is not None:
+        deadline_check()
     (directory / "attempt.json").write_bytes(v1.packed(dict(started_ns=started, no_retry=True)))
     with (
         (evidence / "packet.bin").open("rb") as source,
@@ -178,6 +182,8 @@ def execute(
         )
         try:
             while process.poll() is None:
+                if deadline_check is not None:
+                    deadline_check()
                 written = sum(p.stat().st_size for p in directory.rglob("*") if p.is_file())
                 context_bytes = launch.size(session)
                 if (
@@ -244,6 +250,7 @@ def call(
     max_bytes: int,
     profile_path: Path,
     role: str,
+    deadline_check: Callable[[], None] | None = None,
 ) -> dict:
     """Capture a fresh exact assigned packet, validate its policy, then call once."""
     from evalaware.blackbox.context_roles_v5 import load
@@ -274,6 +281,7 @@ def call(
         output_cap=output_cap,
         deadline=deadline,
         max_bytes=max_bytes,
+        deadline_check=deadline_check,
     )
 
 

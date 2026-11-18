@@ -480,3 +480,7 @@ original failed reader response and prior accepted packets. The same release
 can be run with `--resume` after an eligible local worker interruption or to
 retrieve completed resource and scoring receipts. The original final rule and
 closed historical routes stand.
+
+The [initial combined pre-use](../../docs/log/2026-11-18-review-exp047-terra-checkpoints-preuse.md)
+required clock continuity, an author budget recheck, and independent seal
+bindings. The corrected route still requires targeted verification before use.

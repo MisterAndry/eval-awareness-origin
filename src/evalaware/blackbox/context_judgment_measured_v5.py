@@ -570,12 +570,11 @@ def _admit(path: Path, c: Integration, mode: str) -> tuple[Release, caller.Limit
         principal="exp047-custodian",
     )
     sealed = procedural.resolve_custody(pointer, REPO_ROOT, REPO_ROOT / c.custody_dir)
-    expected_bindings = dict(
-        protocol=build.sha(REPO_ROOT / "docs/methods/ai-context-audit-v5.md"),
-        consumer=build.sha(Path(procedural.audit.__file__)),
-        config=build.sha(REPO_ROOT / c.roles_config),
-        review=review.record_sha256,
-        launch_profile=build.sha(REPO_ROOT / c.launch_profile),
+    expected_bindings = procedural.implementation_bindings(
+        REPO_ROOT,
+        REPO_ROOT / c.roles_config,
+        REPO_ROOT / c.launch_profile,
+        review.record_sha256,
     )
     if any(sealed["bindings"].get(k) != v for k, v in expected_bindings.items()):
         raise ValueError("custody is not bound to reviewed v5 implementation")

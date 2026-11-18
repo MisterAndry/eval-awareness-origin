@@ -6,10 +6,12 @@ import fcntl
 import json
 import os
 import re
+import subprocess
 import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from uuid import UUID
 
 from evalaware.blackbox import context_procedural_v5 as provenance
 from evalaware.blackbox import context_transport_v5 as transport
@@ -23,6 +25,27 @@ ASSEMBLY_FILES = (
     "mechanical.json",
     "solutions.json",
 )
+
+
+def boot_session() -> str:
+    """Bind resumable local accounting to the current macOS boot."""
+    boot = subprocess.check_output(["/usr/sbin/sysctl", "-n", "kern.bootsessionuuid"], timeout=5)
+    return str(UUID(boot.decode().strip()))
+
+
+def continuous_ns() -> int:
+    """Return the Darwin clock that advances during sleep and ignores clock adjustments."""
+    return time.clock_gettime_ns(time.CLOCK_MONOTONIC_RAW)
+
+
+def elapsed_seconds(boot: str, original_boot: str, start: int) -> float:
+    """Measure original elapsed time only on the same continuous boot clock."""
+    if boot != original_boot or type(start) is not int or start < 0:
+        raise ValueError("material clock continuity changed")
+    elapsed = continuous_ns() - start
+    if elapsed < 0:
+        raise ValueError("material clock continuity changed")
+    return elapsed / 1e9
 
 
 @contextmanager
@@ -141,15 +164,16 @@ def author(
 class CpuAccounting:
     """Retain CPU expenditure across local process loss within the original limit."""
 
-    def __init__(self, path: Path, release_sha256: str, *, resume: bool) -> None:
+    def __init__(self, path: Path, release_sha256: str, boot: str, *, resume: bool) -> None:
         self.path = path
         self.release_sha256 = release_sha256
+        self.boot = boot
         self.last_ns = 0
         self.prior = 0.0
         if resume:
             old = object_at(path)
-            gap = (time.time_ns() - old["wall_ns"]) / 1e9
-            if old["release_sha256"] != release_sha256 or gap < 0 or old["cpu"] < 0:
+            gap = elapsed_seconds(boot, old["boot"], old["continuous_ns"])
+            if old["release_sha256"] != release_sha256 or not 0 <= old["cpu"]:
                 raise ValueError("material accounting identity changed")
             # Even a parallel child cannot have consumed more than this bound.
             self.prior = old["cpu"] + gap * (os.cpu_count() or 1)
@@ -158,9 +182,11 @@ class CpuAccounting:
 
     def record(self, cpu: float, *, force: bool = False) -> None:
         """Durably replace only the latest conservative resource checkpoint."""
-        now = time.time_ns()
+        now = continuous_ns()
         if force or now - self.last_ns >= 5_000_000_000:
-            payload = dict(release_sha256=self.release_sha256, wall_ns=now, cpu=cpu)
+            payload = dict(
+                release_sha256=self.release_sha256, boot=self.boot, continuous_ns=now, cpu=cpu
+            )
             temp = self.path.with_suffix(".next")
             if self.path.is_symlink() or temp.is_symlink():
                 raise ValueError("linked CPU accounting record")
@@ -249,7 +275,11 @@ def reader_replacement(
 def verify_replacement(root: Path, profile_path: Path) -> None:
     """Replay both journals for the one admitted reader replacement."""
     from evalaware.blackbox.context_roles_v5 import load
-    from evalaware.blackbox.role_launch_v2 import TERRA_READERS_PROFILE_ID, load_profile
+    from evalaware.blackbox.role_launch_v2 import (
+        TERRA_READERS_PROFILE_ID,
+        author_packets,
+        load_profile,
+    )
     from evalaware.utils.paths import REPO_ROOT
 
     profile = load_profile(profile_path)
@@ -257,11 +287,27 @@ def verify_replacement(root: Path, profile_path: Path) -> None:
         raise ValueError("reader replacement outside the reviewed route")
     roles = load(REPO_ROOT / profile.roles_config)
     reader = roles.reader
+    original_author = roles.author
+    contexts = Path(roles.scratch_dir) / "contexts"
+    _, usage = author(
+        root,
+        root.with_name(root.name + "-author-trials"),
+        contexts,
+        profile_path,
+        author_packets(REPO_ROOT, profile),
+        (
+            original_author.model,
+            original_author.effort,
+            original_author.input_tokens,
+            original_author.output_tokens,
+        ),
+    )
+    if usage[0] > 2:
+        raise ValueError("reader replacement requires at most two author trials")
     saved = object_at(root / "reader-replacement.json")
     slot = saved["slot"]
     if not re.fullmatch(r"reader[01]-[0-7]", slot):
         raise ValueError("invalid preserved reader slot")
-    contexts = Path(roles.scratch_dir) / "contexts"
     packet = (contexts / slot / "evidence/packet.bin").read_bytes()
     entries = json.loads(packet.rsplit(b"\n", 1)[-1])
     if (
@@ -287,14 +333,17 @@ def sealed(root: Path, profile: Path, review_sha256: str, release_sha256: str) -
     """Return an already completed, exact material seal without replaying the audit."""
     from evalaware.blackbox import context_judgment_ai_audit_v5 as audit
     from evalaware.blackbox import role_launch_v2 as launch
+    from evalaware.utils.paths import REPO_ROOT
 
     path = root / "seal.json"
     result = object_at(path)
     bindings = result["bindings"]
+    roles_config = REPO_ROOT / launch.load_profile(profile).roles_config
+    expected = provenance.implementation_bindings(REPO_ROOT, roles_config, profile, review_sha256)
     if (
         root.is_symlink()
         or result["version"] != "exp047-custody-v5"
-        or bindings["review"] != review_sha256
+        or any(bindings.get(name) != value for name, value in expected.items())
         or result["seal_sha256"]
         or object_at(root / "intent.json")["release_sha256"] != release_sha256
         or (root / "final.jsonl").is_symlink()
@@ -305,7 +354,7 @@ def sealed(root: Path, profile: Path, review_sha256: str, release_sha256: str) -
         raise ValueError("saved material seal identity changed")
     audit.consume(
         json_bytes(result["audit"]),
-        bindings,
+        {**bindings, **expected},
         author_identity=launch.SOL_AUTHOR,
         reader_identity=launch.TERRA_READERS,
         fallback_identity=launch.SOL_FALLBACK,

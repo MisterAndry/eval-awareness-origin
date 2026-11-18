@@ -61,3 +61,18 @@ An eligible downstream interruption or one completed malformed reader packet
 can preserve accepted upstream work within this identity. Resource and exact
 provenance checks may still stop a resumed attempt. The unstarted alternate
 model and historical measurement claims remain separate.
+
+### Targeted pre-use confirmation
+
+Preserve the [initial FIX verdict](../log/2026-11-18-review-exp047-terra-checkpoints-preuse.md).
+Bind original elapsed time and the unresolved CPU interval to the same
+macOS boot and its continuous raw monotonic clock. Recheck the verified
+author count on replacement resume and seal verification. Verify a reused
+seal against independently derived procedure identities from its exact
+release and runtime. Test the three differences locally. The original
+review has7751 input tokens left; its retained packet alone exceeds that
+allowance. Use the same profile for one separate scoped OpenAI confirmation
+of these corrections and the original independent actual-outcome review.
+Keep the original combined128000/16000 token authorization, bounded safe
+packets, and maximum600 review CPU seconds/40MB across this route. No
+second correction confirmation or broader change.

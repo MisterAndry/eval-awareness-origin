@@ -1798,3 +1798,17 @@ changed host and inactive incomplete attempts. Re-captured actual zero-model
 previews for the final launch configuration. Combined pre-use is required
 before the one Terra run. Full review not due for the unchanged scientific
 endpoint/identification and bounded procedural correction.
+
+### ADR-0063 initial pre-use FIX and exact corrections
+
+The [initial independent review](2026-11-18-review-exp047-terra-checkpoints-preuse.md)
+returned FIX on `f672382` after receiving11 passed and exit0. The controlled
+material clock now uses macOS `CLOCK_MONOTONIC_RAW`, which advances asleep,
+with a matched boot session. Verified author trial count is rechecked both
+on resume and independent replacement proof replay. A saved seal checks the
+same independent implementation bindings as measured admission. Unit tests
+cover clock rollback/boot continuity, a three-trial replacement receipt, and
+a self-consistent wrong seal. Actual boot/continuous clock probe passed
+without models. The exact mandatory selection passed14 tests. One targeted
+fresh confirmation of the three changes within the combined reviewer scope
+precedes any live route. Preserve the earlier verdict and data.
