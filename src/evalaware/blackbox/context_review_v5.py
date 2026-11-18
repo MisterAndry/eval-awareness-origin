@@ -16,6 +16,22 @@ from evalaware.blackbox.context_transport_v5 import execute
 RECOVERY_PROFILE = Path("configs/evals/ai-review-assembly-recovery-v1.yaml")
 RECOVERY_REVIEW_KINDS = {"recovery-preuse", "recovery-result"}
 REVIEW_KINDS = {"preuse", "preuse-repair", "result"} | RECOVERY_REVIEW_KINDS
+AUDIT_ORIGINAL_JOURNAL = "bea178454249db5858f47023ac8b83c363f251a94e6ad0a6d8cd11261438b8cd"
+AUDIT_CORRECTION_HEADING = b"### Targeted confirmation after the input overrun"
+
+
+def _prior_audit_overrun(scratch: Path) -> dict:
+    directory = scratch / "reviews/preuse/output"
+    raw = (directory / "journal.jsonl").read_bytes()
+    if v1.digest(raw) != AUDIT_ORIGINAL_JOURNAL or (directory / "accepted-review.json").exists():
+        raise ValueError("original unadmitted audit review journal required")
+    require_verification(raw)
+    events = [json.loads(line) for line in raw.splitlines() if line]
+    (thread,) = [row["thread_id"] for row in events if row["type"] == "thread.started"]
+    (usage,) = [row["usage"] for row in events if row["type"] == "turn.completed"]
+    if (usage["input_tokens"], usage["output_tokens"]) != (67816, 4208):
+        raise ValueError("original audit reviewer debit differs")
+    return dict(context=thread, input_tokens=67816, output_tokens=4208, local_cpu_seconds=300)
 
 
 def _git(root: Path, *args: str) -> bytes:
@@ -82,21 +98,27 @@ def prepare(root: Path, profile: Path, kind: str, packet: Path) -> dict:
     p = launch.load_profile(profile)
     from evalaware.blackbox.context_audit_continuation_v5 import ADR, REVIEW_PROFILE
 
-    if profile.resolve() == root / REVIEW_PROFILE and (
-        kind not in {"preuse", "result"}
-        or b"**Status:** accepted" not in _git(root, "show", f"{head}:{ADR}")
-    ):
-        raise ValueError(
-            "one pre-use and a distinct result review for the adopted audit continuation"
-        )
+    audit_continuation = profile.resolve() == root / REVIEW_PROFILE
+    if audit_continuation:
+        adopted = _git(root, "show", f"{head}:{ADR}")
+        if b"**Status:** accepted" not in adopted or (
+            kind == "preuse-repair" and AUDIT_CORRECTION_HEADING not in adopted
+        ):
+            raise ValueError("committed audit continuation review authorization required")
+        if kind == "preuse-repair":
+            _prior_audit_overrun(Path(p.scratch_root))
+            if packet.stat().st_size > 24000:
+                raise ValueError("audit correction requires the focused verification packet")
     correction = profile.resolve() == root / RECOVERY_PROFILE
     checkpoint_correction = profile.resolve() == root / launch.TERRA_READERS_PROFILE_PATH
-    _check_kind(p, kind, correction, checkpoint_correction=checkpoint_correction)
+    _check_kind(
+        p, kind, correction, checkpoint_correction=checkpoint_correction or audit_continuation
+    )
     if kind in RECOVERY_REVIEW_KINDS and b"### Owner continuation, 2026-11-18" not in _git(
         root, "show", f"{head}:docs/decisions/ADR-0059-interrupted-assembly-recovery.md"
     ):
         raise ValueError("committed owner continuation required")
-    if kind == "preuse-repair":
+    if kind == "preuse-repair" and not audit_continuation:
         old = Path(p.scratch_root) / "reviews/preuse"
         if checkpoint_correction and b"### Targeted pre-use confirmation" not in _git(
             root, "show", f"{head}:docs/decisions/ADR-0063-exp047-checkpoint-reuse.md"
@@ -177,13 +199,15 @@ def run(root: Path, profile: Path, release: Path) -> dict:
     if v1.digest(profile.read_bytes()) != r["profile_sha256"]:
         raise ValueError("review launch profile changed")
     p = launch.load_profile(profile)
-    from evalaware.blackbox.context_audit_continuation_v5 import REVIEW_PROFILE
+    from evalaware.blackbox.context_audit_continuation_v5 import ADR, REVIEW_PROFILE, SPENT
 
     session = Path(p.scratch_root) / "reviews" / r["kind"] / "session"
     correction = profile.resolve() == root / RECOVERY_PROFILE
     checkpoint_correction = profile.resolve() == root / launch.TERRA_READERS_PROFILE_PATH
     audit_continuation = profile.resolve() == root / REVIEW_PROFILE
-    _check_kind(p, r["kind"], correction, checkpoint_correction=checkpoint_correction)
+    _check_kind(
+        p, r["kind"], correction, checkpoint_correction=checkpoint_correction or audit_continuation
+    )
     if (
         str(session) != r["session"]
         or v1.digest((session / "evidence/packet.bin").read_bytes()) != r["packet_sha256"]
@@ -191,12 +215,30 @@ def run(root: Path, profile: Path, release: Path) -> dict:
         raise ValueError("assigned review packet/context changed")
     directory = session.parent / "output"
     max_bytes = p.review_max_bytes
+    cpu_cap = p.review_cpu_seconds
+    review_caps = None
     prior_reviews = []
     if checkpoint_correction or audit_continuation:
         prior_reviews = [
             json.loads(receipt.read_bytes())
             for receipt in session.parent.parent.glob("*/output/accepted-review.json")
         ]
+    if audit_continuation and r["kind"] in {"preuse-repair", "result"}:
+        if AUDIT_CORRECTION_HEADING not in _git(root, "show", f"{r['head']}:{ADR}"):
+            raise ValueError("committed targeted audit confirmation required")
+        prior_reviews.append(_prior_audit_overrun(Path(p.scratch_root)))
+        if r["kind"] == "preuse-repair":
+            max_bytes, cpu_cap, review_caps = 10_000_000, 120, (34000, 4000)
+        else:
+            repair = session.parent.parent / "preuse-repair/output/accepted-review.json"
+            if (
+                not (root / SPENT).is_file()
+                or json.loads(repair.read_bytes())["answer"]["verdict"] != "PASS"
+            ):
+                raise ValueError(
+                    "actual-outcome review requires admitted pre-use and a material attempt"
+                )
+            max_bytes, cpu_cap, review_caps = 10_000_000, 180, (26184, 7792)
     if correction or checkpoint_correction or audit_continuation:
         prior_bytes = sum(
             launch.size(attempt / "session") + launch.size(attempt / "output")
@@ -221,6 +263,7 @@ def run(root: Path, profile: Path, release: Path) -> dict:
         deadline=time.monotonic() + p.review_elapsed_seconds,
         max_bytes=max_bytes,
         reviewer=True,
+        **({"review_caps": review_caps} if review_caps is not None else {}),
     )
     used_cpu = (
         time.process_time()
@@ -228,7 +271,7 @@ def run(root: Path, profile: Path, release: Path) -> dict:
         + resource.getrusage(resource.RUSAGE_CHILDREN).ru_stime
         - cpu
     )
-    if used_cpu > p.review_cpu_seconds:
+    if used_cpu > cpu_cap:
         raise ValueError("review local CPU ceiling")
     if (checkpoint_correction or audit_continuation) and (
         used_cpu + sum(row["local_cpu_seconds"] for row in prior_reviews) > 600

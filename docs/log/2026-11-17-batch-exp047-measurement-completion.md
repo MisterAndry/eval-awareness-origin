@@ -2019,3 +2019,13 @@ raw verdict cannot admit material. No new context was opened following the
 overrun. The corrected route remains gated on a narrowly scoped independent
 confirmation with a separately recorded reviewer allocation. Preserve the
 absolute original boot and 48-hour allowance when evaluating that gate.
+
+### ADR-0064 targeted independent confirmation
+
+Owner instructed the targeted continuation after the corrected checkpoint.
+Start from clean `main` at `386d0eef934dce2c600c00bb976dc7d6a24672a3`.
+Keep the single original material continuation unspent until exact PASS.
+Charge the original overrun by its retained complete journal, reserve one
+scoped correction and the distinct result reviewer within the original
+combined bounds, and keep the unchanged reviewer profile. Continue from the
+frozen fallback union after PASS. Stop on transport, gate or resource failure.

@@ -137,6 +137,7 @@ def execute(
     max_bytes: int,
     reviewer: bool = False,
     deadline_check: Callable[[], None] | None = None,
+    review_caps: tuple[int, int] | None = None,
 ) -> dict:
     """Spend an exclusive attempt after exact snapshot replay; never retry a process."""
     checked = launch.verify(session, profile_path, context_pin, before_call=True)
@@ -144,6 +145,10 @@ def execute(
         checked["role"] == "reviewer"
     ) != reviewer:
         raise ValueError("role allocation differs from captured input")
+    if review_caps is not None and (
+        not reviewer or not 0 < review_caps[0] <= input_cap or not 0 < review_caps[1] <= output_cap
+    ):
+        raise ValueError("declared review caps exceed captured allocation")
     directory.mkdir()
     evidence = session / "evidence"
     plan = strict_json((evidence / "launch.json").read_bytes())
@@ -204,11 +209,12 @@ def execute(
     if sum(p.stat().st_size for p in directory.rglob("*") if p.is_file()) > max_bytes:
         raise ValueError("role output byte ceiling")
     launch.verify(session, profile_path, context_pin)
+    journal_input, journal_output = (input_cap, output_cap) if review_caps is None else review_caps
     result = (
         reviewer_journal(
             raw,
-            input_cap=input_cap,
-            output_cap=output_cap,
+            input_cap=journal_input,
+            output_cap=journal_output,
             allowed_commands=plan["allowed_review_commands"],
         )
         if reviewer

@@ -82,6 +82,20 @@ packet digests through the scientific admission consumer. A durable release
 attempt marker outside both the custody and scratch directories survives
 archival. An unavailable CPU count fails the original-tail calculation.
 
+### Targeted confirmation after the input overrun
+
+The owner instructed continuation of the four corrected risks after the
+unadmitted pre-use. Open one fresh, narrowly scoped Sol 6.2/high confirmation
+with the same launch profile and the existing mandatory verification command.
+Preserve the original response and charge its 67816 input, 4208 output tokens
+and up to 300 local CPU seconds. The targeted confirmation has a ceiling of
+34000 input, 4000 output tokens, 120 local CPU seconds and 10MB. Reserve up to
+26184 input, 7792 output tokens, 180 local CPU seconds and 10MB for the
+distinct actual-outcome review. Combined ceilings remain 128000/16000 tokens,
+600 CPU seconds and 40MB. The correction packet is at most 24000 bytes.
+Only an admitted exact confirmation PASS releases the audit. The original
+material and scientific limits bind through the first registered stop or result.
+
 ## Consequences
 
 The audit change targets a specific observed flagging failure and preserves

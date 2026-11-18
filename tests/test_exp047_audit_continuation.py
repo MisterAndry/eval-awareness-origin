@@ -10,10 +10,33 @@ from evalaware.blackbox import context_audit_continuation_v5 as continuation
 from evalaware.blackbox import context_judgment_ai_audit_v5 as audit
 from evalaware.blackbox import context_judgment_measured_v5 as measured
 from evalaware.blackbox import context_roles_v5 as roles
+from evalaware.blackbox import context_transport_v5 as transport
 from evalaware.blackbox import role_launch_v2 as launch
 from tests.test_role_bridge_v5 import receipt
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_targeted_review_caps_cannot_expand_the_captured_allocation(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        launch,
+        "verify",
+        lambda *args, **kwargs: dict(input_cap=64000, output_cap=8000, role="reviewer"),
+    )
+    with pytest.raises(ValueError, match="exceed captured allocation"):
+        transport.execute(
+            tmp_path / "attempt",
+            tmp_path / "session",
+            tmp_path / "profile",
+            context_pin="inert",
+            input_cap=64000,
+            output_cap=8000,
+            deadline=0,
+            max_bytes=10_000_000,
+            reviewer=True,
+            review_caps=(64001, 4000),
+        )
+    assert not (tmp_path / "attempt").exists()
 
 
 def test_clarification_changes_only_instructions_and_keeps_blind_projection():
