@@ -1647,3 +1647,15 @@ linked release or plan. Identical-byte alternate names are inert regressions.
 Retain old receipts and use the existing review profile with separate scoped
 pre-use and actual-outcome slots. Require the verification command explicitly.
 No new author, allocation, or downstream retry. Pre-use PASS gates the restart.
+
+### Fixed-path pre-use PASS and original rebuild release
+
+Model-free replay at `5bc7203` reproduced exact committed material and plan
+bytes and selected author usage10938/539, retaining455562583 partial bytes.
+At replay, 137349 seconds of the original wall allowance remained. No
+write or blind role call took place. Scoped make check passed31 tests.
+The [independent pre-use PASS](2026-11-18-review-exp047-assembly-recovery-fixed-path.md)
+returned on the exact reviewed head after the mandatory command reported15
+passed and exit0. Commit the exact material release and launch the one
+detached rebuild in the original configured location. Prior CPU and archived
+bytes count. Monitor the same job to the first registered outcome.

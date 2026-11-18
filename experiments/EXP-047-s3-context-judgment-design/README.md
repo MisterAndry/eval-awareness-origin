@@ -425,3 +425,8 @@ required verification command did not execute. No pre-use gate was opened.
 The owner continued ADR-0059 with an exact fixed-path correction and a new
 independent pre-use gate. The original selected author and assembly deadline
 still apply. Rebuilding and downstream gates remain conditional.
+
+The [exact fixed-path pre-use](../../docs/log/2026-11-18-review-exp047-assembly-recovery-fixed-path.md)
+passed. The [committed recovery release](releases-v5-budget-v2/material-recovery.json)
+admits the one original rebuild. The semantic audit and all scientific gates
+still apply.
