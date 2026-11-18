@@ -2040,3 +2040,13 @@ CPU charge before replay is 1182.233588 seconds of 1800. The same-boot 48-hour
 clock, 43 contexts, 1992000/1008000 tokens, 40MB audit outputs and 129MB combined
 client storage remain in force. Exact project review scope, material release
 hashes and immutable preflight bind the launch.
+
+### ADR-0064 actual transport stop
+
+The [live audit-only continuation](2026-11-18-exp047-audit-continuation-transport-stop.md)
+replayed the original bank and reader journals. Sol accepted all 59 items in
+the first clarified packet. The second call's SSE stream hit its idle timeout
+and failed before a completed response. The original `turn.failed` and the
+durable one-use marker are retained. No subsequent material or scientific
+gate opened. Close the scoped stop through the distinct result reviewer under
+its remaining committed call allocation.

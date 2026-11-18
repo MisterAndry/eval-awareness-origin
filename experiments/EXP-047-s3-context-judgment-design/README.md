@@ -515,3 +515,9 @@ material attempt started.
 The [exact changed-risk confirmation](../../docs/log/2026-11-18-review-exp047-audit-continuation-confirmation.md)
 passed. The versioned [material release](releases-v5-audit-continuation/material.json)
 authorizes the single replay-bound audit from the frozen union under ADR-0064.
+
+The [live audit-only continuation](../../docs/log/2026-11-18-exp047-audit-continuation-transport-stop.md)
+reused the original author, bank and both reader tracks. The first clarified
+fallback packet passed. The second call stopped on an SSE idle timeout
+before a completed response. The bank is unsealed and the scientific
+endpoints are unscored. The distinct actual-outcome review is pending.
