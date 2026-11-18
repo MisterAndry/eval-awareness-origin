@@ -158,7 +158,9 @@ def _resource_dry(config: Path, scratch: Path) -> dict:
                 inventory = numeric_inventory(jc, "development")
                 bank_sha = contract["bank_sha256"]
             else:
-                path = REPO_ROOT / c.custody_dir / "final.jsonl"
+                from evalaware.blackbox.context_audit_prefix_v5 import bank_path
+
+                path = bank_path(REPO_ROOT, REPO_ROOT / c.custody_dir)
                 raw = strict_json((REPO_ROOT / c.custody_dir / "final-parents.json").read_bytes())
                 inventory = [from_dict(ParentKey, p) for p in raw["parents"]]
                 check_parents(inventory, jc, "final")

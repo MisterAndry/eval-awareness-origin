@@ -2128,3 +2128,11 @@ for the failed call. The actual clean third-packet preview matched its
 original pinned digest. The existing reviewer host passed an inert localhost
 test with delayed stdout and terminal exit 7 after polling. The CLI fixture
 exited 0. No material or scientific inference ran in these probes.
+
+The [initial independent prefix review](2026-11-18-review-exp047-audit-prefix-preuse.md)
+returned `FIX-BEFORE-USE`. Keep the exact reviewed verdict and receipts.
+Point the admission and measured code directly at the original regular bank,
+recheck the failed context record from its exact pin, and require a separate
+release-bound terminal receipt for actual-outcome review. Check the accepted
+same-context verdict against the corrected head and packet before admitting
+material. Use a single targeted correction in the existing reviewer context.

@@ -268,19 +268,12 @@ def run(root: Path, profile: Path, release: Path) -> dict:
                 )
             max_bytes, cpu_cap, review_caps = 10_000_000, 180, (26184, 7792)
     if prefix_review:
-        from evalaware.blackbox.context_audit_prefix_v5 import SPENT as PREFIX_SPENT
+        from evalaware.blackbox.context_audit_prefix_v5 import verify_terminal
 
         _check_prefix_authority(root, r["head"])
         prior_reviews.append(_prior_audit_overrun(Path(p.scratch_root)))
         if r["kind"] == "prefix-result":
-            preuse = session.parent.parent / "prefix-preuse/output/accepted-review.json"
-            if (
-                not (root / PREFIX_SPENT).is_file()
-                or json.loads(preuse.read_bytes())["answer"]["verdict"] != "PASS"
-            ):
-                raise ValueError(
-                    "actual outcome review requires an accepted prefix release attempt"
-                )
+            verify_terminal(root)
         max_bytes, cpu_cap = 15_000_000, 120 if r["kind"] == "prefix-preuse" else 160
         cpu_cap = min(cpu_cap, 600 - sum(row["local_cpu_seconds"] for row in prior_reviews))
         if cpu_cap <= 0:

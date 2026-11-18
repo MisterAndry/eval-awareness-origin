@@ -423,8 +423,9 @@ def run_material(
             prefix.require_preflight(
                 REPO_ROOT, release["review_head"], prefix_plan, preflight["packet_sha256s"][2]
             )
+            prefix.verify_review(REPO_ROOT, release["review_head"])
         with checkpoints.exclusive(Path(rc.scratch_dir)):
-            return _run_material(
+            result = _run_material(
                 rc,
                 release,
                 release_path,
@@ -434,6 +435,9 @@ def run_material(
                 expected_fallback_packets=preflight["packet_sha256s"],
                 prefix_plan=prefix_plan,
             )
+            if prefixed:
+                prefix.record_terminal(REPO_ROOT, release_path, release["review_head"], result)
+            return result
     if rc.id == launch.TERRA_READERS_ROLES_ID:
         from evalaware.blackbox import context_material_checkpoints as checkpoints
 
@@ -626,16 +630,11 @@ def _run_material(
             directories.extend(
                 [REPO_ROOT / audit_continuation.CUSTODY, REPO_ROOT / prefix.REPLAY_CUSTODY]
             )
-        bank_inodes = set()
         for directory in directories:
             for path in directory.rglob("*"):
                 if path.is_file():
                     if path.name in {"final.jsonl", "final-parents.json"}:
-                        stat = path.stat()
-                        inode = (stat.st_dev, stat.st_ino)
-                        if inode not in bank_inodes:
-                            sealed += stat.st_size
-                            bank_inodes.add(inode)
+                        sealed += path.stat().st_size
                     else:
                         audit_bytes += path.stat().st_size
         if budget:
@@ -842,7 +841,7 @@ def _run_material(
                 plan,
                 intent["release_sha256"],
                 prior_cpu_charge,
-                share_bank=prefix_plan is not None,
+                reference_bank=prefix_plan is not None,
             )
             if prefix_plan is not None:
                 prefix.stage(REPO_ROOT, root, original_root, prefix_plan, intent["release_sha256"])
@@ -898,6 +897,11 @@ def _run_material(
                 if continuation is not None
                 else (lambda: assemble(root, c, grammars, guard, rc, tokenizer)),
                 guard,
+                **(
+                    {"shared_bank": original_root / "final.jsonl"}
+                    if prefix_plan is not None
+                    else {}
+                ),
             )
         else:
             publish(root / "grammars.json", authored["answer"])
@@ -1519,7 +1523,9 @@ def finish(
     audit_continuation: bool = False,
 ) -> dict:
     """Freeze exact audit/session manifests and observed seal, returning digests only."""
-    from evalaware.blackbox.context_audit_prefix_v5 import CUSTODY as PREFIX_CUSTODY
+    from evalaware.blackbox import context_audit_prefix_v5 as prefix
+
+    bank_path = prefix.bank_path(REPO_ROOT, root)
 
     items = []
     for e in entries:
@@ -1643,7 +1649,7 @@ def finish(
         ),
         review=release["review_sha256"],
         launch_profile=provenance.sha(REPO_ROOT / rc.launch_profile),
-        bank=provenance.sha(root / "final.jsonl"),
+        bank=provenance.sha(bank_path),
         parents=a.digest(material["parents"]),
         allocation=a.digest([[p["id"], p["family"], p["grammar"]] for p in material["parents"]]),
         grammar0=a.digest(authored["answer"]["grammars"][0]),
@@ -1699,13 +1705,13 @@ def finish(
         fallback_identity=(rc.terra.model, rc.terra.effort),
         allow_reader_replacement=checkpointed and not audit_continuation,
         audit_continuation=audit_continuation,
-        enforce_token_caps=root != REPO_ROOT / PREFIX_CUSTODY,
+        enforce_token_caps=root != REPO_ROOT / prefix.CUSTODY,
     )
     envelope = dict(
         version="exp047-custody-v5",
         audit=payload,
         bindings=bindings,
-        bank_bytes=(root / "final.jsonl").stat().st_size,
+        bank_bytes=bank_path.stat().st_size,
         parents_sha256=provenance.sha(root / "final-parents.json"),
         seal_sha256="",
     )

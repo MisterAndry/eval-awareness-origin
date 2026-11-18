@@ -22,9 +22,9 @@ full per-call token reserve. Use up to six new fallback and 16 custodian
 contexts. Stop on the first registered failure. Require the original boot,
 continuous 48-hour deadline and original material and scientific budgets.
 
-Keep historical custody immutable. Use the already verified bank as a
-shared read-only input through a regular hard link, check its inode and
-digest, and count each physical input once against the original byte cap.
+Keep historical custody immutable. Read the verified bank at its original
+regular path with the existing read-only consumer and digest checks. Keep
+its custody metadata and bank path distinct, without a third bank copy.
 Keep write-once new role evidence and a durable one-use release marker
 outside movable custody. Bind both older completed responses and their
 actual client snapshots to the new seal independently. Retain both prior

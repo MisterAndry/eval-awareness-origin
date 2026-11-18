@@ -209,7 +209,7 @@ def stage(
     release_sha256: str,
     cpu: float,
     *,
-    share_bank: bool = False,
+    reference_bank: bool = False,
 ) -> None:
     """Write the single new intent and independent byte copies of accepted artifacts."""
     target.mkdir(mode=0o700)
@@ -238,15 +238,14 @@ def stage(
             shutil.copytree(entry, target / entry.name)
         else:
             if entry.name == "final.jsonl":
+                if reference_bank:
+                    continue
                 bank = checkpoints.object_at(original / "checkpoint-assembly.json")["files"][
                     entry.name
                 ]
                 if entry.stat().st_size > 5436817984 // 2:
                     raise ValueError("combined original and staged bank exceeds storage allowance")
-                if share_bank:
-                    os.link(entry, target / entry.name, follow_symlinks=False)
-                else:
-                    shutil.copyfile(entry, target / entry.name)
+                shutil.copyfile(entry, target / entry.name)
                 if provenance.sha(target / entry.name) != bank:
                     raise ValueError("staged bank differs from the original checkpoint")
             else:

@@ -71,7 +71,12 @@ def preserve(path: Path, value: dict) -> None:
 
 
 def assembly(
-    root: Path, author_sha256: str, assemble: Callable[[], dict], guard: Callable[[], None]
+    root: Path,
+    author_sha256: str,
+    assemble: Callable[[], dict],
+    guard: Callable[[], None],
+    *,
+    shared_bank: Path | None = None,
 ) -> dict:
     """Reuse the exact checked bank and its private audit inputs, or finish the pending stage."""
     checkpoint = root / "checkpoint-assembly.json"
@@ -84,11 +89,13 @@ def assembly(
         ):
             raise ValueError("assembly checkpoint dependencies changed")
         for name, digest in saved["files"].items():
-            file = root / name
+            file = shared_bank if name == "final.jsonl" and shared_bank is not None else root / name
             if file.is_symlink() or not file.is_file() or provenance.sha(file) != digest:
                 raise ValueError("checked assembly bytes changed")
             guard()
         return saved["material"]
+    if shared_bank is not None:
+        raise ValueError("shared bank requires an existing assembly checkpoint")
     partial = [root / name for name in ASSEMBLY_FILES if (root / name).exists()]
     if partial:
         archive = root.with_name(root.name + "-partial-assembly")

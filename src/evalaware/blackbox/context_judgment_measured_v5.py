@@ -973,7 +973,9 @@ def _work(c, release, limits, directory, deadline, supervisor, counters, stack) 
             inventory = numeric_inventory(jc, "development")
         else:
             custody = REPO_ROOT / c.custody_dir
-            bank_path = custody / "final.jsonl"
+            from evalaware.blackbox.context_audit_prefix_v5 import bank_path as final_bank_path
+
+            bank_path = final_bank_path(REPO_ROOT, custody)
             parent_path = custody / "final-parents.json"
             raw = receipt.strict_json(
                 receipt.read_bound(parent_path, 1_000_000, release.parents_sha256)[0]

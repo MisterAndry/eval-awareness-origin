@@ -192,8 +192,10 @@ def test_exact_context_sources_for_both_historical_slots_and_first_new_slot(tmp_
 
 
 def test_shared_bank_preserves_exact_source_and_prior_stop(tmp_path):
-    repo, source, target = tmp_path, tmp_path / "source", tmp_path / "new"
-    source.mkdir()
+    repo = tmp_path
+    source = repo / "artifacts/EXP-047/custody-v5-terra-readers"
+    target = repo / prefix.CUSTODY
+    source.mkdir(parents=True)
     (repo / continuation.RELEASES).mkdir(parents=True)
     (repo / continuation.PLAN).write_bytes(b"plan")
     (repo / continuation.PREFLIGHT).write_bytes(b"preflight")
@@ -210,11 +212,45 @@ def test_shared_bank_preserves_exact_source_and_prior_stop(tmp_path):
         prior_context_digests=["old", "diagnostic"],
         historical_usage=[18, 9, 8],
     )
-    continuation.stage(repo, target, source, plan, "new release", 1459, share_bank=True)
-    assert (target / "final.jsonl").samefile(bank)
+    continuation.stage(repo, target, source, plan, "new release", 1459, reference_bank=True)
+    assert prefix.bank_path(repo, target) == bank
+    assert not (target / "final.jsonl").exists()
     assert bank.read_bytes() == b"inert bank\n"
     assert (source / "stop.json").read_bytes() == b"original stop"
     assert not (target / "stop.json").exists()
+    (target / "final.jsonl").symlink_to(bank)
+    with pytest.raises(ValueError, match="shadow"):
+        prefix.bank_path(repo, target)
+
+
+def test_prefix_result_review_requires_terminal_evidence_not_just_intent(tmp_path, monkeypatch):
+    release = b'{"review_head":"exact"}'
+    monkeypatch.setattr(continuation, "_committed", lambda *_: release)
+    monkeypatch.setattr(prefix, "verify_review", lambda _repo, head: head == "exact")
+    started = tmp_path / prefix.SPENT
+    started.parent.mkdir(parents=True)
+    expected = transport.raw_hash(release)
+    continuation.publish(started, dict(version=prefix.VERSION, release_sha256=expected))
+    with pytest.raises(FileNotFoundError):
+        prefix.verify_terminal(tmp_path)
+    terminal = tmp_path / prefix.TERMINAL
+    evidence = tmp_path / prefix.CUSTODY / "stop.json"
+    evidence.parent.mkdir()
+    evidence.write_text("inert stop")
+    row = dict(
+        version=prefix.VERSION,
+        release_sha256=expected,
+        review_head="wrong",
+        result=dict(status="technical-stop", stop_sha256=provenance.sha(evidence)),
+    )
+    terminal.write_text(json.dumps(row))
+    with pytest.raises(ValueError, match="exact terminal outcome"):
+        prefix.verify_terminal(tmp_path)
+    terminal.write_text(json.dumps(row | {"review_head": "exact"}))
+    prefix.verify_terminal(tmp_path)
+    evidence.write_text("different stop")
+    with pytest.raises(ValueError, match="closed prefix seal or stop"):
+        prefix.verify_terminal(tmp_path)
 
 
 def test_slower_watch_interval_is_denied_to_reviewers(tmp_path, monkeypatch):

@@ -26,6 +26,9 @@ REPLAY_RESULT = prior.RELEASES.parent / "results/fallback-packet-2-replay-v1.jso
 REPLAY_CUSTODY = prior.CUSTODY.with_name("audit-packet-2-replay-v1")
 REPLAY_MARKER = prior.CUSTODY.with_name("audit-packet-2-replay-v1-attempt.json")
 SPENT = prior.CUSTODY.with_name("audit-prefix-v5-attempt.json")
+TERMINAL = prior.CUSTODY.with_name("audit-prefix-v5-terminal.json")
+REVIEW_CONFIRMATION = RELEASES / "review-confirmation.json"
+REVIEW_EVIDENCE = RELEASES / "review-evidence.json"
 CONTEXT_FOLDER = "material-audit-prefix"
 VERSION = "exp047-audit-prefix-v1"
 ROLE_FILES = {
@@ -102,6 +105,18 @@ def context_for(scratch: Path, slot: str) -> Path:
     return scratch / "material/contexts" / slot
 
 
+def bank_path(repo: Path, custody: Path) -> Path:
+    """Select the original verified bank by exact location without creating an alias."""
+    if custody == repo / CUSTODY:
+        if (custody / "final.jsonl").exists() or (custody / "final.jsonl").is_symlink():
+            raise ValueError("prefix custody cannot shadow the original bank")
+        original = repo / "artifacts/EXP-047/custody-v5-terra-readers/final.jsonl"
+        if original.resolve() != original or not original.is_file():
+            raise ValueError("original material bank must be regular at its pinned path")
+        return original
+    return custody / "final.jsonl"
+
+
 def require_preflight(repo: Path, head: str, plan: dict, packet: str) -> None:
     """Bind the actual model-free replay and third packet preview before launch."""
     measured = cp.strict_json(prior._committed(repo, head, PREFLIGHT))
@@ -115,6 +130,81 @@ def require_preflight(repo: Path, head: str, plan: dict, packet: str) -> None:
         or not audit.HEX.fullmatch(measured["preview_receipt_sha256"])
     ):
         raise ValueError("reviewed exact prefix replay and third packet required")
+
+
+def verify_review(repo: Path, head: str) -> None:
+    """Admit only the official same-context PASS for the exact corrected head and packet."""
+    from evalaware.blackbox.context_review_v5 import require_verification
+
+    launch_record = cp.strict_json(prior._committed(repo, "HEAD", REVIEW_CONFIRMATION))
+    readout = cp.strict_json(prior._committed(repo, "HEAD", REVIEW_EVIDENCE))
+    profile = launch.load_profile(repo / prior.REVIEW_PROFILE)
+    visits = Path(profile.scratch_root) / "reviews"
+    old = cp.object_at(visits / "prefix-preuse/output/accepted-review.json")
+    initial = cp.strict_json(prior._committed(repo, "HEAD", RELEASES / "review-preuse.json"))
+    followup = visits / "prefix-preuse-followup"
+    journal = (followup / "output/journal.jsonl").read_bytes()
+    command = profile.review_verification_command
+    checked = transport.reviewer_journal(
+        journal, input_cap=None, output_cap=None, allowed_commands=[command]
+    )
+    require_verification(journal)
+    answer = cp.strict_json(checked["response"].encode())
+    if (
+        launch_record["kind"] != "prefix-preuse-confirmation"
+        or launch_record["head"] != head
+        or readout["head"] != head
+        or launch_record["profile_sha256"] != provenance.sha(repo / prior.REVIEW_PROFILE)
+        or launch_record["packet_sha256"] != provenance.sha(followup / "packet.txt")
+        or launch_record["preview_sha256"] != provenance.sha(followup / "preview.json")
+        or readout["packet_sha256"] != launch_record["packet_sha256"]
+        or readout["journal_sha256"] != transport.raw_hash(journal)
+        or initial["kind"] != "prefix-preuse"
+        or old["input_sha256"] != initial["packet_sha256"]
+        or old["answer"]["review_head"] != initial["head"]
+        or old["answer"]["verdict"] != "FIX-BEFORE-USE"
+        or checked["context"] != old["context"]
+        or launch_record["context_sha256"] != audit.digest(old["context"])
+        or answer.get("verdict") != "PASS"
+        or answer.get("review_head") != head
+    ):
+        raise ValueError("exact independent audit-prefix confirmation PASS required")
+
+
+def record_terminal(repo: Path, release: Path, head: str, result: dict) -> None:
+    """Publish a release-bound outcome only after the worker stopped or sealed."""
+    publish(
+        repo / TERMINAL,
+        dict(
+            version=VERSION, release_sha256=provenance.sha(release), review_head=head, result=result
+        ),
+    )
+
+
+def verify_terminal(repo: Path) -> None:
+    """Reject a premature outcome review or an outcome of a different release."""
+    release_path = RELEASES / "material.json"
+    release_raw = prior._committed(repo, "HEAD", release_path)
+    release = cp.strict_json(release_raw)
+    expected = transport.raw_hash(release_raw)
+    started = cp.object_at(repo / SPENT)
+    terminal = cp.object_at(repo / TERMINAL)
+    if (
+        started["version"] != VERSION
+        or terminal["version"] != VERSION
+        or started["release_sha256"] != expected
+        or terminal["release_sha256"] != expected
+        or terminal["review_head"] != release["review_head"]
+    ):
+        raise ValueError("exact terminal outcome from this prefix release required")
+    result = terminal["result"]
+    evidence = {"sealed": "seal", "technical-stop": "stop"}.get(result["status"])
+    if (
+        evidence is None
+        or provenance.sha(repo / CUSTODY / f"{evidence}.json") != result[f"{evidence}_sha256"]
+    ):
+        raise ValueError("closed prefix seal or stop evidence required")
+    verify_review(repo, release["review_head"])
 
 
 def verify_sources(
@@ -210,8 +300,8 @@ def stage(repo: Path, target: Path, original: Path, plan: dict, release: str) ->
         for path in (target / slot).iterdir():
             if provenance.sha(path) != plan["files"][str(source.relative_to(repo) / path.name)]:
                 raise ValueError("staged fallback checkpoint differs")
-    if not (target / "final.jsonl").samefile(original / "final.jsonl"):
-        raise ValueError("material bank must reuse the verified inode")
+    if bank_path(repo, target) != original / "final.jsonl":
+        raise ValueError("material bank must use the original source path")
     publish(
         target / PLAN.name,
         dict(
@@ -228,6 +318,7 @@ def verify_sealed_prefix(
     repo: Path, custody: Path, head: str, proof_files: dict, prior_contexts: list[str]
 ) -> list[str]:
     """Replay both accepted roles and the physical input binding during scientific admission."""
+    verify_review(repo, head)
     plan = load(repo, head)
     marker = cp.object_at(repo / SPENT)
     record = cp.object_at(custody / PLAN.name)
@@ -241,11 +332,9 @@ def verify_sealed_prefix(
         or record["plan_sha256"] != provenance.sha(repo / PLAN)
         or record["original_cpu"] != plan["prior_cpu"]
         or record["original_usage"] != plan["prior_usage"]
-        or not (custody / "final.jsonl").samefile(
-            repo / "artifacts/EXP-047/custody-v5-terra-readers/final.jsonl"
-        )
     ):
         raise ValueError("sealed prefix lacks the exact admission or shared bank")
+    bank_path(repo, custody)
     for slot, source in (("terra-0", prior.CUSTODY / "terra-0"), ("terra-1", REPLAY_CUSTODY)):
         pins = {
             f"{slot}/{Path(path).name}": digest
@@ -254,7 +343,8 @@ def verify_sealed_prefix(
         }
         if not pins or any(proof_files.get(path) != digest for path, digest in pins.items()):
             raise ValueError("sealed fallback checkpoint differs from reviewed evidence")
-    raw = cp.strict_json((repo / prior.CUSTODY / "terra-1/context.json").read_bytes())
+    failed_context = prior.CUSTODY / "terra-1/context.json"
+    raw = cp.object_at(repo / failed_context, plan["files"][str(failed_context)])
     if not raw["session"].endswith("/contexts/terra-1"):
         raise ValueError("failed fallback context location differs")
     journal = repo / prior.CUSTODY / "terra-1/journal.jsonl"
