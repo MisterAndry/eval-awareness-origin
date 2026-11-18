@@ -411,3 +411,9 @@ a prospective separately reviewed restart from the exact pre-reader receipt.
 Its [original pre-use verdict](../../docs/log/2026-11-18-review-exp047-assembly-recovery-preuse.md)
 requires stronger Git binding and startup-failure completion evidence. The
 corrected recovery requires independent confirmation before use.
+
+The [independent correction review](../../docs/log/2026-11-18-review-exp047-assembly-recovery-correction.md)
+still blocks pre-use because the original release is resolved before choosing
+its Git path. The ADR-0059 continuation stopped without a rebuild, new blind
+call, semantic audit, seal or scientific measurement. The interrupted
+pre-reader custody remains intact.

@@ -1599,3 +1599,23 @@ remaining aggregate allocation. The transport has one turn per context; the
 original review has only3124 reported input tokens remaining. Preserve the
 original FIX and its preview/receipt. No additional material role allocation,
 new author, changed science or further pre-use confirmation if it fails.
+
+### ADR-0059 correction review FIX and terminal pre-use stop
+
+The [independent correction](2026-11-18-review-exp047-assembly-recovery-correction.md)
+returned FIX-BEFORE-USE at `8de678d`. It confirmed reviewed-plan equality and
+startup-failure completion. The remaining Git lookup for the original
+material release derives its relative filename from a symlink-resolved path.
+A future guard requires the fixed lexical path and explicit symlink refusal.
+The actual original release is a regular file. The model-free exact replay
+before review passed. No actual path substitution was observed.
+
+Stop the ADR-0059 recovery before consequential use. The sole correction
+confirmation is spent. No material-recovery release, supervisor job, archival
+rename, second author, reader, custodian audit, seal, resource or measurement
+run began. Partial stream remains455562583 bytes at original mtime1794955065;
+only author-0 is present in raw custody and clean client contexts. Preserve
+all historical results/profiles and the original two FIX verdicts. Scoped
+make check passed Ruff, format and29 selected tests in2.24s for the correction.
+Two pre-use contexts used64824 reported input,5206 output and26.837150 local
+CPU seconds. One different exact actual-stop review remains in this scope.
