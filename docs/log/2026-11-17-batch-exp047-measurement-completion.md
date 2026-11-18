@@ -2202,3 +2202,10 @@ Preserve all accepted receipts. [ADR-0068](../decisions/ADR-0068-exp047-custodia
 admits an exact fresh adjudication of only the first custody assignment
 after independent pre-use. A scoped comparison must account for both
 surface section placement and paraphrase. No scientific attempt ran.
+
+The [exact independent review](2026-11-19-review-exp047-custody-replay-preuse.md)
+confirmed the preceding result and returned PASS for the first-custody
+adjudication at `e094b6a626f02e884c000a1eaa47ac798c233551`. The authorized
+verification command returned exit 0 and 29 tests. The physically staged
+fallback union matches the original reviewed digest. Start only the new
+blind first-custodian call.

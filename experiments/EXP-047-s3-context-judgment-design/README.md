@@ -553,3 +553,5 @@ The [Astra worker](../../docs/log/2026-11-19-exp047-astra-fallback-custodian-sto
 passed the full fallback union and stopped on possible development-grammar
 reuse identified by the first custodian. [ADR-0068](../../docs/decisions/ADR-0068-exp047-custodian-adjudication.md)
 prepares the independently gated adjudication of that finding.
+The [pre-use review](../../docs/log/2026-11-19-review-exp047-custody-replay-preuse.md)
+confirmed the stop and admitted the one blind adjudication.
