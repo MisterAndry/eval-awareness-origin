@@ -51,6 +51,21 @@ allocation. All three reviewer contexts together are capped at114000/12000
 reported tokens and450 local CPU seconds; retain the 40MB aggregate limit.
 No second correction confirmation. The material route remains gated on PASS.
 
+### Owner continuation, 2026-11-18
+
+After the recorded stop, the owner directs the same coordinator session to
+continue the remaining work. Retain both earlier pre-use FIX verdicts and
+the unadmitted actual-stop response. This continuation fixes the sole
+remaining path check, opens one separate exact pre-use and one different
+actual-outcome OpenAI review via the existing profile, and makes successful
+verification explicit for PASS. Per fresh review caps stay at38000/4000
+reported tokens,150 CPU seconds and16MB, subject to the existing40MB
+combined review storage ceiling. No new material, author, or scientific
+allocation. The original CPU charge, archive charge, start time and deadline
+apply to the never-started rebuild. A passed pre-use admits the original
+reviewed rebuild and untaken audit, followed by the registered resource and
+conditional scientific gates. Stop at the first failed gate. No review retry.
+
 ## Consequences
 
 The partial state and previously spent owner author contexts are preserved.

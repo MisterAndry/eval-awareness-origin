@@ -1635,3 +1635,15 @@ Close the bounded ADR-0059 execution as a technical stop with its review
 limitation. Any future bounded pre-use must use the exact lexical repository
 path for the original release, refuse symlinks, and explicitly require
 successful verification for PASS. Retain the original custody and all results.
+
+### Owner continuation for exact release-path binding
+
+Owner directs the same coordinator to continue. Initial main is clean at
+`dce5ec54e76e2b574558a85b6e0c7f233151bd08`. Recoverability still depends on
+original intent time and unchanged 48-hour allowance. The original selected
+author and exact custody remain the only eligible inputs. The Git key for
+material.json now uses the fixed lexical path, with explicit refusal for a
+linked release or plan. Identical-byte alternate names are inert regressions.
+Retain old receipts and use the existing review profile with separate scoped
+pre-use and actual-outcome slots. Require the verification command explicitly.
+No new author, allocation, or downstream retry. Pre-use PASS gates the restart.

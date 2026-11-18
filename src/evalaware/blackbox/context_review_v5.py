@@ -14,6 +14,8 @@ from evalaware.blackbox.context_judgment_caller import publish
 from evalaware.blackbox.context_transport_v5 import execute
 
 RECOVERY_PROFILE = Path("configs/evals/ai-review-assembly-recovery-v1.yaml")
+RECOVERY_REVIEW_KINDS = {"recovery-preuse", "recovery-result"}
+REVIEW_KINDS = {"preuse", "preuse-repair", "result"} | RECOVERY_REVIEW_KINDS
 
 
 def _git(root: Path, *args: str) -> bytes:
@@ -21,6 +23,10 @@ def _git(root: Path, *args: str) -> bytes:
 
 
 def _check_kind(profile: launch.Profile, kind: str, correction: bool = False) -> None:
+    if kind in RECOVERY_REVIEW_KINDS:
+        if not correction:
+            raise ValueError("specific recovery review profile required")
+        return
     if profile.status == "result-only" and kind != "result":
         raise ValueError("result-only profile requires actual-stop review")
     if (
@@ -61,7 +67,7 @@ def require_verification(raw: bytes) -> None:
 
 def prepare(root: Path, profile: Path, kind: str, packet: Path) -> dict:
     """Prepare one fresh review's auth-ready context without invoking its model."""
-    if kind not in {"preuse", "preuse-repair", "result"} or _git(root, "status", "--porcelain"):
+    if kind not in REVIEW_KINDS or _git(root, "status", "--porcelain"):
         raise ValueError("known review gate and clean committed implementation required")
     head = _git(root, "rev-parse", "HEAD").decode().strip()
     adr = "docs/decisions/ADR-0054-clean-role-context-and-material-allocation.md"
@@ -70,6 +76,10 @@ def prepare(root: Path, profile: Path, kind: str, packet: Path) -> dict:
     p = launch.load_profile(profile)
     correction = profile.resolve() == root / RECOVERY_PROFILE
     _check_kind(p, kind, correction)
+    if kind in RECOVERY_REVIEW_KINDS and b"### Owner continuation, 2026-11-18" not in _git(
+        root, "show", f"{head}:docs/decisions/ADR-0059-interrupted-assembly-recovery.md"
+    ):
+        raise ValueError("committed owner continuation required")
     if kind == "preuse-repair":
         old = Path(p.scratch_root) / "reviews/preuse"
         if correction:
@@ -126,7 +136,7 @@ def run(root: Path, profile: Path, release: Path) -> dict:
             "packet_sha256",
         }
         or r["version"] != "exp047-review-launch-v5"
-        or r["kind"] not in {"preuse", "preuse-repair", "result"}
+        or r["kind"] not in REVIEW_KINDS
     ):
         raise ValueError("closed review release required")
     _git(root, "merge-base", "--is-ancestor", r["head"], "HEAD")

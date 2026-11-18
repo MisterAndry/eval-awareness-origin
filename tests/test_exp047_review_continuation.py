@@ -29,6 +29,9 @@ def test_continuation_review_profile_cannot_change_material_launch():
         review._check_kind(profile, "preuse-repair")
     with pytest.raises(ValueError, match="requires actual-stop"):
         review._check_kind(replace(profile, status="result-only"), "preuse")
+    for kind in review.RECOVERY_REVIEW_KINDS:
+        with pytest.raises(ValueError, match="specific recovery review profile"):
+            review._check_kind(profile, kind)
 
 
 @pytest.mark.parametrize(

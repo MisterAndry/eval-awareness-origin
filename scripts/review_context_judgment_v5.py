@@ -4,14 +4,14 @@ import argparse
 import json
 from pathlib import Path
 
-from evalaware.blackbox.context_review_v5 import prepare, run
+from evalaware.blackbox.context_review_v5 import REVIEW_KINDS, prepare, run
 from evalaware.utils.paths import REPO_ROOT
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(__doc__)
     parser.add_argument("action", choices=["prepare", "run"])
     parser.add_argument("--profile", type=Path, required=True)
-    parser.add_argument("--kind", choices=["preuse", "preuse-repair", "result"])
+    parser.add_argument("--kind", choices=sorted(REVIEW_KINDS))
     parser.add_argument("--packet", type=Path)
     parser.add_argument("--release", type=Path)
     args = parser.parse_args()

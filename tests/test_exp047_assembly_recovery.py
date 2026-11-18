@@ -118,7 +118,9 @@ def test_standalone_resolution_keeps_the_retained_release(tmp_path):
     assert r.launch.installed_executable(p) == Path(old).resolve()
 
 
-@pytest.mark.parametrize("change", [None, "later-plan", "later-release", "prior-release"])
+@pytest.mark.parametrize(
+    "change", [None, "later-plan", "later-release", "prior-release", "release-link", "plan-link"]
+)
 def test_plan_and_original_release_match_reviewed_git_objects(tmp_path, monkeypatch, change):
     adr = "docs/decisions/ADR-0059-interrupted-assembly-recovery.md"
     (tmp_path / adr).parent.mkdir(parents=True)
@@ -136,17 +138,27 @@ def test_plan_and_original_release_match_reviewed_git_objects(tmp_path, monkeypa
     (tmp_path / "material.json").write_bytes(
         b"original-release" if change != "later-release" else b"replacement"
     )
+    if change in {"release-link", "plan-link"}:
+        path = tmp_path / "material.json" if change == "release-link" else plan_path
+        alternative = path.with_name(f"other-{path.name}")
+        path.rename(alternative)
+        path.symlink_to(alternative)
     objects = {
         f"reviewed:{adr}": b"**Status:** accepted",
         "reviewed:assembly-recovery.json": reviewed,
         "reviewed:material.json": b"original-release",
         "original:material.json": b"original-release" if change != "prior-release" else b"other",
+        "reviewed:other-assembly-recovery.json": reviewed,
+        "reviewed:other-material.json": b"original-release",
+        "original:other-material.json": b"original-release",
     }
     monkeypatch.setattr(r.subprocess, "check_output", lambda args, **_kwargs: objects[args[-1]])
     if change is None:
         assert r.load_plan(tmp_path, plan_path, "reviewed") == plan
     else:
-        with pytest.raises(ValueError, match="reviewed exact recovery plan|authorized material"):
+        with pytest.raises(
+            ValueError, match="reviewed exact recovery plan|authorized material|without symlinks"
+        ):
             r.load_plan(tmp_path, plan_path, "reviewed")
 
 

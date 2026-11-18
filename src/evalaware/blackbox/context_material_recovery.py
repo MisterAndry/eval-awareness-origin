@@ -39,7 +39,10 @@ def load_plan(repo: Path, plan_path: Path, review_head: str) -> dict:
     def git(location: str) -> bytes:
         return subprocess.check_output(["/usr/bin/git", "show", location], cwd=repo, timeout=10)
 
-    relative = plan_path.resolve().relative_to(repo).as_posix()
+    plan_path = plan_path.absolute()
+    if plan_path != plan_path.resolve():
+        raise ValueError("recovery plan requires a fixed path without symlinks")
+    relative = plan_path.relative_to(repo).as_posix()
     raw = plan_path.read_bytes()
     reviewed_adr = git(f"{review_head}:{adr}")
     if raw != git(f"{review_head}:{relative}") or (repo / adr).read_bytes() != reviewed_adr:
@@ -60,7 +63,9 @@ def load_plan(repo: Path, plan_path: Path, review_head: str) -> dict:
     ):
         raise ValueError("invalid interrupted assembly identity")
     original = plan_path.with_name("material.json")
-    original_relative = original.resolve().relative_to(repo).as_posix()
+    if original.is_symlink() or not original.is_file():
+        raise ValueError("original authorized material release must be a regular file")
+    original_relative = original.relative_to(repo).as_posix()
     original_reviewed = git(f"{review_head}:{original_relative}")
     if original.read_bytes() != original_reviewed or original_reviewed != git(
         f"{plan['original_head']}:{original_relative}"
