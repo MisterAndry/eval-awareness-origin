@@ -2050,3 +2050,10 @@ and failed before a completed response. The original `turn.failed` and the
 durable one-use marker are retained. No subsequent material or scientific
 gate opened. Close the scoped stop through the distinct result reviewer under
 its remaining committed call allocation.
+
+The [distinct actual-outcome review](2026-11-18-review-exp047-audit-continuation-transport-stop.md)
+passed for exact head `ff0a5b5` with 18 verified inert tests and exit 0.
+Its PASS covers the observed transport stop and the descriptive first-packet
+comparison. Preserve the original stopped bank, the new unsealed custody
+and the spent release record. No further fallback context or scientific
+phase is admitted under this release. Close ADR-0064 at its reviewed stop.

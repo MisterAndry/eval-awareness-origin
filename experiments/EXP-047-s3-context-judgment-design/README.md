@@ -520,4 +520,5 @@ The [live audit-only continuation](../../docs/log/2026-11-18-exp047-audit-contin
 reused the original author, bank and both reader tracks. The first clarified
 fallback packet passed. The second call stopped on an SSE idle timeout
 before a completed response. The bank is unsealed and the scientific
-endpoints are unscored. The distinct actual-outcome review is pending.
+endpoints are unscored. The [distinct actual-outcome review](../../docs/log/2026-11-18-review-exp047-audit-continuation-transport-stop.md)
+confirmed the stop. The audit-only release is spent.

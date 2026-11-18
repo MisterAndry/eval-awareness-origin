@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-18 (ADR-0064 live transport stop)._
+_Last updated: 2026-11-18 (ADR-0064 transport stop independently reviewed)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope, resources and handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
@@ -39,6 +39,7 @@ _Last updated: 2026-11-18 (ADR-0064 live transport stop)._
   exceeded its input cap and submitted four findings. The [targeted confirmation](log/2026-11-18-review-exp047-audit-continuation-confirmation.md)
   passed. The [live continuation](log/2026-11-18-exp047-audit-continuation-transport-stop.md)
   passed the first fallback packet and stopped on second-call transport.
-  Preserve custody. Distinct actual-outcome review is due.
+  The [actual-outcome review](log/2026-11-18-review-exp047-audit-continuation-transport-stop.md)
+  confirmed the stop. The release is spent. Preserve custody. No active route.
 
 No SFT, downloads, paid API, remote science or EXP-038.
