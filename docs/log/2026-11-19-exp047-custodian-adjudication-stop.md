@@ -36,4 +36,4 @@ The process exited 0 after recording `packet-evidence-stop`. It used
 binds the original terminal, previous pre-use, current adjudication and
 terminal process without including any final wording or role responses.
 
-Disposition pending distinct final actual-outcome review.
+The [distinct actual-outcome review](2026-11-19-review-exp047-custody-adjudication-result.md) confirmed the registered stop.

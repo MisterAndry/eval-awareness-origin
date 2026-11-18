@@ -2216,3 +2216,15 @@ the global grammar finding. The full fallback union stays accepted. The
 candidate stopped at material admissibility under the unchanged protocol.
 No packet or bank is eligible for seal. Prepare the distinct actual-outcome
 review of the completed response and the scope of the non-measurement.
+
+The [distinct final actual-outcome review](2026-11-19-review-exp047-custody-adjudication-result.md)
+passed at `2df6e0797f3df9fed27ab20e9e06843cccffaaa7` with 29 verified
+tests and exit 0. It confirmed the agreement on the cross-split grammar
+problem, the difference in item-level resolution, and the absence of a
+seal or any scientific attempt. Close this material candidate under the
+registered stop. Keep the experiment planned and unscored. Resources,
+development and final remain conditional on an independently admissible
+candidate. Preserve all historical Results and local custody.
+The scoped offline `make check` passed with 34 tests and Ruff lint/format
+across the changed implementation. All closed numerical checks were left
+as previously recorded.

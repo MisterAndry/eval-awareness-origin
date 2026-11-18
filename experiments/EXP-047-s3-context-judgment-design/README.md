@@ -559,4 +559,4 @@ confirmed the stop and admitted the one blind adjudication.
 The [custody adjudication](../../docs/log/2026-11-19-exp047-custodian-adjudication-stop.md)
 confirmed the grammar-admission stop. The versioned candidate is closed
 with all 464 fallback items retained and no sealed bank or scientific
-result. The distinct actual-outcome review is pending.
+result. The [distinct actual-outcome review](../../docs/log/2026-11-19-review-exp047-custody-adjudication-result.md) confirmed the stop.
