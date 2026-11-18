@@ -2166,3 +2166,11 @@ from packet four, following the original scientific and one-shot rules. Allow
 one additional charged context for the observed incomplete quota attempt.
 Tokens are telemetry. The unchanged role is adequate on observed accepted
 answers. Treat real service denial separately from model quality.
+
+The [overnight pre-use review](2026-11-19-review-exp047-audit-tail-preuse.md)
+passed for exact head `1fd838c50e58ee3da20badc0f1cb970e4837408a`. The same
+independent Sol 6.2/high review verified the previous worker's actual quota
+stop. The inert verifier and actual fourth-packet preview were pinned before
+review. Verification returned exit 0 with 26 tests. Admit the exact material
+release from packet four. Continue with custody and original resource
+admission when the audit seals.

@@ -539,3 +539,5 @@ The [ADR-0066 worker](../../docs/log/2026-11-19-exp047-audit-prefix-quota-stop.m
 accepted packet three and stopped on provider usage capacity at packet four.
 The overnight continuation preserves the three accepted receipts and the
 original scientific gates.
+The [overnight independent pre-use review](../../docs/log/2026-11-19-review-exp047-audit-tail-preuse.md)
+passed for the exact fourth-packet continuation.
