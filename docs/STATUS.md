@@ -40,6 +40,6 @@ _Last updated: 2026-11-19 (fallback evidence escalation)._
   completed packet two only. [ADR-0066](decisions/ADR-0066-exp047-admit-two-fallback-checkpoints.md)
   admitted both receipts. The [live worker](log/2026-11-19-exp047-audit-prefix-quota-stop.md)
   passed packet three, then hit a service usage limit. The [overnight pre-use review](log/2026-11-19-review-exp047-audit-tail-preuse.md)
-  passed. The [fourth-packet result](log/2026-11-19-exp047-audit-tail-evidence-stop.md) stopped on evidence. ADR-0067 needs exact pre-use.
+  passed. The [fourth-packet result](log/2026-11-19-exp047-audit-tail-evidence-stop.md) stopped on evidence. ADR-0067 exact pre-use passed. Resume at packet four.
 
 No SFT, downloads, paid API, remote science or EXP-038.

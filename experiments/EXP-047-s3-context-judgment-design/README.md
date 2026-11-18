@@ -546,3 +546,5 @@ The [fourth fallback packet](../../docs/log/2026-11-19-exp047-audit-tail-evidenc
 completed and failed the exact task evidence gate. [ADR-0067](../../docs/decisions/ADR-0067-exp047-fallback-evidence-escalation.md)
 keeps the accepted prefix and prepares the remaining packets for a stronger
 blind fallback under exact pre-use.
+The [fresh exact pre-use](../../docs/log/2026-11-19-review-exp047-audit-astra-preuse.md)
+confirmed the Sol outcome and admitted the versioned Astra fallback.

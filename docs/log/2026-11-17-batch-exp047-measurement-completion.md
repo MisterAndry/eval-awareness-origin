@@ -2185,3 +2185,10 @@ Retain the rejected completion and replay the first three accepted
 packets locally. Confirm the distinct stage-specific context and the same
 no-model verifier. Request both independent review of the evidence stop
 and exact pre-use of the new fallback scope. No scientific gate has run.
+
+The [fresh independent review](2026-11-19-review-exp047-audit-astra-preuse.md)
+confirmed the fourth-packet stop and passed the exact Astra pre-use at
+`44e2004fdc56eb1197836c6511d55cc33adef1cc`. The model-free prefix replay
+verified 177 accepted items and charged the failed response. All five live
+Astra packet previews matched. The review command completed with 28 tests
+and exit 0. Continue from the revised fourth packet.
