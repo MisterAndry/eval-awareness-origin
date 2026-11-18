@@ -16,7 +16,12 @@ from evalaware.blackbox.context_transport_v5 import execute
 RECOVERY_PROFILE = Path("configs/evals/ai-review-assembly-recovery-v1.yaml")
 RECOVERY_REVIEW_KINDS = {"recovery-preuse", "recovery-result"}
 PREFIX_RESULT_KINDS = {"prefix-result", "tail-result", "astra-result"}
-PREFIX_REVIEW_KINDS = {"prefix-preuse", "tail-preuse", "astra-preuse"} | PREFIX_RESULT_KINDS
+PREFIX_REVIEW_KINDS = {
+    "prefix-preuse",
+    "tail-preuse",
+    "astra-preuse",
+    "custody-replay-preuse",
+} | PREFIX_RESULT_KINDS
 REVIEW_KINDS = {"preuse", "preuse-repair", "result"} | RECOVERY_REVIEW_KINDS | PREFIX_REVIEW_KINDS
 AUDIT_ORIGINAL_JOURNAL = "bea178454249db5858f47023ac8b83c363f251a94e6ad0a6d8cd11261438b8cd"
 AUDIT_CORRECTION_HEADING = b"### Targeted confirmation after the input overrun"

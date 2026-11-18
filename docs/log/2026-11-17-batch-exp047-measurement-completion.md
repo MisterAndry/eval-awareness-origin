@@ -2192,3 +2192,13 @@ confirmed the fourth-packet stop and passed the exact Astra pre-use at
 verified 177 accepted items and charged the failed response. All five live
 Astra packet previews matched. The review command completed with 28 tests
 and exit 0. Continue from the revised fourth packet.
+
+### 2026-11-19 first custodian adjudication
+
+The [Astra worker](2026-11-19-exp047-astra-fallback-custodian-stop.md)
+passed all remaining fallback items, giving a complete accepted union of
+464, and stopped on the original custodian's global wording concern.
+Preserve all accepted receipts. [ADR-0068](../decisions/ADR-0068-exp047-custodian-adjudication.md)
+admits an exact fresh adjudication of only the first custody assignment
+after independent pre-use. A scoped comparison must account for both
+surface section placement and paraphrase. No scientific attempt ran.

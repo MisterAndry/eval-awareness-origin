@@ -53,6 +53,8 @@ TERRA_READERS_INTEGRATION_ID = "exp047-caller-integration-v5-terra-readers"
 ASTRA_FALLBACK = ("gpt-6-astra", "high")
 ASTRA_FALLBACK_PROFILE_ID = "ai-role-launch-v2-astra-fallback"
 ASTRA_FALLBACK_PROFILE_PATH = "configs/evals/ai-role-launch-v2-astra-fallback.yaml"
+ASTRA_CUSTODIAN_PROFILE_ID = "ai-role-launch-v2-astra-custodian"
+ASTRA_CUSTODIAN_PROFILE_PATH = "configs/evals/ai-role-launch-v2-astra-custodian.yaml"
 AUDIT_CONTINUATION_INTEGRATION_ID = "exp047-caller-integration-v5-audit-continuation"
 AUDIT_PREFIX_INTEGRATION_ID = "exp047-caller-integration-v5-audit-prefix"
 AUDIT_TAIL_INTEGRATION_ID = "exp047-caller-integration-v5-audit-tail"
@@ -68,6 +70,7 @@ LARGE_SNAPSHOT_PROFILES = {
     SOL_FALLBACK_PROFILE_ID,
     TERRA_READERS_PROFILE_ID,
     ASTRA_FALLBACK_PROFILE_ID,
+    ASTRA_CUSTODIAN_PROFILE_ID,
 }
 BUDGET_PROFILE_IDS = {BUDGET_PROFILE_ID, *LARGE_SNAPSHOT_PROFILES}
 BUDGET_ROLES_IDS = {
@@ -84,6 +87,7 @@ HOST_DISABLED_PROFILES = {
     SOL_FALLBACK_PROFILE_ID: SOL_FALLBACK_ROLES_PATH,
     TERRA_READERS_PROFILE_ID: TERRA_READERS_ROLES_PATH,
     ASTRA_FALLBACK_PROFILE_ID: TERRA_READERS_ROLES_PATH,
+    ASTRA_CUSTODIAN_PROFILE_ID: TERRA_READERS_ROLES_PATH,
 }
 
 
@@ -132,6 +136,7 @@ def load_profile(path: Path) -> Profile:
         (SOL_FALLBACK_PROFILE_ID, "pre-use-required"),
         (TERRA_READERS_PROFILE_ID, "pre-use-required"),
         (ASTRA_FALLBACK_PROFILE_ID, "pre-use-required"),
+        (ASTRA_CUSTODIAN_PROFILE_ID, "pre-use-required"),
         (BUDGET_FOLLOWUP_ID, "continuation-review-only"),
     } or p.roles_config != (
         BUDGET_ROLES_PATH
@@ -259,6 +264,10 @@ def material_role(p: Profile, rc, role: str):
     if p.id == ASTRA_FALLBACK_PROFILE_ID:
         if role != "terra":
             raise ValueError("Astra profile limited to the assigned fallback role")
+        return replace(assigned, model=ASTRA_FALLBACK[0], effort=ASTRA_FALLBACK[1])
+    if p.id == ASTRA_CUSTODIAN_PROFILE_ID:
+        if role != "custodian":
+            raise ValueError("Astra profile limited to the assigned custodian role")
         return replace(assigned, model=ASTRA_FALLBACK[0], effort=ASTRA_FALLBACK[1])
     return assigned
 

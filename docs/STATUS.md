@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-19 (fallback evidence escalation)._
+_Last updated: 2026-11-19 (first custodian adjudication)._
 
 **Batch:** [B-2026-11-17-exp047-measurement-completion](log/2026-11-17-batch-exp047-measurement-completion.md).
 
@@ -40,6 +40,6 @@ _Last updated: 2026-11-19 (fallback evidence escalation)._
   completed packet two only. [ADR-0066](decisions/ADR-0066-exp047-admit-two-fallback-checkpoints.md)
   admitted both receipts. The [live worker](log/2026-11-19-exp047-audit-prefix-quota-stop.md)
   passed packet three, then hit a service usage limit. The [overnight pre-use review](log/2026-11-19-review-exp047-audit-tail-preuse.md)
-  passed. The [fourth-packet result](log/2026-11-19-exp047-audit-tail-evidence-stop.md) stopped on evidence. ADR-0067 exact pre-use passed. Resume at packet four.
+  passed. The [fourth-packet result](log/2026-11-19-exp047-audit-tail-evidence-stop.md) stopped on evidence. ADR-0067 passed fallback. [Custody stopped](log/2026-11-19-exp047-astra-fallback-custodian-stop.md) on wording. ADR-0068 needs pre-use.
 
 No SFT, downloads, paid API, remote science or EXP-038.

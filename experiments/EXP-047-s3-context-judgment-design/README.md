@@ -548,3 +548,8 @@ keeps the accepted prefix and prepares the remaining packets for a stronger
 blind fallback under exact pre-use.
 The [fresh exact pre-use](../../docs/log/2026-11-19-review-exp047-audit-astra-preuse.md)
 confirmed the Sol outcome and admitted the versioned Astra fallback.
+
+The [Astra worker](../../docs/log/2026-11-19-exp047-astra-fallback-custodian-stop.md)
+passed the full fallback union and stopped on possible development-grammar
+reuse identified by the first custodian. [ADR-0068](../../docs/decisions/ADR-0068-exp047-custodian-adjudication.md)
+prepares the independently gated adjudication of that finding.

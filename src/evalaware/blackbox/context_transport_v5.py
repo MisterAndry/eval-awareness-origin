@@ -336,6 +336,7 @@ def replay_role(
     role: str,
     requested: tuple[str, str, int, int],
     packet_sha256: str,
+    enforce_token_caps: bool = True,
 ) -> tuple[dict, bytes]:
     """Check one previously completed blind process without sending another request."""
     if directory.is_symlink() or session.is_symlink():
@@ -355,7 +356,12 @@ def replay_role(
         raise ValueError("material checkpoint role or packet differs")
     profile = launch.load_profile(profile_path)
     raw = (directory / "journal.jsonl").read_bytes()
-    result = blind_journal(raw, profile, input_cap=requested[2], output_cap=requested[3])
+    result = blind_journal(
+        raw,
+        profile,
+        input_cap=requested[2] if enforce_token_caps else None,
+        output_cap=requested[3] if enforce_token_caps else None,
+    )
     process = strict_json((directory / "process.json").read_bytes())
     response = result.pop("response").encode()
     if (

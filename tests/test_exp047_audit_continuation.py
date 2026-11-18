@@ -8,6 +8,7 @@ import pytest
 
 from evalaware.blackbox import context_audit_continuation_v5 as continuation
 from evalaware.blackbox import context_audit_prefix_v5 as prefix
+from evalaware.blackbox import context_custody_replay_v5 as replay
 from evalaware.blackbox import context_judgment_ai_audit_v5 as audit
 from evalaware.blackbox import context_judgment_measured_v5 as measured
 from evalaware.blackbox import context_procedural_v5 as provenance
@@ -272,6 +273,29 @@ def test_mixed_fallback_seal_records_retry_and_rejects_tier_substitution():
     value["checks"]["no_retries"] = True
     with pytest.raises(ValueError, match="record the retry"):
         audit.consume(json.dumps(value).encode(), value["bindings"], **args)
+
+
+def test_custody_adjudication_keeps_the_assigned_body_and_counts_grounded_stops():
+    packet = roles.NO_TOOLS.encode() + b"\noriginal scope and rows"
+    clarified = replay.clarified(packet, ["dimension-blocks", "bindings-first"])
+    assert clarified.startswith(roles.NO_TOOLS.encode() + b"\n")
+    assert clarified.endswith(b"original scope and rows")
+    assert b'"spent_in_packet_order":["dimension-blocks","dimension-blocks"]' in clarified
+    row = dict(
+        id="0/reader0",
+        adequate=True,
+        semantic_problem=True,
+        final_adequate=True,
+        resolved=True,
+        rationale="Independent assessment.",
+        resolution_rationale="Complete evidence.",
+        issues=["Distinctive structural reuse."],
+    )
+    assert replay.result_rows({"items": [row]}, [row["id"]]) == dict(
+        assigned=1, semantic_problems=1, final_unresolved=0, original_concerns=1
+    )
+    with pytest.raises(ValueError, match="coverage/order"):
+        replay.result_rows({"items": [row]}, ["0/reader1"])
 
 
 def test_shared_bank_preserves_exact_source_and_prior_stop(tmp_path):
