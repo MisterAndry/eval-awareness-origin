@@ -488,3 +488,9 @@ bindings. The corrected route still requires targeted verification before use.
 The [targeted confirmation](../../docs/log/2026-11-18-review-exp047-terra-checkpoints-corrections.md)
 passed. The [exact material release](releases-v5-terra-readers/material.json)
 admits the one fresh Terra run with the new checkpoint rules.
+
+The [actual Terra checkpoint route](../../docs/log/2026-11-18-exp047-terra-checkpoints-sol-audit-stop.md)
+completed both reader tracks without replacement. Sol/medium's first fallback
+response stopped on the existing unresolved-flag/issue guard. The final bank
+is unsealed and no scientific run started. Preserve the terminal custody and
+its accepted upstream checkpoints.

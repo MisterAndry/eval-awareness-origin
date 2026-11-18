@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-18 (ADR-0063 pre-use confirmation passed)._
+_Last updated: 2026-11-18 (ADR-0063 Terra readers passed; Sol fallback stopped)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope, resources and handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
@@ -26,7 +26,9 @@ _Last updated: 2026-11-18 (ADR-0063 pre-use confirmation passed)._
   [ADR-0063](decisions/ADR-0063-exp047-checkpoint-reuse.md) preserves accepted
   stages and bounds one reader format replacement. The [initial review](log/2026-11-18-review-exp047-terra-checkpoints-preuse.md)
   required three fixes. The [confirmation](log/2026-11-18-review-exp047-terra-checkpoints-corrections.md)
-  passed. Next: run and monitor the one exact Terra release.
+  passed. The [live run](log/2026-11-18-exp047-terra-checkpoints-sol-audit-stop.md)
+  passed assembly and both Terra tracks, then stopped in the first Sol audit.
+  Next: different actual-outcome review. No seal or scientific scoring.
 - [ADR-0061](decisions/ADR-0061-prospective-fallback-escalation.md) proposes
   a predeclared fallback transition for future routes. No current effect.
 

@@ -1822,3 +1822,18 @@ command completed with14 passed and exit0. Scoped local make check and
 20.666475 local CPU seconds combined. Retain the first FIX. Commit the exact
 release and start one fresh detached run with Terra/medium readers and the
 registered checkpoint policy. No resumption or use of historical custody.
+
+### Live Terra readers complete and Sol fallback stops
+
+The [actual Terra checkpoint run](2026-11-18-exp047-terra-checkpoints-sol-audit-stop.md)
+used `e14223c`. The one selected author and full mechanical bank checkpoint
+completed. Both Terra tracks passed all16 packets, with no format
+replacement or process restart. The owner permitted additional replacements
+while readers were running. The committed live rule stayed fixed and no
+replacement was needed. The first Sol/medium fallback completed transport,
+shape and coverage. The first rejected item hit unresolved flags/issues,
+with `missing-reference`, and the read-only full-packet projection located
+32 of59 such entries. No custodian, seal, resource or science call. The
+semantic stop is outside the format replacement policy. Retain accepted
+upstream checkpoints and terminal custody. Distinct actual-outcome review
+must close the result within the remaining review allocation.
