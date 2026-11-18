@@ -459,3 +459,7 @@ never called in its fallback role. The bank remains unsealed and no
 scientific result exists. The separate
 [ADR-0061 proposal](../../docs/decisions/ADR-0061-prospective-fallback-escalation.md)
 concerns only escalation after completed reader tracks in a future run.
+
+The [distinct actual-outcome review](../../docs/log/2026-11-18-review-exp047-sol-fallback-reader-stop.md)
+confirmed the reader stop, diagnostic limits, and absence of material or
+scientific admission. ADR-0060 is closed and its custody is retained.

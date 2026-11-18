@@ -1743,3 +1743,16 @@ fit the role caps. No restart, repair, fallback union, Sol/medium call, seal
 or scientific measurement. Preserve raw custody and run the distinct
 actual-outcome review on safe aggregates. The proposed ADR-0061 is separate
 and begins only after completed reader tracks.
+
+### ADR-0060 independent actual-outcome review and closeout
+
+The [distinct result review](2026-11-18-review-exp047-sol-fallback-reader-stop.md)
+returned PASS only for the actual technical stop at exact source `382f9a6`.
+The mandatory independent check received6 passing tests and exit0. All
+material remains spent and in custody; no fallback or scientific admission.
+The owner requested a future rule without changing the live run. That
+[proposal](../decisions/ADR-0061-prospective-fallback-escalation.md) was
+committed separately at `f56bed1`, applies only after both reader tracks,
+and has no effect on either closed route. Complete the scoped consistency
+check and close this bounded execution. No model call is released by the
+proposal.
