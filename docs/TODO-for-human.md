@@ -2,6 +2,15 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
+- [ ] **ADR-0061: adopt predeclared two-tier fallback for future EXP-047 routes?**
+  [Proposed rule and finite envelope](decisions/ADR-0061-prospective-fallback-escalation.md).
+  Recommended: keep the same bank and reader receipts within one fresh route
+  and send only unresolved items from Terra/medium to Sol 6.2/medium. Require
+  strict final evidence, custodian resolution and independent pre-use before
+  any future call. Alternative: retain the current one-model stop rule.
+  Write **adopt ADR-0061 for future routes** or **retain one-model fallback**
+  here. The current ADR-0060 run proceeds under its existing release.
+
 - [x] **ADR-0054: release one fresh clean-context material attempt, or end route?**
   [Concrete proposed allocation and gates](decisions/ADR-0054-clean-role-context-and-material-allocation.md).
   Recommended: one NEW author/material attempt after fresh independent pre-use

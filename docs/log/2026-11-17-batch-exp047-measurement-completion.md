@@ -1719,3 +1719,14 @@ original CPU/time/storage guards, and retain both unmodified journals.
 Commit the exact fresh material release; use the previously pinned detached
 supervisor. No old blind material carried over. Advance only on original
 conditional gates and close with the distinct result reviewer.
+
+### Owner selects prospective fallback reuse while current route runs
+
+The owner selected completion of the live ADR-0060 execution under its
+committed release and drafting an upstream-preserving rule for future runs.
+The detached production identity is `13a8133`, with its original receipt and
+no change to any active rule. [Proposed ADR-0061](../decisions/ADR-0061-prospective-fallback-escalation.md)
+records the bounded Terra-to-Sol transition, immutable reader and bank
+reuse, required custodian resolution, capacity and preflight. No adoption,
+implementation, re-opening of a spent bank or other material call under the
+proposal. Observe the same current process to its outcome.

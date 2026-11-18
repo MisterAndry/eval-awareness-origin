@@ -20,6 +20,8 @@ _Last updated: 2026-11-18 (ADR-0060 Sol fallback pre-use passed)._
 - [ADR-0060](decisions/ADR-0060-sol-fallback-continuation.md) pins a fresh
   isolated route with Sol 6.2/medium fallback. Actual model-free previews
   match, and the [independent pre-use](log/2026-11-18-review-exp047-sol-fallback-preuse.md)
-  passed in its original context. Next: run the one fresh material release.
+  passed in its original context. The one fresh material run is in progress.
+- [ADR-0061](decisions/ADR-0061-prospective-fallback-escalation.md) proposes
+  a predeclared fallback transition for future routes. No current effect.
 
 No SFT, downloads, paid API, remote science or EXP-038.
