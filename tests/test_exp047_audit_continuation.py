@@ -191,6 +191,18 @@ def test_exact_context_sources_for_both_historical_slots_and_first_new_slot(tmp_
         )
 
 
+def test_tail_preserves_scientific_limits_and_only_rebinds_fourth_and_later_slots(tmp_path):
+    old = measured.load(ROOT / prefix.INTEGRATION)
+    new = measured.load(ROOT / prefix.TAIL_INTEGRATION)
+    route_fields = ("id", "release_dir", "attempt_dir", "custody_dir", "resource_dir")
+    assert replace(new, **{key: getattr(old, key) for key in route_fields}) == old
+    for slot in ("reader0-0", "reader1-7", "terra-0", "terra-1", "terra-2"):
+        assert prefix.context_for(tmp_path, slot, tail=True) == prefix.context_for(tmp_path, slot)
+    assert prefix.context_for(tmp_path, "terra-3", tail=True) == (
+        tmp_path / prefix.TAIL_CONTEXT_FOLDER / "contexts/terra-3"
+    )
+
+
 def test_shared_bank_preserves_exact_source_and_prior_stop(tmp_path):
     repo = tmp_path
     source = repo / "artifacts/EXP-047/custody-v5-terra-readers"

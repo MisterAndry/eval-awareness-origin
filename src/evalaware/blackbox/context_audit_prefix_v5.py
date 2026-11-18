@@ -31,6 +31,16 @@ REVIEW_CONFIRMATION = RELEASES / "review-confirmation-v2.json"
 REVIEW_EVIDENCE = RELEASES / "review-evidence.json"
 CONTEXT_FOLDER = "material-audit-prefix"
 VERSION = "exp047-audit-prefix-v1"
+TAIL_SUFFIX = "audit-tail"
+TAIL_RELEASES = RELEASES.with_name(f"releases-v5-{TAIL_SUFFIX}")
+TAIL_CUSTODY = CUSTODY.with_name(f"custody-v5-{TAIL_SUFFIX}")
+TAIL_INTEGRATION = INTEGRATION.with_name(f"context-judgment-integration-v5-{TAIL_SUFFIX}.yaml")
+TAIL_PLAN = TAIL_RELEASES / "audit-tail.json"
+TAIL_PREFLIGHT = TAIL_RELEASES / "audit-tail-preflight.json"
+TAIL_SPENT = SPENT.with_name("audit-tail-v5-attempt.json")
+TAIL_TERMINAL = TERMINAL.with_name("audit-tail-v5-terminal.json")
+TAIL_CONTEXT_FOLDER = "material-audit-tail"
+TAIL_VERSION = "exp047-audit-tail-v1"
 ROLE_FILES = {
     "attempt.json",
     "context.json",
@@ -94,20 +104,23 @@ def load(repo: Path, head: str) -> dict:
     return plan
 
 
-def context_for(scratch: Path, slot: str) -> Path:
+def context_for(scratch: Path, slot: str, *, tail: bool = False) -> Path:
     """Derive the exact original or new context location for this slot."""
     if slot == "terra-0":
         return scratch / prior.CONTEXT_FOLDER / "contexts" / slot
     if slot == "terra-1":
         return scratch / "packet-2-replay/context"
-    if slot.startswith(("terra-", "custodian-")):
+    if tail and slot == "terra-2":
         return scratch / CONTEXT_FOLDER / "contexts" / slot
+    if slot.startswith(("terra-", "custodian-")):
+        folder = TAIL_CONTEXT_FOLDER if tail else CONTEXT_FOLDER
+        return scratch / folder / "contexts" / slot
     return scratch / "material/contexts" / slot
 
 
 def bank_path(repo: Path, custody: Path) -> Path:
     """Select the original verified bank by exact location without creating an alias."""
-    if custody == repo / CUSTODY:
+    if custody in {repo / CUSTODY, repo / TAIL_CUSTODY}:
         if (custody / "final.jsonl").exists() or (custody / "final.jsonl").is_symlink():
             raise ValueError("prefix custody cannot shadow the original bank")
         original = repo / "artifacts/EXP-047/custody-v5-terra-readers/final.jsonl"
@@ -115,6 +128,98 @@ def bank_path(repo: Path, custody: Path) -> Path:
             raise ValueError("original material bank must be regular at its pinned path")
         return original
     return custody / "final.jsonl"
+
+
+def load_tail(repo: Path, head: str) -> dict:
+    """Require the exactly recorded overnight continuation and the fixed prior debt."""
+    batch = "docs/log/2026-11-17-batch-exp047-measurement-completion.md"
+    if b"### 2026-11-19 overnight continuation from packet four" not in prior._git(
+        repo, head, batch
+    ):
+        raise ValueError("committed overnight continuation authority required")
+    plan = cp.strict_json(prior._committed(repo, head, TAIL_PLAN))
+    if (
+        set(plan) != {"version", "files", "prior_usage", "unknown_usage_reserve", "prior_cpu"}
+        or plan["version"] != TAIL_VERSION
+        or plan["prior_usage"] != [23, 548252, 167068]
+        or plan["unknown_usage_reserve"] != [1, 48000, 24000]
+        or plan["prior_cpu"] != 1477
+        or set(plan["files"])
+        != {
+            str(path)
+            for path in (
+                TERMINAL,
+                CUSTODY / "stop.json",
+                *(CUSTODY / "terra-2" / n for n in ROLE_FILES),
+                *(CUSTODY / "terra-3" / n for n in ROLE_FILES - {"process.json", "response.bin"}),
+            )
+        }
+    ):
+        raise ValueError("closed overnight plan differs")
+    return plan
+
+
+def verify_tail_sources(
+    repo: Path, plan: dict, scratch: Path, profile: Path, packet: str
+) -> tuple[set[str], int]:
+    """Authenticate the passed third packet and the distinct terminal quota refusal."""
+    verify_terminal(repo)
+    for name, digest in plan["files"].items():
+        path = repo / name
+        if path.resolve() != path or not path.is_file() or provenance.sha(path) != digest:
+            raise ValueError("overnight source evidence differs")
+    old = repo / CUSTODY
+    if (
+        set(old.glob("terra-*")) != {old / f"terra-{i}" for i in range(4)}
+        or (old / "seal.json").exists()
+    ):
+        raise ValueError("previous audit is not the exact stopped three-packet prefix")
+    terminal = cp.object_at(repo / TERMINAL)["result"]
+    if terminal["status"] != "technical-stop" or terminal["contexts_spent"] != 23:
+        raise ValueError("previous three-packet outcome differs")
+    failure = old / "terra-3"
+    if (failure / "process.json").exists() or (failure / "response.bin").exists():
+        raise ValueError("quota refusal has an ineligible completed response")
+    raw = (failure / "journal.jsonl").read_bytes()
+    events = [cp.strict_json(line) for line in raw.splitlines()]
+    threads = [e["thread_id"] for e in events if e["type"] == "thread.started"]
+    if (
+        len(threads) != 1
+        or events[-1]["type"] != "turn.failed"
+        or b"usage limit" not in raw
+        or any(e["type"] == "turn.completed" for e in events)
+    ):
+        raise ValueError("outside the recorded provider quota refusal")
+    result, _ = transport.replay_role(
+        old / "terra-2",
+        context_for(scratch.parent, "terra-2", tail=True),
+        profile,
+        role="terra",
+        requested=launch.SOL_FALLBACK + (48000, 24000),
+        packet_sha256=packet,
+    )
+    if (result["input_tokens"], result["output_tokens"]) != (31308, 10832) or result[
+        "context"
+    ] == threads[0]:
+        raise ValueError("accepted third packet or recorded usage differs")
+    return {audit.digest(threads[0])}, transport.context_total(scratch.with_name(CONTEXT_FOLDER))
+
+
+def stage_tail(repo: Path, target: Path, plan: dict, release_sha256: str) -> None:
+    """Keep the source unchanged and copy only the third acceptance receipts."""
+    source = CUSTODY / "terra-2"
+    shutil.copytree(repo / source, target / source.name)
+    for name in ROLE_FILES:
+        if provenance.sha(target / source.name / name) != plan["files"][str(source / name)]:
+            raise ValueError("staged third packet differs")
+    publish(
+        target / TAIL_PLAN.name,
+        dict(
+            version=TAIL_VERSION,
+            release_sha256=release_sha256,
+            plan_sha256=provenance.sha(repo / TAIL_PLAN),
+        ),
+    )
 
 
 def verify_bank_digest(repo: Path, head: str, digest: str | None) -> None:
@@ -180,27 +285,64 @@ def verify_review(repo: Path, head: str) -> None:
         raise ValueError("exact independent audit-prefix confirmation PASS required")
 
 
-def record_terminal(repo: Path, release: Path, head: str, result: dict) -> None:
+def verify_tail_review(repo: Path, head: str, packet: str | None = None) -> None:
+    """Bind the unchanged fourth packet and an independent exact tail verdict."""
+    from evalaware.blackbox.context_review_v5 import require_verification
+
+    plan = load_tail(repo, head)
+    preflight = cp.strict_json(prior._committed(repo, head, TAIL_PREFLIGHT))
+    start = cp.strict_json(prior._committed(repo, "HEAD", TAIL_RELEASES / "review-preuse.json"))
+    profile_path = repo / prior.REVIEW_PROFILE
+    profile = launch.load_profile(profile_path)
+    folder = Path(profile.scratch_root) / "reviews/tail-preuse"
+    accepted = cp.object_at(folder / "output/accepted-review.json")
+    journal = (folder / "output/journal.jsonl").read_bytes()
+    require_verification(journal)
+    preview = launch.verify(folder / "session", profile_path, start["receipt_sha256"])
+    if (
+        preflight["verified_prefix_items"] != 177
+        or preflight["remaining_fallback"] != 287
+        or preflight["prior_material_usage"] != plan["prior_usage"]
+        or (packet is not None and preflight["next_packet_sha256"] != packet)
+        or start["kind"] != "tail-preuse"
+        or start["head"] != head
+        or accepted["answer"].get("verdict") != "PASS"
+        or accepted["answer"].get("review_head") != head
+        or accepted["input_sha256"] != preview["packet_sha256"]
+        or accepted["input_sha256"] != start["packet_sha256"]
+        or transport.raw_hash(journal) != accepted["journal_sha256"]
+    ):
+        raise ValueError("exact tail preflight and independent PASS required")
+
+
+def record_terminal(
+    repo: Path, release: Path, head: str, result: dict, *, tail: bool = False
+) -> None:
     """Publish a release-bound outcome only after the worker stopped or sealed."""
     publish(
-        repo / TERMINAL,
+        repo / (TAIL_TERMINAL if tail else TERMINAL),
         dict(
-            version=VERSION, release_sha256=provenance.sha(release), review_head=head, result=result
+            version=TAIL_VERSION if tail else VERSION,
+            release_sha256=provenance.sha(release),
+            review_head=head,
+            result=result,
         ),
     )
 
 
-def verify_terminal(repo: Path) -> tuple[str, bytes]:
+def verify_terminal(repo: Path, *, tail: bool = False) -> tuple[str, bytes]:
     """Reject a premature outcome review or an outcome of a different release."""
-    release_path = RELEASES / "material.json"
+    release_path = (TAIL_RELEASES if tail else RELEASES) / "material.json"
     release_raw = prior._committed(repo, "HEAD", release_path)
     release = cp.strict_json(release_raw)
     expected = transport.raw_hash(release_raw)
-    started = cp.object_at(repo / SPENT)
-    terminal = cp.object_at(repo / TERMINAL)
+    started = cp.object_at(repo / (TAIL_SPENT if tail else SPENT))
+    terminal_path = repo / (TAIL_TERMINAL if tail else TERMINAL)
+    terminal = cp.object_at(terminal_path)
+    version = TAIL_VERSION if tail else VERSION
     if (
-        started["version"] != VERSION
-        or terminal["version"] != VERSION
+        started["version"] != version
+        or terminal["version"] != version
         or started["release_sha256"] != expected
         or terminal["release_sha256"] != expected
         or terminal["review_head"] != release["review_head"]
@@ -210,18 +352,21 @@ def verify_terminal(repo: Path) -> tuple[str, bytes]:
     evidence = {"sealed": "seal", "technical-stop": "stop"}.get(result["status"])
     if (
         evidence is None
-        or provenance.sha(repo / CUSTODY / f"{evidence}.json") != result[f"{evidence}_sha256"]
+        or provenance.sha(repo / (TAIL_CUSTODY if tail else CUSTODY) / f"{evidence}.json")
+        != result[f"{evidence}_sha256"]
     ):
         raise ValueError("closed prefix seal or stop evidence required")
-    verify_review(repo, release["review_head"])
-    digest = provenance.sha(repo / TERMINAL)
+    (verify_tail_review if tail else verify_review)(repo, release["review_head"])
+    digest = provenance.sha(terminal_path)
     header = cp.json_bytes(dict(terminal_sha256=digest, **terminal))
     return digest, b"Exact EXP-047 terminal receipt being reviewed:\n" + header + b"\n"
 
 
-def verify_result_packet(repo: Path, terminal_sha256: str, packet: bytes) -> None:
+def verify_result_packet(
+    repo: Path, terminal_sha256: str, packet: bytes, *, tail: bool = False
+) -> None:
     """Require both the result launch and actual model packet to name this verified terminal."""
-    expected, header = verify_terminal(repo)
+    expected, header = verify_terminal(repo, tail=tail)
     if terminal_sha256 != expected or not packet.startswith(header):
         raise ValueError("outcome review packet differs from the exact terminal receipt")
 
@@ -342,18 +487,20 @@ def verify_sealed_prefix(
     bank_sha256: str | None,
 ) -> list[str]:
     """Replay both accepted roles and the physical input binding during scientific admission."""
-    verify_review(repo, head)
+    tail = custody == repo / TAIL_CUSTODY
+    (verify_tail_review if tail else verify_review)(repo, head)
     verify_bank_digest(repo, head, bank_sha256)
     plan = load(repo, head)
-    marker = cp.object_at(repo / SPENT)
+    marker = cp.object_at(repo / (TAIL_SPENT if tail else SPENT))
     record = cp.object_at(custody / PLAN.name)
     if (
         set(record)
         != {"version", "release_sha256", "plan_sha256", "original_cpu", "original_usage"}
         or record["version"] != VERSION
-        or marker["version"] != VERSION
+        or marker["version"] != (TAIL_VERSION if tail else VERSION)
         or marker["release_sha256"] != record["release_sha256"]
-        or record["release_sha256"] != provenance.sha(repo / RELEASES / "material.json")
+        or record["release_sha256"]
+        != provenance.sha(repo / (TAIL_RELEASES if tail else RELEASES) / "material.json")
         or record["plan_sha256"] != provenance.sha(repo / PLAN)
         or record["original_cpu"] != plan["prior_cpu"]
         or record["original_usage"] != plan["prior_usage"]
@@ -376,4 +523,24 @@ def verify_sealed_prefix(
     if provenance.sha(journal) != plan["files"][str(journal.relative_to(repo))]:
         raise ValueError("failed historical journal changed")
     event = cp.strict_json(journal.read_bytes().splitlines()[0])
-    return [*prior_contexts, audit.digest(event["thread_id"])]
+    excluded = [*prior_contexts, audit.digest(event["thread_id"])]
+    if tail:
+        carried = load_tail(repo, head)
+        receipt = cp.object_at(custody / TAIL_PLAN.name)
+        if receipt != dict(
+            version=TAIL_VERSION,
+            release_sha256=record["release_sha256"],
+            plan_sha256=provenance.sha(repo / TAIL_PLAN),
+        ) or any(
+            proof_files.get(f"terra-2/{name}") != carried["files"][str(CUSTODY / "terra-2" / name)]
+            for name in ROLE_FILES
+        ):
+            raise ValueError("sealed third checkpoint lacks upstream proof")
+        quota = CUSTODY / "terra-3/journal.jsonl"
+        quota_context = CUSTODY / "terra-3/context.json"
+        cp.object_at(repo / quota_context, carried["files"][str(quota_context)])
+        if provenance.sha(repo / quota) != carried["files"][str(quota)]:
+            raise ValueError("sealed quota exclusion differs")
+        refused = cp.strict_json((repo / quota).read_bytes().splitlines()[0])
+        excluded.append(audit.digest(refused["thread_id"]))
+    return excluded

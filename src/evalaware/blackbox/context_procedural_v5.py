@@ -356,7 +356,12 @@ def verify_evidence(
         from evalaware.utils.paths import REPO_ROOT
 
         if (
-            custody not in {REPO_ROOT / continuation.CUSTODY, REPO_ROOT / prefix.CUSTODY}
+            custody
+            not in {
+                REPO_ROOT / continuation.CUSTODY,
+                REPO_ROOT / prefix.CUSTODY,
+                REPO_ROOT / prefix.TAIL_CUSTODY,
+            }
             or reader_replaced
         ):
             raise ValueError("closed audit continuation custody required")
@@ -571,7 +576,7 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
     c = measured.load(config)
     allow_replacement = c.id == launch.TERRA_READERS_INTEGRATION_ID
     audit_continuation = c.id in launch.AUDIT_INTEGRATION_IDS
-    enforce_token_caps = c.id != launch.AUDIT_PREFIX_INTEGRATION_ID
+    enforce_token_caps = c.id not in launch.AUDIT_CHECKPOINT_IDS
     store = preserve if allow_replacement else publish
     jc = build.load(REPO_ROOT / c.build_config)
     custody, releases, attempts = (

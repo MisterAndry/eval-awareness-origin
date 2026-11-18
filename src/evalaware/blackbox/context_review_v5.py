@@ -15,7 +15,8 @@ from evalaware.blackbox.context_transport_v5 import execute
 
 RECOVERY_PROFILE = Path("configs/evals/ai-review-assembly-recovery-v1.yaml")
 RECOVERY_REVIEW_KINDS = {"recovery-preuse", "recovery-result"}
-PREFIX_REVIEW_KINDS = {"prefix-preuse", "prefix-result"}
+PREFIX_REVIEW_KINDS = {"prefix-preuse", "prefix-result", "tail-preuse", "tail-result"}
+PREFIX_RESULT_KINDS = {"prefix-result", "tail-result"}
 REVIEW_KINDS = {"preuse", "preuse-repair", "result"} | RECOVERY_REVIEW_KINDS | PREFIX_REVIEW_KINDS
 AUDIT_ORIGINAL_JOURNAL = "bea178454249db5858f47023ac8b83c363f251a94e6ad0a6d8cd11261438b8cd"
 AUDIT_CORRECTION_HEADING = b"### Targeted confirmation after the input overrun"
@@ -160,10 +161,10 @@ def prepare(root: Path, profile: Path, kind: str, packet: Path) -> dict:
     session = Path(p.scratch_root) / "reviews" / kind / "session"
     packet_raw = packet.read_bytes()
     outcome = {}
-    if kind == "prefix-result":
+    if kind in PREFIX_RESULT_KINDS:
         from evalaware.blackbox.context_audit_prefix_v5 import verify_terminal
 
-        terminal_sha256, header = verify_terminal(root)
+        terminal_sha256, header = verify_terminal(root, tail=kind == "tail-result")
         packet_raw = header + packet_raw
         outcome = {"terminal_sha256": terminal_sha256}
     launch.capture(
@@ -208,7 +209,7 @@ def run(root: Path, profile: Path, release: Path) -> dict:
             "profile_sha256",
             "receipt_sha256",
             "packet_sha256",
-            *({"terminal_sha256"} if r.get("kind") == "prefix-result" else set()),
+            *({"terminal_sha256"} if r.get("kind") in PREFIX_RESULT_KINDS else set()),
         }
         or r["version"] != "exp047-review-launch-v5"
         or r["kind"] not in REVIEW_KINDS
@@ -280,9 +281,11 @@ def run(root: Path, profile: Path, release: Path) -> dict:
 
         _check_prefix_authority(root, r["head"])
         prior_reviews.append(_prior_audit_overrun(Path(p.scratch_root)))
-        if r["kind"] == "prefix-result":
-            verify_result_packet(root, r["terminal_sha256"], packet)
-        max_bytes, cpu_cap = 15_000_000, 120 if r["kind"] == "prefix-preuse" else 160
+        if r["kind"] in PREFIX_RESULT_KINDS:
+            verify_result_packet(
+                root, r["terminal_sha256"], packet, tail=r["kind"] == "tail-result"
+            )
+        max_bytes, cpu_cap = 15_000_000, 160 if r["kind"] in PREFIX_RESULT_KINDS else 120
         cpu_cap = min(cpu_cap, 600 - sum(row["local_cpu_seconds"] for row in prior_reviews))
         if cpu_cap <= 0:
             raise ValueError("aggregate reviewer CPU allowance exhausted")

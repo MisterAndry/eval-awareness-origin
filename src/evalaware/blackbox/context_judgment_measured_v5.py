@@ -241,12 +241,26 @@ def load(path: Path) -> Integration:
         from evalaware.blackbox import context_audit_continuation_v5 as continuation
         from evalaware.blackbox import context_audit_prefix_v5 as prefix
 
-        route = prefix if c.id == launch.AUDIT_PREFIX_INTEGRATION_ID else continuation
+        if c.id == launch.AUDIT_TAIL_INTEGRATION_ID:
+            integration, releases, custody, suffix = (
+                prefix.TAIL_INTEGRATION,
+                prefix.TAIL_RELEASES,
+                prefix.TAIL_CUSTODY,
+                prefix.TAIL_SUFFIX,
+            )
+        else:
+            route = prefix if c.id == launch.AUDIT_PREFIX_INTEGRATION_ID else continuation
+            integration, releases, custody, suffix = (
+                route.INTEGRATION,
+                route.RELEASES,
+                route.CUSTODY,
+                route.SUFFIX,
+            )
         previous = load(
             REPO_ROOT / "configs/evals/context-judgment-integration-v5-terra-readers.yaml"
         )
         if (
-            path.resolve() != REPO_ROOT / route.INTEGRATION
+            path.resolve() != REPO_ROOT / integration
             or dataclasses.replace(
                 c,
                 id=previous.id,
@@ -256,11 +270,10 @@ def load(path: Path) -> Integration:
                 resource_dir=previous.resource_dir,
             )
             != previous
-            or c.release_dir != str(route.RELEASES)
-            or c.custody_dir != str(route.CUSTODY)
-            or c.attempt_dir != f"artifacts/EXP-047/measured-v5-{route.SUFFIX}"
-            or c.resource_dir
-            != str(Path(previous.resource_dir).with_name(f"resources-{route.SUFFIX}"))
+            or c.release_dir != str(releases)
+            or c.custody_dir != str(custody)
+            or c.attempt_dir != f"artifacts/EXP-047/measured-v5-{suffix}"
+            or c.resource_dir != str(Path(previous.resource_dir).with_name(f"resources-{suffix}"))
         ):
             raise ValueError("changed audit-only integration or original resource envelope")
     return c
@@ -648,7 +661,7 @@ def _sealed_banks(
         fallback_identity=c.fallback_identity,
         allow_reader_replacement=c.id == launch.TERRA_READERS_INTEGRATION_ID,
         audit_continuation=c.id in launch.AUDIT_INTEGRATION_IDS,
-        enforce_token_caps=c.id != launch.AUDIT_PREFIX_INTEGRATION_ID,
+        enforce_token_caps=c.id not in launch.AUDIT_CHECKPOINT_IDS,
     )
 
 

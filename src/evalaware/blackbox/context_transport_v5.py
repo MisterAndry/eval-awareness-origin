@@ -394,12 +394,18 @@ def verify_contexts(custody: Path, profile_path: Path, *, audit_continuation: bo
         prefix = Path(p.scratch_root) / "material"
         if audit_continuation:
             from evalaware.blackbox.context_audit_continuation_v5 import CONTEXT_FOLDER
-            from evalaware.blackbox.context_audit_prefix_v5 import CUSTODY, context_for
+            from evalaware.blackbox.context_audit_prefix_v5 import (
+                CUSTODY,
+                TAIL_CUSTODY,
+                context_for,
+            )
 
             slot = path.parent.name
-            if custody.name == CUSTODY.name:
+            if custody.name in {CUSTODY.name, TAIL_CUSTODY.name}:
                 uncapped = True
-                expected = context_for(Path(p.scratch_root), slot)
+                expected = context_for(
+                    Path(p.scratch_root), slot, tail=custody.name == TAIL_CUSTODY.name
+                )
                 prefix = Path(p.scratch_root)
             else:
                 if slot.startswith(("terra-", "custodian-")):

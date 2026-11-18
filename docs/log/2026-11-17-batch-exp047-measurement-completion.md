@@ -2152,3 +2152,17 @@ FIX verdicts remain in history. The final reply reported 231356 input and
 the one material release and continue from packet three, preserving both
 accepted responses, the original clock and the remaining material CPU and
 context allowance. A new role can run only after this gate.
+
+### 2026-11-19 overnight continuation from packet four
+
+The [ADR-0066 worker](2026-11-19-exp047-audit-prefix-quota-stop.md) completed
+packet three and stopped on a real service usage limit at packet four. The
+owner instructed autonomous overnight completion, removal of discretionary
+engineering limits when they impede progress, and stronger AI on demonstrated
+role-quality failures. The official status query subsequently reported normal
+availability. Preserve all three accepted answers, the original quota refusal,
+and the old run receipts. Prepare one reviewed admission of the exact tail
+from packet four, following the original scientific and one-shot rules. Allow
+one additional charged context for the observed incomplete quota attempt.
+Tokens are telemetry. The unchanged role is adequate on observed accepted
+answers. Treat real service denial separately from model quality.

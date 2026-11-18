@@ -405,7 +405,8 @@ def run_material(
     release = provenance.material_gate(REPO_ROOT, release_path, config)
     rc = load(config)
     release_parent = release_path.resolve().parent
-    prefixed = release_parent == REPO_ROOT / prefix.RELEASES
+    tail = release_parent == REPO_ROOT / prefix.TAIL_RELEASES
+    prefixed = tail or release_parent == REPO_ROOT / prefix.RELEASES
     if prefixed or release_parent == REPO_ROOT / audit_continuation.RELEASES:
         if (
             release_path.resolve().name != "material.json"
@@ -419,11 +420,17 @@ def run_material(
         plan, clarification = audit_continuation.load_plan(REPO_ROOT, release["review_head"])
         preflight = audit_continuation.load_preflight(REPO_ROOT, release["review_head"], plan)
         prefix_plan = prefix.load(REPO_ROOT, release["review_head"]) if prefixed else None
+        tail_plan = prefix.load_tail(REPO_ROOT, release["review_head"]) if tail else None
         if prefix_plan is not None:
             prefix.require_preflight(
                 REPO_ROOT, release["review_head"], prefix_plan, preflight["packet_sha256s"][2]
             )
-            prefix.verify_review(REPO_ROOT, release["review_head"])
+            if tail:
+                prefix.verify_tail_review(
+                    REPO_ROOT, release["review_head"], preflight["packet_sha256s"][3]
+                )
+            else:
+                prefix.verify_review(REPO_ROOT, release["review_head"])
         with checkpoints.exclusive(Path(rc.scratch_dir)):
             result = _run_material(
                 rc,
@@ -434,9 +441,12 @@ def run_material(
                 continuation=(plan, clarification),
                 expected_fallback_packets=preflight["packet_sha256s"],
                 prefix_plan=prefix_plan,
+                tail_plan=tail_plan,
             )
             if prefixed:
-                prefix.record_terminal(REPO_ROOT, release_path, release["review_head"], result)
+                prefix.record_terminal(
+                    REPO_ROOT, release_path, release["review_head"], result, tail=tail
+                )
             return result
     if rc.id == launch.TERRA_READERS_ROLES_ID:
         from evalaware.blackbox import context_material_checkpoints as checkpoints
@@ -469,6 +479,7 @@ def _run_material(
     audit_preflight: bool = False,
     expected_fallback_packets: list[str] | None = None,
     prefix_plan: dict | None = None,
+    tail_plan: dict | None = None,
 ) -> dict:
     from evalaware.blackbox import context_audit_prefix_v5 as prefix
     from evalaware.blackbox import context_material_checkpoints as checkpoints
@@ -481,9 +492,15 @@ def _run_material(
         route = prefix if prefix_plan is not None else audit_continuation
         rc = replace(
             rc,
-            custody_dir=str(route.CUSTODY),
-            integration_config=str(route.INTEGRATION),
-            scratch_dir=str(original_scratch.with_name(route.CONTEXT_FOLDER)),
+            custody_dir=str(prefix.TAIL_CUSTODY if tail_plan is not None else route.CUSTODY),
+            integration_config=str(
+                prefix.TAIL_INTEGRATION if tail_plan is not None else route.INTEGRATION
+            ),
+            scratch_dir=str(
+                original_scratch.with_name(
+                    prefix.TAIL_CONTEXT_FOLDER if tail_plan is not None else route.CONTEXT_FOLDER
+                )
+            ),
         )
     original_contexts = original_scratch / "contexts"
     c = build.load(REPO_ROOT / rc.build_config)
@@ -503,6 +520,8 @@ def _run_material(
     budget = rc.id in launch.BUDGET_ROLES_IDS
     trials = original_root.with_name(original_root.name + "-author-trials")
     added_calls = 2 if budget else 0
+    context_limit = 41 + added_calls + (1 if tail_plan is not None else 0)
+    prefix_size = 3 if tail_plan is not None else 2
     intent = dict(
         version=rc.id, release_sha256=provenance.sha(release_path), observed_ns=time.time_ns()
     )
@@ -537,6 +556,17 @@ def _run_material(
             )
             excluded_contexts.update(failed)
             prior_cpu_charge = prefix_plan["prior_cpu"]
+            if tail_plan is not None:
+                quota_failed, extra_bytes = prefix.verify_tail_sources(
+                    REPO_ROOT,
+                    tail_plan,
+                    original_scratch,
+                    profile_path,
+                    expected_fallback_packets[2],
+                )
+                excluded_contexts.update(quota_failed)
+                carried_context_bytes += extra_bytes
+                prior_cpu_charge = tail_plan["prior_cpu"]
         continuous_deadline = previous["continuous_ns"] + rc.max_elapsed_seconds * 10**9
         if (
             checkpoints.continuous_ns() >= continuous_deadline
@@ -630,6 +660,8 @@ def _run_material(
             directories.extend(
                 [REPO_ROOT / audit_continuation.CUSTODY, REPO_ROOT / prefix.REPLAY_CUSTODY]
             )
+        if tail_plan is not None:
+            directories.append(REPO_ROOT / prefix.CUSTODY)
         for directory in directories:
             for path in directory.rglob("*"):
                 if path.is_file():
@@ -663,21 +695,26 @@ def _run_material(
         nonlocal call_count, total_input, total_output
         guard()
         call_count += 1
-        if call_count > 41 + added_calls:
+        if call_count > context_limit:
             raise ValueError("material context ceiling")
         base = f"{name}-{index}"
         prefix_replay = continuation is not None and name.startswith("reader")
-        fallback_replay = prefix_plan is not None and name == "terra" and index < 2
+        fallback_replay = prefix_plan is not None and name == "terra" and index < prefix_size
         slot = (original_contexts if prefix_replay else contexts) / (
             base + "-replacement" if replacement else base
         )
         role = "reader" if name.startswith("reader") else name
         directory = root / base if directory is None else directory
         if fallback_replay:
-            slot = prefix.context_for(original_scratch.parent, base)
+            slot = prefix.context_for(original_scratch.parent, base, tail=tail_plan is not None)
             if audit_preflight:
-                directory = REPO_ROOT / (
-                    audit_continuation.CUSTODY / base if index == 0 else prefix.REPLAY_CUSTODY
+                directory = (
+                    REPO_ROOT
+                    / (
+                        audit_continuation.CUSTODY / base,
+                        prefix.REPLAY_CUSTODY,
+                        prefix.CUSTODY / base,
+                    )[index]
                 )
         max_input = 1944000 + added_calls * rc.author.input_tokens
         max_output = 976000 + added_calls * rc.author.output_tokens
@@ -830,9 +867,13 @@ def _run_material(
         if continuation is not None and not audit_preflight:
             if prefix_plan is None:
                 audit_continuation.mark_spent(REPO_ROOT, release_path)
-            else:
+            elif tail_plan is None:
                 audit_continuation.mark_spent(
                     REPO_ROOT, release_path, marker=prefix.SPENT, version=prefix.VERSION
+                )
+            else:
+                audit_continuation.mark_spent(
+                    REPO_ROOT, release_path, marker=prefix.TAIL_SPENT, version=prefix.TAIL_VERSION
                 )
             audit_continuation.stage(
                 REPO_ROOT,
@@ -845,6 +886,8 @@ def _run_material(
             )
             if prefix_plan is not None:
                 prefix.stage(REPO_ROOT, root, original_root, prefix_plan, intent["release_sha256"])
+            if tail_plan is not None:
+                prefix.stage_tail(REPO_ROOT, root, tail_plan, intent["release_sha256"])
             guard()
         integration = measured.load(REPO_ROOT / rc.integration_config)
         if integration.custody_dir != rc.custody_dir:
@@ -987,6 +1030,11 @@ def _run_material(
                 call_count += calls
                 total_input += inputs
                 total_output += outputs
+                if tail_plan is not None:
+                    calls, inputs, outputs = tail_plan["unknown_usage_reserve"]
+                    call_count += calls
+                    total_input += inputs
+                    total_output += outputs
             elif audit_preflight:
                 prior_context_bytes = transport.context_total(original_scratch)
                 packets = [
@@ -1030,12 +1078,13 @@ def _run_material(
                     or transport.raw_hash(packet) != expected_fallback_packets[index]
                 ):
                     raise ValueError("clarified fallback packet differs from the reviewed preview")
-                if prefix_plan is not None and index == 2:
-                    if [call_count, total_input, total_output] != prefix_plan["prior_usage"]:
+                if prefix_plan is not None and index == prefix_size:
+                    carried_usage = (tail_plan or prefix_plan)["prior_usage"]
+                    if [call_count, total_input, total_output] != carried_usage:
                         raise ValueError("accepted prefix or spent material debit differs")
                     remaining_turns = (len(fallback) - start + 58) // 59 + 16
                     if (
-                        call_count + remaining_turns > 41 + added_calls
+                        call_count + remaining_turns > context_limit
                         or transport.context_total(original_scratch)
                         + carried_context_bytes
                         + plan["diagnostic_usage"][3]
@@ -1051,7 +1100,7 @@ def _run_material(
                             verified_prefix_items=start,
                             remaining_fallback=len(fallback) - start,
                             prior_cpu=prior_cpu_charge,
-                            prior_material_usage=prefix_plan["prior_usage"],
+                            prior_material_usage=carried_usage,
                             next_packet_sha256=transport.raw_hash(packet),
                             prior_additional_context_bytes=carried_context_bytes,
                         )
@@ -1667,7 +1716,7 @@ def finish(
             ]
         ),
     )
-    if root == REPO_ROOT / prefix.CUSTODY:
+    if root in {REPO_ROOT / prefix.CUSTODY, REPO_ROOT / prefix.TAIL_CUSTODY}:
         prefix.verify_bank_digest(REPO_ROOT, release["review_head"], bindings["bank"])
     audit_ns = time.time_ns()
     guard()
@@ -1707,7 +1756,8 @@ def finish(
         fallback_identity=(rc.terra.model, rc.terra.effort),
         allow_reader_replacement=checkpointed and not audit_continuation,
         audit_continuation=audit_continuation,
-        enforce_token_caps=root != REPO_ROOT / prefix.CUSTODY,
+        enforce_token_caps=root
+        not in {REPO_ROOT / prefix.CUSTODY, REPO_ROOT / prefix.TAIL_CUSTODY},
     )
     envelope = dict(
         version="exp047-custody-v5",

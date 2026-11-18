@@ -275,15 +275,23 @@ def verify_seal_evidence(
     """Independently replay the accepted plan and exposure binding at scientific admission."""
     from evalaware.blackbox import context_audit_prefix_v5 as prefix
 
-    prefixed = custody == repo / prefix.CUSTODY
-    release_path = (prefix.RELEASES if prefixed else RELEASES) / "material.json"
+    tail = custody == repo / prefix.TAIL_CUSTODY
+    prefixed = tail or custody == repo / prefix.CUSTODY
+    released, spent_path, version = (
+        (prefix.TAIL_RELEASES, prefix.TAIL_SPENT, prefix.TAIL_VERSION)
+        if tail
+        else (prefix.RELEASES, prefix.SPENT, prefix.VERSION)
+        if prefixed
+        else (RELEASES, SPENT, VERSION)
+    )
+    release_path = released / "material.json"
     release = checkpoints.strict_json(_committed(repo, "HEAD", release_path))
     plan, _ = load_plan(repo, release["review_head"])
     preflight = load_preflight(repo, release["review_head"], plan)
     admission = checkpoints.object_at(custody / PLAN.name)
-    spent = checkpoints.object_at(repo / (prefix.SPENT if prefixed else SPENT))
+    spent = checkpoints.object_at(repo / spent_path)
     identities = {
-        "version": prefix.VERSION if prefixed else VERSION,
+        "version": version,
         "release_sha256": provenance.sha(repo / release_path),
     }
     copied_evidence = {

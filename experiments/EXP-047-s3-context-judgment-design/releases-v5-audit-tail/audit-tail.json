@@ -1,0 +1,28 @@
+{
+  "files": {
+    "artifacts/EXP-047/audit-prefix-v5-terminal.json": "6341ff7f55ed9daf7d6bb55cf969d0ff9de3708adf6199ee28aabdb403f13af5",
+    "artifacts/EXP-047/custody-v5-audit-prefix/stop.json": "0ebb50d7ac0bbdf31304708f2437b1cf570a44e842c0da62989a8553f01c43a5",
+    "artifacts/EXP-047/custody-v5-audit-prefix/terra-2/attempt.json": "858a472f72342910818f23f5b3b70457d01f7e194bdb2fd65ac870683418ab38",
+    "artifacts/EXP-047/custody-v5-audit-prefix/terra-2/context.json": "a0794ac128a1b07d225666c1b89d11406c515902e77c7e31abd86963655322b2",
+    "artifacts/EXP-047/custody-v5-audit-prefix/terra-2/journal.jsonl": "de29f099d0ebfcb6066a60de6366948fd18d7cbd581761e5f64d1687cc01391a",
+    "artifacts/EXP-047/custody-v5-audit-prefix/terra-2/process.json": "7f9ea2ac65818cb045a595f907e2eaf6af0818a076d41f90208b0678a7344660",
+    "artifacts/EXP-047/custody-v5-audit-prefix/terra-2/response.bin": "ddb004e6eb8e07ac4741757b2ebcf072442767c816cc6656c93d6ca40629645d",
+    "artifacts/EXP-047/custody-v5-audit-prefix/terra-2/stderr.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "artifacts/EXP-047/custody-v5-audit-prefix/terra-3/attempt.json": "2ed54eb1dc15e642616c0a98f8b12afccc5d36ec0e2a8d3b9d6f15246f9c4ab8",
+    "artifacts/EXP-047/custody-v5-audit-prefix/terra-3/context.json": "9137744f29850ba6d684495d1c5c8de3d6c9f2298cc107096897d58ef44a7322",
+    "artifacts/EXP-047/custody-v5-audit-prefix/terra-3/journal.jsonl": "41ccfd8d5585f8e4764a18a4b9b1c73fe86ce9471978d159c7e077e815a1cbfe",
+    "artifacts/EXP-047/custody-v5-audit-prefix/terra-3/stderr.bin": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "prior_cpu": 1477,
+  "prior_usage": [
+    23,
+    548252,
+    167068
+  ],
+  "unknown_usage_reserve": [
+    1,
+    48000,
+    24000
+  ],
+  "version": "exp047-audit-tail-v1"
+}

@@ -1,13 +1,12 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-18 (two-checkpoint continuation admitted)._
+_Last updated: 2026-11-19 (three fallback packets accepted)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope, resources and handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
 
 - [EXP-047](../experiments/EXP-047-s3-context-judgment-design/README.md) is planned.
-- ADR-0058 stopped during assembly. The [correction review](log/2026-11-18-review-exp047-assembly-recovery-correction.md)
-  required a fixed Git path.
+- ADR-0058 stopped during assembly and required a fixed Git path for review.
 - The [actual-stop review attempt](log/2026-11-18-review-exp047-assembly-recovery-result.md)
   lacked mandatory verification. Its original record and custody are intact.
 - The [fixed-path pre-use](log/2026-11-18-review-exp047-assembly-recovery-fixed-path.md)
@@ -40,6 +39,7 @@ _Last updated: 2026-11-18 (two-checkpoint continuation admitted)._
   The [actual-outcome review](log/2026-11-18-review-exp047-audit-continuation-transport-stop.md)
   confirmed the stop. [ADR-0065](decisions/ADR-0065-exp047-second-packet-transport-replay.md)
   completed packet two only. [ADR-0066](decisions/ADR-0066-exp047-admit-two-fallback-checkpoints.md)
-  admits reuse of both receipts after the [exact pre-use PASS](log/2026-11-18-review-exp047-audit-prefix-confirmation.md).
+  admitted both receipts. The [live worker](log/2026-11-19-exp047-audit-prefix-quota-stop.md)
+  passed packet three, then hit a service usage limit. Prepare replay from packet four.
 
 No SFT, downloads, paid API, remote science or EXP-038.
