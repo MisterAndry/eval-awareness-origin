@@ -1,0 +1,23 @@
+{
+  "fallback_items": 464,
+  "normalized_context_sha256": "0796beafb86aeab41ad2df3df04d77b004cbe5056781c00894e27b1055cecf65",
+  "original_context_bytes": 30888262,
+  "original_usage": [
+    18,
+    359406,
+    89865
+  ],
+  "packet_sha256s": [
+    "6523ce10af1f0ab6d8cf1522159e6ab15a95965a8aa57bbec73d9bc6fb7f8cc9",
+    "9da593273d5c7530265acb135a18a2ecee439ea8bf469c24c323b0cc7e77ed83",
+    "8b21e82acd138bf8f065390c6c0a7d4963db11e67f0aa497f1d0de952b527da2",
+    "40fae9c10094ddf6f77446c0a8e411eff35710dee140b48cda3452d15f452ded",
+    "db523f6806aa1794db7e7a4626cb456b64aea28b2216aaeaea870b37af731cd3",
+    "71faef6d8520e95788e5f3b67faa2dca4daaf8bdabd4e3701d11bf716b01a159",
+    "581b134b2edb291eae8c4431fdb181ab57d3aec369b46b7378111afcdf4444ab",
+    "2784628130c6d55fef2b134b4afb602e2e04ddcc83a0dd410487f6d2f1ad742d"
+  ],
+  "prior_cpu_charge": 1182.23358725,
+  "receipt_sha256": "e7bd0798a039352d135aa21d6878d94a114ef8c7fa09cdd3fdb8a609e1b0f3ee",
+  "status": "audit-preflight"
+}

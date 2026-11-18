@@ -358,6 +358,12 @@ def verify_evidence(
         plan_file = REPO_ROOT / continuation.PLAN
         plan = strict_json(read_bound(plan_file, 1_000_000)[0])
         admission = strict_json(read_bound(custody / continuation.PLAN.name, 10_000)[0])
+        copied_evidence = {
+            name: digest
+            for name, digest in plan["historical_files"].items()
+            if name not in continuation.HISTORICAL_ONLY | {"final-parents.json"}
+            and not name.startswith("terra-0/")
+        }
         if (
             admission["version"] != continuation.VERSION
             or admission["plan_sha256"] != sha(plan_file)
@@ -365,6 +371,7 @@ def verify_evidence(
             or admission["diagnostic_journal_sha256"] != plan["diagnostic_journal_sha256"]
             or admission["original_usage"] != plan["historical_usage"]
             or not 0 < admission["original_cpu"] < 1800
+            or any(proof["files"].get(name) != digest for name, digest in copied_evidence.items())
         ):
             raise ValueError("audit continuation admission record differs")
     if ("reader-replacement.json" in proof["files"]) != reader_replaced:

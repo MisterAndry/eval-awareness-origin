@@ -1974,3 +1974,16 @@ tracks from their exact packets and journals, recompute the union, charge
 the spent first fallback and record both historical exposures at the next
 seal. The new Sol instruction is the exact adopted ADR quotation. The
 reviewer host and clean blind profile use their existing tested policies.
+
+Model-free preflight replayed the historical bank, selected author, all 16
+reader journals and the original Sol response through the exact consumer.
+It reproduced 464 assignments and the debit of 18 contexts, 359406 input
+and 89865 output tokens, and 30888262 client bytes. The conservative CPU
+charge is 1182.233588 seconds, including the unobserved terminal allowance.
+The committed preflight pins all eight new packet digests and the actual
+first Sol client preview. The inert reviewer host check delivered stdout
+`exp047-inert-host-ok` and exit 7 in the second fixed loopback response
+after polling the original process. The CLI exited 0. No inference ran.
+Exact pre-use and the separate actual-outcome review each use one Sol
+6.2/high context within the finite ADR-0064 allocation. The prepared role
+client exposes only the current assignment. Service context is unknown.
