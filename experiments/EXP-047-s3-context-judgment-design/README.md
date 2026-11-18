@@ -435,3 +435,7 @@ The [detached recovery run](../../docs/log/2026-11-18-exp047-assembly-recovery-a
 completed mechanical assembly and both reader tracks using the retained author.
 The first Terra fallback packet failed the registered evidence/semantic guard.
 The bank remains unsealed and the scientific endpoints remain unscored.
+
+The [independent actual-outcome review](../../docs/log/2026-11-18-review-exp047-assembly-recovery-audit-stop.md)
+confirmed the stop and its limits. The owner selected Sol 6.2/medium for a
+prospective fallback on fresh material. The stopped bank remains terminal.

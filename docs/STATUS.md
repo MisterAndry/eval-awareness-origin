@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-18 (ADR-0059 rebuild complete; fallback audit stopped)._
+_Last updated: 2026-11-18 (ADR-0059 stop reviewed; prospective Sol fallback)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope, resources and handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
@@ -15,7 +15,9 @@ _Last updated: 2026-11-18 (ADR-0059 rebuild complete; fallback audit stopped)._
 - The [fixed-path pre-use](log/2026-11-18-review-exp047-assembly-recovery-fixed-path.md)
   passed. The [detached run](log/2026-11-18-exp047-assembly-recovery-audit-stop.md)
   completed assembly and both reader tracks, then stopped in Terra fallback.
-- No seal, resource admission or scientific score. Next: one distinct review
-  of the actual stop. Preserve both custody trees.
+- The [actual-outcome review](log/2026-11-18-review-exp047-assembly-recovery-audit-stop.md)
+  confirmed the stop. No seal, resource admission or score. Preserve custody.
+- Next: the owner selected Sol 6.2/medium for prospective fallback. The
+  proposed fresh route needs exact role pins and independent pre-use.
 
 No SFT, downloads, paid API, remote science or EXP-038.

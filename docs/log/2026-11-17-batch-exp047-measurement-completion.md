@@ -1671,3 +1671,13 @@ resource admission, model score or scientific branch. Preserve the now
 exposed custody. One distinct Sol/high actual-outcome review remains. Its
 verification command is mandatory and scoped to selected regression tests.
 No further material action, retry, or altered scientific rule.
+
+### Independent recovered audit stop review and prospective fallback request
+
+The [distinct actual-outcome review](2026-11-18-review-exp047-assembly-recovery-audit-stop.md)
+passed for stop classification only, on exact source `0db9175`. Mandatory
+verification completed with15 passing tests and exit0. Seal and measurement
+remain unavailable. Close ADR-0059 and preserve both custody trees. The
+owner separately selects GPT-6.2 Sol/medium for the fallback role. Treat
+this as a prospective new route on fresh material under a new reviewed
+role binding, with no use or repair of an exposed candidate.
