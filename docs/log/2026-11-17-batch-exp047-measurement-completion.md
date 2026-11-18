@@ -1580,3 +1580,22 @@ process probe persisted PID and completion after the launching tool exited.
 No author or reader call, archive write or score has occurred. Commit the
 amendment and exact recovery plan, then one fresh narrow independent
 pre-use. Follow only the reviewed recovery path.
+
+### Independent recovery pre-use and two boundary corrections
+
+The [original fresh review](2026-11-18-review-exp047-assembly-recovery-preuse.md)
+returned FIX-BEFORE-USE at `bf26e84`. Its independently polled command
+completed with 7 passed and exit0. Bind the recovery plan and current original
+release to the corrected review head, and compare the latter with the actual
+original live commit `d0e442f`. Continue checking the original custody intent's
+release digest before author validation. The fixed supervisor records a
+terminal status for process startup failure. Two inert independent processes
+recorded exit0 and exit127 after their launcher had exited. No model, material
+role or scientific scorer ran for those probes.
+
+The owner's autonomous technical continuation admits one exact fresh OpenAI
+confirmation of the two corrected risks within the same review profile and
+remaining aggregate allocation. The transport has one turn per context; the
+original review has only3124 reported input tokens remaining. Preserve the
+original FIX and its preview/receipt. No additional material role allocation,
+new author, changed science or further pre-use confirmation if it fails.

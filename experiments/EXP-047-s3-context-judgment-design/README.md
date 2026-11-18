@@ -408,3 +408,6 @@ The ADR-0058 process was externally interrupted mid-assembly. Its exact first
 author is transport-admitted and selected; no reader was invoked.
 [ADR-0059](../../docs/decisions/ADR-0059-interrupted-assembly-recovery.md) records
 a prospective separately reviewed restart from the exact pre-reader receipt.
+Its [original pre-use verdict](../../docs/log/2026-11-18-review-exp047-assembly-recovery-preuse.md)
+requires stronger Git binding and startup-failure completion evidence. The
+corrected recovery requires independent confirmation before use.

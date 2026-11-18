@@ -13,17 +13,24 @@ from evalaware.blackbox import role_launch_v2 as launch
 from evalaware.blackbox.context_judgment_caller import publish
 from evalaware.blackbox.context_transport_v5 import execute
 
+RECOVERY_PROFILE = Path("configs/evals/ai-review-assembly-recovery-v1.yaml")
+
 
 def _git(root: Path, *args: str) -> bytes:
     return subprocess.check_output(["/usr/bin/git", *args], cwd=root, timeout=30)
 
 
-def _check_kind(profile: launch.Profile, kind: str) -> None:
+def _check_kind(profile: launch.Profile, kind: str, correction: bool = False) -> None:
     if profile.status == "result-only" and kind != "result":
         raise ValueError("result-only profile requires actual-stop review")
     if (
-        profile.status == "continuation-review-only" or profile.id in launch.HOST_DISABLED_PROFILES
-    ) and kind not in {"preuse", "result"}:
+        (
+            profile.status == "continuation-review-only"
+            or profile.id in launch.HOST_DISABLED_PROFILES
+        )
+        and kind not in {"preuse", "result"}
+        and not (kind == "preuse-repair" and correction)
+    ):
         raise ValueError("continuation has one pre-use and one result review")
 
 
@@ -61,10 +68,15 @@ def prepare(root: Path, profile: Path, kind: str, packet: Path) -> dict:
     if b"**Status:** accepted" not in _git(root, "show", f"{head}:{adr}"):
         raise ValueError("explicit review authorization required")
     p = launch.load_profile(profile)
-    _check_kind(p, kind)
+    correction = profile.resolve() == root / RECOVERY_PROFILE
+    _check_kind(p, kind, correction)
     if kind == "preuse-repair":
         old = Path(p.scratch_root) / "reviews/preuse"
-        if (
+        if correction:
+            accepted = json.loads((old / "output/accepted-review.json").read_bytes())
+            if accepted["answer"]["verdict"] != "FIX-BEFORE-USE":
+                raise ValueError("recovery correction requires the original blocking verdict")
+        elif (
             (old / "output/journal.jsonl").read_bytes()
             or list((old / "session/client").rglob("*.jsonl"))
             or not (old / "output/attempt.json").is_file()
@@ -136,13 +148,24 @@ def run(root: Path, profile: Path, release: Path) -> dict:
         raise ValueError("review launch profile changed")
     p = launch.load_profile(profile)
     session = Path(p.scratch_root) / "reviews" / r["kind"] / "session"
-    _check_kind(p, r["kind"])
+    correction = profile.resolve() == root / RECOVERY_PROFILE
+    _check_kind(p, r["kind"], correction)
     if (
         str(session) != r["session"]
         or v1.digest((session / "evidence/packet.bin").read_bytes()) != r["packet_sha256"]
     ):
         raise ValueError("assigned review packet/context changed")
     directory = session.parent / "output"
+    max_bytes = p.review_max_bytes
+    if correction:
+        prior_bytes = sum(
+            launch.size(attempt / "session") + launch.size(attempt / "output")
+            for attempt in session.parent.parent.iterdir()
+            if attempt != session.parent
+        )
+        max_bytes = min(max_bytes, 40_000_000 - prior_bytes)
+        if launch.size(session) >= max_bytes:
+            raise ValueError("recovery aggregate review storage ceiling")
     cpu = (
         time.process_time()
         + resource.getrusage(resource.RUSAGE_CHILDREN).ru_utime
@@ -156,7 +179,7 @@ def run(root: Path, profile: Path, release: Path) -> dict:
         input_cap=p.reviewer_role["input_tokens"],
         output_cap=p.reviewer_role["output_tokens"],
         deadline=time.monotonic() + p.review_elapsed_seconds,
-        max_bytes=p.review_max_bytes,
+        max_bytes=max_bytes,
         reviewer=True,
     )
     used_cpu = (

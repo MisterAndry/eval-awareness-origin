@@ -1,5 +1,6 @@
 {
   "version": "exp047-interrupted-assembly-v1",
+  "original_head": "d0e442f9e7824a77f4e6be011025d00c1fe45034",
   "intent_sha256": "6797725a4e7a29ddb24e6f4ab44a45d01cebfd2b01207cb92eee914fac0bd4c8",
   "selection_sha256": "fbcee25d3d4f3394165b992e1b07a79a50a20cca794059e848a19e8fe0519993",
   "partial_bytes": 455562583

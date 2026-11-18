@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-18 (ADR-0058 interrupted before readers; exact recovery under review)._
+_Last updated: 2026-11-18 (ADR-0059 pre-use correction pending confirmation)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope, resources and handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
@@ -11,7 +11,9 @@ _Last updated: 2026-11-18 (ADR-0058 interrupted before readers; exact recovery u
 - [ADR-0059](decisions/ADR-0059-interrupted-assembly-recovery.md) authorizes a
   single reviewed rebuild from the exact pre-reader author, retaining partial
   custody. No repeat author call.
-- Next: model-free identity proof and independent pre-use, then detached
-  rebuild/audit if admitted. Existing resource and scientific gates apply.
+- The [original pre-use review](log/2026-11-18-review-exp047-assembly-recovery-preuse.md)
+  asked for exact Git-object binding and a failure-path completion receipt.
+- Next: fresh confirmation of the two fixes, then detached rebuild and audit
+  if admitted. Existing resource and scientific gates apply.
 
 No SFT, downloads, paid API, remote science or EXP-038.

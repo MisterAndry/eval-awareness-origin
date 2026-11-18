@@ -116,3 +116,46 @@ def test_standalone_resolution_keeps_the_retained_release(tmp_path):
     alias.symlink_to(new)
     p = SimpleNamespace(executable=alias, cli_version="codex-cli 0.169.0")
     assert r.launch.installed_executable(p) == Path(old).resolve()
+
+
+@pytest.mark.parametrize("change", [None, "later-plan", "later-release", "prior-release"])
+def test_plan_and_original_release_match_reviewed_git_objects(tmp_path, monkeypatch, change):
+    adr = "docs/decisions/ADR-0059-interrupted-assembly-recovery.md"
+    (tmp_path / adr).parent.mkdir(parents=True)
+    (tmp_path / adr).write_bytes(b"**Status:** accepted")
+    plan = dict(
+        version="exp047-interrupted-assembly-v1",
+        original_head="original",
+        intent_sha256="a" * 64,
+        selection_sha256="b" * 64,
+        partial_bytes=123,
+    )
+    reviewed = json.dumps(plan).encode()
+    plan_path = tmp_path / "assembly-recovery.json"
+    plan_path.write_bytes(reviewed if change != "later-plan" else reviewed + b"\n")
+    (tmp_path / "material.json").write_bytes(
+        b"original-release" if change != "later-release" else b"replacement"
+    )
+    objects = {
+        f"reviewed:{adr}": b"**Status:** accepted",
+        "reviewed:assembly-recovery.json": reviewed,
+        "reviewed:material.json": b"original-release",
+        "original:material.json": b"original-release" if change != "prior-release" else b"other",
+    }
+    monkeypatch.setattr(r.subprocess, "check_output", lambda args, **_kwargs: objects[args[-1]])
+    if change is None:
+        assert r.load_plan(tmp_path, plan_path, "reviewed") == plan
+    else:
+        with pytest.raises(ValueError, match="reviewed exact recovery plan|authorized material"):
+            r.load_plan(tmp_path, plan_path, "reviewed")
+
+
+@pytest.mark.parametrize("starts", [True, False])
+def test_worker_publishes_exit_after_success_or_startup_error(tmp_path, starts):
+    command = ["/usr/bin/true" if starts else str(tmp_path / "does-not-exist")]
+    r.record_completion(tmp_path, command)
+    result = json.loads((tmp_path / "exit.json").read_bytes())
+    assert result["exit_code"] == (0 if starts else 127)
+    assert result["end_ns"] >= result["start_ns"]
+    assert (tmp_path / "stdout.json").read_bytes() == b""
+    assert (b"Command startup failed" in (tmp_path / "stderr.log").read_bytes()) is not starts

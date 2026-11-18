@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 from evalaware.blackbox import context_procedural_v5 as provenance
@@ -31,25 +33,39 @@ AUTHOR_FILES = {
 
 
 def load_plan(repo: Path, plan_path: Path, review_head: str) -> dict:
-    """Read a committed recovery plan, bound to the reviewed amendment."""
-    relative = plan_path.resolve().relative_to(repo).as_posix()
+    """Authenticate the exact plan and original release before consulting custody."""
     adr = "docs/decisions/ADR-0059-interrupted-assembly-recovery.md"
 
     def git(location: str) -> bytes:
         return subprocess.check_output(["/usr/bin/git", "show", location], cwd=repo, timeout=10)
 
+    relative = plan_path.resolve().relative_to(repo).as_posix()
     raw = plan_path.read_bytes()
-    if raw != git(f"HEAD:{relative}") or (repo / adr).read_bytes() != git(f"{review_head}:{adr}"):
+    reviewed_adr = git(f"{review_head}:{adr}")
+    if raw != git(f"{review_head}:{relative}") or (repo / adr).read_bytes() != reviewed_adr:
         raise ValueError("reviewed exact recovery plan required")
-    if b"**Status:** accepted" not in (repo / adr).read_bytes():
+    if b"**Status:** accepted" not in reviewed_adr:
         raise ValueError("recovery amendment is unaccepted")
     plan = strict_json(raw)
-    if set(plan) != {"version", "intent_sha256", "selection_sha256", "partial_bytes"} or (
+    if set(plan) != {
+        "version",
+        "original_head",
+        "intent_sha256",
+        "selection_sha256",
+        "partial_bytes",
+    } or (
         plan["version"] != "exp047-interrupted-assembly-v1"
         or type(plan["partial_bytes"]) is not int
         or not 0 < plan["partial_bytes"] <= 5436817984
     ):
         raise ValueError("invalid interrupted assembly identity")
+    original = plan_path.with_name("material.json")
+    original_relative = original.resolve().relative_to(repo).as_posix()
+    original_reviewed = git(f"{review_head}:{original_relative}")
+    if original.read_bytes() != original_reviewed or original_reviewed != git(
+        f"{plan['original_head']}:{original_relative}"
+    ):
+        raise ValueError("original authorized material release changed")
     return plan
 
 
@@ -136,3 +152,20 @@ def archive_partial(root: Path, selection: dict, intent: dict, plan: dict) -> Pa
     root.rename(archive)
     stage.rename(root)
     return archive
+
+
+def record_completion(job: Path, command: list[str]) -> None:
+    """Persist stdout, stderr and exit status, including a command startup error."""
+    started = time.time_ns()
+    with (job / "stdout.json").open("xb") as out, (job / "stderr.log").open("xb") as err:
+        try:
+            exit_code = subprocess.run(
+                command, stdin=subprocess.DEVNULL, stdout=out, stderr=err, check=False
+            ).returncode
+        except OSError as exc:
+            err.write(f"Command startup failed: {exc}\n".encode())
+            exit_code = 127
+        for stream in (out, err):
+            stream.flush()
+            os.fsync(stream.fileno())
+    publish(job / "exit.json", dict(exit_code=exit_code, start_ns=started, end_ns=time.time_ns()))

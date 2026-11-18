@@ -37,6 +37,20 @@ No raw bank/material or secrets sent to reviews. No paid API/download/remote
 science/SFT/EXP-038. Stop on a failed gate or second interruption; the original
 scientific admission and one-shot rules apply.
 
+### Pre-use correction, 2026-11-18
+
+The [original pre-use review](../log/2026-11-18-review-exp047-assembly-recovery-preuse.md)
+requires two technical fixes. Authenticate the recovery plan at the corrected
+review head, compare the original release against its authorized live commit,
+and preserve supervisor completion on command startup failure. Keep the first
+verdict. The existing review profile opens one narrowly scoped correction
+confirmation only after that blocking verdict. Use a fresh context because the
+single-turn transport has no admitted same-context continuation and 3124
+input tokens remain in the original turn's cap. This spends no material
+allocation. All three reviewer contexts together are capped at114000/12000
+reported tokens and450 local CPU seconds; retain the 40MB aggregate limit.
+No second correction confirmation. The material route remains gated on PASS.
+
 ## Consequences
 
 The partial state and previously spent owner author contexts are preserved.
