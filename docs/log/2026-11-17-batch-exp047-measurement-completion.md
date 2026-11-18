@@ -1961,3 +1961,16 @@ fallback turns and sixteen custodian turns charged at their ceilings, the
 projected totals are 42 of 43 contexts, at most 1511406 input and 665865
 output tokens, and at most 102888262 retained client bytes. Independently
 verify the complete allowance and custody again at any prospective admission.
+
+### ADR-0064 adoption and closed-prefix continuation build
+
+The owner instructed continuation after delivery of the diagnosis and the
+ADR-0064 proposal. Record clean `main` at
+`566ded19957063b66088fdb89d251d8b217f754f`. This admits one versioned replay
+and audit under the original material allowance, exact pre-use and distinct
+actual-outcome review. Preserve the historical stopped custody. Stage copies
+of accepted artifacts in a separate private directory, replay both reader
+tracks from their exact packets and journals, recompute the union, charge
+the spent first fallback and record both historical exposures at the next
+seal. The new Sol instruction is the exact adopted ADR quotation. The
+reviewer host and clean blind profile use their existing tested policies.

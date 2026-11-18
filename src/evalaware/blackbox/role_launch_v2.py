@@ -50,6 +50,7 @@ TERRA_READERS_PROFILE_PATH = "configs/evals/ai-role-launch-v2-terra-readers.yaml
 TERRA_READERS_ROLES_PATH = "configs/evals/context-roles-v5-terra-readers.yaml"
 TERRA_READERS_ROLES_ID = "context-roles-v5-terra-readers"
 TERRA_READERS_INTEGRATION_ID = "exp047-caller-integration-v5-terra-readers"
+AUDIT_CONTINUATION_INTEGRATION_ID = "exp047-caller-integration-v5-audit-continuation"
 LARGE_SNAPSHOT_PROFILES = {
     BUDGET_STORAGE_PROFILE_ID,
     SOL_FALLBACK_PROFILE_ID,

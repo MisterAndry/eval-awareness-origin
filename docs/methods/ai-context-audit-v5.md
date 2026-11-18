@@ -217,3 +217,20 @@ interruption. The same flag verifies and returns existing completed `dry`,
 `smoke`, `development`, or `final` receipts. Both original and replacement
 reader journals are required if the single predeclared format replacement
 was needed. Later scoring still uses the originally accepted sealed bank.
+
+## Audit-only continuation
+
+[ADR-0064](../decisions/ADR-0064-exp047-fallback-flag-clarification.md)
+admits one versioned continuation from the exact closed Terra checkpoint run
+after independent pre-use PASS. Replay the historical author, bank and
+16 reader journals, rederive the exact fallback union and charge the spent
+fallback, including the original CPU tail and continuous boot time. The
+new custody store contains independent copies of the accepted artifacts.
+The prior response and stop stay in historical custody. The reviewed prompt
+clarification applies to the complete frozen union with the original JSON,
+evidence and unresolved-concern checks. The prior fallback and diagnostic
+exposures are explicit in the new custody proof and seal. Their context
+evidence is outside the new audit's accepted session list. All new fallback
+and custodian contexts use the existing clean material client profile. The
+versioned integration validates the distinct custody proof before scientific
+admission under the original resource limits and one-shot gate.

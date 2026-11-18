@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-18 (first Sol fallback packet diagnosed)._
+_Last updated: 2026-11-18 (owner adopted audit-only continuation)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope, resources and handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
@@ -34,7 +34,7 @@ _Last updated: 2026-11-18 (first Sol fallback packet diagnosed)._
   a predeclared fallback transition for future routes. No current effect.
 - The [one-packet diagnostic](log/2026-11-17-batch-exp047-measurement-completion.md#first-packet-flag-diagnostic-outcome)
   compared the rendered source with a fresh blind Terra reading.
-  [ADR-0064](decisions/ADR-0064-exp047-fallback-flag-clarification.md) proposes
-  an audit-only continuation. Owner adoption and exact pre-use PASS are due.
+  [ADR-0064](decisions/ADR-0064-exp047-fallback-flag-clarification.md) admits
+  one conditional audit-only continuation. Build and exact pre-use are due.
 
 No SFT, downloads, paid API, remote science or EXP-038.

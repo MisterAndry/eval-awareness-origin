@@ -336,7 +336,7 @@ def replay_role(
     )
 
 
-def verify_contexts(custody: Path, profile_path: Path) -> None:
+def verify_contexts(custody: Path, profile_path: Path, *, audit_continuation: bool = False) -> None:
     """Replay every external material-context pointer and bind it to actual journals."""
     pointers = list(custody.glob("*/context.json"))
     journals = list(custody.glob("*/journal.jsonl"))
@@ -344,13 +344,20 @@ def verify_contexts(custody: Path, profile_path: Path) -> None:
         raise ValueError("complete context/journal coverage required")
     expected_total = 0
     p = launch.load_profile(profile_path)
+    seen = set()
     for path in pointers:
         pointer = strict_json(path.read_bytes())
         session = Path(pointer["session"])
-        if (
-            not session.is_relative_to(Path(p.scratch_root) / "material")
-            or session.resolve() != session
-        ):
+        prefix = Path(p.scratch_root) / "material"
+        if audit_continuation:
+            from evalaware.blackbox.context_audit_continuation_v5 import CONTEXT_FOLDER
+
+            slot = path.parent.name
+            if slot.startswith(("terra-", "custodian-")):
+                prefix = prefix.with_name(CONTEXT_FOLDER)
+            if session != prefix / "contexts" / slot:
+                raise ValueError("audit continuation context assignment differs")
+        if not session.is_relative_to(prefix) or session.resolve() != session:
             raise ValueError("material context path changed")
         r = launch.verify(session, profile_path, pointer["receipt_sha256"])
         if (
@@ -370,6 +377,9 @@ def verify_contexts(custody: Path, profile_path: Path) -> None:
             or not pointer["captured_before_call_ns"] < events["started_ns"]
         ):
             raise ValueError("pre-call capture/context identity required")
+        if audit_continuation and checked["context"] in seen:
+            raise ValueError("reused audit continuation context")
+        seen.add(checked["context"])
         expected_total += launch.size(session)
     if len(pointers) > 41 or expected_total > 41 * p.max_snapshot_bytes:
         raise ValueError("client-context total allocation")

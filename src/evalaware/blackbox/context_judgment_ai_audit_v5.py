@@ -89,6 +89,7 @@ def consume(
     reader_identity: tuple[str, str] = DEFAULT_READER,
     fallback_identity: tuple[str, str] = DEFAULT_FALLBACK,
     allow_reader_replacement: bool = False,
+    audit_continuation: bool = False,
 ) -> AuditIdentity:
     """Verify unsigned v5 procedural evidence under independently pinned bindings.
 
@@ -157,6 +158,10 @@ def consume(
         },
     )
     for name, check in r["checks"].items():
+        if name == "no_prior_exposure" and audit_continuation:
+            if check is not False:
+                raise ValueError("previous audit exposure must be recorded")
+            continue
         if name == "no_retries" and check is False and allow_reader_replacement:
             continue
         _true(check)

@@ -426,3 +426,8 @@ custodian, audit rules and original scientific gates remain fixed.
 stages in the same Terra reader execution and bounds one exact reader packet
 replacement on JSON or coverage failure. Scientific selection and one-shot
 scoring remain unchanged.
+
+[ADR-0064](decisions/ADR-0064-exp047-fallback-flag-clarification.md) adopts one
+versioned audit-only continuation from verified bank and primary-reader
+checkpoints after the first-packet Sol diagnosis. Exact independent pre-use,
+the original material allowance and all original scientific gates bind.

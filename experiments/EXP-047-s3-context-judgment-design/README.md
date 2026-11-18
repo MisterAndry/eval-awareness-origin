@@ -503,5 +503,6 @@ The [bounded first-packet diagnostic](../../docs/log/2026-11-17-batch-exp047-mea
 compared the same 59 rendered sources with a fresh blind Terra reading. The
 result identifies a distinction between an explicitly unbound reference and
 missing evidence. [ADR-0064](../../docs/decisions/ADR-0064-exp047-fallback-flag-clarification.md)
-proposes clearer fallback instructions and an audit-only continuation.
-The historical stop remains closed, with no seal or scientific result.
+adopts clearer fallback instructions for one independent-review-gated,
+audit-only continuation. The historical stop remains closed. No seal or
+scientific result has been produced.

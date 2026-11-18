@@ -80,6 +80,15 @@ def prepare(root: Path, profile: Path, kind: str, packet: Path) -> dict:
     if b"**Status:** accepted" not in _git(root, "show", f"{head}:{adr}"):
         raise ValueError("explicit review authorization required")
     p = launch.load_profile(profile)
+    from evalaware.blackbox.context_audit_continuation_v5 import ADR, REVIEW_PROFILE
+
+    if profile.resolve() == root / REVIEW_PROFILE and (
+        kind not in {"preuse", "result"}
+        or b"**Status:** accepted" not in _git(root, "show", f"{head}:{ADR}")
+    ):
+        raise ValueError(
+            "one pre-use and a distinct result review for the adopted audit continuation"
+        )
     correction = profile.resolve() == root / RECOVERY_PROFILE
     checkpoint_correction = profile.resolve() == root / launch.TERRA_READERS_PROFILE_PATH
     _check_kind(p, kind, correction, checkpoint_correction=checkpoint_correction)
@@ -168,9 +177,12 @@ def run(root: Path, profile: Path, release: Path) -> dict:
     if v1.digest(profile.read_bytes()) != r["profile_sha256"]:
         raise ValueError("review launch profile changed")
     p = launch.load_profile(profile)
+    from evalaware.blackbox.context_audit_continuation_v5 import REVIEW_PROFILE
+
     session = Path(p.scratch_root) / "reviews" / r["kind"] / "session"
     correction = profile.resolve() == root / RECOVERY_PROFILE
     checkpoint_correction = profile.resolve() == root / launch.TERRA_READERS_PROFILE_PATH
+    audit_continuation = profile.resolve() == root / REVIEW_PROFILE
     _check_kind(p, r["kind"], correction, checkpoint_correction=checkpoint_correction)
     if (
         str(session) != r["session"]
@@ -180,12 +192,12 @@ def run(root: Path, profile: Path, release: Path) -> dict:
     directory = session.parent / "output"
     max_bytes = p.review_max_bytes
     prior_reviews = []
-    if checkpoint_correction:
+    if checkpoint_correction or audit_continuation:
         prior_reviews = [
             json.loads(receipt.read_bytes())
             for receipt in session.parent.parent.glob("*/output/accepted-review.json")
         ]
-    if correction or checkpoint_correction:
+    if correction or checkpoint_correction or audit_continuation:
         prior_bytes = sum(
             launch.size(attempt / "session") + launch.size(attempt / "output")
             for attempt in session.parent.parent.iterdir()
@@ -218,12 +230,14 @@ def run(root: Path, profile: Path, release: Path) -> dict:
     )
     if used_cpu > p.review_cpu_seconds:
         raise ValueError("review local CPU ceiling")
-    if checkpoint_correction and (
+    if (checkpoint_correction or audit_continuation) and (
         used_cpu + sum(row["local_cpu_seconds"] for row in prior_reviews) > 600
         or result["input_tokens"] + sum(row["input_tokens"] for row in prior_reviews) > 128000
         or result["output_tokens"] + sum(row["output_tokens"] for row in prior_reviews) > 16000
     ):
         raise ValueError("checkpoint route aggregate review ceiling")
+    if audit_continuation and any(row["context"] == result["context"] for row in prior_reviews):
+        raise ValueError("audit continuation reviews require distinct contexts")
     if (p.status == "continuation-review-only" or p.id in launch.HOST_DISABLED_PROFILES) and result[
         "answer"
     ].get("verdict") == "PASS":

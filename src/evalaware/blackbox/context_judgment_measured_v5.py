@@ -84,7 +84,10 @@ class Integration:
     @property
     def roles_config(self) -> str:
         """Return the role configuration bound to this integration version."""
-        if self.id == launch.TERRA_READERS_INTEGRATION_ID:
+        if self.id in {
+            launch.TERRA_READERS_INTEGRATION_ID,
+            launch.AUDIT_CONTINUATION_INTEGRATION_ID,
+        }:
             return launch.TERRA_READERS_ROLES_PATH
         if self.id == launch.SOL_FALLBACK_INTEGRATION_ID:
             return launch.SOL_FALLBACK_ROLES_PATH
@@ -101,7 +104,10 @@ class Integration:
     @property
     def launch_profile(self) -> str:
         """Return the client launch profile bound to this integration version."""
-        if self.id == launch.TERRA_READERS_INTEGRATION_ID:
+        if self.id in {
+            launch.TERRA_READERS_INTEGRATION_ID,
+            launch.AUDIT_CONTINUATION_INTEGRATION_ID,
+        }:
             return launch.TERRA_READERS_PROFILE_PATH
         if self.id == launch.SOL_FALLBACK_INTEGRATION_ID:
             return launch.SOL_FALLBACK_PROFILE_PATH
@@ -124,6 +130,7 @@ class Integration:
             launch.BUDGET_STORAGE_INTEGRATION_ID,
             launch.SOL_FALLBACK_INTEGRATION_ID,
             launch.TERRA_READERS_INTEGRATION_ID,
+            launch.AUDIT_CONTINUATION_INTEGRATION_ID,
         }:
             return launch.SOL_AUTHOR
         return procedural.audit.DEFAULT_AUTHOR
@@ -131,14 +138,21 @@ class Integration:
     @property
     def reader_identity(self) -> tuple[str, str]:
         """Return the primary reader identity bound to the reviewed route."""
-        if self.id == launch.TERRA_READERS_INTEGRATION_ID:
+        if self.id in {
+            launch.TERRA_READERS_INTEGRATION_ID,
+            launch.AUDIT_CONTINUATION_INTEGRATION_ID,
+        }:
             return launch.TERRA_READERS
         return procedural.audit.DEFAULT_READER
 
     @property
     def fallback_identity(self) -> tuple[str, str]:
         """Return the fallback identity bound to the reviewed route."""
-        if self.id in {launch.SOL_FALLBACK_INTEGRATION_ID, launch.TERRA_READERS_INTEGRATION_ID}:
+        if self.id in {
+            launch.SOL_FALLBACK_INTEGRATION_ID,
+            launch.TERRA_READERS_INTEGRATION_ID,
+            launch.AUDIT_CONTINUATION_INTEGRATION_ID,
+        }:
             return launch.SOL_FALLBACK
         return procedural.audit.DEFAULT_FALLBACK
 
@@ -193,6 +207,7 @@ def load(path: Path) -> Integration:
             launch.BUDGET_STORAGE_INTEGRATION_ID,
             launch.SOL_FALLBACK_INTEGRATION_ID,
             launch.TERRA_READERS_INTEGRATION_ID,
+            launch.AUDIT_CONTINUATION_INTEGRATION_ID,
         }
         or not caller.HEX.fullmatch(c.build_contract_sha256)
         or not 0 < c.poll_seconds <= 0.1
@@ -222,6 +237,30 @@ def load(path: Path) -> Integration:
         REPO_ROOT
     ):
         raise ValueError("external resource evidence directory required")
+    if c.id == launch.AUDIT_CONTINUATION_INTEGRATION_ID:
+        from evalaware.blackbox import context_audit_continuation_v5 as continuation
+
+        previous = load(
+            REPO_ROOT / "configs/evals/context-judgment-integration-v5-terra-readers.yaml"
+        )
+        if (
+            path.resolve() != REPO_ROOT / continuation.INTEGRATION
+            or dataclasses.replace(
+                c,
+                id=previous.id,
+                release_dir=previous.release_dir,
+                attempt_dir=previous.attempt_dir,
+                custody_dir=previous.custody_dir,
+                resource_dir=previous.resource_dir,
+            )
+            != previous
+            or c.release_dir != str(continuation.RELEASES)
+            or c.custody_dir != str(continuation.CUSTODY)
+            or c.attempt_dir != f"artifacts/EXP-047/measured-v5-{continuation.SUFFIX}"
+            or c.resource_dir
+            != str(Path(previous.resource_dir).with_name("resources-audit-continuation"))
+        ):
+            raise ValueError("changed audit-only integration or original resource envelope")
     return c
 
 
@@ -583,6 +622,7 @@ def _admit(path: Path, c: Integration, mode: str) -> tuple[Release, caller.Limit
         sealed["bindings"]["custody_proof"],
         REPO_ROOT / c.launch_profile,
         reader_replaced=sealed["audit"]["checks"]["no_retries"] is False,
+        audit_continuation=c.id == launch.AUDIT_CONTINUATION_INTEGRATION_ID,
     )
     banks = _sealed_banks(sealed, release, jc, pinned, c)
     return release, _forecast_limits(c, jc, release, releases, attempts, banks), attempts
@@ -604,6 +644,7 @@ def _sealed_banks(
         reader_identity=c.reader_identity,
         fallback_identity=c.fallback_identity,
         allow_reader_replacement=c.id == launch.TERRA_READERS_INTEGRATION_ID,
+        audit_continuation=c.id == launch.AUDIT_CONTINUATION_INTEGRATION_ID,
     )
 
 

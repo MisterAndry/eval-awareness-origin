@@ -1,7 +1,7 @@
 # ADR-0064: Clarify fallback flags and admit one audit-only continuation
 
 **Date:** 2026-11-18
-**Status:** proposed (owner decision in `docs/TODO-for-human.md`)
+**Status:** accepted (owner instructed continuation after the diagnostic and proposal)
 
 ## Context
 
@@ -24,10 +24,10 @@ spent packet. The effect of clarifying the fallback prompt is untested.
 2. Keep the historical route closed and preserve custody. Any future live
    attempt uses a separately authorized route with its own material scope.
 
-## Proposed decision
+## Decision
 
-Recommend option 1, conditional on owner adoption and an independent exact
-pre-use PASS. Keep the original live custody, Sol response, technical stop,
+Adopt option 1, conditional on an independent exact pre-use PASS. Keep the
+original live custody, Sol response, technical stop,
 and diagnostic immutable. Create a separate versioned continuation record
 linked to the original release and stop. Prove exact author and assembly
 identities, all 16 accepted primary reader journals, their input and output
@@ -67,6 +67,12 @@ one-shot final limits only after a valid seal. The exact release must specify
 the remaining material envelope and a bounded fresh Sol 6.2/high pre-use
 review and a different actual-outcome review before it is used. If custody or
 the remaining envelope precludes this continuation, preserve the stop.
+
+The two fresh reviews each have a ceiling of 64000 input, 8000 output,
+300 local CPU seconds and 20MB. Use the already proven reviewer host and
+require exit status and captured stdout from the same completed verification
+process. Local implementation and preflight use at most 1800 new CPU seconds
+and 40MB scratch, excluding material storage managed by the original allowance.
 
 ## Consequences
 

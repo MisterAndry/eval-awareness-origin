@@ -307,7 +307,12 @@ def resolve_custody(pointer: dict, root: Path, custody: Path) -> dict:
 
 
 def verify_evidence(
-    custody: Path, expected: str, profile_path: Path, *, reader_replaced: bool = False
+    custody: Path,
+    expected: str,
+    profile_path: Path,
+    *,
+    reader_replaced: bool = False,
+    audit_continuation: bool = False,
 ) -> None:
     """Blindly rehash custodian packet/journal evidence, never open the final bank."""
     if (custody / "stop.json").exists():
@@ -341,7 +346,27 @@ def verify_evidence(
         raise ValueError("unattested custody file")
     from evalaware.blackbox.context_transport_v5 import verify_contexts
 
-    verify_contexts(custody, profile_path)
+    verify_contexts(custody, profile_path, audit_continuation=audit_continuation)
+    if ("audit-continuation.json" in proof["files"]) != audit_continuation:
+        raise ValueError("audit continuation evidence and seal disagree")
+    if audit_continuation:
+        from evalaware.blackbox import context_audit_continuation_v5 as continuation
+        from evalaware.utils.paths import REPO_ROOT
+
+        if custody != REPO_ROOT / continuation.CUSTODY or reader_replaced:
+            raise ValueError("closed audit continuation custody required")
+        plan_file = REPO_ROOT / continuation.PLAN
+        plan = strict_json(read_bound(plan_file, 1_000_000)[0])
+        admission = strict_json(read_bound(custody / continuation.PLAN.name, 10_000)[0])
+        if (
+            admission["version"] != continuation.VERSION
+            or admission["plan_sha256"] != sha(plan_file)
+            or admission["original_stop_sha256"] != plan["historical_files"]["stop.json"]
+            or admission["diagnostic_journal_sha256"] != plan["diagnostic_journal_sha256"]
+            or admission["original_usage"] != plan["historical_usage"]
+            or not 0 < admission["original_cpu"] < 1800
+        ):
+            raise ValueError("audit continuation admission record differs")
     if ("reader-replacement.json" in proof["files"]) != reader_replaced:
         raise ValueError("reader replacement receipt and seal disagree")
     if reader_replaced:
@@ -452,6 +477,7 @@ def sealed_banks(
     reader_identity: tuple[str, str] = audit.DEFAULT_READER,
     fallback_identity: tuple[str, str] = audit.DEFAULT_FALLBACK,
     allow_reader_replacement: bool = False,
+    audit_continuation: bool = False,
 ) -> dict:
     """Validate a real seal or complete event replay, preserving both bank identities."""
     if (
@@ -472,6 +498,7 @@ def sealed_banks(
             reader_identity=reader_identity,
             fallback_identity=fallback_identity,
             allow_reader_replacement=allow_reader_replacement,
+            audit_continuation=audit_continuation,
         )
     else:
         original_raw = read_bound(releases / "seal.json", 8_000_000, sealed["seal_sha256"])[0]
@@ -508,6 +535,7 @@ def sealed_banks(
             reader_identity=reader_identity,
             fallback_identity=fallback_identity,
             allow_reader_replacement=allow_reader_replacement,
+            audit_continuation=audit_continuation,
         )
     parent_keys = [
         dict(parent=p["id"], family=p["family"], grammar=f"final-grammar-{p['grammar']}")
@@ -545,6 +573,7 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
 
     c = measured.load(config)
     allow_replacement = c.id == launch.TERRA_READERS_INTEGRATION_ID
+    audit_continuation = c.id == launch.AUDIT_CONTINUATION_INTEGRATION_ID
     store = preserve if allow_replacement else publish
     jc = build.load(REPO_ROOT / c.build_config)
     custody, releases, attempts = (
@@ -557,12 +586,13 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
             raise ValueError("development did not nominate a candidate; no final")
         original_pointer = measured._tracked(releases / "seal.json", prior["custody_sha256"])
         sealed = resolve_custody(original_pointer, REPO_ROOT, custody)
-        if allow_replacement:
+        if allow_replacement or audit_continuation:
             verify_evidence(
                 custody,
                 sealed["bindings"]["custody_proof"],
                 REPO_ROOT / c.launch_profile,
                 reader_replaced=sealed["audit"]["checks"]["no_retries"] is False,
+                audit_continuation=audit_continuation,
             )
         sealed["seal_sha256"] = prior["custody_sha256"]
         event = strict_json(read_bound(attempts / "development/access.json", 10000)[0])
@@ -589,6 +619,7 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
             reader_identity=c.reader_identity,
             fallback_identity=c.fallback_identity,
             allow_reader_replacement=allow_replacement,
+            audit_continuation=audit_continuation,
         )
         store(custody / "complete.json", sealed)
         frozen = dict(
@@ -615,12 +646,14 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
             reader_identity=c.reader_identity,
             fallback_identity=c.fallback_identity,
             allow_reader_replacement=allow_replacement,
+            audit_continuation=audit_continuation,
         )
         verify_evidence(
             custody,
             sealed["bindings"]["custody_proof"],
             REPO_ROOT / c.launch_profile,
             reader_replaced=sealed["audit"]["checks"]["no_retries"] is False,
+            audit_continuation=audit_continuation,
         )
         filename = "seal.json"
         alias = "seal.json"
