@@ -1837,3 +1837,15 @@ with `missing-reference`, and the read-only full-packet projection located
 semantic stop is outside the format replacement policy. Retain accepted
 upstream checkpoints and terminal custody. Distinct actual-outcome review
 must close the result within the remaining review allocation.
+
+### Independent Sol fallback stop reviewed and Terra route closed
+
+The [different actual-outcome review](2026-11-18-review-exp047-terra-checkpoints-sol-stop.md)
+returned PASS for the stop classification and bounded diagnostic counts at
+exact HEAD `746a0e4` with14 tests and exit0. Preserve the author and assembly
+checkpoints, all16 accepted reader packets and the historical terminal
+custody. The only observed guard failure is unresolved fallback flags/issues
+in the first packet. Reader format retries were never spent and cannot
+change this semantic stop. No sealed material, resource admission or score.
+Close the bounded route. ADR-0061 remains a future proposal; no live restart
+or semantic change in this scope.

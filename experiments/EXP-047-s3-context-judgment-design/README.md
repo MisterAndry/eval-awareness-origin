@@ -494,3 +494,7 @@ completed both reader tracks without replacement. Sol/medium's first fallback
 response stopped on the existing unresolved-flag/issue guard. The final bank
 is unsealed and no scientific run started. Preserve the terminal custody and
 its accepted upstream checkpoints.
+
+The [fresh actual-outcome review](../../docs/log/2026-11-18-review-exp047-terra-checkpoints-sol-stop.md)
+confirmed the technical stop and the limits of the diagnostic. The finite
+ADR-0062/0063 route is closed. Its upstream work remains in custody.
