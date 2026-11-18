@@ -2209,3 +2209,10 @@ adjudication at `e094b6a626f02e884c000a1eaa47ac798c233551`. The authorized
 verification command returned exit 0 and 29 tests. The physically staged
 fallback union matches the original reviewed digest. Start only the new
 blind first-custodian call.
+
+The [actual adjudication](2026-11-19-exp047-custodian-adjudication-stop.md)
+completed the first custody packet on Astra/high and independently confirmed
+the global grammar finding. The full fallback union stays accepted. The
+candidate stopped at material admissibility under the unchanged protocol.
+No packet or bank is eligible for seal. Prepare the distinct actual-outcome
+review of the completed response and the scope of the non-measurement.

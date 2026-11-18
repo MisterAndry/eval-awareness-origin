@@ -1,0 +1,27 @@
+{
+  "status": "packet-evidence-stop",
+  "counts": {
+    "assigned": 59,
+    "semantic_problems": 59,
+    "final_unresolved": 59,
+    "original_concerns": 59,
+    "late_concerns": 0
+  },
+  "input_tokens": 55626,
+  "output_tokens": 6915,
+  "journal_sha256": "2ddfed1ec390a368a5fb6fae0cdfce281adc8f47237dd30ef652ea857c2599be",
+  "output_sha256": "cb58c1dc142ad0099e2019dffc341d26f35cde3e01d60a0051cec08ca9d5fa4f",
+  "version": "exp047-custody-replay-v1",
+  "plan_sha256": "576e7ec485fd1f9c1d3c28a2f856bda69c77333a854989d82ec5c921ed67dbc4",
+  "review_head": "e094b6a626f02e884c000a1eaa47ac798c233551",
+  "actual_status_sha256": "6e3c6ae75015c9fb4b2001507a02d8a0b8bbe27d2f38641ea09f19fe11086df8",
+  "launch_head": "366543d943ec0e62f0f70eb405c690e1e5463974",
+  "prior_terminal_sha256": "7dca09dfac7c9d2652760044777c5d1167ddec60f372ae1a3904739a974548e1",
+  "supervisor_exit_sha256": "f1f529807c071d7a17616ad28d9b3416dcac7f0d7f4c224af3686107ec2228b8",
+  "terminal_exit": 0,
+  "wall_seconds": 186.140223,
+  "local_cpu_seconds": 9.16,
+  "accepted_fallback_items": 464,
+  "seals_written": 0,
+  "scientific_attempts": 0
+}
