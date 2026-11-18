@@ -2057,3 +2057,14 @@ Its PASS covers the observed transport stop and the descriptive first-packet
 comparison. Preserve the original stopped bank, the new unsealed custody
 and the spent release record. No further fallback context or scientific
 phase is admitted under this release. Close ADR-0064 at its reviewed stop.
+
+### Owner-authorized transport replay of fallback packet two
+
+The owner requested only the second packet after its reviewed SSE idle
+timeout. Start from clean `main` at `25b78eee7f717d5ce073665ab208c6f28f7ffd9a`.
+[ADR-0065](../decisions/ADR-0065-exp047-second-packet-transport-replay.md)
+limits the new work to one exact Sol/medium packet using the original blind
+profile, prompt and existing closed packet guard. The earlier gate covered
+the exact prompt and model. This standalone diagnostic adds no scientific
+admission or change to the audit rules. Record actual preview before the call,
+charge the spent transport and preserve the passed first packet.

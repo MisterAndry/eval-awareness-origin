@@ -1,0 +1,18 @@
+{
+  "version": "exp047-packet-2-replay-v1",
+  "runner_sha256": "1b9fdc1d40acaad0840f8dc999e9de671d659384002e8273312ad6bb9e910f2f",
+  "profile_sha256": "70e6df173221979dde57f6d093207f9169ca61fea8ba7243491fdbdce289b92f",
+  "material_release_sha256": "b5051c62696e47f3619b5992ccfead605060e9fe56b93f5b385d4a2ec799e0ce",
+  "stop_sha256": "cc3e76c68d7dfbb3ba659c8b0d6a6f6e0d79f91e031c8b4a631e321ab4c05227",
+  "first_journal_sha256": "07ff4eb89e9a480df59cce6493a235c5fa62c72f56ce7569aaec5c7f17698c2c",
+  "failed_journal_sha256": "1e8299189f0b7ac0621906407573e57b68d353cb69d97f9a2a87fc8f9eec94bc",
+  "original_receipt_sha256": "886410b5a6700a73f0c862d8cb1513009d3ff10b717026dffcf50274b041982c",
+  "packet_sha256": "9da593273d5c7530265acb135a18a2ecee439ea8bf469c24c323b0cc7e77ed83",
+  "checkpoint_sha256": "44ee8b1338a66c29320e912a0b551323124e498f049b3d6dcfdd98530b5e90fa",
+  "union_sha256": "d640e8e1d29dd8d3bf0867fadc1f7ec3d1398884c0699093e9999c6f5d3c7354",
+  "max_wall_seconds": 900,
+  "max_cpu_seconds": 300,
+  "max_bytes": 6000000,
+  "preview_receipt_sha256": "ab6adc1a9d84719f647f35f16b45682e35c46402907f74136c073d46cfe6fe0e",
+  "normalized_context_sha256": "0796beafb86aeab41ad2df3df04d77b004cbe5056781c00894e27b1055cecf65"
+}

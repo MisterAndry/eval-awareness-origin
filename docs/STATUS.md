@@ -1,13 +1,12 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-18 (ADR-0064 transport stop independently reviewed)._
+_Last updated: 2026-11-18 (owner authorized replay of fallback packet two)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope, resources and handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
 
 - [EXP-047](../experiments/EXP-047-s3-context-judgment-design/README.md) is planned.
-- The distinct ADR-0058 run stopped externally during assembly after author
-  selection. No worker result or downstream audit exists.
+- ADR-0058 stopped during assembly, before a worker result or downstream audit.
 - The earlier [correction review](log/2026-11-18-review-exp047-assembly-recovery-correction.md)
   required a fixed Git path. No rebuild was launched.
 - The [actual-stop review attempt](log/2026-11-18-review-exp047-assembly-recovery-result.md)
@@ -40,6 +39,7 @@ _Last updated: 2026-11-18 (ADR-0064 transport stop independently reviewed)._
   passed. The [live continuation](log/2026-11-18-exp047-audit-continuation-transport-stop.md)
   passed the first fallback packet and stopped on second-call transport.
   The [actual-outcome review](log/2026-11-18-review-exp047-audit-continuation-transport-stop.md)
-  confirmed the stop. The release is spent. Preserve custody. No active route.
+  confirmed the stop. [ADR-0065](decisions/ADR-0065-exp047-second-packet-transport-replay.md)
+  authorizes one exact replay of packet two. The historical material remains unsealed.
 
 No SFT, downloads, paid API, remote science or EXP-038.
