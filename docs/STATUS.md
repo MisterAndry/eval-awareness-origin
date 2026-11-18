@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-18 (ADR-0059 stop reviewed; prospective Sol fallback)._
+_Last updated: 2026-11-18 (ADR-0060 Sol fallback pre-use pending)._
 
 **Batch:** B-2026-11-17-exp047-measurement-completion.
 [Scope, resources and handoff](log/2026-11-17-batch-exp047-measurement-completion.md).
@@ -17,7 +17,8 @@ _Last updated: 2026-11-18 (ADR-0059 stop reviewed; prospective Sol fallback)._
   completed assembly and both reader tracks, then stopped in Terra fallback.
 - The [actual-outcome review](log/2026-11-18-review-exp047-assembly-recovery-audit-stop.md)
   confirmed the stop. No seal, resource admission or score. Preserve custody.
-- Next: the owner selected Sol 6.2/medium for prospective fallback. The
-  proposed fresh route needs exact role pins and independent pre-use.
+- [ADR-0060](decisions/ADR-0060-sol-fallback-continuation.md) pins a fresh
+  isolated route with Sol 6.2/medium fallback. Actual model-free previews
+  match. Next: independent pre-use, then material only if admitted.
 
 No SFT, downloads, paid API, remote science or EXP-038.

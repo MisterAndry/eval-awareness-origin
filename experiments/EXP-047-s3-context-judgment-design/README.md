@@ -439,3 +439,10 @@ The bank remains unsealed and the scientific endpoints remain unscored.
 The [independent actual-outcome review](../../docs/log/2026-11-18-review-exp047-assembly-recovery-audit-stop.md)
 confirmed the stop and its limits. The owner selected Sol 6.2/medium for a
 prospective fallback on fresh material. The stopped bank remains terminal.
+
+### 2026-11-18 Sol fallback continuation
+
+[ADR-0060](../../docs/decisions/ADR-0060-sol-fallback-continuation.md) adopts
+Sol 6.2/medium for the blind fallback slot only. The [model-free previews](results/sol-fallback-preflight-v1-2026-11-18.json)
+bind the requested identity and unchanged tool policy. Material remains gated
+on the exact independent pre-use. All scientific and resource criteria stand.

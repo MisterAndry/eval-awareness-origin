@@ -87,13 +87,14 @@ def load(path: Path) -> Roles:
     terra = c.id == "context-roles-v5-terra"
     sol = c.id == launch.SOL_ROLES_ID
     budget = c.id in launch.BUDGET_ROLES_IDS
-    storage = c.id == launch.BUDGET_STORAGE_ROLES_ID
+    storage = c.id in {launch.BUDGET_STORAGE_ROLES_ID, launch.SOL_FALLBACK_ROLES_ID}
     if c.id not in {
         "context-roles-v5",
         "context-roles-v5-terra",
         launch.SOL_ROLES_ID,
         launch.BUDGET_ROLES_ID,
         launch.BUDGET_STORAGE_ROLES_ID,
+        launch.SOL_FALLBACK_ROLES_ID,
     } or (
         c.max_cpu_seconds,
         c.max_elapsed_seconds,
@@ -112,6 +113,7 @@ def load(path: Path) -> Roles:
         launch.SOL_ROLES_ID: launch.SOL_PROFILE_PATH,
         launch.BUDGET_ROLES_ID: launch.BUDGET_PROFILE_PATH,
         launch.BUDGET_STORAGE_ROLES_ID: launch.BUDGET_STORAGE_PROFILE_PATH,
+        launch.SOL_FALLBACK_ROLES_ID: launch.SOL_FALLBACK_PROFILE_PATH,
     }.get(c.id, "configs/evals/ai-role-launch-v2.yaml")
     expected_context_bytes = 129000000 if storage else 86000000 if budget else 82000000
     if c.max_context_bytes != expected_context_bytes or c.launch_profile != expected_profile:
@@ -129,6 +131,12 @@ def load(path: Path) -> Roles:
     ):
         raise ValueError("changed Sol material role or custody route")
     suffix = "budget-v2" if storage else "budget"
+    fallback_identity = a.DEFAULT_FALLBACK
+    if c.id == launch.SOL_FALLBACK_ROLES_ID:
+        suffix = "sol-fallback"
+        fallback_identity = launch.SOL_FALLBACK
+    if (c.terra.model, c.terra.effort) != fallback_identity:
+        raise ValueError("changed fallback identity")
     if budget and (
         (c.author.model, c.author.effort) != c.author_identity
         or c.integration_config != f"configs/evals/context-judgment-integration-v5-{suffix}.yaml"
@@ -567,6 +575,7 @@ def run_material(config: Path, release_path: Path, *, recovery_path: Path | None
         publish(root / "fallback.json", dict(items=fallback, observed_ns=time.time_ns()))
         terras, raw_terras = {}, {}
         if fallback:
+            fallback_name = "Sol fallback" if rc.id == launch.SOL_FALLBACK_ROLES_ID else "Terra"
             sessions = []
             for index, start in enumerate(range(0, len(fallback), 59)):
                 block = [entries[i] for i in fallback[start : start + 59]]
@@ -575,7 +584,7 @@ def run_material(config: Path, release_path: Path, *, recovery_path: Path | None
                 inputs, outputs = [], []
                 for e, raw in zip(block, answers, strict=True):
                     if not _reader_shape(raw, e["kind"]):
-                        raise ValueError("unresolved Terra schema/type failure")
+                        raise ValueError(f"unresolved {fallback_name} schema/type failure")
                     exact, sufficient = _evidence(raw, e)
                     labels = _labels(raw, e["kind"])
                     flags = raw.get("flags", [])
@@ -593,7 +602,7 @@ def run_material(config: Path, release_path: Path, *, recovery_path: Path | None
                         or (raw["flag"] or raw.get("issues") or raw["flags"])
                         and not intentional
                     ):
-                        raise ValueError("unresolved Terra evidence/semantic issue")
+                        raise ValueError(f"unresolved {fallback_name} evidence/semantic issue")
                     inp, out = (
                         a.digest(dict(id=e["id"], kind=e["kind"], text=e["text"])),
                         a.digest(raw),
@@ -1185,7 +1194,13 @@ def finish(
         },
     )
     raw = json.dumps(payload, separators=(",", ":"), allow_nan=False).encode()
-    a.consume(raw, bindings, phase="seal", author_identity=rc.author_identity)
+    a.consume(
+        raw,
+        bindings,
+        phase="seal",
+        author_identity=rc.author_identity,
+        fallback_identity=(rc.terra.model, rc.terra.effort),
+    )
     envelope = dict(
         version="exp047-custody-v5",
         audit=payload,

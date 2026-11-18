@@ -38,13 +38,20 @@ BUDGET_STORAGE_PROFILE_PATH = "configs/evals/ai-role-launch-v2-budget-v2.yaml"
 BUDGET_STORAGE_ROLES_PATH = "configs/evals/context-roles-v5-budget-v2.yaml"
 BUDGET_STORAGE_ROLES_ID = "context-roles-v5-budget-v2"
 BUDGET_STORAGE_INTEGRATION_ID = "exp047-caller-integration-v5-budget-v2"
-BUDGET_PROFILE_IDS = {BUDGET_PROFILE_ID, BUDGET_STORAGE_PROFILE_ID}
-BUDGET_ROLES_IDS = {BUDGET_ROLES_ID, BUDGET_STORAGE_ROLES_ID}
+SOL_FALLBACK = ("gpt-6.2-sol", "medium")
+SOL_FALLBACK_PROFILE_ID = "ai-role-launch-v2-sol-fallback"
+SOL_FALLBACK_PROFILE_PATH = "configs/evals/ai-role-launch-v2-sol-fallback.yaml"
+SOL_FALLBACK_ROLES_PATH = "configs/evals/context-roles-v5-sol-fallback.yaml"
+SOL_FALLBACK_ROLES_ID = "context-roles-v5-sol-fallback"
+SOL_FALLBACK_INTEGRATION_ID = "exp047-caller-integration-v5-sol-fallback"
+BUDGET_PROFILE_IDS = {BUDGET_PROFILE_ID, BUDGET_STORAGE_PROFILE_ID, SOL_FALLBACK_PROFILE_ID}
+BUDGET_ROLES_IDS = {BUDGET_ROLES_ID, BUDGET_STORAGE_ROLES_ID, SOL_FALLBACK_ROLES_ID}
 HOST_DISABLED_PROFILES = {
     TERRA_PROFILE_ID: TERRA_ROLES_PATH,
     SOL_PROFILE_ID: SOL_ROLES_PATH,
     BUDGET_PROFILE_ID: BUDGET_ROLES_PATH,
     BUDGET_STORAGE_PROFILE_ID: BUDGET_STORAGE_ROLES_PATH,
+    SOL_FALLBACK_PROFILE_ID: SOL_FALLBACK_ROLES_PATH,
 }
 
 
@@ -90,6 +97,7 @@ def load_profile(path: Path) -> Profile:
         (SOL_PROFILE_ID, "pre-use-required"),
         (BUDGET_PROFILE_ID, "pre-use-required"),
         (BUDGET_STORAGE_PROFILE_ID, "pre-use-required"),
+        (SOL_FALLBACK_PROFILE_ID, "pre-use-required"),
         (BUDGET_FOLLOWUP_ID, "continuation-review-only"),
     } or p.roles_config != (
         BUDGET_ROLES_PATH
@@ -100,7 +108,9 @@ def load_profile(path: Path) -> Profile:
     # Reuse the strict no-context-source checks without changing the v1 contract.
     data = {k: getattr(p, k) for k in v1.LaunchProfile.__dataclass_fields__}
     proxy = v1.LaunchProfile(**dict(data, id="ai-role-launch-v1", status="preparation-only"))
-    expected_snapshot_bytes = 3000000 if p.id == BUDGET_STORAGE_PROFILE_ID else 2000000
+    expected_snapshot_bytes = (
+        3000000 if p.id in {BUDGET_STORAGE_PROFILE_ID, SOL_FALLBACK_PROFILE_ID} else 2000000
+    )
     if p.max_snapshot_bytes != expected_snapshot_bytes or p.preview_timeout_seconds != 60:
         raise ValueError("changed context evidence allocation")
     if p.id in BUDGET_PROFILE_IDS:

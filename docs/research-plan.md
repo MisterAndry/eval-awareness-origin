@@ -413,3 +413,7 @@ stay fixed. Use a separate fresh material route.
 rebuilding the interrupted, unexposed ADR-0058 assembly from the same exact
 author receipt. The partial row stream is archived. Existing material,
 audit, resource and scientific decision rules remain in force.
+
+[ADR-0060](decisions/ADR-0060-sol-fallback-continuation.md) adopts the owner's
+prospective Sol 6.2/medium fallback role for one new isolated EXP-047 route.
+The audit rule, science, and resource admissions remain fixed.

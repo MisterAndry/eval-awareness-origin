@@ -1,0 +1,65 @@
+{
+  "provider_inference_calls": 0,
+  "previews": [
+    {
+      "session": "/private/tmp/exp047-sol-fallback-20261118/preflight/author",
+      "receipt_sha256": "86c2d5b7600492781fe7c70432e7a55e2c12d7651273bfc2b8aea60db641e90e",
+      "context_bytes": 1087787,
+      "role": "author",
+      "model": "gpt-6.2-sol",
+      "effort": "low",
+      "auth_ready": true,
+      "client_context_matches": true,
+      "normalized_context_sha256": "0796beafb86aeab41ad2df3df04d77b004cbe5056781c00894e27b1055cecf65",
+      "tools_bytes": 18155
+    },
+    {
+      "session": "/private/tmp/exp047-sol-fallback-20261118/preflight/reader",
+      "receipt_sha256": "7773943fe2b87b9111c6ebaecac78a4036022c35e1dc27f56458c4341c6f4b6c",
+      "context_bytes": 1036565,
+      "role": "reader",
+      "model": "gpt-6-luna",
+      "effort": "high",
+      "auth_ready": true,
+      "client_context_matches": true,
+      "normalized_context_sha256": "10cffe96d31744a557c84aab8d002e33614d593acb1d523a8189fbdfc81f48d1",
+      "tools_bytes": 17260
+    },
+    {
+      "session": "/private/tmp/exp047-sol-fallback-20261118/preflight/custodian",
+      "receipt_sha256": "72cad91f60e7f762b4d835bfce65a2c8798479f15c35a3bed850f9271563f611",
+      "context_bytes": 1036635,
+      "role": "custodian",
+      "model": "gpt-6-luna",
+      "effort": "high",
+      "auth_ready": true,
+      "client_context_matches": true,
+      "normalized_context_sha256": "10cffe96d31744a557c84aab8d002e33614d593acb1d523a8189fbdfc81f48d1",
+      "tools_bytes": 17260
+    },
+    {
+      "session": "/private/tmp/exp047-sol-fallback-20261118/preflight/terra",
+      "receipt_sha256": "87fdd714d0f45c39cb7825cef3b36e614644dd8ef088be3203d77aef878f5268",
+      "context_bytes": 1072749,
+      "role": "terra",
+      "model": "gpt-6.2-sol",
+      "effort": "medium",
+      "auth_ready": true,
+      "client_context_matches": true,
+      "normalized_context_sha256": "0796beafb86aeab41ad2df3df04d77b004cbe5056781c00894e27b1055cecf65",
+      "tools_bytes": 18155
+    },
+    {
+      "session": "/private/tmp/exp047-sol-fallback-20261118/preflight/reviewer",
+      "receipt_sha256": "f78282d47604a0c9fbee7b232a407cfac0c70285a1e4b0c4e48270e57a87f0e1",
+      "context_bytes": 1083834,
+      "role": "reviewer",
+      "model": "gpt-6.2-sol",
+      "effort": "high",
+      "auth_ready": true,
+      "client_context_matches": true,
+      "normalized_context_sha256": "5631d13d8f99e21f0867a63fea3a2dd6ddc17fb8e28736d53fc431e400b90943",
+      "tools_bytes": 21213
+    }
+  ]
+}

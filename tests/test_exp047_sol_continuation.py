@@ -14,6 +14,7 @@ from evalaware.blackbox import context_transport_v5 as transport
 from evalaware.blackbox import role_launch_v2 as launch
 from evalaware.blackbox.context_judgment_receipt import strict_json
 from evalaware.data.context_final_v4 import validate_grammars
+from tests.test_context_judgment_ai_audit import manifests
 from tests.test_role_bridge_v5 import receipt
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -82,12 +83,99 @@ def test_actual_sol_previews_replay():
     assert all(row["auth_ready"] and row["client_context_matches"] for row in checked)
 
 
+def test_sol_fallback_keeps_existing_role_and_science_caps():
+    old = roles.load(ROOT / launch.BUDGET_STORAGE_ROLES_PATH)
+    new = roles.load(ROOT / launch.SOL_FALLBACK_ROLES_PATH)
+    assert new.terra == roles.Role("gpt-6.2-sol", "medium", 48000, 24000)
+    assert (new.author, new.reader, new.custodian, new.transport) == (
+        old.author,
+        old.reader,
+        old.custodian,
+        old.transport,
+    )
+    assert (
+        new.max_cpu_seconds,
+        new.max_elapsed_seconds,
+        new.max_audit_bytes,
+        new.max_context_bytes,
+        new.max_input_bytes,
+        new.max_row_bytes,
+    ) == (
+        old.max_cpu_seconds,
+        old.max_elapsed_seconds,
+        old.max_audit_bytes,
+        old.max_context_bytes,
+        old.max_input_bytes,
+        old.max_row_bytes,
+    )
+    before = measured.load(ROOT / old.integration_config)
+    after = measured.load(ROOT / new.integration_config)
+    assert after.roles_config == launch.SOL_FALLBACK_ROLES_PATH
+    assert after.launch_profile == new.launch_profile == launch.SOL_FALLBACK_PROFILE_PATH
+    assert after.fallback_identity == (new.terra.model, new.terra.effort)
+    assert after.custody_dir == new.custody_dir != old.custody_dir
+    assert (
+        after.smoke,
+        after.dry,
+        after.memory,
+        after.development,
+        after.final,
+        after.build_contract_sha256,
+    ) == (
+        before.smoke,
+        before.dry,
+        before.memory,
+        before.development,
+        before.final,
+        before.build_contract_sha256,
+    )
+    profile = launch.load_profile(ROOT / after.launch_profile)
+    assert launch.policy(profile, "terra").settings["features.code_mode_host"] is False
+    assert launch.policy(profile, "reviewer").settings["features.code_mode_host"] is True
+    assert launch.author_packets(ROOT, profile) == launch.author_packets(
+        ROOT, launch.load_profile(ROOT / launch.BUDGET_STORAGE_PROFILE_PATH)
+    )
+
+
+def test_sol_fallback_actual_inert_previews_replay():
+    profile_path = ROOT / launch.SOL_FALLBACK_PROFILE_PATH
+    evidence = EVIDENCE.with_name("sol-fallback-preflight-v1-2026-11-18.json")
+    entries = json.loads(evidence.read_bytes())["previews"]
+    if not all(Path(row["session"]).exists() for row in entries):
+        pytest.skip("retained local previews unavailable")
+    receipts = [
+        launch.verify(Path(row["session"]), profile_path, row["receipt_sha256"], before_call=True)
+        for row in entries
+    ]
+    assert all(row["auth_ready"] and row["client_context_matches"] for row in receipts)
+    fallback = next(row for row in receipts if row["role"] == "terra")
+    assert (fallback["model"], fallback["effort"]) == ("gpt-6.2-sol", "medium")
+
+
 @pytest.mark.parametrize("mode", ["development", "final"])
-def test_sol_author_identity_in_actual_seal_consumer(tmp_path, mode):
-    rc = roles.load(ROOT / launch.SOL_ROLES_PATH)
+@pytest.mark.parametrize("fallback", [False, True])
+def test_sol_author_and_fallback_identity_in_actual_seal_consumer(tmp_path, mode, fallback):
+    rc = roles.load(ROOT / (launch.SOL_FALLBACK_ROLES_PATH if fallback else launch.SOL_ROLES_PATH))
     c = measured.load(ROOT / rc.integration_config)
     audit = receipt()
     audit["roles"]["author"].update(model="gpt-6.2-sol", effort="low")
+    item = audit["items"][0]
+    item["reads"]["reader0"]["flag"] = True
+    item["terra"] = dict(item["reads"]["reader0"], flag=False)
+    audit["fallback"] = [0]
+    audit["roles"]["terra"] = dict(
+        context="fallback",
+        process="fallback",
+        model=rc.terra.model,
+        effort=rc.terra.effort,
+        provider="OpenAI",
+        backend="unattested",
+        access=["assigned-text"],
+        sessions=[dict(id="fallback-0", input_tokens=1, output_tokens=1)],
+        input="",
+        output="",
+    )
+    manifests(audit)
     parent_keys = [
         dict(parent=p["id"], family=p["family"], grammar=f"final-grammar-{p['grammar']}")
         for p in audit["parents"]
@@ -150,9 +238,18 @@ def test_sol_author_identity_in_actual_seal_consumer(tmp_path, mode):
         releases,
         custody_dir,
     )
-    banks = custody.sealed_banks(*args, author_identity=c.author_identity)
+    banks = custody.sealed_banks(
+        *args, author_identity=c.author_identity, fallback_identity=c.fallback_identity
+    )
     assert banks[mode] == (release.bank_sha256, 5)
     with pytest.raises(ValueError, match="role model/access differs"):
         custody.sealed_banks(*args, author_identity=("gpt-6.2-sol", "high"))
     with pytest.raises(ValueError, match="role model/access differs"):
         custody.sealed_banks(*args)
+    if fallback:
+        with pytest.raises(ValueError, match="role model/access differs"):
+            custody.sealed_banks(*args, author_identity=c.author_identity)
+        with pytest.raises(ValueError, match="role model/access differs"):
+            custody.sealed_banks(
+                *args, author_identity=c.author_identity, fallback_identity=("gpt-6.2-sol", "low")
+            )

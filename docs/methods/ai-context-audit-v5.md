@@ -191,3 +191,13 @@ to each context. The final generator still applies the canonical full
 512-token gate to each actual row, followed by the original independent
 audit. Neither the stress grid nor selecting its first pass is a scored
 activity or an estimate of final performance.
+
+## Sol fallback continuation
+
+[ADR-0060](../decisions/ADR-0060-sol-fallback-continuation.md) binds Sol 6.2/medium
+in the fallback role for the new isolated route. The v5 `terra` receipt key
+identifies the existing fallback slot. Verify its actual requested model and
+effort against the versioned configuration throughout sealing and replay.
+Keep the old closed packet and acceptance contract, historical role models,
+and stopped material intact. The new author, fallback and reviewers have
+isolated contexts but share the requested Sol model at different efforts.

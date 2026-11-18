@@ -56,6 +56,7 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
     sol = config.absolute() == root / launch.SOL_ROLES_PATH
     budget = config.absolute() == root / launch.BUDGET_ROLES_PATH
     storage = config.absolute() == root / launch.BUDGET_STORAGE_ROLES_PATH
+    fallback = config.absolute() == root / launch.SOL_FALLBACK_ROLES_PATH
     version = "exp047-material-release-v5"
     if terra:
         version += "-terra"
@@ -65,6 +66,8 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
         version += "-budget"
     if storage:
         version += "-budget-v2"
+    if fallback:
+        version += "-sol-fallback"
     if (
         set(release)
         != {
@@ -94,7 +97,7 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
         check=True,
     )
     verify_adoption(root, head)
-    if terra or sol or budget or storage:
+    if terra or sol or budget or storage or fallback:
         adr = (
             "docs/decisions/"
             + {
@@ -102,6 +105,7 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
                 "exp047-material-release-v5-sol": "ADR-0056-sol-author-continuation.md",
                 "exp047-material-release-v5-budget": "ADR-0057-budgeted-author-selection.md",
                 "exp047-material-release-v5-budget-v2": "ADR-0058-context-storage-recovery.md",
+                "exp047-material-release-v5-sol-fallback": "ADR-0060-sol-fallback-continuation.md",
             }[version]
         )
         adopted = subprocess.check_output(
@@ -135,6 +139,8 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
         fixed = root / launch.BUDGET_ROLES_PATH
     if storage:
         fixed = root / launch.BUDGET_STORAGE_ROLES_PATH
+    if fallback:
+        fixed = root / launch.SOL_FALLBACK_ROLES_PATH
     if (
         config.absolute() != fixed
         or config.resolve() != fixed
@@ -409,6 +415,7 @@ def sealed_banks(
     custody: Path,
     *,
     author_identity: tuple[str, str] = audit.DEFAULT_AUTHOR,
+    fallback_identity: tuple[str, str] = audit.DEFAULT_FALLBACK,
 ) -> dict:
     """Validate a real seal or complete event replay, preserving both bank identities."""
     if (
@@ -422,7 +429,11 @@ def sealed_banks(
         if sealed["seal_sha256"]:
             raise ValueError("pre-development envelope cannot reference future completion")
         identity = audit.consume(
-            raw, sealed["bindings"], phase="seal", author_identity=author_identity
+            raw,
+            sealed["bindings"],
+            phase="seal",
+            author_identity=author_identity,
+            fallback_identity=fallback_identity,
         )
     else:
         original_raw = read_bound(releases / "seal.json", 8_000_000, sealed["seal_sha256"])[0]
@@ -456,6 +467,7 @@ def sealed_banks(
             phase="complete",
             first_access_ns=access["observed_ns"],
             author_identity=author_identity,
+            fallback_identity=fallback_identity,
         )
     parent_keys = [
         dict(parent=p["id"], family=p["family"], grammar=f"final-grammar-{p['grammar']}")
@@ -524,6 +536,7 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
             releases,
             custody,
             author_identity=c.author_identity,
+            fallback_identity=c.fallback_identity,
         )
         publish(custody / "complete.json", sealed)
         frozen = dict(
@@ -542,7 +555,13 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
     else:
         sealed = strict_json(read_bound(custody / "seal.json", 8_000_000)[0])
         raw = json.dumps(sealed["audit"], separators=(",", ":"), allow_nan=False).encode()
-        audit.consume(raw, sealed["bindings"], phase="seal", author_identity=c.author_identity)
+        audit.consume(
+            raw,
+            sealed["bindings"],
+            phase="seal",
+            author_identity=c.author_identity,
+            fallback_identity=c.fallback_identity,
+        )
         verify_evidence(custody, sealed["bindings"]["custody_proof"], REPO_ROOT / c.launch_profile)
         filename = "seal.json"
         alias = "seal.json"

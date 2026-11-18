@@ -84,6 +84,8 @@ class Integration:
     @property
     def roles_config(self) -> str:
         """Return the role configuration bound to this integration version."""
+        if self.id == launch.SOL_FALLBACK_INTEGRATION_ID:
+            return launch.SOL_FALLBACK_ROLES_PATH
         if self.id == launch.BUDGET_STORAGE_INTEGRATION_ID:
             return launch.BUDGET_STORAGE_ROLES_PATH
         if self.id == launch.BUDGET_INTEGRATION_ID:
@@ -97,6 +99,8 @@ class Integration:
     @property
     def launch_profile(self) -> str:
         """Return the client launch profile bound to this integration version."""
+        if self.id == launch.SOL_FALLBACK_INTEGRATION_ID:
+            return launch.SOL_FALLBACK_PROFILE_PATH
         if self.id == launch.BUDGET_STORAGE_INTEGRATION_ID:
             return launch.BUDGET_STORAGE_PROFILE_PATH
         if self.id == launch.BUDGET_INTEGRATION_ID:
@@ -114,9 +118,17 @@ class Integration:
             launch.SOL_INTEGRATION_ID,
             launch.BUDGET_INTEGRATION_ID,
             launch.BUDGET_STORAGE_INTEGRATION_ID,
+            launch.SOL_FALLBACK_INTEGRATION_ID,
         }:
             return launch.SOL_AUTHOR
         return procedural.audit.DEFAULT_AUTHOR
+
+    @property
+    def fallback_identity(self) -> tuple[str, str]:
+        """Return the fallback identity bound to the reviewed route."""
+        if self.id == launch.SOL_FALLBACK_INTEGRATION_ID:
+            return launch.SOL_FALLBACK
+        return procedural.audit.DEFAULT_FALLBACK
 
 
 @dataclasses.dataclass(frozen=True)
@@ -167,6 +179,7 @@ def load(path: Path) -> Integration:
             launch.SOL_INTEGRATION_ID,
             launch.BUDGET_INTEGRATION_ID,
             launch.BUDGET_STORAGE_INTEGRATION_ID,
+            launch.SOL_FALLBACK_INTEGRATION_ID,
         }
         or not caller.HEX.fullmatch(c.build_contract_sha256)
         or not 0 < c.poll_seconds <= 0.1
@@ -573,6 +586,7 @@ def _sealed_banks(
         REPO_ROOT / c.release_dir,
         REPO_ROOT / c.custody_dir,
         author_identity=c.author_identity,
+        fallback_identity=c.fallback_identity,
     )
 
 

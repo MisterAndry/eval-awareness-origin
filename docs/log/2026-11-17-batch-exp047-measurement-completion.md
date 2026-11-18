@@ -1681,3 +1681,27 @@ remain unavailable. Close ADR-0059 and preserve both custody trees. The
 owner separately selects GPT-6.2 Sol/medium for the fallback role. Treat
 this as a prospective new route on fresh material under a new reviewed
 role binding, with no use or repair of an exposed candidate.
+
+### ADR-0060 isolated Sol/medium fallback build
+
+ADR-0059 closed at `52932cc`; prior output custody stays terminal. The owner
+selected GPT-6.2 Sol/medium for the blind fallback after the recorded Terra
+stop. ADR-0060 authorizes one new isolated budgeted route. Carry no old blind
+response, draft bank, scores or partial audit across. Keep the fixed slot in
+v5 receipt shape, bind the requested model and effort to it at transport,
+seal and development/final receipt replay. Existing Luna reader/custodian and
+Sol/low author, strict per-item proof, tokens, thresholds and resource caps
+remain. Same requested Sol model at different efforts and separate contexts
+is a model-diversity limitation. No paid API, download, remote science or SFT.
+
+Five actual auth-ready local previews matched their exact normalized pins.
+The new fallback requested Sol/medium in its neutral no-tool profile. The
+model-free fallback context used1072749 bytes. Existing official subscription
+reviewer tool and host retained. Scoped make check passed18 tests and lint;
+inert receipts cover wrong model and effort at both consumer phases. New local
+input manifest SHA-256
+`ab009f9bdea71e335a39483c084ba3c679b70063ac76f846e5cbfb2c07f779e1`.
+Fixed detached scratch supervisor SHA-256
+`9107f49790ee03ba3dd3f25c4a2f5e931cef045df4611a8d442146642f485016`.
+No new blind or science call. Next: fresh independently verified pre-use,
+then exact separate one-use material release and original conditional gates.
