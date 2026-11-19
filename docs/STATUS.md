@@ -40,6 +40,6 @@ _Last updated: 2026-11-19 (two-author grammar passed)._
   passed the isolated CPU path. Assembly, readers and fallback passed.
   The [third custody packet stopped](log/2026-11-19-exp047-reference-candidate-custody-stop.md).
   [ADR-0075](decisions/ADR-0075-exp047-reference-custody-adjudication.md) binds
-  one blind adjudication with exact pre-use. Material remains unsealed.
+  one blind adjudication. [Independent pre-use](log/2026-11-19-review-exp047-reference-custody-stop-adjudication.md) passed. Run the exact packet.
 
 No SFT, downloads, paid API, remote science or EXP-038.

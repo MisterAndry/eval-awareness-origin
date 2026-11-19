@@ -2428,3 +2428,12 @@ pins adjudication to the exact third assignment and leaves both reader
 tracks, all fallback responses and the accepted custody prefix reusable.
 One fresh independent review covers the recorded stop and the changed
 packet pre-use. No seal or scientific attempt occurred.
+
+The [combined review](2026-11-19-review-exp047-reference-custody-stop-adjudication.md)
+confirmed the original stop and admitted the exact third packet at
+`4bc14870ae587c7f12079c1b1caea7bb95bd1e74`. The reviewer verified 40 selected
+tests and exit 0. The scoped make check passed 45 tests. An additional
+model-free journal replay verified the 24 completed reader, fallback and
+accepted custody calls. Ordered prefix SHA-256
+`f1811d753804f91605f6934bc359c9b3441fb1a7a11b44099d17e0172c00c875`.
+Only the admitted third packet is released now.
