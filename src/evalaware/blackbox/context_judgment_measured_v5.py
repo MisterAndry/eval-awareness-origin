@@ -686,6 +686,7 @@ def _admit(path: Path, c: Integration, mode: str) -> tuple[Release, caller.Limit
         and sealed["audit"]["checks"]["no_retries"] is False,
         audit_continuation=c.id in launch.AUDIT_INTEGRATION_IDS,
         bank_sha256=sealed["bindings"]["bank"],
+        bindings=sealed["bindings"],
     )
     banks = _sealed_banks(sealed, release, jc, pinned, c)
     return release, _forecast_limits(c, jc, release, releases, attempts, banks), attempts

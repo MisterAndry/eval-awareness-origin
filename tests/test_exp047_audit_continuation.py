@@ -224,6 +224,55 @@ def test_paired_author_manifest_requires_two_exact_components_in_order():
         )
 
 
+def test_reference_author_staging_requires_physical_copies(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+    journal = source / "journal.jsonl"
+    journal.write_text("inert journal\n")
+    linked = tmp_path / "linked"
+    linked.symlink_to(source, target_is_directory=True)
+    with pytest.raises(ValueError, match="physically separate"):
+        grammar_material._stage_author(source, linked)
+    destination = tmp_path / "destination"
+    grammar_material._stage_author(source, destination)
+    staged = destination / journal.name
+    assert staged.read_bytes() == journal.read_bytes()
+    assert not staged.samefile(journal)
+    grammar_material._stage_author(source, destination)
+    staged.unlink()
+    staged.hardlink_to(journal)
+    with pytest.raises(ValueError, match="receipt differs"):
+        grammar_material._stage_author(source, destination)
+
+
+def test_reference_seal_author_hashes_derive_from_the_admitted_receipts(tmp_path, monkeypatch):
+    monkeypatch.setattr(grammar_material, "REPO_ROOT", tmp_path)
+    custody = tmp_path / grammar_material.CUSTODY
+    custody.mkdir(parents=True)
+    prior = {
+        "authors": [
+            {
+                f"{kind}_sha256": audit.digest([slot, kind])
+                for kind in ("input", "output", "journal")
+            }
+            for slot in ("prose-0", "table-0")
+        ]
+    }
+    monkeypatch.setattr(grammar_material, "admission_identity", lambda _repo: prior)
+    (custody / grammar_material.EARLY_RECEIPT).write_text(json.dumps(prior))
+    proof = {"journals": {"author": [row["journal_sha256"] for row in prior["authors"]]}}
+    bindings = {
+        f"author_{kind}": audit.digest([row[f"{kind}_sha256"] for row in prior["authors"]])
+        for kind in ("input", "output")
+    }
+    grammar_material.verify_sealed_checkpoint(custody, proof, bindings)
+    for key in bindings:
+        with pytest.raises(ValueError, match="accepted grammar checkpoint"):
+            grammar_material.verify_sealed_checkpoint(
+                custody, proof, dict(bindings, **{key: "f" * 64})
+            )
+
+
 def test_targeted_review_caps_cannot_expand_the_captured_allocation(tmp_path, monkeypatch):
     monkeypatch.setattr(
         launch,

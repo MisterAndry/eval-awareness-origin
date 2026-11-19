@@ -35,6 +35,8 @@ _Last updated: 2026-11-19 (two-author grammar passed)._
 - [ADR-0073](decisions/ADR-0073-exp047-separate-grammar-authors.md)
   passed the separate authors and early grammar audit.
 - [ADR-0074](decisions/ADR-0074-exp047-grammar-checkpoint-material.md)
-  binds that checkpoint to full material, pending exact pre-use.
+  binds that checkpoint to full material. The [initial independent review](log/2026-11-19-review-exp047-reference-candidate-initial.md)
+  passed the early outcome and required two custody fixes before material.
+  Both are implemented and pending same-context confirmation.
 
 No SFT, downloads, paid API, remote science or EXP-038.

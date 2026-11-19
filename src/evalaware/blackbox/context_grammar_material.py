@@ -28,6 +28,19 @@ TERMINAL = CUSTODY.with_name("reference-candidate-terminal.json")
 LIVE_ROLES = ("reader", "terra", "custodian")
 
 
+def _stage_author(source: Path, destination: Path) -> None:
+    if destination.resolve() != destination:
+        raise ValueError("staged author directory must be physically separate")
+    if not destination.exists():
+        copytree(source, destination)
+    if not destination.is_dir() or destination.samefile(source):
+        raise ValueError("staged author directory must be physically separate")
+    for file in source.iterdir():
+        copy = destination / file.name
+        if copy.is_symlink() or copy.samefile(file) or sha(file) != sha(copy):
+            raise ValueError("staged selected author receipt differs")
+
+
 def _check_pass(repo: Path) -> tuple[dict, str]:
     pin, _ = early.verify_terminal(repo, stage=early.SEPARATE)
     public = cp.strict_json(evidence._committed(repo, "HEAD", early.SEPARATE.result))
@@ -137,12 +150,7 @@ def replay(
             dict(**result, member=f"author-{name}", model=assigned.model, effort=assigned.effort)
         )
         if target is not None:
-            dest = target / f"author-{name}"
-            if not dest.exists():
-                copytree(original / slot, dest)
-            for file in (original / slot).iterdir():
-                if (dest / file.name).is_symlink() or sha(file) != sha(dest / file.name):
-                    raise ValueError("staged selected author receipt differs")
+            _stage_author(original / slot, target / f"author-{name}")
     grammar.validate_grammars({"grammars": pair}, distinct_layouts=True)
     if (
         roles.a.digest(pair) != outcome["grammar_sha256"]
@@ -202,9 +210,7 @@ def capture_preflight(repo: Path) -> dict:
 
 def verify_admission(repo: Path, head: str) -> None:
     """Require exact reviewed grammar binding and preflight before material access."""
-    from evalaware.blackbox import context_audit_prefix_v5 as review
-
-    review.verify_fresh_review(repo, head, RELEASES, REVIEW_KIND)
+    _verify_confirmation(repo, head)
     plan = cp.strict_json(evidence._committed(repo, head, ADMISSION))
     if plan["checkpoint"] != admission_identity(repo) or set(plan["previews"]) != set(LIVE_ROLES):
         raise ValueError("reviewed reference candidate binding differs")
@@ -220,6 +226,61 @@ def verify_admission(repo: Path, head: str) -> None:
             or preview["normalized_context_sha256"] != pinned["context_sha256"]
         ):
             raise ValueError("reviewed material readiness differs")
+
+
+def _verify_confirmation(repo: Path, head: str) -> None:
+    from evalaware.blackbox import context_review_v5 as review
+
+    profile_path = repo / evidence.REVIEW_PROFILE
+    profile = launch.load_profile(profile_path)
+    original = Path(profile.scratch_root) / "reviews" / REVIEW_KIND
+    followup = original.with_name(f"{REVIEW_KIND}-confirmation")
+    start = cp.strict_json(evidence._committed(repo, "HEAD", RELEASES / "review-preuse.json"))
+    pin = cp.strict_json(evidence._committed(repo, "HEAD", RELEASES / "review-confirmation.json"))
+    preview = launch.verify(original / "session", profile_path, start["receipt_sha256"])
+    initial = cp.object_at(original / "output/accepted-review.json")
+    initial_path = original / "output/journal.jsonl"
+    command = review.scoped_command(repo, start["head"], profile, REVIEW_KIND)
+    initial_journal = initial_path.read_bytes()
+    initial_checked = transport.reviewer_journal(
+        initial_journal, input_cap=None, output_cap=None, allowed_commands=[command]
+    )
+    review.require_verification(initial_journal)
+    if (
+        start["kind"] != REVIEW_KIND
+        or start["packet_sha256"] != preview["packet_sha256"]
+        or initial["input_sha256"] != start["packet_sha256"]
+        or initial["journal_sha256"] != sha(initial_path)
+        or initial["context"] != initial_checked["context"]
+        or initial["answer"] != cp.strict_json(initial_checked["response"].encode())
+        or initial["answer"]["verdict"] != "FIX-BEFORE-USE"
+    ):
+        raise ValueError("original reference-candidate review evidence differs")
+    raw = (followup / "output/journal.jsonl").read_bytes()
+    command = review.scoped_command(repo, head, profile, REVIEW_KIND)
+    checked = transport.reviewer_journal(
+        raw, input_cap=None, output_cap=None, allowed_commands=[command]
+    )
+    review.require_verification(raw)
+    verdict = cp.strict_json(checked["response"].encode())
+    if (
+        pin
+        != dict(
+            head=head,
+            kind=followup.name,
+            context_sha256=roles.a.digest(initial["context"]),
+            initial_journal_sha256=sha(initial_path),
+            packet_sha256=sha(followup / "packet.txt"),
+            preview_sha256=sha(followup / "preview.json"),
+            prior_rollout_sha256=sha(followup / "prior-rollout.jsonl"),
+            exec_sha256=sha(followup / "exec.json"),
+            profile_sha256=sha(profile_path),
+        )
+        or checked["context"] != initial["context"]
+        or verdict.get("verdict") != "PASS"
+        or verdict.get("review_head") != head
+    ):
+        raise ValueError("exact same-context reference candidate PASS required")
 
 
 def context_assignment(
@@ -250,13 +311,18 @@ def context_assignment(
     )
 
 
-def verify_sealed_checkpoint(custody: Path, proof: dict) -> None:
+def verify_sealed_checkpoint(custody: Path, proof: dict, bindings: dict) -> None:
     """Check the committed grammar admission and author journal links without bank text."""
     prior = admission_identity(REPO_ROOT)
     if (
         custody != REPO_ROOT / CUSTODY
         or cp.object_at(custody / EARLY_RECEIPT) != prior
         or proof["journals"]["author"] != [row["journal_sha256"] for row in prior["authors"]]
+        or any(
+            bindings[f"author_{direction}"]
+            != roles.a.digest([row[f"{direction}_sha256"] for row in prior["authors"]])
+            for direction in ("input", "output")
+        )
     ):
         raise ValueError("sealed reference candidate lacks the accepted grammar checkpoint")
 

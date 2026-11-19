@@ -322,6 +322,7 @@ def verify_evidence(
     reader_replaced: bool = False,
     audit_continuation: bool = False,
     bank_sha256: str | None = None,
+    bindings: dict | None = None,
 ) -> None:
     """Blindly rehash custodian packet/journal evidence, never open the final bank."""
     if (custody / "stop.json").exists():
@@ -359,7 +360,9 @@ def verify_evidence(
     if profile_path.name == Path(launch.REFERENCE_PROFILE_PATH).name:
         from evalaware.blackbox import context_grammar_material as reference
 
-        reference.verify_sealed_checkpoint(custody, proof)
+        if bindings is None:
+            raise ValueError("reference candidate seal bindings required")
+        reference.verify_sealed_checkpoint(custody, proof, bindings)
     if ("audit-continuation.json" in proof["files"]) != audit_continuation:
         raise ValueError("audit continuation evidence and seal disagree")
     if audit_continuation:
@@ -620,6 +623,7 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
                 and sealed["audit"]["checks"]["no_retries"] is False,
                 audit_continuation=audit_continuation,
                 bank_sha256=sealed["bindings"]["bank"],
+                bindings=sealed["bindings"],
             )
         sealed["seal_sha256"] = prior["custody_sha256"]
         event = strict_json(read_bound(attempts / "development/access.json", 10000)[0])
@@ -690,6 +694,7 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
             reader_replaced=allow_replacement and sealed["audit"]["checks"]["no_retries"] is False,
             audit_continuation=audit_continuation,
             bank_sha256=sealed["bindings"]["bank"],
+            bindings=sealed["bindings"],
         )
         filename = "seal.json"
         alias = "seal.json"

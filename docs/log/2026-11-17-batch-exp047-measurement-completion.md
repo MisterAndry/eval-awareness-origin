@@ -2365,3 +2365,11 @@ grammar audit and all three inert material previews. The pinned reviewer
 host returned `exp047-inert-host-ok` and exit 7 after polling the original
 inert session. Scoped make check passed 42 tests. No new author or material
 call occurred during the binding check.
+
+The [initial independent review](2026-11-19-review-exp047-reference-candidate-initial.md)
+passed the ADR-0073 actual outcome and required two fixes for ADR-0074.
+The corrected staging checks the physical destination directory and every
+file for aliasing. Seal, pointer and measured admission verify both aggregate
+author hashes against the exact admitted journals. Two focused regressions
+passed in the 44-test scoped make check. Confirm the changed risks in the
+same independent context before full material use.

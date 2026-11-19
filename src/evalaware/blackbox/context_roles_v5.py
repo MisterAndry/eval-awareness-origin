@@ -1853,6 +1853,11 @@ def finish(
     )
     if root.relative_to(REPO_ROOT) in prefix.SHARED_BANK_CUSTODIES:
         prefix.verify_bank_digest(REPO_ROOT, release["review_head"], bindings["bank"])
+    if rc.id == launch.REFERENCE_ROLES_ID:
+        from evalaware.blackbox import context_grammar_material as reference
+        from evalaware.blackbox.context_material_checkpoints import object_at
+
+        reference.verify_sealed_checkpoint(root, object_at(root / "custody-proof.json"), bindings)
     audit_ns = time.time_ns()
     guard()
     payload = dict(
