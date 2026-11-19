@@ -2329,3 +2329,9 @@ authorized removing discretionary engineering caps. Preserve the
 historical archive and resume only the same context with its normal
 single-review limit. The terminal receipt must include the exact
 offline verifier with actual and reviewed HEADs.
+
+The [same-context resumption](2026-11-19-review-exp047-grammar-frames-resumed.md)
+passed at `cf606a7127ec7fbf91922a54fd9b8e6a8bea80ff`. It confirmed the
+ADR-0071 actual stop, the symbolic-frame gate and the complete verifier
+with 34 selected tests. No historical data was removed. Admit the
+new symbolic-frame author and early grammar audit only.

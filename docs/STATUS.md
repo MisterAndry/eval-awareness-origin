@@ -31,6 +31,6 @@ _Last updated: 2026-11-19 (symbolic grammar frame admission prepared)._
 - [ADR-0071](decisions/ADR-0071-exp047-distinct-legend-forms.md)
   admits the isolated prose and decision-table candidate after exact review.
 
-- [ADR-0072](decisions/ADR-0072-exp047-symbolic-grammar-frames.md) prepares the next early gate.
+- [ADR-0072](decisions/ADR-0072-exp047-symbolic-grammar-frames.md) admits the next early gate after resumed independent pre-use.
 
 No SFT, downloads, paid API, remote science or EXP-038.

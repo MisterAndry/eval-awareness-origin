@@ -589,3 +589,5 @@ The [ADR-0071 attempt](../../docs/log/2026-11-19-exp047-distinct-forms-grammar-s
 passed within-final legend distinctiveness and stopped on one cross-split
 template frame. [ADR-0072](../../docs/decisions/ADR-0072-exp047-symbolic-grammar-frames.md)
 prepares a separate candidate with symbolic template frames.
+The [resumed independent review](../../docs/log/2026-11-19-review-exp047-grammar-frames-resumed.md)
+confirmed the ADR-0071 stop and admitted the new early gate.
