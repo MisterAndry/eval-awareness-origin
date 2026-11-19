@@ -2255,3 +2255,13 @@ cross-split comparisons, with a within-final legend resemblance and a
 shared ambiguity about missing bindings. The early stage stopped before
 assembly or readers. Preserve this distinct candidate and the original
 decision rules. Obtain the distinct actual-outcome review.
+
+The [distinct actual-outcome review](2026-11-19-review-exp047-grammar-successor-result.md)
+passed at `d1355c7f357ebf15c92f6fd3f98245243c919771` with 31 verified
+tests and exit 0. The reviewed safe evidence confirms the cross-split
+format repair and the remaining semantic rejection. Close this candidate
+before assembly. The scoped `make check` passed 36 tests.
+A separate future candidate would need legends whose treatment of missing
+bindings distinguishes direct from linked evidence, with independently
+composed explanations. Lock those expectations as abstract cases before
+authoring. Preserve the rejected wording out of the author context.
