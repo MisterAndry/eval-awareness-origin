@@ -111,6 +111,9 @@ def test_reference_cases_require_the_expected_scope_and_an_exact_legend_quote():
     assert json.loads(body.split(b"\n", 2)[2])["reference_cases"] == module.CASE_INPUTS
     assert all(label not in body.split(b"\n", 2)[2] for label in (b"supported", b"unknown"))
     assert module.CASES.store != module.ORIGINAL.store
+    verdict["references"][1]["linked"]["outcome"] = "ambiguous"
+    with pytest.raises(ValueError, match="ambiguous.*quote"):
+        module.reference_audit(verdict, grammars)
 
 
 def test_targeted_review_caps_cannot_expand_the_captured_allocation(tmp_path, monkeypatch):

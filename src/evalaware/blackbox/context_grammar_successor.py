@@ -197,6 +197,8 @@ def reference_audit(value: dict, grammars: list[dict]) -> dict:
             ):
                 raise ValueError("malformed reference-case verdict")
             quote = result["quote"]
+            if result["outcome"] == "ambiguous" and quote:
+                raise ValueError("ambiguous reference-case verdict cannot supply a quote")
             checks[f"final{index}/{name}"] = (
                 result["outcome"] == CASE_LABELS[name]
                 and bool(quote.strip())
@@ -317,9 +319,8 @@ def _admission(repo: Path, stage: Stage) -> tuple[str, dict]:
 
     if _git(repo, "status", "--porcelain"):
         raise ValueError("clean committed tree required")
-    pointer = cp.strict_json(
-        evidence._committed(repo, "HEAD", stage.releases / "review-preuse.json")
-    )
+    filename = "review-confirmation.json" if stage.reference_cases else "review-preuse.json"
+    pointer = cp.strict_json(evidence._committed(repo, "HEAD", stage.releases / filename))
     head = pointer["head"]
     _git(repo, "merge-base", "--is-ancestor", head, "HEAD")
     if b"**Status:** accepted" not in evidence._committed(repo, head, stage.adr):
@@ -330,7 +331,7 @@ def _admission(repo: Path, stage: Stage) -> tuple[str, dict]:
     roles.provenance.verify_source_tree(
         repo, _git(repo, "ls-tree", "-rz", head, "--", *roots), roots
     )
-    reviews.verify_fresh_review(repo, head, stage.releases, stage.review_kind)
+    verify_review(repo, head, stage)
     plan = cp.strict_json(evidence._committed(repo, head, stage.plan))
     if (
         set(plan) != {"version", "author", "inert_auditor"}
@@ -396,10 +397,75 @@ def verify_terminal(repo: Path, *, stage: Stage = ORIGINAL) -> tuple[str, bytes]
         or (root / "seal.json").exists()
     ):
         raise ValueError("exact isolated grammar outcome required")
-    reviews.verify_fresh_review(repo, head, stage.releases, stage.review_kind)
+    verify_review(repo, head, stage)
     return digest, b"Exact EXP-047 early grammar terminal receipt:\n" + cp.json_bytes(
         dict(terminal_sha256=digest, outcome=actual)
     ) + b"\n"
+
+
+def verify_review(repo: Path, head: str, stage: Stage) -> None:
+    """Verify the original independent PASS or the exact same-reviewer correction."""
+    if not stage.reference_cases:
+        reviews.verify_fresh_review(repo, head, stage.releases, stage.review_kind)
+        return
+    from evalaware.blackbox.context_review_v5 import require_verification
+
+    profile_path = repo / evidence.REVIEW_PROFILE
+    profile = launch.load_profile(profile_path)
+    base = Path(profile.scratch_root) / "reviews"
+    original = base / stage.review_kind
+    followup = base / f"{stage.review_kind}-confirmation"
+    start = cp.strict_json(evidence._committed(repo, "HEAD", stage.releases / "review-preuse.json"))
+    pin = cp.strict_json(
+        evidence._committed(repo, "HEAD", stage.releases / "review-confirmation.json")
+    )
+    initial = cp.object_at(original / "output/accepted-review.json")
+    preview = launch.verify(original / "session", profile_path, start["receipt_sha256"])
+    raw = (followup / "output/journal.jsonl").read_bytes()
+    command = confirmation_command(repo, head, profile.review_verification_command)
+    checked = transport.reviewer_journal(
+        raw, input_cap=None, output_cap=None, allowed_commands=[command]
+    )
+    require_verification(raw)
+    verdict = cp.strict_json(checked["response"].encode())
+    if (
+        start["kind"] != stage.review_kind
+        or initial["answer"]["review_head"] != start["head"]
+        or initial["answer"]["verdict"].upper() not in {"FAIL", "FIX-BEFORE-USE"}
+        or initial["input_sha256"] != preview["packet_sha256"]
+        or initial["journal_sha256"] != sha(original / "output/journal.jsonl")
+        or pin
+        != dict(
+            head=head,
+            kind=f"{stage.review_kind}-confirmation",
+            context_sha256=roles.a.digest(initial["context"]),
+            packet_sha256=sha(followup / "packet.txt"),
+            preview_sha256=sha(followup / "preview.json"),
+            prior_rollout_sha256=sha(followup / "prior-rollout.jsonl"),
+            exec_sha256=sha(followup / "exec.json"),
+            profile_sha256=sha(profile_path),
+        )
+        or checked["context"] != initial["context"]
+        or verdict.get("verdict") != "PASS"
+        or verdict.get("review_head") != head
+    ):
+        raise ValueError("exact same-context grammar correction PASS required")
+
+
+def confirmation_command(repo: Path, head: str, base: str) -> str:
+    """Pair the reviewed source head with the original offline verification suite."""
+    prefix = f"cd {repo} && "
+    if (
+        not base.startswith(prefix)
+        or len(head) != 40
+        or any(ch not in "0123456789abcdef" for ch in head)
+    ):
+        raise ValueError("known source head and verification command required")
+    return (
+        f"{prefix}git rev-parse HEAD && git rev-parse {head} && "
+        f"git diff --exit-code {head} HEAD -- src scripts tests configs pyproject.toml uv.lock && "
+        + base.removeprefix(prefix)
+    )
 
 
 def _evaluate(repo: Path, root: Path, plan: dict, summary: dict, stage: Stage) -> None:

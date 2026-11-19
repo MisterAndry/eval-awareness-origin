@@ -2276,3 +2276,11 @@ four explicit custody case checks. Preserve all earlier candidates and
 reviews. Capture and compare all actual client previews and require
 exact independent pre-use. If admitted, perform the early gate before
 rendering a final bank. Retain all checkpoints for later exact admission.
+
+The [initial pre-use](2026-11-19-review-exp047-grammar-cases-initial.md)
+declined the gate at `bfe04d4851bb548147b11b42800d1e16500f2ac4`.
+The exact reviewer suite passed 32 tests and scoped make passed 37,
+including five repository consistency cases. Align the material profile
+command, bind the actual and reviewed HEADs in the same-context verifier,
+and reject quoted ambiguous answers in the schema. Recapture unused
+material previews and request confirmation from the original reviewer.
