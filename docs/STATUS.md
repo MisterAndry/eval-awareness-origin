@@ -38,8 +38,8 @@ _Last updated: 2026-11-19 (two-author grammar passed)._
   binds that checkpoint to full material. The [initial independent review](log/2026-11-19-review-exp047-reference-candidate-initial.md)
   passed the early outcome and required two custody fixes before material.
   The [same-context confirmation](log/2026-11-19-review-exp047-reference-candidate-preuse.md)
-  passed. Startup found a historical CPU file before custody. The isolated
-  accounting path awaits targeted confirmation. Resource admission follows
-  only after the bank seals. An independent actual-outcome review remains due.
+  passed. The [startup follow-up](log/2026-11-19-review-exp047-reference-candidate-startup.md)
+  passed the isolated CPU path. Run the exact corrected release. Resource
+  admission follows the seal. Independent actual-outcome review remains due.
 
 No SFT, downloads, paid API, remote science or EXP-038.

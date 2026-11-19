@@ -2388,3 +2388,10 @@ context was created by the failed command. Preserve its supervisor exit
 record and the historical accounting file, isolate the new accounting
 path, and resume the same independent context for the startup correction.
 Scoped make check passed 45 tests, including collision coverage.
+
+The [targeted startup confirmation](2026-11-19-review-exp047-reference-candidate-startup.md)
+passed in the same reviewer context at `59b4ffbb849d5c13644bfa1d6327a090084ddfcc`.
+The original verifier command exited 0 with 40 tests. The inert host
+probe again returned stdout and exit 7 from the same session. The review
+used 31.69 wall and 3.01 local CPU seconds. Release exact full material
+with the accepted grammar and the distinct CPU accounting path.

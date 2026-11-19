@@ -1,7 +1,7 @@
 {
-  "head": "4a3fe5c2798b2b284614881855f2bb192042954c",
+  "head": "59b4ffbb849d5c13644bfa1d6327a090084ddfcc",
   "integration_sha256": "c85dc48fbbb5c1d283d6189d9d390803ca2d483f585ee0cc4a00abe4fd22421a",
-  "record_path": "docs/log/2026-11-19-review-exp047-reference-candidate-preuse.md",
-  "record_sha256": "914d395858da3383685cdcbee436ee4caa54f90b56f4ad1a3109a667e21365c4",
+  "record_path": "docs/log/2026-11-19-review-exp047-reference-candidate-startup.md",
+  "record_sha256": "1e62bb102e1779959f2c8951351e8d3939bb77fc88b202f67132de1b015d9390",
   "verdict": "PASS"
 }
