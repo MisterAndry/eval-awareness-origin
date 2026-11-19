@@ -2335,3 +2335,12 @@ passed at `cf606a7127ec7fbf91922a54fd9b8e6a8bea80ff`. It confirmed the
 ADR-0071 actual stop, the symbolic-frame gate and the complete verifier
 with 34 selected tests. No historical data was removed. Admit the
 new symbolic-frame author and early grammar audit only.
+
+The [ADR-0072 live candidate](2026-11-19-exp047-symbolic-frames-grammar-stop.md)
+passed both coherence checks, all four reference cases and cross-split
+comparisons. The remaining within-final legend phrasing resemblance
+persisted in the single-author pair. Under the owner's autonomous-repair
+instruction, [ADR-0073](../decisions/ADR-0073-exp047-separate-grammar-authors.md)
+isolates one prospective grammar assignment per author. Reuse the
+established audit gate and keep the two full candidate histories separate.
+The independent changed-risk pre-use also reviews the ADR-0072 outcome.

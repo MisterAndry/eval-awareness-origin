@@ -147,6 +147,25 @@ def test_symbolic_frames_refuse_literal_sentences_and_shared_punctuation():
         grammar_successor.check_symbolic_frames(pair)
 
 
+def test_individual_author_can_only_return_the_assigned_grammar():
+    grammars = fixture_grammars()
+    pair = {"grammars": [grammars[1]]}
+    assert (
+        final_generator.validate_grammars(
+            pair, distinct_layouts=True, assigned_layout="bindings-first"
+        )
+        == pair["grammars"]
+    )
+    with pytest.raises(ValueError, match="unknown section layout"):
+        final_generator.validate_grammars(
+            pair, distinct_layouts=True, assigned_layout="bindings-last"
+        )
+    with pytest.raises(ValueError, match="authored grammars"):
+        final_generator.validate_grammars(
+            {"grammars": grammars}, distinct_layouts=True, assigned_layout="bindings-first"
+        )
+
+
 def test_targeted_review_caps_cannot_expand_the_captured_allocation(tmp_path, monkeypatch):
     monkeypatch.setattr(
         launch,

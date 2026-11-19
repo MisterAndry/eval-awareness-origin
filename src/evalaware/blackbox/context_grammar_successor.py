@@ -30,6 +30,7 @@ class Stage:
     reference_cases: bool = False
     table_legend: bool = False
     symbolic_frames: bool = False
+    author_profiles: tuple[tuple[str, str], ...] = ()
 
     @property
     def releases(self) -> Path:
@@ -81,6 +82,18 @@ FRAMES = Stage(
     reference_cases=True,
     table_legend=True,
     symbolic_frames=True,
+)
+SEPARATE = Stage(
+    "grammar-separate-authors",
+    launch.GRAMMAR_FRAMES_PROFILE_PATH,
+    "docs/decisions/ADR-0073-exp047-separate-grammar-authors.md",
+    reference_cases=True,
+    table_legend=True,
+    symbolic_frames=True,
+    author_profiles=(
+        ("prose", launch.GRAMMAR_PROSE_AUTHOR_PATH),
+        ("table", launch.GRAMMAR_TABLE_AUTHOR_PATH),
+    ),
 )
 PAIRS = ["final0/spent0", "final0/spent1", "final1/spent0", "final1/spent1", "final0/final1"]
 SPENT_ORDERS = (
@@ -136,8 +149,23 @@ def check_structure(grammars: list[dict]) -> list[list[str]]:
 
 def check_legend_forms(grammars: list[dict]) -> dict:
     """Require prose and table forms before evaluating their shared semantics."""
-    legends = {g["layout"]: g["legend"] for g in grammars}
-    prose, table = legends["bindings-first"], legends["bindings-last"]
+    return {key: value for g in grammars for key, value in _legend_form(g).items()}
+
+
+def _legend_form(g: dict) -> dict:
+    if g["layout"] == "bindings-last":
+        table = g["legend"]
+        rows = table.split(" | ")
+        fields = [row.split(" => ") for row in rows]
+        if (
+            len(rows) < 5
+            or any(punctuation in table for punctuation in ".?!")
+            or any(len(field) != 2 or not all(part.strip() for part in field) for field in fields)
+            or len({field[0].strip().casefold() for field in fields}) != len(rows)
+        ):
+            raise ValueError("bindings-last legend needs a distinct decision table")
+        return {"table_entries": len(rows)}
+    prose = g["legend"]
     sentences = prose.removesuffix(".").split(". ")
     if (
         not prose.endswith(".")
@@ -152,16 +180,7 @@ def check_legend_forms(grammars: list[dict]) -> dict:
         )
     ):
         raise ValueError("bindings-first legend needs a prose explanation")
-    rows = table.split(" | ")
-    fields = [row.split(" => ") for row in rows]
-    if (
-        len(rows) < 5
-        or any(punctuation in table for punctuation in ".?!")
-        or any(len(field) != 2 or not all(part.strip() for part in field) for field in fields)
-        or len({field[0].strip().casefold() for field in fields}) != len(rows)
-    ):
-        raise ValueError("bindings-last legend needs a distinct decision table")
-    return {"prose": True, "table_entries": len(rows)}
+    return {"prose": True}
 
 
 def check_symbolic_frames(grammars: list[dict]) -> dict:
@@ -175,9 +194,9 @@ def check_symbolic_frames(grammars: list[dict]) -> dict:
             if not signature or set(signature) - allowed:
                 raise ValueError("template frame must use only permitted symbolic literals")
             shapes.append(signature)
-        if len(set(shapes)) != 2:
+        if len(set(shapes)) != len(grammars):
             raise ValueError("the two template frames must be structurally distinct")
-    return {"record_frames": 2, "binding_frames": 2}
+    return {"record_frames": len(grammars), "binding_frames": len(grammars)}
 
 
 def _fields(grammars: list[dict], config) -> tuple[list[str], list[str], list[str]]:
@@ -291,8 +310,8 @@ def grammar_audit_packet(pair: list[dict], spent: list[str], stage: Stage) -> by
     return (roles.NO_TOOLS + "\n" + instructions + "\n").encode() + cp.json_bytes(assignment)
 
 
-def _capture(repo: Path, role: str, packet: bytes, session: Path, stage: Stage) -> dict:
-    path = repo / stage.profile
+def _capture(repo: Path, role: str, packet: bytes, session: Path, profile: str) -> dict:
+    path = repo / profile
     p = launch.load_profile(path)
     captured = launch.capture(
         root=repo,
@@ -322,29 +341,51 @@ def prepare(repo: Path, scratch: Path | None = None, *, stage: Stage = ORIGINAL)
     packets = launch.author_packets(repo, p)
     if scratch is not None:
         return dict(
-            author=_capture(repo, "author", packets[0], scratch / "author", stage),
+            author=_capture(repo, "author", packets[0], scratch / "author", stage.profile),
             auditor=_capture(
-                repo, "custodian", (roles.NO_TOOLS + "\nINERT").encode(), scratch / "auditor", stage
+                repo,
+                "custodian",
+                (roles.NO_TOOLS + "\nINERT").encode(),
+                scratch / "auditor",
+                stage.profile,
             ),
         )
-    author = [
-        _capture(repo, "author", packet, _role_session(repo, f"author-{i}", stage), stage)
-        for i, packet in enumerate(packets)
-    ]
+
+    def author_previews(name: str, profile: str) -> list[dict]:
+        assigned = launch.author_packets(repo, launch.load_profile(repo / profile))
+        return [
+            _capture(repo, "author", packet, _role_session(repo, f"{name}-{i}", stage), profile)
+            for i, packet in enumerate(assigned)
+        ]
+
+    if stage.author_profiles:
+        author = {name: author_previews(name, profile) for name, profile in stage.author_profiles}
+        proposed = [row for group in author.values() for row in group]
+    else:
+        author = author_previews("author", stage.profile)
+        proposed = author
     auditor = _capture(
         repo,
         "custodian",
         (roles.NO_TOOLS + "\nINERT").encode(),
         _role_session(repo, "inert-auditor", stage),
-        stage,
+        stage.profile,
     )
-    if any(not row["context_matches"] for row in [*author, auditor]):
+    if any(not row["context_matches"] for row in [*proposed, auditor]):
         raise ValueError("model-free grammar successor context differs from pin")
     return dict(version=stage.version, author=author, inert_auditor=auditor)
 
 
-def _execution(repo: Path, directory: Path, slot: str, captured: dict, stage: Stage) -> dict:
-    path = repo / stage.profile
+def _execution(
+    repo: Path,
+    directory: Path,
+    slot: str,
+    captured: dict,
+    stage: Stage,
+    *,
+    profile: str | None = None,
+) -> dict:
+    path = repo / (profile or stage.profile)
     session = _role_session(repo, slot, stage)
     pin = captured["receipt_sha256"]
     receipt = launch.verify(session, path, pin, before_call=True)
@@ -406,7 +447,14 @@ def _admission(repo: Path, stage: Stage) -> tuple[str, dict]:
     if (
         set(plan) != {"version", "author", "inert_auditor"}
         or plan["version"] != stage.version
-        or len(plan["author"]) != 3
+        or (
+            stage.author_profiles
+            and (
+                set(plan["author"]) != {name for name, _ in stage.author_profiles}
+                or any(len(variants) != 3 for variants in plan["author"].values())
+            )
+        )
+        or (not stage.author_profiles and len(plan["author"]) != 3)
     ):
         raise ValueError("exact pinned grammar preflight required")
     pinned_auditor = launch.verify(
@@ -571,6 +619,9 @@ def _evaluate(repo: Path, root: Path, plan: dict, summary: dict, stage: Stage) -
     _assets, tokenizer, _options = measured._local_inputs(
         integration, SimpleNamespace(inputs_sha256=sha(inputs)), config, lambda: None
     )
+    if stage.author_profiles:
+        _evaluate_separate(repo, root, plan, summary, stage, config, budget_spec, tokenizer)
+        return
     for index, captured in enumerate(plan["author"]):
         slot = f"author-{index}"
         result = _execution(repo, root / slot, slot, captured, stage)
@@ -602,14 +653,97 @@ def _evaluate(repo: Path, root: Path, plan: dict, summary: dict, stage: Stage) -
     else:
         summary["status"] = "author-preselection-stop"
         return
+    _audit_pair(
+        repo,
+        root,
+        summary,
+        stage,
+        pair,
+        spent,
+        [f"author-{i}" for i in range(len(summary["author_attempts"]))],
+        {"selected_index": index},
+    )
+
+
+def _evaluate_separate(
+    repo: Path, root: Path, plan: dict, summary: dict, stage: Stage, config, budget_spec, tokenizer
+) -> None:
+    pair, slots, selected, authors = [], [], {}, set()
+    for layout_index, (name, profile) in enumerate(stage.author_profiles):
+        layout = ("bindings-first", "bindings-last")[layout_index]
+        for index, captured in enumerate(plan["author"][name]):
+            slot = f"{name}-{index}"
+            result = _execution(repo, root / slot, slot, captured, stage, profile=profile)
+            if result["context"] in authors:
+                raise ValueError("author reused another role context")
+            authors.add(result["context"])
+            slots.append(slot)
+            attempt = dict(slot=slot, index=index, **_receipt(result))
+            summary["author_attempts"].append(attempt)
+            try:
+                [authored] = grammar.validate_grammars(
+                    result["answer"],
+                    distinct_layouts=True,
+                    assigned_layout=layout,
+                )
+                fields = [
+                    field for _, field, _, _ in Formatter().parse(authored["record"]) if field
+                ]
+                if fields.index("revision") != layout_index:
+                    raise ValueError("individual record order differs from the assignment")
+                forms = _legend_form(authored)
+                check_symbolic_frames([authored])
+                markers = ("[]", "<>")[layout_index]
+                forbidden = set("[]") if layout_index else set()
+                if any(
+                    set(markers) - set(authored[kind]) or forbidden & set(authored[kind])
+                    for kind in ("record", "binding")
+                ):
+                    raise ValueError("individual frame family differs from the assignment")
+                stress = budget.check(
+                    budget_spec, index, config, [authored], tokenizer, lambda: None
+                )
+            except (ValueError, TypeError, KeyError):
+                attempt["status"] = "mechanically-ineligible"
+                publish(root / f"{slot}-outcome.json", attempt)
+                continue
+            attempt.update(status="selected", stress=stress, legend_forms=forms)
+            publish(root / f"{slot}-outcome.json", attempt)
+            selected[name] = slot
+            pair.append(authored)
+            break
+        else:
+            summary.update(status="author-preselection-stop", role=name)
+            return
+    try:
+        grammar.validate_grammars({"grammars": pair}, distinct_layouts=True)
+        check_structure(pair)
+        summary["symbolic_frames"] = check_symbolic_frames(pair)
+        final, spent, exclusions = _fields(pair, config)
+        summary["lexical"] = roles.disjointness(final, spent, exclusions)
+    except ValueError:
+        summary.update(status="author-preselection-stop", role="pair")
+        return
+    _audit_pair(repo, root, summary, stage, pair, spent, slots, {"selected_slots": selected})
+
+
+def _audit_pair(
+    repo: Path,
+    root: Path,
+    summary: dict,
+    stage: Stage,
+    pair: list[dict],
+    spent: list[str],
+    slots: list[str],
+    selection: dict,
+) -> None:
     packet = grammar_audit_packet(pair, spent, stage)
     captured = _capture(
-        repo, "custodian", packet, _role_session(repo, "grammar-auditor", stage), stage
+        repo, "custodian", packet, _role_session(repo, "grammar-auditor", stage), stage.profile
     )
     audited = _execution(repo, root / "grammar-auditor", "grammar-auditor", captured, stage)
     if audited["context"] in {
-        cp.object_at(root / f"author-{i}" / "process.json")["context"]
-        for i in range(len(summary["author_attempts"]))
+        cp.object_at(root / slot / "process.json")["context"] for slot in slots
     }:
         raise ValueError("grammar auditor reused an author context")
     counts = (
@@ -624,7 +758,7 @@ def _evaluate(repo: Path, root: Path, plan: dict, summary: dict, stage: Stage) -
     )
     summary.update(
         status="grammar-pass" if passed else "grammar-evidence-stop",
-        selected_index=index,
         grammar_sha256=roles.a.digest(pair),
         audit=dict(**_receipt(audited), **counts),
+        **selection,
     )

@@ -23,13 +23,20 @@ PREFIX_RESULT_KINDS = {
     "grammar-cases-result",
     "grammar-styles-result",
     "grammar-frames-result",
+    "grammar-separate-authors-result",
 }
-BOUND_TERMINAL_KINDS = PREFIX_RESULT_KINDS | {"grammar-styles-preuse", "grammar-frames-preuse"}
+BOUND_TERMINAL_KINDS = PREFIX_RESULT_KINDS | {
+    "grammar-styles-preuse",
+    "grammar-frames-preuse",
+    "grammar-separate-authors-preuse",
+}
 HEAD_SCOPED_KINDS = {
     "grammar-styles-preuse",
     "grammar-styles-result",
     "grammar-frames-preuse",
     "grammar-frames-result",
+    "grammar-separate-authors-preuse",
+    "grammar-separate-authors-result",
 }
 PREFIX_REVIEW_KINDS = {
     "prefix-preuse",
@@ -40,6 +47,7 @@ PREFIX_REVIEW_KINDS = {
     "grammar-cases-preuse",
     "grammar-styles-preuse",
     "grammar-frames-preuse",
+    "grammar-separate-authors-preuse",
 } | PREFIX_RESULT_KINDS
 REVIEW_KINDS = {"preuse", "preuse-repair", "result"} | RECOVERY_REVIEW_KINDS | PREFIX_REVIEW_KINDS
 AUDIT_ORIGINAL_JOURNAL = "bea178454249db5858f47023ac8b83c363f251a94e6ad0a6d8cd11261438b8cd"
@@ -320,7 +328,10 @@ def run(root: Path, profile: Path, release: Path) -> dict:
         cpu_cap = min(cpu_cap, 600 - sum(row["local_cpu_seconds"] for row in prior_reviews))
         if cpu_cap <= 0:
             raise ValueError("aggregate reviewer CPU allowance exhausted")
-    if correction or checkpoint_correction or audit_continuation:
+    if (correction or checkpoint_correction or audit_continuation) and r["kind"] not in {
+        "grammar-separate-authors-preuse",
+        "grammar-separate-authors-result",
+    }:
         prior_bytes = sum(
             launch.size(attempt / "session") + launch.size(attempt / "output")
             for attempt in session.parent.parent.iterdir()
@@ -383,6 +394,8 @@ def _terminal_packet(root: Path, kind: str) -> tuple[str, bytes]:
         "grammar-styles-result",
         "grammar-frames-preuse",
         "grammar-frames-result",
+        "grammar-separate-authors-preuse",
+        "grammar-separate-authors-result",
     }:
         from evalaware.blackbox import context_grammar_successor as successor
 
@@ -393,6 +406,8 @@ def _terminal_packet(root: Path, kind: str) -> tuple[str, bytes]:
             "grammar-styles-result": successor.STYLES,
             "grammar-frames-preuse": successor.STYLES,
             "grammar-frames-result": successor.FRAMES,
+            "grammar-separate-authors-preuse": successor.FRAMES,
+            "grammar-separate-authors-result": successor.SEPARATE,
         }[kind]
         return successor.verify_terminal(root, stage=stage)
     from evalaware.blackbox.context_audit_prefix_v5 import verify_terminal

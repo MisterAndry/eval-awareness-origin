@@ -26,11 +26,23 @@ class FinalParent:
     answer: bool
 
 
-def validate_grammars(value: dict, *, distinct_layouts: bool = False) -> list[dict]:
+def validate_grammars(
+    value: dict, *, distinct_layouts: bool = False, assigned_layout: str | None = None
+) -> list[dict]:
     """Validate a closed declarative author response without executing author code."""
-    if type(value) is not dict or set(value) != {"grammars"} or len(value["grammars"]) != 2:
-        raise ValueError("exactly two authored grammars required")
+    count = 1 if assigned_layout is not None else 2
+    if (
+        type(value) is not dict
+        or set(value) != {"grammars"}
+        or type(value["grammars"]) is not list
+        or len(value["grammars"]) != count
+    ):
+        raise ValueError("incorrect number of authored grammars")
     layouts = {"bindings-first", "bindings-last" if distinct_layouts else "dimension-blocks"}
+    if assigned_layout is not None:
+        if not distinct_layouts or assigned_layout not in layouts:
+            raise ValueError("invalid individual grammar layout assignment")
+        layouts = {assigned_layout}
     for g in value["grammars"]:
         if type(g) is not dict or set(g) != {
             "name",
@@ -80,8 +92,8 @@ def validate_grammars(value: dict, *, distinct_layouts: bool = False) -> list[di
             ):
                 raise ValueError("distinct grammar vocabulary required")
     if (
-        len({g["name"] for g in value["grammars"]}) != 2
-        or len({g["layout"] for g in value["grammars"]}) != 2
+        len({g["name"] for g in value["grammars"]}) != count
+        or len({g["layout"] for g in value["grammars"]}) != count
     ):
         raise ValueError("two distinct names and section structures required")
     return value["grammars"]

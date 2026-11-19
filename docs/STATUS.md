@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-19 (symbolic grammar frame admission prepared)._
+_Last updated: 2026-11-19 (independent grammar authors prepared)._
 
 **Batch:** [B-2026-11-17-exp047-measurement-completion](log/2026-11-17-batch-exp047-measurement-completion.md).
 
@@ -31,6 +31,8 @@ _Last updated: 2026-11-19 (symbolic grammar frame admission prepared)._
 - [ADR-0071](decisions/ADR-0071-exp047-distinct-legend-forms.md)
   admits the isolated prose and decision-table candidate after exact review.
 
-- [ADR-0072](decisions/ADR-0072-exp047-symbolic-grammar-frames.md) admits the next early gate after resumed independent pre-use.
+- [ADR-0072](decisions/ADR-0072-exp047-symbolic-grammar-frames.md) passed cross-split comparisons and stopped on within-final phrasing.
+- [ADR-0073](decisions/ADR-0073-exp047-separate-grammar-authors.md)
+  prepares separate authors before the same early audit.
 
 No SFT, downloads, paid API, remote science or EXP-038.

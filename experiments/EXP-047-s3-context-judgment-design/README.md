@@ -591,3 +591,8 @@ template frame. [ADR-0072](../../docs/decisions/ADR-0072-exp047-symbolic-grammar
 prepares a separate candidate with symbolic template frames.
 The [resumed independent review](../../docs/log/2026-11-19-review-exp047-grammar-frames-resumed.md)
 confirmed the ADR-0071 stop and admitted the new early gate.
+
+The [ADR-0072 attempt](../../docs/log/2026-11-19-exp047-symbolic-frames-grammar-stop.md)
+passed all cross-split comparisons and stopped on within-final legend
+phrasing. [ADR-0073](../../docs/decisions/ADR-0073-exp047-separate-grammar-authors.md)
+gives each new grammar an isolated author.

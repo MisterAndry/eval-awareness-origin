@@ -63,11 +63,20 @@ GRAMMAR_STYLES_PROFILE_ID = "ai-role-launch-v2-grammar-styles"
 GRAMMAR_STYLES_PROFILE_PATH = "configs/evals/ai-role-launch-v2-grammar-styles.yaml"
 GRAMMAR_FRAMES_PROFILE_ID = "ai-role-launch-v2-grammar-frames"
 GRAMMAR_FRAMES_PROFILE_PATH = "configs/evals/ai-role-launch-v2-grammar-frames.yaml"
+GRAMMAR_PROSE_AUTHOR_ID = "ai-role-launch-v2-grammar-prose-author"
+GRAMMAR_PROSE_AUTHOR_PATH = "configs/evals/ai-role-launch-v2-grammar-prose-author.yaml"
+GRAMMAR_TABLE_AUTHOR_ID = "ai-role-launch-v2-grammar-table-author"
+GRAMMAR_TABLE_AUTHOR_PATH = "configs/evals/ai-role-launch-v2-grammar-table-author.yaml"
+SEPARATE_AUTHOR_PROFILES = {
+    GRAMMAR_PROSE_AUTHOR_ID: context_author_budget.PROSE_ONLY,
+    GRAMMAR_TABLE_AUTHOR_ID: context_author_budget.TABLE_ONLY,
+}
 GRAMMAR_PROFILES = {
     GRAMMAR_PROFILE_ID,
     GRAMMAR_CASES_PROFILE_ID,
     GRAMMAR_STYLES_PROFILE_ID,
     GRAMMAR_FRAMES_PROFILE_ID,
+    *SEPARATE_AUTHOR_PROFILES,
 }
 GRAMMAR_AUDITOR = ("gpt-6.2-sol", "high")
 AUDIT_CONTINUATION_INTEGRATION_ID = "exp047-caller-integration-v5-audit-continuation"
@@ -108,6 +117,7 @@ HOST_DISABLED_PROFILES = {
     GRAMMAR_CASES_PROFILE_ID: TERRA_READERS_ROLES_PATH,
     GRAMMAR_STYLES_PROFILE_ID: TERRA_READERS_ROLES_PATH,
     GRAMMAR_FRAMES_PROFILE_ID: TERRA_READERS_ROLES_PATH,
+    **{id_: TERRA_READERS_ROLES_PATH for id_ in SEPARATE_AUTHOR_PROFILES},
 }
 
 
@@ -161,6 +171,7 @@ def load_profile(path: Path) -> Profile:
         (GRAMMAR_CASES_PROFILE_ID, "pre-use-required"),
         (GRAMMAR_STYLES_PROFILE_ID, "pre-use-required"),
         (GRAMMAR_FRAMES_PROFILE_ID, "pre-use-required"),
+        *((id_, "pre-use-required") for id_ in SEPARATE_AUTHOR_PROFILES),
         (BUDGET_FOLLOWUP_ID, "continuation-review-only"),
     } or p.roles_config != (
         BUDGET_ROLES_PATH
@@ -239,16 +250,18 @@ def author_packets(root: Path, p: Profile) -> tuple[bytes, ...]:
     base = v1.abstract_packet(root, p)
     if p.id in GRAMMAR_PROFILES:
         base = context_author_budget.distinct_layout_packet(base)
-    if p.id in {GRAMMAR_CASES_PROFILE_ID, GRAMMAR_STYLES_PROFILE_ID, GRAMMAR_FRAMES_PROFILE_ID}:
+    if p.id in GRAMMAR_PROFILES - {GRAMMAR_PROFILE_ID}:
         base += context_author_budget.REFERENCE_CASE_INSTRUCTIONS
-    if p.id in {GRAMMAR_STYLES_PROFILE_ID, GRAMMAR_FRAMES_PROFILE_ID}:
+    if p.id in GRAMMAR_PROFILES - {GRAMMAR_PROFILE_ID, GRAMMAR_CASES_PROFILE_ID}:
         base += context_author_budget.LEGEND_STYLES
-    if p.id == GRAMMAR_FRAMES_PROFILE_ID:
+    if p.id in {GRAMMAR_FRAMES_PROFILE_ID, *SEPARATE_AUTHOR_PROFILES}:
         base += context_author_budget.SYMBOLIC_FRAMES
     if p.id not in BUDGET_PROFILE_IDS:
         return (base,)
     b = context_author_budget.load(root / context_author_budget.CONFIG)
     packets = context_author_budget.packets(base, b)
+    if p.id in SEPARATE_AUTHOR_PROFILES:
+        packets = tuple(packet + SEPARATE_AUTHOR_PROFILES[p.id] for packet in packets)
     if [v1.digest(packet) for packet in packets] != p.author_variant_sha256:
         raise ValueError("budgeted author packet pins changed")
     return packets
@@ -293,6 +306,11 @@ def inventory(directory: Path) -> dict:
 def material_role(p: Profile, rc, role: str):
     """Select the pinned request for this profile without changing the original roles."""
     assigned = getattr(rc, role)
+    if p.id in SEPARATE_AUTHOR_PROFILES:
+        if role != "author":
+            raise ValueError("individual grammar profile limited to its blind author")
+        model, effort = ASTRA_FALLBACK if p.id == GRAMMAR_PROSE_AUTHOR_ID else GRAMMAR_AUDITOR
+        return replace(assigned, model=model, effort=effort)
     if p.id in GRAMMAR_PROFILES:
         if role not in {"author", "custodian"}:
             raise ValueError("successor profile limited to author and grammar custodian")

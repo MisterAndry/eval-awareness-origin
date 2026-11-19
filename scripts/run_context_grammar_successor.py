@@ -15,9 +15,12 @@ if __name__ == "__main__":
     variants.add_argument("--reference-cases", action="store_true")
     variants.add_argument("--distinct-legend-forms", action="store_true")
     variants.add_argument("--symbolic-frames", action="store_true")
+    variants.add_argument("--separate-authors", action="store_true")
     args = parser.parse_args()
     stage = (
-        successor.FRAMES
+        successor.SEPARATE
+        if args.separate_authors
+        else successor.FRAMES
         if args.symbolic_frames
         else successor.STYLES
         if args.distinct_legend_forms

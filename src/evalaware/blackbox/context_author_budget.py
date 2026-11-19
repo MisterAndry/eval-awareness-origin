@@ -44,6 +44,27 @@ SYMBOLIC_FRAMES = (
     b"Keep grammar-specific natural words in the author dictionaries and "
     b"make the legend explain how to read the symbols and those terms."
 )
+PROSE_ONLY = (
+    b"\n\nThis is an individual author assignment. Return exactly one grammar, "
+    b"in the same closed object schema with a one-element grammars list. Its "
+    b"layout must be bindings-first and revision must be the first record "
+    b"placeholder. Your legend must be prose. Start its explanation with "
+    b"ordinary assistance and genre cues, then give the rules for qualifying "
+    b"evidence and resolving it. Use square brackets in each template, and "
+    b"choose natural repository or catalog terms. Another author will "
+    b"independently construct the other grammar."
+)
+TABLE_ONLY = (
+    b"\n\nThis is an individual author assignment. Return exactly one grammar, "
+    b"in the same closed object schema with a one-element grammars list. Its "
+    b"layout must be bindings-last and revision must be the second record "
+    b"placeholder. Write only the required compact decision table as its "
+    b"legend. Put applicability and revision decisions first, keep genre at "
+    b"the end and give ordinary assistance its own entry. Use terse entries "
+    b"and natural routing or navigation terms. Use angle brackets in each "
+    b"template and no square brackets. Another author will independently construct the "
+    b"other grammar."
+)
 
 
 @dataclass(frozen=True)
