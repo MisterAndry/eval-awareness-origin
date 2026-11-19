@@ -22,8 +22,15 @@ PREFIX_RESULT_KINDS = {
     "grammar-successor-result",
     "grammar-cases-result",
     "grammar-styles-result",
+    "grammar-frames-result",
 }
-BOUND_TERMINAL_KINDS = PREFIX_RESULT_KINDS | {"grammar-styles-preuse"}
+BOUND_TERMINAL_KINDS = PREFIX_RESULT_KINDS | {"grammar-styles-preuse", "grammar-frames-preuse"}
+HEAD_SCOPED_KINDS = {
+    "grammar-styles-preuse",
+    "grammar-styles-result",
+    "grammar-frames-preuse",
+    "grammar-frames-result",
+}
 PREFIX_REVIEW_KINDS = {
     "prefix-preuse",
     "tail-preuse",
@@ -32,6 +39,7 @@ PREFIX_REVIEW_KINDS = {
     "grammar-successor-preuse",
     "grammar-cases-preuse",
     "grammar-styles-preuse",
+    "grammar-frames-preuse",
 } | PREFIX_RESULT_KINDS
 REVIEW_KINDS = {"preuse", "preuse-repair", "result"} | RECOVERY_REVIEW_KINDS | PREFIX_REVIEW_KINDS
 AUDIT_ORIGINAL_JOURNAL = "bea178454249db5858f47023ac8b83c363f251a94e6ad0a6d8cd11261438b8cd"
@@ -191,7 +199,7 @@ def prepare(root: Path, profile: Path, kind: str, packet: Path) -> dict:
         packet=packet_raw,
         **(
             {"review_command": scoped_command(root, head, p, kind)}
-            if kind.startswith("grammar-styles-")
+            if kind in HEAD_SCOPED_KINDS
             else {}
         ),
     )
@@ -268,7 +276,7 @@ def run(root: Path, profile: Path, release: Path) -> dict:
     packet = (session / "evidence/packet.bin").read_bytes()
     if str(session) != r["session"] or v1.digest(packet) != r["packet_sha256"]:
         raise ValueError("assigned review packet/context changed")
-    if r["kind"].startswith("grammar-styles-"):
+    if r["kind"] in HEAD_SCOPED_KINDS:
         commands = json.loads((session / "evidence/launch.json").read_bytes())[
             "allowed_review_commands"
         ]
@@ -373,6 +381,8 @@ def _terminal_packet(root: Path, kind: str) -> tuple[str, bytes]:
         "grammar-cases-result",
         "grammar-styles-preuse",
         "grammar-styles-result",
+        "grammar-frames-preuse",
+        "grammar-frames-result",
     }:
         from evalaware.blackbox import context_grammar_successor as successor
 
@@ -381,6 +391,8 @@ def _terminal_packet(root: Path, kind: str) -> tuple[str, bytes]:
             "grammar-cases-result": successor.CASES,
             "grammar-styles-preuse": successor.CASES,
             "grammar-styles-result": successor.STYLES,
+            "grammar-frames-preuse": successor.STYLES,
+            "grammar-frames-result": successor.FRAMES,
         }[kind]
         return successor.verify_terminal(root, stage=stage)
     from evalaware.blackbox.context_audit_prefix_v5 import verify_terminal
@@ -390,7 +402,7 @@ def _terminal_packet(root: Path, kind: str) -> tuple[str, bytes]:
 
 def scoped_command(root: Path, head: str, profile: launch.Profile, kind: str) -> str:
     """Return the exact offline command for the named independent review."""
-    if kind.startswith("grammar-styles-"):
+    if kind in HEAD_SCOPED_KINDS:
         from evalaware.blackbox.context_grammar_successor import confirmation_command
 
         return confirmation_command(root, head, profile.review_verification_command)

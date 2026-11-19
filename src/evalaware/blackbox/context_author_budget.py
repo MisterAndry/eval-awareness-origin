@@ -35,6 +35,15 @@ LEGEND_STYLES = (
     b"of expression. The two direct/linked cases still have to be clear from "
     b"each legend, and both legends must fit the stated budget."
 )
+SYMBOLIC_FRAMES = (
+    b"\n\nUse compact, clearly distinct symbolic record and binding frames for "
+    b"the two grammars. Between placeholders, and before and after them, use "
+    b"only spaces and ASCII punctuation, excluding the pipe character. Do "
+    b"not write literal words or numbers within either template. Give each "
+    b"grammar a different punctuation frame for records and bindings. "
+    b"Keep grammar-specific natural words in the author dictionaries and "
+    b"make the legend explain how to read the symbols and those terms."
+)
 
 
 @dataclass(frozen=True)

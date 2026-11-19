@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 from pathlib import Path
-from string import Formatter
+from string import Formatter, punctuation
 from time import monotonic, time_ns
 from types import SimpleNamespace
 
@@ -29,6 +29,7 @@ class Stage:
     adr: str
     reference_cases: bool = False
     table_legend: bool = False
+    symbolic_frames: bool = False
 
     @property
     def releases(self) -> Path:
@@ -72,6 +73,14 @@ STYLES = Stage(
     "docs/decisions/ADR-0071-exp047-distinct-legend-forms.md",
     reference_cases=True,
     table_legend=True,
+)
+FRAMES = Stage(
+    "grammar-frames",
+    launch.GRAMMAR_FRAMES_PROFILE_PATH,
+    "docs/decisions/ADR-0072-exp047-symbolic-grammar-frames.md",
+    reference_cases=True,
+    table_legend=True,
+    symbolic_frames=True,
 )
 PAIRS = ["final0/spent0", "final0/spent1", "final1/spent0", "final1/spent1", "final0/final1"]
 SPENT_ORDERS = (
@@ -153,6 +162,22 @@ def check_legend_forms(grammars: list[dict]) -> dict:
     ):
         raise ValueError("bindings-last legend needs a distinct decision table")
     return {"prose": True, "table_entries": len(rows)}
+
+
+def check_symbolic_frames(grammars: list[dict]) -> dict:
+    """Check distinct literal frame symbols without exposing authored wording."""
+    allowed = set(punctuation) - {"|"}
+    for kind in ("record", "binding"):
+        shapes = []
+        for g in grammars:
+            shape = "".join(literal for literal, _, _, _ in Formatter().parse(g[kind]))
+            signature = shape.replace(" ", "")
+            if not signature or set(signature) - allowed:
+                raise ValueError("template frame must use only permitted symbolic literals")
+            shapes.append(signature)
+        if len(set(shapes)) != 2:
+            raise ValueError("the two template frames must be structurally distinct")
+    return {"record_frames": 2, "binding_frames": 2}
 
 
 def _fields(grammars: list[dict], config) -> tuple[list[str], list[str], list[str]]:
@@ -533,6 +558,9 @@ def _evaluate(repo: Path, root: Path, plan: dict, summary: dict, stage: Stage) -
             if stage.table_legend:
                 gate = "legend-forms"
                 record["legend_forms"] = check_legend_forms(pair)
+            if stage.symbolic_frames:
+                gate = "symbolic-frames"
+                record["symbolic_frames"] = check_symbolic_frames(pair)
             gate = "wording"
             final, spent, exclusions = _fields(pair, config)
             lexical = roles.disjointness(final, spent, exclusions)

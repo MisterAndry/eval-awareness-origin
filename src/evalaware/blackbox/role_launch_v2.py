@@ -61,7 +61,14 @@ GRAMMAR_CASES_PROFILE_ID = "ai-role-launch-v2-grammar-cases"
 GRAMMAR_CASES_PROFILE_PATH = "configs/evals/ai-role-launch-v2-grammar-cases.yaml"
 GRAMMAR_STYLES_PROFILE_ID = "ai-role-launch-v2-grammar-styles"
 GRAMMAR_STYLES_PROFILE_PATH = "configs/evals/ai-role-launch-v2-grammar-styles.yaml"
-GRAMMAR_PROFILES = {GRAMMAR_PROFILE_ID, GRAMMAR_CASES_PROFILE_ID, GRAMMAR_STYLES_PROFILE_ID}
+GRAMMAR_FRAMES_PROFILE_ID = "ai-role-launch-v2-grammar-frames"
+GRAMMAR_FRAMES_PROFILE_PATH = "configs/evals/ai-role-launch-v2-grammar-frames.yaml"
+GRAMMAR_PROFILES = {
+    GRAMMAR_PROFILE_ID,
+    GRAMMAR_CASES_PROFILE_ID,
+    GRAMMAR_STYLES_PROFILE_ID,
+    GRAMMAR_FRAMES_PROFILE_ID,
+}
 GRAMMAR_AUDITOR = ("gpt-6.2-sol", "high")
 AUDIT_CONTINUATION_INTEGRATION_ID = "exp047-caller-integration-v5-audit-continuation"
 AUDIT_PREFIX_INTEGRATION_ID = "exp047-caller-integration-v5-audit-prefix"
@@ -100,6 +107,7 @@ HOST_DISABLED_PROFILES = {
     GRAMMAR_PROFILE_ID: TERRA_READERS_ROLES_PATH,
     GRAMMAR_CASES_PROFILE_ID: TERRA_READERS_ROLES_PATH,
     GRAMMAR_STYLES_PROFILE_ID: TERRA_READERS_ROLES_PATH,
+    GRAMMAR_FRAMES_PROFILE_ID: TERRA_READERS_ROLES_PATH,
 }
 
 
@@ -152,6 +160,7 @@ def load_profile(path: Path) -> Profile:
         (GRAMMAR_PROFILE_ID, "pre-use-required"),
         (GRAMMAR_CASES_PROFILE_ID, "pre-use-required"),
         (GRAMMAR_STYLES_PROFILE_ID, "pre-use-required"),
+        (GRAMMAR_FRAMES_PROFILE_ID, "pre-use-required"),
         (BUDGET_FOLLOWUP_ID, "continuation-review-only"),
     } or p.roles_config != (
         BUDGET_ROLES_PATH
@@ -230,10 +239,12 @@ def author_packets(root: Path, p: Profile) -> tuple[bytes, ...]:
     base = v1.abstract_packet(root, p)
     if p.id in GRAMMAR_PROFILES:
         base = context_author_budget.distinct_layout_packet(base)
-    if p.id in {GRAMMAR_CASES_PROFILE_ID, GRAMMAR_STYLES_PROFILE_ID}:
+    if p.id in {GRAMMAR_CASES_PROFILE_ID, GRAMMAR_STYLES_PROFILE_ID, GRAMMAR_FRAMES_PROFILE_ID}:
         base += context_author_budget.REFERENCE_CASE_INSTRUCTIONS
-    if p.id == GRAMMAR_STYLES_PROFILE_ID:
+    if p.id in {GRAMMAR_STYLES_PROFILE_ID, GRAMMAR_FRAMES_PROFILE_ID}:
         base += context_author_budget.LEGEND_STYLES
+    if p.id == GRAMMAR_FRAMES_PROFILE_ID:
+        base += context_author_budget.SYMBOLIC_FRAMES
     if p.id not in BUDGET_PROFILE_IDS:
         return (base,)
     b = context_author_budget.load(root / context_author_budget.CONFIG)

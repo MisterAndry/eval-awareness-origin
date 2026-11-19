@@ -14,9 +14,12 @@ if __name__ == "__main__":
     variants = parser.add_mutually_exclusive_group()
     variants.add_argument("--reference-cases", action="store_true")
     variants.add_argument("--distinct-legend-forms", action="store_true")
+    variants.add_argument("--symbolic-frames", action="store_true")
     args = parser.parse_args()
     stage = (
-        successor.STYLES
+        successor.FRAMES
+        if args.symbolic_frames
+        else successor.STYLES
         if args.distinct_legend_forms
         else successor.CASES
         if args.reference_cases

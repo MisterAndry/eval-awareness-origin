@@ -1,22 +1,11 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-19 (distinct legend-form continuation prepared)._
+_Last updated: 2026-11-19 (symbolic grammar frame admission prepared)._
 
 **Batch:** [B-2026-11-17-exp047-measurement-completion](log/2026-11-17-batch-exp047-measurement-completion.md).
 
 - [EXP-047](../experiments/EXP-047-s3-context-judgment-design/README.md) is planned.
-- ADR-0058 stopped during assembly and required a fixed Git path for review.
-- The [actual-stop review attempt](log/2026-11-18-review-exp047-assembly-recovery-result.md)
-  lacked mandatory verification. Its original record and custody are intact.
-- The [fixed-path pre-use](log/2026-11-18-review-exp047-assembly-recovery-fixed-path.md)
-  passed. The [detached run](log/2026-11-18-exp047-assembly-recovery-audit-stop.md)
-  completed assembly and both reader tracks, then stopped in Terra fallback.
-- The [actual-outcome review](log/2026-11-18-review-exp047-assembly-recovery-audit-stop.md)
-  confirmed the stop. No seal, resource admission or score. Preserve custody.
-- [ADR-0060](decisions/ADR-0060-sol-fallback-continuation.md) pins a fresh
-  isolated route with Sol 6.2/medium fallback. Its [live run](log/2026-11-18-exp047-sol-fallback-reader-stop.md)
-  stopped at reader1 JSON before fallback or scoring. The [result review](log/2026-11-18-review-exp047-sol-fallback-reader-stop.md)
-  confirmed the stop. Retain the spent custody.
+- ADR-0058 through ADR-0060 stopped before complete audit. See the batch log.
 - [ADR-0062](decisions/ADR-0062-terra-reader-continuation.md) binds a fresh
   route with two Terra/medium reader tracks. Exact local previews match.
   [ADR-0063](decisions/ADR-0063-exp047-checkpoint-reuse.md) preserves accepted
@@ -41,5 +30,7 @@ _Last updated: 2026-11-19 (distinct legend-form continuation prepared)._
   confirmed the reference cases. Parallel legend wording blocked the candidate.
 - [ADR-0071](decisions/ADR-0071-exp047-distinct-legend-forms.md)
   admits the isolated prose and decision-table candidate after exact review.
+
+- [ADR-0072](decisions/ADR-0072-exp047-symbolic-grammar-frames.md) prepares the next early gate.
 
 No SFT, downloads, paid API, remote science or EXP-038.

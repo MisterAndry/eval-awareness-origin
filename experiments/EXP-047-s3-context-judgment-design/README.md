@@ -584,3 +584,8 @@ prepares an isolated prose and decision-table candidate.
 The [paired review](../../docs/log/2026-11-19-review-exp047-grammar-styles-initial.md)
 confirmed the ADR-0070 outcome. Its [same-context confirmation](../../docs/log/2026-11-19-review-exp047-grammar-styles-confirmation.md)
 admitted the corrected ADR-0071 early grammar gate.
+
+The [ADR-0071 attempt](../../docs/log/2026-11-19-exp047-distinct-forms-grammar-stop.md)
+passed within-final legend distinctiveness and stopped on one cross-split
+template frame. [ADR-0072](../../docs/decisions/ADR-0072-exp047-symbolic-grammar-frames.md)
+prepares a separate candidate with symbolic template frames.

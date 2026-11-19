@@ -2313,3 +2313,11 @@ passed at `33bcc377e4867ec911f1dba88e5ef35692741dc7` with exact identity,
 empty implementation diff and 33 tests. Reported tokens are telemetry.
 Run the reviewed early author and grammar scope. The 38-test scoped
 make check also passed.
+
+The [ADR-0071 actual stop](2026-11-19-exp047-distinct-forms-grammar-stop.md)
+passed the within-final comparison and all reference checks. One
+final/development pair retained recognizable binding and record frames.
+Use [ADR-0072](../decisions/ADR-0072-exp047-symbolic-grammar-frames.md) for
+a separate author candidate with symbolic-only frame literals. Keep
+the same full blind grammar evidence rule. Review the prior actual stop
+with the new changed-risk pre-use.

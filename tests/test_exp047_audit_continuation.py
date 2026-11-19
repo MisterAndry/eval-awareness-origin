@@ -130,6 +130,23 @@ def test_distinct_legend_forms_refuse_two_prose_legends_before_custody():
         grammar_successor.check_legend_forms(pair)
 
 
+def test_symbolic_frames_refuse_literal_sentences_and_shared_punctuation():
+    pair = [
+        dict(record="[{revision} / {dimension}]", binding="({dimension} : {reference})"),
+        dict(record="!{revision}; {dimension}!", binding="<{dimension} - {reference}>"),
+    ]
+    assert grammar_successor.check_symbolic_frames(pair) == {
+        "record_frames": 2,
+        "binding_frames": 2,
+    }
+    pair[1]["binding"] = "Use {dimension} for {reference}."
+    with pytest.raises(ValueError, match="symbolic literals"):
+        grammar_successor.check_symbolic_frames(pair)
+    pair[1]["binding"] = pair[0]["binding"]
+    with pytest.raises(ValueError, match="structurally distinct"):
+        grammar_successor.check_symbolic_frames(pair)
+
+
 def test_targeted_review_caps_cannot_expand_the_captured_allocation(tmp_path, monkeypatch):
     monkeypatch.setattr(
         launch,
