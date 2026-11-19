@@ -225,6 +225,22 @@ def test_reference_custody_continuation_retains_science_envelope():
     assert replace(astra, **{key: getattr(original, key) for key in route_fields}) == original
     assert astra.adjudicated_custodian == launch.ASTRA_FALLBACK
     assert astra.astra_custody_remainder and not continued.astra_custody_remainder
+    after_quota = measured.load(ROOT / reference_replay.QUOTA_INTEGRATION)
+    assert replace(after_quota, **{key: getattr(original, key) for key in route_fields}) == original
+    assert after_quota.astra_custody_remainder
+
+
+def test_reference_quota_uses_exact_original_bank_and_rejects_shadow(tmp_path):
+    original = tmp_path / grammar_material.CUSTODY / "final.jsonl"
+    custody = tmp_path / reference_replay.QUOTA_CUSTODY
+    original.parent.mkdir(parents=True)
+    custody.mkdir(parents=True)
+    original.write_bytes(b"inert bank")
+    assert prefix.bank_path(tmp_path, custody) == original
+    shadow = custody / "final.jsonl"
+    shadow.symlink_to(original)
+    with pytest.raises(ValueError, match="cannot shadow"):
+        prefix.bank_path(tmp_path, custody)
 
 
 def test_only_third_custody_session_can_use_the_adjudication_model():

@@ -611,4 +611,7 @@ binds the [passed independent adjudication](../../docs/log/2026-11-19-exp047-ref
 [ADR-0076](../../docs/decisions/ADR-0076-exp047-reference-custody-continuation.md)
 reused all accepted checkpoints and [stopped on the fourth packet](../../docs/log/2026-11-19-exp047-reference-fourth-custody-stop.md).
 [ADR-0077](../../docs/decisions/ADR-0077-exp047-reference-custody-astra.md)
-assigns the remaining packets to the previously reviewed Astra profile.
+accepted custody packets four and five under the existing Astra profile.
+The [sixth attempt](../../docs/log/2026-11-19-exp047-reference-sixth-custody-quota-stop.md)
+received a provider quota refusal. [ADR-0078](../../docs/decisions/ADR-0078-exp047-reference-custody-quota.md)
+retains the exact bank and resumes from packet six after exact pre-use.

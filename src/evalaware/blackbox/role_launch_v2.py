@@ -74,10 +74,12 @@ REFERENCE_ROLES_PATH = "configs/evals/context-roles-v5-reference-candidate.yaml"
 REFERENCE_INTEGRATION_ID = "exp047-caller-integration-v5-reference-candidate"
 REFERENCE_CONTINUATION_ID = "exp047-caller-integration-v5-reference-custody-continuation"
 REFERENCE_ASTRA_ID = "exp047-caller-integration-v5-reference-custody-astra"
+REFERENCE_QUOTA_ID = "exp047-caller-integration-v5-reference-custody-quota"
 REFERENCE_INTEGRATION_IDS = {
     REFERENCE_INTEGRATION_ID,
     REFERENCE_CONTINUATION_ID,
     REFERENCE_ASTRA_ID,
+    REFERENCE_QUOTA_ID,
 }
 
 SEPARATE_AUTHOR_PROFILES = {

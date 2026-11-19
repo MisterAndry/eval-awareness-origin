@@ -36,6 +36,22 @@ ASTRA_REVIEW_KIND = "reference-custody-astra-preuse"
 ASTRA_TERMINAL = original.TERMINAL.with_name(f"{ASTRA_SUFFIX}-terminal.json")
 ASTRA_PLAN = ASTRA_RELEASES / PLAN.name
 ASTRA_CPU_SECONDS = 865
+QUOTA_SUFFIX = "reference-custody-quota"
+QUOTA_VERSION = "exp047-reference-custody-quota-v1"
+QUOTA_ADR = "docs/decisions/ADR-0078-exp047-reference-custody-quota.md"
+QUOTA_CUSTODY = original.CUSTODY.with_name(f"custody-v5-{QUOTA_SUFFIX}")
+QUOTA_RELEASES = original.RELEASES.with_name(f"releases-v5-{QUOTA_SUFFIX}")
+QUOTA_INTEGRATION = original.INTEGRATION.with_name(
+    f"context-judgment-integration-v5-{QUOTA_SUFFIX}.yaml"
+)
+QUOTA_CONTEXT_FOLDER = f"material-{QUOTA_SUFFIX}"
+QUOTA_REVIEW_KIND = "reference-custody-quota-preuse"
+QUOTA_TERMINAL = original.TERMINAL.with_name(f"{QUOTA_SUFFIX}-terminal.json")
+QUOTA_PLAN = QUOTA_RELEASES / PLAN.name
+QUOTA_CPU_SECONDS = 895
+QUOTA_PENDING = "custodian-5"
+QUOTA_PREFIX_TAIL = ("custodian-3", "custodian-4")
+QUOTA_PACKET_SHA256 = "b9e9d33c998dbabede1b0b13533f580492465102cae2081fdc8f1f418d2e665b"
 RECORD = "reference-custody-continuation.json"
 ADJUDICATED = 2
 RESERVED_CPU_SECONDS = 847
@@ -100,15 +116,16 @@ def accepted_adjudication(repo: Path) -> tuple[str, bytes]:
     ) + b"\n"
 
 
-def identity(repo: Path, *, astra: bool = False) -> dict:
+def identity(repo: Path, *, astra: bool = False, quota: bool = False) -> dict:
     """Bind the original closed attempt and ordered reusable material prefix."""
     terminal, _ = original.verify_terminal(repo)
     adjudicated, _ = accepted_adjudication(repo)
     custody = repo / original.CUSTODY
     stopped = custody / "custodian-2"
     calls = []
-    for name in PREFIX:
-        source = receipt_source(repo, name)
+    slots = [*PREFIX, *QUOTA_PREFIX_TAIL] if quota else PREFIX
+    for name in slots:
+        source = receipt_source(repo, name, quota=quota)
         calls.append([name, sha(source / "context.json"), sha(source / "journal.jsonl")])
     value = dict(
         version=VERSION,
@@ -123,7 +140,7 @@ def identity(repo: Path, *, astra: bool = False) -> dict:
         first_pending_packet_sha256=FIRST_PENDING_PACKET_SHA256,
         prefix=calls,
     )
-    if astra:
+    if astra or quota:
         parent_terminal, _ = verify_terminal(repo)
         latest = cp.object_at(repo / TERMINAL)["result"]
         rejected = repo / CUSTODY / "custodian-3" / "journal.jsonl"
@@ -144,28 +161,67 @@ def identity(repo: Path, *, astra: bool = False) -> dict:
             latest_failed_journal_sha256=sha(rejected),
             original_and_adjudication_cpu_seconds=ASTRA_CPU_SECONDS,
         )
+    if quota:
+        stopped, _ = verify_terminal(repo, astra=True)
+        failed = repo / ASTRA_CUSTODY / QUOTA_PENDING
+        raw = (failed / "journal.jsonl").read_bytes()
+        events = [cp.strict_json(line) for line in raw.splitlines()]
+        pointer = cp.object_at(failed / "context.json")
+        profile_path = repo / launch.REFERENCE_PROFILE_PATH
+        session, assigned, _ = assignment(
+            repo, QUOTA_PENDING, profile_path, launch.load_profile(profile_path), astra=True
+        )
+        receipt = launch.verify(session, assigned, pointer["receipt_sha256"])
+        if (
+            cp.object_at(repo / ASTRA_TERMINAL)["result"]
+            != dict(
+                status="technical-stop",
+                reason="role transport failed; attempt spent",
+                contexts_spent=33,
+                stop_sha256="a715e21ad7e9882ac6934045a19e6a076ce79791aa7a490a2ec04442e2dbc605",
+            )
+            or transport.raw_hash(raw)
+            != "39d43e1e4966be5ffc5d4e6e8a707ecc53cc1c501814b4fffaf81667a9a36bb0"
+            or [e["type"] for e in events][-2:] != ["error", "turn.failed"]
+            or "usage limit" not in events[-2]["message"].lower()
+            or (failed / "process.json").exists()
+            or (failed / "response.bin").exists()
+            or receipt["packet_sha256"] != QUOTA_PACKET_SHA256
+        ):
+            raise ValueError("exact sixth-packet subscription refusal required")
+        value.update(
+            version=QUOTA_VERSION,
+            prior_quota_terminal_sha256=stopped,
+            quota_journal_sha256=transport.raw_hash(raw),
+            quota_packet_sha256=QUOTA_PACKET_SHA256,
+            original_and_adjudication_cpu_seconds=QUOTA_CPU_SECONDS,
+        )
     return value
 
 
-def receipt_source(repo: Path, slot: str) -> Path:
+def receipt_source(repo: Path, slot: str, *, quota: bool = False) -> Path:
     """Return the one immutable source assigned to a preserved slot."""
     if slot == adjudication.REFERENCE_SLOT:
         return repo / adjudication.REFERENCE_STORE
+    if quota and slot in QUOTA_PREFIX_TAIL:
+        return repo / ASTRA_CUSTODY / slot
     return repo / original.CUSTODY / slot
 
 
-def verify(repo: Path, head: str, *, astra: bool = False) -> dict:
+def verify(repo: Path, head: str, *, astra: bool = False, quota: bool = False) -> dict:
     """Require committed owner scope and an exact independent pre-use PASS."""
-    if b"**Status:** accepted" not in evidence._committed(repo, head, ASTRA_ADR if astra else ADR):
+    adr = QUOTA_ADR if quota else ASTRA_ADR if astra else ADR
+    if b"**Status:** accepted" not in evidence._committed(repo, head, adr):
         raise ValueError("committed reference custody continuation required")
     reviews.verify_fresh_review(
         repo,
         head,
-        ASTRA_RELEASES if astra else RELEASES,
-        ASTRA_REVIEW_KIND if astra else REVIEW_KIND,
+        QUOTA_RELEASES if quota else ASTRA_RELEASES if astra else RELEASES,
+        QUOTA_REVIEW_KIND if quota else ASTRA_REVIEW_KIND if astra else REVIEW_KIND,
     )
-    plan = cp.strict_json(evidence._committed(repo, head, ASTRA_PLAN if astra else PLAN))
-    if plan != identity(repo, astra=astra):
+    path = QUOTA_PLAN if quota else ASTRA_PLAN if astra else PLAN
+    plan = cp.strict_json(evidence._committed(repo, head, path))
+    if plan != identity(repo, astra=astra, quota=quota):
         raise ValueError("reference custody continuation checkpoint differs")
     return plan
 
@@ -173,11 +229,16 @@ def verify(repo: Path, head: str, *, astra: bool = False) -> dict:
 def stage(repo: Path, target: Path, plan: dict) -> None:
     """Materialize the reviewed prefix, with physical bank and journal copies."""
     before = repo / original.CUSTODY
+    quota = plan["version"] == QUOTA_VERSION
     assembly = cp.object_at(before / "checkpoint-assembly.json")
     for name in (*cp.ASSEMBLY_FILES, "checkpoint-assembly.json", "fallback.json"):
         out = target / name
         if out.resolve() != out or out.is_symlink():
             raise ValueError("staged custody file aliases original evidence")
+        if quota and name == "final.jsonl":
+            if out.exists():
+                raise ValueError("quota continuation cannot shadow the original bank")
+            continue
         if not out.exists():
             copy2(before / name, out)
         elif out.samefile(before / name):
@@ -189,7 +250,7 @@ def stage(repo: Path, target: Path, plan: dict) -> None:
         if sha(out) != expected:
             raise ValueError("staged reference custody evidence differs")
     for slot, context_pin, journal_pin in plan["prefix"]:
-        out, source = target / slot, receipt_source(repo, slot)
+        out, source = target / slot, receipt_source(repo, slot, quota=quota)
         if not out.exists():
             copytree(source, out)
         if (
@@ -203,7 +264,13 @@ def stage(repo: Path, target: Path, plan: dict) -> None:
 
 
 def assignment(
-    repo: Path, slot: str, profile_path: Path, profile: launch.Profile, *, astra: bool = False
+    repo: Path,
+    slot: str,
+    profile_path: Path,
+    profile: launch.Profile,
+    *,
+    astra: bool = False,
+    quota: bool = False,
 ) -> tuple[Path, Path, tuple[str, str]]:
     """Resolve exact historical, adjudicated or newly assigned client context."""
     if slot == adjudication.REFERENCE_SLOT:
@@ -215,9 +282,14 @@ def assignment(
     )
     if slot in PREFIX or slot.startswith("author-"):
         return session, assigned, model
-    if astra:
+    if astra or quota:
+        folder = (
+            QUOTA_CONTEXT_FOLDER
+            if quota and slot not in QUOTA_PREFIX_TAIL
+            else ASTRA_CONTEXT_FOLDER
+        )
         return (
-            Path(profile.scratch_root) / ASTRA_CONTEXT_FOLDER / "contexts" / slot,
+            Path(profile.scratch_root) / folder / "contexts" / slot,
             repo / launch.ASTRA_CUSTODIAN_PROFILE_PATH,
             launch.ASTRA_FALLBACK,
         )
@@ -226,17 +298,20 @@ def assignment(
 
 def verify_sealed(repo: Path, custody: Path, proof: dict, bindings: dict) -> None:
     """Verify accepted history and exact replacement journal in measured custody."""
-    astra = custody == repo / ASTRA_CUSTODY
-    plan = cp.strict_json(evidence._committed(repo, "HEAD", ASTRA_PLAN if astra else PLAN))
+    quota = custody == repo / QUOTA_CUSTODY
+    astra = custody == repo / ASTRA_CUSTODY or quota
+    path = QUOTA_PLAN if quota else ASTRA_PLAN if astra else PLAN
+    plan = cp.strict_json(evidence._committed(repo, "HEAD", path))
     if (
         cp.object_at(custody / RECORD) != plan
         or sha(repo / original.TERMINAL) != plan["terminal_sha256"]
         or sha(repo / adjudication.REFERENCE_STORE / "outcome.json") != plan["adjudication_sha256"]
         or (astra and sha(repo / TERMINAL) != plan["prior_continuation_sha256"])
+        or (quota and sha(repo / ASTRA_TERMINAL) != plan["prior_quota_terminal_sha256"])
         or proof["files"].get("checkpoint-assembly.json") != plan["assembly_sha256"]
         or proof["files"].get("fallback.json") != plan["fallback_sha256"]
         or bindings["bank"] != plan["bank_sha256"]
-        or proof["journals"]["custodian"][ADJUDICATED] != plan["prefix"][-1][2]
+        or proof["journals"]["custodian"][ADJUDICATED] != plan["prefix"][len(PREFIX) - 1][2]
         or any(
             proof["files"].get(f"{name}/journal.jsonl") != journal
             or proof["files"].get(f"{name}/context.json") != context
@@ -247,13 +322,19 @@ def verify_sealed(repo: Path, custody: Path, proof: dict, bindings: dict) -> Non
 
 
 def record_terminal(
-    repo: Path, release_path: Path, head: str, result: dict, *, astra: bool = False
+    repo: Path,
+    release_path: Path,
+    head: str,
+    result: dict,
+    *,
+    astra: bool = False,
+    quota: bool = False,
 ) -> None:
     """Preserve standalone terminal proof alongside the sealed inventory."""
     publish(
-        repo / (ASTRA_TERMINAL if astra else TERMINAL),
+        repo / (QUOTA_TERMINAL if quota else ASTRA_TERMINAL if astra else TERMINAL),
         dict(
-            version=ASTRA_VERSION if astra else VERSION,
+            version=QUOTA_VERSION if quota else ASTRA_VERSION if astra else VERSION,
             review_head=head,
             release_sha256=sha(release_path),
             result=result,
@@ -261,26 +342,25 @@ def record_terminal(
     )
 
 
-def verify_terminal(repo: Path, *, astra: bool = False) -> tuple[str, bytes]:
+def verify_terminal(repo: Path, *, astra: bool = False, quota: bool = False) -> tuple[str, bytes]:
     """Bind final review to the continued material's exact seal or stop."""
-    raw = evidence._committed(
-        repo, "HEAD", (ASTRA_RELEASES if astra else RELEASES) / "material.json"
-    )
+    releases = QUOTA_RELEASES if quota else ASTRA_RELEASES if astra else RELEASES
+    raw = evidence._committed(repo, "HEAD", releases / "material.json")
     release = cp.strict_json(raw)
-    target = repo / (ASTRA_TERMINAL if astra else TERMINAL)
-    custody = repo / (ASTRA_CUSTODY if astra else CUSTODY)
+    target = repo / (QUOTA_TERMINAL if quota else ASTRA_TERMINAL if astra else TERMINAL)
+    custody = repo / (QUOTA_CUSTODY if quota else ASTRA_CUSTODY if astra else CUSTODY)
     terminal = cp.object_at(target)
     result = terminal["result"]
     kind = {"sealed": "seal", "technical-stop": "stop"}.get(result["status"])
     if (
         kind is None
-        or terminal["version"] != (ASTRA_VERSION if astra else VERSION)
+        or terminal["version"] != (QUOTA_VERSION if quota else ASTRA_VERSION if astra else VERSION)
         or terminal["review_head"] != release["review_head"]
         or terminal["release_sha256"] != transport.raw_hash(raw)
         or sha(custody / f"{kind}.json") != result[f"{kind}_sha256"]
     ):
         raise ValueError("exact continued material terminal required")
-    verify(repo, release["review_head"], astra=astra)
+    verify(repo, release["review_head"], astra=astra, quota=quota)
     pin = sha(target)
     return pin, b"Exact EXP-047 continued custody terminal:\n" + cp.json_bytes(
         dict(terminal_sha256=pin, **terminal)

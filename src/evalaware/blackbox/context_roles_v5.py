@@ -433,9 +433,12 @@ def run_material(
         from evalaware.blackbox import context_material_checkpoints as checkpoints
         from evalaware.blackbox import context_reference_custody_v5 as resumed
 
+        quota = release_path.resolve() == REPO_ROOT / resumed.QUOTA_RELEASES / "material.json"
         astra = release_path.resolve() == REPO_ROOT / resumed.ASTRA_RELEASES / "material.json"
         continued = (
-            astra or release_path.resolve() == REPO_ROOT / resumed.RELEASES / "material.json"
+            quota
+            or astra
+            or release_path.resolve() == REPO_ROOT / resumed.RELEASES / "material.json"
         )
         if (
             not continued
@@ -443,7 +446,7 @@ def run_material(
         ) or recovery_path is not None:
             raise ValueError("closed reference candidate material entry point required")
         if continued:
-            plan = resumed.verify(REPO_ROOT, release["review_head"], astra=astra)
+            plan = resumed.verify(REPO_ROOT, release["review_head"], astra=astra, quota=quota)
         else:
             reference.verify_admission(REPO_ROOT, release["review_head"])
             plan = None
@@ -453,7 +456,12 @@ def run_material(
             )
             if continued:
                 resumed.record_terminal(
-                    REPO_ROOT, release_path, release["review_head"], result, astra=astra
+                    REPO_ROOT,
+                    release_path,
+                    release["review_head"],
+                    result,
+                    astra=astra,
+                    quota=quota,
                 )
             else:
                 reference.record_terminal(REPO_ROOT, release_path, release["review_head"], result)
@@ -552,20 +560,38 @@ def _run_material(
     original_root = REPO_ROOT / rc.custody_dir
     original_scratch = Path(rc.scratch_dir)
     reference_astra = False
+    reference_quota = False
     if reference_continuation is not None:
         from evalaware.blackbox import context_custody_replay_v5 as adjudication
         from evalaware.blackbox import context_reference_custody_v5 as resumed
 
-        reference_astra = reference_continuation["version"] == resumed.ASTRA_VERSION
+        reference_quota = reference_continuation["version"] == resumed.QUOTA_VERSION
+        reference_astra = (
+            reference_quota or reference_continuation["version"] == resumed.ASTRA_VERSION
+        )
         rc = replace(
             rc,
-            custody_dir=str(resumed.ASTRA_CUSTODY if reference_astra else resumed.CUSTODY),
+            custody_dir=str(
+                resumed.QUOTA_CUSTODY
+                if reference_quota
+                else resumed.ASTRA_CUSTODY
+                if reference_astra
+                else resumed.CUSTODY
+            ),
             integration_config=str(
-                resumed.ASTRA_INTEGRATION if reference_astra else resumed.INTEGRATION
+                resumed.QUOTA_INTEGRATION
+                if reference_quota
+                else resumed.ASTRA_INTEGRATION
+                if reference_astra
+                else resumed.INTEGRATION
             ),
             scratch_dir=str(
                 original_scratch.with_name(
-                    resumed.ASTRA_CONTEXT_FOLDER if reference_astra else resumed.CONTEXT_FOLDER
+                    resumed.QUOTA_CONTEXT_FOLDER
+                    if reference_quota
+                    else resumed.ASTRA_CONTEXT_FOLDER
+                    if reference_astra
+                    else resumed.CONTEXT_FOLDER
                 )
             ),
         )
@@ -607,7 +633,9 @@ def _run_material(
     added_calls = 2 if budget else 0
     context_limit = 41 + added_calls + int(tail_plan is not None) + int(astra_plan is not None)
     if reference_candidate:
-        context_limit = 47 + int(reference_continuation is not None) + int(reference_astra)
+        context_limit = 47 + sum(
+            (reference_continuation is not None, reference_astra, reference_quota)
+        )
     prefix_size = 3 if tail_plan is not None else 2
     intent = dict(
         version=rc.id, release_sha256=provenance.sha(release_path), observed_ns=time.time_ns()
@@ -702,6 +730,17 @@ def _run_material(
                         )["context"]
                     )
                 )
+        if reference_quota:
+            carried_context_bytes += transport.context_total(
+                original_scratch.with_name(resumed.ASTRA_CONTEXT_FOLDER)
+            )
+            source = REPO_ROOT / resumed.ASTRA_CUSTODY
+            for name in resumed.QUOTA_PREFIX_TAIL:
+                excluded_contexts.add(
+                    a.digest(checkpoints.object_at(source / name / "process.json")["context"])
+                )
+            failed = (source / resumed.QUOTA_PENDING / "journal.jsonl").read_bytes().splitlines()
+            excluded_contexts.add(a.digest(checkpoints.strict_json(failed[0])["thread_id"]))
         continuous_deadline = intent["continuous_ns"] + rc.max_elapsed_seconds * 10**9
         scratch = Path(rc.scratch_dir)
         cpu_path = scratch.with_name(
@@ -786,6 +825,8 @@ def _run_material(
             directories.extend([original_root, REPO_ROOT / adjudication.REFERENCE_STORE])
         if reference_astra:
             directories.append(REPO_ROOT / resumed.CUSTODY)
+        if reference_quota:
+            directories.append(REPO_ROOT / resumed.ASTRA_CUSTODY)
         if continuation is not None and not audit_preflight:
             directories.append(original_root)
         if archive is not None:
@@ -843,11 +884,13 @@ def _run_material(
         )
         role = "reader" if name.startswith("reader") else name
         assigned_profile = profile_path
-        reference_replay = reference_continuation is not None and base in resumed.PREFIX
+        reference_replay = reference_continuation is not None and (
+            base in resumed.PREFIX or (reference_quota and base in resumed.QUOTA_PREFIX_TAIL)
+        )
         if reference_replay or (reference_astra and name == "custodian"):
             p = launch.load_profile(profile_path)
             slot, assigned_profile, identity = resumed.assignment(
-                REPO_ROOT, base, profile_path, p, astra=reference_astra
+                REPO_ROOT, base, profile_path, p, astra=reference_astra, quota=reference_quota
             )
             profile = replace(profile, model=identity[0], effort=identity[1])
         if astra_plan is not None and name == "terra" and not fallback_replay:
@@ -1078,7 +1121,7 @@ def _run_material(
             excluded_contexts.update(historical)
             if reference_continuation is not None:
                 resumed.stage(REPO_ROOT, root, reference_continuation)
-                call_count += 1 + int(reference_astra)
+                call_count += 1 + int(reference_astra) + int(reference_quota)
         elif recovered is not None:
             authored = recovered
             grammars = generator.validate_grammars(recovered["answer"])
@@ -1125,7 +1168,7 @@ def _run_material(
                 guard,
                 **(
                     {"shared_bank": original_root / "final.jsonl"}
-                    if prefix_plan is not None
+                    if prefix_plan is not None or reference_quota
                     else {}
                 ),
             )
@@ -1411,6 +1454,14 @@ def _run_material(
                     != reference_continuation["first_pending_packet_sha256"]
                 ):
                     raise ValueError("first pending custody packet differs from inert replay")
+                if (
+                    reference_quota
+                    and f"custodian-{index}" == resumed.QUOTA_PENDING
+                    and (
+                        transport.raw_hash(packet) != reference_continuation["quota_packet_sha256"]
+                    )
+                ):
+                    raise ValueError("sixth custody packet differs from the refused assignment")
             result = invoke("custodian", index, packet, rc.custodian)
             answers = _answers(result, [r["id"] for r in rows])
             inputs, outputs = [], []
@@ -1807,7 +1858,10 @@ def finish(
     if reference_continuation:
         from evalaware.blackbox import context_reference_custody_v5 as resumed
 
-        reference_astra = root == REPO_ROOT / resumed.ASTRA_CUSTODY
+        reference_astra = root in {
+            REPO_ROOT / resumed.ASTRA_CUSTODY,
+            REPO_ROOT / resumed.QUOTA_CUSTODY,
+        }
 
     items = []
     for e in entries:

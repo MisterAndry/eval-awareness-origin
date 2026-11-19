@@ -367,6 +367,7 @@ def verify_evidence(
         continued = custody in {
             REPO_ROOT / continuation.CUSTODY,
             REPO_ROOT / continuation.ASTRA_CUSTODY,
+            REPO_ROOT / continuation.QUOTA_CUSTODY,
         }
         reference.verify_sealed_checkpoint(custody, proof, bindings, continued=continued)
         if continued:

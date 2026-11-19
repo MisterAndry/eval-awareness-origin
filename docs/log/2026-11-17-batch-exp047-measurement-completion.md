@@ -2479,3 +2479,17 @@ confirmed the ADR-0076 stop and passed the ADR-0077 continuation at
 `0497fbae5f99c5fceeaf3d9949c0166430253414`. The original verifier
 exited 0 with 42 tests. Release the exact remaining custody packets to
 the established Astra profile. Prior accepted packets remain bound.
+
+The [ADR-0077 worker](2026-11-19-exp047-reference-sixth-custody-quota-stop.md)
+accepted the fourth and fifth packets, then recorded the sixth's official
+subscription refusal before any complete answer. The read-only account
+status query subsequently reported available capacity. [ADR-0078](../decisions/ADR-0078-exp047-reference-custody-quota.md)
+preserves the accepted 27-call material prefix, retains the failed journal,
+and continues with the same Astra profile and exact sixth assignment.
+The original regular bank is bound directly to this custody. All resource
+limits and scientific rules remain in force.
+
+The inert run verified 27 existing calls and intercepted packet six at
+the original digest, with no new model call or bank copy. The reviewer
+host returned stdout and exit 7 in the original inert session. The
+scoped make check passed 48 tests.

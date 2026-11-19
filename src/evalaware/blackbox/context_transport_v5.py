@@ -410,6 +410,7 @@ def verify_contexts(custody: Path, profile_path: Path, *, audit_continuation: bo
             if custody in {
                 REPO_ROOT / continuation.CUSTODY,
                 REPO_ROOT / continuation.ASTRA_CUSTODY,
+                REPO_ROOT / continuation.QUOTA_CUSTODY,
             }:
                 expected, assigned_profile, expected_identity = continuation.assignment(
                     REPO_ROOT,
@@ -417,6 +418,7 @@ def verify_contexts(custody: Path, profile_path: Path, *, audit_continuation: bo
                     profile_path,
                     p,
                     astra=custody == REPO_ROOT / continuation.ASTRA_CUSTODY,
+                    quota=custody == REPO_ROOT / continuation.QUOTA_CUSTODY,
                 )
             else:
                 expected, assigned_profile, expected_identity = reference.context_assignment(

@@ -185,14 +185,19 @@ class Integration:
         """Return the separately verified third custodian for this continuation only."""
         return (
             launch.ASTRA_FALLBACK
-            if self.id in {launch.REFERENCE_CONTINUATION_ID, launch.REFERENCE_ASTRA_ID}
+            if self.id
+            in {
+                launch.REFERENCE_CONTINUATION_ID,
+                launch.REFERENCE_ASTRA_ID,
+                launch.REFERENCE_QUOTA_ID,
+            }
             else None
         )
 
     @property
     def astra_custody_remainder(self) -> bool:
         """Require the Astra profile throughout the continuing custody assignments."""
-        return self.id == launch.REFERENCE_ASTRA_ID
+        return self.id in {launch.REFERENCE_ASTRA_ID, launch.REFERENCE_QUOTA_ID}
 
     @property
     def enforce_token_caps(self) -> bool:
@@ -285,7 +290,16 @@ def load(path: Path) -> Integration:
         from evalaware.blackbox import context_audit_continuation_v5 as continuation
         from evalaware.blackbox import context_audit_prefix_v5 as prefix
 
-        if c.id == launch.REFERENCE_ASTRA_ID:
+        if c.id == launch.REFERENCE_QUOTA_ID:
+            from evalaware.blackbox import context_reference_custody_v5 as reference
+
+            integration, releases, custody, suffix = (
+                reference.QUOTA_INTEGRATION,
+                reference.QUOTA_RELEASES,
+                reference.QUOTA_CUSTODY,
+                reference.QUOTA_SUFFIX,
+            )
+        elif c.id == launch.REFERENCE_ASTRA_ID:
             from evalaware.blackbox import context_reference_custody_v5 as reference
 
             integration, releases, custody, suffix = (

@@ -138,14 +138,17 @@ def context_for(scratch: Path, slot: str, *, tail: bool = False, astra: bool = F
 
 def bank_path(repo: Path, custody: Path) -> Path:
     """Select the original verified bank by exact location without creating an alias."""
-    if custody.relative_to(repo) in SHARED_BANK_CUSTODIES:
-        if (custody / "final.jsonl").exists() or (custody / "final.jsonl").is_symlink():
-            raise ValueError("prefix custody cannot shadow the original bank")
+    if custody.relative_to(repo) == Path("artifacts/EXP-047/custody-v5-reference-custody-quota"):
+        original = repo / "artifacts/EXP-047/custody-v5-reference-candidate/final.jsonl"
+    elif custody.relative_to(repo) in SHARED_BANK_CUSTODIES:
         original = repo / "artifacts/EXP-047/custody-v5-terra-readers/final.jsonl"
-        if original.resolve() != original or not original.is_file():
-            raise ValueError("original material bank must be regular at its pinned path")
-        return original
-    return custody / "final.jsonl"
+    else:
+        return custody / "final.jsonl"
+    if (custody / "final.jsonl").exists() or (custody / "final.jsonl").is_symlink():
+        raise ValueError("prefix custody cannot shadow the original bank")
+    if original.resolve() != original or not original.is_file():
+        raise ValueError("original material bank must be regular at its pinned path")
+    return original
 
 
 def load_tail(repo: Path, head: str) -> dict:
