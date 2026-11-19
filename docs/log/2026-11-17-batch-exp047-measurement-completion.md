@@ -2240,3 +2240,10 @@ ahead of final parent sampling and bank assembly. Keep the previous bank
 and all receipts out of the new calls. Commit the exact packet previews,
 run independent pre-use and retain each completed stage. Continue only
 if the new grammar passes. Scientific rules and one-shot final are fixed.
+
+The [independent pre-use](2026-11-19-review-exp047-grammar-successor-preuse.md)
+passed at `af425f8294b67daf7b30aaf1247e05452865a452` with 31 tests and
+terminal exit 0 from the original verifier process. The separate host
+fixture delivered its delayed sentinel and exit 7. Three author previews
+and the inert grammar-custodian preview matched. Scoped offline
+`make check` passed 36 tests. Run the independently reviewed early stage.

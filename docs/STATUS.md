@@ -33,6 +33,6 @@ _Last updated: 2026-11-19 (successor grammar admission prepared)._
   completed the audit fallback. [ADR-0068](decisions/ADR-0068-exp047-custodian-adjudication.md)
   confirmed the grammar stop. [Final review](log/2026-11-19-review-exp047-custody-adjudication-result.md) passed.
 - Candidate closed unsealed and unscored. See the batch log for prior attempts.
-- [ADR-0069](decisions/ADR-0069-exp047-prospective-grammar-admission.md) adds an isolated successor. Exact pre-use precedes new authoring.
+- [ADR-0069](decisions/ADR-0069-exp047-prospective-grammar-admission.md) adds an isolated successor. Exact pre-use passed for early grammar admission.
 
 No SFT, downloads, paid API, remote science or EXP-038.

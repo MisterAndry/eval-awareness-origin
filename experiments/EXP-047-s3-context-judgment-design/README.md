@@ -564,3 +564,5 @@ result. The [distinct actual-outcome review](../../docs/log/2026-11-19-review-ex
 [ADR-0069](../../docs/decisions/ADR-0069-exp047-prospective-grammar-admission.md)
 admits a separate successor with a prospective grammar check before readers
 or a full bank render. The exact pre-use review precedes authoring.
+The [independent pre-use](../../docs/log/2026-11-19-review-exp047-grammar-successor-preuse.md)
+admitted the early author and grammar-custody stage.
