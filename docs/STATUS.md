@@ -40,6 +40,6 @@ _Last updated: 2026-11-19 (two-author grammar passed)._
   The [ADR-0075](decisions/ADR-0075-exp047-reference-custody-adjudication.md)
   adjudication [passed](log/2026-11-19-exp047-reference-third-custody-pass.md).
 - [ADR-0076](decisions/ADR-0076-exp047-reference-custody-continuation.md)
-  passed model-free restoration to the fourth custody packet. Exact pre-use is due.
+  passed model-free restoration and [pre-use](log/2026-11-19-review-exp047-reference-custody-continuation-preuse.md). Run the exact continuation from packet four.
 
 No SFT, downloads, paid API, remote science or EXP-038.

@@ -2452,3 +2452,9 @@ the fourth custodian, packet SHA-256
 No model ran in this preflight. The real role checks that packet before
 capturing its context. The host probe again returned stdout and exit 7
 from its original session. The scoped make check passed 47 tests.
+
+The [combined adjudication result and changed-risk pre-use](2026-11-19-review-exp047-reference-custody-continuation-preuse.md)
+passed at `7d6c339f3eaa29b43752efb6c96e8b6dae32323e` in a fresh Sol 6.2/high
+context. The exact verifier exited 0 with 42 tests. Admit the continued
+material release and its conditional scientific chain. Start with the
+fourth custody packet. Preserve the original Sol stop and Astra replay.
