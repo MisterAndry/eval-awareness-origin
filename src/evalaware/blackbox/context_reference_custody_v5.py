@@ -26,6 +26,7 @@ PLAN = RELEASES / "custody-checkpoint.json"
 RECORD = "reference-custody-continuation.json"
 ADJUDICATED = 2
 RESERVED_CPU_SECONDS = 847
+FIRST_PENDING_PACKET_SHA256 = "7ab9dd28cb3b8d4f76043099b1c3f4ed718c384247284d7e72512d0846304159"
 PREFIX = [
     *(f"reader{track}-{i}" for track in range(2) for i in range(8)),
     *(f"terra-{i}" for i in range(6)),
@@ -106,6 +107,7 @@ def identity(repo: Path) -> dict:
         failed_journal_sha256=sha(stopped / "journal.jsonl"),
         source_intent_sha256=sha(custody / "intent.json"),
         original_and_adjudication_cpu_seconds=RESERVED_CPU_SECONDS,
+        first_pending_packet_sha256=FIRST_PENDING_PACKET_SHA256,
         prefix=calls,
     )
 

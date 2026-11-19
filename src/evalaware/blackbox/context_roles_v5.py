@@ -1036,7 +1036,7 @@ def _run_material(
         if integration.custody_dir != rc.custody_dir:
             raise ValueError("custodian/caller location differs")
         inputs_path = REPO_ROOT / integration.release_dir / "inputs.json"
-        if continuation is None:
+        if continuation is None and reference_continuation is None:
             _, tokenizer, _ = measured._local_inputs(
                 integration, SimpleNamespace(inputs_sha256=provenance.sha(inputs_path)), c, guard
             )
@@ -1376,6 +1376,11 @@ def _run_material(
             if reference_continuation is not None and index >= resumed.ADJUDICATED:
                 before, _, body = packet.partition(b"\n")
                 packet = before + b"\n" + adjudication.REFERENCE_INSTRUCTION.encode() + body
+                if index == resumed.ADJUDICATED + 1 and (
+                    transport.raw_hash(packet)
+                    != reference_continuation["first_pending_packet_sha256"]
+                ):
+                    raise ValueError("first pending custody packet differs from inert replay")
             result = invoke("custodian", index, packet, rc.custodian)
             answers = _answers(result, [r["id"] for r in rows])
             inputs, outputs = [], []

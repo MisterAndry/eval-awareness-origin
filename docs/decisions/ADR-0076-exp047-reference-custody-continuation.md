@@ -10,7 +10,9 @@ responses, and the first two custody packets. Recover their exact bytes
 in new custody and reverify the accepted packets through the existing
 validators. Bind the original attempt, original union, assembly and 25
 accepted material journals. Replay both original author receipts and the
-initial independent grammar receipt under ADR-0074.
+initial independent grammar receipt under ADR-0074. Reuse the pinned
+assembly without opening local model snapshots. The unchanged resource
+admission still verifies the exact loader inventory before any scoring.
 
 The fourth packet is the first newly launched assignment. Continue with
 thirteen fresh Sol 6.2/high custodians using the same packet body and

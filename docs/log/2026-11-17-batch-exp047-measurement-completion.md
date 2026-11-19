@@ -2444,3 +2444,11 @@ concerns. [ADR-0076](../decisions/ADR-0076-exp047-reference-custody-continuation
 binds the existing bank, ordered accepted journals and adjudication to a
 new continuation with unchanged allocation and decision gates. The
 original stop remains closed and review evidence stays independent.
+
+The inert worker restored the exact bank and all 25 completed live
+material calls in temporary custody. Its first intercepted request was
+the fourth custodian, packet SHA-256
+`7ab9dd28cb3b8d4f76043099b1c3f4ed718c384247284d7e72512d0846304159`.
+No model ran in this preflight. The real role checks that packet before
+capturing its context. The host probe again returned stdout and exit 7
+from its original session. The scoped make check passed 47 tests.

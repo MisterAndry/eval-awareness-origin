@@ -4,6 +4,7 @@
   "bank_sha256": "3cbf74e32e0e7ec1cc8f3bbe6253a73571ccc80650a05c7885b65926d52847f7",
   "failed_journal_sha256": "83aca292969720b3a1d3e25dbaabf5e4cfb9b6f90da6b50863c85a84dc7c2889",
   "fallback_sha256": "4c983524e14000c814610deee8a9466324384d457cef818b8fed113959089b2c",
+  "first_pending_packet_sha256": "7ab9dd28cb3b8d4f76043099b1c3f4ed718c384247284d7e72512d0846304159",
   "original_and_adjudication_cpu_seconds": 847,
   "prefix": [
     [
