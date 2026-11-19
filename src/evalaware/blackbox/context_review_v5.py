@@ -25,6 +25,7 @@ PREFIX_RESULT_KINDS = {
     "grammar-frames-result",
     "grammar-separate-authors-result",
     "reference-candidate-result",
+    "reference-custody-continuation-result",
 }
 BOUND_TERMINAL_KINDS = PREFIX_RESULT_KINDS | {
     "grammar-styles-preuse",
@@ -32,6 +33,7 @@ BOUND_TERMINAL_KINDS = PREFIX_RESULT_KINDS | {
     "grammar-separate-authors-preuse",
     "reference-candidate-preuse",
     "reference-custody-preuse",
+    "reference-custody-continuation-preuse",
 }
 HEAD_SCOPED_KINDS = {
     "grammar-styles-preuse",
@@ -43,6 +45,8 @@ HEAD_SCOPED_KINDS = {
     "reference-candidate-preuse",
     "reference-candidate-result",
     "reference-custody-preuse",
+    "reference-custody-continuation-preuse",
+    "reference-custody-continuation-result",
 }
 PREFIX_REVIEW_KINDS = {
     "prefix-preuse",
@@ -56,6 +60,7 @@ PREFIX_REVIEW_KINDS = {
     "grammar-separate-authors-preuse",
     "reference-candidate-preuse",
     "reference-custody-preuse",
+    "reference-custody-continuation-preuse",
 } | PREFIX_RESULT_KINDS
 REVIEW_KINDS = {"preuse", "preuse-repair", "result"} | RECOVERY_REVIEW_KINDS | PREFIX_REVIEW_KINDS
 AUDIT_ORIGINAL_JOURNAL = "bea178454249db5858f47023ac8b83c363f251a94e6ad0a6d8cd11261438b8cd"
@@ -342,6 +347,8 @@ def run(root: Path, profile: Path, release: Path) -> dict:
         "reference-candidate-preuse",
         "reference-candidate-result",
         "reference-custody-preuse",
+        "reference-custody-continuation-preuse",
+        "reference-custody-continuation-result",
     }:
         prior_bytes = sum(
             launch.size(attempt / "session") + launch.size(attempt / "output")
@@ -398,6 +405,12 @@ def run(root: Path, profile: Path, release: Path) -> dict:
 
 
 def _terminal_packet(root: Path, kind: str) -> tuple[str, bytes]:
+    if kind.startswith("reference-custody-continuation-"):
+        from evalaware.blackbox import context_reference_custody_v5 as continuation
+
+        if kind == "reference-custody-continuation-preuse":
+            return continuation.accepted_adjudication(root)
+        return continuation.verify_terminal(root)
     if kind in {"reference-candidate-result", "reference-custody-preuse"}:
         from evalaware.blackbox.context_grammar_material import verify_terminal
 

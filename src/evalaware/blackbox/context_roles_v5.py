@@ -431,16 +431,25 @@ def run_material(
     if rc.id == launch.REFERENCE_ROLES_ID:
         from evalaware.blackbox import context_grammar_material as reference
         from evalaware.blackbox import context_material_checkpoints as checkpoints
+        from evalaware.blackbox import context_reference_custody_v5 as resumed
 
+        continued = release_path.resolve() == REPO_ROOT / resumed.RELEASES / "material.json"
         if (
-            release_path.resolve() != REPO_ROOT / reference.RELEASES / "material.json"
-            or recovery_path is not None
-        ):
+            not continued
+            and release_path.resolve() != REPO_ROOT / reference.RELEASES / "material.json"
+        ) or recovery_path is not None:
             raise ValueError("closed reference candidate material entry point required")
-        reference.verify_admission(REPO_ROOT, release["review_head"])
+        if continued:
+            plan = resumed.verify(REPO_ROOT, release["review_head"])
+        else:
+            reference.verify_admission(REPO_ROOT, release["review_head"])
+            plan = None
         with checkpoints.exclusive(Path(rc.scratch_dir)):
-            result = _run_material(rc, release, release_path, None, resume=resume)
-            reference.record_terminal(REPO_ROOT, release_path, release["review_head"], result)
+            result = _run_material(
+                rc, release, release_path, None, resume=resume, reference_continuation=plan
+            )
+            route = resumed if continued else reference
+            route.record_terminal(REPO_ROOT, release_path, release["review_head"], result)
             return result
     release_parent = release_path.resolve().parent
     astra = release_parent == REPO_ROOT / prefix.ASTRA_RELEASES
@@ -528,12 +537,23 @@ def _run_material(
     prefix_plan: dict | None = None,
     tail_plan: dict | None = None,
     astra_plan: dict | None = None,
+    reference_continuation: dict | None = None,
 ) -> dict:
     from evalaware.blackbox import context_audit_prefix_v5 as prefix
     from evalaware.blackbox import context_material_checkpoints as checkpoints
 
     original_root = REPO_ROOT / rc.custody_dir
     original_scratch = Path(rc.scratch_dir)
+    if reference_continuation is not None:
+        from evalaware.blackbox import context_custody_replay_v5 as adjudication
+        from evalaware.blackbox import context_reference_custody_v5 as resumed
+
+        rc = replace(
+            rc,
+            custody_dir=str(resumed.CUSTODY),
+            integration_config=str(resumed.INTEGRATION),
+            scratch_dir=str(original_scratch.with_name(resumed.CONTEXT_FOLDER)),
+        )
     if continuation is not None:
         from evalaware.blackbox import context_audit_continuation_v5 as audit_continuation
 
@@ -572,7 +592,7 @@ def _run_material(
     added_calls = 2 if budget else 0
     context_limit = 41 + added_calls + int(tail_plan is not None) + int(astra_plan is not None)
     if reference_candidate:
-        context_limit = 47
+        context_limit = 47 + int(reference_continuation is not None)
     prefix_size = 3 if tail_plan is not None else 2
     intent = dict(
         version=rc.id, release_sha256=provenance.sha(release_path), observed_ns=time.time_ns()
@@ -635,6 +655,27 @@ def _run_material(
     elif checkpointed:
         boot = checkpoints.boot_session()
         intent.update(boot=boot, continuous_ns=checkpoints.continuous_ns())
+        if reference_continuation is not None:
+            source_intent = checkpoints.object_at(
+                original_root / "intent.json", reference_continuation["source_intent_sha256"]
+            )
+            spent = checkpoints.elapsed_seconds(
+                boot, source_intent["boot"], source_intent["continuous_ns"]
+            )
+            if not 0 <= spent < rc.max_elapsed_seconds:
+                raise ValueError("original reference custody time allowance exhausted")
+            intent["continuous_ns"] = source_intent["continuous_ns"]
+            deadline = time.monotonic() + rc.max_elapsed_seconds - spent
+            plan_path = REPO_ROOT / adjudication.REFERENCE_RELEASES / "custody-replay.json"
+            replay_session = Path(checkpoints.object_at(plan_path)["session"])
+            carried_context_bytes = transport.context_total(original_scratch) + launch.size(
+                replay_session
+            )
+            for source in (original_root, REPO_ROOT / adjudication.REFERENCE_STORE):
+                excluded_contexts.update(
+                    a.digest(checkpoints.object_at(path)["context"])
+                    for path in source.rglob("process.json")
+                )
         continuous_deadline = intent["continuous_ns"] + rc.max_elapsed_seconds * 10**9
         scratch = Path(rc.scratch_dir)
         cpu_path = scratch.with_name(
@@ -647,6 +688,8 @@ def _run_material(
             resume=resume,
         )
         prior_cpu_charge = accounting.prior
+        if reference_continuation is not None and not resume:
+            prior_cpu_charge += reference_continuation["original_and_adjudication_cpu_seconds"]
     if resume:
         if root.is_symlink() or (root / "stop.json").exists():
             raise ValueError("stopped or linked material cannot resume")
@@ -713,6 +756,8 @@ def _run_material(
         guard_time()
         sealed = audit_bytes = 0
         directories = [root]
+        if reference_continuation is not None:
+            directories.extend([original_root, REPO_ROOT / adjudication.REFERENCE_STORE])
         if continuation is not None and not audit_preflight:
             directories.append(original_root)
         if archive is not None:
@@ -770,6 +815,11 @@ def _run_material(
         )
         role = "reader" if name.startswith("reader") else name
         assigned_profile = profile_path
+        reference_replay = reference_continuation is not None and base in resumed.PREFIX
+        if reference_replay:
+            p = launch.load_profile(profile_path)
+            slot, assigned_profile, identity = resumed.assignment(REPO_ROOT, base, profile_path, p)
+            profile = replace(profile, model=identity[0], effort=identity[1])
         if astra_plan is not None and name == "terra" and not fallback_replay:
             assigned_profile = REPO_ROOT / launch.ASTRA_FALLBACK_PROFILE_PATH
             profile = replace(
@@ -789,7 +839,9 @@ def _run_material(
                 )
         max_input = 1944000 + added_calls * rc.author.input_tokens
         max_output = 976000 + added_calls * rc.author.output_tokens
-        reuse = prefix_replay or fallback_replay or resume and directory.exists()
+        reuse = (
+            prefix_replay or fallback_replay or reference_replay or resume and directory.exists()
+        )
         if (
             checkpointed
             and prefix_plan is None
@@ -806,7 +858,7 @@ def _run_material(
                 result, raw = transport.replay_role(
                     directory,
                     slot,
-                    profile_path,
+                    assigned_profile,
                     role=role,
                     requested=(
                         profile.model,
@@ -994,6 +1046,9 @@ def _run_material(
             authored, grammars, usage, historical = reference.replay(REPO_ROOT, root)
             call_count, total_input, total_output = usage
             excluded_contexts.update(historical)
+            if reference_continuation is not None:
+                resumed.stage(REPO_ROOT, root, reference_continuation)
+                call_count += 1  # The original refused third packet remains spent.
         elif recovered is not None:
             authored = recovered
             grammars = generator.validate_grammars(recovered["answer"])
@@ -1035,7 +1090,7 @@ def _run_material(
                 root,
                 authored["output_sha256"],
                 (lambda: _missing_audit_checkpoint())
-                if continuation is not None
+                if continuation is not None or reference_continuation is not None
                 else (lambda: assemble(root, c, grammars, guard, rc, tokenizer)),
                 guard,
                 **(
@@ -1095,7 +1150,11 @@ def _run_material(
             )
         ]
         fallback_path = root / "fallback.json"
-        if continuation is not None or resume and fallback_path.exists():
+        if (
+            continuation is not None
+            or reference_continuation is not None
+            or (resume and fallback_path.exists())
+        ):
             if checkpoints.object_at(fallback_path)["items"] != fallback:
                 raise ValueError("saved fallback union changed")
         else:
@@ -1314,6 +1373,9 @@ def _run_material(
             packet = (
                 NO_TOOLS + "\n" + instructions + "\n" + json.dumps(rows, ensure_ascii=False)
             ).encode()
+            if reference_continuation is not None and index >= resumed.ADJUDICATED:
+                before, _, body = packet.partition(b"\n")
+                packet = before + b"\n" + adjudication.REFERENCE_INSTRUCTION.encode() + body
             result = invoke("custodian", index, packet, rc.custodian)
             answers = _answers(result, [r["id"] for r in rows])
             inputs, outputs = [], []
@@ -1385,6 +1447,7 @@ def _run_material(
             release,
             guard,
             **({"audit_continuation": True} if continuation is not None else {}),
+            **({"reference_continuation": True} if reference_continuation is not None else {}),
         )
         if budget or reference_candidate:
             result["contexts_spent"] = call_count
@@ -1698,6 +1761,7 @@ def finish(
     guard: Callable[[], None],
     *,
     audit_continuation: bool = False,
+    reference_continuation: bool = False,
 ) -> dict:
     """Freeze exact audit/session manifests and observed seal, returning digests only."""
     from evalaware.blackbox import context_audit_prefix_v5 as prefix
@@ -1775,6 +1839,7 @@ def finish(
             for result, members, ins, outs in sessions
         ]
         separate = rc.id == launch.REFERENCE_ROLES_ID and name == "author"
+        adjudicated = reference_continuation and name == "custodian"
         mixed = mixed_fallback and name == "terra"
         if separate:
             for session, part in zip(packed, authored["components"], strict=True):
@@ -1784,12 +1849,17 @@ def finish(
                 session["model"], session["effort"] = (
                     launch.SOL_FALLBACK if index < 3 else launch.ASTRA_FALLBACK
                 )
+        elif adjudicated:
+            for index, session in enumerate(packed):
+                session["model"], session["effort"] = (
+                    launch.ASTRA_FALLBACK if index == 2 else launch.GRAMMAR_AUDITOR
+                )
         roles[name] = dict(
             context="role-track-" + name,
             process="journal-process-group-"
             + a.digest([session[0]["process"] for session in sessions]),
-            model="mixed" if mixed or separate else profile.model,
-            effort="mixed" if mixed or separate else profile.effort,
+            model="mixed" if mixed or separate or adjudicated else profile.model,
+            effort="mixed" if mixed or separate or adjudicated else profile.effort,
             provider="OpenAI",
             backend="unattested",
             access=a.ACCESS[name],
@@ -1861,7 +1931,12 @@ def finish(
         from evalaware.blackbox import context_grammar_material as reference
         from evalaware.blackbox.context_material_checkpoints import object_at
 
-        reference.verify_sealed_checkpoint(root, object_at(root / "custody-proof.json"), bindings)
+        proof = object_at(root / "custody-proof.json")
+        reference.verify_sealed_checkpoint(root, proof, bindings, continued=reference_continuation)
+        if reference_continuation:
+            from evalaware.blackbox import context_reference_custody_v5 as resumed
+
+            resumed.verify_sealed(REPO_ROOT, root, proof, bindings)
     audit_ns = time.time_ns()
     guard()
     payload = dict(
@@ -1888,8 +1963,8 @@ def finish(
             )
         },
     )
-    payload["checks"]["no_retries"] = not (replaced or mixed_fallback)
-    payload["checks"]["no_prior_exposure"] = not audit_continuation
+    payload["checks"]["no_retries"] = not (replaced or mixed_fallback or reference_continuation)
+    payload["checks"]["no_prior_exposure"] = not (audit_continuation or reference_continuation)
     raw = json.dumps(payload, separators=(",", ":"), allow_nan=False).encode()
     a.consume(
         raw,
@@ -1901,6 +1976,7 @@ def finish(
         custodian_identity=(rc.custodian.model, rc.custodian.effort),
         fallback_identity=(rc.terra.model, rc.terra.effort),
         alternate_fallback=launch.ASTRA_FALLBACK if mixed_fallback else None,
+        adjudicated_custodian=launch.ASTRA_FALLBACK if reference_continuation else None,
         allow_reader_replacement=checkpointed and not audit_continuation,
         audit_continuation=audit_continuation,
         enforce_token_caps=(

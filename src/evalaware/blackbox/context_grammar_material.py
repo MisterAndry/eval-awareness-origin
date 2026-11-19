@@ -311,11 +311,13 @@ def context_assignment(
     )
 
 
-def verify_sealed_checkpoint(custody: Path, proof: dict, bindings: dict) -> None:
+def verify_sealed_checkpoint(
+    custody: Path, proof: dict, bindings: dict, *, continued: bool = False
+) -> None:
     """Check the committed grammar admission and author journal links without bank text."""
     prior = admission_identity(REPO_ROOT)
     if (
-        custody != REPO_ROOT / CUSTODY
+        (not continued and custody != REPO_ROOT / CUSTODY)
         or cp.object_at(custody / EARLY_RECEIPT) != prior
         or proof["journals"]["author"] != [row["journal_sha256"] for row in prior["authors"]]
         or any(

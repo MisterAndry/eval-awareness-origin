@@ -404,10 +404,17 @@ def verify_contexts(custody: Path, profile_path: Path, *, audit_continuation: bo
         expected_identity = None
         if reference_candidate:
             from evalaware.blackbox import context_grammar_material as reference
+            from evalaware.blackbox import context_reference_custody_v5 as continuation
+            from evalaware.utils.paths import REPO_ROOT
 
-            expected, assigned_profile, expected_identity = reference.context_assignment(
-                custody, path.parent.name, profile_path, p
-            )
+            if custody == REPO_ROOT / continuation.CUSTODY:
+                expected, assigned_profile, expected_identity = continuation.assignment(
+                    REPO_ROOT, path.parent.name, profile_path, p
+                )
+            else:
+                expected, assigned_profile, expected_identity = reference.context_assignment(
+                    custody, path.parent.name, profile_path, p
+                )
             prefix = Path(p.scratch_root)
             if session != expected:
                 raise ValueError("reference candidate context assignment differs")

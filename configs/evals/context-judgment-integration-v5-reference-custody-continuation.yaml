@@ -1,0 +1,38 @@
+id: exp047-caller-integration-v5-reference-custody-continuation
+build_config: configs/evals/context-judgment.yaml
+build_contract_sha256: b69e2c1fd0f2dcfd103e7a0725345692e7409d319a189374291f3806a6d9cd50
+release_dir: experiments/EXP-047-s3-context-judgment-design/releases-v5-reference-custody-continuation
+attempt_dir: artifacts/EXP-047/measured-v5-reference-custody-continuation
+custody_dir: artifacts/EXP-047/custody-v5-reference-custody-continuation
+resource_dir: /private/tmp/exp047-terra-readers-20261118/resources-reference-custody-continuation
+poll_seconds: 0.1
+memory:
+  rss_bytes: 42949672960
+  footprint_bytes: 42949672960
+  driver_bytes: 34359738368
+  driver_fraction: 0.8
+  host_available_bytes: 17179869184
+  disk_reserve_bytes: 1073741824
+  shutdown_seconds: 5
+smoke:
+  seconds: 1200
+  max_bytes: 10000000
+  max_sequences: 6066
+  prompt_token: 198
+  cold_length: 290
+  cold_groups: 4
+  min_length: 3
+  max_length: 512
+  soak_groups: 128
+  tail_groups: 32
+development:
+  seconds: 7200
+  max_bytes: 100000000
+  max_sequences: 93312
+final:
+  seconds: 172800
+  max_bytes: 1000000000
+  max_sequences: 2985984
+dry:
+  seconds: 7200
+  max_bytes: 1100000000

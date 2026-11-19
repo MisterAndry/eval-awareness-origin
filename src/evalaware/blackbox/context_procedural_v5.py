@@ -359,10 +359,15 @@ def verify_evidence(
     verify_contexts(custody, profile_path, audit_continuation=audit_continuation)
     if profile_path.name == Path(launch.REFERENCE_PROFILE_PATH).name:
         from evalaware.blackbox import context_grammar_material as reference
+        from evalaware.blackbox import context_reference_custody_v5 as continuation
+        from evalaware.utils.paths import REPO_ROOT
 
         if bindings is None:
             raise ValueError("reference candidate seal bindings required")
-        reference.verify_sealed_checkpoint(custody, proof, bindings)
+        continued = custody == REPO_ROOT / continuation.CUSTODY
+        reference.verify_sealed_checkpoint(custody, proof, bindings, continued=continued)
+        if continued:
+            continuation.verify_sealed(REPO_ROOT, custody, proof, bindings)
     if ("audit-continuation.json" in proof["files"]) != audit_continuation:
         raise ValueError("audit continuation evidence and seal disagree")
     if audit_continuation:
@@ -494,6 +499,7 @@ def sealed_banks(
     custodian_identity: tuple[str, str] = audit.DEFAULT_CUSTODIAN,
     fallback_identity: tuple[str, str] = audit.DEFAULT_FALLBACK,
     alternate_fallback: tuple[str, str] | None = None,
+    adjudicated_custodian: tuple[str, str] | None = None,
     allow_reader_replacement: bool = False,
     audit_continuation: bool = False,
     enforce_token_caps: bool = True,
@@ -519,6 +525,7 @@ def sealed_banks(
             custodian_identity=custodian_identity,
             fallback_identity=fallback_identity,
             alternate_fallback=alternate_fallback,
+            adjudicated_custodian=adjudicated_custodian,
             allow_reader_replacement=allow_reader_replacement,
             audit_continuation=audit_continuation,
             enforce_token_caps=enforce_token_caps,
@@ -560,6 +567,7 @@ def sealed_banks(
             custodian_identity=custodian_identity,
             fallback_identity=fallback_identity,
             alternate_fallback=alternate_fallback,
+            adjudicated_custodian=adjudicated_custodian,
             allow_reader_replacement=allow_reader_replacement,
             audit_continuation=audit_continuation,
             enforce_token_caps=enforce_token_caps,
@@ -652,6 +660,7 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
             custodian_identity=c.custodian_identity,
             fallback_identity=c.fallback_identity,
             alternate_fallback=c.alternate_fallback,
+            adjudicated_custodian=c.adjudicated_custodian,
             allow_reader_replacement=allow_replacement,
             audit_continuation=audit_continuation,
             enforce_token_caps=enforce_token_caps,
@@ -683,6 +692,7 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
             custodian_identity=c.custodian_identity,
             fallback_identity=c.fallback_identity,
             alternate_fallback=c.alternate_fallback,
+            adjudicated_custodian=c.adjudicated_custodian,
             allow_reader_replacement=allow_replacement,
             audit_continuation=audit_continuation,
             enforce_token_caps=enforce_token_caps,

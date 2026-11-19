@@ -84,7 +84,7 @@ class Integration:
     @property
     def roles_config(self) -> str:
         """Return the role configuration bound to this integration version."""
-        if self.id == launch.REFERENCE_INTEGRATION_ID:
+        if self.id in launch.REFERENCE_INTEGRATION_IDS:
             return launch.REFERENCE_ROLES_PATH
         if self.id in {
             launch.TERRA_READERS_INTEGRATION_ID,
@@ -106,7 +106,7 @@ class Integration:
     @property
     def launch_profile(self) -> str:
         """Return the client launch profile bound to this integration version."""
-        if self.id == launch.REFERENCE_INTEGRATION_ID:
+        if self.id in launch.REFERENCE_INTEGRATION_IDS:
             return launch.REFERENCE_PROFILE_PATH
         if self.id in {
             launch.TERRA_READERS_INTEGRATION_ID,
@@ -145,7 +145,7 @@ class Integration:
     def reader_identity(self) -> tuple[str, str]:
         """Return the primary reader identity bound to the reviewed route."""
         if self.id in {
-            launch.REFERENCE_INTEGRATION_ID,
+            *launch.REFERENCE_INTEGRATION_IDS,
             launch.TERRA_READERS_INTEGRATION_ID,
             *launch.AUDIT_INTEGRATION_IDS,
         }:
@@ -155,7 +155,7 @@ class Integration:
     @property
     def fallback_identity(self) -> tuple[str, str]:
         """Return the fallback identity bound to the reviewed route."""
-        if self.id == launch.REFERENCE_INTEGRATION_ID:
+        if self.id in launch.REFERENCE_INTEGRATION_IDS:
             return launch.ASTRA_FALLBACK
         if self.id in {
             launch.SOL_FALLBACK_INTEGRATION_ID,
@@ -173,12 +173,17 @@ class Integration:
     @property
     def paired_authors(self) -> tuple[tuple[str, str], ...]:
         """Return the two admitted authors for this candidate only."""
-        return launch.REFERENCE_AUTHORS if self.id == launch.REFERENCE_INTEGRATION_ID else ()
+        return launch.REFERENCE_AUTHORS if self.id in launch.REFERENCE_INTEGRATION_IDS else ()
 
     @property
     def custodian_identity(self) -> tuple[str, str]:
         """Return the admitted custody model independently of reader roles."""
         return launch.GRAMMAR_AUDITOR if self.paired_authors else procedural.audit.DEFAULT_CUSTODIAN
+
+    @property
+    def adjudicated_custodian(self) -> tuple[str, str] | None:
+        """Return the separately verified third custodian for this continuation only."""
+        return launch.ASTRA_FALLBACK if self.id == launch.REFERENCE_CONTINUATION_ID else None
 
     @property
     def enforce_token_caps(self) -> bool:
@@ -236,7 +241,7 @@ def load(path: Path) -> Integration:
             launch.BUDGET_STORAGE_INTEGRATION_ID,
             launch.SOL_FALLBACK_INTEGRATION_ID,
             launch.TERRA_READERS_INTEGRATION_ID,
-            launch.REFERENCE_INTEGRATION_ID,
+            *launch.REFERENCE_INTEGRATION_IDS,
             *launch.AUDIT_INTEGRATION_IDS,
         }
         or not caller.HEX.fullmatch(c.build_contract_sha256)
@@ -267,11 +272,20 @@ def load(path: Path) -> Integration:
         REPO_ROOT
     ):
         raise ValueError("external resource evidence directory required")
-    if c.id in {*launch.AUDIT_INTEGRATION_IDS, launch.REFERENCE_INTEGRATION_ID}:
+    if c.id in (launch.AUDIT_INTEGRATION_IDS | launch.REFERENCE_INTEGRATION_IDS):
         from evalaware.blackbox import context_audit_continuation_v5 as continuation
         from evalaware.blackbox import context_audit_prefix_v5 as prefix
 
-        if c.id == launch.REFERENCE_INTEGRATION_ID:
+        if c.id == launch.REFERENCE_CONTINUATION_ID:
+            from evalaware.blackbox import context_reference_custody_v5 as reference
+
+            integration, releases, custody, suffix = (
+                reference.INTEGRATION,
+                reference.RELEASES,
+                reference.CUSTODY,
+                reference.SUFFIX,
+            )
+        elif c.id == launch.REFERENCE_INTEGRATION_ID:
             from evalaware.blackbox import context_grammar_material as reference
 
             integration, releases, custody, suffix = (
@@ -710,6 +724,7 @@ def _sealed_banks(
         custodian_identity=c.custodian_identity,
         fallback_identity=c.fallback_identity,
         alternate_fallback=c.alternate_fallback,
+        adjudicated_custodian=c.adjudicated_custodian,
         allow_reader_replacement=c.id == launch.TERRA_READERS_INTEGRATION_ID,
         audit_continuation=c.id in launch.AUDIT_INTEGRATION_IDS,
         enforce_token_caps=c.enforce_token_caps,

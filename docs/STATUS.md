@@ -13,8 +13,7 @@ _Last updated: 2026-11-19 (two-author grammar passed)._
   required three fixes. The [confirmation](log/2026-11-18-review-exp047-terra-checkpoints-corrections.md)
   passed. The [live run](log/2026-11-18-exp047-terra-checkpoints-sol-audit-stop.md)
   passed assembly and both Terra tracks, then stopped in the first Sol audit.
-  The [actual-outcome review](log/2026-11-18-review-exp047-terra-checkpoints-sol-stop.md)
-  confirmed the unresolved-flag stop. No active route, seal or score.
+  Its [actual-outcome review](log/2026-11-18-review-exp047-terra-checkpoints-sol-stop.md) confirmed the stop.
 - ADR-0064 through ADR-0066 accepted the first three fallback packets
   across versioned continuations. The batch log links the transport,
   quota and fourth-packet evidence stops and their reviews.
@@ -22,9 +21,8 @@ _Last updated: 2026-11-19 (two-author grammar passed)._
   completed the audit fallback. [ADR-0068](decisions/ADR-0068-exp047-custodian-adjudication.md)
   confirmed the grammar stop. [Final review](log/2026-11-19-review-exp047-custody-adjudication-result.md) passed.
 - [ADR-0069](decisions/ADR-0069-exp047-prospective-grammar-admission.md)
-  introduced an isolated successor. The early grammar audit stopped
-  before assembly. The [actual-outcome review](log/2026-11-19-review-exp047-grammar-successor-result.md)
-  confirmed the stop. EXP-047 remains unscored.
+  introduced an isolated successor that stopped in the early grammar audit.
+  Its [actual-outcome review](log/2026-11-19-review-exp047-grammar-successor-result.md) confirmed the stop.
 - [ADR-0070](decisions/ADR-0070-exp047-reference-case-admission.md)
   confirmed the reference cases. Parallel legend wording blocked the candidate.
 - [ADR-0071](decisions/ADR-0071-exp047-distinct-legend-forms.md)
@@ -39,7 +37,9 @@ _Last updated: 2026-11-19 (two-author grammar passed)._
   passed. The [startup follow-up](log/2026-11-19-review-exp047-reference-candidate-startup.md)
   passed the isolated CPU path. Assembly, readers and fallback passed.
   The [third custody packet stopped](log/2026-11-19-exp047-reference-candidate-custody-stop.md).
-  [ADR-0075](decisions/ADR-0075-exp047-reference-custody-adjudication.md) binds
-  one blind adjudication. [Independent pre-use](log/2026-11-19-review-exp047-reference-custody-stop-adjudication.md) passed. Run the exact packet.
+  The [ADR-0075](decisions/ADR-0075-exp047-reference-custody-adjudication.md)
+  adjudication [passed](log/2026-11-19-exp047-reference-third-custody-pass.md).
+- [ADR-0076](decisions/ADR-0076-exp047-reference-custody-continuation.md)
+  preserves the accepted prefix. Verify restoration and review pre-use.
 
 No SFT, downloads, paid API, remote science or EXP-038.

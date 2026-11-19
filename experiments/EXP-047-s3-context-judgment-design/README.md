@@ -607,4 +607,6 @@ admitted the exact corrected release. It passed assembly, both reader
 tracks and the full fallback. The [third custody packet](../../docs/log/2026-11-19-exp047-reference-candidate-custody-stop.md)
 stopped on a semantic flag. The bank remains unsealed and unscored.
 [ADR-0075](../../docs/decisions/ADR-0075-exp047-reference-custody-adjudication.md)
-binds one exact adjudication for that packet.
+binds the [passed independent adjudication](../../docs/log/2026-11-19-exp047-reference-third-custody-pass.md).
+[ADR-0076](../../docs/decisions/ADR-0076-exp047-reference-custody-continuation.md)
+binds accepted checkpoints and continues from the fourth packet after exact pre-use.

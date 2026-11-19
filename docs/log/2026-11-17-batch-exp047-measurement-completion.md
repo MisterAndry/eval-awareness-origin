@@ -2437,3 +2437,10 @@ model-free journal replay verified the 24 completed reader, fallback and
 accepted custody calls. Ordered prefix SHA-256
 `f1811d753804f91605f6934bc359c9b3441fb1a7a11b44099d17e0172c00c875`.
 Only the admitted third packet is released now.
+
+The [Astra adjudication](2026-11-19-exp047-reference-third-custody-pass.md)
+passed all 59 assignments, with zero semantic, final-resolution or late
+concerns. [ADR-0076](../decisions/ADR-0076-exp047-reference-custody-continuation.md)
+binds the existing bank, ordered accepted journals and adjudication to a
+new continuation with unchanged allocation and decision gates. The
+original stop remains closed and review evidence stays independent.

@@ -15,6 +15,7 @@ from evalaware.blackbox import context_judgment_ai_audit_v5 as audit
 from evalaware.blackbox import context_judgment_measured_v5 as measured
 from evalaware.blackbox import context_material_checkpoints as checkpoints
 from evalaware.blackbox import context_procedural_v5 as provenance
+from evalaware.blackbox import context_reference_custody_v5 as reference_replay
 from evalaware.blackbox import context_roles_v5 as roles
 from evalaware.blackbox import context_transport_v5 as transport
 from evalaware.blackbox import role_launch_v2 as launch
@@ -211,6 +212,40 @@ def test_reference_material_starts_with_distinct_cpu_accounting(tmp_path, monkey
     monkeypatch.setattr(checkpoints, "CpuAccounting", accounting)
     with pytest.raises(ReachedAccountingError):
         roles._run_material(rc, {}, release, None, resume=False)
+
+
+def test_reference_custody_continuation_retains_science_envelope():
+    original = measured.load(ROOT / grammar_material.INTEGRATION)
+    continued = measured.load(ROOT / reference_replay.INTEGRATION)
+    route_fields = ("id", "release_dir", "attempt_dir", "custody_dir", "resource_dir")
+    assert replace(continued, **{key: getattr(original, key) for key in route_fields}) == original
+    assert continued.adjudicated_custodian == launch.ASTRA_FALLBACK
+    assert original.adjudicated_custodian is None
+
+
+def test_only_third_custody_session_can_use_the_adjudication_model():
+    value = receipt()
+    value["checks"].update(no_retries=False, no_prior_exposure=False)
+    role = value["roles"]["custodian"]
+    role.update(model="mixed", effort="mixed")
+    for index, session in enumerate(role["sessions"]):
+        session["model"], session["effort"] = (
+            launch.ASTRA_FALLBACK if index == 2 else launch.GRAMMAR_AUDITOR
+        )
+    assert audit.consume(
+        json.dumps(value).encode(),
+        value["bindings"],
+        custodian_identity=launch.GRAMMAR_AUDITOR,
+        adjudicated_custodian=launch.ASTRA_FALLBACK,
+    )
+    role["sessions"][3]["model"], role["sessions"][3]["effort"] = launch.ASTRA_FALLBACK
+    with pytest.raises(ValueError, match="custodian identity differs by slot"):
+        audit.consume(
+            json.dumps(value).encode(),
+            value["bindings"],
+            custodian_identity=launch.GRAMMAR_AUDITOR,
+            adjudicated_custodian=launch.ASTRA_FALLBACK,
+        )
 
 
 def test_paired_author_manifest_requires_two_exact_components_in_order():

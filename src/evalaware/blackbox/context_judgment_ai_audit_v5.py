@@ -92,6 +92,7 @@ def consume(
     custodian_identity: tuple[str, str] = DEFAULT_CUSTODIAN,
     fallback_identity: tuple[str, str] = DEFAULT_FALLBACK,
     alternate_fallback: tuple[str, str] | None = None,
+    adjudicated_custodian: tuple[str, str] | None = None,
     allow_reader_replacement: bool = False,
     audit_continuation: bool = False,
     enforce_token_caps: bool = True,
@@ -165,7 +166,7 @@ def consume(
         },
     )
     for name, check in r["checks"].items():
-        if name == "no_prior_exposure" and audit_continuation:
+        if name == "no_prior_exposure" and (audit_continuation or adjudicated_custodian):
             if check is not False:
                 raise ValueError("previous audit exposure must be recorded")
             continue
@@ -175,6 +176,10 @@ def consume(
                     raise ValueError("fallback escalation must record the retry/exposure")
                 continue
             if check is False and allow_reader_replacement:
+                continue
+            if adjudicated_custodian is not None:
+                if check is not False:
+                    raise ValueError("custody adjudication must record the repeated assignment")
                 continue
         _true(check)
     roles = r["roles"]
@@ -206,7 +211,13 @@ def consume(
         contexts.add(role["context"])
         processes.add(role["process"])
         paired = name == "author" and bool(paired_authors)
-        mixed = paired or name == "terra" and alternate_fallback is not None
+        mixed = (
+            paired
+            or name == "terra"
+            and alternate_fallback is not None
+            or name == "custodian"
+            and adjudicated_custodian is not None
+        )
         if mixed:
             model, effort = "mixed", "mixed"
         elif name == "author":
@@ -252,18 +263,18 @@ def consume(
                 },
             )
             if mixed:
-                expected_identity = (
-                    paired_authors[index]
-                    if paired
-                    else fallback_identity
-                    if index < 3
-                    else alternate_fallback
-                )
+                if paired:
+                    expected_identity = paired_authors[index]
+                elif name == "custodian":
+                    expected_identity = adjudicated_custodian if index == 2 else custodian_identity
+                else:
+                    expected_identity = fallback_identity if index < 3 else alternate_fallback
                 if (session["model"], session["effort"]) != expected_identity:
                     raise ValueError(
                         "paired author identity differs by slot"
                         if paired
-                        else "fallback tier identity differs by slot"
+                        else f"{'custodian' if name == 'custodian' else 'fallback tier'} "
+                        "identity differs by slot"
                     )
             for field in ("input", "output", "launch", "response"):
                 _hash(session[field])
