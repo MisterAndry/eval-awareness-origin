@@ -40,6 +40,6 @@ _Last updated: 2026-11-19 (distinct legend-form continuation prepared)._
 - [ADR-0070](decisions/ADR-0070-exp047-reference-case-admission.md)
   confirmed the reference cases. Parallel legend wording blocked the candidate.
 - [ADR-0071](decisions/ADR-0071-exp047-distinct-legend-forms.md)
-  prepares the isolated prose and decision-table candidate.
+  admits the isolated prose and decision-table candidate after exact review.
 
 No SFT, downloads, paid API, remote science or EXP-038.

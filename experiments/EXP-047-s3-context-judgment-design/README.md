@@ -581,3 +581,6 @@ The [ADR-0070 result](../../docs/log/2026-11-19-exp047-reference-case-grammar-st
 passed all reference cases and declined within-final legend distinctiveness.
 [ADR-0071](../../docs/decisions/ADR-0071-exp047-distinct-legend-forms.md)
 prepares an isolated prose and decision-table candidate.
+The [paired review](../../docs/log/2026-11-19-review-exp047-grammar-styles-initial.md)
+confirmed the ADR-0070 outcome. Its [same-context confirmation](../../docs/log/2026-11-19-review-exp047-grammar-styles-confirmation.md)
+admitted the corrected ADR-0071 early grammar gate.
