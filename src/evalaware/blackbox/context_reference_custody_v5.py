@@ -408,13 +408,32 @@ def telemetry_evidence(repo: Path) -> tuple[str, bytes]:
 
 def reviewed_telemetry_repair(repo: Path) -> tuple[str, int]:
     """Admit only the exact resource repair, preserving the original seal review."""
+    from evalaware.blackbox import context_review_v5 as review
+    from evalaware.blackbox.context_judgment_ai_audit_v5 import digest
+
     pin = cp.strict_json(
         evidence._committed(repo, "HEAD", TELEMETRY_RELEASES / "review-preuse.json")
     )
-    head = pin["head"]
+    reviews.verify_fresh_review(repo, pin["head"], TELEMETRY_RELEASES, TELEMETRY_REVIEW)
+    fix = cp.strict_json(
+        evidence._committed(repo, "HEAD", TELEMETRY_RELEASES / "review-confirmation.json")
+    )
+    profile_path = repo / evidence.REVIEW_PROFILE
+    profile = launch.load_profile(profile_path)
+    initial = Path(pin["session"]).parent
+    prior = cp.object_at(initial / "output/accepted-review.json")
+    followup = initial.with_name(f"{TELEMETRY_REVIEW}-confirmation")
+    head = fix["head"]
+    raw = (followup / "output/journal.jsonl").read_bytes()
+    command = review.scoped_command(repo, head, profile, TELEMETRY_REVIEW)
+    confirmed = transport.reviewer_journal(
+        raw, input_cap=None, output_cap=None, allowed_commands=[command]
+    )
+    review.require_verification(raw)
+    answer = cp.strict_json(confirmed["response"].encode())
     if (
         b"**Status:** accepted" not in evidence._committed(repo, head, TELEMETRY_ADR)
-        or evidence._git(
+        or review._git(
             repo,
             "diff",
             head,
@@ -428,7 +447,21 @@ def reviewed_telemetry_repair(repo: Path) -> tuple[str, int]:
             "uv.lock",
         )
         or pin["terminal_sha256"] != telemetry_evidence(repo)[0]
+        or fix
+        != dict(
+            head=head,
+            kind=followup.name,
+            context_sha256=digest(prior["context"]),
+            initial_journal_sha256=sha(initial / "output/journal.jsonl"),
+            packet_sha256=sha(followup / "packet.txt"),
+            preview_sha256=sha(followup / "preview.json"),
+            prior_rollout_sha256=sha(followup / "prior-rollout.jsonl"),
+            exec_sha256=sha(followup / "exec.json"),
+            profile_sha256=sha(profile_path),
+        )
+        or confirmed["context"] != prior["context"]
+        or answer.get("verdict") != "PASS"
+        or answer.get("review_head") != head
     ):
         raise ValueError("exact reviewed resource telemetry implementation required")
-    reviews.verify_fresh_review(repo, head, TELEMETRY_RELEASES, TELEMETRY_REVIEW)
     return head, TELEMETRY_PRIOR_SECONDS

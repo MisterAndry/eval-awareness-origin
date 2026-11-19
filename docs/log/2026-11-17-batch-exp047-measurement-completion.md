@@ -2539,3 +2539,9 @@ Before the ADR-0079 review, the owner explicitly removed the per-sample
 100 ms acquisition cutoff. Apply that decision in the same repair.
 The poll setting continues to space checks. Current, valid readings and
 the enclosing watchdog and scientific resource gates are required.
+
+The [initial review](2026-11-19-review-exp047-resource-telemetry-initial.md)
+passed the deadline removal and native telemetry. Before resource startup,
+local release verification detected a Git helper signature mismatch.
+Use the command-capable Git helper and confirm the exact fix in the
+existing reviewer context. The original PASS and all attempt bounds remain.
