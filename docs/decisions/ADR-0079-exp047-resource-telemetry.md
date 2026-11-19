@@ -10,10 +10,12 @@ transport phase. Preserve both failed receipts. A complete monitored dry
 receipt remains required before releasing development or final.
 
 Read the same four host telemetry quantities using the Darwin interfaces
-invoked by the installed commands. Keep the common 100 ms acquisition
-deadline, memory floor, pressure, exchange and compressor checks, process
-watchdog, IO and publication bounds. Refuse a missing, invalid or late
-sample. Keep all other source behavior and the original sealed bank.
+invoked by the installed commands. The owner removed the per-sample
+acquisition deadline before review. The 100 ms polling setting governs
+the interval between checks. Successful acquisition requires a valid
+current sample. Enforce the memory floor, pressure, swapout and compressor
+checks, enclosing process watchdog, and IO and publication bounds.
+Keep the original sealed bank.
 
 Charge 1,016 seconds from the two failed resource attempts and run the
 combined original admission under the remaining 6,184 seconds. This is

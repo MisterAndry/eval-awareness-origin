@@ -823,8 +823,8 @@ def _darwin_vm_api() -> tuple[ctypes.CDLL, int]:
     return api, api.mach_host_self()
 
 
-def _vm_host(timeout: float) -> dict:
-    deadline = time.monotonic() + timeout
+def _vm_host(_poll_seconds: float) -> dict:
+    """Collect valid native host counters under the enclosing stage watchdog."""
     api, host = _darwin_vm_api()
 
     def sysctl(name: bytes, value: ctypes.c_uint32 | ctypes.c_uint64) -> int:
@@ -850,8 +850,6 @@ def _vm_host(timeout: float) -> dict:
         or total <= 0
     ):
         raise ValueError("host telemetry unavailable")
-    if time.monotonic() >= deadline:
-        raise TimeoutError("host telemetry sample deadline")
     return dict(
         available=total * percent.value // 100,
         normal=pressure == 1,

@@ -2534,3 +2534,8 @@ identical watched science, forecast and resource functions. The legacy
 v4-equivalence test still detects the previously admitted v5 bank resolver
 in `_work`. This repair has not changed that function. Preserve both
 stops and charge 1,016 seconds from the original resource budget.
+
+Before the ADR-0079 review, the owner explicitly removed the per-sample
+100 ms acquisition cutoff. Apply that decision in the same repair.
+The poll setting continues to space checks. Current, valid readings and
+the enclosing watchdog and scientific resource gates are required.

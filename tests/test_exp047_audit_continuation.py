@@ -244,7 +244,7 @@ def test_reference_quota_uses_exact_original_bank_and_rejects_shadow(tmp_path):
         prefix.bank_path(tmp_path, custody)
 
 
-def test_native_memory_sample_uses_the_original_fields_and_rejects_incomplete_or_late(monkeypatch):
+def test_native_memory_sample_uses_the_original_fields_and_rejects_incomplete_data(monkeypatch):
     class HostApi:
         count_mismatch = False
 
@@ -268,7 +268,7 @@ def test_native_memory_sample_uses_the_original_fields_and_rejects_incomplete_or
 
     api = HostApi()
     monkeypatch.setattr(measured, "_darwin_vm_api", lambda: (api, 7))
-    assert measured._vm_host(0.1) == {
+    assert measured._vm_host(0) == {
         "available": 64 * 2**30 * 45 // 100,
         "normal": True,
         "swapouts": 5,
@@ -277,9 +277,6 @@ def test_native_memory_sample_uses_the_original_fields_and_rejects_incomplete_or
     api.count_mismatch = True
     with pytest.raises(ValueError, match="host telemetry unavailable"):
         measured._vm_host(0.1)
-    api.count_mismatch = False
-    with pytest.raises(TimeoutError, match="host telemetry sample deadline"):
-        measured._vm_host(0)
 
 
 def test_only_third_custody_session_can_use_the_adjudication_model():
