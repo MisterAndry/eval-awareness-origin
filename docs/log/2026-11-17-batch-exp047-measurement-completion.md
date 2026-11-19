@@ -2566,3 +2566,9 @@ passed at `b36eec3fd3b2f83fa63c2d4e0ed8d4f5cb945da9`. The exact verifier
 exited 0 with 45 tests. Local release validation bound the seal, three
 stops and a 1,051-second carry. Run the original combined resource check
 using the corrected counter read and the same memory ceilings.
+
+The [complete monitored resource dry](2026-11-19-exp047-resource-dry-pass.md)
+passed all phases on the original seal and original memory ceilings.
+Exact local receipt replay also passed the remaining resource budget.
+Commit the synthetic evidence and transport timing and run the registered
+shape-only smoke. Admit development only after the complete forecast.

@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-19 (sealed; process-counter repair)._
+_Last updated: 2026-11-19 (resource dry passed; smoke released)._
 
 **Batch:** [B-2026-11-17-exp047-measurement-completion](log/2026-11-17-batch-exp047-measurement-completion.md).
 
@@ -40,6 +40,6 @@ _Last updated: 2026-11-19 (sealed; process-counter repair)._
   restored the prefix and [stopped on packet four](log/2026-11-19-exp047-reference-fourth-custody-stop.md).
 - [ADR-0077](decisions/ADR-0077-exp047-reference-custody-astra.md) accepted packets four and five. The [sixth](log/2026-11-19-exp047-reference-sixth-custody-quota-stop.md) hit subscription capacity.
 - [ADR-0078](decisions/ADR-0078-exp047-reference-custody-quota.md) [sealed the bank](log/2026-11-19-exp047-reference-custody-sealed.md).
-- [ADR-0079](decisions/ADR-0079-exp047-resource-telemetry.md) passed [process-counter pre-use](log/2026-11-19-review-exp047-resource-process-memory.md). Run only resource admission.
+- [ADR-0079](decisions/ADR-0079-exp047-resource-telemetry.md) [passed monitored resource dry](log/2026-11-19-exp047-resource-dry-pass.md). Run the exact shape-only smoke and registered forecast.
 
 No SFT, downloads, paid API, remote science or EXP-038.

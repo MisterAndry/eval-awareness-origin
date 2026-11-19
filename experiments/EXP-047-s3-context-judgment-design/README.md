@@ -619,3 +619,5 @@ The [sealed material outcome](../../docs/log/2026-11-19-exp047-reference-custody
 is ready for original resource admission. Scientific results are pending.
 The [repeated host telemetry stop](../../docs/log/2026-11-19-exp047-resource-telemetry-second-stop.md)
 led to an exact resource-only repair under [ADR-0079](../../docs/decisions/ADR-0079-exp047-resource-telemetry.md).
+The [monitored resource dry](../../docs/log/2026-11-19-exp047-resource-dry-pass.md)
+then completed. Shape-only MPS smoke and the original forecast are next.
