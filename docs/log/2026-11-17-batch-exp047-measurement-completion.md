@@ -2373,3 +2373,10 @@ file for aliasing. Seal, pointer and measured admission verify both aggregate
 author hashes against the exact admitted journals. Two focused regressions
 passed in the 44-test scoped make check. Confirm the changed risks in the
 same independent context before full material use.
+
+The [same-context pre-use confirmation](2026-11-19-review-exp047-reference-candidate-preuse.md)
+passed both custody corrections at `4a3fe5c2798b2b284614881855f2bb192042954c`.
+The verifier polled its original command to exit 0 and 39 selected tests.
+The confirmation used 38.51 wall seconds and 2.97 local CPU seconds.
+The committed material release binds the same passed grammar pair and the
+reviewed implementation. Continue with full material under ADR-0074.
