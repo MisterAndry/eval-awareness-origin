@@ -1482,11 +1482,7 @@ def _watched_response(target, args, context, deadline, c, directory, limits, bas
 
 def _preliminary_seconds(c: Integration, mode: str) -> int | float:
     if mode == "development" and c.id == launch.REFERENCE_QUOTA_ID:
-        released = _tracked(REPO_ROOT / c.release_dir / "development.json")
-        accepted = _terminal(
-            REPO_ROOT / c.attempt_dir / "smoke", released["smoke_sha256"], "smoke", c
-        )
-        return c.development.seconds - math.ceil(accepted["elapsed_seconds"])
+        return c.development.seconds
     prior_max = {"smoke": 0, "development": c.smoke.seconds, "final": c.development.seconds}
     return attempt_wall_seconds(c, mode, getattr(c, mode)) - prior_max[mode]
 

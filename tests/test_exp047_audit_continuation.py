@@ -265,6 +265,24 @@ def test_untimed_outer_job_preserves_the_finite_completion_charge():
     assert outer._bounded_job(_inert_supervisor, (), time.monotonic_ns(), math.inf) == "a" * 64
 
 
+def _inert_tightening(effective, sender):
+    with sender:
+        sender.send(("admitted-seconds", effective))
+        assert sender.recv() == "proceed"
+        sender.send(("a" * 64, effective * 10**9))
+
+
+def test_supervisor_reanchors_the_smoke_adjusted_allowance_to_original_start():
+    current = measured.load(ROOT / reference_replay.QUOTA_INTEGRATION)
+    assert measured._preliminary_seconds(current, "development") == 7200
+    options = dict(preliminary_seconds=45, allow_tightening=True)
+    assert (
+        outer._bounded_job(_inert_tightening, (30,), time.monotonic_ns(), 45, **options) == "a" * 64
+    )
+    with pytest.raises(TimeoutError, match="admitted deadline"):
+        outer._bounded_job(_inert_tightening, (1,), time.monotonic_ns() - 2 * 10**9, 45, **options)
+
+
 def test_native_memory_sample_uses_the_original_fields_and_rejects_incomplete_data(monkeypatch):
     class HostApi:
         count_mismatch = False

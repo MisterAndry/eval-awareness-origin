@@ -402,8 +402,10 @@ def verify_astra_review(repo: Path, head: str) -> None:
     verify_fresh_review(repo, head, ASTRA_RELEASES, "astra-preuse")
 
 
-def verify_fresh_review(repo: Path, head: str, releases: Path, kind: str) -> None:
-    """Bind the official accepted pre-use verification to its exact head and context."""
+def verify_fresh_review(
+    repo: Path, head: str, releases: Path, kind: str, *, verdict: str = "PASS"
+) -> None:
+    """Bind the official pre-use verification to its exact head, context and verdict."""
     from evalaware.blackbox.context_review_v5 import require_verification
 
     start = cp.strict_json(prior._committed(repo, "HEAD", releases / "review-preuse.json"))
@@ -417,13 +419,13 @@ def verify_fresh_review(repo: Path, head: str, releases: Path, kind: str) -> Non
     if (
         start["kind"] != kind
         or start["head"] != head
-        or accepted["answer"].get("verdict") != "PASS"
+        or accepted["answer"].get("verdict") != verdict
         or accepted["answer"].get("review_head") != head
         or accepted["input_sha256"] != preview["packet_sha256"]
         or accepted["input_sha256"] != start["packet_sha256"]
         or transport.raw_hash(journal) != accepted["journal_sha256"]
     ):
-        raise ValueError("exact independent pre-use PASS required")
+        raise ValueError("exact independent pre-use verdict required")
 
 
 def record_terminal(

@@ -2589,3 +2589,10 @@ disk and shape guards. Development access remains conditional.
 Separately, `a778520` refreshed the [agent model defaults](../decisions/ADR-0027-openai-only-agent-workflow.md)
 using the official OpenAI model guide and the installed Codex catalog.
 Existing scientific and sealed role assignments retain their pins.
+
+The [initial untimed-smoke pre-use](2026-11-19-review-exp047-untimed-smoke-initial.md)
+returned FIX at `24a9704`. Development smoke receipt replay occurred
+before the outer watchdog. The exact correction keeps replay under
+bounded admission, derives the effective deadline from the original
+timestamp, and blocks an already expired reduced allowance. Confirm
+this change in the existing reviewer context.

@@ -18,7 +18,13 @@ def _owned_job(target, args, sender) -> None:
 
 
 def _bounded_job(
-    target, args, started_ns: int, seconds: float, *, preliminary_seconds: int | float | None = None
+    target,
+    args,
+    started_ns: int,
+    seconds: float,
+    *,
+    preliminary_seconds: int | float | None = None,
+    allow_tightening: bool = False,
 ) -> str:
     initial = seconds if preliminary_seconds is None else preliminary_seconds
     if not 0 < initial <= seconds:
@@ -46,11 +52,14 @@ def _bounded_job(
                 if (
                     event != "admitted-seconds"
                     or type(effective) is not int
-                    or not initial <= effective <= seconds
+                    or not 0 < effective <= seconds
+                    or (not allow_tightening and effective < initial)
                 ):
                     raise ValueError("invalid admitted wall allowance")
                 seconds = effective
                 deadline_ns = started_ns + int(seconds * 1e9)
+                if time.monotonic_ns() >= deadline_ns:
+                    raise TimeoutError("outer EXP-047 admitted deadline")
                 receive.send("proceed")
             remaining = (
                 None
@@ -104,7 +113,7 @@ def run_measured(config: Path, mode: str, start: tuple[int, int], *, resume: boo
     """Execute the complete watched attempt under the applicable wall and resource limits."""
     from evalaware.blackbox import context_judgment_measured_v5 as measured
     from evalaware.blackbox import context_procedural_v5 as procedural
-    from evalaware.blackbox.role_launch_v2 import TERRA_READERS_INTEGRATION_ID
+    from evalaware.blackbox.role_launch_v2 import REFERENCE_QUOTA_ID, TERRA_READERS_INTEGRATION_ID
     from evalaware.utils.paths import REPO_ROOT
 
     c = measured.load(config)
@@ -127,4 +136,5 @@ def run_measured(config: Path, mode: str, start: tuple[int, int], *, resume: boo
         start[1],
         seconds,
         preliminary_seconds=measured._preliminary_seconds(c, mode) if bounded else None,
+        allow_tightening=c.id == REFERENCE_QUOTA_ID and mode == "development",
     )

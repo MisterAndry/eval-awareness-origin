@@ -21,3 +21,9 @@ its actual wall time against the development envelope. Development and
 the conditional one-shot final retain their registered resource and
 scientific decision rules. A forecast that exceeds the envelope stops
 before development access.
+
+The [initial pre-use review](../log/2026-11-19-review-exp047-untimed-smoke-initial.md)
+required moving the development smoke-receipt replay inside the outer
+watchdog. Start that watchdog with the registered envelope, then charge
+the replay-reduced allowance against the original start and refuse to
+proceed if it is already spent. Confirm the exact fix in the same context.

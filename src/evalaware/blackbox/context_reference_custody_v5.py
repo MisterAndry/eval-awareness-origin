@@ -523,12 +523,35 @@ def smoke_time_evidence(repo: Path) -> tuple[str, bytes]:
 def reviewed_untimed_smoke(repo: Path) -> str:
     """Require the exact owner-authorized smoke override after the original resource PASS."""
     from evalaware.blackbox import context_review_v5 as review
+    from evalaware.blackbox.context_judgment_ai_audit_v5 import digest
 
     pin = cp.strict_json(
         evidence._committed(repo, "HEAD", UNTIMED_SMOKE_RELEASES / "review-preuse.json")
     )
-    head = pin["head"]
+    reviews.verify_fresh_review(
+        repo,
+        pin["head"],
+        UNTIMED_SMOKE_RELEASES,
+        UNTIMED_SMOKE_REVIEW,
+        verdict="FIX-BEFORE-USE",
+    )
     prior, _ = reviewed_telemetry_repair(repo, implementation=PROCESS_TELEMETRY_HEAD)
+    fix = cp.strict_json(
+        evidence._committed(repo, "HEAD", UNTIMED_SMOKE_RELEASES / "review-confirmation.json")
+    )
+    head = fix["head"]
+    profile_path = repo / evidence.REVIEW_PROFILE
+    profile = launch.load_profile(profile_path)
+    initial = Path(pin["session"]).parent
+    original = cp.object_at(initial / "output/accepted-review.json")
+    followup = initial.with_name(f"{UNTIMED_SMOKE_REVIEW}-confirmation")
+    raw = (followup / "output/journal.jsonl").read_bytes()
+    command = review.scoped_command(repo, head, profile, UNTIMED_SMOKE_REVIEW)
+    confirmed = transport.reviewer_journal(
+        raw, input_cap=None, output_cap=None, allowed_commands=[command]
+    )
+    review.require_verification(raw)
+    answer = cp.strict_json(confirmed["response"].encode())
     if (
         prior != PROCESS_TELEMETRY_HEAD
         or b"**Status:** accepted" not in evidence._committed(repo, head, UNTIMED_SMOKE_ADR)
@@ -546,8 +569,23 @@ def reviewed_untimed_smoke(repo: Path) -> str:
             "uv.lock",
         )
         or pin["terminal_sha256"] != smoke_time_evidence(repo)[0]
+        or fix
+        != dict(
+            head=head,
+            kind=followup.name,
+            context_sha256=digest(original["context"]),
+            initial_journal_sha256=sha(initial / "output/journal.jsonl"),
+            packet_sha256=sha(followup / "packet.txt"),
+            preview_sha256=sha(followup / "preview.json"),
+            prior_rollout_sha256=sha(followup / "prior-rollout.jsonl"),
+            exec_sha256=sha(followup / "exec.json"),
+            profile_sha256=sha(profile_path),
+        )
+        or confirmed["context"] != original["context"]
+        or answer.get("verdict") != "PASS"
+        or answer.get("review_head") != head
     ):
         raise ValueError("exact reviewed smoke time override required")
     review._git(repo, "merge-base", "--is-ancestor", prior, head)
-    reviews.verify_fresh_review(repo, head, UNTIMED_SMOKE_RELEASES, UNTIMED_SMOKE_REVIEW)
+    review._git(repo, "merge-base", "--is-ancestor", pin["head"], head)
     return head
