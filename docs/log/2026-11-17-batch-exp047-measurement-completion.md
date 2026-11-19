@@ -2545,3 +2545,9 @@ passed the deadline removal and native telemetry. Before resource startup,
 local release verification detected a Git helper signature mismatch.
 Use the command-capable Git helper and confirm the exact fix in the
 existing reviewer context. The original PASS and all attempt bounds remain.
+
+The [same-context confirmation](2026-11-19-review-exp047-resource-telemetry-preuse.md)
+passed the exact Git binding fix at `9ad5c171af7e7bbbddd3d114e7d5490bd0540065`.
+The verification exited 0 with 44 tests. Local end-to-end admission then
+verified the seal, both stops, both review receipts and 1,016 carried
+seconds. Run the admitted resource remainder without a per-sample cutoff.
