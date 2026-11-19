@@ -409,9 +409,15 @@ def run_resource_dry(
 ) -> dict:
     """Externally bound full model-free dry/transport work, including publication."""
     from evalaware.blackbox.context_outer_v5 import _bounded_job
-    from evalaware.blackbox.role_launch_v2 import TERRA_READERS_INTEGRATION_ID
+    from evalaware.blackbox.role_launch_v2 import REFERENCE_QUOTA_ID, TERRA_READERS_INTEGRATION_ID
 
     c = measured.load(config)
+    seconds = c.dry.seconds
+    if c.id == REFERENCE_QUOTA_ID:
+        from evalaware.blackbox.context_reference_custody_v5 import reviewed_telemetry_repair
+
+        _, prior = reviewed_telemetry_repair(REPO_ROOT)
+        seconds -= prior
     if scratch.resolve() != Path(c.resource_dir):
         raise ValueError("resource scratch differs from configured one-use evidence path")
     if resume and c.id != TERRA_READERS_INTEGRATION_ID:
@@ -446,7 +452,7 @@ def run_resource_dry(
         raise FileExistsError("resource attempt already spent; preserve existing evidence")
     start = start or (time.time_ns(), time.monotonic_ns())
     try:
-        accepted = _bounded_job(_resource_job, (config, scratch, start), start[1], c.dry.seconds)
+        accepted = _bounded_job(_resource_job, (config, scratch, start), start[1], seconds)
         return dict(status="resource-dry-complete", accepted_sha256=accepted)
     except BaseException as exc:
         return dict(status="technical-stop", reason=type(exc).__name__)

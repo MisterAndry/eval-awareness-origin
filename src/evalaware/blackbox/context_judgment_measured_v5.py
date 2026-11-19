@@ -664,12 +664,18 @@ def _admit(path: Path, c: Integration, mode: str) -> tuple[Release, caller.Limit
     if b"**PASS**" not in review_bytes or review.head.encode() not in review_bytes:
         raise ValueError("independent review record is not the exact PASS")
     _git("merge-base", "--is-ancestor", review.head, "HEAD")
+    implementation_head = review.head
+    if c.id == launch.REFERENCE_QUOTA_ID:
+        from evalaware.blackbox.context_reference_custody_v5 import reviewed_telemetry_repair
+
+        implementation_head, _ = reviewed_telemetry_repair(REPO_ROOT)
+        _git("merge-base", "--is-ancestor", review.head, implementation_head)
     roots = ("src", "scripts", "tests", "configs", "pyproject.toml", "uv.lock")
-    if _git("diff", review.head, "HEAD", "--", *roots):
+    if _git("diff", implementation_head, "HEAD", "--", *roots):
         raise ValueError("unreviewed implementation changes")
     procedural.verify_source_tree(
         REPO_ROOT,
-        _git("ls-tree", "-rz", review.head, "--", *roots),
+        _git("ls-tree", "-rz", implementation_head, "--", *roots),
         roots,
     )
     jc = build.load(REPO_ROOT / c.build_config)
@@ -764,29 +770,93 @@ def _sealed_banks(
     )
 
 
+class _VmStatistics64Revision1(ctypes.Structure):
+    # mach/vm_statistics.h through HOST_VM_INFO64_REV1_COUNT.
+    _fields_ = [
+        ("free_count", ctypes.c_uint32),
+        ("active_count", ctypes.c_uint32),
+        ("inactive_count", ctypes.c_uint32),
+        ("wire_count", ctypes.c_uint32),
+        ("zero_fill_count", ctypes.c_uint64),
+        ("reactivations", ctypes.c_uint64),
+        ("pageins", ctypes.c_uint64),
+        ("pageouts", ctypes.c_uint64),
+        ("faults", ctypes.c_uint64),
+        ("cow_faults", ctypes.c_uint64),
+        ("lookups", ctypes.c_uint64),
+        ("hits", ctypes.c_uint64),
+        ("purges", ctypes.c_uint64),
+        ("purgeable_count", ctypes.c_uint32),
+        ("speculative_count", ctypes.c_uint32),
+        ("decompressions", ctypes.c_uint64),
+        ("compressions", ctypes.c_uint64),
+        ("swapins", ctypes.c_uint64),
+        ("swapouts", ctypes.c_uint64),
+        ("compressor_page_count", ctypes.c_uint32),
+        ("throttled_count", ctypes.c_uint32),
+        ("external_page_count", ctypes.c_uint32),
+        ("internal_page_count", ctypes.c_uint32),
+        ("total_uncompressed_pages_in_compressor", ctypes.c_uint64),
+    ]
+
+
+@cache
+def _darwin_vm_api() -> tuple[ctypes.CDLL, int]:
+    # One host port per watcher process. Both macOS utilities query these APIs.
+    api = ctypes.CDLL("/usr/lib/libSystem.B.dylib", use_errno=True)
+    api.sysctlbyname.argtypes = (
+        ctypes.c_char_p,
+        ctypes.c_void_p,
+        ctypes.POINTER(ctypes.c_size_t),
+        ctypes.c_void_p,
+        ctypes.c_size_t,
+    )
+    api.memorystatus_get_level.argtypes = (ctypes.POINTER(ctypes.c_uint32),)
+    api.mach_host_self.argtypes = ()
+    api.mach_host_self.restype = ctypes.c_uint32
+    api.host_statistics64.argtypes = (
+        ctypes.c_uint32,
+        ctypes.c_int,
+        ctypes.POINTER(_VmStatistics64Revision1),
+        ctypes.POINTER(ctypes.c_uint32),
+    )
+    return api, api.mach_host_self()
+
+
 def _vm_host(timeout: float) -> dict:
     deadline = time.monotonic() + timeout
+    api, host = _darwin_vm_api()
 
-    def query(*cmd: str) -> str:
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            raise TimeoutError("host telemetry sample deadline")
-        return subprocess.check_output(cmd, text=True, timeout=remaining)
+    def sysctl(name: bytes, value: ctypes.c_uint32 | ctypes.c_uint64) -> int:
+        size = ctypes.c_size_t(ctypes.sizeof(value))
+        if api.sysctlbyname(name, ctypes.byref(value), ctypes.byref(size), None, 0) or (
+            size.value != ctypes.sizeof(value)
+        ):
+            raise ValueError("host telemetry sysctl unavailable")
+        return value.value
 
-    pressure = query("/usr/sbin/sysctl", "-n", "kern.memorystatus_vm_pressure_level").strip()
-    free = query("/usr/bin/memory_pressure", "-Q")
-    total = re.search(r"The system has (\d+) ", free)
-    percent = re.search(r"System-wide memory free percentage: (\d+)%", free)
-    vm = query("/usr/bin/vm_stat")
-    swap = re.search(r"^Swapouts:\s+(\d+)\.$", vm, re.MULTILINE)
-    compression = re.search(r"^Pages occupied by compressor:\s+(\d+)\.$", vm, re.MULTILINE)
-    if not all((total, percent, swap, compression)) or not 0 <= int(percent[1]) <= 100:
+    pressure = sysctl(b"kern.memorystatus_vm_pressure_level", ctypes.c_uint32())
+    total = sysctl(b"hw.memsize", ctypes.c_uint64())
+    percent = ctypes.c_uint32()
+    stats = _VmStatistics64Revision1()
+    count = ctypes.c_uint32(ctypes.sizeof(stats) // ctypes.sizeof(ctypes.c_int))
+    expected_count = count.value
+    host_vm_info64 = 4
+    if (
+        api.memorystatus_get_level(ctypes.byref(percent))
+        or api.host_statistics64(host, host_vm_info64, ctypes.byref(stats), ctypes.byref(count))
+        or count.value != expected_count
+        or not 0 <= percent.value <= 100
+        or total <= 0
+    ):
         raise ValueError("host telemetry unavailable")
+    if time.monotonic() >= deadline:
+        raise TimeoutError("host telemetry sample deadline")
     return dict(
-        available=int(total[1]) * int(percent[1]) // 100,
-        normal=pressure == "1",
-        swapouts=int(swap[1]),
-        compressor_pages=int(compression[1]),
+        available=total * percent.value // 100,
+        normal=pressure == 1,
+        swapouts=stats.swapouts,
+        compressor_pages=stats.compressor_page_count,
     )
 
 

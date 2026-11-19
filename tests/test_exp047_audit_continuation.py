@@ -1,5 +1,6 @@
 """Changed EXP-047 audit-only boundaries, tested with inert material."""
 
+import ctypes
 import json
 from dataclasses import replace
 from pathlib import Path
@@ -241,6 +242,44 @@ def test_reference_quota_uses_exact_original_bank_and_rejects_shadow(tmp_path):
     shadow.symlink_to(original)
     with pytest.raises(ValueError, match="cannot shadow"):
         prefix.bank_path(tmp_path, custody)
+
+
+def test_native_memory_sample_uses_the_original_fields_and_rejects_incomplete_or_late(monkeypatch):
+    class HostApi:
+        count_mismatch = False
+
+        def sysctlbyname(self, name, value, size, *_):
+            values = {b"kern.memorystatus_vm_pressure_level": 1, b"hw.memsize": 64 * 2**30}
+            value._obj.value = values[name]
+            assert size._obj.value == ctypes.sizeof(value._obj)
+            return 0
+
+        def memorystatus_get_level(self, percent):
+            percent._obj.value = 45
+            return 0
+
+        def host_statistics64(self, host, flavor, data, count):
+            assert (host, flavor, count._obj.value) == (7, 4, 38)
+            data._obj.swapouts = 5
+            data._obj.compressor_page_count = 9
+            if self.count_mismatch:
+                count._obj.value -= 1
+            return 0
+
+    api = HostApi()
+    monkeypatch.setattr(measured, "_darwin_vm_api", lambda: (api, 7))
+    assert measured._vm_host(0.1) == {
+        "available": 64 * 2**30 * 45 // 100,
+        "normal": True,
+        "swapouts": 5,
+        "compressor_pages": 9,
+    }
+    api.count_mismatch = True
+    with pytest.raises(ValueError, match="host telemetry unavailable"):
+        measured._vm_host(0.1)
+    api.count_mismatch = False
+    with pytest.raises(TimeoutError, match="host telemetry sample deadline"):
+        measured._vm_host(0)
 
 
 def test_only_third_custody_session_can_use_the_adjudication_model():

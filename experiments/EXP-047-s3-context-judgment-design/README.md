@@ -617,3 +617,5 @@ received a provider quota refusal. [ADR-0078](../../docs/decisions/ADR-0078-exp0
 retained the exact bank and passed all remaining custody from packet six.
 The [sealed material outcome](../../docs/log/2026-11-19-exp047-reference-custody-sealed.md)
 is ready for original resource admission. Scientific results are pending.
+The [repeated host telemetry stop](../../docs/log/2026-11-19-exp047-resource-telemetry-second-stop.md)
+led to an exact resource-only repair under [ADR-0079](../../docs/decisions/ADR-0079-exp047-resource-telemetry.md).

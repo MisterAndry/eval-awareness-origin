@@ -2522,3 +2522,15 @@ A model-free readiness probe passed all 30 samples under the original
 100 ms watchdog. Retry only the unaccepted resource stage with the same
 seal, implementation and all original watchdog rules. Scientific and
 material work stays at its established checkpoint.
+
+The [second resource stop](2026-11-19-exp047-resource-telemetry-second-stop.md)
+confirmed that the last of the three sequential commands exhausted the
+original sample window. [ADR-0079](../decisions/ADR-0079-exp047-resource-telemetry.md)
+uses the same native telemetry metrics within the same deadline. All 96
+stable fields matched in 24 bracketed comparisons and the worst native
+sample was 0.208 ms. The scoped make check passed 49 tests. A baseline
+comparison against the accepted ADR-0078 implementation confirmed
+identical watched science, forecast and resource functions. The legacy
+v4-equivalence test still detects the previously admitted v5 bank resolver
+in `_work`. This repair has not changed that function. Preserve both
+stops and charge 1,016 seconds from the original resource budget.

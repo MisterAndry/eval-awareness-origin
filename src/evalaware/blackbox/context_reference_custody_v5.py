@@ -52,6 +52,15 @@ QUOTA_CPU_SECONDS = 895
 QUOTA_PENDING = "custodian-5"
 QUOTA_PREFIX_TAIL = ("custodian-3", "custodian-4")
 QUOTA_PACKET_SHA256 = "b9e9d33c998dbabede1b0b13533f580492465102cae2081fdc8f1f418d2e665b"
+TELEMETRY_RELEASES = QUOTA_RELEASES / "resource-telemetry-repair"
+TELEMETRY_REVIEW = "reference-resource-telemetry-preuse"
+TELEMETRY_ADR = "docs/decisions/ADR-0079-exp047-resource-telemetry.md"
+TELEMETRY_PRIOR_SECONDS = 1016
+TELEMETRY_RESOURCE_NAME = f"resources-{QUOTA_SUFFIX}"
+TELEMETRY_STOPS = (
+    "9a0be32d6154b08febd939725b299e396df6e1b45bcaf3f47f4594f0360f75f6",
+    "e6ece22906233f6eefb843be343ecf710adbe30b265fd67ca72b90cba6a2dc74",
+)
 RECORD = "reference-custody-continuation.json"
 ADJUDICATED = 2
 RESERVED_CPU_SECONDS = 847
@@ -365,3 +374,61 @@ def verify_terminal(repo: Path, *, astra: bool = False, quota: bool = False) -> 
     return pin, b"Exact EXP-047 continued custody terminal:\n" + cp.json_bytes(
         dict(terminal_sha256=pin, **terminal)
     ) + b"\n"
+
+
+def telemetry_identity(repo: Path) -> dict:
+    """Bind the resource-only repair to the unchanged seal and both stopped attempts."""
+    profile = launch.load_profile(repo / launch.REFERENCE_PROFILE_PATH)
+    resource = Path(profile.scratch_root) / TELEMETRY_RESOURCE_NAME
+    for i, expected in enumerate(TELEMETRY_STOPS, start=1):
+        archive = resource.with_name(f"{resource.name}-telemetry-stop-v{i}")
+        if sha(archive / "stop.json") != expected or (archive / "accepted.json").exists():
+            raise ValueError("both failed resource receipts are required")
+    seal_pointer = transport.raw_hash(
+        evidence._committed(repo, "HEAD", QUOTA_RELEASES / "seal.json")
+    )
+    if seal_pointer != "9d90dff714dba92d91a77bddc565e0415d708c5d1ec97325e25ee803e90d40fe":
+        raise ValueError("resource telemetry repair requires the original seal pointer")
+    return dict(
+        version="exp047-resource-telemetry-repair-v1",
+        seal_pointer_sha256=seal_pointer,
+        material_terminal_sha256=sha(repo / QUOTA_TERMINAL),
+        stop_sha256=list(TELEMETRY_STOPS),
+        charged_prior_seconds=TELEMETRY_PRIOR_SECONDS,
+    )
+
+
+def telemetry_evidence(repo: Path) -> tuple[str, bytes]:
+    """Return the safe fixed stop and seal bindings for independent review."""
+    payload = cp.json_bytes(telemetry_identity(repo))
+    return transport.raw_hash(
+        payload
+    ), b"Exact EXP-047 resource repair evidence:\n" + payload + b"\n"
+
+
+def reviewed_telemetry_repair(repo: Path) -> tuple[str, int]:
+    """Admit only the exact resource repair, preserving the original seal review."""
+    pin = cp.strict_json(
+        evidence._committed(repo, "HEAD", TELEMETRY_RELEASES / "review-preuse.json")
+    )
+    head = pin["head"]
+    if (
+        b"**Status:** accepted" not in evidence._committed(repo, head, TELEMETRY_ADR)
+        or evidence._git(
+            repo,
+            "diff",
+            head,
+            "HEAD",
+            "--",
+            "src",
+            "scripts",
+            "tests",
+            "configs",
+            "pyproject.toml",
+            "uv.lock",
+        )
+        or pin["terminal_sha256"] != telemetry_evidence(repo)[0]
+    ):
+        raise ValueError("exact reviewed resource telemetry implementation required")
+    reviews.verify_fresh_review(repo, head, TELEMETRY_RELEASES, TELEMETRY_REVIEW)
+    return head, TELEMETRY_PRIOR_SECONDS
