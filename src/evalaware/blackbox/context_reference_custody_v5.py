@@ -536,7 +536,7 @@ def reviewed_untimed_smoke(repo: Path) -> str:
         verdict="FIX-BEFORE-USE",
     )
     prior, _ = reviewed_telemetry_repair(repo, implementation=PROCESS_TELEMETRY_HEAD)
-    fix_raw = evidence._committed(repo, "HEAD", UNTIMED_SMOKE_RELEASES / "review-binding.json")
+    fix_raw = evidence._committed(repo, "HEAD", UNTIMED_SMOKE_RELEASES / "review-ordered.json")
     fix = cp.strict_json(fix_raw)
     approval = cp.strict_json(
         evidence._committed(repo, "HEAD", UNTIMED_SMOKE_RELEASES / "review-approval.json")
@@ -546,9 +546,11 @@ def reviewed_untimed_smoke(repo: Path) -> str:
     profile = launch.load_profile(profile_path)
     initial = Path(pin["session"]).parent
     original = cp.object_at(initial / "output/accepted-review.json")
-    followup = initial.with_name(f"{UNTIMED_SMOKE_REVIEW}-binding")
+    followup = initial.with_name(f"{UNTIMED_SMOKE_REVIEW}-ordered")
     raw = (followup / "output/journal.jsonl").read_bytes()
     completed = (followup / "output/rollout.jsonl").read_bytes()
+    packet = (followup / "packet.txt").read_bytes()
+    prior_rollout = (followup / "prior-rollout.jsonl").read_bytes()
     command = review.scoped_command(repo, head, profile, UNTIMED_SMOKE_REVIEW)
     confirmed = transport.reviewer_journal(
         raw, input_cap=None, output_cap=None, allowed_commands=[command]
@@ -556,9 +558,9 @@ def reviewed_untimed_smoke(repo: Path) -> str:
     review.require_verification(raw)
     answer = cp.strict_json(confirmed["response"].encode())
     transport.verify_review_continuation(
-        (followup / "prior-rollout.jsonl").read_bytes(),
+        prior_rollout,
         completed,
-        (followup / "packet.txt").read_bytes(),
+        packet,
         confirmed["response"],
     )
     if (
@@ -590,9 +592,9 @@ def reviewed_untimed_smoke(repo: Path) -> str:
             kind=followup.name,
             context_sha256=digest(original["context"]),
             initial_journal_sha256=sha(initial / "output/journal.jsonl"),
-            packet_sha256=sha(followup / "packet.txt"),
+            packet_sha256=transport.raw_hash(packet),
             preview_sha256=sha(followup / "preview.json"),
-            prior_rollout_sha256=sha(followup / "prior-rollout.jsonl"),
+            prior_rollout_sha256=transport.raw_hash(prior_rollout),
             exec_sha256=sha(followup / "exec.json"),
             profile_sha256=sha(profile_path),
         )

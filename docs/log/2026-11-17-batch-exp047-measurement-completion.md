@@ -2603,3 +2603,8 @@ review receipt binding. The corrective gate now requires a committed digest
 of the completed journal and rollout and checks the exact resumed user
 packet and final journal response. The client exposes both in its rollout.
 Retain the earlier verdicts and confirm the binding in the same context.
+
+The [receipt confirmation](2026-11-20-review-exp047-untimed-smoke-binding.md)
+returned FIX at `4c9ec87` on the order of packet and answer and on
+repeated reads of packet and prior rollout bytes. The corrective scope
+is exact chronological order and one shared byte snapshot for each file.

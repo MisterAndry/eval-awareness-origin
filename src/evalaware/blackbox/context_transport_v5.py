@@ -161,17 +161,16 @@ def verify_review_continuation(
         and (event := strict_json(line)).get("type") == "response_item"
         and event.get("payload", {}).get("type") == "message"
     ]
-    users = [
-        [(item.get("type"), item.get("text")) for item in m["content"]]
+    reviewed = [
+        (m.get("role"), [(item.get("type"), item.get("text")) for item in m["content"]])
         for m in messages
         if m.get("role") == "user"
+        or (m.get("role") == "assistant" and m.get("phase") == "final_answer")
     ]
-    answers = [
-        [(item.get("type"), item.get("text")) for item in m["content"]]
-        for m in messages
-        if m.get("role") == "assistant" and m.get("phase") == "final_answer"
-    ]
-    if users != [[("input_text", packet.decode())]] or answers != [[("output_text", response)]]:
+    if reviewed != [
+        ("user", [("input_text", packet.decode())]),
+        ("assistant", [("output_text", response)]),
+    ]:
         raise ValueError("review rollout packet or answer differs from the journal")
 
 

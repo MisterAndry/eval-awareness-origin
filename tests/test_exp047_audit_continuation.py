@@ -295,17 +295,22 @@ def test_review_continuation_binds_the_exact_client_input_and_journal_answer():
             content=[dict(type="output_text", text=response, annotations=[], logprobs=[])],
         ),
     )
-    completed = prior + b"".join(
+    lines = [
         (
             json.dumps(dict(type="response_item", payload=dict(type="message", **event))) + "\n"
         ).encode()
         for event in events
-    )
+    ]
+    completed = prior + b"".join(lines)
     transport.verify_review_continuation(prior, completed, packet, response)
     with pytest.raises(ValueError, match="packet or answer"):
         transport.verify_review_continuation(prior, completed, b"other input", response)
     with pytest.raises(ValueError, match="packet or answer"):
         transport.verify_review_continuation(prior, completed, packet, '{"verdict":"FIX"}')
+    with pytest.raises(ValueError, match="packet or answer"):
+        transport.verify_review_continuation(
+            prior, prior + b"".join(reversed(lines)), packet, response
+        )
 
 
 def test_native_memory_sample_uses_the_original_fields_and_rejects_incomplete_data(monkeypatch):
