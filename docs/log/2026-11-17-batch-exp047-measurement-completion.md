@@ -2551,3 +2551,12 @@ passed the exact Git binding fix at `9ad5c171af7e7bbbddd3d114e7d5490bd0540065`.
 The verification exited 0 with 44 tests. Local end-to-end admission then
 verified the seal, both stops, both review receipts and 1,016 carried
 seconds. Run the admitted resource remainder without a per-sample cutoff.
+
+The [process-counter stop](2026-11-19-exp047-resource-process-memory-stop.md)
+followed the native telemetry release. An inert probe observed twelve
+valid current footprints above the reported peak. Charge the larger
+counter and retain the original process and host limits. The owner made
+a memory ceiling increase conditional on safety. The observed trigger
+did not exceed a ceiling, so this repair does not increase memory.
+Preserve all three failed resource receipts and carry 1,051 wall seconds.
+The scoped make check passed 50 tests.

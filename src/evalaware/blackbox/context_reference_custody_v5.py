@@ -56,6 +56,8 @@ TELEMETRY_RELEASES = QUOTA_RELEASES / "resource-telemetry-repair"
 TELEMETRY_REVIEW = "reference-resource-telemetry-preuse"
 TELEMETRY_ADR = "docs/decisions/ADR-0079-exp047-resource-telemetry.md"
 TELEMETRY_PRIOR_SECONDS = 1016
+MEMORY_TELEMETRY_PRIOR_SECONDS = 1051
+MEMORY_TELEMETRY_STOP = "c8ff10fef8e7d95783a916f52b5211989da88651185ee444a7778b52bd46fc6b"
 TELEMETRY_RESOURCE_NAME = f"resources-{QUOTA_SUFFIX}"
 TELEMETRY_STOPS = (
     "9a0be32d6154b08febd939725b299e396df6e1b45bcaf3f47f4594f0360f75f6",
@@ -406,6 +408,21 @@ def telemetry_evidence(repo: Path) -> tuple[str, bytes]:
     ), b"Exact EXP-047 resource repair evidence:\n" + payload + b"\n"
 
 
+def process_memory_evidence(repo: Path) -> tuple[str, bytes]:
+    """Bind the observed process-counter stop alongside both prior telemetry stops."""
+    identity = telemetry_identity(repo)
+    profile = launch.load_profile(repo / launch.REFERENCE_PROFILE_PATH)
+    archive = Path(profile.scratch_root) / f"{TELEMETRY_RESOURCE_NAME}-telemetry-stop-v3"
+    if sha(archive / "stop.json") != MEMORY_TELEMETRY_STOP or (archive / "accepted.json").exists():
+        raise ValueError("the exact process memory telemetry stop is required")
+    identity["stop_sha256"].append(MEMORY_TELEMETRY_STOP)
+    identity["charged_prior_seconds"] = MEMORY_TELEMETRY_PRIOR_SECONDS
+    payload = cp.json_bytes(identity)
+    return transport.raw_hash(
+        payload
+    ), b"Exact EXP-047 process telemetry repair:\n" + payload + b"\n"
+
+
 def reviewed_telemetry_repair(repo: Path) -> tuple[str, int]:
     """Admit only the exact resource repair, preserving the original seal review."""
     from evalaware.blackbox import context_review_v5 as review
@@ -416,13 +433,14 @@ def reviewed_telemetry_repair(repo: Path) -> tuple[str, int]:
     )
     reviews.verify_fresh_review(repo, pin["head"], TELEMETRY_RELEASES, TELEMETRY_REVIEW)
     fix = cp.strict_json(
-        evidence._committed(repo, "HEAD", TELEMETRY_RELEASES / "review-confirmation.json")
+        evidence._committed(repo, "HEAD", TELEMETRY_RELEASES / "review-process-memory.json")
     )
     profile_path = repo / evidence.REVIEW_PROFILE
     profile = launch.load_profile(profile_path)
     initial = Path(pin["session"]).parent
     prior = cp.object_at(initial / "output/accepted-review.json")
-    followup = initial.with_name(f"{TELEMETRY_REVIEW}-confirmation")
+    previous = initial.with_name(f"{TELEMETRY_REVIEW}-confirmation")
+    followup = initial.with_name(f"{TELEMETRY_REVIEW}-process-memory")
     head = fix["head"]
     raw = (followup / "output/journal.jsonl").read_bytes()
     command = review.scoped_command(repo, head, profile, TELEMETRY_REVIEW)
@@ -453,6 +471,8 @@ def reviewed_telemetry_repair(repo: Path) -> tuple[str, int]:
             kind=followup.name,
             context_sha256=digest(prior["context"]),
             initial_journal_sha256=sha(initial / "output/journal.jsonl"),
+            previous_confirmation_journal_sha256=sha(previous / "output/journal.jsonl"),
+            resource_evidence_sha256=process_memory_evidence(repo)[0],
             packet_sha256=sha(followup / "packet.txt"),
             preview_sha256=sha(followup / "preview.json"),
             prior_rollout_sha256=sha(followup / "prior-rollout.jsonl"),
@@ -464,4 +484,4 @@ def reviewed_telemetry_repair(repo: Path) -> tuple[str, int]:
         or answer.get("review_head") != head
     ):
         raise ValueError("exact reviewed resource telemetry implementation required")
-    return head, TELEMETRY_PRIOR_SECONDS
+    return head, MEMORY_TELEMETRY_PRIOR_SECONDS

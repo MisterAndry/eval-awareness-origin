@@ -279,6 +279,26 @@ def test_native_memory_sample_uses_the_original_fields_and_rejects_incomplete_da
         measured._vm_host(0.1)
 
 
+def test_process_memory_guard_charges_the_larger_live_or_reported_peak(monkeypatch):
+    def read(current, peak, rss):
+        def query(pid, version, out):
+            assert (pid, version) == (7, 4)
+            out._obj.rss = rss
+            out._obj.footprint = current
+            out._obj.peak_footprint = peak
+            return 0
+
+        monkeypatch.setattr(measured, "_rusage_call", lambda: query)
+        return measured._pid_memory(7)
+
+    assert read(32768, 16384, 4096) == (4096, 32768)
+    assert read(16384, 32768, 4096) == (4096, 32768)
+    with pytest.raises(OSError, match="process memory telemetry incomplete"):
+        read(0, 0, 4096)
+    with pytest.raises(OSError, match="process memory telemetry incomplete"):
+        read(16384, 32768, 0)
+
+
 def test_only_third_custody_session_can_use_the_adjudication_model():
     value = receipt()
     value["checks"].update(no_retries=False, no_prior_exposure=False)

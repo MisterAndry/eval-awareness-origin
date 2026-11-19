@@ -6,6 +6,7 @@ watchdog path is retained; v5 provenance replaces root/signature admission.
 
 import ctypes
 import dataclasses
+import errno
 import gc
 import hashlib
 import math
@@ -915,9 +916,11 @@ def _pid_memory(pid: int) -> tuple[int, int]:
     usage = _Rusage()
     if _rusage_call()(pid, 4, ctypes.byref(usage)) != 0:
         raise OSError(ctypes.get_errno(), "process memory telemetry unavailable")
-    if not 0 < usage.footprint <= usage.peak_footprint or usage.rss <= 0:
-        raise ValueError("invalid Darwin process memory counters")
-    return usage.rss, usage.peak_footprint
+    # Darwin can expose a new current footprint before the peak is updated.
+    footprint = max(usage.footprint, usage.peak_footprint)
+    if footprint <= 0 or usage.rss <= 0:
+        raise OSError(errno.EAGAIN, "process memory telemetry incomplete")
+    return usage.rss, footprint
 
 
 def _self_memory(memory: Memory) -> tuple[int, int]:
