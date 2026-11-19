@@ -560,3 +560,7 @@ The [custody adjudication](../../docs/log/2026-11-19-exp047-custodian-adjudicati
 confirmed the grammar-admission stop. The versioned candidate is closed
 with all 464 fallback items retained and no sealed bank or scientific
 result. The [distinct actual-outcome review](../../docs/log/2026-11-19-review-exp047-custody-adjudication-result.md) confirmed the stop.
+
+[ADR-0069](../../docs/decisions/ADR-0069-exp047-prospective-grammar-admission.md)
+admits a separate successor with a prospective grammar check before readers
+or a full bank render. The exact pre-use review precedes authoring.

@@ -21,6 +21,7 @@ PREFIX_REVIEW_KINDS = {
     "tail-preuse",
     "astra-preuse",
     "custody-replay-preuse",
+    "grammar-successor-preuse",
 } | PREFIX_RESULT_KINDS
 REVIEW_KINDS = {"preuse", "preuse-repair", "result"} | RECOVERY_REVIEW_KINDS | PREFIX_REVIEW_KINDS
 AUDIT_ORIGINAL_JOURNAL = "bea178454249db5858f47023ac8b83c363f251a94e6ad0a6d8cd11261438b8cd"

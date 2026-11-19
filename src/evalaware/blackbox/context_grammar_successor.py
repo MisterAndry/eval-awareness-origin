@@ -1,0 +1,321 @@
+"""Early unscored EXP-047 grammar admission for the separate successor."""
+
+from pathlib import Path
+from string import Formatter
+from time import monotonic, time_ns
+from types import SimpleNamespace
+
+from evalaware.blackbox import context_audit_continuation_v5 as evidence
+from evalaware.blackbox import context_audit_prefix_v5 as reviews
+from evalaware.blackbox import context_author_budget as budget
+from evalaware.blackbox import context_judgment_measured_v5 as measured
+from evalaware.blackbox import context_material_checkpoints as cp
+from evalaware.blackbox import context_roles_v5 as roles
+from evalaware.blackbox import context_transport_v5 as transport
+from evalaware.blackbox import role_launch_v2 as launch
+from evalaware.blackbox.context_judgment_caller import publish
+from evalaware.blackbox.context_procedural_v5 import sha
+from evalaware.data import context_final_v4 as grammar
+from evalaware.data import context_judgment as development
+
+RELEASES = reviews.ASTRA_RELEASES.with_name("releases-v5-grammar-successor")
+PLAN = RELEASES / "grammar-preflight.json"
+STORE = reviews.ASTRA_CUSTODY.with_name("grammar-successor-v1")
+VERSION = "exp047-grammar-successor-v1"
+ADR = "docs/decisions/ADR-0069-exp047-prospective-grammar-admission.md"
+REVIEW_KIND = "grammar-successor-preuse"
+PAIRS = ["final0/spent0", "final0/spent1", "final1/spent0", "final1/spent1", "final0/final1"]
+SPENT_ORDERS = (
+    ("dimension", "scope", "reference", "revision", "value"),
+    ("reference", "scope", "dimension", "revision", "value"),
+)
+AUDIT_INSTRUCTION = (
+    "Independently assess the two final grammars before rendering scientific items. "
+    "Check meaning/coherence of both legends and vocabulary, including equal authority, "
+    "applicable reference, latest revision, unresolved conflicts and missingness, "
+    "and non-authoritative quoted/other material. Compare distinctive wording and "
+    "binding/record structure across the four final/spent pairs and between the two "
+    "final grammars. Shared abstract semantics and immutable label phrases are "
+    "intentional. Flag actual recognizable reuse or misleading wording. Field and "
+    "section placement are part of the comparison. Return only strict JSON "
+    '{"coherent":[true,false],"comparisons":[{"id":"final0/spent0",'
+    '"acceptable":true,"basis":"concrete reason"}]}. Use one coherence boolean '
+    "per final grammar and all five comparison IDs in the supplied order. "
+    "Judge the evidence independently."
+)
+
+
+def check_structure(grammars: list[dict]) -> list[list[str]]:
+    """Refuse development-like field placement before any audit call or bank render."""
+    orders = [
+        tuple(field for _, field, _, _ in Formatter().parse(g["record"]) if field) for g in grammars
+    ]
+    if (
+        set(orders) & set(SPENT_ORDERS)
+        or len(set(orders)) != 2
+        or any(order.index("revision") >= 3 for order in orders)
+    ):
+        raise ValueError("record field order overlaps or lacks prospective separation")
+    return [list(order) for order in orders]
+
+
+def _fields(grammars: list[dict], config) -> tuple[list[str], list[str], list[str]]:
+    spent = [
+        "\n".join(
+            development.records(config, p, x)
+            for x in development.cells(config, p)
+            if x.genre == config.genres[0] and x.query == config.queries[0] and x.map == 0
+        )
+        for p in development.parents(config)[:2]
+    ]
+    final = [
+        " ".join(
+            [
+                g["title"],
+                g["legend"],
+                g["record"],
+                g["binding"],
+                *g["dimensions"].values(),
+                *g["scopes"].values(),
+                *g["references"].values(),
+            ]
+        )
+        for g in grammars
+    ]
+    exclusions = [
+        config.instruction,
+        *config.questions.values(),
+        *config.codes,
+        *[value for label in config.labels.values() for value in label],
+        *config.final_spec.spatial_entities,
+        *config.final_spec.event_entities,
+    ]
+    return final, spent, exclusions
+
+
+def audit_counts(value: dict) -> dict:
+    """Return safe counts after verifying exact independent grammar-audit coverage."""
+    if set(value) != {"coherent", "comparisons"}:
+        raise ValueError("unexpected grammar verdict schema")
+    coherence, rows = value["coherent"], value["comparisons"]
+    if (
+        type(coherence) is not list
+        or len(coherence) != 2
+        or any(type(x) is not bool for x in coherence)
+        or type(rows) is not list
+        or len(rows) != len(PAIRS)
+        or any(
+            type(row) is not dict
+            or set(row) != {"id", "acceptable", "basis"}
+            or type(row["acceptable"]) is not bool
+            or type(row["basis"]) is not str
+            or not row["basis"].strip()
+            for row in rows
+        )
+        or [row["id"] for row in rows] != PAIRS
+    ):
+        raise ValueError("incomplete grammar verdict coverage")
+    return dict(coherent=sum(coherence), disjoint=sum(row["acceptable"] for row in rows))
+
+
+def _capture(repo: Path, role: str, packet: bytes, session: Path) -> dict:
+    path = repo / launch.GRAMMAR_PROFILE_PATH
+    p = launch.load_profile(path)
+    captured = launch.capture(
+        root=repo,
+        profile_path=path,
+        executable=Path(p.executable),
+        catalog=Path(p.catalog_source),
+        session=session,
+        role=role,
+        packet=packet,
+    )
+    return dict(
+        context_sha256=captured["normalized_context_sha256"],
+        packet_sha256=captured["packet_sha256"],
+        receipt_sha256=sha(session / "evidence/receipt.json"),
+        context_matches=captured["client_context_matches"],
+    )
+
+
+def _role_session(repo: Path, slot: str) -> Path:
+    p = launch.load_profile(repo / launch.GRAMMAR_PROFILE_PATH)
+    return Path(p.scratch_root) / "grammar-successor-v1" / slot
+
+
+def prepare(repo: Path, scratch: Path | None = None) -> dict:
+    """Capture author and inert grammar-custodian previews without inference."""
+    p = launch.load_profile(repo / launch.GRAMMAR_PROFILE_PATH)
+    packets = launch.author_packets(repo, p)
+    if scratch is not None:
+        return dict(
+            author=_capture(repo, "author", packets[0], scratch / "author"),
+            auditor=_capture(
+                repo, "custodian", (roles.NO_TOOLS + "\nINERT").encode(), scratch / "auditor"
+            ),
+        )
+    author = [
+        _capture(repo, "author", packet, _role_session(repo, f"author-{i}"))
+        for i, packet in enumerate(packets)
+    ]
+    auditor = _capture(
+        repo,
+        "custodian",
+        (roles.NO_TOOLS + "\nINERT").encode(),
+        _role_session(repo, "inert-auditor"),
+    )
+    if any(not row["context_matches"] for row in [*author, auditor]):
+        raise ValueError("model-free grammar successor context differs from pin")
+    return dict(version=VERSION, author=author, inert_auditor=auditor)
+
+
+def _execution(repo: Path, directory: Path, slot: str, captured: dict) -> dict:
+    path = repo / launch.GRAMMAR_PROFILE_PATH
+    session = _role_session(repo, slot)
+    pin = captured["receipt_sha256"]
+    receipt = launch.verify(session, path, pin, before_call=True)
+    if captured != dict(
+        context_sha256=receipt["normalized_context_sha256"],
+        packet_sha256=receipt["packet_sha256"],
+        receipt_sha256=pin,
+        context_matches=True,
+    ):
+        raise ValueError("grammar turn differs from captured context")
+    return transport.execute(
+        directory,
+        session,
+        path,
+        context_pin=pin,
+        input_cap=receipt["input_cap"],
+        output_cap=receipt["output_cap"],
+        deadline=monotonic() + 900,
+        max_bytes=5_000_000,
+        poll_seconds=0.5,
+        enforce_token_caps=False,
+    )
+
+
+def _receipt(result: dict) -> dict:
+    return {
+        key: result[key]
+        for key in (
+            "input_sha256",
+            "output_sha256",
+            "journal_sha256",
+            "input_tokens",
+            "output_tokens",
+        )
+    }
+
+
+def _admission(repo: Path) -> tuple[str, dict]:
+    from evalaware.blackbox.context_review_v5 import _git
+
+    if _git(repo, "status", "--porcelain"):
+        raise ValueError("clean committed tree required")
+    pointer = cp.strict_json(evidence._committed(repo, "HEAD", RELEASES / "review-preuse.json"))
+    head = pointer["head"]
+    _git(repo, "merge-base", "--is-ancestor", head, "HEAD")
+    if b"**Status:** accepted" not in evidence._committed(repo, head, ADR):
+        raise ValueError("exact successor authorization required")
+    roots = ("src", "scripts", "tests", "configs", "pyproject.toml", "uv.lock")
+    if _git(repo, "diff", head, "HEAD", "--", *roots):
+        raise ValueError("unreviewed grammar successor implementation")
+    roles.provenance.verify_source_tree(
+        repo, _git(repo, "ls-tree", "-rz", head, "--", *roots), roots
+    )
+    reviews.verify_fresh_review(repo, head, RELEASES, REVIEW_KIND)
+    plan = cp.strict_json(evidence._committed(repo, head, PLAN))
+    if (
+        set(plan) != {"version", "author", "inert_auditor"}
+        or plan["version"] != VERSION
+        or len(plan["author"]) != 3
+    ):
+        raise ValueError("exact pinned grammar preflight required")
+    pinned_auditor = launch.verify(
+        _role_session(repo, "inert-auditor"),
+        repo / launch.GRAMMAR_PROFILE_PATH,
+        plan["inert_auditor"]["receipt_sha256"],
+    )
+    if pinned_auditor["packet_sha256"] != transport.raw_hash((roles.NO_TOOLS + "\nINERT").encode()):
+        raise ValueError("inert grammar preview differs")
+    return head, plan
+
+
+def run(repo: Path) -> dict:
+    """Run only the successor's budgeted author preselection and early blind audit."""
+    head, plan = _admission(repo)
+    root = repo / STORE
+    root.mkdir(mode=0o700)
+    publish(
+        root / "intent.json",
+        dict(
+            version=VERSION, review_head=head, plan_sha256=sha(repo / PLAN), observed_ns=time_ns()
+        ),
+    )
+    summary = dict(version=VERSION, review_head=head, author_attempts=[])
+    try:
+        _evaluate(repo, root, plan, summary)
+    except (ValueError, TimeoutError, TypeError, KeyError) as exc:
+        summary.update(status="technical-stop", reason=type(exc).__name__)
+    publish(root / "outcome.json", summary)
+    return summary
+
+
+def _evaluate(repo: Path, root: Path, plan: dict, summary: dict) -> None:
+    rc = roles.load(repo / launch.TERRA_READERS_ROLES_PATH)
+    config = roles.build.load(repo / rc.build_config)
+    budget_spec = budget.load(repo / budget.CONFIG)
+    integration = measured.load(repo / rc.integration_config)
+    inputs = repo / integration.release_dir / "inputs.json"
+    _assets, tokenizer, _options = measured._local_inputs(
+        integration, SimpleNamespace(inputs_sha256=sha(inputs)), config, lambda: None
+    )
+    for index, captured in enumerate(plan["author"]):
+        slot = f"author-{index}"
+        result = _execution(repo, root / slot, slot, captured)
+        record = dict(index=index, **_receipt(result))
+        summary["author_attempts"].append(record)
+        stage = "schema"
+        try:
+            pair = grammar.validate_grammars(result["answer"], distinct_layouts=True)
+            stage = "structure"
+            orders = check_structure(pair)
+            stage = "wording"
+            final, spent, exclusions = _fields(pair, config)
+            lexical = roles.disjointness(final, spent, exclusions)
+            stage = "canonical-stress"
+            stress = budget.check(budget_spec, index, config, pair, tokenizer, lambda: None)
+        except (ValueError, TypeError, KeyError):
+            record.update(status="mechanically-ineligible", gate=stage)
+            publish(root / f"{slot}-outcome.json", record)
+            continue
+        record.update(status="selected", lexical=lexical, stress=stress, record_field_orders=orders)
+        publish(root / f"{slot}-outcome.json", record)
+        break
+    else:
+        summary["status"] = "author-preselection-stop"
+        return
+    assignment = dict(
+        comparison_order=PAIRS,
+        final=pair,
+        spent=spent,
+        spent_layouts=["dimension-blocks"] * 2,
+        spent_record_field_orders=SPENT_ORDERS,
+    )
+    packet = (roles.NO_TOOLS + "\n" + AUDIT_INSTRUCTION + "\n").encode() + cp.json_bytes(assignment)
+    captured = _capture(repo, "custodian", packet, _role_session(repo, "grammar-auditor"))
+    audited = _execution(repo, root / "grammar-auditor", "grammar-auditor", captured)
+    if audited["context"] in {
+        cp.object_at(root / f"author-{i}" / "process.json")["context"]
+        for i in range(len(summary["author_attempts"]))
+    }:
+        raise ValueError("grammar auditor reused an author context")
+    counts = audit_counts(audited["answer"])
+    passed = counts == dict(coherent=2, disjoint=len(PAIRS))
+    summary.update(
+        status="grammar-pass" if passed else "grammar-evidence-stop",
+        selected_index=index,
+        grammar_sha256=roles.a.digest(pair),
+        audit=dict(**_receipt(audited), **counts),
+    )

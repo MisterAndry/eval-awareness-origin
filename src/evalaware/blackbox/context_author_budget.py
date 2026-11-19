@@ -34,6 +34,21 @@ class AuthorBudgetError(ValueError):
     """An author candidate failed model-free preselection."""
 
 
+def distinct_layout_packet(base: bytes) -> bytes:
+    """Change only the allowed abstract structure for the isolated successor."""
+    original = b"Layout is dimension-blocks for one grammar, bindings-first for the other."
+    # The frozen packet preserves the source line wrapping.
+    if base.count(original) != 1:
+        raise ValueError("original author layout instruction differs")
+    return base.replace(
+        original,
+        b"Layout is bindings-first for one grammar and bindings-last for the other. "
+        b"Keep all bindings together at that end of the Records section. "
+        b"In each record put {revision} among the first three fields. "
+        b"Use different orders of record fields for the two grammars.",
+    )
+
+
 def load(path: Path) -> Budget:
     """Load the committed schedule before the first author invocation."""
     raw = load_yaml(path)

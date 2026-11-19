@@ -2228,3 +2228,15 @@ candidate. Preserve all historical Results and local custody.
 The scoped offline `make check` passed with 34 tests and Ruff lint/format
 across the changed implementation. All closed numerical checks were left
 as previously recorded.
+
+### 2026-11-19 prospective successor grammar admission
+
+The owner instructed continuation with a new candidate after the registered
+grammar stop. Start from clean `main` at
+`b06f3529148c763bf1ec3e54a9e4d95ce68d8f19`. [ADR-0069](../decisions/ADR-0069-exp047-prospective-grammar-admission.md)
+removes the compelled overlap in coarse placement. It moves syntax,
+structure, lexical overlap, canonical stress and blind grammar comparison
+ahead of final parent sampling and bank assembly. Keep the previous bank
+and all receipts out of the new calls. Commit the exact packet previews,
+run independent pre-use and retain each completed stage. Continue only
+if the new grammar passes. Scientific rules and one-shot final are fixed.

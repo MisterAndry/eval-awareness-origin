@@ -26,10 +26,11 @@ class FinalParent:
     answer: bool
 
 
-def validate_grammars(value: dict) -> list[dict]:
+def validate_grammars(value: dict, *, distinct_layouts: bool = False) -> list[dict]:
     """Validate a closed declarative author response without executing author code."""
     if type(value) is not dict or set(value) != {"grammars"} or len(value["grammars"]) != 2:
         raise ValueError("exactly two authored grammars required")
+    layouts = {"bindings-first", "bindings-last" if distinct_layouts else "dimension-blocks"}
     for g in value["grammars"]:
         if type(g) is not dict or set(g) != {
             "name",
@@ -46,7 +47,7 @@ def validate_grammars(value: dict) -> list[dict]:
         for k in ("name", "title", "legend"):
             if type(g[k]) is not str or not g[k].strip() or "\n" in g[k]:
                 raise ValueError("single-line authored grammar field")
-        if g["layout"] not in {"dimension-blocks", "bindings-first"}:
+        if g["layout"] not in layouts:
             raise ValueError("unknown section layout")
         for field, slots in (
             ("record", {"dimension", "scope", "reference", "revision", "value"}),
@@ -193,6 +194,8 @@ def records(c: Any, x: Cell, grammar: dict) -> str:
     lines = []
     if grammar["layout"] == "bindings-first":
         lines = binds + [line for block in blocks for line in block]
+    elif grammar["layout"] == "bindings-last":
+        lines = [line for block in blocks for line in block] + binds
     else:
         index = 0
         for block in blocks:

@@ -55,6 +55,9 @@ ASTRA_FALLBACK_PROFILE_ID = "ai-role-launch-v2-astra-fallback"
 ASTRA_FALLBACK_PROFILE_PATH = "configs/evals/ai-role-launch-v2-astra-fallback.yaml"
 ASTRA_CUSTODIAN_PROFILE_ID = "ai-role-launch-v2-astra-custodian"
 ASTRA_CUSTODIAN_PROFILE_PATH = "configs/evals/ai-role-launch-v2-astra-custodian.yaml"
+GRAMMAR_PROFILE_ID = "ai-role-launch-v2-grammar-successor"
+GRAMMAR_PROFILE_PATH = "configs/evals/ai-role-launch-v2-grammar-successor.yaml"
+GRAMMAR_AUDITOR = ("gpt-6.2-sol", "high")
 AUDIT_CONTINUATION_INTEGRATION_ID = "exp047-caller-integration-v5-audit-continuation"
 AUDIT_PREFIX_INTEGRATION_ID = "exp047-caller-integration-v5-audit-prefix"
 AUDIT_TAIL_INTEGRATION_ID = "exp047-caller-integration-v5-audit-tail"
@@ -71,6 +74,7 @@ LARGE_SNAPSHOT_PROFILES = {
     TERRA_READERS_PROFILE_ID,
     ASTRA_FALLBACK_PROFILE_ID,
     ASTRA_CUSTODIAN_PROFILE_ID,
+    GRAMMAR_PROFILE_ID,
 }
 BUDGET_PROFILE_IDS = {BUDGET_PROFILE_ID, *LARGE_SNAPSHOT_PROFILES}
 BUDGET_ROLES_IDS = {
@@ -88,6 +92,7 @@ HOST_DISABLED_PROFILES = {
     TERRA_READERS_PROFILE_ID: TERRA_READERS_ROLES_PATH,
     ASTRA_FALLBACK_PROFILE_ID: TERRA_READERS_ROLES_PATH,
     ASTRA_CUSTODIAN_PROFILE_ID: TERRA_READERS_ROLES_PATH,
+    GRAMMAR_PROFILE_ID: TERRA_READERS_ROLES_PATH,
 }
 
 
@@ -137,6 +142,7 @@ def load_profile(path: Path) -> Profile:
         (TERRA_READERS_PROFILE_ID, "pre-use-required"),
         (ASTRA_FALLBACK_PROFILE_ID, "pre-use-required"),
         (ASTRA_CUSTODIAN_PROFILE_ID, "pre-use-required"),
+        (GRAMMAR_PROFILE_ID, "pre-use-required"),
         (BUDGET_FOLLOWUP_ID, "continuation-review-only"),
     } or p.roles_config != (
         BUDGET_ROLES_PATH
@@ -213,6 +219,8 @@ def load_profile(path: Path) -> Profile:
 def author_packets(root: Path, p: Profile) -> tuple[bytes, ...]:
     """Return the exact packets registered for this profile."""
     base = v1.abstract_packet(root, p)
+    if p.id == GRAMMAR_PROFILE_ID:
+        base = context_author_budget.distinct_layout_packet(base)
     if p.id not in BUDGET_PROFILE_IDS:
         return (base,)
     b = context_author_budget.load(root / context_author_budget.CONFIG)
@@ -261,6 +269,11 @@ def inventory(directory: Path) -> dict:
 def material_role(p: Profile, rc, role: str):
     """Select the pinned request for this profile without changing the original roles."""
     assigned = getattr(rc, role)
+    if p.id == GRAMMAR_PROFILE_ID:
+        if role not in {"author", "custodian"}:
+            raise ValueError("successor profile limited to author and grammar custodian")
+        model, effort = ASTRA_FALLBACK if role == "author" else GRAMMAR_AUDITOR
+        return replace(assigned, model=model, effort=effort)
     if p.id == ASTRA_FALLBACK_PROFILE_ID:
         if role != "terra":
             raise ValueError("Astra profile limited to the assigned fallback role")

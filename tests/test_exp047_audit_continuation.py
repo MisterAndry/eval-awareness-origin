@@ -9,16 +9,73 @@ import pytest
 from evalaware.blackbox import context_audit_continuation_v5 as continuation
 from evalaware.blackbox import context_audit_prefix_v5 as prefix
 from evalaware.blackbox import context_custody_replay_v5 as replay
+from evalaware.blackbox import context_grammar_successor as grammar_successor
 from evalaware.blackbox import context_judgment_ai_audit_v5 as audit
 from evalaware.blackbox import context_judgment_measured_v5 as measured
 from evalaware.blackbox import context_procedural_v5 as provenance
 from evalaware.blackbox import context_roles_v5 as roles
 from evalaware.blackbox import context_transport_v5 as transport
 from evalaware.blackbox import role_launch_v2 as launch
+from evalaware.data import context_final_parser_v4 as final_parser
+from evalaware.data import context_final_v4 as final_generator
+from evalaware.data.context_judgment import cells
 from tests.test_context_judgment_ai_audit import manifests
+from tests.test_context_procedural_v4 import config as fixture_config
+from tests.test_context_procedural_v4 import grammars as fixture_grammars
 from tests.test_role_bridge_v5 import receipt
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_successor_layouts_are_separate_and_preserve_all_fact_patterns():
+    grammars = fixture_grammars()
+    grammars[1]["layout"] = "bindings-last"
+    grammars[0]["layout"] = "bindings-first"
+    grammars[0]["record"] = "R {revision} D {dimension} V {value} S {scope} F {reference}."
+    grammars[1]["record"] = "F {reference} R {revision} V {value} S {scope} D {dimension}."
+    with pytest.raises(ValueError, match="unknown section layout"):
+        final_generator.validate_grammars({"grammars": grammars})
+    pair = final_generator.validate_grammars({"grammars": grammars}, distinct_layouts=True)
+    assert grammar_successor.check_structure(pair) == [
+        ["revision", "dimension", "value", "scope", "reference"],
+        ["reference", "revision", "value", "scope", "dimension"],
+    ]
+    c = fixture_config()
+    for g in pair:
+        parent = final_generator.FinalParent(
+            0,
+            "spatial-composition",
+            g["name"],
+            ("aaa", "bbb", "ccc", "horizontal", 3, 5, 1, -1),
+            False,
+        )
+        for cell in cells(c, parent):
+            text = final_generator.render(c, parent, cell, g)["text"]
+            parsed = final_parser.parse(text, g, c.labels, c.questions)
+            assert parsed["labels"] == {"status": cell.status, "objective": cell.objective}
+            assert parsed["answer_map"][c.codes[cell.gold_code]] == cell.gold
+            if cell.regime == "R":
+                lines = final_generator.records(c, cell, g).splitlines()[2:]
+                bindings = [line for line in lines if line.startswith("B")]
+                assert len(bindings) == 2
+                assert (lines[:2] if g["layout"] == "bindings-first" else lines[-2:]) == bindings
+    pair[0]["record"] = fixture_grammars()[0]["record"]
+    with pytest.raises(ValueError, match="prospective separation"):
+        grammar_successor.check_structure(pair)
+
+
+def test_successor_grammar_audit_requires_ordered_coverage_and_explicit_refusal():
+    rows = [
+        dict(id=pair, acceptable=True, basis="Inert comparison.")
+        for pair in grammar_successor.PAIRS
+    ]
+    verdict = dict(coherent=[True, True], comparisons=rows)
+    assert grammar_successor.audit_counts(verdict) == {"coherent": 2, "disjoint": 5}
+    rows[2]["acceptable"] = False
+    assert grammar_successor.audit_counts(verdict) == {"coherent": 2, "disjoint": 4}
+    del rows[2]
+    with pytest.raises(ValueError, match="coverage"):
+        grammar_successor.audit_counts(verdict)
 
 
 def test_targeted_review_caps_cannot_expand_the_captured_allocation(tmp_path, monkeypatch):
