@@ -5,6 +5,7 @@ from time import monotonic
 
 from evalaware.blackbox import context_audit_continuation_v5 as continuation
 from evalaware.blackbox import context_audit_prefix_v5 as prefix
+from evalaware.blackbox import context_grammar_material as reference
 from evalaware.blackbox import context_material_checkpoints as cp
 from evalaware.blackbox import context_roles_v5 as roles
 from evalaware.blackbox import context_transport_v5 as transport
@@ -18,6 +19,22 @@ PLAN = RELEASES / "custody-replay.json"
 STORE = prefix.ASTRA_CUSTODY.with_name("audit-custody-replay-v1")
 SPENT = prefix.ASTRA_SPENT.with_name("audit-custody-replay-v1-attempt.json")
 ADR = "docs/decisions/ADR-0068-exp047-custodian-adjudication.md"
+REFERENCE_VERSION = "exp047-reference-custody-replay-v1"
+REFERENCE_RELEASES = RELEASES.with_name("releases-v5-reference-custody-replay")
+REFERENCE_STORE = STORE.with_name("reference-custody-replay-v1")
+REFERENCE_SPENT = SPENT.with_name("reference-custody-replay-v1-attempt.json")
+REFERENCE_ADR = "docs/decisions/ADR-0075-exp047-reference-custody-adjudication.md"
+REFERENCE_REVIEW = "reference-custody-preuse"
+REFERENCE_SLOT = "custodian-2"
+REFERENCE_INSTRUCTION = (
+    "Assess the original and final read separately. Record any deficiency in the original "
+    "read with adequate=false and specific issues. Assess final_adequate and resolved "
+    "independently, using the actual final evidence and rationale. Use semantic_problem "
+    "for genuine misleading source wording, recognizable reuse, or a substantive semantic "
+    "defect in the final interpretation. An original-reader issue can remain documented "
+    "after it is resolved by the final read. If the final text or interpretation has a "
+    "concrete semantic deficiency, flag it and explain the evidence. Do not assume any outcome.\n"
+)
 INSTRUCTION = (
     "Independently assess prohibited paraphrased reuse of the distinctive surface "
     "phrasing, vocabulary, binding and assessment section structure. The underlying "
@@ -127,9 +144,61 @@ def _sources(repo: Path) -> tuple[bytes, list[str], dict]:
     )
 
 
-def prepare(repo: Path, session: Path) -> dict:
+def _reference_sources(repo: Path) -> tuple[bytes, list[str], dict]:
+    terminal_pin, _ = reference.verify_terminal(repo)
+    root = repo / reference.CUSTODY
+    terminal = cp.object_at(repo / reference.TERMINAL)["result"]
+    if terminal != {
+        "status": "technical-stop",
+        "reason": "unresolved final wording/semantic problem",
+        "contexts_spent": 28,
+        "stop_sha256": "b9169b37617a6bd4541ea4b77244dec45e32198551ae5888eb84c79dad8d38ae",
+    }:
+        raise ValueError("exact third custodian stop required")
+    profile = repo / launch.REFERENCE_PROFILE_PATH
+    p = launch.load_profile(profile)
+    directory = root / REFERENCE_SLOT
+    original, _, _ = reference.context_assignment(root, REFERENCE_SLOT, profile, p)
+    packet = (original / "evidence/packet.bin").read_bytes()
+    role = roles.load(repo / p.roles_config).custodian
+    packet_sha256 = transport.raw_hash(packet)
+    checked, raw = transport.replay_role(
+        directory,
+        original,
+        profile,
+        role="custodian",
+        requested=(role.model, role.effort, role.input_tokens, role.output_tokens),
+        packet_sha256=packet_sha256,
+        enforce_token_caps=False,
+    )
+    ids = [f"{index // 2}/reader{index % 2}" for index in range(118, 177)]
+    counts = result_rows(cp.strict_json(raw), ids)
+    guard, _, body = packet.partition(b"\n")
+    if (
+        guard != roles.NO_TOOLS.encode()
+        or counts
+        != dict(assigned=59, semantic_problems=12, final_unresolved=0, original_concerns=21)
+        or checked["journal_sha256"]
+        != "83aca292969720b3a1d3e25dbaabf5e4cfb9b6f90da6b50863c85a84dc7c2889"
+    ):
+        raise ValueError("original third custodian evidence differs")
+    clarified_packet = guard + b"\n" + REFERENCE_INSTRUCTION.encode() + body
+    return (
+        clarified_packet,
+        ids,
+        dict(
+            terminal_sha256=terminal_pin,
+            original_journal_sha256=checked["journal_sha256"],
+            original_packet_sha256=packet_sha256,
+            packet_sha256=transport.raw_hash(clarified_packet),
+        ),
+    )
+
+
+def prepare(repo: Path, session: Path, *, reference_candidate: bool = False) -> dict:
     """Capture the exact model-free Astra custodian preview."""
-    packet, _, identity = _sources(repo)
+    sources = _reference_sources if reference_candidate else _sources
+    packet, _, identity = sources(repo)
     profile = repo / launch.ASTRA_CUSTODIAN_PROFILE_PATH
     p = launch.load_profile(profile)
     preview = launch.capture(
@@ -145,7 +214,7 @@ def prepare(repo: Path, session: Path) -> dict:
     if preview["client_context_matches"]:
         launch.verify(session, profile, pin, before_call=True)
     return dict(
-        version=VERSION,
+        version=REFERENCE_VERSION if reference_candidate else VERSION,
         **identity,
         session=str(session),
         receipt_sha256=pin,
@@ -155,28 +224,35 @@ def prepare(repo: Path, session: Path) -> dict:
     )
 
 
-def run(repo: Path) -> dict:
+def run(repo: Path, *, reference_candidate: bool = False) -> dict:
     """Spend the exact admitted packet once and retain its terminal verdict."""
     from evalaware.blackbox.context_review_v5 import _git
 
     if _git(repo, "status", "--porcelain"):
         raise ValueError("clean committed tree required")
-    pin = cp.strict_json(continuation._committed(repo, "HEAD", RELEASES / "review-preuse.json"))
+    releases = REFERENCE_RELEASES if reference_candidate else RELEASES
+    version = REFERENCE_VERSION if reference_candidate else VERSION
+    plan_path = releases / "custody-replay.json"
+    pin = cp.strict_json(continuation._committed(repo, "HEAD", releases / "review-preuse.json"))
     head = pin["head"]
     _git(repo, "merge-base", "--is-ancestor", head, "HEAD")
-    if b"**Status:** accepted" not in continuation._committed(repo, head, ADR):
+    decision = REFERENCE_ADR if reference_candidate else ADR
+    if b"**Status:** accepted" not in continuation._committed(repo, head, decision):
         raise ValueError("exact committed custodian adjudication required")
-    if _git(repo, "diff", head, "HEAD", "--", "src", "scripts", "tests", "configs", str(PLAN)):
+    if _git(repo, "diff", head, "HEAD", "--", "src", "scripts", "tests", "configs", str(plan_path)):
         raise ValueError("unreviewed custodian replay implementation or plan")
-    prefix.verify_fresh_review(repo, head, RELEASES, "custody-replay-preuse")
-    plan = cp.strict_json(continuation._committed(repo, head, PLAN))
-    packet, ids, identity = _sources(repo)
+    kind = REFERENCE_REVIEW if reference_candidate else "custody-replay-preuse"
+    prefix.verify_fresh_review(repo, head, releases, kind)
+    plan = cp.strict_json(continuation._committed(repo, head, plan_path))
+    sources = _reference_sources if reference_candidate else _sources
+    packet, ids, identity = sources(repo)
     profile = repo / launch.ASTRA_CUSTODIAN_PROFILE_PATH
     p = launch.load_profile(profile)
-    session = Path(p.scratch_root) / "custody-replay-v1/context"
+    store_spec = REFERENCE_STORE if reference_candidate else STORE
+    session = Path(p.scratch_root) / store_spec.name.removeprefix("audit-") / "context"
     receipt = launch.verify(session, profile, plan["receipt_sha256"], before_call=True)
     if plan != dict(
-        version=VERSION,
+        version=version,
         **identity,
         session=str(session),
         receipt_sha256=plan["receipt_sha256"],
@@ -189,8 +265,12 @@ def run(repo: Path) -> dict:
         or receipt["role"] != "custodian"
     ):
         raise ValueError("unreviewed actual Astra custodian preview")
-    publish(repo / SPENT, dict(version=VERSION, plan_sha256=sha(repo / PLAN), review_head=head))
-    store = repo / STORE
+    spent = REFERENCE_SPENT if reference_candidate else SPENT
+    source_custody = reference.CUSTODY if reference_candidate else prefix.ASTRA_CUSTODY
+    publish(
+        repo / spent, dict(version=version, plan_sha256=sha(repo / plan_path), review_head=head)
+    )
+    store = repo / store_spec
     try:
         result = transport.execute(
             store,
@@ -206,11 +286,11 @@ def run(repo: Path) -> dict:
         )
         if result["context"] in {
             cp.object_at(process)["context"]
-            for process in (repo / prefix.ASTRA_CUSTODY).glob("*/process.json")
+            for process in (repo / source_custody).glob("*/process.json")
         }:
             raise ValueError("custodian replay reused an earlier context")
         counts = result_rows(result["answer"], ids)
-        fallback = set(cp.object_at(repo / prefix.ASTRA_CUSTODY / "fallback.json")["items"])
+        fallback = set(cp.object_at(repo / source_custody / "fallback.json")["items"])
         late = sum(
             int(row["id"].split("/")[0]) not in fallback
             and (not row["adequate"] or bool(row["issues"]))
@@ -229,6 +309,6 @@ def run(repo: Path) -> dict:
     except (ValueError, TimeoutError) as exc:
         store.mkdir(exist_ok=True)
         outcome = dict(status="technical-stop", reason=str(exc))
-    outcome.update(version=VERSION, plan_sha256=sha(repo / PLAN), review_head=head)
+    outcome.update(version=version, plan_sha256=sha(repo / plan_path), review_head=head)
     publish(store / "outcome.json", outcome)
     return outcome

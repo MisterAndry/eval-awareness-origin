@@ -21,7 +21,6 @@ _Last updated: 2026-11-19 (two-author grammar passed)._
 - [ADR-0067](decisions/ADR-0067-exp047-fallback-evidence-escalation.md)
   completed the audit fallback. [ADR-0068](decisions/ADR-0068-exp047-custodian-adjudication.md)
   confirmed the grammar stop. [Final review](log/2026-11-19-review-exp047-custody-adjudication-result.md) passed.
-- Candidate closed unsealed and unscored. See the batch log for prior attempts.
 - [ADR-0069](decisions/ADR-0069-exp047-prospective-grammar-admission.md)
   introduced an isolated successor. The early grammar audit stopped
   before assembly. The [actual-outcome review](log/2026-11-19-review-exp047-grammar-successor-result.md)
@@ -30,7 +29,6 @@ _Last updated: 2026-11-19 (two-author grammar passed)._
   confirmed the reference cases. Parallel legend wording blocked the candidate.
 - [ADR-0071](decisions/ADR-0071-exp047-distinct-legend-forms.md)
   admits the isolated prose and decision-table candidate after exact review.
-
 - [ADR-0072](decisions/ADR-0072-exp047-symbolic-grammar-frames.md) passed cross-split comparisons and stopped on within-final phrasing.
 - [ADR-0073](decisions/ADR-0073-exp047-separate-grammar-authors.md)
   passed the separate authors and early grammar audit.
@@ -39,7 +37,9 @@ _Last updated: 2026-11-19 (two-author grammar passed)._
   passed the early outcome and required two custody fixes before material.
   The [same-context confirmation](log/2026-11-19-review-exp047-reference-candidate-preuse.md)
   passed. The [startup follow-up](log/2026-11-19-review-exp047-reference-candidate-startup.md)
-  passed the isolated CPU path. Assembly passed. Blind readers are active. Resource
-  admission follows the seal. Independent actual-outcome review remains due.
+  passed the isolated CPU path. Assembly, readers and fallback passed.
+  The [third custody packet stopped](log/2026-11-19-exp047-reference-candidate-custody-stop.md).
+  [ADR-0075](decisions/ADR-0075-exp047-reference-custody-adjudication.md) binds
+  one blind adjudication with exact pre-use. Material remains unsealed.
 
 No SFT, downloads, paid API, remote science or EXP-038.

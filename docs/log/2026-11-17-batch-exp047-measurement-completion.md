@@ -2419,3 +2419,12 @@ mechanical receipt `49fe138deeb9bfdda4380a1e729a7cd1763379e4c8d7531e1afcaeabbf10
 assembly checkpoint `b408c872acddb5c17839448e642fc305d997aa129ebd3dd71142edcf6b4c08f6`.
 The same process moved into the first Terra reader track. No seal or
 scientific attempt is admitted by this checkpoint alone.
+
+The [full material terminal](2026-11-19-exp047-reference-candidate-custody-stop.md)
+binds both complete reader tracks, all 328 accepted fallback items, two
+accepted custody packets, and the third-packet semantic stop. All original
+receipts remain intact. [ADR-0075](../decisions/ADR-0075-exp047-reference-custody-adjudication.md)
+pins adjudication to the exact third assignment and leaves both reader
+tracks, all fallback responses and the accepted custody prefix reusable.
+One fresh independent review covers the recorded stop and the changed
+packet pre-use. No seal or scientific attempt occurred.

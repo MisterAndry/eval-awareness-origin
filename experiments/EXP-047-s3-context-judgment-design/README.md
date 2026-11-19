@@ -603,5 +603,8 @@ The [ADR-0073 actual early result](../../docs/log/2026-11-19-exp047-separate-aut
 passed every grammar check. [ADR-0074](../../docs/decisions/ADR-0074-exp047-grammar-checkpoint-material.md)
 binds both selected author journals to the new complete material route.
 The [startup follow-up](../../docs/log/2026-11-19-review-exp047-reference-candidate-startup.md)
-admitted the exact corrected release. Its assembly passed and the blind
-reader stage is active. An audit, seal and measured result are still pending.
+admitted the exact corrected release. It passed assembly, both reader
+tracks and the full fallback. The [third custody packet](../../docs/log/2026-11-19-exp047-reference-candidate-custody-stop.md)
+stopped on a semantic flag. The bank remains unsealed and unscored.
+[ADR-0075](../../docs/decisions/ADR-0075-exp047-reference-custody-adjudication.md)
+binds one exact adjudication for that packet.
