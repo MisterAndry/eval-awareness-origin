@@ -2284,3 +2284,9 @@ including five repository consistency cases. Align the material profile
 command, bind the actual and reviewed HEADs in the same-context verifier,
 and reject quoted ambiguous answers in the schema. Recapture unused
 material previews and request confirmation from the original reviewer.
+
+The [same-context confirmation](2026-11-19-review-exp047-grammar-cases-confirmation.md)
+passed at `5ff90e2fd7702f424b2f96e351dc60612c07dd9a`. The exact command
+printed its current and reviewed HEADs, verified no implementation
+difference and completed 32 selected tests with exit 0. All four new
+material preview receipts match. Run the isolated prospective grammar gate.

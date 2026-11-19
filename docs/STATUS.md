@@ -38,6 +38,6 @@ _Last updated: 2026-11-19 (reference-case admission prepared)._
   before assembly. The [actual-outcome review](log/2026-11-19-review-exp047-grammar-successor-result.md)
   confirmed the stop. EXP-047 remains unscored.
 - [ADR-0070](decisions/ADR-0070-exp047-reference-case-admission.md)
-  prepares the isolated reference-case admission. Exact pre-use is pending.
+  admits the isolated reference-case gate after same-context confirmation.
 
 No SFT, downloads, paid API, remote science or EXP-038.

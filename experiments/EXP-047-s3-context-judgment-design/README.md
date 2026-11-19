@@ -575,3 +575,5 @@ successor stopped before rendering a bank. The [actual-outcome review](../../doc
 prepares a further isolated candidate with explicit direct and linked
 evidence cases in the early grammar audit. Independent pre-use precedes
 authoring and the later material gate requires a passing grammar receipt.
+The [same-context confirmation](../../docs/log/2026-11-19-review-exp047-grammar-cases-confirmation.md)
+admitted the corrected reference-case gate.
