@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-19 (shape-only wall stop; time override prepared)._
+_Last updated: 2026-11-20 (untimed shape-only smoke admitted)._
 
 **Batch:** [B-2026-11-17-exp047-measurement-completion](log/2026-11-17-batch-exp047-measurement-completion.md).
 
@@ -40,6 +40,6 @@ _Last updated: 2026-11-19 (shape-only wall stop; time override prepared)._
   restored the prefix and [stopped on packet four](log/2026-11-19-exp047-reference-fourth-custody-stop.md).
 - [ADR-0077](decisions/ADR-0077-exp047-reference-custody-astra.md) accepted packets four and five. The [sixth](log/2026-11-19-exp047-reference-sixth-custody-quota-stop.md) hit subscription capacity.
 - [ADR-0078](decisions/ADR-0078-exp047-reference-custody-quota.md) [sealed the bank](log/2026-11-19-exp047-reference-custody-sealed.md).
-- [Resource dry passed](log/2026-11-19-exp047-resource-dry-pass.md). The [shape-only smoke hit its wall deadline](log/2026-11-19-exp047-shape-smoke-timed-stop.md). Review the [ADR-0080 override](decisions/ADR-0080-exp047-untimed-smoke.md), complete the smoke, then apply the original forecast.
+- [Resource dry passed](log/2026-11-19-exp047-resource-dry-pass.md). The [timed smoke stopped](log/2026-11-19-exp047-shape-smoke-timed-stop.md). [Untimed smoke pre-use passed](log/2026-11-20-review-exp047-untimed-smoke-preuse.md). Complete the shape-only schedule, then apply the original forecast.
 
 No SFT, downloads, paid API, remote science or EXP-038.

@@ -2608,3 +2608,10 @@ The [receipt confirmation](2026-11-20-review-exp047-untimed-smoke-binding.md)
 returned FIX at `4c9ec87` on the order of packet and answer and on
 repeated reads of packet and prior rollout bytes. The corrective scope
 is exact chronological order and one shared byte snapshot for each file.
+
+The [same-context pre-use confirmation](2026-11-20-review-exp047-untimed-smoke-preuse.md)
+passed at `a4f5344`. The completed journal and client rollout match the
+committed post-review approval. The selected verifier exited 0 with 49
+tests. The scoped make check passed 54. Run the admitted shape-only
+smoke under ADR-0080 with the same complete resource dry and bank seal.
+Apply the original combined resource forecast on complete timing evidence.

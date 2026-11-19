@@ -623,4 +623,5 @@ The [monitored resource dry](../../docs/log/2026-11-19-exp047-resource-dry-pass.
 then completed. The [first shape-only MPS smoke](../../docs/log/2026-11-19-exp047-shape-smoke-timed-stop.md)
 hit its wall deadline. [ADR-0080](../../docs/decisions/ADR-0080-exp047-untimed-smoke.md)
 removes that limit for the exact shape-only MPS smoke after independent
-pre-use. Complete the timing profile and apply the original forecast.
+[pre-use PASS](../../docs/log/2026-11-20-review-exp047-untimed-smoke-preuse.md).
+Complete the timing profile and apply the original forecast.
