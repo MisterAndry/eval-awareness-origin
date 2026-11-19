@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-19 (sixth custody packet subscription recovery)._
+_Last updated: 2026-11-19 (reference custody sealed)._
 
 **Batch:** [B-2026-11-17-exp047-measurement-completion](log/2026-11-17-batch-exp047-measurement-completion.md).
 
@@ -40,6 +40,6 @@ _Last updated: 2026-11-19 (sixth custody packet subscription recovery)._
   restored the prefix and [stopped on packet four](log/2026-11-19-exp047-reference-fourth-custody-stop.md).
 - [ADR-0077](decisions/ADR-0077-exp047-reference-custody-astra.md) accepted packets four and five. The [sixth](log/2026-11-19-exp047-reference-sixth-custody-quota-stop.md) hit subscription capacity.
 - [ADR-0078](decisions/ADR-0078-exp047-reference-custody-quota.md)
-  retains five accepted custody packets. [Pre-use](log/2026-11-19-review-exp047-reference-custody-quota-preuse.md) passed. Run from packet six.
+  [sealed the reference bank](log/2026-11-19-exp047-reference-custody-sealed.md). Run original resource admission, then conditional science and independent outcome review.
 
 No SFT, downloads, paid API, remote science or EXP-038.

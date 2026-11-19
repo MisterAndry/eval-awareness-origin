@@ -614,4 +614,6 @@ reused all accepted checkpoints and [stopped on the fourth packet](../../docs/lo
 accepted custody packets four and five under the existing Astra profile.
 The [sixth attempt](../../docs/log/2026-11-19-exp047-reference-sixth-custody-quota-stop.md)
 received a provider quota refusal. [ADR-0078](../../docs/decisions/ADR-0078-exp047-reference-custody-quota.md)
-retains the exact bank and resumes from packet six after exact pre-use.
+retained the exact bank and passed all remaining custody from packet six.
+The [sealed material outcome](../../docs/log/2026-11-19-exp047-reference-custody-sealed.md)
+is ready for original resource admission. Scientific results are pending.

@@ -1,0 +1,19 @@
+{
+  "bank_bytes": 1775580912,
+  "bank_sha256": "3cbf74e32e0e7ec1cc8f3bbe6253a73571ccc80650a05c7885b65926d52847f7",
+  "contexts_spent": 44,
+  "custody_packets": 16,
+  "fallback_items": 328,
+  "live_head": "ec414cf",
+  "material_items": 472,
+  "parents_sha256": "cd31eef8e9e5508d4e1dcbc10f20fef9b1caf1df1adc6ea43b6c175f328c2a32",
+  "reading_audits": 944,
+  "reviewed_implementation": "6d4e368fa5322e061719e863ea19bb9f3af2c6c1",
+  "scientific_scores_observed": false,
+  "seal_pointer_sha256": "9d90dff714dba92d91a77bddc565e0415d708c5d1ec97325e25ee803e90d40fe",
+  "seal_sha256": "7dee8175cd7ce48f004ae9b1af9defd398356a818a544f96568b8f59b3e8ab14",
+  "status": "sealed",
+  "supervisor_exit": 0,
+  "supervisor_exit_sha256": "3a3b8353bb9ea51cdd7cf66c086307656b484fbe294f2faa319ad9be0242cf3e",
+  "terminal_sha256": "dc39fad861ab7ac5bd20c874f85a0795a98c91edd65659e4fe43d29078e88743"
+}

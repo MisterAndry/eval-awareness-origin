@@ -2506,3 +2506,10 @@ Each copy retains its exact path, distinct inode, original metadata and
 SHA-256 `3cbf74e32e0e7ec1cc8f3bbe6253a73571ccc80650a05c7885b65926d52847f7`.
 This preserves 3,551,161,824 bytes of logical content while deduplicating
 physical storage. All custody and resource accounting stays logical.
+
+The [ADR-0078 worker](2026-11-19-exp047-reference-custody-sealed.md)
+passed all eleven pending custody packets and the full seal gate. It
+reused the same bank and both authors. The original union of 328 items
+matches the complete audit. The frozen seal is pinned in the route's
+tracked pointer. Begin the original resource admission; measured stages
+and their independent outcome review remain conditional.
