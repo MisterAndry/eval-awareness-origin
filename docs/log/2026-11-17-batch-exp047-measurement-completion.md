@@ -2615,3 +2615,12 @@ committed post-review approval. The selected verifier exited 0 with 49
 tests. The scoped make check passed 54. Run the admitted shape-only
 smoke under ADR-0080 with the same complete resource dry and bank seal.
 Apply the original combined resource forecast on complete timing evidence.
+
+The [first untimed smoke](2026-11-20-exp047-untimed-smoke-host-stop.md)
+at `a489ee3` exited 1 on a macOS host guard after 2,022 completed
+sequences. Its exact incomplete artifacts are archived. An offline
+load/unload probe for all three pinned checkpoints passed with no
+forward calls, with the host normal and the swap counter stable.
+The incomplete smoke exposes counts without the timing series. Reuse
+the completed material and dry, and retry the original shape schedule
+with an independent scratch observer for native host counters.
