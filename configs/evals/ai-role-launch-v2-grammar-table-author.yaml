@@ -82,6 +82,6 @@ reviewer_instructions: Independent scoped reviewer. Work only from the assigned 
 review_verification_command: cd /nonexistent/researcher/PythonProjects/eval-awareness-origin && env PYTHONDONTWRITEBYTECODE=1 PYTHONPYCACHEPREFIX=/private/tmp/exp047-audit-continuation-20261118/reviewer-unused-bytecode UV_CACHE_DIR=/private/tmp/exp047-audit-continuation-20261118/reviewer-uv /opt/homebrew/bin/uv run --offline --no-sync pytest tests/test_exp047_audit_continuation.py tests/test_exp047_material_checkpoints.py -p no:cacheprovider --basetemp=/private/tmp/exp047-audit-continuation-20261118/reviewer-tests
 code_mode_host_sha256: 10feae2abe764bcf2273e241ace67aecc360eb8c28a82a2988bf1d8498a9bacf
 author_variant_sha256:
-- 034cbcde132bee2cabc1526f4da508ce79a79a2d7b00069ec341c293f6375dee
-- 67f925010a5d4b15c9d5fff813e9e52207868f231843836e13074c24394cdc97
-- 11c43545978671dbd05131110199763a16d0d471a56c2269513169cda24aa31d
+- 4974d2da78506ed035ecfdfac63e824ebbb683e7de64559261ceb8ce0b9076c0
+- 564c7ee731da8ed242abbb0c6b994e12ce789d30c9de52403df9b3b4a9908e17
+- 0db19f93ec8443852d42f61ce48808b0df6904f46daf0cd928c29acc77c94522

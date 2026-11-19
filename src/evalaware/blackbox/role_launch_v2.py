@@ -248,20 +248,21 @@ def load_profile(path: Path) -> Profile:
 def author_packets(root: Path, p: Profile) -> tuple[bytes, ...]:
     """Return the exact packets registered for this profile."""
     base = v1.abstract_packet(root, p)
-    if p.id in GRAMMAR_PROFILES:
+    individual = p.id in SEPARATE_AUTHOR_PROFILES
+    if individual:
+        base = context_author_budget.individual_packet(base, SEPARATE_AUTHOR_PROFILES[p.id])
+    elif p.id in GRAMMAR_PROFILES:
         base = context_author_budget.distinct_layout_packet(base)
-    if p.id in GRAMMAR_PROFILES - {GRAMMAR_PROFILE_ID}:
-        base += context_author_budget.REFERENCE_CASE_INSTRUCTIONS
-    if p.id in GRAMMAR_PROFILES - {GRAMMAR_PROFILE_ID, GRAMMAR_CASES_PROFILE_ID}:
-        base += context_author_budget.LEGEND_STYLES
-    if p.id in {GRAMMAR_FRAMES_PROFILE_ID, *SEPARATE_AUTHOR_PROFILES}:
-        base += context_author_budget.SYMBOLIC_FRAMES
+        if p.id != GRAMMAR_PROFILE_ID:
+            base += context_author_budget.REFERENCE_CASE_INSTRUCTIONS
+        if p.id not in {GRAMMAR_PROFILE_ID, GRAMMAR_CASES_PROFILE_ID}:
+            base += context_author_budget.LEGEND_STYLES
+        if p.id == GRAMMAR_FRAMES_PROFILE_ID:
+            base += context_author_budget.SYMBOLIC_FRAMES
     if p.id not in BUDGET_PROFILE_IDS:
         return (base,)
     b = context_author_budget.load(root / context_author_budget.CONFIG)
-    packets = context_author_budget.packets(base, b)
-    if p.id in SEPARATE_AUTHOR_PROFILES:
-        packets = tuple(packet + SEPARATE_AUTHOR_PROFILES[p.id] for packet in packets)
+    packets = context_author_budget.packets(base, b, individual=individual)
     if [v1.digest(packet) for packet in packets] != p.author_variant_sha256:
         raise ValueError("budgeted author packet pins changed")
     return packets

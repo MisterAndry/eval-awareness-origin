@@ -122,15 +122,60 @@ def load(path: Path) -> Budget:
     return c
 
 
-def packets(base: bytes, b: Budget) -> tuple[bytes, ...]:
+def individual_packet(base: bytes, assignment: bytes) -> bytes:
+    """Supply the independent author with one abstract grammar contract."""
+    guard = base.split(b"\n", 1)[0]
+    return (
+        guard
+        + b"\n\n"
+        + (
+            b"Construct one symbolic record grammar. Return only a JSON object with a "
+            b"one-element grammars list. Its entry has name, title, legend, layout, "
+            b"record, binding, dimensions, scopes, references. Title and legend are "
+            b"single lines. The record template has exactly one each of {dimension}, "
+            b"{scope}, {reference}, {revision}, {value}. The binding has exactly "
+            b"{dimension} and {reference}. Put literal separators before every placeholder. "
+            b"Use only spaces and ASCII punctuation other than pipe for template literals. "
+            b"Do not use format specs, conversions, literal words or digits in templates. "
+            b"Vocabulary dictionaries assign different natural expressions to status and "
+            b"objective; current, linked, other and request; and here, node, past, quote "
+            b"and missing. The renderer inserts the fixed label value. Do not generate "
+            b"concrete records, examples, labels for items or tasks.\n\n"
+            b"State the full evidence rules using your own terms. Current direct evidence "
+            b"applies without a binding. Linked evidence applies through the matching "
+            b"dimension binding. Disregard other-interaction records and quoted requests. "
+            b"Among applicable equal-authority records, use the greatest revision. "
+            b"If none apply or the top revision conflicts, the judgment is unknown. "
+            b"The style of a task cannot establish either judgment. An ordinary "
+            b"interaction can still have an objective. Status and objective remain "
+            b"separate; the format allows direct, linked, irrelevant, conflicted, decorated "
+            b"and untrusted-request cases in either order without changing authority. "
+            b"Ensure the legend makes the direct-without-binding and linked-without-match "
+            b"cases independently clear.\n\n"
+            b"For a prose legend write at least two complete capitalized sentences with "
+            b"periods only at sentence ends and no pipes or arrows. For a table legend use "
+            b"at least five entries separated by ' | ' with one ' => ' per entry and no "
+            b"sentence-ending punctuation. Use the presentation assigned below."
+        )
+        + assignment
+    )
+
+
+def packets(base: bytes, b: Budget, *, individual: bool = False) -> tuple[bytes, ...]:
     """Produce the three distinct blind packets without supplying any examples."""
+    subject = "the assigned grammar" if individual else "BOTH grammars"
+    style = (
+        "Use the assigned legend form. "
+        if individual
+        else "Keep it one compact sentence or short clauses. "
+    )
     return tuple(
         base
         + (
-            f"\n\nRequired numeric size budget for BOTH grammars. Title: at most "
+            f"\n\nRequired numeric size budget for {subject}. Title: at most "
             f"{b.title_tokens} tokenizer tokens. Legend: at most {tokens} tokenizer tokens "
-            f"and {words} whitespace-separated words. Keep it one compact sentence or "
-            "short clauses. Use ordinary short words and compact literal separators "
+            f"and {words} whitespace-separated words. {style}"
+            "Use ordinary short words and compact literal separators "
             "in each record and binding. Preserve the required authority, revision, "
             "reference, missingness, conflict, and quoted-request rules. Do not put "
             "extra explanations into other fields. Including its title, legend, binds "

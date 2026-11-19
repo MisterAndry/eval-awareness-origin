@@ -164,6 +164,14 @@ def test_individual_author_can_only_return_the_assigned_grammar():
         final_generator.validate_grammars(
             {"grammars": grammars}, distinct_layouts=True, assigned_layout="bindings-first"
         )
+    budget = roles.budgeted
+    base = roles.NO_TOOLS.encode() + b"\nINERT PREVIOUS PAIR BODY"
+    spec = budget.load(ROOT / budget.CONFIG)
+    assigned = budget.individual_packet(base, budget.PROSE_ONLY)
+    packet, *_ = budget.packets(assigned, spec, individual=True)
+    assert b"INERT PREVIOUS PAIR BODY" not in packet
+    assert b"BOTH grammars" not in packet
+    assert b"one-element grammars list" in packet
 
 
 def test_targeted_review_caps_cannot_expand_the_captured_allocation(tmp_path, monkeypatch):
