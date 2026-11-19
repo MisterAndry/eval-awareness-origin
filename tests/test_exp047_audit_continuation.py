@@ -2,6 +2,8 @@
 
 import ctypes
 import json
+import math
+import time
 from dataclasses import replace
 from pathlib import Path
 
@@ -15,6 +17,7 @@ from evalaware.blackbox import context_grammar_successor as grammar_successor
 from evalaware.blackbox import context_judgment_ai_audit_v5 as audit
 from evalaware.blackbox import context_judgment_measured_v5 as measured
 from evalaware.blackbox import context_material_checkpoints as checkpoints
+from evalaware.blackbox import context_outer_v5 as outer
 from evalaware.blackbox import context_procedural_v5 as provenance
 from evalaware.blackbox import context_reference_custody_v5 as reference_replay
 from evalaware.blackbox import context_roles_v5 as roles
@@ -242,6 +245,24 @@ def test_reference_quota_uses_exact_original_bank_and_rejects_shadow(tmp_path):
     shadow.symlink_to(original)
     with pytest.raises(ValueError, match="cannot shadow"):
         prefix.bank_path(tmp_path, custody)
+
+
+def test_wall_override_only_applies_to_reference_quota_smoke():
+    original = measured.load(ROOT / grammar_material.INTEGRATION)
+    current = measured.load(ROOT / reference_replay.QUOTA_INTEGRATION)
+    assert measured.attempt_wall_seconds(original, "smoke", original.smoke) == 1200
+    assert math.isinf(measured.attempt_wall_seconds(current, "smoke", current.smoke))
+    assert measured.attempt_wall_seconds(current, "development", current.development) == 7200
+    assert measured.attempt_wall_seconds(current, "final", current.final) == 172800
+
+
+def _inert_supervisor(sender):
+    with sender:
+        sender.send(("a" * 64, 30 * 10**9))
+
+
+def test_untimed_outer_job_preserves_the_finite_completion_charge():
+    assert outer._bounded_job(_inert_supervisor, (), time.monotonic_ns(), math.inf) == "a" * 64
 
 
 def test_native_memory_sample_uses_the_original_fields_and_rejects_incomplete_data(monkeypatch):

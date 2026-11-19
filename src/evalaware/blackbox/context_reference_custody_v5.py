@@ -59,6 +59,13 @@ TELEMETRY_PRIOR_SECONDS = 1016
 MEMORY_TELEMETRY_PRIOR_SECONDS = 1051
 MEMORY_TELEMETRY_STOP = "c8ff10fef8e7d95783a916f52b5211989da88651185ee444a7778b52bd46fc6b"
 TELEMETRY_RESOURCE_NAME = f"resources-{QUOTA_SUFFIX}"
+UNTIMED_SMOKE_RELEASES = QUOTA_RELEASES / "smoke-time-override"
+UNTIMED_SMOKE_REVIEW = "reference-smoke-time-preuse"
+UNTIMED_SMOKE_ADR = "docs/decisions/ADR-0080-exp047-untimed-smoke.md"
+TIMED_SMOKE = Path(f"artifacts/EXP-047/measured-v5-{QUOTA_SUFFIX}/smoke-timed-v1")
+TIMED_SMOKE_STOP = "2adc5c9b4643a0dc32a6932be1667ce2ac8c4bf9ed425a0ca177acfba378b168"
+ACCEPTED_RESOURCE = "9e807a6691d6c8dae29d9260d0efa8916aab8e2e98ea54bb4cdd0ef1abacefa5"
+PROCESS_TELEMETRY_HEAD = "b36eec3fd3b2f83fa63c2d4e0ed8d4f5cb945da9"
 TELEMETRY_STOPS = (
     "9a0be32d6154b08febd939725b299e396df6e1b45bcaf3f47f4594f0360f75f6",
     "e6ece22906233f6eefb843be343ecf710adbe30b265fd67ca72b90cba6a2dc74",
@@ -423,7 +430,7 @@ def process_memory_evidence(repo: Path) -> tuple[str, bytes]:
     ), b"Exact EXP-047 process telemetry repair:\n" + payload + b"\n"
 
 
-def reviewed_telemetry_repair(repo: Path) -> tuple[str, int]:
+def reviewed_telemetry_repair(repo: Path, *, implementation: str = "HEAD") -> tuple[str, int]:
     """Admit only the exact resource repair, preserving the original seal review."""
     from evalaware.blackbox import context_review_v5 as review
     from evalaware.blackbox.context_judgment_ai_audit_v5 import digest
@@ -455,7 +462,7 @@ def reviewed_telemetry_repair(repo: Path) -> tuple[str, int]:
             repo,
             "diff",
             head,
-            "HEAD",
+            implementation,
             "--",
             "src",
             "scripts",
@@ -485,3 +492,62 @@ def reviewed_telemetry_repair(repo: Path) -> tuple[str, int]:
     ):
         raise ValueError("exact reviewed resource telemetry implementation required")
     return head, MEMORY_TELEMETRY_PRIOR_SECONDS
+
+
+def smoke_time_evidence(repo: Path) -> tuple[str, bytes]:
+    """Bind the exact stopped shape-only attempt and accepted resource inputs."""
+    timed = repo / TIMED_SMOKE
+    resource = Path(launch.load_profile(repo / launch.REFERENCE_PROFILE_PATH).scratch_root)
+    resource /= TELEMETRY_RESOURCE_NAME
+    if (
+        sha(timed / "stop.json") != TIMED_SMOKE_STOP
+        or (timed / "accepted.json").exists()
+        or sha(resource / "accepted.json") != ACCEPTED_RESOURCE
+    ):
+        raise ValueError("exact stopped smoke and accepted dry evidence required")
+    release = evidence._committed(repo, "HEAD", QUOTA_RELEASES / "smoke.json")
+    payload = cp.json_bytes(
+        dict(
+            timed_smoke_stop_sha256=TIMED_SMOKE_STOP,
+            timed_smoke_attempt_sha256=sha(timed / "attempt.json"),
+            smoke_release_sha256=transport.raw_hash(release),
+            resource_sha256=ACCEPTED_RESOURCE,
+            seal_pointer_sha256=telemetry_identity(repo)["seal_pointer_sha256"],
+        )
+    )
+    return transport.raw_hash(
+        payload
+    ), b"Exact EXP-047 smoke override evidence:\n" + payload + b"\n"
+
+
+def reviewed_untimed_smoke(repo: Path) -> str:
+    """Require the exact owner-authorized smoke override after the original resource PASS."""
+    from evalaware.blackbox import context_review_v5 as review
+
+    pin = cp.strict_json(
+        evidence._committed(repo, "HEAD", UNTIMED_SMOKE_RELEASES / "review-preuse.json")
+    )
+    head = pin["head"]
+    prior, _ = reviewed_telemetry_repair(repo, implementation=PROCESS_TELEMETRY_HEAD)
+    if (
+        prior != PROCESS_TELEMETRY_HEAD
+        or b"**Status:** accepted" not in evidence._committed(repo, head, UNTIMED_SMOKE_ADR)
+        or review._git(
+            repo,
+            "diff",
+            head,
+            "HEAD",
+            "--",
+            "src",
+            "scripts",
+            "tests",
+            "configs",
+            "pyproject.toml",
+            "uv.lock",
+        )
+        or pin["terminal_sha256"] != smoke_time_evidence(repo)[0]
+    ):
+        raise ValueError("exact reviewed smoke time override required")
+    review._git(repo, "merge-base", "--is-ancestor", prior, head)
+    reviews.verify_fresh_review(repo, head, UNTIMED_SMOKE_RELEASES, UNTIMED_SMOKE_REVIEW)
+    return head

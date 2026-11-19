@@ -130,7 +130,7 @@ def verify_outputs(
 
 
 def prepare_acceptance(
-    directory: Path, started_wall_ns: int, started_ns: int, limit_ns: int, host_memory: dict
+    directory: Path, started_wall_ns: int, started_ns: int, limit_ns: int | float, host_memory: dict
 ) -> None:
     """Durably prepare one acceptance off the authoritative name."""
     elapsed_ns = time.monotonic_ns() - started_ns
@@ -230,7 +230,7 @@ def accept(directory: Path, started_wall_ns: int, started_ns: int) -> tuple[str,
     return hashlib.sha256(raw).hexdigest(), pending["charged_ns"]
 
 
-def check_charge(started_ns: int, charged_ns: int, limit_seconds: int) -> None:
+def check_charge(started_ns: int, charged_ns: int, limit_seconds: int | float) -> None:
     """Require the successful supervisor return to fit the replay charge."""
     if (
         type(charged_ns) is not int
@@ -249,6 +249,7 @@ def replay(
     logical: int,
     limits: caller.Limits,
     memory,
+    limit_seconds: int | float | None = None,
 ) -> dict:
     """Replay only the signed digest of an accepted, complete and unchanged attempt."""
     if not caller.HEX.fullmatch(expected):
@@ -265,6 +266,7 @@ def replay(
         ]
     )
     charged = decision["charged_ns"] / 1e9
+    ceiling = limits.seconds if limit_seconds is None else limit_seconds
     if (
         terminal["mode"] != mode
         or attempt["mode"] != mode
@@ -283,7 +285,7 @@ def replay(
             )
         )
         or not math.isfinite(terminal["elapsed_seconds"])
-        or not 0 <= terminal["elapsed_seconds"] <= charged <= limits.seconds
+        or not 0 <= terminal["elapsed_seconds"] <= charged <= ceiling
         or type(terminal["bytes"]) is not int
         or not 0 < terminal["bytes"] <= limits.max_bytes
     ):

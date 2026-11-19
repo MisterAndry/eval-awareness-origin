@@ -440,7 +440,13 @@ def _terminal(directory: Path, expected: str, mode: str, c: Integration) -> dict
         logical=limits.max_sequences // 3,
         limits=limits,
         memory=c.memory,
+        limit_seconds=attempt_wall_seconds(c, mode, limits),
     )
+
+
+def attempt_wall_seconds(c: Integration, mode: str, limits: caller.Limits) -> int | float:
+    """Apply the owner's no-deadline override only to this shape-only smoke."""
+    return math.inf if c.id == launch.REFERENCE_QUOTA_ID and mode == "smoke" else limits.seconds
 
 
 def _forecast_limits(
@@ -458,7 +464,7 @@ def _forecast_limits(
         or smoke["inputs_sha256"] != release.inputs_sha256
         or smoke["reserved_sequences"] != c.smoke.max_sequences
         or smoke["completed_sequences"] != c.smoke.max_sequences
-        or not 0 < smoke["elapsed_seconds"] <= c.smoke.seconds
+        or not 0 < smoke["elapsed_seconds"] <= attempt_wall_seconds(c, "smoke", c.smoke)
         or not 0 < smoke["bytes"] <= c.smoke.max_bytes
     ):
         raise ValueError("incomplete smoke admission")
@@ -667,9 +673,9 @@ def _admit(path: Path, c: Integration, mode: str) -> tuple[Release, caller.Limit
     _git("merge-base", "--is-ancestor", review.head, "HEAD")
     implementation_head = review.head
     if c.id == launch.REFERENCE_QUOTA_ID:
-        from evalaware.blackbox.context_reference_custody_v5 import reviewed_telemetry_repair
+        from evalaware.blackbox.context_reference_custody_v5 import reviewed_untimed_smoke
 
-        implementation_head, _ = reviewed_telemetry_repair(REPO_ROOT)
+        implementation_head = reviewed_untimed_smoke(REPO_ROOT)
         _git("merge-base", "--is-ancestor", review.head, implementation_head)
     roots = ("src", "scripts", "tests", "configs", "pyproject.toml", "uv.lock")
     if _git("diff", implementation_head, "HEAD", "--", *roots):
@@ -1426,7 +1432,8 @@ def _prepare_terminal(
         raise ValueError("combined high-water memory limit")
     written = _disk_ok(directory, limits, c.memory)
     elapsed = (time.monotonic_ns() - started_ns) / 1e9
-    if elapsed >= limits.seconds or written + caller.METADATA_RESERVE > limits.max_bytes:
+    seconds = attempt_wall_seconds(c, release.mode, limits)
+    if elapsed >= seconds or written + caller.METADATA_RESERVE > limits.max_bytes:
         raise ValueError("terminal publication reserve exceeded")
     caller.publish(
         directory / "terminal.json",
@@ -1447,7 +1454,7 @@ def _prepare_terminal(
         directory,
         started_wall_ns,
         started_ns,
-        limits.seconds * 10**9,
+        seconds * 10**9,
         monitor,
     )
 
@@ -1473,9 +1480,15 @@ def _watched_response(target, args, context, deadline, c, directory, limits, bas
         return receive.recv()
 
 
-def _preliminary_seconds(c: Integration, mode: str) -> int:
+def _preliminary_seconds(c: Integration, mode: str) -> int | float:
+    if mode == "development" and c.id == launch.REFERENCE_QUOTA_ID:
+        released = _tracked(REPO_ROOT / c.release_dir / "development.json")
+        accepted = _terminal(
+            REPO_ROOT / c.attempt_dir / "smoke", released["smoke_sha256"], "smoke", c
+        )
+        return c.development.seconds - math.ceil(accepted["elapsed_seconds"])
     prior_max = {"smoke": 0, "development": c.smoke.seconds, "final": c.development.seconds}
-    return getattr(c, mode).seconds - prior_max[mode]
+    return attempt_wall_seconds(c, mode, getattr(c, mode)) - prior_max[mode]
 
 
 def _supervised_admit(path, c, mode, context, started, directory, baseline):
@@ -1575,7 +1588,8 @@ def run(
     )
     if root / mode != directory:
         raise ValueError("admission returned a different attempt directory")
-    deadline = started + limits.seconds
+    seconds = attempt_wall_seconds(c, mode, limits)
+    deadline = started + seconds
     worker_deadline = deadline - c.memory.shutdown_seconds
     if time.monotonic() >= worker_deadline:
         raise TimeoutError("attempt admission spent deadline")
@@ -1634,13 +1648,16 @@ def run(
             limits,
             baseline,
         )
-        receipt.check_charge(started_ns, charge_ns, limits.seconds)
+        receipt.check_charge(started_ns, charge_ns, seconds)
         return digest, charge_ns
     except BaseException:
         # Diagnostics cannot make an attempt acceptable. In particular, a
         # failed stop write cannot rescue a missing or late acceptance link.
         try:
-            _stop_attempt(context, directory, mode, tuple(counters), deadline)
+            diagnostic_deadline = deadline
+            if deadline == math.inf:
+                diagnostic_deadline = time.monotonic() + c.memory.shutdown_seconds
+            _stop_attempt(context, directory, mode, tuple(counters), diagnostic_deadline)
         except OSError:
             pass
         raise

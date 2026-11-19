@@ -39,6 +39,7 @@ BOUND_TERMINAL_KINDS = PREFIX_RESULT_KINDS | {
     "reference-custody-astra-preuse",
     "reference-custody-quota-preuse",
     "reference-resource-telemetry-preuse",
+    "reference-smoke-time-preuse",
 }
 HEAD_SCOPED_KINDS = {
     "grammar-styles-preuse",
@@ -57,6 +58,7 @@ HEAD_SCOPED_KINDS = {
     "reference-custody-quota-preuse",
     "reference-custody-quota-result",
     "reference-resource-telemetry-preuse",
+    "reference-smoke-time-preuse",
 }
 PREFIX_REVIEW_KINDS = {
     "prefix-preuse",
@@ -74,6 +76,7 @@ PREFIX_REVIEW_KINDS = {
     "reference-custody-astra-preuse",
     "reference-custody-quota-preuse",
     "reference-resource-telemetry-preuse",
+    "reference-smoke-time-preuse",
 } | PREFIX_RESULT_KINDS
 REVIEW_KINDS = {"preuse", "preuse-repair", "result"} | RECOVERY_REVIEW_KINDS | PREFIX_REVIEW_KINDS
 AUDIT_ORIGINAL_JOURNAL = "bea178454249db5858f47023ac8b83c363f251a94e6ad0a6d8cd11261438b8cd"
@@ -367,6 +370,7 @@ def run(root: Path, profile: Path, release: Path) -> dict:
         "reference-custody-quota-preuse",
         "reference-custody-quota-result",
         "reference-resource-telemetry-preuse",
+        "reference-smoke-time-preuse",
     }:
         prior_bytes = sum(
             launch.size(attempt / "session") + launch.size(attempt / "output")
@@ -423,6 +427,10 @@ def run(root: Path, profile: Path, release: Path) -> dict:
 
 
 def _terminal_packet(root: Path, kind: str) -> tuple[str, bytes]:
+    if kind == "reference-smoke-time-preuse":
+        from evalaware.blackbox.context_reference_custody_v5 import smoke_time_evidence
+
+        return smoke_time_evidence(root)
     if kind == "reference-resource-telemetry-preuse":
         from evalaware.blackbox.context_reference_custody_v5 import telemetry_evidence
 

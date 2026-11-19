@@ -1,7 +1,8 @@
-"""Unchanged v1 outer deadline/process-group logic for the procedural v5 caller."""
+"""Own the outer deadline and process group for the procedural v5 caller."""
 
 from __future__ import annotations
 
+import math
 import multiprocessing
 import os
 import signal
@@ -17,12 +18,12 @@ def _owned_job(target, args, sender) -> None:
 
 
 def _bounded_job(
-    target, args, started_ns: int, seconds: float, *, preliminary_seconds: int | None = None
+    target, args, started_ns: int, seconds: float, *, preliminary_seconds: int | float | None = None
 ) -> str:
     initial = seconds if preliminary_seconds is None else preliminary_seconds
     if not 0 < initial <= seconds:
         raise ValueError("invalid preliminary wall allowance")
-    deadline_ns = started_ns + int(initial * 1e9)
+    deadline_ns = math.inf if initial == math.inf else started_ns + int(initial * 1e9)
     if time.monotonic_ns() >= deadline_ns:
         raise TimeoutError("outer EXP-047 deadline")
     ctx = multiprocessing.get_context("spawn")
@@ -51,15 +52,21 @@ def _bounded_job(
                 seconds = effective
                 deadline_ns = started_ns + int(seconds * 1e9)
                 receive.send("proceed")
-            process.join(timeout=max(0, (deadline_ns - time.monotonic_ns()) / 1e9))
+            remaining = (
+                None
+                if deadline_ns == math.inf
+                else max(0, (deadline_ns - time.monotonic_ns()) / 1e9)
+            )
+            process.join(timeout=remaining)
             if time.monotonic_ns() >= deadline_ns or process.is_alive():
                 raise TimeoutError("outer EXP-047 deadline")
             if process.exitcode != 0 or not receive.poll():
                 raise ValueError("protected measurement did not complete successfully")
             digest, charge_ns = receive.recv()
+            charge_ceiling = math.inf if seconds == math.inf else int(seconds * 1e9)
             if (
                 type(charge_ns) is not int
-                or not 0 < charge_ns <= int(seconds * 1e9)
+                or not 0 < charge_ns <= charge_ceiling
                 or time.monotonic_ns() - started_ns >= charge_ns
             ):
                 raise TimeoutError("launcher completion exceeded the accepted wall charge")
@@ -81,7 +88,7 @@ def _bounded_job(
                 process.join(timeout=0)
 
 
-def _job(config, mode, start, sender):
+def _job(config, mode, start, bounded, sender):
     with sender:
         from evalaware.blackbox.context_judgment_measured_v5 import run
 
@@ -90,11 +97,11 @@ def _job(config, mode, start, sender):
             if sender.recv() != "proceed":
                 raise ValueError("outer budget admission failed")
 
-        sender.send(run(config, mode, start=start, report_limit=report_limit))
+        sender.send(run(config, mode, start=start, report_limit=report_limit if bounded else None))
 
 
 def run_measured(config: Path, mode: str, start: tuple[int, int], *, resume: bool = False) -> str:
-    """Execute the complete watched attempt under the unchanged registered caps."""
+    """Execute the complete watched attempt under the applicable wall and resource limits."""
     from evalaware.blackbox import context_judgment_measured_v5 as measured
     from evalaware.blackbox import context_procedural_v5 as procedural
     from evalaware.blackbox.role_launch_v2 import TERRA_READERS_INTEGRATION_ID
@@ -112,8 +119,12 @@ def run_measured(config: Path, mode: str, start: tuple[int, int], *, resume: boo
             if any(terminal.get(key) != value for key, value in asdict(release).items()):
                 raise ValueError("completed measured attempt differs from the exact release")
             return digest
-    seconds = getattr(c, mode).seconds
-    prior = {"smoke": 0, "development": c.smoke.seconds, "final": c.development.seconds}[mode]
+    seconds = measured.attempt_wall_seconds(c, mode, getattr(c, mode))
+    bounded = seconds != math.inf
     return _bounded_job(
-        _job, (config, mode, start), start[1], seconds, preliminary_seconds=seconds - prior
+        _job,
+        (config, mode, start, bounded),
+        start[1],
+        seconds,
+        preliminary_seconds=measured._preliminary_seconds(c, mode) if bounded else None,
     )

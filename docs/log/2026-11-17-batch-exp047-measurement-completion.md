@@ -2572,3 +2572,20 @@ passed all phases on the original seal and original memory ceilings.
 Exact local receipt replay also passed the remaining resource budget.
 Commit the synthetic evidence and transport timing and run the registered
 shape-only smoke. Admit development only after the complete forecast.
+
+### 2026-11-19 shape-only smoke wall stop and owner continuation
+
+The [timed shape-only attempt](2026-11-19-exp047-shape-smoke-timed-stop.md)
+at `11fa3f9` spent 1,195.77 wall seconds and the original deadline stopped
+it at 1,431 completed sequences. The partial journal is archived with
+its original attempt and stop bytes. It contains no group timing series.
+Under [ADR-0080](../decisions/ADR-0080-exp047-untimed-smoke.md), remove the
+wall deadline only for the current shape-only route, with measured time
+still charged in the original development forecast. Carry the accepted
+resource receipt and sealed material forward. After exact independent
+pre-use, run the full original shape schedule under the same memory,
+disk and shape guards. Development access remains conditional.
+
+Separately, `a778520` refreshed the [agent model defaults](../decisions/ADR-0027-openai-only-agent-workflow.md)
+using the official OpenAI model guide and the installed Codex catalog.
+Existing scientific and sealed role assignments retain their pins.
