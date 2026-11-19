@@ -602,3 +602,6 @@ confirmed the prior stop and admitted the two distinct authors.
 The [ADR-0073 actual early result](../../docs/log/2026-11-19-exp047-separate-authors-grammar-pass.md)
 passed every grammar check. [ADR-0074](../../docs/decisions/ADR-0074-exp047-grammar-checkpoint-material.md)
 binds both selected author journals to the new complete material route.
+The [startup follow-up](../../docs/log/2026-11-19-review-exp047-reference-candidate-startup.md)
+admitted the exact corrected release. Its assembly passed and the blind
+reader stage is active. An audit, seal and measured result are still pending.

@@ -39,7 +39,7 @@ _Last updated: 2026-11-19 (two-author grammar passed)._
   passed the early outcome and required two custody fixes before material.
   The [same-context confirmation](log/2026-11-19-review-exp047-reference-candidate-preuse.md)
   passed. The [startup follow-up](log/2026-11-19-review-exp047-reference-candidate-startup.md)
-  passed the isolated CPU path. Material assembly is active. Resource
+  passed the isolated CPU path. Assembly passed. Blind readers are active. Resource
   admission follows the seal. Independent actual-outcome review remains due.
 
 No SFT, downloads, paid API, remote science or EXP-038.

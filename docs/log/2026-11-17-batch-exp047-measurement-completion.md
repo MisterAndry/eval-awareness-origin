@@ -2409,3 +2409,13 @@ of 1,859,299,056 and SHA-256
 The original was left in place. The duplicate retains its mode, owner,
 group, modification time and extended attributes. Other historical banks
 and all journals remain in place.
+
+The corrected assembly checkpoint passed at 256 parents and 331,776
+unique inputs, with zero operational duplicates. Both independent
+parser and solver passed. The final stream is 1,775,580,912 bytes with a
+maximum prompt length of 378 tokens before the candidate tokens. Bank
+SHA-256 `3cbf74e32e0e7ec1cc8f3bbe6253a73571ccc80650a05c7885b65926d52847f7`;
+mechanical receipt `49fe138deeb9bfdda4380a1e729a7cd1763379e4c8d7531e1afcaeabbf106002`;
+assembly checkpoint `b408c872acddb5c17839448e642fc305d997aa129ebd3dd71142edcf6b4c08f6`.
+The same process moved into the first Terra reader track. No seal or
+scientific attempt is admitted by this checkpoint alone.
