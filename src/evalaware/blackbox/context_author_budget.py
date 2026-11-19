@@ -26,7 +26,8 @@ REFERENCE_CASE_INSTRUCTIONS = (
 LEGEND_STYLES = (
     b"\n\nUse two different presentation forms, as part of the required schema. "
     b"For bindings-first write a short connected explanation with at least two "
-    b"sentences, with no pipe or arrow delimiters. For bindings-last write an "
+    b"complete sentences. Start each with a capital letter and end it with a period. "
+    b"Use no internal periods, abbreviations, pipes or arrows. For bindings-last write an "
     b"inline decision table: at least five entries separated by ' | ', each "
     b"with one ' => ' between a condition and its decision. Do not add prose "
     b"sentences or sentence-ending punctuation in that table. Give both legends "

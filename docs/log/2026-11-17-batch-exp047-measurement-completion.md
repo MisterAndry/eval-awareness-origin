@@ -2299,3 +2299,11 @@ between the two final legends. The owner instructed autonomous recovery.
 new candidate with a prose legend and a compact decision table, checked
 model-free before the existing blind semantic gate. The distinct fresh
 changed-risk reviewer also reviews the recorded ADR-0070 stop.
+
+The [paired review](2026-11-19-review-exp047-grammar-styles-initial.md)
+passed the recorded ADR-0070 outcome and declined ADR-0071 pre-use
+because a sentence abbreviation escaped the prose form check. The
+offline command established the actual and reviewed heads with 33
+tests. Reject the exact counterexample and have the blind custodian
+confirm complete prose sentences. Preserve the first verdict and
+confirm only this changed risk with the same reviewer.

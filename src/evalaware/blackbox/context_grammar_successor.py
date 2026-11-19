@@ -129,7 +129,19 @@ def check_legend_forms(grammars: list[dict]) -> dict:
     """Require prose and table forms before evaluating their shared semantics."""
     legends = {g["layout"]: g["legend"] for g in grammars}
     prose, table = legends["bindings-first"], legends["bindings-last"]
-    if "|" in prose or "=>" in prose or prose.count(".") < 2:
+    sentences = prose.removesuffix(".").split(". ")
+    if (
+        not prose.endswith(".")
+        or "|" in prose
+        or "=>" in prose
+        or len(sentences) < 2
+        or any(
+            len(sentence.split()) < 3
+            or not sentence[0].isupper()
+            or any(punctuation in sentence for punctuation in ".?!")
+            for sentence in sentences
+        )
+    ):
         raise ValueError("bindings-first legend needs a prose explanation")
     rows = table.split(" | ")
     fields = [row.split(" => ") for row in rows]
@@ -246,6 +258,11 @@ def grammar_audit_packet(pair: list[dict], spent: list[str], stage: Stage) -> by
     if stage.reference_cases:
         assignment["reference_cases"] = CASE_INPUTS
         instructions += CASES_INSTRUCTION
+    if stage.table_legend:
+        instructions += (
+            " For the bindings-first grammar, verify that its prose contains at least "
+            "two complete sentences as part of the coherence judgment."
+        )
     return (roles.NO_TOOLS + "\n" + instructions + "\n").encode() + cp.json_bytes(assignment)
 
 
@@ -345,7 +362,7 @@ def _admission(repo: Path, stage: Stage) -> tuple[str, dict]:
 
     if _git(repo, "status", "--porcelain"):
         raise ValueError("clean committed tree required")
-    filename = "review-confirmation.json" if stage == CASES else "review-preuse.json"
+    filename = "review-confirmation.json" if stage in {CASES, STYLES} else "review-preuse.json"
     pointer = cp.strict_json(evidence._committed(repo, "HEAD", stage.releases / filename))
     head = pointer["head"]
     _git(repo, "merge-base", "--is-ancestor", head, "HEAD")
@@ -431,7 +448,7 @@ def verify_terminal(repo: Path, *, stage: Stage = ORIGINAL) -> tuple[str, bytes]
 
 def verify_review(repo: Path, head: str, stage: Stage) -> None:
     """Verify the original independent PASS or the exact same-reviewer correction."""
-    if stage != CASES:
+    if stage not in {CASES, STYLES}:
         reviews.verify_fresh_review(repo, head, stage.releases, stage.review_kind)
         return
     from evalaware.blackbox.context_review_v5 import require_verification

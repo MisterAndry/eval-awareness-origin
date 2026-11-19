@@ -125,6 +125,9 @@ def test_distinct_legend_forms_refuse_two_prose_legends_before_custody():
     pair[1]["legend"] = "A related sentence. Another related sentence."
     with pytest.raises(ValueError, match="decision table"):
         grammar_successor.check_legend_forms(pair)
+    pair[0]["legend"] = "Use the current revision, e.g. the supplied revision."
+    with pytest.raises(ValueError, match="prose explanation"):
+        grammar_successor.check_legend_forms(pair)
 
 
 def test_targeted_review_caps_cannot_expand_the_captured_allocation(tmp_path, monkeypatch):
