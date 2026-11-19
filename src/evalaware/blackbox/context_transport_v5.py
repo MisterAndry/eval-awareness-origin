@@ -394,14 +394,24 @@ def verify_contexts(custody: Path, profile_path: Path, *, audit_continuation: bo
     expected_total = 0
     p = launch.load_profile(profile_path)
     seen = set()
-    uncapped = False
+    reference_candidate = p.id == launch.REFERENCE_PROFILE_ID
+    uncapped = reference_candidate
     for path in pointers:
         pointer = strict_json(path.read_bytes())
         session = Path(pointer["session"])
         prefix = Path(p.scratch_root) / "material"
         assigned_profile = profile_path
         expected_identity = None
-        if audit_continuation:
+        if reference_candidate:
+            from evalaware.blackbox import context_grammar_material as reference
+
+            expected, assigned_profile, expected_identity = reference.context_assignment(
+                custody, path.parent.name, profile_path, p
+            )
+            prefix = Path(p.scratch_root)
+            if session != expected:
+                raise ValueError("reference candidate context assignment differs")
+        elif audit_continuation:
             from evalaware.blackbox.context_audit_continuation_v5 import CONTEXT_FOLDER
             from evalaware.blackbox.context_audit_prefix_v5 import (
                 ASTRA_CUSTODY,
@@ -457,11 +467,12 @@ def verify_contexts(custody: Path, profile_path: Path, *, audit_continuation: bo
             or not pointer["captured_before_call_ns"] < events["started_ns"]
         ):
             raise ValueError("pre-call capture/context identity required")
-        if audit_continuation and checked["context"] in seen:
+        if (audit_continuation or reference_candidate) and checked["context"] in seen:
             raise ValueError("reused audit continuation context")
         seen.add(checked["context"])
         expected_total += launch.size(session)
-    if len(pointers) > 41 or expected_total > 41 * p.max_snapshot_bytes:
+    maximum = 42 if reference_candidate else 41
+    if len(pointers) > maximum or expected_total > maximum * p.max_snapshot_bytes:
         raise ValueError("client-context total allocation")
 
 

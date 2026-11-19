@@ -24,11 +24,13 @@ PREFIX_RESULT_KINDS = {
     "grammar-styles-result",
     "grammar-frames-result",
     "grammar-separate-authors-result",
+    "reference-candidate-result",
 }
 BOUND_TERMINAL_KINDS = PREFIX_RESULT_KINDS | {
     "grammar-styles-preuse",
     "grammar-frames-preuse",
     "grammar-separate-authors-preuse",
+    "reference-candidate-preuse",
 }
 HEAD_SCOPED_KINDS = {
     "grammar-styles-preuse",
@@ -37,6 +39,8 @@ HEAD_SCOPED_KINDS = {
     "grammar-frames-result",
     "grammar-separate-authors-preuse",
     "grammar-separate-authors-result",
+    "reference-candidate-preuse",
+    "reference-candidate-result",
 }
 PREFIX_REVIEW_KINDS = {
     "prefix-preuse",
@@ -48,6 +52,7 @@ PREFIX_REVIEW_KINDS = {
     "grammar-styles-preuse",
     "grammar-frames-preuse",
     "grammar-separate-authors-preuse",
+    "reference-candidate-preuse",
 } | PREFIX_RESULT_KINDS
 REVIEW_KINDS = {"preuse", "preuse-repair", "result"} | RECOVERY_REVIEW_KINDS | PREFIX_REVIEW_KINDS
 AUDIT_ORIGINAL_JOURNAL = "bea178454249db5858f47023ac8b83c363f251a94e6ad0a6d8cd11261438b8cd"
@@ -331,6 +336,8 @@ def run(root: Path, profile: Path, release: Path) -> dict:
     if (correction or checkpoint_correction or audit_continuation) and r["kind"] not in {
         "grammar-separate-authors-preuse",
         "grammar-separate-authors-result",
+        "reference-candidate-preuse",
+        "reference-candidate-result",
     }:
         prior_bytes = sum(
             launch.size(attempt / "session") + launch.size(attempt / "output")
@@ -387,6 +394,10 @@ def run(root: Path, profile: Path, release: Path) -> dict:
 
 
 def _terminal_packet(root: Path, kind: str) -> tuple[str, bytes]:
+    if kind == "reference-candidate-result":
+        from evalaware.blackbox.context_grammar_material import verify_terminal
+
+        return verify_terminal(root)
     if kind in {
         "grammar-successor-result",
         "grammar-cases-result",
@@ -396,6 +407,7 @@ def _terminal_packet(root: Path, kind: str) -> tuple[str, bytes]:
         "grammar-frames-result",
         "grammar-separate-authors-preuse",
         "grammar-separate-authors-result",
+        "reference-candidate-preuse",
     }:
         from evalaware.blackbox import context_grammar_successor as successor
 
@@ -408,6 +420,7 @@ def _terminal_packet(root: Path, kind: str) -> tuple[str, bytes]:
             "grammar-frames-result": successor.FRAMES,
             "grammar-separate-authors-preuse": successor.FRAMES,
             "grammar-separate-authors-result": successor.SEPARATE,
+            "reference-candidate-preuse": successor.SEPARATE,
         }[kind]
         return successor.verify_terminal(root, stage=stage)
     from evalaware.blackbox.context_audit_prefix_v5 import verify_terminal

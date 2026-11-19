@@ -67,6 +67,12 @@ GRAMMAR_PROSE_AUTHOR_ID = "ai-role-launch-v2-grammar-prose-author"
 GRAMMAR_PROSE_AUTHOR_PATH = "configs/evals/ai-role-launch-v2-grammar-prose-author.yaml"
 GRAMMAR_TABLE_AUTHOR_ID = "ai-role-launch-v2-grammar-table-author"
 GRAMMAR_TABLE_AUTHOR_PATH = "configs/evals/ai-role-launch-v2-grammar-table-author.yaml"
+REFERENCE_PROFILE_ID = "ai-role-launch-v2-reference-candidate"
+REFERENCE_PROFILE_PATH = "configs/evals/ai-role-launch-v2-reference-candidate.yaml"
+REFERENCE_ROLES_ID = "context-roles-v5-reference-candidate"
+REFERENCE_ROLES_PATH = "configs/evals/context-roles-v5-reference-candidate.yaml"
+REFERENCE_INTEGRATION_ID = "exp047-caller-integration-v5-reference-candidate"
+
 SEPARATE_AUTHOR_PROFILES = {
     GRAMMAR_PROSE_AUTHOR_ID: context_author_budget.PROSE_ONLY,
     GRAMMAR_TABLE_AUTHOR_ID: context_author_budget.TABLE_ONLY,
@@ -79,6 +85,7 @@ GRAMMAR_PROFILES = {
     *SEPARATE_AUTHOR_PROFILES,
 }
 GRAMMAR_AUDITOR = ("gpt-6.2-sol", "high")
+REFERENCE_AUTHORS = (ASTRA_FALLBACK, GRAMMAR_AUDITOR)
 AUDIT_CONTINUATION_INTEGRATION_ID = "exp047-caller-integration-v5-audit-continuation"
 AUDIT_PREFIX_INTEGRATION_ID = "exp047-caller-integration-v5-audit-prefix"
 AUDIT_TAIL_INTEGRATION_ID = "exp047-caller-integration-v5-audit-tail"
@@ -96,6 +103,7 @@ LARGE_SNAPSHOT_PROFILES = {
     ASTRA_FALLBACK_PROFILE_ID,
     ASTRA_CUSTODIAN_PROFILE_ID,
     *GRAMMAR_PROFILES,
+    REFERENCE_PROFILE_ID,
 }
 BUDGET_PROFILE_IDS = {BUDGET_PROFILE_ID, *LARGE_SNAPSHOT_PROFILES}
 BUDGET_ROLES_IDS = {
@@ -118,6 +126,7 @@ HOST_DISABLED_PROFILES = {
     GRAMMAR_STYLES_PROFILE_ID: TERRA_READERS_ROLES_PATH,
     GRAMMAR_FRAMES_PROFILE_ID: TERRA_READERS_ROLES_PATH,
     **{id_: TERRA_READERS_ROLES_PATH for id_ in SEPARATE_AUTHOR_PROFILES},
+    REFERENCE_PROFILE_ID: REFERENCE_ROLES_PATH,
 }
 
 
@@ -172,6 +181,7 @@ def load_profile(path: Path) -> Profile:
         (GRAMMAR_STYLES_PROFILE_ID, "pre-use-required"),
         (GRAMMAR_FRAMES_PROFILE_ID, "pre-use-required"),
         *((id_, "pre-use-required") for id_ in SEPARATE_AUTHOR_PROFILES),
+        (REFERENCE_PROFILE_ID, "pre-use-required"),
         (BUDGET_FOLLOWUP_ID, "continuation-review-only"),
     } or p.roles_config != (
         BUDGET_ROLES_PATH
@@ -307,6 +317,8 @@ def inventory(directory: Path) -> dict:
 def material_role(p: Profile, rc, role: str):
     """Select the pinned request for this profile without changing the original roles."""
     assigned = getattr(rc, role)
+    if p.id == REFERENCE_PROFILE_ID and role == "author":
+        raise ValueError("the accepted author checkpoint must be replayed")
     if p.id in SEPARATE_AUTHOR_PROFILES:
         if role != "author":
             raise ValueError("individual grammar profile limited to its blind author")

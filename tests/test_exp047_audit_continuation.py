@@ -9,6 +9,7 @@ import pytest
 from evalaware.blackbox import context_audit_continuation_v5 as continuation
 from evalaware.blackbox import context_audit_prefix_v5 as prefix
 from evalaware.blackbox import context_custody_replay_v5 as replay
+from evalaware.blackbox import context_grammar_material as grammar_material
 from evalaware.blackbox import context_grammar_successor as grammar_successor
 from evalaware.blackbox import context_judgment_ai_audit_v5 as audit
 from evalaware.blackbox import context_judgment_measured_v5 as measured
@@ -172,6 +173,55 @@ def test_individual_author_can_only_return_the_assigned_grammar():
     assert b"INERT PREVIOUS PAIR BODY" not in packet
     assert b"BOTH grammars" not in packet
     assert b"one-element grammars list" in packet
+
+
+def test_reference_integration_keeps_science_and_pins_both_author_roles():
+    old = measured.load(ROOT / "configs/evals/context-judgment-integration-v5-terra-readers.yaml")
+    new = measured.load(ROOT / grammar_material.INTEGRATION)
+    route_fields = ("id", "release_dir", "attempt_dir", "custody_dir", "resource_dir")
+    assert replace(new, **{key: getattr(old, key) for key in route_fields}) == old
+    assert new.paired_authors == launch.REFERENCE_AUTHORS
+    p = launch.load_profile(ROOT / launch.REFERENCE_PROFILE_PATH)
+    rc = roles.load(ROOT / launch.REFERENCE_ROLES_PATH)
+    with pytest.raises(ValueError, match="must be replayed"):
+        launch.material_role(p, rc, "author")
+
+
+def test_paired_author_manifest_requires_two_exact_components_in_order():
+    value = receipt()
+    author = value["roles"]["author"]
+    old = author["sessions"][0]
+    sessions = []
+    for name, model in zip(("author-prose", "author-table"), launch.REFERENCE_AUTHORS, strict=True):
+        record = dict(
+            old,
+            id=name,
+            members=[name],
+            launch=audit.digest([name, "in"]),
+            response=audit.digest([name, "out"]),
+            model=model[0],
+            effort=model[1],
+        )
+        record["input"] = audit.digest([[name, record["launch"]]])
+        record["output"] = audit.digest([[name, record["response"]]])
+        sessions.append(record)
+    author.update(
+        sessions=sessions,
+        model="mixed",
+        effort="mixed",
+        input=audit.digest([s["launch"] for s in sessions]),
+        output=audit.digest([s["response"] for s in sessions]),
+    )
+    value["bindings"].update(author_input=author["input"], author_output=author["output"])
+    raw = json.dumps(value).encode()
+    assert audit.consume(raw, value["bindings"], paired_authors=launch.REFERENCE_AUTHORS)
+    with pytest.raises(ValueError, match="role model"):
+        audit.consume(raw, value["bindings"])
+    sessions.reverse()
+    with pytest.raises(ValueError, match="paired author identity"):
+        audit.consume(
+            json.dumps(value).encode(), value["bindings"], paired_authors=launch.REFERENCE_AUTHORS
+        )
 
 
 def test_targeted_review_caps_cannot_expand_the_captured_allocation(tmp_path, monkeypatch):

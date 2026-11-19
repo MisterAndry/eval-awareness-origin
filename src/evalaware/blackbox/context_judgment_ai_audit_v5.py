@@ -18,6 +18,7 @@ HEX = re.compile(r"[0-9a-f]{64}")
 VERSION = "context-ai-audit-v5"
 DEFAULT_AUTHOR = ("gpt-6-luna", "high")
 DEFAULT_READER = ("gpt-6-luna", "high")
+DEFAULT_CUSTODIAN = ("gpt-6-luna", "high")
 DEFAULT_FALLBACK = ("gpt-6.1-terra", "medium")
 BINDINGS = {
     "protocol",
@@ -86,7 +87,9 @@ def consume(
     phase: str = "seal",
     first_access_ns: int | None = None,
     author_identity: tuple[str, str] = DEFAULT_AUTHOR,
+    paired_authors: tuple[tuple[str, str], ...] = (),
     reader_identity: tuple[str, str] = DEFAULT_READER,
+    custodian_identity: tuple[str, str] = DEFAULT_CUSTODIAN,
     fallback_identity: tuple[str, str] = DEFAULT_FALLBACK,
     alternate_fallback: tuple[str, str] | None = None,
     allow_reader_replacement: bool = False,
@@ -102,6 +105,8 @@ def consume(
     """
     if len(raw) > 8_000_000 or phase not in {"seal", "complete"}:
         raise ValueError("bounded v5 receipt and phase required")
+    if paired_authors and len(paired_authors) != 2:
+        raise ValueError("exactly two paired authors required")
 
     def pairs(items: list) -> dict:
         value = dict(items)
@@ -200,7 +205,8 @@ def consume(
             raise ValueError("role overlap")
         contexts.add(role["context"])
         processes.add(role["process"])
-        mixed = name == "terra" and alternate_fallback is not None
+        paired = name == "author" and bool(paired_authors)
+        mixed = paired or name == "terra" and alternate_fallback is not None
         if mixed:
             model, effort = "mixed", "mixed"
         elif name == "author":
@@ -210,7 +216,7 @@ def consume(
         elif name == "terra":
             model, effort = fallback_identity
         else:
-            model, effort = "gpt-6-luna", "high"
+            model, effort = custodian_identity
         if (role["model"], role["effort"], role["provider"], role["access"]) != (
             model,
             effort,
@@ -222,7 +228,7 @@ def consume(
         _hash(role["output"])
         sessions = role["sessions"]
         count = {
-            "author": 1,
+            "author": len(paired_authors) if paired else 1,
             "custodian": 16,
             "reader0": 8,
             "reader1": 8,
@@ -245,10 +251,20 @@ def consume(
                     *({"model", "effort"} if mixed else set()),
                 },
             )
-            if mixed and (session["model"], session["effort"]) != (
-                fallback_identity if index < 3 else alternate_fallback
-            ):
-                raise ValueError("fallback tier identity differs by slot")
+            if mixed:
+                expected_identity = (
+                    paired_authors[index]
+                    if paired
+                    else fallback_identity
+                    if index < 3
+                    else alternate_fallback
+                )
+                if (session["model"], session["effort"]) != expected_identity:
+                    raise ValueError(
+                        "paired author identity differs by slot"
+                        if paired
+                        else "fallback tier identity differs by slot"
+                    )
             for field in ("input", "output", "launch", "response"):
                 _hash(session[field])
             if type(session["id"]) is not str or not session["id"] or session["id"] in contexts:
@@ -388,8 +404,22 @@ def consume(
     # Exact ordered partitions bind attested session counts/tokens to packet contents.
     for name, role in roles.items():
         rows = []
+        paired = name == "author" and bool(paired_authors)
         if name == "author":
-            rows = [["author", expected["author_input"], expected["author_output"]]]
+            if paired:
+                rows = [
+                    [member, session["launch"], session["response"]]
+                    for member, session in zip(
+                        ("author-prose", "author-table"), role["sessions"], strict=True
+                    )
+                ]
+                if (
+                    digest([row[1] for row in rows]) != expected["author_input"]
+                    or digest([row[2] for row in rows]) != expected["author_output"]
+                ):
+                    raise ValueError("paired author digests differ")
+            else:
+                rows = [["author", expected["author_input"], expected["author_output"]]]
         elif name == "custodian":
             rows = [
                 [f"{x['id']}/{reader}", x["reads"][reader]["output"], x["proof"]]
@@ -403,10 +433,15 @@ def consume(
                 read = x["terra"] if name == "terra" else x["reads"][name]
                 rows.append([str(x["id"]), read["input"], read["output"]])
         for offset, session in enumerate(role["sessions"]):
-            block = rows[offset * 59 : (offset + 1) * 59]
-            if name == "author" and (
-                session["launch"] != expected["author_input"]
-                or session["response"] != expected["author_output"]
+            width = 1 if paired else 59
+            block = rows[offset * width : (offset + 1) * width]
+            if (
+                name == "author"
+                and not paired
+                and (
+                    session["launch"] != expected["author_input"]
+                    or session["response"] != expected["author_output"]
+                )
             ):
                 raise ValueError("author session packet differs")
             if session["members"] != [row[0] for row in block]:

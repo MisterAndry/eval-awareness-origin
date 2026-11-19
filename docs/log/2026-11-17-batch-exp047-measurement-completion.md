@@ -2352,3 +2352,10 @@ HEADs, confirmed the empty scoped implementation diff and passed 35
 tests with exit 0. All six material author and the inert custodian
 previews matched. The scoped make check passed 40 tests. Admit this
 early candidate and preserve both authored checkpoints.
+
+The [two-author early gate](2026-11-19-exp047-separate-authors-grammar-pass.md)
+passed both coherence checks, all reference cases and all five comparisons
+with two first eligible authors. [ADR-0074](../decisions/ADR-0074-exp047-grammar-checkpoint-material.md)
+binds both selected journals and the exact grammar audit to the new
+unscored full material route before its own pre-use. Preserve the early
+completion and do not call either author again.

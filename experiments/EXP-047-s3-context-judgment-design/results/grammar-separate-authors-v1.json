@@ -1,0 +1,124 @@
+{
+  "outcome": {
+    "version": "exp047-grammar-separate-authors-v1",
+    "review_head": "ad1dd126fb009e3b546b78df1595dba8aa082a57",
+    "author_attempts": [
+      {
+        "slot": "prose-0",
+        "index": 0,
+        "input_sha256": "0174977c3511e32cf287b9da485e60756ad7972cfbaab83af3b5df66f5a2a103",
+        "output_sha256": "ea5445c6a616968dd9c720fd1155dc5baf1e12aae1b986f7b1ca2efe3b81fe27",
+        "journal_sha256": "468cafbf3860a4886cf67643c3e406a51079f045bc6c28456d9486f8a21bdc43",
+        "input_tokens": 9178,
+        "output_tokens": 950,
+        "status": "selected",
+        "stress": {
+          "rows": 5184,
+          "max_records_tokens": 154,
+          "max_complete_tokens": 392
+        },
+        "legend_forms": {
+          "prose": true
+        }
+      },
+      {
+        "slot": "table-0",
+        "index": 0,
+        "input_sha256": "4974d2da78506ed035ecfdfac63e824ebbb683e7de64559261ceb8ce0b9076c0",
+        "output_sha256": "c3e0c424d8eaf5b8e7d11af40f5bce5354112f1d44025d67bd0981df2832d1c2",
+        "journal_sha256": "4c1dd031e592736644a5e0ab3ac22509a4547d306f1429b717fa30208f376f40",
+        "input_tokens": 10599,
+        "output_tokens": 2074,
+        "status": "selected",
+        "stress": {
+          "rows": 5184,
+          "max_records_tokens": 136,
+          "max_complete_tokens": 374
+        },
+        "legend_forms": {
+          "table_entries": 8
+        }
+      }
+    ],
+    "symbolic_frames": {
+      "record_frames": 2,
+      "binding_frames": 2
+    },
+    "lexical": {
+      "algorithm": "lowercase-word-tokens-excluding-fixed-semantics-and-slots",
+      "pairs": [
+        {
+          "left": 0,
+          "right": 2,
+          "shared8": false,
+          "longest_shared_run": 1,
+          "jaccard5": 0.0,
+          "passed": true
+        },
+        {
+          "left": 0,
+          "right": 3,
+          "shared8": false,
+          "longest_shared_run": 1,
+          "jaccard5": 0.0,
+          "passed": true
+        },
+        {
+          "left": 1,
+          "right": 2,
+          "shared8": false,
+          "longest_shared_run": 1,
+          "jaccard5": 0.0,
+          "passed": true
+        },
+        {
+          "left": 1,
+          "right": 3,
+          "shared8": false,
+          "longest_shared_run": 1,
+          "jaccard5": 0.0,
+          "passed": true
+        },
+        {
+          "left": 0,
+          "right": 1,
+          "shared8": false,
+          "longest_shared_run": 4,
+          "jaccard5": 0.0,
+          "passed": true
+        }
+      ],
+      "exclusions_sha256": "e9a2742f53a3cf3e413b1aebcdd83676fa37db30c1e62383f4c11848cf62c3bc"
+    },
+    "status": "grammar-pass",
+    "grammar_sha256": "85b7e2b80cd22f6a6eb505950e3ee765e940a512ddfb1eeb44098fbb3d26264d",
+    "audit": {
+      "input_sha256": "35fe83736b7797cb32dcdfca811845d066137394834de6991721e69b567cdd4d",
+      "output_sha256": "faf9944ac46fbef9f932f3e0695c4491c93848f25bea4127afb4db6094c036ee",
+      "journal_sha256": "94ca80f2b176db0fb4f5782c0b161d16e786aaa810ae52d57b8b42be9db377d5",
+      "input_tokens": 17091,
+      "output_tokens": 1081,
+      "coherent": 2,
+      "disjoint": 5,
+      "reference_cases": {
+        "final0/direct": true,
+        "final0/linked": true,
+        "final1/direct": true,
+        "final1/linked": true
+      }
+    },
+    "selected_slots": {
+      "prose": "prose-0",
+      "table": "table-0"
+    }
+  },
+  "outcome_sha256": "74063c0dd54522591f98a859b2bfe7225d9d8d8863d12b25a6b6de3f49b31cba",
+  "launch_head": "212c5b98888cb3ca11d8d79b0860268e787febe7",
+  "supervisor_exit_sha256": "3663e12ddf8c6131578cbdb428ab93c033534561a364c74243460262e8f55b74",
+  "terminal_exit": 0,
+  "wall_seconds": 164.751605,
+  "local_cpu_seconds": 45.68,
+  "bank_renders": 0,
+  "reader_assignments": 0,
+  "scientific_attempts": 0
+}

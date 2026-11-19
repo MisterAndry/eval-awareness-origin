@@ -84,6 +84,8 @@ class Integration:
     @property
     def roles_config(self) -> str:
         """Return the role configuration bound to this integration version."""
+        if self.id == launch.REFERENCE_INTEGRATION_ID:
+            return launch.REFERENCE_ROLES_PATH
         if self.id in {
             launch.TERRA_READERS_INTEGRATION_ID,
             *launch.AUDIT_INTEGRATION_IDS,
@@ -104,6 +106,8 @@ class Integration:
     @property
     def launch_profile(self) -> str:
         """Return the client launch profile bound to this integration version."""
+        if self.id == launch.REFERENCE_INTEGRATION_ID:
+            return launch.REFERENCE_PROFILE_PATH
         if self.id in {
             launch.TERRA_READERS_INTEGRATION_ID,
             *launch.AUDIT_INTEGRATION_IDS,
@@ -124,6 +128,8 @@ class Integration:
     @property
     def author_identity(self) -> tuple[str, str]:
         """Return the author identity reviewed for this custody consumer."""
+        if self.paired_authors:
+            return self.paired_authors[0]
         if self.id in {
             launch.SOL_INTEGRATION_ID,
             launch.BUDGET_INTEGRATION_ID,
@@ -139,6 +145,7 @@ class Integration:
     def reader_identity(self) -> tuple[str, str]:
         """Return the primary reader identity bound to the reviewed route."""
         if self.id in {
+            launch.REFERENCE_INTEGRATION_ID,
             launch.TERRA_READERS_INTEGRATION_ID,
             *launch.AUDIT_INTEGRATION_IDS,
         }:
@@ -148,6 +155,8 @@ class Integration:
     @property
     def fallback_identity(self) -> tuple[str, str]:
         """Return the fallback identity bound to the reviewed route."""
+        if self.id == launch.REFERENCE_INTEGRATION_ID:
+            return launch.ASTRA_FALLBACK
         if self.id in {
             launch.SOL_FALLBACK_INTEGRATION_ID,
             launch.TERRA_READERS_INTEGRATION_ID,
@@ -160,6 +169,21 @@ class Integration:
     def alternate_fallback(self) -> tuple[str, str] | None:
         """Return the reviewed second-tier model when this integration uses it."""
         return launch.ASTRA_FALLBACK if self.id == launch.AUDIT_ASTRA_INTEGRATION_ID else None
+
+    @property
+    def paired_authors(self) -> tuple[tuple[str, str], ...]:
+        """Return the two admitted authors for this candidate only."""
+        return launch.REFERENCE_AUTHORS if self.id == launch.REFERENCE_INTEGRATION_ID else ()
+
+    @property
+    def custodian_identity(self) -> tuple[str, str]:
+        """Return the admitted custody model independently of reader roles."""
+        return launch.GRAMMAR_AUDITOR if self.paired_authors else procedural.audit.DEFAULT_CUSTODIAN
+
+    @property
+    def enforce_token_caps(self) -> bool:
+        """Apply historical caps only to the historical routes that use them."""
+        return not self.paired_authors and self.id not in launch.AUDIT_CHECKPOINT_IDS
 
 
 @dataclasses.dataclass(frozen=True)
@@ -212,6 +236,7 @@ def load(path: Path) -> Integration:
             launch.BUDGET_STORAGE_INTEGRATION_ID,
             launch.SOL_FALLBACK_INTEGRATION_ID,
             launch.TERRA_READERS_INTEGRATION_ID,
+            launch.REFERENCE_INTEGRATION_ID,
             *launch.AUDIT_INTEGRATION_IDS,
         }
         or not caller.HEX.fullmatch(c.build_contract_sha256)
@@ -242,11 +267,20 @@ def load(path: Path) -> Integration:
         REPO_ROOT
     ):
         raise ValueError("external resource evidence directory required")
-    if c.id in launch.AUDIT_INTEGRATION_IDS:
+    if c.id in {*launch.AUDIT_INTEGRATION_IDS, launch.REFERENCE_INTEGRATION_ID}:
         from evalaware.blackbox import context_audit_continuation_v5 as continuation
         from evalaware.blackbox import context_audit_prefix_v5 as prefix
 
-        if c.id == launch.AUDIT_ASTRA_INTEGRATION_ID:
+        if c.id == launch.REFERENCE_INTEGRATION_ID:
+            from evalaware.blackbox import context_grammar_material as reference
+
+            integration, releases, custody, suffix = (
+                reference.INTEGRATION,
+                reference.RELEASES,
+                reference.CUSTODY,
+                reference.SUFFIX,
+            )
+        elif c.id == launch.AUDIT_ASTRA_INTEGRATION_ID:
             integration, releases, custody, suffix = (
                 prefix.ASTRA_INTEGRATION,
                 prefix.ASTRA_RELEASES,
@@ -670,12 +704,14 @@ def _sealed_banks(
         REPO_ROOT / c.release_dir,
         REPO_ROOT / c.custody_dir,
         author_identity=c.author_identity,
+        paired_authors=c.paired_authors,
         reader_identity=c.reader_identity,
+        custodian_identity=c.custodian_identity,
         fallback_identity=c.fallback_identity,
         alternate_fallback=c.alternate_fallback,
         allow_reader_replacement=c.id == launch.TERRA_READERS_INTEGRATION_ID,
         audit_continuation=c.id in launch.AUDIT_INTEGRATION_IDS,
-        enforce_token_caps=c.id not in launch.AUDIT_CHECKPOINT_IDS,
+        enforce_token_caps=c.enforce_token_caps,
     )
 
 

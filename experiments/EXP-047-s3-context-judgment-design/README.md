@@ -598,3 +598,7 @@ phrasing. [ADR-0073](../../docs/decisions/ADR-0073-exp047-separate-grammar-autho
 gives each new grammar an isolated author.
 The [paired independent review](../../docs/log/2026-11-19-review-exp047-separate-authors-preuse.md)
 confirmed the prior stop and admitted the two distinct authors.
+
+The [ADR-0073 actual early result](../../docs/log/2026-11-19-exp047-separate-authors-grammar-pass.md)
+passed every grammar check. [ADR-0074](../../docs/decisions/ADR-0074-exp047-grammar-checkpoint-material.md)
+binds both selected author journals to the new complete material route.

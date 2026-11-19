@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-19 (independent grammar authors prepared)._
+_Last updated: 2026-11-19 (two-author grammar passed)._
 
 **Batch:** [B-2026-11-17-exp047-measurement-completion](log/2026-11-17-batch-exp047-measurement-completion.md).
 
@@ -33,6 +33,8 @@ _Last updated: 2026-11-19 (independent grammar authors prepared)._
 
 - [ADR-0072](decisions/ADR-0072-exp047-symbolic-grammar-frames.md) passed cross-split comparisons and stopped on within-final phrasing.
 - [ADR-0073](decisions/ADR-0073-exp047-separate-grammar-authors.md)
-  admits the separate authors and early audit after independent pre-use.
+  passed the separate authors and early grammar audit.
+- [ADR-0074](decisions/ADR-0074-exp047-grammar-checkpoint-material.md)
+  binds that checkpoint to full material, pending exact pre-use.
 
 No SFT, downloads, paid API, remote science or EXP-038.

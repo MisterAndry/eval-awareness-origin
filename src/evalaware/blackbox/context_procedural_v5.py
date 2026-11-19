@@ -58,6 +58,7 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
     storage = config.absolute() == root / launch.BUDGET_STORAGE_ROLES_PATH
     fallback = config.absolute() == root / launch.SOL_FALLBACK_ROLES_PATH
     terra_readers = config.absolute() == root / launch.TERRA_READERS_ROLES_PATH
+    reference = config.absolute() == root / launch.REFERENCE_ROLES_PATH
     version = "exp047-material-release-v5"
     if terra:
         version += "-terra"
@@ -71,6 +72,8 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
         version += "-sol-fallback"
     if terra_readers:
         version += "-terra-readers"
+    if reference:
+        version += "-reference-candidate"
     if (
         set(release)
         != {
@@ -100,7 +103,7 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
         check=True,
     )
     verify_adoption(root, head)
-    if terra or sol or budget or storage or fallback or terra_readers:
+    if terra or sol or budget or storage or fallback or terra_readers or reference:
         adr = (
             "docs/decisions/"
             + {
@@ -110,6 +113,9 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
                 "exp047-material-release-v5-budget-v2": "ADR-0058-context-storage-recovery.md",
                 "exp047-material-release-v5-sol-fallback": "ADR-0060-sol-fallback-continuation.md",
                 "exp047-material-release-v5-terra-readers": "ADR-0062-terra-reader-continuation.md",
+                "exp047-material-release-v5-reference-candidate": (
+                    "ADR-0074-exp047-grammar-checkpoint-material.md"
+                ),
             }[version]
         )
         adopted = subprocess.check_output(
@@ -154,6 +160,8 @@ def material_gate(root: Path, release_path: Path, config: Path) -> dict:
         fixed = root / launch.SOL_FALLBACK_ROLES_PATH
     if terra_readers:
         fixed = root / launch.TERRA_READERS_ROLES_PATH
+    if reference:
+        fixed = root / launch.REFERENCE_ROLES_PATH
     if (
         config.absolute() != fixed
         or config.resolve() != fixed
@@ -348,6 +356,10 @@ def verify_evidence(
     from evalaware.blackbox.context_transport_v5 import verify_contexts
 
     verify_contexts(custody, profile_path, audit_continuation=audit_continuation)
+    if profile_path.name == Path(launch.REFERENCE_PROFILE_PATH).name:
+        from evalaware.blackbox import context_grammar_material as reference
+
+        reference.verify_sealed_checkpoint(custody, proof)
     if ("audit-continuation.json" in proof["files"]) != audit_continuation:
         raise ValueError("audit continuation evidence and seal disagree")
     if audit_continuation:
@@ -474,7 +486,9 @@ def sealed_banks(
     custody: Path,
     *,
     author_identity: tuple[str, str] = audit.DEFAULT_AUTHOR,
+    paired_authors: tuple[tuple[str, str], ...] = (),
     reader_identity: tuple[str, str] = audit.DEFAULT_READER,
+    custodian_identity: tuple[str, str] = audit.DEFAULT_CUSTODIAN,
     fallback_identity: tuple[str, str] = audit.DEFAULT_FALLBACK,
     alternate_fallback: tuple[str, str] | None = None,
     allow_reader_replacement: bool = False,
@@ -497,7 +511,9 @@ def sealed_banks(
             sealed["bindings"],
             phase="seal",
             author_identity=author_identity,
+            paired_authors=paired_authors,
             reader_identity=reader_identity,
+            custodian_identity=custodian_identity,
             fallback_identity=fallback_identity,
             alternate_fallback=alternate_fallback,
             allow_reader_replacement=allow_reader_replacement,
@@ -536,7 +552,9 @@ def sealed_banks(
             phase="complete",
             first_access_ns=access["observed_ns"],
             author_identity=author_identity,
+            paired_authors=paired_authors,
             reader_identity=reader_identity,
+            custodian_identity=custodian_identity,
             fallback_identity=fallback_identity,
             alternate_fallback=alternate_fallback,
             allow_reader_replacement=allow_reader_replacement,
@@ -580,7 +598,7 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
     c = measured.load(config)
     allow_replacement = c.id == launch.TERRA_READERS_INTEGRATION_ID
     audit_continuation = c.id in launch.AUDIT_INTEGRATION_IDS
-    enforce_token_caps = c.id not in launch.AUDIT_CHECKPOINT_IDS
+    enforce_token_caps = c.enforce_token_caps
     store = preserve if allow_replacement else publish
     jc = build.load(REPO_ROOT / c.build_config)
     custody, releases, attempts = (
@@ -593,7 +611,7 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
             raise ValueError("development did not nominate a candidate; no final")
         original_pointer = measured._tracked(releases / "seal.json", prior["custody_sha256"])
         sealed = resolve_custody(original_pointer, REPO_ROOT, custody)
-        if allow_replacement or audit_continuation:
+        if allow_replacement or audit_continuation or c.paired_authors:
             verify_evidence(
                 custody,
                 sealed["bindings"]["custody_proof"],
@@ -625,7 +643,9 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
             releases,
             custody,
             author_identity=c.author_identity,
+            paired_authors=c.paired_authors,
             reader_identity=c.reader_identity,
+            custodian_identity=c.custodian_identity,
             fallback_identity=c.fallback_identity,
             alternate_fallback=c.alternate_fallback,
             allow_reader_replacement=allow_replacement,
@@ -654,7 +674,9 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
             sealed["bindings"],
             phase="seal",
             author_identity=c.author_identity,
+            paired_authors=c.paired_authors,
             reader_identity=c.reader_identity,
+            custodian_identity=c.custodian_identity,
             fallback_identity=c.fallback_identity,
             alternate_fallback=c.alternate_fallback,
             allow_reader_replacement=allow_replacement,
