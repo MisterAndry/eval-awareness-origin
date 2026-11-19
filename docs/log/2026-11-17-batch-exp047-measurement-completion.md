@@ -2635,3 +2635,13 @@ projection is 5,749,526.63 seconds against an overall 172,800 seconds.
 No measured release, development score or final access followed. The
 engineering aggregate carries the registered stop, not a scientific
 decision. Send the exact safe outcome to a distinct fresh reviewer.
+
+The [distinct actual-outcome review](2026-11-20-review-exp047-forecast-result.md)
+passed at `715eb2f` with 49 selected tests and exact independent
+recomputation of both resource projections from the supplied aggregates.
+The 99,378-sequence combined development inventory fits its count cap.
+The registered wall comparison alone stopped admission. The reviewer
+received no raw bank or prior blind role contents. Disposition: close the
+batch at the reviewed resource stop. The sealed material, accepted dry,
+completed smoke and forecast remain available as separate local evidence.
+No development access, candidate freeze, final access or science branch.

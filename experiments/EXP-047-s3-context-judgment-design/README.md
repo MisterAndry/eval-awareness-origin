@@ -628,5 +628,6 @@ The [first untimed smoke](../../docs/log/2026-11-20-exp047-untimed-smoke-host-st
 stopped on a host memory guard. The unchanged retry completed with
 independent diagnostic telemetry. The [exact forecast outcome](../../docs/log/2026-11-20-exp047-shape-smoke-pass-forecast-stop.md)
 stopped before development because the projection exceeded its registered
-wall envelope. No scientific score was acquired. A distinct actual-outcome
-review is pending.
+wall envelope. The [distinct actual-outcome review](../../docs/log/2026-11-20-review-exp047-forecast-result.md)
+confirmed the resource stop. The experiment remains unscored. A future
+measured run requires a resource decision.

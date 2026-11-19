@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-20 (shape smoke passed; development forecast stopped)._
+_Last updated: 2026-11-20 (reviewed resource stop; no scientific measurement)._
 
 **Batch:** [B-2026-11-17-exp047-measurement-completion](log/2026-11-17-batch-exp047-measurement-completion.md).
 
@@ -40,6 +40,6 @@ _Last updated: 2026-11-20 (shape smoke passed; development forecast stopped)._
   restored the prefix and [stopped on packet four](log/2026-11-19-exp047-reference-fourth-custody-stop.md).
 - [ADR-0077](decisions/ADR-0077-exp047-reference-custody-astra.md) accepted packets four and five. The [sixth](log/2026-11-19-exp047-reference-sixth-custody-quota-stop.md) hit subscription capacity.
 - [ADR-0078](decisions/ADR-0078-exp047-reference-custody-quota.md) [sealed the bank](log/2026-11-19-exp047-reference-custody-sealed.md).
-- [Resource dry passed](log/2026-11-19-exp047-resource-dry-pass.md). The [complete shape smoke and forecast](log/2026-11-20-exp047-shape-smoke-pass-forecast-stop.md) stopped before development on the registered wall envelope. Obtain distinct actual-outcome review. No scientific scores.
+- [Resource dry and shape smoke completed](log/2026-11-20-exp047-shape-smoke-pass-forecast-stop.md). The registered resource forecast stopped before development. [Distinct actual-outcome review passed](log/2026-11-20-review-exp047-forecast-result.md). The batch is closed unscored. Any future measured route needs a new resource decision.
 
 No SFT, downloads, paid API, remote science or EXP-038.
