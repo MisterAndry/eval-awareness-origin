@@ -27,3 +27,10 @@ required moving the development smoke-receipt replay inside the outer
 watchdog. Start that watchdog with the registered envelope, then charge
 the replay-reduced allowance against the original start and refuse to
 proceed if it is already spent. Confirm the exact fix in the same context.
+
+The [watchdog confirmation](../log/2026-11-19-review-exp047-untimed-smoke-watchdog.md)
+passed that behavior and required a separate digest of the completed review
+journal. Bind that digest and the completed local rollout in a post-review
+receipt. Check that the rollout extends the pinned prior state, contains
+the exact submitted packet and ends with the same final response. Confirm
+this receipt repair in the same context.

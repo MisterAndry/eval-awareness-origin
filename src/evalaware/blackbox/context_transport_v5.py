@@ -148,6 +148,33 @@ def reviewer_journal(
     )
 
 
+def verify_review_continuation(
+    prior: bytes, completed: bytes, packet: bytes, response: str
+) -> None:
+    """Bind one resumed review's submitted packet and final answer to its client rollout."""
+    if not prior.endswith(b"\n") or not completed.startswith(prior):
+        raise ValueError("review rollout did not extend its exact prior state")
+    messages = [
+        event["payload"]
+        for line in completed[len(prior) :].splitlines()
+        if line
+        and (event := strict_json(line)).get("type") == "response_item"
+        and event.get("payload", {}).get("type") == "message"
+    ]
+    users = [
+        [(item.get("type"), item.get("text")) for item in m["content"]]
+        for m in messages
+        if m.get("role") == "user"
+    ]
+    answers = [
+        [(item.get("type"), item.get("text")) for item in m["content"]]
+        for m in messages
+        if m.get("role") == "assistant" and m.get("phase") == "final_answer"
+    ]
+    if users != [[("input_text", packet.decode())]] or answers != [[("output_text", response)]]:
+        raise ValueError("review rollout packet or answer differs from the journal")
+
+
 def execute(
     directory: Path,
     session: Path,

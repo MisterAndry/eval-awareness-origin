@@ -2596,3 +2596,10 @@ before the outer watchdog. The exact correction keeps replay under
 bounded admission, derives the effective deadline from the original
 timestamp, and blocks an already expired reduced allowance. Confirm
 this change in the existing reviewer context.
+
+The [watchdog confirmation](2026-11-19-review-exp047-untimed-smoke-watchdog.md)
+verified the original issue at `2304bf4` and returned FIX on the separate
+review receipt binding. The corrective gate now requires a committed digest
+of the completed journal and rollout and checks the exact resumed user
+packet and final journal response. The client exposes both in its rollout.
+Retain the earlier verdicts and confirm the binding in the same context.

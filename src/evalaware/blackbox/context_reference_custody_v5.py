@@ -536,22 +536,31 @@ def reviewed_untimed_smoke(repo: Path) -> str:
         verdict="FIX-BEFORE-USE",
     )
     prior, _ = reviewed_telemetry_repair(repo, implementation=PROCESS_TELEMETRY_HEAD)
-    fix = cp.strict_json(
-        evidence._committed(repo, "HEAD", UNTIMED_SMOKE_RELEASES / "review-confirmation.json")
+    fix_raw = evidence._committed(repo, "HEAD", UNTIMED_SMOKE_RELEASES / "review-binding.json")
+    fix = cp.strict_json(fix_raw)
+    approval = cp.strict_json(
+        evidence._committed(repo, "HEAD", UNTIMED_SMOKE_RELEASES / "review-approval.json")
     )
     head = fix["head"]
     profile_path = repo / evidence.REVIEW_PROFILE
     profile = launch.load_profile(profile_path)
     initial = Path(pin["session"]).parent
     original = cp.object_at(initial / "output/accepted-review.json")
-    followup = initial.with_name(f"{UNTIMED_SMOKE_REVIEW}-confirmation")
+    followup = initial.with_name(f"{UNTIMED_SMOKE_REVIEW}-binding")
     raw = (followup / "output/journal.jsonl").read_bytes()
+    completed = (followup / "output/rollout.jsonl").read_bytes()
     command = review.scoped_command(repo, head, profile, UNTIMED_SMOKE_REVIEW)
     confirmed = transport.reviewer_journal(
         raw, input_cap=None, output_cap=None, allowed_commands=[command]
     )
     review.require_verification(raw)
     answer = cp.strict_json(confirmed["response"].encode())
+    transport.verify_review_continuation(
+        (followup / "prior-rollout.jsonl").read_bytes(),
+        completed,
+        (followup / "packet.txt").read_bytes(),
+        confirmed["response"],
+    )
     if (
         prior != PROCESS_TELEMETRY_HEAD
         or b"**Status:** accepted" not in evidence._committed(repo, head, UNTIMED_SMOKE_ADR)
@@ -569,6 +578,12 @@ def reviewed_untimed_smoke(repo: Path) -> str:
             "uv.lock",
         )
         or pin["terminal_sha256"] != smoke_time_evidence(repo)[0]
+        or approval
+        != dict(
+            launch_sha256=transport.raw_hash(fix_raw),
+            journal_sha256=transport.raw_hash(raw),
+            rollout_sha256=transport.raw_hash(completed),
+        )
         or fix
         != dict(
             head=head,

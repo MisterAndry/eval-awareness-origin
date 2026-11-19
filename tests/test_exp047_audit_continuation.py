@@ -283,6 +283,31 @@ def test_supervisor_reanchors_the_smoke_adjusted_allowance_to_original_start():
         outer._bounded_job(_inert_tightening, (1,), time.monotonic_ns() - 2 * 10**9, 45, **options)
 
 
+def test_review_continuation_binds_the_exact_client_input_and_journal_answer():
+    prior = b'{"type":"session_meta"}\n'
+    packet = b"Exact review input\n"
+    response = '{"verdict":"PASS"}'
+    events = (
+        dict(role="user", content=[dict(type="input_text", text=packet.decode())]),
+        dict(
+            role="assistant",
+            phase="final_answer",
+            content=[dict(type="output_text", text=response, annotations=[], logprobs=[])],
+        ),
+    )
+    completed = prior + b"".join(
+        (
+            json.dumps(dict(type="response_item", payload=dict(type="message", **event))) + "\n"
+        ).encode()
+        for event in events
+    )
+    transport.verify_review_continuation(prior, completed, packet, response)
+    with pytest.raises(ValueError, match="packet or answer"):
+        transport.verify_review_continuation(prior, completed, b"other input", response)
+    with pytest.raises(ValueError, match="packet or answer"):
+        transport.verify_review_continuation(prior, completed, packet, '{"verdict":"FIX"}')
+
+
 def test_native_memory_sample_uses_the_original_fields_and_rejects_incomplete_data(monkeypatch):
     class HostApi:
         count_mismatch = False
