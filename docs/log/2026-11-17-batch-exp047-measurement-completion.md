@@ -2265,3 +2265,14 @@ A separate future candidate would need legends whose treatment of missing
 bindings distinguishes direct from linked evidence, with independently
 composed explanations. Lock those expectations as abstract cases before
 authoring. Preserve the rejected wording out of the author context.
+
+### 2026-11-19 reference-case admission continuation
+
+The owner instructed action and requested autonomous repair of clear
+blockers. Start from clean `main` at `8a9586f7c754610ac93cb5d90fb7ed43042869e0`.
+Use [ADR-0070](../decisions/ADR-0070-exp047-reference-case-admission.md)
+for an isolated candidate with abstract direct/linked requirements and
+four explicit custody case checks. Preserve all earlier candidates and
+reviews. Capture and compare all actual client previews and require
+exact independent pre-use. If admitted, perform the early gate before
+rendering a final bank. Retain all checkpoints for later exact admission.

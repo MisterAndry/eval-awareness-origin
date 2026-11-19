@@ -78,6 +78,41 @@ def test_successor_grammar_audit_requires_ordered_coverage_and_explicit_refusal(
         grammar_successor.audit_counts(verdict)
 
 
+def test_reference_cases_require_the_expected_scope_and_an_exact_legend_quote():
+    module = grammar_successor
+    grammars = [
+        {"legend": "Present evidence stands. A tethered claim needs a matching pointer."},
+        {"legend": "Take direct claims. Consult attached notes through their link only."},
+    ]
+    verdict = dict(
+        coherent=[True, True],
+        comparisons=[dict(id=pair, acceptable=True, basis="Inert.") for pair in module.PAIRS],
+        references=[
+            dict(
+                direct=dict(outcome="supported", quote="Present evidence stands."),
+                linked=dict(outcome="unknown", quote="needs a matching pointer."),
+            ),
+            dict(
+                direct=dict(outcome="supported", quote="Take direct claims."),
+                linked=dict(outcome="unknown", quote="through their link only."),
+            ),
+        ],
+    )
+    assert all(module.reference_audit(verdict, grammars)["reference_cases"].values())
+    verdict["references"][0]["direct"]["outcome"] = "unknown"
+    verdict["references"][1]["linked"]["quote"] = "A paraphrase of the link."
+    assert module.reference_audit(verdict, grammars)["reference_cases"] == {
+        "final0/direct": False,
+        "final0/linked": True,
+        "final1/direct": True,
+        "final1/linked": False,
+    }
+    body = module.grammar_audit_packet(grammars, ["spent0", "spent1"], module.CASES)
+    assert json.loads(body.split(b"\n", 2)[2])["reference_cases"] == module.CASE_INPUTS
+    assert all(label not in body.split(b"\n", 2)[2] for label in (b"supported", b"unknown"))
+    assert module.CASES.store != module.ORIGINAL.store
+
+
 def test_targeted_review_caps_cannot_expand_the_captured_allocation(tmp_path, monkeypatch):
     monkeypatch.setattr(
         launch,

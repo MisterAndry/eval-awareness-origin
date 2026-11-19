@@ -570,3 +570,8 @@ The [prospective successor result](../../docs/log/2026-11-19-exp047-successor-gr
 passed the structural and cross-split grammar checks. Its early blind
 custodian rejected both legends and the within-final comparison. The
 successor stopped before rendering a bank. The [actual-outcome review](../../docs/log/2026-11-19-review-exp047-grammar-successor-result.md) confirmed the stop.
+
+[ADR-0070](../../docs/decisions/ADR-0070-exp047-reference-case-admission.md)
+prepares a further isolated candidate with explicit direct and linked
+evidence cases in the early grammar audit. Independent pre-use precedes
+authoring and the later material gate requires a passing grammar receipt.

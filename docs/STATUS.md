@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-19 (successor grammar evidence stop)._
+_Last updated: 2026-11-19 (reference-case admission prepared)._
 
 **Batch:** [B-2026-11-17-exp047-measurement-completion](log/2026-11-17-batch-exp047-measurement-completion.md).
 
@@ -37,5 +37,7 @@ _Last updated: 2026-11-19 (successor grammar evidence stop)._
   introduced an isolated successor. The early grammar audit stopped
   before assembly. The [actual-outcome review](log/2026-11-19-review-exp047-grammar-successor-result.md)
   confirmed the stop. EXP-047 remains unscored.
+- [ADR-0070](decisions/ADR-0070-exp047-reference-case-admission.md)
+  prepares the isolated reference-case admission. Exact pre-use is pending.
 
 No SFT, downloads, paid API, remote science or EXP-038.

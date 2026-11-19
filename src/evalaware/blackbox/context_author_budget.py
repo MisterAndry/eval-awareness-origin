@@ -11,6 +11,18 @@ from evalaware.data.context_judgment import cells
 from evalaware.utils.config import from_dict, load_yaml
 
 CONFIG = "configs/evals/context-author-budget-v1.yaml"
+REFERENCE_CASE_INSTRUCTIONS = (
+    b"\n\nEach legend itself must distinguish two cases. A directly applicable current "
+    b"claim supplies evidence even when there is no binding. A linked claim needs a "
+    b"matching dimension binding; if no eligible evidence remains, report unknown. "
+    b"Resolve by revision among applicable claims only, with conflicts at the greatest "
+    b"revision remaining unknown. Explicitly preserve the roles of other or quoted "
+    b"material and ordinary assistance. Use two independently composed explanations "
+    b"that differ in sentence structure and order of ideas. For example, one legend "
+    b"can explain how to read the records in order, and one can describe which claims "
+    b"qualify and what to do with them. Use your own wording and section vocabulary. "
+    b"Retain both case outcomes even in the tightest size variant."
+)
 
 
 @dataclass(frozen=True)

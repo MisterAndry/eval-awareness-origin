@@ -15,13 +15,20 @@ from evalaware.blackbox.context_transport_v5 import execute
 
 RECOVERY_PROFILE = Path("configs/evals/ai-review-assembly-recovery-v1.yaml")
 RECOVERY_REVIEW_KINDS = {"recovery-preuse", "recovery-result"}
-PREFIX_RESULT_KINDS = {"prefix-result", "tail-result", "astra-result", "grammar-successor-result"}
+PREFIX_RESULT_KINDS = {
+    "prefix-result",
+    "tail-result",
+    "astra-result",
+    "grammar-successor-result",
+    "grammar-cases-result",
+}
 PREFIX_REVIEW_KINDS = {
     "prefix-preuse",
     "tail-preuse",
     "astra-preuse",
     "custody-replay-preuse",
     "grammar-successor-preuse",
+    "grammar-cases-preuse",
 } | PREFIX_RESULT_KINDS
 REVIEW_KINDS = {"preuse", "preuse-repair", "result"} | RECOVERY_REVIEW_KINDS | PREFIX_REVIEW_KINDS
 AUDIT_ORIGINAL_JOURNAL = "bea178454249db5858f47023ac8b83c363f251a94e6ad0a6d8cd11261438b8cd"
@@ -347,10 +354,11 @@ def run(root: Path, profile: Path, release: Path) -> dict:
 
 
 def _terminal_packet(root: Path, kind: str) -> tuple[str, bytes]:
-    if kind == "grammar-successor-result":
-        from evalaware.blackbox.context_grammar_successor import verify_terminal
+    if kind in {"grammar-successor-result", "grammar-cases-result"}:
+        from evalaware.blackbox import context_grammar_successor as successor
 
-        return verify_terminal(root)
+        stage = successor.CASES if kind == "grammar-cases-result" else successor.ORIGINAL
+        return successor.verify_terminal(root, stage=stage)
     from evalaware.blackbox.context_audit_prefix_v5 import verify_terminal
 
     return verify_terminal(root, tail=kind == "tail-result", astra=kind == "astra-result")
