@@ -40,6 +40,6 @@ _Last updated: 2026-11-19 (fourth custody stop and Astra continuation)._
   adjudication [passed](log/2026-11-19-exp047-reference-third-custody-pass.md).
 - [ADR-0076](decisions/ADR-0076-exp047-reference-custody-continuation.md)
   restored the prefix and [stopped on packet four](log/2026-11-19-exp047-reference-fourth-custody-stop.md).
-- [ADR-0077](decisions/ADR-0077-exp047-reference-custody-astra.md) assigns Astra pending exact pre-use.
+- [ADR-0077](decisions/ADR-0077-exp047-reference-custody-astra.md) passed [pre-use](log/2026-11-19-review-exp047-reference-custody-astra-preuse.md). Run exact Astra custody.
 
 No SFT, downloads, paid API, remote science or EXP-038.

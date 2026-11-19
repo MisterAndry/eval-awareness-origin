@@ -2473,3 +2473,9 @@ same fourth packet digest before any model call. The scoped make check
 passed 47 tests. The real reviewer host probe returned stdout and exit 7.
 Two completed inert scratch copies of the same bank were verified and
 removed, totaling 3,551,161,824 bytes. All historical custody paths remain.
+
+The [combined result review and pre-use](2026-11-19-review-exp047-reference-custody-astra-preuse.md)
+confirmed the ADR-0076 stop and passed the ADR-0077 continuation at
+`0497fbae5f99c5fceeaf3d9949c0166430253414`. The original verifier
+exited 0 with 42 tests. Release the exact remaining custody packets to
+the established Astra profile. Prior accepted packets remain bound.
