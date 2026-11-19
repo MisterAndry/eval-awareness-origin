@@ -364,7 +364,10 @@ def verify_evidence(
 
         if bindings is None:
             raise ValueError("reference candidate seal bindings required")
-        continued = custody == REPO_ROOT / continuation.CUSTODY
+        continued = custody in {
+            REPO_ROOT / continuation.CUSTODY,
+            REPO_ROOT / continuation.ASTRA_CUSTODY,
+        }
         reference.verify_sealed_checkpoint(custody, proof, bindings, continued=continued)
         if continued:
             continuation.verify_sealed(REPO_ROOT, custody, proof, bindings)
@@ -500,6 +503,7 @@ def sealed_banks(
     fallback_identity: tuple[str, str] = audit.DEFAULT_FALLBACK,
     alternate_fallback: tuple[str, str] | None = None,
     adjudicated_custodian: tuple[str, str] | None = None,
+    astra_custody_remainder: bool = False,
     allow_reader_replacement: bool = False,
     audit_continuation: bool = False,
     enforce_token_caps: bool = True,
@@ -526,6 +530,7 @@ def sealed_banks(
             fallback_identity=fallback_identity,
             alternate_fallback=alternate_fallback,
             adjudicated_custodian=adjudicated_custodian,
+            astra_custody_remainder=astra_custody_remainder,
             allow_reader_replacement=allow_reader_replacement,
             audit_continuation=audit_continuation,
             enforce_token_caps=enforce_token_caps,
@@ -568,6 +573,7 @@ def sealed_banks(
             fallback_identity=fallback_identity,
             alternate_fallback=alternate_fallback,
             adjudicated_custodian=adjudicated_custodian,
+            astra_custody_remainder=astra_custody_remainder,
             allow_reader_replacement=allow_reader_replacement,
             audit_continuation=audit_continuation,
             enforce_token_caps=enforce_token_caps,
@@ -661,6 +667,7 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
             fallback_identity=c.fallback_identity,
             alternate_fallback=c.alternate_fallback,
             adjudicated_custodian=c.adjudicated_custodian,
+            astra_custody_remainder=c.astra_custody_remainder,
             allow_reader_replacement=allow_replacement,
             audit_continuation=audit_continuation,
             enforce_token_caps=enforce_token_caps,
@@ -693,6 +700,7 @@ def publish_custody_pointer(config: Path, *, complete: bool = False) -> dict:
             fallback_identity=c.fallback_identity,
             alternate_fallback=c.alternate_fallback,
             adjudicated_custodian=c.adjudicated_custodian,
+            astra_custody_remainder=c.astra_custody_remainder,
             allow_reader_replacement=allow_replacement,
             audit_continuation=audit_continuation,
             enforce_token_caps=enforce_token_caps,

@@ -73,7 +73,12 @@ REFERENCE_ROLES_ID = "context-roles-v5-reference-candidate"
 REFERENCE_ROLES_PATH = "configs/evals/context-roles-v5-reference-candidate.yaml"
 REFERENCE_INTEGRATION_ID = "exp047-caller-integration-v5-reference-candidate"
 REFERENCE_CONTINUATION_ID = "exp047-caller-integration-v5-reference-custody-continuation"
-REFERENCE_INTEGRATION_IDS = {REFERENCE_INTEGRATION_ID, REFERENCE_CONTINUATION_ID}
+REFERENCE_ASTRA_ID = "exp047-caller-integration-v5-reference-custody-astra"
+REFERENCE_INTEGRATION_IDS = {
+    REFERENCE_INTEGRATION_ID,
+    REFERENCE_CONTINUATION_ID,
+    REFERENCE_ASTRA_ID,
+}
 
 SEPARATE_AUTHOR_PROFILES = {
     GRAMMAR_PROSE_AUTHOR_ID: context_author_budget.PROSE_ONLY,

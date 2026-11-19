@@ -2458,3 +2458,18 @@ passed at `7d6c339f3eaa29b43752efb6c96e8b6dae32323e` in a fresh Sol 6.2/high
 context. The exact verifier exited 0 with 42 tests. Admit the continued
 material release and its conditional scientific chain. Start with the
 fourth custody packet. Preserve the original Sol stop and Astra replay.
+
+The [ADR-0076 actual execution](2026-11-19-exp047-reference-fourth-custody-stop.md)
+reused the bank and all 25 accepted model calls. It stopped at the fourth
+custody packet on 20 Sol semantic flags. All flagged rows were in the
+frozen union with final reads marked adequate and resolved. Keep that
+verdict intact. [ADR-0077](../decisions/ADR-0077-exp047-reference-custody-astra.md)
+assigns the exact fourth packet and the remaining blind custody to the
+existing Astra profile. Unchanged strict gates and historical spending
+apply. Nothing releases science before sealed custody.
+
+The inert Astra route restored 25 accepted journals and intercepted the
+same fourth packet digest before any model call. The scoped make check
+passed 47 tests. The real reviewer host probe returned stdout and exit 7.
+Two completed inert scratch copies of the same bank were verified and
+removed, totaling 3,551,161,824 bytes. All historical custody paths remain.

@@ -183,7 +183,16 @@ class Integration:
     @property
     def adjudicated_custodian(self) -> tuple[str, str] | None:
         """Return the separately verified third custodian for this continuation only."""
-        return launch.ASTRA_FALLBACK if self.id == launch.REFERENCE_CONTINUATION_ID else None
+        return (
+            launch.ASTRA_FALLBACK
+            if self.id in {launch.REFERENCE_CONTINUATION_ID, launch.REFERENCE_ASTRA_ID}
+            else None
+        )
+
+    @property
+    def astra_custody_remainder(self) -> bool:
+        """Require the Astra profile throughout the continuing custody assignments."""
+        return self.id == launch.REFERENCE_ASTRA_ID
 
     @property
     def enforce_token_caps(self) -> bool:
@@ -276,7 +285,16 @@ def load(path: Path) -> Integration:
         from evalaware.blackbox import context_audit_continuation_v5 as continuation
         from evalaware.blackbox import context_audit_prefix_v5 as prefix
 
-        if c.id == launch.REFERENCE_CONTINUATION_ID:
+        if c.id == launch.REFERENCE_ASTRA_ID:
+            from evalaware.blackbox import context_reference_custody_v5 as reference
+
+            integration, releases, custody, suffix = (
+                reference.ASTRA_INTEGRATION,
+                reference.ASTRA_RELEASES,
+                reference.ASTRA_CUSTODY,
+                reference.ASTRA_SUFFIX,
+            )
+        elif c.id == launch.REFERENCE_CONTINUATION_ID:
             from evalaware.blackbox import context_reference_custody_v5 as reference
 
             integration, releases, custody, suffix = (
@@ -725,6 +743,7 @@ def _sealed_banks(
         fallback_identity=c.fallback_identity,
         alternate_fallback=c.alternate_fallback,
         adjudicated_custodian=c.adjudicated_custodian,
+        astra_custody_remainder=c.astra_custody_remainder,
         allow_reader_replacement=c.id == launch.TERRA_READERS_INTEGRATION_ID,
         audit_continuation=c.id in launch.AUDIT_INTEGRATION_IDS,
         enforce_token_caps=c.enforce_token_caps,

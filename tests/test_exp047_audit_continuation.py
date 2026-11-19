@@ -221,6 +221,10 @@ def test_reference_custody_continuation_retains_science_envelope():
     assert replace(continued, **{key: getattr(original, key) for key in route_fields}) == original
     assert continued.adjudicated_custodian == launch.ASTRA_FALLBACK
     assert original.adjudicated_custodian is None
+    astra = measured.load(ROOT / reference_replay.ASTRA_INTEGRATION)
+    assert replace(astra, **{key: getattr(original, key) for key in route_fields}) == original
+    assert astra.adjudicated_custodian == launch.ASTRA_FALLBACK
+    assert astra.astra_custody_remainder and not continued.astra_custody_remainder
 
 
 def test_only_third_custody_session_can_use_the_adjudication_model():
@@ -245,6 +249,25 @@ def test_only_third_custody_session_can_use_the_adjudication_model():
             value["bindings"],
             custodian_identity=launch.GRAMMAR_AUDITOR,
             adjudicated_custodian=launch.ASTRA_FALLBACK,
+        )
+
+    for session in role["sessions"][2:]:
+        session["model"], session["effort"] = launch.ASTRA_FALLBACK
+    assert audit.consume(
+        json.dumps(value).encode(),
+        value["bindings"],
+        custodian_identity=launch.GRAMMAR_AUDITOR,
+        adjudicated_custodian=launch.ASTRA_FALLBACK,
+        astra_custody_remainder=True,
+    )
+    role["sessions"][1]["model"], role["sessions"][1]["effort"] = launch.ASTRA_FALLBACK
+    with pytest.raises(ValueError, match="custodian identity differs by slot"):
+        audit.consume(
+            json.dumps(value).encode(),
+            value["bindings"],
+            custodian_identity=launch.GRAMMAR_AUDITOR,
+            adjudicated_custodian=launch.ASTRA_FALLBACK,
+            astra_custody_remainder=True,
         )
 
 

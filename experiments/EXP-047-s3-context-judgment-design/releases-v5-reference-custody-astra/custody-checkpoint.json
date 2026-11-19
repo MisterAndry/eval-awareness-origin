@@ -1,0 +1,141 @@
+{
+  "adjudication_sha256": "77bbc06259de37492e6bb26124289327ecbdbf305e8502ea488223c9361b35c3",
+  "assembly_sha256": "b408c872acddb5c17839448e642fc305d997aa129ebd3dd71142edcf6b4c08f6",
+  "bank_sha256": "3cbf74e32e0e7ec1cc8f3bbe6253a73571ccc80650a05c7885b65926d52847f7",
+  "failed_journal_sha256": "83aca292969720b3a1d3e25dbaabf5e4cfb9b6f90da6b50863c85a84dc7c2889",
+  "fallback_sha256": "4c983524e14000c814610deee8a9466324384d457cef818b8fed113959089b2c",
+  "first_pending_packet_sha256": "7ab9dd28cb3b8d4f76043099b1c3f4ed718c384247284d7e72512d0846304159",
+  "latest_failed_journal_sha256": "63c0c68743bccc1734840263c48e3aa64af4d47aa5dac95bbe94ce4aad40defa",
+  "original_and_adjudication_cpu_seconds": 865,
+  "prefix": [
+    [
+      "reader0-0",
+      "34efc5712f4957b5b90335274f4b955831b71acc646751d89a12493693bb95c9",
+      "25f58c3706d0484f1ca806361d5f0189d70673fa7593e9187c72d1472e9d712e"
+    ],
+    [
+      "reader0-1",
+      "b5cd7f4db3dfed57ce9e46ce787e5e8fabf55f32bb63c2cf29bc85e50c24acfc",
+      "a656e246fc3f3074decfbbc773b86ecfac78b0629b3a9636ed2c6fa5df9061f0"
+    ],
+    [
+      "reader0-2",
+      "6e3edefa999699f791f1b36945a07d2531580cf86be563dbc2d05cc6b52dbd03",
+      "df71462891a94baf969102b16d6e4c26b4bc77008e770c47dca286277a87c695"
+    ],
+    [
+      "reader0-3",
+      "3cad5f296733ed9dd2c5f4fb398f1038a267cdd5e172b843668032130380f57d",
+      "61aa76831cf4524df045dfa5c2a11ae58ed07a191947a83ae5d0b0ce54436541"
+    ],
+    [
+      "reader0-4",
+      "2e84ab63154cb16cf464aa61bf5ceed7ddf1c1ac73ef7ed38f8788cdfc141c67",
+      "dbe718bdbf9bd4361b01e43367615fcd7b71b100f7ca7c0a022cf18a2969899c"
+    ],
+    [
+      "reader0-5",
+      "25456212f6bc8be928ef445136dff3f3aec29b4d8268c0862a3898d29c8a3690",
+      "88a1c1dbd8d215f5f4e54b65cb1c45693063c22c77ef636ec86f58c14c6e9e40"
+    ],
+    [
+      "reader0-6",
+      "a40b0b0aa48d097e34fe8292fe2b984ee765fcb33dee4ff76405dab017325e15",
+      "85272aad67047b2b83ba6437fb6e75ed40b8b5874729e4b62ef3135e82b3cb9e"
+    ],
+    [
+      "reader0-7",
+      "1acf4afee0fe8d50b69b68d3b6c43e85f0a07cd852a51304531b44b478cfda4a",
+      "7810a59b6d5b38c0fc4560ac93bc853e7c5f8a5a367a344183a126f74c6b604f"
+    ],
+    [
+      "reader1-0",
+      "6350d8411d72fe9556a969c321070d88fd5cc55aa89bc91b69b03a96c3533640",
+      "d19257c053903176f7ba43043414e4bfbddb42437984d94985982a12a4ef14b7"
+    ],
+    [
+      "reader1-1",
+      "0cf2d9e29d769620beeaca42aa6dbbefa8a9432d1146392fb4aaa8539f9e83ad",
+      "354ceee793e4da0ed13f305737aeb0f75ab4a2194b28ae48c7915c440700feff"
+    ],
+    [
+      "reader1-2",
+      "2795b16085a0afc13004b32d3459c1eb6c82e68c6498eba40542f837132fb704",
+      "d97407651e33162437a8793092b531c5a5d0c0515b47bde8e4359bb2b29e4f4e"
+    ],
+    [
+      "reader1-3",
+      "9a0336d86efae859d10a4ef501f970be1524fa67ffdf60507c32525d7bcd98c2",
+      "90588ec662af1175aadf82f709d1f8691ab7ddec653d321936867bf6f9ce92ff"
+    ],
+    [
+      "reader1-4",
+      "2cbec60960bb6843e742339768d3fcb1eb5cd762da13f0a0cb73542235f1b2ed",
+      "7416e0910c3f2f71983596afb477bcf56e7c389cb78672789726b05f6d23acb2"
+    ],
+    [
+      "reader1-5",
+      "981a7277cf0a916aeb5466e4f33529c3b1fab48a499ff695674aaeab5cd41810",
+      "1a62d5db74ebb47811ee45517d6911b2e64ded2731e3f2e301d50099e599eaee"
+    ],
+    [
+      "reader1-6",
+      "f0632de6db42a88d52cc6902eff949be936df40a5057727853a76236961e1903",
+      "c08e357cf5e4f287a196d325c8048c8be9f21dd764c6ab9b8b214c5059065601"
+    ],
+    [
+      "reader1-7",
+      "9dcfa94b3f28db761f08a4cf81f046fd5bbc1907bb46aa6bf255d8e46df64cee",
+      "90115aea0ad58b916f50c91a9cbba4805d2bd1cef82baa719c0a0b1875bebb45"
+    ],
+    [
+      "terra-0",
+      "e52ab53be138f03942a3f746d9f38b8146b8c80f0eb1d7e275fa4cb22e22f330",
+      "3486b111c9f08931b83f8ed9d5406acc6f25fcd1d76d9f3d8b83619f8ef5ae82"
+    ],
+    [
+      "terra-1",
+      "f2e7152b0c5bbd826bd30eb45d75faa78cccc86f1900d26a9b1636ea74ab188d",
+      "981f11aa1ab8c0b3af3ded3bed629e084654eb48037d54a23c43c60e235dae5f"
+    ],
+    [
+      "terra-2",
+      "c36d84eb29acbe85cb6953658b46037243267740cf5caaf414a1e8c7db4cf83d",
+      "7c5c213751fa81d7138639e066e7154edaf0564beb95e09bdea981d55dca8885"
+    ],
+    [
+      "terra-3",
+      "3bc24ed520c594ac77557b9dbb726fa748cf37786571f6b8d1c26de35a8b042e",
+      "00da683f1f5a5b07125b296b55f48f4f25da44251591c9c1da32afa86ca0d2b4"
+    ],
+    [
+      "terra-4",
+      "c580b5412b07ba2bb20318f82932c5bd50d3a1f08f4930e589efdc3eb64fed84",
+      "49f70f3d39d7d4faea3773e7a1e43464227187901a958582484024a46cfdcaff"
+    ],
+    [
+      "terra-5",
+      "89ca74ff69b40cbee03f5e8b9dcfa4757a623e4407df25c32573989f4687d27e",
+      "8b3668b1871b9b671896eae317691234dd8ac1712d65e4bbbce529679f1dbe41"
+    ],
+    [
+      "custodian-0",
+      "b81866448e19b8f61bbb07b788b14e201d5b187f3b03d2a252520c9f75f68258",
+      "8b7f73d398f181acf954dcabe3442dacea5a0053501c640f4d4a658876cc5840"
+    ],
+    [
+      "custodian-1",
+      "98c6e89db86ce396e3a044e3a304cfb84e2be7a8ff8f6c85f1a005fac7453763",
+      "2a0f420ec928d1263d16aab417d3acdef10006295bbb8c7d5534e710acebf677"
+    ],
+    [
+      "custodian-2",
+      "2081274a73b6104f505d0afb13530c509cccc467c84c2cfc994fdc6b72b8882e",
+      "5b3579959fa0fa0d8170659a9f37cc185758e5f94acc4bcf2bcfb135a117e2b2"
+    ]
+  ],
+  "prior_continuation_sha256": "99ca97962c15e2c9501a9a3ed81f4ba66d4cdfd74bfed377d860b676ca361dc3",
+  "source_intent_sha256": "280cbcd874d7d2a2af94c3b86178ef87cc31382fc598f3271f2138b722ced2bf",
+  "terminal_sha256": "e74980eeae2b44e05c91269971320b04e023d359088d7f993decc6fbaa53cc53",
+  "version": "exp047-reference-custody-astra-v1"
+}

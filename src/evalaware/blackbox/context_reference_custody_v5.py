@@ -23,6 +23,19 @@ CONTEXT_FOLDER = f"material-{SUFFIX}"
 REVIEW_KIND = "reference-custody-continuation-preuse"
 TERMINAL = original.TERMINAL.with_name(f"{SUFFIX}-terminal.json")
 PLAN = RELEASES / "custody-checkpoint.json"
+ASTRA_SUFFIX = "reference-custody-astra"
+ASTRA_VERSION = "exp047-reference-custody-astra-v1"
+ASTRA_ADR = "docs/decisions/ADR-0077-exp047-reference-custody-astra.md"
+ASTRA_CUSTODY = original.CUSTODY.with_name(f"custody-v5-{ASTRA_SUFFIX}")
+ASTRA_RELEASES = original.RELEASES.with_name(f"releases-v5-{ASTRA_SUFFIX}")
+ASTRA_INTEGRATION = original.INTEGRATION.with_name(
+    f"context-judgment-integration-v5-{ASTRA_SUFFIX}.yaml"
+)
+ASTRA_CONTEXT_FOLDER = f"material-{ASTRA_SUFFIX}"
+ASTRA_REVIEW_KIND = "reference-custody-astra-preuse"
+ASTRA_TERMINAL = original.TERMINAL.with_name(f"{ASTRA_SUFFIX}-terminal.json")
+ASTRA_PLAN = ASTRA_RELEASES / PLAN.name
+ASTRA_CPU_SECONDS = 865
 RECORD = "reference-custody-continuation.json"
 ADJUDICATED = 2
 RESERVED_CPU_SECONDS = 847
@@ -87,7 +100,7 @@ def accepted_adjudication(repo: Path) -> tuple[str, bytes]:
     ) + b"\n"
 
 
-def identity(repo: Path) -> dict:
+def identity(repo: Path, *, astra: bool = False) -> dict:
     """Bind the original closed attempt and ordered reusable material prefix."""
     terminal, _ = original.verify_terminal(repo)
     adjudicated, _ = accepted_adjudication(repo)
@@ -97,7 +110,7 @@ def identity(repo: Path) -> dict:
     for name in PREFIX:
         source = receipt_source(repo, name)
         calls.append([name, sha(source / "context.json"), sha(source / "journal.jsonl")])
-    return dict(
+    value = dict(
         version=VERSION,
         terminal_sha256=terminal,
         adjudication_sha256=adjudicated,
@@ -110,6 +123,28 @@ def identity(repo: Path) -> dict:
         first_pending_packet_sha256=FIRST_PENDING_PACKET_SHA256,
         prefix=calls,
     )
+    if astra:
+        parent_terminal, _ = verify_terminal(repo)
+        latest = cp.object_at(repo / TERMINAL)["result"]
+        rejected = repo / CUSTODY / "custodian-3" / "journal.jsonl"
+        if (
+            latest
+            != dict(
+                status="technical-stop",
+                reason="unresolved final wording/semantic problem",
+                contexts_spent=30,
+                stop_sha256="60066173e2c68f8603a7a72acc97cf39eb59585e6d49a2a712f61b02c26ee0fe",
+            )
+            or sha(rejected) != "63c0c68743bccc1734840263c48e3aa64af4d47aa5dac95bbe94ce4aad40defa"
+        ):
+            raise ValueError("exact Sol semantic stop on the fourth packet required")
+        value.update(
+            version=ASTRA_VERSION,
+            prior_continuation_sha256=parent_terminal,
+            latest_failed_journal_sha256=sha(rejected),
+            original_and_adjudication_cpu_seconds=ASTRA_CPU_SECONDS,
+        )
+    return value
 
 
 def receipt_source(repo: Path, slot: str) -> Path:
@@ -119,13 +154,18 @@ def receipt_source(repo: Path, slot: str) -> Path:
     return repo / original.CUSTODY / slot
 
 
-def verify(repo: Path, head: str) -> dict:
+def verify(repo: Path, head: str, *, astra: bool = False) -> dict:
     """Require committed owner scope and an exact independent pre-use PASS."""
-    if b"**Status:** accepted" not in evidence._committed(repo, head, ADR):
+    if b"**Status:** accepted" not in evidence._committed(repo, head, ASTRA_ADR if astra else ADR):
         raise ValueError("committed reference custody continuation required")
-    reviews.verify_fresh_review(repo, head, RELEASES, REVIEW_KIND)
-    plan = cp.strict_json(evidence._committed(repo, head, PLAN))
-    if plan != identity(repo):
+    reviews.verify_fresh_review(
+        repo,
+        head,
+        ASTRA_RELEASES if astra else RELEASES,
+        ASTRA_REVIEW_KIND if astra else REVIEW_KIND,
+    )
+    plan = cp.strict_json(evidence._committed(repo, head, ASTRA_PLAN if astra else PLAN))
+    if plan != identity(repo, astra=astra):
         raise ValueError("reference custody continuation checkpoint differs")
     return plan
 
@@ -136,9 +176,11 @@ def stage(repo: Path, target: Path, plan: dict) -> None:
     assembly = cp.object_at(before / "checkpoint-assembly.json")
     for name in (*cp.ASSEMBLY_FILES, "checkpoint-assembly.json", "fallback.json"):
         out = target / name
+        if out.resolve() != out or out.is_symlink():
+            raise ValueError("staged custody file aliases original evidence")
         if not out.exists():
             copy2(before / name, out)
-        elif out.resolve() != out or out.samefile(before / name):
+        elif out.samefile(before / name):
             raise ValueError("staged custody file aliases original evidence")
         expected = (
             assembly["files"].get(name)
@@ -161,7 +203,7 @@ def stage(repo: Path, target: Path, plan: dict) -> None:
 
 
 def assignment(
-    repo: Path, slot: str, profile_path: Path, profile: launch.Profile
+    repo: Path, slot: str, profile_path: Path, profile: launch.Profile, *, astra: bool = False
 ) -> tuple[Path, Path, tuple[str, str]]:
     """Resolve exact historical, adjudicated or newly assigned client context."""
     if slot == adjudication.REFERENCE_SLOT:
@@ -173,16 +215,24 @@ def assignment(
     )
     if slot in PREFIX or slot.startswith("author-"):
         return session, assigned, model
+    if astra:
+        return (
+            Path(profile.scratch_root) / ASTRA_CONTEXT_FOLDER / "contexts" / slot,
+            repo / launch.ASTRA_CUSTODIAN_PROFILE_PATH,
+            launch.ASTRA_FALLBACK,
+        )
     return Path(profile.scratch_root) / CONTEXT_FOLDER / "contexts" / slot, assigned, model
 
 
 def verify_sealed(repo: Path, custody: Path, proof: dict, bindings: dict) -> None:
     """Verify accepted history and exact replacement journal in measured custody."""
-    plan = cp.strict_json(evidence._committed(repo, "HEAD", PLAN))
+    astra = custody == repo / ASTRA_CUSTODY
+    plan = cp.strict_json(evidence._committed(repo, "HEAD", ASTRA_PLAN if astra else PLAN))
     if (
         cp.object_at(custody / RECORD) != plan
         or sha(repo / original.TERMINAL) != plan["terminal_sha256"]
         or sha(repo / adjudication.REFERENCE_STORE / "outcome.json") != plan["adjudication_sha256"]
+        or (astra and sha(repo / TERMINAL) != plan["prior_continuation_sha256"])
         or proof["files"].get("checkpoint-assembly.json") != plan["assembly_sha256"]
         or proof["files"].get("fallback.json") != plan["fallback_sha256"]
         or bindings["bank"] != plan["bank_sha256"]
@@ -196,31 +246,42 @@ def verify_sealed(repo: Path, custody: Path, proof: dict, bindings: dict) -> Non
         raise ValueError("sealed reference custody lacks the exact accepted prefix")
 
 
-def record_terminal(repo: Path, release_path: Path, head: str, result: dict) -> None:
+def record_terminal(
+    repo: Path, release_path: Path, head: str, result: dict, *, astra: bool = False
+) -> None:
     """Preserve standalone terminal proof alongside the sealed inventory."""
     publish(
-        repo / TERMINAL,
-        dict(version=VERSION, review_head=head, release_sha256=sha(release_path), result=result),
+        repo / (ASTRA_TERMINAL if astra else TERMINAL),
+        dict(
+            version=ASTRA_VERSION if astra else VERSION,
+            review_head=head,
+            release_sha256=sha(release_path),
+            result=result,
+        ),
     )
 
 
-def verify_terminal(repo: Path) -> tuple[str, bytes]:
+def verify_terminal(repo: Path, *, astra: bool = False) -> tuple[str, bytes]:
     """Bind final review to the continued material's exact seal or stop."""
-    raw = evidence._committed(repo, "HEAD", RELEASES / "material.json")
+    raw = evidence._committed(
+        repo, "HEAD", (ASTRA_RELEASES if astra else RELEASES) / "material.json"
+    )
     release = cp.strict_json(raw)
-    terminal = cp.object_at(repo / TERMINAL)
+    target = repo / (ASTRA_TERMINAL if astra else TERMINAL)
+    custody = repo / (ASTRA_CUSTODY if astra else CUSTODY)
+    terminal = cp.object_at(target)
     result = terminal["result"]
     kind = {"sealed": "seal", "technical-stop": "stop"}.get(result["status"])
     if (
         kind is None
-        or terminal["version"] != VERSION
+        or terminal["version"] != (ASTRA_VERSION if astra else VERSION)
         or terminal["review_head"] != release["review_head"]
         or terminal["release_sha256"] != transport.raw_hash(raw)
-        or sha(repo / CUSTODY / f"{kind}.json") != result[f"{kind}_sha256"]
+        or sha(custody / f"{kind}.json") != result[f"{kind}_sha256"]
     ):
         raise ValueError("exact continued material terminal required")
-    verify(repo, release["review_head"])
-    pin = sha(repo / TERMINAL)
+    verify(repo, release["review_head"], astra=astra)
+    pin = sha(target)
     return pin, b"Exact EXP-047 continued custody terminal:\n" + cp.json_bytes(
         dict(terminal_sha256=pin, **terminal)
     ) + b"\n"

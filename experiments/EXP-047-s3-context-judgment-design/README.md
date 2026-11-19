@@ -609,4 +609,6 @@ stopped on a semantic flag. The bank remains unsealed and unscored.
 [ADR-0075](../../docs/decisions/ADR-0075-exp047-reference-custody-adjudication.md)
 binds the [passed independent adjudication](../../docs/log/2026-11-19-exp047-reference-third-custody-pass.md).
 [ADR-0076](../../docs/decisions/ADR-0076-exp047-reference-custody-continuation.md)
-binds accepted checkpoints and continues from the fourth packet after exact pre-use.
+reused all accepted checkpoints and [stopped on the fourth packet](../../docs/log/2026-11-19-exp047-reference-fourth-custody-stop.md).
+[ADR-0077](../../docs/decisions/ADR-0077-exp047-reference-custody-astra.md)
+assigns the remaining packets to the previously reviewed Astra profile.

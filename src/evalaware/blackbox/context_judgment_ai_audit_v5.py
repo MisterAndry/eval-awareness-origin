@@ -93,6 +93,7 @@ def consume(
     fallback_identity: tuple[str, str] = DEFAULT_FALLBACK,
     alternate_fallback: tuple[str, str] | None = None,
     adjudicated_custodian: tuple[str, str] | None = None,
+    astra_custody_remainder: bool = False,
     allow_reader_replacement: bool = False,
     audit_continuation: bool = False,
     enforce_token_caps: bool = True,
@@ -108,6 +109,8 @@ def consume(
         raise ValueError("bounded v5 receipt and phase required")
     if paired_authors and len(paired_authors) != 2:
         raise ValueError("exactly two paired authors required")
+    if astra_custody_remainder and adjudicated_custodian is None:
+        raise ValueError("Astra custody remainder requires an adjudicated third packet")
 
     def pairs(items: list) -> dict:
         value = dict(items)
@@ -266,7 +269,11 @@ def consume(
                 if paired:
                     expected_identity = paired_authors[index]
                 elif name == "custodian":
-                    expected_identity = adjudicated_custodian if index == 2 else custodian_identity
+                    expected_identity = (
+                        adjudicated_custodian
+                        if index == 2 or (astra_custody_remainder and index > 2)
+                        else custodian_identity
+                    )
                 else:
                     expected_identity = fallback_identity if index < 3 else alternate_fallback
                 if (session["model"], session["effort"]) != expected_identity:

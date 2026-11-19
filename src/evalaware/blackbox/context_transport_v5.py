@@ -407,9 +407,16 @@ def verify_contexts(custody: Path, profile_path: Path, *, audit_continuation: bo
             from evalaware.blackbox import context_reference_custody_v5 as continuation
             from evalaware.utils.paths import REPO_ROOT
 
-            if custody == REPO_ROOT / continuation.CUSTODY:
+            if custody in {
+                REPO_ROOT / continuation.CUSTODY,
+                REPO_ROOT / continuation.ASTRA_CUSTODY,
+            }:
                 expected, assigned_profile, expected_identity = continuation.assignment(
-                    REPO_ROOT, path.parent.name, profile_path, p
+                    REPO_ROOT,
+                    path.parent.name,
+                    profile_path,
+                    p,
+                    astra=custody == REPO_ROOT / continuation.ASTRA_CUSTODY,
                 )
             else:
                 expected, assigned_profile, expected_identity = reference.context_assignment(
