@@ -2395,3 +2395,17 @@ The original verifier command exited 0 with 40 tests. The inert host
 probe again returned stdout and exit 7 from the same session. The review
 used 31.69 wall and 3.01 local CPU seconds. Release exact full material
 with the accepted grammar and the distinct CPU accounting path.
+
+At `267a522`, the corrected command passed startup, staged the two
+previously accepted author journals and began assembly. Follow the same
+process to its durable completion. No new author call was made.
+
+Historical storage cleanup was local and content-preserving. The
+`custody-v5-audit-continuation/final.jsonl` copy now shares APFS blocks with
+`custody-v5-terra-readers/final.jsonl` through a copy-on-write clone. Both
+paths are regular files with distinct inodes, the same original byte count
+of 1,859,299,056 and SHA-256
+`6ee1c9081cd5cac7491176faaf18b0d2d7b3d6ba9449cc206fbd444302779511`.
+The original was left in place. The duplicate retains its mode, owner,
+group, modification time and extended attributes. Other historical banks
+and all journals remain in place.
