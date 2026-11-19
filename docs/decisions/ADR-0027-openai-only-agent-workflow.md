@@ -35,3 +35,31 @@ The owner confirmed a ChatGPT Plus plan and asked to update the local review ski
 The maintained advisory task matrix is `.agents/skills/review-step/SKILL.md`, section Role defaults. It uses lighter settings for bounded mechanical work, reserves deeper reasoning for consequential numerical/scientific questions, and makes Astra and maximum-effort modes explicit escalations. This is an engineering starting point, not a measured optimum or a reason to omit mandatory verification. Global settings and frozen scientific contracts are unchanged.
 
 Availability was checked in the installed CLI's current model catalog; model/effort names must match the actual launcher's list. [OpenAI model guidance](https://learn.chatgpt.com/docs/models) and [subscription usage guidance](https://learn.chatgpt.com/docs/pricing) were verified on 2026-10-30. They distinguish task/model fit from included-plan consumption; API price ratios are not a guarantee of proportional subscription savings. No model benchmark or quota-consuming test call is required to record these advisory defaults.
+
+## Addendum (2026-11-19): Current Codex model defaults
+
+The owner directs new Sol and Astra assignments to use the respective
+6.2 versions when the selected Codex client and account list them. The
+following advisory matrix supersedes the October workflow defaults.
+
+| Task | Model / effort | When to escalate |
+| --- | --- | --- |
+| Bounded extraction, fixed wording or repetitive edits | `gpt-6-luna` / `low` | Use Sol `medium` for cross-source reasoning or diagnosis |
+| Visual evidence, screenshots or computer use | `gpt-6.1-terra` / `medium` | Use Sol for accompanying substantive code or data analysis |
+| Routine implementation, planning and debugging | `gpt-6.2-sol` / `medium` | Use `high` for difficult failures or consequential integration |
+| Independent scientific or numerical review | `gpt-6.2-sol` / `high` | Use `xhigh` for complex identification or contradictory evidence |
+| Demanding design, research synthesis or difficult unresolved engineering | `gpt-6.2-astra` / `high` | Use `xhigh` when the unresolved issue merits deeper reasoning |
+
+Select model and reasoning per launch. Prefer Standard speed. Use an
+available, suitable OpenAI fallback only when the preferred model is
+unavailable, and record the requested and actual model. Fresh reviewers
+still receive the exact authorized scope without worker history. Keep
+registered scientific model assignments and existing release pins in
+their original versions. Record any prospective change before use.
+
+The installed Codex CLI 0.170.0 catalog listed both 6.2 models, Terra 6.1
+and Luna 6 with the reasoning settings in the matrix. This is a capability
+check of the current catalog. Check availability and reasoning at each
+future launch. [OpenAI Codex model guide](https://learn.chatgpt.com/docs/models?surface=app),
+[OpenAI model-selection guide](https://developers.openai.com/api/docs/guides/model-selection),
+[GPT-6.2 release](https://learn.chatgpt.com/docs/whats-new/gpt-62-astra-sol).
