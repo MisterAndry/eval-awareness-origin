@@ -2321,3 +2321,11 @@ Use [ADR-0072](../decisions/ADR-0072-exp047-symbolic-grammar-frames.md) for
 a separate author candidate with symbolic-only frame literals. Keep
 the same full blind grammar evidence rule. Review the prior actual stop
 with the new changed-risk pre-use.
+
+The [initial symbolic-frame review](2026-11-19-review-exp047-grammar-frames-transport.md)
+expired at the retained aggregate byte allowance before verification.
+No review verdict or role call followed. The owner previously
+authorized removing discretionary engineering caps. Preserve the
+historical archive and resume only the same context with its normal
+single-review limit. The terminal receipt must include the exact
+offline verifier with actual and reviewed HEADs.

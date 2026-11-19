@@ -387,7 +387,9 @@ def _admission(repo: Path, stage: Stage) -> tuple[str, dict]:
 
     if _git(repo, "status", "--porcelain"):
         raise ValueError("clean committed tree required")
-    filename = "review-confirmation.json" if stage in {CASES, STYLES} else "review-preuse.json"
+    filename = (
+        "review-confirmation.json" if stage in {CASES, STYLES, FRAMES} else "review-preuse.json"
+    )
     pointer = cp.strict_json(evidence._committed(repo, "HEAD", stage.releases / filename))
     head = pointer["head"]
     _git(repo, "merge-base", "--is-ancestor", head, "HEAD")
@@ -473,7 +475,7 @@ def verify_terminal(repo: Path, *, stage: Stage = ORIGINAL) -> tuple[str, bytes]
 
 def verify_review(repo: Path, head: str, stage: Stage) -> None:
     """Verify the original independent PASS or the exact same-reviewer correction."""
-    if stage not in {CASES, STYLES}:
+    if stage not in {CASES, STYLES, FRAMES}:
         reviews.verify_fresh_review(repo, head, stage.releases, stage.review_kind)
         return
     from evalaware.blackbox.context_review_v5 import require_verification
@@ -487,8 +489,21 @@ def verify_review(repo: Path, head: str, stage: Stage) -> None:
     pin = cp.strict_json(
         evidence._committed(repo, "HEAD", stage.releases / "review-confirmation.json")
     )
-    initial = cp.object_at(original / "output/accepted-review.json")
     preview = launch.verify(original / "session", profile_path, start["receipt_sha256"])
+    initial_journal = original / "output/journal.jsonl"
+    if stage == FRAMES:
+        initial = _interrupted_review(original, initial_journal, preview, start)
+        extra_pin = {"initial_journal_sha256": sha(initial_journal)}
+    else:
+        initial = cp.object_at(original / "output/accepted-review.json")
+        extra_pin = {}
+        if (
+            initial["answer"]["review_head"] != start["head"]
+            or initial["answer"]["verdict"].upper() not in {"FAIL", "FIX-BEFORE-USE"}
+            or initial["input_sha256"] != preview["packet_sha256"]
+            or initial["journal_sha256"] != sha(initial_journal)
+        ):
+            raise ValueError("earlier independent verdict differs from the original release")
     raw = (followup / "output/journal.jsonl").read_bytes()
     command = confirmation_command(repo, head, profile.review_verification_command)
     checked = transport.reviewer_journal(
@@ -498,10 +513,7 @@ def verify_review(repo: Path, head: str, stage: Stage) -> None:
     verdict = cp.strict_json(checked["response"].encode())
     if (
         start["kind"] != stage.review_kind
-        or initial["answer"]["review_head"] != start["head"]
-        or initial["answer"]["verdict"].upper() not in {"FAIL", "FIX-BEFORE-USE"}
-        or initial["input_sha256"] != preview["packet_sha256"]
-        or initial["journal_sha256"] != sha(original / "output/journal.jsonl")
+        or start["packet_sha256"] != preview["packet_sha256"]
         or pin
         != dict(
             head=head,
@@ -512,12 +524,26 @@ def verify_review(repo: Path, head: str, stage: Stage) -> None:
             prior_rollout_sha256=sha(followup / "prior-rollout.jsonl"),
             exec_sha256=sha(followup / "exec.json"),
             profile_sha256=sha(profile_path),
+            **extra_pin,
         )
         or checked["context"] != initial["context"]
         or verdict.get("verdict") != "PASS"
         or verdict.get("review_head") != head
     ):
         raise ValueError("exact same-context grammar correction PASS required")
+
+
+def _interrupted_review(original: Path, journal: Path, preview: dict, start: dict) -> dict:
+    """Recognize the exact pre-verification interruption with no completed verdict."""
+    events = [cp.strict_json(line) for line in journal.read_bytes().splitlines()]
+    if (
+        [event["type"] for event in events] != ["thread.started", "turn.started"]
+        or (original / "output/accepted-review.json").exists()
+        or start["packet_sha256"] != preview["packet_sha256"]
+        or type(events[0].get("thread_id")) is not str
+    ):
+        raise ValueError("expected the exact interrupted reference-frame review")
+    return {"context": events[0]["thread_id"]}
 
 
 def confirmation_command(repo: Path, head: str, base: str) -> str:
