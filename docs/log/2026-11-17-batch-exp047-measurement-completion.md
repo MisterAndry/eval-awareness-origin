@@ -2624,3 +2624,14 @@ forward calls, with the host normal and the swap counter stable.
 The incomplete smoke exposes counts without the timing series. Reuse
 the completed material and dry, and retry the original shape schedule
 with an independent scratch observer for native host counters.
+
+The [complete shape-only replay and forecast](2026-11-20-exp047-shape-smoke-pass-forecast-stop.md)
+at `25b40f0` completed all 6,066 sequences, exit 0, with no observed
+pressure or swap change. Accepted smoke `3d344c9a…`; committed forecast
+`d4a84e27…` at `454f6f6`. The original development gate returned
+`complete-profile forecast exceeds the envelope`. The combined
+projection is 185,742.11 seconds against 7,200 seconds. The final-only
+projection is 5,749,526.63 seconds against an overall 172,800 seconds.
+No measured release, development score or final access followed. The
+engineering aggregate carries the registered stop, not a scientific
+decision. Send the exact safe outcome to a distinct fresh reviewer.

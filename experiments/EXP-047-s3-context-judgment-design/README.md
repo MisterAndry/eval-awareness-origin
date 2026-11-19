@@ -625,6 +625,8 @@ hit its wall deadline. [ADR-0080](../../docs/decisions/ADR-0080-exp047-untimed-s
 removes that limit for the exact shape-only MPS smoke after independent
 [pre-use PASS](../../docs/log/2026-11-20-review-exp047-untimed-smoke-preuse.md).
 The [first untimed smoke](../../docs/log/2026-11-20-exp047-untimed-smoke-host-stop.md)
-stopped on a host memory guard. An unchanged retry uses independent
-diagnostic telemetry. Complete the timing profile and apply the original
-forecast before development.
+stopped on a host memory guard. The unchanged retry completed with
+independent diagnostic telemetry. The [exact forecast outcome](../../docs/log/2026-11-20-exp047-shape-smoke-pass-forecast-stop.md)
+stopped before development because the projection exceeded its registered
+wall envelope. No scientific score was acquired. A distinct actual-outcome
+review is pending.

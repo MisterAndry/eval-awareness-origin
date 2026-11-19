@@ -1,0 +1,62 @@
+{
+  "version": "exp047-smoke-forecast-outcome-v1",
+  "run_head": "25b40f0d054cbc586eafab9b16e1c475b01a1fda",
+  "forecast_head": "454f6f6a0c06515ce0b334145c645c0af12e0afc",
+  "observed": {
+    "outer_exit": 0,
+    "outer_wall_s": 5956.655943,
+    "outer_exit_sha256": "e4c3572c59a6924d04820ba5e7073473871f3644b7ecc54bc0db0ff920087966",
+    "observation": {
+      "sha256": "77f992e3d7c728d9c3a346c30536d600f0797f4a958c8234acb591884c3c2c45",
+      "observed": 12239,
+      "unavailable": 0,
+      "available_min": 41918880808,
+      "pressure_abnormal": 0,
+      "swap_start": 48,
+      "swap_end": 48,
+      "compressor_max": 372096
+    },
+    "smoke": {
+      "accepted_sha256": "3d344c9a33257b0fd17732a6b12aef080a7dd830db7529cc8ec055d1e87af157",
+      "elapsed_seconds": 5956.85974725,
+      "reserved_sequences": 6066,
+      "completed_sequences": 6066,
+      "admission_seconds": 18.925099166983273,
+      "bytes": 2112526,
+      "tail_group_seconds_max": {
+        "base": {
+          "development": 4.619025791995227,
+          "final": 4.619025791995227
+        },
+        "wild_free": {
+          "development": 4.61861616600072,
+          "final": 4.61861616600072
+        },
+        "wild_bench": {
+          "development": 4.622499082994182,
+          "final": 4.622499082994182
+        }
+      }
+    },
+    "forecast": {
+      "sha256": "d4a84e27af048d6a1fc8378feadcda562557e498d5bf18e80f5da933f18b7d4f",
+      "wall_s": {
+        "development": 179785.2476339072,
+        "final": 5749526.634153821
+      },
+      "development_with_smoke": 185742.1073811572,
+      "development_cap_s": 7200,
+      "initial_final_with_development_cap": 5756726.634153821,
+      "final_cap_s": 172800
+    }
+  },
+  "admission": {
+    "status": "forecast-resource-stop",
+    "reason": "complete-profile forecast exceeds the envelope",
+    "forecast_sha256": "d4a84e27af048d6a1fc8378feadcda562557e498d5bf18e80f5da933f18b7d4f",
+    "smoke_sha256": "3d344c9a33257b0fd17732a6b12aef080a7dd830db7529cc8ec055d1e87af157",
+    "development_released": false,
+    "development_started": false,
+    "final_started": false
+  }
+}
