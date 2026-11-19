@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-19 (reference-case admission prepared)._
+_Last updated: 2026-11-19 (distinct legend-form continuation prepared)._
 
 **Batch:** [B-2026-11-17-exp047-measurement-completion](log/2026-11-17-batch-exp047-measurement-completion.md).
 
@@ -38,6 +38,8 @@ _Last updated: 2026-11-19 (reference-case admission prepared)._
   before assembly. The [actual-outcome review](log/2026-11-19-review-exp047-grammar-successor-result.md)
   confirmed the stop. EXP-047 remains unscored.
 - [ADR-0070](decisions/ADR-0070-exp047-reference-case-admission.md)
-  admits the isolated reference-case gate after same-context confirmation.
+  confirmed the reference cases. Parallel legend wording blocked the candidate.
+- [ADR-0071](decisions/ADR-0071-exp047-distinct-legend-forms.md)
+  prepares the isolated prose and decision-table candidate.
 
 No SFT, downloads, paid API, remote science or EXP-038.

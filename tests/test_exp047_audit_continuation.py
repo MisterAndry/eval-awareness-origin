@@ -116,6 +116,17 @@ def test_reference_cases_require_the_expected_scope_and_an_exact_legend_quote():
         module.reference_audit(verdict, grammars)
 
 
+def test_distinct_legend_forms_refuse_two_prose_legends_before_custody():
+    pair = [
+        dict(layout="bindings-first", legend="A short sentence. Another short sentence."),
+        dict(layout="bindings-last", legend="A => B | C => D | E => F | G => H | I => J"),
+    ]
+    assert grammar_successor.check_legend_forms(pair) == {"prose": True, "table_entries": 5}
+    pair[1]["legend"] = "A related sentence. Another related sentence."
+    with pytest.raises(ValueError, match="decision table"):
+        grammar_successor.check_legend_forms(pair)
+
+
 def test_targeted_review_caps_cannot_expand_the_captured_allocation(tmp_path, monkeypatch):
     monkeypatch.setattr(
         launch,

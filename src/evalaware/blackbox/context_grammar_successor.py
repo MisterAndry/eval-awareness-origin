@@ -28,6 +28,7 @@ class Stage:
     profile: str
     adr: str
     reference_cases: bool = False
+    table_legend: bool = False
 
     @property
     def releases(self) -> Path:
@@ -64,6 +65,13 @@ CASES = Stage(
     launch.GRAMMAR_CASES_PROFILE_PATH,
     "docs/decisions/ADR-0070-exp047-reference-case-admission.md",
     reference_cases=True,
+)
+STYLES = Stage(
+    "grammar-styles",
+    launch.GRAMMAR_STYLES_PROFILE_PATH,
+    "docs/decisions/ADR-0071-exp047-distinct-legend-forms.md",
+    reference_cases=True,
+    table_legend=True,
 )
 PAIRS = ["final0/spent0", "final0/spent1", "final1/spent0", "final1/spent1", "final0/final1"]
 SPENT_ORDERS = (
@@ -115,6 +123,24 @@ def check_structure(grammars: list[dict]) -> list[list[str]]:
     ):
         raise ValueError("record field order overlaps or lacks prospective separation")
     return [list(order) for order in orders]
+
+
+def check_legend_forms(grammars: list[dict]) -> dict:
+    """Require prose and table forms before evaluating their shared semantics."""
+    legends = {g["layout"]: g["legend"] for g in grammars}
+    prose, table = legends["bindings-first"], legends["bindings-last"]
+    if "|" in prose or "=>" in prose or prose.count(".") < 2:
+        raise ValueError("bindings-first legend needs a prose explanation")
+    rows = table.split(" | ")
+    fields = [row.split(" => ") for row in rows]
+    if (
+        len(rows) < 5
+        or any(punctuation in table for punctuation in ".?!")
+        or any(len(field) != 2 or not all(part.strip() for part in field) for field in fields)
+        or len({field[0].strip().casefold() for field in fields}) != len(rows)
+    ):
+        raise ValueError("bindings-last legend needs a distinct decision table")
+    return {"prose": True, "table_entries": len(rows)}
 
 
 def _fields(grammars: list[dict], config) -> tuple[list[str], list[str], list[str]]:
@@ -319,7 +345,7 @@ def _admission(repo: Path, stage: Stage) -> tuple[str, dict]:
 
     if _git(repo, "status", "--porcelain"):
         raise ValueError("clean committed tree required")
-    filename = "review-confirmation.json" if stage.reference_cases else "review-preuse.json"
+    filename = "review-confirmation.json" if stage == CASES else "review-preuse.json"
     pointer = cp.strict_json(evidence._committed(repo, "HEAD", stage.releases / filename))
     head = pointer["head"]
     _git(repo, "merge-base", "--is-ancestor", head, "HEAD")
@@ -405,7 +431,7 @@ def verify_terminal(repo: Path, *, stage: Stage = ORIGINAL) -> tuple[str, bytes]
 
 def verify_review(repo: Path, head: str, stage: Stage) -> None:
     """Verify the original independent PASS or the exact same-reviewer correction."""
-    if not stage.reference_cases:
+    if stage != CASES:
         reviews.verify_fresh_review(repo, head, stage.releases, stage.review_kind)
         return
     from evalaware.blackbox.context_review_v5 import require_verification
@@ -487,6 +513,9 @@ def _evaluate(repo: Path, root: Path, plan: dict, summary: dict, stage: Stage) -
             pair = grammar.validate_grammars(result["answer"], distinct_layouts=True)
             gate = "structure"
             orders = check_structure(pair)
+            if stage.table_legend:
+                gate = "legend-forms"
+                record["legend_forms"] = check_legend_forms(pair)
             gate = "wording"
             final, spent, exclusions = _fields(pair, config)
             lexical = roles.disjointness(final, spent, exclusions)

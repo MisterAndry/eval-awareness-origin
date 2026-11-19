@@ -11,9 +11,17 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(__doc__)
     parser.add_argument("mode", choices=["prepare", "run"])
     parser.add_argument("--probe", type=Path)
-    parser.add_argument("--reference-cases", action="store_true")
+    variants = parser.add_mutually_exclusive_group()
+    variants.add_argument("--reference-cases", action="store_true")
+    variants.add_argument("--distinct-legend-forms", action="store_true")
     args = parser.parse_args()
-    stage = successor.CASES if args.reference_cases else successor.ORIGINAL
+    stage = (
+        successor.STYLES
+        if args.distinct_legend_forms
+        else successor.CASES
+        if args.reference_cases
+        else successor.ORIGINAL
+    )
     if args.mode == "prepare":
         result = successor.prepare(REPO_ROOT, args.probe, stage=stage)
     elif args.probe is None:

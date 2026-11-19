@@ -2290,3 +2290,12 @@ passed at `5ff90e2fd7702f424b2f96e351dc60612c07dd9a`. The exact command
 printed its current and reviewed HEADs, verified no implementation
 difference and completed 32 selected tests with exit 0. All four new
 material preview receipts match. Run the isolated prospective grammar gate.
+
+The [ADR-0070 attempt](2026-11-19-exp047-reference-case-grammar-stop.md)
+passed all four reference cases, both coherence checks and all four
+cross-split comparisons. It stopped on recognizable parallel phrasing
+between the two final legends. The owner instructed autonomous recovery.
+[ADR-0071](../decisions/ADR-0071-exp047-distinct-legend-forms.md) isolates a
+new candidate with a prose legend and a compact decision table, checked
+model-free before the existing blind semantic gate. The distinct fresh
+changed-risk reviewer also reviews the recorded ADR-0070 stop.

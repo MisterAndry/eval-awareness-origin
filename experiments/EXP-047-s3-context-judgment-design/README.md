@@ -577,3 +577,7 @@ evidence cases in the early grammar audit. Independent pre-use precedes
 authoring and the later material gate requires a passing grammar receipt.
 The [same-context confirmation](../../docs/log/2026-11-19-review-exp047-grammar-cases-confirmation.md)
 admitted the corrected reference-case gate.
+The [ADR-0070 result](../../docs/log/2026-11-19-exp047-reference-case-grammar-stop.md)
+passed all reference cases and declined within-final legend distinctiveness.
+[ADR-0071](../../docs/decisions/ADR-0071-exp047-distinct-legend-forms.md)
+prepares an isolated prose and decision-table candidate.

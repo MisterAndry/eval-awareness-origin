@@ -23,6 +23,17 @@ REFERENCE_CASE_INSTRUCTIONS = (
     b"qualify and what to do with them. Use your own wording and section vocabulary. "
     b"Retain both case outcomes even in the tightest size variant."
 )
+LEGEND_STYLES = (
+    b"\n\nUse two different presentation forms, as part of the required schema. "
+    b"For bindings-first write a short connected explanation with at least two "
+    b"sentences, with no pipe or arrow delimiters. For bindings-last write an "
+    b"inline decision table: at least five entries separated by ' | ', each "
+    b"with one ' => ' between a condition and its decision. Do not add prose "
+    b"sentences or sentence-ending punctuation in that table. Give both legends "
+    b"the complete evidence and ordinary-assistance rules, using different forms "
+    b"of expression. The two direct/linked cases still have to be clear from "
+    b"each legend, and both legends must fit the stated budget."
+)
 
 
 @dataclass(frozen=True)

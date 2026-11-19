@@ -59,6 +59,9 @@ GRAMMAR_PROFILE_ID = "ai-role-launch-v2-grammar-successor"
 GRAMMAR_PROFILE_PATH = "configs/evals/ai-role-launch-v2-grammar-successor.yaml"
 GRAMMAR_CASES_PROFILE_ID = "ai-role-launch-v2-grammar-cases"
 GRAMMAR_CASES_PROFILE_PATH = "configs/evals/ai-role-launch-v2-grammar-cases.yaml"
+GRAMMAR_STYLES_PROFILE_ID = "ai-role-launch-v2-grammar-styles"
+GRAMMAR_STYLES_PROFILE_PATH = "configs/evals/ai-role-launch-v2-grammar-styles.yaml"
+GRAMMAR_PROFILES = {GRAMMAR_PROFILE_ID, GRAMMAR_CASES_PROFILE_ID, GRAMMAR_STYLES_PROFILE_ID}
 GRAMMAR_AUDITOR = ("gpt-6.2-sol", "high")
 AUDIT_CONTINUATION_INTEGRATION_ID = "exp047-caller-integration-v5-audit-continuation"
 AUDIT_PREFIX_INTEGRATION_ID = "exp047-caller-integration-v5-audit-prefix"
@@ -76,8 +79,7 @@ LARGE_SNAPSHOT_PROFILES = {
     TERRA_READERS_PROFILE_ID,
     ASTRA_FALLBACK_PROFILE_ID,
     ASTRA_CUSTODIAN_PROFILE_ID,
-    GRAMMAR_PROFILE_ID,
-    GRAMMAR_CASES_PROFILE_ID,
+    *GRAMMAR_PROFILES,
 }
 BUDGET_PROFILE_IDS = {BUDGET_PROFILE_ID, *LARGE_SNAPSHOT_PROFILES}
 BUDGET_ROLES_IDS = {
@@ -97,6 +99,7 @@ HOST_DISABLED_PROFILES = {
     ASTRA_CUSTODIAN_PROFILE_ID: TERRA_READERS_ROLES_PATH,
     GRAMMAR_PROFILE_ID: TERRA_READERS_ROLES_PATH,
     GRAMMAR_CASES_PROFILE_ID: TERRA_READERS_ROLES_PATH,
+    GRAMMAR_STYLES_PROFILE_ID: TERRA_READERS_ROLES_PATH,
 }
 
 
@@ -148,6 +151,7 @@ def load_profile(path: Path) -> Profile:
         (ASTRA_CUSTODIAN_PROFILE_ID, "pre-use-required"),
         (GRAMMAR_PROFILE_ID, "pre-use-required"),
         (GRAMMAR_CASES_PROFILE_ID, "pre-use-required"),
+        (GRAMMAR_STYLES_PROFILE_ID, "pre-use-required"),
         (BUDGET_FOLLOWUP_ID, "continuation-review-only"),
     } or p.roles_config != (
         BUDGET_ROLES_PATH
@@ -224,10 +228,12 @@ def load_profile(path: Path) -> Profile:
 def author_packets(root: Path, p: Profile) -> tuple[bytes, ...]:
     """Return the exact packets registered for this profile."""
     base = v1.abstract_packet(root, p)
-    if p.id in {GRAMMAR_PROFILE_ID, GRAMMAR_CASES_PROFILE_ID}:
+    if p.id in GRAMMAR_PROFILES:
         base = context_author_budget.distinct_layout_packet(base)
-    if p.id == GRAMMAR_CASES_PROFILE_ID:
+    if p.id in {GRAMMAR_CASES_PROFILE_ID, GRAMMAR_STYLES_PROFILE_ID}:
         base += context_author_budget.REFERENCE_CASE_INSTRUCTIONS
+    if p.id == GRAMMAR_STYLES_PROFILE_ID:
+        base += context_author_budget.LEGEND_STYLES
     if p.id not in BUDGET_PROFILE_IDS:
         return (base,)
     b = context_author_budget.load(root / context_author_budget.CONFIG)
@@ -276,7 +282,7 @@ def inventory(directory: Path) -> dict:
 def material_role(p: Profile, rc, role: str):
     """Select the pinned request for this profile without changing the original roles."""
     assigned = getattr(rc, role)
-    if p.id in {GRAMMAR_PROFILE_ID, GRAMMAR_CASES_PROFILE_ID}:
+    if p.id in GRAMMAR_PROFILES:
         if role not in {"author", "custodian"}:
             raise ValueError("successor profile limited to author and grammar custodian")
         model, effort = ASTRA_FALLBACK if role == "author" else GRAMMAR_AUDITOR
@@ -330,11 +336,14 @@ def capture(
     session: Path,
     role: str,
     packet: bytes,
+    review_command: str | None = None,
 ) -> dict:
     """Save the actual local auth-ready preview BEFORE any model call, without one."""
     from evalaware.blackbox.context_roles_v5 import load
 
     p = policy(load_profile(profile_path), role)
+    if review_command is not None and role != "reviewer":
+        raise ValueError("verification command belongs to an independent reviewer")
     v1._neutral(session, root)
     if not session.is_relative_to(Path(p.scratch_root)):
         raise ValueError("session outside neutral profile root")
@@ -431,7 +440,7 @@ def capture(
                     "offline proxies removed for subscription exec",
                     "reviewer retains only its own fresh session for changed-risk follow-up",
                 ],
-                allowed_review_commands=[p.review_verification_command]
+                allowed_review_commands=[review_command or p.review_verification_command]
                 if role == "reviewer"
                 else [],
                 auth_mode="chatgpt",
