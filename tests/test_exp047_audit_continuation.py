@@ -13,6 +13,7 @@ from evalaware.blackbox import context_grammar_material as grammar_material
 from evalaware.blackbox import context_grammar_successor as grammar_successor
 from evalaware.blackbox import context_judgment_ai_audit_v5 as audit
 from evalaware.blackbox import context_judgment_measured_v5 as measured
+from evalaware.blackbox import context_material_checkpoints as checkpoints
 from evalaware.blackbox import context_procedural_v5 as provenance
 from evalaware.blackbox import context_roles_v5 as roles
 from evalaware.blackbox import context_transport_v5 as transport
@@ -185,6 +186,31 @@ def test_reference_integration_keeps_science_and_pins_both_author_roles():
     rc = roles.load(ROOT / launch.REFERENCE_ROLES_PATH)
     with pytest.raises(ValueError, match="must be replayed"):
         launch.material_role(p, rc, "author")
+
+
+def test_reference_material_starts_with_distinct_cpu_accounting(tmp_path, monkeypatch):
+    class ReachedAccountingError(Exception):
+        pass
+
+    old = tmp_path / "material-cpu.json"
+    old.write_bytes(b"historical accounting")
+    release = tmp_path / "release.json"
+    release.write_bytes(b"inert release")
+    rc = roles.load(ROOT / launch.REFERENCE_ROLES_PATH)
+    rc = replace(rc, scratch_dir=str(tmp_path / "material-reference-candidate"))
+    monkeypatch.setattr(checkpoints, "boot_session", lambda: "inert boot")
+
+    def accounting(path, digest, boot, *, resume):
+        assert path == tmp_path / "material-reference-candidate-cpu.json"
+        assert not path.exists()
+        assert old.read_bytes() == b"historical accounting"
+        assert digest == provenance.sha(release)
+        assert boot == "inert boot" and resume is False
+        raise ReachedAccountingError
+
+    monkeypatch.setattr(checkpoints, "CpuAccounting", accounting)
+    with pytest.raises(ReachedAccountingError):
+        roles._run_material(rc, {}, release, None, resume=False)
 
 
 def test_paired_author_manifest_requires_two_exact_components_in_order():

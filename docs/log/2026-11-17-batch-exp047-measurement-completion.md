@@ -2380,3 +2380,11 @@ The verifier polled its original command to exit 0 and 39 selected tests.
 The confirmation used 38.51 wall seconds and 2.97 local CPU seconds.
 The committed material release binds the same passed grammar pair and the
 reviewed implementation. Continue with full material under ADR-0074.
+
+At release `e2a0749`, the supervisor returned exit 1 after 2.66 wall
+seconds during CPU accounting initialization. The shared legacy filename
+already belonged to the prior route. No custody directory, bank or client
+context was created by the failed command. Preserve its supervisor exit
+record and the historical accounting file, isolate the new accounting
+path, and resume the same independent context for the startup correction.
+Scoped make check passed 45 tests, including collision coverage.

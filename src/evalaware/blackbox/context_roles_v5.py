@@ -636,8 +636,12 @@ def _run_material(
         boot = checkpoints.boot_session()
         intent.update(boot=boot, continuous_ns=checkpoints.continuous_ns())
         continuous_deadline = intent["continuous_ns"] + rc.max_elapsed_seconds * 10**9
+        scratch = Path(rc.scratch_dir)
+        cpu_path = scratch.with_name(
+            f"{scratch.name}-cpu.json" if reference_candidate else "material-cpu.json"
+        )
         accounting = checkpoints.CpuAccounting(
-            Path(rc.scratch_dir).with_name("material-cpu.json"),
+            cpu_path,
             intent["release_sha256"],
             boot,
             resume=resume,

@@ -234,9 +234,9 @@ def _verify_confirmation(repo: Path, head: str) -> None:
     profile_path = repo / evidence.REVIEW_PROFILE
     profile = launch.load_profile(profile_path)
     original = Path(profile.scratch_root) / "reviews" / REVIEW_KIND
-    followup = original.with_name(f"{REVIEW_KIND}-confirmation")
+    followup = original.with_name(f"{REVIEW_KIND}-startup-confirmation")
     start = cp.strict_json(evidence._committed(repo, "HEAD", RELEASES / "review-preuse.json"))
-    pin = cp.strict_json(evidence._committed(repo, "HEAD", RELEASES / "review-confirmation.json"))
+    pin = cp.strict_json(evidence._committed(repo, "HEAD", RELEASES / "review-startup.json"))
     preview = launch.verify(original / "session", profile_path, start["receipt_sha256"])
     initial = cp.object_at(original / "output/accepted-review.json")
     initial_path = original / "output/journal.jsonl"
