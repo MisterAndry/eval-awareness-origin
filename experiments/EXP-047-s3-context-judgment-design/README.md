@@ -596,3 +596,5 @@ The [ADR-0072 attempt](../../docs/log/2026-11-19-exp047-symbolic-frames-grammar-
 passed all cross-split comparisons and stopped on within-final legend
 phrasing. [ADR-0073](../../docs/decisions/ADR-0073-exp047-separate-grammar-authors.md)
 gives each new grammar an isolated author.
+The [paired independent review](../../docs/log/2026-11-19-review-exp047-separate-authors-preuse.md)
+confirmed the prior stop and admitted the two distinct authors.

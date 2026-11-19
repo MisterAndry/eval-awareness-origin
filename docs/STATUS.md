@@ -33,6 +33,6 @@ _Last updated: 2026-11-19 (independent grammar authors prepared)._
 
 - [ADR-0072](decisions/ADR-0072-exp047-symbolic-grammar-frames.md) passed cross-split comparisons and stopped on within-final phrasing.
 - [ADR-0073](decisions/ADR-0073-exp047-separate-grammar-authors.md)
-  prepares separate authors before the same early audit.
+  admits the separate authors and early audit after independent pre-use.
 
 No SFT, downloads, paid API, remote science or EXP-038.

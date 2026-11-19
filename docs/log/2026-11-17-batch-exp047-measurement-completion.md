@@ -2344,3 +2344,11 @@ instruction, [ADR-0073](../decisions/ADR-0073-exp047-separate-grammar-authors.md
 isolates one prospective grammar assignment per author. Reuse the
 established audit gate and keep the two full candidate histories separate.
 The independent changed-risk pre-use also reviews the ADR-0072 outcome.
+
+The [paired independent review](2026-11-19-review-exp047-separate-authors-preuse.md)
+passed the ADR-0072 outcome and the ADR-0073 pre-use at
+`ad1dd126fb009e3b546b78df1595dba8aa082a57`. Its verifier printed both
+HEADs, confirmed the empty scoped implementation diff and passed 35
+tests with exit 0. All six material author and the inert custodian
+previews matched. The scoped make check passed 40 tests. Admit this
+early candidate and preserve both authored checkpoints.
