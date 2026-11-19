@@ -2493,3 +2493,16 @@ The inert run verified 27 existing calls and intercepted packet six at
 the original digest, with no new model call or bank copy. The reviewer
 host returned stdout and exit 7 in the original inert session. The
 scoped make check passed 48 tests.
+
+The [paired independent review](2026-11-19-review-exp047-reference-custody-quota-preuse.md)
+confirmed the sixth-packet capacity refusal and admitted exact resumption
+at `6d4e368fa5322e061719e863ea19bb9f3af2c6c1`. The original verifier
+exited 0 with 43 tests. Release the same sixth packet under the existing
+Astra profile. No earlier accepted packet is assigned again.
+
+Both closed reference continuation copies now share APFS data extents
+with the original at `custody-v5-reference-candidate/final.jsonl`.
+Each copy retains its exact path, distinct inode, original metadata and
+SHA-256 `3cbf74e32e0e7ec1cc8f3bbe6253a73571ccc80650a05c7885b65926d52847f7`.
+This preserves 3,551,161,824 bytes of logical content while deduplicating
+physical storage. All custody and resource accounting stays logical.
