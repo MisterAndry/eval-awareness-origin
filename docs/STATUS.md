@@ -40,6 +40,6 @@ _Last updated: 2026-11-19 (sealed; process-counter repair)._
   restored the prefix and [stopped on packet four](log/2026-11-19-exp047-reference-fourth-custody-stop.md).
 - [ADR-0077](decisions/ADR-0077-exp047-reference-custody-astra.md) accepted packets four and five. The [sixth](log/2026-11-19-exp047-reference-sixth-custody-quota-stop.md) hit subscription capacity.
 - [ADR-0078](decisions/ADR-0078-exp047-reference-custody-quota.md) [sealed the bank](log/2026-11-19-exp047-reference-custody-sealed.md).
-- [ADR-0079](decisions/ADR-0079-exp047-resource-telemetry.md) retains the seal. [Process telemetry stopped](log/2026-11-19-exp047-resource-process-memory-stop.md). Confirm the bound fix and retry only resources.
+- [ADR-0079](decisions/ADR-0079-exp047-resource-telemetry.md) passed [process-counter pre-use](log/2026-11-19-review-exp047-resource-process-memory.md). Run only resource admission.
 
 No SFT, downloads, paid API, remote science or EXP-038.

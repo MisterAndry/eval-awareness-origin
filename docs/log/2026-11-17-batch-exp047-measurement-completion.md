@@ -2560,3 +2560,9 @@ a memory ceiling increase conditional on safety. The observed trigger
 did not exceed a ceiling, so this repair does not increase memory.
 Preserve all three failed resource receipts and carry 1,051 wall seconds.
 The scoped make check passed 50 tests.
+
+The [same-context process-counter confirmation](2026-11-19-review-exp047-resource-process-memory.md)
+passed at `b36eec3fd3b2f83fa63c2d4e0ed8d4f5cb945da9`. The exact verifier
+exited 0 with 45 tests. Local release validation bound the seal, three
+stops and a 1,051-second carry. Run the original combined resource check
+using the corrected counter read and the same memory ceilings.
