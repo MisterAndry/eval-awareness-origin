@@ -2513,3 +2513,12 @@ reused the same bank and both authors. The original union of 328 items
 matches the complete audit. The frozen seal is pinned in the route's
 tracked pointer. Begin the original resource admission; measured stages
 and their independent outcome review remain conditional.
+
+The [first dry resource run](2026-11-19-exp047-resource-telemetry-stop.md)
+stopped on the original continuous host sample deadline during final
+transport. Both synthetic summaries and development transport evidence
+were present, but no combined receipt was published. Preserve all of it.
+A model-free readiness probe passed all 30 samples under the original
+100 ms watchdog. Retry only the unaccepted resource stage with the same
+seal, implementation and all original watchdog rules. Scientific and
+material work stays at its established checkpoint.
