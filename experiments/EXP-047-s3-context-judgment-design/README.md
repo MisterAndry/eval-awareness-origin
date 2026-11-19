@@ -566,3 +566,7 @@ admits a separate successor with a prospective grammar check before readers
 or a full bank render. The exact pre-use review precedes authoring.
 The [independent pre-use](../../docs/log/2026-11-19-review-exp047-grammar-successor-preuse.md)
 admitted the early author and grammar-custody stage.
+The [prospective successor result](../../docs/log/2026-11-19-exp047-successor-grammar-stop.md)
+passed the structural and cross-split grammar checks. Its early blind
+custodian rejected both legends and the within-final comparison. The
+successor stopped before rendering a bank. Actual-outcome review pending.

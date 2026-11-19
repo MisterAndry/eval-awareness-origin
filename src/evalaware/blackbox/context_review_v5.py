@@ -15,7 +15,7 @@ from evalaware.blackbox.context_transport_v5 import execute
 
 RECOVERY_PROFILE = Path("configs/evals/ai-review-assembly-recovery-v1.yaml")
 RECOVERY_REVIEW_KINDS = {"recovery-preuse", "recovery-result"}
-PREFIX_RESULT_KINDS = {"prefix-result", "tail-result", "astra-result"}
+PREFIX_RESULT_KINDS = {"prefix-result", "tail-result", "astra-result", "grammar-successor-result"}
 PREFIX_REVIEW_KINDS = {
     "prefix-preuse",
     "tail-preuse",
@@ -168,11 +168,7 @@ def prepare(root: Path, profile: Path, kind: str, packet: Path) -> dict:
     packet_raw = packet.read_bytes()
     outcome = {}
     if kind in PREFIX_RESULT_KINDS:
-        from evalaware.blackbox.context_audit_prefix_v5 import verify_terminal
-
-        terminal_sha256, header = verify_terminal(
-            root, tail=kind == "tail-result", astra=kind == "astra-result"
-        )
+        terminal_sha256, header = _terminal_packet(root, kind)
         packet_raw = header + packet_raw
         outcome = {"terminal_sha256": terminal_sha256}
     launch.capture(
@@ -285,18 +281,12 @@ def run(root: Path, profile: Path, release: Path) -> dict:
                 )
             max_bytes, cpu_cap, review_caps = 10_000_000, 180, (26184, 7792)
     if prefix_review:
-        from evalaware.blackbox.context_audit_prefix_v5 import verify_result_packet
-
         _check_prefix_authority(root, r["head"])
         prior_reviews.append(_prior_audit_overrun(Path(p.scratch_root)))
         if r["kind"] in PREFIX_RESULT_KINDS:
-            verify_result_packet(
-                root,
-                r["terminal_sha256"],
-                packet,
-                tail=r["kind"] == "tail-result",
-                astra=r["kind"] == "astra-result",
-            )
+            terminal_sha256, header = _terminal_packet(root, r["kind"])
+            if terminal_sha256 != r["terminal_sha256"] or not packet.startswith(header):
+                raise ValueError("outcome review packet differs from the exact terminal receipt")
         max_bytes, cpu_cap = 15_000_000, 160 if r["kind"] in PREFIX_RESULT_KINDS else 120
         cpu_cap = min(cpu_cap, 600 - sum(row["local_cpu_seconds"] for row in prior_reviews))
         if cpu_cap <= 0:
@@ -354,3 +344,13 @@ def run(root: Path, profile: Path, release: Path) -> dict:
     result["local_cpu_seconds"] = used_cpu
     publish(directory / "accepted-review.json", result)
     return result
+
+
+def _terminal_packet(root: Path, kind: str) -> tuple[str, bytes]:
+    if kind == "grammar-successor-result":
+        from evalaware.blackbox.context_grammar_successor import verify_terminal
+
+        return verify_terminal(root)
+    from evalaware.blackbox.context_audit_prefix_v5 import verify_terminal
+
+    return verify_terminal(root, tail=kind == "tail-result", astra=kind == "astra-result")

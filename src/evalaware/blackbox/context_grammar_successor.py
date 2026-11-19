@@ -24,6 +24,7 @@ STORE = reviews.ASTRA_CUSTODY.with_name("grammar-successor-v1")
 VERSION = "exp047-grammar-successor-v1"
 ADR = "docs/decisions/ADR-0069-exp047-prospective-grammar-admission.md"
 REVIEW_KIND = "grammar-successor-preuse"
+RESULT = RELEASES.parent / "results/grammar-successor-v1.json"
 PAIRS = ["final0/spent0", "final0/spent1", "final1/spent0", "final1/spent1", "final0/final1"]
 SPENT_ORDERS = (
     ("dimension", "scope", "reference", "revision", "value"),
@@ -260,6 +261,37 @@ def run(repo: Path) -> dict:
         summary.update(status="technical-stop", reason=type(exc).__name__)
     publish(root / "outcome.json", summary)
     return summary
+
+
+def verify_terminal(repo: Path) -> tuple[str, bytes]:
+    """Bind the result reviewer to the actual isolated grammar outcome."""
+    public = cp.strict_json(evidence._committed(repo, "HEAD", RESULT))
+    root = repo / STORE
+    terminal = root / "outcome.json"
+    digest = sha(terminal)
+    actual = cp.object_at(terminal, public["outcome_sha256"])
+    head = actual["review_head"]
+    intent = cp.object_at(root / "intent.json")
+    if (
+        actual != public["outcome"]
+        or actual["version"] != VERSION
+        or actual["status"]
+        not in {
+            "grammar-pass",
+            "grammar-evidence-stop",
+            "author-preselection-stop",
+            "technical-stop",
+        }
+        or intent["review_head"] != head
+        or intent["plan_sha256"] != transport.raw_hash(evidence._committed(repo, head, PLAN))
+        or (root / "final.jsonl").exists()
+        or (root / "seal.json").exists()
+    ):
+        raise ValueError("exact isolated grammar outcome required")
+    reviews.verify_fresh_review(repo, head, RELEASES, REVIEW_KIND)
+    return digest, b"Exact EXP-047 early grammar terminal receipt:\n" + cp.json_bytes(
+        dict(terminal_sha256=digest, outcome=actual)
+    ) + b"\n"
 
 
 def _evaluate(repo: Path, root: Path, plan: dict, summary: dict) -> None:

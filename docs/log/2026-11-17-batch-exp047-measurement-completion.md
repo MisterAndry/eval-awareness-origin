@@ -2247,3 +2247,11 @@ terminal exit 0 from the original verifier process. The separate host
 fixture delivered its delayed sentinel and exit 7. Three author previews
 and the inert grammar-custodian preview matched. Scoped offline
 `make check` passed 36 tests. Run the independently reviewed early stage.
+
+The [prospective successor result](2026-11-19-exp047-successor-grammar-stop.md)
+recorded all structural and canonical preselection checks passing for
+the first Astra author pair. Sol's blind grammar audit accepted all four
+cross-split comparisons, with a within-final legend resemblance and a
+shared ambiguity about missing bindings. The early stage stopped before
+assembly or readers. Preserve this distinct candidate and the original
+decision rules. Obtain the distinct actual-outcome review.

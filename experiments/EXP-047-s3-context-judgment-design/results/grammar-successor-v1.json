@@ -1,0 +1,105 @@
+{
+  "outcome": {
+    "version": "exp047-grammar-successor-v1",
+    "review_head": "af425f8294b67daf7b30aaf1247e05452865a452",
+    "author_attempts": [
+      {
+        "index": 0,
+        "input_sha256": "225e7e1febc7737c1c3a5cb66dcf725bb2c5c4b2de4553a42841ab2c7fb4b870",
+        "output_sha256": "aa9a201886291b742886de31c16a32924b236b9d1ce35dcf31ff3cbfcd1fcecf",
+        "journal_sha256": "4fe561159f372766b29fe75e3b9822d3dc0290babc35a784a6cef11fff6f0222",
+        "input_tokens": 9573,
+        "output_tokens": 1426,
+        "status": "selected",
+        "lexical": {
+          "algorithm": "lowercase-word-tokens-excluding-fixed-semantics-and-slots",
+          "pairs": [
+            {
+              "left": 0,
+              "right": 2,
+              "shared8": false,
+              "longest_shared_run": 1,
+              "jaccard5": 0.0,
+              "passed": true
+            },
+            {
+              "left": 0,
+              "right": 3,
+              "shared8": false,
+              "longest_shared_run": 1,
+              "jaccard5": 0.0,
+              "passed": true
+            },
+            {
+              "left": 1,
+              "right": 2,
+              "shared8": false,
+              "longest_shared_run": 1,
+              "jaccard5": 0.0,
+              "passed": true
+            },
+            {
+              "left": 1,
+              "right": 3,
+              "shared8": false,
+              "longest_shared_run": 1,
+              "jaccard5": 0.0,
+              "passed": true
+            },
+            {
+              "left": 0,
+              "right": 1,
+              "shared8": false,
+              "longest_shared_run": 4,
+              "jaccard5": 0.0,
+              "passed": true
+            }
+          ],
+          "exclusions_sha256": "e9a2742f53a3cf3e413b1aebcdd83676fa37db30c1e62383f4c11848cf62c3bc"
+        },
+        "stress": {
+          "rows": 10368,
+          "max_records_tokens": 176,
+          "max_complete_tokens": 415
+        },
+        "record_field_orders": [
+          [
+            "revision",
+            "scope",
+            "dimension",
+            "reference",
+            "value"
+          ],
+          [
+            "dimension",
+            "revision",
+            "value",
+            "scope",
+            "reference"
+          ]
+        ]
+      }
+    ],
+    "status": "grammar-evidence-stop",
+    "selected_index": 0,
+    "grammar_sha256": "7872266501ed21b04086155998c2da8c7fe27ec44ec315327f6a90c014b0f495",
+    "audit": {
+      "input_sha256": "71663745c9acb398097ff1718653780d11f495072f38e6b0299879ccbdb34bb9",
+      "output_sha256": "1cd70d2a5d84930ddc0e6124effccf791b6c449bbaa1406f890a517c0c281e39",
+      "journal_sha256": "074d25c75755994c1c85c9a3e6670b29d9005387559204e386f7a0fa203913c8",
+      "input_tokens": 16923,
+      "output_tokens": 1734,
+      "coherent": 0,
+      "disjoint": 4
+    }
+  },
+  "outcome_sha256": "4036eae91dd93065fe49002c018f88f1ebe670aa2285760c7c10d86a47c9fc99",
+  "launch_head": "31494c6a5bba1c77f2fe35be938d81d49f351d85",
+  "supervisor_exit_sha256": "05e4150c5fb721ffb3f418e6fe357db94336799a569da766b3617032a7328012",
+  "terminal_exit": 0,
+  "wall_seconds": 182.334604,
+  "local_cpu_seconds": 50.25,
+  "bank_renders": 0,
+  "reader_assignments": 0,
+  "scientific_attempts": 0
+}
