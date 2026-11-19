@@ -2359,3 +2359,9 @@ with two first eligible authors. [ADR-0074](../decisions/ADR-0074-exp047-grammar
 binds both selected journals and the exact grammar audit to the new
 unscored full material route before its own pre-use. Preserve the early
 completion and do not call either author again.
+
+The model-free binding replay matched both selected author journals, the
+grammar audit and all three inert material previews. The pinned reviewer
+host returned `exp047-inert-host-ok` and exit 7 after polling the original
+inert session. Scoped make check passed 42 tests. No new author or material
+call occurred during the binding check.
