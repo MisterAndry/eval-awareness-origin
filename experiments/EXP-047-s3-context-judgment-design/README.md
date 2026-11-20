@@ -648,3 +648,9 @@ ties on both adapters. Both projected wall limits failed. The safe
 [engineering receipt](results/spark-cuda-resource-v1.json) has the measured
 profile, memory, parity and separate projections. The experiment retains
 its planned status and sealed material.
+
+The [distinct actual-outcome review](../../docs/log/2026-11-20-review-exp047-spark-cuda-result.md)
+passed for the technical stop, reproduced both wall comparisons and
+records the limit of the aggregate-only evidence. A future release
+requires a numerically qualifying implementation, admitted resources
+and the registered independent pre-use gate.

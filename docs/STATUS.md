@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-20 (second Spark technical stop; no scientific measurement)._
+_Last updated: 2026-11-20 (reviewed second Spark stop; no scientific measurement)._
 
 **Batch:** [B-2026-11-17-exp047-measurement-completion](log/2026-11-17-batch-exp047-measurement-completion.md).
 
@@ -39,7 +39,7 @@ _Last updated: 2026-11-20 (second Spark technical stop; no scientific measuremen
   stopped before development. [Independent result review](log/2026-11-20-review-exp047-forecast-result.md) passed.
 - [Second Spark CUDA](log/2026-11-20-exp047-spark-cuda-stop.md) stopped
   before development on numerical parity and resources. EXP-047 is unscored.
-- Next: independent actual-outcome review of the Spark stop. A future
-  measurement needs a qualifying numerical path and resource admission.
+- [Independent Spark outcome review](log/2026-11-20-review-exp047-spark-cuda-result.md) passed.
+  Future measurement needs numerical parity, resources and fresh pre-use.
 
 No SFT or scientific scoring. The final bank remains sealed locally.

@@ -2706,3 +2706,15 @@ free disk. The numerical and resource receipts preserve the stopped routes.
 The protected scientific command refused an inert development invocation
 before SSH because the committed approval was absent. The scope-tested
 implementation remains unreleased.
+
+### Second Spark independent closeout
+
+The [fresh Sol/high actual-outcome review](2026-11-20-review-exp047-spark-cuda-result.md)
+passed at `cd90add` and independently reproduced both failed wall checks.
+The original aggregate's gross checkpoint-exit timers included the
+synthetic parity calls. The separate timing supplement explains their
+exclusion from the science-stage reload/unload projection and retains
+the exact original result file. The reviewer reproduced four focused
+tests. Disposition: close the Spark route before development. A future
+measurement requires newly demonstrated numerical parity, sufficient
+resources and fresh exact pre-use. No scientific branch is assigned.
