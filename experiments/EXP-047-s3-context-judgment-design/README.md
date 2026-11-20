@@ -640,3 +640,11 @@ development selection and all three checkpoint identities. The held-out
 bank remains local until a passing development result and frozen candidate.
 The [batch log](../../docs/log/2026-11-17-batch-exp047-measurement-completion.md#2026-11-20-second-spark-cuda-continuation)
 tracks the supervised engineering attempts, validation and resource gate.
+
+The [Spark technical outcome](../../docs/log/2026-11-20-exp047-spark-cuda-stop.md)
+stopped before development. Scalar CUDA exceeded the fixed MPS-parity
+tolerance on all checkpoints and candidate batching also changed exact
+ties on both adapters. Both projected wall limits failed. The safe
+[engineering receipt](results/spark-cuda-resource-v1.json) has the measured
+profile, memory, parity and separate projections. The experiment retains
+its planned status and sealed material.

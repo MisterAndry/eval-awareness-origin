@@ -2686,3 +2686,23 @@ No development access, candidate freeze, final access or science branch.
 - The focused `make check` passed Ruff lint/format and 45 tests. Next: finish
   the complete synthetic profile and Spark resource evidence. Recorded
   resource and independent pre-use gates precede scientific access.
+
+### Second Spark synthetic outcome
+
+The [Spark stop](2026-11-20-exp047-spark-cuda-stop.md) records the complete
+profile at `d54e242`, its separately verified checkpoint-memory probe,
+and the resource forecast. Both numerical parity and the registered wall
+checks failed. The full local dry floor and measured Spark development-size
+I/O supply an explicit conservative comparison for the interrupted final
+dry rehearsal. The digest-verified smaller transport sample supplies the
+extrapolated transfer overhead. No bank was staged remotely. The
+independent actual-outcome reviewer receives code, protocol and the
+engineering aggregate only. Disposition: review the technical stop and
+leave EXP-047 unscored.
+
+The final S3/S4 snapshot found one other GPU process, zero project vLLM
+processes or containers, 41.8 GiB of available memory and 2,489.0 GiB of
+free disk. The numerical and resource receipts preserve the stopped routes.
+The protected scientific command refused an inert development invocation
+before SSH because the committed approval was absent. The scope-tested
+implementation remains unreleased.

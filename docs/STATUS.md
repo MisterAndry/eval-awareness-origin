@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-20 (second Spark CUDA preparation; no scientific measurement)._
+_Last updated: 2026-11-20 (second Spark technical stop; no scientific measurement)._
 
 **Batch:** [B-2026-11-17-exp047-measurement-completion](log/2026-11-17-batch-exp047-measurement-completion.md).
 
@@ -37,9 +37,9 @@ _Last updated: 2026-11-20 (second Spark CUDA preparation; no scientific measurem
 - [ADR-0078](decisions/ADR-0078-exp047-reference-custody-quota.md) [sealed the bank](log/2026-11-19-exp047-reference-custody-sealed.md).
 - [Local MPS route](log/2026-11-20-exp047-shape-smoke-pass-forecast-stop.md)
   stopped before development. [Independent result review](log/2026-11-20-review-exp047-forecast-result.md) passed.
-- [ADR-0081](decisions/ADR-0081-exp047-spark-cuda.md) opens the second Spark
-  preparation using the exact sealed material and checkpoints.
-- Next: complete synthetic CUDA parity and resource forecast. Fresh Sol/high
-  pre-use and resource admission are required before development.
+- [Second Spark CUDA](log/2026-11-20-exp047-spark-cuda-stop.md) stopped
+  before development on numerical parity and resources. EXP-047 is unscored.
+- Next: independent actual-outcome review of the Spark stop. A future
+  measurement needs a qualifying numerical path and resource admission.
 
-No SFT or scientific scoring. The final bank stays staged locally.
+No SFT or scientific scoring. The final bank remains sealed locally.
