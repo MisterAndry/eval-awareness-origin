@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-20 (scalar numerical diagnostics after the reviewed Spark stop)._
+_Last updated: 2026-11-20 (single-sequence CUDA gather diagnostic complete)._
 
 **Batch:** [B-2026-11-17-exp047-measurement-completion](log/2026-11-17-batch-exp047-measurement-completion.md).
 
@@ -40,6 +40,6 @@ _Last updated: 2026-11-20 (scalar numerical diagnostics after the reviewed Spark
 - [Second Spark CUDA](log/2026-11-20-exp047-spark-cuda-stop.md) stopped
   before development on numerical parity and resources. EXP-047 is unscored.
 - [Independent Spark outcome review](log/2026-11-20-review-exp047-spark-cuda-result.md) passed.
-- [Scalar diagnostics](log/2026-11-17-batch-exp047-measurement-completion.md#2026-11-20-scalar-numerical-diagnostics-after-the-reviewed-spark-stop)
-  localized drift to the bf16 forward. Each backend reproduced its own scores.
-  Cross-backend parity still fails. The final bank remains sealed and unscored.
+- [Scalar diagnostics](log/2026-11-17-batch-exp047-measurement-completion.md#2026-11-20-scalar-numerical-diagnostics-after-the-reviewed-spark-stop) localized MPS/CUDA drift to the bf16 forward.
+- [CUDA gather diagnostic](log/2026-11-17-batch-exp047-measurement-completion.md#2026-11-20-single-sequence-cuda-gather-diagnostic) preserved scores and fell short on speed and resources.
+  The next gate needs cross-backend parity, admitted resources and independent pre-use.

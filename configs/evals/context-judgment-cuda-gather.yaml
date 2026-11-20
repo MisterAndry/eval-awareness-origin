@@ -1,0 +1,5 @@
+id: exp047-cuda-gather-v1
+numerics: configs/evals/context-judgment-numerics.yaml
+route: configs/evals/context-judgment-spark.yaml
+block_order: ABBAABBA
+minimum_full_reduction: 0.10

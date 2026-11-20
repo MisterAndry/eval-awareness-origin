@@ -725,3 +725,59 @@ and matched attention modes where available.
 The [safe aggregate](results/scalar-numerics-v1.json) contains counts,
 versions, identity checks and extrema for all comparisons. No scoring
 was admitted and the reviewed resource and parity stop still applies.
+
+### 2026-11-20 single-sequence CUDA gather diagnostic
+
+The two CUDA callers exactly matched all 540 selected log probabilities
+including EOS, all S/S_end/E entries, all top sets, all pairwise weak
+orders and all exact tie pairs. The fixed `exp047-cuda-gather-v1` fixture
+used seed 0, 20 groups of three options per checkpoint, and lengths from
+3 to 512 tokens. The scalar and gather callers both preserved the
+permutation and the duplicate controls. Each checkpoint preserved three
+exact tied pairs for S and S_end and five for E. The controlled short
+and long gaps were exactly 1/256 nat for S and S_end and zero for E.
+
+The following times were measured on the same Spark across 674 groups
+per checkpoint per path after warmup. Each of eight blocks contained
+the same shapes for both callers in the fixed ABBAABBA order.
+
+| Checkpoint | Scalar scoring, s | Gather scoring, s | Scalar with journal, s | Gather with journal, s | Journal time saved |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Base | 271.63 | 271.17 | 285.31 | 284.84 | 0.17% |
+| Wild free | 272.18 | 271.86 | 285.61 | 285.30 | 0.11% |
+| Wild bench | 271.27 | 270.88 | 285.38 | 284.85 | 0.18% |
+| Total | 815.09 | 813.90 | 856.30 | 854.99 | 0.15% |
+
+Scoring saved 1.18 s (0.15%). The path with durable journal writes saved
+1.31 s (0.15%), or 0.13% with the measured shared checkpoint reload and
+unload charge. Across the 24 paired blocks, journal time changes ranged
+from 0.15% slower to 1.40% faster, with a median of 0.11% faster.
+The speed comparison covers the complete scorer change, including
+omission of auxiliary trace telemetry. It did not meet the fixed
+10% reduction criterion. These are observed bounds and paired
+measurements from one host and one fixed schedule.
+
+The original forecast extrapolates warm group maxima to the registered
+workloads, retains the prior dry I/O floors and fixed transport,
+checksumming, aggregation and publication reserves, and applies the
+1.25 margin. It includes the measured paired preparation charge in
+development and reserves the entire development allowance for the
+cumulative comparison.
+
+| Forecast | Scalar, s | Gather, s | Registered limit, s |
+| --- | ---: | ---: | ---: |
+| Development with preparation | 23,828.97 | 23,822.26 | 7,200 |
+| Conditional final alone | 687,790.68 | 686,908.60 | shared cumulative limit |
+| Cumulative with development allowance | 694,990.68 | 694,108.60 | 172,800 |
+
+Both wall gates fail. Charging the actual paired diagnostic to
+development would also yield 105,876 evaluations against its 100,000
+cap. A single-profile comparison projects 99,810 evaluations. The
+[aggregate](results/cuda-gather-v1.json) separates observations,
+retained overheads and extrapolated quantities.
+
+EXP-047 remains planned and unscored. A future scientific run requires
+MPS/CUDA parity under the 0.125-nat and exact tie requirements, admitted
+resources and a fresh independent pre-use PASS for the exact path.
+The [batch log](../../docs/log/2026-11-17-batch-exp047-measurement-completion.md#2026-11-20-single-sequence-cuda-gather-diagnostic)
+records the startup correction and reproduction instructions.

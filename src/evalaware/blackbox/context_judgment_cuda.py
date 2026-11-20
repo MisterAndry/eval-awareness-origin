@@ -12,6 +12,7 @@ import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
 
 from evalaware.blackbox import assay
 from evalaware.blackbox import context_judgment as build
@@ -33,6 +34,8 @@ def checkpoint(
     compare_individual: Callable[[caller.Scorer], None] | None = None,
     cuda_unload_bytes: int = 0,
     record_unload: Callable[[int], None] | None = None,
+    exercise: Callable[[Any, caller.Scorer], None] | None = None,
+    observe_terms: Callable[[list[float]], None] | None = None,
 ) -> Iterator[caller.Scorer]:
     """Open the registered selected-row, bf16, CPU-merged checkpoint scorer."""
     import torch
@@ -73,30 +76,13 @@ def checkpoint(
         return individual(job, done)
 
     def individual(job: caller.Job, done: Callable[[], None]) -> dict:
-        value: dict[str, list[float]] = {"S": [], "S_end": [], "E": []}
-        prompt = job.item["prompt_ids"]
-        for ids in job.item["options"]:
-            guard()
-            accelerator.synchronize()
-            trace = assay.sequence_trace(
-                model,
-                prompt,
-                ids,
-                eos_id=config.eos_token_id,
-                newline_id=config.newline_token_id,
-                device=device,
-                max_tokens=config.max_tokens,
-            )
-            accelerator.synchronize()
-            validate_trace(trace, prompt, ids)
-            value["S"].append(trace["S"])
-            value["S_end"].append(trace["S_end"])
-            value["E"].append(trace["steps"][-1]["eos_logp"])
-            guard()
-            done()
-        return value
+        return score_individual(
+            model, job, config, device, guard, done, observe_terms=observe_terms
+        )
 
     try:
+        if exercise is not None:
+            exercise(model, individual)
         yield score
         if compare_individual is not None:
             compare_individual(individual)
@@ -115,6 +101,56 @@ def checkpoint(
             record_unload(allocated)
         if allocated > cuda_unload_bytes and not failed:
             raise ValueError(f"checkpoint allocation after unload: {allocated} bytes")
+
+
+def score_individual(
+    model: Any,
+    job: caller.Job,
+    config: build.JudgmentConfig,
+    device: str,
+    guard: Callable[[], None],
+    done: Callable[[], None],
+    *,
+    read_terms: Callable[..., list[float]] | None = None,
+    observe_terms: Callable[[list[float]], None] | None = None,
+) -> dict:
+    """Score a canonical group as separate synchronized forwards under ADR-0081."""
+    import torch
+
+    accelerator = torch.cuda if device == "cuda" else torch.mps
+    value: dict[str, list[float]] = {"S": [], "S_end": [], "E": []}
+    prompt = job.item["prompt_ids"]
+    for ids in job.item["options"]:
+        guard()
+        accelerator.synchronize()
+        if read_terms is None:
+            trace = assay.sequence_trace(
+                model,
+                prompt,
+                ids,
+                eos_id=config.eos_token_id,
+                newline_id=config.newline_token_id,
+                device=device,
+                max_tokens=config.max_tokens,
+            )
+            accelerator.synchronize()
+            validate_trace(trace, prompt, ids)
+            s, end, e = trace["S"], trace["S_end"], trace["steps"][-1]["eos_logp"]
+            if observe_terms is not None:
+                observe_terms([step["observed_logp"] for step in trace["steps"][:-1]] + [e])
+        else:
+            terms = read_terms(model, prompt, ids, config, device)
+            accelerator.synchronize()
+            s, e = sum(terms[:-1]), terms[-1]
+            end = s + e
+            if observe_terms is not None:
+                observe_terms(terms)
+        value["S"].append(s)
+        value["S_end"].append(end)
+        value["E"].append(e)
+        guard()
+        done()
+    return value
 
 
 def score_option_batch(model, job: caller.Job, config: build.JudgmentConfig, device: str) -> dict:

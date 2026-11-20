@@ -2840,3 +2840,151 @@ qualifying numerical path, resources and fresh independent pre-use.
 
 Scoped `make check` passed with Ruff and 30 tests across the numerical,
 CUDA, context-judgment, configuration and repository-consistency suites.
+
+## 2026-11-20 single-sequence CUDA gather diagnostic
+
+### Plan recorded before launch
+
+OpenAI Codex worker, fresh context. The owner released one synthetic
+engineering candidate only, with up to 7,200 local compute seconds and
+3,600 seconds on the second Spark. Started on clean `main` at
+`0c9508034a4e7bf02e97a6cd8e2ce4155aec850b`, including the index and
+untracked inventory. Retain the reviewed Spark stop and frozen results.
+No scientific banks, development, final, training, or agents.
+
+- Compare the existing synchronized single-sequence CUDA caller with one
+  CUDA gather and one CPU transfer of the selected FP32 log probabilities
+  per option. The BF16 forward, causal selected head rows, FP32 log-softmax,
+  finite-value checks and left-to-right Python content sum followed by EOS
+  are fixed. The candidate omits ancillary trace telemetry that the scalar
+  caller validates and discards. Option batching is outside scope.
+- Seed 0. Use all three checkpoint inventories verified by ADR-0081 and the
+  scalar diagnostic. On each checkpoint use all six fixed
+  `exp047-scalar-numerics-v1` groups, all twelve `cuda.parity_jobs` groups
+  (short/long limits, 218/254/290 development anchors, 384, varied token
+  patterns, duplicate triple), and two short/long near-tie copies.
+  In the latter, increase only the first selected target logit of the
+  second duplicate by 1/256 nat on the FP32 selected head output, leaving
+  the EOS row unchanged. Require a positive gap within the injected
+  increment plus 1e-5 for S and S_end, an exact E tie, duplicate ties in
+  the unperturbed controls, and exact scores after undoing the registered
+  varied-triple permutation. This gives 20 groups of three options per arm
+  and implementation. Test each selected log probability including EOS,
+  all S/S_end/E entries, top sets, all pairwise weak orders and exact tie
+  pairs in all three metrics. Require exact values with no tolerance.
+  On the first failed group record the arm, case, mismatch indices,
+  magnitude and earliest differing stage, then stop without timing.
+  The ADR-0081 MPS/CUDA bound of 0.125 nats and tie rule remain binding.
+- Only after parity passes on every arm, reload each checkpoint and
+  warm up both paths on the first four registered smoke groups, baseline
+  then gather at each length. Time each path on the entire registered
+  674-group shape schedule per checkpoint. Split paired runs at floor
+  fractions i/8 of the schedule and use the fixed block order ABBAABBA
+  (A means scalar first, B gather first). Score with the existing caller
+  synchronization and guards. Measure scorer wall inside the registered
+  durable shape-journal caller and full caller wall including stream
+  creation, score validation, two durable writes per group, references
+  and stream close. Process paired blocks serially on the same loaded
+  model. Record paired block speeds, per-arm totals, warm group maxima
+  and observed dispersion. Report a material full-path improvement if
+  elapsed time drops at least 10% overall and on every checkpoint.
+- Apply the original CUDA forecast independently to both full profiles:
+  exclude the first four timed groups from warm maxima, use the
+  development 218–290/512 and final all-length maxima, retain the dry I/O
+  floors and fixed transport, checksum, aggregation and publication
+  reserves from the reviewed receipt, update cold and load/unload charges,
+  and apply 1.25. Compare with 7,200 s and with 172,800 s after reserving
+  7,200 s for development. For the budget comparison charge this complete
+  engineering attempt including both paths, checks and preparation and
+  count its actual sequence inventory separately from the one-profile
+  hypothetical forecast. Report measured timings separately from the
+  extrapolation and state any failed count or wall gate explicitly.
+- Use the existing offline image and pinned read-only weights. Before
+  launch verify the requested shared availability and S3/S4 (40 GiB
+  available, no project processes or containers, at most two other GPU
+  compute tasks, 100 GiB disk reserve after a 1 GiB plan), and acquire the
+  existing profile lock. Local work is lightweight engineering only.
+  Stop on parity or control failure, asset or protocol mismatch, timeout,
+  host OOM incident, less than 8 GiB host memory, 24 GiB allocator ceiling,
+  disk reserve failure or greater than 64 MiB post-unload CUDA allocation.
+  The 3,600 s envelope includes staging and result collection. Preserve
+  safe aggregates and the existing technical stop. Parity on CUDA is
+  engineering evidence and requires independent pre-use before any
+  consequential integration. No new review agent is authorized here.
+
+### Startup correction
+
+The first S3/S4 probe needed the standard network escalation after the
+workspace sandbox refused SSH. The first offline container passed both
+admission snapshots and stopped on the integration loader's transitive
+Terra-reader configuration dependency before hashing weights or running
+any forward. Its staging and collection charged 70.273 seconds. Keep
+that charge and retry with the required tracked YAML in the code archive.
+The plan, scorer, cases, checkpoints and timing order are unchanged.
+The three local scorer, exact comparator and timing reduction tests passed.
+
+### Completed comparison and handoff
+
+The corrected offline container exited 0. All parity controls passed
+before the first timed group. It then completed the full registered
+shape schedule on each checkpoint for both routes. The second launch
+and verified collection took 2,188.201 wall seconds. Including the
+first startup stop, the charged Spark wall time was 2,258.474 seconds
+within the 3,600-second envelope. The worker took 2,105.715 seconds.
+Available host memory at actual admission was 41.88 GiB with one other
+GPU process, no project process and 2,487.96 GiB free after the plan.
+Minimum observed host availability was 26.84 GiB. Peak CUDA allocated
+and reserved memory were 13.68 and 14.88 GiB. Every unload left 32 MiB.
+The final read-only snapshot found 41.92 GiB available, one other GPU
+process and zero project containers. An observer SSH connection
+briefly dropped. Read-only monitoring resumed without restarting the
+container or changing the schedule.
+
+[EXP-047](../../experiments/EXP-047-s3-context-judgment-design/README.md#2026-11-20-single-sequence-cuda-gather-diagnostic)
+records exact score preservation and the subthreshold timing outcome.
+The engineering comparison is complete. The scientific wall and
+cross-backend parity stops remain. Charging the whole paired diagnostic
+would also exceed the development sequence cap. No scientific bank
+was accessed, and no independent pre-use or release was initiated.
+
+The corrected source archive SHA-256 is
+`42f11a4787d9cfcfb87e3f0c38f9b796c340b3d6ddc00f4a388aab4fc68b4c44`.
+Its measured source and plan match this checkout byte for byte. The
+[Spark aggregate](../../experiments/EXP-047-s3-context-judgment-design/results/cuda-gather-v1.json)
+has SHA-256
+`617c3c142ba22a8a10f098557fe18345ed19ad1bad6f1e0243fd8e887b6bce3a`.
+It binds the plan, full synthetic fixture, source timing profiles and
+reviewed Spark resource receipt. Recalculation from the safe paired
+block sums, count inventory and registered forecast formula passed.
+The updated cold allowance uses the greater of the prior observed
+allowance or the first four timed group walls, since the paired runs
+were prewarmed. Reload and unload are measured once per checkpoint
+during the timing phase, outside the paired timers.
+
+To replay within an independently authorized synthetic window, stage
+only tracked source, the fixed plan, its numerics and Spark route
+configs, and the registered build, reference-custody-quota and
+Terra-reader integration YAMLs. Bind the same model-only assets and
+inventory using the preceding scalar diagnostic instructions. Verify
+the archive and asset manifest digests before mounting them read-only
+in the pinned offline trainer. Use a private output directory and
+the original S3/S4 checks, profile lock, memory and disk limits.
+Run `scripts/profile_context_judgment_cuda_gather.py PLAN ASSETS OUT SECONDS`
+through the existing offline uv environment. The worker exits before
+timing when a fixture fails and publishes per-checkpoint parity
+receipts. Collect the completed synthetic profiles and verified
+outer wall charge. Run
+`scripts/summarize_context_judgment_cuda_gather.py PLAN SOURCE PRIOR OUTPUT [EARLIER_ATTEMPTS...]`
+through uv. SOURCE holds the worker receipts and `outer.json`,
+PRIOR is the reviewed Spark resource receipt, and earlier no-forward
+attempt receipts carry their charged wall time. The digest-verified
+private working profiles and staging launcher are retained in session
+scratch. Use the safe committed aggregate for handoff.
+
+Disposition from `0c95080` through this commit is diagnostic complete.
+The next scientific gate remains qualifying numerical parity and
+resource admission, then a fresh exact independent pre-use review.
+
+Scoped `make check` passed repository-wide Ruff lint and format and 61
+selected tests across the gather diagnostic, CUDA, numerical, judgment,
+integration, configuration and repository-consistency suites.
