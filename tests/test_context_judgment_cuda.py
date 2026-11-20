@@ -92,3 +92,41 @@ def test_candidate_batch_preserves_causal_rows_option_order_and_ties(monkeypatch
     ]
     assert value["S"][0] == value["S"][2] < value["S"][1]
     assert value["S_end"][0] == value["S_end"][2] < value["S_end"][1]
+
+
+def test_freeze_checks_every_development_point_before_admitting_final(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from evalaware.blackbox import context_judgment_spark as spark
+
+    monkeypatch.setattr(spark, "REPO_ROOT", tmp_path)
+    attempt = tmp_path / "attempts" / "development"
+    attempt.mkdir(parents=True)
+    approved = {"review_sha256": "a" * 64, "seal_pointer_sha256": "b" * 64}
+    caller.publish(
+        attempt / "access.json",
+        dict(mode="development", observed_ns=2, custody_sha256=approved["seal_pointer_sha256"]),
+    )
+    caller.publish(
+        attempt / "summary.json",
+        dict(decision="freeze-eligible", primary={"one": {"point": 0.8}, "two": {"point": 0.79}}),
+    )
+    caller.publish(
+        attempt / "accepted.json",
+        dict(
+            decision="freeze-eligible",
+            completed_sequences=3,
+            total_wall_seconds=1,
+            review_sha256=approved["review_sha256"],
+            summary_sha256=build.sha(attempt / "summary.json"),
+        ),
+    )
+    route = SimpleNamespace(attempt_dir="attempts")
+    context = dict(
+        config=SimpleNamespace(slots=2, development_margin=0.8),
+        integration=SimpleNamespace(development=caller.Limits(10, 1024, 3)),
+        forecast=dict(smoke_seconds=1),
+        seal={"audit": {"sealed_ns": 1}},
+    )
+    with pytest.raises(ValueError, match="complete passing development"):
+        spark._freeze_record(route, context, approved)

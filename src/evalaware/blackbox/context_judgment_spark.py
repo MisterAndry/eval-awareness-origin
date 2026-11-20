@@ -74,6 +74,7 @@ def _approved(path: Path) -> tuple[Route, dict, dict]:
         or approval["review_sha256"] != hashlib.sha256(review_data).hexdigest()
         or approval["forecast_sha256"] != hashlib.sha256(forecast_data).hexdigest()
         or not forecast["forecast"]["within_limits"]
+        or forecast["absolute_tolerance_nats"] != route.parity_absolute_nats
         or not all(v["passed"] for v in forecast["parity"].values())
         or len(forecast["parity"]) != 3
         or type(forecast["batch_options"]) is not bool
@@ -189,28 +190,65 @@ def _budget(mode: str, route: Route, context: dict, approval: dict) -> tuple[flo
             integration.development.max_bytes - smoke_bytes,
             "",
         )
-    attempts = REPO_ROOT / route.attempt_dir
-    prior_path = attempts / "development" / "accepted.json"
-    prior = receipt.strict_json(prior_path.read_bytes())
+    prior, expected = _freeze_record(route, context, approval)
     freeze_path = REPO_ROOT / route.release_dir / "freeze.json"
     frozen = receipt.strict_json(_committed(freeze_path))
-    if (
-        frozen
-        != dict(
-            development_sha256=build.sha(prior_path),
-            review_sha256=approval["review_sha256"],
-            seal_pointer_sha256=approval["seal_pointer_sha256"],
-        )
-        or prior["decision"] != "freeze-eligible"
-        or prior["completed_sequences"] != integration.development.max_sequences
-        or prior["review_sha256"] != approval["review_sha256"]
-        or not 0 < prior["total_wall_seconds"] <= integration.development.seconds - charged
-    ):
-        raise ValueError("exact passing development and committed freeze required")
+    if frozen != expected:
+        raise ValueError("exact committed candidate freeze required")
     available = integration.final.seconds - charged - prior["total_wall_seconds"]
     if available < evidence["forecast"]["final_conditional_seconds"]:
         raise ValueError("registered remaining final resource envelope exceeded")
     return available, integration.final.max_bytes, build.sha(freeze_path)
+
+
+def _freeze_record(route: Route, context: dict, approval: dict) -> tuple[dict, dict]:
+    development = REPO_ROOT / route.attempt_dir / "development"
+    prior_path = development / "accepted.json"
+    prior = receipt.strict_json(prior_path.read_bytes())
+    access = receipt.strict_json((development / "access.json").read_bytes())
+    summary = receipt.strict_json(
+        receipt.read_bound(
+            development / "summary.json",
+            receipt.SUMMARY_BYTES["development"],
+            prior["summary_sha256"],
+        )[0]
+    )
+    limits = context["integration"].development
+    points = [entry["point"] for entry in summary["primary"].values()]
+    if (
+        prior["decision"] != "freeze-eligible"
+        or summary["decision"] != "freeze-eligible"
+        or len(points) != context["config"].slots
+        or not all(
+            math.isfinite(p) and context["config"].development_margin <= p <= 1 for p in points
+        )
+        or prior["completed_sequences"] != limits.max_sequences
+        or prior["review_sha256"] != approval["review_sha256"]
+        or access["custody_sha256"] != approval["seal_pointer_sha256"]
+        or access["mode"] != "development"
+        or type(access["observed_ns"]) is not int
+        or access["observed_ns"] <= context["seal"]["audit"]["sealed_ns"]
+        or not 0
+        < prior["total_wall_seconds"]
+        <= limits.seconds - context["forecast"]["smoke_seconds"]
+    ):
+        raise ValueError("complete passing development and its seal-bound access required")
+    return prior, dict(
+        development_sha256=build.sha(prior_path),
+        development_access_sha256=build.sha(development / "access.json"),
+        review_sha256=approval["review_sha256"],
+        seal_pointer_sha256=approval["seal_pointer_sha256"],
+        bank_sha256=context["seal"]["bindings"]["bank"],
+        parents_sha256=context["seal"]["parents_sha256"],
+    )
+
+
+def freeze(path: Path) -> None:
+    """Publish the sole candidate after a complete passing development result."""
+    route, approval, forecast = _approved(path)
+    context = _configuration(route, approval, forecast)
+    _, record = _freeze_record(route, context, approval)
+    caller.publish(REPO_ROOT / route.release_dir / "freeze.json", record)
 
 
 def run(path: Path, mode: str, adapter_paths: dict[str, str]) -> dict:

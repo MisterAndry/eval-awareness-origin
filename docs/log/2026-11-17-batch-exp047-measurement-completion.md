@@ -2645,3 +2645,44 @@ received no raw bank or prior blind role contents. Disposition: close the
 batch at the reviewed resource stop. The sealed material, accepted dry,
 completed smoke and forecast remain available as separate local evidence.
 No development access, candidate freeze, final access or science branch.
+
+## 2026-11-20 second Spark CUDA continuation
+
+- Worker: OpenAI Codex. Scope: owner approved read-only resource and artifact
+  checks, a bounded synthetic CUDA profile on `dgx-spark-b`, and the original
+  conditional development/final chain after resource and independent review
+  admission. No new training, data preparation or audit. The starting branch
+  was `main` at `aed5d2971c3a402e86281cef0c553440358d50a2`, clean including
+  untracked files.
+- Verified the original development file, final bank and seal by byte digest
+  against the recorded identities. No bank rows were parsed. Verified the
+  nine base snapshot files (14,603,236,723 bytes) and both adapter inventories
+  (1,279,325,129 bytes each) locally. Remote inventory found matching cached
+  base files and one exact copy of each adapter. No downloads were needed.
+- Read-only S3/S4 passed with 41.9 GiB available memory, 2,489.1 GiB free disk,
+  one other GPU process and zero project containers. The driver was 610.57.04.
+  Both pinned images existed, and an offline disposable probe saw GB10
+  capability 12.1 from the trainer image. The image has torch 2.13.0+cu130,
+  Transformers 5.17.0 and PEFT 0.21.0. The Mac uses torch 2.14.0.
+  This is a point-in-time availability reading. No dedicated reservation
+  was observed.
+- [ADR-0081](../decisions/ADR-0081-exp047-spark-cuda.md) defines the unchanged
+  operation and wall limits, exact weak-order/tie requirement and 0.125-nat
+  absolute vector threshold. Commit `22eb90b` pinned the first profiler.
+  Local parity inputs completed for all three checkpoints and remain private.
+- The first CUDA launch stopped before any completed sequence on a Triton JIT
+  shared object in the non-executable container temporary mount. The
+  container-local correction allowed the next launch to complete all 674 base
+  groups, 2,022 sequences. Its post-unload CUDA allocation was nonzero.
+  Preserve the two distinct attempts. A transient SSH refusal occurred before
+  the third attempt's staging. A new read-only SSH check passed.
+- Commit `d54e242` adds the resource calculation, guarded partition worker
+  and a synthetic candidate batch. The new runtime guard admits at most
+  64 MiB of recorded post-unload CUDA allocation. Current profile uses the same
+  synthetic schedule, canonical options, bf16 loading and CPU adapter merges.
+  It checks three-option batches against individual CUDA calls and the MPS
+  reference. Workspace and container mounts contain only model assets,
+  registered source, synthetic configuration and synthetic outputs.
+- The focused `make check` passed Ruff lint/format and 45 tests. Next: finish
+  the complete synthetic profile and Spark resource evidence. Recorded
+  resource and independent pre-use gates precede scientific access.

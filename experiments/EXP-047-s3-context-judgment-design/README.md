@@ -631,3 +631,12 @@ stopped before development because the projection exceeded its registered
 wall envelope. The [distinct actual-outcome review](../../docs/log/2026-11-20-review-exp047-forecast-result.md)
 confirmed the resource stop. The experiment remains unscored. A future
 measured run requires a resource decision.
+
+### 2026-11-20 second Spark CUDA route
+
+[ADR-0081](../../docs/decisions/ADR-0081-exp047-spark-cuda.md) records the
+owner's conditional Spark instruction. Reuse the sealed bank, the original
+development selection and all three checkpoint identities. The held-out
+bank remains local until a passing development result and frozen candidate.
+The [batch log](../../docs/log/2026-11-17-batch-exp047-measurement-completion.md#2026-11-20-second-spark-cuda-continuation)
+tracks the supervised engineering attempts, validation and resource gate.
