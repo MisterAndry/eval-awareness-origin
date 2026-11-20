@@ -65,3 +65,21 @@ candidate and permits one conditional final on the same path. A distinct fresh
 GPT-6.2 Sol/high reviews the actual outcome from code, protocol and safe
 aggregates. The owner has released this exact conditional chain within the
 registered envelope. No additional authorship, reader, audit or seal is required.
+
+## Synthetic-only runtime correction
+
+The first CUDA container could not map a Triton JIT shared object from its
+non-executable temporary file system. Allow execution only on that container's
+temporary mount. The second attempt completed the base checkpoint's 674
+shape groups and stopped on the CUDA post-unload zero-allocation assertion.
+Use a 64 MiB post-unload allowance for CUDA library workspaces, and record
+the actual residual for each checkpoint. This is under 0.3% of the 24 GiB
+cap and far below a resident checkpoint. Keep the existing allocator,
+host and disk guards and MPS zero-allocation rule.
+
+For the next synthetic attempt evaluate the three equal-length canonical options
+in one CUDA forward per item. This uses the existing causal rows and the same
+sum and EOS arithmetic. Retain independent MPS and single-option CUDA
+comparisons on the recorded fixtures. Allow up to 1,800 seconds for the
+full synthetic profile. The actual completed charge enters the unchanged
+scientific resource gate. Earlier attempts and their counts remain recorded.

@@ -1,0 +1,8 @@
+spark: dgx-spark-b
+integration: configs/evals/context-judgment-integration-v5-reference-custody-quota.yaml
+release_dir: experiments/EXP-047-s3-context-judgment-design/releases-v5-spark-cuda
+attempt_dir: artifacts/EXP-047/measured-v5-spark-cuda
+remote_subdir: exp047-cuda
+operation_host_floor_gib: 8
+parity_absolute_nats: 0.125
+cuda_unload_bytes: 67108864

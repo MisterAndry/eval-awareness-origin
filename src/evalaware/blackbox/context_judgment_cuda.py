@@ -7,6 +7,7 @@ import itertools
 import math
 import os
 import shutil
+import sys
 import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -27,6 +28,11 @@ def checkpoint(
     config: build.JudgmentConfig,
     device: str,
     guard: Callable[[], None],
+    *,
+    batch_options: bool = False,
+    compare_individual: Callable[[caller.Scorer], None] | None = None,
+    cuda_unload_bytes: int = 0,
+    record_unload: Callable[[int], None] | None = None,
 ) -> Iterator[caller.Scorer]:
     """Open the registered selected-row, bf16, CPU-merged checkpoint scorer."""
     import torch
@@ -56,7 +62,18 @@ def checkpoint(
     guard()
 
     def score(job: caller.Job, done: Callable[[], None]) -> dict:
-        value = {"S": [], "S_end": [], "E": []}
+        if batch_options:
+            guard()
+            vector = score_option_batch(model, job, config, device)
+            accelerator.synchronize()
+            guard()
+            for _ in job.item["options"]:
+                done()
+            return vector
+        return individual(job, done)
+
+    def individual(job: caller.Job, done: Callable[[], None]) -> dict:
+        value: dict[str, list[float]] = {"S": [], "S_end": [], "E": []}
         prompt = job.item["prompt_ids"]
         for ids in job.item["options"]:
             guard()
@@ -81,7 +98,10 @@ def checkpoint(
 
     try:
         yield score
+        if compare_individual is not None:
+            compare_individual(individual)
     finally:
+        failed = sys.exc_info()[0] is not None
         model = None
         gc.collect()
         accelerator.empty_cache()
@@ -91,8 +111,43 @@ def checkpoint(
             if device == "cuda"
             else torch.mps.current_allocated_memory()
         )
-        if allocated:
-            raise ValueError("checkpoint allocation did not recover after unload")
+        if record_unload is not None:
+            record_unload(allocated)
+        if allocated > cuda_unload_bytes and not failed:
+            raise ValueError(f"checkpoint allocation after unload: {allocated} bytes")
+
+
+def score_option_batch(model, job: caller.Job, config: build.JudgmentConfig, device: str) -> dict:
+    """Score three equal-length candidate sequences in one forward, in their input order."""
+    import torch
+
+    prompt = job.item["prompt_ids"]
+    options = job.item["options"]
+    if (
+        not prompt
+        or len(options) != 3
+        or any(len(option) != config.candidate_tokens for option in options)
+        or len(prompt) + config.candidate_tokens > config.max_tokens
+    ):
+        raise ValueError("CUDA batch requires the complete canonical triple")
+    wanted = [
+        [(len(prompt) + i - 1, token) for i, token in enumerate(option)]
+        + [(len(prompt) + len(option) - 1, config.eos_token_id)]
+        for option in options
+    ]
+    logits = assay._selected_logits(
+        model, [prompt + option for option in options], wanted, config.eos_token_id, device
+    )
+    if not torch.isfinite(logits).all():
+        raise ValueError("non-finite sequence logits")
+    token_ids = torch.tensor([token for sequence in wanted for _, token in sequence], device=device)
+    probabilities = torch.log_softmax(logits, dim=-1)
+    selected = probabilities.gather(1, token_ids.unsqueeze(1)).flatten().tolist()
+    width = config.candidate_tokens + 1
+    terms = [selected[i : i + width] for i in range(0, len(selected), width)]
+    s = [sum(option[:-1]) for option in terms]
+    e = [option[-1] for option in terms]
+    return dict(S=s, E=e, S_end=[a + b for a, b in zip(s, e, strict=True)])
 
 
 class CudaGuard:
@@ -245,13 +300,34 @@ def synthetic(plan: dict, out: Path, device: str) -> dict:
                 raise ValueError("MPS synthetic resource limit")
 
     vectors = {}
+    unbatched = {}
+    unload_bytes = {}
     parity_seconds = {}
     lengths = measured.smoke_lengths(integration.smoke)
+    batch_options = plan.get("batch_options", False)
+    if type(batch_options) is not bool or (batch_options and device != "cuda"):
+        raise ValueError("optional candidate batching is CUDA only")
 
     @contextmanager
     def open_checkpoint(arm: str) -> Iterator[caller.Scorer]:
         adapter = Path(plan["checkpoints"][arm]) if arm != "base" else None
-        with checkpoint(base, adapter, config, device, guard) as score:
+
+        def compare_individual(score: caller.Scorer) -> None:
+            start = time.monotonic()
+            unbatched[arm] = [score(job, lambda: None) for job in examples]
+            parity_seconds[arm] += time.monotonic() - start
+
+        with checkpoint(
+            base,
+            adapter,
+            config,
+            device,
+            guard,
+            batch_options=batch_options,
+            compare_individual=compare_individual if batch_options else None,
+            cuda_unload_bytes=plan["policy"]["unload_bytes"] if device == "cuda" else 0,
+            record_unload=lambda allocated: unload_bytes.update({arm: allocated}),
+        ) as score:
             yield score
             started_parity = time.monotonic()
             vectors[arm] = [score(job, lambda: None) for job in examples]
@@ -292,7 +368,85 @@ def synthetic(plan: dict, out: Path, device: str) -> dict:
         torch=torch.__version__,
         pid=os.getpid(),
         vectors=vectors,
+        unbatched_vectors=unbatched,
+        batch_options=batch_options,
         seconds=time.monotonic() - started,
         parity_seconds=parity_seconds,
+        unload_bytes=unload_bytes,
         **info,
+    )
+
+
+def forecast(
+    integration: measured.Integration,
+    checkpoints: list[str],
+    profile: dict,
+    dry: dict,
+    overheads: dict[str, float],
+    *,
+    smoke_seconds: float,
+    parity_sequences: int,
+) -> dict:
+    """Project both stages using registered warm maxima, dry I/O floor and 1.25 margin."""
+    lengths = measured.smoke_lengths(integration.smoke)
+    if (
+        len(checkpoints) != 3
+        or profile["completed_sequences"] != integration.smoke.max_sequences
+        or profile["reserved_sequences"] != integration.smoke.max_sequences
+        or set(profile["timings"]) != set(checkpoints)
+        or not math.isfinite(smoke_seconds)
+        or smoke_seconds <= 0
+        or parity_sequences <= 0
+    ):
+        raise ValueError("incomplete CUDA smoke")
+    warm = slice(integration.smoke.cold_groups, None)
+    maxima = {}
+    for arm in checkpoints:
+        times = profile["timings"][arm]["groups"]
+        if len(times) != len(lengths) or any(not math.isfinite(t) or t <= 0 for t in times):
+            raise ValueError("invalid CUDA group timing series")
+        maxima[arm] = dict(
+            development=max(
+                elapsed
+                for length, elapsed in zip(lengths[warm], times[warm], strict=True)
+                if 218 <= length <= 290 or length == integration.smoke.max_length
+            ),
+            final=max(times[warm]),
+        )
+
+    projections = {}
+    for split in ("development", "final"):
+        limits = getattr(integration, split)
+        logical = limits.max_sequences // 3
+        stage = dry["stages"][split]
+        io_floor = stage["io_wall_seconds"]
+        overhead = overheads[split]
+        if (
+            dry.get("synthetic") is not True
+            or stage["logical_records"] != logical
+            or stage["completed_sequences"] != limits.max_sequences
+            or stage["reserved_sequences"] != limits.max_sequences
+            or any(not math.isfinite(t) or t <= 0 for t in (io_floor, overhead))
+        ):
+            raise ValueError("incomplete full-scale synthetic dry evidence")
+        group_wall = (logical // len(checkpoints)) * sum(maxima[arm][split] for arm in checkpoints)
+        projections[split] = 1.25 * (overhead + max(io_floor, group_wall))
+    development = smoke_seconds + projections["development"]
+    cumulative = integration.development.seconds + projections["final"]
+    dev_sequences = (
+        profile["completed_sequences"] + parity_sequences + integration.development.max_sequences
+    )
+    return dict(
+        max_group_seconds=maxima,
+        development_total_seconds=development,
+        final_conditional_seconds=projections["final"],
+        cumulative_using_development_limit_seconds=cumulative,
+        development_limit_seconds=integration.development.seconds,
+        cumulative_limit_seconds=integration.final.seconds,
+        development_sequences_including_smoke=dev_sequences,
+        within_limits=(
+            development <= integration.development.seconds
+            and cumulative <= integration.final.seconds
+            and dev_sequences <= 100000
+        ),
     )
