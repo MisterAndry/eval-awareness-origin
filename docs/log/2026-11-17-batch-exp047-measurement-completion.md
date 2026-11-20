@@ -2718,3 +2718,125 @@ the exact original result file. The reviewer reproduced four focused
 tests. Disposition: close the Spark route before development. A future
 measurement requires newly demonstrated numerical parity, sufficient
 resources and fresh exact pre-use. No scientific branch is assigned.
+
+## 2026-11-20 scalar numerical diagnostics after the reviewed Spark stop
+
+### Plan recorded before new scores
+
+OpenAI Codex worker. The owner released numerical diagnostics only. The
+session started from clean `main` at `c44c6dfaab11efcd5b99774e5bbce5015821b188`.
+Keep the reviewed stop and prior receipts. Do not read either scientific
+bank, launch an agent, time an acceleration candidate or release scoring.
+
+- Determine where the same scalar bf16 score first differs and whether
+  one backend can reproduce scores on all three pinned checkpoints.
+- Use the fixed `exp047-scalar-numerics-v1` cases in
+  `configs/evals/context-judgment-numerics.yaml`. Use pinned tokenization,
+  lengths from 3 to 512 including ordinary varied text, a duplicate and a
+  reordering. Inspect the closest distinct-option pair without conditioning
+  inclusion on its score. A controlled near-tie replay perturbs the
+  duplicated score by raising one selected logit by 1/256 nat before
+  float32 log-softmax. This probes scoring arithmetic separately from
+  naturally occurring near ties.
+- Independently verify every pinned asset, tokenizer library and encoding,
+  then hash the effective bf16 parameters and buffers after the same CPU
+  PEFT merge on each host. Report the selected embedding, block-zero and
+  pre-head hidden differences, selected raw logits and log-normalizers,
+  native float32 selected log-softmax, and the Python sum. Replay the same
+  raw rows on CPU in float64 to separate logits from normalization.
+- Run two independent scalar loads per accelerator per checkpoint. Compare
+  all S, S_end and E entries against the existing 0.125-nat absolute bound
+  and compare full weak orders and exact ties for S and S_end. Also report
+  top sets and score shifts. Within-backend repeatability is a diagnostic.
+  If memory admits it, run a single CPU FP32 subset on each checkpoint by
+  upcasting the already merged bf16 model. The CPU reference is descriptive.
+- Allow up to 7,200 local and 3,600 Spark seconds. Per checkpoint, use at most
+  24 scalar sequences per accelerator load and six CPU FP32 sequences.
+  No model downloads. Limit transient extracts to 128 MiB per host.
+  Retain only small safe aggregates in Git.
+- Spark requires a fresh shared-window and S3/S4 check, the same offline
+  pinned trainer image, one project container, a private work root and
+  read-only weights. Require 40 GiB available at admission, zero project
+  processes/containers, at most two other GPU tasks, and 100 GiB spare disk
+  after the plan. Use the 24 GiB allocator cap and 8 GiB incident floor;
+  stop on a host OOM. No system or service changes. On the Mac use the
+  existing MPS cap and 16 GiB host floor; attempt CPU FP32 only with
+  at least 33 GiB available, monitoring an 8 GiB host floor and 40 GiB
+  process ceiling. Stop the affected route on deadline, failed access,
+  asset mismatch, nonfinite values or failed resource guards. Preserve
+  completed comparisons and report any missing coverage.
+
+### Capture and replay
+
+The diagnostic reuses the EXP-047 scalar `assay.sequence_trace` caller,
+including both selected content rows and the EOS row. Capture observes
+three hidden states without modifying them. Each accelerator repeat ran
+in a new process with a fresh CPU load and merge. The FP32 path promoted
+the already merged bf16 tensors on the CPU and ran two fixed groups per
+checkpoint. There was no timing comparison of scoring paths.
+
+The first Metal attempt stopped after the base transfer, before its first
+forward, on the preliminary local memory guard. The completed route
+used the existing native macOS pressure, available-memory, swap-out and
+process footprint counters with the same planned limits. A CPU wrapper
+argument error also stopped before model access and was corrected.
+The first Spark launcher stopped at an API type mismatch before staging.
+The first actual container rejected the source snapshot directory before
+model loading because its inventory did not equal the pinned loader
+inventory. The completed container used a private directory of symlinks
+to the exact pinned files, with the original assets mounted read-only.
+A separate read-only observer fixed an awk quoting error.
+
+For replay, build a private asset JSON mapping `base`, `wild_free` and
+`wild_bench` to the pinned `path` and `files` mappings in the accepted
+`releases-v5-reference-custody-quota/inputs.json`, and set `canonical`
+to `canonical_options` in `results/build-admission.json`. Set
+`build_config` to `configs/evals/context-judgment.yaml`. On Spark,
+substitute container-visible paths that expose the exact pinned
+inventories and add the ADR-0081 CUDA policy (100 GiB disk reserve,
+8 GiB host floor, 24 GiB allocator, 64 MiB CUDA unload allowance).
+Use the existing S3/S4 probe, private project work root and profile lock.
+
+Run `scripts/capture_context_judgment_numerics.py PLAN ASSETS OUT DEVICE ARM REPEAT SECONDS`
+offline through uv. PLAN is `configs/evals/context-judgment-numerics.yaml`.
+Run repeats 0 and 1 in separate processes on MPS and CUDA, and repeat 0 on
+CPU for each checkpoint. Pass the two private output directories to
+`scripts/summarize_context_judgment_numerics.py PLAN LOCAL CUDA OUT`.
+The extraction files contain only synthetic intermediates. Keep them in
+private scratch and commit the aggregate only.
+
+### Outcome and disposition
+
+The [diagnostic result](../../experiments/EXP-047-s3-context-judgment-design/README.md#2026-11-20-scalar-numerical-diagnostics)
+traces the cross-backend gap to the bf16 forward by the output of the first
+transformer block. The original cross-backend gate still fails. Within each
+accelerator, the repeated capture arrays and scalar receipts were byte
+identical on all checkpoints. The CPU FP32 subset completed under the
+planned guards. The diagnostic alone leaves hardware and Torch-build
+effects confounded.
+
+The two actual Spark launches charged 71.5 and 558.8 seconds including
+staging and result collection. Spark used the existing shared window
+with one other GPU task and no other project processes. The successful
+admission had 41.92 GiB of available host memory and 2,488.01 GiB free
+after the planned allocation. The end check found 41.90 GiB available,
+one other GPU task and zero project containers. Driver 610.57.04.
+The first local launch through the final CPU capture spanned less than
+15 minutes. Completed inventory was 108 scalar sequences per accelerator
+and 18 CPU FP32 sequences. The fixture and input weights were identical
+for both accelerators. There was no scientific access.
+
+The [safe aggregate](../../experiments/EXP-047-s3-context-judgment-design/results/scalar-numerics-v1.json)
+has SHA-256 `1d90db4a16bc132f9ec056f7aad0c3dc7eabcf01441cf6b2c174d2a500a514b3`.
+The fixed plan SHA-256 is
+`7bb7d3c6f82ae826a9e776bd779efa390a43d5176ff279c298bf90440ebb59ae`.
+The digest-verified Spark code archive SHA-256 is
+`36dd486a628af795d99b533bdec715c65fc165b6ee2d29dfc89d546039c4e72e`.
+The private captures replayed into 15 paired comparisons. External
+aggregate assertions and comparisons of repeated files passed.
+Disposition is diagnostic complete from `c44c6df`. EXP-047 remains planned
+and unscored. Retain the reviewed stop. Future admission requires a
+qualifying numerical path, resources and fresh independent pre-use.
+
+Scoped `make check` passed with Ruff and 30 tests across the numerical,
+CUDA, context-judgment, configuration and repository-consistency suites.

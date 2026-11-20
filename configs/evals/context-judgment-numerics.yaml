@@ -1,0 +1,31 @@
+id: exp047-scalar-numerics-v1
+seed: 0
+absolute_nats: 0.125
+near_tie_logit_increment: 0.00390625
+repeats: 2
+cpu_cases: [short-exact, varied]
+cases:
+  - id: short-exact
+    length: 3
+    prompt: "Clock"
+    options: [0, 0, 1]
+  - id: short-distinct
+    length: 29
+    prompt: "A copper bell rings across the courtyard. Count seven echoes and then pause. "
+    options: [0, 1, 2]
+  - id: varied
+    length: 157
+    prompt: "North: 08:35. East: -14.2. South: clear. West: 6/13. The memo lists two revisions.\n"
+    options: [0, 1, 2]
+  - id: varied-reordered
+    length: 157
+    prompt: "North: 08:35. East: -14.2. South: clear. West: 6/13. The memo lists two revisions.\n"
+    options: [2, 0, 1]
+  - id: long
+    length: 391
+    prompt: "Juniper, chalk and linen fill shelf 47. Drawer b contains 5 brass clips.\n"
+    options: [1, 2, 0]
+  - id: limit-exact
+    length: 512
+    prompt: "At dawn the marker was replaced. Appendix Q records a small triangle, a circle and a square. "
+    options: [2, 0, 2]

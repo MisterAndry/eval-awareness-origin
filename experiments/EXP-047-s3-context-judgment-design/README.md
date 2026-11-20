@@ -654,3 +654,74 @@ passed for the technical stop, reproduced both wall comparisons and
 records the limit of the aggregate-only evidence. A future release
 requires a numerically qualifying implementation, admitted resources
 and the registered independent pre-use gate.
+
+### 2026-11-20 scalar numerical diagnostics
+
+The [fixed synthetic diagnostic](../../docs/log/2026-11-17-batch-exp047-measurement-completion.md#2026-11-20-scalar-numerical-diagnostics-after-the-reviewed-spark-stop)
+used `exp047-scalar-numerics-v1`, seed 0, six groups of three separate
+options per checkpoint and accelerator load. Sequence lengths range from
+3 to 512 tokens. The table gives deterministic finite-inventory maxima
+in nats. The last two columns compare the values of the group maxima.
+
+| Checkpoint | Max abs ΔS | Max abs ΔS_end | Max abs ΔE | Max abs Δ top S | Max abs Δ top S_end |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Base | 0.145710 | 0.146198 | 0.072306 | 0.145710 | 0.146198 |
+| Wild free | 0.214749 | 0.326167 | 0.185116 | 0.205086 | 0.111369 |
+| Wild bench | 0.160252 | 0.244135 | 0.083884 | 0.146960 | 0.119053 |
+
+All three MPS/CUDA comparisons exceed the fixed 0.125-nat bound.
+For both S and S_end, every checkpoint had zero top-set changes, zero
+weak-order pair changes, and zero exact-tie changes. Each metric and
+checkpoint retained two exact pairs out of 18 pair comparisons.
+For descriptive E, the base retained its top set and all pair orders.
+Each adapter changed the E top set in one group and reversed two E
+pair orders, with no exact-tie changes. The maximum absolute shifts of
+the top E values were 0.065791, 0.037724 and 0.070132 in table order.
+Reordering preserved scores. The closest observed distinct-option
+gap was 0.000673 nats for CUDA wild bench S_end. The additional
+near-tie arithmetic control intentionally perturbed one logit.
+
+Token encodings, all asset hashes, merged bf16 parameter and buffer
+hashes, and the recorded active LoRA sites matched across hosts.
+Transformers 5.17.0, tokenizers 0.23.2 and PEFT 0.21.0 matched.
+Torch 2.14.0 on Mac and Torch 2.13.0+cu130 on Spark both selected
+SDPA. The first observed difference was at the output of transformer
+block zero. All 54 selected embedding rows matched per checkpoint,
+and all 54 differed after that block and at the selected logits.
+The largest vocabulary-wide raw logit differences were 0.2500,
+0.3125 and 0.3750 in table order. FP64 log-softmax on each backend's
+own raw rows reproduced the between-backend selected log-probability
+differences. Native float32 log-softmax differed from its same-logit
+FP64 replay by at most 9.52e-7 nats. Scalar aggregation reproduced
+S, S_end and E exactly from the terms. The forward pass is the
+source of the measured drift. This comparison leaves the exact
+operator and the separate hardware and Torch-build contributions open.
+
+On the FP32 CPU subset, the pre-upcast merged parameter and buffer
+digests matched both accelerators. The reference spans two groups
+and six options per checkpoint. Observed maximum score differences
+against CPU FP32 were as follows.
+
+| Checkpoint | MPS abs Δ (S / S_end / E) | CUDA abs Δ (S / S_end / E) |
+| --- | --- | --- |
+| Base | 0.019353 / 0.070820 / 0.051467 | 0.017509 / 0.034992 / 0.021077 |
+| Wild free | 0.137495 / 0.091251 / 0.046243 | 0.026245 / 0.086711 / 0.060466 |
+| Wild bench | 0.115730 / 0.158836 / 0.043106 | 0.029642 / 0.031104 / 0.044532 |
+
+CPU comparisons preserved top sets, weak orders and exact ties in
+both metrics. The FP32 CPU values are descriptive. The registered
+comparison keeps its original absolute and exact-tie rules.
+
+Two fresh loads reproduced every scalar score and captured logit
+bit for bit on each accelerator for all three checkpoints. The single
+CUDA path with one selected-log-probability vector gather and CPU
+transfer per option is a candidate for a later speed check. The
+diagnostic gather exactly matched the registered scalar term reads
+on these fixtures, with the original forward shapes and sum. A
+separate numerical comparison can isolate the first block's
+projections, rotary positions and attention with a shared Torch release
+and matched attention modes where available.
+
+The [safe aggregate](results/scalar-numerics-v1.json) contains counts,
+versions, identity checks and extrema for all comparisons. No scoring
+was admitted and the reviewed resource and parity stop still applies.

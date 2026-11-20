@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-20 (reviewed second Spark stop; no scientific measurement)._
+_Last updated: 2026-11-20 (scalar numerical diagnostics after the reviewed Spark stop)._
 
 **Batch:** [B-2026-11-17-exp047-measurement-completion](log/2026-11-17-batch-exp047-measurement-completion.md).
 
@@ -40,6 +40,6 @@ _Last updated: 2026-11-20 (reviewed second Spark stop; no scientific measurement
 - [Second Spark CUDA](log/2026-11-20-exp047-spark-cuda-stop.md) stopped
   before development on numerical parity and resources. EXP-047 is unscored.
 - [Independent Spark outcome review](log/2026-11-20-review-exp047-spark-cuda-result.md) passed.
-  Future measurement needs numerical parity, resources and fresh pre-use.
-
-No SFT or scientific scoring. The final bank remains sealed locally.
+- [Scalar diagnostics](log/2026-11-17-batch-exp047-measurement-completion.md#2026-11-20-scalar-numerical-diagnostics-after-the-reviewed-spark-stop)
+  localized drift to the bf16 forward. Each backend reproduced its own scores.
+  Cross-backend parity still fails. The final bank remains sealed and unscored.
