@@ -165,3 +165,36 @@ stage replay before advancing a size. The reducer selects only a
 candidate for the next engineering gate. Retain the outer preparation
 charge and apply the separately defined resource extrapolation to the
 summary. Scientific admission remains a separate gate.
+
+## Conditional shared-prefix prototype
+
+Prepare before examining the resumed matrix's score receipts. Advance
+only after the original matrix completes, with at least 600 elapsed
+seconds and 516 reservations left in the one shared window, fresh S3/S4
+and exact independent pre-use. Use the same pinned base checkpoint,
+image, driver, dtype, guard and fixed input inventory. Run in a separate
+process after the matrix container exits. No retry or science access.
+This base-only comparison cannot qualify a path for all three models.
+
+Evaluate 14 existing controls in order: the twelve registered CUDA
+parity groups followed by the short and long injected-near-tie cases.
+Compare the historical scalar caller, the uncached batch-of-three scorer
+and two separate fresh-cache calls. The cached route computes one
+prefix, branches the cache to three rows, then evaluates the two option
+tokens at their original positions with the full attention mask. Score
+the first token from the last prefix row. Score the second token and
+EOS from the two suffix rows. Use the same FP32 selected log-softmax and
+score sum. Apply the main parity, winner and duplicate rules, require
+exact repeated cached terms, and compare both references. Stop on a
+mechanical, resource, access or deadline failure. Report numerical
+failures and timing together if the mechanics pass.
+
+Time 32 requests in the exact all-length mixed schedule from the main
+plan, all three paths on identical inputs. The order is scalar, uncached
+three, cached three. Use existing durable journal timing and record
+scoring, full wall and CUDA allocated/reserved peaks. Each cached
+evaluation reserves four forwarded sequences, counting the shared
+prefix and three suffixes. The inventory is 196 control and 320 timing
+reservations. The 10% full-wall target is relative to the uncached
+three. The prototype answers whether reuse merits more engineering.
+Inference time for a multi-request cached route remains open.

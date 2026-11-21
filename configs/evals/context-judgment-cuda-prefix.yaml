@@ -1,0 +1,7 @@
+id: exp047-cuda-prefix-v1
+batch_plan: configs/evals/context-judgment-cuda-batching.yaml
+arm: base
+timing_groups: 32
+max_sequences: 516
+minimum_remaining_seconds: 600
+minimum_full_reduction: 0.10
