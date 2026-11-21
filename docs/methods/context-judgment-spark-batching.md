@@ -174,7 +174,13 @@ seconds and 516 reservations left in the one shared window, fresh S3/S4
 and exact independent pre-use. Use the same pinned base checkpoint,
 image, driver, dtype, guard and fixed input inventory. Run in a separate
 process after the matrix container exits. No retry or science access.
-This base-only comparison cannot qualify a path for all three models.
+The outer launcher checks actual elapsed time, successful matrix
+coverage and remaining reservations before staging. Charge up to 600
+seconds for the whole prototype and cap the worker at the smaller
+remaining process allowance, at most 480 seconds. Require process exit
+0 and a terminal receipt that follows the checked unload and accounts
+for all 516 forwards. A stopped worker preserves intermediate evidence.
+This base-only comparison covers engineering behavior of the base.
 
 Evaluate 14 existing controls in order: the twelve registered CUDA
 parity groups followed by the short and long injected-near-tie cases.

@@ -30,6 +30,7 @@ class Plan:
     timing_groups: int
     max_sequences: int
     minimum_remaining_seconds: int
+    maximum_worker_seconds: int
     minimum_full_reduction: float
 
 
@@ -104,7 +105,7 @@ def run(plan_path: Path, assets_path: Path, out: Path, seconds: int) -> None:
     if (
         plan.arm != cfg.checkpoints[0]
         or plan.max_sequences != 516
-        or seconds > plan.minimum_remaining_seconds
+        or not 0 < seconds <= plan.maximum_worker_seconds
     ):
         raise ValueError("changed optional prefix scope")
     counter = batching.Counter(plan.max_sequences, guard)
@@ -248,6 +249,7 @@ def run(plan_path: Path, assets_path: Path, out: Path, seconds: int) -> None:
         )
 
     opening = time.monotonic()
+    finished = False
     try:
         with cuda.checkpoint(
             snapshot.path,
@@ -260,8 +262,15 @@ def run(plan_path: Path, assets_path: Path, out: Path, seconds: int) -> None:
             record_unload=observe_unload,
         ):
             pass
+        guard()
+        if counter.reserved != plan.max_sequences or counter.completed != counter.reserved:
+            raise ValueError("optional prefix inventory incomplete")
+        finished = True
     finally:
+        if not finished:
+            receipt["passed"] = receipt["meets_speed_target"] = False
         receipt.update(
+            finished=finished,
             prepared_seconds=time.monotonic() - start,
             reserved=counter.reserved,
             completed=counter.completed,

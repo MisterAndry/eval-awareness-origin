@@ -4,4 +4,5 @@ arm: base
 timing_groups: 32
 max_sequences: 516
 minimum_remaining_seconds: 600
+maximum_worker_seconds: 480
 minimum_full_reduction: 0.10
