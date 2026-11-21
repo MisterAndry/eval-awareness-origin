@@ -3008,3 +3008,28 @@ returned FIX BEFORE USE for `795bfe8..bd3a2cc`. The correction pins timing,
 reuse and selection, stage controls, exact sequence accounting and the
 consumer-based sensitivity requirement. The diagnostic worker is
 synthetic-only. The existing scientific entry point is untouched.
+
+### Batching access stop and safe evidence
+
+The [policy and integration review](2026-11-21-review-exp047-spark-batching-preuse-initial.md)
+passed the fixed-platform policy at `51f3d3f` and required three numerical
+corrections, implemented at `4e4a467`. Initial sandbox SSH returned 255.
+Two standard escalated S3/S4 probes, a separately classified escalated
+identity-only query and the final escalated S3/S4 recheck all stopped at
+identity discovery. The raw classification was timeout. No container
+was staged or started, no wall or memory gate was bypassed, and no
+checkpoint forward or scientific bank access occurred.
+
+Historical vector replay matched the nine committed comparisons.
+Independent FP64 CPU checks cover all six proposed sizes. The
+[access-stop aggregate](../../experiments/EXP-047-s3-context-judgment-design/results/spark-batching-access-stop-v1.json)
+has SHA-256 `ee2108922eb45e9d156c1df69489ab1125ec7169fbe983942fb049d22e56be2a` and retains the prior profile digests,
+top-set changes, model-free padding calculation and coverage. The
+[experiment record](../../experiments/EXP-047-s3-context-judgment-design/README.md#2026-11-21-fixed-spark-batching-access-stop)
+distinguishes historical measurements from projections. The new
+candidate sizes have no Spark timing, memory, repeatability or winner
+results. No extra resource ceiling is requested.
+
+Disposition: exact repair confirmation and distinct outcome review.
+Next engineering step is the registered synthetic profile after access
+and S3/S4 recover. Scientific admission remains separate.

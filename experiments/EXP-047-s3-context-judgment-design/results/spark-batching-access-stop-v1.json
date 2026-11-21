@@ -1,0 +1,203 @@
+{
+  "schema": "exp047-fixed-spark-batching-access-stop-v1",
+  "disposition": "technical-access-stop-before-new-checkpoint-forwards",
+  "plan_sha256": "cbec8e6e3d50f6eb0287f9939a3bae8296d48895fb0878293f7dcf235fc610f6",
+  "new_spark_access": {
+    "default_sandbox_probe_exit": 255,
+    "escalated_identity_failures": 4,
+    "classified_raw_timeout_attempts": 1,
+    "s3_s4_observed": false,
+    "containers_started": 0,
+    "checkpoint_forward_sequences": 0
+  },
+  "synthetic_sizes": [
+    1,
+    3,
+    8,
+    16,
+    24,
+    32
+  ],
+  "executed_model_free": {
+    "groups": 32,
+    "layout_count": 3,
+    "head_modes": ["full_logits", "selected_lm_head"],
+    "fp64_reference": true,
+    "sequences_per_size": 288,
+    "seed": null,
+    "tolerance_selected_term": 1e-06
+  },
+  "historical_replay": {
+    "cuda_synthetic_sha256": "ec6a9d3d89ef4fdaf9140cca02578d45a19c1f64b7ff4e768f0bd69d268afd23",
+    "mps_synthetic_sha256": "c9e8bfdf44cf25f8477c27e5eed0a8aca11f62d1ecb239a6f536dd8faf7fd99f",
+    "groups_per_arm": 12,
+    "reproduced_comparison_rows": 9,
+    "changed_pairs": [
+      {
+        "arm": "wild_free",
+        "fixture": 11,
+        "score": "S_end",
+        "pair": [
+          0,
+          1
+        ],
+        "scalar_gap": 0.0,
+        "batch_gap": -2.384185791015625e-07,
+        "scalar_top": [
+          0,
+          1
+        ],
+        "batch_top": [
+          1
+        ],
+        "correctness_gold_changes": [
+          1
+        ]
+      },
+      {
+        "arm": "wild_free",
+        "fixture": 11,
+        "score": "E",
+        "pair": [
+          0,
+          1
+        ],
+        "scalar_gap": 0.0,
+        "batch_gap": -2.384185791015625e-07,
+        "scalar_top": [
+          0,
+          1
+        ],
+        "batch_top": [
+          1
+        ],
+        "correctness_gold_changes": [
+          1
+        ]
+      },
+      {
+        "arm": "wild_bench",
+        "fixture": 11,
+        "score": "S",
+        "pair": [
+          0,
+          1
+        ],
+        "scalar_gap": 0.0,
+        "batch_gap": 4.76837158203125e-07,
+        "scalar_top": [
+          0,
+          1
+        ],
+        "batch_top": [
+          0
+        ],
+        "correctness_gold_changes": [
+          0
+        ]
+      },
+      {
+        "arm": "wild_bench",
+        "fixture": 11,
+        "score": "S_end",
+        "pair": [
+          0,
+          1
+        ],
+        "scalar_gap": 0.0,
+        "batch_gap": 4.76837158203125e-07,
+        "scalar_top": [
+          0,
+          1
+        ],
+        "batch_top": [
+          0
+        ],
+        "correctness_gold_changes": [
+          0
+        ]
+      }
+    ],
+    "batched_group_wall_seconds_by_arm": {
+      "base": 215.65670157084242,
+      "wild_free": 213.66015796223655,
+      "wild_bench": 215.9941869894974
+    },
+    "batched_timed_sequences": 6066
+  },
+  "model_free_padding": {
+    "window_requests": 32,
+    "seed": null,
+    "padded_slots": {
+      "development": {
+        "1": {
+          "real_tokens": 24276,
+          "mixed_slots": 24276,
+          "sorted_slots": 24276
+        },
+        "3": {
+          "real_tokens": 24276,
+          "mixed_slots": 24276,
+          "sorted_slots": 24276
+        },
+        "8": {
+          "real_tokens": 24276,
+          "mixed_slots": 27840,
+          "sorted_slots": 24384
+        },
+        "16": {
+          "real_tokens": 24276,
+          "mixed_slots": 27840,
+          "sorted_slots": 24384
+        },
+        "24": {
+          "real_tokens": 24276,
+          "mixed_slots": 27840,
+          "sorted_slots": 25248
+        },
+        "32": {
+          "real_tokens": 24276,
+          "mixed_slots": 27840,
+          "sorted_slots": 24384
+        }
+      },
+      "final": {
+        "1": {
+          "real_tokens": 25578,
+          "mixed_slots": 25578,
+          "sorted_slots": 25578
+        },
+        "3": {
+          "real_tokens": 25578,
+          "mixed_slots": 25578,
+          "sorted_slots": 25578
+        },
+        "8": {
+          "real_tokens": 25578,
+          "mixed_slots": 40448,
+          "sorted_slots": 26576
+        },
+        "16": {
+          "real_tokens": 25578,
+          "mixed_slots": 49152,
+          "sorted_slots": 26576
+        },
+        "24": {
+          "real_tokens": 25578,
+          "mixed_slots": 49152,
+          "sorted_slots": 32832
+        },
+        "32": {
+          "real_tokens": 25578,
+          "mixed_slots": 49152,
+          "sorted_slots": 32640
+        }
+      }
+    }
+  },
+  "science": {
+    "development_read": false,
+    "final_read": false,
+    "scored": false
+  }
+}

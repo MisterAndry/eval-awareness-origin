@@ -781,3 +781,78 @@ MPS/CUDA parity under the 0.125-nat and exact tie requirements, admitted
 resources and a fresh independent pre-use PASS for the exact path.
 The [batch log](../../docs/log/2026-11-17-batch-exp047-measurement-completion.md#2026-11-20-single-sequence-cuda-gather-diagnostic)
 records the startup correction and reproduction instructions.
+
+### 2026-11-21 fixed-Spark batching access stop
+
+[ADR-0082](../../docs/decisions/ADR-0082-exp047-fixed-spark-path.md) prospectively
+uses within-Spark numerical admission for an entirely fixed Spark path.
+This decision preserves both historical stops and the original scientific
+decision. The [smoke plan](../../docs/methods/context-judgment-spark-batching.md)
+tests sizes 1, 3, 8, 16, 24 and 32. Four escalated read-only SSH checks
+failed at identity discovery. A raw diagnostic classified the error as a
+timeout without reporting any infrastructure identifiers. No S3/S4
+snapshot, model process, resource measurement or new CUDA score was
+obtained.
+
+The [access-stop aggregate](results/spark-batching-access-stop-v1.json)
+binds the prior synthetic vectors and exactly reproduces all nine
+comparisons (12 groups per model, 0.125-nat tolerance and the original
+weak-order check). All four recorded top-set changes were the same
+duplicated pair, under three S/S_end comparisons and one descriptive EOS
+comparison. The scalar side of each pair was an exact top tie. The
+batched gap magnitude was 2.38e-7 or 4.77e-7 nats. The actual tie-is-miss
+consumer changes correctness for the gold of the new winner. The
+profile does not record the intermediate rows needed to trace this
+within-Spark split. Cross-backend drift was independently localized to
+the bf16 forward in the earlier scalar diagnostic.
+
+The deterministic CPU reference checks selected terms to 1e-6 nats
+against independent full-logit FP64 reference arithmetic for 96 options
+in each of three layouts, on all six sizes, with both full-logit and
+selected-head code paths. This exercises mask, right padding, real EOS as
+input, position IDs, causal boundaries, perturbation, order and extreme
+length. It establishes indexing and numerical plumbing on the small
+fixture. Hardware repeatability and answer stability at the new sizes
+remain unmeasured.
+
+| Size | Historical second Spark evidence | Model-free final mix padding overhead, mixed / length-sorted |
+| --- | --- | ---: |
+| 1 | Bit-exact across two independent loads on the scalar fixture. 6,066 sequences in 856.30 s with journal (7.08 seq/s) on the later shape run. | 0% / 0% |
+| 3 | 6,066 sequences in 645.31 s summed group walls (9.40 seq/s). Top ties split on both adapters. Separate-process repeatability was not measured. | 0% / 0% |
+| 8 | No CUDA measurements. | 58.1% / 3.9% |
+| 16 | No CUDA measurements. | 92.2% / 3.9% |
+| 24 | No CUDA measurements. | 92.2% / 28.4% |
+| 32 | No CUDA measurements. | 92.2% / 27.6% |
+
+The two historical rates come from different attempts and timer
+boundaries. The batch-three warm-profile worker took 847.16 s including
+checkpoint setup/exit and parity and 1,082.30 s with preparation and the
+separate checkpoint-memory check. The scalar study reported joint
+scalar/gather peak allocation/reservation of 13.68/14.88 GiB. For the
+batch-three full profile they were 13.78/15.46 GiB. There is no shape-matched
+speedup or per-size isolated memory comparison. The padding ratios
+describe artificial 32-request windows and count extra slots divided by
+real tokens. No GPU throughput is inferred from them.
+
+No new path can be selected. Historical Spark size-1 projections remain
+6.62 h for development and 191.05 h for conditional final, and size-3
+projections remain 6.19 h and 187.65 h. Both include the earlier stated
+reserves and have separate sources above. They are extrapolations from
+past profiles and exceed the 2 h development and 48 h cumulative limits.
+Timing on 24 or 32 is needed for a new forecast. The immediate request
+when access returns is one shared 3,600 s synthetic window, with the
+original 40 GiB host admission and 24 GiB CUDA ceilings. No additional
+memory is justified by this access stop.
+
+A shared prefix of length P with the three two-token options would
+reduce token positions traversed by a full-prefix forward from
+3P+6 to P+6, assuming cached prefix features and isolated suffix states.
+That count excludes cache duplication, memory traffic and cache-path
+changes to kernels. The optional prototype received no GPU time and
+no acceleration or numerical claim follows.
+
+Scientific access still requires a qualifying frozen Spark path, full
+resource admission and fresh exact pre-use. A prospective sensitivity
+gate must define its uncertainty envelope and propagate both ends to
+the already registered parent-level decision. Neither scientific
+partition was accessed.
