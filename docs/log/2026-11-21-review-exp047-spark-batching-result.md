@@ -19,8 +19,8 @@ sizes 3, 8, 16 and 32. The 135 all-distinct triplet comparisons per
 size preserved the S and S_end winners.
 
 The reviewer verified all eight worker/arm digests, plan and prior
-receipts, and the two outer transport records. The code archive
-digest matches its saved marker and foreground receipt. The foreground
+receipts, and the two outer transport records. The matrix source archive reconstructed locally from the exact commit
+and 185-file allowlist matches its saved marker and foreground receipt. The foreground
 receipt's 255 is the SSH failure. The recovery record has exit 0
 from the same container and complete receipt collection. This verifies
 the reporting distinction from available evidence. The remote event
