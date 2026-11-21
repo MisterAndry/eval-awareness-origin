@@ -3064,3 +3064,30 @@ path ready for admitted access, no scientific branch. Cold continuation:
 run the registered smoke at reviewed code `886eef3` on a reachable Spark
 only after new S3/S4 and within one 3,600-second shared window. Leave both
 scientific partitions outside the container and the diagnostic.
+
+### 2026-11-21 resumed Spark window
+
+OpenAI Codex worker. Started clean on `main` at
+`d41764e08830f79fe9dc15341832897ebbb867ba`. The owner reports restored
+Spark connectivity. The read-only S3/S4 probe passed: 41.9 GiB host
+available, one other GPU process, zero project containers and 2,488.0
+GiB free after the plan, driver 610.57.04. The exact reviewed synthetic
+code `886eef3` is identical to the current source/configuration. Use the
+reviewed case, resource and selection rules, up to 3,600 charged seconds
+including staging and collection, and one offline trainer container
+running repeat 0 and repeat 1 as separate processes. Reuse only existing
+pinned model assets and synthetic inputs. Neither science bank is staged
+or opened. No prior stop is superseded.
+
+The foreground launcher lost SSH after the first checkpoint load began.
+The host still had the original bounded container on reconnection.
+Continue read-only observation and SHA-256 collection of that same
+container. No new launch and no replay of completed sequences.
+The local launcher receipt preserves the transport failure. The
+recovery receipt will charge the full interval, including the gap.
+
+The owner requested the existing guarded cache flush. The applicable
+procedure is ADR-0021's `run_spark_sft.py --spark dgx-spark-b flush --for nll`
+with a private audit receipt directory and the 40 GiB memory-only S3
+precondition. The live profiler precludes a flush. The ADR-0082 addendum
+records the idle boundary only.

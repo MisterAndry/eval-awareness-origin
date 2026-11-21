@@ -96,3 +96,15 @@ Obtain independent fresh OpenAI design/numerical pre-use review before
 running the new synthetic scorer on checkpoints and a distinct fresh review
 after the outcome. Release of the exact scientific implementation and
 resource envelope is a separate gate.
+
+## Owner continuation: guarded Spark cache flush
+
+During the resumed synthetic window the owner asked to retain the
+existing memory-flush procedure for Spark. Use the reviewed
+[ADR-0021 procedure](ADR-0021-dgx-spark-compute-platform.md) only at an idle
+subsequent launch boundary if the EXP-047 S3 check fails on memory alone.
+Use the `nll` 40 GiB admission check and the existing guarded entry point,
+health/refusal checks, write-once receipts and stop behavior. At most one
+guarded attempt per affected boundary, then fresh S3/S4. A passing S3
+needs no flush. An active container keeps its original resource policy.
+The 24 GiB allocator ceiling and 8 GiB host floor still apply.
