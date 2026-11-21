@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-21 (fixed-Spark policy adopted, batching access stop)._
+_Last updated: 2026-11-21 (fixed-Spark batching matrix complete)._
 
 **Batch:** [B-2026-11-17-exp047-measurement-completion](log/2026-11-17-batch-exp047-measurement-completion.md).
 
@@ -31,5 +31,7 @@ _Last updated: 2026-11-21 (fixed-Spark policy adopted, batching access stop)._
   retains the verified prior controls and model-free padding estimates.
 - [Synthetic pre-use](log/2026-11-21-review-exp047-spark-batching-preuse-pass.md)
   and the [distinct access-stop review](log/2026-11-21-review-exp047-spark-batching-access-result.md)
-  passed. Next: resume the finite synthetic profile on reviewed code when
-  Spark is reachable and fresh S3/S4 pass. Science requires separate admission.
+  passed. The resumed [matrix aggregate](../experiments/EXP-047-s3-context-judgment-design/results/spark-batching-profile-v1.json)
+  completed on all sizes and selected no qualifying path.
+- The optional base-only shared-prefix probe has independent pre-use PASS.
+  Close the synthetic outcome review. Science requires separate admission.

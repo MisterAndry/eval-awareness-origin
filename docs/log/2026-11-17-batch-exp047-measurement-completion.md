@@ -3091,3 +3091,29 @@ procedure is ADR-0021's `run_spark_sft.py --spark dgx-spark-b flush --for nll`
 with a private audit receipt directory and the 40 GiB memory-only S3
 precondition. The live profiler precludes a flush. The ADR-0082 addendum
 records the idle boundary only.
+
+### Matrix completion and replay
+
+The original container finished both processes and Docker exit 0 was
+observed after reconnecting. All expected receipts matched their remote
+byte digests. The initial transport-stop receipt and recovered full-wall
+interval are both included in the safe aggregate. Code archive SHA-256
+`d2b1a5f7ebce99562455c8512e4b0fcb4a67828fe0d66768ce0508835471dd26`
+binds the reviewed source. Both S3/S4 checks passed after collection.
+The profile never used the guarded flush.
+
+The [matrix record](../../experiments/EXP-047-s3-context-judgment-design/README.md#2026-11-21-completed-second-spark-batching-smoke)
+gives numerical, repeatability, throughput, peak memory and projected
+resource results. Run the committed `summarize_context_judgment_cuda_batching.py`
+on the eight verified private JSON receipts to reproduce eligibility.
+Directly compare each restored layout and extreme-tail term digest
+for repeatability regardless of a cell's numerical pass flag. The
+private report helper appends measured wall, padding and the stated
+subset extrapolation with the reviewed prior resource overheads.
+Distinct-input top-set changes are descriptive, excluding the explicit
+duplicate, injected and repeated short controls.
+
+The [optional pre-use review](2026-11-21-review-exp047-spark-prefix-preuse.md)
+passed a base-only prototype. Main terminal collection left the full
+optional window and reservation budget. The same S3/S4 and original
+driver bind that separate probe. No other checkpoint or bank enters it.

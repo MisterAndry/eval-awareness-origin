@@ -856,3 +856,133 @@ resource admission and fresh exact pre-use. A prospective sensitivity
 gate must define its uncertainty envelope and propagate both ends to
 the already registered parent-level decision. Neither scientific
 partition was accessed.
+
+### 2026-11-21 completed second Spark batching smoke
+
+**Engineering outcome: no batch size qualifies under ADR-0082.**
+The [frozen synthetic plan](../../docs/methods/context-judgment-spark-batching.md)
+ran on the second Spark, with OLMo-3-7B base, Wild free and Wild bench.
+Both processes finished (11,214 and 5,958 reservations and completions).
+The approved code was `886eef3`, seed 0, Torch 2.13.0+cu130,
+GB10 capability 12.1, driver 610.57.04, attention implementation SDPA.
+Each size had 288 comparisons against scalar (32 fixed triplets ×
+three layouts × three checkpoints) before the independent process
+repeat. These are deterministic finite-inventory checks. There were
+no model scores on scientific data.
+
+The initial foreground SSH transport dropped after launch and returned
+255. The offline container survived and continued under the original
+deadline, host and allocator guards. Read-only reconnection collected
+all eight SHA-256-verified receipts. The Docker terminal event reported
+exit 0. No sequence was rerun. End-to-end elapsed charge was 2,179.23 s
+including staging, the interruption and receipt collection, reconstructed
+from local elapsed wall time after the transport stop. Worker totals
+were 1,360.02 and 739.77 s. Initial and final S3/S4 passed with one other
+GPU process, no project job, about 41.9 GiB available and about 2,488 GiB
+free after the storage plan. Minimum host availability during the workers
+was 26.91 GiB. All six unloads were 32 MiB. No cache flush occurred.
+
+**Correctness and repeatability.** The full batch and tail term digests
+matched bit for bit across the two independent process loads for every
+size and checkpoint. Scalar size 1 exactly matched its historical caller
+on the new controls. The table counts top-set and pairwise exact-tie
+changes relative to scalar in the first repeat. EOS is descriptive.
+Near controls inject 1/256 nat. Their expected behavior includes a
+positive content and end gap and an exact EOS tie.
+
+| Batch | Max absolute nats S / S_end / E | Top-set changes S / S_end / E | Exact tie changes S / S_end / E | Split identical pairs in a batch | Failed injected controls / 18 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 | 0 |
+| 3 | 0.3140 / 0.3130 / 0.1173 | 33 / 73 / 18 | 40 / 68 / 45 | 57 | 5 |
+| 8 | 0.3140 / 0.3130 / 0.1325 | 14 / 33 / 99 | 49 / 72 / 63 | 367 | 3 |
+| 16 | 0.3140 / 0.3130 / 0.1325 | 6 / 6 / 69 | 9 / 9 / 9 | 93 | 0 |
+| 24 | 0.3140 / 0.3130 / 0.1325 | 0 / 5 / 37 | 4 / 27 / 28 | 331 | 1 |
+| 32 | 0.3140 / 0.3130 / 0.1325 | 0 / 6 / 39 | 6 / 37 / 38 | 562 | 1 |
+
+The 135 synthetic all-distinct triplet comparisons per size preserved
+top sets in S and S_end. All changed top sets in those two metrics
+came from duplicate or injected controls. E changed top sets among
+distinct triplets in 5, 27, 28, 27 and 27 comparisons for sizes 3–32.
+Duplicate pair counts include multiple pair comparisons within batches.
+Reversal with unchanged batch membership was exact for 1 and 3 and
+differed for 8–32 on each checkpoint. Mixed-length, shifted sorting
+changed the comparison for size 3. Across the three checkpoints,
+size-3 maximum score differences were 0.094–0.116 nats without padding
+in the original layout, and 0.161–0.314 nats in the shifted layout.
+The latter varies neighbors, order and padding together.
+
+**Numerical diagnosis.** On the repeated historical duplicate, the
+selected pre-head states and raw logits match exactly within the
+batch on both adapters. Only the native FP32 selected log-softmax
+terms differed (2.3842e-7 and 4.7684e-7 nats). FP64 replay of those same
+rows preserved exact ties. This localizes the duplicate split to the
+FP32 normalization path on the observed shapes. For other rows in the
+six-sequence scalar versus batch-three stage replay, hidden differences
+were already present before the head (maximum 0.25–0.375). Vocabulary
+logits differed by up to 0.25 and FP64 log-softmax retained the larger
+score differences. This establishes a forward contribution on those
+cases and leaves the exact operator and CUDA kernel unresolved. All
+checks of index, mask, positions and causal terms against the CPU
+reference passed in the preceding local verification.
+
+**Measured performance.** Each size timed the same 864 sequences
+across three checkpoints and three 32-request schedules (development
+length-sorted, final mixed order and the same final inventory sorted by
+length). Journal seconds include preparation of calls, reservations,
+score validation, durable vector writes and stream closure. One
+setup/unload set for all three loaded checkpoints took 173.19 s inside
+the timed worker. It is shared by sizes. The 2,179.23 s outer charge
+includes both diagnostic repeats and all controls. Peak reserved memory
+includes CUDA allocator blocks retained by earlier shapes, so it is
+reported as the common profile peak rather than a size's live memory
+requirement.
+
+| Batch | Development s | Final mixed s | Final sorted s | Pooled s | Seq/s | Wall reduction | Peak allocated GiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 38.24 | 38.11 | 38.10 | 114.45 | 7.55 | 0% | 13.68 |
+| 3 | 23.65 | 26.29 | 26.29 | 76.24 | 11.33 | 33.39% | 13.78 |
+| 8 | 25.02 | 40.40 | 27.34 | 92.76 | 9.31 | 18.95% | 14.04 |
+| 16 | 24.43 | 46.57 | 26.58 | 97.58 | 8.85 | 14.75% | 14.46 |
+| 24 | 24.69 | 46.72 | 31.77 | 103.18 | 8.37 | 9.85% | 14.88 |
+| 32 | 23.20 | 46.14 | 30.81 | 100.16 | 8.63 | 12.49% | 15.30 |
+
+Peak CUDA reservation was 19.38 GiB. Every size, including the
+512-token maximum and checked tail, fit under the 24 GiB ceiling.
+For size 24 the measured final slot overhead fell from 92.2% to
+28.4% with sorting, and for size 32 from 92.2% to 27.6%. The same
+requests then ran faster than scalar. Size 3 used the least pooled
+wall time. Size 24 fell short of the registered 10% improvement
+overall and on each checkpoint. For sizes 3, 8, 16 and 32, timing
+passed on each checkpoint and numerical controls failed.
+
+**Subset projections.** Apply the fixed extrapolation to 93,312
+development and 2,985,984 conditional final evaluations. For each
+checkpoint and stage take the largest three-times-batch-wall divided
+by sequence count from the applicable sorted schedule. Multiply the
+sum across checkpoints by the number of groups per checkpoint.
+Apply the full-scale dry I/O floor, retained transport and fixed
+overheads, and a 1.25 margin. Charge this matrix's full measured
+elapsed time to development. The table excludes the optional
+shared-prefix probe and reserves 2 h development in the cumulative
+column. The forecast is from a limited shape subset. A scientific
+admission would require the original full resource coverage and
+independent review.
+
+| Batch | Development with preparation, h | Conditional final, h | Cumulative with 2 h reserved, h |
+| --- | ---: | ---: | ---: |
+| 1 | 5.60 | 190.66 | 192.66 |
+| 3 | 3.98 | 186.78 | 188.78 |
+| 8 | 4.20 | 184.85 | 186.85 |
+| 16 | 4.02 | 177.16 | 179.16 |
+| 24 | 3.92 | 177.11 | 179.11 |
+| 32 | 3.87 | 175.23 | 177.23 |
+
+All projections exceed the 2 h development and 48 h cumulative
+limits. If all matrix preparation is charged, development would
+require 110,484 evaluations against the 100,000 cap. Even for the
+fastest projection, the forecasts require about 4 h development
+and 180 h cumulative at the observed rates to fit rounded budgets.
+Such resources would still require a numerically qualifying route.
+The [safe aggregate](results/spark-batching-profile-v1.json) binds
+the worker receipts, repeats, both transport stages and prior
+resource evidence. The current release assigns no scientific branch.
