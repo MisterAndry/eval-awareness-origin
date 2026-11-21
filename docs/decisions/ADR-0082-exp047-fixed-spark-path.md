@@ -1,7 +1,7 @@
 # ADR-0082: Qualify a fixed Spark inference path for EXP-047
 
 **Date:** 2026-11-21
-**Status:** proposed (owner direction recorded, independent design review pending)
+**Status:** accepted (fixed-Spark policy only, numerical and scientific admissions separate)
 
 ## Decision
 
@@ -23,6 +23,10 @@ accuracy and simultaneous lower-bound thresholds, banks, seeds, accounting
 and one-shot final procedure remain as registered. Neither scientific bank
 is available to this diagnostic or its reviewers. Any later development
 release requires its own complete, independently reviewed admission.
+
+The [independent design review](../log/2026-11-21-review-exp047-spark-batching-preuse-initial.md)
+passed this policy after the owner adopted it. Its numerical implementation
+findings and any subsequent confirmation are separate records.
 
 ## Prior evidence
 

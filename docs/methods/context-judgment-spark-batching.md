@@ -105,7 +105,7 @@ admission. The new engineering envelope does not expand the scientific
 count ceiling or authorize excluding preparation from accounting.
 
 Full matrix before optional prefix work: 96 scalar sequences per
-checkpoint and repeat, 10,368 candidate layout sequences, 978 extreme
+checkpoint and repeat, 10,368 candidate layout sequences, 972 extreme
 shape sequences, 72 stage-replay sequences, and 5,184 timing sequences.
 Total 17,172, split 11,214 in repeat 0 and 5,958 in repeat 1. The two
 process caps are 12,000 and 8,000 reserved sequences. No additional
@@ -157,3 +157,11 @@ each extreme/tail digest across repeats. Require complete worker/arm
 receipts, no slow-path substitutions, and matching attention backend,
 fixture and plan identities. The journal records are private synthetic
 timing artifacts only.
+
+Use `scripts/summarize_context_judgment_cuda_batching.py PLAN SOURCE OUT`
+through uv after verifying and collecting worker receipts. Confirm the
+historical scalar terms against the same-shape candidate's size-1
+stage replay before advancing a size. The reducer selects only a
+candidate for the next engineering gate. Retain the outer preparation
+charge and apply the separately defined resource extrapolation to the
+summary; the reducer does not confer scientific admission.

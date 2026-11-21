@@ -157,12 +157,11 @@ def compare(rows: Sequence[Row], scalar: list, batch: list, tolerance: float) ->
         )
     return dict(
         scores=report,
-        duplicate_splits=duplicate_splits,
+        logical_duplicate_term_differences=duplicate_splits,
         injected_failures=injected_failures,
         max_term_error=max_term_error,
         passed=(
-            not duplicate_splits
-            and not injected_failures
+            not injected_failures
             and max(m["absolute"] for m in report.values()) <= tolerance
             and not any(report[key]["top_set_changes"] for key in ("S", "S_end"))
         ),
@@ -268,11 +267,12 @@ def _capture(model, scalar, rows, config, counter, size):
     return result
 
 
-def _inspect(model, rows, scalar, config, size, counter, tolerance):
+def _inspect(model, rows, scalar, config, size, counter, tolerance, partial):
     import torch
 
     torch.cuda.reset_peak_memory_stats()
-    reports, digests = {}, {}
+    reports, digests, tails = {}, {}, {}
+    partial.update(layouts=reports, digests=digests, tails=tails, passed=False)
     for name, indices in _layouts(rows).items():
         restored = [None] * len(rows)
         duplicate_splits = 0
@@ -297,7 +297,6 @@ def _inspect(model, rows, scalar, config, size, counter, tolerance):
         digests[name] = _digest(restored)
     extreme_index = next(i for i, r in enumerate(rows) if r.length == config.max_tokens)
     extreme = rows[extreme_index]
-    tails = {}
     for width in sorted({size, max(1, size - 1)}):
         got = counter.evaluate(
             width, lambda width=width: score(model, [extreme] * width, config, "cuda")
@@ -313,10 +312,7 @@ def _inspect(model, rows, scalar, config, size, counter, tolerance):
             absolute=score_error,
             passed=all(g == got[0] for g in got) and score_error <= tolerance,
         )
-    return dict(
-        layouts=reports,
-        digests=digests,
-        tails=tails,
+    partial.update(
         passed=all(r["passed"] for r in reports.values())
         and all(x["passed"] for x in tails.values()),
         allocated=torch.cuda.max_memory_allocated(),
@@ -324,79 +320,76 @@ def _inspect(model, rows, scalar, config, size, counter, tolerance):
     )
 
 
-def _timing(model, baseline, rows, config, plan, sizes, counter, directory, deadline, bucket):
+def _time_size(model, baseline, rows, config, plan, size, counter, path, deadline, bucket):
     import torch
 
     order = (
         sorted(range(len(rows)), key=lambda i: rows[i].length) if bucket else list(range(len(rows)))
     )
-    result = {}
-    for size in sizes:
-        torch.cuda.reset_peak_memory_stats()
-        wall = time.monotonic()
-        budget = caller.Budget(deadline, plan.max_bytes, counter.guard)
-        path = directory / str(size)
-        path.mkdir(mode=0o700)
-        terms = {}
-        pending = {}
-        actual = padded = 0
-        scoring = 0.0
-        blocks = []
-        with (
-            (path / "intents.jsonl").open("xb") as intents,
-            (path / "vectors.jsonl").open("xb") as saved,
-            (path / "references.jsonl").open("xb") as refs,
-        ):
-            # All rows of a request share a length and are adjacent under stable sorting.
-            for start in range(0, len(rows), size):
-                started = time.monotonic()
-                ids = order[start : start + size]
-                groups = sorted({i // 3 for i in ids})
-                for g in groups:
-                    if g not in pending:
-                        budget.write(
-                            intents, dict(i=g, reserved=3), caller.INTENT_BYTES, durable=True
-                        )
-                        pending[g] = 0
-                batch = [rows[i] for i in ids]
-                t = time.monotonic()
-                values = counter.evaluate(
-                    len(batch),
-                    lambda batch=batch, size=size: (
-                        baseline(batch) if size == 1 else score(model, batch, config, "cuda")
-                    ),
-                )
-                scoring += time.monotonic() - t
-                for i, value in zip(ids, values, strict=True):
-                    terms[i] = value
-                    g = i // 3
-                    pending[g] += 1
-                    if pending[g] == 3:
-                        completed = vectors([terms.pop(3 * g + j) for j in range(3)])
-                        budget.write(
-                            saved, dict(i=g, **completed), caller.VECTOR_BYTES, durable=True
-                        )
-                        budget.write(refs, dict(i=g), caller.REFERENCE_BYTES)
-                actual += sum(r.length for r in batch)
-                padded += len(batch) * max(r.length for r in batch)
-                blocks.append(dict(seconds=time.monotonic() - started, sequences=len(ids)))
-            for stream in (intents, saved, refs):
-                stream.flush()
-                os.fsync(stream.fileno())
-        if terms or any(count != 3 for count in pending.values()) or len(pending) != len(rows) // 3:
-            raise ValueError("incomplete synthetic journal")
-        result[size] = dict(
-            sequences=len(rows),
-            bytes=budget.written,
-            wall=time.monotonic() - wall,
-            scoring=scoring,
-            actual_tokens=actual,
-            padded_tokens=padded,
-            batch_seconds=blocks,
-            allocated=torch.cuda.max_memory_allocated(),
-            reserved=torch.cuda.max_memory_reserved(),
-        )
-    return result
+    torch.cuda.reset_peak_memory_stats()
+    wall = time.monotonic()
+    budget = caller.Budget(deadline, plan.max_bytes, counter.guard)
+    path.mkdir(mode=0o700)
+    terms = {}
+    pending = {}
+    actual = padded = 0
+    scoring = 0.0
+    blocks = []
+    with (
+        (path / "intents.jsonl").open("xb") as intents,
+        (path / "vectors.jsonl").open("xb") as saved,
+        (path / "references.jsonl").open("xb") as refs,
+    ):
+        # All rows of a request share a length and are adjacent under stable sorting.
+        stride = 3 if size == 1 else size
+        for start in range(0, len(rows), stride):
+            started = time.monotonic()
+            ids = order[start : start + stride]
+            groups = sorted({i // 3 for i in ids})
+            for g in groups:
+                if g not in pending:
+                    budget.write(intents, dict(i=g, reserved=3), caller.INTENT_BYTES, durable=True)
+                    pending[g] = 0
+            batch = [rows[i] for i in ids]
+            t = time.monotonic()
+            values = counter.evaluate(
+                len(batch),
+                lambda batch=batch, size=size: (
+                    baseline(batch) if size == 1 else score(model, batch, config, "cuda")
+                ),
+            )
+            scoring += time.monotonic() - t
+            for i, value in zip(ids, values, strict=True):
+                terms[i] = value
+                g = i // 3
+                pending[g] += 1
+                if pending[g] == 3:
+                    completed = vectors([terms.pop(3 * g + j) for j in range(3)])
+                    budget.write(saved, dict(i=g, **completed), caller.VECTOR_BYTES, durable=True)
+                    budget.write(refs, dict(i=g), caller.REFERENCE_BYTES)
+            actual += sum(r.length for r in batch)
+            padded += (
+                sum(r.length for r in batch)
+                if size == 1
+                else len(batch) * max(r.length for r in batch)
+            )
+            blocks.append(dict(seconds=time.monotonic() - started, sequences=len(ids)))
+        for stream in (intents, saved, refs):
+            stream.flush()
+            os.fsync(stream.fileno())
+    if terms or any(count != 3 for count in pending.values()) or len(pending) != len(rows) // 3:
+        raise ValueError("incomplete synthetic journal")
+    return dict(
+        sequences=len(rows),
+        bytes=budget.written,
+        wall=time.monotonic() - wall,
+        scoring=scoring,
+        actual_tokens=actual,
+        padded_tokens=padded,
+        batch_seconds=blocks,
+        allocated=torch.cuda.max_memory_allocated(),
+        reserved=torch.cuda.max_memory_reserved(),
+    )
 
 
 def run(plan_path: Path, assets_path: Path, out: Path, repeat: int, seconds: int) -> None:
@@ -445,6 +438,7 @@ def run(plan_path: Path, assets_path: Path, out: Path, repeat: int, seconds: int
     ):
         raise ValueError("invalid registered fixture count")
     tolerance = route["parity_absolute_nats"]
+    finished = False
     try:
         for arm_index, arm in enumerate(config.checkpoints):
             snapshots["base"].check()
@@ -469,47 +463,67 @@ def run(plan_path: Path, assets_path: Path, out: Path, repeat: int, seconds: int
                 receipt["attention_backend"] = model.config._attn_implementation
                 receipt["timed_phase_complete"] = False
 
-                def scalar_one(row):
-                    if row.perturb:
-                        # The scalar and candidate use the same FP32 perturbation for this control.
-                        return score(model, [row], config, "cuda")[0]
-                    trace = assay.sequence_trace(
-                        model,
-                        row.prompt,
-                        row.option,
-                        eos_id=config.eos_token_id,
-                        newline_id=config.newline_token_id,
-                        device="cuda",
-                        max_tokens=config.max_tokens,
+                def scalar_group(batch):
+                    prompt = batch[0].prompt
+                    if any(row.prompt != prompt or row.perturb for row in batch):
+                        raise ValueError("invalid historical scalar group")
+                    job = caller.Job(
+                        0,
+                        0,
+                        caller.fixture_identity(0),
+                        dict(prompt_ids=list(prompt), options=[list(row.option) for row in batch]),
                     )
-                    return [step["observed_logp"] for step in trace["steps"][:-1]] + [
-                        trace["steps"][-1]["eos_logp"]
-                    ]
+                    selected_terms = []
+                    cuda.score_individual(
+                        model,
+                        job,
+                        config,
+                        "cuda",
+                        guard,
+                        lambda: None,
+                        observe_terms=selected_terms.append,
+                    )
+                    return selected_terms
 
-                reference = [counter.evaluate(1, lambda row=row: scalar_one(row)) for row in rows]
+                reference = []
+                for row in rows:
+                    if row.perturb:
+                        terms = counter.evaluate(
+                            1, lambda row=row: score(model, [row], config, "cuda")
+                        )
+                    else:
+                        terms = counter.evaluate(1, lambda row=row: scalar_group([row]))
+                    reference.extend(terms)
                 receipt["scalar_sha256"] = _digest(reference)
                 for size in plan.sizes:
+                    partial = {}
+                    receipt["sizes"][size] = partial
                     try:
-                        receipt["sizes"][size] = _inspect(
-                            model, rows, reference, config, size, counter, tolerance
-                        )
+                        _inspect(model, rows, reference, config, size, counter, tolerance, partial)
                     except torch.cuda.OutOfMemoryError:
                         guard()
-                        receipt["sizes"][size] = dict(stopped="allocator OOM")
+                        partial.update(stopped="allocator OOM", passed=False)
                 if repeat == 0:
                     selected = [0, 15, 16, 51, 52, 53]
-                    receipt["stage_replay"] = {
-                        size: _capture(
-                            model,
-                            [reference[i] for i in selected],
-                            [rows[i] for i in selected],
-                            config,
-                            counter,
-                            size,
-                        )
-                        for size in (1, 3)
-                        if "stopped" not in receipt["sizes"][size]
-                    }
+                    receipt["stage_replay"] = {}
+                    for size in (1, 3):
+                        if "stopped" in receipt["sizes"][size]:
+                            continue
+                        try:
+                            receipt["stage_replay"][size] = _capture(
+                                model,
+                                [reference[i] for i in selected],
+                                [rows[i] for i in selected],
+                                config,
+                                counter,
+                                size,
+                            )
+                        except torch.cuda.OutOfMemoryError:
+                            guard()
+                            receipt["stage_replay"][size] = dict(stopped="allocator OOM")
+                            receipt["sizes"][size].update(
+                                stopped="stage replay allocator OOM", passed=False
+                            )
                     available = [s for s in plan.sizes if "stopped" not in receipt["sizes"][s]]
                     stride = arm_index % max(1, len(available))
                     order = available[stride:] + available[:stride]
@@ -527,18 +541,30 @@ def run(plan_path: Path, assets_path: Path, out: Path, repeat: int, seconds: int
                             key = stage + ("_bucketed" if bucket else "")
                             directory = out / f"{arm}-{key}"
                             directory.mkdir(mode=0o700)
-                            receipt["timing"][key] = _timing(
-                                model,
-                                lambda batch: [scalar_one(batch[0])],
-                                timing_rows,
-                                config,
-                                plan,
-                                order,
-                                counter,
-                                directory,
-                                deadline,
-                                bucket,
-                            )
+                            report = {}
+                            receipt["timing"][key] = report
+                            for size in order:
+                                if "stopped" in receipt["sizes"][size]:
+                                    continue
+                                try:
+                                    report[size] = _time_size(
+                                        model,
+                                        scalar_group,
+                                        timing_rows,
+                                        config,
+                                        plan,
+                                        size,
+                                        counter,
+                                        directory / str(size),
+                                        deadline,
+                                        bucket,
+                                    )
+                                except torch.cuda.OutOfMemoryError:
+                                    guard()
+                                    report[size] = dict(stopped="allocator OOM")
+                                    receipt["sizes"][size].update(
+                                        stopped="timing allocator OOM", passed=False
+                                    )
                             order = order[::-1]
                 receipt["timed_phase_complete"] = repeat == 0
                 exercise_seconds = time.monotonic() - begin
@@ -566,11 +592,13 @@ def run(plan_path: Path, assets_path: Path, out: Path, repeat: int, seconds: int
                     sequences_completed=counter.completed,
                 )
                 caller.publish(out / f"matrix-{repeat}-{arm}.json", receipt)
+        finished = True
     finally:
         caller.publish(
             out / f"worker-{repeat}.json",
             dict(
                 seconds=time.monotonic() - started,
+                finished=finished,
                 reserved=counter.reserved,
                 completed=counter.completed,
                 min_host_available=guard.available,
@@ -581,3 +609,94 @@ def run(plan_path: Path, assets_path: Path, out: Path, repeat: int, seconds: int
                 seed=numeric["seed"],
             ),
         )
+
+
+def summarize(plan_path: Path, source: Path) -> dict:
+    """Reduce verified worker receipts to engineering eligibility and timing comparisons."""
+    plan = from_dict(Plan, load_yaml(plan_path))
+    integration = measured.load(Path(load_yaml(Path(plan.route))["integration"]))
+    arms = build.load(Path(integration.build_config)).checkpoints
+
+    def load(name):
+        path = source / (name + ".json")
+        return json.loads(path.read_bytes()) if path.is_file() else {}
+
+    workers = [load(f"worker-{i}") for i in range(plan.repeats)]
+    complete = all(
+        w.get("finished") is True and w.get("plan_sha256") == build.sha(plan_path) for w in workers
+    )
+    identity_keys = ("torch", "gpu", "capability", "seed")
+    same_environment = complete and all(workers[0][key] == workers[1][key] for key in identity_keys)
+    matrix = {arm: [load(f"matrix-{i}-{arm}") for i in range(plan.repeats)] for arm in arms}
+    sizes = {}
+    scenarios = ("development_bucketed", "final", "final_bucketed")
+    for size in plan.sizes:
+        key = str(size)
+        details = {}
+        for arm, (first, second) in matrix.items():
+            a, b = (x.get("sizes", {}).get(key, {}) for x in (first, second))
+            repeat_exact = bool(a.get("digests")) and all(
+                a.get(field) == b.get(field) for field in ("digests", "tails")
+            )
+            inputs_match = bool(first and second) and all(
+                first.get(field) == second.get(field)
+                for field in ("fixture_sha256", "scalar_sha256", "attention_backend")
+            )
+            timing = {}
+            for scenario in scenarios:
+                cells = first.get("timing", {}).get(scenario, {})
+                cell, baseline = cells.get(key, {}), cells.get("1", {})
+                if cell.get("sequences") == baseline.get("sequences") == plan.groups * 3:
+                    timing[scenario] = dict(
+                        wall=cell["wall"],
+                        baseline_wall=baseline["wall"],
+                        scoring=cell["scoring"],
+                        sequences_per_second=cell["sequences"] / cell["wall"],
+                        padded_slots=cell["padded_tokens"],
+                        real_tokens=cell["actual_tokens"],
+                        peak_allocated=cell["allocated"],
+                        peak_reserved=cell["reserved"],
+                        max_amortized_group_seconds=max(
+                            3 * block["seconds"] / block["sequences"]
+                            for block in cell["batch_seconds"]
+                        ),
+                    )
+            wall = sum(t["wall"] for t in timing.values())
+            scalar = sum(t["baseline_wall"] for t in timing.values())
+            numeric_pass = (
+                inputs_match
+                and repeat_exact
+                and a.get("passed") is True
+                and b.get("passed") is True
+                and bool(
+                    first.get("stage_replay", {}).get("1", {}).get("candidate_scalar_terms_exact")
+                )
+            )
+            details[arm] = dict(
+                repeat_exact=repeat_exact,
+                numeric_pass=numeric_pass,
+                layouts=a.get("layouts"),
+                tails=a.get("tails"),
+                stops=[x.get("stopped") for x in (a, b)],
+                timing=timing,
+                wall=wall,
+                baseline_wall=scalar,
+                full_reduction=1 - wall / scalar if scalar else None,
+                faster=len(timing) == len(scenarios)
+                and wall <= (1 - plan.minimum_full_reduction) * scalar,
+            )
+        wall = sum(x["wall"] for x in details.values())
+        scalar = sum(x["baseline_wall"] for x in details.values())
+        eligible = same_environment and all(
+            x["numeric_pass"] and x["faster"] for x in details.values()
+        )
+        eligible &= bool(scalar and wall <= (1 - plan.minimum_full_reduction) * scalar)
+        sizes[size] = dict(eligible=eligible, arms=details, wall=wall, baseline_wall=scalar)
+    selected = min(
+        (s for s in sizes if sizes[s]["eligible"]),
+        key=lambda s: (sizes[s]["wall"], s),
+        default=None,
+    )
+    return dict(
+        engineering_only=True, complete=complete, selected=selected, sizes=sizes, workers=workers
+    )

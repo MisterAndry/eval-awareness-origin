@@ -83,3 +83,9 @@ sum and EOS arithmetic. Retain independent MPS and single-option CUDA
 comparisons on the recorded fixtures. Allow up to 1,800 seconds for the
 full synthetic profile. The actual completed charge enters the unchanged
 scientific resource gate. Earlier attempts and their counts remain recorded.
+
+## Prospective single-platform successor
+
+[ADR-0082](ADR-0082-exp047-fixed-spark-path.md) governs prospective
+qualification for an entirely fixed Spark route. This record remains
+the decision contract for the completed historical Spark attempts.

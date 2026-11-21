@@ -14,7 +14,8 @@ CONFIG = Path("configs/evals/context-judgment.yaml")
 PLAN = Path("configs/evals/context-judgment-cuda-batching.yaml")
 
 
-def test_selected_rows_match_independent_full_logits_across_sizes():
+@pytest.mark.parametrize("selected_head", [False, True])
+def test_selected_rows_match_independent_full_logits_across_sizes(selected_head):
     cfg = build.load(CONFIG)
     plan = from_dict(batching.Plan, load_yaml(PLAN))
     cfg = SimpleNamespace(eos_token_id=11, max_tokens=cfg.max_tokens)
@@ -49,7 +50,10 @@ def test_selected_rows_match_independent_full_logits_across_sizes():
                     width - length
                 )
             weighted = input_ids * attention_mask * (position_ids + 1)
-            return SimpleNamespace(logits=full_logits(weighted.cumsum(-1) % 29))
+            state = weighted.cumsum(-1) % 29
+            if selected_head:
+                return SimpleNamespace(last_hidden_state=state)
+            return SimpleNamespace(logits=full_logits(state))
 
     expected = []
     for row in rows:
@@ -70,13 +74,14 @@ def test_selected_rows_match_independent_full_logits_across_sizes():
             ]
         )
 
-    model = Causal()
+    backbone = Causal()
+    model = SimpleNamespace(model=backbone, lm_head=full_logits) if selected_head else backbone
     for size in plan.sizes:
         for order in batching._layouts(rows).values():
             for start in range(0, len(rows), size):
                 ids = order[start : start + size]
-                model.expected = [rows[i] for i in ids]
-                result = batching.score(model, model.expected, cfg, "cpu")
+                backbone.expected = [rows[i] for i in ids]
+                result = batching.score(model, backbone.expected, cfg, "cpu")
                 for index, terms in zip(ids, result, strict=True):
                     assert terms == pytest.approx(expected[index], rel=0, abs=1e-6)
 
@@ -101,3 +106,55 @@ def test_distinct_bottom_tie_can_change_but_top_tie_is_still_a_miss():
     assert not result["passed"]
     assert result["scores"]["S"]["correctness_changes_over_all_gold"] == 1
     assert result["scores"]["S"]["changes"] == [dict(group=0, scalar=[0, 1], batch=[0])]
+
+
+def test_unbatched_duplicate_terms_can_differ_without_changing_scores():
+    duplicate = batching.Row((5,), (1, 2))
+    rows = [duplicate, duplicate, batching.Row((5,), (2, 3))]
+    scalar = [[-0.25, -0.75, -0.5], [-0.25, -0.75, -0.5], [-1.0, -2.0, -1.0]]
+    same_scores = [scalar[0], [-0.5, -0.5, -0.5], scalar[2]]
+    result = batching.compare(rows, scalar, same_scores, 0.125)
+    assert result["passed"]
+    assert result["logical_duplicate_term_differences"] == 1
+    assert result["scores"]["S"]["top_set_changes"] == 0
+
+
+def test_cross_request_intents_are_durable_before_scoring(tmp_path, monkeypatch):
+    import json
+    import time
+
+    plan = from_dict(batching.Plan, load_yaml(PLAN))
+    cfg = build.load(CONFIG)
+    rows = [batching.Row((i // 3 + 1,), (i + 2, i + 3)) for i in range(6)]
+    path = tmp_path / "journal"
+    counter = batching.Counter(6, lambda: None)
+    for method in ("reset_peak_memory_stats", "max_memory_allocated", "max_memory_reserved"):
+        monkeypatch.setattr(torch.cuda, method, lambda: 0)
+    batches = []
+
+    def score(_model, batch, _cfg, _device):
+        batches.append(batch)
+        existing = [
+            json.loads(line)["i"] for line in (path / "intents.jsonl").read_bytes().splitlines()
+        ]
+        assert all(row.prompt[0] - 1 in existing for row in batch)
+        return [[-float(row.option[0]), -0.5] for row in batch]
+
+    monkeypatch.setattr(batching, "score", score)
+    result = batching._time_size(
+        None, None, rows, cfg, plan, 4, counter, path, time.monotonic() + 5, False
+    )
+    assert [len(batch) for batch in batches] == [4, 2]
+    assert result["sequences"] == counter.completed == counter.reserved == 6
+    vectors = [json.loads(line) for line in (path / "vectors.jsonl").read_bytes().splitlines()]
+    assert [(vector["i"], vector["S"]) for vector in vectors] == [
+        (0, [-2.0, -3.0, -4.0]),
+        (1, [-5.0, -6.0, -7.0]),
+    ]
+
+
+def test_missing_workers_cannot_select_a_path(tmp_path):
+    result = batching.summarize(PLAN, tmp_path)
+    assert not result["complete"]
+    assert result["selected"] is None
+    assert not any(result["sizes"][size]["eligible"] for size in result["sizes"])
