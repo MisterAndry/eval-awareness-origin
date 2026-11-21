@@ -3000,3 +3000,11 @@ The [proposed ADR](../decisions/ADR-0082-exp047-fixed-spark-path.md)
 records the owner's change to the MPS comparison and exact saved-control
 replay. The [fixed diagnostic plan](../methods/context-judgment-spark-batching.md)
 records cases, criteria, budgets and stops. No new forward has run.
+
+### Initial independent design and correction
+
+The [fresh initial design review](2026-11-21-review-exp047-spark-batching-design-initial.md)
+returned FIX BEFORE USE for `795bfe8..bd3a2cc`. The correction pins timing,
+reuse and selection, stage controls, exact sequence accounting and the
+consumer-based sensitivity requirement. The diagnostic worker is
+synthetic-only. The existing scientific entry point is untouched.

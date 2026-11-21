@@ -77,8 +77,10 @@ handling of duplicate inputs needs its own reviewed diagnostic.
 
 Before a scientific release, review a prospective aggregate sensitivity
 procedure using the same registered consumer and resampling structure.
-Use conservative itemwise bounds on correctness for near ties and propagate
-those bounds through primary strata and simultaneous final inference. If
+Use conservative lower and upper itemwise bounds on correctness for near
+ties and propagate both through primary parent means and the original
+branch function, including the simultaneous Hoeffding lower bounds for
+final. The parent bootstrap remains descriptive. If
 the registered decision cannot be certified under the declared sensitivity
 envelope, report a technical stability stop and preserve nominal results as
 specified by the release plan. This sensitivity gate only constrains
