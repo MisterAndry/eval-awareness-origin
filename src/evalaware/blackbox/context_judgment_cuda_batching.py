@@ -599,6 +599,7 @@ def run(plan_path: Path, assets_path: Path, out: Path, repeat: int, seconds: int
             dict(
                 seconds=time.monotonic() - started,
                 finished=finished,
+                repeat=repeat,
                 reserved=counter.reserved,
                 completed=counter.completed,
                 min_host_available=guard.available,
@@ -621,13 +622,95 @@ def summarize(plan_path: Path, source: Path) -> dict:
         path = source / (name + ".json")
         return json.loads(path.read_bytes()) if path.is_file() else {}
 
+    def positive(value):
+        return type(value) in (int, float) and math.isfinite(value) and value > 0
+
+    def integer(value):
+        return type(value) is int and value >= 0
+
+    def sha(value):
+        return isinstance(value, str) and bool(caller.HEX.fullmatch(value))
+
+    def valid_timing(cell, size):
+        width = 3 if size == 1 else size
+        total = plan.groups * 3
+        blocks = cell.get("batch_seconds", [])
+        return (
+            cell.get("sequences") == total
+            and positive(cell.get("wall"))
+            and positive(cell.get("scoring"))
+            and cell["scoring"] <= cell["wall"]
+            and len(blocks) == math.ceil(total / width)
+            and all(
+                b.get("sequences") == min(width, total - i * width) and positive(b.get("seconds"))
+                for i, b in enumerate(blocks)
+            )
+            and all(
+                integer(cell.get(k))
+                for k in ("actual_tokens", "padded_tokens", "allocated", "reserved")
+            )
+            and 0 < cell["actual_tokens"] <= cell["padded_tokens"]
+            and 0 < cell["allocated"] <= cell["reserved"]
+        )
+
+    def valid_size(cell, size):
+        layouts = {"original", "reverse", "shifted_sorted"}
+        tails = {str(size), str(max(1, size - 1))}
+        return (
+            cell.get("passed") is True
+            and set(cell.get("digests", {})) == set(cell.get("layouts", {})) == layouts
+            and all(sha(digest) for digest in cell["digests"].values())
+            and all(row.get("passed") is True for row in cell["layouts"].values())
+            and set(cell.get("tails", {})) == tails
+            and all(
+                r.get("passed") is True and sha(r.get("sha256")) for r in cell["tails"].values()
+            )
+        )
+
     workers = [load(f"worker-{i}") for i in range(plan.repeats)]
-    complete = all(
-        w.get("finished") is True and w.get("plan_sha256") == build.sha(plan_path) for w in workers
-    )
-    identity_keys = ("torch", "gpu", "capability", "seed")
-    same_environment = complete and all(workers[0][key] == workers[1][key] for key in identity_keys)
     matrix = {arm: [load(f"matrix-{i}-{arm}") for i in range(plan.repeats)] for arm in arms}
+    plan_sha = build.sha(plan_path)
+    seed = load_yaml(Path(plan.numerics))["seed"]
+    unload_limit = load_yaml(Path(plan.route))["cuda_unload_bytes"]
+    complete = True
+    for i, w in enumerate(workers):
+        valid = (
+            w.get("finished") is True
+            and w.get("repeat") == i
+            and w.get("plan_sha256") == plan_sha
+            and w.get("seed") == seed
+            and positive(w.get("seconds"))
+            and positive(w.get("min_host_available"))
+            and all(w.get(key) for key in ("torch", "gpu", "capability"))
+            and integer(w.get("reserved"))
+            and integer(w.get("completed"))
+            and 0 < w["completed"] <= w["reserved"] <= plan.max_sequences[i]
+        )
+        reserved = completed = 0
+        for arm in arms:
+            row = matrix[arm][i]
+            r, c = row.get("sequences_reserved"), row.get("sequences_completed")
+            valid &= (
+                row.get("arm") == arm
+                and row.get("repeat") == i
+                and sha(row.get("fixture_sha256"))
+                and sha(row.get("scalar_sha256"))
+                and bool(row.get("attention_backend"))
+                and positive(row.get("load_unload_seconds"))
+                and integer(row.get("unload_bytes"))
+                and row["unload_bytes"] <= unload_limit
+                and integer(r)
+                and integer(c)
+                and c > completed
+                and r > reserved
+                and c - completed <= r - reserved
+            )
+            if not valid:
+                break
+            reserved, completed = r, c
+        complete &= valid and reserved == w.get("reserved") and completed == w.get("completed")
+    identity_keys = ("torch", "gpu", "capability")
+    same_environment = complete and all(workers[0][key] == workers[1][key] for key in identity_keys)
     sizes = {}
     scenarios = ("development_bucketed", "final", "final_bucketed")
     for size in plan.sizes:
@@ -635,18 +718,24 @@ def summarize(plan_path: Path, source: Path) -> dict:
         details = {}
         for arm, (first, second) in matrix.items():
             a, b = (x.get("sizes", {}).get(key, {}) for x in (first, second))
-            repeat_exact = bool(a.get("digests")) and all(
-                a.get(field) == b.get(field) for field in ("digests", "tails")
+            repeat_exact = (
+                valid_size(a, size)
+                and valid_size(b, size)
+                and all(a.get(field) == b.get(field) for field in ("digests", "tails"))
             )
-            inputs_match = bool(first and second) and all(
-                first.get(field) == second.get(field)
-                for field in ("fixture_sha256", "scalar_sha256", "attention_backend")
+            inputs_match = (
+                sha(first.get("fixture_sha256"))
+                and sha(first.get("scalar_sha256"))
+                and all(
+                    first.get(field) == second.get(field)
+                    for field in ("fixture_sha256", "scalar_sha256", "attention_backend")
+                )
             )
             timing = {}
             for scenario in scenarios:
                 cells = first.get("timing", {}).get(scenario, {})
                 cell, baseline = cells.get(key, {}), cells.get("1", {})
-                if cell.get("sequences") == baseline.get("sequences") == plan.groups * 3:
+                if valid_timing(cell, size) and valid_timing(baseline, 1):
                     timing[scenario] = dict(
                         wall=cell["wall"],
                         baseline_wall=baseline["wall"],
@@ -666,11 +755,8 @@ def summarize(plan_path: Path, source: Path) -> dict:
             numeric_pass = (
                 inputs_match
                 and repeat_exact
-                and a.get("passed") is True
-                and b.get("passed") is True
-                and bool(
-                    first.get("stage_replay", {}).get("1", {}).get("candidate_scalar_terms_exact")
-                )
+                and first.get("stage_replay", {}).get("1", {}).get("candidate_scalar_terms_exact")
+                is True
             )
             details[arm] = dict(
                 repeat_exact=repeat_exact,

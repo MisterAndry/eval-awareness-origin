@@ -158,3 +158,77 @@ def test_missing_workers_cannot_select_a_path(tmp_path):
     assert not result["complete"]
     assert result["selected"] is None
     assert not any(result["sizes"][size]["eligible"] for size in result["sizes"])
+
+
+def test_summary_selects_only_complete_budgeted_receipts(tmp_path):
+    import json
+
+    from evalaware.blackbox.context_judgment_caller import json_bytes
+
+    fixture = "b" * 64
+    digest = "a" * 64
+
+    def put(name, value):
+        (tmp_path / f"{name}.json").write_bytes(json_bytes(value))
+
+    def timing(width, wall):
+        return dict(
+            sequences=96,
+            wall=wall,
+            scoring=wall / 2,
+            actual_tokens=100,
+            padded_tokens=110,
+            allocated=10,
+            reserved=11,
+            batch_seconds=[dict(sequences=width, seconds=wall * width / 96)] * (96 // width),
+        )
+
+    def candidate_size(size):
+        return dict(
+            passed=True,
+            layouts={key: dict(passed=True) for key in ("original", "reverse", "shifted_sorted")},
+            digests={key: digest for key in ("original", "reverse", "shifted_sorted")},
+            tails={width: dict(passed=True, sha256=digest) for width in {size, max(1, size - 1)}},
+        )
+
+    worker = dict(
+        seconds=10,
+        finished=True,
+        plan_sha256=build.sha(PLAN),
+        reserved=600,
+        completed=600,
+        min_host_available=100,
+        torch="stub",
+        gpu="stub",
+        capability=[12, 1],
+        seed=0,
+    )
+    for repeat in (0, 1):
+        put(f"worker-{repeat}", dict(worker, repeat=repeat))
+        for offset, arm in enumerate(("base", "wild_free", "wild_bench"), 1):
+            row = dict(
+                arm=arm,
+                repeat=repeat,
+                load_unload_seconds=1,
+                unload_bytes=0,
+                sequences_reserved=200 * offset,
+                sequences_completed=200 * offset,
+                scalar_sha256=digest,
+                fixture_sha256=fixture,
+                attention_backend="sdpa",
+                sizes={3: candidate_size(3), 8: candidate_size(8)},
+                stage_replay={1: dict(candidate_scalar_terms_exact=True)},
+                timing={
+                    stage: {1: timing(3, 100), 3: timing(3, 80), 8: timing(8, 80)}
+                    for stage in ("development_bucketed", "final", "final_bucketed")
+                },
+            )
+            put(f"matrix-{repeat}-{arm}", row)
+    assert batching.summarize(PLAN, tmp_path)["selected"] == 3
+    source = tmp_path / "matrix-0-base.json"
+    row = json.loads(source.read_bytes())
+    row["timing"]["final"]["3"]["batch_seconds"] = row["timing"]["final"]["3"]["batch_seconds"][:1]
+    source.write_bytes(json_bytes(row))
+    assert batching.summarize(PLAN, tmp_path)["selected"] == 8
+    put("worker-0", dict(worker, repeat=0, reserved=20001, completed=1000000))
+    assert batching.summarize(PLAN, tmp_path)["selected"] is None
