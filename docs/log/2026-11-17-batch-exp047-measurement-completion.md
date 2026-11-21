@@ -3117,3 +3117,17 @@ The [optional pre-use review](2026-11-21-review-exp047-spark-prefix-preuse.md)
 passed a base-only prototype. Main terminal collection left the full
 optional window and reservation budget. The same S3/S4 and original
 driver bind that separate probe. No other checkpoint or bank enters it.
+
+### Optional shared-prefix completion
+
+The main profile terminal receipt and the remaining shared budget
+admitted the independent base-only probe. It finished at reviewed code
+`1b07de4`, archive SHA-256
+`deb0637eefd37a8d76f0bbc63dfd9edb995fb7744ef398924add25c3278d9aca`,
+using the same image/driver, fresh S3/S4 and exact asset inventory.
+Both timings and controls completed. The
+[prefix record](../../experiments/EXP-047-s3-context-judgment-design/README.md#2026-11-21-optional-shared-prefix-smoke-on-the-base-checkpoint)
+keeps the base-only interpretation and its resource and numerical limits.
+Final read-only S3/S4 passed. No guarded flush, training or scientific
+access occurred. Disposition: distinct outcome review of the matrix and
+optional probe. EXP-047 remains planned and unscored.

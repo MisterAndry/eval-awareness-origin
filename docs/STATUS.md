@@ -1,6 +1,6 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-21 (fixed-Spark batching matrix complete)._
+_Last updated: 2026-11-21 (Spark batching and optional prefix complete)._
 
 **Batch:** [B-2026-11-17-exp047-measurement-completion](log/2026-11-17-batch-exp047-measurement-completion.md).
 
@@ -33,5 +33,6 @@ _Last updated: 2026-11-21 (fixed-Spark batching matrix complete)._
   and the [distinct access-stop review](log/2026-11-21-review-exp047-spark-batching-access-result.md)
   passed. The resumed [matrix aggregate](../experiments/EXP-047-s3-context-judgment-design/results/spark-batching-profile-v1.json)
   completed on all sizes and selected no qualifying path.
-- The optional base-only shared-prefix probe has independent pre-use PASS.
-  Close the synthetic outcome review. Science requires separate admission.
+- The [base-only prefix probe](../experiments/EXP-047-s3-context-judgment-design/results/spark-prefix-profile-v1.json)
+  completed its fixed controls and speed check. Close the synthetic outcome
+  review. Science requires separate admission.

@@ -986,3 +986,50 @@ Such resources would still require a numerically qualifying route.
 The [safe aggregate](results/spark-batching-profile-v1.json) binds
 the worker receipts, repeats, both transport stages and prior
 resource evidence. The current release assigns no scientific branch.
+
+### 2026-11-21 optional shared-prefix smoke on the base checkpoint
+
+**Base-only prototype passes its finite controls and speed target.**
+The [pre-use reviewed](../../docs/log/2026-11-21-review-exp047-spark-prefix-preuse.md)
+cache path computes the common prefix once and then scores three
+branched suffixes at the original positions. The same second Spark
+and driver were used. Code `1b07de4`, seed 0, pinned base weights and
+SDPA. The attended load, guards and result collection finished with
+exit 0 in 200.63 s. The recipe included 516 reservations and
+completions (196 control and 320 timed, counting both the prefix
+and the three suffixes). The cache is freshly constructed per
+evaluation. Cached controls were executed twice within one load.
+
+On the 14 fixed control triplets, cached S and S_end top sets and
+exact ties matched both scalar and ordinary batch three, including
+the two injected controls. Fresh-cache term repeats were exact and
+no identical pair was split. Maximum absolute differences versus
+each reference were 0.06469, 0.10412 and 0.07949 nats for S, S_end and
+EOS respectively. EOS top sets changed on three triplets against
+each reference, with no changes to exact EOS ties. EOS is descriptive.
+
+| Synthetic path | Journal wall, s | Scoring, s | Options/s | Peak CUDA allocated / reserved, GiB |
+| --- | ---: | ---: | ---: | ---: |
+| Historical scalar | 12.64 | 11.95 | 7.60 | 13.68 / 14.72 |
+| Uncached three | 8.66 | 8.02 | 11.08 | 13.78 / 14.72 |
+| Shared-prefix three | 7.41 | 6.70 | 12.96 | 14.40 / 14.72 |
+
+Timing is one 32-request all-length mixed schedule (96 options) per
+path with durable journal writes, in the fixed execution order.
+The cached route reduced journal wall by 14.49% versus ordinary
+batch three and 41.40% versus scalar on this base subset. It met the
+10% optional target. Setup/unload was 102.98 s and is shared by the
+three timings. No elapsed claim is made for either adapter, for
+cross-request batching with the cache, or for the scientific workloads.
+A next candidate would need a three-checkpoint numerical and resource
+profile with the same fixed path on both splits.
+
+The [prefix receipt](results/spark-prefix-profile-v1.json) binds both
+the prefix and matrix runs. The combined finite profile completed
+17,688 reservations within the shared 20,000 cap and about 40.1
+minutes of its one-hour window including the handoff. That full
+count would leave development at 111,000 against its scientific
+100,000 ceiling. The post-prefix S3/S4 check passed with 41.9 GiB
+available, one other GPU process and zero project containers. The
+guarded flush was unnecessary. The full EXP-047 scientific release
+remains a separate gate.

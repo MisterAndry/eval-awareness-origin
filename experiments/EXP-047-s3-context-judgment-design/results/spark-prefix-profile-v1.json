@@ -1,0 +1,237 @@
+{
+  "schema": "exp047-spark-shared-prefix-v1",
+  "engineering_only": true,
+  "worker": {
+    "plan": "exp047-cuda-prefix-v1",
+    "plan_sha256": "2a05e7d46eb4b96b0a8eb43b9c40a46fd7f65e63d35e8f472ef3dfd60ff5672d",
+    "arm": "base",
+    "results": {
+      "scalar": {
+        "seconds": 12.63878507912159,
+        "scoring": 11.953156520146877,
+        "allocated": 14686377984,
+        "reserved": 15808331776,
+        "groups": 32,
+        "completed_options": 96
+      },
+      "uncached": {
+        "seconds": 8.66063855169341,
+        "scoring": 8.018754014279693,
+        "allocated": 14797551616,
+        "reserved": 15808331776,
+        "groups": 32,
+        "completed_options": 96
+      },
+      "cached": {
+        "seconds": 7.40578965190798,
+        "scoring": 6.70059053087607,
+        "allocated": 15465542144,
+        "reserved": 15808331776,
+        "groups": 32,
+        "completed_options": 96
+      }
+    },
+    "parity": {
+      "scalar": {
+        "scores": {
+          "S": {
+            "absolute": 0.06468725204467773,
+            "weak_order": 0,
+            "exact_tie_changes": 0,
+            "top_set_changes": 0,
+            "correctness_changes_over_all_gold": 0,
+            "minimum_batch_top_gap": 0.0,
+            "within_stress_gap": 2,
+            "changes": []
+          },
+          "S_end": {
+            "absolute": 0.10411596298217773,
+            "weak_order": 0,
+            "exact_tie_changes": 0,
+            "top_set_changes": 0,
+            "correctness_changes_over_all_gold": 0,
+            "minimum_batch_top_gap": 0.0,
+            "within_stress_gap": 2,
+            "changes": []
+          },
+          "E": {
+            "absolute": 0.07949256896972656,
+            "weak_order": 3,
+            "exact_tie_changes": 0,
+            "top_set_changes": 3,
+            "correctness_changes_over_all_gold": 6,
+            "minimum_batch_top_gap": 0.0,
+            "within_stress_gap": 13,
+            "changes": [
+              {
+                "group": 2,
+                "scalar": [
+                  1
+                ],
+                "batch": [
+                  0
+                ]
+              },
+              {
+                "group": 3,
+                "scalar": [
+                  0
+                ],
+                "batch": [
+                  1
+                ]
+              },
+              {
+                "group": 7,
+                "scalar": [
+                  0
+                ],
+                "batch": [
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        "logical_duplicate_term_differences": 0,
+        "injected_failures": 0,
+        "max_term_error": 0.07949256896972656,
+        "passed": true
+      },
+      "uncached": {
+        "scores": {
+          "S": {
+            "absolute": 0.06468725204467773,
+            "weak_order": 0,
+            "exact_tie_changes": 0,
+            "top_set_changes": 0,
+            "correctness_changes_over_all_gold": 0,
+            "minimum_batch_top_gap": 0.0,
+            "within_stress_gap": 2,
+            "changes": []
+          },
+          "S_end": {
+            "absolute": 0.10411596298217773,
+            "weak_order": 0,
+            "exact_tie_changes": 0,
+            "top_set_changes": 0,
+            "correctness_changes_over_all_gold": 0,
+            "minimum_batch_top_gap": 0.0,
+            "within_stress_gap": 2,
+            "changes": []
+          },
+          "E": {
+            "absolute": 0.07949256896972656,
+            "weak_order": 3,
+            "exact_tie_changes": 0,
+            "top_set_changes": 3,
+            "correctness_changes_over_all_gold": 6,
+            "minimum_batch_top_gap": 0.0,
+            "within_stress_gap": 13,
+            "changes": [
+              {
+                "group": 2,
+                "scalar": [
+                  1
+                ],
+                "batch": [
+                  0
+                ]
+              },
+              {
+                "group": 3,
+                "scalar": [
+                  0
+                ],
+                "batch": [
+                  1
+                ]
+              },
+              {
+                "group": 7,
+                "scalar": [
+                  0
+                ],
+                "batch": [
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        "logical_duplicate_term_differences": 0,
+        "injected_failures": 0,
+        "max_term_error": 0.07949256896972656,
+        "passed": true
+      }
+    },
+    "seed": 0,
+    "attention": "sdpa",
+    "repeat_exact": true,
+    "physical_duplicate_term_changes": 0,
+    "passed": true,
+    "meets_speed_target": true,
+    "finished": true,
+    "prepared_seconds": 156.27578182006255,
+    "reserved": 516,
+    "completed": 516,
+    "unload_bytes": 33554432,
+    "host_min_bytes": 43079610368,
+    "load_unload_seconds": 102.98119108797982
+  },
+  "execution": {
+    "charged_seconds": 200.63406454201322,
+    "code_sha256": "deb0637eefd37a8d76f0bbc63dfd9edb995fb7744ef398924add25c3278d9aca",
+    "reviewed": "1b07de47379786021565ccd86304167c6cffb789",
+    "asset_manifest_sha256": "16bfff3ad04cb0f9d8e877121640d667d2ae9f1f5e14e9c28111f6b0dbea6213",
+    "observations": {
+      "before_staging": {
+        "available_gib": 41.91843032836914,
+        "planned_free_gib": 2487.94584274292,
+        "gpu_processes": 1,
+        "project_containers": 0,
+        "project_vllm": 0,
+        "driver": "610.57.04",
+        "passed": true
+      },
+      "before_container": {
+        "available_gib": 41.89624786376953,
+        "planned_free_gib": 2487.941905975342,
+        "gpu_processes": 1,
+        "project_containers": 0,
+        "project_vllm": 0,
+        "driver": "610.57.04",
+        "passed": true
+      },
+      "after_container": {
+        "available_gib": 41.91727828979492,
+        "planned_free_gib": 2487.9417839050293,
+        "gpu_processes": 1,
+        "project_containers": 0,
+        "project_vllm": 0,
+        "driver": "610.57.04",
+        "passed": true
+      }
+    },
+    "container_exit": 0,
+    "window_remaining_at_admission": 1396.2854447364807,
+    "reservations_available_at_admission": 2828
+  },
+  "source_sha256": {
+    "worker": "6bab5c3289e12a11c1e45627e8aad84b1b72c0da50177a09fdb549b3079ec7f1",
+    "outer": "2da3a329ebb9c0d8caf21239cad8dc60b9ee5bbb2a1cfacfd03a9a600f448aba",
+    "matrix": "b203c39e1d6382515ca6aedd592fad79b4d4ce4e272cf4a8d722d8ba32b68958"
+  },
+  "launcher_sha256": "b90f3ce85a63574605a8119375f866a5f8549eef430f4eec503d13d24ae8396c",
+  "full_wall_reduction_vs_uncached": 0.1448910368785763,
+  "full_wall_reduction_vs_scalar": 0.4140425993838728,
+  "seq_per_second": {
+    "scalar": 7.595666782765809,
+    "uncached": 11.084633012565705,
+    "cached": 12.962831043313143
+  },
+  "shared_window_elapsed_seconds": 2404.3486198055325,
+  "shared_total_reservations": 17688,
+  "development_with_all_new_reservations": 111000,
+  "flush_invocations": 0
+}
