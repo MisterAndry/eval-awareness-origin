@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 import time
+from collections.abc import Callable
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -35,8 +36,12 @@ class Plan:
 
 
 def read_terms(
-    model: Any, rows: list[batching.Row], cfg: build.JudgmentConfig, device: str
-) -> list:
+    model: Any,
+    rows: list[batching.Row],
+    cfg: build.JudgmentConfig,
+    device: str,
+    guard: Callable[[], None] | None = None,
+) -> list[list[float]]:
     """Score a canonical triple with one prefix and three independent cached suffixes."""
     import torch
 
@@ -62,6 +67,8 @@ def read_terms(
         if cache is None or cache.get_seq_length() != length:
             raise ValueError("prefix cache extent mismatch")
         cache.batch_repeat_interleave(len(rows))
+        if guard is not None:
+            guard()
         suffix = model.model(
             input_ids=option_ids,
             attention_mask=torch.ones((len(rows), length + 2), dtype=torch.long, device=device),
@@ -164,7 +171,9 @@ def run(plan_path: Path, assets_path: Path, out: Path, seconds: int) -> None:
             )
             for key in ("cached", "cached_repeat"):
                 controls[key].extend(
-                    counter.evaluate(4, lambda rows=rows: read_terms(model, rows, cfg, "cuda"))
+                    counter.evaluate(
+                        4, lambda rows=rows: read_terms(model, rows, cfg, "cuda", guard)
+                    )
                 )
         receipt["parity"] = {
             key: batching.compare(
@@ -196,7 +205,9 @@ def run(plan_path: Path, assets_path: Path, out: Path, seconds: int) -> None:
                     3, lambda rows=rows: batching.score(model, rows, cfg, "cuda")
                 )
             else:
-                terms = counter.evaluate(4, lambda rows=rows: read_terms(model, rows, cfg, "cuda"))
+                terms = counter.evaluate(
+                    4, lambda rows=rows: read_terms(model, rows, cfg, "cuda", guard)
+                )
             for _ in rows:
                 done()
             return batching.vectors(terms)
