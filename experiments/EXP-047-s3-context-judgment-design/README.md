@@ -920,7 +920,7 @@ FP32 normalization path on the observed shapes. For other rows in the
 six-sequence scalar versus batch-three stage replay, hidden differences
 were already present before the head (maximum 0.25–0.375). Vocabulary
 logits differed by up to 0.25 and FP64 log-softmax retained the larger
-score differences. This establishes a forward contribution on those
+selected-term differences. This establishes a forward contribution on those
 cases and leaves the exact operator and CUDA kernel unresolved. All
 checks of index, mask, positions and causal terms against the CPU
 reference passed in the preceding local verification.
@@ -994,8 +994,8 @@ The [pre-use reviewed](../../docs/log/2026-11-21-review-exp047-spark-prefix-preu
 cache path computes the common prefix once and then scores three
 branched suffixes at the original positions. The same second Spark
 and driver were used. Code `1b07de4`, seed 0, pinned base weights and
-SDPA. The attended load, guards and result collection finished with
-exit 0 in 200.63 s. The recipe included 516 reservations and
+SDPA. The run finished with exit 0 in 200.63 s including setup and result
+collection. The recipe included 516 reservations and
 completions (196 control and 320 timed, counting both the prefix
 and the three suffixes). The cache is freshly constructed per
 evaluation. Cached controls were executed twice within one load.

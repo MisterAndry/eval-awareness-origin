@@ -3131,3 +3131,21 @@ keeps the base-only interpretation and its resource and numerical limits.
 Final read-only S3/S4 passed. No guarded flush, training or scientific
 access occurred. Disposition: distinct outcome review of the matrix and
 optional probe. EXP-047 remains planned and unscored.
+
+### Distinct result review and final handoff
+
+The [fresh result review](2026-11-21-review-exp047-spark-batching-result.md)
+passed for `d41764e..50aabe6`. It exactly replayed matrix selection
+and independently verified both receipt chains, all layout and tail
+repeats, numerical diagnostics, timings, and the subset forecasts.
+The optional prefix result covers one base checkpoint and one request
+at a time. Scope and extrapolation restrictions are in EXP-047.
+The guarded cache flush was retained at idle memory-only S3 boundaries
+and was unnecessary because admission and exit checks passed.
+Scoped `make check` passed Ruff and 171 tests with 1,520 deselected.
+
+Disposition: finite synthetic diagnostic and distinct review complete.
+EXP-047 is planned and unscored. A future qualifying numerical path
+must pass across all three checkpoints, then satisfy full resource and
+sensitivity admission and fresh exact scientific pre-use. The current
+synthetic measurements supply no automatic science release.

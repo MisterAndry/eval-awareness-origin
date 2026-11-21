@@ -204,3 +204,23 @@ prefix and three suffixes. The inventory is 196 control and 320 timing
 reservations. The 10% full-wall target is relative to the uncached
 three. The prototype answers whether reuse merits more engineering.
 Inference time for a multi-request cached route remains open.
+
+## Prospective decision sensitivity at scientific admission
+
+Freeze the per-option numerical stress amplitude before scientific
+outputs, then justify its coverage independently. For a gold margin
+`m = S(gold) - max(S(other))` and a fixed amplitude `epsilon`, count
+the item as certainly correct when `m > 2 * epsilon` and possibly
+correct when `m > -2 * epsilon`. The inequalities are strict because
+a tied maximum is a miss. The interval allows every candidate score
+to vary separately by at most the amplitude. Apply the same rule
+to the reported S_end sensitivity.
+
+Average both endpoints by parent and primary stratum and apply the
+registered decision to both endpoint vectors, including the original
+simultaneous final Hoeffding lower bounds. Agreement certifies the
+branch under the stated stress envelope. Disagreement triggers the
+proposed technical stability stop. The exact nominal consumer remains
+the registered rule. The finite synthetic extrema describe tested
+shapes. A scientific release requires a justified amplitude, a
+reviewed sensitivity implementation and its own pre-use decision.
