@@ -30,7 +30,7 @@ decision code. The first passing stratum counts are 116/144 in development
 and 3,585/4,608 in final. The simultaneous final lower radius is
 0.127865673. Propagate both prospective sensitivity endpoints through
 the actual parent-level branch logic and simultaneous Hoeffding lower
-bounds; bootstrap is descriptive. Under the previous charge and reserves,
+bounds. The bootstrap remains descriptive. Under the previous charge and reserves,
 the mean across arms of applicable warm maxima must drop to 0.127778
 seconds for development and 0.106200 for final from the earlier 0.516059.
 Those conditional calculations distinguish material timing improvement

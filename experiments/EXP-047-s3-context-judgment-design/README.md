@@ -839,7 +839,7 @@ No new path can be selected. Historical Spark size-1 projections remain
 projections remain 6.19 h and 187.65 h. Both include the earlier stated
 reserves and have separate sources above. They are extrapolations from
 past profiles and exceed the 2 h development and 48 h cumulative limits.
-Timing on 24 or 32 is needed for a new forecast. The immediate request
+A forecast for sizes 24 or 32 requires timings at the corresponding size. The immediate request
 when access returns is one shared 3,600 s synthetic window, with the
 original 40 GiB host admission and 24 GiB CUDA ceilings. No additional
 memory is justified by this access stop.

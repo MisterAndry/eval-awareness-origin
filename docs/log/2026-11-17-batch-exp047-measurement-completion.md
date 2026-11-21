@@ -3033,3 +3033,34 @@ results. No extra resource ceiling is requested.
 Disposition: exact repair confirmation and distinct outcome review.
 Next engineering step is the registered synthetic profile after access
 and S3/S4 recover. Scientific admission remains separate.
+
+### Qualifying code and check coverage
+
+The independent reviewer preserved each intermediate FIX, confirmed the
+worker repairs, and discovered two reducer failures on incomplete or
+contradictory receipts. The last correction ties completed counters to
+the reported synthetic work. The
+[exact pre-use confirmation](2026-11-21-review-exp047-spark-batching-preuse-pass.md)
+passes code at `886eef3` for the finite synthetic profile. This was a
+model-free and receipt-based confirmation. Spark access is still the
+blocking condition.
+
+Repository-wide Ruff passed. The scoped `make check` selected 260
+context-judgment, Spark and repository-consistency tests, and all passed.
+The complete `make check` reported 1,658 passed and 31 failures. All 31
+failing test IDs reproduced at the initial commit `795bfe8` in a
+separate checkout, in the historical role, host and native-startup
+suites. The scoped follow-up on receipt accounting and consistency
+covers the final correction. Preserve the historical failures.
+
+### Distinct result review and disposition
+
+The [fresh outcome review](2026-11-21-review-exp047-spark-batching-access-result.md)
+passed for `795bfe8..8d88db6`. It reproduced the historical comparison,
+tie-is-miss impact, token-slot calculations and forecasts. The SSH stop
+is corroborated by the safe records and was outside direct review.
+Disposition: technical access stop, engineering plan and exact synthetic
+path ready for admitted access, no scientific branch. Cold continuation:
+run the registered smoke at reviewed code `886eef3` on a reachable Spark
+only after new S3/S4 and within one 3,600-second shared window. Leave both
+scientific partitions outside the container and the diagnostic.

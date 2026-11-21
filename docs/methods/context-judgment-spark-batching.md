@@ -164,4 +164,4 @@ historical scalar terms against the same-shape candidate's size-1
 stage replay before advancing a size. The reducer selects only a
 candidate for the next engineering gate. Retain the outer preparation
 charge and apply the separately defined resource extrapolation to the
-summary; the reducer does not confer scientific admission.
+summary. Scientific admission remains a separate gate.

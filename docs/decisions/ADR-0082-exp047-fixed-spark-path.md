@@ -45,7 +45,7 @@ failed on both adapters. Replay of the saved synthetic profile (SHA-256
 `ec6a9d3d89ef4fdaf9140cca02578d45a19c1f64b7ff4e768f0bd69d268afd23`)
 locates all decision-related mismatches in the last fixture, where options
 0 and 1 are byte-identical token sequences. The table gives the gap
-`option 0 minus option 1` from the batch; the scalar gap was zero.
+`option 0 minus option 1` from the batch. The scalar gap was zero.
 
 | Checkpoint | Score | Gap, nats | Top set, scalar to batch |
 | --- | --- | ---: | --- |
@@ -89,8 +89,7 @@ the registered decision cannot be certified under the declared sensitivity
 envelope, report a technical stability stop and preserve nominal results as
 specified by the release plan. This sensitivity gate only constrains
 admission and interpretation. It does not retune thresholds, change the
-classification of any item, or authorize a second final. A synthetic
-maximum is a stress-test magnitude; it is not a universal error bound.
+classification of any item, or authorize a second final. Use the synthetic maximum as a stress-test magnitude for its finite fixture.
 Require a frozen, justified envelope and independent review before science.
 
 Obtain independent fresh OpenAI design/numerical pre-use review before
