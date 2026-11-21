@@ -2988,3 +2988,15 @@ resource admission, then a fresh exact independent pre-use review.
 Scoped `make check` passed repository-wide Ruff lint and format and 61
 selected tests across the gather diagnostic, CUDA, numerical, judgment,
 integration, configuration and repository-consistency suites.
+
+## 2026-11-21 fixed-path Spark batching continuation
+
+OpenAI Codex worker. Initial state: clean `main` at
+`795bfe84d70daaeba74dfdf438bb82f6bb90d809`, including the index and
+untracked inventory. The owner releases a finite synthetic diagnostic,
+spent engineering controls and fresh independent OpenAI design/pre-use
+and result reviews. Scientific development and final data are excluded.
+The [proposed ADR](../decisions/ADR-0082-exp047-fixed-spark-path.md)
+records the owner's change to the MPS comparison and exact saved-control
+replay. The [fixed diagnostic plan](../methods/context-judgment-spark-batching.md)
+records cases, criteria, budgets and stops. No new forward has run.

@@ -435,3 +435,9 @@ the original material allowance and all original scientific gates bind.
 [ADR-0066](decisions/ADR-0066-exp047-admit-two-fallback-checkpoints.md) prepares
 one new audit from two verified fallback checkpoints. Exact independent pre-use
 and the original remaining material and scientific allowances bind.
+
+[ADR-0082](decisions/ADR-0082-exp047-fixed-spark-path.md) records the owner's
+direction for a fixed all-Spark EXP-047 route and a bounded synthetic
+batching diagnostic. The original science and resource rules apply.
+Scientific admission depends on prospective numerical qualification,
+resource evidence and fresh exact pre-use review.
