@@ -667,6 +667,26 @@ def summarize(plan_path: Path, source: Path) -> dict:
             )
         )
 
+    scenarios = ("development_bucketed", "final", "final_bucketed")
+
+    def disclosed_completions(row):
+        total = plan.groups * 3
+        count = total  # Scalar fixture, present before any matrix cell starts.
+        for size in plan.sizes:
+            key = str(size)
+            cell = row.get("sizes", {}).get(key, {})
+            count += total * len(cell.get("digests", {}))
+            count += sum(int(width) for width in cell.get("tails", {}))
+            for scenario in scenarios:
+                timed = row.get("timing", {}).get(scenario, {}).get(key, {})
+                if valid_timing(timed, size):
+                    count += total
+        count += 12 * sum(
+            key in ("1", "3") and "stopped" not in replay
+            for key, replay in row.get("stage_replay", {}).items()
+        )
+        return count
+
     workers = [load(f"worker-{i}") for i in range(plan.repeats)]
     matrix = {arm: [load(f"matrix-{i}-{arm}") for i in range(plan.repeats)] for arm in arms}
     plan_sha = build.sha(plan_path)
@@ -703,7 +723,7 @@ def summarize(plan_path: Path, source: Path) -> dict:
                 and integer(c)
                 and c > completed
                 and r > reserved
-                and c - completed <= r - reserved
+                and disclosed_completions(row) <= c - completed <= r - reserved
             )
             if not valid:
                 break
@@ -712,7 +732,6 @@ def summarize(plan_path: Path, source: Path) -> dict:
     identity_keys = ("torch", "gpu", "capability")
     same_environment = complete and all(workers[0][key] == workers[1][key] for key in identity_keys)
     sizes = {}
-    scenarios = ("development_bucketed", "final", "final_bucketed")
     for size in plan.sizes:
         key = str(size)
         details = {}

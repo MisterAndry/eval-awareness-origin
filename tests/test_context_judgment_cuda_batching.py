@@ -204,27 +204,44 @@ def test_summary_selects_only_complete_budgeted_receipts(tmp_path):
         seed=0,
     )
     for repeat in (0, 1):
-        put(f"worker-{repeat}", dict(worker, repeat=repeat))
+        per_arm = 1568 if repeat == 0 else 692
+        put(
+            f"worker-{repeat}",
+            dict(worker, repeat=repeat, reserved=3 * per_arm, completed=3 * per_arm),
+        )
         for offset, arm in enumerate(("base", "wild_free", "wild_bench"), 1):
             row = dict(
                 arm=arm,
                 repeat=repeat,
                 load_unload_seconds=1,
                 unload_bytes=0,
-                sequences_reserved=200 * offset,
-                sequences_completed=200 * offset,
+                sequences_reserved=per_arm * offset,
+                sequences_completed=per_arm * offset,
                 scalar_sha256=digest,
                 fixture_sha256=fixture,
                 attention_backend="sdpa",
                 sizes={3: candidate_size(3), 8: candidate_size(8)},
-                stage_replay={1: dict(candidate_scalar_terms_exact=True)},
+                stage_replay={1: dict(candidate_scalar_terms_exact=True)} if repeat == 0 else {},
                 timing={
                     stage: {1: timing(3, 100), 3: timing(3, 80), 8: timing(8, 80)}
                     for stage in ("development_bucketed", "final", "final_bucketed")
-                },
+                }
+                if repeat == 0
+                else {},
             )
             put(f"matrix-{repeat}-{arm}", row)
     assert batching.summarize(PLAN, tmp_path)["selected"] == 3
+    original_rows = {}
+    for offset, arm in enumerate(("base", "wild_free", "wild_bench"), 1):
+        name = f"matrix-1-{arm}"
+        row = json.loads((tmp_path / f"{name}.json").read_bytes())
+        original_rows[name] = row
+        put(name, dict(row, sequences_completed=offset))
+    put("worker-1", dict(worker, repeat=1, reserved=2076, completed=3))
+    assert batching.summarize(PLAN, tmp_path)["selected"] is None
+    for name, row in original_rows.items():
+        put(name, row)
+    put("worker-1", dict(worker, repeat=1, reserved=2076, completed=2076))
     source = tmp_path / "matrix-0-base.json"
     row = json.loads(source.read_bytes())
     row["timing"]["final"]["3"]["batch_seconds"] = row["timing"]["final"]["3"]["batch_seconds"][:1]
