@@ -82,3 +82,32 @@ Equivalence, if reached, applies to the paired fidelity composite.
 No training-population, awareness-mechanism or historical-origin inference
 follows. Development and final remain blocked on the admission repair and
 re-review. No PASS receipt was issued.
+
+## Focused admission re-review
+
+**Verdict:** PASS at `825f287d499f7a61d42b3ec65a857fa4957a428b`.
+**Coverage:** `5f2e26ea03f0942eda9cbd4284d1708abd95cdbd..825f287d499f7a61d42b3ec65a857fa4957a428b`,
+clean `main` at entry. The original independent reviewer verified the changed
+admission risk on the repaired head. Full review: not due (the construct,
+instrument, weights, scoring and resource limits are unchanged from the
+original review).
+
+The CLI accepts only the registered configuration, and the consumer
+checks the canonical path and the profile's recorded configuration digest.
+The final gate checks the development receipt's phase and config digest
+before trusting its file digest in the freeze. In a scratch repository with
+actual Git status, diff and ancestor checks, the original ignored alternate
+YAML lowered the threshold to .10 but was rejected. With internally
+consistent fixture digests the gate rejected profile and development
+receipts with wrong embedded phase or config values. The registered
+configuration qualified with the original profile and matching fixture
+development/freeze receipts. Dirty and committed changes to the registered
+configuration were both rejected.
+
+The configuration, generator, science thresholds, README and profile
+receipt match the versions already reviewed. Scoped offline/no-sync
+`make check` passed Ruff and 13 tests. No new model call or scientific
+score. The [PASS receipt](../../experiments/EXP-048-s3-review-information/results/preuse.json)
+binds the exact reviewed head and unchanged profile bytes. Next run the
+fixed development panel and record its candidate freeze before the single
+final panel.
