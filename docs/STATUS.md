@@ -1,6 +1,8 @@
 # STATUS: read this first
 
-_Last updated: 2026-11-21 (Spark batching and prefix reviews closed)._
+_Last updated: 2026-11-26 (bounded behavioral design session closed)._
+
+- [Behavioral design session](log/2026-11-26-behavioral-design-session.md) recommends stopping the optional paired-action branch at design.
 
 **Batch:** [B-2026-11-17-exp047-measurement-completion](log/2026-11-17-batch-exp047-measurement-completion.md).
 
