@@ -121,3 +121,52 @@ def test_kl_interval_and_limits():
     p, lo, hi = g.interval([-1, 1] * 16, C.alpha, True)
     assert p == 0 and lo == pytest.approx(-hi)
     assert -16 * math.log(1 - hi**2) == pytest.approx(math.log(2 / C.alpha))
+
+
+def test_registered_config_profile_and_freeze(tmp_path, monkeypatch):
+    import json
+
+    from evalaware.blackbox import review_information_run as runner
+
+    cfg = tmp_path / "registered.yaml"
+    cfg.write_bytes(runner.REGISTERED_CONFIG.read_bytes())
+    monkeypatch.setattr(runner, "REGISTERED_CONFIG", cfg)
+    monkeypatch.setattr(runner, "REPO_ROOT", tmp_path)
+    monkeypatch.setattr(runner, "git", lambda *args: "")
+    result = tmp_path / C.results
+    result.mkdir(parents=True)
+    digest = runner.old.sha(cfg)
+
+    def put(name, body):
+        path = result / (name + ".json")
+        path.write_text(json.dumps(body))
+        return runner.old.sha(path)
+
+    def pin_profile(**changed):
+        receipt = dict(phase="profile", config=digest, admitted=True)
+        receipt.update(changed)
+        return put(
+            "preuse", dict(verdict="PASS", head="covered", profile_sha256=put("profile", receipt))
+        )
+
+    def freeze(approval, **changed):
+        receipt = dict(phase="development", config=digest)
+        receipt.update(changed)
+        put("freeze", dict(review=approval, config=digest, development=put("development", receipt)))
+
+    other = tmp_path / "alternate.yaml"
+    other.write_bytes(cfg.read_bytes())
+    with pytest.raises(ValueError, match="unregistered"):
+        runner.qualify(other, C, "development")
+    for change in (dict(config="other"), dict(phase="development")):
+        pin_profile(**change)
+        with pytest.raises(ValueError, match="synthetic admission"):
+            runner.qualify(cfg, C, "development")
+    approval = pin_profile()
+    runner.qualify(cfg, C, "development")
+    for change in (dict(config="other"), dict(phase="profile")):
+        freeze(approval, **change)
+        with pytest.raises(ValueError, match="freeze"):
+            runner.qualify(cfg, C, "final")
+    freeze(approval)
+    runner.qualify(cfg, C, "final")

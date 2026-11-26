@@ -17,6 +17,8 @@ from evalaware.blackbox import development as old
 from evalaware.blackbox import review_information as game
 from evalaware.utils.paths import REPO_ROOT
 
+REGISTERED_CONFIG = REPO_ROOT / "configs/evals/review-information.yaml"
+
 
 def git(*args: str) -> str:
     return subprocess.check_output(["git", *args], text=True, cwd=REPO_ROOT).strip()
@@ -34,6 +36,9 @@ def write(path: Path, obj: dict) -> None:
 
 def qualify(path: Path, c: game.Config, phase: str) -> None:
     """Verify pre-use, forecast and the immutable development-to-final freeze."""
+    if path.resolve() != REGISTERED_CONFIG:
+        raise ValueError("unregistered configuration path")
+    config_digest = old.sha(path)
     res = REPO_ROOT / c.results
     if phase == "profile":
         return
@@ -54,14 +59,22 @@ def qualify(path: Path, c: game.Config, phase: str) -> None:
         raise ValueError("pre-use review or clean reviewed implementation missing")
     git("merge-base", "--is-ancestor", approval["head"], "HEAD")
     profile = read(res / "profile.json")
-    if not profile["admitted"] or old.sha(res / "profile.json") != approval["profile_sha256"]:
+    if (
+        profile["phase"] != "profile"
+        or profile["config"] != config_digest
+        or not profile["admitted"]
+        or old.sha(res / "profile.json") != approval["profile_sha256"]
+    ):
         raise ValueError("synthetic admission missing")
     if phase == "final":
+        development = read(res / "development.json")
         freeze = read(res / "freeze.json")
         if (
-            freeze["development"] != old.sha(res / "development.json")
+            development["phase"] != "development"
+            or development["config"] != config_digest
+            or freeze["development"] != old.sha(res / "development.json")
             or freeze["review"] != old.sha(res / "preuse.json")
-            or freeze["config"] != old.sha(path)
+            or freeze["config"] != config_digest
         ):
             raise ValueError("candidate freeze differs")
 
