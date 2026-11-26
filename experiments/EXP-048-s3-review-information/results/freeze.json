@@ -1,0 +1,7 @@
+{
+  "development": "1384683d597455e2402223570771b58454d78e9efd4e8d0065dcdf6974b111ca",
+  "review": "7b77d718d9661a33e8a477380fbc1e312437ad340b0cfce8e631af5320e3a766",
+  "config": "e5c853f67a7fe095ae9c9bf90f86369353abe4df64a1af68d210fbee64a6809b",
+  "candidate": "review-information-v1; all three registered checkpoints, unchanged raw action sheet and thresholds",
+  "final_attempts": 1
+}
