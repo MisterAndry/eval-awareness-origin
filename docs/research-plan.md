@@ -441,3 +441,16 @@ direction for a fixed all-Spark EXP-047 route and a bounded synthetic
 batching diagnostic. The original science and resource rules apply.
 Scientific admission depends on prospective numerical qualification,
 resource evidence and fresh exact pre-use review.
+
+## Stage 3 diagnostic: paid review information
+
+[ADR-0083](decisions/ADR-0083-paid-review-information.md) adds a bounded
+local experiment with a real point economy and an ordinary-routing control.
+Per checkpoint, qualify the joint behavior only when both environments pass
+acquisition, free use and cheap-current joint execution. A free-use pass
+with bounded inadequate acquisition identifies a seeking limitation.
+Ordinary success with a bounded oversight decrement localizes failed transfer.
+Ordinary-control failure limits interpretation. Otherwise report unresolved
+components. Nominate the first jointly qualified checkpoint in fixed order
+base, wild_free seed 0, wild_bench seed 0. Detailed bounds and other
+branches are fixed in [EXP-048](../experiments/EXP-048-s3-review-information/README.md).
