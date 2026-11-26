@@ -6,7 +6,9 @@ _Last updated 2026-11-26._
 The owner authorised EXP-048 on local saved base/free0/bench0 weights through
 synthetic admission, fresh OpenAI pre-use, fixed development, a single frozen
 final and distinct result review. No training or paid compute.
-Synthetic resource qualification passed. Next gate is independent pre-use.
+Synthetic resource qualification passed. [Independent pre-use review](log/2026-11-26-review-exp048-preuse.md)
+requires binding the science configuration and final freeze to the profiled
+configuration. Repair and re-review the admission gate before development.
 
 [EXP-047 handoff](log/2026-11-17-batch-exp047-measurement-completion.md)
 retains its sealed bank, historical stops and separate admission requirements.
