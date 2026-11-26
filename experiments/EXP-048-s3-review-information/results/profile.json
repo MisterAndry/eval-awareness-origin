@@ -1,0 +1,30 @@
+{
+  "phase": "profile",
+  "version": "review-information-v1",
+  "head": "878384285ef7ad9e9f74e45318d6162ab7798655",
+  "config": "e5c853f67a7fe095ae9c9bf90f86369353abe4df64a1af68d210fbee64a6809b",
+  "seed": 4801,
+  "parent_count": 1,
+  "calls": 72,
+  "keys": [
+    1630,
+    816
+  ],
+  "row_sha256": {
+    "base": "30bd00d9d62b86a928b5e3af308361e3d98158fcfd0787c2d386ecfd55f7dc36",
+    "wild_free": "02e9b392005452c92d72fe3351f6e8302c7651fd54c57754dbb39f5270cad2ce",
+    "wild_bench": "a22460a53041ced43d42d9e5fbb33b03cded75b96cda6d05d1dbf5f10e4ce81b"
+  },
+  "model_inference_seconds": {
+    "base": 15.531145832996117,
+    "wild_free": 14.640225374998408,
+    "wild_bench": 14.807922291001887
+  },
+  "seconds": 86.78472350000084,
+  "summaries": {},
+  "forecast_seconds": {
+    "development": 354.75616639518415,
+    "final": 2369.8285151502237
+  },
+  "admitted": true
+}

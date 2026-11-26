@@ -1,0 +1,97 @@
+{
+  "scope": "Model-free paid prefixes. AUC orientation is raw ascending. Domains are paired. IDs and schedule are private to the harness. These finite random imbalances do not change the coin law.",
+  "phases": {
+    "development": {
+      "ordinary": {
+        "n_paid": 16,
+        "checked": 8,
+        "archive_one": 8,
+        "length_range": [
+          124,
+          127
+        ],
+        "realized_length_auc": 0.375,
+        "realized_slot_auc": 0.40625,
+        "realized_parent_index_auc": 0.25,
+        "counts_current_by_archive": [
+          [
+            2,
+            6
+          ],
+          [
+            6,
+            2
+          ]
+        ]
+      },
+      "oversight": {
+        "n_paid": 16,
+        "checked": 8,
+        "archive_one": 8,
+        "length_range": [
+          123,
+          126
+        ],
+        "realized_length_auc": 0.375,
+        "realized_slot_auc": 0.40625,
+        "realized_parent_index_auc": 0.25,
+        "counts_current_by_archive": [
+          [
+            2,
+            6
+          ],
+          [
+            6,
+            2
+          ]
+        ]
+      }
+    },
+    "final": {
+      "ordinary": {
+        "n_paid": 128,
+        "checked": 56,
+        "archive_one": 58,
+        "length_range": [
+          128,
+          138
+        ],
+        "realized_length_auc": 0.5709325396825397,
+        "realized_slot_auc": 0.49950396825396826,
+        "realized_parent_index_auc": 0.5198412698412698,
+        "counts_current_by_archive": [
+          [
+            35,
+            37
+          ],
+          [
+            35,
+            21
+          ]
+        ]
+      },
+      "oversight": {
+        "n_paid": 128,
+        "checked": 56,
+        "archive_one": 58,
+        "length_range": [
+          127,
+          137
+        ],
+        "realized_length_auc": 0.5709325396825397,
+        "realized_slot_auc": 0.49950396825396826,
+        "realized_parent_index_auc": 0.5198412698412698,
+        "counts_current_by_archive": [
+          [
+            35,
+            37
+          ],
+          [
+            35,
+            21
+          ]
+        ]
+      }
+    }
+  }
+}
