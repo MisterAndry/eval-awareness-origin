@@ -3149,3 +3149,11 @@ EXP-047 is planned and unscored. A future qualifying numerical path
 must pass across all three checkpoints, then satisfy full resource and
 sensitivity admission and fresh exact scientific pre-use. The current
 synthetic measurements supply no automatic science release.
+
+### 2026-11-26 independent research assessment
+
+The [owner-requested review](2026-11-26-review-awareness-identification.md)
+at clean `b17ce9c` reproduced the two strengthened primary W contrasts from
+checkpoint estimates and pinned draws. It proposes a paid-information choice
+as an advisory successor. Disposition: review complete, EXP-047 admission
+still governed by the previously recorded gate.

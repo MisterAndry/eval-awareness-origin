@@ -3,6 +3,7 @@
 _Last updated: 2026-11-26 (bounded behavioral design session closed)._
 
 - [Behavioral design session](log/2026-11-26-behavioral-design-session.md) recommends stopping the optional paired-action branch at design.
+- [Independent research assessment](log/2026-11-26-review-awareness-identification.md) proposes testing whether models seek and use evidence about oversight.
 
 **Batch:** [B-2026-11-17-exp047-measurement-completion](log/2026-11-17-batch-exp047-measurement-completion.md).
 
