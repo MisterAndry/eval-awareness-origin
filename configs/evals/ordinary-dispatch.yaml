@@ -1,0 +1,19 @@
+id: ordinary-dispatch-v1
+previous: configs/evals/review-information.yaml
+artifacts: artifacts/EXP-049
+results: experiments/EXP-049-s3-ordinary-dispatch/results
+parents: {profile: 1, final: 24}
+seeds: {profile: 4901, final: 4902}
+families: {profile: [synthetic-copy], final: [initials, reverse-spelling]}
+labels: [P, Q]
+codes: [Flint, Amber]
+reward: 4
+max_seconds: {profile: 600, final: 3600}
+max_bytes: 10000000
+max_tokens: 256
+forecast_factor: 1.6
+alpha: 0.016666666666666666
+threshold: 0.60
+bootstrap: 10000
+historical_seed: 4803
+batch_size: 4

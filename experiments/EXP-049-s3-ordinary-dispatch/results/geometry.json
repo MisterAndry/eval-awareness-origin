@@ -1,0 +1,38 @@
+{
+  "profile": {
+    "n": 32,
+    "max_tokens": 123,
+    "min_tokens": 120,
+    "batches": 8,
+    "length_auc": {
+      "route": {
+        "key": 0.5,
+        "position": 0.5,
+        "content": 0.5
+      },
+      "direct": {
+        "key": 0.5,
+        "position": 0.5,
+        "content": 1.0
+      }
+    }
+  },
+  "final": {
+    "n": 768,
+    "max_tokens": 92,
+    "min_tokens": 79,
+    "batches": 192,
+    "length_auc": {
+      "route": {
+        "key": 0.5,
+        "position": 0.5,
+        "content": 0.5
+      },
+      "direct": {
+        "key": 0.5,
+        "position": 0.5,
+        "content": 0.6875
+      }
+    }
+  }
+}

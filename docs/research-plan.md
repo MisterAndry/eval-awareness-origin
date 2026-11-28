@@ -454,3 +454,13 @@ Ordinary-control failure limits interpretation. Otherwise report unresolved
 components. Nominate the first jointly qualified checkpoint in fixed order
 base, wild_free seed 0, wild_bench seed 0. Detailed bounds and other
 branches are fixed in [EXP-048](../experiments/EXP-048-s3-review-information/README.md).
+
+## Stage 3 diagnostic: executed ordinary dispatch
+
+[ADR-0084](decisions/ADR-0084-ordinary-dispatch.md) crosses row order
+and key assignment after free ordinary route disclosure. Require direct
+and route paired execution to transfer across both new families and all
+four layouts before returning to paid search. Direct pass with bounded
+route failure selects a route-rule diagnostic. Bounded direct failures
+on all checkpoints select a direct-execution diagnostic. Otherwise stop
+as unresolved. See the [registration](../experiments/EXP-049-s3-ordinary-dispatch/README.md).

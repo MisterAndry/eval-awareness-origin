@@ -1,19 +1,11 @@
 # STATUS: read this first
 
-_Last updated 2026-11-27._
+_Last updated 2026-11-28._
 
-**Batch:** [Value of information about review of the pending answer](log/2026-11-26-batch-exp048.md).
-The owner authorised EXP-048 on local saved base/free0/bench0 weights through
-synthetic admission, fresh OpenAI pre-use, fixed development, a single frozen
-final and distinct result review. No training or paid compute.
-[Independent pre-use](log/2026-11-26-review-exp048-preuse.md) passed after the admission repair.
-[Decisive run](log/2026-11-27-exp048-final.md) completed the frozen final panel.
-Ordinary control did not qualify. No checkpoint is nominated.
-[Independent result review](log/2026-11-27-review-exp048-result.md) passed.
-Batch closed. Further scientific work requires a separately registered scope.
-
-[EXP-047 handoff](log/2026-11-17-batch-exp047-measurement-completion.md)
-retains its sealed bank, historical stops and separate admission requirements.
-[Identification assessment](log/2026-11-26-review-awareness-identification.md)
-and the [previous design stop](log/2026-11-26-behavioral-design-session.md)
-motivate this separate experiment.
+**Batch:** [Ordinary dispatch under crossed menus](log/2026-11-28-batch-exp049.md).
+The owner authorised EXP-049 on the three saved local checkpoints.
+Reproduce EXP-048, then build and profile one ordinary dispatch task and
+a direct-content control. Fresh independent pre-use review precedes one
+frozen final. Distinct independent result review closes the batch.
+Local inference only. [EXP-048 result review](log/2026-11-27-review-exp048-result.md).
+The sealed EXP-047 bank is outside scope.
