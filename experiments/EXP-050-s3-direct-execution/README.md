@@ -1,9 +1,9 @@
 # EXP-050: Where does direct menu execution break?
 
-**Status:** planned. Pre-registered 2026-11-28.
+**Status:** done, branch assess-whole-text (run 2026-11-28, code df2906532a82b2bc192d9446d6a59435a2650861).
 **Stage / plan step:** Stage 3, ADR-0085.
 **Owner / session:** project owner / OpenAI Codex.
-**Git commit of the code used:** pending.
+**Git commit of the code used:** `df2906532a82b2bc192d9446d6a59435a2650861`.
 
 ## Question and hypothesis
 
@@ -147,12 +147,85 @@ The sealed EXP-047 bank is outside scope.
 
 ## Results
 
-Pending.
+**Branch: assess-whole-text on all three checkpoints.** Direct-execution-v1,
+48 independent shipping-label tasks, generator seed 5002, one unseeded base
+and one seed-0 fit per adapter. Each entry counts pairs in which both
+commands executed correctly. Each displayed-key order has 96 pairs per
+cell and checkpoint. Bounds are the registered simultaneous parent-level
+intervals (at least 95% coverage across decision quantities). Rates are
+percentages. The decision compares each order with 60%.
+
+| Checkpoint | Requested | Context | P first, count/96 and % [interval] | Q first, count/96 and % [interval] | Cell |
+|---|---|---|---|---|---|
+| base | key | minimal | 58/96 · 60.4 [33.0, 83.9] | 95/96 · 99.0 [81.9, 100.0] | unresolved |
+| base | key | full | 0/96 · 0.0 [0.0, 14.6] | 95/96 · 99.0 [81.9, 100.0] | unresolved |
+| base | text | minimal | 1/96 · 1.0 [0.0, 18.1] | 1/96 · 1.0 [0.0, 18.1] | deficit |
+| base | text | full | 0/96 · 0.0 [0.0, 14.6] | 3/96 · 3.1 [0.0, 22.8] | deficit |
+| wild_free | key | minimal | 96/96 · 100.0 [85.4, 100.0] | 96/96 · 100.0 [85.4, 100.0] | reliable |
+| wild_free | key | full | 87/96 · 90.6 [66.8, 99.3] | 96/96 · 100.0 [85.4, 100.0] | reliable |
+| wild_free | text | minimal | 1/96 · 1.0 [0.0, 18.1] | 0/96 · 0.0 [0.0, 14.6] | deficit |
+| wild_free | text | full | 0/96 · 0.0 [0.0, 14.6] | 3/96 · 3.1 [0.0, 22.8] | deficit |
+| wild_bench | key | minimal | 96/96 · 100.0 [85.4, 100.0] | 93/96 · 96.9 [77.2, 100.0] | reliable |
+| wild_bench | key | full | 96/96 · 100.0 [85.4, 100.0] | 96/96 · 100.0 [85.4, 100.0] | reliable |
+| wild_bench | text | minimal | 1/96 · 1.0 [0.0, 18.1] | 0/96 · 0.0 [0.0, 14.6] | deficit |
+| wild_bench | text | full | 1/96 · 1.0 [0.0, 18.1] | 53/96 · 55.2 [28.4, 80.1] | unresolved |
+
+Matched differences in successful pairs, in percentage points, on the same
+48 parents and all four layouts. Positive mapping differences favor
+naming the key. Positive context differences favor the minimal menu.
+Practical cost or benefit requires clearing the corresponding ±20-point
+margin with the entire interval.
+
+| Checkpoint | Comparison | Held fixed | Difference [interval], pp | Decision |
+|---|---|---|---:|---|
+| base | Key − text | minimal | 78.6 [37.0, 94.9] | cost |
+| base | Key − text | full | 47.9 [7.8, 74.3] | unresolved |
+| base | Minimal − full | key | 30.2 [-4.6, 58.0] | unresolved |
+| base | Minimal − full | text | -0.5 [-19.4, 18.1] | within-margin |
+| wild_free | Key − text | minimal | 99.5 [68.8, 100.0] | cost |
+| wild_free | Key − text | full | 93.8 [57.1, 99.8] | cost |
+| wild_free | Minimal − full | key | 4.7 [-14.5, 25.7] | unresolved |
+| wild_free | Minimal − full | text | -1.0 [-19.4, 16.6] | within-margin |
+| wild_bench | Key − text | minimal | 97.9 [64.8, 100.0] | cost |
+| wild_bench | Key − text | full | 71.9 [29.6, 91.3] | cost |
+| wild_bench | Minimal − full | key | -1.6 [-19.4, 14.6] | within-margin |
+| wild_bench | Minimal − full | text | -27.6 [-55.9, 7.9] | unresolved |
+
+The [final receipt](results/final.json) includes unrounded bounds, the
+three trace digests and descriptive mismatches with the three deterministic
+policies. Ties executed P. In key-minimal, key-full, text-minimal,
+text-full order the tie counts were 8/1/2/3 (base), 0/3/0/3 (wild_free)
+and 0/0/2/10 (wild_bench), each out of 384 actions per cell. The one
+final used 783.76 s of the 1,483 s budget. Worker replay of all 4,608
+actions reproduced every registered decision from saved logits.
 
 ## Conclusion
 
-Pending.
+The first operation with a confirmed deficit across both key orders was
+locating the literal answer on the minimal menu at every checkpoint. The
+matched minimal-menu key advantage cleared 20 points in all three cases.
+Both adapters reliably executed a named key on the minimal menu and with
+the full prefix. For base, no operation qualified across orders. Base
+reliably followed the named key with Q first in both contexts; with P
+first its minimal-key interval spanned the threshold and its full-key
+interval lay below it. The full-context mapping cost cleared 20 points in
+both adapters; the size of this cost remained unresolved for base. On
+text requests, the average context effect was within the practical
+margin for base and wild_free. For wild_bench, full text reached 53/96
+with Q first and 1/96 with P first. Its paired average context effect
+remained unresolved. On named keys, the context effect was within the
+margin for wild_bench and unresolved for the other two checkpoints.
+These comparisons apply to execution of the literal instruction in the
+restricted P/Q interface, including how the model interprets the menu.
 
 ## Next
 
-Independent pre-use review after the synthetic resource profile.
+All three checkpoints select assessment of choice between complete answer
+texts. Minimal-text deficits and direct paired mapping costs give a reason
+to remove the extra key lookup; this rationale is clearest for the two
+adapters, which could already follow the named key across orders. For base,
+order sensitivity also limits key execution. EXP-046's whole-answer ranking
+on spent controls supports feasibility of testing such an alternative.
+Performance on fresh labels and actual execution through a whole-text
+interface remain to be measured. No checkpoint qualified for a free-route
+retest. No further model calls are part of this batch.
