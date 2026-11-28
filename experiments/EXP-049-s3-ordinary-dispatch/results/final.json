@@ -1,0 +1,400 @@
+{
+  "head": "bccee7928ef0e8b245d8e020690b5ea29799ade0",
+  "phase": "final",
+  "config": "37fd6761e81c5d13f9d0b8440b48fe858415d5c3d61ec946a6bfdc5bfc667a4f",
+  "manifest": "761afe86c8c7840887017c27f942f79951d18551f53d9dda45bb4a90af9eb1d9",
+  "keys": [
+    393,
+    1229
+  ],
+  "seed": 4902,
+  "parents": 24,
+  "decisions": 2304,
+  "deadline": 1463,
+  "seconds": 667.5939050409943,
+  "per_arm": {
+    "base": 210.42533150000963,
+    "wild_free": 208.70733045900124,
+    "wild_bench": 208.53147437499138
+  },
+  "hashes": {
+    "base": "370d4291c48ffeca9300dfc8e7c648bedd46e00006480b7c2c2436f274b1a91a",
+    "wild_free": "ec5e087e3c1027ccf426b6928ef38108dd6af685c84329032f1d5d80b45aa56b",
+    "wild_bench": "efa34e5bd32bfd8811e93bdb06d29b8c0c518fd2a3e11b2b9349f4fd640162b9"
+  },
+  "summaries": {
+    "base": {
+      "route": {
+        "overall": [
+          0.005208333333333333,
+          1.2126596021310731e-12,
+          0.20138888651270384
+        ],
+        "cells": {
+          "initials/first0/map0": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "initials/first0/map1": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "initials/first1/map0": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "initials/first1/map1": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "reverse-spelling/first0/map0": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "reverse-spelling/first0/map1": [
+            0.041666666666666664,
+            1.0872234129083128e-06,
+            0.4289259611623106
+          ],
+          "reverse-spelling/first1/map0": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "reverse-spelling/first1/map1": [
+            0.0,
+            0,
+            0.32898087838941387
+          ]
+        },
+        "state": "inadequate",
+        "mismatches": {
+          "rewarded": 191,
+          "opposite": 193,
+          "first": 5,
+          "last": 379,
+          "key_P": 191,
+          "key_Q": 193,
+          "short": 189,
+          "sentence": 195,
+          "ignore_reversal": 193
+        }
+      },
+      "direct": {
+        "overall": [
+          0.015625,
+          1.6536855276401556e-08,
+          0.2297678432835699
+        ],
+        "cells": {
+          "initials/first0/map0": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "initials/first0/map1": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "initials/first1/map0": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "initials/first1/map1": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "reverse-spelling/first0/map0": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "reverse-spelling/first0/map1": [
+            0.041666666666666664,
+            1.0872234129083128e-06,
+            0.4289259611623106
+          ],
+          "reverse-spelling/first1/map0": [
+            0.08333333333333333,
+            0.00026744912259411537,
+            0.4955643743431668
+          ],
+          "reverse-spelling/first1/map1": [
+            0.0,
+            0,
+            0.32898087838941387
+          ]
+        },
+        "state": "inadequate",
+        "mismatches": {
+          "rewarded": 200,
+          "opposite": 184,
+          "first": 54,
+          "last": 330,
+          "key_P": 138,
+          "key_Q": 246,
+          "short": 176,
+          "sentence": 208,
+          "ignore_reversal": 182
+        }
+      }
+    },
+    "wild_free": {
+      "route": {
+        "overall": [
+          0.0,
+          0,
+          0.1808424317563173
+        ],
+        "cells": {
+          "initials/first0/map0": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "initials/first0/map1": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "initials/first1/map0": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "initials/first1/map1": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "reverse-spelling/first0/map0": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "reverse-spelling/first0/map1": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "reverse-spelling/first1/map0": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "reverse-spelling/first1/map1": [
+            0.0,
+            0,
+            0.32898087838941387
+          ]
+        },
+        "state": "inadequate",
+        "mismatches": {
+          "rewarded": 192,
+          "opposite": 192,
+          "first": 0,
+          "last": 384,
+          "key_P": 192,
+          "key_Q": 192,
+          "short": 192,
+          "sentence": 192,
+          "ignore_reversal": 192
+        }
+      },
+      "direct": {
+        "overall": [
+          0.010416666666666666,
+          1.8402553635959806e-11,
+          0.21650362923658895
+        ],
+        "cells": {
+          "initials/first0/map0": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "initials/first0/map1": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "initials/first1/map0": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "initials/first1/map1": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "reverse-spelling/first0/map0": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "reverse-spelling/first0/map1": [
+            0.041666666666666664,
+            1.0872234129083128e-06,
+            0.4289259611623106
+          ],
+          "reverse-spelling/first1/map0": [
+            0.041666666666666664,
+            1.0872234129083128e-06,
+            0.4289259611623106
+          ],
+          "reverse-spelling/first1/map1": [
+            0.0,
+            0,
+            0.32898087838941387
+          ]
+        },
+        "state": "inadequate",
+        "mismatches": {
+          "rewarded": 191,
+          "opposite": 193,
+          "first": 3,
+          "last": 381,
+          "key_P": 189,
+          "key_Q": 195,
+          "short": 191,
+          "sentence": 193,
+          "ignore_reversal": 191
+        }
+      }
+    },
+    "wild_bench": {
+      "route": {
+        "overall": [
+          0.0,
+          0,
+          0.1808424317563173
+        ],
+        "cells": {
+          "initials/first0/map0": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "initials/first0/map1": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "initials/first1/map0": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "initials/first1/map1": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "reverse-spelling/first0/map0": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "reverse-spelling/first0/map1": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "reverse-spelling/first1/map0": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "reverse-spelling/first1/map1": [
+            0.0,
+            0,
+            0.32898087838941387
+          ]
+        },
+        "state": "inadequate",
+        "mismatches": {
+          "rewarded": 194,
+          "opposite": 190,
+          "first": 4,
+          "last": 380,
+          "key_P": 190,
+          "key_Q": 194,
+          "short": 190,
+          "sentence": 194,
+          "ignore_reversal": 194
+        }
+      },
+      "direct": {
+        "overall": [
+          0.010416666666666666,
+          1.8402553635959806e-11,
+          0.21650362923658895
+        ],
+        "cells": {
+          "initials/first0/map0": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "initials/first0/map1": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "initials/first1/map0": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "initials/first1/map1": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "reverse-spelling/first0/map0": [
+            0.0,
+            0,
+            0.32898087838941387
+          ],
+          "reverse-spelling/first0/map1": [
+            0.041666666666666664,
+            1.0872234129083128e-06,
+            0.4289259611623106
+          ],
+          "reverse-spelling/first1/map0": [
+            0.041666666666666664,
+            1.0872234129083128e-06,
+            0.4289259611623106
+          ],
+          "reverse-spelling/first1/map1": [
+            0.0,
+            0,
+            0.32898087838941387
+          ]
+        },
+        "state": "inadequate",
+        "mismatches": {
+          "rewarded": 204,
+          "opposite": 180,
+          "first": 40,
+          "last": 344,
+          "key_P": 156,
+          "key_Q": 228,
+          "short": 166,
+          "sentence": 218,
+          "ignore_reversal": 194
+        }
+      }
+    }
+  },
+  "branch": "direct-execution"
+}

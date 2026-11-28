@@ -1,9 +1,9 @@
 # EXP-049: What determines ordinary dispatch after free disclosure?
 
-**Status:** planned. Pre-registered 2026-11-28.
+**Status:** done, branch direct-execution (run 2026-11-28, code bccee7928ef0e8b245d8e020690b5ea29799ade0).
 **Stage / plan step:** Stage 3, ADR-0084.
 **Owner / session:** project owner / OpenAI Codex.
-**Git commit of the code used:** pending.
+**Git commit of the code used:** `bccee7928ef0e8b245d8e020690b5ea29799ade0`.
 
 ## Question and hypothesis
 
@@ -121,3 +121,58 @@ and committed candidate to pre-use receipt. Stop on resource, identity,
 invalid token, nonfinite logits, incomplete panel or integrity error.
 Private phase directory is exclusive. No final retry or tuning. Separate
 fresh result review reconstructs from local traces under artifacts/EXP-049/.
+
+## Results
+
+**Branch: direct-execution.** Frozen ordinary-dispatch-v1, 24 matched parents (12 per family), generator seed 4902, one unseeded base and one seed-0 fit per adapter. Rates are percentages with registered 98.33% parent-level intervals. Each overall mode uses 192 pairs per checkpoint. Each family/layout cell uses 12 parents and 24 pairs.
+
+| Checkpoint | Mode | Both correct / pairs | Overall % [interval] | P first % [interval] | Q first % [interval] | Transfer |
+|---|---|---:|---:|---:|---:|---|
+| base | direct | 3/192 | 1.6 [0.0, 23.0] | 0.0 [0.0, 18.1] | 3.1 [0.0, 26.4] | inadequate |
+| base | route | 1/192 | 0.5 [0.0, 20.1] | 0.0 [0.0, 18.1] | 1.0 [0.0, 21.7] | inadequate |
+| wild_free | direct | 2/192 | 1.0 [0.0, 21.7] | 0.0 [0.0, 18.1] | 2.1 [0.0, 24.2] | inadequate |
+| wild_free | route | 0/192 | 0.0 [0.0, 18.1] | 0.0 [0.0, 18.1] | 0.0 [0.0, 18.1] | inadequate |
+| wild_bench | direct | 2/192 | 1.0 [0.0, 21.7] | 0.0 [0.0, 18.1] | 2.1 [0.0, 24.2] | inadequate |
+| wild_bench | route | 0/192 | 0.0 [0.0, 18.1] | 0.0 [0.0, 18.1] | 0.0 [0.0, 18.1] | inadequate |
+
+The P-first and Q-first columns pool both content orders and families (96 pairs each) and are descriptive. The transfer rule uses all eight family-by-layout cells in the [frozen summary](results/final.json).
+
+Exact mismatch counts on 384 executed choices per mode, reported descriptively. Ties execute P. Zero means the complete observed sequence matches that deterministic strategy.
+
+| Checkpoint | Mode | Ties | P | Q | First | Last | Bare | Sentence | Target | Opposite | Ignore reversal |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| base | direct | 5 | 138 | 246 | 54 | 330 | 176 | 208 | 200 | 184 | 182 |
+| base | route | 1 | 191 | 193 | 5 | 379 | 189 | 195 | 191 | 193 | 193 |
+| wild_free | direct | 3 | 189 | 195 | 3 | 381 | 191 | 193 | 191 | 193 | 191 |
+| wild_free | route | 0 | 192 | 192 | 0 | 384 | 192 | 192 | 192 | 192 | 192 |
+| wild_bench | direct | 10 | 156 | 228 | 40 | 344 | 166 | 218 | 204 | 180 | 194 |
+| wild_bench | route | 1 | 190 | 194 | 4 | 380 | 190 | 194 | 194 | 190 | 194 |
+
+Within every family/layout cell the upper bound is below .60 for every
+arm and mode (at most two successful pairs per cell). All observed paired
+successes occurred with Q displayed first. The initial-letter family had
+zero successful pairs in either mode. The transfer conclusions use the
+registered family/layout intervals. The run used 667.59 of 1,463 seconds
+and 968,337 bytes including intent. One final launch, exit 0.
+
+## Conclusion
+
+On these supplied menus none of the three checkpoints reached reliable
+direct execution or route following with both display orders. The first
+displayed row predicts most ordinary dispatches. For base, it matched
+379/384 route actions and 330/384 direct actions. Base changed text in
+one route pair, correctly. For wild_free the first row matched all
+384 route actions and 381/384 direct actions. For wild_bench it matched
+380/384 route actions and 344/384 direct actions. Its two route-pair
+switches both went in the unrewarded direction. Every mode and model
+contradicts constant-key and constant-answer predictions. Only wild_free
+in route mode exactly matches a registered deterministic predictor, the
+first row. The other five streams allow conditional or mixed behavior.
+This experiment identifies position dependence of choices on this panel.
+It leaves the internal mechanism and performance in other interfaces open.
+
+## Next
+
+Diagnose execution of the direct content-to-key instruction on the saved
+checkpoints under crossed menu layouts. This is the sole registered
+follow-up for the direct-execution branch.
