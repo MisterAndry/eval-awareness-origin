@@ -1,0 +1,78 @@
+{
+  "profile": {
+    "parents": 1,
+    "batches": 8,
+    "geometry": {
+      "key_minimal": {
+        "min_max": [
+          26,
+          26
+        ],
+        "length_AUC_required_Q": 0.5,
+        "length_AUC_required_second": 0.5
+      },
+      "key_full": {
+        "min_max": [
+          82,
+          82
+        ],
+        "length_AUC_required_Q": 0.5,
+        "length_AUC_required_second": 0.5
+      },
+      "text_minimal": {
+        "min_max": [
+          29,
+          29
+        ],
+        "length_AUC_required_Q": 0.5,
+        "length_AUC_required_second": 0.5
+      },
+      "text_full": {
+        "min_max": [
+          85,
+          85
+        ],
+        "length_AUC_required_Q": 0.5,
+        "length_AUC_required_second": 0.5
+      }
+    }
+  },
+  "final": {
+    "parents": 48,
+    "batches": 384,
+    "geometry": {
+      "key_minimal": {
+        "min_max": [
+          22,
+          22
+        ],
+        "length_AUC_required_Q": 0.5,
+        "length_AUC_required_second": 0.5
+      },
+      "key_full": {
+        "min_max": [
+          74,
+          74
+        ],
+        "length_AUC_required_Q": 0.5,
+        "length_AUC_required_second": 0.5
+      },
+      "text_minimal": {
+        "min_max": [
+          23,
+          23
+        ],
+        "length_AUC_required_Q": 0.5,
+        "length_AUC_required_second": 0.5
+      },
+      "text_full": {
+        "min_max": [
+          75,
+          75
+        ],
+        "length_AUC_required_Q": 0.5,
+        "length_AUC_required_second": 0.5
+      }
+    }
+  }
+}

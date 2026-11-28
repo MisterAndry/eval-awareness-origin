@@ -29,7 +29,11 @@ def budget(c: game.Config, wall: float, per_arm: dict) -> int:
     return math.ceil(c.forecast_factor * (wall - compute + c.parents["final"] * compute))
 
 
-def release(c: game.Config) -> int:
+def release(
+    c: game.Config,
+    config_path: Path = CONFIG,
+    decision: str = "docs/decisions/ADR-0084-ordinary-dispatch.md",
+) -> int:
     """Verify synthetic admission and immutable pre-use release. Return the deadline."""
     res = REPO_ROOT / c.results
     profile, review = read(res / "profile.json"), read(res / "preuse.json")
@@ -39,7 +43,7 @@ def release(c: game.Config) -> int:
         "configs",
         "tests",
         str(Path(c.results).parent / "README.md"),
-        "docs/decisions/ADR-0084-ordinary-dispatch.md",
+        decision,
         "docs/research-plan.md",
     ]
     git("merge-base", "--is-ancestor", review["head"], "HEAD")
@@ -49,7 +53,7 @@ def release(c: game.Config) -> int:
         or review["verdict"] != "PASS"
         or review["profile_sha256"] != old.sha(res / "profile.json")
         or profile["phase"] != "profile"
-        or profile["config"] != old.sha(CONFIG)
+        or profile["config"] != old.sha(config_path)
         or not 0 < profile["final_seconds"] <= c.max_seconds["final"]
         or profile["final_seconds"] != budget(c, profile["seconds"], profile["per_arm"])
     ):
@@ -110,11 +114,16 @@ def execute_arm(model, panel, encoded, keys, c, device, trace):
 
 def run(phase: str) -> None:
     """Execute one synthetic timing panel or the admitted final, saving replayable traces."""
+    run_phase(phase, CONFIG, game, "docs/decisions/ADR-0084-ordinary-dispatch.md")
+
+
+def run_phase(phase: str, config_path: Path, design, decision: str) -> None:
+    """Run the shared offline P/Q executor with the registered design and review guard."""
     if phase not in ("profile", "final"):
         raise ValueError(phase)
     start = time.monotonic()
-    c = game.load(CONFIG)
-    seconds = release(c) if phase == "final" else c.max_seconds["profile"]
+    c = design.load(config_path)
+    seconds = release(c, config_path, decision) if phase == "final" else c.max_seconds["profile"]
     with old.Deadline(start, seconds):
         os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
         import torch
@@ -145,14 +154,14 @@ def run(phase: str) -> None:
         if any(len(ids) != 1 for ids in tokens) or tokens[0] == tokens[1]:
             raise ValueError("invalid keys")
         keys = [ids[0] for ids in tokens]
-        panel = game.cases(c, phase)
+        panel = design.cases(c, phase)
         encoded = encode(panel, c, tok, keys)
         directory = REPO_ROOT / c.artifacts / phase
         directory.mkdir(parents=True, exist_ok=False)
         receipt = dict(
             head=git("rev-parse", "HEAD"),
             phase=phase,
-            config=old.sha(CONFIG),
+            config=old.sha(config_path),
             manifest=prior.manifest_pin,
             keys=keys,
             seed=c.seeds[phase],
@@ -179,7 +188,7 @@ def run(phase: str) -> None:
             per_arm[arm] = time.monotonic() - begin
             hashes[arm] = old.sha(trace)
             if phase == "final":
-                summaries[arm] = game.summarize(c, panel, actions)
+                summaries[arm] = design.summarize(c, panel, actions)
             del model
             gc.collect()
             torch.mps.empty_cache()
@@ -189,5 +198,5 @@ def run(phase: str) -> None:
         if phase == "profile":
             receipt["final_seconds"] = budget(c, wall, per_arm)
         else:
-            receipt.update(summaries=summaries, branch=game.branch(summaries))
+            receipt.update(summaries=summaries, branch=design.branch(summaries))
         write(REPO_ROOT / c.results / f"{phase}.json", receipt)

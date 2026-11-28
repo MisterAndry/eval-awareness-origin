@@ -464,3 +464,14 @@ four layouts before returning to paid search. Direct pass with bounded
 route failure selects a route-rule diagnostic. Bounded direct failures
 on all checkpoints select a direct-execution diagnostic. Otherwise stop
 as unresolved. See the [registration](../experiments/EXP-049-s3-ordinary-dispatch/README.md).
+
+## Stage 3 diagnostic: localizing direct execution
+
+ADR-0085 crosses a key or literal-text request with minimal or task/payoff
+context on new menus. Require both different commands to execute in each
+pair. Assess reliability at each key order and use paired contrasts to
+localize mapping and context costs. Per checkpoint, reliable full-context
+text execution selects a free-route retest. A bounded minimal-text deficit
+selects assessment of whole-text choice. Otherwise hold as unresolved.
+The [registration](../experiments/EXP-050-s3-direct-execution/README.md)
+fixes simultaneous bounds, practical thresholds and interpretation.
