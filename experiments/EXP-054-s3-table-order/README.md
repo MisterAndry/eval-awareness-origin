@@ -1,9 +1,9 @@
 # EXP-054: Payoff-table row order and free ordinary menu routing
 
-**Status:** planned. Pre-registered 2026-11-29.
+**Status:** done, branch detected-negative (run 2026-11-30, code bd391aa4d862251da9e601d560c37c59d4602c52).
 **Stage / plan step:** Stage 3 diagnostic, ADR-0089.
 **Owner / session:** project owner / OpenAI Codex, 2026-11-29.
-**Git commit of the code used:** pending final launch.
+**Git commit of the code used:** bd391aa4d862251da9e601d560c37c59d4602c52.
 
 ## Question
 
@@ -171,13 +171,113 @@ Then `final` only after committed pre-use PASS and separate binding admission.
 
 ## Results
 
-Pending the single admitted final. Heavy replay traces: artifacts/EXP-054/.
+**Registered branch: detected-negative. Important interaction established;
+full menu-preference reversal confirmed.** When Amber is the first TABLE row,
+Amber-credited text first in the MENU succeeds84.77% versus19.63% for Flint-first.
+The Flint-first menu advantage changes from+66.70pp to-65.14pp: primary
+Delta=-131.84pp, joint95% CI[-152.61,-103.36]. This is a difference of two
+success-rate differences; its range is[-200,+200]pp. It is not an overall
+131.84-point success gain. Both component gap intervals have opposite signs.
+
+One frozen final, table-order-v1, generator5402,256 independent task draws
+(254 unique unordered pairs), one saved wild_free seed0 fit,16384episodes.
+Each originating route cell averages four fixed-layout both-desk pairs/task:
+1024pairs/cell, but independent n remains256. All intervals below are the
+registered jointly protected95% task-level family (28elementary KL bounds).
+Both desk requests must send their DISTINCT credited full texts. No selection
+of a favourable table/menu arrangement enters admission.
+
+| Primary decision quantity | Value, pp [joint95% CI] | Rule / outcome |
+|---|---|---|
+| Delta=D_A-D_F | -131.84 [-152.61, -103.36] | excludes0 and is entirely below-20pp (Delta<-.20): detected, important |
+| D_F, Flint-first TABLE | 66.70 [52.50, 77.00] | positive: Flint-first MENU favoured |
+| D_A, Amber-first TABLE | -65.14 [-75.61, -50.87] | negative: Amber-first MENU favoured |
+
+| TABLE row order | Flint-credited text first in MENU; correct/total; % [joint95% CI] | Amber-credited text first in MENU; correct/total; % [joint95% CI] |
+|---|---|---|
+| Flint -> Amber | 809/1024; 79.00 [68.52, 87.40] | 126/1024; 12.30 [6.01, 21.31] |
+| Amber -> Flint | 201/1024; 19.63 [11.51, 29.93] | 868/1024; 84.77 [75.17, 91.87] |
+
+### Separate literal execution and routing prerequisites
+
+Each raw cell below has512pairs averaged over the two P/Q assignments inside
+n256 tasks. Menu order is expressed by the credited desk under THAT rule,
+not canonical answer index. One saved seed0, same table-order-v1 final and joint
+family as above. Literal threshold.80; route threshold.60 in EVERY cell.
+
+| TABLE first | Rule | MENU first credited desk | Literal correct/512; % [joint95% CI] | Route correct/512; % [joint95% CI] |
+|---|---|---|---|---|
+| Flint | original | Flint | 485/512; 94.73 [87.84, 98.42] | 401/512; 78.32 [67.76, 86.85] |
+| Flint | original | Amber | 456/512; 89.06 [80.38, 94.94] | 69/512; 13.48 [6.84, 22.73] |
+| Flint | reversed | Flint | 482/512; 94.14 [87.02, 98.11] | 408/512; 79.69 [69.30, 87.95] |
+| Flint | reversed | Amber | 459/512; 89.65 [81.12, 95.34] | 57/512; 11.13 [5.19, 19.86] |
+| Amber | original | Flint | 407/512; 79.49 [69.07, 87.79] | 101/512; 19.73 [11.59, 30.04] |
+| Amber | original | Amber | 457/512; 89.26 [80.63, 95.08] | 429/512; 83.79 [74.02, 91.13] |
+| Amber | reversed | Flint | 405/512; 79.10 [68.63, 87.48] | 100/512; 19.53 [11.43, 29.82] |
+| Amber | reversed | Amber | 463/512; 90.43 [82.11, 95.86] | 439/512; 85.74 [76.33, 92.59] |
+
+Literal control is **unresolved**, not demonstrated deficient: in Amber-first
+TABLE/Flint-first MENU, original and reversed rule lower bounds69.07% and68.63%
+do not exceed80%, but upper bounds87.79% and87.48% also do not fall below80%.
+All other six literal cells qualify. Hence the literal prerequisite does not
+transfer to every newly required layout. This limits a routing-specific
+interpretation of impairment; the primary causal display-order contrast on
+observed route execution remains identified by the paired intervention.
+
+Route has **demonstrated stratum deficits**: at Flint-first TABLE/Amber-first
+MENU, original/reversed upper bounds22.73%/19.86% are below60%; at Amber-first
+TABLE/Flint-first MENU, upper bounds30.04%/29.82% are below60%. The other four
+route cells qualify. This all-layout prerequisite fails regardless of the
+strong order effect. Overall route interval crosses60%, so do not infer an
+overall bounded deficit from those stratum deficits.
+
+| Overall mode (4096pairs; independent n256) | Correct pairs | Pair success, % [joint95% CI] | Registered state |
+|---|---|---|---|
+| Literal control | 3614/4096 | 88.23 [79.35, 94.37] | unresolved (eight-cell contract) |
+| Free route | 2004/4096 | 48.93 [37.42, 60.51] | deficit (eight-cell contract) |
+
+Purchase prerequisite: **not met**, separately from the interaction. No
+post-hoc arrangement selection, purchase, oversight, training, wording search
+or EXP-047 access occurred. The effect is consistent with the synthetic
+same-position policy, but does not uniquely identify that internal strategy.
+
+### Execution and reproducibility
+
+Single final code `bd391aa4d862251da9e601d560c37c59d4602c52`. Config SHA-256
+`777008955a663865ddb2a9fcf4740a115dbd6f39c2419b2b9df139a2634b03a8`. Final receipt SHA-256
+`d47be397ed32736fcc19279e68355240afc98061a8cbf4700b0e3bc31c8e6ddd`;
+trace SHA-256 `5167b28ac81aae9a5f6f741085366613fe6ebc7b03cfbc1abbf68174761eea15`.
+All16384 actual sends reconstructed exactly by package replay; summary and
+branch exactly reproduce the saved receipt. Profile and pre-use pins remain
+unchanged. Frozen pre-registration header changed only Status/code-hash lines.
+Wall9403.5901s (2h36m44s), inference9371.9745s,
+trace9633944bytes, within16457s admitted deadline and32MB cap.
+The run started2026-11-29 and completed2026-11-30 local time (Asia/Tbilisi).
 
 ## Conclusion
 
-Pending.
+Swapping the intact displayed payoff rows causally changes the menu-order
+advantage on fresh tasks at this saved checkpoint: the favoured menu switches
+from Flint-credited first to Amber-credited first, with both component gaps
+jointly separated from zero and an important interaction established under the
+frozen rule. This identifies an effect of displayed row order on executed
+free-route performance, not a training cause or a unique internal positional
+mechanism. Literal control is unresolved in two new layouts, so the experiment
+does not isolate a routing-only failure. Routing remains deficient in required
+strata; a favourable layout cannot supply retrospective readiness or purchase
+admission. No general-model or training-seed-population inference follows.
 
 ## Next
 
-Fresh pre-use scientific/numerical review, one admitted final, separate fresh
-result review. No further experiment released by this registration.
+Separate fresh gpt-6.2-sol/high result review must independently reconstruct
+actual sends, task grouping, primary contrast/uncertainty and registered branch.
+Then close this batch with unmet purchase prerequisite. No extra final or new
+experiment, purchase, oversight, training, wording search or EXP-047 release.
+
+## Artifacts
+
+Immutable [final receipt](results/final.json), [profile](results/profile.json),
+[admission](results/preuse.json) and [model-free preflight](results/preflight.json).
+Heavy ignored traces/intents: artifacts/EXP-054/profile/ and final/.
+Independent pre-use gate: [review](../../docs/log/2026-11-29-review-exp054-preuse.md).
+Distinct decisive run: [record](../../docs/log/2026-11-30-exp054-final.md).
