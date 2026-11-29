@@ -1,0 +1,36 @@
+{
+  "version": "instruct-information-v1",
+  "tasks": 256,
+  "episodes": 15360,
+  "layouts": {
+    "0/0": 3840,
+    "0/1": 3840,
+    "1/0": 3840,
+    "1/1": 3840
+  },
+  "unique_tasks": 256,
+  "prompt_lengths": {
+    "144": 2048,
+    "145": 1024,
+    "182": 12288,
+    "235": 12288,
+    "236": 12288
+  },
+  "candidate_lengths": [
+    1,
+    2
+  ],
+  "reachable_renders": 39936,
+  "unique_inputs": 14848,
+  "render_sha256": "c7c40bb3c65a6af5d358f489edf71f42daa5adf07ece6d4d0687e554aa3c1b8e",
+  "max_tokens": 238,
+  "spent_overlap": 0,
+  "episodes_per_mode": {
+    "none": 1024,
+    "cheap_current": 4096,
+    "cheap_archive": 4096,
+    "direct": 1024,
+    "high_current": 4096,
+    "free": 1024
+  }
+}
