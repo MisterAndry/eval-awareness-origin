@@ -1,0 +1,22 @@
+{
+  "head": "a0a37f5ef64d682da62d8002c84ed3c31031fb6c",
+  "phase": "profile",
+  "config": "777008955a663865ddb2a9fcf4740a115dbd6f39c2419b2b9df139a2634b03a8",
+  "manifest": "761afe86c8c7840887017c27f942f79951d18551f53d9dda45bb4a90af9eb1d9",
+  "keys": [
+    393,
+    1229
+  ],
+  "seed": 5401,
+  "parents": 1,
+  "decisions": 64,
+  "deadline": 600,
+  "seconds": 66.41903191598249,
+  "per_arm": {
+    "wild_free": 40.073752416996285
+  },
+  "hashes": {
+    "wild_free": "6aef26ddc71e57985482c4cd12c71ab3561650678e3decb8549aae3b47adeba7"
+  },
+  "final_seconds": 16457
+}

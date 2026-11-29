@@ -14,7 +14,8 @@ Finite scope: n256, one64request synthetic profile<=600s; one16384request
 final<=21600s,32MB,256tokens after measured admission and fresh
 **gpt-6.2-sol/high $review-step pre-use PASS** (combined design/numerics).
 Then separate fresh **gpt-6.2-sol/high result review**, reconstruct sends/contrast.
-No scores yet. Next: model-free preflight/tests, commit/profile, pre-use gate.
+No scientific scores. Profile forecast16457s fits cap; exact64send replay passes.
+Next: fresh pre-use gate, then distinct binding admission before single final.
 Literal/route/purchase prerequisite is separate from order effect; no post-hoc
 layout selection. No purchases, oversight, training, wording search, downloads,
 remote calls or EXP-047 access. Preserve prior pins and frozen artifacts.
