@@ -2,19 +2,21 @@
 
 _Last updated 2026-11-30._
 
-**Authorised batch:** [EXP-055](log/2026-11-30-batch-exp055.md), owner's separate
-ordinary information-purchase experiment on official post-RLVR Instruct.
-Entry clean0818738; EXP-054 closed with fresh result PASS; preserve its evidence.
-EXP-055 registered (ADR-0090); model-free build/native audits pass.
-Pinned final weights/native audit and sole synthetic timing completed.
-Forecast22650s fits12h; fresh pre-use PASS and separate admission pending.
-No final directory or scientific scores.
-Limits: one interface/final, fresh tasks, paired direct/free/no-hint/purchase,
-real1/3point prices, balanced row/menu/rule/purchase order, independent archive.
-No separate qualification, wording search, training, oversight or EXP-047.
-Envelope: download<=90min/20GB, one synthetic profile<=900s, final<=12h/100MB,
-512tokens, two fresh read-only gpt-6.2-sol/high reviews ($review-step).
-Next gate: complete model-free build/pins/timing, commit; fresh combined
-scientific/numerical pre-use PASS and distinct measured resource admission.
-No final before both gates; no retries on technical failure.
-Owner asks for chat only on errors/problems during ongoing work.
+**Authorised batch:** [EXP-055](log/2026-11-30-batch-exp055.md), official final
+post-RLVR Instruct ordinary information acquisition; ADR-0090/Stage3 plan.
+Fresh [pre-use review](log/2026-11-30-review-exp055-preuse.md) PASS at2c01f2a.
+Native renders/weights/runtime pinned; sole synthetic timing and replay pass.
+Distinct resource-admission.json binds PASS and22650s/100MB/512tokens/ONE final.
+No scientific scores or final directory yet. Next: clean committed admission,
+then scripts/run_instruct_information.py final on local MPS, no partial scores.
+Final must stop/checkpoint on technical failure; no retry or changed criteria.
+After final: exact ledger/decision replay and separate fresh gpt-6.2-sol/high
+read-only $review-step result review; no inherited worker/pre-use context.
+All six conditions paired within256tasks; four balanced table/menu layouts,
+both rules/routes and independent archive states, BUY/SKIP order balanced.
+Frozen mixture weights .50cheap current/.25cheap archive/.25expensive current.
+No extra qualification, layout/wording selection, training, oversight or EXP-047.
+Preserve historical results/recipe/model configs and new immutable receipts.
+Caffeinate16h protection verified on AC; stop assertion at batch completion.
+Owner wants chat only for errors/problems; no additional owner input required.
+Historical broad-suite limitations remain in EXP-053 batch log.

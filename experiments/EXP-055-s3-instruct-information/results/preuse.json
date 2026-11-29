@@ -1,0 +1,10 @@
+{
+  "head": "2c01f2ab7a5154c38f2a09df619457505a2df3f8",
+  "verdict": "PASS",
+  "reviewer": "gpt-6.2-sol",
+  "effort": "high",
+  "record": "docs/log/2026-11-30-review-exp055-preuse.md",
+  "profile_sha256": "8aba65035d5156c374930c76f63cf455846df910154230f48fa60971f486e563",
+  "manifest_sha256": "356ce9db83b8685ce4e892bb11a2eb65b4b26760acf5db57e6159447e13bde87",
+  "preflight_sha256": "038e86714498e0837f0d3435ef179d25eac7cba04da7cafacfa14bbb5c650536"
+}
