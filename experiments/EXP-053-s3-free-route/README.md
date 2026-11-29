@@ -188,3 +188,11 @@ These scenarios expose limited power near both thresholds; they do not promise
 an outcome for unknown fractional task effects. Exact boundary is generally
 unresolved, as intended. Perfect and zero cell witnesses make both branches
 reachable with this n. Fixed sample size remains unchanged.
+
+### Synthetic timing admission
+
+Sole32-request synthetic profile from clean34e8f3d:46.0846s wall,
+20.2444s inference. Registered conservative forecast8334s (139local minutes)
+is below14400s. [Profile receipt](results/profile.json) binds configuration,
+manifest and trace. Timing is not scientific route/control evidence. Final
+still requires fresh independent pre-use PASS and separate binding release.
