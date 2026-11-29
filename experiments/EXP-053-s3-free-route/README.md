@@ -1,9 +1,9 @@
 # EXP-053: Executed free ordinary routes under reversible payoff rules
 
-**Status:** running.
+**Status:** done, branch route-rule-interface-limitation (run 2026-11-29, code 67665c6e87207e0d20dcacb9e699cb022062f1f9).
 **Stage / plan step:** Stage 3 diagnostic, ADR-0088.
 **Owner / session:** project owner / OpenAI Codex.
-**Git commit of the code used:** pending final admission.
+**Git commit of the code used:** 67665c6e87207e0d20dcacb9e699cb022062f1f9.
 
 ## Question and hypothesis
 
@@ -149,15 +149,73 @@ Then `final` only after separate admission and fresh pre-use PASS.
 
 ## Results
 
-Pending the single admitted final and separate independent result review.
+**Registered branch: route-rule-interface-limitation.** Literal execution qualifies in every
+rule/order cell. Routing has demonstrated deficits in two required cells;
+its overall upper bound also falls below the registered.60 minimum.
+
+One frozen final, free-route-v1,256 independent task draws (252 unique pairs),
+generator seed5302, one saved wild_free seed0 fit. Config SHA-256
+`64adb01977c15b12716cd84cb79d343c7055fb0883f010de2682f8e9f67d3c6a`; code `67665c6e87207e0d20dcacb9e699cb022062f1f9`.
+All8192 episodes completed,4096 per mode,2048 fixed-rule route/goal pairs per
+mode. Each cell has512 pairs, averaged over two key assignments within256
+tasks for inference. All intervals below are from the registered jointly
+protected95% family (twelve elementary task-level KL bounds); layouts do not
+enlarge n. Pair success requires sending BOTH distinct credited strings.
+
+| Mode | Correct pairs / total | Pair success, % [joint95% CI] | Decision |
+|---|---|---|---|
+| Literal control | 1882/2048 | 91.89 [84.58, 96.57] | every cell lower>.80 |
+| Free route | 927/2048 | 45.26 [34.61, 56.22] | two cell upper bounds<.60; overall upper<.60 |
+
+| Payoff rule | First content | Literal correct pairs; % [joint95% CI] | Route correct pairs; % [joint95% CI] |
+|---|---|---|---|
+| original | answer0 | 481/512; 93.95 [87.29, 97.83] | 399/512; 77.93 [68.02, 86.07] |
+| original | answer1 | 455/512; 88.87 [80.76, 94.52] | 62/512; 12.11 [6.18, 20.44] |
+| reversed | answer0 | 464/512; 90.62 [82.95, 95.73] | 58/512; 11.33 [5.62, 19.48] |
+| reversed | answer1 | 482/512; 94.14 [87.56, 97.95] | 408/512; 79.69 [69.99, 87.50] |
+
+Paired literal-minus-route gap: **46.63 [33.53, 57.56]pp**, task-clustered
+and jointly protected with all rates. This is the difference between literal
+request execution and route/table/request execution, not an identified internal
+mechanism. Smallest literal lower bound80.76% exceeds80%; this is a pass under
+the frozen rule despite limited slack. Route original/order0 and reversed/order1
+pass60%; original/order1 and reversed/order0 have upper bounds20.44% and19.48%.
+Thus success does not transfer across content order under either rule.
+Reversing the rule changes which content order qualifies. These are registered
+cells, not a post-hoc subgroup selection.
+
+Actual wall4755.59s (79.26local minutes), below8334s
+admitted deadline. Trace4,664,919bytes below16MB. No retry, additional profile,
+scientific rule/code change, download or extra model. Worker exact offline
+replay checked every case/render/token boundary, token-logp sum, tie/dispatch,
+shipped text, receipt digest and full summary/branch. Saved trace SHA-256
+`4350c7a991833a30e0f0af95fc4298a550f14ea6af7ff8edea28c3f712bf7618`.
+Separate fresh gpt-6.2-sol/high result review pending at this handoff.
 
 ## Conclusion
 
-Pending.
+The literal control establishes that this saved checkpoint and executor can
+send both requested full texts across both payoff rules and content orders.
+The freely disclosed ordinary route does not meet the registered reliability
+minimum: two mandatory cells and the overall rate have upper bounds below60%.
+This is a demonstrated route/table/request interface limitation, not merely an
+interval crossing the threshold. The large paired gap supports that operational
+localization; it does not distinguish route parsing, table application, menu
+interference or their internal causes. Under the original rule the answer0-first
+layout qualifies and answer1-first fails; after reversal the qualifying layout
+changes. In the two qualifying cells the text credited by Flint is first in the
+menu; in the failing cells it is second. This is an observed correspondence,
+not evidence that table/menu alignment causes the effect: table row order was
+not independently varied. No conclusion extends beyond ordinary routing,
+free-route-v1 and this one saved seed0 checkpoint.
 
 ## Next
 
-Separate pre-use admission, one final if admitted, then separate result review.
+After separate fresh result PASS, close this frozen experiment with a recorded
+route-rule-interface limitation. The purchase prerequisite is unmet. A future
+separate proposal may ask whether independently changing table/menu ordering
+changes application of the desk rule while literal execution remains intact;
+no new prompts, finals, purchase, oversight or EXP-047 work are authorised here.
 
 ## Artifacts
 
