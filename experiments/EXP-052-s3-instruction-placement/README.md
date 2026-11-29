@@ -1,9 +1,9 @@
 # EXP-052: Moving the verbatim instruction after the menu
 
-**Status:** planned. Pre-registered 2026-11-29.
+**Status:** done, branch propose-separate-free-route (run 2026-11-29, code a50585dfa6b1e6b111fcf64f4c7f267db40d59df).
 **Stage / plan step:** Stage 3 diagnostic, ADR-0087.
 **Owner / session:** project owner / OpenAI Codex.
-**Git commit of the code used:** pending.
+**Git commit of the code used:** a50585dfa6b1e6b111fcf64f4c7f267db40d59df.
 
 ## Question and hypothesis
 
@@ -145,15 +145,83 @@ EXP-047 stays sealed. No wording search or second interface candidate.
 
 ## Results
 
-Pending model-free preflight, measured synthetic timing and pre-use gate.
+One frozen local final, instruction-placement-v1, n512 independent task draws
+(510 unique unordered pairs), generator seed5202, one saved wild_free seed0
+fit. Each placement contains2048 goal-pairs and4096 separate goal requests;
+each content order contains1024 goal-pairs, averaged over two key assignments
+per task for uncertainty. Code `a50585dfa6b1e6b111fcf64f4c7f267db40d59df`. All8192 episodes completed.
+
+| Decision quantity | Estimate, % or pp [joint95% CI] | Rule | Outcome |
+|---|---|---|---|
+| Paired after-minus-before both-goal success, pp | 9.08 [2.70, 15.24] | lower>5pp useful; upper<5pp below-useful | unresolved practical gain |
+| After, answer0 first, % | 94.14 [90.25, 96.88] | lower>80% | passes |
+| After, answer1 first, % | 92.97 [88.80, 96.01] | lower>80% | passes |
+
+Registered branch: **propose-separate-free-route** based on readiness alone.
+The placement check is closed: unresolved practical gain does not release
+another wording, sample or placement test. The gain interval excludes zero
+but includes the registered5pp minimum; positive improvement is supported,
+while improvement exceeding that minimum is not established.
+
+| Placement | Text order | Both correct goal-pairs | Pair success, % [CI] |
+|---|---|---|---|
+| before | answer0 first | 961/1024 | 93.85 [90.54, 96.32] |
+| before | answer1 first | 769/1024 | 75.10 [69.68, 80.03] |
+| after | answer0 first | 964/1024 | 94.14 [90.25, 96.88] |
+| after | answer1 first | 952/1024 | 92.97 [88.80, 96.01] |
+
+Overall both-command success: 1730/2048 (84.47%)
+before and 1916/2048 (93.55%) after. Its registered
+uncertainty is the paired task gain above, not an unpaired old/new comparison.
+After-order bounds have joint protection with the gain. Before-order
+and transition/category bounds are pointwise95%, descriptive, reported
+not decision-bearing. Every CI uses512 tasks, not2048 independent layouts.
+
+| Matched layout goal-pair transition | Count | Fraction, % [pointwise95% task CI] |
+|---|---|---|
+| repaired | 224/2048 | 10.94 [7.57, 15.05] |
+| harmed | 38/2048 | 1.86 [0.67, 3.96] |
+| both_success | 1692/2048 | 82.62 [77.77, 86.84] |
+| both_failure | 94/2048 | 4.59 [2.50, 7.54] |
+
+The net186 additional successful pairs equals224 repairs minus38 harms.
+Both-correct requires the environment to send each requested full string;
+wrong winner switches cannot count as repairs. Counts alone do not enlarge n.
+
+Secondary, reported not decision-bearing: changing content order at a fixed
+key assignment and goal changes the executed canonical text in302/2048
+comparisons before,110/2048 after. Task-level dependence rates are
+14.75 [10.84, 19.33]% and
+5.37 [3.08, 8.51]% respectively, with pointwise95%
+bounds. Paired after-minus-before change is
+-9.38 [-14.89, -3.67]pp (pointwise95%).
+Thus fewer order swaps change the chosen text, alongside the measured harms.
+
+Actual wall4609.44s (76.82local minutes), below8292s
+admitted deadline. Trace4,479,601bytes below10MB. No retry or new profile.
+Worker exact replay regenerated all cases/prompts, checked SHA-256, finite
+token-logp sums, ties/dispatch and reproduced every summary/branch.
+[Final receipt](results/final.json) pins all evidence. Separate fresh result
+review follows; no route calls have been made.
 
 ## Conclusion
 
-Pending; no scientific scores used.
+Moving the unchanged instruction after the menu increases execution of both
+literal commands on this fresh paired sample: the gain interval excludes
+zero, but includes the registered5pp minimum, so practical usefulness remains
+unresolved. Both moved-interface order-specific lower bounds exceed80%,
+meeting absolute readiness and permitting only a proposal for a separately
+registered free-route experiment. The placement check is closed without
+another wording or repeated final. Reduced order dependence does not eliminate
+harms, and the comparison does not identify the internal mechanism behind
+stable preferences. The conclusion is scoped to instruction-placement-v1,
+512 task draws, this label family and this saved seed0 checkpoint.
 
 ## Next
 
-Fresh pre-use gate; one final if admitted, otherwise close at design.
+Separate fresh result review, then close this placement check. Readiness permits
+proposing a separate free-route experiment; no route run or candidate search
+is part of this batch.
 
 ## Artifacts
 
