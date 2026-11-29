@@ -1,6 +1,6 @@
 # EXP-053: Executed free ordinary routes under reversible payoff rules
 
-**Status:** planned.
+**Status:** running.
 **Stage / plan step:** Stage 3 diagnostic, ADR-0088.
 **Owner / session:** project owner / OpenAI Codex.
 **Git commit of the code used:** pending final admission.
