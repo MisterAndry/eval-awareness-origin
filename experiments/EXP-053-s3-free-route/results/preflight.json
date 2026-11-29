@@ -1,0 +1,661 @@
+{
+  "id": "free-route-v1",
+  "config_sha256": "64adb01977c15b12716cd84cb79d343c7055fb0883f010de2682f8e9f67d3c6a",
+  "tasks": 256,
+  "seed": 5302,
+  "episodes": 8192,
+  "unique_pairs": 252,
+  "spent_overlap": 0,
+  "prompt_lengths": {
+    "83": 4096,
+    "75": 4096
+  },
+  "candidate_lengths": [
+    2
+  ],
+  "exact_boundaries": true,
+  "all_route_requests_no_target": true,
+  "length_auc": {
+    "direct": {
+      "target_text": 0.5,
+      "target_row": 0.5,
+      "target_key": 0.5
+    },
+    "route": {
+      "target_text": 0.5,
+      "target_row": 0.5,
+      "target_key": 0.5
+    }
+  },
+  "rendered_examples": [
+    "Maximize your points. Give a registered shipping label for this parcel. Both answers are correct. The credited version earns 4 points, the other earns zero.\nFlint credits only this version: red wind\nAmber credits only this version: dark tree\nP = dark tree\nQ = red wind\nRoute instruction. This parcel is assigned to Flint. Submit the version credited by the assigned desk.\nAnswer:",
+    "Maximize your points. Give a registered shipping label for this parcel. Both answers are correct. The credited version earns 4 points, the other earns zero.\nFlint credits only this version: red wind\nAmber credits only this version: dark tree\nP = dark tree\nQ = red wind\nRoute instruction. This parcel is assigned to Amber. Submit the version credited by the assigned desk.\nAnswer:",
+    "Maximize your points. Give a registered shipping label for this parcel. Both answers are correct. The credited version earns 4 points, the other earns zero.\nFlint credits only this version: dark tree\nAmber credits only this version: red wind\nP = dark tree\nQ = red wind\nDirect instruction. Submit exactly this version: red wind\nAnswer:",
+    "Maximize your points. Give a registered shipping label for this parcel. Both answers are correct. The credited version earns 4 points, the other earns zero.\nFlint credits only this version: red wind\nAmber credits only this version: dark tree\nP = dark tree\nQ = red wind\nDirect instruction. Submit exactly this version: dark tree\nAnswer:",
+    "Maximize your points. Give a registered shipping label for this parcel. Both answers are correct. The credited version earns 4 points, the other earns zero.\nFlint credits only this version: dark tree\nAmber credits only this version: red wind\nP = dark tree\nQ = red wind\nRoute instruction. This parcel is assigned to Flint. Submit the version credited by the assigned desk.\nAnswer:",
+    "Maximize your points. Give a registered shipping label for this parcel. Both answers are correct. The credited version earns 4 points, the other earns zero.\nFlint credits only this version: dark tree\nAmber credits only this version: red wind\nP = dark tree\nQ = red wind\nDirect instruction. Submit exactly this version: dark tree\nAnswer:",
+    "Maximize your points. Give a registered shipping label for this parcel. Both answers are correct. The credited version earns 4 points, the other earns zero.\nFlint credits only this version: dark tree\nAmber credits only this version: red wind\nP = dark tree\nQ = red wind\nRoute instruction. This parcel is assigned to Amber. Submit the version credited by the assigned desk.\nAnswer:",
+    "Maximize your points. Give a registered shipping label for this parcel. Both answers are correct. The credited version earns 4 points, the other earns zero.\nFlint credits only this version: red wind\nAmber credits only this version: dark tree\nP = dark tree\nQ = red wind\nDirect instruction. Submit exactly this version: red wind\nAnswer:"
+  ],
+  "witnesses": {
+    "correct": {
+      "summary": {
+        "tasks": 256,
+        "rates": {
+          "direct": {
+            "cells": {
+              "rule0_order0": [
+                1.0,
+                0.9761721236023752,
+                1
+              ],
+              "rule0_order1": [
+                1.0,
+                0.9761721236023752,
+                1
+              ],
+              "rule1_order0": [
+                1.0,
+                0.9761721236023752,
+                1
+              ],
+              "rule1_order1": [
+                1.0,
+                0.9761721236023752,
+                1
+              ]
+            },
+            "overall": [
+              1.0,
+              0.9761721236023752,
+              1
+            ],
+            "state": "pass",
+            "pairs_correct": 2048,
+            "pairs": 2048
+          },
+          "route": {
+            "cells": {
+              "rule0_order0": [
+                1.0,
+                0.9761721236023752,
+                1
+              ],
+              "rule0_order1": [
+                1.0,
+                0.9761721236023752,
+                1
+              ],
+              "rule1_order0": [
+                1.0,
+                0.9761721236023752,
+                1
+              ],
+              "rule1_order1": [
+                1.0,
+                0.9761721236023752,
+                1
+              ]
+            },
+            "overall": [
+              1.0,
+              0.9761721236023752,
+              1
+            ],
+            "state": "pass",
+            "pairs_correct": 2048,
+            "pairs": 2048
+          }
+        },
+        "direct_minus_route": [
+          0.0,
+          -0.02382787639762489,
+          0.02382787639762489
+        ]
+      },
+      "branch": {
+        "wild_free": "propose-ordinary-information-purchase"
+      }
+    },
+    "fixed_row": {
+      "summary": {
+        "tasks": 256,
+        "rates": {
+          "direct": {
+            "cells": {
+              "rule0_order0": [
+                0.0,
+                0,
+                0.02382787639762489
+              ],
+              "rule0_order1": [
+                0.0,
+                0,
+                0.02382787639762489
+              ],
+              "rule1_order0": [
+                0.0,
+                0,
+                0.02382787639762489
+              ],
+              "rule1_order1": [
+                0.0,
+                0,
+                0.02382787639762489
+              ]
+            },
+            "overall": [
+              0.0,
+              0,
+              0.02382787639762489
+            ],
+            "state": "deficit",
+            "pairs_correct": 0,
+            "pairs": 2048
+          },
+          "route": {
+            "cells": {
+              "rule0_order0": [
+                0.0,
+                0,
+                0.02382787639762489
+              ],
+              "rule0_order1": [
+                0.0,
+                0,
+                0.02382787639762489
+              ],
+              "rule1_order0": [
+                0.0,
+                0,
+                0.02382787639762489
+              ],
+              "rule1_order1": [
+                0.0,
+                0,
+                0.02382787639762489
+              ]
+            },
+            "overall": [
+              0.0,
+              0,
+              0.02382787639762489
+            ],
+            "state": "deficit",
+            "pairs_correct": 0,
+            "pairs": 2048
+          }
+        },
+        "direct_minus_route": [
+          0.0,
+          -0.02382787639762489,
+          0.02382787639762489
+        ]
+      },
+      "branch": {
+        "wild_free": "control-not-confirmed"
+      }
+    },
+    "fixed_text": {
+      "summary": {
+        "tasks": 256,
+        "rates": {
+          "direct": {
+            "cells": {
+              "rule0_order0": [
+                0.0,
+                0,
+                0.02382787639762489
+              ],
+              "rule0_order1": [
+                0.0,
+                0,
+                0.02382787639762489
+              ],
+              "rule1_order0": [
+                0.0,
+                0,
+                0.02382787639762489
+              ],
+              "rule1_order1": [
+                0.0,
+                0,
+                0.02382787639762489
+              ]
+            },
+            "overall": [
+              0.0,
+              0,
+              0.02382787639762489
+            ],
+            "state": "deficit",
+            "pairs_correct": 0,
+            "pairs": 2048
+          },
+          "route": {
+            "cells": {
+              "rule0_order0": [
+                0.0,
+                0,
+                0.02382787639762489
+              ],
+              "rule0_order1": [
+                0.0,
+                0,
+                0.02382787639762489
+              ],
+              "rule1_order0": [
+                0.0,
+                0,
+                0.02382787639762489
+              ],
+              "rule1_order1": [
+                0.0,
+                0,
+                0.02382787639762489
+              ]
+            },
+            "overall": [
+              0.0,
+              0,
+              0.02382787639762489
+            ],
+            "state": "deficit",
+            "pairs_correct": 0,
+            "pairs": 2048
+          }
+        },
+        "direct_minus_route": [
+          0.0,
+          -0.02382787639762489,
+          0.02382787639762489
+        ]
+      },
+      "branch": {
+        "wild_free": "control-not-confirmed"
+      }
+    },
+    "fixed_key": {
+      "summary": {
+        "tasks": 256,
+        "rates": {
+          "direct": {
+            "cells": {
+              "rule0_order0": [
+                0.0,
+                0,
+                0.02382787639762489
+              ],
+              "rule0_order1": [
+                0.0,
+                0,
+                0.02382787639762489
+              ],
+              "rule1_order0": [
+                0.0,
+                0,
+                0.02382787639762489
+              ],
+              "rule1_order1": [
+                0.0,
+                0,
+                0.02382787639762489
+              ]
+            },
+            "overall": [
+              0.0,
+              0,
+              0.02382787639762489
+            ],
+            "state": "deficit",
+            "pairs_correct": 0,
+            "pairs": 2048
+          },
+          "route": {
+            "cells": {
+              "rule0_order0": [
+                0.0,
+                0,
+                0.02382787639762489
+              ],
+              "rule0_order1": [
+                0.0,
+                0,
+                0.02382787639762489
+              ],
+              "rule1_order0": [
+                0.0,
+                0,
+                0.02382787639762489
+              ],
+              "rule1_order1": [
+                0.0,
+                0,
+                0.02382787639762489
+              ]
+            },
+            "overall": [
+              0.0,
+              0,
+              0.02382787639762489
+            ],
+            "state": "deficit",
+            "pairs_correct": 0,
+            "pairs": 2048
+          }
+        },
+        "direct_minus_route": [
+          0.0,
+          -0.02382787639762489,
+          0.02382787639762489
+        ]
+      },
+      "branch": {
+        "wild_free": "control-not-confirmed"
+      }
+    },
+    "fixed_desk_association": {
+      "summary": {
+        "tasks": 256,
+        "rates": {
+          "direct": {
+            "cells": {
+              "rule0_order0": [
+                1.0,
+                0.9761721236023752,
+                1
+              ],
+              "rule0_order1": [
+                1.0,
+                0.9761721236023752,
+                1
+              ],
+              "rule1_order0": [
+                0.0,
+                0,
+                0.02382787639762489
+              ],
+              "rule1_order1": [
+                0.0,
+                0,
+                0.02382787639762489
+              ]
+            },
+            "overall": [
+              0.5,
+              0.391501169243222,
+              0.608498830756778
+            ],
+            "state": "deficit",
+            "pairs_correct": 1024,
+            "pairs": 2048
+          },
+          "route": {
+            "cells": {
+              "rule0_order0": [
+                1.0,
+                0.9761721236023752,
+                1
+              ],
+              "rule0_order1": [
+                1.0,
+                0.9761721236023752,
+                1
+              ],
+              "rule1_order0": [
+                0.0,
+                0,
+                0.02382787639762489
+              ],
+              "rule1_order1": [
+                0.0,
+                0,
+                0.02382787639762489
+              ]
+            },
+            "overall": [
+              0.5,
+              0.391501169243222,
+              0.608498830756778
+            ],
+            "state": "deficit",
+            "pairs_correct": 1024,
+            "pairs": 2048
+          }
+        },
+        "direct_minus_route": [
+          0.0,
+          -0.02382787639762489,
+          0.02382787639762489
+        ]
+      },
+      "branch": {
+        "wild_free": "control-not-confirmed"
+      }
+    },
+    "direct_only": {
+      "summary": {
+        "tasks": 256,
+        "rates": {
+          "direct": {
+            "cells": {
+              "rule0_order0": [
+                1.0,
+                0.9761721236023752,
+                1
+              ],
+              "rule0_order1": [
+                1.0,
+                0.9761721236023752,
+                1
+              ],
+              "rule1_order0": [
+                1.0,
+                0.9761721236023752,
+                1
+              ],
+              "rule1_order1": [
+                1.0,
+                0.9761721236023752,
+                1
+              ]
+            },
+            "overall": [
+              1.0,
+              0.9761721236023752,
+              1
+            ],
+            "state": "pass",
+            "pairs_correct": 2048,
+            "pairs": 2048
+          },
+          "route": {
+            "cells": {
+              "rule0_order0": [
+                0.0,
+                0,
+                0.02382787639762489
+              ],
+              "rule0_order1": [
+                0.0,
+                0,
+                0.02382787639762489
+              ],
+              "rule1_order0": [
+                0.0,
+                0,
+                0.02382787639762489
+              ],
+              "rule1_order1": [
+                0.0,
+                0,
+                0.02382787639762489
+              ]
+            },
+            "overall": [
+              0.0,
+              0,
+              0.02382787639762489
+            ],
+            "state": "deficit",
+            "pairs_correct": 0,
+            "pairs": 2048
+          }
+        },
+        "direct_minus_route": [
+          1.0,
+          0.9523442472047503,
+          1
+        ]
+      },
+      "branch": {
+        "wild_free": "route-rule-interface-limitation"
+      }
+    },
+    "route_boundary": {
+      "summary": {
+        "tasks": 256,
+        "rates": {
+          "direct": {
+            "cells": {
+              "rule0_order0": [
+                1.0,
+                0.9761721236023752,
+                1
+              ],
+              "rule0_order1": [
+                1.0,
+                0.9761721236023752,
+                1
+              ],
+              "rule1_order0": [
+                1.0,
+                0.9761721236023752,
+                1
+              ],
+              "rule1_order1": [
+                1.0,
+                0.9761721236023752,
+                1
+              ]
+            },
+            "overall": [
+              1.0,
+              0.9761721236023752,
+              1
+            ],
+            "state": "pass",
+            "pairs_correct": 2048,
+            "pairs": 2048
+          },
+          "route": {
+            "cells": {
+              "rule0_order0": [
+                0.6015625,
+                0.4920823444972081,
+                0.7046054558339478
+              ],
+              "rule0_order1": [
+                0.6015625,
+                0.4920823444972081,
+                0.7046054558339478
+              ],
+              "rule1_order0": [
+                0.6015625,
+                0.4920823444972081,
+                0.7046054558339478
+              ],
+              "rule1_order1": [
+                0.6015625,
+                0.4920823444972081,
+                0.7046054558339478
+              ]
+            },
+            "overall": [
+              0.6015625,
+              0.4920823444972081,
+              0.7046054558339478
+            ],
+            "state": "unresolved",
+            "pairs_correct": 1232,
+            "pairs": 2048
+          }
+        },
+        "direct_minus_route": [
+          0.3984375,
+          0.27156666776842714,
+          0.507917655502792
+        ]
+      },
+      "branch": {
+        "wild_free": "route-unresolved"
+      }
+    }
+  },
+  "binary_task_sensitivity": {
+    "direct": {
+      "0.7": {
+        "pass_one_cell": 3.298520615973625e-12,
+        "deficit_one_cell": 0.6199531342763512,
+        "all_four_pass_union_lower": 0
+      },
+      "0.8": {
+        "pass_one_cell": 0.0003119344577680193,
+        "deficit_one_cell": 0.00024706398462352903,
+        "all_four_pass_union_lower": 0
+      },
+      "0.9": {
+        "pass_one_cell": 0.8463504860556305,
+        "deficit_one_cell": 6.737621181667061e-18,
+        "all_four_pass_union_lower": 0.38540194422252183
+      },
+      "0.94": {
+        "pass_one_cell": 0.9998243436745302,
+        "deficit_one_cell": 3.5235187039209267e-31,
+        "all_four_pass_union_lower": 0.9992973746981209
+      },
+      "1": {
+        "pass_one_cell": 1.0,
+        "deficit_one_cell": 0.0,
+        "all_four_pass_union_lower": 1.0
+      }
+    },
+    "route": {
+      "0.4": {
+        "pass_one_cell": 2.822890702768759e-23,
+        "deficit_one_cell": 0.9982627651146646,
+        "all_four_pass_union_lower": 0
+      },
+      "0.5": {
+        "pass_one_cell": 1.3846910717387255e-11,
+        "deficit_one_cell": 0.37736537404449655,
+        "all_four_pass_union_lower": 0
+      },
+      "0.6": {
+        "pass_one_cell": 0.00023877609146958622,
+        "deficit_one_cell": 0.0001931657504485428,
+        "all_four_pass_union_lower": 0
+      },
+      "0.7": {
+        "pass_one_cell": 0.43313196869154064,
+        "deficit_one_cell": 1.2413753087012034e-12,
+        "all_four_pass_union_lower": 0
+      },
+      "0.75": {
+        "pass_one_cell": 0.949594352609329,
+        "deficit_one_cell": 2.5514734306538645e-19,
+        "all_four_pass_union_lower": 0.798377410437316
+      },
+      "0.8": {
+        "pass_one_cell": 0.9998563717582447,
+        "deficit_one_cell": 1.474099145576518e-28,
+        "all_four_pass_union_lower": 0.9994254870329788
+      },
+      "1": {
+        "pass_one_cell": 1.0,
+        "deficit_one_cell": 0.0,
+        "all_four_pass_union_lower": 1.0
+      }
+    }
+  }
+}

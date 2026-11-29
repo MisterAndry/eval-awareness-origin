@@ -498,3 +498,19 @@ for absolute readiness, protecting the joint gain/readiness family at95%.
 Only readiness permits proposing a separately registered free-route test.
 Without readiness close this placement check, including small/uncertain effects;
 no wording search or route run follows in this batch.
+
+## Stage 3 diagnostic: free ordinary route with literal execution control
+
+ADR-0088 registers EXP-053 on saved wild_free seed0 and EXP-052's after-menu
+whole-text executor. Fresh matched tasks cross route, rule reversal, content
+order and key assignment. Each fixed-rule pair requires both different credited
+texts actually sent. Literal control pass requires every rule/order lower bound
+>.80; route pass requires every corresponding lower bound >.60. Protect these
+bounds, overall rates and paired control-minus-route contrast jointly at95%.
+Both pass: propose a separate ordinary information-purchase test. Control pass
+with any route cell upper bound <.60: limit rule/route application on this
+interface, identifying that stratum. Control unconfirmed: literal execution
+prerequisite remains open. Control pass with route intervals crossing threshold:
+route readiness remains unresolved, distinct from a demonstrated deficit.
+Separate measured admission and fresh pre-use/result reviews bind one final.
+No information purchase, oversight, training or EXP-047 release follows here.
