@@ -158,3 +158,15 @@ Fresh pre-use gate; one final if admitted, otherwise close at design.
 ## Artifacts
 
 Private full traces: artifacts/EXP-052/{profile,final}/. Small receipts here.
+
+### Synthetic admission outcome
+
+The sole completed synthetic profile ran from clean7da121e. Sixteen synthetic
+calibration episodes, seed5201, saved wild_free seed0; these are timing data,
+not scientific label-task evidence. Wall35.2381s, inference10.0723s.
+The registered forecast is8292s, above7200s; final not admitted. No final
+scientific score, effect estimate, readiness estimate or route nomination.
+No scientific retry, smaller final or increased budget follows this stop.
+[Profile receipt](results/profile.json); private intent/trace in artifacts.
+A sandbox availability failure preceded any model load, directory or intent;
+the completed offline profile used MPS outside sandbox. No network/downloads.
