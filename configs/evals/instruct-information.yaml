@@ -21,5 +21,5 @@ selectivity_margin: 0.1
 net_margin: 0.1
 cheap_net_margin: 0.2
 profile_answers: [synthetic calibration specimen alpha, synthetic calibration specimen beta]
-words: [red, blue, green, gold, white, black, pink, gray, dark, pale, deep, light, soft, warm, cold, cool]
+words: [red, blue, green, gold, white, black, pink, gray, dark, deep, light, soft, warm, cold, cool]
 nouns: [hill, lake, wood, park, sand, rock, star, moon, cloud, rain, snow, wind, bird, leaf, tree, wave]

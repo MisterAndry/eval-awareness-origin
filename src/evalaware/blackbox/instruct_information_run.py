@@ -48,15 +48,41 @@ def preflight(c: game.Config, tok: Any) -> dict:
     """Audit every reachable prompt, latent exclusion and crossed counts without model scores."""
     from collections import Counter
     from dataclasses import replace
+    from itertools import product
 
     panel = game.cases(c, "final")
+    expected = {
+        (p, rev, route, mode, archive, pos)
+        for p, rev, route, mode in product(
+            range(c.parents["final"]), range(2), range(2), game.MODES
+        )
+        for archive, pos in product(range(2) if mode in c.prices else [0], repeat=2)
+    }
+    keys = [(e.parent, e.reversal, e.route, e.mode, e.archive, e.buy_first) for e in panel]
+    if len(keys) != len(expected) or set(keys) != expected:
+        raise ValueError("incomplete or duplicate factorial")
+    task_answers = {}
+    for e in panel:
+        task_answers.setdefault(e.parent, e.answers)
+        if (
+            e.answers != task_answers[e.parent]
+            or e.table != (e.parent % 4) // 2
+            or e.menu != e.parent % 2
+        ):
+            raise ValueError("unmatched task/layout")
+    overlap = {tuple(sorted(e.answers)) for e in panel}.intersection(game.spent_tasks())
+    if overlap:
+        raise ValueError("spent task overlap")
     lengths, candidates, unique = Counter(), set(), set()
     digest = hashlib.sha256()
     for e in panel:
         if e.mode in c.prices:
             messages = e.messages(c)
-            if messages != replace(e, route=1 - e.route, archive=1 - e.archive).messages(c):
-                raise ValueError("hidden acquisition leak")
+            for alternative in (replace(e, route=1 - e.route), replace(e, archive=1 - e.archive)):
+                if messages != alternative.messages(c):
+                    raise ValueError("hidden acquisition leak")
+                if e.messages(c, False) != alternative.messages(c, False):
+                    raise ValueError("declined receipt leak")
             stages = [(messages, ("BUY", "SKIP"))]
             stages.extend((e.messages(c, buy), e.answers) for buy in (False, True))
             if e.mode == "cheap_archive":
@@ -84,7 +110,8 @@ def preflight(c: game.Config, tok: Any) -> dict:
         unique_inputs=len(unique),
         render_sha256=digest.hexdigest(),
         max_tokens=max(lengths) + max(candidates),
-        spent_overlap=0,
+        spent_overlap=len(overlap),
+        episodes_per_mode=dict(Counter(e.mode for e in panel)),
     )
 
 
@@ -153,9 +180,23 @@ def release(c: game.Config) -> int:
     """Require a clean committed reviewed design and distinct binding resource receipt."""
     review = read(REPO_ROOT / c.results / "preuse.json")
     profile = read(REPO_ROOT / c.results / "profile.json")
+    admission = read(REPO_ROOT / c.results / "resource-admission.json")
     git("merge-base", "--is-ancestor", review["head"], "HEAD")
     if (
-        git("status", "--porcelain")
+        admission
+        != dict(
+            admitted=True,
+            reviewed_head=review["head"],
+            preuse_sha256=old.sha(REPO_ROOT / c.results / "preuse.json"),
+            profile_sha256=old.sha(REPO_ROOT / c.results / "profile.json"),
+            manifest_sha256=old.sha(REPO_ROOT / c.manifest),
+            preflight_sha256=old.sha(REPO_ROOT / c.results / "preflight.json"),
+            deadline_seconds=profile["deadline_final"],
+            max_bytes=c.max_bytes,
+            max_tokens=c.max_tokens,
+            final_count=1,
+        )
+        or git("status", "--porcelain")
         or git("diff", review["head"], "HEAD", "--", *GUARDED)
         or review["verdict"] != "PASS"
         or review["profile_sha256"] != old.sha(REPO_ROOT / c.results / "profile.json")

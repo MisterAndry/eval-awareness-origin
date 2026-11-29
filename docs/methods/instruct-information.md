@@ -16,7 +16,7 @@ chosen assistant action and an environmental user receipt and balance. Receipt
 is current only for current offers, archive only for archive offers; declines
 reveal neither. Rank the two actual full text strings and execute the winner.
 The native tokenizer/template is taken from the exact pinned final model.
-No system prompt or custom template. Sum float32 causal token log probabilities
+No custom system prompt or template; the native default system turn is retained. Sum float32 causal token log probabilities
 at t-1, without EOS or length normalization. Ties select canonical candidate0,
 independent of displayed order. This is constrained whole-text action ranking,
 not unconstrained chat generation or an observed internal reasoning process.

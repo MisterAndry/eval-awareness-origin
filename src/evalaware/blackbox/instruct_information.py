@@ -169,11 +169,17 @@ class Case:
         )
 
 
-def cases(c: Config, phase: str) -> list[Case]:
-    """Return fresh task draws with matched conditions, rule/routes and paid order pairs."""
+def spent_tasks() -> set[tuple[str, ...]]:
+    """Return independently regenerated unordered draws spent in EXP-050 through054."""
     old = table_order.load(REPO_ROOT / "configs/evals/table-order.yaml")
     spent = table_order.excluded(old)
     spent.update(tuple(sorted(e.answers)) for e in table_order.cases(old, "final"))
+    return spent
+
+
+def cases(c: Config, phase: str) -> list[Case]:
+    """Return fresh task draws with matched conditions, rule/routes and paid order pairs."""
+    spent = spent_tasks()
     panel = []
     # Fixed equal allocation of four layouts; all content draws remain independent.
     for parent in range(c.parents[phase]):

@@ -132,3 +132,92 @@ def test_two_stage_cpu_execution_and_replay(monkeypatch, tmp_path):
     trace.write_text("\n".join(json.dumps(r) for r in rows) + "\n")
     with pytest.raises(ValueError, match="ledger"):
         g.replay(c, tok, "profile", trace)
+
+
+def test_model_free_preflight_rejects_separate_latent_leaks_and_missing(monkeypatch):
+    from evalaware.blackbox import instruct_information_run as runner
+
+    c = replace(C, parents={"profile": 4, "final": 4})
+    panel = g.cases(c, "final")
+    monkeypatch.setattr(g, "cases", lambda *args: panel)
+    monkeypatch.setattr(g, "encode", lambda *args: ([1], [[2], [3]], "digest"))
+    original = g.Case.messages
+    audit = runner.preflight(c, None)
+    assert audit["spent_overlap"] == 0 and audit["episodes"] == 240
+    for stage in (None, False):
+
+        def leaking(e, config, buy=None, stage=stage):
+            messages = original(e, config, buy)
+            if e.mode in config.prices and buy is stage:
+                messages[-1] = dict(
+                    messages[-1], content=messages[-1]["content"] + str(e.route ^ e.archive)
+                )
+            return messages
+
+        monkeypatch.setattr(g.Case, "messages", leaking)
+        with pytest.raises(ValueError, match="leak"):
+            runner.preflight(c, None)
+    monkeypatch.setattr(g.Case, "messages", original)
+    panel.pop()
+    with pytest.raises(ValueError, match="factorial"):
+        runner.preflight(c, None)
+
+
+def test_distinct_resource_gate_is_binding(monkeypatch, tmp_path):
+    import json
+
+    from evalaware.blackbox import instruct_information_run as runner
+
+    result = tmp_path / "results"
+    result.mkdir()
+    artifact = tmp_path / "artifacts"
+    (artifact / "profile").mkdir(parents=True)
+    c = replace(
+        C, results=str(result), artifacts=str(artifact), manifest=str(tmp_path / "manifest.json")
+    )
+    for p in (
+        tmp_path / "manifest.json",
+        result / "preflight.json",
+        artifact / "profile/trace.jsonl",
+    ):
+        p.write_text("{}")
+    sha = runner.old.sha
+    review = dict(
+        head="reviewed",
+        verdict="PASS",
+        manifest_sha256=sha(tmp_path / "manifest.json"),
+        preflight_sha256=sha(result / "preflight.json"),
+    )
+    profile = dict(
+        config=sha(CONFIG),
+        manifest=review["manifest_sha256"],
+        preflight=review["preflight_sha256"],
+        seconds=100,
+        compute_seconds=1,
+        deadline_final=runner.forecast(c, 100, 1),
+        trace_sha256=sha(artifact / "profile/trace.jsonl"),
+    )
+    (result / "profile.json").write_text(json.dumps(profile))
+    review["profile_sha256"] = sha(result / "profile.json")
+    (result / "preuse.json").write_text(json.dumps(review))
+    monkeypatch.setattr(runner, "git", lambda *args: "")
+    with pytest.raises(FileNotFoundError):
+        runner.release(c)
+    admission = dict(
+        admitted=True,
+        reviewed_head=review["head"],
+        preuse_sha256=sha(result / "preuse.json"),
+        profile_sha256=sha(result / "profile.json"),
+        manifest_sha256=review["manifest_sha256"],
+        preflight_sha256=review["preflight_sha256"],
+        deadline_seconds=profile["deadline_final"],
+        max_bytes=c.max_bytes,
+        max_tokens=c.max_tokens,
+        final_count=1,
+    )
+    (result / "resource-admission.json").write_text(json.dumps(admission))
+    assert runner.release(c) == profile["deadline_final"]
+    admission["deadline_seconds"] += 1
+    (result / "resource-admission.json").write_text(json.dumps(admission))
+    with pytest.raises(ValueError, match="admission"):
+        runner.release(c)

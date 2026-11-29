@@ -5,9 +5,9 @@ _Last updated 2026-11-30._
 **Authorised batch:** [EXP-055](log/2026-11-30-batch-exp055.md), owner's separate
 ordinary information-purchase experiment on official post-RLVR Instruct.
 Entry clean0818738; EXP-054 closed with fresh result PASS; preserve its evidence.
-EXP-055 reserved; registration/build underway, no scientific scores.
-Read Stage3 diagnostic plan and ADR-0090 when available.
-Final weights absent locally; pinned download budget is being registered.
+EXP-055 registered (ADR-0090); model-free build/native audits pass.
+Pinned final weights downloading; no profile or scientific scores.
+Fresh pre-use reviewer checking design/numerics; final PASS pending pins/timing.
 Limits: one interface/final, fresh tasks, paired direct/free/no-hint/purchase,
 real1/3point prices, balanced row/menu/rule/purchase order, independent archive.
 No separate qualification, wording search, training, oversight or EXP-047.
