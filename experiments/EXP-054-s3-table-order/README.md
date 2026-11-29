@@ -281,3 +281,7 @@ Immutable [final receipt](results/final.json), [profile](results/profile.json),
 Heavy ignored traces/intents: artifacts/EXP-054/profile/ and final/.
 Independent pre-use gate: [review](../../docs/log/2026-11-29-review-exp054-preuse.md).
 Distinct decisive run: [record](../../docs/log/2026-11-30-exp054-final.md).
+
+Separate fresh independent result gate: [PASS](../../docs/log/2026-11-30-review-exp054-result.md)
+at ac7ccc4, with complete actual-send and scalar-contrast reconstruction.
+Batch closed with unmet purchase prerequisite; no additional release.
