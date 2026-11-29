@@ -1,0 +1,16 @@
+{
+  "phase": "profile",
+  "head": "be0e026ea47cc56a852bab89f87f559ed3b66eca",
+  "config": "67654ae373241ed415195a204701b73bd0f8a57195da1f39e605462be53b75e6",
+  "manifest": "356ce9db83b8685ce4e892bb11a2eb65b4b26760acf5db57e6159447e13bde87",
+  "preflight": "038e86714498e0837f0d3435ef179d25eac7cba04da7cafacfa14bbb5c650536",
+  "tasks": 4,
+  "seed": 5501,
+  "episodes": 240,
+  "deadline": 900,
+  "seconds": 236.996474915999,
+  "compute_seconds": 220.9310377499787,
+  "trace_sha256": "237f58978af87a3ea3884ebcc1129d35edad24611496bd6105f7aabeaa4fb85f",
+  "trace_bytes": 331673,
+  "deadline_final": 22650
+}
