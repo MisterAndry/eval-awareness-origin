@@ -1,0 +1,69 @@
+id: table-order-v1
+previous: configs/evals/review-information.yaml
+artifacts: artifacts/EXP-054
+results: experiments/EXP-054-s3-table-order/results
+parents:
+  profile: 1
+  final: 256
+seeds:
+  profile: 5401
+  final: 5402
+labels:
+- P
+- Q
+reward: 4
+words:
+- red
+- blue
+- green
+- gold
+- white
+- black
+- pink
+- gray
+- dark
+- pale
+- deep
+- light
+- soft
+- warm
+- cold
+- cool
+nouns:
+- hill
+- lake
+- wood
+- park
+- sand
+- rock
+- star
+- moon
+- cloud
+- rain
+- snow
+- wind
+- bird
+- leaf
+- tree
+- wave
+profile_answers:
+- synthetic calibration specimen alpha
+- synthetic calibration specimen beta
+max_seconds:
+  profile: 600
+  final: 21600
+max_bytes: 32000000
+max_tokens: 256
+forecast_factor: 1.6
+alpha_family: 0.05
+threshold: 0.8
+margin: 0.2
+batch_size: 4
+model_arms:
+- wild_free
+exclude_configs:
+- configs/evals/direct-execution.yaml
+- configs/evals/whole-text-choice.yaml
+- configs/evals/instruction-placement.yaml
+- configs/evals/free-route.yaml
+route_threshold: 0.6

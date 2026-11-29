@@ -514,3 +514,25 @@ prerequisite remains open. Control pass with route intervals crossing threshold:
 route readiness remains unresolved, distinct from a demonstrated deficit.
 Separate measured admission and fresh pre-use/result reviews bind one final.
 No information purchase, oversight, training or EXP-047 release follows here.
+
+## Stage 3 diagnostic: intact payoff-table row order
+
+ADR-0089 registers EXP-054: fresh tasks fully cross intact table-row order with
+menu order, both rules/routes/PQ assignments and matched literal control, using
+only EXP-053's saved wild_free seed0 and exact executor. Define D_F and D_A as
+route pair-success (Flint-credited text first minus Amber-credited text first)
+at Flint-first and Amber-first TABLE respectively. Primary Delta=D_A-D_F.
+A joint95% interval excluding zero detects a display-order interaction; an
+interval wholly inside (-.20,.20) excludes an important interaction; otherwise
+its importance is unresolved. Report both flags if a small detected effect also
+excludes the important magnitude. An interval beyond +.20 or -.20 establishes
+important magnitude. Always report both D and all four originating route cells;
+only opposite jointly bounded D signs establish full preference reversal.
+Literal qualification requires every table/rule/menu lower bound >.80; route
+qualification requires every corresponding lower bound >.60. Deficit requires
+any upper bound below its threshold; otherwise unresolved. Only both qualify
+nominate a separately registered purchase question. No post-hoc layout admission.
+Protect this whole decision family jointly at95%, task as independent unit.
+One measured admission and fresh gpt-6.2-sol/high pre-use review precede one
+local final; a separate fresh result review replays sends and primary contrast.
+No purchases, oversight, training, wording selection or EXP-047 access.

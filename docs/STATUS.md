@@ -2,15 +2,20 @@
 
 _Last updated 2026-11-29._
 
-**Completed batch:** [EXP-053 free route](log/2026-11-29-batch-exp053.md).
-The [single final](log/2026-11-29-exp053-final.md) is complete; the separate fresh
-[gpt-6.2-sol/high result review](log/2026-11-29-review-exp053-result.md) returned PASS.
-[Decision table](../experiments/EXP-053-s3-free-route/README.md#results):
-literal control qualifies; free routing has a demonstrated interface limitation.
-Reversal changes which content order qualifies; table/menu-order cause untested.
-Purchase prerequisite unmet. No next experiment released; any proposed order
-mechanism test needs separate registration/authorisation. No owner action
-required for closure. EXP-052 placement closed; EXP-047 sealed.
-No extra final, purchase, oversight, training, downloads or remote calls.
-Preserve immutable profile/final, all pins and scoped one-checkpoint inference.
-Scoped checks pass; broad-suite historical failures remain documented in log.
+**Authorised batch:** [EXP-054 table order](log/2026-11-29-batch-exp054.md).
+Owner commissions separate registration/admission and one local final on saved
+wild_free seed0: intact payoff-row order crossed with menu order, both rules,
+routes/PQ and matched literal controls; exact EXP-053 executor.
+[Registration](../experiments/EXP-054-s3-table-order/README.md), ADR-0089.
+Entry clean50938d3; EXP-053 final/results remain immutable.
+Primary is Amber-first minus Flint-first TABLE change in Flint-first MENU
+advantage. Task-level uncertainty; important interaction magnitude.20.
+Finite scope: n256, one64request synthetic profile<=600s; one16384request
+final<=21600s,32MB,256tokens after measured admission and fresh
+**gpt-6.2-sol/high $review-step pre-use PASS** (combined design/numerics).
+Then separate fresh **gpt-6.2-sol/high result review**, reconstruct sends/contrast.
+No scores yet. Next: model-free preflight/tests, commit/profile, pre-use gate.
+Literal/route/purchase prerequisite is separate from order effect; no post-hoc
+layout selection. No purchases, oversight, training, wording search, downloads,
+remote calls or EXP-047 access. Preserve prior pins and frozen artifacts.
+Broad-suite historical failures remain documented in EXP-053 batch log.

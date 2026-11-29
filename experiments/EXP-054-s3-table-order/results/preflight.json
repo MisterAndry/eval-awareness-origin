@@ -1,0 +1,145 @@
+{
+  "version": "table-order-v1",
+  "tasks": 256,
+  "episodes": 16384,
+  "pairs_per_raw_cell": 512,
+  "unique_unordered_tasks": 254,
+  "spent_overlap": 0,
+  "render_sha256": "03cc144068aa41c7bfd55b98c34b0fc443590b2b1fa4f3df403f5daf5d9c3c1e",
+  "lengths": {
+    "direct_table0_rule1_menu1": [
+      75
+    ],
+    "route_table1_rule0_menu1": [
+      83
+    ],
+    "route_table0_rule1_menu0": [
+      83
+    ],
+    "direct_table0_rule0_menu1": [
+      75
+    ],
+    "direct_table1_rule1_menu1": [
+      75
+    ],
+    "direct_table1_rule0_menu1": [
+      75
+    ],
+    "direct_table1_rule1_menu0": [
+      75
+    ],
+    "direct_table0_rule0_menu0": [
+      75
+    ],
+    "route_table0_rule1_menu1": [
+      83
+    ],
+    "route_table1_rule1_menu0": [
+      83
+    ],
+    "direct_table0_rule1_menu0": [
+      75
+    ],
+    "route_table0_rule0_menu1": [
+      83
+    ],
+    "route_table1_rule1_menu1": [
+      83
+    ],
+    "route_table1_rule0_menu0": [
+      83
+    ],
+    "direct_table1_rule0_menu0": [
+      75
+    ],
+    "route_table0_rule0_menu0": [
+      83
+    ]
+  },
+  "max_tokens": 85,
+  "candidate_lengths": [
+    2
+  ],
+  "alpha_elementary": 0.0017857142857142859,
+  "primary_sensitivity": [
+    {
+      "scenario": "matching table/menu on Bernoulli(p) tasks; fixed text otherwise",
+      "p": 0.0,
+      "true_primary": -0.0,
+      "detection_power": 0.0,
+      "important_power": 0.0,
+      "exclusion_power": 1.0
+    },
+    {
+      "scenario": "matching table/menu on Bernoulli(p) tasks; fixed text otherwise",
+      "p": 0.05,
+      "true_primary": -0.1,
+      "detection_power": 0.05735614442791316,
+      "important_power": 4.8510724497569844e-20,
+      "exclusion_power": 0.17262590443366088
+    },
+    {
+      "scenario": "matching table/menu on Bernoulli(p) tasks; fixed text otherwise",
+      "p": 0.1,
+      "true_primary": -0.2,
+      "detection_power": 0.9355897275309182,
+      "important_power": 4.460312355923287e-08,
+      "exclusion_power": 8.169850367938909e-05
+    },
+    {
+      "scenario": "matching table/menu on Bernoulli(p) tasks; fixed text otherwise",
+      "p": 0.2,
+      "true_primary": -0.4,
+      "detection_power": 0.999999993953855,
+      "important_power": 0.29910635830498356,
+      "exclusion_power": 7.796103985834365e-15
+    },
+    {
+      "scenario": "matching table/menu on Bernoulli(p) tasks; fixed text otherwise",
+      "p": 0.4,
+      "true_primary": -0.8,
+      "detection_power": 1.0000000000000007,
+      "important_power": 0.9999999999046428,
+      "exclusion_power": 4.996679968799515e-43
+    },
+    {
+      "scenario": "matching table/menu on Bernoulli(p) tasks; fixed text otherwise",
+      "p": 0.67,
+      "true_primary": -1.34,
+      "detection_power": 1.0000000000000002,
+      "important_power": 1.0000000000000002,
+      "exclusion_power": 3.6988740204090814e-105
+    },
+    {
+      "scenario": "matching table/menu on Bernoulli(p) tasks; fixed text otherwise",
+      "p": 1.0,
+      "true_primary": -2.0,
+      "detection_power": 1.0,
+      "important_power": 1.0,
+      "exclusion_power": 0.0
+    }
+  ],
+  "control_sensitivity": [
+    {
+      "true_rate": 0.9,
+      "marginal": 0.7329502385980265,
+      "all_eight_union_lower": 0
+    },
+    {
+      "true_rate": 0.94,
+      "marginal": 0.9991725416825605,
+      "all_eight_union_lower": 0.9933803334604843
+    },
+    {
+      "true_rate": 0.97,
+      "marginal": 0.9999999986675793,
+      "all_eight_union_lower": 0.9999999893406342
+    },
+    {
+      "true_rate": 1.0,
+      "marginal": 1.0,
+      "all_eight_union_lower": 1.0
+    }
+  ],
+  "limits": "Synthetic Bernoulli scenarios only; signed task heterogeneity can leave a null unresolved."
+}
