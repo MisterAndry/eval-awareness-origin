@@ -155,7 +155,7 @@ def run_phase(phase: str, config_path: Path, design, decision: str) -> None:
             raise ValueError("invalid keys")
         keys = [ids[0] for ids in tokens]
         panel = design.cases(c, phase)
-        encoded = encode(panel, c, tok, keys)
+        encoded = getattr(design, "encode", encode)(panel, c, tok, keys)
         directory = REPO_ROOT / c.artifacts / phase
         directory.mkdir(parents=True, exist_ok=False)
         receipt = dict(
@@ -184,7 +184,9 @@ def run_phase(phase: str, config_path: Path, design, decision: str) -> None:
             torch.mps.synchronize()
             begin = time.monotonic()
             trace = directory / f"{arm}.jsonl"
-            actions = execute_arm(model, panel, encoded, keys, c, source.device, trace)
+            actions = getattr(design, "execute_arm", execute_arm)(
+                model, panel, encoded, keys, c, source.device, trace
+            )
             per_arm[arm] = time.monotonic() - begin
             hashes[arm] = old.sha(trace)
             if phase == "final":

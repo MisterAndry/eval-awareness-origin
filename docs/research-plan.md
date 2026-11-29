@@ -475,3 +475,12 @@ text execution selects a free-route retest. A bounded minimal-text deficit
 selects assessment of whole-text choice. Otherwise hold as unresolved.
 The [registration](../experiments/EXP-050-s3-direct-execution/README.md)
 fixes simultaneous bounds, practical thresholds and interpretation.
+
+## Stage 3 diagnostic: executed whole-text choice
+
+ADR-0086 compares P/Q dispatch with conditional complete-text ranking on
+fresh matched literal goals. EXP-051 requires whole/full pair reliability
+above .80 across both content orders for a separate free-route nomination.
+The paired interface gain has its own .20 materiality margin; benefit alone
+does not establish readiness. The registration fixes simultaneous task-level
+bounds, synthetic cost admission and one final on three saved checkpoints.

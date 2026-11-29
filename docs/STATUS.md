@@ -2,12 +2,10 @@
 
 _Last updated 2026-11-29._
 
-**Completed batch:** [Direct execution under crossed instructions](log/2026-11-28-batch-exp050.md).
-The [independent result review](log/2026-11-29-review-exp050-result.md)
-passed on the saved traces. EXP-050 nominates assessment of choice between
-complete answer texts. That diagnostic needs its own registration and
-pre-use gate.
+**Authorised batch:** [Executed whole-text choice](log/2026-11-29-batch-exp051.md).
+EXP-051 compares P/Q and whole-text execution under verbatim goals on
+three saved local checkpoints. One synthetic profile, one frozen fresh
+final, 600s/7200s absolute caps and 10MB traces; no remote work or training.
+Next gate: fresh gpt-6.2-sol/high pre-registration/numerical review,
+then one admitted final and a different fresh result reviewer.
 The EXP-047 bank stays sealed.
-
-The [agent communication update](log/2026-11-29-agent-communication.md)
-records the owner's research explanation and delegated review preferences.

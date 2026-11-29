@@ -132,7 +132,9 @@ def contrast(bounds_alpha: float, differences: list[float], margin: float) -> di
     return dict(bounds=[point, low, high], state=state)
 
 
-def summarize(c: Config, panel: list[Case], executions: list[dict]) -> dict:
+def summarize(
+    c: Config, panel: list[Case], executions: list[dict], *, order_by_content: bool = False
+) -> dict:
     """Summarize four matched layouts per parent under the ADR-0085 simultaneous rule."""
     pairs = defaultdict(dict)
     mismatches = defaultdict(Counter)
@@ -159,7 +161,8 @@ def summarize(c: Config, panel: list[Case], executions: list[dict]) -> dict:
                 pair = pairs[p, cell, first, key_map]
                 if set(pair) != {0, 1}:
                     raise ValueError("missing command")
-                wins[c.labels[first ^ key_map]].append(int(all(pair.values())))
+                order = first if order_by_content else first ^ key_map
+                wins[c.labels[order]].append(int(all(pair.values())))
             for top, values in wins.items():
                 by_top[top].append(sum(values) / len(values))
         means = [(x + y) / 2 for x, y in zip(*by_top.values(), strict=True)]
