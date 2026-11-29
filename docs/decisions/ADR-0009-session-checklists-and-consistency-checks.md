@@ -100,3 +100,15 @@ One batch log may hold dated continuation entries. STATUS remains a ≤ 45-line 
 Fresh review remains mandatory before a new decisive rule is used, after a decisive run/final validation, and for integrated numerical/trainer code before first use. Related checks may share a gate review. No automatic review of reviews. Full review uses the Stage/construct/identification/contradiction triggers of AGENTS.md §5 and owner requests; the 12-review count and verdict-word trigger of the 2026-09-26 addendum are superseded. A weekly progress check detects drift without creating another scientific review gate.
 
 The pre-flight, test-score blindness, known-evidence disclosure, immutable Results, reproduction, exact input identities, source-causal and failed-margin safeguards of earlier addenda remain in force. Bounded development uses explicitly spent data and one prospective fresh final check; it never validates a post-hoc change on the same confirmation data. Both clients' review skills implement this policy. A skill or coordinator cannot enlarge owner authorisation or alter the registered rewriter.
+
+## Addendum (2026-11-29): Delegated review and research explanations
+
+The owner now requests reviews through the coordinating agent. This replaces
+the manual skill invocation described in the portability addendum. The
+coordinator explicitly assigns the authorised gate to a fresh OpenAI
+reviewer with scoped evidence. The reviewer returns a Russian verdict
+that the coordinator can relay directly. The English review record and
+the local, gitignored Codex skill retain their established locations.
+[AGENTS.md §3](../../AGENTS.md#3-language-and-research-explanations)
+sets the common standard for explaining findings and proposed experiments
+to the owner.

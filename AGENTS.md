@@ -15,11 +15,17 @@ We ask where *evaluation awareness* in LLMs comes from. The hypothesis is that m
 
 Do not rely on chat history from earlier sessions. Everything that matters is in the files above; if something is missing there, that is a bug you fix by writing it down.
 
-## 3. Language
+## 3. Language and research explanations
 
 Everything in this repository is English: code, comments, docs, commit messages, experiment notes, log entries. Never mix languages inside a file. The only exception is `docs/archive/`, which keeps historical documents verbatim.
 
 The project owner reads Russian: chat messages, summaries, questions and plans for approval are written in Russian.
+
+Write for an experienced ML engineer who may be new to the particular research field. For a complex finding or mechanism, give the main idea in plain language first. Then walk through what was compared, what happened and how the comparison supports the conclusion. Define unfamiliar terms where they first matter. Use the simplest precise wording and take the space needed to connect the steps.
+
+Give a concrete example for each complex idea, preferably from the experiment itself or a familiar ML task. For example, a model that always picks the first menu row can answer one of two opposite requests correctly. Asking for both answers with the menu held fixed shows whether the model can switch when the request changes.
+
+Distinguish the observation from its interpretation. State which assumptions connect them, which causal links the design actually tests, and which mechanisms remain hypotheses. For a proposed experiment, explain why the open question matters, what hypothesis the comparison tests, and how each plausible outcome (including an inconclusive one) would change the conclusion or next decision. Use §6 for the quantitative evidence and uncertainty.
 
 ## 4. Where things go
 
@@ -40,7 +46,7 @@ The project owner reads Russian: chat messages, summaries, questions and plans f
 | a quick exploration | `notebooks/` | outputs stripped by pre-commit; never a source of truth |
 | a unit test | `tests/test_<module>.py` | |
 | a repository-consistency check | `tests/test_repo_consistency.py` | README ↔ REGISTRY, STATUS budget, owner items, `.env` values |
-| the reviewer's procedure for a gate or batch | `.claude/skills/review-step/SKILL.md` (Claude Code), `.agents/skills/review-step/SKILL.md` (Codex; local, gitignored) | invoke in a fresh session or a coordinator launch: `/review-step` in Claude Code, `$review-step` in Codex (ADR-0009 addenda) |
+| the reviewer's procedure for a gate or batch | `.agents/skills/review-step/SKILL.md` (local, gitignored) | The coordinator explicitly assigns `$review-step` to a fresh OpenAI reviewer under §5. The tracked Claude copy is historical. |
 
 Nothing else goes at the top level. A new top-level file or directory requires an ADR.
 
@@ -83,7 +89,7 @@ Use TODO only for scientific/resource choices outside the approved batch, change
 4. Pass `make check` on the changed deliverable; state remaining limitations. Do not repeat unchanged checks without a new risk. Preserve all frozen Results and inputs.
 5. Commit with a Conventional Commits message (`feat:`, `fix:`, `docs:`, `exp:`, `chore:`, `refactor:`, `test:`); report clean final state or explicitly preserved pre-existing edits. Leave a runnable handoff, not only chat history.
 
-The Russian owner report begins with the verdict/branch, then decision numbers, owner actions, deviations and the next gate. English repository records remain the source of truth. A batch is done only when its scoped deliverable and required independent review are complete; reaching a context limit is a checkpoint.
+Open the Russian owner report with what the verdict or branch means in practice (§3). Follow with the decision numbers, any owner action or deviation, and the next gate. English repository records remain the source of truth. A batch is done only when its scoped deliverable and required independent review are complete; reaching a context limit is a checkpoint.
 
 ## 6. Experiment protocol
 
