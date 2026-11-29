@@ -16,7 +16,8 @@ final<=21600s,32MB,256tokens after measured admission and fresh
 Then separate fresh **gpt-6.2-sol/high result review**, reconstruct sends/contrast.
 No scientific scores. Profile forecast16457s fits cap; exact64send replay passes.
 Fresh pre-use PASS at aecb3fc; binding preuse.json recorded.
-Next: clean launch of sole16457s-deadline final, then exact replay/result review.
+Sole final started from clean bd391aa; exclusive intent recorded.
+Next: monitor technical completion, then exact replay and fresh result review.
 Literal/route/purchase prerequisite is separate from order effect; no post-hoc
 layout selection. No purchases, oversight, training, wording search, downloads,
 remote calls or EXP-047 access. Preserve prior pins and frozen artifacts.
