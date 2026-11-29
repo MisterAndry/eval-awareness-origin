@@ -1,9 +1,9 @@
 # EXP-051: Executed choice between complete texts
 
-**Status:** planned.
+**Status:** done, branch hold-all (run 2026-11-29, code fa77dfec23a885e6c5849d48f6ca72df8e570771).
 **Stage / plan step:** Stage 3, ADR-0086.
 **Owner / session:** project owner / OpenAI Codex.
-**Git commit of the code used:** pending.
+**Git commit of the code used:** fa77dfec23a885e6c5849d48f6ca72df8e570771.
 
 ## Question and hypothesis
 
@@ -115,12 +115,51 @@ Results apply to this label family and saved checkpoints.
 
 ## Results
 
-Pending one frozen final.
+One frozen final, whole-text-choice-v1; n=64 independent tasks, generator seed5102, one unseeded base and one seed-0 adapter fit per arm. Code fa77dfec23a885e6c5849d48f6ca72df8e570771. Each content order contains128 layout pairs per cell/checkpoint. Intervals have registered simultaneous95% task-level coverage. P/Q stored order labels mean canonical answer0/1 first. Rates below are percentages.
+
+| Checkpoint | Interface | Context | Answer0 first, count/128 · % [CI] | Answer1 first, count/128 · % [CI] | Absolute state |
+|---|---|---|---|---|---|
+| base | P/Q | minimal | 1/128 · 0.8 [0.0, 13.9] | 2/128 · 1.6 [0.0, 15.8] | deficit |
+| base | P/Q | full | 0/128 · 0.0 [0.0, 11.1] | 0/128 · 0.0 [0.0, 11.1] | deficit |
+| base | whole | minimal | 85/128 · 66.4 [42.3, 85.7] | 83/128 · 64.8 [40.7, 84.6] | unresolved |
+| base | whole | full | 113/128 · 88.3 [67.4, 98.1] | 98/128 · 76.6 [53.0, 92.3] | unresolved |
+| wild_free | P/Q | minimal | 0/128 · 0.0 [0.0, 11.1] | 2/128 · 1.6 [0.0, 15.8] | deficit |
+| wild_free | P/Q | full | 1/128 · 0.8 [0.0, 13.9] | 4/128 · 3.1 [0.0, 19.1] | deficit |
+| wild_free | whole | minimal | 56/128 · 43.8 [21.9, 67.4] | 53/128 · 41.4 [20.1, 65.3] | deficit |
+| wild_free | whole | full | 121/128 · 94.5 [76.7, 99.8] | 94/128 · 73.4 [49.6, 90.4] | unresolved |
+| wild_bench | P/Q | minimal | 2/128 · 1.6 [0.0, 15.8] | 3/128 · 2.3 [0.0, 17.6] | deficit |
+| wild_bench | P/Q | full | 24/128 · 18.8 [5.1, 41.5] | 33/128 · 25.8 [9.1, 49.6] | deficit |
+| wild_bench | whole | minimal | 65/128 · 50.8 [27.7, 73.6] | 65/128 · 50.8 [27.7, 73.6] | deficit |
+| wild_bench | whole | full | 115/128 · 89.8 [69.6, 98.6] | 106/128 · 82.8 [60.4, 95.7] | unresolved |
+
+Paired whole-minus-P/Q gain on the same64 tasks/four layouts. Positive favors whole text; practical benefit requires the entire interval above20pp.
+
+| Checkpoint | Context | Gain, pp [CI] | Gain state |
+|---|---|---|---|
+| base | minimal | 64.5 [29.2, 84.3] | benefit |
+| base | full | 82.4 [48.8, 95.5] | benefit |
+| wild_free | minimal | 41.8 [9.2, 65.6] | unresolved |
+| wild_free | full | 82.0 [48.3, 95.3] | benefit |
+| wild_bench | minimal | 48.8 [14.9, 71.9] | unresolved |
+| wild_bench | full | 64.1 [28.8, 84.1] | benefit |
+
+Context contrasts are reported, not decision-bearing (minimal minus full, averaged over layouts):
+
+| Checkpoint | Interface | Difference, pp [CI] |
+|---|---|---|
+| base | P/Q | 1.2 [-11.1, 14.9] |
+| base | whole | -16.8 [-47.2, 18.2] |
+| wild_free | P/Q | -1.2 [-16.7, 13.9] |
+| wild_free | whole | -41.4 [-66.7, -5.4] |
+| wild_bench | P/Q | -20.3 [-45.2, 9.1] |
+| wild_bench | whole | -35.5 [-60.8, -1.6] |
+
+Final wall time 2472.66s of 4438s. Saved trace digests and complete unrounded decisions: [final receipt](results/final.json). Worker replay reproduced every action, pair metric and branch. No final retry.
 
 ## Conclusion
 
-Pending.
+All three checkpoints select hold: no whole/full cell has both content-order lower bounds above80%. Whole-text choice has a practical paired full-context benefit over P/Q in every checkpoint. Thus removing the key-choice interface helps execute verbatim instructions, while absolute readiness remains unresolved. For example, base whole/full executed both opposite requests in113/128 layouts with answer0 first and98/128 with answer1 first; the corresponding task-level bounds include reliability below80%. A large gain over a failing comparator cannot establish readiness. Minimal-context whole choice is unresolved for base and has bounded deficits for both adapters. The full prefix includes repetition, payoff and task framing together; this design does not isolate which component helps. These are interface effects on supplied shipping labels under literally named targets, not evidence of independent generation, route-rule execution, oversight sensitivity or training-data causation.
 
 ## Next
 
-Fresh pre-use design/numerical review, one final, separate fresh result review.
+Pending independent final review.
