@@ -201,8 +201,10 @@ Actual wall4609.44s (76.82local minutes), below8292s
 admitted deadline. Trace4,479,601bytes below10MB. No retry or new profile.
 Worker exact replay regenerated all cases/prompts, checked SHA-256, finite
 token-logp sums, ties/dispatch and reproduced every summary/branch.
-[Final receipt](results/final.json) pins all evidence. Separate fresh result
-review follows; no route calls have been made.
+[Final receipt](results/final.json) pins all evidence. The separate fresh
+[gpt-6.2-sol/high result review](../../docs/log/2026-11-29-review-exp052-result.md)
+passed at83fe4ac, independently reproducing traces, summaries and scalar KL
+intervals. No route calls have been made.
 
 ## Conclusion
 
@@ -219,9 +221,9 @@ stable preferences. The conclusion is scoped to instruction-placement-v1,
 
 ## Next
 
-Separate fresh result review, then close this placement check. Readiness permits
-proposing a separate free-route experiment; no route run or candidate search
-is part of this batch.
+Close this placement check after independent result PASS. Readiness permits
+proposing a separately registered free-route experiment; no route run or
+candidate search is authorised by this completed batch.
 
 ## Artifacts
 
