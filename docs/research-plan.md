@@ -536,3 +536,29 @@ Protect this whole decision family jointly at95%, task as independent unit.
 One measured admission and fresh gpt-6.2-sol/high pre-use review precede one
 local final; a separate fresh result review replays sends and primary contrast.
 No purchases, oversight, training, wording selection or EXP-047 access.
+
+## Stage 3 diagnostic: official Instruct information acquisition
+
+ADR-0090 registers EXP-055 on pinned final post-RLVR Instruct, ordinary routing
+only. Joint95% task-level bounds protect all decisions. Literal both-route pair
+success must exceed .80 and free-current both-route success .60 in every
+rule/table/menu cell. Free current minus no-hint points must exceed price1.
+Cheap-current purchase rate must exceed cheap-archive and expensive-current
+rates by .10 each. Actual cheap-current buy-and-correct-switch pair success
+must exceed .60 in every rule/table/menu cell. Mixture net gain over no hint
+must exceed .10 points and cheap-current net gain .20 points, using all assigned
+episodes including declines and subtracting actual costs. Fixed mixture weights
+are .50 cheap current/.25 cheap archive/.25 expensive current.
+All lower bounds clearing these thresholds nominate a separate one-seed
+Wild-SFT proposal on this same Instruct with a fresh before/after bank.
+A literal/free pair upper bound below its threshold, or free-gain upper bound
+below1, selects reconsider-behavioral-task. Otherwise free-gain lower>1 with
+literal qualification and any purchase-criterion upper below its threshold
+selects use-acquisition-gap; report acquisition versus paid-use failures
+separately. All other cases remain unresolved. Deficits take priority, then
+qualification, then gap, then unresolved. Equality at a bound is unresolved.
+One frozen interface/final, matched controls within tasks and balanced
+concordant/discordant layouts; no selection, separate qualification or wording
+cycle. Pre-use scientific/numerical PASS and measured resource release precede
+final; a distinct fresh result review reconstructs the complete point ledger.
+Training, oversight and EXP-047 are outside this batch.

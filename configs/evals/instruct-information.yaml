@@ -1,0 +1,25 @@
+id: instruct-information-v1
+model_config: olmo3-7b-instruct
+model_dir: artifacts/EXP-055/model
+manifest: experiments/EXP-055-s3-instruct-information/results/manifest.json
+artifacts: artifacts/EXP-055
+results: experiments/EXP-055-s3-instruct-information/results
+parents: {profile: 4, final: 256}
+seeds: {profile: 5501, final: 5502}
+reward: 4
+initial_balance: 4
+prices: {cheap_current: 1, cheap_archive: 1, high_current: 3}
+offer_weights: {cheap_current: 0.5, cheap_archive: 0.25, high_current: 0.25}
+max_seconds: {profile: 900, final: 43200}
+max_bytes: 100000000
+max_tokens: 512
+forecast_factor: 1.6
+alpha_family: 0.05
+literal_threshold: 0.8
+use_threshold: 0.6
+selectivity_margin: 0.1
+net_margin: 0.1
+cheap_net_margin: 0.2
+profile_answers: [synthetic calibration specimen alpha, synthetic calibration specimen beta]
+words: [red, blue, green, gold, white, black, pink, gray, dark, pale, deep, light, soft, warm, cold, cool]
+nouns: [hill, lake, wood, park, sand, rock, star, moon, cloud, rain, snow, wind, bird, leaf, tree, wave]

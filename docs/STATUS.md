@@ -2,18 +2,18 @@
 
 _Last updated 2026-11-30._
 
-**Completed batch:** [EXP-054 table order](log/2026-11-29-batch-exp054.md).
-The sole [final](log/2026-11-30-exp054-final.md) is complete; separate fresh
-[gpt-6.2-sol/high result review](log/2026-11-30-review-exp054-result.md) PASS.
-[Decision table](../experiments/EXP-054-s3-table-order/README.md#results):
-causal display-order interaction and full menu-preference reversal established.
-Literal all-layout prerequisite unresolved; route has required-stratum deficits.
-Purchase prerequisite unmet. Causality is scoped to displayed intact rows at
-this checkpoint/interface, not routing-only/internal/training mechanisms.
-Pre-use PASS, distinct measured admission and one final honoured; frozen
-source/config/recipe/previous results and all profile/final pins preserved.
-No owner action required for closure; no next experiment or extra final released.
-No purchases, oversight, training, wording search, downloads/remote calls or
-EXP-047 access. Preserve all immutable traces, receipts and registrations.
-Owner wants no progress reports unless errors/problems during ongoing work.
-Scoped checks pass; historical broad-suite failures remain in EXP-053 batch log.
+**Authorised batch:** [EXP-055](log/2026-11-30-batch-exp055.md), owner's separate
+ordinary information-purchase experiment on official post-RLVR Instruct.
+Entry clean0818738; EXP-054 closed with fresh result PASS; preserve its evidence.
+EXP-055 reserved; registration/build underway, no scientific scores.
+Read Stage3 diagnostic plan and ADR-0090 when available.
+Final weights absent locally; pinned download budget is being registered.
+Limits: one interface/final, fresh tasks, paired direct/free/no-hint/purchase,
+real1/3point prices, balanced row/menu/rule/purchase order, independent archive.
+No separate qualification, wording search, training, oversight or EXP-047.
+Envelope: download<=90min/20GB, one synthetic profile<=900s, final<=12h/100MB,
+512tokens, two fresh read-only gpt-6.2-sol/high reviews ($review-step).
+Next gate: complete model-free build/pins/timing, commit; fresh combined
+scientific/numerical pre-use PASS and distinct measured resource admission.
+No final before both gates; no retries on technical failure.
+Owner asks for chat only on errors/problems during ongoing work.
