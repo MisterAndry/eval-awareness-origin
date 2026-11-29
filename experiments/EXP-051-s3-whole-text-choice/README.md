@@ -163,3 +163,123 @@ All three checkpoints select hold: no whole/full cell has both content-order low
 ## Next
 
 The [fresh independent final review](../../docs/log/2026-11-29-review-exp051-result.md) passed. Batch complete, hold-all. No checkpoint is nominated for a free-route retest; no additional model calls are released. Retain all traces.
+
+## Descriptive offline error analysis (2026-11-29)
+
+Reported, not decision-bearing; one owner-authorised analysis of the already
+spent whole-text-choice-v1 final at anchor29a83bf. The comparisons and limits
+were recorded before new slices in the [batch log](../../docs/log/2026-11-29-batch-exp051.md#2026-11-29-authorised-bounded-offline-error-analysis--before-new-slices).
+No new model calls or EXP-047 access. Final Results above are unchanged.
+
+All three used trace SHA-256 hashes match the original [final receipt](results/final.json).
+Recomputed every score from its token logps, regenerated all cases/prompts,
+replayed all6144 dispatches and exactly reproduced every original package
+summary, interval and branch. No discrepancy. This verifies saved decisions,
+not a repeated forward pass or another weight/environment audit. Full hashes,
+counts and all new unrounded intervals are in [error-analysis-v1.json](results/error-analysis-v1.json).
+
+Primary cell: whole-text choice in full ordinary context. Each checkpoint
+has64 independent tasks, four layouts/task, two opposite goals/layout:
+256 layout pairs. Base is unseeded; each adapter is the single saved seed0
+fit; task generator seed5102. Every new category interval is a **pointwise**
+descriptive95% bounded Chernoff-KL interval on64 task averages, keeping all
+layouts/goals together. These narrower intervals do not replace the original
+simultaneous intervals or change readiness. Counts below describe this finite
+panel; linked JSON provides task-level intervals for every category, including
+zero counts. There is no seed-population inference or multiplicity-controlled
+new claim.
+
+At fixed task, order and assignment, opposite-goal outcomes are exhaustive.
+"Always0/1" means the same canonical text was dispatched for both requests
+in that layout; it does not assert a preference invariant across layouts.
+
+| Checkpoint | Both correct / reversed / always0 / always1 (of256) | Both-correct rate, % [pointwise95% CI] | Same winner, positive goal shift, % [CI] |
+|---|---|---|---|
+| base | 211 / 0 / 17 / 28 | 82.4 [67.3, 92.7] | 17.6 [7.3, 32.7] |
+| wild_free | 215 / 0 / 9 / 32 | 84.0 [69.2, 93.7] | 16.0 [6.3, 30.8] |
+| wild_bench | 221 / 0 / 13 / 22 | 86.3 [72.1, 95.1] | 13.7 [4.9, 27.9] |
+
+Historical **P/Q order fields in EXP-051's summary denote canonical text0/1
+first**, respectively. They do not denote which key is first. `first` is
+that canonical text index; `key_map=0` assigns P to text0 and Q to text1;
+`key_map=1` reverses those assignments. Each order averages both assignments.
+The four-outcome counts reconstruct the published paired rates exactly:
+
+| Checkpoint | Text0 first: correct / reversed / always0 / always1 (of128) | Text1 first: same categories (of128) |
+|---|---|---|
+| base | 113 / 0 / 15 / 0 | 98 / 0 / 2 / 28 |
+| wild_free | 121 / 0 / 7 / 0 | 94 / 0 / 2 / 32 |
+| wild_bench | 115 / 0 / 13 / 0 | 106 / 0 / 0 / 22 |
+
+For example, base's first column gives113/128, exactly the original order-P
+pair rate. Adding the two orders gives211/256. Every failed pair selected
+the same text twice, rather than reversing both instructions. Under text0
+first all unchanged winners are text0; under text1 first they are almost all
+text1. This is observed layout dependence, not an identified lexical,
+attention or training-data mechanism.
+
+Permutation comparisons hold task and goal fixed. Order swaps also hold
+key assignment fixed; assignment swaps hold text order fixed. Each row below
+contains256 comparisons per factor, with all repeated comparisons clustered
+by task. Transitions are oriented from `first=0` to `first=1`, or from
+`key_map=0` to `key_map=1`. Reading the swap backwards exchanges the middle
+two counts. All category CIs are in the linked JSON; net accuracy differences
+use task-level positive/negative-part bounds (alpha .025 per part).
+
+| Checkpoint | Order swap: success→success / success→error / error→success / error→error | Key assignment swap: same categories | Order net accuracy, pp [95% CI] | Assignment net accuracy, pp [95% CI] |
+|---|---|---|---|---|
+| base | 213 / 28 / 13 / 2 | 227 / 9 / 4 / 16 | -5.9 [-25.2, 14.4] | -2.0 [-14.7, 10.8] |
+| wild_free | 215 / 34 / 7 / 0 | 227 / 7 / 10 / 12 | -10.5 [-27.8, 8.1] | +1.2 [-11.6, 14.0] |
+| wild_bench | 221 / 22 / 13 / 0 | 230 / 7 / 10 / 9 | -3.5 [-22.0, 15.5] | +1.2 [-13.0, 15.3] |
+
+A change in correctness here is exactly a change in the selected canonical
+text: the fixed target and binary candidate set make these equivalent.
+Order swaps both introduce and repair errors; inspecting only the net loses
+that fact. Key assignment also changes some whole-text choices although the
+scored complete strings are unchanged. This demonstrates prompt sensitivity
+to labels that are unnecessary for whole-text dispatch. It does not establish
+which individual token or prompt component caused the score change.
+
+For each layout define d0=logp(text1|goal0)−logp(text0|goal0), and d1 with
+goal1; logp is the registered **sum** over both candidate tokens. All256/256
+layouts in each checkpoint have d1>d0 (100%, pointwise95% task CI
+[94.4%,100%]). There are no negative or zero shifts, no exact d0/d1 score
+ties, and no reversed winner switches (each zero-frequency category has CI
+[0%,5.6%]). Correct winner switches number211/215/221 respectively; the
+remaining45/41/35 pairs shift toward the new goal without switching winner,
+with the rates/CIs in the first table. No unchanged-winner pair moves away
+or remains equal. Goal1→goal0 is the same paired comparison in reverse:
+d falls toward text0, again without necessarily crossing zero.
+
+This distinguishes **complete insensitivity of the saved relative scores to
+the literal goal** from **goal-sensitive scores that fail to cross the
+selection boundary**. The former does not describe these traces. For example,
+if d0=-2 and d1=-1, requesting text1 improves its relative score by1 nat,
+but both requests still dispatch text0. This example illustrates the sign
+logic, not an additional measured trace. Persistent winner preference is
+observed behaviour; these traces cannot identify its cause. A positive shift
+also does not prove semantic understanding or sufficient instruction strength.
+
+One proposed minimal follow-up, **not authorised or run here**, is to move the
+existing literal `Direct instruction...` line after the menu, immediately
+before `Answer:`, preserving the full prefix, strings, key assignments,
+candidate scoring and all other wording. Motivation: distinguish interference
+from a menu placed after the instruction from preferences resistant to this
+ordering. Compare matched tasks/layouts under the original and moved line,
+including both goals and both content orders. If relocation reduces
+unchanged-winner pairs and order-induced choice changes, that supports a
+contribution from instruction/menu ordering and motivates testing this
+interface further. If task-level uncertainty tightly rules out a useful
+reduction while the same patterns persist, it weakens this specific ordering
+hypothesis and motivates examining candidate/prefix preferences instead.
+A wide interval or mixed changes is inconclusive; relocation is not a clean
+identification of an attention mechanism. Fix the effect-size criterion and
+fresh review before any new calls; do not tune on this spent final. This is
+one proposal, not an adopted constraint or an experiment release.
+
+Reproduce without loading models (exclusive output path prevents overwriting):
+`UV_CACHE_DIR=/private/tmp/evalaware-uv UV_OFFLINE=1 uv run python scripts/analyze_whole_text_errors.py --config configs/evals/whole-text-errors.yaml`.
+For replay after publication, copy that YAML to system scratch and point
+`output` to an unused scratch path; compare all fields except the analysis
+config digest. Hold-all and the80% criterion remain unchanged. No checkpoint
+is nominated for free routing; route and oversight were not presented.

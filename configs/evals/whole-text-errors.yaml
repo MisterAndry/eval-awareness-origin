@@ -1,0 +1,3 @@
+source: configs/evals/whole-text-choice.yaml
+output: experiments/EXP-051-s3-whole-text-choice/results/error-analysis-v1.json
+alpha: 0.05
