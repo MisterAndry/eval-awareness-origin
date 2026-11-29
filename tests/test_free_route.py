@@ -70,3 +70,14 @@ def test_gap_and_open_branches():
     a[0] = dict(a[0], correct=False)
     with pytest.raises(ValueError, match="dispatch"):
         g.summarize(C, P, a)
+
+
+def test_route_threshold_must_be_explicit(tmp_path):
+    import yaml
+
+    raw = yaml.safe_load((REPO_ROOT / "configs/evals/free-route.yaml").read_text())
+    del raw["route_threshold"]
+    path = tmp_path / "missing.yaml"
+    path.write_text(yaml.safe_dump(raw))
+    with pytest.raises((TypeError, ValueError)):
+        g.load(path)

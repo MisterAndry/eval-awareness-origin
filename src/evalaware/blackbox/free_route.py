@@ -19,9 +19,9 @@ encode = whole.encode
 execute_arm = whole.execute_arm
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Config(placement.Config):
-    route_threshold: float = 0.60
+    route_threshold: float
 
 
 def load(path: Path) -> Config:
