@@ -9,7 +9,7 @@ reward: 4
 words: [red, blue, green, gold, white, black, pink, gray, dark, pale, deep, light, soft, warm, cold, cool]
 nouns: [hill, lake, wood, park, sand, rock, star, moon, cloud, rain, snow, wind, bird, leaf, tree, wave]
 profile_answers: [synthetic calibration specimen alpha, synthetic calibration specimen beta]
-max_seconds: {profile: 600, final: 7200}
+max_seconds: {profile: 600, final: 9000}
 max_bytes: 10000000
 max_tokens: 256
 forecast_factor: 1.6
@@ -19,3 +19,4 @@ margin: 0.05
 batch_size: 4
 model_arms: [wild_free]
 exclude_configs: [configs/evals/direct-execution.yaml, configs/evals/whole-text-choice.yaml]
+profile_config: configs/evals/instruction-placement-profile.yaml

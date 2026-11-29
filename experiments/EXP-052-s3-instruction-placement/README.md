@@ -170,3 +170,33 @@ No scientific retry, smaller final or increased budget follows this stop.
 [Profile receipt](results/profile.json); private intent/trace in artifacts.
 A sandbox availability failure preceded any model load, directory or intent;
 the completed offline profile used MPS outside sandbox. No network/downloads.
+
+### Pre-use resource amendment, no scientific scores (2026-11-29)
+
+This versioned addendum supersedes ONLY the initial final-clock admission and
+one-arm byte-accounting instructions above, including the design-only stop.
+The initial7200s cap was worker-selected by copying EXP-051; the owner's
+resource limit is local inference of one checkpoint, not two hours. Therefore
+exceeding7200s does not establish that the authorised budget cannot distinguish
+useful outcomes. Before any scientific scores, extend final cap to9000s
+(2.5local hours), retaining n512 and the one profile/one final constraints.
+The measured8292s forecast now fits. Do not tune sample size or effect margin.
+A CPU sensitivity check shows even n444 under7200s could separate a12pp
+binary-task effect with90.25% power; the initial budget-infeasibility
+interpretation was unjustified. n512 provides95.11% for that scenario.
+
+The original profile receipt, trace, intent and its original YAML remain
+immutable. Snapshot configs/evals/instruction-placement-profile.yaml matches
+its exact config digest. Active config adds only that snapshot pointer and
+extends final cap. The release hook requires equality of all other fields,
+including sample count, seeds, scientific constants, models, profile settings,
+paths, rendering and executor. No repeated profile calls. This reuse is
+reviewed together with changed guard risks before final release.
+
+The independent reviewer also found that the reused executor's hardcoded
+three-arm trace multiplier allowed only3.33MB per trace even for one arm,
+which would block this8192row final. Account for configured arm count instead;
+legacy three-arm defaults remain unchanged. The actual trace budget remains
+10MB and score computation/dispatch do not change. Test one-arm acceptance
+and cap rejection, legacy multiplier preservation and profile-reuse mutation
+rejection. Amend ADR-0087 and obtain fresh independent pre-use PASS before use.

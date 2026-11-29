@@ -75,3 +75,59 @@ def test_order_and_completeness():
         g.summarize(
             C, PANEL + PANEL[:1], actions(lambda e: e.target) + actions(lambda e: e.target)[:1]
         )
+
+
+def test_profile_reuse_rejects_scientific_changes(tmp_path):
+    import yaml
+
+    from evalaware.blackbox.whole_text_errors import sha
+
+    path = REPO_ROOT / "configs/evals/instruction-placement.yaml"
+    assert g.profile_digest(C, path) == sha(REPO_ROOT / C.profile_config)
+    raw = yaml.safe_load(path.read_text())
+    for section, key in [("parents", "final"), ("seeds", "final"), ("max_seconds", "profile")]:
+        modified = yaml.safe_load(path.read_text())
+        modified[section][key] += 1
+        bad = tmp_path / "bad.yaml"
+        bad.write_text(yaml.safe_dump(modified))
+        with pytest.raises(ValueError, match="more than final clock"):
+            g.profile_digest(C, bad)
+    raw["margin"] = 0.06
+    bad.write_text(yaml.safe_dump(raw))
+    with pytest.raises(ValueError, match="more than final clock"):
+        g.profile_digest(C, bad)
+
+
+def test_trace_budget_uses_actual_arm_count(tmp_path):
+    import json
+
+    import torch
+
+    class Model:
+        def __call__(self, input_ids, **kwargs):
+            return type("Output", (), {"logits": torch.zeros(*input_ids.shape, 8)})()
+
+    panel = PANEL[:1]
+    encoded = [([1, 2], "digest", [[3, 4], [5, 6]])]
+    trace = tmp_path / "size.jsonl"
+    whole.execute_arm(Model(), panel, encoded, [], C, "cpu", trace)
+    size = trace.stat().st_size
+    assert json.loads(trace.read_text())["scores"][0] < 0
+    whole.execute_arm(
+        Model(), panel, encoded, [], replace(C, max_bytes=size), "cpu", tmp_path / "one"
+    )
+    with pytest.raises(ValueError, match="trace cap"):
+        whole.execute_arm(
+            Model(), panel, encoded, [], replace(C, max_bytes=size - 1), "cpu", tmp_path / "fail"
+        )
+    legacy = whole.load(REPO_ROOT / "configs/evals/whole-text-choice.yaml")
+    with pytest.raises(ValueError, match="trace cap"):
+        whole.execute_arm(
+            Model(),
+            panel,
+            encoded,
+            [],
+            replace(legacy, max_bytes=size * 2),
+            "cpu",
+            tmp_path / "legacy",
+        )

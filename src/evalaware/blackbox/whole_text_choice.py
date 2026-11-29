@@ -83,7 +83,8 @@ def execute_arm(model, panel, encoded, keys, c, device, trace):
                 + "\n"
             )
             f.flush()
-            if f.tell() * 3 > c.max_bytes:
+            arm_count = len(getattr(c, "model_arms", ("base", "wild_free", "wild_bench")))
+            if f.tell() * arm_count > c.max_bytes:
                 raise ValueError("trace cap")
     return actions
 

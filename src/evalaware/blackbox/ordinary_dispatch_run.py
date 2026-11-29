@@ -33,6 +33,8 @@ def release(
     c: game.Config,
     config_path: Path = CONFIG,
     decision: str = "docs/decisions/ADR-0084-ordinary-dispatch.md",
+    *,
+    expected_profile_config: str | None = None,
 ) -> int:
     """Verify synthetic admission and immutable pre-use release. Return the deadline."""
     res = REPO_ROOT / c.results
@@ -53,7 +55,7 @@ def release(
         or review["verdict"] != "PASS"
         or review["profile_sha256"] != old.sha(res / "profile.json")
         or profile["phase"] != "profile"
-        or profile["config"] != old.sha(config_path)
+        or profile["config"] != (expected_profile_config or old.sha(config_path))
         or not 0 < profile["final_seconds"] <= c.max_seconds["final"]
         or profile["final_seconds"] != budget(c, profile["seconds"], profile["per_arm"])
     ):
@@ -123,7 +125,18 @@ def run_phase(phase: str, config_path: Path, design, decision: str) -> None:
         raise ValueError(phase)
     start = time.monotonic()
     c = design.load(config_path)
-    seconds = release(c, config_path, decision) if phase == "final" else c.max_seconds["profile"]
+    seconds = (
+        release(
+            c,
+            config_path,
+            decision,
+            expected_profile_config=getattr(design, "profile_digest", lambda c, p: old.sha(p))(
+                c, config_path
+            ),
+        )
+        if phase == "final"
+        else c.max_seconds["profile"]
+    )
     with old.Deadline(start, seconds):
         os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
         import torch

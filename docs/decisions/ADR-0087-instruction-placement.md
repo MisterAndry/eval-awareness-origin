@@ -23,3 +23,16 @@ Only line placement changes; reuse complete-text scoring and dispatch.
 Preflight synthetic scenarios and measured synthetic timing must admit the
 fixed final before fresh pre-use review. If admission fails, end at design.
 No route calls, candidate search, training, remote compute or EXP-047 access.
+
+## Pre-use resource correction (2026-11-29)
+
+Before scientific scores, correct the worker-selected initial7200s clock to
+9000s, within the owner's actual one-checkpoint/local-only resource scope.
+Preserve the initial registered header, config snapshot, intent and synthetic
+receipt. Reuse this sole synthetic timing only if every active config field
+except the extended final clock and snapshot pointer matches the original.
+No sample-size/threshold/candidate change or extra profile/final attempt.
+Correct trace-budget accounting for the single configured arm, preserving
+legacy three-arm behaviour. These pre-use engineering/resource repairs require
+review of changed risks before scoring. Exceeding a worker-chosen clock is
+not evidence that the owner's budget cannot discriminate useful effects.

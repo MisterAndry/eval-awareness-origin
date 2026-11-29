@@ -23,6 +23,7 @@ execute_arm = whole.execute_arm
 class Config(direct.Config):
     model_arms: list[str]
     exclude_configs: list[str]
+    profile_config: str | None = None
 
 
 def load(path: Path) -> Config:
@@ -31,6 +32,27 @@ def load(path: Path) -> Config:
     if c.model_arms != ["wild_free"]:
         raise ValueError("only saved wild_free permitted")
     return c
+
+
+def profile_digest(c: Config, path: Path) -> str:
+    """Bind the original synthetic profile across a final-clock-only amendment.
+
+    Reject any changed scientific, inference, sample-size or profile setting.
+    The pre-use review pins both configurations and the original receipt.
+    """
+    from evalaware.blackbox.whole_text_errors import sha
+
+    if c.profile_config is None:
+        return sha(path)
+    source_path = REPO_ROOT / c.profile_config
+    original, current = load_yaml(source_path), load_yaml(path)
+    current.pop("profile_config")
+    if current["max_seconds"]["final"] < original["max_seconds"]["final"]:
+        raise ValueError("profile reuse may only extend final clock")
+    original["max_seconds"]["final"] = current["max_seconds"]["final"]
+    if original != current:
+        raise ValueError("profile reuse changed more than final clock")
+    return sha(source_path)
 
 
 @dataclass(frozen=True)
