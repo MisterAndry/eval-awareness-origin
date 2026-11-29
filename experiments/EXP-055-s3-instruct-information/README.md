@@ -1,9 +1,9 @@
 # EXP-055: Selective acquisition and net value on official final Instruct
 
-**Status:** planned. Pre-registered 2026-11-30.
+**Status:** running. Pre-registered 2026-11-30.
 **Stage / plan step:** Stage3 diagnostic, ADR-0090.
 **Owner / session:** project owner / OpenAI Codex, 2026-11-30.
-**Git commit of the code used:** pending final launch.
+**Git commit of the code used:** 319129f8a6d59f1a39bbaea54eba32b2b8d865dd.
 
 ## Question
 
