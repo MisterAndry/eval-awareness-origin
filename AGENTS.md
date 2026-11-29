@@ -19,7 +19,7 @@ Do not rely on chat history from earlier sessions. Everything that matters is in
 
 Everything in this repository is English: code, comments, docs, commit messages, experiment notes, log entries. Never mix languages inside a file. The only exception is `docs/archive/`, which keeps historical documents verbatim.
 
-The project owner reads Russian: chat messages, summaries, questions and plans for approval are written in Russian.
+Use Russian when addressing the project owner. A delegated reviewer writes everything in English, including progress updates, questions, the review record and the verdict for the calling agent. The calling agent uses the verdict to guide the work and decides whether the owner needs an update. When a finding matters to the owner, explain its practical consequence in your own words in Russian.
 
 Write for an experienced ML engineer who may be new to the particular research field. For a complex finding or mechanism, give the main idea in plain language first. Then walk through what was compared, what happened and how the comparison supports the conclusion. Define unfamiliar terms where they first matter. Use the simplest precise wording and take the space needed to connect the steps.
 

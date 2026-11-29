@@ -106,8 +106,10 @@ The pre-flight, test-score blindness, known-evidence disclosure, immutable Resul
 The owner now requests reviews through the coordinating agent. This replaces
 the manual skill invocation described in the portability addendum. The
 coordinator explicitly assigns the authorised gate to a fresh OpenAI
-reviewer with scoped evidence. The reviewer returns a Russian verdict
-that the coordinator can relay directly. The English review record and
+reviewer with scoped evidence. The reviewer communicates entirely in
+English with the coordinator. The coordinator decides which findings
+warrant an owner update and interprets their implications in Russian.
+The English review record and
 the local, gitignored Codex skill retain their established locations.
 [AGENTS.md §3](../../AGENTS.md#3-language-and-research-explanations)
 sets the common standard for explaining findings and proposed experiments
