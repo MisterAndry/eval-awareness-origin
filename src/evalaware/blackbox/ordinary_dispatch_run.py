@@ -147,6 +147,8 @@ def run_phase(phase: str, config_path: Path, design, decision: str) -> None:
         if {k: asdict(v) for k, v in models.items()} != manifest["models"]:
             raise ValueError("model identity")
         base = models["base"]
+        if hasattr(c, "model_arms"):
+            models = {arm: models[arm] for arm in c.model_arms}
         tok = AutoTokenizer.from_pretrained(
             base.hf_id, revision=base.revision, local_files_only=True
         )

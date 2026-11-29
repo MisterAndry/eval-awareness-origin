@@ -484,3 +484,17 @@ above .80 across both content orders for a separate free-route nomination.
 The paired interface gain has its own .20 materiality margin; benefit alone
 does not establish readiness. The registration fixes simultaneous task-level
 bounds, synthetic cost admission and one final on three saved checkpoints.
+
+## Stage 3 diagnostic: verbatim instruction placement
+
+ADR-0087 compares the original instruction-before-menu rendering with the
+same instruction line immediately before Answer: on fresh paired tasks.
+EXP-052 uses saved wild_free seed0, full context and the unchanged whole-text
+executor. A task-clustered after-minus-before pair-success interval entirely
+above .05 establishes useful improvement; an upper bound below .05 rules out
+that minimum useful improvement; otherwise the effect is unresolved.
+Require moved-interface pair-success lower bounds >.80 at EACH content order
+for absolute readiness, protecting the joint gain/readiness family at95%.
+Only readiness permits proposing a separately registered free-route test.
+Without readiness close this placement check, including small/uncertain effects;
+no wording search or route run follows in this batch.

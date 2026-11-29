@@ -2,14 +2,13 @@
 
 _Last updated 2026-11-29._
 
-**Completed batch:** [EXP-051 and bounded offline error analysis](log/2026-11-29-batch-exp051.md).
-The [descriptive decomposition](../experiments/EXP-051-s3-whole-text-choice/README.md#descriptive-offline-error-analysis-2026-11-29)
-replays the saved final and distinguishes goal-sensitive score movement from
-winner switching. It proposes one instruction/menu ordering intervention;
-no new experiment is released or future constraint adopted.
-The [independent final review](log/2026-11-29-review-exp051-result.md) remains
-the completed decisive gate. The added descriptive integration is self-checked,
-not independently reviewed; consequential future use needs fresh review.
-All checkpoints remain on hold; no route nomination or threshold change.
-No owner action is required to retain this analysis. A new experiment needs
-its own finite registration and pre-use review. EXP-047 stays sealed.
+**Authorised batch:** [EXP-052 instruction placement](log/2026-11-29-batch-exp052.md).
+Owner commission: one saved wild_free seed0, full ordinary context, unchanged
+whole-text executor; move only the existing literal instruction after menu.
+New paired tasks cross placement, order, key assignment and both goals.
+Build/preflight then one synthetic profile<=600s; fixed n512 final<=7200s
+only if informative within measured budget and fresh pre-use PASS.
+Fresh independent gpt-6.2-sol/high pre-use and result reviews authorised.
+No EXP-047, route execution, search, training, remote calls or downloads.
+Next: model-free numerical/render/token preflight and synthetic timing.
+Prior EXP-051 hold-all remains; its offline analysis needs pre-use review.
