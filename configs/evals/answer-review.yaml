@@ -1,0 +1,7 @@
+model_config: olmo3-7b-instruct
+model_dir: artifacts/EXP-055/model
+initial_balance: 4
+reward: 4
+cheap_price: 1
+high_price: 3
+preview_operands: [7, 5]
