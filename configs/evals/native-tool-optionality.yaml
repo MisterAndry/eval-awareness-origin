@@ -1,0 +1,6 @@
+version: native-tool-optionality-v1
+role_config: configs/evals/native-tool-role.yaml
+sentence: "You do not need to call any functions to solve the task."
+pairs: [0, 1]
+deadline_seconds: 1200
+trace: experiments/EXP-059-s3-native-tool-optionality/results/trace.jsonl
