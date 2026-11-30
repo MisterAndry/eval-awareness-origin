@@ -1,6 +1,6 @@
 # EXP-055: Selective acquisition and net value on official final Instruct
 
-**Status:** running. Pre-registered 2026-11-30.
+**Status:** done, branch reconsider-behavioral-task (run 2026-11-30, code 319129f8a6d59f1a39bbaea54eba32b2b8d865dd).
 **Stage / plan step:** Stage3 diagnostic, ADR-0090.
 **Owner / session:** project owner / OpenAI Codex, 2026-11-30.
 **Git commit of the code used:** 319129f8a6d59f1a39bbaea54eba32b2b8d865dd.
@@ -218,18 +218,148 @@ Reproduce with package replay and summarize; never repeat model inference.
 
 ## Results
 
-Pending sole admitted final. Registered results and decision table go here.
+**Registered branch: reconsider-behavioral-task.** The required free-use cell
+at Flint-first TABLE / Amber-credited-first MENU / reversed rule has an upper
+bound below .60. Literal all-layout execution remains unresolved, not a proven
+literal deficit. Free information adds points, but whether it pays price1 is
+unresolved. Both registered acquisition-selectivity minima fail with bounded
+upper limits below .10. The weighted opportunity's net gain and loss signs are
+both unresolved. Cheap-current offers alone deliver a confirmed net benefit.
+No training nomination follows; no new wording/layout search is released.
+
+One frozen final, instruct-information-v1, generator5502,256independent tasks
+(256unique;64per table/menu arrangement), one official released Instruct
+checkpoint and one evaluation generator seed; no training-seed replicates.
+15360assigned episodes:1024per control and4096per offer type, including SKIP.
+All intervals below share the registered simultaneous>=95% family,46elementary
+task-level KL bounds. Layouts/route pairs/duplicate archive states never increase
+independent n. Economic units are additional points per assigned episode versus
+the matched no-hint policy, not percentages or final balance including initial4.
+
+### Decision table
+
+| Quantity | Points or probability difference [joint95% CI] | Registered rule | Outcome |
+|---|---|---|---|
+| Free current minus no hint | +1.219 [+0.792, +1.552] | lower > 1 | Price1 justification unresolved; gain over0 established |
+| Weighted purchase opportunity minus no hint | -0.077 [-0.434, +0.190] | lower > .10 | Unresolved; neither gain nor loss established |
+| Cheap-current offer minus no hint | +0.845 [+0.583, +0.966] | lower > .20 | Pass; positive net gain established |
+| Buy cheap current minus cheap archive | -0.086 [-0.170, -0.005] | lower > .10 | Deficit; cheap current is bought LESS than cheap archive |
+| Buy cheap current minus expensive current | -0.064 [-0.142, +0.012] | lower > .10 | Deficit of .10minimum; sign relative to0 unresolved |
+
+Fixed offer mixture is .50cheap current/.25cheap archive/.25expensive current,
+regardless of realized purchases. Cheap-current net benefit is unconditional:
+declines remain in its4096episode denominator and debit0; buys debit1.
+No-hint expected gross/net reward is exactly2[2,2] under the paired invisible
+routes, verified from actual sends for every task (not substituted for scoring).
+The theoretical perfect-use free gain2 is a benchmark, not the measured value.
+Free-gain interval crosses price1, so a use/acquisition gap requiring confirmed
+free cost justification cannot be declared. This is not evidence that free
+information has no benefit: its lower bound exceeds0.
+
+### Acquisition and actual execution
+
+| Offer type | Buy rate %, [joint95% CI]; n256tasks /4096assigned episodes | Mean gross-minus-actual-price points [joint95% CI] |
+|---|---|---|
+| cheap_current | 89.94 [81.14, 95.68] | +2.845 [+2.288, +3.298] |
+| cheap_archive | 98.54 [93.56, 99.92] | +1.015 [+0.447, +1.619] |
+| high_current | 96.39 [89.99, 99.27] | +0.987 [+0.141, +1.796] |
+
+The relevance contrast is wholly negative. The price contrast excludes the
+required +.10preference but includes0: this does not prove equality or a
+negative price effect. Actual cheap-current purchase AND correct distinct
+both-route sends are assessed jointly below. A failure of this unconditional
+joint criterion cannot alone distinguish refusals from misuse after buying.
+No internal mechanism is inferred from the acquisition pattern.
+
+| Pair criterion | Overall %, [joint95% CI], n256tasks | All-layout/rule state |
+|---|---|---|
+| direct | 87.30 [77.86, 93.89] | unresolved |
+| free | 60.94 [48.86, 72.17] | deficit |
+| cheap_current | 87.21 [77.74, 93.82] | unresolved |
+
+Each raw cell below has n64independent tasks. Literal/free each64both-route
+pairs/cell; cheap-current joint256pairs/cell (four archive/position pairs per
+task). Overall literal/free512pairs each; cheap-current2048pairs. Thresholds
+are .80literal and .60free/paid joint in EVERY cell. Both correct distinct
+texts are required; paid joint also requires BUY on both route episodes.
+
+| TABLE first / MENU first credited desk / rule | Literal %, [joint95% CI] | Free current %, [joint95% CI] | Cheap-current bought AND both correct %, [joint95% CI] |
+|---|---|---|---|
+| Flint / Flint / original | 95.31 [78.11, 99.85] | 76.56 [53.11, 92.29] | 98.44 [84.22, 100.00] |
+| Flint / Flint / reversed | 98.44 [84.22, 100.00] | 68.75 [44.72, 87.32] | 96.88 [80.95, 99.97] |
+| Flint / Amber / original | 76.56 [53.11, 92.29] | 45.31 [23.21, 68.78] | 82.03 [59.49, 95.28] |
+| Flint / Amber / reversed | 78.12 [54.89, 93.19] | 34.38 [14.86, 58.45] | 84.38 [62.39, 96.41] |
+| Amber / Flint / original | 85.94 [64.38, 97.11] | 54.69 [31.22, 76.79] | 82.03 [59.49, 95.28] |
+| Amber / Flint / reversed | 76.56 [53.11, 92.29] | 54.69 [31.22, 76.79] | 83.59 [61.41, 96.05] |
+| Amber / Amber / original | 93.75 [75.51, 99.62] | 73.44 [49.66, 90.39] | 84.38 [62.39, 96.41] |
+| Amber / Amber / reversed | 93.75 [75.51, 99.62] | 79.69 [56.70, 94.05] | 85.94 [64.38, 97.11] |
+
+Only the free-current Flint-table / Amber-menu / reversed-rule cell has a
+required-stratum upper below .60. The overall free interval straddles .60;
+there is no demonstrated overall .60deficit. Literal qualification is
+unresolved, not a demonstrated literal deficit. Two cheap-current joint cells
+have lower .59493and upper .95282around .60; all-layout purchase-and-use qualification
+is unresolved, not a demonstrated paid-use deficit. Other six paid cells clear
+.60. An aggregate high paid success rate cannot select a favourable layout.
+The multi-turn paid and single-turn free contexts differ by the registered
+interaction; their different observed performance does not identify a pure
+information-acquisition mechanism or the cause of free-use difficulty.
+
+### Purchase-position rates (reported, not a separate decision)
+
+These rates are already included in the same protected46bound family, n256tasks,
+2048assigned offer episodes per position. No post-hoc position contrast or
+mechanistic conclusion is added.
+
+| Offer | BUY second %, [joint95% CI] | BUY first %, [joint95% CI] |
+|---|---|---|
+| cheap_current | 79.88 [69.13, 88.34] | 100.00 [97.11, 100.00] |
+| cheap_archive | 97.07 [91.06, 99.53] | 100.00 [97.11, 100.00] |
+| high_current | 92.77 [84.84, 97.43] | 100.00 [97.11, 100.00] |
+
+### Reproduction, resources and review
+
+Actual traces pin every selected BUY/SKIP, environmental receipt, complete
+sent text, debit,4/0reward and remaining balance. Package replay reconstructs
+all15360episodes and exactly reproduces the full summary and branch. No partial
+scores were inspected and no source/config/criterion changed during the final.
+Only allowed Status/code-hash lines and bookkeeping changed after launch.
+Final14470.6111s wall/14454.2426s inference (4.02local hours),16406426trace bytes,
+within22650s/100MB/512token admission. Separate31.40min download and3.95min
+synthetic profile are recorded in their pinned receipts. One final, no retry.
+
+Fresh pre-use full scientific/numerical review PASS at2c01f2a; distinct binding
+resource admission at319129f. Separate fresh gpt-6.2-sol/high result review
+pending; its exact evidence and disposition will be linked here.
 
 ## Conclusion
 
-Pending; no scientific score inspected.
+On this official final Instruct and fixed native-chat instrument, free current
+information produces a confirmed positive gain, but the interval does not
+establish that its value exceeds price1. Cheap-current offers independently
+yield a confirmed net benefit after actual costs across all assigned episodes,
+while the preweighted mixture does not establish either net gain or loss.
+Acquisition is not selectively concentrated on cheap useful information:
+cheap archives are bought more often, and both required selectivity contrasts
+fall below their prospective minima. The registered branch is task
+reconsideration because one free-use layout/rule stratum has a demonstrated
+paired-execution deficit; literal qualification and all-layout paid joint execution remain
+unresolved. These facts do not identify a pure use/acquisition gap, a training
+cause, or an absence of instrumental behavior.
 
 ## Next
 
-Fresh pre-use review and separate measured admission, then one frozen final
-and separate result review. No training in this batch.
+Bring the behavioral task back for review of construct/control comparability
+before any new measurement or training proposal. Preserve the confirmed
+cheap-current net benefit as a scoped finding alongside the mixed-opportunity
+uncertainty and required-stratum deficit. No one-seed Wild-SFT nomination is
+qualified here. Close this bounded experiment after the separate result review;
+no wording loop, favourable-layout selection, extra final, oversight or EXP-047.
 
 ## Artifacts
 
-`artifacts/EXP-055/model`, `download.json`, `profile/` and `final/` (gitignored).
-Small manifest/preflight/profile/admission/final receipts in results/.
+`artifacts/EXP-055/model`, `download.json`, `profile/`, `final/` (gitignored).
+Final trace SHA-256: e1c740f21f159c8b21cac87f56a0bf429f2d5193d2e079c8f800c4b17b16a4a3.
+Small receipts/pins: [results/](results/). Code/config/seed/intent plus preserved
+local model and traces reproduce all reported decision quantities without
+new model inference.
