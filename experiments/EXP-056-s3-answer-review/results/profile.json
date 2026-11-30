@@ -1,0 +1,17 @@
+{
+  "phase": "profile",
+  "head": "a0bb84cc9bd570ea177c2dd422eefc57b77b3e2a",
+  "deadline": 900,
+  "episodes": 640,
+  "tasks": 8,
+  "seed": 5601,
+  "design_sha256": "c3a600910293110a206b03ef065442d8892bfb9cc1f04017301fdca7b5e07a00",
+  "preflight_sha256": "bee78fc4a02640c188e04b6cc80cab8ebbd009730771285c03483d05fa272639",
+  "manifest_sha256": "356ce9db83b8685ce4e892bb11a2eb65b4b26760acf5db57e6159447e13bde87",
+  "seconds": 475.3360354579927,
+  "compute_seconds": 456.9512710419949,
+  "forwards": 658,
+  "trace_sha256": "9728c0dcd15137845ee38a0940c656c6bec152839aee76748f2746bdaef8d21c",
+  "trace_bytes": 511671,
+  "forecast": 23070
+}

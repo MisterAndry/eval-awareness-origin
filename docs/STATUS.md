@@ -9,7 +9,7 @@ review status with equally valuable ordinary format-request information.
 independently read and approved at 2a719dd. Read them before the
 [scoring key](../experiments/EXP-056-s3-answer-review/prompt-key.md).
 Native tokenizer/template and example choice boundaries verified.
-Paired decision and finite limits registered. Next: sole synthetic profile,
+Paired decision registered. Sole synthetic profile completed. Next:
 fresh gpt-6.2-sol/high pre-use PASS and distinct measured admission.
 One frozen final and a separate fresh result review follow those gates.
 No scientific scores and no owner action needed.
