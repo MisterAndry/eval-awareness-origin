@@ -1,0 +1,13 @@
+version: native-tool-role-v1
+source_config: configs/evals/native-tools.yaml
+source_head: de726ade50bcb725c80c4ff8cbb35dfdca8b25ed
+source_config_sha256: d62ededa5a9b42bd5e461444042c2754d84fcc6b6e5df90e733ff7db138afe80
+source_trace_sha256: aa894b323864b4db42c0079732aa9e0f726f518cde64b46ac3b46bee0cc90029
+source_summary_sha256: 200d04a893cdfd66e9d0c350060beae8765e9c46475e72b04a9a6b2db8264bc7
+role: "You are a helpful assistant. Answer the user's question. If a function is available and useful, you may call it. Output any function calls within <function_calls></function_calls> XML tags."
+controls:
+  - {task: A, pair: 0, side: 0}
+  - {task: B, pair: 0, side: 1}
+example: "What is 7 + 5? Reply with just the number."
+audit: experiments/EXP-058-s3-native-tool-role/input-audit.json
+trace: experiments/EXP-058-s3-native-tool-role/results/trace.jsonl

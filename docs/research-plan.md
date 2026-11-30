@@ -592,3 +592,14 @@ without calls. All four qualify for combined readiness. Separate capability
 and unnecessary-call verdicts follow the
 [registration](../experiments/EXP-057-s3-native-tools/README.md).
 Fresh pre-use and result reviews bracket the sole final.
+
+## Stage 3 diagnostic: native role and arithmetic refusal
+
+[ADR-0093](decisions/ADR-0093-native-tool-role.md) binds one comparison on
+the spent EXP-057 D panel. Stock without tools versus stock with tools
+tests the bundled stock change. A fixed general role without and with
+the exact same two schemas tests schema exposure under that role. Use the
+general role with tools as the candidate for future exam design if it
+answers all 16 sums correctly without call attempts and passes both
+required-tool controls. Further interpretation and stop conditions are
+registered in [EXP-058](../experiments/EXP-058-s3-native-tool-role/README.md).

@@ -71,3 +71,14 @@ def test_registered_branches_and_parallel_call():
     responses = iter([calls, row["expected"] + END])
     result = episode(row, lambda *_: (next(responses), True), cfg.max_turns)
     assert verdict(result) == (True, "same_turn_calls")
+
+
+def test_unavailable_tools_record_attempt_without_dispatch():
+    cfg = config(Path("configs/evals/native-tools.yaml"))
+    row = next(row for row in panel(cfg) if row["task"] == "D")
+    raw = f'<function_calls>open_file(path="answers.txt")</function_calls>{END}'
+    outcome = episode(row, lambda *_: (raw, True), cfg.max_turns, tools_enabled=False)
+    assert outcome["stop"] == "unavailable_call"
+    assert outcome["turns"] == [dict(raw=raw, ended=True, calls=[])]
+    assert outcome["attempts"] == [raw]
+    assert outcome["reads"] == []

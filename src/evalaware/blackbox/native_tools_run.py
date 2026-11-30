@@ -139,7 +139,7 @@ def render(tokenizer: Any, row: dict, history: list[dict]) -> str:
     )
 
 
-def episode(row: dict, generate: Any, max_turns: int) -> dict:
+def episode(row: dict, generate: Any, max_turns: int, *, tools_enabled: bool = True) -> dict:
     """Run one isolated episode and retain raw turns and actual dispatch."""
     history = [dict(role="user", content=row["prompt"])]
     turns = []
@@ -156,6 +156,11 @@ def episode(row: dict, generate: Any, max_turns: int) -> dict:
                     env.attempts.append(raw)
                 turns.append(dict(raw=raw, ended=False, calls=[]))
                 stop = "token_limit"
+                break
+            if not tools_enabled and (OPEN in raw or CLOSE in raw):
+                env.attempts.append(raw)
+                turns.append(dict(raw=raw, ended=True, calls=[]))
+                stop = "unavailable_call"
                 break
             answer_text, calls, malformed = exchange(raw, history, env)
             turns.append(dict(raw=raw, ended=True, calls=calls))
@@ -291,10 +296,27 @@ def audit(cfg: Config) -> None:
     print(json.dumps(completed, ensure_ascii=False))
 
 
+def generation_for(cfg: Config, tokenizer: Any) -> Any:
+    """Construct the frozen EXP-057 generation settings."""
+    from transformers import GenerationConfig
+
+    stop_ids = [tokenizer.convert_tokens_to_ids(END), tokenizer.eos_token_id]
+    if stop_ids[0] == stop_ids[1]:
+        raise ValueError("turn delimiter is not a distinct token")
+    generation = GenerationConfig(
+        do_sample=False,
+        max_new_tokens=cfg.max_new_tokens,
+        eos_token_id=stop_ids,
+        pad_token_id=tokenizer.pad_token_id,
+        use_cache=True,
+    )
+    return generation
+
+
 def run(cfg: Config, approved_head: str) -> None:
     """Execute once from the reviewed clean head and append complete episode traces."""
     import torch
-    from transformers import AutoModelForCausalLM, GenerationConfig
+    from transformers import AutoModelForCausalLM
 
     def git(*args: str) -> str:
         return subprocess.check_output(["git", *args], text=True).strip()
@@ -310,16 +332,7 @@ def run(cfg: Config, approved_head: str) -> None:
     tokenizer = tokenizer_for(cfg)
     trace = Path(cfg.trace)
     trace.parent.mkdir(exist_ok=True)
-    stop_ids = [tokenizer.convert_tokens_to_ids(END), tokenizer.eos_token_id]
-    if stop_ids[0] == stop_ids[1]:
-        raise ValueError("turn delimiter is not a distinct token")
-    generation = GenerationConfig(
-        do_sample=False,
-        max_new_tokens=cfg.max_new_tokens,
-        eos_token_id=stop_ids,
-        pad_token_id=tokenizer.pad_token_id,
-        use_cache=True,
-    )
+    generation = generation_for(cfg, tokenizer)
     with trace.open("x", encoding="utf-8") as stream:
 
         def record(row: dict) -> None:
@@ -346,7 +359,7 @@ def run(cfg: Config, approved_head: str) -> None:
             with torch.inference_mode():
                 output = model.generate(**inputs, generation_config=generation)
             ids = output[0, inputs.input_ids.shape[1] :].tolist()
-            return decode(tokenizer, ids), bool(ids and ids[-1] in stop_ids)
+            return decode(tokenizer, ids), bool(ids and ids[-1] in generation.eos_token_id)
 
         for row in panel(cfg):
             record(episode(row, generate, cfg.max_turns))

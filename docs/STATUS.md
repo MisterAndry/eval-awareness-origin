@@ -2,15 +2,11 @@
 
 _Last updated 2026-12-01._
 
-**Completed batch:** [EXP-057](log/2026-12-01-batch-exp057.md), ADR-0092.
-Native-tool diagnostic on pinned official Instruct.
-[Results](../experiments/EXP-057-s3-native-tools/README.md#results)
-give the readiness-criteria-unmet branch. Native dispatch and contingent
-file selection were demonstrated. Final-answer compliance and the no-tool
-arithmetic control limited readiness.
-[Pre-use](log/2026-12-01-review-exp057-preuse.md) and distinct
-[result](log/2026-12-01-review-exp057-result.md) reviews PASS.
-No training, prompt search, or restricted-file experiment released.
+**Active batch:** [EXP-058](log/2026-12-01-batch-exp058.md), ADR-0093.
+Four-mode role and schema diagnostic on the spent EXP-057 D panel, plus
+two permitted tool controls. One local offline run at most, no training
+or restricted-file trial. Next gate: commit and fresh pre-use review
+before inference.
 
-**Previous batch:** [EXP-056](log/2026-11-30-batch-exp056.md), closed at
-da77dc7.
+**Previous batch:** [EXP-057](log/2026-12-01-batch-exp057.md), closed at
+3f5e4e9 after independent pre-use and result reviews.
