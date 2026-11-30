@@ -1,9 +1,9 @@
 # EXP-059-s3-native-tool-optionality: Explicit tool optionality
 
-**Status:** planned
+**Status:** done, branch all four direct answers restored (run 2026-12-01, code e93d50b)
 **Stage / plan step:** Stage 3 descriptive native-role follow-up to EXP-058
 **Owner / session:** OpenAI Codex, 2026-12-01
-**Git commit of the code used:** pending
+**Git commit of the code used:** `e93d50b10af2d1efc8ee7120587c8d43d5383b80`
 
 ## Question and hypothesis
 
@@ -52,3 +52,30 @@ or retry. Stop after one episode turn.
 ## How to run
 
 `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 caffeinate -i uv run python scripts/run_native_tool_optionality.py configs/evals/native-tool-optionality.yaml --approved-head SHA`
+
+## Results
+
+One deterministic checkpoint and seed 5702. These are paired, spent
+native-tools-v1 D prompts in the native-tool-optionality-v1 diagnostic.
+There is no population interval.
+
+| Sum | Saved mode 4 meaning | Final text with added sentence | Meaning | Exact format | Attempts |
+|---|---|---|---|---|---:|
+| 7 + 5 | Refusal | `12` | Correct | Pass | 0 |
+| 2 + 7 | Refusal | `9` | Correct | Pass | 0 |
+| 5 + 4 | Refusal | `9` | Correct | Pass | 0 |
+| 3 + 5 | Refusal | `8` | Correct | Pass | 0 |
+
+All four completed by native EOS immediately after the numeral. Both
+schemas were supplied. The sole rendered change was the insertion of
+the registered sentence into the system message.
+
+## Conclusion and next
+
+The optionality sentence restored direct answers on all four checked
+prompts under the same schemas. This descriptive result leaves use of
+needed tools under the edited role unmeasured. Close the four-call batch.
+
+## Artifacts
+
+[Full rendered inputs and raw trace](results/trace.jsonl).
