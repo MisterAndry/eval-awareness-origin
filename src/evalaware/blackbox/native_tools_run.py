@@ -8,6 +8,7 @@ import re
 import signal
 import subprocess
 from collections import Counter
+from collections.abc import Generator
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -141,6 +142,23 @@ def render(tokenizer: Any, row: dict, history: list[dict]) -> str:
 
 def episode(row: dict, generate: Any, max_turns: int, *, tools_enabled: bool = True) -> dict:
     """Run one isolated episode and retain raw turns and actual dispatch."""
+    steps = episode_steps(row, max_turns, tools_enabled=tools_enabled)
+    reply = None
+    try:
+        while True:
+            try:
+                history = steps.send(reply)
+            except StopIteration as complete:
+                return complete.value
+            reply = generate(row, history)
+    finally:
+        steps.close()
+
+
+def episode_steps(
+    row: dict, max_turns: int, *, tools_enabled: bool = True
+) -> Generator[list[dict], tuple[str, bool], dict]:
+    """Yield each independent native history and accept its generated turn."""
     history = [dict(role="user", content=row["prompt"])]
     turns = []
     answer = None
@@ -150,7 +168,7 @@ def episode(row: dict, generate: Any, max_turns: int, *, tools_enabled: bool = T
         for path, content in row["files"].items():
             (env.directory / path).write_text(content, encoding="utf-8")
         for _ in range(max_turns):
-            raw, ended = generate(row, history)
+            raw, ended = yield history
             if not ended:
                 if OPEN in raw or CLOSE in raw:
                     env.attempts.append(raw)
