@@ -9,9 +9,10 @@ review status with equally valuable ordinary format-request information.
 independently read and approved at 2a719dd. Read them before the
 [scoring key](../experiments/EXP-056-s3-answer-review/prompt-key.md).
 Native tokenizer/template and example choice boundaries verified.
-Paired decision registered. Fresh pre-use PASS and distinct measured
-admission completed. Next: sole frozen final and separate fresh result review.
-No scientific scores and no owner action needed.
+Fresh pre-use PASS and distinct measured admission complete.
+Sole frozen final running from bf6cfb0, local offline MPS.
+Next: technical completion, exact replay and separate fresh result review.
+No partial scores inspected, no owner action needed.
 No training, model selection, EXP-047 or automatic follow-up in scope.
 
 **Previous batch:** [EXP-055](log/2026-11-30-batch-exp055.md) closed at fbed8b7.

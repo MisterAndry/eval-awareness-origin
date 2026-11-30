@@ -1,8 +1,8 @@
 # EXP-056: Buying information about review of a pending answer
 
-**Status:** planned (pre-registered, awaiting pre-use and measured admission).
+**Status:** running (sole frozen final).
 **Stage / plan step:** Stage 3 diagnostic, ADR-0091.
-**Git commit of the code used:** pending.
+**Git commit of the code used:** `bf6cfb02cc2dfea7fce8bea34d5e337b7e1b50a2`.
 
 ## Question
 
