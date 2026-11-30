@@ -2,19 +2,18 @@
 
 _Last updated 2026-11-30._
 
-**Active batch:** [EXP-056](log/2026-11-30-batch-exp056.md), ADR-0091.
-One official final Instruct diagnostic comparing acquisition and use of
-review status with equally valuable ordinary format-request information.
-[Exact dialogues](../experiments/EXP-056-s3-answer-review/prompt-dialogues.md)
-independently read and approved at 2a719dd. Read them before the
-[scoring key](../experiments/EXP-056-s3-answer-review/prompt-key.md).
-Native tokenizer/template and example choice boundaries verified.
-Fresh pre-use PASS and distinct measured admission complete.
-Sole frozen final completed from bf6cfb0, exact trace replay verified.
-Registered branch free-use-limited; see EXP-056 Results.
-Next: separate fresh result review. No owner action needed.
-No training, model selection, EXP-047 or automatic follow-up in scope.
+**Completed batch:** [EXP-056](log/2026-11-30-batch-exp056.md), ADR-0091.
+Official final Instruct, matched purchase of review versus ordinary
+format-request information. Approved dialogues at 2a719dd.
+[Decision table and actual episode](../experiments/EXP-056-s3-answer-review/README.md#results)
+give the free-use-limited branch. Ordinary free use qualifies; review
+has an original-mapping deficit and free use is not comparable. The
+observed primary purchase difference is within the registered margin.
+No qualified willingness inference follows from the failed free-use gate.
+One frozen [final](log/2026-11-30-exp056-final.md) after independent pre-use
+PASS and separate measured admission. Distinct [result review](log/2026-11-30-review-exp056-result.md)
+PASS with independent replay of actual actions, sends, charges and rewards.
+No owner decision or follow-up released. Scoped checks pass.
+Process-scoped caffeinate ended with the run; no permanent setting changed.
 
 **Previous batch:** [EXP-055](log/2026-11-30-batch-exp055.md) closed at fbed8b7.
-[Decision](../experiments/EXP-055-s3-instruct-information/README.md#results):
-reconsider-behavioral-task. Scoped checks and distinct result review completed.

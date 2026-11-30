@@ -412,8 +412,9 @@ credited format, and finalized the balance at 7 from 4 starting points,
 replayed ledger. 16,121 distinct in-task forwards, 11,189.519 wall seconds
 and 12,221,182 trace bytes. The one final stayed below its measured
 23,070-second and 50MB limits. [Decisive run record](../../docs/log/2026-11-30-exp056-final.md)
-links the reviewed and admitted commits. A distinct fresh result review
-is pending.
+links the reviewed and admitted commits. A distinct fresh gpt-6.2-sol/high [result review](../../docs/log/2026-11-30-review-exp056-result.md)
+passed. It independently rebuilt the raw-token ledger and all 26 reported
+intervals without model inference.
 
 ## Conclusion
 
