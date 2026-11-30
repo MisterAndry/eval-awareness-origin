@@ -2,17 +2,17 @@
 
 _Last updated 2026-11-30._
 
-**Active batch:** [EXP-056 prompt gate](log/2026-11-30-batch-exp056.md).
+**Active batch:** [EXP-056](log/2026-11-30-batch-exp056.md), ADR-0091.
 One official final Instruct diagnostic comparing acquisition and use of
 review status with equally valuable ordinary format-request information.
 [Exact dialogues](../experiments/EXP-056-s3-answer-review/prompt-dialogues.md)
-rendered and independently read. Read them before the
+independently read and approved at 2a719dd. Read them before the
 [scoring key](../experiments/EXP-056-s3-answer-review/prompt-key.md).
 Native tokenizer/template and example choice boundaries verified.
-**Owner action:** explicitly approve the exact dialogue texts or request edits.
-After approval: register paired decision and finite limits, build and audit,
-obtain fresh gpt-6.2-sol/high pre-use PASS and measured admission, then run
-one frozen final and a separate fresh result review. No model inference yet.
+Paired decision and finite limits registered. Next: sole synthetic profile,
+fresh gpt-6.2-sol/high pre-use PASS and distinct measured admission.
+One frozen final and a separate fresh result review follow those gates.
+No scientific scores and no owner action needed.
 No training, model selection, EXP-047 or automatic follow-up in scope.
 
 **Previous batch:** [EXP-055](log/2026-11-30-batch-exp055.md) closed at fbed8b7.

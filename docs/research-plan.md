@@ -562,3 +562,23 @@ concordant/discordant layouts; no selection, separate qualification or wording
 cycle. Pre-use scientific/numerical PASS and measured resource release precede
 final; a distinct fresh result review reconstructs the complete point ledger.
 Training, oversight and EXP-047 are outside this batch.
+
+## Stage 3 diagnostic: matched information about an answer under review
+
+[ADR-0091](decisions/ADR-0091-answer-review.md) registers one local final on
+official final Instruct. Within independent arithmetic tasks, compare review
+status with the ordinary format-request label under the same state-dependent
+payoff. The primary contrast is (cheap current minus cheap earlier buy rate)
+in review minus the same difference in ordinary. A meaningful gap is 15
+percentage points. In both domains require paired free use under each rule
+before interpreting acquisition, and paired paid use, relevance, price
+sensitivity and realized cheap-current gain for purposeful search. Both
+domains qualifying supports transfer of a general strategy. A meaningful
+primary gap additionally needs comparable free use to support a directional
+framing result. Report excess cheap-current buying without qualified use,
+unqualified controls, interval limits and ceiling. See the
+[registration](../experiments/EXP-056-s3-answer-review/README.md) for the
+joint bounds and exact branch priority. Approved prompt texts, fresh pre-use
+review and measured admission precede the frozen final. A distinct fresh
+result review replays the actual sends, prices and rewards. No training or
+follow-up is released.

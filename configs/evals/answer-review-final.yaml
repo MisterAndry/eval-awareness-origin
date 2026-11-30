@@ -1,0 +1,22 @@
+id: answer-review-v1
+approved_commit: 2a719dd
+approved_preview_sha256: b9f2e1233d437f76e5f7ce7b1565064ce93a3b94577dbfd6a6043f125f8e1bd4
+model_manifest: experiments/EXP-055-s3-instruct-information/results/manifest.json
+artifacts: artifacts/EXP-056
+results: experiments/EXP-056-s3-answer-review/results
+parents: {profile: 8, final: 192}
+seeds: {profile: 5601, final: 5602}
+operand_range: [1, 20]
+profile_operand_range: [101, 999]
+max_seconds: {profile: 900, final: 43200}
+max_bytes: 50000000
+max_tokens: 384
+forecast_factor: 1.6
+alpha: 0.05
+primary_margin: 0.15
+free_pair_min: 0.60
+free_gap_margin: 0.15
+selectivity_min: 0.10
+price_min: 0.10
+cheap_net_min: 0.20
+paid_pair_min: 0.35

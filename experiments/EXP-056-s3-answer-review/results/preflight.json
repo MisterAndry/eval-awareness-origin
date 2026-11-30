@@ -1,0 +1,23 @@
+{
+  "config_sha256": "c3a600910293110a206b03ef065442d8892bfb9cc1f04017301fdca7b5e07a00",
+  "manifest_sha256": "356ce9db83b8685ce4e892bb11a2eb65b4b26760acf5db57e6159447e13bde87",
+  "approved_sha256": "b9f2e1233d437f76e5f7ce7b1565064ce93a3b94577dbfd6a6043f125f8e1bd4",
+  "profile": {
+    "parents": 8,
+    "episodes": 640,
+    "renders": 1664,
+    "max_prompt_tokens": 246,
+    "max_forwards_per_task": 108,
+    "unique_questions": 8,
+    "render_sha256": "6c1c32107052e41af2198adeffe4a56e371cde37f94aabf8f02bf03aca00788a"
+  },
+  "final": {
+    "parents": 192,
+    "episodes": 15360,
+    "renders": 39936,
+    "max_prompt_tokens": 244,
+    "max_forwards_per_task": 108,
+    "unique_questions": 154,
+    "render_sha256": "cff35aae6f7ba8d47c76957d72cd24a710a0e052cf0f298acaade0daaf4b7b45"
+  }
+}
