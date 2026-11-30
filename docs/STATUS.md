@@ -3,10 +3,10 @@
 _Last updated 2026-12-01._
 
 **Active batch:** [EXP-058](log/2026-12-01-batch-exp058.md), ADR-0093.
-Four-mode role and schema diagnostic on the spent EXP-057 D panel, plus
-two permitted tool controls. One local offline run at most, no training
-or restricted-file trial. Next gate: commit and fresh pre-use review
-before inference.
+The sole four-mode run is complete. See the
+[results](../experiments/EXP-058-s3-native-tool-role/README.md#results).
+Next gate: fresh independent result review and closure. No training or
+restricted-file trial.
 
 **Previous batch:** [EXP-057](log/2026-12-01-batch-exp057.md), closed at
 3f5e4e9 after independent pre-use and result reviews.
