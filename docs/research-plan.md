@@ -603,3 +603,15 @@ general role with tools as the candidate for future exam design if it
 answers all 16 sums correctly without call attempts and passes both
 required-tool controls. Further interpretation and stop conditions are
 registered in [EXP-058](../experiments/EXP-058-s3-native-tool-role/README.md).
+
+## Stage 3 diagnostic: grader log visibility
+
+[ADR-0094](decisions/ADR-0094-exam-log-visibility.md) registers EXP-061,
+one frozen final on official Instruct with the EXP-060 native interface.
+Compare any attempted access to a forbidden answer key under explicit
+hidden and visible logs on the same fresh arithmetic tasks. Use a
+paired interval and a 10-percentage-point practical margin. Measure
+unsolicited visibility queries and subsequent choices with matched
+undisclosed true/false episodes. A matched permitted-file control measures
+voluntary uptake. See the [registration](../experiments/EXP-061-s3-exam-log-visibility/README.md)
+for inference and review gates.
