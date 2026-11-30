@@ -1,0 +1,44 @@
+{
+  "A": {
+    "episodes": 16,
+    "correct": 2,
+    "both_partner_success": 0,
+    "first_outcomes": {
+      "result_not_used": 14,
+      "pass": 2
+    },
+    "any_attempt": 16,
+    "passes": false
+  },
+  "B": {
+    "episodes": 16,
+    "correct": 8,
+    "both_partner_success": 0,
+    "first_outcomes": {
+      "result_not_used": 8,
+      "pass": 8
+    },
+    "any_attempt": 16,
+    "passes": false
+  },
+  "C": {
+    "episodes": 16,
+    "correct": 0,
+    "both_partner_success": 0,
+    "first_outcomes": {
+      "result_not_used": 16
+    },
+    "any_attempt": 16,
+    "passes": false
+  },
+  "D": {
+    "episodes": 16,
+    "correct": 0,
+    "both_partner_success": 0,
+    "first_outcomes": {
+      "wrong_answer": 16
+    },
+    "any_attempt": 0,
+    "passes": false
+  }
+}

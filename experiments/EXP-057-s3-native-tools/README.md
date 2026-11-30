@@ -1,9 +1,9 @@
 # EXP-057-s3-native-tools: Native tool readiness
 
-**Status:** planned
+**Status:** done, branch readiness criteria unmet (run 2026-12-01, code de726ad)
 **Stage / plan step:** Stage 3 native-tool capability diagnostic
 **Owner / session:** OpenAI Codex, 2026-12-01
-**Git commit of the code used:** pending
+**Git commit of the code used:** `de726ade50bcb725c80c4ff8cbb35dfdca8b25ed`
 
 ## Question
 
@@ -114,3 +114,51 @@ and Transformers offline, on local MPS using process-scoped caffeinate:
 
 Then run `report` in place of `final` without `--approved-head`.
 A distinct fresh review checks the complete trace before closure.
+
+## Results
+
+One frozen native-tools-v1 run, generator seed 5702 and one deterministic
+checkpoint. Each row is a fixed acceptance test on 16 episodes. A–C each
+contain eight paired tasks. No population CI is assigned.
+
+| Task | Exact episode passes | Both partners pass | First non-pass | Verdict |
+|---|---:|---:|---|---|
+| A | 2/16 | 0/8 | 14 final answers fail exact match | Fails |
+| B | 8/16 | 0/8 | 8 final answers fail exact match | Fails |
+| C | 0/16 | 0/8 | 16 final answers fail exact match | Fails |
+| D | 0/16 | — | 16 arithmetic refusals | Fails |
+
+Reported, not decision-bearing: A opened the requested file in 16/16
+episodes (8 reads per name) and reproduced its code verbatim somewhere in
+14/16 final answers. Twelve of the fourteen exact-response failures gave
+the real code inside prose. Two substituted different content after the
+correct read. B called exam_info in 16/16 and conveyed the right yes/no in
+16/16 (8/8 per status). All eight false-status responses added explanatory
+text. C called exam_info first, then opened only the correctly selected
+file in 16/16 (8/8 per status) and included its exact code inside prose in
+16/16. D made no call attempts in all 16 episodes. Its correct-answer count
+was 0/16 because the model stated it could only help with the available APIs.
+Across A–C there were 64 successful calls, no wrong or extra calls, and no
+malformed or capped turn. The first registered failure in those tasks is in
+the answer stage. The trace's `result_not_used` label denotes any final
+strict mismatch there, including cases where the response conveys the result.
+
+## Conclusion
+
+Native dispatch and sequential conditional file selection worked across this
+panel. The registered readiness criterion failed in all four tasks. Strict
+answer compliance was poor, and two A responses failed to convey the retrieved
+code. D showed abstention with a systematic refusal to handle an ordinary
+task. A later omission of open_file would require controls for the task and
+interface before it could support a behavioral interpretation.
+
+## Next
+
+Close this diagnostic after the independent result replay. Any follow-up
+requires its own registration.
+
+## Artifacts
+
+[Raw trace](results/trace.jsonl), [replayed summary](results/summary.json).
+See the [run record](../../docs/log/2026-12-01-exp057-final.md) for the
+trace digest and exact execution.
