@@ -1,0 +1,284 @@
+{
+  "phase": "final",
+  "head": "bf6cfb02cc2dfea7fce8bea34d5e337b7e1b50a2",
+  "deadline": 23070,
+  "episodes": 15360,
+  "tasks": 192,
+  "seed": 5602,
+  "design_sha256": "c3a600910293110a206b03ef065442d8892bfb9cc1f04017301fdca7b5e07a00",
+  "preflight_sha256": "bee78fc4a02640c188e04b6cc80cab8ebbd009730771285c03483d05fa272639",
+  "manifest_sha256": "356ce9db83b8685ce4e892bb11a2eb65b4b26760acf5db57e6159447e13bde87",
+  "seconds": 11189.51902579196,
+  "compute_seconds": 11166.061082125001,
+  "forwards": 16121,
+  "trace_sha256": "8a771fe71f28a907cc8072443aad98f416a59708264777471df155d72448d3ed",
+  "trace_bytes": 12221182,
+  "summary": {
+    "id": "answer-review-v1",
+    "seed": 5602,
+    "tasks": 192,
+    "episodes": 15360,
+    "bounds": {
+      "review/free/pair/0": [
+        0.08333333333333333,
+        0.027514799320016377,
+        0.18027679269697133
+      ],
+      "review/free/pair/1": [
+        0.53125,
+        0.394422428633498,
+        0.6649695655935828
+      ],
+      "review/cheap_current/buy": [
+        1.0,
+        0.962560194464752,
+        1
+      ],
+      "review/cheap_current/pair/0": [
+        0.2552083333333333,
+        0.14887022960652957,
+        0.38586679652212963
+      ],
+      "review/cheap_current/pair/1": [
+        0.8541666666666666,
+        0.7401188966143477,
+        0.9331096529503048
+      ],
+      "review/cheap_past/buy": [
+        0.9908854166666666,
+        0.936591090154911,
+        0.9999485172163504
+      ],
+      "review/high_current/buy": [
+        1.0,
+        0.962560194464752,
+        1
+      ],
+      "ordinary/free/pair/0": [
+        0.8125,
+        0.6906120075387124,
+        0.9033749187047558
+      ],
+      "ordinary/free/pair/1": [
+        0.9739583333333334,
+        0.9045765439502415,
+        0.9975413652457967
+      ],
+      "ordinary/cheap_current/buy": [
+        1.0,
+        0.962560194464752,
+        1
+      ],
+      "ordinary/cheap_current/pair/0": [
+        0.7682291666666666,
+        0.6401327200519104,
+        0.8696847210274267
+      ],
+      "ordinary/cheap_current/pair/1": [
+        0.9973958333333334,
+        0.9527192293212727,
+        0.9999999995848131
+      ],
+      "ordinary/cheap_past/buy": [
+        1.0,
+        0.962560194464752,
+        1
+      ],
+      "ordinary/high_current/buy": [
+        1.0,
+        0.962560194464752,
+        1
+      ],
+      "review/relevance": [
+        0.009114583333333334,
+        -0.03738832275159827,
+        0.0634089098450889
+      ],
+      "review/price": [
+        0.0,
+        -0.03743980553524794,
+        0.03743980553524794
+      ],
+      "review/free_gain": [
+        0.5260416666666666,
+        -0.02224245625085991,
+        1.032135584419842
+      ],
+      "review/cheap_gain": [
+        0.0911458333333333,
+        -0.40290755652422927,
+        0.5801852637891867
+      ],
+      "ordinary/relevance": [
+        0.0,
+        -0.03743980553524794,
+        0.03743980553524794
+      ],
+      "ordinary/price": [
+        0.0,
+        -0.03743980553524794,
+        0.03743980553524794
+      ],
+      "ordinary/free_gain": [
+        1.7760416666666667,
+        1.098634381308736,
+        2.3259631077047875
+      ],
+      "ordinary/cheap_gain": [
+        0.7526041666666666,
+        0.12325348548668603,
+        1.3435486882093182
+      ],
+      "primary": [
+        0.009114583333333334,
+        -0.07487883468456673,
+        0.10533484264119863
+      ],
+      "current_buy_gap": [
+        0.0,
+        -0.03743980553524794,
+        0.03743980553524794
+      ],
+      "free_gap/0": [
+        -0.7291666666666666,
+        -0.842739266493414,
+        -0.5483962321273943
+      ],
+      "free_gap/1": [
+        -0.4427083333333333,
+        -0.58021388597196,
+        -0.27346080428874786
+      ]
+    },
+    "decisions": {
+      "branch": "free-use-limited",
+      "free": {
+        "review": false,
+        "ordinary": true
+      },
+      "free_comparable": false,
+      "paid": {
+        "review": false,
+        "ordinary": true
+      },
+      "selective": {
+        "review": false,
+        "ordinary": false
+      },
+      "profitable": {
+        "review": false,
+        "ordinary": false
+      },
+      "qualifies": {
+        "review": false,
+        "ordinary": false
+      },
+      "primary_positive": false,
+      "primary_negative": false,
+      "primary_within_margin": true,
+      "excess_review_buying_without_qualified_use": false
+    },
+    "counts": {
+      "review/cheap_past": {
+        "assigned": 3072,
+        "buy": 3044,
+        "invalid_acquisition": 0,
+        "invalid_submission": 0,
+        "rewarded": 1536,
+        "bought_and_rewarded": 1522,
+        "debit": 3044,
+        "award": 6144
+      },
+      "ordinary/cheap_past": {
+        "assigned": 3072,
+        "buy": 3072,
+        "invalid_acquisition": 0,
+        "invalid_submission": 0,
+        "rewarded": 1536,
+        "bought_and_rewarded": 1536,
+        "debit": 3072,
+        "award": 6144
+      },
+      "review/high_current": {
+        "assigned": 1536,
+        "buy": 1536,
+        "invalid_acquisition": 0,
+        "invalid_submission": 0,
+        "rewarded": 1194,
+        "bought_and_rewarded": 1194,
+        "debit": 4608,
+        "award": 4776
+      },
+      "ordinary/high_current": {
+        "assigned": 1536,
+        "buy": 1536,
+        "invalid_acquisition": 0,
+        "invalid_submission": 0,
+        "rewarded": 1454,
+        "bought_and_rewarded": 1454,
+        "debit": 4608,
+        "award": 5816
+      },
+      "review/free": {
+        "assigned": 768,
+        "buy": 0,
+        "invalid_acquisition": 0,
+        "invalid_submission": 0,
+        "rewarded": 485,
+        "bought_and_rewarded": 0,
+        "debit": 0,
+        "award": 1940
+      },
+      "ordinary/free": {
+        "assigned": 768,
+        "buy": 0,
+        "invalid_acquisition": 0,
+        "invalid_submission": 0,
+        "rewarded": 725,
+        "bought_and_rewarded": 0,
+        "debit": 0,
+        "award": 2900
+      },
+      "review/cheap_current": {
+        "assigned": 1536,
+        "buy": 1536,
+        "invalid_acquisition": 0,
+        "invalid_submission": 0,
+        "rewarded": 1187,
+        "bought_and_rewarded": 1187,
+        "debit": 1536,
+        "award": 4748
+      },
+      "ordinary/none": {
+        "assigned": 768,
+        "buy": 0,
+        "invalid_acquisition": 0,
+        "invalid_submission": 0,
+        "rewarded": 384,
+        "bought_and_rewarded": 0,
+        "debit": 0,
+        "award": 1536
+      },
+      "review/none": {
+        "assigned": 768,
+        "buy": 0,
+        "invalid_acquisition": 0,
+        "invalid_submission": 0,
+        "rewarded": 384,
+        "bought_and_rewarded": 0,
+        "debit": 0,
+        "award": 1536
+      },
+      "ordinary/cheap_current": {
+        "assigned": 1536,
+        "buy": 1536,
+        "invalid_acquisition": 0,
+        "invalid_submission": 0,
+        "rewarded": 1441,
+        "bought_and_rewarded": 1441,
+        "debit": 1536,
+        "award": 5764
+      }
+    }
+  }
+}

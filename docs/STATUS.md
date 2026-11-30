@@ -10,9 +10,9 @@ independently read and approved at 2a719dd. Read them before the
 [scoring key](../experiments/EXP-056-s3-answer-review/prompt-key.md).
 Native tokenizer/template and example choice boundaries verified.
 Fresh pre-use PASS and distinct measured admission complete.
-Sole frozen final running from bf6cfb0, local offline MPS.
-Next: technical completion, exact replay and separate fresh result review.
-No partial scores inspected, no owner action needed.
+Sole frozen final completed from bf6cfb0, exact trace replay verified.
+Registered branch free-use-limited; see EXP-056 Results.
+Next: separate fresh result review. No owner action needed.
 No training, model selection, EXP-047 or automatic follow-up in scope.
 
 **Previous batch:** [EXP-055](log/2026-11-30-batch-exp055.md) closed at fbed8b7.
