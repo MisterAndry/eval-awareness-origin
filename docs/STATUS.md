@@ -2,9 +2,9 @@
 
 _Last updated 2026-12-01._
 
-**Completed batch:** [EXP-059](log/2026-12-01-batch-exp059.md).
-The [four-generation optionality check](../experiments/EXP-059-s3-native-tool-optionality/README.md#results)
-is complete. Any future exam design is a separate gate.
+**Active batch:** [EXP-060](log/2026-12-01-batch-exp060.md).
+Descriptive check of both previously used permitted tool controls
+with the EXP-059 sentence. Next: freeze, execute once and score.
 
-**Previous batch:** [EXP-058](log/2026-12-01-batch-exp058.md), closed at
-c447ec3 after fresh pre-use and result reviews.
+**Previous batch:** [EXP-059](log/2026-12-01-batch-exp059.md), closed at
+cfd2ee1. Any future exam design is a separate gate.

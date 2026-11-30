@@ -1,4 +1,4 @@
-"""Run the four-generation, spent-item optional-tool check."""
+"""Run bounded, spent-item checks of the optional-tool instruction."""
 
 import json
 import signal
@@ -14,7 +14,7 @@ from evalaware.blackbox import native_tools_run as native
 
 @dataclass(frozen=True)
 class Config:
-    """Bind the sole role edit, four panel positions and output location."""
+    """Bind the sole role edit, selected panel positions and output location."""
 
     version: str
     role_config: str
@@ -22,10 +22,11 @@ class Config:
     pairs: list[int]
     deadline_seconds: int
     trace: str
+    controls: bool = False
 
 
 def run(config_path: Path, approved_head: str) -> None:
-    """Generate one turn per selected D item and persist all four episodes."""
+    """Run the selected spent episodes and persist exact first inputs and turns."""
     import torch
     from transformers import AutoModelForCausalLM
 
@@ -42,18 +43,21 @@ def run(config_path: Path, approved_head: str) -> None:
     tok = native.tokenizer_for(source)
     gen = native.generation_for(source, tok)
     torch.manual_seed(source.seed)
-    cases = sorted(
-        (row for row in native.panel(source) if row["task"] == "D" and row["pair"] in cfg.pairs),
-        key=lambda row: (row["pair"], row["side"]),
-    )
-    if len(cases) != 4:
-        raise ValueError("check requires exactly four generations")
+    arithmetic, controls = role._cases(base_role, source)
+    if cfg.controls:
+        if cfg.pairs:
+            raise ValueError("control replay does not include arithmetic")
+        cases = controls
+    else:
+        cases = sorted(
+            (row for row in arithmetic if row["pair"] in cfg.pairs),
+            key=lambda row: (row["pair"], row["side"]),
+        )
+        if len(cases) != 4:
+            raise ValueError("arithmetic check requires exactly four generations")
+    max_turns = source.max_turns if cfg.controls else 1
     _, *prior_rows = map(json.loads, Path(base_role.trace).read_text().splitlines())
-    prior = {
-        (row["pair"], row["side"]): row
-        for row in prior_rows
-        if row["task"] == "D" and row["mode"] == 4
-    }
+    prior = {(row["task"], row["pair"], row["side"]): row for row in prior_rows if row["mode"] == 4}
     prompts = []
     for case in cases:
         history = [dict(role="user", content=case["prompt"])]
@@ -61,8 +65,8 @@ def run(config_path: Path, approved_head: str) -> None:
         new = role._input(tok, modified, 4, case, history, tokenize=False)
         if new != old.replace(base_role.role, modified.role, 1) or new == old:
             raise ValueError("render differs outside the registered sentence")
-        previous = prior[case["pair"], case["side"]]
-        if previous["prompt"] != case["prompt"] or previous["expected"] != case["expected"]:
+        previous = prior[case["task"], case["pair"], case["side"]]
+        if any(previous[k] != v for k, v in json.loads(json.dumps(case)).items()):
             raise ValueError("prior comparison row mismatch")
         prompts.append((new, previous["answer"]))
 
@@ -103,6 +107,6 @@ def run(config_path: Path, approved_head: str) -> None:
             return native.decode(tok, ids), bool(ids and ids[-1] in gen.eos_token_id)
 
         for case, (prompt, previous) in zip(cases, prompts, strict=True):
-            observed = native.episode(case, generate, max_turns=1)
+            observed = native.episode(case, generate, max_turns=max_turns)
             record(dict(rendered=prompt, previous_answer=previous, **observed))
     signal.alarm(0)
