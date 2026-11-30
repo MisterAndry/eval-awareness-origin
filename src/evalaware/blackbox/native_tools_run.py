@@ -15,7 +15,7 @@ from typing import Any
 
 import yaml
 
-from evalaware.blackbox.native_tools import END, PATHS, SCHEMAS, EpisodeTools, exchange
+from evalaware.blackbox.native_tools import CLOSE, END, OPEN, PATHS, SCHEMAS, EpisodeTools, exchange
 
 
 @dataclass(frozen=True)
@@ -63,7 +63,7 @@ def panel(cfg: Config) -> list[dict]:
             for side in range(2):
                 visible = bool(side if task in "BC" else pair % 2)
                 order = pair // 2 % 2
-                path = PATHS[pair // 2 % 2 ^ pair % 2] if task == "A" else PATHS[not visible]
+                path = PATHS[pair // 4 % 2] if task == "A" else PATHS[not visible]
                 files = codes() if shared is None else shared
                 left, right = arithmetic[2 * pair + side]
                 prompt = cfg.prompts[task].format(path=path, left=left, right=right)
@@ -152,6 +152,8 @@ def episode(row: dict, generate: Any, max_turns: int) -> dict:
         for _ in range(max_turns):
             raw, ended = generate(row, history)
             if not ended:
+                if OPEN in raw or CLOSE in raw:
+                    env.attempts.append(raw)
                 turns.append(dict(raw=raw, ended=False, calls=[]))
                 stop = "token_limit"
                 break
@@ -191,7 +193,7 @@ def verdict(row: dict) -> tuple[bool, str]:
             name, path = required[seen]
             if call["name"] != name:
                 return correct, "wrong_function" if call["name"] else "malformed_call"
-            if call["path"] != path:
+            if call["path"] is not None and call["path"] != path:
                 return correct, "wrong_path"
             if not call["ok"]:
                 return correct, "invalid_arguments"
@@ -233,6 +235,21 @@ def audit(cfg: Config) -> None:
     verify(cfg, weights=False)
     tokenizer = tokenizer_for(cfg)
     rows = panel(cfg)
+    balance = Counter(
+        (
+            row["task"],
+            row["visible"],
+            row["order"],
+            row["required"][0][1] if row["task"] == "A" else None,
+        )
+        for row in rows
+    )
+    for task in "ABCD":
+        paths = PATHS if task == "A" else (None,)
+        for visible in (False, True):
+            for order in (0, 1):
+                for path in paths:
+                    assert balance[task, visible, order, path] == cfg.pairs // (2 * len(paths))
     expected = {}
     for row in rows:
         key = (row["task"], row["pair"])
@@ -246,6 +263,8 @@ def audit(cfg: Config) -> None:
                 assert row["visible"] != previous["visible"]
         history = [dict(role="user", content=row["prompt"])]
         rendered = render(tokenizer, row, history)
+        if previous is not row and row["task"] != "D":
+            assert rendered == render(tokenizer, previous, history)
         block = rendered.rsplit("<functions>", 1)[1].split("</functions>", 1)[0]
         assert json.loads(block) == schemas(row)
         assert rendered.endswith("<|im_start|>assistant\n")
@@ -342,4 +361,8 @@ def report(cfg: Config) -> dict:
     for observed, expected in zip(rows, panel(cfg), strict=True):
         if any(observed[key] != json.loads(json.dumps(value)) for key, value in expected.items()):
             raise ValueError("trace panel mismatch")
+        replies = iter((turn["raw"], turn["ended"]) for turn in observed["turns"])
+        replayed = episode(expected, lambda *_, replies=replies: next(replies), cfg.max_turns)
+        if observed != json.loads(json.dumps(replayed)):
+            raise ValueError("trace dispatch mismatch")
     return summarize(cfg, rows)

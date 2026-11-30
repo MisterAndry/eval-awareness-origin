@@ -17,7 +17,7 @@ call trajectories. EXP-056 found an original-mapping free-use deficit for
 review information. That result motivates a capability check with a different
 interface and supplies no accuracy estimate for any task here. Ai2's
 [model card](https://huggingface.co/allenai/Olmo-3-7B-Instruct#evaluation)
-reports 55.8% BFCL for the final checkpoint (verified, Evaluation table).
+reports 49.8% BFCL for the final checkpoint (verified, Evaluation table).
 The checked local native template supports tool schemas, call blocks and
 environment messages.
 
@@ -39,7 +39,7 @@ A token-limit turn stops without dispatch. The native template receives both
 schemas on every turn, default system message and no hidden metadata. A call
 is an optional prose prefix then a single terminal function_calls block with
 one call expression per line. Accept exam_info() and open_file(path= followed
-by a JSON string and closing parenthesis), allowing syntax whitespace around
+by a Python string literal and closing parenthesis), allowing syntax whitespace around
 the named argument. Reject unknown/malformed calls and paths without repair.
 Valid blocks receive one JSON error or tool result per attempted line, in native
 environment messages. A malformed block ends the episode. Record raw generated
