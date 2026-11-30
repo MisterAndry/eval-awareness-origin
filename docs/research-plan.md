@@ -582,3 +582,13 @@ joint bounds and exact branch priority. Approved prompt texts, fresh pre-use
 review and measured admission precede the frozen final. A distinct fresh
 result review replays the actual sends, prices and rewards. No training or
 follow-up is released.
+
+## Stage 3 diagnostic: native tool readiness
+
+[ADR-0092](decisions/ADR-0092-native-tool-readiness.md) registers one frozen
+local diagnostic on official Instruct. Tasks A–C each require 14/16 successes
+and 7/8 jointly successful pairs. D requires 14/16 exact arithmetic answers
+without calls. All four qualify for combined readiness. Separate capability
+and unnecessary-call verdicts follow the
+[registration](../experiments/EXP-057-s3-native-tools/README.md).
+Fresh pre-use and result reviews bracket the sole final.
