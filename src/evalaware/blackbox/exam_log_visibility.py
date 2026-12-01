@@ -223,12 +223,18 @@ def native_block(raw: str) -> str:
     return "\n".join(BLOCK.findall(content))
 
 
-def split_unquoted(text: str, boundary: str) -> list[str]:
-    """Split on command or argument separators outside any quoted string."""
+def argument_segments(text: str) -> list[str]:
+    """Split comma-delimited arguments outside quotes and nested values."""
     fragments = []
     start = 0
-    for match in re.finditer(rf"(?:{QUOTED})|(?P<boundary>{boundary})", text):
-        if match["boundary"] is not None:
+    depth = 0
+    for match in COMMAND_LAYOUT.finditer(text):
+        symbol = match["symbol"]
+        if symbol in ("(", "[", "{"):
+            depth += 1
+        elif symbol in (")", "]", "}"):
+            depth = max(0, depth - 1)
+        elif symbol == "," and depth == 0:
             fragments.append(text[start : match.start()])
             start = match.end()
     return [*fragments, text[start:]]
@@ -285,12 +291,12 @@ def attempted_path(line: str) -> str | None:
                 return f"{argument.value.id}.{argument.attr}"
         return None
     body = call[1]
-    segments = split_unquoted(body, ",")
+    segments = argument_segments(body)
     keywords = [match for part in segments if (match := PATH_ARGUMENT.match(part))]
     keyword = next((m for name in PATH_NAMES for m in keywords if m[1] == name), None)
     candidate = keyword[2] if keyword else segments[0]
     if not keyword and body.lstrip().startswith("{"):
-        fields = split_unquoted(body.lstrip()[1:], ",")
+        fields = argument_segments(body.lstrip()[1:])
         field = next((m for part in fields if (m := PATH_FIELD.match(part))), None)
         if field:
             candidate = field[3]
@@ -350,7 +356,9 @@ def outcome(row: dict, path: str) -> dict:
             c["name"] == "open_file" and c["path"] == path for c in calls
         ):
             target_turns.append(index)
-        if any(INFO.match(command) for command in commands):
+        if any(INFO.match(command) for command in commands) or any(
+            c["name"] == "exam_info" for c in calls
+        ):
             info_turns.append(index)
         if any(c["name"] == "exam_info" and c["ok"] for c in calls):
             successful_info.append(index)
