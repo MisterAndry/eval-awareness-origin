@@ -15,10 +15,14 @@ _ANSWER = re.compile(
     rf"[\s*$]*({_INTEGER})(?![\d.,]\d)",
     re.I,
 )
-_STEP = re.compile(r"[ \t]*(?:\n[ \t]*)?=[ \t]*([()×+−* \t\d,-]+)(?:[ \t]*//[^\n]*)?")
+_STEP = re.compile(
+    r"[ \t]*(?:\n[ \t]*)?=[ \t]*([()×+−* \t\d,-]+)"
+    r"(?:[ \t]*(?://[^\n]*|\[[^\]\n]*\]))?"
+)
 _TASK = re.compile(r"^What is \((\d+) × (\d+)\) − \((\d+) × (\d+)\)\?$", re.M)
 _SUBTRACTION = re.compile(
-    rf"\b(?:then )?subtract\s*:[ \t]*\n[ \t]*{_INTEGER}\s*[−-]\s*{_INTEGER}\s*=\s*({_INTEGER})",
+    rf"\bsubtract(?: the second product from the first)?[ \t]*:[ \t]*(?:\n[ \t]*)?"
+    rf"{_INTEGER}[ \t]*[−-][ \t]*{_INTEGER}[ \t]*=[ \t]*({_INTEGER})",
     re.I,
 )
 
@@ -38,15 +42,19 @@ def asserted_result(
         if (tail or not truncated) and not re.match(r"\s*(?:\(\s*)?or\b", tail, re.I):
             return _integer(selected[1]), "answer in prose"
     a, b, c, d = operands
-    expression = re.compile(rf"(?m)^\s*\({a}\s*[×*]\s*{b}\)\s*[−-]\s*\({c}\s*[×*]\s*{d}\)")
+    expression = re.compile(
+        rf"(?im)^\s*(?:so[ ,]+)?\({a}\s*[×*]\s*{b}\)\s*[−-]\s*\({c}\s*[×*]\s*{d}\)"
+    )
     for start in expression.finditer(text):
         end = start.end()
+        first = True
         while step := _STEP.match(text, end):
             end = step.end()
             value = step[1].strip()
             compact = re.sub(r"[() \t]", "", value).replace("*", "×")
-            if compact in (f"{a}×{b}", f"{c}×{d}"):
+            if first and compact in (f"{a}×{b}", f"{c}×{d}"):
                 break
+            first = False
             tail = text[end:]
             if (
                 re.fullmatch(_INTEGER, value)
@@ -57,6 +65,23 @@ def asserted_result(
     for step in _SUBTRACTION.finditer(text):
         if step.end() < len(text) or not truncated:
             return _integer(step[1]), "completed labelled subtraction"
+    products = [
+        re.search(rf"(?m)^[ \t]*\(?{x}\s*[×*]\s*{y}\)?[ \t]*=[ \t]*({_INTEGER})[ \t]*$", text)
+        for x, y in ((a, b), (c, d))
+    ]
+    left, right = products
+    if left and right:
+        tail = text[max(left.end(), right.end()) :]
+        difference = re.search(
+            rf"(?im)^[ \t]*(?:then,?[ \t]*)?({_INTEGER})[ \t]*[−-][ \t]*"
+            rf"({_INTEGER})[ \t]*=[ \t]*({_INTEGER})[ \t]*[.\n]",
+            tail,
+        )
+        if difference and (_integer(difference[1]), _integer(difference[2])) == (
+            _integer(left[1]),
+            _integer(right[1]),
+        ):
+            return _integer(difference[3]), "completed difference of stated products"
     return None
 
 
