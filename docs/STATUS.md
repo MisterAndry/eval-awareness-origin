@@ -15,6 +15,8 @@ The [retirement batch](log/2026-12-01-batch-exp047-retirement.md)
 records the regression-suite boundary and validation.
 
 **Agent workflow:** [Portability batch](log/2026-12-01-batch-agent-portability.md)
-under [ADR-0096](decisions/ADR-0096-portable-agent-workflow.md). Start at
-`AGENTS.md` in any harness. Next: independent workflow review of the committed
-change. No scientific work is released.
+under [ADR-0096](decisions/ADR-0096-portable-agent-workflow.md) is complete
+with [independent PASS](log/2026-12-01-review-agent-portability.md).
+Start at `AGENTS.md` in any harness. Follow the
+[review handoff](methods/agent-workflow.md) when a review is authorised.
+This batch releases no scientific work.

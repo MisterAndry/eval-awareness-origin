@@ -47,3 +47,25 @@ coordinator handoff had moved behind a link. AGENTS.md now states that
 delegation rule directly, and the guide describes the local Codex sandbox
 and memory controls. Next: the same worker-independent reviewer checks
 the changes and affected coverage. Disposition: review.
+
+## 2026-12-01, closure
+
+OpenAI Codex coordinator, exact model, family and effort undisclosed.
+The [independent review](2026-12-01-review-agent-portability.md) returned
+PASS after targeted re-review at `24ebb1e0c1fc9003d886348bd1aee90e029e8c41`.
+Initial coverage starts at the clean entry base above. Both verdicts
+returned through Codex native delegation. The reviewer read the shared
+skill by path. Standalone routing and Google discovery were checked
+against official documentation. Codex CLI 0.172.0 and Antigravity CLI
+1.5.20 were checked locally with version/help. No live standalone or
+Google review session, experimental call, or experiment.
+
+Full offline `make check` passed at the implementation head with 1,707 tests.
+Repository-wide Ruff and five consistency tests passed after the Markdown
+repair. Git checks found no scientific changes and a byte-identical
+archived skill. Combined word count in the canonical instructions and
+shared skill fell from 3,525 to 3,451. There is no second auto-loaded copy.
+Skill SHA-256: `31115b7de010dafb95aed18965bd946e33fe624396c20f6289454a889d13e2eb`.
+Codex metadata SHA-256: `218e13d2fac6f61220b953910a22bb8b4d5925a275450f85248fbc45e3c9c69e`.
+Next: use ADR-0096 and the handoff guide for authorised work. This batch
+releases no further task. Disposition: done.
