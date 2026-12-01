@@ -11,6 +11,12 @@
 !/.agents/skills/review-step/agents/
 /.agents/skills/review-step/agents/*
 !/.agents/skills/review-step/agents/openai.yaml
+!/.agents/skills/research-next/
+/.agents/skills/research-next/*
+!/.agents/skills/research-next/SKILL.md
+!/.agents/skills/research-next/agents/
+/.agents/skills/research-next/agents/*
+!/.agents/skills/research-next/agents/openai.yaml
 
 # --- Python ---
 __pycache__/

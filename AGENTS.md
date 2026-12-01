@@ -50,6 +50,7 @@ Distinguish the observation from its interpretation. State which assumptions con
 | a quick exploration | `notebooks/` | outputs stripped by pre-commit; never a source of truth |
 | a unit test | `tests/test_<module>.py` | |
 | a repository-consistency check | `tests/test_repo_consistency.py` | README ↔ REGISTRY, STATUS budget, owner items, `.env` values |
+| owner-requested research brainstorming | [research-next](.agents/skills/research-next/SKILL.md) | Explicit invocation for advisory discussion. |
 | the reviewer's procedure for a gate or batch | `.agents/skills/review-step/SKILL.md` | The coordinator or owner explicitly assigns it in a fresh session under §5. |
 
 Nothing else goes at the top level. A new top-level file or directory requires an ADR.

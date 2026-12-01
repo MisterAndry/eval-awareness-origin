@@ -25,3 +25,6 @@ This batch releases no scientific work.
 The [research plan](research-plan.md#navigation) and record ownership rules
 passed [independent re-review](log/2026-12-01-review-research-plan-maintenance.md#targeted-re-review).
 No scientific execution is released and no maintenance task remains open.
+
+**Completed workflow maintenance:** [Research brainstorming skill](log/2026-12-01-batch-research-next.md).
+Available on explicit request for advisory discussion.
