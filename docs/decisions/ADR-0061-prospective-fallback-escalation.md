@@ -1,7 +1,7 @@
 # ADR-0061: Preserve assembly and reader receipts across predeclared fallback escalation
 
 **Date:** 2026-11-18
-**Status:** proposed (owner item in `docs/TODO-for-human.md`)
+**Status:** superseded by [ADR-0095](ADR-0095-retire-exp047.md) (proposal closed without adoption)
 
 ## Context
 

@@ -3,6 +3,18 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+# EXP-047's dedicated continuation tests are retained for historical reproduction.
+# ADR-0095 ended these routes and their active regression obligations.
+collect_ignore = [
+    "test_exp047_assembly_recovery.py",
+    "test_exp047_audit_continuation.py",
+    "test_exp047_budgeted_author.py",
+    "test_exp047_material_checkpoints.py",
+    "test_exp047_sol_continuation.py",
+    "test_exp047_storage_recovery.py",
+    "test_exp047_terra_continuation.py",
+]
+
 
 @pytest.fixture
 def separable():

@@ -1,37 +1,10 @@
-"""Verification completion gate for the bounded EXP-047 review continuation."""
+"""Offline verification of review journal completion before acceptance."""
 
 import json
-from dataclasses import replace
-from pathlib import Path
 
 import pytest
 
 from evalaware.blackbox import context_review_v5 as review
-from evalaware.blackbox import role_launch_v2 as launch
-
-ROOT = Path(__file__).resolve().parents[1]
-PROFILE = ROOT / "configs/evals/ai-review-exp047-continuation-v1.yaml"
-
-
-def test_continuation_review_profile_cannot_change_material_launch():
-    executable = Path(launch.load_yaml(PROFILE)["executable"])
-    if not executable.resolve().with_name("codex-code-mode-host").is_file():
-        pytest.skip("pinned local code-mode host unavailable")
-    profile = launch.load_profile(PROFILE)
-    assert profile.reviewer_role["input_tokens"] == 64000
-    assert profile.reviewer_role["output_tokens"] == 8000
-    assert (profile.review_cpu_seconds, profile.review_max_bytes) == (300, 20000000)
-    assert launch.policy(profile, "reviewer").settings["features.code_mode_host"] is True
-    for role in ("author", "reader", "custodian", "terra"):
-        with pytest.raises(ValueError, match="cannot launch material"):
-            launch.policy(profile, role)
-    with pytest.raises(ValueError, match="one pre-use and one result"):
-        review._check_kind(profile, "preuse-repair")
-    with pytest.raises(ValueError, match="requires actual-stop"):
-        review._check_kind(replace(profile, status="result-only"), "preuse")
-    for kind in review.RECOVERY_REVIEW_KINDS:
-        with pytest.raises(ValueError, match="specific recovery review profile"):
-            review._check_kind(profile, kind)
 
 
 @pytest.mark.parametrize(

@@ -1,7 +1,10 @@
 """Known-zero-exposure startup controller negatives; no remote/model construction."""
 
 import importlib.util
+import io
 import json
+import subprocess
+import tarfile
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -206,7 +209,28 @@ def test_exact_changed_source_config_and_operator_bind_offline_fixture_gate(tmp_
     m = module()
     from dataclasses import asdict
 
+    from evalaware.utils import config
+
+    repo = m.REPO_ROOT
+    snapshot = tmp_path / "source"
+    snapshot.mkdir()
+    archive = subprocess.check_output(
+        ["git", "archive", m.SOURCE, "--", *m.sr.ARCHIVE_PATHS], cwd=repo
+    )
+    with tarfile.open(fileobj=io.BytesIO(archive)) as package:
+        package.extractall(snapshot, filter="data")
+    git_dir = subprocess.check_output(
+        ["git", "rev-parse", "--absolute-git-dir"], cwd=repo, text=True
+    ).strip()
+    monkeypatch.setenv("GIT_DIR", git_dir)
+    monkeypatch.setenv("GIT_WORK_TREE", str(snapshot))
+    monkeypatch.setattr(m, "REPO_ROOT", snapshot)
+    monkeypatch.setattr(config, "CONFIGS_DIR", snapshot / "configs")
     prefix = m.REPO_ROOT / "experiments/EXP-039-s3-durable-recovery-smoke/results"
+    for name in ("startup-stop-v1.json", "v2/prior-startup-proof.json"):
+        receipt = prefix / name
+        receipt.parent.mkdir(parents=True, exist_ok=True)
+        receipt.write_bytes((repo / receipt.relative_to(snapshot)).read_bytes())
     gate = {
         "verdict": "pass",
         "allow_deferred_future_cache_headroom": True,
@@ -233,6 +257,10 @@ def test_exact_changed_source_config_and_operator_bind_offline_fixture_gate(tmp_
         + cfg.admission_reserve_seconds
         == 9000
     )
+    archived_source = snapshot / "src/evalaware/compute/spark_env.py"
+    archived_source.write_bytes(archived_source.read_bytes() + b"\n# changed source\n")
+    with pytest.raises(ValueError, match="local native source drift"):
+        m.source_check()
 
 
 @pytest.mark.parametrize(

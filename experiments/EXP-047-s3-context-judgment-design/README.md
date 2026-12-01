@@ -1,6 +1,6 @@
 # EXP-047-s3-context-judgment-design: evidence-grounded elicited reports
 
-**Status:** planned. Unscored build; explicitly unreleased for scoring.
+**Status:** abandoned (owner permanently discontinued the branch under [ADR-0095](../../docs/decisions/ADR-0095-retire-exp047.md)).
 **Stage / plan step:** Stage3 prospective context-judgment design, ADR-0051.
 **Owner / session:** OpenAI Codex worker, 2026-11-08.
 **Git commit of the code used:** not scientifically run; implementation bound by build-contract.json and Git history.

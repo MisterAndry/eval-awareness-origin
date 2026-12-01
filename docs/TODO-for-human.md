@@ -2,14 +2,10 @@
 
 Things an agent cannot do for you. Tick them off here and mention them in `docs/STATUS.md` when done.
 
-- [ ] **ADR-0061: adopt predeclared two-tier fallback for future EXP-047 routes?**
-  [Proposed rule and finite envelope](decisions/ADR-0061-prospective-fallback-escalation.md).
-  Recommended: keep the same bank and reader receipts within one fresh route
-  and send only unresolved items from Terra/medium to Sol 6.2/medium. Require
-  strict final evidence, custodian resolution and independent pre-use before
-  any future call. Alternative: retain the current one-model stop rule.
-  Write **adopt ADR-0061 for future routes** or **retain one-model fallback**
-  here. The current ADR-0060 run proceeds under its existing release.
+- [x] **ADR-0061: adopt predeclared two-tier fallback for future EXP-047 routes?**
+  Closed without adoption by the owner's permanent discontinuation of
+  EXP-047 on 2026-12-01. See [ADR-0095](decisions/ADR-0095-retire-exp047.md)
+  and the [historical proposal](decisions/ADR-0061-prospective-fallback-escalation.md).
 
 - [x] **ADR-0064: authorize one audit-only continuation on the saved Terra route.**
   [Accepted flag clarification and admission rules](decisions/ADR-0064-exp047-fallback-flag-clarification.md).

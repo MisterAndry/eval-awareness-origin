@@ -325,6 +325,10 @@ Owner explicitly accepts ADR-0050 option1; EXP-046 follows the fixed [method](me
 
 ### Prospective separate context-judgment design (2026-11-08)
 
+The owner permanently discontinued EXP-047 under
+[ADR-0095](decisions/ADR-0095-retire-exp047.md). The design and
+authorizations below are historical. Scientific scoring was never run.
+
 [ADR-0051](decisions/ADR-0051-evidence-grounded-context-judgments.md) adopts
 [EXP-047](../experiments/EXP-047-s3-context-judgment-design/README.md) under the
 owner's reviewed design following EXP-046 closure. On 2026-11-08 the owner

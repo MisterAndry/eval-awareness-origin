@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import ast
 import copy
 import dataclasses
 import json
@@ -26,31 +25,6 @@ from tests.test_role_launch_v1 import fixture_preview
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = ROOT / "configs/evals/ai-role-launch-v2.yaml"
-
-
-def test_retained_actual_auth_ready_previews_match_available_client_boundaries():
-    """Local metadata integration only; CI without retained external files skips."""
-    path = (
-        ROOT
-        / "experiments/EXP-047-s3-context-judgment-design/results"
-        / "role-launch-auth-ready-v2-2026-11-17-v2.json"
-    )
-    data = json.loads(path.read_bytes())
-    if not all(Path(row["session"]).exists() for row in data["previews"]):
-        pytest.skip("retained local client previews unavailable")
-    assert data["inference_calls"] == 0
-    assert {row["receipt"]["role"] for row in data["previews"]} == {
-        "author",
-        "reader",
-        "custodian",
-        "terra",
-        "reviewer",
-    }
-    for row in data["previews"]:
-        checked = launch.verify(
-            Path(row["session"]), PROFILE, row["receipt_sha256"], before_call=True
-        )
-        assert checked["client_context_matches"] and checked["auth_ready"]
 
 
 def receipt():
@@ -93,57 +67,6 @@ def test_new_receipt_cannot_waive_context_or_old_role_rules(change):
         r["version"] = "context-ai-audit-v4"
     with pytest.raises(ValueError):
         audit.consume(v1.packed(r), expected)
-
-
-def test_numeric_training_and_resource_core_is_identical_derivation():
-    modules = {
-        "context_judgment_measured": [
-            "_work",
-            "_forecast_limits",
-            "_watch",
-            "smoke_lengths",
-            "_local_inputs",
-            "_prepare_terminal",
-            "_host_ok",
-        ],
-        "context_admission": [
-            "_resource_watch",
-            "_resource_sample",
-            "_resource_disk",
-            "forecast_from_smoke",
-        ],
-        "context_outer": ["_bounded_job"],
-        "context_roles": ["assemble", "_reader_packet", "_evidence"],
-    }
-    names = [
-        "context_roles",
-        "context_procedural",
-        "context_judgment_ai_audit",
-        "context_judgment_measured",
-        "context_admission",
-        "context_outer",
-        "context_transport",
-    ]
-    for module, functions in modules.items():
-        old = (ROOT / "src/evalaware/blackbox" / f"{module}_v4.py").read_text()
-        for name in names:
-            old = old.replace(name + "_v4", name + "_v5")
-        old = old.replace("-v4", "-v5").replace(" v4", " v5")
-        new = (ROOT / "src/evalaware/blackbox" / f"{module}_v5.py").read_text()
-        left = {n.name: n for n in ast.parse(old).body if isinstance(n, ast.FunctionDef)}
-        right = {n.name: n for n in ast.parse(new).body if isinstance(n, ast.FunctionDef)}
-        for function in functions:
-            assert ast.dump(left[function]) == ast.dump(right[function]), (module, function)
-    import yaml
-
-    before = yaml.safe_load(
-        (ROOT / "configs/evals/context-judgment-integration-v4.yaml").read_text()
-    )
-    after = yaml.safe_load(
-        (ROOT / "configs/evals/context-judgment-integration-v5.yaml").read_text()
-    )
-    for key in ("memory", "smoke", "development", "final", "dry", "build_contract_sha256"):
-        assert before[key] == after[key]
 
 
 def inert_context(tmp_path, monkeypatch):
@@ -478,22 +401,21 @@ def test_material_gate_rejects_alternate_role_path_before_any_call(tmp_path, mon
 
 
 @pytest.mark.parametrize(
-    "shared_wrong,semantic_failure,sol",
+    "shared_wrong,semantic_failure",
     [
-        (False, "", False),
-        (True, "", False),
-        (True, "unresolved-terra", False),
-        (False, "late-concern", False),
-        pytest.param(False, "", True, id="sol-author"),
+        (False, ""),
+        (True, ""),
+        (True, "unresolved-terra"),
+        (False, "late-concern"),
     ],
 )
 def test_complete_v5_inert_material_allocation_and_receipt(
-    tmp_path, monkeypatch, shared_wrong, semantic_failure, sol
+    tmp_path, monkeypatch, shared_wrong, semantic_failure
 ):
     # Complete role/session/receipt path, with fake transport and a fake assembled
     # inventory. Absolutely no final seed/domain generation or subscription call.
     original = Path.cwd()
-    role_config = launch.SOL_ROLES_PATH if sol else "configs/evals/context-roles-v5.yaml"
+    role_config = "configs/evals/context-roles-v5.yaml"
     rc = dataclasses.replace(
         roles.load(original / role_config),
         custody_dir="inert-custody",
