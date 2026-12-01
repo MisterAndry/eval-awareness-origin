@@ -58,8 +58,9 @@ the details summarized by the roadmap.
   The early §8 all-model shorthand and original 14B scope are not a
   replacement for the recorded Stage 1 decision. The outdated early
   AGENTS.md project synopsis and compute shorthand coexist with the later
-  accepted endpoint and platform decisions. This batch leaves those
-  instructions untouched and points to the applicable scientific ADRs.
+  accepted endpoint and platform decisions. This batch refreshes the §1
+  synopsis and leaves the §10 compute shorthand in place. The roadmap
+  points to the applicable scientific ADRs.
 - EXP-022's F-negative nominates a design packet, not a full factorial
   run. The owner's recorded answer defers that design/execution in favor
   of measurement work. The later EXP-038 cancellation revokes its run
@@ -152,3 +153,21 @@ Use no scientific run, experimental call, network access, credential
 access or restricted/blinded evidence. Return an English verdict with exact
 coverage and any required targeted re-review. This is an owner-requested
 documentation gate. Disposition: review.
+
+## 2026-12-01, initial independent review and repairs
+
+OpenAI Codex coordinator. The [read-only independent review](2026-12-01-review-research-plan-maintenance.md)
+returned FIX-BEFORE-USE on the exact initial implementation head
+`075e3913b9cbbbca1f089fdf3436f6592d5cfe36`. Change “separately admitted”
+to a conditional scientific release and distinguish it from material
+and engineering admission. Deduplicate the pilot contrast prose with
+all restrictions retained, label the exact Stage 1 rules historical,
+and correct the §1/§10 audit wording. The coordinator also retained the
+original DPO prediction, candidate preferences and transfer cell counts
+directly in the prospective Stage 4 options. No scientific record changed.
+
+Full offline `make check` at the first implementation passed Ruff lint,
+Ruff format and 1,707 tests in 222.81 seconds. Static checks additionally
+matched all five Stage 1 decision bullets verbatim and all four factorial
+construction rows verbatim. Next: targeted re-review of this repair
+commit, including Stage 4 preservation. Disposition: review.

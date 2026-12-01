@@ -24,5 +24,6 @@ This batch releases no scientific work.
 **Documentation maintenance:** [Research plan audit](log/2026-12-01-batch-research-plan-maintenance.md).
 The owner authorises the roadmap refactor, offline checks and one fresh
 documentation review with targeted follow-up for material repairs.
+The initial review findings are repaired and awaiting targeted re-review.
 The [research plan](research-plan.md#navigation) remains the scientific
 roadmap. No experiment or scientific execution is released by this batch.

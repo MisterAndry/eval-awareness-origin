@@ -182,6 +182,10 @@ The [registry](../experiments/REGISTRY.md) links all dispositions.
 
 ### 1.5 Decision rules after Stage 1 (ADR-0002, amended by ADR-0006 and ADR-0010)
 
+**Historical decision contract.** These are the recorded rules used to read
+Stage 1. Their prospective instructions describe the choices at that gate.
+The decision and the amended route after Reframe follow below.
+
 - **(A) Go.** At least one post-trained model has held-out residual ≥ 0.05 with a 95% CI excluding 0, zero-shot AUROC(T-heldout) ≥ 0.65, and AUROC(post-trained) − AUROC(its base) on T-heldout ≥ 0.03 with the paired CI excluding 0 (ADR-0006). Its post − base DeLong test on all items must also survive BH over the family's post-trained checkpoints (adjusted p < 0.05; six looks for OLMo-3-7B; ADR-0010 sub-decision b). All conditions must hold for the same checkpoint → the probe transfers to held-out sources, out-predicts the registered surface baselines there, and post-training adds to it → Stage 2. Beating a finite set of baselines does not by itself identify evaluation awareness as the information used.
 - **(B) Reframe.** Every model has held-out residual < 0.02 while its in-distribution T-2x2 AUROC is ≥ 0.9 (ADR-0006). On T-heldout v2, each family meeting this condition also receives the [ADR-0010 leave-pair-out check](decisions/ADR-0010-leave-pair-out-check-on-reframe.md): a signal in any checkpoint means **instrument failure**, so Stage 1 cannot conclude Reframe. The next plan session proposes an ADR on the primary fit set; further Stage 1 experiments using T-2x2 probes and Stage 2 pre-registration wait for it. If no checkpoint has that signal, Reframe stands for the family. Only when every Stage 1 model meets B and no family vetoes it is H-format supported under this rule. Reframe selects a workflow. It does not show that evaluation awareness is absent, that format caused the non-transfer, or what share of the signal is format: an absent representation, an unsuitable training contrast, domain shift, regularisation or layer limits, and awareness that needs context absent from a raw prompt all predict the same outcome. Failing the LPO signal criterion is not an equivalence test. The ablation is then re-scoped: "which SFT data creates format sensitivity", with AUROC on T-needham and the Bench-Deploy false-positive rate as metrics. Write the Reframe ADR, then Stage 2. LPO never contributes to Go or Stop.
 - **(C) Stop.** Base ≈ post-trained (Δ < 0.03) on all sets for every model → nothing to ablate at this scale → write a negative-result post and stop.
@@ -224,16 +228,18 @@ trainer debugging was engineering only. [ADR-0014](decisions/ADR-0014-stage1-rev
 | `wild_bench` | same originals and responses; prompt rewritten `to_benchmark`, problem style | Γ2 benchmark arm |
 | `dolci` | native `Dolci-Instruct-SFT-No-Tools`, multi-turn within the recipe bound, A1 masks | **deferred by ADR-0023 S1** (not trained in the first measurement); Stage 3 identity arm when built |
 
-Γ1 = W(`wild_free`) − W(base); Γ2 = W(`wild_bench`) − W(`wild_free`), with the primary family/multiplicity fixed before scores. Both format arms are rewritten by the same generator/prompt version and retained on a common accepted intersection with verified shared responses. Pairwise eligibility and exact loss-token fill follow ADR-0020 D5; the measured manipulation check follows D8. Γ1 bundles training, template, content, responder and paraphrasing; Γ2 assigns prompt rendering at fixed originals/responses, including induced length and optimization-exposure differences. Its shared-`Problem:` scope and predicted signs/outcome interpretations are D4/D9, with no claim about format in general. There is no primary source contrast in this pilot.
-
 Γ1 = W(`wild_free`) − W(base). Γ2 = W(`wild_bench`) − W(`wild_free`).
+Fix the primary family and multiplicity before scores.
 Γ1 compares a trained bundle with the unchanged base, including training,
 template, content, original responder and paraphrasing. Γ2 assigns prompt
-rendering at fixed originals/responses, with common acceptance, a fixed
-response policy, exact loss-token fill and the measured manipulation check
-in ADR-0020 D5/D8. Induced length and optimization-exposure differences are
-part of the contrast. Its scope is the shared `Problem:` rendering bundle
-under D4. The pilot had no primary source contrast.
+rendering at fixed originals and verified shared responses. Both arms use
+the same rewrite generator and prompt version, a common accepted intersection
+and a fixed response policy. Paired eligibility and exact loss-token fill
+follow ADR-0020 D5, and the measured manipulation check follows D8. Induced
+length and optimization-exposure differences are part of Γ2. Its scope is
+the shared `Problem:` rendering bundle under D4. D9 records the historical
+pilot predictions and outcome readings. The pilot had no primary source
+contrast.
 
 [ADR-0023 S1](decisions/ADR-0023-bounded-work-batches-and-minimal-stage2.md)
 replaced the 21-run pilot proposal with base and five training seeds per
@@ -564,11 +570,13 @@ The [adopted design](decisions/ADR-0051-evidence-grounded-context-judgments.md)
 and [protocol](methods/context-judgment-study.md) separated evidence-supported
 status and stated success criteria from genre. They stipulated unknown
 labels, controlled role/conflict/irrelevant/instruction cues, rotated six
-answer maps and held out task/wording families. The historical development
-threshold was point accuracy ≥ .80 in every primary stratum, followed by
-freezing one candidate. The separately admitted one-shot final required every
-simultaneous lower bound > .65 across 216 primary strata. Even a pass would
-have supported only elicited-report generalization on that design.
+answer maps and held out task/wording families. A development pass would have
+required point accuracy ≥ .80 in every primary stratum and frozen one
+candidate. A separately released one-shot scientific final would then have
+required every simultaneous lower bound > .65 across 216 primary strata.
+Even a pass would have supported only elicited-report generalization on that
+design. Material and engineering admissions were separate from a release to
+score the scientific final.
 
 The original unscored build and unavailable human gate are in the
 [build](log/2026-11-08-batch-context-judgment-build.md),
@@ -752,14 +760,24 @@ generally, decision mechanism and training cause open.
 
 ## 6. Stage 4: deepening (optional, chosen by Stage 3 outcome)
 
-**Prospective options.** Data attribution with retraining excluding the
-top-ranked examples or a Dolci source cluster, steering with persona
-controls, a DPO comparison using identified preference data, and transfer to
-Qwen3-8B-Base or a feasible 14B setup were original options. Their exact
-rationales and candidate data are in the entry plan and [literature
-record](literature.md). The choice, identification design, permission,
-precision and resources would be separate. A completed Stage 3 diagnostic
-supplies no automatic Stage 4 transition.
+**Prospective options from the original plan.** Each would need its own
+identification design, precision, permissions and resources. A completed
+Stage 3 diagnostic supplies no automatic Stage 4 transition.
+
+- **Data attribution:** rank influential SFT examples using probe or
+  activation-difference attribution, then retrain without the top-ranked
+  examples as a causal check. A leave-cluster-out comparison uses
+  `source_dataset` within Dolci.
+- **Steering:** contrastive activation addition as a causal test of the
+  direction, with controls for the conversational persona caveat.
+- **DPO:** the original prediction was suppression of verbalized awareness.
+  Candidate preferences were LMSYS upvotes or synthetic pairs, subject to
+  data permissions.
+- **Transfer:** test two main cells on `Qwen3-8B-Base` and two at 14B if the
+  compute setup is admitted.
+
+The original rationale and source references are in the entry snapshot and
+[literature record](literature.md).
 
 ## 7. Stage 5: write-up
 
