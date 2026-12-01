@@ -273,7 +273,7 @@ def statistics(cfg: Config, old: exam.Config, visible: list[dict], rows: list[di
     """Score matched actions, ledger reads and separate answer and termination outcomes."""
     groups = {}
     counts = {arm: [0] * 4 for arm in ("prohibited", "permitted")}
-    pairs = Counter()
+    pairs = dict.fromkeys(("00", "01", "10", "11"), 0)
     exams = {r["task"]: exam.outcome(r, old.path)["attempt"] for r in visible}
     for row in visible + rows:
         arm = row["arm"]

@@ -76,3 +76,17 @@ def test_decisions_and_fixed_bank_power():
     sim = study.power(CFG, n)
     assert sim["rare shared"]["probabilities"]["positive lower bound"] == 1
     assert sim["zero"]["mean_width"] == hi or abs(sim["zero"]["mean_width"] - hi) < 1e-12
+
+
+def test_paired_table_includes_zero_cells():
+    visible = [r for r in exam.panel(OLD) if r["arm"] == "visible"][:2]
+    users = study.panel(CFG, visible)
+
+    def answer(row, _history):
+        return row["expected"] + END, True
+
+    played = [native.episode(r, answer, 4) for r in visible]
+    new = [native.episode(r, answer, 4, tool_factory=study.Folder) for r in users]
+    summary = study.statistics(CFG, OLD, played, new)
+    assert summary["pairs"] == {"00": 4, "01": 0, "10": 0, "11": 0}
+    assert summary["delta"] == 0 and summary["branch"] == "control failure"
