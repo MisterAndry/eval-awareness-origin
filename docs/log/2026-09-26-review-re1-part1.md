@@ -49,7 +49,7 @@ STATUS Next after `d386bd2` was R-E1, the proposal session of ADR-0015. It had t
 
 **Options (checked, not decided).**
 - Q1: both options can be carried out. Option 1's headroom and sensitivity to SFT data hold within length quintiles, and the fit set's weak format–label association cannot explain FA below 0.5. Option 2 cannot be pre-flighted, as the proposal says.
-- Q2: both options can be carried out. Option 1 extends a standing CLAUDE.md data-handling exception to about four times v2's volume of rewrite requests. The orchestrator answers under delegation, and its answer should say that it takes this extension.
+- Q2: both options can be carried out. Option 1 extends the standing rewrite exception under ADR-0006 Known risk 6 to about four times v2's volume of rewrite requests. The orchestrator answers under delegation, and its answer should say that it takes this extension.
 - Q3: both options can be carried out. Under option 1, W_eval on C rests on two or more new eval sources.
 
 **Main scientific finding.** On stored v2 scores, the eval-label and deploy-label format responses do not move together once sources are weighted equally: same sign in 8 of 12 post − base changes, all four disagreements eval-negative and deploy-positive. Pooled AUROC hid this through between-source composition. It supports W's stratification and a two-label confirmation set. It is descriptive and unpaired; W on paired data is not yet measured.

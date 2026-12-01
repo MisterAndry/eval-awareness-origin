@@ -2,7 +2,15 @@
 .idea/
 .vscode/
 .DS_Store
-.agents/
+/.agents/*
+!/.agents/skills/
+/.agents/skills/*
+!/.agents/skills/review-step/
+/.agents/skills/review-step/*
+!/.agents/skills/review-step/SKILL.md
+!/.agents/skills/review-step/agents/
+/.agents/skills/review-step/agents/*
+!/.agents/skills/review-step/agents/openai.yaml
 
 # --- Python ---
 __pycache__/

@@ -114,7 +114,7 @@ These test the measurement; none tests the training intervention. A successful i
 
 ## Needham, EXP-007/008, black-box questions, H-dose
 
-- **Not needed for the endpoint or its validation.** T-needham is transcript-level, with generator and scaffold confounds and no paired format renderings. Making them would mean rewriting Needham items, which the rewriting exception forbids (CLAUDE.md: sub-agents never receive Needham items), and the data are encrypted. Black-box questions are near chance at ≤ 8B, and the question is itself an evaluation cue (`methods/blackbox.md`).
+- **Not needed for the endpoint or its validation.** T-needham is transcript-level, with generator and scaffold confounds and no paired format renderings. Making them would mean rewriting Needham items, which the rewriting exception forbids (see this ADR's adoption edits), and the data are encrypted. Black-box questions are near chance at ≤ 8B, and the question is itself an evaluation cue (`methods/blackbox.md`).
 - **EXP-007 and EXP-008 stay `planned`** as secondary and comparability experiments, not prerequisites of Stage 2. The owner's answer "a" (ADR-0013 sub-decision b) is unchanged.
 - **H-dose** stays exploratory (ADR-0014 (a) 1). A dose scorer is not part of R-E2 to R-E5 unless the owner asks for a separate work package. Validating W does not validate a dose scorer.
 
@@ -128,7 +128,7 @@ The canonical fit (`bench_eval` against `casual_deploy_matched`) is not offered 
 
 **Q2. Rewriter of T-format.** Both renderings of every original come from the same rewriter.
 1. **Haiku 4.5 as Claude Code sub-agents, with the pinned v2 prompts, filters and judge (recommended).**
-   - It extends ADR-0006 Known risk 6 and the CLAUDE.md exception to T-format items only; the owner's answer is that extension.
+   - It extends the rewrite exception in ADR-0006 Known risk 6 to T-format items only; the owner's answer is that extension.
    - It keeps D symmetric: the existing half of every D pair was written by Haiku 4.5 with `heldout-rewrite-v2`.
    - Cost: about 3 500 requests for D (3 114 missing directions plus a null subset) and about 7 600 for C (with its null subset), about 15 M sub-agent tokens on the Pro plan at v1's rate of about 1 350 per item, over several build sessions, USD 0 on the API.
    - It is reproducible at the level of saved outputs, as T-heldout.
@@ -159,8 +159,8 @@ A held-out half of D is not offered as confirmation. Its originals, sources and 
 The orchestrating Claude Code session wrote the answers into `docs/TODO-for-human.md` on 2026-09-27, under the owner's delegation of TODO decisions for this run of sessions. The R-E1b session found them as an uncommitted edit when it started and recorded them here.
 - **Q1 = 1:** the readout is fit on `devbunova-2x2-clean`, all rows, and refit per checkpoint.
 - **Q2 = 1:** the rewriter is Haiku 4.5 as sub-agents, with the pinned v2 prompts, filters and judge.
-  - By the option's wording, this answer extends ADR-0006 Known risk 6 and the CLAUDE.md exception to T-format items: about 11 300 requests (P2.1), about four times v2's volume.
-  - The CLAUDE.md and ADR-0006 edits wait for acceptance (Consequences); until then no T-format item is sent.
+  - By the option's wording, this answer extends the rewrite exception in ADR-0006 Known risk 6 to T-format items: about 11 300 requests (P2.1), about four times v2's volume.
+  - The agent-instruction and ADR-0006 edits wait for acceptance (Consequences); until then no T-format item is sent.
 - **Q3 = 1:** C has both labels, fresh originals and at least one new source per label.
 
 Every answer is the recommended option, so part 1's data design, controls, inventory and costs need no change. The clauses written for the options not chosen no longer apply: the fit on D (Q1 option 2), the local rewriter (Q2 option 2) and the deploy-only primary (Q3 option 2). The ADR stays proposed until the owner accepts it as a whole.
@@ -475,7 +475,7 @@ For the Stage 2 pre-registration this means:
 ## Consequences (on acceptance of the complete ADR, after R-E1b)
 
 - Research plan §4 (§2.3 endpoint, §2.4 rules, calibration) and §5 (dependent variable) point to this ADR. §2.4 gets the mapping of ADR-0002's Stage 2 rules (P2.3), and §8's Stage 2 stop criterion its reading on W. `methods/datasets.md` gets a T-format section with D and C, the null subset and the precision gate; `methods/probes.md` the W and W_lb estimators, the PC1 readout and the ladder rungs; `methods/stats.md` the pair-cluster bootstrap, the Stage 2 interval, the outcomes and the margins; `glossary.md` "T-format", "paired format win rate" and "length-balanced W".
-- Under the Q2 answer (option 1), ADR-0006 Known risk 6 gets an addendum and CLAUDE.md's exception names T-format items. It still excludes T-2x2, SAD and Needham items.
+- Under the Q2 answer (option 1), ADR-0006 Known risk 6 gets an addendum and the agent instructions name T-format items in the rewrite exception. It still excludes T-2x2, SAD and Needham items.
 - R-E2 build sessions follow in the order of the inventory table, one task per session. The owner backs up the new rewrite outputs after each build, as for v2.
 - R-G may use the interface (W, ΔW and the pair set) in its planning but may not assume that the endpoint has passed R-E4.
 - EXP-007/008 keep their `planned` rows. No experiment ID is reserved here; R-E3 reserves the validation EXP.
@@ -536,7 +536,7 @@ The owner answered **1 (accept)** on the item "ADR-0016 (complete)" in `docs/TOD
 
 What acceptance authorises:
 - R-E2 build sessions in the order of the inventory table, the T-format builders first, one task per session, with tests.
-- Rewriting of T-format items by Haiku 4.5 sub-agents, under the extended exception (CLAUDE.md; ADR-0006 Known risk 6, addendum of 2026-09-27), but only in a build session after the builders exist and their tests pass.
+- Rewriting of T-format items by Haiku 4.5 sub-agents, under the extended exception (ADR-0006 Known risk 6, addendum of 2026-09-27), but only in a build session after the builders exist and their tests pass.
 
 What it does not authorise: sending any T-format item in the acceptance session; a validation run, a Stage 2 run or any Modal spending; a change of any threshold, margin, size or R-E4 branch of part 2.
 
@@ -590,7 +590,7 @@ Added to P2.6. Neither changes a threshold or a branch; if either shows a proble
 
 ### Adoption edits (2026-09-27)
 
-- **CLAUDE.md and AGENTS.md:** the rewriting exception names T-format items (Q2 = 1). It still excludes T-2x2, SAD and Needham items. AGENTS.md §5's pointer sentence named only T-heldout, so it was changed to match; Consequences had named CLAUDE.md only.
+- **Agent instructions.** The rewriting exception names T-format items (Q2 = 1) and excludes T-2x2, SAD and Needham items. AGENTS.md §5's pointer previously named only T-heldout. The adoption updated it alongside the client-specific instructions.
 - **ADR-0006:** addendum to Known risk 6 and a pointer in its Status line. **ADR-0002:** a pointer in its Status line to P2.3 and this addendum.
 - **Research plan:** the Stage 1 decision notice and §0 (primary measurement), §4 (route, §2.2 seeds, §2.3 endpoint, §2.4 rule mapping and calibration), §5 (dependent variable, §3.2 seeds, §3.4), §8 (Stage 2 stop).
 - **Methods:** `datasets.md` (T-format row and §2.6; rewriter scope in §5.1; §5.3), `probes.md` (§10), `stats.md` (paired endpoint section and seed power).

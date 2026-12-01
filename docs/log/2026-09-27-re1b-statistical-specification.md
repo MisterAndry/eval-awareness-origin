@@ -6,7 +6,7 @@
 ## What was done
 
 - **Checked the answers.** The ADR-0016 item in `docs/TODO-for-human.md` had Q1–Q3 filled in (1, 1, 1) as an uncommitted edit, dated 2026-09-27 by the file time. The orchestrator wrote them under the owner's delegation. All three are the recommended options, so part 1 needed no reconciliation.
-- **Recorded them** in ADR-0016, new section "Owner answers to Q1–Q3"; the Status line says that answering is not acceptance. The Q2 answer extends the CLAUDE.md exception and ADR-0006 Known risk 6 to T-format items; those edits wait for acceptance. The TODO item stays ticked and now says where the answers are recorded.
+- **Recorded them** in ADR-0016, new section "Owner answers to Q1–Q3"; the Status line says that answering is not acceptance. The Q2 answer extends the rewrite exception and ADR-0006 Known risk 6 to T-format items; those edits wait for acceptance. The TODO item stays ticked and now says where the answers are recorded.
 - **Wrote part 2** ("Part 2 (R-E1b): statistical specification", P2.1–P2.6), in the order the task set:
   - estimators, including the length-balanced W_lb and leave-one-source-out; the pair-cluster bootstrap; the null subset; the expected size of D; C's targets and a model-free precision gate;
   - R-E4's validation branches: PC1 and PC2 on W and W_lb, preconditions, and a pre-flight table;

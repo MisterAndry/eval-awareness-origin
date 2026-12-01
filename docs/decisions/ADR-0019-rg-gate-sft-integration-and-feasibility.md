@@ -45,7 +45,7 @@ The evidence below is descriptive. No model was run, no checkpoint was scored, a
 
   Research plan §4 names ≈ USD 15–25 for 9 runs, and the Modal credit is USD 30 per month. Activation extraction per checkpoint (5,733 fit rows and 4,409 C renderings) comes on top: 1–3.5 h locally at EXP-006's pace (P2.5).
 - **Rewriting volume.** At the sample's mean response, one arm of single-turn WildChat needs ≈ 15.7 k originals for 6 M loss tokens. C accepted 934 deploy format pairs from 2,004 deploy originals (.466). At that acceptance, a symmetric same-source pair of arms needs ≈ 34 k originals and ≈ 67 k rewrite requests plus judge calls, ≈ 7.7 × C's 8,703 requests.
-  - The Haiku sub-agent exception (CLAUDE.md; ADR-0006 Known risk 6, ADR-0016) covers only T-heldout and T-format items. The SFT rewriter is an owner choice of R-G (ADR-0012 R2).
+  - The Haiku sub-agent exception (ADR-0006 Known risk 6, ADR-0016) covers only T-heldout and T-format items. The SFT rewriter is an owner choice of R-G (ADR-0012 R2).
 - **Truncation.** 6.3% of sampled first-turn prompt-plus-response pairs exceed 2,000 tokens before the template is added, so pairwise truncation (ADR-0018 reviewer note 3) affects a noticeable share of pairs.
 
 **G3. Sensitivity at the observed reference magnitude.**

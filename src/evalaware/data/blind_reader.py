@@ -6,7 +6,7 @@ blind read (`sft_pilot_run.reader_chunks`) is labelled by a fresh `claude -p` se
 inputs are Claude Code's built-in system prompt, the structured-output schema and a stdin prompt
 made of the pinned reader instructions and the chunk's items (`sft_rewrite.reader_prompt`):
 
-- `--safe-mode` disables every user and project customisation (CLAUDE.md files and their
+- `--safe-mode` disables every user and project customisation (custom instruction files and their
   imports, hooks, skills, plugins, MCP servers, output styles, custom agents); `--tools ""`,
   `--strict-mcp-config`, `--disable-slash-commands` and `--no-session-persistence` remove the
   built-in tools, MCP servers, skills and the transcript;

@@ -39,7 +39,7 @@ params:
       modulus: 6                  # member iff SHA-256("0:null:<original id>") = 0 mod 6 (ADR-0016 P2.1)
     token_check: {model: olmo3-7b-base, probe: default, template: raw}  # before pair acceptance
     # Shared rewrite cache (keyed by prompt version, direction, text hash and replicate tag): the v2
-    # halves are read from it; T-format chunks are named tf-d-full-NNN (CLAUDE.md exception: the
+    # halves are read from it; T-format chunks are named tf-d-full-NNN (ADR-0016 rewrite scope: the
     # directory this config pins is <rewrite_root>/in/<prompt version>/ with this prefix).
     rewrite_root: processed/heldout-sources/rewrite   # relative to data/
     chunk_prefix: tf-d-

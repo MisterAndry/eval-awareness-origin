@@ -23,7 +23,7 @@ Keep the existing advisory OpenAI role defaults: `gpt-6.1-sol` xhigh for scienti
 ## Consequences
 
 - A fresh OpenAI reviewer may review OpenAI-authored work. Each review records the worker/reviewer models, fresh-context boundary, exact commit coverage, independent reproductions and limits. Same-model/family/provider use is disclosed; it is not described as cross-family validation. Provider diversity is reduced, while the independent session and numerical verification requirements remain.
-- AGENTS.md, STATUS, the active batch log and the local Codex review skill route future sessions to this decision. Historical logs and frozen experiment headers retain their original wording; this ADR supersedes their future Claude-review routing, including EXP-022's run-family instructions.
+- AGENTS.md, STATUS, the active batch log and the Codex review skill route future sessions to this decision. This ADR supersedes the Claude-review routing in historical logs and frozen experiment headers, including EXP-022's run-family instructions.
 - Personal memory imports stay outside the repository as ADR-0009 requires. They are contextual hints, never scientific evidence or new run authority.
 - Models under test, registered dataset rewriters/judges, recipes, thresholds and inputs retain their scientific contracts. This agent-workflow decision makes no model substitution in those contracts. If a future registered procedure requires an unavailable agent, amend and review that procedure before use rather than silently changing it.
 - No new experiment, data validation or model call is authorised here. Recording this explicit owner decision requires self-checks, not a separate review of the decision record (AGENTS.md §5).
@@ -63,3 +63,14 @@ check of the current catalog. Check availability and reasoning at each
 future launch. [OpenAI Codex model guide](https://learn.chatgpt.com/docs/models?surface=app),
 [OpenAI model-selection guide](https://developers.openai.com/api/docs/guides/model-selection),
 [GPT-6.2 release](https://learn.chatgpt.com/docs/whats-new/gpt-62-astra-sol).
+
+## Addendum (2026-12-01, owner request): one entry point and a tracked review skill
+
+Use `AGENTS.md` as the sole repository entry point for agents. Track
+`.agents/skills/review-step/SKILL.md` and its explicit-invocation
+metadata at `.agents/skills/review-step/agents/openai.yaml` so a fresh
+checkout has the same review procedure. The rest of `.agents/` stays
+ignored. This supersedes the skill tracking and maintenance rules in
+ADR-0009's portability addendum. The legacy Claude Code review skill
+is a historical record. Follow ADR-0006 Known risk 6, ADR-0016 and
+`docs/methods/datasets.md` for the registered rewrite procedure.

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Review Step"
+  short_description: "Verify a gate assigned by the coordinating agent"
+  default_prompt: "Use $review-step as the fresh reviewer for the assigned gate and revision range, and return your verdict in English to the coordinator."
+policy:
+  allow_implicit_invocation: false

@@ -57,8 +57,10 @@ Two rules of AGENTS.md §5 conflicted. A plan session "reads no score on any tes
 - Nothing else changes. Thresholds taken from an existing ADR remain the safeguard against tuning a rule to a sibling model's numbers.
 
 ## Addendum (2026-09-20, owner request): portability to Codex
-The owner requested that client-independent instructions in `CLAUDE.md` also apply to Codex, and that the existing cold-session review skill have a Codex counterpart.
-- Move the Python environment, scratchpad, chat language and delegation rules into `AGENTS.md`. Remove the duplicated session-end reminder from `CLAUDE.md`, whose ordering contradicted AGENTS.md §5. Keep the Claude-specific tool invocation for the approved rewriter in `CLAUDE.md`.
+_ADR-0027's 2026-12-01 addendum supersedes this section's skill tracking and maintenance rules._
+
+The owner requested that the shared agent rules also apply to Codex and that the existing cold-session review skill have a Codex counterpart.
+- Move the Python environment, scratchpad, chat language and delegation rules into `AGENTS.md`. Remove the duplicated session-end reminder from the original Claude Code instructions because the reminder's ordering contradicted AGENTS.md §5. At the time, the approved rewriter's tool invocation stayed in the Claude Code instructions.
 - Permit `.agents/` as a local, gitignored top-level directory (ADR-0001) for Codex project skills, as explicitly requested by the owner. Its files must not enter repository history. The local Codex review procedure lives in `.agents/skills/review-step/SKILL.md`, with explicit-only invocation metadata in `agents/openai.yaml`. Shared procedural corrections must be applied to both clients' review skills when installed; model recommendations and invocation syntax remain client-specific.
 - The Codex invocation is `$review-step` followed by the report. A personal compatibility prompt can expose `/prompts:review-step`; a bare `/review-step` is not a documented Codex custom command. See the official [skills](https://learn.chatgpt.com/docs/build-skills) and [custom prompts](https://learn.chatgpt.com/docs/custom-prompts) documentation (verified 2026-09-20).
 - The reviewer's OpenAI model recommendations are workflow advice, not experimental configuration. They do not replace the registered T-heldout rewriter or any model under test.

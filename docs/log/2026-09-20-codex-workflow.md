@@ -4,7 +4,7 @@
 **Scope:** Agent instructions and review tooling; no experiment run or scoring
 
 ## What was done
-- Moved client-independent instructions from [CLAUDE.md](../../CLAUDE.md) into [AGENTS.md](../../AGENTS.md): Python through uv, external scratch files, Russian chat and bounded delegation. Removed the contradictory duplicated session-end reminder.
+- Moved client-independent instructions from the original Claude Code instructions into [AGENTS.md](../../AGENTS.md): Python through uv, external scratch files, Russian chat and bounded delegation. Removed the contradictory duplicated session-end reminder.
 - Installed the local, gitignored Codex review skill at `.agents/skills/review-step/SKILL.md`, based on the owner's supplied review-step, with explicit-only invocation metadata. Recorded the local skill location in the [ADR-0009 portability addendum](../decisions/ADR-0009-session-checklists-and-consistency-checks.md) and the owner's request in [TODO-for-human.md](../TODO-for-human.md).
 - Replaced every reviewer model recommendation in the Codex skill with OpenAI models: gpt-6-astra for planning and substantive review, gpt-5.6-sol for mechanical builds and scripted runs, and gpt-5.6-luna for authorised bulk sub-agent tasks. Efforts are explicit and supported by the installed model catalog. These are workflow recommendations, not substitutions in experimental configurations.
 - Adapted argument handling, plan-review blindness, pre-existing-change preservation, reviewer-note timing and memory handling to Codex. The Claude-specific source skill remains available to Claude Code.

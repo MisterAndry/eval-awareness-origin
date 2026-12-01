@@ -226,7 +226,7 @@ The existing model-free pre-flight and independent step review are the evidence 
   - the SFT loaders with pins and exclusions;
   - an `evalaware.data.rewrite` SFT path replacing the Stage 3 stubs, with the SFT prompt version, the response-congruence judge criterion and its validation set;
   - the manipulation-check gate on selected pairs.
-- **CLAUDE.md** is unchanged: Q2 option 1 supplies no SFT sub-agent exception.
+- The Haiku rewrite exception retains its T-heldout and T-format scope under ADR-0006 and ADR-0016.
 - **Order of the next sessions.**
   1. Owner choices and this design close-out are recorded. Next is a **separate** DGX plan session (its ADR, B1); no part of it runs in this session.
   2. The SFT-source build: pins, loaders, exclusions and native positions, including UltraChat.

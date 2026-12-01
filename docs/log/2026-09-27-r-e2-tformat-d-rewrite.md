@@ -4,7 +4,7 @@
 **Scope:** R-E2 (ADR-0016), T-format development partition D (`t-format-d`, plan `acecd47f…`); C untouched
 
 ## What was done
-- `prepare_tformat_chunks.py --dataset t-format-d` accepted the pinned plan and wrote 91 chunks (`tf-d-full-000`…`090`, 3 632 requests; no chunk holds two requests of one original). Each chunk went to one `claude-haiku-4-5-20251001` sub-agent (`Agent`, `model: haiku`) under the CLAUDE.md exception, with the prompt file `heldout-rewrite-v2.md`, in waves of at most 20. Sub-agents saw only `tf-d-*` chunks.
+- `prepare_tformat_chunks.py --dataset t-format-d` accepted the pinned plan and wrote 91 chunks (`tf-d-full-000`…`090`, 3 632 requests; no chunk holds two requests of one original). Each chunk went to one `claude-haiku-4-5-20251001` sub-agent (`Agent`, `model: haiku`) under the rewrite exception, with the prompt file `heldout-rewrite-v2.md`, in waves of at most 20. Sub-agents saw only `tf-d-*` chunks.
 - `consume_rewrites.py --dataset t-format-d` validated the outputs and scored SBERT and NLI. The 24 invalid outputs that were not declines were re-queued once (`max_attempts: 2`, chunk `tf-d-full-091`), then consumed. `prepare_tformat_chunks.py` now reports 0 requests to send.
 - The judge (`heldout-judge-v2`, owner's vLLM server) was first unreachable from the session (HTTP 403 on every request). After the owner restored access, the served model id matched the one recorded with every earlier verdict: the cache holds verdicts from one judge model only. 2 971 new rewrites that passed SBERT and NLI were judged.
 - Nothing else ran: C's chunks were not prepared and C's plan was not re-created (reviewer note N9); D's manifest is not built.

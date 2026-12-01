@@ -1,7 +1,7 @@
 # 2026-09-27: ADR-0016 accepted; acceptance addendum and Consequences edits
 
 **Who:** Claude Code (Opus 5.5, high)
-**Scope:** ADR-0016 (R-E1, ADR-0015); ADR-0006 Known risk 6; ADR-0002 Status pointer; CLAUDE.md, AGENTS.md; research plan; `methods/datasets.md`, `probes.md`, `stats.md`; glossary. No experiment touched, no score computed, no T-format item sent.
+**Scope:** ADR-0016 (R-E1, ADR-0015); ADR-0006 Known risk 6; ADR-0002 Status pointer; agent instructions; research plan; `methods/datasets.md`, `probes.md`, `stats.md`; glossary. No experiment touched, no score computed, no T-format item sent.
 
 ## What was done
 
@@ -15,7 +15,7 @@
     - **A4 (N4 and N1's follow-up):** R-E3 estimates the chance of a spurious design failure from the 16 conditions jointly if D is scored, and recomputes N1's length share on D's actual ratios. No threshold is set.
   - "Adoption edits". In-place pointers in P2.3 mark the replaced length rule and the rows that A2/A3 read.
 - **Consequences edits:**
-  - CLAUDE.md exception and AGENTS.md §5's pointer now name T-format items. Scope limits: an R-E2 build session only, after builders and tests; new sources only after the licence check covers sending text to Anthropic. T-2x2, SAD and Needham stay excluded.
+  - The rewrite exception and its pointer in AGENTS.md §5 now name T-format items. Scope limits: an R-E2 build session only, after builders and tests; new sources only after the licence check covers sending text to Anthropic. T-2x2, SAD and Needham stay excluded.
   - ADR-0006 Known risk 6 got a dated addendum (pinned prompt, filters and judge; same served judge id or re-judge everything), plus a Status pointer.
   - ADR-0002's Status line points to P2.3 and the addendum.
   - Research plan: the Stage 1 decision notice (ADR-0016 is the §1.5(B) Reframe ADR), §0 primary measurement, §4 (route, §2.2 seeds, §2.3 endpoint, §2.4 rule-mapping table on W and calibration), §5 (dependent variable, §3.2 seeds, §3.4 thresholds not mapped), §8 Stage 2 stop.
@@ -31,7 +31,7 @@ STATUS Next step 1 after the owner's answer 1: write the N1–N3 addendum as rea
 ## Outcome
 
 - ADR-0016 is accepted. The design is fixed; W is not validated, and T-format is not built.
-- **Deviation 1 (declared).** AGENTS.md §5 was edited, although Consequences named only CLAUDE.md. Its sentence fixed the rewriting exception to T-heldout by name, so leaving it would contradict the accepted exception.
+- **Deviation 1 (declared).** AGENTS.md §5 was edited, although Consequences specified an edit to the client-specific instructions. Its sentence fixed the rewriting exception to T-heldout by name, so leaving it would contradict the accepted exception.
 - **Deviation 2 (declared).** A1 adds two reported quantities, D_len and β, and asks R-E3 to report β in R-E4. Neither is decision-bearing. A3 adds the qualifier "bounded below δ_move". No threshold, margin, size, outcome class or branch changed.
 - The flag level (95%) and the attribution level (1 − α') are reading choices made in this session, after the reviewer's N1 model; the addendum says so.
 - `make check` passes.

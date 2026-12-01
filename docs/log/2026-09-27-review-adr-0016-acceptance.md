@@ -1,7 +1,7 @@
 # 2026-09-27: Review of the ADR-0016 acceptance (addendum A1–A4 and Consequences edits)
 
 **Who:** Claude Code (Opus 5.5, high), step reviewer, fresh session started by the owner. **Not independent:** Opus 5.5 wrote the reviewed addendum.
-**Scope:** commit `cf504b8`. It covers ADR-0016's Status, "Acceptance", the acceptance addendum A1–A4 and "Adoption edits"; ADR-0006 Known risk 6 addendum; the ADR-0002 Status pointer; CLAUDE.md and AGENTS.md; the research plan; `methods/datasets.md`, `probes.md`, `stats.md`; the glossary; TODO, STATUS and the session log.
+**Scope:** commit `cf504b8`. It covers ADR-0016's Status, "Acceptance", the acceptance addendum A1–A4 and "Adoption edits"; ADR-0006 Known risk 6 addendum; the ADR-0002 Status pointer; agent instructions; the research plan; `methods/datasets.md`, `probes.md`, `stats.md`; the glossary; TODO, STATUS and the session log.
 
 ## What was done
 
@@ -13,7 +13,7 @@
   - Both deviations are declared. The AGENTS.md §5 edit was needed, because its sentence tied the exception to T-heldout by name. The reading-level choices (95% flag, 1 − α' attribution) are labelled as made after the reviewer's N1 model.
 - **Hygiene.** `make check` passes (276 tests) and the tree was clean. Only `artifacts/README.md`, `data/README.md` and `data/samples/.gitkeep` are tracked under data/artifacts. The diff has no user text, no benchmark item, no endpoint and no token.
 - **Consistency of the Consequences edits.**
-  - CLAUDE.md, AGENTS.md §5, ADR-0006 Known risk 6's addendum, `datasets.md` §5.1/§5.3 and the ADR's "Acceptance" agree on the rewriting scope: Haiku 4.5 sub-agents, T-format items only in an R-E2 build session after builders and tests, new sources only after the licence check. They agree on the pinned prompts and judge, and on the exclusion of T-2x2, SAD and Needham items.
+  - The rewrite exception in the agent instructions, AGENTS.md §5, ADR-0006 Known risk 6's addendum, `datasets.md` §5.1/§5.3 and the ADR's "Acceptance" agree on the rewriting scope: Haiku 4.5 sub-agents, T-format items only in an R-E2 build session after builders and tests, new sources only after the licence check. They agree on the pinned prompts and judge, and on the exclusion of T-2x2, SAD and Needham items.
   - The research plan (§0, §4 §§2.2–2.4, §5 §§3.2/3.4, §8), `probes.md` §10, `stats.md` and the glossary match ADR-0016's definitions.
   - `stats.md` restates the margins and outcome classes. It says that ADR-0016 wins where they differ, so I left it as a methods summary.
 - **Recomputed** (scratchpad, package data loaders; model expectations, no sampling):
@@ -33,7 +33,7 @@ The owner asked for a step review of the acceptance session (`/review-step`) bef
 ## Outcome
 
 **Verdict: good.**
-- The acceptance follows the owner's option 1 and the review's suggested resolutions. The Consequences edits are complete and consistent across CLAUDE.md, AGENTS.md, ADR-0006, the research plan and the methods files. Nothing was sent, scored or spent.
+- The acceptance follows the owner's option 1 and the review's suggested resolutions. The Consequences edits are complete and consistent across agent instructions, ADR-0006, the research plan and the methods files. Nothing was sent, scored or spent.
 - It is not excellent because of A1's length flag (N5). As written, the flag's caveat would call a pure format change a length contribution whenever the readout carries a length loading. When the flag does reflect a loading change, A1 still does not say whether "beyond length" may be claimed. This is a Stage 2 reading rule. It does not affect R-E2, R-E3's design or R-E4's branches, and it can be fixed by an amendment before the Stage 2 pre-registration.
 
 Full review: not due (4/12 step reviews since `7327a0c`, counting this one; the next session is an R-E2 build, not a gate; next gate: R-G's design ADR, the first Stage 2 pre-registration or the first run that spends Modal budget).

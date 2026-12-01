@@ -48,5 +48,5 @@ STATUS Next step 1: after the ADR-0015 answer, record it, then write R-E's measu
 
 - Owner (orchestrator): answer ADR-0016 Q1–Q3 in TODO. R-E1b then writes part 2 and a final acceptance item.
 - R-E2's build plan must choose and licence-check the new eval sources (if Q3 = 1). It must also confirm that the judge's served model id equals v2's, or budget a full re-judge.
-- If Q2 = 1, the CLAUDE.md exception and ADR-0006 Known risk 6 need their edits on acceptance, not before.
+- If Q2 = 1, the rewrite exception and ADR-0006 Known risk 6 need their edits on acceptance, not before.
 - Full review: not due (the next gate is the first Stage 2 pre-registration or the first run that spends Modal budget; this is a proposal).

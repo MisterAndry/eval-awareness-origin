@@ -1,6 +1,6 @@
 # AGENTS.md: how to work in this repository
 
-This file is the contract for every agent and human who edits this repository. `CLAUDE.md` imports it. If a rule here conflicts with something you infer from the code, this file wins. If a rule is wrong, change it through an ADR (`docs/decisions/`), not silently.
+This file is the contract for every agent and human who edits this repository. It is the repository entry point for all agents. If a rule here conflicts with something you infer from the code, this file wins. If a rule is wrong, change it through an ADR (`docs/decisions/`), not silently.
 
 ## 1. What this project is
 
@@ -46,7 +46,7 @@ Distinguish the observation from its interpretation. State which assumptions con
 | a quick exploration | `notebooks/` | outputs stripped by pre-commit; never a source of truth |
 | a unit test | `tests/test_<module>.py` | |
 | a repository-consistency check | `tests/test_repo_consistency.py` | README ↔ REGISTRY, STATUS budget, owner items, `.env` values |
-| the reviewer's procedure for a gate or batch | `.agents/skills/review-step/SKILL.md` (local, gitignored) | The coordinator explicitly assigns `$review-step` to a fresh OpenAI reviewer under §5. The tracked Claude copy is historical. |
+| the reviewer's procedure for a gate or batch | `.agents/skills/review-step/SKILL.md` | The coordinator explicitly assigns `$review-step` to a fresh OpenAI reviewer under §5. |
 
 Nothing else goes at the top level. A new top-level file or directory requires an ADR.
 

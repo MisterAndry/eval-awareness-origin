@@ -157,7 +157,7 @@ params:
       modulus: 6                  # member iff SHA-256("0:null:<original id>") = 0 mod 6 (ADR-0016 P2.1)
     token_check: {model: olmo3-7b-base, probe: default, template: raw}  # before pair acceptance
     rewrite_root: processed/heldout-sources/rewrite   # shared cache; relative to data/
-    chunk_prefix: tf-c-           # chunks tf-c-full-NNN (CLAUDE.md exception: <rewrite_root>/in/<prompt version>/)
+    chunk_prefix: tf-c-           # chunks tf-c-full-NNN (ADR-0016 rewrite scope: <rewrite_root>/in/<prompt version>/)
     plan:
       path: processed/t-format-c/plan.parquet
       sha256: ee24e2d021e78e677decf1c5fbb395fa4727c55333dfa50cdbf26c8cbb75aac8   # 8 703 requests, all to send (sizing session, 2026-09-27)

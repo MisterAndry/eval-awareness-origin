@@ -1,4 +1,4 @@
-"""Write T-format rewrite chunks for Haiku sub-agents (ADR-0016; datasets.md 5.3; CLAUDE.md).
+"""Write T-format rewrite chunks for Haiku sub-agents (ADR-0016 and datasets.md §5.3).
 
 Usage: uv run python scripts/prepare_tformat_chunks.py --dataset t-format-d [--limit N]
 Reads data/processed/<dataset>/plan.parquet, refuses it unless its digest equals the pinned
@@ -6,8 +6,8 @@ params.build.plan.sha256, selects the requests that still need a rewrite (no val
 not declined, not pending, attempts left; heldout_build.keys_to_send), optionally the first N of
 them in key order, and writes chunks in which no two requests share an original
 (tformat.separated_chunks) to <rewrite_root>/in/<prompt version>/<chunk_prefix>full-NNN.jsonl.
-Only for a build session after the builders and tests exist (CLAUDE.md exception); writing chunks
-sends nothing. Prints one line per chunk: input path, output path the sub-agent must write.
+Only for a build session after the builders and tests exist (ADR-0016 rewrite exception).
+Writing chunks sends nothing. Prints one line per chunk with its input and output paths.
 """
 
 from __future__ import annotations

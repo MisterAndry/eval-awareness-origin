@@ -33,7 +33,7 @@ Some datasets are gated on Hugging Face and one is encrypted by its authors; [`d
 ## Layout
 
 ```
-AGENTS.md / CLAUDE.md   rules for contributors (agents read these first)
+AGENTS.md               repository entry point for agents and contributor rules
 docs/                   STATUS, research plan, literature, methods, decisions (ADRs), session log, templates, archive
 configs/                YAML for models, datasets, probes, and the frozen SFT recipe + conditions
 src/evalaware/          package: data, activations, probes, blackbox, sft, evals, stats, utils
