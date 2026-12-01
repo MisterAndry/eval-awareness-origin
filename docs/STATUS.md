@@ -21,9 +21,7 @@ Start at `AGENTS.md` in any harness. Follow the
 [review handoff](methods/agent-workflow.md) when a review is authorised.
 This batch releases no scientific work.
 
-**Documentation maintenance:** [Research plan audit](log/2026-12-01-batch-research-plan-maintenance.md).
-The owner authorises the roadmap refactor, offline checks and one fresh
-documentation review with targeted follow-up for material repairs.
-The initial review findings are repaired and awaiting targeted re-review.
-The [research plan](research-plan.md#navigation) remains the scientific
-roadmap. No experiment or scientific execution is released by this batch.
+**Completed documentation maintenance:** [Research plan audit](log/2026-12-01-batch-research-plan-maintenance.md).
+The [research plan](research-plan.md#navigation) and record ownership rules
+passed [independent re-review](log/2026-12-01-review-research-plan-maintenance.md#targeted-re-review).
+No scientific execution is released and no maintenance task remains open.

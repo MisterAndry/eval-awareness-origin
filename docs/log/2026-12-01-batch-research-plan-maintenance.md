@@ -171,3 +171,27 @@ Ruff format and 1,707 tests in 222.81 seconds. Static checks additionally
 matched all five Stage 1 decision bullets verbatim and all four factorial
 construction rows verbatim. Next: targeted re-review of this repair
 commit, including Stage 4 preservation. Disposition: review.
+
+## 2026-12-01, closure
+
+OpenAI Codex coordinator, serving model/family/effort undisclosed.
+The [independent re-review](2026-12-01-review-research-plan-maintenance.md#targeted-re-review)
+passed `9f796328fa2f051adc26ca958cf6a93ca00a5faa`, with prior coverage
+from the entry hash through `075e3913b9cbbbca1f089fdf3436f6592d5cfe36`.
+It verified the historical gates, contrast consolidation, audit wording
+and prospective Stage 4 details. No full scientific review was due.
+
+The final [research roadmap](../research-plan.md#navigation) is 817 lines,
+7,283 words and 59,583 bytes under `wc`. SHA-256:
+`7f03ed146dcb2fe12b58ceb5b13f0edacc301bb02c11a64c3fad03de640a81c6`.
+No experiment registration, config, result, registry row, code, test,
+review procedure or closed scientific log changed. Local path, anchor,
+identifier and whitespace checks passed. Full offline `make check`
+passed at the implementation head. The scoped `make check` after the
+repair and for this close-out passes Ruff and all five repository
+consistency tests. No model call, restricted access or scientific
+authorisation occurred.
+
+No owner decision arises from the refactor. The existing open scientific
+questions remain in the roadmap. Use STATUS and the applicable scoped
+release for any later work. This batch has no next task. Disposition: done.

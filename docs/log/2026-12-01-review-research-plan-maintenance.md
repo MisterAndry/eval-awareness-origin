@@ -41,3 +41,28 @@ responsibility.
 Full review: not due. The scope is documentation maintenance with no change
 to a construct, endpoint, identification design, stage or experiment.
 Targeted re-review covers the successor commit and changed risks above.
+
+## Targeted re-review
+
+**PASS** at `9f796328fa2f051adc26ca958cf6a93ca00a5faa`. Exact changed-risk
+range `075e3913b9cbbbca1f089fdf3436f6592d5cfe36..9f796328fa2f051adc26ca958cf6a93ca00a5faa`.
+The same independent OpenAI Codex reviewer started from clean `main`.
+Worker and reviewer serving models, families and effort remain undisclosed.
+Prior coverage and evidence boundaries are as recorded above.
+
+EXP-047 now distinguishes material and engineering work from the
+scientific final that would have required development success and
+a separate release. Its thresholds and permanent retirement are
+preserved. The pilot paragraph retains both contrasts, prospective
+multiplicity, verified shared responses, symmetric rewrites and
+common acceptance, exact loss-token accounting, the manipulation check
+and D4/D9 scope. The Stage 1 rules are labelled historical and all five
+bullets match the entry plan verbatim. The audit correctly distinguishes
+the §1 refresh from the unchanged §10 wording. Stage 4 retains the
+DPO prediction, candidate preferences and two transfer cells at each
+model size as prospective options requiring separate admission.
+
+All 44 original anchors remain and the 208 local links parsed by the
+reviewer's successor check resolve. Whitespace checks passed.
+Full review: not due for this documentation gate.
+Next: coordinator records the checks and closes the batch.
