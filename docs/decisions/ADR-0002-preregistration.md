@@ -49,3 +49,8 @@ Engineering smoke tests (labelled `smoke` in REGISTRY.md) are exempt from these 
 
 ## Consequences
 Thresholds are quoted verbatim in experiment READMEs. Exploratory analyses are allowed but must be labelled as such and cannot replace the primary quantity in any claim.
+
+_Documentation clarification (2026-12-01)._ Quote the binding thresholds
+from this decision or an applicable amendment in the pre-registration.
+Experiment-specific rules live in their README and config under
+[AGENTS.md §6](../../AGENTS.md). They need no duplicate roadmap entry.

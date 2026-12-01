@@ -20,3 +20,9 @@ with [independent PASS](log/2026-12-01-review-agent-portability.md).
 Start at `AGENTS.md` in any harness. Follow the
 [review handoff](methods/agent-workflow.md) when a review is authorised.
 This batch releases no scientific work.
+
+**Documentation maintenance:** [Research plan audit](log/2026-12-01-batch-research-plan-maintenance.md).
+The owner authorises the roadmap refactor, offline checks and one fresh
+documentation review with targeted follow-up for material repairs.
+The [research plan](research-plan.md#navigation) remains the scientific
+roadmap. No experiment or scientific execution is released by this batch.

@@ -1,7 +1,7 @@
 # EXP-NNN-sK-slug: <one-line title>
 
 **Status:** planned. Pre-registered YYYY-MM-DD. (After the run: `done, branch N (run YYYY-MM-DD, code <hash>)` or `abandoned (<reason>)`; must match REGISTRY.)
-**Stage / plan step:** Stage K, step K.n of `docs/research-plan.md`
+**Stage / research direction:** Stage K, <link to applicable research direction or design>
 **Owner / session:** <agent or human>, <date>
 **Git commit of the code used:** `<hash>` (fill in when run)
 
@@ -24,7 +24,9 @@ What we expect and why (link to the plan or the literature).
 - Controls included:
 
 ## Metric and decision rule
-Primary metric. Then, verbatim from the research plan: "if X then branch A; if Y then branch B".
+Specify the primary metric and exact prospective rule here, with thresholds,
+uncertainty, multiplicity and branch priority where applicable. Link governing
+stage rules or ADRs and carry their binding values into the registration.
 
 Pre-flight (AGENTS.md §6): n per slice, length separability of each compared slice, known ceilings; every branch can fire and none fires by construction.
 
@@ -32,7 +34,8 @@ Pre-flight (AGENTS.md §6): n per slice, length separability of each compared sl
 What a pass or a failure of the rule will not show.
 
 ## Cost estimate
-Local hours / Modal USD / disk. (Update with actuals after the run.)
+Record the applicable compute time, cost and storage estimate. Report actuals
+under Results.
 
 ## How to run
 ```bash
@@ -46,7 +49,8 @@ Tables and figures live in `results/`. The decision table comes first (quantity,
 One paragraph that answers the Question. State clearly whether the decision rule fired.
 
 ## Next
-Which branch of the plan we take, and the next experiment ID.
+Record the registered branch and its next action or stop. Link a subsequent
+registration if it has been authorised and reserved.
 
 ## Artifacts
 Where heavy outputs are: `artifacts/EXP-NNN/...` or Modal volume `<name>`.

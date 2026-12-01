@@ -4,7 +4,7 @@ This file is the contract for every agent and human who edits this repository. I
 
 ## 1. What this project is
 
-We ask where *evaluation awareness* in LLMs comes from. The hypothesis is that much of the measurable signal is a distribution-shift artifact (benchmark-canonical format and genre) induced or amplified during SFT. The core experiment is a 2×2 ablation of SFT-data *source* × *format* on OLMo-3-7B with a frozen LoRA recipe, measured by linear-probe AUROC on a format-decorrelated test set, with pre-registered decision rules. The full plan is `docs/research-plan.md`.
+We ask where *evaluation awareness* in LLMs comes from. The original hypothesis is that much of the measurable separation reflects benchmark-canonical format and genre induced or amplified during SFT. Stage 1 compared linear-probe AUROC with surface baselines on held-out sources. The pilot and prospective OLMo-3-7B 2×2 source × format design use scoped raw paired format win rate W. The roadmap and its interpretation limits are in `docs/research-plan.md`.
 
 ## 2. Read order at the start of every session
 
@@ -38,9 +38,13 @@ Distinguish the observation from its interpretation. State which assumptions con
 | a small result (json/csv/png, < 500 KB) | `experiments/EXP-.../results/` | committed |
 | activations, adapters, checkpoints | `artifacts/` (gitignored) | pointer in the experiment README |
 | raw or processed datasets | `data/` (gitignored) | `data/README.md` says how to regenerate |
-| a decision with consequences | `docs/decisions/ADR-NNNN-slug.md` | copy `docs/templates/adr.md` |
-| a method description | `docs/methods/<topic>.md` | one topic per file |
-| what you did in a batch or session | `docs/log/YYYY-MM-DD-slug.md` | copy `docs/templates/log-entry.md` and follow §5 |
+| research questions, hypotheses, stage designs, scientific direction, major branches and endpoint limits | `docs/research-plan.md` | concise road map to supporting records |
+| current execution and active authorisations | `docs/STATUS.md` | link the scoped batch log |
+| experiment inventory and status | `experiments/REGISTRY.md` | link the experiment registration |
+| experiment-specific pre-registration, metrics, thresholds, decision rules, resources and results | experiment `README.md` and config | see §6 for what freezes before use |
+| a decision with consequences and its rationale | `docs/decisions/ADR-NNNN-slug.md` | copy `docs/templates/adr.md` |
+| a reusable scientific or technical procedure | `docs/methods/<topic>.md` | one topic per file |
+| execution history, evidence, checkpoints and review coverage | `docs/log/YYYY-MM-DD-slug.md` | copy `docs/templates/log-entry.md` and follow §5 |
 | a literature claim | `docs/literature.md` | follow §8 |
 | a new term | `docs/glossary.md` | |
 | a quick exploration | `notebooks/` | outputs stripped by pre-commit; never a source of truth |
@@ -98,7 +102,7 @@ Open the Russian owner report with what the verdict or branch means in practice 
 ## 6. Experiment protocol
 
 - IDs are `EXP-NNN-sK-slug`: `NNN` sequential, `K` the stage number from the research plan. Reserve an ID by adding a `planned` row to `REGISTRY.md` first.
-- **Before running anything**, the experiment README contains: Question, Hypothesis, Metric, Decision rule (copied from the research plan: which numbers lead to which branch), Config, Cost estimate.
+- **Before running anything**, the experiment README records the question, hypothesis, metric, exact rule (which numbers lead to which branch), config and cost estimate. Link any binding stage-level rule or ADR and implement it faithfully in the registration. Specify experiment-specific rules in the README and config, with the required prospective pre-flight and review. A numbered roadmap step is optional.
 - **For a cost estimate that includes a download**, state measured file sizes. Read each repository's actual file sizes and stored dtype from the Hub API (`siblings` with `blobs=true`, and `safetensors.parameters`). Count the files the loader actually fetches and include download time in the total (ADR-0009).
 - **What is already known.** The README lists every existing number that bears on the Question: earlier experiments, reviewer notes and descriptive checks. This keeps a result from being read as a discovery. A rule chosen after such numbers were seen says so in its Limits.
 - **Pre-flight the rule before committing it.** Use everything that is not a score of the classifiers under test:
@@ -113,7 +117,7 @@ Open the Russian owner report with what the verdict or branch means in practice 
 - Every quantity beyond the decision rule is labelled "reported, not decision-bearing" or "exploratory".
 - **Failure of a positive-signal criterion** requires naming the failed condition and its uncertainty, including in reviewer logs and summaries. Claims of absence or equivalence, including "no signal beyond the baseline", require their own evidence (ADR-0009).
 - **A claim that a source or subset carries an effect** must report the effect without it (point, interval, n) in the Conclusion, reviewer note or ADR that makes the claim. Say "carried by" only when that interval contains 0. Otherwise name the threshold crossing that depends on the subset. Keep subset dependence distinct from causation. A training-data explanation stays a hypothesis unless the experiment varied that data (ADR-0009).
-- **After running**, append Results with the decision table and confidence intervals, a one-paragraph Conclusion that answers the Question, and the registered Next branch of the plan.
+- **After running**, append Results with the decision table and confidence intervals, a one-paragraph Conclusion that answers the Question, and Next as specified by the registered branch and applicable authorisation.
 - Results are immutable. A re-run goes to `results/v2/` with a note explaining why, or to a new EXP.
 - Heavy artifacts: shared caches that several experiments reuse (activations) live in `artifacts/activations/<model>/<dataset>/`; experiment-specific outputs (adapters, generations) go to `artifacts/EXP-NNN/…` locally or to a named Modal volume. The README says where.
 - Never report a number without: n, number of seeds, a CI or test, and the exact test-set version.
@@ -135,7 +139,8 @@ Open the Russian owner report with what the verdict or branch means in practice 
 ## 8. Docs rules
 
 - Check `docs/literature.md` first and verify new claims against primary sources before adding them. Give each claim a URL and one of these statuses: `verified` (checked against the primary source), `partially verified`, `unverified`, or `second-hand`. For numbers copied from a paper, name the section, table or figure when possible.
-- A choice that constrains the future (including a change to a pre-registered threshold or test-set definition, or a choice of model family, metric or recipe) needs an ADR. A plan change means editing `docs/research-plan.md` **and** adding an ADR saying what changed and why.
+- A choice that constrains the future (including a change to a pre-registered threshold or test-set definition, or a choice of model family, metric or recipe) needs an ADR. Update `docs/research-plan.md` when an accepted decision materially changes research direction, a hypothesis, an endpoint, stage design, transition criteria or interpretation. Link the accepted ADR. Editorial and navigation repairs use the existing evidence and batch record.
+- Register work within an existing direction in its §4 records. Add a concise roadmap link only when it serves scientific continuity or navigation. Individual experiments, diagnostics, batches, reviews, engineering continuations, resources and owner releases do not require separate roadmap sections. Replace superseded roadmap summaries and retain original decisions, chronology and unique scientific content in their authoritative records. Keep those records discoverable from the roadmap.
 - Keep facts in their designated records:
   - experiment numbers in the README, with a one-line REGISTRY summary;
   - experiment status in both the README Status line and REGISTRY, kept in agreement (`make check`);

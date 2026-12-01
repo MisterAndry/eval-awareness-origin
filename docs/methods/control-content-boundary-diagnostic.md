@@ -57,11 +57,17 @@ Prospective hard envelope: zero generated completions, zero fits; at most 576 pr
 
 No downloads or new weight access: rehash the existing manifest; measured local file bytes and historical timings are in EXP-045. Historical generation timing is a weak transport forecast for this new full-sequence workload, not a measurement of its cost. Planning scenario: under 30 minutes and under 10 MB compact evidence, with the one-hour/100 MB ceiling binding regardless; preflight memory/token/output bounds before launch, and stop if no informative run fits. No paid/API/remote inference, new model/data permission, SFT, sealed/final-bank or EXP-038 work. No retry, expanded candidate bank, mean-logprob/prior-correction search or new generation after failure.
 
-After adoption: reserve an EXP, write all required protocol fields/config/known evidence/limits and a prospective plan entry; build/test/model-free prepare, commit. One fresh combined full/design/numerical/actual-consumer OpenAI review binds the exact implementation head before any new score. Pause all checkout writes during reviewer ownership. After PASS, execute once, reconstruct and report the complete fixed profile or finite stop; a different fresh result/interpretation reviewer closes the batch. No routine review of this advisory review. Owner actions beyond adoption are needed only for unavailable human input or a consequential out-of-scope change.
+For the historical EXP-046 release, adoption preceded the registration, build,
+model-free preparation and exact-head pre-use review. One finite attempt and
+a distinct result/interpretation review closed the batch. The
+[completed registration](../../experiments/EXP-046-s3-content-termination/README.md)
+and [batch](../log/2026-11-07-batch-content-termination.md) record that scope.
+Current registration placement follows [AGENTS.md §4 and §6](../../AGENTS.md).
 
 ## Fresh-session launch prompt
 
-Copy this prompt only if adopting the proposed direction; sending it is the explicit owner answer for ADR-0050 option1.
+Historical prompt retained verbatim for the already adopted ADR-0050 option 1.
+It records the original handoff wording and has no current release authority.
 
 ```text
 I accept option1 of ADR-0050: one finite complete-alternative content/termination
