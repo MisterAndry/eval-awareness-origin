@@ -1,0 +1,132 @@
+# 2026-12-01: Instruction maintenance batch
+
+## 2026-12-01, entry and scope
+
+OpenAI Codex coordinator, GPT-6 family (exact runtime model identity
+unavailable). Clean main checkout at
+`a7b538586b9a84b0d3ddab3e3a075d3e4708f6e8`. The owner explicitly
+authorised a semantics-preserving AGENTS.md proposal, then a consistency
+review and editorial proposal for the local review-step skill, and one
+fresh read-only independent OpenAI review. Keep the original
+instructions in force and stop at owner approval. No inference, training,
+scientific analysis, threshold changes or experimental release is in
+scope. The existing [EXP-061 batch](2026-12-01-batch-exp061.md) remains
+at its own review gate.
+
+## Candidate and self-check
+
+AGENTS.md consolidates checkpoints, handoffs and the completion criteria
+in §5. A context checkpoint retains the existing authorisation.
+Deliverable completion still requires correct placement, validation,
+records, a commit and a runnable cold handoff. Batch completion also
+requires the scoped deliverable and required independent review.
+Section 5 keeps pre-score hash recording. Section 6 owns post-run
+reporting and distinguishes the frozen material above Results, the two
+lines the run fills in and appended results. The original wording for
+quantitative reporting remains in force.
+
+Section 3 retains the verbatim archive exception. Sections 4 and 7
+retain top-level placement, thin wrappers, notebook use, outside-repo
+scratch and the frozen recipe with ADR and new experiment IDs.
+Section 8 retains prospective ADRs for fixed choices and plan changes,
+primary-source literature verification and the intentionally mirrored
+README/REGISTRY experiment status. Section 9 keeps the licensed
+documentation-sample exception and all longer-lived data, artifact,
+custody and secret restrictions, including the public weight-pin
+exception. Sections 11 and 12 are covered by these provisions.
+Existing scientific and provider restrictions and §10 are retained.
+
+The removed EXP-011 and Stage 1 Go examples, dtype rationale and
+interpretation-review provenance remain in ADR-0009. Superseded
+fallback history remains in ADR-0027, and authorisation and pin
+provenance remains in ADR-0023 W1, ADR-0031 and ADR-0022.
+Remaining references in dated records describe historical revisions.
+The active links and skill references to §§2, 5, 6 and 8 resolve.
+
+After the bidirectional AGENTS.md self-check, the skill review proposed
+one filing clarification. A write-authorised reviewer files the
+English record and performs the existing repository handoff steps.
+A read-only reviewer returns the record and evidence pointers to the
+coordinator for filing. The checklists, scientific examples, scoped
+fresh evidence, dispositions and model routing remain intact.
+`openai.yaml` is byte-identical, with implicit invocation disabled.
+
+The comparison covered an engineering fix, numerical integration,
+decisive pre-registration, decisive run, failed run and repair,
+autonomous diagnostic, owner decision, context checkpoint and independent
+scientific review. Two independent findings prompted corrections to the
+hash recording and the scope of quantitative reporting. The latest
+self-check found the same permissions, review triggers and stops in the
+repaired proposal. Scenario coverage does not establish exhaustive
+equivalence.
+
+## Open issues
+
+The absolute Modal phrasing in §10 remains alongside accepted scoped
+Spark routes in ADR-0019/ADR-0021 and the compute method. The experiment
+template still suggests updating actual costs in parentheses above
+Results, while explicitly freezing that area except for Status and
+code hash. Existing actual costs can be appended in Results. Neither
+source document changed.
+
+The quantitative reporting sentence does not distinguish empirical
+pre-flight evidence from deterministic quantities or engineering
+measurements. Its scope remains as written. The specific pre-flight
+and cost-estimate rules still apply.
+
+ADR-0023 W1 and the installed skill require evidence for the gate and
+identification of unverified findings. An unverified mandatory
+criterion cannot support a release. The skill does not completely map
+missing mandatory evidence or mixed findings to the three verdicts.
+Keep the verdict wording pending any substantive clarification. For
+example, an in-scope missing reproduction and a human-only custody
+approval require different next actions.
+
+## Handoff
+
+The [independent review](2026-12-01-review-instruction-maintenance.md)
+records the initial findings and changed-risk PASS. The candidate
+AGENTS.md is isolated on the local `docs/agent-instructions-proposal`
+branch at `20fd83875ecbb00a042e401f216faec8b29b4d16`. The range from
+the entry commit changes only AGENTS.md. The committed content matches
+the reviewed digest. Main retains the governing original. The proposed
+skill patch is separate, and the installed skill remains gitignored
+and unchanged.
+The scratch packet is under
+`/private/tmp/evalaware-instructions-20261201.tsYeVViZ`, including
+originals, candidates, both patches, and the detailed obligation and
+scenario checks. The original skill remains available at its installed
+location as well as in the packet.
+
+| Artifact | Original lines / words / bytes | Proposed lines / words / bytes |
+| --- | --- | --- |
+| AGENTS.md | 172 / 3,047 / 20,510 | 159 / 2,807 / 19,197 |
+| Local review-step | 35 / 677 / 4,650 | 35 / 685 / 4,698 |
+
+Both patches passed `git apply --check` against their originals.
+The tracked AGENTS.md links, surviving section anchors, template
+paths and skill references were verified. Only the historical
+ADR-0001 section range and W1 adoption log refer to removed section
+numbers.
+
+## 2026-12-01, validation and owner gate
+
+With a scratch uv cache and the installed environment, both Ruff
+checks passed. Main's full `make check` had the exact same 25 failing
+test IDs as the entry comparison, with 1,765 passed and 6 skipped.
+The failures are in EXP-047, native-startup and role-bridge paths.
+The proposal worktree had 35 failures, 1,754 passes and 7 skips. All
+ten extra failures reproduced on the original AGENTS.md in that same
+worktree. The five targeted repository-consistency checks passed on
+main, including the secret scan and the STATUS and REGISTRY checks.
+The proposed and governing documents have separately verified hashes;
+the working skill and metadata match their original snapshots. The
+full suite remains non-green. No scientific code, fixtures or results
+were changed to address those failures.
+
+Disposition: owner. Review both candidate diffs and approve adoption
+explicitly. Keep the two adoption actions separate. The next research
+gate remains the EXP-061 amended pre-use review already recorded in its
+batch log. For an approval handoff, recheck that the proposal commit
+still matches the reviewed digest and that the installed skill still
+matches its saved original before applying its patch.

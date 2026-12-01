@@ -2,13 +2,14 @@
 
 _Last updated 2026-12-01._
 
-**Authorized batch:** [EXP-061](log/2026-12-01-batch-exp061.md), one local
-frozen exam-log visibility diagnostic on official Instruct. Owner expanded
-the precision budget before inference. No training, prompt search,
-adapter, or separate qualification panel.
+**Authorized batch:** [Instruction maintenance](log/2026-12-01-batch-instruction-maintenance.md),
+an editorial AGENTS.md proposal and a separate local review-step proposal.
+The governing instructions remain in force pending owner approval.
 
-**Next gate:** independent amended pre-use review, then the sole offline
-final and a distinct result review.
+**Next gate:** owner approval of the proposed instruction changes.
+
+**Deferred research gate:** [EXP-061](log/2026-12-01-batch-exp061.md)
+retains its authorised scope and amended pre-use review requirement.
 
 **Previous batch:** [EXP-060](log/2026-12-01-batch-exp060.md), completed at
 63be879.
