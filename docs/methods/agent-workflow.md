@@ -34,13 +34,15 @@ identities, including unknowns, rather than inferring them from the launch label
 - **Codex.** Root `AGENTS.md` and `.agents/skills/` use native discovery.
   Invoke `$review-step` explicitly. The existing `agents/openai.yaml` supplies
   UI metadata and disables implicit invocation in Codex. Delegate to a fresh
-  subagent with history inheritance disabled when the launcher supports
-  it, or use a new scoped `codex exec` session with the appropriate sandbox and
-  no worker history or memory. Use the verdict returned by that session.
+  subagent with history inheritance disabled when the launcher supports it.
+  Codex subagents inherit the parent sandbox. For a separate read-only
+  session, use a new `codex exec --sandbox read-only -c memories.use_memories=false`
+  with the scoped assignment. Use the verdict returned by that session.
   [Instructions](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
   · [Skills](https://learn.chatgpt.com/docs/build-skills)
   · [Subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents)
   · [CLI](https://learn.chatgpt.com/docs/non-interactive-mode)
+  · [Memory settings](https://learn.chatgpt.com/docs/customization/memories)
 - **Google clients.** Current Antigravity documentation describes native
   discovery of both paths in the App and CLI, explicit `/review-step`
   invocation and subagents without inherited conversation history. Gemini CLI

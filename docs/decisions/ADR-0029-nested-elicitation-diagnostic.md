@@ -17,6 +17,10 @@ The preceding design-only packet is complete. The owner now authorises its bound
 
 ## Decision
 
+_[ADR-0096](ADR-0096-portable-agent-workflow.md) supersedes the workflow
+reviewer provider restriction for future use. Release and review gates remain
+in force._
+
 Amend **ADR-0028's staging only**, prospectively, for one separately registered development diagnostic. Use the finite [design](../methods/context-elicitation-diagnostic-design.md) and [non-executable proposal specification](../../configs/evals/context-elicitation-proposal.yaml). One eligible candidate requests the code only; the reference requests the code then the task answer. Five stages separate literal code copying, direct assigned context, routed context, historical distraction and task distraction. No historical readout is scored and no awareness endpoint is selected.
 
 Only this new finite diagnostic would continue its predeclared cells after a behavioral failure, because it needs the failure pattern. Identity, reproduction, token, numerical and resource failures still stop immediately. This is not resumption of EXP-024 or conversion of its unused allowance. Point B remains at least .80 in every specified stratum; new policy-order strata and sparse-control discreteness are explicit. Complete-panel analysis is descriptive, not final validation.

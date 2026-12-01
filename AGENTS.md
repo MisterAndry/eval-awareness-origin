@@ -75,7 +75,7 @@ Require a fresh review before use of a decisive pre-registration/design, after a
 
 A full research review covers a Stage 2/3 transition, a changed construct/endpoint/identification design, a cross-experiment contradiction, or an owner request. One combined full/pre-registration review covers one unchanged gate and all its ADRs. No count-only trigger. The weekly active-work status check reports progress and new triggers and cannot satisfy a full-review trigger. Two material defects escaping one gate prompt a targeted independent audit.
 
-Reuse worker context for engineering continuations. Independent reviewers and blind readers start fresh with scoped inputs and without inherited worker context. Independent reviews record the exact commits and gates, independently verify the evidence, and disclose worker and reviewer models, families and providers. See [the review handoff](docs/methods/agent-workflow.md) for delegated and standalone invocation.
+Within the batch's authority, the coordinator delegates required and owner-requested reviews to a fresh reviewer. The owner may also assign a standalone review. Reviewers and blind readers receive scoped inputs without worker context. Independent reviews record exact commits and gates, verify the evidence independently, and disclose worker and reviewer models, families and providers. See [the review handoff](docs/methods/agent-workflow.md).
 
 ### Owner decisions
 

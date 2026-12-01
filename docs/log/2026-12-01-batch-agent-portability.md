@@ -34,3 +34,16 @@ official docs, the standalone path, and the unchanged scientific paths.
 Use only committed workflow evidence and local checks. No experimental runs,
 model calls beyond the review itself, or access to restricted data or credentials.
 Return an English verdict for the exact head. Disposition: review.
+
+## 2026-12-01, precedence repair
+
+The independent reviewer found that ADR-0029 names an OpenAI-only reviewer for
+future use without citing ADR-0027. The initial implementation at
+`fc37a3c2fe2602ebdafa80bfd2fd626396cb9ec7` did not explicitly cover that case.
+The repair gives ADR-0096 precedence over all earlier workflow eligibility
+requirements and links to it from ADR-0029 while retaining the release,
+gate and scientific assignment. The reviewer also identified that the normal
+coordinator handoff had moved behind a link. AGENTS.md now states that
+delegation rule directly, and the guide describes the local Codex sandbox
+and memory controls. Next: the same worker-independent reviewer checks
+the changes and affected coverage. Disposition: review.

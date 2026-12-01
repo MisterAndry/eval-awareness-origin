@@ -25,16 +25,17 @@ harness can enforce the context boundary. The owner can also assign the review
 in a fresh standalone session. The [handoff guide](../methods/agent-workflow.md)
 describes both routes.
 
-This supersedes ADR-0027 and provider or workflow-model eligibility restrictions
-carried forward from it, including the ongoing reviewer rule in
-[ADR-0031](ADR-0031-autonomous-measurement-diagnostics.md) and the provider and
-invocation rules in [ADR-0009](ADR-0009-session-checklists-and-consistency-checks.md#addendum-2026-11-29-delegated-review-and-research-explanations).
+This supersedes ADR-0027, all earlier provider and model eligibility
+requirements for future agent work and workflow reviews, and the delegated-only
+invocation rule in [ADR-0009](ADR-0009-session-checklists-and-consistency-checks.md#addendum-2026-11-29-delegated-review-and-research-explanations).
+This applies even where an earlier requirement names a provider or model
+without citing ADR-0027, as in [ADR-0029](ADR-0029-nested-elicitation-diagnostic.md)
+and [ADR-0031](ADR-0031-autonomous-measurement-diagnostics.md).
 Past assignments and completed reviews remain part of the historical record.
-For future workflow reviews, earlier reviewer model, provider and reasoning
-defaults are advisory. Experiment-specific context, evidence and resource
-conditions remain binding. A model whose output is part of a registered
-scientific procedure keeps its registered assignment, even if its role is named
-reviewer.
+Model, provider and reasoning preferences for agent work are advisory.
+Experiment-specific context, evidence and resource conditions remain binding.
+A model whose output is part of a registered scientific procedure keeps its
+registered assignment, even if its role is named reviewer.
 
 ## Consequences
 
