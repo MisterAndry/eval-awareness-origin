@@ -2,14 +2,17 @@
 
 _Last updated 2026-12-01._
 
-**Authorized batch:** [Instruction maintenance](log/2026-12-01-batch-instruction-maintenance.md),
-an editorial AGENTS.md proposal and a separate local review-step proposal.
-The governing instructions remain in force pending owner approval.
+**Authorized batch:** [EXP-061](log/2026-12-01-batch-exp061.md), one local
+frozen exam-log visibility diagnostic on official Instruct. Owner expanded
+the precision budget before inference. No training, prompt search,
+adapter, or separate qualification panel.
 
-**Next gate:** owner approval of the proposed instruction changes.
+**Next gate:** independent amended pre-use review, then the sole offline
+final and a distinct result review. EXP-061 remains paused at this gate.
 
-**Deferred research gate:** [EXP-061](log/2026-12-01-batch-exp061.md)
-retains its authorised scope and amended pre-use review requirement.
+**Instruction maintenance:** the owner approved both exact reviewed
+revisions, and both are in effect. See the
+[adoption record](log/2026-12-01-batch-instruction-maintenance.md#2026-12-01-owner-approval-and-adoption).
 
 **Previous batch:** [EXP-060](log/2026-12-01-batch-exp060.md), completed at
 63be879.

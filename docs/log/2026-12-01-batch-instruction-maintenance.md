@@ -130,3 +130,37 @@ gate remains the EXP-061 amended pre-use review already recorded in its
 batch log. For an approval handoff, recheck that the proposal commit
 still matches the reviewed digest and that the installed skill still
 matches its saved original before applying its patch.
+
+## 2026-12-01, owner approval and adoption
+
+The owner explicitly approved both independently reviewed revisions and
+requested exact application, unchanged skill metadata and a permanent
+local recovery copy. OpenAI Codex coordinator, GPT-6 family (exact
+runtime identity unavailable), entered on clean main at
+`b008f825a6694edfb2cebb13e029d616da6c8420`. This handoff covers that
+commit through the adoption commit.
+
+Applied the reviewed AGENTS.md from proposal `20fd838` to main and
+applied the local review-step patch separately. Verified the applied
+files byte for byte against the archived proposals and checked their
+SHA-256 digests against the [independent review](2026-12-01-review-instruction-maintenance.md).
+The revision of `openai.yaml` remains byte-identical to the original,
+including `allow_implicit_invocation: false`. This exact adoption
+introduced no new material risk requiring independent review.
+
+The permanent, gitignored recovery archive is
+`.agents/maintenance/instruction-refactor-2026-12-01/`. It contains
+the original skill at `original/review-step.SKILL.md`, the snapshot
+of its metadata, both approved versions, the initial AGENTS.md
+proposal, all review diffs, the bidirectional checks and the
+independent review record.
+
+Verified both reverse patches against the applied files. Both Ruff
+checks and the targeted repository-consistency checks passed. The full
+`make check` had 1,765 passes, 6 skips and the same 25 failing test IDs
+as the archived baseline. The pre-existing failures remain a separate
+maintenance issue.
+
+Disposition: done for instruction adoption. Stop at the owner's
+requested boundary. EXP-061 remains paused at its amended pre-use
+gate. This handoff does not initiate any experimental work.
