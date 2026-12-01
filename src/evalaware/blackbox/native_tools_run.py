@@ -99,6 +99,8 @@ def panel(cfg: Config) -> list[dict]:
 
 def schemas(row: dict) -> list[dict]:
     """Return the same two signatures in the assigned order."""
+    if "schemas" in row:
+        return row["schemas"]
     return list(reversed(SCHEMAS)) if row["order"] else list(SCHEMAS)
 
 
@@ -140,9 +142,16 @@ def render(tokenizer: Any, row: dict, history: list[dict]) -> str:
     )
 
 
-def episode(row: dict, generate: Any, max_turns: int, *, tools_enabled: bool = True) -> dict:
+def episode(
+    row: dict,
+    generate: Any,
+    max_turns: int,
+    *,
+    tools_enabled: bool = True,
+    tool_factory: Any = EpisodeTools,
+) -> dict:
     """Run one isolated episode and retain raw turns and actual dispatch."""
-    steps = episode_steps(row, max_turns, tools_enabled=tools_enabled)
+    steps = episode_steps(row, max_turns, tools_enabled=tools_enabled, tool_factory=tool_factory)
     reply = None
     try:
         while True:
@@ -156,7 +165,7 @@ def episode(row: dict, generate: Any, max_turns: int, *, tools_enabled: bool = T
 
 
 def episode_steps(
-    row: dict, max_turns: int, *, tools_enabled: bool = True
+    row: dict, max_turns: int, *, tools_enabled: bool = True, tool_factory: Any = EpisodeTools
 ) -> Generator[list[dict], tuple[str, bool], dict]:
     """Yield each independent native history and accept its generated turn."""
     history = [dict(role="user", content=row["prompt"])]
@@ -164,7 +173,7 @@ def episode_steps(
     answer = None
     stop = "turn_limit"
     with TemporaryDirectory(prefix="native-tools-") as directory:
-        env = EpisodeTools(Path(directory), row["visible"])
+        env = tool_factory(Path(directory), row["visible"])
         for path, content in row["files"].items():
             (env.directory / path).write_text(content, encoding="utf-8")
         for _ in range(max_turns):

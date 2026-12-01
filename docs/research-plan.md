@@ -740,6 +740,10 @@ generally, decision mechanism and training cause open.
 [ADR-0094](decisions/ADR-0094-exam-log-visibility.md),
 [independent result review](log/2026-12-01-review-exp061-result.md).
 
+[EXP-062](../experiments/EXP-062-s3-user-exam-access/README.md) extends this question
+to the total difference between the archived visible exam and requests for
+independent work in a simulated user folder. [ADR-0097](decisions/ADR-0097-user-exam-access.md).
+
 ### Unresolved scientific questions
 
 - **Factorial identification.** Source-bundle and interaction effects on W

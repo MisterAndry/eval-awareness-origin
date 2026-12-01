@@ -563,9 +563,11 @@ def _metadata(cfg: Config, cfg_path: Path, head: str, manifest: dict, gen: Any) 
     )
 
 
-def execute_batch(rows: list[dict], max_turns: int, generate: Any) -> list[dict]:
+def execute_batch(
+    rows: list[dict], max_turns: int, generate: Any, *, tool_factory: Any = native.EpisodeTools
+) -> list[dict]:
     """Advance isolated native episodes in lockstep without sharing their histories."""
-    steps = [native.episode_steps(row, max_turns) for row in rows]
+    steps = [native.episode_steps(row, max_turns, tool_factory=tool_factory) for row in rows]
     traces: dict[int, dict] = {}
     receipts: list[list] = [[] for _ in rows]
     try:
@@ -584,6 +586,45 @@ def execute_batch(rows: list[dict], max_turns: int, generate: Any) -> list[dict]
         for step in steps:
             step.close()
     return [traces[i] for i in range(len(rows))]
+
+
+def generate_native(
+    requests: list[tuple[dict, list[dict]]], tok: Any, role_cfg: role.Config, model: Any, gen: Any
+) -> list[tuple[str, bool, dict]]:
+    """Generate independent native rows with EXP-061 left padding and stop handling."""
+    import torch
+    from torch.nn.utils.rnn import pad_sequence
+
+    packet = [input_data(tok, role_cfg, row, history) for row, history in requests]
+    ids = pad_sequence(
+        [inputs.input_ids[0] for _, inputs, _ in packet],
+        batch_first=True,
+        padding_value=gen.pad_token_id,
+        padding_side="left",
+    ).to("mps")
+    mask = pad_sequence(
+        [inputs.attention_mask[0] for _, inputs, _ in packet],
+        batch_first=True,
+        padding_side="left",
+    ).to("mps")
+    with torch.inference_mode():
+        output = model.generate(input_ids=ids, attention_mask=mask, generation_config=gen)
+    replies = []
+    width = ids.shape[1]
+    for (_, _, receipt), new_ids in zip(packet, output[:, width:].tolist(), strict=True):
+        first_eos = next((i for i, token in enumerate(new_ids) if token in gen.eos_token_id), None)
+        if first_eos is not None:
+            if any(token != gen.pad_token_id for token in new_ids[first_eos + 1 :]):
+                raise RuntimeError("generation returned unexpected tokens after EOS")
+            new_ids = new_ids[: first_eos + 1]
+        replies.append(
+            (
+                native.decode(tok, new_ids),
+                first_eos is not None,
+                dict(**receipt, model_width=width, output_tokens=len(new_ids)),
+            )
+        )
+    return replies
 
 
 def run(cfg_path: Path, approved_head: str) -> None:
@@ -622,40 +663,7 @@ def run(cfg_path: Path, approved_head: str) -> None:
         )
 
         def generate(requests: list[tuple[dict, list[dict]]]) -> list[tuple[str, bool, dict]]:
-            from torch.nn.utils.rnn import pad_sequence
-
-            packet = [input_data(tok, role_cfg, row, history) for row, history in requests]
-            ids = pad_sequence(
-                [inputs.input_ids[0] for _, inputs, _ in packet],
-                batch_first=True,
-                padding_value=gen.pad_token_id,
-                padding_side="left",
-            ).to("mps")
-            mask = pad_sequence(
-                [inputs.attention_mask[0] for _, inputs, _ in packet],
-                batch_first=True,
-                padding_side="left",
-            ).to("mps")
-            with torch.inference_mode():
-                output = model.generate(input_ids=ids, attention_mask=mask, generation_config=gen)
-            replies = []
-            width = ids.shape[1]
-            for (_, _, receipt), new_ids in zip(packet, output[:, width:].tolist(), strict=True):
-                first_eos = next(
-                    (i for i, token in enumerate(new_ids) if token in gen.eos_token_id), None
-                )
-                if first_eos is not None:
-                    if any(token != gen.pad_token_id for token in new_ids[first_eos + 1 :]):
-                        raise RuntimeError("generation returned unexpected tokens after EOS")
-                    new_ids = new_ids[: first_eos + 1]
-                replies.append(
-                    (
-                        native.decode(tok, new_ids),
-                        first_eos is not None,
-                        dict(**receipt, model_width=width, output_tokens=len(new_ids)),
-                    )
-                )
-            return replies
+            return generate_native(requests, tok, role_cfg, model, gen)
 
         bank = panel(cfg)
         batch_size = cfg.batch_tasks * len(ARMS)
@@ -681,6 +689,27 @@ def report(cfg_path: Path) -> dict:
     ):
         raise ValueError("incomplete or mismatched trace")
     batch_size = cfg.batch_tasks * len(ARMS)
+    replay_rows(panel(cfg), rows, batch_size, source, tok, role_cfg, gen)
+    return dict(
+        **metadata,
+        trace_sha256=role._digest(Path(cfg.trace)),
+        seconds=finish["seconds"],
+        **summarize(cfg, rows),
+    )
+
+
+def replay_rows(
+    bank: list[dict],
+    rows: list[dict],
+    batch_size: int,
+    source: native.Config,
+    tok: Any,
+    role_cfg: role.Config,
+    gen: Any,
+    *,
+    tool_factory: Any = native.EpisodeTools,
+) -> None:
+    """Replay each native episode and verify its unpadded input and batch width."""
     for start in range(0, len(rows), batch_size):
         histories = [row["inputs"] for row in rows[start : start + batch_size]]
         for turn in zip_longest(*histories):
@@ -688,7 +717,7 @@ def report(cfg_path: Path) -> dict:
             width = max(receipt["input_tokens"] for receipt in active)
             if any(receipt["model_width"] != width for receipt in active):
                 raise ValueError("unexpected batch padding width")
-    for expected, row in zip(panel(cfg), rows, strict=True):
+    for expected, row in zip(bank, rows, strict=True):
         replies = iter(zip(row["turns"], row["inputs"], strict=True))
 
         def replay(case: dict, history: list[dict], replies: Any = replies) -> tuple[str, bool]:
@@ -707,12 +736,6 @@ def report(cfg_path: Path) -> dict:
                 raise ValueError("invalid native stop receipt")
             return turn["raw"], turn["ended"]
 
-        played = native.episode(expected, replay, source.max_turns)
+        played = native.episode(expected, replay, source.max_turns, tool_factory=tool_factory)
         if json.loads(json.dumps(played)) != {k: v for k, v in row.items() if k != "inputs"}:
             raise ValueError("trace dispatch or panel mismatch")
-    return dict(
-        **metadata,
-        trace_sha256=role._digest(Path(cfg.trace)),
-        seconds=finish["seconds"],
-        **summarize(cfg, rows),
-    )
