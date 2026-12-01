@@ -1,15 +1,15 @@
 ---
 name: review-step
-description: Independently verify a repository gate when a coordinator explicitly assigns it to a fresh OpenAI reviewer. Return an English technical verdict to the calling agent.
+description: Independently verify an explicitly assigned repository gate in a fresh session. Return an English technical verdict for the exact reviewed range.
 ---
 
 # Review an assigned gate
 
-You are the reviewer. Use this procedure inside the delegated review. When the owner asks for a review in ordinary chat, the coordinator handles the request and assigns the authorised gate to a fresh reviewer. The owner can use natural language.
+Use this procedure only when the coordinator delegates an authorised review or the owner explicitly assigns you the review in a fresh standalone session. The caller is the coordinator or, in a standalone review, the owner. If you have worker context or personal memory about the work, ask the caller for a fresh session.
 
 ## Establish scope
 
-Start with `docs/STATUS.md`, its linked batch log and the read order in `AGENTS.md` §2. Resolve the gate, base and head revisions, previous coverage, permitted evidence and write scope from the assignment and repository. Record the initial working-tree state and full hashes. If a missing or contradictory instruction affects the verdict or access to evidence, return that specific issue to the caller. The worker's account is a claim to verify. Review independently from scoped repository evidence in a fresh context, without worker history or personal memory.
+Follow the read order in `AGENTS.md` §2. Resolve the gate, base and head, previous coverage, permitted evidence, resource limits and write scope from the assignment and repository. Default to read-only. Record the initial working-tree state and full hashes. Review the committed range using independent evidence. If a missing or contradictory instruction affects the verdict or access to evidence, return that issue to the caller.
 
 ## Verify the evidence
 
@@ -26,12 +26,8 @@ Keep work within the assigned permissions and resource envelope. Preserve frozen
 
 ## Verdict and handoff
 
-Return PASS, FIX-BEFORE-USE or OWNER-DECISION for the exact gate and head. Rank material findings by consequence. For a fix, identify the affected claim or release, its evidence, who can repair it and what must be checked again. Reserve owner decisions for choices outside the approved scope. Send scientific and code repairs back to the worker.
+Return PASS, FIX-BEFORE-USE or OWNER-DECISION for the exact gate and head. Rank material findings by consequence. For a fix, identify the affected claim or release, its evidence, who can repair it and what must be checked again. Reserve owner decisions for choices outside the approved scope. Send scientific and code repairs back to the worker via the caller.
 
-Prepare an English review record for `docs/log/` per §5, including coverage, independent checks, reproducibility limits, worker and reviewer model identities where known, shared family/provider, and next gate. Record full-review disposition as “completed (scope)”, “due (new trigger)” or “not due (reason)”. With an explicit checkout write assignment, save the review record and update the batch log and any changed STATUS or REGISTRY entry, run the relevant `make check`, commit and report the working-tree state. For a read-only assignment, return the review record and evidence pointers to the caller for filing.
+Prepare an English review record for `docs/log/` per §5. Include coverage, the fresh-context boundary, independent checks, reproducibility limits and the next gate. Report the actual worker and reviewer models, families and providers, shared identities, and any unknowns. Record full-review disposition as “completed (scope)”, “due (new trigger)” or “not due (reason)”. With an explicit write assignment, save the review record and update the batch log and any changed STATUS or REGISTRY entry, run the relevant `make check`, commit and report the working-tree state. For a read-only assignment, return the record and evidence pointers to the caller for filing.
 
-Write everything in English. Address progress updates, questions and the final handoff to the calling agent. Lead with the gate verdict and identify the evidence, uncertainty, limits, required action and responsible party. Point to the review record and commit (or reviewed head for a read-only handoff). The caller decides what warrants an owner update and interprets the findings for the owner.
-
-## Role defaults
-
-The coordinator selects the reviewer and reasoning level before launch under the current task matrix in `docs/decisions/ADR-0027-openai-only-agent-workflow.md`. The reviewer records the actual assignment and uses the scientific model and protocol pins in the registration.
+Follow the language rules in `AGENTS.md` §3. Lead with the verdict, evidence, limits, required action and responsible party. Point to the review record and commit or, for a read-only handoff, the reviewed head.

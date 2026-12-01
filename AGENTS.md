@@ -19,7 +19,7 @@ Record the working-tree state at entry. Use the repository records for continuit
 
 Everything in this repository is English: code, comments, docs, commit messages, experiment notes, log entries. Never mix languages inside a file. The only exception is `docs/archive/`, which keeps historical documents verbatim.
 
-Use Russian when addressing the project owner. A delegated reviewer writes everything in English, including progress updates, questions, the review record and the verdict for the calling agent. The calling agent uses the verdict to guide the work and decides whether the owner needs an update. When a finding matters to the owner, explain its practical consequence in your own words in Russian.
+Use Russian when addressing the project owner. A reviewer writes the review record and technical verdict in English, and communicates in English with a coordinator. When addressing the owner directly, explain the practical consequence in Russian.
 
 Write for an experienced ML engineer who may be new to the particular research field. For a complex finding or mechanism, give the main idea in plain language first. Then walk through what was compared, what happened and how the comparison supports the conclusion. Define unfamiliar terms where they first matter. Use the simplest precise wording and take the space needed to connect the steps.
 
@@ -46,7 +46,7 @@ Distinguish the observation from its interpretation. State which assumptions con
 | a quick exploration | `notebooks/` | outputs stripped by pre-commit; never a source of truth |
 | a unit test | `tests/test_<module>.py` | |
 | a repository-consistency check | `tests/test_repo_consistency.py` | README ↔ REGISTRY, STATUS budget, owner items, `.env` values |
-| the reviewer's procedure for a gate or batch | `.agents/skills/review-step/SKILL.md` | The coordinator explicitly assigns `$review-step` to a fresh OpenAI reviewer under §5. |
+| the reviewer's procedure for a gate or batch | `.agents/skills/review-step/SKILL.md` | The coordinator or owner explicitly assigns it in a fresh session under §5. |
 
 Nothing else goes at the top level. A new top-level file or directory requires an ADR.
 
@@ -58,9 +58,9 @@ STATUS names one authorised batch with its objective, tasks, limits, next gate a
 
 The owner starts a batch with an explicit scope, resource envelope and stop conditions. Within that scope, agents may plan, build, test, repair and continue without a new owner prompt. Launch fresh research/verification agents only when named in that authorisation. Preserve the dataset-rewriting model exception of ADR-0006 Known risk 6 and its ADR-0016 addendum (`docs/methods/datasets.md`); authorising coding agents never changes a dataset's rewriter. Use one writer per checkout.
 
-Use only OpenAI models for agent work, including reviews, under [ADR-0027](docs/decisions/ADR-0027-openai-only-agent-workflow.md). Registered scientific procedures retain their model assignments.
+Agent work may use any suitable provider and harness under [ADR-0096](docs/decisions/ADR-0096-portable-agent-workflow.md). Registered scientific procedures retain their model assignments. Data transfer, service use and credential access stay within the batch's existing authority.
 
-Under [ADR-0031](docs/decisions/ADR-0031-autonomous-measurement-diagnostics.md), continue useful measurement diagnostics autonomously without repeated owner releases. Record finite scopes, resources and rules before new scores and retain required fresh OpenAI review. Ask only for unavailable human input or a consequential choice that cannot be resolved within that direction and resources.
+Under [ADR-0031](docs/decisions/ADR-0031-autonomous-measurement-diagnostics.md), continue useful measurement diagnostics autonomously without repeated owner releases. Record finite scopes, resources and rules before new scores and retain required fresh independent review. Ask only for unavailable human input or a consequential choice that cannot be resolved within that direction and resources.
 
 ### Scientific boundaries
 
@@ -75,7 +75,7 @@ Require a fresh review before use of a decisive pre-registration/design, after a
 
 A full research review covers a Stage 2/3 transition, a changed construct/endpoint/identification design, a cross-experiment contradiction, or an owner request. One combined full/pre-registration review covers one unchanged gate and all its ADRs. No count-only trigger. The weekly active-work status check reports progress and new triggers and cannot satisfy a full-review trigger. Two material defects escaping one gate prompt a targeted independent audit.
 
-Reuse worker context where useful. Independent reviewers and blind readers start fresh with scoped inputs and without inherited worker context. Independent reviews name the exact range and scientific gates covered. Scientific reviewers disclose same-model/family/provider use and independently verify the evidence (ADR-0027). Use the [current advisory Codex model defaults](docs/decisions/ADR-0027-openai-only-agent-workflow.md#addendum-2026-11-19-current-codex-model-defaults) for new agent launches.
+Reuse worker context for engineering continuations. Independent reviewers and blind readers start fresh with scoped inputs and without inherited worker context. Independent reviews record the exact commits and gates, independently verify the evidence, and disclose worker and reviewer models, families and providers. See [the review handoff](docs/methods/agent-workflow.md) for delegated and standalone invocation.
 
 ### Owner decisions
 

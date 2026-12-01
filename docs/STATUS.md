@@ -14,6 +14,7 @@ are recorded. No follow-up inference or training is authorized by this batch.
 The [retirement batch](log/2026-12-01-batch-exp047-retirement.md)
 records the regression-suite boundary and validation.
 
-**Agent workflow:** [Entry point and review skill maintenance](log/2026-12-01-batch-agent-entry-point.md)
-is complete. Start at `AGENTS.md`. The Codex review skill ships with
-the checkout. See [ADR-0027](decisions/ADR-0027-openai-only-agent-workflow.md#addendum-2026-12-01-owner-request-one-entry-point-and-a-tracked-review-skill).
+**Agent workflow:** [Portability batch](log/2026-12-01-batch-agent-portability.md)
+under [ADR-0096](decisions/ADR-0096-portable-agent-workflow.md). Start at
+`AGENTS.md` in any harness. Next: independent workflow review of the committed
+change. No scientific work is released.

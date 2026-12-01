@@ -9,6 +9,9 @@ The owner accepted option 1 of ADR-0030 and then instructed the coordinator to c
 
 ## Decision
 
+_[ADR-0096](ADR-0096-portable-agent-workflow.md) supersedes the ongoing
+reviewer provider and model requirement below._
+
 Continue autonomously through bounded measurement-diagnostic batches. Record each question, fixed candidates, known/spent evidence, metrics, interpretation, resources and stops before new scores. The coordinator may choose the next useful diagnostic and record its batch without a new owner prompt. Preserve old results, recipes, test definitions and branch decisions; new definitions receive an ADR/prospective experiment rather than rewriting the past.
 
 Start with the accepted ADR-0030 cache-only envelope. Prefer discriminating checks on saved evidence before further inference/training. Later batches name finite resource ceilings justified by measured local costs and conservative subscription usage; this is not unlimited compute authority. Keep existing service/budget/data-access restrictions and scientific model/rewriter contracts.

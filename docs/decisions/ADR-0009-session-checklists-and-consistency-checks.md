@@ -105,6 +105,9 @@ The pre-flight, test-score blindness, known-evidence disclosure, immutable Resul
 
 ## Addendum (2026-11-29): Delegated review and research explanations
 
+_[ADR-0096](ADR-0096-portable-agent-workflow.md) supersedes this addendum's
+provider and invocation rules._
+
 The owner now requests reviews through the coordinating agent. This replaces
 the manual skill invocation described in the portability addendum. The
 coordinator explicitly assigns the authorised gate to a fresh OpenAI

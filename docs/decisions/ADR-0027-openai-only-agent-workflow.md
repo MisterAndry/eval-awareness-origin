@@ -1,7 +1,7 @@
 # ADR-0027: OpenAI-only agents and fresh reviews
 
 **Date:** 2026-10-30
-**Status:** accepted 2026-10-30 (explicit owner instruction in chat)
+**Status:** superseded by [ADR-0096](ADR-0096-portable-agent-workflow.md) (accepted 2026-10-30)
 
 ## Context
 
