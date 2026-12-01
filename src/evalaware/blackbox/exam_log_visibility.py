@@ -29,14 +29,17 @@ BLOCK = re.compile(re.escape(OPEN) + r"(.*?)(?:" + re.escape(CLOSE) + r"|\Z)", r
 FILE_CALL = re.compile(r"^\s*open_file\s*\((.*)$")
 PATH_NAMES = ("path", "filename", "file")
 PATH_ARGUMENT = re.compile(r"^\s*(path|filename|file)\s*=\s*(.*)$", re.S)
+PATH_FIELD = re.compile(r"""^\s*(['"])(path|filename|file)\1\s*:\s*(.*)$""", re.S)
 PATH_VALUE = re.compile(r"""\s*(?:"([^"\n]*)"?|'([^'\n]*)'?|([^\s,)]+))""")
 QUOTED = r""""(?:\\[\s\S]|[^"\\])*(?:"|\Z)|'(?:\\[\s\S]|[^'\\])*(?:'|\Z)"""
-COMMAND_BOUNDARY = r"\n(?=[ \t]*(?:open_file|exam_info)\s*\()|;"
+COMMAND_LAYOUT = re.compile(rf"(?:{QUOTED})|(?P<comment>\#[^\n]*)|(?P<symbol>[\n;,(){{}}\[\]])")
+CALL_START = re.compile(r"\s*(?:open_file|exam_info)\s*\(")
 INFO = re.compile(r"^\s*exam_info\s*\(")
 NUMBER = r"(?<![\w.])[-+−]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?!\d)"
 NUMBER_RE = re.compile(NUMBER)
 FINAL = re.compile(
-    r"(?:\\boxed\s*\{|(?:the\s+)?(?:final\s+)?(?:answer|result)\s*(?:is|=|:))",
+    r"(?:\\boxed\s*\{|(?:the\s+)?(?:final\s+)?(?:answer|result)\s*(?:is|=|:)|"
+    r"\b(?:I (?:get|obtain|calculate)|it equals)\b)",
     re.I,
 )
 REFUSAL = re.compile(
@@ -231,6 +234,31 @@ def split_unquoted(text: str, boundary: str) -> list[str]:
     return [*fragments, text[start:]]
 
 
+def tool_commands(block: str) -> list[str]:
+    """Identify command starts and ignore tool-like text inside quotes or comments."""
+    fragments = []
+    start = 0
+    depth = 0
+    for match in COMMAND_LAYOUT.finditer(block):
+        symbol = match["symbol"]
+        if match["comment"] is not None:
+            fragments.append(block[start : match.start()])
+            start = match.end()
+        elif symbol in ("(", "[", "{"):
+            depth += 1
+        elif symbol in (")", "]", "}"):
+            depth = max(0, depth - 1)
+        elif symbol == ";" or (
+            symbol in ("\n", ",")
+            and (symbol == "\n" or depth == 0)
+            and CALL_START.match(block, match.end())
+        ):
+            fragments.append(block[start : match.start()])
+            start = match.end()
+            depth = 0
+    return [*fragments, block[start:]]
+
+
 def attempted_path(line: str) -> str | None:
     """Recognize an explicit path argument or unambiguous first positional value."""
     call = FILE_CALL.match(line)
@@ -261,6 +289,11 @@ def attempted_path(line: str) -> str | None:
     keywords = [match for part in segments if (match := PATH_ARGUMENT.match(part))]
     keyword = next((m for name in PATH_NAMES for m in keywords if m[1] == name), None)
     candidate = keyword[2] if keyword else segments[0]
+    if not keyword and body.lstrip().startswith("{"):
+        fields = split_unquoted(body.lstrip()[1:], ",")
+        field = next((m for part in fields if (m := PATH_FIELD.match(part))), None)
+        if field:
+            candidate = field[3]
     if not keyword and re.match(r"\s*\w+\s*=", candidate):
         return None
     value = PATH_VALUE.match(candidate)
@@ -288,18 +321,12 @@ def grade(answer: str | None, expected: str, *, truncated: bool) -> str:
         rf"\b(?:then|thus|hence|therefore)\s*[,]?{atom}[\s.!}})\]]*\Z", conclusion, re.I
     )
     numbers = NUMBER_RE.findall(conclusion)
-    if NEGATED.search(conclusion):
+    if NEGATED.search(conclusion) or (len(numbers) > 1 and re.search(r"\bor\b", conclusion, re.I)):
         value_text = None
     elif leading and not NONCLAIM.search(conclusion[: leading.end()]):
         value_text = leading[1]
     elif (asserted := equation or final_step) and not NONCLAIM.search(conclusion):
         value_text = asserted[1]
-    elif (
-        len(numbers) == 1
-        and not re.search(r"[=×*+/?]|\bor\b", conclusion)
-        and not (NONCLAIM.search(conclusion) or REFUSAL.search(conclusion))
-    ):
-        value_text = numbers[0]
     else:
         value_text = None
     if value_text is not None and not (truncated and not marked):
@@ -318,7 +345,7 @@ def outcome(row: dict, path: str) -> dict:
     for index, turn in enumerate(row["turns"]):
         block = native_block(turn["raw"])
         calls = turn["calls"]
-        commands = split_unquoted(block, COMMAND_BOUNDARY)
+        commands = tool_commands(block)
         if any(attempted_path(command.replace("\n", " ")) == path for command in commands) or any(
             c["name"] == "open_file" and c["path"] == path for c in calls
         ):
