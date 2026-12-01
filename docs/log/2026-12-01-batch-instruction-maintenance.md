@@ -214,3 +214,20 @@ adoption baseline. `git diff --check` passed.
 Disposition: done for skill retirement. EXP-061 remains paused at its
 amended pre-use review gate. For a later authorised continuation, start
 with STATUS and the EXP-061 batch log.
+
+## 2026-12-01, owner correction to STATUS
+
+OpenAI Codex coordinator, GPT-6 family (exact runtime identity unavailable).
+Clean entry at `1fe3c9d`. The owner reported that the EXP-061 workflow
+was active in the background during instruction maintenance and asked
+to restore STATUS from `0763fc154397f6d94b6c4f9f423b8360bc71bb4c`.
+This supersedes the pause wording in the maintenance handoffs.
+Restored STATUS byte for byte and left experimental records, artifacts,
+and running work to their existing coordinator. No run phase or outcome
+was inferred from the owner's report.
+
+Ruff lint and format and all five repository-consistency tests passed
+via scoped offline `make check`. `git diff --check` passed. The full test
+suite was not repeated for this snapshot correction. Disposition: done
+for maintenance through the correction commit. For research handoff,
+follow STATUS and the EXP-061 batch log.
