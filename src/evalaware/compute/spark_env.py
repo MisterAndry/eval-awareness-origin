@@ -47,7 +47,7 @@ def build_trainer_script(context_rel: str, tag: str, base_image_id: str) -> str:
     t = shlex.quote(tag)
     return "\n".join(
         [
-            "set -e",
+            "set -e -o pipefail",
             f"docker tag {base_image_id} evalaware/vllm-serve:pinned",
             'got=$(docker image inspect --format "{{.Id}}" evalaware/vllm-serve:pinned)',
             f'[ "$got" = "{base_image_id}" ] || {{ echo "tag mismatch"; exit 1; }}',
@@ -77,7 +77,7 @@ def download_script(image_id: str, hf_rel: str, repo: str, revision: str) -> str
     )
     return "\n".join(
         [
-            "set -e",
+            "set -e -o pipefail",
             "umask 077",
             f"mkdir -p {hf}",
             f'snap=$(docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e HF_HOME=/hf '

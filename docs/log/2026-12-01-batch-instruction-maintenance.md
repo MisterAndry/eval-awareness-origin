@@ -164,3 +164,53 @@ maintenance issue.
 Disposition: done for instruction adoption. Stop at the owner's
 requested boundary. EXP-061 remains paused at its amended pre-use
 gate. This handoff does not initiate any experimental work.
+
+## 2026-12-01, personal context skill retirement
+
+OpenAI Codex coordinator, GPT-6 family (exact runtime identity unavailable).
+Entered on clean main at `4841ddcc15834975b2426afa3ab74127ae3f79fb`.
+The owner approved retirement after the read-only audit and limited what
+should carry forward. This handoff covers the entry through the retirement
+commit.
+
+Moved the complete user skill to
+`~/.codex-skill-archive/eval-awareness-context-2026-12-01/`. All ten file
+SHA-256 values match the originals, including all eight references and
+Finder metadata. The sorted manifest digest is
+`93effa043101376a8716dc9fbcb876a1ac67e8b3c21de01c3c361b3a41254326`.
+For recovery, move the archived directory back to its original path only
+if the owner asks to restore active discovery. The historical references
+above and in earlier logs remain intact. The active user, project and
+plugin skill locations checked contain no entry with the retired name.
+No live caller was found in tracked files, local skills, Codex settings,
+hooks, prompts, rules, or the checked user LaunchAgent directory. External
+schedules and the sandbox-inaccessible user crontab were not verified.
+
+The compute method now distinguishes verified removal candidates from
+uncertain candidates that may need a backup or another download. The
+local `$review-step` skill checks project import origins when using a
+shared Python environment. Its metadata is byte-identical and its new
+content digest is
+`8042662d4d47aea3612c7c7553e7a606174045a5fd7a56eee78cc1cad4a500e0`.
+Verified the import check with the shared environment in the existing
+detached proposal worktree. The editable install resolved to main without
+the worktree source on the import path and to the worktree with it.
+Define training reporting requirements at
+the corresponding batch authorisation. No personal notes, historical
+instructions, publication commitment, or AGENTS.md change were adopted.
+
+`make check` already propagates recipe errors. The two Spark environment
+setup scripts now propagate upstream failures from their Bash pipelines.
+Local fault injection returned the Docker exit status in both scripts
+and suppressed the corresponding success output. No remote execution,
+scientific procedure change, new numerical or training integration, or
+independent reviewer was needed.
+
+Ruff lint and format checks and all 12 scoped repository-consistency and
+Spark environment tests passed. Full offline `make check` exited 2 with
+1,765 passes, 6 skips and the exact 25 failing test IDs from the earlier
+adoption baseline. `git diff --check` passed.
+
+Disposition: done for skill retirement. EXP-061 remains paused at its
+amended pre-use review gate. For a later authorised continuation, start
+with STATUS and the EXP-061 batch log.
