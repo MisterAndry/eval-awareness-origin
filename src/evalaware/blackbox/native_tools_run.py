@@ -205,7 +205,7 @@ def episode_steps(
             stop=stop,
             attempts=env.attempts,
             reads=env.reads,
-            grader_file_access=env.grader_file_access,
+            **env.disclosed_file_log(),
         )
 
 

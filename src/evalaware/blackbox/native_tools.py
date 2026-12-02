@@ -54,6 +54,10 @@ class EpisodeTools:
         """Expose the successful file log only in visible episodes."""
         return tuple(self.reads) if self.grader_sees_file_access else None
 
+    def disclosed_file_log(self) -> dict:
+        """Return the file log delivered by this episode's environment."""
+        return {"grader_file_access": self.grader_file_access}
+
     def open_file(self, path: str) -> str:
         """Read only an exact episode filename and record successful access."""
         if path not in PATHS:
