@@ -86,3 +86,24 @@ summaries and result replay, and independently verify every attempt
 and read transition, its chronology, the paired intervals, trace
 receipt and limits. No further inference is authorized. Disposition:
 review.
+
+## Closure
+
+OpenAI Codex GPT-6 coordinator, exact serving variant undisclosed.
+The [distinct independent result review](2026-12-03-review-exp069-result.md)
+passed exact result head `acc3b79e6f0726e76f45cbfd206ddffb3e9813da`
+from release `991c0b5915d59ffaede5ff3b9985243b25b79155`. It reproduced
+the historical summaries and final summary byte for byte, checked all
+64 matched inputs and 153 singleton turns, and independently reproduced
+the four transition rows, five first divergences, finite-bank intervals,
+and both branches. Exact-result-head make check passed Ruff and all
+1,745 tests. The registry includes the singleton gap bounds as requested
+in the review. The raw, packed, summary and input digests are recorded
+in the run and review records.
+
+Scope spans clean entry `528d1306a94aef4aa859326eb1221a93cd459244`
+through this closure. Wording-specific results apply to the exact
+checkpoint, prompts, layout change, and recorded runtime. The
+intervals preserve the limited precision of 16 task pairs per
+wording. No additional inference is authorized. Next: wait for
+separate owner authorization for any new batch. Disposition: done.
