@@ -10,7 +10,8 @@ passed for all three tasks. The owner approved one guarded flush
 per launch with a memory-only refusal. Total deadline 17:26:31Z.
 
 **Next gate:** finish the full sequential NLL, MMLU and IFEval runs
-and admit all saved outputs. The NLL job started at 12:15Z.
+and admit all saved outputs. NLL completed and passed integrity checks.
+MMLU launched at 12:23Z. IFEval follows its admission.
 Reproduce all controls from their item records and obtain the fresh
 independent result review before closure. No follow-on training.
 

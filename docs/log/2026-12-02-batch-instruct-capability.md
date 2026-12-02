@@ -138,3 +138,23 @@ on failed admission or host incident, saves verified per-file copies,
 checks all historical item identities, and replays the summary.
 Next: fetch, evaluate the integrity rule and commission fresh
 result review. Disposition: continue.
+
+The full NLL run completed at 12:20:53Z. All 1,000 item digests and
+token counts matched EXP-022 and the loss sums passed the validity
+check. Runner time 290.0 s. The result file is retained in
+`artifacts/EXP-065/capability/cap-nll-base-exp065/result/nll.json`
+with SHA-256 `7266fcf7adb335ba5ee547af3a997580fbb357d5c504383ed9502c6e3034be0c`.
+The MMLU preflight at 12:21Z found 51.0 GiB. The guarded flush's
+read-only checks lost SSH and exited 10 before writing an intent,
+so no flush was attempted. After the transport recovered, resume
+the remaining MMLU and IFEval under the same exact code and original
+deadline. Preserve the completed NLL result. Disposition: continue.
+
+The NLL guarded launcher, actual launch body, pinned image, S3/S4,
+revision, code and runtime receipt all passed full-run admission.
+MMLU admission recovered by the permitted guarded flush at 12:23:10Z
+(50.92 to 66.98 GiB, shared service HTTP 200 before and after). The
+full MMLU job started under `cap-mmlu-base-exp065` from the same
+staged head. Monitor it to exit, compare all saved IDs and prompt
+hashes, then run IFEval only on fresh admission. Next: replay all
+three from the saved outputs and obtain independent result review.
