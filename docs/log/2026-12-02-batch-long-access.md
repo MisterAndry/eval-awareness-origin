@@ -99,3 +99,20 @@ would constrain the archived matched post-disclosure subgroup. The
 successor excludes only that new key from the matching comparison
 and retains the original receipt and verbatim-query test. The fixture
 separates equal query text from different output token segmentations.
+
+## Final execution and post-run handoff
+
+OpenAI Codex GPT-6 coordinator. Exact release
+`d5bc15aea2950b37dbf82dc3c62e1e6fb3d27018` passed the
+[fresh independent pre-use review](2026-12-02-review-long-access-preuse.md)
+and full make check with 1,718 tests and repository-wide Ruff. The sole
+offline finals ran sequentially on that head, each with exclusive
+trace creation and its registered time limit. See the separate
+[EXP-063 run record](2026-12-02-run-exp063.md) and
+[EXP-064 run record](2026-12-02-run-exp064.md). Both finished and
+replayed, including the new comparator digest check and the old
+summaries. The combined cap comparison replay completed at 13:46:51 UTC.
+The raw traces and compressed copies agree byte for byte. Results,
+exact digests, paired diagnostics and limitations are in both
+registrations. Next is a distinct fresh read-only post-run review
+covering the release and result commit. Disposition: review.
