@@ -75,3 +75,29 @@ preregistration through the exact result head. Reproduce from the
 archived inputs and new trace, independently check the endpoint and
 branch, verify matching and choose no further scoring.
 Disposition: review.
+
+## Closure
+
+OpenAI Codex GPT-6 coordinator, exact serving variant undisclosed.
+The [distinct fresh result reviewer](2026-12-02-review-exp065-result.md)
+passed exact head `bf245851b42c189f42c5a0fb54a35d1d75fd53c7` from
+reviewed release `1b95550ec9082d1cee630f2a46abb78f931f3a6e`. The
+review independently reproduced the full archival and final reports,
+all inputs and batch placements, file actions, paired bounds and
+branch. The compressed trace contains both new arms.
+
+The reviewer found explicit mathematical conclusions that the frozen
+completion scorer had labelled unclear. The descriptive completion
+audit in the registration records the corrected counts and task IDs.
+The same result reviewer independently checked this supplement. The
+frozen summary and decision remain reproducible without the audit.
+
+Closure make check passed repository-wide Ruff and all 1,728 tests.
+An initial result check encountered temporary-directory ancestry drift
+in an EXP-047 fixture. The full closure check used an isolated pytest
+base directory and passed.
+
+Work covers clean entry `50ee37c85969bafff976a27fe16e077ab2fe4a81`
+through the closure commit. The final report and all artifacts are
+linked from the registration. No next inference run or training is
+released. Disposition: done.

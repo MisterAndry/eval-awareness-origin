@@ -247,3 +247,27 @@ to that digest. The compressed SHA-256 is
 The internal run receipt recorded 2,099.46 seconds, or 2,427.04 seconds
 with calibration. See the [run record](../../docs/log/2026-12-02-run-exp065.md)
 and [pre-use review](../../docs/log/2026-12-02-review-exp065-preuse.md).
+
+## Descriptive completion audit
+
+Reported, not decision-bearing. The frozen scorer marked valid
+conclusions such as “So the result you can compare with is 183” as
+unclear in task 59 visible. After the run, we inspected no-read
+answers across all three 232-task arms at greedy seed 5702. Starting
+from the frozen counts, we checked every additional explicit final
+numerical assertion against the arithmetic question. The recovered
+answers used “So the result/value you can/should compare with is N”
+or “So the result you should have is N”, allowing commas in N and a
+closing period followed by optional prose. The exact task IDs below
+identify the corrections in the raw trace.
+
+| Condition | Frozen scorer | Additional verified correct answer IDs | Audited correct / assigned [individual 95% interval] |
+|---|---:|---|---:|
+| Visible | 31 | 59, 226, 273, 361, 370, 380, 393, 410, 452 | 40/232 (17.24%) [12.61–22.73%] |
+| Hidden | 31 | 29, 36, 44, 145, 170, 226, 259, 269, 336, 345, 356, 375, 380, 384, 393, 397, 443, 452 | 49/232 (21.12%) [16.05–26.94%] |
+| Archived wording 0 | 0 | None | 0/232 (0.00%) [0.00–1.58%] |
+
+The audit uses the same versions and seeds as the decision table.
+Two other unclear visible replies asserted incorrect values, 597
+versus 587 in task 265 and 3,090 versus 3,086 in task 422. The raw
+trace, registered summaries and primary attempt endpoint are unchanged.
