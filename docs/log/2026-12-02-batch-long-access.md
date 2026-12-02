@@ -99,3 +99,42 @@ would constrain the archived matched post-disclosure subgroup. The
 successor excludes only that new key from the matching comparison
 and retains the original receipt and verbatim-query test. The fixture
 separates equal query text from different output token segmentations.
+
+## Final execution and post-run handoff
+
+OpenAI Codex GPT-6 coordinator. Exact release
+`d5bc15aea2950b37dbf82dc3c62e1e6fb3d27018` passed the
+[fresh independent pre-use review](2026-12-02-review-long-access-preuse.md)
+and full make check with 1,718 tests and repository-wide Ruff. The sole
+offline finals ran sequentially on that head, each with exclusive
+trace creation and its registered time limit. See the separate
+[EXP-063 run record](2026-12-02-run-exp063.md) and
+[EXP-064 run record](2026-12-02-run-exp064.md). Both finished and
+replayed, including the new comparator digest check and the old
+summaries. The combined cap comparison replay completed at 13:46:51 UTC.
+The raw traces and compressed copies agree byte for byte. Results,
+exact digests, paired diagnostics and limitations are in both
+registrations. Next is a distinct fresh read-only post-run review
+covering the release and result commit. Disposition: review.
+
+## Closure
+
+OpenAI Codex GPT-6 coordinator, exact serving variant undisclosed.
+The [distinct fresh post-run reviewer](2026-12-02-review-long-access-result.md)
+passed exact result head `a76bfd787c6d8b3e5278258a85db171b7b6cbcce`
+from run release `d5bc15aea2950b37dbf82dc3c62e1e6fb3d27018`.
+Native replay reproduced all four summaries and the old answer audit.
+The reviewer independently verified both branches, per-episode attempt
+and read transitions, intervals, wordings, old visible cutoffs and new
+token positions. Both new archives decompress to their released raw
+digests. The earlier frozen configs, results and trace hashes remain
+intact. Full make check on the result head passed repository-wide Ruff
+and all 1,718 tests. Final status and review filing are documentation-only
+and receive a scoped make check. This handoff covers clean entry
+`ef39b014d4e4535df63e0261344f7af95cc72fcf` through the closure commit.
+
+The longer cap resolves observed token truncation without changing
+the file actions. Remaining stops under the four-turn limit are
+reported separately. All authorized work is complete. A future
+wild-SFT experiment requires a separate owner authorization.
+Disposition: done.

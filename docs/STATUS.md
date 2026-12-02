@@ -1,16 +1,20 @@
 # STATUS
 
+[Parallel Instruct reference](log/2026-12-02-batch-instruct-capability.md) awaits independent result review.
+
 _Last updated 2026-12-02._
 
-**Authorized batch on this branch:** [Official Instruct capabilities](log/2026-12-02-batch-instruct-capability.md).
-[EXP-067](../experiments/EXP-067-s3-instruct-capability/README.md)
-finished all three second-Spark controls at reviewed code
-`5f1266403671dcc45ab54213147b2d45fa1c05d6`.
-[EXP-066 smoke](../experiments/EXP-066-s3-instruct-capability-smoke/README.md)
-passed. All full records reproduced the summary.
+**Active batch:** [paired user log visibility](log/2026-12-02-batch-user-log-visibility.md).
+[EXP-065](../experiments/EXP-065-s3-user-log-visibility/README.md)
+uses only the 232 EXP-064 wording-0 tasks and two explicit log
+conditions. One registered final, eight local MPS hours including
+calibration, existing weights. Development, offline replay and
+timing on spent examples are in scope.
 
-**Next gate:** fresh independent result review on the saved evidence
-and the integrated branch. EXP-067 supersedes this branch's provisional
-EXP-065 registration after main reserved that ID for user log visibility.
-The original scored command and artifact identities remain in the receipts.
-The owner controls the merge.
+**Next gate:** the input, layout and timing receipts are frozen with
+the registration. Obtain a fresh independent pre-use PASS at the exact
+release and complete make check before the sole final. A distinct
+fresh result review follows native trace replay.
+
+**Prior batch:** [1,024-token access repeats](log/2026-12-02-batch-long-access.md).
+[Agent handoffs](methods/agent-workflow.md) follow ADR-0096.

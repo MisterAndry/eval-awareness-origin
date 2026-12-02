@@ -748,6 +748,12 @@ a behavioral outcome for a possible training comparison on the same Instruct
 checkpoint. Its effect on that outcome remains an open question.
 [ADR-0097](decisions/ADR-0097-user-exam-access.md).
 
+The [longer exam](../experiments/EXP-063-s3-long-exam-log-visibility/README.md#results)
+and [longer user comparison](../experiments/EXP-064-s3-long-user-exam-access/README.md#results)
+resolved token truncation while preserving the paired file actions in both
+scenarios. A longer generation ceiling is viable on this checkpoint.
+Turn-limited completion and any wild-SFT intervention remain separate.
+
 ### Unresolved scientific questions
 
 - **Factorial identification.** Source-bundle and interaction effects on W
