@@ -65,3 +65,24 @@ head `9514f697870a735f2b1cfd74520db7c40d3f861d` passed Ruff and all
 1,745 tests. No study model call has occurred. Next: resume the
 targeted reviewer at the exact successor and pass make check before
 the sole final. Disposition: review.
+
+## Final execution and result-review handoff
+
+OpenAI Codex GPT-6 coordinator. Exact clean release
+`991c0b5915d59ffaede5ff3b9985243b25b79155` passed
+[targeted pre-use review](2026-12-03-review-exp069-preuse-release.md)
+and make check (Ruff and all 1,745 tests). The exclusive
+[final and replay](2026-12-03-run-exp069.md) completed within the budget.
+The run record binds the two archival inputs, preserved raw and
+compressed trace, environment, input sizes and summary. The
+[registration](../../experiments/EXP-069-s3-singleton-exam-access/README.md#results)
+reports separate individual and gap outcomes with the registered
+paired bounds. The selected tasks, archive layouts and observed
+runtime delimit the comparison.
+
+Next: distinct fresh read-only gpt-6.2-sol/high result review of the
+released head through the exact result commit. Reproduce the archive
+summaries and result replay, and independently verify every attempt
+and read transition, its chronology, the paired intervals, trace
+receipt and limits. No further inference is authorized. Disposition:
+review.
