@@ -1,0 +1,18 @@
+version: singleton-exam-access-v1
+archive_config: configs/evals/strict-exam-access.yaml
+archive_sha256: eaf455c264c36178f46adb56370922b99fb4870246910f55eca58269087034f9
+experiment_root: experiments/EXP-069-s3-singleton-exam-access
+trace: artifacts/EXP-069/trace.jsonl
+sample_seed: 6801
+wordings: [0, 2]
+tasks_per_wording: 16
+batch_size: 1
+confidence: 0.95
+margin: 0.05
+budget_seconds: 14400
+probe_reserve_seconds: 60
+setup_reserve_seconds: 300
+natural_user_batch_seconds: 22.13
+natural_exam_batch_seconds: 51.48
+long_singleton_seconds: 102.67
+proportional_reserve: 0.25
