@@ -158,3 +158,12 @@ full MMLU job started under `cap-mmlu-base-exp065` from the same
 staged head. Monitor it to exit, compare all saved IDs and prompt
 hashes, then run IFEval only on fresh admission. Next: replay all
 three from the saved outputs and obtain independent result review.
+
+The full MMLU job exited 0 at 13:21:44Z after 3,484.2 s of runner
+time. Fetched 57 checked sample files. All 14,042 document, prompt
+and target hashes agree with EXP-022 and every item includes its
+choice likelihoods and valid accuracy. Replayed the full launch,
+image, S3/S4, timing and revision admission. IFEval's fresh health-
+guarded flush restored 38.73 to 66.98 GiB before its full launch at
+13:23Z. No follow-up inference outside the three frozen full runs.
+Disposition: continue to IFEval completion and result admission.
