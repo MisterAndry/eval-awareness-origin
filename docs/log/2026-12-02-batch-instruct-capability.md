@@ -63,3 +63,14 @@ The host ceiling starts at 09:26:31Z and expires at 17:26:31Z.
 The next gate is an independent pre-use review on the exact
 registration head, followed by the EXP-066 Spark smoke. Disposition:
 review.
+
+## Pre-use repair
+
+The [fresh review](2026-12-02-review-instruct-capability-preuse-initial.md)
+returned FIX-BEFORE-USE on `30f05a50cd83a63072ac0f376337aba995769c93`.
+The successor opens each required cache file offline and verifies its
+digest, including all three original tokenizer files. It preserves and
+requires the generation smoke audit, verifies only the existing Spark
+inputs, explicitly disables Docker pulls, and admits full runs only with
+the bounded supervisor, S3 and recorded runtime evidence. No Spark
+inference preceded the repair. Next is targeted exact successor review.

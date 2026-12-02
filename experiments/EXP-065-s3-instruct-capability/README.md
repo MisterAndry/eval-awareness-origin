@@ -89,8 +89,9 @@ alone carry no inference about training effects or tool behavior.
 ## How to run
 
 Stage the reviewed commit with `run_spark_sft.py --spark dgx-spark-b stage
---template-only --commit <commit>`, then `stage-capability` for the pinned
-inputs. Use the same launch and fetch protocol as EXP-022 with
+--template-only --commit <commit>`, then `stage-capability --verify-only
+capability-instruct-v1` to rehash the pre-existing pinned inputs. Use the
+EXP-022 launch and fetch protocol with
 `capability --capability-config capability-instruct-v1 --what <measure>
 --tag exp065 --code <commit> --max-seconds <remaining job allowance>
 --receipts <dir>`. Execute one job at a time, with NLL then MMLU then IFEval;
@@ -99,5 +100,5 @@ Check the registered batch wall deadline before each launch. Fetch the
 run manifest, machine snapshots, timing and result files using `fetch`
 with `--lm-eval` for MMLU and IFEval. Replay with
 `scripts/report_instruct_capability.py` and retain its run and output
-digests. Scope S5 cleanup to the staged held-out file and any capability
-archive created for this batch.
+digests. Preserve the pre-existing capability files. This batch staged
+no private inputs or input archives.

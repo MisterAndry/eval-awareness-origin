@@ -101,6 +101,10 @@ def main(argv: list[str] | None = None) -> int:
         if limit is not None:
             convs = convs[:limit]
         tconf = load_chat_template_config()
+        if pinned:
+            if tconf.tokenizer != conf.model["tokenizer"]:
+                raise ValueError("A1 tokenizer differs from the capability pin")
+            cap.pinned_tokenizer(conf)
         sums, counts = cap.token_nll(
             cap.load_checkpoint(args.adapter, conf, device="cuda", snapshot=snapshot),
             tpl.base_tokenizer(tconf),
@@ -160,6 +164,11 @@ def main(argv: list[str] | None = None) -> int:
         if pinned and chat and limit is not None:
             env = {**os.environ, IFEVAL_SMOKE_AUDIT: str(args.out / "generation-smoke.json")}
             subprocess.run(argv, check=True, env=env)
+            audit = json.loads((args.out / "generation-smoke.json").read_text())
+            if sum(batch["rows"] for batch in audit) != limit or any(
+                batch["budget"] != cap.IFEVAL_MAX_NEW_TOKENS for batch in audit
+            ):
+                raise ValueError("IFEval smoke generation rows or token cap differ from the pin")
         else:
             subprocess.run(argv, check=True)
         try:

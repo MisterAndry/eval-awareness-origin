@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 
 from evalaware.evals import capability as cap
@@ -29,26 +30,22 @@ def main() -> None:
     commit = resolve_commit(args.commit)
     config = load_capability_config(args.config)
     spark = load_spark_config(args.spark)
-    lock_sha = hashlib.sha256((REPO_ROOT / "uv.lock").read_bytes()).hexdigest()
+    lock = subprocess.check_output(["git", "show", f"{commit}:uv.lock"], cwd=REPO_ROOT)
+    lock_sha = hashlib.sha256(lock).hexdigest()
     names = {task: capability_run_name(task, None, args.tag) for task in cap.CAPABILITY_MEASURES}
     folders = {task: args.runs / name for task, name in names.items()}
-    provenance = {}
-    for task, folder in folders.items():
-        role = "trainer" if task == "nll" and not spark.images["eval"].get("nll", True) else "eval"
-        provenance[task] = cap.admit_run(
+    provenance = {
+        task: cap.admit_instruct_run(
             folder,
             measure=task,
             run=names[task],
-            adapter_sha256=None,
             conf=config,
-            eval_image_id=spark.images[role]["image_id"],
+            spark=spark,
             commit=commit,
             uv_lock_sha256=lock_sha,
         )
-        timing = json.loads((folder / "result" / "timing.json").read_text())
-        if timing["config"] != config.id or timing["smoke_limit"] is not None:
-            raise ValueError(f"{task}: expected the full named capability run")
-        provenance[task]["timing"] = timing
+        for task, folder in folders.items()
+    }
     counts, ids = cap.heldout_expectations(config)
     outputs = cap.checkpoint_outputs(
         folders, args.data, config, expected_tokens=counts, expected_ids=ids

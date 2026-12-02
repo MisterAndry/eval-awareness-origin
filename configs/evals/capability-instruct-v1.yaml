@@ -1,12 +1,17 @@
 # Capability-v1 controls using the official final Instruct checkpoint (EXP-065).
 # Reference hashes from EXP-055's manifest, also used by EXP-063 and EXP-064.
 id: capability-instruct-v1
+wall_seconds: {nll: 900, mmlu: 6300, ifeval: 11700}
 harness:
   lm_eval: 0.4.13
   ifeval_deps: {langdetect: 1.0.9, immutabledict: 4.3.1, nltk: 3.10.3}
 model:
   base: olmo3-7b-instruct
   tokenizer: olmo3-7b-base  # preserve the capability-v1 encoding on all three controls
+  tokenizer_sha256:
+    tokenizer.json: 73fd5254624f39a88e3faac6a8e11300fc3c735ed37880d4f4f08db898eaecca
+    tokenizer_config.json: ffa5b2cfee6e73d5dc0a7d3b7e02eb6ed60a491dd782f2bd8ad2b4659b2aafc6
+    special_tokens_map.json: 4cb2b52960bababa8ec27153831e405ef7811e3fad1226106e09c28e715cfb21
   dtype: bfloat16
   batch_size: 8
   snapshot_sha256:

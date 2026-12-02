@@ -429,7 +429,8 @@ def main() -> int:
     pa.add_argument("--instrumentation", action="store_true", help="also the recorded-data checks")
     be = sub.add_parser("build-eval-image")
     be.add_argument("--record", type=Path, default=None, help="write-once JSON receipt")
-    sub.add_parser("stage-capability")
+    sc = sub.add_parser("stage-capability")
+    sc.add_argument("--verify-only", metavar="CAPABILITY_CONFIG")
     ca = sub.add_parser("capability")
     ca.add_argument("--config", default="arms-wildchat", help="whose staged A1 template to mount")
     ca.add_argument("--what", choices=("nll", "mmlu", "ifeval"), required=True)
@@ -686,6 +687,13 @@ def main() -> int:
         return 0
 
     if args.cmd == "stage-capability":
+        if args.verify_only:
+            from evalaware.evals.capability import verify_staged_inputs
+
+            conf = load_capability_config(args.verify_only)
+            local_root = DATA_DIR / "processed" / "capability"
+            print(json.dumps(verify_staged_inputs(acc, conf, local_root, cap_rel), indent=2))
+            return 0
         buf = io.BytesIO()
         with tarfile.open(fileobj=buf, mode="w:gz") as tar:
             tar.add(DATA_DIR / "processed" / "capability", arcname=".")
@@ -773,7 +781,9 @@ def main() -> int:
         if args.capability_config is not None:
             if conf.id != args.capability_config or "snapshot_sha256" not in conf.model:
                 raise SystemExit("named capability requires a matching config id and snapshot pins")
-            inputs["capability_config"] = conf.id
+            if args.max_seconds > conf.wall_seconds[args.what]:
+                raise SystemExit("capability wall limit exceeds the configured job allowance")
+            inputs.update(capability_config=conf.id, wall_seconds=str(args.max_seconds))
         ev = spark.images.get("eval")
         if args.what == "nll" and (ev is None or ev.get("nll") is False):
             # NLL needs no lm-eval (run_capability); on the second Spark it keeps EXP-019's
@@ -832,15 +842,9 @@ def main() -> int:
                 raise SystemExit("internal: the NLL command differs from its builder")
         outer = None
         if args.max_seconds is not None:
-            from evalaware.sft.prompt_path_7b import limited_command
-            from evalaware.utils.config import load_prompt_path_7b_smoke_config
-
-            host = load_prompt_path_7b_smoke_config()
-            outer = limited_command(
-                command, container=f"evalaware-train-{name}", seconds=args.max_seconds,
-                cleanup_seconds=host.cleanup_seconds, code_rel=code_rel,
-                host_python=host.host_python, expected_role="eval",
-            )  # fmt: skip
+            outer = sr.capability_supervisor(
+                command, run=name, seconds=args.max_seconds, code_rel=code_rel
+            )
         if args.study is not None:
             from evalaware.sft.prompt_path_training import supervise
             from evalaware.utils.config import (
@@ -892,6 +896,8 @@ def main() -> int:
             names += [p for p in present if p.startswith("result/checkpoints/")]
         if args.lm_eval:
             names += [p for p in present if p.startswith("result/lm_eval/")]
+            if "result/generation-smoke.json" in present:
+                names.append("result/generation-smoke.json")
         missing = [n for n in names if n not in present]
         if missing:
             print(f"not present (skipped): {missing}")

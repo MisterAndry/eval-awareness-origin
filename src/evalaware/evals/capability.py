@@ -31,11 +31,13 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from evalaware.utils.config import CapabilityConfig
+from evalaware.compute.spark import SparkAccess, _remote_path
+from evalaware.utils.config import CapabilityConfig, SparkConfig, load_model_config
 
 CAPABILITY_VERSION = "capability-v1"
 MMLU_GROUP = "evalaware_mmlu"
 IFEVAL_TASK = "evalaware_ifeval"
+IFEVAL_MAX_NEW_TOKENS = 1280
 
 
 # --------------------------------------------------------------------------- held-out NLL items
@@ -267,22 +269,65 @@ def verify_datasets(conf: CapabilityConfig, data_dir: Path) -> str:
     return digest
 
 
-def pinned_snapshot(conf: CapabilityConfig) -> Path:
-    """Rehash the local checkpoint against the capability configuration before model loading."""
+def verify_staged_inputs(
+    access: SparkAccess, conf: CapabilityConfig, local: Path, remote: str
+) -> dict[str, Any]:
+    """Compare the exact capability-v1 input hashes on the Spark without transferring files."""
+    verify_datasets(conf, local / "datasets")
+    manifest = json.loads((local / "datasets" / "manifest.json").read_text())
+    files = {"datasets/manifest.json": conf.datasets["manifest_sha256"]}
+    for key, spec in manifest.items():
+        files.update({f"datasets/{key}/{name}": sha for name, sha in spec["files"].items()})
+    pins = conf.heldout_nll
+    input_id = pins.get("input_id", conf.id)
+    heldout = json.loads((local / input_id / "manifest.json").read_text())
+    if heldout["ids_sha256"] != pins["ids_sha256"]:
+        raise ValueError("held-out item identities differ from the capability pin")
+    heldout_rel = f"{input_id}/{heldout['file']}"
+    files[heldout_rel] = pins["file_sha256"]
+    if _sha256_file(local / heldout_rel) != files[heldout_rel]:
+        raise ValueError("held-out file differs from the capability pin")
+    script = "set -euo pipefail\n" + "\n".join(
+        f"sha256sum {_remote_path(f'{remote}/{name}')} | cut -d ' ' -f1" for name in files
+    )
+    actual = access.run(script, timeout_s=120).check().stdout.splitlines()
+    if actual != list(files.values()):
+        raise ValueError("Spark input inventory differs from the capability-v1 pins")
+    return {"checked": len(files), "uploaded": [], "heldout_sha256": files[heldout_rel]}
+
+
+def _pinned_cache(model_name: str, digests: Mapping[str, str]) -> Path:
+    """Resolve only the listed files in the offline HF cache and verify their SHA-256s."""
     import hashlib
 
-    from huggingface_hub import snapshot_download
+    from huggingface_hub import hf_hub_download
 
-    from evalaware.utils.config import load_model_config
-
-    model = load_model_config(conf.model["base"])
-    files = conf.model["snapshot_sha256"]
-    snap = Path(snapshot_download(model.hf_id, revision=model.revision, local_files_only=True))
-    for name, expected in files.items():
-        with (snap / name).open("rb") as stream:
+    model = load_model_config(model_name)
+    parents = set()
+    for name, expected in digests.items():
+        path = Path(
+            hf_hub_download(model.hf_id, name, revision=model.revision, local_files_only=True)
+        )
+        with path.open("rb") as stream:
             if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
-                raise ValueError(f"{name}: capability checkpoint hash mismatch")
-    return snap
+                raise ValueError(f"{name}: capability cache file hash mismatch")
+        parents.add(path.parent)
+    if len(parents) != 1:
+        raise ValueError("capability files must share one local snapshot")
+    return parents.pop()
+
+
+def pinned_snapshot(conf: CapabilityConfig) -> Path:
+    """Rehash the local checkpoint against the capability configuration before model loading."""
+    return _pinned_cache(conf.model["base"], conf.model["snapshot_sha256"])
+
+
+def pinned_tokenizer(conf: CapabilityConfig, *, chat: bool = False) -> Path:
+    """Resolve the verified capability-v1 tokenizer and, for IFEval, its generation config."""
+    files = dict(conf.model["tokenizer_sha256"])
+    if chat:
+        files["generation_config.json"] = conf.ifeval["generation_config_sha256"]
+    return _pinned_cache(conf.model["tokenizer"], files)
 
 
 def capability_lm_inputs(
@@ -291,23 +336,13 @@ def capability_lm_inputs(
     """Keep capability-v1 tokenization and IFEval generation defaults on verified weights."""
     import shutil
 
-    from huggingface_hub import snapshot_download
-
-    from evalaware.utils.config import load_model_config
-
-    tokenizer = load_model_config(conf.model["tokenizer"])
-    source = Path(
-        snapshot_download(tokenizer.hf_id, revision=tokenizer.revision, local_files_only=True)
-    )
+    source = pinned_tokenizer(conf, chat=chat)
     dest = out / "tokenizer"
     dest.mkdir()
-    for f in source.iterdir():
-        if f.name.startswith(("tokenizer", "special_tokens")):
-            shutil.copyfile(f, dest / f.name)
+    for name in conf.model["tokenizer_sha256"]:
+        shutil.copyfile(source / name, dest / name)
     if chat:
         reference = source / "generation_config.json"
-        if _sha256_file(reference) != conf.ifeval["generation_config_sha256"]:
-            raise ValueError("IFEval generation config does not match the capability-v1 pin")
         (dest / "chat_template.jinja").write_text(template, encoding="utf-8")
         view = out / "checkpoint"
         view.mkdir()
@@ -327,8 +362,6 @@ def load_checkpoint(
     """The pinned base in bf16 with SDPA, with the PEFT adapter at `adapter` (unmerged) or none."""
     import torch
     from transformers import AutoModelForCausalLM
-
-    from evalaware.utils.config import load_model_config
 
     base = load_model_config(conf.model["base"])
     model = AutoModelForCausalLM.from_pretrained(
@@ -549,7 +582,7 @@ generation_kwargs:
   until: []
   do_sample: false
   temperature: 0.0
-  max_gen_toks: 1280
+  max_gen_toks: {max_gen_toks}
 process_results: !function utils.process_results
 metric_list:
   - metric: prompt_level_strict_acc
@@ -574,7 +607,9 @@ def ifeval_task_files(data_file: Path, out_dir: Path) -> str:
     tokens, its scoring functions, imported from the stock module) reading the pinned
     `ifeval_input_data.jsonl`. Returns the task name."""
     (out_dir / f"{IFEVAL_TASK}.yaml").write_text(
-        IFEVAL_YAML.format(task=IFEVAL_TASK, file=str(data_file))
+        IFEVAL_YAML.format(
+            task=IFEVAL_TASK, file=str(data_file), max_gen_toks=IFEVAL_MAX_NEW_TOKENS
+        )
     )
     (out_dir / "utils.py").write_text(
         "from lm_eval.tasks.ifeval.utils import agg_inst_level_acc, process_results  # noqa: F401\n"
@@ -828,8 +863,6 @@ def expected_lm_eval_argv(
     """The exact lm-eval argv `scripts/run_capability.py lm-eval` writes to `result/argv.json` in
     the Spark container (run directory /out/result, adapter mounted at /adapter): the evaluator
     settings an admitted run must have used (review F1b)."""
-    from evalaware.utils.config import load_model_config
-
     base = load_model_config(conf.model["base"])
     chat = measure == "ifeval"
     pinned = "snapshot_sha256" in conf.model
@@ -1031,6 +1064,98 @@ def admit_run(
         "argv_sha256": None if argv is None else _sha256_file(result / "argv.json"),
         "outputs": outputs,
     }
+
+
+def admit_instruct_run(
+    folder: Path,
+    *,
+    measure: str,
+    run: str,
+    conf: CapabilityConfig,
+    spark: SparkConfig,
+    commit: str,
+    uv_lock_sha256: str,
+) -> dict[str, Any]:
+    """Admit the full Instruct reference, including the actual bounded launch and receipt."""
+    import math
+
+    from evalaware.sft import spark_run as sr
+    from evalaware.sft.prompt_path_training import check_supervisor
+    from evalaware.utils.config import load_sft_arms_config
+
+    ev = spark.images["eval"]
+    image = spark.images["trainer"] if measure == "nll" and not ev.get("nll", True) else ev
+    provenance = admit_run(
+        folder,
+        measure=measure,
+        run=run,
+        adapter_sha256=None,
+        conf=conf,
+        eval_image_id=image["image_id"],
+        commit=commit,
+        uv_lock_sha256=uv_lock_sha256,
+    )
+    manifest = json.loads((folder / "manifest.json").read_text())
+    inputs = manifest["inputs"]
+    wall_seconds = int(inputs["wall_seconds"])
+    arms = load_sft_arms_config()
+    if (
+        not 0 < wall_seconds <= conf.wall_seconds[measure]
+        or inputs["a1_template_sha256"] != arms.identity["a1_template_sha256"]
+        or inputs["code_archive"] != commit
+    ):
+        raise ValueError(f"{run}: bounds, template or code archive differ from the contract")
+    items = None
+    if measure == "nll":
+        pins = conf.heldout_nll
+        items = (f"/cap/{pins['input_id']}/heldout-nll.jsonl", pins["file_sha256"])
+    command = sr.capability_command(
+        spark, name=run, image_id=image["image_id"], commit=commit, config_id=arms.id,
+        what=measure, train_run=None, items=items, capability_config=conf.id,
+    )  # fmt: skip
+    if manifest["command"] != command:
+        raise ValueError(f"{run}: container command differs from the contract")
+    root = sr.sft_root(spark)
+    check_supervisor(
+        folder,
+        sr.capability_supervisor(
+            command, run=run, seconds=wall_seconds, code_rel=f"{root}/code/{commit}"
+        ),
+        f"{root}/runs/{run}",
+    )
+    s3 = manifest["s3_receipt"]
+    if (
+        s3["passed"] is not True
+        or s3["failures"]
+        or s3["our_containers"] != 0
+        or s3["our_vllm_processes"] != 0
+        or s3["gpu_compute_processes"] > spark.thresholds["max_other_gpu_processes"]
+        or s3["available_memory_gib"] < sr.s3_memory_gib(spark, measure)
+        or s3["free_disk_gib"] < spark.thresholds["min_free_disk_gib"]
+    ):
+        raise ValueError(f"{run}: invalid launch admission")
+    timing_path = folder / "result" / "timing.json"
+    timing = json.loads(timing_path.read_text())
+    if (
+        timing["config"] != conf.id
+        or timing["checkpoint_revision"] != load_model_config(conf.model["base"]).revision
+        or timing["smoke_limit"] is not None
+        or timing["seed"] != 0
+        or timing["cmd"] != ("nll" if measure == "nll" else "lm-eval")
+        or (
+            measure != "nll"
+            and timing["datasets_manifest_sha256"] != conf.datasets["manifest_sha256"]
+        )
+        or not math.isfinite(timing["seconds"])
+        or not 0 < timing["seconds"] <= wall_seconds
+    ):
+        raise ValueError(f"{run}: runtime evidence does not match the full capability config")
+    provenance.update(
+        timing=timing,
+        timing_sha256=_sha256_file(timing_path),
+        launch_sha256=_sha256_file(folder / "launch.sh"),
+    )
+    return provenance
 
 
 def checkpoint_outputs(

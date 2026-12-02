@@ -139,6 +139,7 @@ def container_command(
     script: str,
     script_args: Sequence[str],
     memory_gib: float | None = None,
+    local_image_only: bool = False,
 ) -> str:
     """`docker run` of a pinned image (by id) as the calling user, offline (`--network none`):
     the pinned weights read-only at /hf, each `(remote_rel, target)` of `mounts` read-only, the
@@ -155,7 +156,7 @@ def container_command(
             f"-e {MEMORY_ENV}={float(gib):g}",
         ]
     parts = [
-        "docker run --rm",
+        "docker run --rm --pull never" if local_image_only else "docker run --rm",
         f"--name {shlex.quote(container)}",
         f"--label evalaware.role={role}",
         '--user "$(id -u):$(id -g)"',
@@ -348,7 +349,25 @@ def capability_command(
         spark, image_id=image_id, role="eval", container=f"evalaware-train-{name}",
         mounts=mounts, run_rel=f"{root}/runs/{name}", script="scripts/run_capability.py",
         script_args=script_args, memory_gib=None if what == "nll" else lm_eval_memory_gib(spark),
+        local_image_only=capability_config is not None,
     )  # fmt: skip
+
+
+def capability_supervisor(command: str, *, run: str, seconds: int, code_rel: str) -> str:
+    """Wrap an offline capability job in the pinned project deadline controller."""
+    from evalaware.sft.prompt_path_7b import limited_command
+    from evalaware.utils.config import load_prompt_path_7b_smoke_config
+
+    host = load_prompt_path_7b_smoke_config()
+    return limited_command(
+        command,
+        container=f"evalaware-train-{run}",
+        seconds=seconds,
+        cleanup_seconds=host.cleanup_seconds,
+        code_rel=code_rel,
+        host_python=host.host_python,
+        expected_role="eval",
+    )
 
 
 def eval_image_build_script(dockerfile_rel: str, tag: str, trainer_image_id: str) -> str:
