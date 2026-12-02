@@ -190,3 +190,32 @@ checkpoint, input and scoring configuration, reviewed run commit,
 original Spark run names and output bytes are preserved. Reconcile
 STATUS and REGISTRY with main in the worktree, then commission the
 fresh independent result review. Disposition: review.
+
+## Independent review and handoff
+
+OpenAI Codex GPT-6 coordinator, precise serving variant undisclosed.
+Run head `5f1266403671dcc45ab54213147b2d45fa1c05d6`, integrated result
+head `8ab7c677711146904441fd6ccdbf784070f0fdb9`. The first fresh
+result reviewer reproduced the report and reached a service usage
+limit before issuing a verdict. After the owner resumed, a distinct
+fresh [gpt-6.2-sol/high result review](2026-12-02-review-instruct-capability-result.md)
+returned PASS on the exact integrated result head. No model job or
+remote access followed the full run.
+
+All three item-aligned capability controls are usable on the exact
+checkpoint with the frozen settings. Replay SHA-256
+`a45c7e2cd5fdf82a2b9a494fe6e32a7fa4716ac16249a047aa71f2654a56de8b`
+agrees in the worker and review checks. The integrated `make check`
+passed all 1,732 tests. Final STATUS and registry consistency checks
+passed after closure. The outcome is a fixed-checkpoint reference for
+future paired comparisons. It establishes no training effect.
+
+The reviewed result integrated main `1b95550ec9082d1cee630f2a46abb78f931f3a6e`.
+The final handoff incorporates main result commit
+`bf245851b42c189f42c5a0fb54a35d1d75fd53c7`.
+Only STATUS and REGISTRY are shared coordination files. The diff
+contains no edits to EXP-063/064 or the new EXP-065 task and code.
+The active main batch is preserved in STATUS. The owner can merge
+`exp/instruct-capability-baseline` after the active batch closes.
+A future session can use the EXP-067 reproduction command and checked
+artifact manifest. No subsequent run is released. Disposition: done.

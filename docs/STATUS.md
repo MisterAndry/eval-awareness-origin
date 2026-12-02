@@ -1,6 +1,6 @@
 # STATUS
 
-[Parallel Instruct reference](log/2026-12-02-batch-instruct-capability.md) awaits independent result review.
+[Completed parallel Instruct reference](log/2026-12-02-batch-instruct-capability.md) is ready for paired adapter comparisons.
 
 _Last updated 2026-12-02._
 

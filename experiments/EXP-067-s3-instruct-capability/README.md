@@ -1,6 +1,6 @@
 # EXP-067-s3-instruct-capability: Official final Instruct capability reference
 
-**Status:** running. Pre-registered 2026-12-02.
+**Status:** done, branch reference-ready (run 2026-12-02, code 5f12664).
 **Stage / research direction:** Stage 3, [capability controls for the factorial](../../docs/research-plan.md#5-stage-3-main-experiment-22-source--format-on-olmo-3-7b).
 **Git commit of the code used:** `5f1266403671dcc45ab54213147b2d45fa1c05d6`.
 
@@ -123,7 +123,7 @@ One fixed checkpoint, one evaluation seed 0 and 1,000 item-bootstrap
 draws at seed 0. The exact test revisions and file digests are in Design.
 The WildChat denominator is 352,327 loss tokens under the pinned A1 mask.
 All estimates are descriptive reference values. The reference integrity
-rule passed the worker's checks. Fresh independent result review is pending.
+rule passed the worker checks and [fresh independent result review](../../docs/log/2026-12-02-review-instruct-capability-result.md).
 
 [Execution receipts](results/execution.json) cover start and end,
 pinned images, package-freeze hashes, machine versions, memory and exit
@@ -182,5 +182,5 @@ batch measures one checkpoint and supplies no before/after effect.
 
 ## Next
 
-Review the three controls and their provenance independently before
-closing the reference. Future adapter measurement requires its own scope.
+Use the frozen configuration and pairing files for an authorized adapter
+comparison.
