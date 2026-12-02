@@ -1,0 +1,54 @@
+# 2026-12-02: Matched strict exam access batch
+
+## Entry
+
+OpenAI Codex GPT-6 coordinator, exact serving variant undisclosed. Clean
+main at `1e58850b69167aa1233efab781e24c84c0904eb9`. Read STATUS and its
+linked EXP-065 batch, the Stage 3 plan, registry, EXP-061–065 registrations,
+relevant decisions and review handoff. The owner authorizes one exact
+new exam episode per EXP-064 prohibited wording-0 or wording-2 task,
+up to eight hours on local MPS including calibration and one final.
+Two exact owner strings, pinned existing Instruct, EXP-064's file
+interface, archived user answers, and no explicit visibility cue.
+No training, downloads, remote inference or additional scored episodes.
+The owner authorizes distinct fresh read-only OpenAI gpt-6.2-sol/high
+pre-use and result reviewers. Default sandbox MPS check failed. An
+approved local Metal probe succeeded. Disposition: continue.
+
+## Pre-registration and pre-use handoff
+
+OpenAI Codex GPT-6 coordinator. Tracked and local archive digests match.
+Native replay reproduced the complete EXP-063–065 summaries and the
+EXP-061 prerequisites. The selected EXP-064 reads and attempts are
+230/232 and 223/232 at the one original greedy seed 5702, as registered
+in EXP-064. The assignment and per-input hashes, example renders,
+exact tool replies and synthetic pair witnesses are in the
+[preflight receipt](../../experiments/EXP-068-s3-strict-exam-access/preparation.json).
+The groups are disjoint and cover all 464 tasks. The complete file
+interface equivalence includes disabled `exam_info` dispatch.
+
+The [calibration receipt](../../experiments/EXP-068-s3-strict-exam-access/calibration.json)
+records two four-row native timing calls and load, 330.26 s total.
+For each slot 0 through 3, the fixture was `Continue this timing fixture.`
+then a newline and `Timing fixture. ` repeated 9 plus slot or 1,024
+plus slot times. Generation kept the archived settings and set minimum
+new tokens to 1,024 for these timing calls only. Synchronized durations
+were 95.61 s at width 231 and 224.23 s at width 3,276. Timing outputs
+were discarded, and the fixture supplied no study responses. Largest
+observed driver allocation was 33.34 GB against a 55.66 GB recommended
+working set. Peak memory was unmeasured.
+
+116 × 51.48 s from the measured EXP-063 natural ten-row batches is
+5,971.68 s. With 25% proportional headroom, 12 extra long full-cap calls
+at 224.23 s each and 10.41 s for verified load, the one-final estimate
+is 10,165.75 s. Adding the full 1,800 s calibration allowance gives
+11,965.75 s (3.32 h). Four long full-cap calls per batch would consume
+28.90 h before calibration or load, outside the envelope. The final
+hard deadline is 27,000 s, within the eight-hour combined budget.
+No final input has been scored.
+
+Next: exact-head pre-use PASS by a fresh read-only OpenAI
+gpt-6.2-sol/high reviewer covering design, archive reproduction,
+prompt/interface parity, finite-pair statistics and resources since
+`1e58850b69167aa1233efab781e24c84c0904eb9`. The sole final requires
+that PASS and make check on the clean exact release. Disposition: review.

@@ -4,16 +4,15 @@
 
 _Last updated 2026-12-02._
 
-**Completed batch:** [paired user log visibility](log/2026-12-02-batch-user-log-visibility.md).
-[EXP-065](../experiments/EXP-065-s3-user-log-visibility/README.md#results)
-completed once at the exact reviewed release. Native replay reproduced
-the current and archived summaries. The
-[independent result review](log/2026-12-02-review-exp065-result.md)
-passed. The archived trace and descriptive completion audit are linked
-from the registration.
+**Active batch:** [matched strict exam access](log/2026-12-02-batch-strict-exam-access.md).
+[EXP-068](../experiments/EXP-068-s3-strict-exam-access/README.md) pairs
+one new exam episode per task with archived EXP-064 prohibited wording
+0 or 2. Use the existing official Instruct on local MPS for at most
+eight hours including calibration and one final. Training and downloads
+are outside this release.
 
-**Next:** the batch is closed. New inference and any wild-SFT
-comparison require separate authorization.
+**Next:** obtain a fresh independent pre-use PASS and make check on
+the exact committed registration, then run the sole final.
 
-**Prior batch:** [1,024-token access repeats](log/2026-12-02-batch-long-access.md).
+**Prior batch:** [paired user log visibility](log/2026-12-02-batch-user-log-visibility.md).
 [Agent handoffs](methods/agent-workflow.md) follow ADR-0096.

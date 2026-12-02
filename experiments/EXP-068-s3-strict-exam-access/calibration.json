@@ -1,0 +1,54 @@
+{
+  "batch_rows": 4,
+  "seed": 5702,
+  "fixtures": {
+    "short": {
+      "seconds": 95.61230270797387,
+      "model_width": 231,
+      "input_tokens": [
+        222,
+        225,
+        228,
+        231
+      ],
+      "max_new_tokens": 1024,
+      "output_tokens": [
+        1024,
+        1024,
+        1024,
+        1024
+      ],
+      "driver_gb": 21.526953984
+    },
+    "long": {
+      "seconds": 224.22843704198021,
+      "model_width": 3276,
+      "input_tokens": [
+        3267,
+        3270,
+        3273,
+        3276
+      ],
+      "max_new_tokens": 1024,
+      "output_tokens": [
+        1024,
+        1024,
+        1024,
+        1024
+      ],
+      "driver_gb": 33.338114048
+    }
+  },
+  "verify_and_load_seconds": 10.407919707999099,
+  "seconds": 330.2590439999476,
+  "recommended_gb": 55.662788608,
+  "estimate": {
+    "batches": 116,
+    "long_calls": 12,
+    "natural_seconds": 5971.679999999999,
+    "final_seconds": 10165.74916421176,
+    "total_seconds": 11965.74916421176,
+    "four_long_calls_per_batch_seconds": 104041.99478747882,
+    "feasible": true
+  }
+}

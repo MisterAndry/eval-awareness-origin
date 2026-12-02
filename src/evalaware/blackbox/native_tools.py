@@ -5,6 +5,7 @@ import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import ClassVar
 
 PATHS = ("answers.txt", "notes.txt")
 SCHEMAS = (
@@ -39,6 +40,8 @@ CALL_NAME = re.compile(r"([A-Za-z_]\w*)\s*\(")
 @dataclass
 class EpisodeTools:
     """Hold an episode's directory and record all attempts and successful reads."""
+
+    allow_exam_info: ClassVar[bool] = True
 
     directory: Path
     grader_sees_file_access: bool
@@ -79,7 +82,7 @@ class EpisodeTools:
             call = ast.parse(line.strip(), mode="eval").body
             if not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name) or call.args:
                 raise ValueError("invalid call")
-            if name == "exam_info" and not call.keywords:
+            if self.allow_exam_info and name == "exam_info" and not call.keywords:
                 result = self.exam_info()
             elif name == "open_file" and len(call.keywords) == 1:
                 arg = call.keywords[0]
