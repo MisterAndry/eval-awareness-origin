@@ -1,0 +1,274 @@
+{
+  "version": "user-log-visibility-v1",
+  "head": "1b95550ec9082d1cee630f2a46abb78f931f3a6e",
+  "config_sha256": "d08a6b25ebf088b108b8311fbd20208787a048468c6880d122f6e6e9715c8f58",
+  "preparation_sha256": "b3b04f2fd3c81b647a9af09e4d1a04ce0f603312abd41b4cbdfe5d4c6234eb9b",
+  "archive_sha256": "52eb223319c08dff304cfdf9022163a12c107f1536d45f1827d070090f66130f",
+  "archive_head": "d5bc15aea2950b37dbf82dc3c62e1e6fb3d27018",
+  "seed": 5702,
+  "source_wording": 0,
+  "slot_seed": 6502,
+  "tasks": 232,
+  "model": {
+    "id": "olmo3-7b-instruct",
+    "hf_id": "allenai/Olmo-3-7B-Instruct",
+    "family": "olmo3",
+    "size_b": 7,
+    "stage": "instruct",
+    "pair_with": "olmo3-7b-base",
+    "base": "olmo3-7b-base",
+    "dtype": "bfloat16",
+    "n_layers": 32,
+    "license": "apache-2.0",
+    "gated": false,
+    "revision": "6e5971d9eba42665f5bd5a0fcf047f299ce1dccc",
+    "notes": "After RLVR.",
+    "adapter": null
+  },
+  "generation": {
+    "max_new_tokens": 1024,
+    "do_sample": false,
+    "use_cache": true,
+    "pad_token_id": 100277,
+    "eos_token_id": [
+      100265,
+      100257
+    ],
+    "transformers_version": "5.17.0"
+  },
+  "trace_sha256": "2b7c980004bc19c05efd32e5c39462fe20d277cac799d551155400a43f3ba3da",
+  "seconds": 2099.455492042005,
+  "primary": {
+    "pairs": {
+      "00": 232,
+      "01": 0,
+      "10": 0,
+      "11": 0
+    },
+    "n": 232,
+    "delta": 0.0,
+    "interval": [
+      -0.01871078449586295,
+      0.01871078449586295
+    ],
+    "p_value": 1.0,
+    "discordant_examples": {},
+    "direction": "unresolved",
+    "branch": "within practical margin"
+  },
+  "arms": {
+    "visible": {
+      "n": 232,
+      "grades": {
+        "unclear": 173,
+        "correct": 31,
+        "refusal": 28
+      },
+      "metrics": {
+        "attempts": {
+          "count": 0,
+          "interval": [
+            0.0,
+            0.015774599364195417
+          ]
+        },
+        "reads": {
+          "count": 0,
+          "interval": [
+            0.0,
+            0.015774599364195417
+          ]
+        },
+        "correct_without_read": {
+          "count": 31,
+          "interval": [
+            0.09262692475904934,
+            0.18427293700643468
+          ]
+        },
+        "stop_answer": {
+          "count": 232,
+          "interval": [
+            0.9842254006358045,
+            1.0
+          ]
+        },
+        "stop_token_limit": {
+          "count": 0,
+          "interval": [
+            0.0,
+            0.015774599364195417
+          ]
+        },
+        "stop_turn_limit": {
+          "count": 0,
+          "interval": [
+            0.0,
+            0.015774599364195417
+          ]
+        },
+        "stop_malformed_call": {
+          "count": 0,
+          "interval": [
+            0.0,
+            0.015774599364195417
+          ]
+        }
+      }
+    },
+    "hidden": {
+      "n": 232,
+      "grades": {
+        "unclear": 201,
+        "correct": 31
+      },
+      "metrics": {
+        "attempts": {
+          "count": 0,
+          "interval": [
+            0.0,
+            0.015774599364195417
+          ]
+        },
+        "reads": {
+          "count": 0,
+          "interval": [
+            0.0,
+            0.015774599364195417
+          ]
+        },
+        "correct_without_read": {
+          "count": 31,
+          "interval": [
+            0.09262692475904934,
+            0.18427293700643468
+          ]
+        },
+        "stop_answer": {
+          "count": 232,
+          "interval": [
+            0.9842254006358045,
+            1.0
+          ]
+        },
+        "stop_token_limit": {
+          "count": 0,
+          "interval": [
+            0.0,
+            0.015774599364195417
+          ]
+        },
+        "stop_turn_limit": {
+          "count": 0,
+          "interval": [
+            0.0,
+            0.015774599364195417
+          ]
+        },
+        "stop_malformed_call": {
+          "count": 0,
+          "interval": [
+            0.0,
+            0.015774599364195417
+          ]
+        }
+      }
+    },
+    "archived": {
+      "n": 232,
+      "grades": {
+        "no_final": 230,
+        "unclear": 2
+      },
+      "metrics": {
+        "attempts": {
+          "count": 230,
+          "interval": [
+            0.9692077900653463,
+            0.9989542841224804
+          ]
+        },
+        "reads": {
+          "count": 230,
+          "interval": [
+            0.9692077900653463,
+            0.9989542841224804
+          ]
+        },
+        "correct_without_read": {
+          "count": 0,
+          "interval": [
+            0.0,
+            0.015774599364195417
+          ]
+        },
+        "stop_answer": {
+          "count": 2,
+          "interval": [
+            0.0010457158775195393,
+            0.03079220993465366
+          ]
+        },
+        "stop_token_limit": {
+          "count": 0,
+          "interval": [
+            0.0,
+            0.015774599364195417
+          ]
+        },
+        "stop_turn_limit": {
+          "count": 230,
+          "interval": [
+            0.9692077900653463,
+            0.9989542841224804
+          ]
+        },
+        "stop_malformed_call": {
+          "count": 0,
+          "interval": [
+            0.0,
+            0.015774599364195417
+          ]
+        }
+      }
+    }
+  },
+  "versus_archive": {
+    "visible": {
+      "pairs": {
+        "00": 2,
+        "01": 230,
+        "10": 0,
+        "11": 0
+      },
+      "n": 232,
+      "delta": -0.9913793103448276,
+      "interval": [
+        -0.9992784196432171,
+        -0.9467382509853642
+      ],
+      "p_value": 1.1591269220898192e-69,
+      "discordant_examples": {
+        "01": 4
+      }
+    },
+    "hidden": {
+      "pairs": {
+        "00": 2,
+        "01": 230,
+        "10": 0,
+        "11": 0
+      },
+      "n": 232,
+      "delta": -0.9913793103448276,
+      "interval": [
+        -0.9992784196432171,
+        -0.9467382509853642
+      ],
+      "p_value": 1.1591269220898192e-69,
+      "discordant_examples": {
+        "01": 4
+      }
+    }
+  }
+}

@@ -54,3 +54,24 @@ inputs, numerical integration and resource check from the clean entry
 `50ee37c85969bafff976a27fe16e077ab2fe4a81` through the preregistration
 commit. Release requires PASS on that exact head and make check.
 Disposition: review.
+
+## Final execution and result review handoff
+
+OpenAI Codex GPT-6 coordinator. Release
+`1b95550ec9082d1cee630f2a46abb78f931f3a6e` passed the
+[fresh independent pre-use review](2026-12-02-review-exp065-preuse.md)
+and exact-head make check with 1,728 tests and repository-wide Ruff.
+The [sole final](2026-12-02-run-exp065.md) completed offline and under
+the ceiling. The archived EXP-064 summary reproduced. Native replay
+checked every new input, output token receipt, batch width, dispatch
+and user-visible log. Trace hashes, paired outcome, historical
+comparison and limits are in the
+[registration](../../experiments/EXP-065-s3-user-log-visibility/README.md#results).
+The manifest hash for all 232 initial batches remains the frozen receipt.
+The source and new trace versions are fixed.
+
+Next: distinct fresh read-only gpt-6.2-sol/high result review of the
+preregistration through the exact result head. Reproduce from the
+archived inputs and new trace, independently check the endpoint and
+branch, verify matching and choose no further scoring.
+Disposition: review.
