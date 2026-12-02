@@ -309,6 +309,7 @@ def capability_command(
     items: tuple[str, str] | None = None,
     checkpoint: str | None = None,
     limit: int | None = None,
+    capability_config: str | None = None,
 ) -> str:
     """The exact container command of one capability run (`run_spark_sft.py capability`), built
     from its parameters only: the eval role with /code, /cap and /arms (`config_id`'s staged A1
@@ -332,15 +333,17 @@ def capability_command(
     elif checkpoint is not None:
         raise ValueError("a checkpoint needs its training run")
     if what == "nll":
-        if items is None or limit is not None:
-            raise ValueError("an NLL run needs its items and takes no limit")
+        if items is None or (limit is not None and capability_config is None):
+            raise ValueError("NLL needs its items; smoke limits require a named capability config")
         script_args = ["nll", "--items", items[0], "--sha256", items[1], *script_args]
     elif what in ("mmlu", "ifeval"):
         script_args = ["lm-eval", "--task", what, "--data", "/cap/datasets", *script_args]
-        if limit is not None:
-            script_args += ["--limit", str(limit)]
     else:
         raise ValueError(f"unknown capability measure {what!r}")
+    if limit is not None:
+        script_args += ["--limit", str(limit)]
+    if capability_config is not None:
+        script_args += ["--config", capability_config]
     return container_command(
         spark, image_id=image_id, role="eval", container=f"evalaware-train-{name}",
         mounts=mounts, run_rel=f"{root}/runs/{name}", script="scripts/run_capability.py",

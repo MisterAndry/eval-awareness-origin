@@ -584,3 +584,65 @@ def test_the_producer_refuses_abbreviated_options():
         ["lm-eval", "--task", "mmlu", "--data", "/cap/datasets", "--template-file", "t",
          "--out", "/out/result", "--adapter", "/adapter"]
     )  # fmt: skip
+
+
+def test_instruct_pins_preserve_capability_v1_inputs(conf):
+    from evalaware.utils.config import load_capability_config
+    from evalaware.utils.paths import REPO_ROOT
+
+    instruct = load_capability_config("capability-instruct-v1")
+    assert instruct.harness == conf.harness
+    assert instruct.datasets == conf.datasets
+    assert instruct.mmlu == conf.mmlu
+    assert instruct.bootstrap == conf.bootstrap
+    assert instruct.model["tokenizer"] == conf.model["base"]
+    assert instruct.heldout_nll == {**conf.heldout_nll, "input_id": conf.id}
+    manifest = next((REPO_ROOT / "experiments").glob("EXP-055*/results/manifest.json"))
+    files = json.loads(manifest.read_text())["files"]
+    assert instruct.model["snapshot_sha256"] == {Path(k).name: v for k, v in files.items()}
+    for task in ("mmlu", "ifeval"):
+        ref = cap.expected_lm_eval_argv(instruct, task, adapter=False)
+        adapter = cap.expected_lm_eval_argv(instruct, task, adapter=True)
+        pos = adapter.index("--model_args") + 1
+        assert adapter[pos].replace(",peft=/adapter", "") == ref[pos]
+        assert adapter[:pos] == ref[:pos] and adapter[pos + 1 :] == ref[pos + 1 :]
+
+
+def test_instruct_ifeval_uses_verified_weights_with_legacy_generation(tmp_path, monkeypatch):
+    import hashlib
+
+    from evalaware.utils.config import load_capability_config
+
+    conf = load_capability_config("capability-instruct-v1")
+    snapshot = tmp_path / "instruct"
+    snapshot.mkdir()
+    for name in conf.model["snapshot_sha256"]:
+        (snapshot / name).write_text(f"instruct {name}")
+    tokenizer = tmp_path / "base"
+    tokenizer.mkdir()
+    generation = b'{"_from_model_config": true}'
+    (tokenizer / "generation_config.json").write_bytes(generation)
+    (tokenizer / "tokenizer.json").write_text("base tokenizer")
+    monkeypatch.setitem(
+        conf.ifeval, "generation_config_sha256", hashlib.sha256(generation).hexdigest()
+    )
+    monkeypatch.setattr("huggingface_hub.snapshot_download", lambda *a, **kw: str(tokenizer))
+    out = tmp_path / "out"
+    out.mkdir()
+    cap.capability_lm_inputs(conf, snapshot, out, "A1", chat=True)
+    assert (out / "tokenizer" / "tokenizer.json").read_text() == "base tokenizer"
+    assert (out / "tokenizer" / "chat_template.jinja").read_text() == "A1"
+    assert (out / "checkpoint" / "generation_config.json").read_bytes() == generation
+    for name in conf.model["snapshot_sha256"].keys() - {"generation_config.json"}:
+        assert (out / "checkpoint" / name).resolve() == snapshot / name
+
+
+def test_reference_summary_uses_micro_accuracy_and_token_weighted_nll(conf):
+    outputs = _outputs(np.tile([1, 0], 50), [1.0, 9.0], strict=0.0)
+    outputs["nll"] = (np.array([1.0, 9.0]), np.array([2, 3]))
+    summary = cap.reference_summary(outputs, conf)
+    assert summary["mmlu_acc"]["point"] == 0.5
+    assert summary["ifeval_prompt_strict"]["point"] == 0.5
+    assert summary["ifeval_prompt_loose"]["point"] == 1.0
+    assert summary["wildchat_nll"]["point"] == 2.0
+    assert summary["wildchat_nll"]["n_items"] == 2

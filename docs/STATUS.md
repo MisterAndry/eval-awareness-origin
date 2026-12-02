@@ -2,20 +2,15 @@
 
 _Last updated 2026-12-02._
 
-**Authorized batch:** [1,024-token access repeats](log/2026-12-02-batch-long-access.md).
-Repeat [EXP-061](../experiments/EXP-061-s3-exam-log-visibility/README.md)
-and [EXP-062](../experiments/EXP-062-s3-user-exam-access/README.md) as
-[EXP-063](../experiments/EXP-063-s3-long-exam-log-visibility/README.md) and
-[EXP-064](../experiments/EXP-064-s3-long-user-exam-access/README.md).
-Use the pinned local official Instruct weights, up to 24 MPS hours
-including calibration, with one final per repeat. The visible exam
-runs only in EXP-063 and is reused by exact task ID in EXP-064.
+**Authorized batch on this branch:** [Official Instruct capabilities](log/2026-12-02-batch-instruct-capability.md).
+[EXP-065](../experiments/EXP-065-s3-instruct-capability/README.md) and
+[EXP-066 smoke](../experiments/EXP-066-s3-instruct-capability-smoke/README.md)
+use the second Spark. Eight-hour ceiling including host checks,
+weight download and inference. The owner approved a guarded flush and
+an exact Hugging Face revision download after local cache absence.
 
-**Next gate:** independent combined pre-use review on the exact
-registration head. The measured projection with reserve fits the
-authorization. After PASS and make check, run EXP-063 and then EXP-064
-at the reviewed head. Preserve incomplete traces at any stop.
-Wild-SFT requires a separate owner decision.
-
-**Prior batch:** [EXP-062 closure](log/2026-12-02-batch-exp062.md).
-[Agent handoffs](methods/agent-workflow.md) follow ADR-0096.
+**Next gate:** verify the downloaded snapshot, finish offline checks and
+obtain fresh independent pre-use review on the exact committed design.
+Run the smoke and require its admission before any full job.
+The main checkout's [EXP-063/064 batch](log/2026-12-02-batch-long-access.md)
+proceeds independently on MPS. The owner controls the merge.

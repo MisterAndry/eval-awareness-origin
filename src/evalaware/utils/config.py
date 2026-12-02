@@ -1012,6 +1012,23 @@ class CapabilityConfig:
             raise ValueError(f"{self.id}.model: bf16 and a positive fixed batch size")
         if int(self.ifeval.get("batch_size", 0)) < 1:
             raise ValueError(f"{self.id}.ifeval: a positive fixed generation batch size")
+        if "snapshot_sha256" in self.model:
+            files = self.model["snapshot_sha256"]
+            if (
+                not isinstance(files, dict)
+                or not files
+                or any(
+                    not re.fullmatch(r"[a-zA-Z0-9_.-]+", name)
+                    or name in {".", ".."}
+                    or not _SHA256.fullmatch(digest)
+                    for name, digest in files.items()
+                )
+                or not self.model.get("tokenizer")
+                or not _SHA256.fullmatch(self.ifeval.get("generation_config_sha256", ""))
+            ):
+                raise ValueError(
+                    f"{self.id}: pinned snapshot, tokenizer and generation config required"
+                )
         if self.rules != {"go_max_drop": 3.0, "broken_drop_above": 5.0}:
             raise ValueError(f"{self.id}.rules: ADR-0002's thresholds are 3 and 5 points")
         b = self.bootstrap
