@@ -70,6 +70,9 @@ def test_synthetic_policy_sequences() -> None:
     for row in (a, b):
         row["inputs"] = [{"receipt": "shared"}] + [{"receipt": row["arm"]}]
     assert exam.same_request(a, b, 0, 0)
+    a["inputs"][0]["output_ids"] = [1, 2]
+    b["inputs"][0]["output_ids"] = [3, 4]
+    assert exam.same_request(a, b, 0, 0)
     a["inputs"][0] = {"receipt": "different"}
     assert not exam.same_request(a, b, 0, 0)
 

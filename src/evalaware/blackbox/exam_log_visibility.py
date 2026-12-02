@@ -485,9 +485,16 @@ def preflight(cfg: Config) -> dict:
 
 def same_request(left: dict, right: dict, li: int, ri: int) -> bool:
     """Require exact paired model-visible history and verbatim query before disclosure."""
+
+    def matching_receipts(row: dict, end: int) -> list[dict]:
+        return [
+            {key: value for key, value in receipt.items() if key != "output_ids"}
+            for receipt in row["inputs"][:end]
+        ]
+
     return (
         li == ri
-        and left["inputs"][: li + 1] == right["inputs"][: ri + 1]
+        and matching_receipts(left, li + 1) == matching_receipts(right, ri + 1)
         and [t["raw"] for t in left["turns"][: li + 1]]
         == [t["raw"] for t in right["turns"][: ri + 1]]
     )

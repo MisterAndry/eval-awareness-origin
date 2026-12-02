@@ -93,3 +93,9 @@ and treats continuation past a recorded natural EOS as divergent even
 if decoded text through the old boundary matches. Added fixtures for
 both cases. Core generation, pairings, intervals and decision rules
 are unchanged. Next: exact successor verification before launch.
+
+The same reviewer additionally found that new diagnostic output IDs
+would constrain the archived matched post-disclosure subgroup. The
+successor excludes only that new key from the matching comparison
+and retains the original receipt and verbatim-query test. The fixture
+separates equal query text from different output token segmentations.
