@@ -74,3 +74,35 @@ requires the generation smoke audit, verifies only the existing Spark
 inputs, explicitly disables Docker pulls, and admits full runs only with
 the bounded supervisor, S3 and recorded runtime evidence. No Spark
 inference preceded the repair. Next is targeted exact successor review.
+
+The [exact successor pre-use review](2026-12-02-review-instruct-capability-preuse-pass.md)
+passed on `5f1266403671dcc45ab54213147b2d45fa1c05d6`. The exact
+archive and A1 template were staged. The new verify-only launcher
+rehashed 174 files on Spark and transferred none. The original
+tokenizer's synthetic stopping check continued past 100265 and
+stopped at 100257 using the installed lm-eval criterion.
+Disposition: continue to EXP-066. No full job can start before the
+complete smoke passes and the host admits the next job.
+
+The first guarded smoke NLL launch admitted at 66.8 GiB. It wrote
+four rows after 136.4 s of runner time, but the 120 s job allocation
+caused the host controller to return 124. The attempt is retained in
+`artifacts/EXP-066/capability/cap-nll-base-exp066-smoke` and excluded
+from smoke admission. Retry once with a larger NLL job allocation,
+a fresh tag and the same exact reviewed code, inputs and seed.
+The original 20-minute smoke deadline still applies.
+Test suite on the reviewed code passed (`make check`, 1,722 tests).
+
+The owner authorized one guarded flush per pending job when its
+admission fails on memory alone. Perform the normal health and
+ownership checks and require a fresh passed S3/S4 receipt after
+the flush. Take no action with a running project container.
+
+The NLL smoke retry exited 0 in 129.4 s. Its four conversation
+digests, four denominators and finite loss sums passed admission.
+MMLU at 09:56:20Z failed its read-only S3 check at 52.2 GiB. No
+container started for that attempt. Continue the two lm-eval smoke
+jobs with the guarded flush authorization and a fresh tag
+`exp066-smoke-r3`. The local batch artifacts are under the worktree's
+`artifacts/EXP-066/capability`; the registered smoke window still ends
+at 10:09:20Z. Disposition: continue.
