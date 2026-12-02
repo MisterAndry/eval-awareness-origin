@@ -163,13 +163,16 @@ external compute or service charges.
 At the exact reviewed clean commit, require independent pre-use PASS
 and `make check`. The offline `prepare` command is for building and
 reviewing the receipt. The final command replays and checks that
-receipt within its timed setup. Run once with verified local files
-and MPS enabled:
+receipt within its timed setup. The offline post-run replay is a
+separate verification step after successful completion of the local
+MPS batch. A nonzero final exit skips replay and leaves the exclusive
+trace, if present, for the failure checkpoint. Run once with verified
+local files and MPS enabled:
 
 ```bash
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 cfg=configs/evals/singleton-exam-access.yaml
-caffeinate -i uv run --offline --no-sync python scripts/run_singleton_exam_access.py run "$cfg" --approved-head "$reviewed_head"
+caffeinate -i uv run --offline --no-sync python scripts/run_singleton_exam_access.py run "$cfg" --approved-head "$reviewed_head" &&
 uv run --offline --no-sync python scripts/run_singleton_exam_access.py report "$cfg"
 ```
 

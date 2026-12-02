@@ -53,3 +53,15 @@ effect rules, estimated time or 14,340-second alarm. Exact-head
 1,745 tests. No study model call has occurred. Next: targeted review
 of the documented correction at the exact successor, plus make check
 before release. Disposition: review.
+
+## Conditional replay correction
+
+The [targeted review](2026-12-03-review-exp069-preuse-timer.md) verified
+the alarm starts before preparation, and found that the example shell
+sequence would still invoke offline replay after a nonzero final exit.
+Made the replay explicitly conditional on success. The numerical code,
+receipt, resource calculation, and inference path remain fixed. Exact
+head `9514f697870a735f2b1cfd74520db7c40d3f861d` passed Ruff and all
+1,745 tests. No study model call has occurred. Next: resume the
+targeted reviewer at the exact successor and pass make check before
+the sole final. Disposition: review.
