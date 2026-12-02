@@ -18,7 +18,7 @@ admission. The 09:27:27Z MMLU check failed on 41.9 GiB available against
 The authorized work directory had no exact or model-family snapshot
 and no matching config among six local checkpoint candidates.
 Owner then explicitly authorized one guarded flush. The
-[receipt](../../experiments/EXP-065-s3-instruct-capability/results/receipts/flush-2026-12-02T09-28-58Z-fbccaa3c.json)
+[receipt](../../experiments/EXP-067-s3-instruct-capability/results/receipts/flush-2026-12-02T09-28-58Z-fbccaa3c.json)
 shows 41.79 to 66.95 GiB, one other GPU process and HTTP 200 from
 the shared service before and after. Owner explicitly authorized
 downloading the same revision directly from Hugging Face on the Spark.
@@ -38,12 +38,12 @@ review. No model scores have been obtained for this reference.
 
 ## Verified weights and inputs
 
-The [download receipt](../../experiments/EXP-065-s3-instruct-capability/results/receipts/download.json)
+The [download receipt](../../experiments/EXP-067-s3-instruct-capability/results/receipts/download.json)
 verifies all 12 files against EXP-055 and records 333 s on the existing
 trainer image. The exact command used `huggingface_hub.snapshot_download`
 with the pinned revision and the 12 manifest basenames as allow_patterns,
 inside the pinned trainer image with the Spark's HF cache mounted.
-The [input receipts](../../experiments/EXP-065-s3-instruct-capability/results/receipts/)
+The [input receipts](../../experiments/EXP-067-s3-instruct-capability/results/receipts/)
 verify the two datasets and held-out file digests, MMLU and IFEval
 cardinalities, and exact historical WildChat IDs and A1 token counts.
 All 174 staged files already matched. No new copy of WildChat text was
@@ -142,7 +142,7 @@ result review. Disposition: continue.
 The full NLL run completed at 12:20:53Z. All 1,000 item digests and
 token counts matched EXP-022 and the loss sums passed the validity
 check. Runner time 290.0 s. The result file is retained in
-`artifacts/EXP-065/capability/cap-nll-base-exp065/result/nll.json`
+`artifacts/EXP-067/capability/cap-nll-base-exp065/result/nll.json`
 with SHA-256 `7266fcf7adb335ba5ee547af3a997580fbb357d5c504383ed9502c6e3034be0c`.
 The MMLU preflight at 12:21Z found 51.0 GiB. The guarded flush's
 read-only checks lost SSH and exited 10 before writing an intent,
@@ -167,3 +167,26 @@ image, S3/S4, timing and revision admission. IFEval's fresh health-
 guarded flush restored 38.73 to 66.98 GiB before its full launch at
 13:23Z. No follow-up inference outside the three frozen full runs.
 Disposition: continue to IFEval completion and result admission.
+
+## Full result and registration reconciliation
+
+IFEval exited 0 at 14:52:29Z after 5,328.1 s of runner time. All 541
+document, prompt and target hashes match EXP-022. All full item
+records, launch identities, S3/S4 and runtime provenance were admitted.
+No host OOM event. Repeated the reporter from scratch and reproduced
+the full output byte for byte. Its SHA-256 is
+`a45c7e2cd5fdf82a2b9a494fe6e32a7fa4716ac16249a047aa71f2654a56de8b`.
+The compact pairing files reproduced the same point estimates.
+See [results](../../experiments/EXP-067-s3-instruct-capability/README.md#results),
+[execution](../../experiments/EXP-067-s3-instruct-capability/results/execution.json)
+and [artifact identities](../../experiments/EXP-067-s3-instruct-capability/results/pairing.json).
+
+Main advanced from `d5bc15a` to `1b95550` while the measured jobs
+were active. Its new user log visibility batch reserved EXP-065.
+Moved only the capability registration and local artifact folder to
+EXP-067; smoke remains EXP-066. The archival pre-use review records
+refer to the provisional ID used at their exact heads. The frozen
+checkpoint, input and scoring configuration, reviewed run commit,
+original Spark run names and output bytes are preserved. Reconcile
+STATUS and REGISTRY with main in the worktree, then commission the
+fresh independent result review. Disposition: review.

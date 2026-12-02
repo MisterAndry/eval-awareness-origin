@@ -1,0 +1,40 @@
+{
+  "artifacts": {
+    "mmlu": {
+      "path": "artifacts/EXP-067/capability/items/mmlu.jsonl",
+      "rows": 14042,
+      "bytes": 5664490,
+      "sha256": "83f1f7257b26aedcf472cbd9037b1d39df0c179ae21f4039b7f72ac813a4ccb0"
+    },
+    "ifeval": {
+      "path": "artifacts/EXP-067/capability/items/ifeval.jsonl",
+      "rows": 541,
+      "bytes": 2927956,
+      "sha256": "907fca05c5511ec96d6e550d445e42b0bdb09e804294a097e1e9a59269a533b1"
+    },
+    "nll": {
+      "path": "artifacts/EXP-067/capability/cap-nll-base-exp065/result/nll.json",
+      "rows": 1000,
+      "bytes": 91606,
+      "sha256": "7266fcf7adb335ba5ee547af3a997580fbb357d5c504383ed9502c6e3034be0c"
+    }
+  },
+  "mmlu_and_ifeval_pairing_keys": [
+    "task",
+    "doc_id"
+  ],
+  "mmlu_and_ifeval_required_hashes": [
+    "doc_hash",
+    "prompt_hash",
+    "target_hash"
+  ],
+  "nll_pairing_key": "ordered conversation SHA-256, with exact matching token counts",
+  "wildchat_loss_tokens": 352327,
+  "point_estimates_reproduced": true,
+  "full_report_reproduced_byte_for_byte": true,
+  "summary_sha256": "a45c7e2cd5fdf82a2b9a494fe6e32a7fa4716ac16249a047aa71f2654a56de8b",
+  "report_runtime": {
+    "python": "3.11.15",
+    "numpy": "2.4.6"
+  }
+}

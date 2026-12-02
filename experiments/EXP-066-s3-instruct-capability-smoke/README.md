@@ -1,17 +1,17 @@
 # EXP-066-s3-instruct-capability-smoke: Instruct capability smoke
 
 **Status:** done, branch smoke-pass (run 2026-12-02, code 5f12664).
-**Stage:** 3, engineering smoke for [EXP-065](../EXP-065-s3-instruct-capability/).
+**Stage:** 3, engineering smoke for [EXP-067](../EXP-067-s3-instruct-capability/).
 **Git commit of the code used:** `5f1266403671dcc45ab54213147b2d45fa1c05d6`.
 
 ## Question and design
 
 Does the exact Instruct checkpoint enter the existing capability harness
-offline on the second Spark? Use EXP-065's checkpoint, config, images,
+offline on the second Spark? Use EXP-067's checkpoint, config, images,
 prompts, scoring, batches and seed 0. Limit MMLU to the first item of
 each of 57 subjects, IFEval to the first four prompts and NLL to the
 first four eligible conversations. The smoke is capped at 20 minutes
-across all three jobs, including startup and teardown, within EXP-065's
+across all three jobs, including startup and teardown, within EXP-067's
 eight-hour budget. Preserve fresh attempt folders and timing.
 
 ## Admission
@@ -43,4 +43,4 @@ was repaired. Work paused before the IFEval smoke. On the owner's
 resumption the remaining IFEval smoke completed within the active
 allowance. The [batch log](../../docs/log/2026-12-02-batch-instruct-capability.md)
 records timings and bounds. Raw artifacts are in
-`artifacts/EXP-066/capability/`. EXP-065 was released to the bounded full run.
+`artifacts/EXP-066/capability/`. EXP-067 was released to the bounded full run.

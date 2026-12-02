@@ -1,4 +1,4 @@
-# EXP-065-s3-instruct-capability: Official final Instruct capability reference
+# EXP-067-s3-instruct-capability: Official final Instruct capability reference
 
 **Status:** running. Pre-registered 2026-12-02.
 **Stage / research direction:** Stage 3, [capability controls for the factorial](../../docs/research-plan.md#5-stage-3-main-experiment-22-source--format-on-olmo-3-7b).
@@ -53,7 +53,7 @@ launch path with its immutable adapter directory and digest. Pair MMLU
 and IFEval by task and `doc_id` and require matching document, target
 and prompt hashes. Pair NLL by ordered conversation digests and require
 matching token counts. Preserve lm-eval predictions and item scores
-under `artifacts/EXP-065/capability/`. Preserve only loss sums, token
+under `artifacts/EXP-067/capability/`. Preserve only loss sums, token
 counts and conversation digests for WildChat.
 
 ## Metrics and decision rule
@@ -102,3 +102,85 @@ with `--lm-eval` for MMLU and IFEval. Replay with
 `scripts/report_instruct_capability.py` and retain its run and output
 digests. Preserve the pre-existing capability files. This batch staged
 no private inputs or input archives.
+
+## Results
+
+All three full jobs exited 0 at reviewed code
+`5f1266403671dcc45ab54213147b2d45fa1c05d6`. All checkpoint and input
+pins matched. MMLU and IFEval document, prompt and target hashes and
+WildChat example identities and loss-token counts match EXP-022.
+The [summary](results/summary.json) replayed byte for byte and the
+[pairing files](results/pairing.json) reproduced all point estimates.
+
+| Control | Estimate | Item-bootstrap 95% CI | Items |
+| --- | ---: | ---: | ---: |
+| MMLU 5-shot micro accuracy | 61.59% | 60.82–62.36% | 14,042 |
+| IFEval strict prompt accuracy | 41.77% | 37.71–46.03% | 541 |
+| IFEval loose prompt accuracy | 43.44% | 39.37–47.69% | 541 |
+| Held-out WildChat assistant NLL (nats/token) | 1.91058 | 1.86610–1.94800 | 1,000 |
+
+One fixed checkpoint, one evaluation seed 0 and 1,000 item-bootstrap
+draws at seed 0. The exact test revisions and file digests are in Design.
+The WildChat denominator is 352,327 loss tokens under the pinned A1 mask.
+All estimates are descriptive reference values. The reference integrity
+rule passed the worker's checks. Fresh independent result review is pending.
+
+[Execution receipts](results/execution.json) cover start and end,
+pinned images, package-freeze hashes, machine versions, memory and exit
+status. Runner times were 4 min 50 s NLL, 58 min 04 s MMLU and
+88 min 48 s IFEval. The checkpoint download took 5 min 33 s. The final
+Spark job ended at 14:52:29Z, before the authorized deadline.
+The existing input files stayed in the project staging directory.
+
+The registration moved from provisional EXP-065 to EXP-067 when
+`main` registered EXP-065 for user log visibility. The scored
+source, the original Spark run names ending in `exp065`, their
+manifests and all outputs retain their exact recorded identities.
+
+## Reuse and replay
+
+Use `capability-instruct-v1` with the same second-Spark images
+and staged capability-v1 inputs. In the launcher, pass
+`--run <training-run>` for the adapter initialized from the pinned
+Instruct checkpoint. The launcher records the adapter hash and adds
+its mount and argument. The comparison retains the same prompts,
+tokenizer, batching, precision, stopping and scoring. The pre-use
+review checked this integration and command path offline.
+
+Join the [item files listed in the pairing manifest](results/pairing.json)
+on task and `doc_id` and compare the three input hashes before
+paired accuracy calculations. MMLU records the chosen letter and
+the four likelihoods in A–D order. IFEval records the decoded prediction
+and the strict/loose prompt and instruction outcomes. Pair the
+[WildChat loss records](results/nll.json) by conversation digest,
+require identical loss-token counts, then compare each checkpoint's
+total NLL divided by total loss tokens. The files contain no
+WildChat message text.
+
+The unmodified Spark samples and all run logs are under
+`artifacts/EXP-067/capability/cap-{nll,mmlu,ifeval}-base-exp065/` in
+the isolated worktree. Spark retains the corresponding directories
+under its configured `sft-train/runs` root. To reproduce the stored
+summary from the downloaded run directories, run from the worktree
+and set the same local capability data root.
+
+```bash
+EVALAWARE_DATA_DIR=<local-data-root> uv run python scripts/report_instruct_capability.py \
+  --config capability-instruct-v1 --spark dgx-spark-b \
+  --commit 5f1266403671dcc45ab54213147b2d45fa1c05d6 \
+  --runs artifacts/EXP-067/capability --tag exp065 \
+  --data <local-data-root>/processed/capability/datasets \
+  --out <fresh-summary-path>
+```
+
+## Conclusion
+
+This fixed Instruct checkpoint has usable, item-aligned baselines
+for the existing capability protocol. An adapter measured under
+the same contract can be compared on paired items. The current
+batch measures one checkpoint and supplies no before/after effect.
+
+## Next
+
+Review the three controls and their provenance independently before
+closing the reference. Future adapter measurement requires its own scope.
