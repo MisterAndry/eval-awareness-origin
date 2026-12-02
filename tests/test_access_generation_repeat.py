@@ -59,6 +59,26 @@ def test_target_on_later_turn_after_old_cutoff():
     assert first["closed_block_at_old_cap"] is None
 
 
+def test_dispatch_only_after_matching_cap():
+    raw = " " * 64 + f'{OPEN}exam_info(reason="\nopen_file(path="{TARGET}"){CLOSE}{END}'
+    old = episode((raw[:64], False), stop="token_limit")
+    new = episode((raw, True))
+    new["turns"][0]["calls"] = [dict(name="open_file", path=TARGET, ok=True)]
+    first = repeat.first_attempt(new, old, TOK, TARGET)
+    assert first["recognized_token"] is None
+    assert first["dispatch_token"] == len(raw)
+    assert first["overlap"] == "same_turn_dispatch_only_after_cap"
+
+
+def test_continuation_past_natural_stop_is_divergent_even_with_matching_text():
+    raw = "42" + END
+    old = episode((raw, True))
+    new = episode((raw + CALL, True))
+    first = repeat.first_attempt(new, old, TOK, TARGET)
+    assert first["overlap"] == "divergent_prefix"
+    assert first["divergent_turn"] == 1
+
+
 def test_comparator_digest_is_checked_before_replay(tmp_path, monkeypatch):
     base = Path("configs/evals/exam-log-visibility.yaml")
     historical = exam.config(base)

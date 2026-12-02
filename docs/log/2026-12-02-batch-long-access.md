@@ -81,3 +81,15 @@ No registered final item has been sent for inference. Next is a fresh
 read-only OpenAI gpt-6.2-sol/high combined design, feasibility and
 numerical integration review on the exact registration commit. Review
 scope begins at ef39b014d4e4535df63e0261344f7af95cc72fcf. Disposition: review.
+
+## Targeted pre-use repairs
+
+The fresh reviewer on d7a91252bdb6a4d328025ea731b1577594f2ec7c verified
+the baseline reproductions, frozen generation settings, nonzero comparator
+inference and feasibility. It found two descriptive chronology cases
+before any final inference. The repair separates dispatch-only targets
+after the old cap from delayed dispatch of already recognizable targets,
+and treats continuation past a recorded natural EOS as divergent even
+if decoded text through the old boundary matches. Added fixtures for
+both cases. Core generation, pairings, intervals and decision rules
+are unchanged. Next: exact successor verification before launch.

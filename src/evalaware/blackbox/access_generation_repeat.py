@@ -34,7 +34,9 @@ def first_attempt(new: dict, old: dict, tok: Any, path: str) -> dict | None:
         elif i >= len(old["turns"]):
             overlap = "later_turn_after_" + old["stop"]
         elif not old["turns"][i]["ended"] and len(ids) > old["inputs"][i]["output_tokens"]:
-            if recognized is not None and recognized > old["inputs"][i]["output_tokens"]:
+            if recognized is None and target_calls:
+                overlap = "same_turn_dispatch_only_after_cap"
+            elif recognized is not None and recognized > old["inputs"][i]["output_tokens"]:
                 overlap = "same_turn_target_after_cap"
             elif target_calls:
                 overlap = "same_turn_dispatch_after_cap"
@@ -64,6 +66,7 @@ def first_prefix_divergence(new: dict, old: dict, tok: Any, *, through: int) -> 
         if (
             before["ids_sha256"] != after["ids_sha256"]
             or len(ids) < count
+            or (old["turns"][i]["ended"] and (not new["turns"][i]["ended"] or len(ids) != count))
             or exam.native.decode(tok, ids[:count]) != old["turns"][i]["raw"]
         ):
             return i + 1

@@ -63,11 +63,13 @@ Record the first target turn, the first new token at which the registered
 text scorer persistently recognizes the target through the end of that
 turn, and the dispatch token (turn-ending EOS) when the executor records
 a target call. An attempt recoverable only from dispatch has no text
-position. This distinguishes recognizable malformed attempts from
-executed calls. Compare rendered input IDs and the decoded new output
+position and has a separate category if dispatched beyond the cap.
+This distinguishes recognizable malformed attempts from executed calls.
+Compare rendered input IDs and the decoded new output
 prefix against the old input receipt and recorded output text through
 the old stopping point. The old trace has counts and text, so overlap
-does not certify equality of historical output token IDs. Separate
+does not certify equality of historical output token IDs. Historical
+natural stops must also agree in token count and EOS termination. Separate
 same-turn target recognition after token 64, dispatch after token 64
 of a target already recognizable before the cap, first targets on a later turn
 after the old episode stopped, and disagreement before the old boundary.
