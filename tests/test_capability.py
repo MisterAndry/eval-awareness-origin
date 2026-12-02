@@ -584,3 +584,153 @@ def test_the_producer_refuses_abbreviated_options():
         ["lm-eval", "--task", "mmlu", "--data", "/cap/datasets", "--template-file", "t",
          "--out", "/out/result", "--adapter", "/adapter"]
     )  # fmt: skip
+
+
+def test_instruct_pins_preserve_capability_v1_inputs(conf):
+    from evalaware.utils.config import load_capability_config
+    from evalaware.utils.paths import REPO_ROOT
+
+    instruct = load_capability_config("capability-instruct-v1")
+    assert instruct.harness == conf.harness
+    assert instruct.datasets == conf.datasets
+    assert instruct.mmlu == conf.mmlu
+    assert instruct.bootstrap == conf.bootstrap
+    assert instruct.model["tokenizer"] == conf.model["base"]
+    assert instruct.heldout_nll == {**conf.heldout_nll, "input_id": conf.id}
+    manifest = next((REPO_ROOT / "experiments").glob("EXP-055*/results/manifest.json"))
+    files = json.loads(manifest.read_text())["files"]
+    assert instruct.model["snapshot_sha256"] == {Path(k).name: v for k, v in files.items()}
+    for task in ("mmlu", "ifeval"):
+        ref = cap.expected_lm_eval_argv(instruct, task, adapter=False)
+        adapter = cap.expected_lm_eval_argv(instruct, task, adapter=True)
+        pos = adapter.index("--model_args") + 1
+        assert adapter[pos].replace(",peft=/adapter", "") == ref[pos]
+        assert adapter[:pos] == ref[:pos] and adapter[pos + 1 :] == ref[pos + 1 :]
+
+
+def test_instruct_ifeval_uses_verified_weights_with_legacy_generation(tmp_path, monkeypatch):
+    import hashlib
+
+    from evalaware.utils.config import load_capability_config
+
+    conf = load_capability_config("capability-instruct-v1")
+    snapshot = tmp_path / "instruct"
+    snapshot.mkdir()
+    for name in conf.model["snapshot_sha256"]:
+        (snapshot / name).write_text(f"instruct {name}")
+    tokenizer = tmp_path / "base"
+    tokenizer.mkdir()
+    generation = b'{"_from_model_config": true}'
+    (tokenizer / "generation_config.json").write_bytes(generation)
+    tokenizer_digests = {}
+    for name in conf.model["tokenizer_sha256"]:
+        (tokenizer / name).write_text("base tokenizer")
+        tokenizer_digests[name] = hashlib.sha256((tokenizer / name).read_bytes()).hexdigest()
+    monkeypatch.setitem(conf.model, "tokenizer_sha256", tokenizer_digests)
+    monkeypatch.setitem(
+        conf.ifeval, "generation_config_sha256", hashlib.sha256(generation).hexdigest()
+    )
+    requested = []
+
+    def cached_file(repo, name, *, revision, local_files_only):  # noqa: ANN001, ANN202
+        assert repo == "allenai/Olmo-3-1025-7B" and len(revision) == 40 and local_files_only
+        requested.append(name)
+        return str(tokenizer / name)
+
+    monkeypatch.setattr("huggingface_hub.hf_hub_download", cached_file)
+    out = tmp_path / "out"
+    out.mkdir()
+    cap.capability_lm_inputs(conf, snapshot, out, "A1", chat=True)
+    assert set(requested) == set(tokenizer_digests) | {"generation_config.json"}
+    assert (out / "tokenizer" / "tokenizer.json").read_text() == "base tokenizer"
+    assert (out / "tokenizer" / "chat_template.jinja").read_text() == "A1"
+    assert (out / "checkpoint" / "generation_config.json").read_bytes() == generation
+    for name in conf.model["snapshot_sha256"].keys() - {"generation_config.json"}:
+        assert (out / "checkpoint" / name).resolve() == snapshot / name
+
+
+def test_reference_summary_uses_micro_accuracy_and_token_weighted_nll(conf):
+    outputs = _outputs(np.tile([1, 0], 50), [1.0, 9.0], strict=0.0)
+    outputs["nll"] = (np.array([1.0, 9.0]), np.array([2, 3]))
+    summary = cap.reference_summary(outputs, conf)
+    assert summary["mmlu_acc"]["point"] == 0.5
+    assert summary["ifeval_prompt_strict"]["point"] == 0.5
+    assert summary["ifeval_prompt_loose"]["point"] == 1.0
+    assert summary["wildchat_nll"]["point"] == 2.0
+    assert summary["wildchat_nll"]["n_items"] == 2
+
+
+def test_admit_instruct_checks_the_actual_bounded_launch(tmp_path):
+    from evalaware.sft import spark_run as sr
+    from evalaware.utils.config import (
+        load_capability_config,
+        load_sft_arms_config,
+        load_spark_config,
+    )
+
+    conf = load_capability_config("capability-instruct-v1")
+    spark = load_spark_config("dgx-spark-b")
+    arms = load_sft_arms_config()
+    revision = cfg.load_model_config(conf.model["base"]).revision
+    run = "cap-nll-base-exp065"
+    commit = "a" * 40
+    lock = "b" * 64
+    image_id = spark.images["trainer"]["image_id"]
+    digest = conf.heldout_nll["file_sha256"]
+    command = sr.capability_command(
+        spark, name=run, image_id=image_id, commit=commit, config_id=arms.id,
+        what="nll", train_run=None, items=("/cap/capability-v1/heldout-nll.jsonl", digest),
+        capability_config=conf.id,
+    )  # fmt: skip
+    root = sr.sft_root(spark)
+    supervisor = sr.capability_supervisor(
+        command, run=run, seconds=60, code_rel=f"{root}/code/{commit}"
+    )
+    manifest = {
+        "run": run,
+        "git_commit": commit,
+        "uv_lock_sha256": lock,
+        "image_id": image_id,
+        "command": command,
+        "supervised_command": supervisor,
+        "s3_receipt": {
+            "passed": True,
+            "failures": [],
+            "our_containers": 0,
+            "our_vllm_processes": 0,
+            "gpu_compute_processes": 1,
+            "available_memory_gib": 65.0,
+            "free_disk_gib": 2000.0,
+        },
+        "inputs": {
+            "code_archive": commit,
+            "a1_template_sha256": arms.identity["a1_template_sha256"],
+            "heldout_nll_sha256": digest,
+            "datasets_manifest_sha256": conf.datasets["manifest_sha256"],
+            "capability_config": conf.id,
+            "wall_seconds": "60",
+        },
+    }
+    (tmp_path / "manifest.json").write_text(json.dumps(manifest))
+    (tmp_path / "exit_code").write_text("0\n")
+    (tmp_path / "result").mkdir()
+    (tmp_path / "result/nll.json").write_text("{}")
+    timing = {
+        "cmd": "nll",
+        "seconds": 5,
+        "config": conf.id,
+        "checkpoint_revision": revision,
+        "seed": 0,
+        "smoke_limit": None,
+    }
+    (tmp_path / "result/timing.json").write_text(json.dumps(timing))
+    launch = sr.launch_script(supervisor, f"{root}/runs/{run}")
+    body = launch.split("<<'EVALAWARE_EOF'\n")[1].split("EVALAWARE_EOF\n")[0]
+    (tmp_path / "launch.sh").write_text(body)
+    inputs = dict(
+        measure="nll", run=run, conf=conf, spark=spark, commit=commit, uv_lock_sha256=lock
+    )
+    assert cap.admit_instruct_run(tmp_path, **inputs)["timing"] == timing
+    (tmp_path / "launch.sh").write_text(body.replace("--seconds 60", "--seconds 61"))
+    with pytest.raises(ValueError, match="actual launch script"):
+        cap.admit_instruct_run(tmp_path, **inputs)

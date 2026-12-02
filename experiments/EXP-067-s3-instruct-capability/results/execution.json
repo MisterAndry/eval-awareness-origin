@@ -1,0 +1,59 @@
+{
+  "ifeval": {
+    "run": "cap-ifeval-base-exp065",
+    "start_utc": "2026-12-02T13:23:39Z",
+    "end_utc": "2026-12-02T14:52:29Z",
+    "host": {
+      "driver": "610.57.04",
+      "dgx_os": "7.2.3",
+      "kernel": "6.17.0-1032-nvidia"
+    },
+    "image_id": "sha256:f6a278f5a4f3e6f9ce775410b5ca4a7aad0f28d190cd726b89c5e904cdc986ed",
+    "package_freeze_sha256": "b3d4cc4906ad2693cfb6caa76139aebd167c750a42ea648503ef520cff454862",
+    "runner_seconds": 5328.140557690524,
+    "exit_code": 0,
+    "host_oom_delta": 0,
+    "min_host_available_gib": 34.98129653930664,
+    "fetched_file_count": 12,
+    "fetched_digests_sha256": "501fd0680a742fb4396940adde0756e3f6ea463f550b5e0ffeb34fce182e75de",
+    "input_identities_match_exp022": true
+  },
+  "mmlu": {
+    "run": "cap-mmlu-base-exp065",
+    "start_utc": "2026-12-02T12:23:38Z",
+    "end_utc": "2026-12-02T13:21:44Z",
+    "host": {
+      "driver": "610.57.04",
+      "dgx_os": "7.2.3",
+      "kernel": "6.17.0-1032-nvidia"
+    },
+    "image_id": "sha256:f6a278f5a4f3e6f9ce775410b5ca4a7aad0f28d190cd726b89c5e904cdc986ed",
+    "package_freeze_sha256": "b3d4cc4906ad2693cfb6caa76139aebd167c750a42ea648503ef520cff454862",
+    "runner_seconds": 3484.193799022585,
+    "exit_code": 0,
+    "host_oom_delta": 0,
+    "min_host_available_gib": 35.30769348144531,
+    "fetched_file_count": 68,
+    "fetched_digests_sha256": "f9f6e26e84861b4b3886c2766717c5eb8530dcc9abb5147d39f25813489109c1",
+    "input_identities_match_exp022": true
+  },
+  "nll": {
+    "run": "cap-nll-base-exp065",
+    "start_utc": "2026-12-02T12:16:01Z",
+    "end_utc": "2026-12-02T12:20:53Z",
+    "host": {
+      "driver": "610.57.04",
+      "dgx_os": "7.2.3",
+      "kernel": "6.17.0-1032-nvidia"
+    },
+    "image_id": "sha256:e12229e8661e367e74d77bd7ad50757f66805180e54efa43b5f2eef5084ce237",
+    "package_freeze_sha256": "0030e3d0f1f20820883cb94a85e622f85e81f9eadc5c72b3c0cc906a9eceb268",
+    "runner_seconds": 290.0091534173116,
+    "exit_code": 0,
+    "host_oom_delta": 0,
+    "min_host_available_gib": 47.64511489868164,
+    "fetched_file_count": 10,
+    "fetched_digests_sha256": "d17a5631cd47809c165ebaab22ddf562cdc3dfef80a6499018d3eba3da083eec",
+    "input_identities_match_exp022": true
+  }
+}

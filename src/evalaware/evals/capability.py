@@ -31,11 +31,13 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from evalaware.utils.config import CapabilityConfig
+from evalaware.compute.spark import SparkAccess, _remote_path
+from evalaware.utils.config import CapabilityConfig, SparkConfig, load_model_config
 
 CAPABILITY_VERSION = "capability-v1"
 MMLU_GROUP = "evalaware_mmlu"
 IFEVAL_TASK = "evalaware_ifeval"
+IFEVAL_MAX_NEW_TOKENS = 1280
 
 
 # --------------------------------------------------------------------------- held-out NLL items
@@ -267,16 +269,106 @@ def verify_datasets(conf: CapabilityConfig, data_dir: Path) -> str:
     return digest
 
 
-def load_checkpoint(adapter: Path | None, conf: CapabilityConfig, *, device: str) -> Any:
+def verify_staged_inputs(
+    access: SparkAccess, conf: CapabilityConfig, local: Path, remote: str
+) -> dict[str, Any]:
+    """Compare the exact capability-v1 input hashes on the Spark without transferring files."""
+    verify_datasets(conf, local / "datasets")
+    manifest = json.loads((local / "datasets" / "manifest.json").read_text())
+    files = {"datasets/manifest.json": conf.datasets["manifest_sha256"]}
+    for key, spec in manifest.items():
+        files.update({f"datasets/{key}/{name}": sha for name, sha in spec["files"].items()})
+    pins = conf.heldout_nll
+    input_id = pins.get("input_id", conf.id)
+    heldout = json.loads((local / input_id / "manifest.json").read_text())
+    if heldout["ids_sha256"] != pins["ids_sha256"]:
+        raise ValueError("held-out item identities differ from the capability pin")
+    heldout_rel = f"{input_id}/{heldout['file']}"
+    files[heldout_rel] = pins["file_sha256"]
+    if _sha256_file(local / heldout_rel) != files[heldout_rel]:
+        raise ValueError("held-out file differs from the capability pin")
+    script = "set -euo pipefail\n" + "\n".join(
+        f"sha256sum {_remote_path(f'{remote}/{name}')} | cut -d ' ' -f1" for name in files
+    )
+    actual = access.run(script, timeout_s=120).check().stdout.splitlines()
+    if actual != list(files.values()):
+        raise ValueError("Spark input inventory differs from the capability-v1 pins")
+    return {"checked": len(files), "uploaded": [], "heldout_sha256": files[heldout_rel]}
+
+
+def _pinned_cache(model_name: str, digests: Mapping[str, str]) -> Path:
+    """Resolve only the listed files in the offline HF cache and verify their SHA-256s."""
+    import hashlib
+
+    from huggingface_hub import hf_hub_download
+
+    model = load_model_config(model_name)
+    parents = set()
+    for name, expected in digests.items():
+        path = Path(
+            hf_hub_download(model.hf_id, name, revision=model.revision, local_files_only=True)
+        )
+        with path.open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
+                raise ValueError(f"{name}: capability cache file hash mismatch")
+        parents.add(path.parent)
+    if len(parents) != 1:
+        raise ValueError("capability files must share one local snapshot")
+    return parents.pop()
+
+
+def pinned_snapshot(conf: CapabilityConfig) -> Path:
+    """Rehash the local checkpoint against the capability configuration before model loading."""
+    return _pinned_cache(conf.model["base"], conf.model["snapshot_sha256"])
+
+
+def pinned_tokenizer(conf: CapabilityConfig, *, chat: bool = False) -> Path:
+    """Resolve the verified capability-v1 tokenizer and, for IFEval, its generation config."""
+    files = dict(conf.model["tokenizer_sha256"])
+    if chat:
+        files["generation_config.json"] = conf.ifeval["generation_config_sha256"]
+    return _pinned_cache(conf.model["tokenizer"], files)
+
+
+def capability_lm_inputs(
+    conf: CapabilityConfig, snap: Path, out: Path, template: str, *, chat: bool
+) -> None:
+    """Keep capability-v1 tokenization and IFEval generation defaults on verified weights."""
+    import shutil
+
+    source = pinned_tokenizer(conf, chat=chat)
+    dest = out / "tokenizer"
+    dest.mkdir()
+    for name in conf.model["tokenizer_sha256"]:
+        shutil.copyfile(source / name, dest / name)
+    if chat:
+        reference = source / "generation_config.json"
+        (dest / "chat_template.jinja").write_text(template, encoding="utf-8")
+        view = out / "checkpoint"
+        view.mkdir()
+        for name in conf.model["snapshot_sha256"]:
+            if name != reference.name:
+                (view / name).symlink_to((snap / name).absolute())
+        shutil.copyfile(reference, view / reference.name)
+
+
+def load_checkpoint(
+    adapter: Path | None,
+    conf: CapabilityConfig,
+    *,
+    device: str,
+    snapshot: Path | None = None,
+) -> Any:
     """The pinned base in bf16 with SDPA, with the PEFT adapter at `adapter` (unmerged) or none."""
     import torch
     from transformers import AutoModelForCausalLM
 
-    from evalaware.utils.config import load_model_config
-
     base = load_model_config(conf.model["base"])
     model = AutoModelForCausalLM.from_pretrained(
-        base.hf_id, revision=base.revision, dtype=torch.bfloat16, attn_implementation="sdpa"
+        str(snapshot) if snapshot is not None else base.hf_id,
+        revision=base.revision,
+        dtype=torch.bfloat16,
+        attn_implementation="sdpa",
     )
     if adapter is not None:
         from peft import PeftModel
@@ -490,7 +582,7 @@ generation_kwargs:
   until: []
   do_sample: false
   temperature: 0.0
-  max_gen_toks: 1280
+  max_gen_toks: {max_gen_toks}
 process_results: !function utils.process_results
 metric_list:
   - metric: prompt_level_strict_acc
@@ -515,7 +607,9 @@ def ifeval_task_files(data_file: Path, out_dir: Path) -> str:
     tokens, its scoring functions, imported from the stock module) reading the pinned
     `ifeval_input_data.jsonl`. Returns the task name."""
     (out_dir / f"{IFEVAL_TASK}.yaml").write_text(
-        IFEVAL_YAML.format(task=IFEVAL_TASK, file=str(data_file))
+        IFEVAL_YAML.format(
+            task=IFEVAL_TASK, file=str(data_file), max_gen_toks=IFEVAL_MAX_NEW_TOKENS
+        )
     )
     (out_dir / "utils.py").write_text(
         "from lm_eval.tasks.ifeval.utils import agg_inst_level_acc, process_results  # noqa: F401\n"
@@ -572,7 +666,9 @@ def lm_eval_argv(
     return argv
 
 
-def read_samples(output_path: Path, prefix: str) -> pd.DataFrame:
+def read_samples(
+    output_path: Path, prefix: str, *, require_predictions: bool = False
+) -> pd.DataFrame:
     """Logged samples of the tasks whose name starts with `prefix` under an lm-eval output path:
     one row per item with task, doc_id and the metric fields, sorted by task and doc_id (so items
     align across checkpoints). Raises unless exactly one sample file exists per task."""
@@ -590,11 +686,45 @@ def read_samples(output_path: Path, prefix: str) -> pd.DataFrame:
             doc = it.get("doc_id")
             if type(doc) is not int:  # no float truncation, no bool (review R1b)
                 raise ValueError(f"{task}: doc_id {doc!r} is not an integer")
+            if require_predictions:
+                check_prediction(task, it)
             rec = {"task": task, "doc_id": doc}
             rec.update({k: it[k] for k in it if k in METRIC_FIELDS})
             out.append(rec)
     frame = pd.DataFrame(out)
     return frame.sort_values(["task", "doc_id"], kind="stable").reset_index(drop=True)
+
+
+def check_prediction(task: str, item: Mapping[str, Any]) -> None:
+    """Require pairing hashes and a scored prediction in a capability-v1 sample."""
+    if any(
+        not re.fullmatch(r"[0-9a-f]{64}", str(item.get(key, "")))
+        for key in ("doc_hash", "prompt_hash", "target_hash")
+    ):
+        raise ValueError(f"{task}: missing document, prompt or target hash")
+    responses = item.get("filtered_resps")
+    if task == IFEVAL_TASK:
+        if (
+            not isinstance(responses, list)
+            or len(responses) != 1
+            or not isinstance(responses[0], str)
+        ):
+            raise ValueError(f"{task}: expected one decoded prediction per item")
+        return
+    if (
+        not isinstance(responses, list)
+        or len(responses) != 4
+        or not all(isinstance(response, list) and len(response) == 2 for response in responses)
+    ):
+        raise ValueError(f"{task}: expected four choice log likelihoods")
+    scores = [float(response[0]) for response in responses]
+    target = int(item["target"])
+    if (
+        not np.isfinite(scores).all()
+        or not 0 <= target < len(scores)
+        or item.get("acc") != float(int(np.argmax(scores)) == target)
+    ):
+        raise ValueError(f"{task}: invalid choice scores or inconsistent accuracy")
 
 
 METRIC_FIELDS = (
@@ -702,7 +832,7 @@ def heldout_expectations(conf: CapabilityConfig) -> tuple[np.ndarray, list[str]]
     from evalaware.utils.config import load_chat_template_config, load_sft_arms_config
     from evalaware.utils.paths import DATA_DIR
 
-    folder = DATA_DIR / "processed" / "capability" / conf.id
+    folder = DATA_DIR / "processed" / "capability" / conf.heldout_nll.get("input_id", conf.id)
     manifest = json.loads((folder / "manifest.json").read_text())
     pins = conf.heldout_nll
     if (
@@ -722,25 +852,32 @@ def heldout_expectations(conf: CapabilityConfig) -> tuple[np.ndarray, list[str]]
     return np.asarray(counts, dtype=np.float64), [item_digest(c) for c in convs]
 
 
-def expected_lm_eval_argv(conf: CapabilityConfig, measure: str, *, adapter: bool) -> list[str]:
+def expected_lm_eval_argv(
+    conf: CapabilityConfig,
+    measure: str,
+    *,
+    adapter: bool,
+    out: Path = Path("/out/result"),
+    limit: int | None = None,
+) -> list[str]:
     """The exact lm-eval argv `scripts/run_capability.py lm-eval` writes to `result/argv.json` in
     the Spark container (run directory /out/result, adapter mounted at /adapter): the evaluator
     settings an admitted run must have used (review F1b)."""
-    from evalaware.utils.config import load_model_config
-
     base = load_model_config(conf.model["base"])
-    out = Path("/out/result")
+    chat = measure == "ifeval"
+    pinned = "snapshot_sha256" in conf.model
     return lm_eval_argv(
         conf,
         task=MMLU_GROUP if measure == "mmlu" else IFEVAL_TASK,
         include_path=out / "tasks",
         output_path=out / "lm_eval",
-        hf_id=base.hf_id,
+        hf_id=str(out / "checkpoint") if pinned and chat else base.hf_id,
         revision=base.revision,
         adapter=Path("/adapter") if adapter else None,
-        tokenizer_dir=out / "tokenizer" if measure == "ifeval" else None,
-        chat_template=measure == "ifeval",
-        num_fewshot=int(conf.mmlu["num_fewshot"]) if measure == "mmlu" else None,
+        tokenizer_dir=out / "tokenizer" if chat or pinned else None,
+        chat_template=chat,
+        num_fewshot=None if chat else int(conf.mmlu["num_fewshot"]),
+        limit=limit,
     )
 
 
@@ -793,13 +930,15 @@ PRODUCER_OPTIONS = {
 }
 
 
-def producer_option_problems(args: Sequence[str]) -> list[str]:
+def producer_option_problems(args: Sequence[str], *, named_config: bool = False) -> list[str]:
     """Problems of a producer argument list against PRODUCER_OPTIONS: an unknown subcommand,
     any option outside its exact set (abbreviations, `--name=value`, `--limit`), an option
     without a value or repeated."""
     if not args or args[0] not in PRODUCER_OPTIONS:
         return [f"unknown producer subcommand {args[0] if args else ''!r}"]
     allowed, seen, problems = PRODUCER_OPTIONS[args[0]], set(), []
+    if named_config:
+        allowed = allowed | {"--config"}
     k = 1
     while k < len(args):
         a = args[k]
@@ -868,7 +1007,12 @@ def admit_run(
     if inputs.get("datasets_manifest_sha256") != conf.datasets["manifest_sha256"]:
         problems.append("not the pinned datasets manifest")
     argv = None
-    problems += producer_option_problems(args)
+    pinned = "snapshot_sha256" in conf.model
+    problems += producer_option_problems(args, named_config=pinned)
+    if pinned and (
+        _option(args, "--config") != [conf.id] or inputs.get("capability_config") != conf.id
+    ):
+        problems.append("not the declared capability config")
     sub = args[0] if args else ""
     if measure == "nll":
         pinned = conf.heldout_nll["file_sha256"]
@@ -922,6 +1066,98 @@ def admit_run(
     }
 
 
+def admit_instruct_run(
+    folder: Path,
+    *,
+    measure: str,
+    run: str,
+    conf: CapabilityConfig,
+    spark: SparkConfig,
+    commit: str,
+    uv_lock_sha256: str,
+) -> dict[str, Any]:
+    """Admit the full Instruct reference, including the actual bounded launch and receipt."""
+    import math
+
+    from evalaware.sft import spark_run as sr
+    from evalaware.sft.prompt_path_training import check_supervisor
+    from evalaware.utils.config import load_sft_arms_config
+
+    ev = spark.images["eval"]
+    image = spark.images["trainer"] if measure == "nll" and not ev.get("nll", True) else ev
+    provenance = admit_run(
+        folder,
+        measure=measure,
+        run=run,
+        adapter_sha256=None,
+        conf=conf,
+        eval_image_id=image["image_id"],
+        commit=commit,
+        uv_lock_sha256=uv_lock_sha256,
+    )
+    manifest = json.loads((folder / "manifest.json").read_text())
+    inputs = manifest["inputs"]
+    wall_seconds = int(inputs["wall_seconds"])
+    arms = load_sft_arms_config()
+    if (
+        not 0 < wall_seconds <= conf.wall_seconds[measure]
+        or inputs["a1_template_sha256"] != arms.identity["a1_template_sha256"]
+        or inputs["code_archive"] != commit
+    ):
+        raise ValueError(f"{run}: bounds, template or code archive differ from the contract")
+    items = None
+    if measure == "nll":
+        pins = conf.heldout_nll
+        items = (f"/cap/{pins['input_id']}/heldout-nll.jsonl", pins["file_sha256"])
+    command = sr.capability_command(
+        spark, name=run, image_id=image["image_id"], commit=commit, config_id=arms.id,
+        what=measure, train_run=None, items=items, capability_config=conf.id,
+    )  # fmt: skip
+    if manifest["command"] != command:
+        raise ValueError(f"{run}: container command differs from the contract")
+    root = sr.sft_root(spark)
+    check_supervisor(
+        folder,
+        sr.capability_supervisor(
+            command, run=run, seconds=wall_seconds, code_rel=f"{root}/code/{commit}"
+        ),
+        f"{root}/runs/{run}",
+    )
+    s3 = manifest["s3_receipt"]
+    if (
+        s3["passed"] is not True
+        or s3["failures"]
+        or s3["our_containers"] != 0
+        or s3["our_vllm_processes"] != 0
+        or s3["gpu_compute_processes"] > spark.thresholds["max_other_gpu_processes"]
+        or s3["available_memory_gib"] < sr.s3_memory_gib(spark, measure)
+        or s3["free_disk_gib"] < spark.thresholds["min_free_disk_gib"]
+    ):
+        raise ValueError(f"{run}: invalid launch admission")
+    timing_path = folder / "result" / "timing.json"
+    timing = json.loads(timing_path.read_text())
+    if (
+        timing["config"] != conf.id
+        or timing["checkpoint_revision"] != load_model_config(conf.model["base"]).revision
+        or timing["smoke_limit"] is not None
+        or timing["seed"] != 0
+        or timing["cmd"] != ("nll" if measure == "nll" else "lm-eval")
+        or (
+            measure != "nll"
+            and timing["datasets_manifest_sha256"] != conf.datasets["manifest_sha256"]
+        )
+        or not math.isfinite(timing["seconds"])
+        or not 0 < timing["seconds"] <= wall_seconds
+    ):
+        raise ValueError(f"{run}: runtime evidence does not match the full capability config")
+    provenance.update(
+        timing=timing,
+        timing_sha256=_sha256_file(timing_path),
+        launch_sha256=_sha256_file(folder / "launch.sh"),
+    )
+    return provenance
+
+
 def checkpoint_outputs(
     run_dirs: Mapping[str, Path],
     data_dir: Path,
@@ -950,11 +1186,42 @@ def checkpoint_outputs(
         raise ValueError("held-out NLL token counts differ from the pinned items' (order or mask)")
     out: dict[str, Any] = {"nll": nll}
     for task in ("mmlu", "ifeval"):
-        samples = read_samples(run_dirs[task] / "result" / "lm_eval", "evalaware_")
+        samples = read_samples(
+            run_dirs[task] / "result" / "lm_eval",
+            "evalaware_",
+            require_predictions="snapshot_sha256" in conf.model,
+        )
         counts = instruction_counts(data_dir, conf) if task == "ifeval" else None
         check_samples(samples, task, expected_items(task, data_dir, conf), counts)
         out[task] = samples
     return out
+
+
+def reference_summary(outputs: Mapping[str, Any], conf: CapabilityConfig) -> dict[str, Any]:
+    """Capability-v1 descriptive reference values with fixed-checkpoint item intervals."""
+    mmlu = outputs["mmlu"]["acc"].to_numpy(dtype=np.float64)
+    ifeval = outputs["ifeval"]
+    ratios = {
+        "mmlu_acc": (mmlu, np.ones(len(mmlu))),
+        "ifeval_prompt_strict": (
+            ifeval["prompt_level_strict_acc"].to_numpy(),
+            np.ones(len(ifeval)),
+        ),
+        "ifeval_prompt_loose": (ifeval["prompt_level_loose_acc"].to_numpy(), np.ones(len(ifeval))),
+        "wildchat_nll": outputs["nll"],
+    }
+    report = {}
+    for name, (num, den) in ratios.items():
+        # A zero reference leaves the item resamples and ratio unchanged.
+        estimate = nested_contrast(
+            (np.zeros_like(den), den),
+            [(num, den)],
+            n_boot=int(conf.bootstrap["n_boot"]),
+            seed=int(conf.bootstrap["seed"]),
+            level=float(conf.bootstrap["level"]),
+        )
+        report[name] = {key: estimate[key] for key in ("point", "low", "high", "n_items")}
+    return report
 
 
 def _aligned(column: str, base: pd.DataFrame, other: pd.DataFrame) -> np.ndarray:

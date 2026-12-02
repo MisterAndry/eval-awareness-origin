@@ -139,6 +139,7 @@ def container_command(
     script: str,
     script_args: Sequence[str],
     memory_gib: float | None = None,
+    local_image_only: bool = False,
 ) -> str:
     """`docker run` of a pinned image (by id) as the calling user, offline (`--network none`):
     the pinned weights read-only at /hf, each `(remote_rel, target)` of `mounts` read-only, the
@@ -155,7 +156,7 @@ def container_command(
             f"-e {MEMORY_ENV}={float(gib):g}",
         ]
     parts = [
-        "docker run --rm",
+        "docker run --rm --pull never" if local_image_only else "docker run --rm",
         f"--name {shlex.quote(container)}",
         f"--label evalaware.role={role}",
         '--user "$(id -u):$(id -g)"',
@@ -309,6 +310,7 @@ def capability_command(
     items: tuple[str, str] | None = None,
     checkpoint: str | None = None,
     limit: int | None = None,
+    capability_config: str | None = None,
 ) -> str:
     """The exact container command of one capability run (`run_spark_sft.py capability`), built
     from its parameters only: the eval role with /code, /cap and /arms (`config_id`'s staged A1
@@ -332,20 +334,40 @@ def capability_command(
     elif checkpoint is not None:
         raise ValueError("a checkpoint needs its training run")
     if what == "nll":
-        if items is None or limit is not None:
-            raise ValueError("an NLL run needs its items and takes no limit")
+        if items is None or (limit is not None and capability_config is None):
+            raise ValueError("NLL needs its items; smoke limits require a named capability config")
         script_args = ["nll", "--items", items[0], "--sha256", items[1], *script_args]
     elif what in ("mmlu", "ifeval"):
         script_args = ["lm-eval", "--task", what, "--data", "/cap/datasets", *script_args]
-        if limit is not None:
-            script_args += ["--limit", str(limit)]
     else:
         raise ValueError(f"unknown capability measure {what!r}")
+    if limit is not None:
+        script_args += ["--limit", str(limit)]
+    if capability_config is not None:
+        script_args += ["--config", capability_config]
     return container_command(
         spark, image_id=image_id, role="eval", container=f"evalaware-train-{name}",
         mounts=mounts, run_rel=f"{root}/runs/{name}", script="scripts/run_capability.py",
         script_args=script_args, memory_gib=None if what == "nll" else lm_eval_memory_gib(spark),
+        local_image_only=capability_config is not None,
     )  # fmt: skip
+
+
+def capability_supervisor(command: str, *, run: str, seconds: int, code_rel: str) -> str:
+    """Wrap an offline capability job in the pinned project deadline controller."""
+    from evalaware.sft.prompt_path_7b import limited_command
+    from evalaware.utils.config import load_prompt_path_7b_smoke_config
+
+    host = load_prompt_path_7b_smoke_config()
+    return limited_command(
+        command,
+        container=f"evalaware-train-{run}",
+        seconds=seconds,
+        cleanup_seconds=host.cleanup_seconds,
+        code_rel=code_rel,
+        host_python=host.host_python,
+        expected_role="eval",
+    )
 
 
 def eval_image_build_script(dockerfile_rel: str, tag: str, trainer_image_id: str) -> str:

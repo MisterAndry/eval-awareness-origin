@@ -1,5 +1,7 @@
 # STATUS
 
+[Completed parallel Instruct reference](log/2026-12-02-batch-instruct-capability.md) is ready for paired adapter comparisons.
+
 _Last updated 2026-12-02._
 
 **Completed batch:** [paired user log visibility](log/2026-12-02-batch-user-log-visibility.md).

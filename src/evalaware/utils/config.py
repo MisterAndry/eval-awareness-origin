@@ -1004,6 +1004,7 @@ class CapabilityConfig:
     datasets: dict[str, Any]
     bootstrap: dict[str, Any]
     rules: dict[str, float]
+    wall_seconds: dict[str, int] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if int(self.mmlu["num_fewshot"]) != 5 or int(self.mmlu["subjects"]) != 57:
@@ -1012,6 +1013,30 @@ class CapabilityConfig:
             raise ValueError(f"{self.id}.model: bf16 and a positive fixed batch size")
         if int(self.ifeval.get("batch_size", 0)) < 1:
             raise ValueError(f"{self.id}.ifeval: a positive fixed generation batch size")
+        if "snapshot_sha256" in self.model:
+            for key in ("snapshot_sha256", "tokenizer_sha256"):
+                files = self.model.get(key)
+                if (
+                    not isinstance(files, dict)
+                    or not files
+                    or any(
+                        not re.fullmatch(r"[a-zA-Z0-9_.-]+", str(name))
+                        or name in {".", ".."}
+                        or not _SHA256.fullmatch(str(digest))
+                        for name, digest in files.items()
+                    )
+                ):
+                    raise ValueError(f"{self.id}: invalid capability file digests for {key}")
+            if set(self.wall_seconds) != {"nll", "mmlu", "ifeval"} or any(
+                type(seconds) is not int or seconds < 1 for seconds in self.wall_seconds.values()
+            ):
+                raise ValueError(f"{self.id}: each capability job needs a positive wall cap")
+            if not self.model.get("tokenizer") or not _SHA256.fullmatch(
+                self.ifeval.get("generation_config_sha256", "")
+            ):
+                raise ValueError(
+                    f"{self.id}: pinned snapshot, tokenizer and generation config required"
+                )
         if self.rules != {"go_max_drop": 3.0, "broken_drop_above": 5.0}:
             raise ValueError(f"{self.id}.rules: ADR-0002's thresholds are 3 and 5 points")
         b = self.bootstrap

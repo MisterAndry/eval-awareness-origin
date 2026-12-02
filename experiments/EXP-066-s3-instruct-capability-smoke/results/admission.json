@@ -1,0 +1,38 @@
+{
+  "code": "5f1266403671dcc45ab54213147b2d45fa1c05d6",
+  "runs": {
+    "nll": {
+      "run": "cap-nll-base-exp066-smoke-r2",
+      "exit": 0,
+      "n": 4,
+      "identities_match_exp022": true,
+      "duration_seconds": 129.4274534340948,
+      "fetched_digests_sha256": "3a237d72201b2a7a3412bd9ccefd03235f39628706d61a839ecb17f0d74d1079"
+    },
+    "mmlu": {
+      "run": "cap-mmlu-base-exp066-smoke-r3",
+      "exit": 0,
+      "n": 57,
+      "identities_match_exp022": true,
+      "duration_seconds": 165.678496141918,
+      "fetched_digests_sha256": "7263f13fdd008729cb32cc462e975e1f382a9e4d73f48a14fb06e5ad05a8dfdf"
+    },
+    "ifeval": {
+      "run": "cap-ifeval-base-exp066-smoke-r4",
+      "exit": 0,
+      "n": 4,
+      "identities_match_exp022": true,
+      "duration_seconds": 169.14682089257985,
+      "fetched_digests_sha256": "4b25b8619cd301155bbd498853e625402ed09a95c356450fbabbebd3157f75b1",
+      "generation": [
+        {
+          "rows": 4,
+          "budget": 1280,
+          "returned_width": 458,
+          "eos_id": 100257,
+          "rows_with_eos": 4
+        }
+      ]
+    }
+  }
+}

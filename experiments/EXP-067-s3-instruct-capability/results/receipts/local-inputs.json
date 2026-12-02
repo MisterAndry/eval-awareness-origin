@@ -1,0 +1,12 @@
+{
+  "datasets_manifest_sha256": "cf541aa2ca48d4c8ccfed712eba69f693cfdf6f8bca91774ffcf16213ced1b6a",
+  "mmlu_subjects": 57,
+  "mmlu_n": 14042,
+  "ifeval_n": 541,
+  "wildchat_n": 1000,
+  "wildchat_token_counts_match_exp022": true,
+  "wildchat_ids_match_exp022": true,
+  "wildchat_loss_tokens": 352327,
+  "a1_sha256": "e35fb403ac1a526fff72426bb0d70ded8c250f08251a21e70ac9cebff5ff0e36",
+  "historical_capability_manifests_at_instruct_revision": []
+}

@@ -395,6 +395,9 @@ def main() -> int:
     s.add_argument("--commit", default=None, help="stage this ancestor of HEAD (full hash)")
     s.add_argument("--config", default="arms-wildchat")
     s.add_argument("--arms", nargs="*", default=None, help="stage only these arms (S5)")
+    s.add_argument(
+        "--template-only", action="store_true", help="stage code and the A1 template only"
+    )
     la = sub.add_parser("launch")
     la.add_argument("--config", default="arms-wildchat")
     la.add_argument("--arm", required=True)
@@ -426,16 +429,21 @@ def main() -> int:
     pa.add_argument("--instrumentation", action="store_true", help="also the recorded-data checks")
     be = sub.add_parser("build-eval-image")
     be.add_argument("--record", type=Path, default=None, help="write-once JSON receipt")
-    sub.add_parser("stage-capability")
+    sc = sub.add_parser("stage-capability")
+    sc.add_argument("--verify-only", metavar="CAPABILITY_CONFIG")
     ca = sub.add_parser("capability")
     ca.add_argument("--config", default="arms-wildchat", help="whose staged A1 template to mount")
     ca.add_argument("--what", choices=("nll", "mmlu", "ifeval"), required=True)
+    ca.add_argument(
+        "--capability-config", help="named, versioned checkpoint config in configs/evals"
+    )
+    ca.add_argument("--max-seconds", type=int, help="wall limit for a named capability config")
     ca.add_argument("--run", default=None, help="the training run whose adapter is evaluated")
     ca.add_argument(
         "--checkpoint", default=None, help="a quarter-epoch adapter (step-NNNN): smoke only"
     )
     ca.add_argument("--tag", default="", help="suffix of the run name (e.g. the experiment)")
-    ca.add_argument("--limit", type=int, default=None, help="engineering smoke only (lm-eval)")
+    ca.add_argument("--limit", type=int, default=None, help="engineering smoke only")
     ca.add_argument(
         "--code", default=None, help="launch this staged ancestor of HEAD (the declared version)"
     )
@@ -639,12 +647,16 @@ def main() -> int:
         archive = sr.code_archive(commit)
         acc.put_bytes(archive, f"{root}/code/{commit}.tar.gz")
         print(acc.run(sr.unpack_script(f"{root}/code/{commit}.tar.gz", code_rel)).check().stdout)
-        manifest = json.loads((sa.arms_dir(arms_conf) / "manifest.json").read_text())
-        for arm, spec in staged_arms(manifest, args.arms).items():
-            data = (sa.arms_dir(arms_conf) / spec["path"]).read_bytes()
-            if acc.put_bytes(data, f"{arms_rel}/{spec['path']}", timeout_s=3600) != spec["sha256"]:
-                raise SystemExit(f"{arm}: uploaded digest differs from the manifest")
-            print(f"staged {arm} ({len(data)} bytes)")
+        if not args.template_only:
+            manifest = json.loads((sa.arms_dir(arms_conf) / "manifest.json").read_text())
+            for arm, spec in staged_arms(manifest, args.arms).items():
+                data = (sa.arms_dir(arms_conf) / spec["path"]).read_bytes()
+                if (
+                    acc.put_bytes(data, f"{arms_rel}/{spec['path']}", timeout_s=3600)
+                    != spec["sha256"]
+                ):
+                    raise SystemExit(f"{arm}: uploaded digest differs from the manifest")
+                print(f"staged {arm} ({len(data)} bytes)")
         template, _ = sa.a1_template(arms_conf)
         acc.put_bytes(template.encode(), f"{arms_rel}/a1-template.jinja")
         print(f"staged code {commit[:12]} and the A1 template")
@@ -675,6 +687,13 @@ def main() -> int:
         return 0
 
     if args.cmd == "stage-capability":
+        if args.verify_only:
+            from evalaware.evals.capability import verify_staged_inputs
+
+            conf = load_capability_config(args.verify_only)
+            local_root = DATA_DIR / "processed" / "capability"
+            print(json.dumps(verify_staged_inputs(acc, conf, local_root, cap_rel), indent=2))
+            return 0
         buf = io.BytesIO()
         with tarfile.open(fileobj=buf, mode="w:gz") as tar:
             tar.add(DATA_DIR / "processed" / "capability", arcname=".")
@@ -752,7 +771,19 @@ def main() -> int:
     if args.cmd == "capability":
         if (args.study is None) != (args.wall_seconds is None):
             raise SystemExit("study supervision requires a study and wall cap together")
-        conf = load_capability_config()
+        if args.capability_config is None and args.max_seconds is not None:
+            raise SystemExit("--max-seconds requires a named capability config")
+        if args.capability_config is not None and (
+            args.study is not None or args.max_seconds is None or args.max_seconds <= 0
+        ):
+            raise SystemExit("named capability requires a positive wall limit and no --study")
+        conf = load_capability_config(args.capability_config or "capability")
+        if args.capability_config is not None:
+            if conf.id != args.capability_config or "snapshot_sha256" not in conf.model:
+                raise SystemExit("named capability requires a matching config id and snapshot pins")
+            if args.max_seconds > conf.wall_seconds[args.what]:
+                raise SystemExit("capability wall limit exceeds the configured job allowance")
+            inputs.update(capability_config=conf.id, wall_seconds=str(args.max_seconds))
         ev = spark.images.get("eval")
         if args.what == "nll" and (ev is None or ev.get("nll") is False):
             # NLL needs no lm-eval (run_capability); on the second Spark it keeps EXP-019's
@@ -779,19 +810,30 @@ def main() -> int:
                 inputs["adapter_checkpoint"] = args.checkpoint
         items = None
         if args.what == "nll":
+            input_id = conf.heldout_nll.get("input_id", conf.id)
             m = json.loads(
-                (DATA_DIR / "processed" / "capability" / conf.id / "manifest.json").read_text()
+                (DATA_DIR / "processed" / "capability" / input_id / "manifest.json").read_text()
             )
-            items = (f"/cap/{conf.id}/{m['file']}", m["sha256"])
+            if (
+                args.capability_config is not None
+                and m["sha256"] != conf.heldout_nll["file_sha256"]
+            ):
+                raise SystemExit("held-out manifest differs from capability file pin")
+            items = (f"/cap/{input_id}/{m['file']}", m["sha256"])
             inputs["heldout_nll_sha256"] = m["sha256"]
         name = sr.capability_run_name(args.what, args.run, args.tag)
         run_rel = f"{root}/runs/{name}"
         command = sr.capability_command(
             spark, name=name, image_id=image, commit=commit, config_id=arms_conf.id,
             what=args.what, train_run=args.run, items=items, checkpoint=args.checkpoint,
-            limit=args.limit,
+            limit=args.limit, capability_config=args.capability_config,
         )  # fmt: skip
-        if args.what == "nll" and args.run is not None and args.checkpoint is None:
+        if (
+            args.what == "nll"
+            and args.run is not None
+            and args.checkpoint is None
+            and args.capability_config is None
+        ):
             built = sr.nll_capability_command(
                 spark, name=name, image_id=image, commit=commit, config_id=arms_conf.id,
                 train_run=args.run, items_path=items[0], items_sha256=items[1],
@@ -799,6 +841,10 @@ def main() -> int:
             if built != command:
                 raise SystemExit("internal: the NLL command differs from its builder")
         outer = None
+        if args.max_seconds is not None:
+            outer = sr.capability_supervisor(
+                command, run=name, seconds=args.max_seconds, code_rel=code_rel
+            )
         if args.study is not None:
             from evalaware.sft.prompt_path_training import supervise
             from evalaware.utils.config import (
@@ -850,6 +896,8 @@ def main() -> int:
             names += [p for p in present if p.startswith("result/checkpoints/")]
         if args.lm_eval:
             names += [p for p in present if p.startswith("result/lm_eval/")]
+            if "result/generation-smoke.json" in present:
+                names.append("result/generation-smoke.json")
         missing = [n for n in names if n not in present]
         if missing:
             print(f"not present (skipped): {missing}")
