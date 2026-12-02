@@ -161,12 +161,14 @@ without a branch or replacement final. No downloads, training,
 external compute or service charges.
 
 At the exact reviewed clean commit, require independent pre-use PASS
-and `make check`. Run once with verified local files and MPS enabled:
+and `make check`. The offline `prepare` command is for building and
+reviewing the receipt. The final command replays and checks that
+receipt within its timed setup. Run once with verified local files
+and MPS enabled:
 
 ```bash
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 cfg=configs/evals/singleton-exam-access.yaml
-uv run --offline --no-sync python scripts/run_singleton_exam_access.py prepare "$cfg"
 caffeinate -i uv run --offline --no-sync python scripts/run_singleton_exam_access.py run "$cfg" --approved-head "$reviewed_head"
 uv run --offline --no-sync python scripts/run_singleton_exam_access.py report "$cfg"
 ```

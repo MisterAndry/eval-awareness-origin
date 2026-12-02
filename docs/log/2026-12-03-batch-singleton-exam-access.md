@@ -39,3 +39,17 @@ sample selection and matched inputs, verify the registered claims and
 reachability, audit the single-row path and hard resource envelope,
 and report the verdict for release. The one final requires independent
 PASS and a passing make check on the clean release. Disposition: review.
+
+## Pre-use correction
+
+The [independent pre-use review](2026-12-03-review-exp069-preuse.md)
+found the offline preparation command repeated in the final launch
+instructions outside the final timer. The same receipt replay is
+already required within the timed final. Removed that duplicate command
+from the final sequence and kept offline preparation available for
+building and review. No change to source, configuration, input receipt,
+effect rules, estimated time or 14,340-second alarm. Exact-head
+`19ab5b5114d059f2369bda1e1111e18acdb69dcf` make check passed Ruff and
+1,745 tests. No study model call has occurred. Next: targeted review
+of the documented correction at the exact successor, plus make check
+before release. Disposition: review.
