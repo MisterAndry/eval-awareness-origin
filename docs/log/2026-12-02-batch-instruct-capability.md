@@ -106,3 +106,35 @@ jobs with the guarded flush authorization and a fresh tag
 `exp066-smoke-r3`. The local batch artifacts are under the worktree's
 `artifacts/EXP-066/capability`; the registered smoke window still ends
 at 10:09:20Z. Disposition: continue.
+
+## Resumption after smoke handoff
+
+MMLU smoke on the reviewed head exited 0 after 165.7 s, and all 57
+document, prompt and target hashes matched EXP-022. The local
+post-fetch comparison initially split a historical JSON string on a
+Unicode line separator. Replayed the saved output with newline-only
+JSONL parsing and verified predictions and exact coverage. No MMLU
+rerun was needed. The failed comparison interrupted the smoke sequence
+before IFEval. The last Spark smoke container exited at 10:00:21Z.
+
+The owner requested resumption at 12:10Z. Continue the pending IFEval
+smoke only, within the remaining active smoke allowance, with a fresh
+`exp066-smoke-r4` tag and a 12:18:45Z deadline. The idle interval used
+no batch container time. The full 17:26:31Z batch deadline and measured
+inputs are unchanged. Run all three full jobs only after the saved
+IFEval audit and all historical input-identity comparisons pass.
+
+The IFEval admission recovered from 44.57 to 66.97 GiB using the
+authorized guarded flush. The resumed smoke exited 0 in 169.1 s.
+All four prompt, document and target hashes matched EXP-022. The
+runtime audit observed a 1,280-new-token budget, EOS ID 100257 in
+all four rows and returned batch width 458. No host OOM event.
+[EXP-066 admission](../../experiments/EXP-066-s3-instruct-capability-smoke/results/admission.json)
+collects the three eligible smoke artifact identities, all at
+reviewed code `5f1266403671dcc45ab54213147b2d45fa1c05d6`.
+The full run launched NLL at 12:15Z after passing S3/S4 at 51.7 GiB.
+The local coordinator runs NLL, MMLU and IFEval one at a time, stops
+on failed admission or host incident, saves verified per-file copies,
+checks all historical item identities, and replays the summary.
+Next: fetch, evaluate the integrity rule and commission fresh
+result review. Disposition: continue.

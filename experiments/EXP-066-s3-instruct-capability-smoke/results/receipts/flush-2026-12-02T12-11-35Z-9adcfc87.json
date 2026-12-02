@@ -1,0 +1,27 @@
+{
+ "id": "2026-12-02T12-11-35Z-9adcfc87",
+ "time": "2026-12-02T12:11:35Z",
+ "for": "ifeval",
+ "s3_memory_gib": 56.0,
+ "image_id": "sha256:59f44d868668552a6d63a5fa3425fa8d63591bf0b9cc1eba1dc0624371068af7",
+ "status": "ok",
+ "available_gib": {
+  "before": 44.57,
+  "after": 66.96,
+  "after_check": 66.97
+ },
+ "our_containers": 0,
+ "gpu_compute_processes": {
+  "before": 1,
+  "after": 1
+ },
+ "other_containers": {
+  "before": 3,
+  "after": 3
+ },
+ "health_http": {
+  "before": "200",
+  "after": "200"
+ },
+ "problems": []
+}

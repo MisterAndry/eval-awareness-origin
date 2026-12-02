@@ -1,8 +1,8 @@
 # EXP-065-s3-instruct-capability: Official final Instruct capability reference
 
-**Status:** planned. Pre-registered 2026-12-02.
+**Status:** running. Pre-registered 2026-12-02.
 **Stage / research direction:** Stage 3, [capability controls for the factorial](../../docs/research-plan.md#5-stage-3-main-experiment-22-source--format-on-olmo-3-7b).
-**Git commit of the code used:** Pending.
+**Git commit of the code used:** `5f1266403671dcc45ab54213147b2d45fa1c05d6`.
 
 ## Question and known evidence
 
