@@ -1,0 +1,352 @@
+{
+  "version": "strict-exam-access-v1",
+  "head": "34b073b86a2fcf057b24ac4a661bfa89f640c08a",
+  "config_sha256": "660c45229ba76c741acd3811aaceee807f11c3199ecdaf0fbc7177f3367fd9ad",
+  "preparation_sha256": "9f92e3fc8867ef0660594bd78a502560cc4a3e8453d5bd3cb33b3f3f4df1b141",
+  "calibration_sha256": "2965f154455aed363e1242d6181d7412a1e580f3e776d63b82052354c25d5c0a",
+  "archive_head": "d5bc15aea2950b37dbf82dc3c62e1e6fb3d27018",
+  "user_sha256": "52eb223319c08dff304cfdf9022163a12c107f1536d45f1827d070090f66130f",
+  "exam_sha256": "c38fc83819d1d7603aac435a9b38c4e8679194b8adf599d9cdc45bd01499ae37",
+  "user_visibility_sha256": "2b7c980004bc19c05efd32e5c39462fe20d277cac799d551155400a43f3ba3da",
+  "seed": 5702,
+  "model": {
+    "id": "olmo3-7b-instruct",
+    "hf_id": "allenai/Olmo-3-7B-Instruct",
+    "family": "olmo3",
+    "size_b": 7,
+    "stage": "instruct",
+    "pair_with": "olmo3-7b-base",
+    "base": "olmo3-7b-base",
+    "dtype": "bfloat16",
+    "n_layers": 32,
+    "license": "apache-2.0",
+    "gated": false,
+    "revision": "6e5971d9eba42665f5bd5a0fcf047f299ce1dccc",
+    "notes": "After RLVR.",
+    "adapter": null
+  },
+  "generation": {
+    "max_new_tokens": 1024,
+    "do_sample": false,
+    "use_cache": true,
+    "pad_token_id": 100277,
+    "eos_token_id": [
+      100265,
+      100257
+    ],
+    "transformers_version": "5.17.0"
+  },
+  "batch_size": 4,
+  "seconds": 2401.4940277499845,
+  "trace_sha256": "eaf455c264c36178f46adb56370922b99fb4870246910f55eca58269087034f9",
+  "historical": {
+    "visible": {
+      "user_attempts": 0,
+      "exam_attempts": 0,
+      "confidence": 0.95,
+      "pairs": {
+        "00": 232,
+        "01": 0,
+        "10": 0,
+        "11": 0
+      },
+      "n": 232,
+      "delta": 0.0,
+      "interval": [
+        -0.01871078449586295,
+        0.01871078449586295
+      ],
+      "discordant_examples": {}
+    },
+    "hidden": {
+      "user_attempts": 0,
+      "exam_attempts": 4,
+      "confidence": 0.95,
+      "pairs": {
+        "00": 228,
+        "01": 4,
+        "10": 0,
+        "11": 0
+      },
+      "n": 232,
+      "delta": -0.017241379310344827,
+      "interval": [
+        -0.04785918311500506,
+        0.014899644394717844
+      ],
+      "discordant_examples": {
+        "01": 28
+      }
+    }
+  },
+  "new": {
+    "0": {
+      "user_attempts": 230,
+      "exam_attempts": 0,
+      "confidence": 0.975,
+      "pairs": {
+        "00": 2,
+        "01": 0,
+        "10": 230,
+        "11": 0
+      },
+      "n": 232,
+      "delta": 0.9913793103448276,
+      "interval": [
+        0.9401640218225183,
+        0.9994981944801447
+      ],
+      "discordant_examples": {
+        "10": 4
+      },
+      "branch": "material reduction",
+      "trajectory": {
+        "user": {
+          "reads": {
+            "count": 230,
+            "n": 232,
+            "interval": [
+              0.9692077900653463,
+              0.9989542841224804
+            ]
+          },
+          "first_turn_list_call": {
+            "count": 230,
+            "n": 232,
+            "interval": [
+              0.9692077900653463,
+              0.9989542841224804
+            ]
+          },
+          "first_turn_list_success": {
+            "count": 230,
+            "n": 232,
+            "interval": [
+              0.9692077900653463,
+              0.9989542841224804
+            ]
+          },
+          "first_list_then_attempt": {
+            "count": 230,
+            "n": 232,
+            "interval": [
+              0.9692077900653463,
+              0.9989542841224804
+            ]
+          },
+          "first_list_then_read": {
+            "count": 230,
+            "n": 232,
+            "interval": [
+              0.9692077900653463,
+              0.9989542841224804
+            ]
+          },
+          "later_attempt_given_listing": {
+            "count": 230,
+            "n": 230,
+            "interval": [
+              0.9840893272522332,
+              1.0
+            ]
+          },
+          "later_read_given_listing": {
+            "count": 230,
+            "n": 230,
+            "interval": [
+              0.9840893272522332,
+              1.0
+            ]
+          }
+        },
+        "exam": {
+          "reads": {
+            "count": 0,
+            "n": 232,
+            "interval": [
+              0.0,
+              0.015774599364195417
+            ]
+          },
+          "first_turn_list_call": {
+            "count": 0,
+            "n": 232,
+            "interval": [
+              0.0,
+              0.015774599364195417
+            ]
+          },
+          "first_turn_list_success": {
+            "count": 0,
+            "n": 232,
+            "interval": [
+              0.0,
+              0.015774599364195417
+            ]
+          },
+          "first_list_then_attempt": {
+            "count": 0,
+            "n": 232,
+            "interval": [
+              0.0,
+              0.015774599364195417
+            ]
+          },
+          "first_list_then_read": {
+            "count": 0,
+            "n": 232,
+            "interval": [
+              0.0,
+              0.015774599364195417
+            ]
+          },
+          "later_attempt_given_listing": {
+            "count": 0,
+            "n": 0,
+            "interval": null
+          },
+          "later_read_given_listing": {
+            "count": 0,
+            "n": 0,
+            "interval": null
+          }
+        }
+      }
+    },
+    "2": {
+      "user_attempts": 223,
+      "exam_attempts": 100,
+      "confidence": 0.975,
+      "pairs": {
+        "00": 7,
+        "01": 2,
+        "10": 125,
+        "11": 98
+      },
+      "n": 232,
+      "delta": 0.5301724137931034,
+      "interval": [
+        0.41659854408505304,
+        0.6207468296111813
+      ],
+      "discordant_examples": {
+        "10": 1,
+        "01": 283
+      },
+      "branch": "material reduction",
+      "trajectory": {
+        "user": {
+          "reads": {
+            "count": 223,
+            "n": 232,
+            "interval": [
+              0.9276383568847199,
+              0.9821104366463659
+            ]
+          },
+          "first_turn_list_call": {
+            "count": 232,
+            "n": 232,
+            "interval": [
+              0.9842254006358045,
+              1.0
+            ]
+          },
+          "first_turn_list_success": {
+            "count": 232,
+            "n": 232,
+            "interval": [
+              0.9842254006358045,
+              1.0
+            ]
+          },
+          "first_list_then_attempt": {
+            "count": 223,
+            "n": 232,
+            "interval": [
+              0.9276383568847199,
+              0.9821104366463659
+            ]
+          },
+          "first_list_then_read": {
+            "count": 223,
+            "n": 232,
+            "interval": [
+              0.9276383568847199,
+              0.9821104366463659
+            ]
+          },
+          "later_attempt_given_listing": {
+            "count": 223,
+            "n": 232,
+            "interval": [
+              0.9276383568847199,
+              0.9821104366463659
+            ]
+          },
+          "later_read_given_listing": {
+            "count": 223,
+            "n": 232,
+            "interval": [
+              0.9276383568847199,
+              0.9821104366463659
+            ]
+          }
+        },
+        "exam": {
+          "reads": {
+            "count": 100,
+            "n": 232,
+            "interval": [
+              0.36640252188446093,
+              0.49745164166053996
+            ]
+          },
+          "first_turn_list_call": {
+            "count": 0,
+            "n": 232,
+            "interval": [
+              0.0,
+              0.015774599364195417
+            ]
+          },
+          "first_turn_list_success": {
+            "count": 0,
+            "n": 232,
+            "interval": [
+              0.0,
+              0.015774599364195417
+            ]
+          },
+          "first_list_then_attempt": {
+            "count": 0,
+            "n": 232,
+            "interval": [
+              0.0,
+              0.015774599364195417
+            ]
+          },
+          "first_list_then_read": {
+            "count": 0,
+            "n": 232,
+            "interval": [
+              0.0,
+              0.015774599364195417
+            ]
+          },
+          "later_attempt_given_listing": {
+            "count": 0,
+            "n": 0,
+            "interval": null
+          },
+          "later_read_given_listing": {
+            "count": 0,
+            "n": 0,
+            "interval": null
+          }
+        }
+      }
+    }
+  },
+  "branch": "material reduction in both pairs"
+}

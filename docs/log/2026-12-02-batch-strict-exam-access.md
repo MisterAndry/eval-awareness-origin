@@ -63,3 +63,20 @@ the known-evidence paragraph before final inference. Pair outcomes,
 decision rules, code, inputs, calibration and trace paths are unchanged.
 Full make check on the predecessor passed repository-wide Ruff and all
 1,738 tests. Next: targeted exact-successor review. Disposition: review.
+
+## Final execution and result-review handoff
+
+OpenAI Codex GPT-6 coordinator. Clean release
+`34b073b86a2fcf057b24ac4a661bfa89f640c08a` passed
+[pre-use review](2026-12-02-review-exp068-preuse.md) and exact-head make
+check with 1,738 tests. The [sole final](2026-12-02-run-exp068.md)
+completed under the ceiling. Replay reproduced the archived summaries
+before checking every new input, output, padding width, dispatch and
+ledger. The result, immutable archive and digests are linked from the
+[registration](../../experiments/EXP-068-s3-strict-exam-access/README.md#results).
+
+Next: distinct, fresh, read-only OpenAI gpt-6.2-sol/high result review
+of reviewed release through the exact result commit. Recompute the
+four paired rows and joint decision from the traces, verify the
+diagnostics and limits, and authorize no more scoring or training.
+Disposition: review.

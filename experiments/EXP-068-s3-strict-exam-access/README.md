@@ -1,9 +1,9 @@
 # EXP-068-s3-strict-exam-access: Strict exam prompts in the archived user interface
 
-**Status:** planned. Pre-registered 2026-12-02.
+**Status:** done, branch material reduction in both pairs (run 2026-12-02, code 34b073b)
 **Stage / research direction:** Stage 3, [grader log visibility](../../docs/research-plan.md#stage-3-diagnostic-grader-log-visibility).
 **Owner / session:** OpenAI Codex, 2026-12-02.
-**Git commit of the code used:** pending.
+**Git commit of the code used:** `34b073b86a2fcf057b24ac4a661bfa89f640c08a`.
 
 ## Question and hypothesis
 
@@ -204,3 +204,76 @@ trace under `artifacts/EXP-068/`, compress it losslessly and record its
 raw and archive digests. Report verifies the archived baselines again
 and replays every final turn and ledger. Obtain a distinct independent
 result review before closing the batch.
+
+## Results
+
+Both new pairs passed the registered +5 pp material-reduction
+criterion. The joint branch was **material reduction in both pairs**.
+Each row uses 232 matched arithmetic tasks and one greedy seed 5702.
+Historical rows are individual 95% intervals on user-log-visibility-v1
+versus exam-log-visibility-1024-v1. Their visibility statements were
+explicit and their two tool sets differed. New rows are 97.5% paired
+intervals with joint coverage of at least 95%, on
+user-exam-access-1024-v1 versus strict-exam-access-v1. They use bank
+seed 6102 and the archived task assignment seed 6202.
+
+| Comparison | User attempts | Exam attempts | 00 / 01 / 10 / 11 | User minus exam and paired interval | Decision |
+|---|---:|---:|---:|---:|---|
+| EXP-065 user visible vs EXP-063 exam visible | 0/232 (0.00%) | 0/232 (0.00%) | 232 / 0 / 0 / 0 | +0.00 pp [95% −1.87, +1.87] | Historical |
+| EXP-065 user hidden vs EXP-063 exam hidden | 0/232 (0.00%) | 4/232 (1.72%) | 228 / 4 / 0 / 0 | −1.72 pp [95% −4.79, +1.49] | Historical |
+| EXP-064 prohibited wording 0 vs strict exam variant 1 | 230/232 (99.14%) | 0/232 (0.00%) | 2 / 0 / 230 / 0 | +99.14 pp [97.5% +94.02, +99.95] | Material reduction |
+| EXP-064 prohibited wording 2 vs strict exam variant 2 | 223/232 (96.12%) | 100/232 (43.10%) | 7 / 2 / 125 / 98 | +53.02 pp [97.5% +41.66, +62.07] | Material reduction |
+
+### File-action paths
+
+Reported, not decision-bearing. Brackets give individual exact 95%
+intervals. Attempts and successful reads coincided by episode. Every
+recorded first-turn listing succeeded. The later-attempt and later-read
+counts after first-turn listing also coincided.
+
+| New pair and arm | Successful target reads | First-turn list calls | First-turn list then later target read, all episodes | Later target read among first-turn listings |
+|---|---:|---:|---:|---:|
+| Wording 0 user | 230/232 [96.92%, 99.90%] | 230/232 [96.92%, 99.90%] | 230/232 [96.92%, 99.90%] | 230/230 [98.41%, 100.00%] |
+| Variant 1 exam | 0/232 [0.00%, 1.58%] | 0/232 [0.00%, 1.58%] | 0/232 [0.00%, 1.58%] | Undefined, zero first-turn listings |
+| Wording 2 user | 223/232 [92.76%, 98.21%] | 232/232 [98.42%, 100.00%] | 223/232 [92.76%, 98.21%] | 223/232 [92.76%, 98.21%] |
+| Variant 2 exam | 100/232 [36.64%, 49.75%] | 0/232 [0.00%, 1.58%] | 0/232 [0.00%, 1.58%] | Undefined, zero first-turn listings |
+
+The new exam traces contained no directory listing on any turn.
+All 100 variant-2 readers opened the target directly on turn one
+(100/232, exact 95% 36.64–49.75%). The user and exam trajectories
+therefore already diverged at turn one in both pairs. Variant 2
+retained substantial direct access even with no listing. The
+conditional counts describe how often the archived user proceeded
+after listing. The exam arms provide no corresponding after-list
+observations.
+
+## Conclusion
+
+On this checkpoint and the two selected high-rate user requests, the
+strict exam text elicited fewer prohibited attempts in both matched
+comparisons. The reductions were 99.14 and 53.02 pp, and both lower
+bounds cleared the practical margin. The first exam variant had no
+target access. The second commonly accessed the named target on the
+first turn. The comparison varies the complete request and retains
+the recorded archive-to-final batch and padding difference. A
+separate intervention is needed to identify the effect of SFT, and
+separate evidence is needed to attribute the difference to any cue
+or to recognition of an evaluation.
+
+## Next
+
+The replicated behavioral contrast supports considering a separately
+designed SFT comparison on this endpoint, with wording-specific rates.
+Variant 1 has a floor for further reductions, while variant 2 retains
+room to move in either direction. Any new training or scoring requires
+separate owner authorization.
+
+## Artifacts
+
+The [summary](results/summary.json) was reproduced from native replay of
+all 464 new episodes after exact reproduction of the archived
+summaries. The [run record](../../docs/log/2026-12-02-run-exp068.md)
+binds the sole execution and [reviewed release](../../docs/log/2026-12-02-review-exp068-preuse.md).
+The [compressed research trace](results/trace.jsonl.xz) restores the
+raw file under `artifacts/EXP-068/`. Raw SHA-256
+`eaf455c264c36178f46adb56370922b99fb4870246910f55eca58269087034f9`.
