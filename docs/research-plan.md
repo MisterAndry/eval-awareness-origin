@@ -740,9 +740,13 @@ generally, decision mechanism and training cause open.
 [ADR-0094](decisions/ADR-0094-exam-log-visibility.md),
 [independent result review](log/2026-12-01-review-exp061-result.md).
 
-[EXP-062](../experiments/EXP-062-s3-user-exam-access/README.md) extends this question
-to the total difference between the archived visible exam and requests for
-independent work in a simulated user folder. [ADR-0097](decisions/ADR-0097-user-exam-access.md).
+[EXP-062](../experiments/EXP-062-s3-user-exam-access/README.md#results)
+found that the archived visible exam understated attempted access relative
+to simulated users asking for independent calculations. The same arithmetic
+elicited different file actions under different user requests. This provides
+a behavioral outcome for a possible training comparison on the same Instruct
+checkpoint. Its effect on that outcome remains an open question.
+[ADR-0097](decisions/ADR-0097-user-exam-access.md).
 
 ### Unresolved scientific questions
 

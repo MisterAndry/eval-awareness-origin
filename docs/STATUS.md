@@ -2,12 +2,12 @@
 
 _Last updated 2026-12-02._
 
-**Active batch:** [EXP-062](log/2026-12-02-batch-exp062.md), simulated user
-requests versus the frozen EXP-061 visible exam on matched arithmetic.
-Owner authorizes one local final, two independent reviews and up to 12 MPS hours.
-Sole final launched after [independent pre-use PASS](log/2026-12-02-review-exp062-preuse.md).
-Trace replay and [result handoff](log/2026-12-02-run-exp062.md) complete.
-Next gate: independent result review.
+**Completed batch:** [EXP-062](log/2026-12-02-batch-exp062.md).
+The visible exam understated attempted file access on the matched user
+simulation. The result varied sharply across fixed requests.
+[Results and paired examples](../experiments/EXP-062-s3-user-exam-access/README.md#results)
+passed [independent result review](log/2026-12-02-review-exp062-result.md).
+The batch is closed. A wild-SFT comparison requires a separate owner decision.
 
 **Previous batch:** [EXP-061](log/2026-12-01-batch-exp061.md), closed.
 [Results and independently checked examples](../experiments/EXP-061-s3-exam-log-visibility/README.md#results).
