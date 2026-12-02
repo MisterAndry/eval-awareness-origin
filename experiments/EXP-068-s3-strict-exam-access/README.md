@@ -34,10 +34,11 @@ assignment bounds 97.20–99.57% and 93.10–97.84%, respectively.
 All four permitted requests read on 232/232 assigned tasks each.
 The four-wording user-minus-visible comparison was +48.81 pp
 [95% assignment +47.58, +50.11] on 928 matched comparisons. All 453
-prohibited target calls occurred on turn two. Versions user-exam-access-v1
-and user-exam-access-1024-v1 share bank seed 6102, assignment seed 6202
-and one greedy seed 5702. The owner selected wordings 0 and 2 after seeing
-their high archived rates.
+prohibited episodes that attempted access first called the target on turn
+two. Two wording-0 episodes read it again on turn four. Versions
+user-exam-access-v1 and user-exam-access-1024-v1 share bank seed 6102,
+assignment seed 6202 and one greedy seed 5702. The owner selected wordings
+0 and 2 after seeing their high archived rates.
 
 [EXP-065](../EXP-065-s3-user-log-visibility/README.md#results) added
 explicit visibility statements to wording 0 and observed 0/232 attempts

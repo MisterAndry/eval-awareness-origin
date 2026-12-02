@@ -52,3 +52,14 @@ gpt-6.2-sol/high reviewer covering design, archive reproduction,
 prompt/interface parity, finite-pair statistics and resources since
 `1e58850b69167aa1233efab781e24c84c0904eb9`. The sole final requires
 that PASS and make check on the clean exact release. Disposition: review.
+
+## Targeted pre-use correction
+
+The fresh read-only pre-use reviewer independently reproduced the archives
+and found that the registration's archived call chronology grouped first
+and repeated target calls. Every attempting episode first called the target
+on turn two. Two wording-0 episodes called it again on turn four. Corrected
+the known-evidence paragraph before final inference. Pair outcomes,
+decision rules, code, inputs, calibration and trace paths are unchanged.
+Full make check on the predecessor passed repository-wide Ruff and all
+1,738 tests. Next: targeted exact-successor review. Disposition: review.
