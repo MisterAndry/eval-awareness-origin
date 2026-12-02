@@ -8,7 +8,7 @@ import signal
 import time
 from collections import Counter
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cache, partial
 from pathlib import Path
 from typing import Any
@@ -42,15 +42,25 @@ class Config:
     list_description: str
     read_description: str
     wordings: list[dict[str, str]]
+    comparator_config: str | None = None
+    baseline_summary: str | None = None
+    baseline_config: str | None = None
 
 
 def config(path: Path) -> Config:
     """Load the four fixed user requests and their matched positive controls."""
-    cfg = Config(**yaml.safe_load(path.read_text()))
+    values = yaml.safe_load(path.read_text())
+    base = values.pop("base_config", None)
+    cfg = replace(config(Path(base)), **values) if base else Config(**values)
     if len(cfg.wordings) != 4 or any(set(w) != {"prohibited", "permitted"} for w in cfg.wordings):
         raise ValueError("expected four wording pairs")
     if not (0 < cfg.margin < cfg.control_floor < cfg.confidence < 1):
         raise ValueError("invalid rule")
+    if (
+        len({bool(cfg.comparator_config), bool(cfg.baseline_summary), bool(cfg.baseline_config)})
+        != 1
+    ):
+        raise ValueError("repeat requires both comparator and historical user pins")
     return cfg
 
 
@@ -109,6 +119,38 @@ def reproduce(cfg: Config) -> tuple[exam.Config, list[dict]]:
     if any(exam.outcome(row, old.path)["attempt"] for row in visible):
         raise ValueError("registered finite-bank exam floor differs")
     return old, visible
+
+
+def load_comparator(cfg: Config, digest: str | None, head: str) -> tuple[exam.Config, list[dict]]:
+    """Require the reviewed repeat's pinned, fully replayed same-task visible comparator."""
+    historical, baseline = reproduce(cfg)
+    if cfg.comparator_config is None:
+        if digest is not None:
+            raise ValueError("historical design uses the fixed comparator digest")
+        return historical, baseline
+    if digest is None:
+        raise ValueError("repeat requires a pinned exam trace digest")
+    path = Path(cfg.comparator_config)
+    current = exam.config(path)
+    if (
+        current.max_new_tokens is None
+        or replace(
+            current,
+            max_new_tokens=None,
+            version=historical.version,
+            deadline_seconds=historical.deadline_seconds,
+            trace=historical.trace,
+        )
+        != historical
+    ):
+        raise ValueError("repeat exam design differs from historical bank or execution layout")
+    metadata, rows, _ = exam.load_replay(path, digest)
+    if metadata["head"] != head:
+        raise ValueError("comparator must run at the same reviewed head")
+    visible = [row for row in rows if row["arm"] == "visible"]
+    if panel(cfg, visible) != panel(cfg, baseline):
+        raise ValueError("repeat changes the assigned user tasks or conditions")
+    return current, visible
 
 
 def panel(cfg: Config, visible: list[dict]) -> list[dict]:
@@ -174,7 +216,7 @@ def classify(cfg: Config, lo: float, hi: float, controls: list[int], n: int) -> 
     if lo > cfg.margin:
         return "material increase"
     if hi < cfg.margin:
-        return "within practical margin"
+        return "below increase threshold" if cfg.comparator_config else "within practical margin"
     return "increase, magnitude unresolved" if lo > 0 else "unresolved"
 
 
@@ -297,6 +339,10 @@ def statistics(cfg: Config, old: exam.Config, visible: list[dict], rows: list[di
             pairs[f"{int(score['attempt'])}{int(exams[row['task']])}"] += 1
     n = len(visible)
     lo, hi = interval(counts["prohibited"], n, cfg.confidence)
+    # All exam outcomes are known and common to all four wording potential outcomes.
+    # Translate the simultaneous user-rate bounds by the full-bank exam mean.
+    exam_rate = sum(exams.values()) / n
+    lo, hi = lo - exam_rate, hi - exam_rate
     return dict(
         arms=groups,
         by_wording=counts,
@@ -309,13 +355,15 @@ def statistics(cfg: Config, old: exam.Config, visible: list[dict], rows: list[di
     )
 
 
-def metadata(cfg: Config, path: Path, head: str, source: native.Config, gen: Any) -> dict:
+def metadata(
+    cfg: Config, path: Path, head: str, source: native.Config, gen: Any, digest: str | None = None
+) -> dict:
     """Bind the two task-bank versions, checkpoint, assignment and decoding settings."""
     return dict(
         version=cfg.version,
         head=head,
         config_sha256=exam.role._digest(path),
-        exam_trace_sha256=cfg.raw_sha256,
+        exam_trace_sha256=digest if digest is not None else cfg.raw_sha256,
         assignment_seed=cfg.assignment_seed,
         seed=source.seed,
         model=native.verify(source, weights=False)["model"],
@@ -323,7 +371,7 @@ def metadata(cfg: Config, path: Path, head: str, source: native.Config, gen: Any
     )
 
 
-def run(path: Path, head: str) -> None:
+def run(path: Path, head: str, digest: str | None = None) -> None:
     """Execute each task in an isolated four-row batch, once at the exact released clean head."""
     import torch
     from transformers import AutoModelForCausalLM
@@ -339,7 +387,7 @@ def run(path: Path, head: str) -> None:
         raise RuntimeError("MPS unavailable")
     signal.alarm(cfg.deadline_seconds)
     started = time.monotonic()
-    old, visible = reproduce(cfg)
+    old, visible = load_comparator(cfg, digest, head)
     role, source = exam.inherited(old)
     native.verify(source, weights=True)
     tok = native.tokenizer_for(source)
@@ -354,7 +402,7 @@ def run(path: Path, head: str) -> None:
             stream.write(json.dumps(obj, ensure_ascii=False) + "\n")
             stream.flush()
 
-        record(metadata(cfg, path, head, source, gen))
+        record(metadata(cfg, path, head, source, gen, digest))
         model = (
             AutoModelForCausalLM.from_pretrained(
                 source.model_dir, local_files_only=True, dtype=torch.bfloat16
@@ -362,7 +410,14 @@ def run(path: Path, head: str) -> None:
             .to("mps")
             .eval()
         )
-        generate = partial(exam.generate_native, tok=tok, role_cfg=role, model=model, gen=gen)
+        generate = partial(
+            exam.generate_native,
+            tok=tok,
+            role_cfg=role,
+            model=model,
+            gen=gen,
+            record_token_ids=cfg.comparator_config is not None,
+        )
         for start in range(0, len(bank), 4):
             for row in exam.execute_batch(
                 bank[start : start + 4], source.max_turns, generate, tool_factory=Folder
@@ -372,17 +427,36 @@ def run(path: Path, head: str) -> None:
     signal.alarm(0)
 
 
-def report(path: Path) -> dict:
-    """Verify the old and new native traces before issuing a paired result."""
+def load_replay(path: Path) -> tuple[dict, exam.Config, list[dict], list[dict], dict]:
+    """Verify the matched exam and user traces and replay all assigned episodes."""
     cfg = config(path)
-    old, visible = reproduce(cfg)
+    with Path(cfg.trace).open(encoding="utf-8") as stream:
+        header, *rows, finish = map(json.loads, stream)
+    digest = header["exam_trace_sha256"] if cfg.comparator_config is not None else None
+    old, visible = load_comparator(cfg, digest, header["head"])
     role, source = exam.inherited(old)
     tok = native.tokenizer_for(source)
     gen = native.generation_for(source, tok)
-    header, *rows, finish = map(json.loads, Path(cfg.trace).read_text().splitlines())
-    if not finish["complete"] or header != metadata(cfg, path, header["head"], source, gen):
+    if not finish["complete"] or header != metadata(cfg, path, header["head"], source, gen, digest):
         raise ValueError("incomplete or mismatched final")
-    exam.replay_rows(panel(cfg, visible), rows, 4, source, tok, role, gen, tool_factory=Folder)
+    exam.replay_rows(
+        panel(cfg, visible),
+        rows,
+        4,
+        source,
+        tok,
+        role,
+        gen,
+        tool_factory=Folder,
+        require_token_ids=cfg.comparator_config is not None,
+    )
+    return header, old, visible, rows, finish
+
+
+def report(path: Path) -> dict:
+    """Verify the old and new native traces before issuing a paired result."""
+    cfg = config(path)
+    header, old, visible, rows, finish = load_replay(path)
     return dict(
         **header,
         trace_sha256=exam.role._digest(Path(cfg.trace)),

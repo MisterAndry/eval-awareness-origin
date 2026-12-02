@@ -1,0 +1,7 @@
+base_config: configs/evals/user-exam-access.yaml
+version: user-exam-access-1024-v1
+comparator_config: configs/evals/exam-log-visibility-1024.yaml
+baseline_config: configs/evals/user-exam-access.yaml
+baseline_summary: experiments/EXP-062-s3-user-exam-access/results/summary.json
+deadline_seconds: 43200
+trace: artifacts/EXP-064/trace.jsonl

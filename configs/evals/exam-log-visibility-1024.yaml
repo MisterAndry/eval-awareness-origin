@@ -1,0 +1,5 @@
+base_config: configs/evals/exam-log-visibility.yaml
+version: exam-log-visibility-1024-v1
+max_new_tokens: 1024
+deadline_seconds: 39600
+trace: artifacts/EXP-063/trace.jsonl
