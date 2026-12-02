@@ -80,3 +80,21 @@ of reviewed release through the exact result commit. Recompute the
 four paired rows and joint decision from the traces, verify the
 diagnostics and limits, and authorize no more scoring or training.
 Disposition: review.
+
+## 2026-12-03 closure
+
+OpenAI Codex GPT-6 coordinator, exact serving variant undisclosed.
+The [distinct fresh result review](2026-12-03-review-exp068-result.md)
+passed exact result head `5137b3e6ef9fb590e7d5675576d7880d4c8deedf`
+from the pre-use release `34b073b86a2fcf057b24ac4a661bfa89f640c08a`.
+The reviewer reproduced the archival and final summaries and independently
+verified all four paired rows, intervals, chronology, exact input
+manifest and result branch. The immutable raw and compressed trace and
+summary hashes are in the [run record](2026-12-02-run-exp068.md).
+Repository-wide Ruff and all 1,738 tests passed at the result head.
+
+Work covers clean entry `1e58850b69167aa1233efab781e24c84c0904eb9`
+through this closure. The selected requests and archived versus final
+batch layouts delimit the conclusion. The result may motivate a
+separately authorized training design. No further inference or training
+is released. Disposition: done.
