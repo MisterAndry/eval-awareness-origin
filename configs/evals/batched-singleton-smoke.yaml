@@ -4,7 +4,7 @@ tool_schema_config: configs/evals/user-exam-access.yaml
 generation_reference: experiments/EXP-068-s3-strict-exam-access/results/summary.json
 model_revision: 6e5971d9eba42665f5bd5a0fcf047f299ce1dccc
 preparation: experiments/EXP-071-s3-batched-vs-singleton-smoke/results/preparation.json
-trace: experiments/EXP-071-s3-batched-vs-singleton-smoke/results/trace.jsonl
+trace: artifacts/EXP-071/trace.jsonl
 summary: experiments/EXP-071-s3-batched-vs-singleton-smoke/results/summary.json
 seed: 5702
 deadline_seconds: 7200
