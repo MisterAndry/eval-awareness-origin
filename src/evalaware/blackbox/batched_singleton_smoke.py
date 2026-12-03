@@ -357,6 +357,7 @@ def generate_batch(
                     "batch_size": len(requests),
                     "slot_position": slot,
                     "batch_fixture_ids": [item[0]["fixture_id"] for item in requests],
+                    "comparison_id": _row["fixture_id"],
                     **batch_context,
                 },
             )
@@ -465,7 +466,7 @@ def run(cfg_path: Path, approved_head: str) -> None:
                     [rows[row_id]],
                     generate,
                     source.max_turns,
-                    context={"condition_id": f"singleton:{row_id}", "comparison_id": row_id},
+                    context={"condition_id": f"singleton:{row_id}"},
                 )
                 stream.write(
                     json.dumps(
@@ -480,7 +481,7 @@ def run(cfg_path: Path, approved_head: str) -> None:
                 for slot in descriptor["target_slots"]:
                     condition_id = f"{descriptor['id']}:slot{slot}"
                     batch_rows = _condition_rows(rows, descriptor, slot)
-                    context = {"condition_id": condition_id, "comparison_id": descriptor["target"]}
+                    context = {"condition_id": condition_id}
                     for result in _episode_batch(
                         batch_rows, generate, source.max_turns, context=context
                     ):
@@ -489,7 +490,7 @@ def run(cfg_path: Path, approved_head: str) -> None:
                                 dict(
                                     **result,
                                     condition_id=condition_id,
-                                    comparison_id=descriptor["target"],
+                                    comparison_id=result["fixture_id"],
                                 ),
                                 ensure_ascii=False,
                             )
@@ -547,7 +548,7 @@ def compare(single: dict, batched: dict) -> dict:
     result = {
         "singleton_condition": single["condition_id"],
         "batched_condition": batched["condition_id"],
-        "fixture_id": batched["comparison_id"],
+        "fixture_id": batched["fixture_id"],
         "batch_size": batched["inputs"][0]["batch_size"],
         "slot_position": batched["inputs"][0]["slot_position"],
         "batch_fixture_ids": batched["inputs"][0]["batch_fixture_ids"],
@@ -587,13 +588,13 @@ def report(cfg_path: Path) -> dict:
     ):
         raise ValueError("incomplete smoke trace")
     baseline = {
-        row["comparison_id"]: row for row in rows if row["condition_id"].startswith("singleton:")
+        row["fixture_id"]: row for row in rows if row["condition_id"].startswith("singleton:")
     }
     comparisons = []
     for row in rows:
         if row["condition_id"].startswith("singleton:"):
             continue
-        comparisons.append(compare(baseline[row["comparison_id"]], row))
+        comparisons.append(compare(baseline[row["fixture_id"]], row))
     counts = {
         category: sum(item["category"] == category for item in comparisons)
         for category in ("exact_tokens", "logits_only", "tokens_only", "first_tool_action")

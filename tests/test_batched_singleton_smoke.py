@@ -10,6 +10,7 @@ CONFIG = Path("configs/evals/batched-singleton-smoke.yaml")
 def _trace_row(output_ids, *, condition="singleton:neutral_short", batch_size=1, slot=0):
     return {
         "condition_id": condition,
+        "fixture_id": "neutral_short",
         "comparison_id": "neutral_short",
         "inputs": [
             {
@@ -61,7 +62,9 @@ def test_tool_ledger_equality_is_independent_of_free_form_text():
 def test_compare_separates_exact_tokens_logits_and_first_action():
     single = _trace_row([1, 2])
     exact = _trace_row([1, 2], condition="neutral:neutral_short:duplicate2:slot0", batch_size=2)
-    assert study.compare(single, exact)["category"] == "exact_tokens"
+    exact_result = study.compare(single, exact)
+    assert exact_result["category"] == "exact_tokens"
+    assert exact_result["fixture_id"] == "neutral_short"
 
     logits = _trace_row(
         [1, 2], condition="neutral:neutral_short:duplicate2:slot1", batch_size=2, slot=1
