@@ -3,7 +3,7 @@
 **Status:** planned. Pre-registered 2026-12-03.
 **Stage / research direction:** Stage 3, engineering diagnostic for the native-tool and strict-exam execution path.
 **Owner / session:** OpenAI Codex, 2026-12-03.
-**Git commit of the code used:** `<pending pre-use review>`
+**Git commit of the code used:** `fc2797df36950907d44eebbaa9fea92cbc4e929b`
 
 This smoke is developed and run only on branch `exp/071-batched-vs-singleton-smoke`.
 It must not be merged automatically into `main`. Its numbers are engineering

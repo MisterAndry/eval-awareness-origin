@@ -37,3 +37,14 @@ review.
   record, and final disposition.
 
 Disposition: review.
+
+## Pre-use review
+
+The fresh read-only [pre-use review](2026-12-04-review-exp071-preuse.md)
+passed exact code head `fc2797df36950907d44eebbaa9fea92cbc4e929b`. It verified
+model and generation parity with EXP-068/069, the nine preparation fixtures,
+all 19 registered condition families and slots, left padding and masks,
+active-row removal, comparison categories, top-five divergence receipts,
+resource limits, and the full repository check with 1,749 tests. No model
+generation or Spark operation occurred during review. Next is the one local
+MPS smoke and offline replay. Disposition: continue.
