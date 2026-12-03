@@ -27,6 +27,7 @@ class Config:
     version: str
     inherited_config: str
     tool_schema_config: str
+    generation_reference: str
     model_revision: str
     preparation: str
     trace: str
@@ -91,6 +92,9 @@ def _source(cfg: Config) -> tuple[exam.role.Config, native.Config, Any, Any, dic
         raise ValueError("unexpected OLMo revision")
     tokenizer = native.tokenizer_for(source)
     generation = native.generation_for(source, tokenizer)
+    reference = json.loads(Path(cfg.generation_reference).read_text())
+    if generation.to_diff_dict() != reference["generation"]:
+        raise ValueError("generation differs from EXP-068 reference")
     return role_cfg, source, tokenizer, generation, manifest
 
 
@@ -527,15 +531,16 @@ def compare(single: dict, batched: dict) -> dict:
         left.get("scores_top5") != right.get("scores_top5")
         for left, right in zip(single["inputs"], batched["inputs"], strict=False)
     )
+    ledger_equal = tool_ledger_equal(single, batched)
     action_equal = (single.get("first_tool_call"), single.get("tool_ledger")) == (
         batched.get("first_tool_call"),
         batched.get("tool_ledger"),
     )
-    if divergence is None and logits_differ:
+    if divergence is None and logits_differ and action_equal and ledger_equal:
         category = "logits_only"
-    elif divergence is None:
+    elif divergence is None and action_equal and ledger_equal:
         category = "exact_tokens"
-    elif action_equal:
+    elif divergence is not None and action_equal and ledger_equal:
         category = "tokens_only"
     else:
         category = "first_tool_action"
@@ -549,7 +554,7 @@ def compare(single: dict, batched: dict) -> dict:
         "input_width": batched["inputs"][0]["padded_input_width"],
         "first_divergence": divergence,
         "logits_differ": logits_differ,
-        "tool_ledger_equal": tool_ledger_equal(single, batched),
+        "tool_ledger_equal": ledger_equal,
         "first_tool_call_equal": single.get("first_tool_call") == batched.get("first_tool_call"),
         "category": category,
     }
