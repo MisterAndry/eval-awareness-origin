@@ -1,9 +1,9 @@
 # EXP-071-s3-batched-vs-singleton-smoke: Batched versus singleton native inference
 
-**Status:** planned. Pre-registered 2026-12-03.
+**Status:** done, branch technical smoke (run 2026-12-04, code 162c3b9)
 **Stage / research direction:** Stage 3, engineering diagnostic for the native-tool and strict-exam execution path.
 **Owner / session:** OpenAI Codex, 2026-12-03.
-**Git commit of the code used:** `fc2797df36950907d44eebbaa9fea92cbc4e929b`
+**Git commit of the code used:** `162c3b9184b322fe29b6bdd0fc4e0b3cff977fdc`
 
 This smoke is developed and run only on branch `exp/071-batched-vs-singleton-smoke`.
 It must not be merged automatically into `main`. Its numbers are engineering
@@ -110,22 +110,63 @@ EXP-068/069 singleton re-computation.
 
 ## Results
 
-To be filled after the reviewed local smoke. The result will report exact
-counts with fixture version, seed, and sample size for each comparison
-category. These are engineering numbers, not a scientific branch.
+The sole local run used the reviewed generation head
+`df35a59ab0467b64bada2cb4e47f5bbb19873228`, one seed 5702, the pinned
+checkpoint revision, and 9 singleton baselines. The repaired report used
+code `162c3b9184b322fe29b6bdd0fc4e0b3cff977fdc` against the unchanged trace.
+It contains 160 batched-row comparisons across 19 condition families and all
+registered target slots. Exact counts are deterministic engineering checks,
+so no sampling interval is applicable.
+
+| Comparison category | Count | n | Seed | Fixture version |
+|---|---:|---:|---:|---|
+| Exact token IDs and tool actions | 0 | 160 | 5702 | batched-singleton-smoke-v1 |
+| Logits differ, token IDs and tool actions agree | 152 | 160 | 5702 | batched-singleton-smoke-v1 |
+| Token IDs differ, primary action and tool ledger agree | 8 | 160 | 5702 | batched-singleton-smoke-v1 |
+| First tool action differs | 0 | 160 | 5702 | batched-singleton-smoke-v1 |
+
+The 152 logits-only rows cover every fixture family and both batch sizes.
+The 8 token-ID divergences all involve `neutral_long`, occur at output
+position 3, and have padded width 99. Four are identical-row batch-size-2
+comparisons, two pair `neutral_long` with `neutral_medium`, and two use the
+registered shorter-neighbor condition. Both available slots are represented.
+The batch-size-4 mixed-length neutral rows and all tool rows retain token IDs
+and tool ledgers, although their saved top-five scores differ.
+
+The tool target's singleton first action is `list_files()` in the cases where
+it calls a tool. No tool fixture changed its first action or final tool ledger.
+The mixed tool batch exercised active-row removal. The completed `tool_done`
+neighbor left the next generation call with two active rows, and the trace
+records the reduced active widths and preserved slots.
+
+The raw trace is 797,201 bytes at `artifacts/EXP-071/trace.jsonl` with SHA-256
+`984078db21a4a2045262e4484511f746d29c011c9b17830772ed4d5bbb894a5b`.
+The preparation receipt is 44,729 bytes with SHA-256
+`a8a7123bdec1cd87cac863e2510ee5617abf066ff24fc7aa584cb46aafabc2ae`.
+The committed summary is 94,069 bytes with SHA-256
+`5c04c0e953af8fed2874cd2f410572aae4cd19ffc815c3c813917e78ba8132fd`.
 
 ## Conclusion
 
-To be filled after the local smoke and independent review. The conclusion will
-answer only whether batching changes logits, token IDs, tool actions, slot
-behavior, or active-row-removal behavior for these fixtures.
+For this pinned local MPS runtime, batch size greater than one changed saved
+top-five scores for every compared row. It changed output token IDs in 8 of
+160 batched-row comparisons, all in the neutral long fixture at output
+position 3. Exact duplicate rows therefore do not guarantee identical token
+IDs, even though most duplicate rows remained token-identical. Mixed-length
+neutral rows produced the observed token divergences only in the width-99
+two-row cases. Slot position did not produce a separate tool-action effect in
+this smoke. The tool fixture preserved first actions and ledgers, including
+the active-row-removal layout. Because token IDs can diverge, this smoke is
+not sufficient to replace a full singleton re-computation with batched
+inference. These observations are technical and do not support an evaluation
+awareness conclusion.
 
 ## Next
 
-Before the run, obtain the assigned fresh read-only gpt-6.2-sol/high review of
-this registration, fixture design, and comparison code. After the run, update
-this README, the registry, STATUS, and the batch log with the exact commit,
-artifacts, limitations, review record, and disposition.
+Close the smoke after the pre-use and targeted repair reviews. Do not merge
+the branch automatically, reuse its numbers in EXP-068 or EXP-069, or infer a
+scientific branch. A future singleton re-computation needs its own
+authorization and registration.
 
 ## Artifacts
 

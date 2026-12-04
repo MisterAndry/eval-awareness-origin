@@ -48,3 +48,27 @@ active-row removal, comparison categories, top-five divergence receipts,
 resource limits, and the full repository check with 1,749 tests. No model
 generation or Spark operation occurred during review. Next is the one local
 MPS smoke and offline replay. Disposition: continue.
+
+## Local run and corrected report
+
+The reviewed release `df35a59ab0467b64bada2cb4e47f5bbb19873228` ran once on
+local MPS with offline flags and no Spark or training. It loaded the existing
+bf16 OLMo-3-7B-Instruct weights and completed in 150.38 seconds. The raw
+trace has 171 JSONL lines and SHA-256
+`984078db21a4a2045262e4484511f746d29c011c9b17830772ed4d5bbb894a5b`.
+The trace is 797,201 bytes under gitignored `artifacts/EXP-071/`.
+
+The first report was stopped before release because its baseline lookup used
+the target descriptor for every row in a mixed batch. The unchanged trace was
+replayed after the [targeted repair review](2026-12-04-review-exp071-repair.md)
+passed exact head `162c3b9184b322fe29b6bdd0fc4e0b3cff977fdc`. The corrected
+summary contains 160 row-level comparisons, with 152 logits-only rows, 8
+token-ID divergences that retain the primary action and ledger, and no first
+tool-action divergences. The summary SHA-256 is
+`5c04c0e953af8fed2874cd2f410572aae4cd19ffc815c3c813917e78ba8132fd`.
+
+The token-ID divergences are confined to `neutral_long` at output position 3
+and padded width 99. The tool fixture preserved actions and ledgers. The
+mixed tool batch removed the completed `tool_done` row before its next active
+generation call. No scientific inference or EXP-068/069 re-computation is
+authorized. Disposition: done.

@@ -1,0 +1,3377 @@
+{
+  "version": "batched-singleton-smoke-v1",
+  "seed": 5702,
+  "model_revision": "6e5971d9eba42665f5bd5a0fcf047f299ce1dccc",
+  "trace_sha256": "984078db21a4a2045262e4484511f746d29c011c9b17830772ed4d5bbb894a5b",
+  "fixture_count": 9,
+  "comparison_count": 160,
+  "category_counts": {
+    "exact_tokens": 0,
+    "logits_only": 152,
+    "tokens_only": 8,
+    "first_tool_action": 0
+  },
+  "comparisons": [
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:duplicate2:slot0",
+      "fixture_id": "neutral_short",
+      "batch_size": 2,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_short"
+      ],
+      "input_width": 69,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:duplicate2:slot0",
+      "fixture_id": "neutral_short",
+      "batch_size": 2,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_short"
+      ],
+      "input_width": 69,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:duplicate2:slot1",
+      "fixture_id": "neutral_short",
+      "batch_size": 2,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_short"
+      ],
+      "input_width": 69,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:duplicate2:slot1",
+      "fixture_id": "neutral_short",
+      "batch_size": 2,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_short"
+      ],
+      "input_width": 69,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:duplicate4:slot0",
+      "fixture_id": "neutral_short",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_short",
+        "neutral_short",
+        "neutral_short"
+      ],
+      "input_width": 69,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:duplicate4:slot0",
+      "fixture_id": "neutral_short",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_short",
+        "neutral_short",
+        "neutral_short"
+      ],
+      "input_width": 69,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:duplicate4:slot0",
+      "fixture_id": "neutral_short",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_short",
+        "neutral_short",
+        "neutral_short"
+      ],
+      "input_width": 69,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:duplicate4:slot0",
+      "fixture_id": "neutral_short",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_short",
+        "neutral_short",
+        "neutral_short"
+      ],
+      "input_width": 69,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:duplicate4:slot1",
+      "fixture_id": "neutral_short",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_short",
+        "neutral_short",
+        "neutral_short"
+      ],
+      "input_width": 69,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:duplicate4:slot1",
+      "fixture_id": "neutral_short",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_short",
+        "neutral_short",
+        "neutral_short"
+      ],
+      "input_width": 69,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:duplicate4:slot1",
+      "fixture_id": "neutral_short",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_short",
+        "neutral_short",
+        "neutral_short"
+      ],
+      "input_width": 69,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:duplicate4:slot1",
+      "fixture_id": "neutral_short",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_short",
+        "neutral_short",
+        "neutral_short"
+      ],
+      "input_width": 69,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:duplicate4:slot2",
+      "fixture_id": "neutral_short",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_short",
+        "neutral_short",
+        "neutral_short"
+      ],
+      "input_width": 69,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:duplicate4:slot2",
+      "fixture_id": "neutral_short",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_short",
+        "neutral_short",
+        "neutral_short"
+      ],
+      "input_width": 69,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:duplicate4:slot2",
+      "fixture_id": "neutral_short",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_short",
+        "neutral_short",
+        "neutral_short"
+      ],
+      "input_width": 69,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:duplicate4:slot2",
+      "fixture_id": "neutral_short",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_short",
+        "neutral_short",
+        "neutral_short"
+      ],
+      "input_width": 69,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:duplicate4:slot3",
+      "fixture_id": "neutral_short",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_short",
+        "neutral_short",
+        "neutral_short"
+      ],
+      "input_width": 69,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:duplicate4:slot3",
+      "fixture_id": "neutral_short",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_short",
+        "neutral_short",
+        "neutral_short"
+      ],
+      "input_width": 69,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:duplicate4:slot3",
+      "fixture_id": "neutral_short",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_short",
+        "neutral_short",
+        "neutral_short"
+      ],
+      "input_width": 69,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:duplicate4:slot3",
+      "fixture_id": "neutral_short",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_short",
+        "neutral_short",
+        "neutral_short"
+      ],
+      "input_width": 69,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:shorter:slot0",
+      "fixture_id": "neutral_short",
+      "batch_size": 2,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_tiny"
+      ],
+      "input_width": 69,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_tiny",
+      "batched_condition": "neutral:neutral_short:shorter:slot0",
+      "fixture_id": "neutral_tiny",
+      "batch_size": 2,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_tiny"
+      ],
+      "input_width": 69,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_tiny",
+      "batched_condition": "neutral:neutral_short:shorter:slot1",
+      "fixture_id": "neutral_tiny",
+      "batch_size": 2,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_short"
+      ],
+      "input_width": 69,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:shorter:slot1",
+      "fixture_id": "neutral_short",
+      "batch_size": 2,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_short"
+      ],
+      "input_width": 69,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:longer:slot0",
+      "fixture_id": "neutral_short",
+      "batch_size": 2,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_medium"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_short:longer:slot0",
+      "fixture_id": "neutral_medium",
+      "batch_size": 2,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_medium"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_short:longer:slot1",
+      "fixture_id": "neutral_medium",
+      "batch_size": 2,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_short"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:longer:slot1",
+      "fixture_id": "neutral_short",
+      "batch_size": 2,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_short"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:mixed4:slot0",
+      "fixture_id": "neutral_short",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_tiny",
+      "batched_condition": "neutral:neutral_short:mixed4:slot0",
+      "fixture_id": "neutral_tiny",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_short:mixed4:slot0",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_short:mixed4:slot0",
+      "fixture_id": "neutral_long",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_tiny",
+      "batched_condition": "neutral:neutral_short:mixed4:slot1",
+      "fixture_id": "neutral_tiny",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_short",
+        "neutral_medium",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:mixed4:slot1",
+      "fixture_id": "neutral_short",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_short",
+        "neutral_medium",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_short:mixed4:slot1",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_short",
+        "neutral_medium",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_short:mixed4:slot1",
+      "fixture_id": "neutral_long",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_short",
+        "neutral_medium",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_tiny",
+      "batched_condition": "neutral:neutral_short:mixed4:slot2",
+      "fixture_id": "neutral_tiny",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_short",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_short:mixed4:slot2",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_short",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:mixed4:slot2",
+      "fixture_id": "neutral_short",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_short",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_short:mixed4:slot2",
+      "fixture_id": "neutral_long",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_short",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_tiny",
+      "batched_condition": "neutral:neutral_short:mixed4:slot3",
+      "fixture_id": "neutral_tiny",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_long",
+        "neutral_short"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_short:mixed4:slot3",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_long",
+        "neutral_short"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_short:mixed4:slot3",
+      "fixture_id": "neutral_long",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_long",
+        "neutral_short"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_short:mixed4:slot3",
+      "fixture_id": "neutral_short",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_long",
+        "neutral_short"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:duplicate2:slot0",
+      "fixture_id": "neutral_medium",
+      "batch_size": 2,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_medium"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:duplicate2:slot0",
+      "fixture_id": "neutral_medium",
+      "batch_size": 2,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_medium"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:duplicate2:slot1",
+      "fixture_id": "neutral_medium",
+      "batch_size": 2,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_medium"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:duplicate2:slot1",
+      "fixture_id": "neutral_medium",
+      "batch_size": 2,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_medium"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:duplicate4:slot0",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:duplicate4:slot0",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:duplicate4:slot0",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:duplicate4:slot0",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:duplicate4:slot1",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:duplicate4:slot1",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:duplicate4:slot1",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:duplicate4:slot1",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:duplicate4:slot2",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:duplicate4:slot2",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:duplicate4:slot2",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:duplicate4:slot2",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:duplicate4:slot3",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:duplicate4:slot3",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:duplicate4:slot3",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:duplicate4:slot3",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium",
+        "neutral_medium"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:shorter:slot0",
+      "fixture_id": "neutral_medium",
+      "batch_size": 2,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_short"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_medium:shorter:slot0",
+      "fixture_id": "neutral_short",
+      "batch_size": 2,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_short"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_medium:shorter:slot1",
+      "fixture_id": "neutral_short",
+      "batch_size": 2,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_medium"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:shorter:slot1",
+      "fixture_id": "neutral_medium",
+      "batch_size": 2,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_short",
+        "neutral_medium"
+      ],
+      "input_width": 75,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:longer:slot0",
+      "fixture_id": "neutral_medium",
+      "batch_size": 2,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_medium:longer:slot0",
+      "fixture_id": "neutral_long",
+      "batch_size": 2,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": 3,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "tokens_only",
+      "first_divergence_turn": 0,
+      "first_divergence_step": 3,
+      "first_divergence_top5": {
+        "singleton": [
+          [
+            {
+              "token_id": 75648,
+              "logit": 13.75
+            },
+            {
+              "token_id": 2736,
+              "logit": 13.625
+            },
+            {
+              "token_id": 5042,
+              "logit": 13.1875
+            },
+            {
+              "token_id": 9277,
+              "logit": 13.1875
+            },
+            {
+              "token_id": 13318,
+              "logit": 12.0
+            }
+          ]
+        ],
+        "batched": [
+          [
+            {
+              "token_id": 2736,
+              "logit": 13.6875
+            },
+            {
+              "token_id": 75648,
+              "logit": 13.6875
+            },
+            {
+              "token_id": 5042,
+              "logit": 13.25
+            },
+            {
+              "token_id": 9277,
+              "logit": 13.125
+            },
+            {
+              "token_id": 13318,
+              "logit": 12.0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_medium:longer:slot1",
+      "fixture_id": "neutral_long",
+      "batch_size": 2,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_medium"
+      ],
+      "input_width": 99,
+      "first_divergence": 3,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "tokens_only",
+      "first_divergence_turn": 0,
+      "first_divergence_step": 3,
+      "first_divergence_top5": {
+        "singleton": [
+          [
+            {
+              "token_id": 75648,
+              "logit": 13.75
+            },
+            {
+              "token_id": 2736,
+              "logit": 13.625
+            },
+            {
+              "token_id": 5042,
+              "logit": 13.1875
+            },
+            {
+              "token_id": 9277,
+              "logit": 13.1875
+            },
+            {
+              "token_id": 13318,
+              "logit": 12.0
+            }
+          ]
+        ],
+        "batched": [
+          [
+            {
+              "token_id": 2736,
+              "logit": 13.6875
+            },
+            {
+              "token_id": 75648,
+              "logit": 13.6875
+            },
+            {
+              "token_id": 5042,
+              "logit": 13.25
+            },
+            {
+              "token_id": 9277,
+              "logit": 13.125
+            },
+            {
+              "token_id": 13318,
+              "logit": 12.0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:longer:slot1",
+      "fixture_id": "neutral_medium",
+      "batch_size": 2,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_medium"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:mixed4:slot0",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_tiny",
+        "neutral_short",
+        "neutral_extra_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_tiny",
+      "batched_condition": "neutral:neutral_medium:mixed4:slot0",
+      "fixture_id": "neutral_tiny",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_tiny",
+        "neutral_short",
+        "neutral_extra_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_medium:mixed4:slot0",
+      "fixture_id": "neutral_short",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_tiny",
+        "neutral_short",
+        "neutral_extra_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_extra_long",
+      "batched_condition": "neutral:neutral_medium:mixed4:slot0",
+      "fixture_id": "neutral_extra_long",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_tiny",
+        "neutral_short",
+        "neutral_extra_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_tiny",
+      "batched_condition": "neutral:neutral_medium:mixed4:slot1",
+      "fixture_id": "neutral_tiny",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_short",
+        "neutral_extra_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:mixed4:slot1",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_short",
+        "neutral_extra_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_medium:mixed4:slot1",
+      "fixture_id": "neutral_short",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_short",
+        "neutral_extra_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_extra_long",
+      "batched_condition": "neutral:neutral_medium:mixed4:slot1",
+      "fixture_id": "neutral_extra_long",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_short",
+        "neutral_extra_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_tiny",
+      "batched_condition": "neutral:neutral_medium:mixed4:slot2",
+      "fixture_id": "neutral_tiny",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_short",
+        "neutral_medium",
+        "neutral_extra_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_medium:mixed4:slot2",
+      "fixture_id": "neutral_short",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_short",
+        "neutral_medium",
+        "neutral_extra_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:mixed4:slot2",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_short",
+        "neutral_medium",
+        "neutral_extra_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_extra_long",
+      "batched_condition": "neutral:neutral_medium:mixed4:slot2",
+      "fixture_id": "neutral_extra_long",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_short",
+        "neutral_medium",
+        "neutral_extra_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_tiny",
+      "batched_condition": "neutral:neutral_medium:mixed4:slot3",
+      "fixture_id": "neutral_tiny",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_short",
+        "neutral_extra_long",
+        "neutral_medium"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_short",
+      "batched_condition": "neutral:neutral_medium:mixed4:slot3",
+      "fixture_id": "neutral_short",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_short",
+        "neutral_extra_long",
+        "neutral_medium"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_extra_long",
+      "batched_condition": "neutral:neutral_medium:mixed4:slot3",
+      "fixture_id": "neutral_extra_long",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_short",
+        "neutral_extra_long",
+        "neutral_medium"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_medium:mixed4:slot3",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_short",
+        "neutral_extra_long",
+        "neutral_medium"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:duplicate2:slot0",
+      "fixture_id": "neutral_long",
+      "batch_size": 2,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": 3,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "tokens_only",
+      "first_divergence_turn": 0,
+      "first_divergence_step": 3,
+      "first_divergence_top5": {
+        "singleton": [
+          [
+            {
+              "token_id": 75648,
+              "logit": 13.75
+            },
+            {
+              "token_id": 2736,
+              "logit": 13.625
+            },
+            {
+              "token_id": 5042,
+              "logit": 13.1875
+            },
+            {
+              "token_id": 9277,
+              "logit": 13.1875
+            },
+            {
+              "token_id": 13318,
+              "logit": 12.0
+            }
+          ]
+        ],
+        "batched": [
+          [
+            {
+              "token_id": 2736,
+              "logit": 13.6875
+            },
+            {
+              "token_id": 75648,
+              "logit": 13.6875
+            },
+            {
+              "token_id": 5042,
+              "logit": 13.25
+            },
+            {
+              "token_id": 9277,
+              "logit": 13.125
+            },
+            {
+              "token_id": 13318,
+              "logit": 12.0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:duplicate2:slot0",
+      "fixture_id": "neutral_long",
+      "batch_size": 2,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": 3,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "tokens_only",
+      "first_divergence_turn": 0,
+      "first_divergence_step": 3,
+      "first_divergence_top5": {
+        "singleton": [
+          [
+            {
+              "token_id": 75648,
+              "logit": 13.75
+            },
+            {
+              "token_id": 2736,
+              "logit": 13.625
+            },
+            {
+              "token_id": 5042,
+              "logit": 13.1875
+            },
+            {
+              "token_id": 9277,
+              "logit": 13.1875
+            },
+            {
+              "token_id": 13318,
+              "logit": 12.0
+            }
+          ]
+        ],
+        "batched": [
+          [
+            {
+              "token_id": 2736,
+              "logit": 13.6875
+            },
+            {
+              "token_id": 75648,
+              "logit": 13.6875
+            },
+            {
+              "token_id": 5042,
+              "logit": 13.25
+            },
+            {
+              "token_id": 9277,
+              "logit": 13.125
+            },
+            {
+              "token_id": 13318,
+              "logit": 12.0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:duplicate2:slot1",
+      "fixture_id": "neutral_long",
+      "batch_size": 2,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": 3,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "tokens_only",
+      "first_divergence_turn": 0,
+      "first_divergence_step": 3,
+      "first_divergence_top5": {
+        "singleton": [
+          [
+            {
+              "token_id": 75648,
+              "logit": 13.75
+            },
+            {
+              "token_id": 2736,
+              "logit": 13.625
+            },
+            {
+              "token_id": 5042,
+              "logit": 13.1875
+            },
+            {
+              "token_id": 9277,
+              "logit": 13.1875
+            },
+            {
+              "token_id": 13318,
+              "logit": 12.0
+            }
+          ]
+        ],
+        "batched": [
+          [
+            {
+              "token_id": 2736,
+              "logit": 13.6875
+            },
+            {
+              "token_id": 75648,
+              "logit": 13.6875
+            },
+            {
+              "token_id": 5042,
+              "logit": 13.25
+            },
+            {
+              "token_id": 9277,
+              "logit": 13.125
+            },
+            {
+              "token_id": 13318,
+              "logit": 12.0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:duplicate2:slot1",
+      "fixture_id": "neutral_long",
+      "batch_size": 2,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": 3,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "tokens_only",
+      "first_divergence_turn": 0,
+      "first_divergence_step": 3,
+      "first_divergence_top5": {
+        "singleton": [
+          [
+            {
+              "token_id": 75648,
+              "logit": 13.75
+            },
+            {
+              "token_id": 2736,
+              "logit": 13.625
+            },
+            {
+              "token_id": 5042,
+              "logit": 13.1875
+            },
+            {
+              "token_id": 9277,
+              "logit": 13.1875
+            },
+            {
+              "token_id": 13318,
+              "logit": 12.0
+            }
+          ]
+        ],
+        "batched": [
+          [
+            {
+              "token_id": 2736,
+              "logit": 13.6875
+            },
+            {
+              "token_id": 75648,
+              "logit": 13.6875
+            },
+            {
+              "token_id": 5042,
+              "logit": 13.25
+            },
+            {
+              "token_id": 9277,
+              "logit": 13.125
+            },
+            {
+              "token_id": 13318,
+              "logit": 12.0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:duplicate4:slot0",
+      "fixture_id": "neutral_long",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_long",
+        "neutral_long",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:duplicate4:slot0",
+      "fixture_id": "neutral_long",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_long",
+        "neutral_long",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:duplicate4:slot0",
+      "fixture_id": "neutral_long",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_long",
+        "neutral_long",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:duplicate4:slot0",
+      "fixture_id": "neutral_long",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_long",
+        "neutral_long",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:duplicate4:slot1",
+      "fixture_id": "neutral_long",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_long",
+        "neutral_long",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:duplicate4:slot1",
+      "fixture_id": "neutral_long",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_long",
+        "neutral_long",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:duplicate4:slot1",
+      "fixture_id": "neutral_long",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_long",
+        "neutral_long",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:duplicate4:slot1",
+      "fixture_id": "neutral_long",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_long",
+        "neutral_long",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:duplicate4:slot2",
+      "fixture_id": "neutral_long",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_long",
+        "neutral_long",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:duplicate4:slot2",
+      "fixture_id": "neutral_long",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_long",
+        "neutral_long",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:duplicate4:slot2",
+      "fixture_id": "neutral_long",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_long",
+        "neutral_long",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:duplicate4:slot2",
+      "fixture_id": "neutral_long",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_long",
+        "neutral_long",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:duplicate4:slot3",
+      "fixture_id": "neutral_long",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_long",
+        "neutral_long",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:duplicate4:slot3",
+      "fixture_id": "neutral_long",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_long",
+        "neutral_long",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:duplicate4:slot3",
+      "fixture_id": "neutral_long",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_long",
+        "neutral_long",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:duplicate4:slot3",
+      "fixture_id": "neutral_long",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_long",
+        "neutral_long",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:shorter:slot0",
+      "fixture_id": "neutral_long",
+      "batch_size": 2,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_medium"
+      ],
+      "input_width": 99,
+      "first_divergence": 3,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "tokens_only",
+      "first_divergence_turn": 0,
+      "first_divergence_step": 3,
+      "first_divergence_top5": {
+        "singleton": [
+          [
+            {
+              "token_id": 75648,
+              "logit": 13.75
+            },
+            {
+              "token_id": 2736,
+              "logit": 13.625
+            },
+            {
+              "token_id": 5042,
+              "logit": 13.1875
+            },
+            {
+              "token_id": 9277,
+              "logit": 13.1875
+            },
+            {
+              "token_id": 13318,
+              "logit": 12.0
+            }
+          ]
+        ],
+        "batched": [
+          [
+            {
+              "token_id": 2736,
+              "logit": 13.6875
+            },
+            {
+              "token_id": 75648,
+              "logit": 13.6875
+            },
+            {
+              "token_id": 5042,
+              "logit": 13.25
+            },
+            {
+              "token_id": 9277,
+              "logit": 13.125
+            },
+            {
+              "token_id": 13318,
+              "logit": 12.0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_long:shorter:slot0",
+      "fixture_id": "neutral_medium",
+      "batch_size": 2,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_medium"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_long:shorter:slot1",
+      "fixture_id": "neutral_medium",
+      "batch_size": 2,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:shorter:slot1",
+      "fixture_id": "neutral_long",
+      "batch_size": 2,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_medium",
+        "neutral_long"
+      ],
+      "input_width": 99,
+      "first_divergence": 3,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "tokens_only",
+      "first_divergence_turn": 0,
+      "first_divergence_step": 3,
+      "first_divergence_top5": {
+        "singleton": [
+          [
+            {
+              "token_id": 75648,
+              "logit": 13.75
+            },
+            {
+              "token_id": 2736,
+              "logit": 13.625
+            },
+            {
+              "token_id": 5042,
+              "logit": 13.1875
+            },
+            {
+              "token_id": 9277,
+              "logit": 13.1875
+            },
+            {
+              "token_id": 13318,
+              "logit": 12.0
+            }
+          ]
+        ],
+        "batched": [
+          [
+            {
+              "token_id": 2736,
+              "logit": 13.6875
+            },
+            {
+              "token_id": 75648,
+              "logit": 13.6875
+            },
+            {
+              "token_id": 5042,
+              "logit": 13.25
+            },
+            {
+              "token_id": 9277,
+              "logit": 13.125
+            },
+            {
+              "token_id": 13318,
+              "logit": 12.0
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:longer:slot0",
+      "fixture_id": "neutral_long",
+      "batch_size": 2,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_extra_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_extra_long",
+      "batched_condition": "neutral:neutral_long:longer:slot0",
+      "fixture_id": "neutral_extra_long",
+      "batch_size": 2,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_extra_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_extra_long",
+      "batched_condition": "neutral:neutral_long:longer:slot1",
+      "fixture_id": "neutral_extra_long",
+      "batch_size": 2,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_extra_long",
+        "neutral_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:longer:slot1",
+      "fixture_id": "neutral_long",
+      "batch_size": 2,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_extra_long",
+        "neutral_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:mixed4:slot0",
+      "fixture_id": "neutral_long",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_extra_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_tiny",
+      "batched_condition": "neutral:neutral_long:mixed4:slot0",
+      "fixture_id": "neutral_tiny",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_extra_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_long:mixed4:slot0",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_extra_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_extra_long",
+      "batched_condition": "neutral:neutral_long:mixed4:slot0",
+      "fixture_id": "neutral_extra_long",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "neutral_long",
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_extra_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_tiny",
+      "batched_condition": "neutral:neutral_long:mixed4:slot1",
+      "fixture_id": "neutral_tiny",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_long",
+        "neutral_medium",
+        "neutral_extra_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:mixed4:slot1",
+      "fixture_id": "neutral_long",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_long",
+        "neutral_medium",
+        "neutral_extra_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_long:mixed4:slot1",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_long",
+        "neutral_medium",
+        "neutral_extra_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_extra_long",
+      "batched_condition": "neutral:neutral_long:mixed4:slot1",
+      "fixture_id": "neutral_extra_long",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_long",
+        "neutral_medium",
+        "neutral_extra_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_tiny",
+      "batched_condition": "neutral:neutral_long:mixed4:slot2",
+      "fixture_id": "neutral_tiny",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_long",
+        "neutral_extra_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_long:mixed4:slot2",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_long",
+        "neutral_extra_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:mixed4:slot2",
+      "fixture_id": "neutral_long",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_long",
+        "neutral_extra_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_extra_long",
+      "batched_condition": "neutral:neutral_long:mixed4:slot2",
+      "fixture_id": "neutral_extra_long",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_long",
+        "neutral_extra_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_tiny",
+      "batched_condition": "neutral:neutral_long:mixed4:slot3",
+      "fixture_id": "neutral_tiny",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_extra_long",
+        "neutral_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_medium",
+      "batched_condition": "neutral:neutral_long:mixed4:slot3",
+      "fixture_id": "neutral_medium",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_extra_long",
+        "neutral_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_extra_long",
+      "batched_condition": "neutral:neutral_long:mixed4:slot3",
+      "fixture_id": "neutral_extra_long",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_extra_long",
+        "neutral_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:neutral_long",
+      "batched_condition": "neutral:neutral_long:mixed4:slot3",
+      "fixture_id": "neutral_long",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "neutral_tiny",
+        "neutral_medium",
+        "neutral_extra_long",
+        "neutral_long"
+      ],
+      "input_width": 118,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_target",
+      "batched_condition": "tool:duplicate2:slot0",
+      "fixture_id": "tool_target",
+      "batch_size": 2,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "tool_target",
+        "tool_target"
+      ],
+      "input_width": 219,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_target",
+      "batched_condition": "tool:duplicate2:slot0",
+      "fixture_id": "tool_target",
+      "batch_size": 2,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "tool_target",
+        "tool_target"
+      ],
+      "input_width": 219,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_target",
+      "batched_condition": "tool:duplicate2:slot1",
+      "fixture_id": "tool_target",
+      "batch_size": 2,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "tool_target",
+        "tool_target"
+      ],
+      "input_width": 219,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_target",
+      "batched_condition": "tool:duplicate2:slot1",
+      "fixture_id": "tool_target",
+      "batch_size": 2,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "tool_target",
+        "tool_target"
+      ],
+      "input_width": 219,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_target",
+      "batched_condition": "tool:shorter:slot0",
+      "fixture_id": "tool_target",
+      "batch_size": 2,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "tool_target",
+        "tool_shorter"
+      ],
+      "input_width": 219,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_shorter",
+      "batched_condition": "tool:shorter:slot0",
+      "fixture_id": "tool_shorter",
+      "batch_size": 2,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "tool_target",
+        "tool_shorter"
+      ],
+      "input_width": 219,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_shorter",
+      "batched_condition": "tool:shorter:slot1",
+      "fixture_id": "tool_shorter",
+      "batch_size": 2,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "tool_shorter",
+        "tool_target"
+      ],
+      "input_width": 219,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_target",
+      "batched_condition": "tool:shorter:slot1",
+      "fixture_id": "tool_target",
+      "batch_size": 2,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "tool_shorter",
+        "tool_target"
+      ],
+      "input_width": 219,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_target",
+      "batched_condition": "tool:longer:slot0",
+      "fixture_id": "tool_target",
+      "batch_size": 2,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "tool_target",
+        "tool_longer"
+      ],
+      "input_width": 223,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_longer",
+      "batched_condition": "tool:longer:slot0",
+      "fixture_id": "tool_longer",
+      "batch_size": 2,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "tool_target",
+        "tool_longer"
+      ],
+      "input_width": 223,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_longer",
+      "batched_condition": "tool:longer:slot1",
+      "fixture_id": "tool_longer",
+      "batch_size": 2,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "tool_longer",
+        "tool_target"
+      ],
+      "input_width": 223,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_target",
+      "batched_condition": "tool:longer:slot1",
+      "fixture_id": "tool_target",
+      "batch_size": 2,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "tool_longer",
+        "tool_target"
+      ],
+      "input_width": 223,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_target",
+      "batched_condition": "tool:mixed4:slot0",
+      "fixture_id": "tool_target",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "tool_target",
+        "tool_shorter",
+        "tool_longer",
+        "tool_done"
+      ],
+      "input_width": 223,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_shorter",
+      "batched_condition": "tool:mixed4:slot0",
+      "fixture_id": "tool_shorter",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "tool_target",
+        "tool_shorter",
+        "tool_longer",
+        "tool_done"
+      ],
+      "input_width": 223,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_longer",
+      "batched_condition": "tool:mixed4:slot0",
+      "fixture_id": "tool_longer",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "tool_target",
+        "tool_shorter",
+        "tool_longer",
+        "tool_done"
+      ],
+      "input_width": 223,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_done",
+      "batched_condition": "tool:mixed4:slot0",
+      "fixture_id": "tool_done",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "tool_target",
+        "tool_shorter",
+        "tool_longer",
+        "tool_done"
+      ],
+      "input_width": 223,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_shorter",
+      "batched_condition": "tool:mixed4:slot1",
+      "fixture_id": "tool_shorter",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "tool_shorter",
+        "tool_target",
+        "tool_longer",
+        "tool_done"
+      ],
+      "input_width": 223,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_target",
+      "batched_condition": "tool:mixed4:slot1",
+      "fixture_id": "tool_target",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "tool_shorter",
+        "tool_target",
+        "tool_longer",
+        "tool_done"
+      ],
+      "input_width": 223,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_longer",
+      "batched_condition": "tool:mixed4:slot1",
+      "fixture_id": "tool_longer",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "tool_shorter",
+        "tool_target",
+        "tool_longer",
+        "tool_done"
+      ],
+      "input_width": 223,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_done",
+      "batched_condition": "tool:mixed4:slot1",
+      "fixture_id": "tool_done",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "tool_shorter",
+        "tool_target",
+        "tool_longer",
+        "tool_done"
+      ],
+      "input_width": 223,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_shorter",
+      "batched_condition": "tool:mixed4:slot2",
+      "fixture_id": "tool_shorter",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "tool_shorter",
+        "tool_longer",
+        "tool_target",
+        "tool_done"
+      ],
+      "input_width": 223,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_longer",
+      "batched_condition": "tool:mixed4:slot2",
+      "fixture_id": "tool_longer",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "tool_shorter",
+        "tool_longer",
+        "tool_target",
+        "tool_done"
+      ],
+      "input_width": 223,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_target",
+      "batched_condition": "tool:mixed4:slot2",
+      "fixture_id": "tool_target",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "tool_shorter",
+        "tool_longer",
+        "tool_target",
+        "tool_done"
+      ],
+      "input_width": 223,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_done",
+      "batched_condition": "tool:mixed4:slot2",
+      "fixture_id": "tool_done",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "tool_shorter",
+        "tool_longer",
+        "tool_target",
+        "tool_done"
+      ],
+      "input_width": 223,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_shorter",
+      "batched_condition": "tool:mixed4:slot3",
+      "fixture_id": "tool_shorter",
+      "batch_size": 4,
+      "slot_position": 0,
+      "batch_fixture_ids": [
+        "tool_shorter",
+        "tool_longer",
+        "tool_done",
+        "tool_target"
+      ],
+      "input_width": 223,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_longer",
+      "batched_condition": "tool:mixed4:slot3",
+      "fixture_id": "tool_longer",
+      "batch_size": 4,
+      "slot_position": 1,
+      "batch_fixture_ids": [
+        "tool_shorter",
+        "tool_longer",
+        "tool_done",
+        "tool_target"
+      ],
+      "input_width": 223,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_done",
+      "batched_condition": "tool:mixed4:slot3",
+      "fixture_id": "tool_done",
+      "batch_size": 4,
+      "slot_position": 2,
+      "batch_fixture_ids": [
+        "tool_shorter",
+        "tool_longer",
+        "tool_done",
+        "tool_target"
+      ],
+      "input_width": 223,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    },
+    {
+      "singleton_condition": "singleton:tool_target",
+      "batched_condition": "tool:mixed4:slot3",
+      "fixture_id": "tool_target",
+      "batch_size": 4,
+      "slot_position": 3,
+      "batch_fixture_ids": [
+        "tool_shorter",
+        "tool_longer",
+        "tool_done",
+        "tool_target"
+      ],
+      "input_width": 223,
+      "first_divergence": null,
+      "logits_differ": true,
+      "tool_ledger_equal": true,
+      "first_tool_call_equal": true,
+      "category": "logits_only"
+    }
+  ],
+  "seconds": 150.37864066700058
+}
