@@ -1,6 +1,6 @@
 # STATUS
 
-_Last updated 2026-12-03._
+_Last updated 2026-12-04._
 
 **Completed batch:** [EXP-071 batched versus singleton smoke](log/2026-12-03-batch-exp071-batched-singleton-smoke.md).
 The local MPS smoke ran once on the pinned checkpoint within the two-hour
