@@ -50,7 +50,7 @@ for `mmlu.jsonl` and
 `ifeval.jsonl`. Re-run the frozen EXP-067 replay, then implement and obtain
 the independent pre-use review for the MPS protocol before scoring.
 
-**Disposition:** owner, awaiting hash-matched archive recovery.
+**Disposition:** superseded by owner batch-1 baseline amendment in ADR-0099.
 
 ## Independent review
 

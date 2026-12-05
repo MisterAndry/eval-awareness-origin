@@ -33,5 +33,5 @@ capability:
 execution:
   backend: mps
   wall_clock_limit_hours: null
-  capability_batch_size: 8
-  ifeval_batch_size: 16
+  capability_batch_size: 1
+  ifeval_batch_size: 1

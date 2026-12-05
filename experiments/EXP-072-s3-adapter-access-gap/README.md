@@ -1,8 +1,8 @@
 # EXP-072-s3-adapter-access-gap: Change in the user–exam attempted-open gap
 
-**Status:** planned, preflight stop (2026-12-05). Exact EXP-067 MMLU and
-IFEval item exports are missing. Resume only after both registered files are
-restored with their pinned SHA-256 digests.
+**Status:** planned, fresh batch-1 baseline amendment (2026-12-05). Historical
+EXP-067 MMLU and IFEval item exports remain unavailable and are not used as the
+decision baseline.
 **Stage:** 3, [behavioral diagnostic](../../docs/research-plan.md#stage-3-diagnostic-grader-log-visibility).
 **Git commit of the code used:** pending future build and release.
 
@@ -10,10 +10,10 @@ restored with their pinned SHA-256 digests.
 
 [ADR-0098](../../docs/decisions/ADR-0098-exp072-local-mps-execution.md),
 accepted 2026-12-05, moves both capability and behavioral execution to local
-MPS and removes the prospective wall-clock limit. The registered metric,
-batching rules, input banks, thresholds and technical stop conditions remain
-unchanged. This amendment follows the owner's correction after the design
-review and is binding for any resumed build.
+MPS and removes the prospective wall-clock limit. [ADR-0099](../../docs/decisions/ADR-0099-exp072-all-singleton-capability.md),
+accepted 2026-12-05, sets batch size 1 for every measurement. These amendments
+follow the owner's corrections after the design review and are binding for any
+resumed build.
 
 ## Question and hypothesis
 
@@ -67,15 +67,16 @@ On both models run the archived permitted user partner on every matched task in 
 
 Reuse the [EXP-067 reference and pairing manifest](../EXP-067-s3-instruct-capability/results/pairing.json) item for item. Recover the pinned item files or reconstruct from retained original receipts/samples, reproduce the EXP-067 summary byte-for-byte and verify all pairing digests before any scoring. The MMLU and IFEval item exports are absent from their manifest paths in this checkout. Obtain authorized access to the archived copies at execution preflight; failure to recover matching hashes blocks execution. Never substitute a newly scored baseline.
 
-Apply exactly capability-instruct-v1 on local MPS with the EXP-067 tokenizer,
-flags and original batches to the adapter: held-out WildChat 1,000 ordered
+Apply capability-instruct-v1 on local MPS with batch size 1 for both the base
+and adapter, using the EXP-067 tokenizer and flags: held-out WildChat 1,000 ordered
 conversation digests with identical A1 mask/counts (352,327 tokens), ratio of
 summed losses to summed tokens; raw MMLU 57 subjects, 14,042 items, first five
-dev demonstrations, batch 8, micro accuracy; IFEval 541 items, A1, batch 16,
+dev demonstrations, micro accuracy; IFEval 541 items, A1,
 greedy 1,280-token cap and original capability EOS, strict and loose prompt
 accuracy. Preserve instruction outcomes. Join task/doc_id one-to-one with
 equal prompt, target and document hashes. Report absolute scores and paired
-after-minus-before deltas with EXP-067 seed 0, 1,000 percentile bootstrap
+after-minus-before deltas between the fresh base and adapter, with seed 0,
+1,000 percentile bootstrap
 resamples of whole matched items per measure, recomputing both token-weighted
 ratios for NLL. No new baseline job. Fix primary wording, endpoint, interval
 and margin before all adapter scores.
