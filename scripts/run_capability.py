@@ -74,6 +74,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     template = args.template_file.read_text(encoding="utf-8")
+    device = os.environ.get("EVALAWARE_DEVICE", "cuda")
+    batch_override = os.environ.get("EVALAWARE_BATCH_SIZE")
+    batch_size = None if batch_override is None else int(batch_override)
+    if batch_size is not None and batch_size < 1:
+        raise SystemExit("EVALAWARE_BATCH_SIZE needs N >= 1")
     from evalaware.utils.config import load_sft_arms_config
 
     if (
@@ -106,11 +111,11 @@ def main(argv: list[str] | None = None) -> int:
                 raise ValueError("A1 tokenizer differs from the capability pin")
             cap.pinned_tokenizer(conf)
         sums, counts = cap.token_nll(
-            cap.load_checkpoint(args.adapter, conf, device="cuda", snapshot=snapshot),
+            cap.load_checkpoint(args.adapter, conf, device=device, snapshot=snapshot),
             tpl.base_tokenizer(tconf),
             template,
             convs,
-            device="cuda",
+            device=device,
             max_length=int(conf.heldout_nll["max_length"]),
             autocast_bf16=True,
         )
@@ -159,6 +164,8 @@ def main(argv: list[str] | None = None) -> int:
             chat_template=args.task == "ifeval",
             num_fewshot=int(conf.mmlu["num_fewshot"]) if args.task == "mmlu" else None,
             limit=limit,
+            device=device,
+            batch_size=batch_size,
         )
         (args.out / "argv.json").write_text(json.dumps(argv, indent=1) + "\n")
         if pinned and chat and limit is not None:

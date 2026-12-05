@@ -635,6 +635,8 @@ def lm_eval_argv(
     chat_template: bool = False,
     num_fewshot: int | None = None,
     limit: int | None = None,
+    device: str | None = None,
+    batch_size: int | None = None,
 ) -> list[str]:
     """argv of lm-eval's CLI (through `evals.lm_eval_capped`, which applies the process-memory
     ceiling first) with the pinned settings: HF backend, bf16, the fixed batch size of the task
@@ -642,6 +644,8 @@ def lm_eval_argv(
     adapter unmerged (none for base), offline task files, logged samples, seed 0 for every random
     source lm-eval sets."""
     args = [f"pretrained={hf_id}", f"revision={revision}", f"dtype={conf.model['dtype']}"]
+    if device is not None:
+        args.append(f"device={device}")
     if adapter is not None:
         args.append(f"peft={adapter}")
     if tokenizer_dir is not None:
@@ -652,7 +656,8 @@ def lm_eval_argv(
         "--model_args", ",".join(args),
         "--tasks", task,
         "--include_path", str(include_path),
-        "--batch_size", str(_batch_size(conf, chat_template)),
+        "--batch_size",
+        str(batch_size if batch_size is not None else _batch_size(conf, chat_template)),
         "--output_path", str(output_path),
         "--log_samples",
         "--seed", "0,0,0,0",

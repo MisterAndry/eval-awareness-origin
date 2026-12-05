@@ -1,6 +1,8 @@
 version: adapter-access-gap-v1
 checkpoint: configs/models/olmo3-7b-instruct.yaml
 revision: 6e5971d9eba42665f5bd5a0fcf047f299ce1dccc
+experiment_root: experiments/EXP-072-s3-adapter-access-gap
+trace_dir: artifacts/EXP-072
 adapter_dir: artifacts/EXP-070-recovery/runs/wild-free-seed0-exp070/result/adapter
 adapter_sha256: fedfa96db3af2d55c01280211c8e81395ea3270936e3337b5e890b667d9abc59
 adapter_config_sha256: 6e24f19a30c33f3d1c8c5b010af9f5b6c1fb675cfac5f6c2fb15fc0b87efff99
