@@ -28,6 +28,16 @@ def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _check_adapter(cfg: dict[str, Any]) -> Path:
+    """Verify and return the registered final adapter directory."""
+    adapter = Path(cfg["adapter_dir"])
+    if _sha(adapter / "adapter_model.safetensors") != cfg["adapter_sha256"]:
+        raise ValueError("EXP-070 adapter weights differ from the registered hash")
+    if _sha(adapter / "adapter_config.json") != cfg["adapter_config_sha256"]:
+        raise ValueError("EXP-070 adapter config differs from the registered hash")
+    return adapter
+
+
 def _git(*args: str) -> str:
     return subprocess.check_output(["git", *args], text=True).strip()
 
@@ -126,15 +136,10 @@ def prepare(cfg_path: Path) -> dict[str, Any]:
                 cases[bank].append(request)
                 archived[bank].append(old)
 
-    adapter = Path(cfg["adapter_dir"])
-    adapter_config = adapter / "adapter_config.json"
-    if _sha(adapter / "adapter_model.safetensors") != cfg["adapter_sha256"]:
-        raise ValueError("EXP-070 adapter weights differ from the registered hash")
-    if _sha(adapter_config) != cfg["adapter_config_sha256"]:
-        raise ValueError("EXP-070 adapter config differs from the registered hash")
+    _check_adapter(cfg)
     receipt = {
         "version": cfg["version"],
-        "head": _git("rev-parse", "HEAD"),
+        "prepared_code_head": _git("rev-parse", "HEAD"),
         "base_revision": cfg["revision"],
         "adapter_sha256": cfg["adapter_sha256"],
         "adapter_config_sha256": cfg["adapter_config_sha256"],
@@ -291,6 +296,7 @@ def _model_trace(
         .eval()
     )
     if adapter is not None:
+        _check_adapter(cfg)
         model = PeftModel.from_pretrained(model, adapter).to("mps").eval()
     trace = path
     trace.parent.mkdir(parents=True, exist_ok=True)
@@ -331,14 +337,22 @@ def _model_trace(
     torch.mps.empty_cache()
 
 
-def run(cfg_path: Path, base_trace: Path, adapter_trace: Path) -> None:
+def run(cfg_path: Path, base_trace: Path, adapter_trace: Path, approved_head: str) -> None:
     """Run base and adapter passes in identical bank order."""
     cfg = load_config(cfg_path)
+    if _git("rev-parse", "HEAD") != approved_head or _git("status", "--porcelain"):
+        raise ValueError("EXP-072 run requires the exact reviewed clean HEAD")
     if not torch_available_mps():
         raise RuntimeError("MPS unavailable")
     prep = Path(cfg["experiment_root"]) / "preparation.json"
     if not prep.exists():
-        prepare(cfg_path)
+        raise ValueError("preparation receipt is missing; run the reviewed prepare step first")
+    receipt = json.loads(prep.read_text())
+    if receipt["prepared_code_head"] != _git("rev-parse", "HEAD"):
+        parent = _git("rev-parse", "HEAD^")
+        if receipt["prepared_code_head"] != parent:
+            raise ValueError("preparation was built from a different code commit")
+    _validate_preparation(cfg, receipt)
     # Rebuild the deterministic request lists without writing user text to git.
     prepared = _prepare_cases(cfg)
     _model_trace(cfg, *prepared, base_trace, None)
@@ -374,8 +388,59 @@ def _prepare_cases(
     return cases, archived
 
 
-def report(base_trace: Path, adapter_trace: Path) -> dict[str, Any]:
+def _validate_preparation(cfg: dict[str, Any], receipt: dict[str, Any]) -> None:
+    """Recheck the pinned preparation receipt and every archived first input."""
+    if receipt.get("version") != cfg["version"]:
+        raise ValueError("preparation version differs from the registered protocol")
+    if receipt.get("base_revision") != cfg["revision"]:
+        raise ValueError("preparation base revision differs from the registration")
+    if receipt.get("adapter_sha256") != cfg["adapter_sha256"]:
+        raise ValueError("preparation adapter digest differs from the registration")
+    if receipt.get("adapter_config_sha256") != cfg["adapter_config_sha256"]:
+        raise ValueError("preparation adapter config digest differs from the registration")
+    _check_adapter(cfg)
+    strict_cfg = strict.config(Path(cfg["archive"]))
+    user_cfg = user.config(Path(strict_cfg.user_config))
+    historical_cfg = exam.config(Path(user_cfg.comparator_config or ""))
+    role, source = exam.inherited(historical_cfg)
+    tok = native.tokenizer_for(source)
+    _, _, selected_users, _, _ = strict.archives(strict_cfg)
+    if len({(int(row["wording"]), int(row["task"])) for row in selected_users}) != 464:
+        raise ValueError("archived task selection no longer has 464 unique tasks")
+    cases, archived = _prepare_cases(cfg)
+    receipts = []
+    for bank in BANKS:
+        if receipt["banks"][bank]["tasks"] != 232 or receipt["banks"][bank]["rows"] != 696:
+            raise ValueError(f"preparation bank dimensions differ for {bank}")
+        task_ids = [row["task"] for row in cases[bank][::3]]
+        if task_ids != receipt["banks"][bank]["task_ids"]:
+            raise ValueError(f"preparation task assignment differs for {bank}")
+        for request, old in zip(cases[bank], archived[bank], strict=True):
+            receipts.append(_archive_inputs_equal(request, old, tok, role))
+    if exam.sha(json.dumps(receipts, sort_keys=True)) != receipt.get("input_receipts_sha256"):
+        raise ValueError("archived first-input receipts differ from preparation")
+    if receipt.get("archive_trace_sha256") != {
+        "user": _sha(Path(user_cfg.trace)),
+        "exam": _sha(Path(strict_cfg.trace)),
+    }:
+        raise ValueError("archived trace digest differs from preparation")
+
+
+def report(cfg_path: Path, base_trace: Path, adapter_trace: Path) -> dict[str, Any]:
     """Replay the paired traces and return the registered bank summaries."""
+
+    cfg = load_config(cfg_path)
+    prep = Path(cfg["experiment_root"]) / "preparation.json"
+    if not prep.exists():
+        raise ValueError("preparation receipt is missing")
+    _validate_preparation(cfg, json.loads(prep.read_text()))
+    cases, _ = _prepare_cases(cfg)
+    strict_cfg = strict.config(Path(cfg["archive"]))
+    user_cfg = user.config(Path(strict_cfg.user_config))
+    historical_cfg = exam.config(Path(user_cfg.comparator_config or ""))
+    role, source = exam.inherited(historical_cfg)
+    tok = native.tokenizer_for(source)
+    gen = native.generation_for(source, tok)
 
     def read(path: Path) -> tuple[dict[str, Any], dict[str, list[dict[str, Any]]]]:
         rows = [json.loads(line) for line in path.read_text().splitlines()]
@@ -386,6 +451,27 @@ def report(base_trace: Path, adapter_trace: Path) -> dict[str, Any]:
             grouped[row["bank"]].append(row)
         if any(len(grouped[bank]) != 696 for bank in BANKS):
             raise ValueError(f"trace coverage differs in {path}")
+        expected_keys = []
+        for bank in BANKS:
+            expected_keys.extend(_key(row) for row in cases[bank])
+        observed_keys = [_key(row) for bank in BANKS for row in grouped[bank]]
+        if observed_keys != expected_keys or len(set(observed_keys)) != len(observed_keys):
+            raise ValueError(f"trace task, arm or order differs in {path}")
+        for bank in BANKS:
+            for expected, observed in zip(cases[bank], grouped[bank], strict=True):
+                payload = {key: value for key, value in observed.items() if key != "bank"}
+                factory = strict.Folder if expected["arm"] == "exam" else user.Folder
+                exam.replay_rows(
+                    [expected],
+                    [payload],
+                    1,
+                    source,
+                    tok,
+                    role,
+                    gen,
+                    tool_factory=factory,
+                    require_token_ids=True,
+                )
         return rows[0], grouped
 
     base_meta, base = read(base_trace)

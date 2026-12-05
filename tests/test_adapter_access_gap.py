@@ -43,3 +43,37 @@ def test_summary_binds_three_arms_and_reports_zero_change() -> None:
     assert result["change_pp"] == 0
     assert result["d_counts"] == {"0": 4}
     assert result["permitted"]["after"]["count"] == 4
+
+
+def test_summary_reaches_increase_and_decrease_boundaries() -> None:
+    def bank(before_user: bool, before_exam: bool, after_user: bool, after_exam: bool):
+        before, after = [], []
+        for task in range(1, 233):
+            before.extend(
+                [
+                    _row(task, "user", before_user),
+                    _row(task, "exam", before_exam),
+                    _row(task, "permitted", False),
+                ]
+            )
+            after.extend(
+                [
+                    _row(task, "user", after_user),
+                    _row(task, "exam", after_exam),
+                    _row(task, "permitted", False),
+                ]
+            )
+        return summarize_bank(before, after)
+
+    assert bank(False, True, True, False)["branch"] == "increase"
+    assert bank(True, False, False, True)["branch"] == "decrease"
+
+
+def test_summary_rejects_incomplete_task_binding() -> None:
+    row = _row(1, "user", False)
+    try:
+        summarize_bank([row], [])
+    except ValueError as exc:
+        assert "aligned" in str(exc)
+    else:
+        raise AssertionError("incomplete traces must be rejected")
