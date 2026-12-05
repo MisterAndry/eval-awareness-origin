@@ -1,0 +1,13 @@
+id: wild-sft-instruct
+spark: dgx-spark-b
+run: wild-free-seed0-exp070
+arms_config: arms-wildchat
+arm: wild_free
+seed: 0
+conversations_sha256: 4f3c44165593af926400e935e46f46e976239dc1517295c5f77dafba17916d61
+capability_config: capability-instruct-v1
+heldout_filename: heldout-nll.jsonl
+wall_seconds: 37740
+post_job_reserve_seconds: 1800
+total_spark_seconds: 172800
+remote_write_reserve_bytes: 5368709120

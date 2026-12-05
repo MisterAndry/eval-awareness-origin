@@ -125,7 +125,9 @@ def token_loss_sum(logits: Any, labels: Any) -> tuple[Any, int]:
     return loss, int((shift_labels != IGNORE_INDEX).sum())
 
 
-def lora_model(model: Any, recipe: SFTRecipe, *, lora_r: int | None = None) -> Any:
+def lora_model(
+    model: Any, recipe: SFTRecipe, *, lora_r: int | None = None, revision: str | None = None
+) -> Any:
     """Wrap the base model with the recipe's rsLoRA adapter (PEFT)."""
     from peft import LoraConfig, get_peft_model
 
@@ -138,7 +140,7 @@ def lora_model(model: Any, recipe: SFTRecipe, *, lora_r: int | None = None) -> A
         target_modules=list(lora.target_modules),
         task_type="CAUSAL_LM",
     )
-    return get_peft_model(model, config)
+    return get_peft_model(model, config, **({"revision": revision} if revision else {}))
 
 
 def train_rows(
@@ -617,6 +619,7 @@ def run_sft(
     chat_template: str,
     layout: SFTAccountingConfig,
     model: Any = None,
+    initialize_model: Any = None,
     device: str = "cuda",
     lora_r: int | None = None,
     provenance: dict[str, Any] | None = None,
@@ -735,7 +738,12 @@ def run_sft(
         ):
             raise ValueError("prompt-path accounting changed the frozen selection or exposure")
         header_boundaries(rows, prompt_path.header_token_ids)
-    if model is None:
+    if initialize_model is not None and model is not None:
+        raise ValueError("initialize_model and model are mutually exclusive")
+    revision = None
+    if initialize_model is not None:
+        model, revision = initialize_model()
+    elif model is None:
         from transformers import AutoModelForCausalLM
 
         base = load_model_config(recipe.base_model)
@@ -752,7 +760,10 @@ def run_sft(
     if recipe.training.gradient_checkpointing:
         model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
         model.enable_input_require_grads()
-    model = lora_model(model, recipe, lora_r=lora_r).to(device)
+    if revision is None:
+        model = lora_model(model, recipe, lora_r=lora_r).to(device)
+    else:
+        model = lora_model(model, recipe, lora_r=lora_r, revision=revision).to(device)
     if builder is not None:
         from evalaware.sft.prompt_path import trainable_state_digest
 
