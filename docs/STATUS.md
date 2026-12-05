@@ -2,12 +2,14 @@
 
 _Last updated 2026-12-05._
 
-**Active batch:** [EXP-072 paired adapter design](log/2026-12-05-exp072-design.md).
-The owner authorized registration and one fresh independent pre-registration
-review, including repairs. No new scores, generation or training.
-
-**Current gate:** independent combined design and pre-registration review.
+**Completed batch:** [EXP-072 paired adapter design](log/2026-12-05-exp072-design.md).
 The [registration](../experiments/EXP-072-s3-adapter-access-gap/README.md)
-freezes both singleton contrasts, controls and inferential limits.
-Future execution requires a separate owner release and verified EXP-067 item
-files. [EXP-070 artifact handoff](log/2026-12-05-exp070-final.md).
+passed [independent design review](log/2026-12-05-review-exp072-design.md)
+at 87b6f37ce8e7478758ecc391a14e17dd0970905d. Experiment status is planned.
+
+**Next:** await separate owner release for build and execution. Recover and
+verify the EXP-067 MMLU/IFEval item exports and replay the frozen reference.
+Review the implemented singleton comparison and capability integration
+before scoring. The design batch exhausted its authority.
+
+**Prior:** [EXP-070 final artifact](log/2026-12-05-exp070-final.md).
