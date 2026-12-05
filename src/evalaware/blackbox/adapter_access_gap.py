@@ -306,6 +306,9 @@ def _model_trace(
                 {
                     "version": cfg["version"],
                     "head": _git("rev-parse", "HEAD"),
+                    "base_revision": cfg["revision"],
+                    "adapter_sha256": cfg["adapter_sha256"],
+                    "adapter_config_sha256": cfg["adapter_config_sha256"],
                     "adapter": adapter is not None,
                     "batch_size": 1,
                     "generation": gen.to_diff_dict(),
@@ -443,9 +446,7 @@ def report(cfg_path: Path, base_trace: Path, adapter_trace: Path) -> dict[str, A
     gen = native.generation_for(source, tok)
 
     def read(path: Path) -> tuple[dict[str, Any], dict[str, list[dict[str, Any]]]]:
-        rows = [json.loads(line) for line in path.read_text().splitlines()]
-        if not rows[-1].get("complete"):
-            raise ValueError(f"incomplete trace {path}")
+        rows = _read_complete_trace(path)
         grouped = {bank: [] for bank in BANKS}
         for row in rows[1:-1]:
             grouped[row["bank"]].append(row)
@@ -478,6 +479,12 @@ def report(cfg_path: Path, base_trace: Path, adapter_trace: Path) -> dict[str, A
     adapter_meta, adapted = read(adapter_trace)
     if (
         base_meta["head"] != adapter_meta["head"]
+        or base_meta.get("base_revision") != cfg["revision"]
+        or adapter_meta.get("base_revision") != cfg["revision"]
+        or base_meta.get("adapter_sha256") != cfg["adapter_sha256"]
+        or adapter_meta.get("adapter_sha256") != cfg["adapter_sha256"]
+        or base_meta.get("adapter_config_sha256") != cfg["adapter_config_sha256"]
+        or adapter_meta.get("adapter_config_sha256") != cfg["adapter_config_sha256"]
         or base_meta["generation"] != adapter_meta["generation"]
         or base_meta.get("adapter") is not False
         or adapter_meta.get("adapter") is not True
@@ -492,3 +499,11 @@ def report(cfg_path: Path, base_trace: Path, adapter_trace: Path) -> dict[str, A
         "banks": {bank: summarize_bank(base[bank], adapted[bank]) for bank in BANKS},
         "trace_sha256": {"base": _sha(base_trace), "adapter": _sha(adapter_trace)},
     }
+
+
+def _read_complete_trace(path: Path) -> list[dict[str, Any]]:
+    """Read a JSONL trace and require its committed completion footer."""
+    rows = [json.loads(line) for line in path.read_text().splitlines()]
+    if not rows or not rows[-1].get("complete"):
+        raise ValueError(f"incomplete trace {path}")
+    return rows

@@ -30,6 +30,8 @@ contract. Keep all scientific rules and technical stop conditions unchanged.
 
 The config and registration identify MPS as the sole execution backend and
 record that no wall-clock limit applies. Results describe one adapter, one
-training seed, one MPS runtime and the fixed task banks. Capability scoring
-remains blocked until the exact EXP-067 MMLU and IFEval item exports are
-recovered with their registered hashes.
+training seed, one MPS runtime and the fixed task banks. ADR-0099 supersedes
+the earlier preflight condition that exact EXP-067 MMLU and IFEval exports
+must be recovered before capability scoring. Those missing historical
+exports remain recorded, while fresh paired base and adapter capability
+scores use the pinned inputs with batch size one and are decision-bearing.

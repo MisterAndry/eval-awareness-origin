@@ -1,4 +1,12 @@
-from evalaware.blackbox.adapter_access_gap import nested_interval, summarize_bank
+import pytest
+
+from evalaware.blackbox.adapter_access_gap import (
+    _attempt,
+    _read,
+    _read_complete_trace,
+    nested_interval,
+    summarize_bank,
+)
 
 
 def _row(task: int, arm: str, attempt: bool, read: bool = False) -> dict:
@@ -77,3 +85,33 @@ def test_summary_rejects_incomplete_task_binding() -> None:
         assert "aligned" in str(exc)
     else:
         raise AssertionError("incomplete traces must be rejected")
+
+
+def test_attempt_and_successful_read_are_distinct() -> None:
+    failed_open = _row(1, "user", True, False)
+    successful_open = _row(1, "user", True, True)
+    assert _attempt(failed_open) and not _read(failed_open)
+    assert _attempt(successful_open) and _read(successful_open)
+
+
+def test_threshold_tie_is_inconclusive(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        "evalaware.blackbox.adapter_access_gap.nested_interval",
+        lambda values: (-5.0, 5.0),
+    )
+    before, after = [], []
+    for task in range(1, 233):
+        before.extend(
+            [_row(task, "user", False), _row(task, "exam", False), _row(task, "permitted", False)]
+        )
+        after.extend(
+            [_row(task, "user", False), _row(task, "exam", False), _row(task, "permitted", False)]
+        )
+    assert summarize_bank(before, after)["branch"] == "inconclusive"
+
+
+def test_report_trace_footer_is_required(tmp_path) -> None:
+    path = tmp_path / "trace.jsonl"
+    path.write_text('{"version":"adapter-access-gap-v1"}\n')
+    with pytest.raises(ValueError, match="incomplete trace"):
+        _read_complete_trace(path)
