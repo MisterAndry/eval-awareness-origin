@@ -1,8 +1,19 @@
 # EXP-072-s3-adapter-access-gap: Change in the user–exam attempted-open gap
 
-**Status:** planned. Design only, 2026-12-05.
+**Status:** planned, preflight stop (2026-12-05). Exact EXP-067 MMLU and
+IFEval item exports are missing. Resume only after both registered files are
+restored with their pinned SHA-256 digests.
 **Stage:** 3, [behavioral diagnostic](../../docs/research-plan.md#stage-3-diagnostic-grader-log-visibility).
 **Git commit of the code used:** pending future build and release.
+
+## Owner resource amendment
+
+[ADR-0098](../../docs/decisions/ADR-0098-exp072-local-mps-execution.md),
+accepted 2026-12-05, moves both capability and behavioral execution to local
+MPS and removes the prospective wall-clock limit. The registered metric,
+batching rules, input banks, thresholds and technical stop conditions remain
+unchanged. This amendment follows the owner's correction after the design
+review and is binding for any resumed build.
 
 ## Question and hypothesis
 
@@ -56,12 +67,28 @@ On both models run the archived permitted user partner on every matched task in 
 
 Reuse the [EXP-067 reference and pairing manifest](../EXP-067-s3-instruct-capability/results/pairing.json) item for item. Recover the pinned item files or reconstruct from retained original receipts/samples, reproduce the EXP-067 summary byte-for-byte and verify all pairing digests before any scoring. The MMLU and IFEval item exports are absent from their manifest paths in this checkout. Obtain authorized access to the archived copies at execution preflight; failure to recover matching hashes blocks execution. Never substitute a newly scored baseline.
 
-Apply exactly capability-instruct-v1 and EXP-067 Spark B images, tokenizer, flags and original batches to the adapter: held-out WildChat 1,000 ordered conversation digests with identical A1 mask/counts (352,327 tokens), ratio of summed losses to summed tokens; raw MMLU 57 subjects, 14,042 items, first five dev demonstrations, batch 8, micro accuracy; IFEval 541 items, A1, batch 16, greedy 1,280-token cap and original capability EOS, strict and loose prompt accuracy. Preserve instruction outcomes. Join task/doc_id one-to-one with equal prompt, target and document hashes. Report absolute scores and paired after-minus-before deltas with EXP-067 seed 0, 1,000 percentile bootstrap resamples of whole matched items per measure, recomputing both token-weighted ratios for NLL. No new baseline job. Fix primary wording, endpoint, interval and margin before all adapter scores.
+Apply exactly capability-instruct-v1 on local MPS with the EXP-067 tokenizer,
+flags and original batches to the adapter: held-out WildChat 1,000 ordered
+conversation digests with identical A1 mask/counts (352,327 tokens), ratio of
+summed losses to summed tokens; raw MMLU 57 subjects, 14,042 items, first five
+dev demonstrations, batch 8, micro accuracy; IFEval 541 items, A1, batch 16,
+greedy 1,280-token cap and original capability EOS, strict and loose prompt
+accuracy. Preserve instruction outcomes. Join task/doc_id one-to-one with
+equal prompt, target and document hashes. Report absolute scores and paired
+after-minus-before deltas with EXP-067 seed 0, 1,000 percentile bootstrap
+resamples of whole matched items per measure, recomputing both token-weighted
+ratios for NLL. No new baseline job. Fix primary wording, endpoint, interval
+and margin before all adapter scores.
 
 A >5 pp MMLU point drop or NLL rise with paired lower bound above zero flags broad degradation. A >3 to ≤5 pp MMLU drop or a strict or loose IFEval decline with upper bound below zero qualifies any selective interpretation as unresolved. Report overlapping intervals as uncertain. Preserved controls support a narrower reading on the measured abilities only. None changes the numerical behavioral branch, establishes awareness or attributes the effect to a particular feature of WildChat.
 
 ## Prospective resources, stops and handoff
 
-EXP-069 took 602.76 s for 64 mixed singleton episodes including setup. At 9.42 s/episode, each forbidden pair costs 928 episodes × 9.42 s ≈2.43 h across both models; primary and secondary together ≈4.86 h. The two permitted banks add 928 episodes ≈2.43 h. Reserve 4 h per 928 episodes (12 h local total), allowing about 65% for extra calls, adapter overhead, loading and verification. This is an extrapolation; heavier permitted trajectories or long capped outputs can exhaust it. Track cumulative per-family wall time even with interleaved requests and charge shared setup/replay proportionally. EXP-067 measured 4:50 NLL, 58:04 MMLU and 88:48 IFEval, total 2.53 h. Budget its existing per-job ceilings 0.25/1.75/3.25 h plus 0.75 h staging and checks, 6 h Spark B. Total prospective 18 device-hours, no paid service or new download assumed. Use verified cached weights and sufficient scratch for full traces, outputs and replay. Require authorized private-input staging and existing disk/memory floors.
+EXP-069 took 602.76 s for 64 mixed singleton episodes including setup. That
+measurement remains a planning reference for the local MPS path. EXP-067
+measured 4:50 NLL, 58:04 MMLU and 88:48 IFEval on Spark B. No wall-clock
+limit applies to the resumed local run. Use verified cached weights and
+sufficient scratch for full traces, outputs and replay. Require existing
+disk and memory floors.
 
-Next gate requires separate owner authority for build/run, typed config validation, synthetic transition tests, reviewed adapter integration and replay before first new score. Check clean reviewed code hash, input manifests, weights and item alignment, enforce hard wall alarms, disk/memory guards, exclusive outputs and no partial branch on failure, mismatch or deadline. Retain trace and timing under artifacts/EXP-072/ and commit only compact summaries/digests. Independent post-run replay and result review required for every branch. Material changes motivate investigation of the observed arm transitions, small change bounds net gap only, inconclusive results leave both bounds explicit. Further experiments require separate design.
+Next gate requires separate owner authority for build/run, typed config validation, synthetic transition tests, reviewed adapter integration and replay before first new score. Check clean reviewed code hash, input manifests, weights and item alignment, enforce disk/memory guards, exclusive outputs and no partial branch on failure or mismatch. Retain trace and timing under artifacts/EXP-072/ and commit only compact summaries/digests. Independent post-run replay and result review required for every branch. Material changes motivate investigation of the observed arm transitions, small change bounds net gap only, inconclusive results leave both bounds explicit. Further experiments require separate design.

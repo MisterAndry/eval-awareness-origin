@@ -30,4 +30,8 @@ capability:
   reference: experiments/EXP-067-s3-instruct-capability/results/pairing.json
   seed: 0
   paired_bootstrap_draws: 1000
-future_wall_hours: {primary: 4, secondary: 4, permitted: 4, capability: 6}
+execution:
+  backend: mps
+  wall_clock_limit_hours: null
+  capability_batch_size: 8
+  ifeval_batch_size: 16
