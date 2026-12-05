@@ -12,7 +12,8 @@ at 87b6f37ce8e7478758ecc391a14e17dd0970905d. The owner amendment is
 IFEval item exports are absent from the manifest paths, local artifacts,
 registered Spark paths and reachable or unreachable git objects. The saved
 EXP-067 summary and WildChat NLL are intact, and the EXP-070 adapter hashes
-are verified. No EXP-072 score was produced.
+are verified. The preflight stop packet passed fresh independent review at
+commit `44c2182`. No EXP-072 score was produced.
 
 **Next:** restore `artifacts/EXP-067/capability/items/mmlu.jsonl` with SHA-256
 `83f1f7257b26aedcf472cbd9037b1d39df0c179ae21f4039b7f72ac813a4ccb0` and
