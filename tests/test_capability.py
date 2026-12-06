@@ -121,6 +121,23 @@ def test_lm_eval_argv_pins_backend_dtype_batch_adapter_and_logging(conf, tmp_pat
     assert "--apply_chat_template" in base and "--num_fewshot" not in base
 
 
+def test_lm_eval_argv_places_device_in_cli_config(conf, tmp_path):
+    argv = cap.lm_eval_argv(
+        conf,
+        task=cap.MMLU_GROUP,
+        include_path=tmp_path,
+        output_path=tmp_path / "out",
+        hf_id="org/model",
+        revision="abc",
+        adapter=None,
+        device="mps",
+        batch_size=1,
+    )
+    assert "device=mps" not in argv[argv.index("--model_args") + 1]
+    assert argv[argv.index("--device") + 1] == "mps"
+    assert argv[argv.index("--batch_size") + 1] == "1"
+
+
 def test_read_samples_aligns_items_by_task_and_doc(tmp_path):
     out = tmp_path / "model"
     out.mkdir()

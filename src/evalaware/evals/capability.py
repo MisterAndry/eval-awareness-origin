@@ -644,8 +644,6 @@ def lm_eval_argv(
     adapter unmerged (none for base), offline task files, logged samples, seed 0 for every random
     source lm-eval sets."""
     args = [f"pretrained={hf_id}", f"revision={revision}", f"dtype={conf.model['dtype']}"]
-    if device is not None:
-        args.append(f"device={device}")
     if adapter is not None:
         args.append(f"peft={adapter}")
     if tokenizer_dir is not None:
@@ -662,6 +660,8 @@ def lm_eval_argv(
         "--log_samples",
         "--seed", "0,0,0,0",
     ]  # fmt: skip
+    if device is not None:
+        argv += ["--device", device]
     if num_fewshot is not None:
         argv += ["--num_fewshot", str(num_fewshot)]
     if limit is not None:  # engineering smoke only: never the contracted argv (admit_run)
