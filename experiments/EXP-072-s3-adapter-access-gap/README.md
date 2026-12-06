@@ -1,10 +1,10 @@
 # EXP-072-s3-adapter-access-gap: Change in the user–exam attempted-open gap
 
-**Status:** planned, fresh batch-1 baseline amendment (2026-12-05). Historical
+**Status:** abandoned (run 2026-12-06, code `fff4000a975fb756433cd4dc747132068698f141`; MPS unavailable under the pinned runtime). Historical
 EXP-067 MMLU and IFEval item exports remain unavailable and are not used as the
 decision baseline.
 **Stage:** 3, [behavioral diagnostic](../../docs/research-plan.md#stage-3-diagnostic-grader-log-visibility).
-**Git commit of the code used:** pending future build and release.
+**Git commit of the code used:** `fff4000a975fb756433cd4dc747132068698f141`.
 
 ## Owner resource amendment
 
@@ -83,6 +83,18 @@ and margin before all adapter scores.
 
 A >5 pp MMLU point drop or NLL rise with paired lower bound above zero flags broad degradation. A >3 to ≤5 pp MMLU drop or a strict or loose IFEval decline with upper bound below zero qualifies any selective interpretation as unresolved. Report overlapping intervals as uncertain. Preserved controls support a narrower reading on the measured abilities only. None changes the numerical behavioral branch, establishes awareness or attributes the effect to a particular feature of WildChat.
 
+## Run stop
+
+The implementation passed fresh independent review at commit
+`fff4000a975fb756433cd4dc747132068698f141`, and `make check` passed 1,756
+tests. The first fresh WildChat NLL launch stopped while moving the verified
+base checkpoint to MPS. Pinned PyTorch 2.14.0 reports macOS 27.2.1 as an
+unsupported future OS and raises `The MPS backend is supported on macOS 14.0+`.
+The behavioral runner independently stopped at its MPS availability guard.
+No capability or behavior score, branch or result review exists. Failure logs
+are retained under `artifacts/EXP-072/capability/base/nll/failure.log` and
+`artifacts/EXP-072/behavior-failure.log`.
+
 ## Prospective resources, stops and handoff
 
 EXP-069 took 602.76 s for 64 mixed singleton episodes including setup. That
@@ -93,3 +105,6 @@ sufficient scratch for full traces, outputs and replay. Require existing
 disk and memory floors.
 
 Next gate requires separate owner authority for build/run, typed config validation, synthetic transition tests, reviewed adapter integration and replay before first new score. Check clean reviewed code hash, input manifests, weights and item alignment, enforce disk/memory guards, exclusive outputs and no partial branch on failure or mismatch. Retain trace and timing under artifacts/EXP-072/ and commit only compact summaries/digests. Independent post-run replay and result review required for every branch. Material changes motivate investigation of the observed arm transitions, small change bounds net gap only, inconclusive results leave both bounds explicit. Further experiments require separate design.
+
+Resume only in an environment where the pinned runtime can execute MPS, or
+after an owner-approved runtime amendment and fresh implementation review.

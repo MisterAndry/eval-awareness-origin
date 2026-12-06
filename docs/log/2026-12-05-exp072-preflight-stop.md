@@ -61,3 +61,42 @@ hashes, and the consistency of ADR-0098 with STATUS, the registration,
 config and registry. Verdict: **PASS for the preflight stop packet**. No
 implementation or result review applies because execution stopped before
 implementation.
+
+## 2026-12-06 — implementation and measurement stop
+
+The owner amendment authorized the fresh paired capability baseline with
+batch size one on local MPS. The singleton implementation, capability wrapper,
+preparation receipt and replay guards were committed in the range
+`906e2b2..fff4000a975fb756433cd4dc747132068698f141`. The preparation receipt
+binds code `77629d1d6eba6fb3a3987791cdffd96fb79596d0`, both archive trace
+digests, the 464-task assignment and the registered EXP-070 adapter hashes.
+
+The fresh implementation review was performed by the same independent
+reviewer at exact HEAD `fff4000a975fb756433cd4dc747132068698f141` after the
+targeted fixes. It passed the preparation, clean-head, MPS/batch-1,
+adapter-toggle, task-order, executor-replay, trace-footer and capability-config
+checks. Targeted tests passed 50, and `make check` passed 1,756 tests with Ruff
+and formatting clean. No result reviewer was launched because no score was
+produced.
+
+The first capability launch was the base WildChat NLL job. Verified model and
+input caches were available, but pinned PyTorch 2.14.0 failed at
+`model.to("mps")` with `The MPS backend is supported on macOS 14.0+. Current OS
+version can be queried using sw_vers` on macOS 27.2.1. The behavioral launch
+then stopped at its explicit MPS availability guard. CPU execution was not
+used because it would change the registered backend. No partial trace,
+capability score or branch was emitted.
+
+Failure logs are preserved at
+`artifacts/EXP-072/capability/base/nll/failure.log` (SHA-256
+`6f06403d27881902f4056576eeaa5c704b504519eb1d43f540e38e577666d938`) and
+`artifacts/EXP-072/behavior-failure.log` (SHA-256
+`9af0fb1871da942b6b8bac1faaafae0e17aa103fc2eda131034226d5225d9b48`).
+The last confirmed stage is implementation PASS and verified preparation.
+There is no EXP-072 result, branch or result review.
+
+Resume when the pinned runtime can execute MPS on the host. If that requires a
+different PyTorch or runtime contract, record the owner-approved amendment,
+rerun the implementation review for changed integration risks and then launch
+the same registered jobs from the clean reviewed commit. **Disposition:** stop;
+technical environment condition pending.
