@@ -100,3 +100,16 @@ different PyTorch or runtime contract, record the owner-approved amendment,
 rerun the implementation review for changed integration risks and then launch
 the same registered jobs from the clean reviewed commit. **Disposition:** stop;
 technical environment condition pending.
+
+## 2026-12-06 — sandbox diagnosis corrected
+
+The prior MPS stop was observed through sandboxed Python processes. The owner
+identified the known Codex sandbox MPS-version diagnostic issue and requested a
+direct outside-sandbox check before changing runtime or protocol. The exact
+command `.venv/bin/python -c 'import torch; print(torch.__version__); print(torch.backends.mps.is_available()); print(torch.ones(1, device="mps"))'`
+returned PyTorch `2.14.0`, `True`, and `tensor([1.], device='mps:0')`.
+
+The runtime and registered protocol remain unchanged. The earlier failure logs
+are retained as sandbox diagnostics. EXP-072 is resumed from the verified
+implementation gate with the fresh capability NLL launch and then the
+registered behavior run. **Disposition:** continue.

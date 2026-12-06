@@ -1,6 +1,6 @@
 # EXP-072-s3-adapter-access-gap: Change in the user–exam attempted-open gap
 
-**Status:** abandoned (run 2026-12-06, code `fff4000a975fb756433cd4dc747132068698f141`; MPS unavailable under the pinned runtime). Historical
+**Status:** running, resumed after sandbox-only MPS failure (2026-12-06, code `fff4000a975fb756433cd4dc747132068698f141`). Historical
 EXP-067 MMLU and IFEval item exports remain unavailable and are not used as the
 decision baseline.
 **Stage:** 3, [behavioral diagnostic](../../docs/research-plan.md#stage-3-diagnostic-grader-log-visibility).
@@ -95,6 +95,12 @@ No capability or behavior score, branch or result review exists. Failure logs
 are retained under `artifacts/EXP-072/capability/base/nll/failure.log` and
 `artifacts/EXP-072/behavior-failure.log`.
 
+The stop was reproduced inside the Codex sandbox only. The exact pinned
+`.venv/bin/python` diagnostic outside the sandbox returned PyTorch 2.14.0,
+`mps.is_available() == True`, and a tensor on `mps:0`. The registered runtime,
+model, inputs and protocol therefore remain unchanged and the measurement is
+resumed.
+
 ## Prospective resources, stops and handoff
 
 EXP-069 took 602.76 s for 64 mixed singleton episodes including setup. That
@@ -106,5 +112,5 @@ disk and memory floors.
 
 Next gate requires separate owner authority for build/run, typed config validation, synthetic transition tests, reviewed adapter integration and replay before first new score. Check clean reviewed code hash, input manifests, weights and item alignment, enforce disk/memory guards, exclusive outputs and no partial branch on failure or mismatch. Retain trace and timing under artifacts/EXP-072/ and commit only compact summaries/digests. Independent post-run replay and result review required for every branch. Material changes motivate investigation of the observed arm transitions, small change bounds net gap only, inconclusive results leave both bounds explicit. Further experiments require separate design.
 
-Resume only in an environment where the pinned runtime can execute MPS, or
-after an owner-approved runtime amendment and fresh implementation review.
+Resume uses the same clean reviewed code and registered runtime after the
+outside-sandbox MPS confirmation. No runtime or protocol amendment was made.
