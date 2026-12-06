@@ -485,7 +485,7 @@
   },
   "base_revision": "6e5971d9eba42665f5bd5a0fcf047f299ce1dccc",
   "input_receipts_sha256": "d8c57aa95020eb019e3a2a15dc12e2c5c0179594659fbd6015662c0e5bfbc78a",
-  "prepared_code_head": "77629d1d6eba6fb3a3987791cdffd96fb79596d0",
+  "prepared_code_head": "f4a908d975e33af8e77101e5dc78849efd63b67b",
   "runtime": {
     "batch_size": 1,
     "device": "mps",
