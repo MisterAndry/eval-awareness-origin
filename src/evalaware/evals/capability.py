@@ -1039,9 +1039,13 @@ def admit_run(
             conf,
             measure,
             adapter=adapter_sha256 is not None,
-            # The reviewed capability fix pins the Spark backend through the CLI. The
-            # historical EXP-067 base runs predate that fix and have no --device flag.
-            device="cuda" if adapter_sha256 is not None else None,
+            # The reviewed capability-instruct-v1 fix pins the Spark backend through the
+            # CLI. Historical capability-v1 runs predate that fix and have no --device flag.
+            device=(
+                "cuda"
+                if adapter_sha256 is not None and conf.id == "capability-instruct-v1"
+                else None
+            ),
         )
         if argv != expected:
             problems.append(f"not the contracted lm-eval {measure} settings (argv)")
