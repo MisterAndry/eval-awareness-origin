@@ -171,3 +171,15 @@ The runtime and registered protocol remain unchanged. The earlier failure logs
 are retained as sandbox diagnostics. EXP-072 is resumed from the verified
 implementation gate with the fresh capability NLL launch and then the
 registered behavior run. **Disposition:** continue.
+
+## 2026-12-07 — behavioral handoff
+
+The owner moved the behavioral comparison to
+[EXP-073](../../experiments/EXP-073-s3-adapter-behavior/README.md) before
+behavior scoring and authorized both new local singleton passes there.
+EXP-072 closes on the reviewed Spark capability replay. Its capability
+Results and origin remain recorded in the original experiment.
+[Successor batch](2026-12-07-exp073-adapter-behavior.md).
+
+**Disposition:** done for EXP-072. Behavior and its independent reviews
+continue under EXP-073.

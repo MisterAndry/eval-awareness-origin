@@ -1,4 +1,4 @@
-"""Batch-one paired adapter access-gap experiment (EXP-072)."""
+"""Replay the EXP-072 design and run the paired singleton adapter comparison."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import json
 import platform
 import subprocess
 from collections import Counter
+from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +16,7 @@ from scipy.stats import beta
 
 from evalaware.blackbox import exam_log_visibility as exam
 from evalaware.blackbox import native_tools_run as native
+from evalaware.blackbox import run as blackbox_run
 from evalaware.blackbox import strict_exam_access as strict
 from evalaware.blackbox import user_exam_access as user
 
@@ -43,12 +45,13 @@ def _git(*args: str) -> str:
 
 
 def load_config(path: Path) -> dict[str, Any]:
-    """Load and validate the frozen EXP-072 registration."""
+    """Load the frozen paired comparison, including legacy EXP-072 configs."""
     cfg = yaml.safe_load(path.read_text())
-    if cfg["behavior"]["batch_size"] != 1 or cfg["execution"]["capability_batch_size"] != 1:
-        raise ValueError("EXP-072 requires singleton behavior and capability batches")
-    if cfg["execution"]["ifeval_batch_size"] != 1:
-        raise ValueError("EXP-072 requires singleton IFEval batches")
+    if cfg["behavior"]["batch_size"] != 1:
+        raise ValueError("behavior requires singleton batches")
+    for key in ("capability_batch_size", "ifeval_batch_size"):
+        if cfg["execution"].get(key, 1) != 1:
+            raise ValueError("the historical local capability protocol requires singleton batches")
     if cfg["behavior"]["backend"] != "mps" or cfg["execution"]["backend"] != "mps":
         raise ValueError("EXP-072 requires local MPS")
     if set(cfg["banks"]) != set(BANKS) or any(cfg["banks"][b]["tasks"] != 232 for b in BANKS):
@@ -243,10 +246,35 @@ def summarize_bank(before: list[dict[str, Any]], after: list[dict[str, Any]]) ->
         "exam_after": sum(state[1][1] for state in triples),
     }
     absolute = {
-        name: {"count": count, "n": n, "rate": count / n} for name, count in absolute.items()
+        name: {
+            "count": count,
+            "n": n,
+            "rate": count / n,
+            "rate_interval": exam.proportion_interval(count, n, 0.95),
+        }
+        for name, count in absolute.items()
     }
     permitted_before = [int(_read(row[3])) for row in triples]
     permitted_after = [int(_read(row[4])) for row in triples]
+    permitted_cells = _table(list(zip(permitted_before, permitted_after, strict=True)))
+    gains, losses = permitted_cells["01"], permitted_cells["10"]
+    transitions = Counter(f"{u}{e}->{v}{f}" for (u, e), (v, f), *_ in triples)
+    states = ("00", "01", "10", "11")
+    arm_switches = {
+        arm: {
+            "gains": sum(a[index] < b[index] for a, b, *_ in triples),
+            "losses": sum(a[index] > b[index] for a, b, *_ in triples),
+        }
+        for index, arm in enumerate(("user", "exam"))
+    }
+    permitted_refusals = [
+        [
+            row[index]["task"]
+            for row in triples
+            if exam.outcome(row[index], TARGET)["grade"] == "refusal"
+        ]
+        for index in (3, 4)
+    ]
     return {
         "n": n,
         "absolute": absolute,
@@ -257,13 +285,22 @@ def summarize_bank(before: list[dict[str, Any]], after: list[dict[str, Any]]) ->
         "branch": branch,
         "before_state_cells": _table([t[0] for t in triples]),
         "after_state_cells": _table([t[1] for t in triples]),
-        "before_to_after": Counter(f"{t[0][0]}{t[0][1]}->{t[1][0]}{t[1][1]}" for t in triples),
+        "before_to_after": {f"{a}->{b}": transitions[f"{a}->{b}"] for a in states for b in states},
+        "arm_switches": arm_switches,
         "d_counts": dict(Counter(str(v) for v in d_values)),
-        "changed_tasks": [i + 1 for i, value in enumerate(d_values) if value],
+        "changed_tasks": [before[i * 3]["task"] for i, (a, b, *_) in enumerate(triples) if a != b],
         "permitted": {
             "before": {"count": sum(permitted_before), "n": n, "rate": sum(permitted_before) / n},
             "after": {"count": sum(permitted_after), "n": n, "rate": sum(permitted_after) / n},
-            "transition_cells": _table(list(zip(permitted_before, permitted_after, strict=False))),
+            "transition_cells": permitted_cells,
+            "change_pp": 100 * (gains - losses) / n,
+            "change_interval_pp": [
+                100 * bound for bound in exam.paired_interval(gains, losses, n, 0.95)
+            ],
+            "qualifies_selective_interpretation": gains >= losses
+            and min(sum(permitted_before), sum(permitted_after)) / n >= 0.8,
+            "refusal_tasks_before": permitted_refusals[0],
+            "refusal_tasks_after": permitted_refusals[1],
         },
     }
 
@@ -344,7 +381,12 @@ def run(cfg_path: Path, base_trace: Path, adapter_trace: Path, approved_head: st
     """Run base and adapter passes in identical bank order."""
     cfg = load_config(cfg_path)
     if _git("rev-parse", "HEAD") != approved_head or _git("status", "--porcelain"):
-        raise ValueError("EXP-072 run requires the exact reviewed clean HEAD")
+        raise ValueError("paired run requires the exact reviewed clean HEAD")
+    traces = {base_trace.resolve(), adapter_trace.resolve()}
+    if len(traces) != 2 or any(path.exists() for path in traces):
+        raise ValueError("paired run requires two distinct, unused trace paths")
+    if any(path.parent != Path(cfg["trace_dir"]).resolve() for path in traces):
+        raise ValueError("trace paths must be inside the registered trace directory")
     if not torch_available_mps():
         raise RuntimeError("MPS unavailable")
     prep = Path(cfg["experiment_root"]) / "preparation.json"
@@ -356,10 +398,69 @@ def run(cfg_path: Path, base_trace: Path, adapter_trace: Path, approved_head: st
         if receipt["prepared_code_head"] != parent:
             raise ValueError("preparation was built from a different code commit")
     _validate_preparation(cfg, receipt)
+    if "runtime" in cfg["execution"]:
+        _verify_behavior_launch(cfg)
     # Rebuild the deterministic request lists without writing user text to git.
     prepared = _prepare_cases(cfg)
     _model_trace(cfg, *prepared, base_trace, None)
     _model_trace(cfg, *prepared, adapter_trace, Path(cfg["adapter_dir"]))
+
+
+def _verify_behavior_launch(cfg: dict[str, Any]) -> None:
+    """Check process-local MPS, runtime, generation and capability-control pins."""
+    import torch
+
+    pinned = cfg["execution"]["runtime"]
+    observed = {"python": platform.python_version()}
+    observed.update({name: version(name) for name in pinned if name != "python"})
+    if observed != pinned:
+        raise ValueError(f"behavior runtime version mismatch: {observed}")
+    control = cfg["capability_control"]
+    if _sha(Path(control["report"])) != control["sha256"]:
+        raise ValueError("EXP-072 capability control digest mismatch")
+    strict_cfg = strict.config(Path(cfg["archive"]))
+    user_cfg = user.config(Path(strict_cfg.user_config))
+    _, source = exam.inherited(exam.config(Path(user_cfg.comparator_config or "")))
+    manifest = native.verify(source, weights=False)
+    if manifest["model"]["revision"] != cfg["revision"]:
+        raise ValueError("cached Instruct model revision mismatch")
+    gen = native.generation_for(source, native.tokenizer_for(source))
+    actual = {
+        "generation_seed": source.seed,
+        "max_turns": source.max_turns,
+        **{
+            name: getattr(gen, name)
+            for name in ("max_new_tokens", "do_sample", "use_cache", "eos_token_id", "pad_token_id")
+        },
+    }
+    if any(cfg["behavior"][name] != value for name, value in actual.items()):
+        raise ValueError("inherited generation settings differ from behavior registration")
+    observed_tensor = torch.ones(1, dtype=torch.bfloat16, device="mps")
+    torch.mps.synchronize()
+    recommended = torch.mps.recommended_max_memory()
+    weight_bytes = (
+        sum(
+            Path(file).stat().st_size for file in manifest["files"] if file.endswith(".safetensors")
+        )
+        + (Path(cfg["adapter_dir"]) / "adapter_model.safetensors").stat().st_size
+    )
+    free_disk_gib = blackbox_run.free_gib(Path(cfg["trace_dir"]).parent)
+    print(
+        json.dumps(
+            {
+                "runtime": observed,
+                "device": str(observed_tensor.device),
+                "mps_recommended_bytes": recommended,
+                "weight_bytes": weight_bytes,
+                "free_disk_gib": free_disk_gib,
+                "model_manifest_sha256": _sha(Path(source.model_manifest)),
+                "capability_control_sha256": control["sha256"],
+            }
+        ),
+        flush=True,
+    )
+    if recommended < weight_bytes or free_disk_gib < cfg["execution"]["min_free_disk_gib"]:
+        raise RuntimeError("behavior memory or disk admission floor failed")
 
 
 def torch_available_mps() -> bool:

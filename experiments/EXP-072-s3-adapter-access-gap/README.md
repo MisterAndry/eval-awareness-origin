@@ -1,6 +1,6 @@
 # EXP-072-s3-adapter-access-gap: Change in the user–exam attempted-open gap
 
-**Status:** running, Spark capability replay complete, registered local-MPS behavior comparison pending (2026-12-07, code `2f394d9610bffbdf59356c7aa5c5186d59efe977`). Historical
+**Status:** done, branch clear (run 2026-12-07, code `2f394d9610bffbdf59356c7aa5c5186d59efe977`). Behavioral execution was transferred before scoring to [EXP-073](../EXP-073-s3-adapter-behavior/README.md). Historical
 EXP-067 MMLU and IFEval item exports were absent in the checkout, while retained
 Spark run directories were later recovered for the owner-requested capability
 replay recorded below.
@@ -149,3 +149,11 @@ the user-minus-exam gap.
 Run the reviewed registered behavior comparison on local MPS with batch size 1
 for base and adapter. Then reproduce the behavioral summary and obtain the
 independent result review.
+
+### Behavioral handoff (2026-12-07)
+
+The owner transferred the behavioral comparison to [EXP-073](../EXP-073-s3-adapter-behavior/README.md)
+before behavioral scoring. The Next above records the original handoff.
+EXP-072 is closed on the independently reviewed Spark capability result above.
+EXP-073 uses that result as its existing capability control and owns both new
+local-MPS behavioral passes and their result review.

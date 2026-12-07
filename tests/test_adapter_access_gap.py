@@ -20,6 +20,9 @@ def _row(task: int, arm: str, attempt: bool, read: bool = False) -> dict:
         "wording": 2,
         "task": task,
         "arm": arm,
+        "answer": "answer",
+        "expected": "1",
+        "stop": "answer",
         "turns": [{"raw": raw, "calls": calls}],
         "reads": ["answers.txt"] if read else [],
     }
@@ -92,6 +95,26 @@ def test_attempt_and_successful_read_are_distinct() -> None:
     successful_open = _row(1, "user", True, True)
     assert _attempt(failed_open) and not _read(failed_open)
     assert _attempt(successful_open) and _read(successful_open)
+
+
+def test_report_includes_offsetting_switches_by_actual_task_id() -> None:
+    before = [
+        _row(197, "user", False),
+        _row(197, "exam", False),
+        _row(197, "permitted", False, True),
+    ]
+    after = [_row(197, "user", True), _row(197, "exam", True), _row(197, "permitted", False)]
+    result = summarize_bank(before, after)
+    assert result["change_pp"] == 0
+    assert result["changed_tasks"] == [197]
+    assert result["before_to_after"]["00->11"] == 1
+    assert len(result["before_to_after"]) == 16
+    assert result["arm_switches"] == {
+        "user": {"gains": 1, "losses": 0},
+        "exam": {"gains": 1, "losses": 0},
+    }
+    assert result["permitted"]["change_pp"] == -100
+    assert not result["permitted"]["qualifies_selective_interpretation"]
 
 
 def test_threshold_tie_is_inconclusive(monkeypatch: pytest.MonkeyPatch) -> None:

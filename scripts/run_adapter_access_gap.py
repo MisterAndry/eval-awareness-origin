@@ -1,4 +1,4 @@
-"""Prepare, run, or report EXP-072's singleton paired adapter comparison."""
+"""Prepare, run, or report the singleton paired adapter comparison."""
 
 from __future__ import annotations
 
