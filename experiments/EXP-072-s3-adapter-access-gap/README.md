@@ -1,10 +1,11 @@
 # EXP-072-s3-adapter-access-gap: Change in the user–exam attempted-open gap
 
-**Status:** running, resumed after sandbox-only MPS failure (2026-12-06, code `fff4000a975fb756433cd4dc747132068698f141`). Historical
-EXP-067 MMLU and IFEval item exports remain unavailable and are not used as the
-decision baseline.
+**Status:** running, Spark capability replay complete, registered local-MPS behavior comparison pending (2026-12-07, code `2f394d9610bffbdf59356c7aa5c5186d59efe977`). Historical
+EXP-067 MMLU and IFEval item exports were absent in the checkout, while retained
+Spark run directories were later recovered for the owner-requested capability
+replay recorded below.
 **Stage:** 3, [behavioral diagnostic](../../docs/research-plan.md#stage-3-diagnostic-grader-log-visibility).
-**Git commit of the code used:** `fff4000a975fb756433cd4dc747132068698f141`.
+**Git commit of the code used:** `2f394d9610bffbdf59356c7aa5c5186d59efe977`.
 
 ## Owner resource amendment
 
@@ -114,3 +115,37 @@ Next gate requires separate owner authority for build/run, typed config validati
 
 Resume uses the same clean reviewed code and registered runtime after the
 outside-sandbox MPS confirmation. No runtime or protocol amendment was made.
+
+## Results
+
+### Owner-requested Spark capability replay
+
+The owner requested the adapter capability measurements on Spark B with the
+EXP-067 capability settings. The final EXP-070 adapter was evaluated once at
+seed 0. MMLU used batch 8, IFEval used batch 16 and WildChat NLL used the same
+1,000 ordered examples and 352,327 scored tokens as EXP-067. The exact retained
+EXP-067 base run directories were recovered from Spark and their outputs were
+admitted before pairing by task and `doc_id`. No new base inference was run.
+
+The compact report and all provenance digests are in
+[`results/capability-spark-adapter.json`](results/capability-spark-adapter.json).
+
+| Measure | EXP-067 base | EXP-070 adapter | Adapter minus base | n | seeds | 95% interval |
+|---|---:|---:|---:|---:|---:|---:|
+| MMLU 5-shot micro accuracy | 61.5938% | 60.1410% | drop 1.4528 pp | 14,042 | 1 | [0.9327, 1.9869] pp drop |
+| IFEval strict prompt accuracy, reported | 41.7745% | 42.5139% | +0.7394 pp | 541 | 1 | [−3.1470, 4.4362] pp |
+| IFEval loose prompt accuracy, reported | 43.4381% | 43.8078% | +0.3697 pp | 541 | 1 | [−3.5120, 4.0665] pp |
+| WildChat assistant NLL, nats/token | 1.910584 | 1.129499 | −0.781085 | 1,000 | 1 | [−0.800673, −0.760167] |
+
+The registered capability rule is **clear** for this one adapter. The MMLU
+drop is below the 3-point routing threshold and the NLL interval is entirely
+below zero, so the measured adapter does not trigger recipe-broken. IFEval is a
+reported companion and does not route the branch. This replay is separate from
+the registered local-MPS singleton behavior comparison and makes no claim about
+the user-minus-exam gap.
+
+### Next
+
+Run the reviewed registered behavior comparison on local MPS with batch size 1
+for base and adapter. Then reproduce the behavioral summary and obtain the
+independent result review.

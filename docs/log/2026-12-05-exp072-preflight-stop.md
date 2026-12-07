@@ -101,6 +101,53 @@ rerun the implementation review for changed integration risks and then launch
 the same registered jobs from the clean reviewed commit. **Disposition:** stop;
 technical environment condition pending.
 
+## 2026-12-07 — owner-requested Spark capability replay
+
+The owner redirected the capability work to Spark B with the frozen EXP-067
+capability settings and no Spark wall-clock limit. This is recorded separately
+from the registered local-MPS singleton behavior comparison. The code used for
+the Spark jobs was exact commit
+`2f394d9610bffbdf59356c7aa5c5186d59efe977`. The final EXP-070 adapter digest was
+`fedfa96db3af2d55c01280211c8e81395ea3270936e3337b5e890b667d9abc59`.
+
+The retained EXP-067 Spark runs were reachable and fetched locally. Base run
+names were `cap-nll-base-exp065`, `cap-mmlu-base-exp065` and
+`cap-ifeval-base-exp065`. Their code commit was
+`5f1266403671dcc45ab54213147b2d45fa1c05d6`. The adapter run names were
+`cap-nll-wild-free-seed0-exp070-exp072-spark-adapter`,
+`cap-mmlu-wild-free-seed0-exp070-exp072-spark-adapter-retry1` and
+`cap-ifeval-wild-free-seed0-exp070-exp072-spark-adapter-retry2`.
+
+NLL completed in 346.732 s. MMLU completed in 5,832.756 s for 56,168
+log-likelihood requests at batch 8. IFEval completed in 4,846.882 s for 541
+generation requests at batch 16. The adapter receipts and per-item outputs
+are under `artifacts/EXP-072/capability/adapter/`. The fetched EXP-067 base
+receipts and per-item outputs are under
+`artifacts/EXP-072/capability/base_spark067/`. The compact paired report is
+`experiments/EXP-072-s3-adapter-access-gap/results/capability-spark-adapter.json`.
+
+MMLU adapter accuracy was 60.1410% versus 61.5938% base, a 1.4528-point drop
+with item bootstrap interval [0.9327, 1.9869] points. IFEval strict was
+42.5139% versus 41.7745%, a reported +0.7394 points with interval
+[−3.1470, 4.4362]. IFEval loose was 43.8078% versus 43.4381%, a reported
++0.3697 points with interval [−3.5120, 4.0665]. WildChat NLL was 1.129499
+versus 1.910584 nats/token, a −0.781085 change with interval
+[−0.800673, −0.760167]. The registered capability branch is clear. These
+numbers do not decide the behavioral user-minus-exam gap.
+
+Admission initially exposed that the new adapter receipts correctly recorded
+`--device cuda` while the expected-argv helper omitted it. Commit
+`0cac129b3793687e91a7d678965cd2ea37bd902d` added the explicit device parameter.
+Commit `23396e51ffb751713f36bf89ae2560ba88d36cc2` scoped the requirement to
+the reviewed `capability-instruct-v1` adapter contract while preserving old
+`capability-v1` receipts. The same independent implementation reviewer gave
+targeted PASS at the exact latter commit. The review is recorded in
+`docs/log/2026-12-07-review-exp072-capability-admission.md`. The full check
+passed 1,757 tests, Ruff and formatting.
+
+**Disposition:** continue to the registered local-MPS behavior run, then result
+review. No capability dataset is to be recomputed for this replay.
+
 ## 2026-12-06 — sandbox diagnosis corrected
 
 The prior MPS stop was observed through sandboxed Python processes. The owner
