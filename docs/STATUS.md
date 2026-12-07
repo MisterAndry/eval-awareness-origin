@@ -12,7 +12,8 @@ at 87b6f37ce8e7478758ecc391a14e17dd0970905d. The owner amendment is
 MMLU, IFEval and WildChat NLL outputs were paired with a fresh one-seed EXP-070
 adapter replay. MMLU used batch 8 and IFEval batch 16, matching EXP-067. The
 adapter capability branch is clear. The compact report is in the experiment
-results directory and the full receipts are under gitignored artifacts.
+results directory and the full receipts are under gitignored artifacts. The
+independent result review passed successor commit `df1c7d7`.
 
 **Implementation:** PASS at `23396e51ffb751713f36bf89ae2560ba88d36cc2`, with
 1,757 tests passing. The targeted admission re-review also passed at this

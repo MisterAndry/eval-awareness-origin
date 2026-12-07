@@ -148,6 +148,17 @@ passed 1,757 tests, Ruff and formatting.
 **Disposition:** continue to the registered local-MPS behavior run, then result
 review. No capability dataset is to be recomputed for this replay.
 
+The independent capability result review initially found a malformed literal
+`\\n` suffix in the compact JSON at commit `f922386`. The worker removed only
+that suffix in commit `df1c7d7e68a432c52fe63d167bde3f065cca2779`. The same
+reviewer performed targeted successor review and gave PASS. Strict JSON parsing,
+all six manifest and output digests, item alignment, bootstrap intervals and the
+clear capability branch were rechecked. The remaining NLL provenance digest
+omission is nonblocking and disclosed in the review log and result record.
+
+**Disposition:** capability replay and result review complete. Continue in a
+later session with the registered local-MPS singleton behavior run.
+
 ## 2026-12-06 — sandbox diagnosis corrected
 
 The prior MPS stop was observed through sandboxed Python processes. The owner
