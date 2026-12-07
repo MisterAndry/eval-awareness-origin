@@ -66,3 +66,11 @@ permitted-read rates.
 
 **Disposition:** regenerate the preparation receipt on this code and seek
 targeted successor review.
+
+The new preparation receipt at the successor is
+`f6b306ee8afb9ddc0207cad03ec85a43828c237c5a9f7df6cd18ec2579690b44` and
+matches the EXP-072 receipt aside from the prepared code head
+`bc45fbdab9bfa66cc8f09cbfd98b1df5a7d2f922`. Full `make check` passed
+1,758 tests on the initial preparation changes. All eight targeted summary
+tests passed against the corrected integration. The pre-use verdict and launch
+receipt will be retained under `artifacts/EXP-073/` against the exact run head.
