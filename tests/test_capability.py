@@ -619,10 +619,13 @@ def test_instruct_pins_preserve_capability_v1_inputs(conf):
     assert instruct.model["snapshot_sha256"] == {Path(k).name: v for k, v in files.items()}
     for task in ("mmlu", "ifeval"):
         ref = cap.expected_lm_eval_argv(instruct, task, adapter=False)
-        adapter = cap.expected_lm_eval_argv(instruct, task, adapter=True)
+        adapter = cap.expected_lm_eval_argv(instruct, task, adapter=True, device="cuda")
         pos = adapter.index("--model_args") + 1
         assert adapter[pos].replace(",peft=/adapter", "") == ref[pos]
-        assert adapter[:pos] == ref[:pos] and adapter[pos + 1 :] == ref[pos + 1 :]
+        assert adapter[:pos] == ref[:pos]
+        assert adapter[pos + 1 : pos + 3] == ref[pos + 1 : pos + 3]
+        device_pos = adapter.index("--device")
+        assert adapter[device_pos + 1] == "cuda"
 
 
 def test_instruct_ifeval_uses_verified_weights_with_legacy_generation(tmp_path, monkeypatch):

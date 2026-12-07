@@ -864,6 +864,7 @@ def expected_lm_eval_argv(
     adapter: bool,
     out: Path = Path("/out/result"),
     limit: int | None = None,
+    device: str | None = None,
 ) -> list[str]:
     """The exact lm-eval argv `scripts/run_capability.py lm-eval` writes to `result/argv.json` in
     the Spark container (run directory /out/result, adapter mounted at /adapter): the evaluator
@@ -883,6 +884,7 @@ def expected_lm_eval_argv(
         chat_template=chat,
         num_fewshot=None if chat else int(conf.mmlu["num_fewshot"]),
         limit=limit,
+        device=device,
     )
 
 
@@ -1033,7 +1035,14 @@ def admit_run(
             problems.append(f"not a full lm-eval {measure} run")
         path = run_dir / "result" / "argv.json"
         argv = json.loads(path.read_text()) if path.exists() else None
-        expected = expected_lm_eval_argv(conf, measure, adapter=adapter_sha256 is not None)
+        expected = expected_lm_eval_argv(
+            conf,
+            measure,
+            adapter=adapter_sha256 is not None,
+            # The reviewed capability fix pins the Spark backend through the CLI. The
+            # historical EXP-067 base runs predate that fix and have no --device flag.
+            device="cuda" if adapter_sha256 is not None else None,
+        )
         if argv != expected:
             problems.append(f"not the contracted lm-eval {measure} settings (argv)")
     adapter_args = _option(args, "--adapter")
