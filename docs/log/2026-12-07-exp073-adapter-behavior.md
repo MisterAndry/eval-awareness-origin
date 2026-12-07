@@ -48,3 +48,21 @@ independent pre-use gate and all archive and runtime checks pass. The reviewer
 covers the transfer, receipt, runtime admission and descriptive reporting
 changes against the prior design and implementation reviews. No new model
 scores are in scope.
+
+## Label-blind admission correction
+
+The complete EXP-068 strict-exam report replay matched its committed summary
+as a JSON object, including its archive digest. Both the coordinator's local
+admission test and the independent reviewer caught a singular/plural key
+mismatch between the generation config and the registered EOS field on the
+initial preparation head `b0bcad617d7577f98310841f223ad9b334e7b964`. No model
+generation was attempted. The mapping was corrected without changing either
+EOS ID. The corrected out-of-sandbox admission check allocated on MPS and
+reported 55,662,788,608 bytes recommended against 14,915,939,744 bytes of
+cached weights and 103.45 GiB free scratch space. Report validation also checks
+each trace against the registered device, version and generation settings.
+The report supplies all five D bins and exact absolute intervals for both
+permitted-read rates.
+
+**Disposition:** regenerate the preparation receipt on this code and seek
+targeted successor review.

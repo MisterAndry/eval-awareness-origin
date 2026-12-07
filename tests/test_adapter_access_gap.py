@@ -52,7 +52,7 @@ def test_summary_binds_three_arms_and_reports_zero_change() -> None:
         )
     result = summarize_bank(before, after)
     assert result["change_pp"] == 0
-    assert result["d_counts"] == {"0": 4}
+    assert result["d_counts"] == {"-2": 0, "-1": 0, "0": 4, "1": 0, "2": 0}
     assert result["permitted"]["after"]["count"] == 4
 
 
