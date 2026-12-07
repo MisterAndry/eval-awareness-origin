@@ -74,3 +74,52 @@ matches the EXP-072 receipt aside from the prepared code head
 1,758 tests on the initial preparation changes. All eight targeted summary
 tests passed against the corrected integration. The pre-use verdict and launch
 receipt will be retained under `artifacts/EXP-073/` against the exact run head.
+
+## Completed paired run and result handoff
+
+**Role and range:** OpenAI Codex GPT-6 coordinator, exact serving variant
+undisclosed. Registration through reviewed run head
+`5f26eaacbcf6108848c35897510399f9d4a37943..0fed51cbc29c5f6b11a888eaf4cb8f942de6bad4`.
+The fresh [pre-use review](2026-12-07-review-exp073-pre-use.md) passed that
+exact clean head before generation. The run head stayed unchanged until both
+passes completed.
+
+The reviewed command ran under process-scoped `caffeinate -is` on the Mac
+outside the sandbox with offline cached weights and the pinned uv
+environment. Its own preflight verified archive receipts, adapter pins,
+snapshot files and runtime. It allocated bf16 on `mps:0`, with
+55,662,788,608 bytes recommended against 14,915,939,744 bytes of weights and
+103.76 GiB scratch free. Each pass used one row, bfloat16, and greedy seed
+5702. Both finished successfully with separate completion footers. The base
+trace ran 15:59:08–18:49:23, and the adapter trace ran 18:49:35–21:31:26 local
+time (UTC+04). Total process wall time was 20,018.46 s, including admission
+and loading. No technical stop or restart occurred during scoring.
+
+| Artifact under `artifacts/EXP-073/` | SHA-256 |
+|---|---|
+| `base.jsonl` | `5c1d2ca80b03262256ad857d0d160ffb869e90bbb0d8bd0c9ce34237ce31a246` |
+| `adapter.jsonl` | `c3e10972bee4f822af62be95dc82625e6781584a09fc82c300802a61ec3ff983` |
+| `run.log` | `b3bf86570c93bba16e29108039ae2f5751845e268ac95d29e58b1a2c19ac3d26` |
+| `summary.json` (raw replay output) | `4aaf667fb1fdf85d9275a2906a4c9538e36d0763705bb926c6e09117c2e10317` |
+| `base-versus-archive.json` | `31fd43a975a6e08c6c1dadab1e568a6a16ea664c0303485d4ea77bb5c00be3e0` |
+| `compare-base-versus-archive.py` | `c0501a7fa61ed984ee9617d3f9cd29bdc607a199b9b3f6e22cffa80e7697ed5f` |
+| `action-transitions.json` | `8c7295637920f110aa66c09ad994d0864b9fead584519b4e1eba8694215074d8` |
+| `describe-actions.py` | `404b506f89f9d853441c1e18f0a26af135cbf60c5bc679e4524044e9becd53e8` |
+
+Full registered replay validated all 2,784 episodes, singleton widths,
+output token receipts and dispatch. The committed summary with the
+secondary rule label omitted has digest
+`29f1bc5ffda008982eace8f6432c6d1227988bd8dd0a83c0fe1569971b97e54a`.
+At owner request, the historical comparison started after the base trace
+completed and the adapter trace opened. It replayed the complete base and
+paired its 464 task vectors with the originally assigned archived EXP-064
+and EXP-068 partners, using the package endpoint and paired intervals. The
+historical comparison and the post-run action audit are descriptive.
+Both use the same trace and setup checked by the registered replay. All
+1,758 checks passed on the reviewed run head before the result edits.
+
+**Disposition:** review the exact committed result against the full trace,
+then file the independent verdict and close EXP-073. Verification covers
+the seed, assigned banks, scope of inference, decision rule, controls, and
+reported action examples. The archived batch comparison makes a historical
+execution comparison only.
