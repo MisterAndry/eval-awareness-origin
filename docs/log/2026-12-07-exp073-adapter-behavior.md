@@ -27,3 +27,24 @@ Reporting adds the missing absolute intervals, permitted-read projection,
 transition cells and actual IDs, including offsetting action switches.
 
 **Disposition:** continue to preparation and the independent pre-use gate.
+
+## Preparation and review handoff
+
+Registration and build commit
+`13fe363014b6e705f8ceeaffa0719599293fe946`. The newly generated preparation
+receipt SHA-256 is
+`82c474354098cb5bd5808c50f943256b3a2a8093daf8e83ce7a491aff7c978f4`.
+It agrees field by field with the EXP-072 preparation receipt except for the
+code commit, including both bank ID vectors, archive trace digests and
+1,392 initial request receipts. A separate full-weight verification matched
+the three cached checkpoint shards and all other snapshot files to the
+EXP-055 manifest
+`356ce9db83b8685ce4e892bb11a2eb65b4b26760acf5db57e6159447e13bde87`
+and matched both final EXP-070 adapter files to their registered SHA-256 pins.
+Ruff, formatting and diff whitespace checks passed.
+
+**Disposition:** review the exact preparation commit, then run only after the
+independent pre-use gate and all archive and runtime checks pass. The reviewer
+covers the transfer, receipt, runtime admission and descriptive reporting
+changes against the prior design and implementation reviews. No new model
+scores are in scope.

@@ -13,7 +13,7 @@ retain the recovered EXP-067 Spark base and fresh EXP-070 adapter capability
 replay. The [independent review](log/2026-12-07-review-exp072-capability-result.md)
 passed successor `df1c7d7`. Use the existing clear capability control.
 
-**Next gate:** finish archive preparation, commit the receipt and obtain
+**Next gate:** review the committed archive receipt and obtain
 independent pre-use review before any new episodes. An outside-sandbox
 diagnostic confirmed that the pinned runtime can allocate bf16 on MPS.
 The scoring process must recheck runtime, MPS, archives and weight pins.
