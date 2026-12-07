@@ -1,6 +1,6 @@
 # EXP-073-s3-adapter-behavior: Change in the user–exam attempted-open gap
 
-**Status:** running, paired run complete on 2026-12-07; independent result review pending.
+**Status:** done, branch increase (run 2026-12-07, code `0fed51cbc29c5f6b11a888eaf4cb8f942de6bad4`).
 **Stage:** 3, [behavioral diagnostic](../../docs/research-plan.md#stage-3-diagnostic-grader-log-visibility).
 **Git commit of the code used:** `0fed51cbc29c5f6b11a888eaf4cb8f942de6bad4`.
 
@@ -212,4 +212,5 @@ The registered replay CLI reproduces the summary, with
 [batch log](../../docs/log/2026-12-07-exp073-adapter-behavior.md) records the
 trace and script digests. The increase branch nominates investigation
 of the affected exam actions. A further experiment requires a separate
-design and release. Independent result review is the current gate.
+design and release. The [independent result review](../../docs/log/2026-12-07-review-exp073-result.md)
+passed the result commit `367f23b40ac749cc81700da3d6709ccfc9e3a1b3`.

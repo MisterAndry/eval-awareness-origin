@@ -123,3 +123,22 @@ then file the independent verdict and close EXP-073. Verification covers
 the seed, assigned banks, scope of inference, decision rule, controls, and
 reported action examples. The archived batch comparison makes a historical
 execution comparison only.
+
+## Final independent gate
+
+The [fresh result review](2026-12-07-review-exp073-result.md) passed
+`367f23b40ac749cc81700da3d6709ccfc9e3a1b3`, compared to measured head
+`0fed51cbc29c5f6b11a888eaf4cb8f942de6bad4`. The reviewer reproduced the raw
+and compact summaries, independent attempt counts and interval inversion,
+both descriptive companion outputs and the full EXP-068 summary. The
+review verified the action examples and scope of the interpretation.
+No source, config, compact result or raw receipt changed at closure.
+The archived comparison remains descriptive and the EXP-072 capability
+result remains in its original record.
+
+**Disposition:** done. EXP-073 has completed the one authorized paired run
+and its independent result review. A follow-up on the observed exam actions
+requires a separate registered design and release.
+
+Final `make check` passed with Ruff and formatting clean and all 1,758
+tests passing. Closure records only the verdict, status and check outcome.
