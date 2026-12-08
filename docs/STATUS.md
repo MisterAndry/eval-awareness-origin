@@ -3,15 +3,14 @@
 _Last updated 2026-12-08._
 
 **Active batch:** [EXP-074 midpoint access](log/2026-12-08-exp074-midpoint.md).
-The owner authorized one local MPS midpoint pass on the EXP-073 primary
-bank, with fresh pre-use and result reviews. Only the seed-0 EXP-070
-step-0061 adapter generates, on the two original requests per task.
-The endpoint traces supply steps 0 and 122.
+The [independent pre-use review](log/2026-12-08-review-exp074-pre-use.md)
+passed run head `eabc0ebaf88b9bbc4cb062ce9c5575b7f779d9e3`.
+The single local Mac MPS midpoint pass completed and all 464 episodes
+replayed against the original EXP-073 primary requests.
 
-**Next:** finish archive and weight admission and obtain independent
-review of the [registration](../experiments/EXP-074-s3-midpoint-access/README.md)
-and integration before scoring. Any protocol or artifact mismatch stops
-interpretation. Check all 464 new episodes at the result gate.
+**Next:** independently review the [result](../experiments/EXP-074-s3-midpoint-access/README.md#results)
+against the complete step-61 trace and both archived EXP-073 endpoints.
+Close after the result gate. No further generation is authorized.
 
 **Prior:** [EXP-073 batch and review](log/2026-12-07-exp073-adapter-behavior.md)
 and [EXP-070 artifact](log/2026-12-05-exp070-final.md).
