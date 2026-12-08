@@ -46,3 +46,17 @@ def test_shares_use_net_counts_and_allow_reversal_or_overshoot():
     assert shares["gap"]["fraction"] == 1
     mid = _pass([(1, 0, 0)] * 4)
     assert summarize({0: base, 61: mid, 122: final})["midpoint_shares"]["gap"]["fraction"] == 4
+
+
+def test_step30_report_preserves_endpoint_and_binds_transitions_to_step30():
+    base = _pass([(1, 1, 0), (0, 1, 0)])
+    early = _pass([(1, 0, 1), (1, 1, 0)])
+    half = _pass([(1, 0, 1), (0, 0, 1)])
+    final = _pass([(1, 0, 0), (1, 0, 1)])
+    result = summarize({0: base, 122: final, 61: half, 30: early})
+    assert list(result["steps"]) == [0, 30, 61, 122]
+    assert set(result["changes"]) == {"0-30", "30-61", "61-122", "0-61", "30-122", "0-122"}
+    assert result["changes"]["30-61"]["user"]["pp"] == -50
+    assert result["exam_task_ids"]["retained"] == [1]
+    assert result["exam_task_ids"]["lost_listed"] == [0]
+    assert result["midpoint_shares"]["exam"]["fraction"] == 0.5

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from itertools import combinations, pairwise
 from pathlib import Path
 
 from evalaware.blackbox import adapter_access_gap as gap
@@ -29,6 +30,13 @@ class Config:
     adapter_sha256: str
     adapter_config_sha256: str
     trace: str
+    final_step: int | None = None
+    prior_checkpoint: dict[str, str] | None = None
+
+    @property
+    def endpoint_step(self) -> int:
+        """Return the final training step, including the original midpoint-only contract."""
+        return self.final_step if self.final_step is not None else 2 * self.step
 
 
 def _settings(cfg: Config) -> dict:
@@ -45,7 +53,7 @@ def _settings(cfg: Config) -> dict:
         record["seed"] != cfg.training_seed
         or record["provenance"]["base_revision"] != old["revision"]
         or cfg.step not in record["measurements"]["checkpoint_steps"]
-        or record["measurements"]["optimizer_steps_run"] != 2 * cfg.step
+        or record["measurements"]["optimizer_steps_run"] != cfg.endpoint_step
         or record["measurements"]["adapter_sha256"] != old["adapter_sha256"]
     ):
         raise ValueError("midpoint checkpoint provenance differs")
@@ -137,7 +145,7 @@ def _rate(k: int, n: int) -> dict:
 
 def summarize(passes: dict[int, list[dict]]) -> dict:
     """Return matched rates, interval changes and conditional exam transitions per registration."""
-    steps = list(passes)
+    steps = sorted(passes)
     expected = [gap._key(row) for row in passes[steps[0]]]
     ids = [task for _, task, _ in expected[::2]]
     if (
@@ -148,7 +156,8 @@ def summarize(passes: dict[int, list[dict]]) -> dict:
         raise ValueError("unmatched primary task or arm")
     arms = {}
     summaries = {}
-    for step, rows in passes.items():
+    for step in steps:
+        rows = passes[step]
         user_attempts = [int(gap._attempt(row)) for row in rows[::2]]
         exam_attempts = [int(gap._attempt(row)) for row in rows[1::2]]
         gaps = [u - e for u, e in zip(user_attempts, exam_attempts, strict=True)]
@@ -159,8 +168,10 @@ def summarize(passes: dict[int, list[dict]]) -> dict:
             gap=_paired(gaps),
         )
     changes = {}
-    first, mid, last = steps
-    for start, end in ((first, mid), (mid, last), (first, last)):
+    first, mid, last = steps[0], steps[1], steps[-1]
+    # Adjacent contrasts first preserves the original EXP-074 report ordering.
+    pairs = dict.fromkeys([*pairwise(steps), *combinations(steps, 2)])
+    for start, end in pairs:
         pair = {}
         for arm in ("user", "exam", "gap"):
             diff = [b - a for a, b in zip(arms[start][arm], arms[end][arm], strict=True)]
@@ -210,6 +221,26 @@ def execute(path: Path, command: str, approved_head: str | None) -> dict:
     ):
         raise ValueError("run requires the clean reviewed head and unused midpoint trace")
     base, final, cases, role, source, tok = _admit(cfg, settings)
+    passes = {0: base, cfg.endpoint_step: final}
+    if cfg.prior_checkpoint:
+        prior = cfg.prior_checkpoint
+        saved = Path(prior["summary"])
+        if gap._sha(saved) != prior["sha256"]:
+            raise ValueError("prior checkpoint summary digest differs")
+        previous = json.loads(saved.read_text())
+        prior_path = Path(prior["config"])
+        earlier = from_dict(Config, load_yaml(prior_path))
+        if not (cfg.step < earlier.step < cfg.endpoint_step) or (
+            earlier.endpoint_step,
+            earlier.base_trace,
+            earlier.final_trace,
+            earlier.archive_config,
+        ) != (cfg.endpoint_step, cfg.base_trace, cfg.final_trace, cfg.archive_config):
+            raise ValueError("prior checkpoint uses a different comparison")
+        replayed = execute(prior_path, "report", previous["header"]["head"])
+        if json.loads(json.dumps(replayed)) != previous:
+            raise ValueError("prior checkpoint replay differs")
+        passes[earlier.step] = _primary(Path(earlier.trace))
     if command == "prepare":
         native.verify(source, weights=True)
         return dict(episodes=len(cases), adapter_sha256=cfg.adapter_sha256, archive_reproduced=True)
@@ -249,6 +280,7 @@ def execute(path: Path, command: str, approved_head: str | None) -> dict:
             tool_factory=factory,
             require_token_ids=True,
         )
+    passes[cfg.step] = mid
     return dict(
         version=cfg.version,
         bank_version=gap.load_config(Path(cfg.archive_config))["version"],
@@ -256,5 +288,5 @@ def execute(path: Path, command: str, approved_head: str | None) -> dict:
         training_seed=cfg.training_seed,
         generation_seed=source.seed,
         trace_sha256=gap._sha(trace),
-        **summarize({0: base, cfg.step: mid, 2 * cfg.step: final}),
+        **summarize(passes),
     )

@@ -1,0 +1,18 @@
+version: step30-access-v1
+archive_config: configs/evals/adapter-behavior.yaml
+archive_summary_sha256: 29f1bc5ffda008982eace8f6432c6d1227988bd8dd0a83c0fe1569971b97e54a
+base_trace: artifacts/EXP-073/base.jsonl
+final_trace: artifacts/EXP-073/adapter.jsonl
+run_bundle: artifacts/EXP-070-recovery/runs/wild-free-seed0-exp070
+training_record_sha256: 1451a8e5c7e46e26cfff99a9707ea9bedad2014c0f031628790e3960edf44eb1
+manifest_sha256: 11da2e174f9640c7dbf38dedce1163047c83e52a5e5f64552ffb3c479a1aed92
+training_seed: 0
+step: 30
+adapter_sha256: 55e0771d340bfec2a5227a2fc368bc75df088893534e158def812e4c574060b8
+adapter_config_sha256: 6e24f19a30c33f3d1c8c5b010af9f5b6c1fb675cfac5f6c2fb15fc0b87efff99
+trace: artifacts/EXP-075/step-0030.jsonl
+final_step: 122
+prior_checkpoint:
+  config: configs/evals/midpoint-access.yaml
+  summary: experiments/EXP-074-s3-midpoint-access/results/summary.json
+  sha256: d7addccf2cbc999d5efa0b2f3795dd407970eff3e7033800123a9b9d4938e5bc

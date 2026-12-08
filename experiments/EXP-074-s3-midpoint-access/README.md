@@ -150,3 +150,5 @@ half. Timing and smoothness within either half remain unknown.
 The trace and launch log reside in `artifacts/EXP-074/`; the
 [batch log](../../docs/log/2026-12-08-exp074-midpoint.md) gives their SHA-256
 digests. The registered next gate is independent result review and closure.
+The [independent result review](../../docs/log/2026-12-08-review-exp074-result.md)
+passed `719520ce7f27364d3fc1778a570262d459353803`.

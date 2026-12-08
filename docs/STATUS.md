@@ -2,15 +2,16 @@
 
 _Last updated 2026-12-08._
 
-**Active batch:** [EXP-074 midpoint access](log/2026-12-08-exp074-midpoint.md).
-The [independent pre-use review](log/2026-12-08-review-exp074-pre-use.md)
-passed run head `eabc0ebaf88b9bbc4cb062ce9c5575b7f779d9e3`.
-The single local Mac MPS midpoint pass completed and all 464 episodes
-replayed against the original EXP-073 primary requests.
+**Active batch:** [EXP-075 step 30](log/2026-12-08-exp075-step30.md).
+One local step-0030 adapter pass on the two primary EXP-073 requests.
+Steps 0, 61 and 122 use the replayed archives. Retain the exact singleton
+MPS runtime and stop on a weight, archive, request or replay mismatch.
 
-**Next:** independently review the [result](../experiments/EXP-074-s3-midpoint-access/README.md#results)
-against the complete step-61 trace and both archived EXP-073 endpoints.
-Close after the result gate. No further generation is authorized.
+**Next:** independent pre-use review of the [registration](../experiments/EXP-075-s3-step30-access/README.md),
+step-0030 provenance and integration. Run only from the reviewed clean head,
+replay all 464 new episodes, record and independently review the result.
 
-**Prior:** [EXP-073 batch and review](log/2026-12-07-exp073-adapter-behavior.md)
-and [EXP-070 artifact](log/2026-12-05-exp070-final.md).
+**Prior:** [EXP-074 result review](log/2026-12-08-review-exp074-result.md)
+passed result head `719520ce7f27364d3fc1778a570262d459353803`.
+[EXP-073 primary archives](log/2026-12-07-exp073-adapter-behavior.md)
+and [EXP-070 source run](log/2026-12-05-exp070-final.md).
