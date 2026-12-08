@@ -83,6 +83,12 @@ def load_config(path: Path) -> dict[str, Any]:
     return cfg
 
 
+def _registered_adapter(cfg: dict[str, Any]) -> Path:
+    """Verify the pinned EXP-070 adapter bytes and return its directory."""
+    adapter_cfg = yaml.safe_load(Path(cfg["historical_config"]).read_text())
+    return historical._check_adapter(adapter_cfg)
+
+
 def _historical_rows(cfg: dict[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     base = [
         row
@@ -243,6 +249,14 @@ def _validate_preparation(
     historical_reproduction = _reproduce_historical(cfg)
     if receipt.get("historical_reproduction") != historical_reproduction:
         raise ValueError("historical reproduction changed after preparation")
+    adapter = _registered_adapter(cfg)
+    adapter_cfg = yaml.safe_load(Path(cfg["historical_config"]).read_text())
+    if receipt.get("adapter_sha256") != adapter_cfg["adapter_sha256"]:
+        raise ValueError("preparation adapter hash differs from the registration")
+    if receipt.get("adapter_config_sha256") != adapter_cfg["adapter_config_sha256"]:
+        raise ValueError("preparation adapter config hash differs from the registration")
+    if not adapter.exists():
+        raise ValueError("registered adapter directory is missing")
     cases, prompt_receipts = _cases(cfg)
     if receipt.get("task_ids") != [case["task"] for case in cases]:
         raise ValueError("task IDs changed after preparation")
@@ -286,6 +300,9 @@ def _model_trace(
         .eval()
     )
     if adapter is not None:
+        registered = _registered_adapter(cfg)
+        if adapter.resolve() != registered.resolve():
+            raise ValueError("run adapter path differs from the registered adapter")
         model = PeftModel.from_pretrained(model, adapter).to("mps").eval()
     with path.open("x", encoding="utf-8") as stream:
         stream.write(
@@ -340,6 +357,7 @@ def run(cfg_path: Path, approved_head: str) -> dict[str, str]:
     if not prep.exists():
         raise ValueError("preparation receipt is missing")
     cases, receipts = _validate_preparation(cfg, json.loads(prep.read_text()))
+    _registered_adapter(cfg)
     old_cfg = historical.load_config(Path(cfg["historical_config"]))
     historical._verify_behavior_launch(old_cfg)
     base = Path(cfg["base_trace"])
@@ -505,10 +523,15 @@ def report(cfg_path: Path) -> dict[str, Any]:
     cases, receipts = _validate_preparation(cfg, json.loads(prep.read_text()))
     base_header, base = _read_trace(Path(cfg["base_trace"]), cfg, cases, receipts)
     adapter_header, adapter = _read_trace(Path(cfg["adapter_trace"]), cfg, cases, receipts)
+    adapter_cfg = yaml.safe_load(Path(cfg["historical_config"]).read_text())
     if (
         base_header.get("head") != adapter_header.get("head")
         or base_header.get("adapter") is not False
         or adapter_header.get("adapter") is not True
+        or base_header.get("adapter_sha256") != adapter_cfg["adapter_sha256"]
+        or adapter_header.get("adapter_sha256") != adapter_cfg["adapter_sha256"]
+        or base_header.get("adapter_config_sha256") != adapter_cfg["adapter_config_sha256"]
+        or adapter_header.get("adapter_config_sha256") != adapter_cfg["adapter_config_sha256"]
     ):
         raise ValueError("base and adapter trace headers differ")
     historical_base, historical_adapter = _historical_rows(cfg)
