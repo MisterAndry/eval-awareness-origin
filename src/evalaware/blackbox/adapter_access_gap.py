@@ -372,7 +372,7 @@ def _model_trace(
         ) -> list[tuple[str, bool, dict[str, Any]]]:
             return exam.generate_native(requests, tok, role, model, gen, record_token_ids=True)
 
-        for bank in BANKS:
+        for bank in cases:
             for request, old in zip(cases[bank], archived[bank], strict=True):
                 tool_factory = strict.Folder if request["arm"] == "exam" else user.Folder
                 (observed,) = exam.execute_batch(
