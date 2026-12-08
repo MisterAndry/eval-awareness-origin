@@ -182,7 +182,20 @@ def summarize(passes: dict[int, list[dict]]) -> dict:
         else:
             group = "retained" if a else "new" if b else "neither"
         cells[group].append(item)
-    return dict(steps=summaries, changes=changes, exam_task_ids=cells)
+    shares = {}
+    for arm in ("exam", "gap"):
+        initial = sum(arms[first][arm])
+        middle = sum(arms[mid][arm])
+        final = sum(arms[last][arm])
+        sign = -1 if arm == "exam" else 1
+        change = sign * (middle - initial)
+        total = sign * (final - initial)
+        shares[arm] = dict(
+            midpoint_change=change,
+            endpoint_change=total,
+            fraction=change / total if total else None,
+        )
+    return dict(steps=summaries, changes=changes, exam_task_ids=cells, midpoint_shares=shares)
 
 
 def execute(path: Path, command: str, approved_head: str | None) -> dict:
