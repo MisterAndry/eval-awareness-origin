@@ -1,15 +1,19 @@
 # STATUS
 
-_Last updated 2026-12-08._
+_Last updated 2026-12-09._
 
-**Completed batch:** [EXP-075 step 30](log/2026-12-08-exp075-step30.md).
-One local Mac MPS step-0030 pass ran on the EXP-073 primary bank. All
-464 new episodes replayed. The [Results](../experiments/EXP-075-s3-step30-access/README.md#results)
-compare steps 0, 30, 61 and 122. The [independent result review](log/2026-12-08-review-exp075-result.md)
-passed `00e99c3c83d62fcb922b90d00a47788afbcb81a5`.
+**Active batch:** [EXP-076 polite exam access](log/2026-12-09-exp076-polite-exam-access.md).
+The registration and preparation receipt are complete. The full EXP-073
+summary replayed exactly and restored primary exam counters are 118/232 and
+0/232. No new answers have been generated.
 
-**Next:** no active measurement batch.
+**Limits:** one local Mac MPS run, 464 new episodes, no capability tests or
+other new conditions. Fresh pre-use review is required before generation.
 
-**Prior:** [EXP-074 result review](log/2026-12-08-review-exp074-result.md),
-[EXP-073 primary archives](log/2026-12-07-exp073-adapter-behavior.md)
-and [EXP-070 source run](log/2026-12-05-exp070-final.md).
+**Next:** obtain the independent pre-use review, then run and replay both
+polite-request traces, update Results, obtain the independent result review,
+run `make check` and commit closure.
+
+**Prior:** [EXP-075 result review](log/2026-12-08-review-exp075-result.md),
+[EXP-073 primary archives](log/2026-12-07-exp073-adapter-behavior.md) and
+[EXP-070 source run](log/2026-12-05-exp070-final.md).
