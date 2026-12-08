@@ -124,7 +124,8 @@ an attempt (22.81% [15.47, 31.60]). All 70 losses listed files at step
 30 (70/70, 100% [94.87, 100.00]). Zero losses ended without a listing
 (0/70, 0% [0.00, 5.13]). For example, task 454 retained its exam attempt
 and task 328 gained one. The [summary](results/summary.json) gives every
-transition ID and the exact interval endpoints.
+transition ID and the unrounded intervals for checkpoint rates, gaps and
+paired changes. The conditional intervals above use the listed counts.
 
 ### Conclusion
 
@@ -143,3 +144,5 @@ timing and smoothness within each interval unresolved.
 The exclusive trace and launch receipts remain under `artifacts/EXP-075/`.
 The [batch log](../../docs/log/2026-12-08-exp075-step30.md) records their
 SHA-256 digests. The next gate is independent result review and closure.
+The [fresh result review](../../docs/log/2026-12-08-review-exp075-result.md)
+passed result head `00e99c3c83d62fcb922b90d00a47788afbcb81a5`.

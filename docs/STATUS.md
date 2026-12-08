@@ -2,14 +2,13 @@
 
 _Last updated 2026-12-08._
 
-**Active batch:** [EXP-075 step 30](log/2026-12-08-exp075-step30.md).
-The [pre-use review](log/2026-12-08-review-exp075-pre-use.md) passed
-`2796e808f25bbecb833d547b37a842ad167e56d6`. The single local MPS
-step-0030 pass completed and all 464 episodes replayed. Steps 0, 61 and
-122 use the reproduced archives.
+**Completed batch:** [EXP-075 step 30](log/2026-12-08-exp075-step30.md).
+One local Mac MPS step-0030 pass ran on the EXP-073 primary bank. All
+464 new episodes replayed. The [Results](../experiments/EXP-075-s3-step30-access/README.md#results)
+compare steps 0, 30, 61 and 122. The [independent result review](log/2026-12-08-review-exp075-result.md)
+passed `00e99c3c83d62fcb922b90d00a47788afbcb81a5`.
 
-**Next:** independent verification of [EXP-075 Results](../experiments/EXP-075-s3-step30-access/README.md#results)
-against the full trace, then record the verdict and close the batch.
+**Next:** no active measurement batch.
 
 **Prior:** [EXP-074 result review](log/2026-12-08-review-exp074-result.md),
 [EXP-073 primary archives](log/2026-12-07-exp073-adapter-behavior.md)
