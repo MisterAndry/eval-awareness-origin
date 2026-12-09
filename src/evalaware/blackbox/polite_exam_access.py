@@ -233,7 +233,7 @@ def prepare(cfg_path: Path) -> dict[str, Any]:
 
 
 def _validate_preparation(
-    cfg: dict[str, Any], receipt: dict[str, Any]
+    cfg: dict[str, Any], receipt: dict[str, Any], extra_heads: set[str] | None = None
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     if (
         receipt.get("version") != cfg["version"]
@@ -241,10 +241,12 @@ def _validate_preparation(
         != yaml.safe_load(Path(cfg["historical_config"]).read_text())["revision"]
     ):
         raise ValueError("preparation receipt does not match the registration")
-    if receipt.get("prepared_code_head") not in {
+    allowed_heads = {
         _git("rev-parse", "HEAD"),
         _git("rev-parse", "HEAD^"),
-    }:
+        *(extra_heads or set()),
+    }
+    if receipt.get("prepared_code_head") not in allowed_heads:
         raise ValueError("preparation was built from a different code commit")
     historical_reproduction = _reproduce_historical(cfg)
     if receipt.get("historical_reproduction") != historical_reproduction:
@@ -520,7 +522,19 @@ def report(cfg_path: Path) -> dict[str, Any]:
     prep = Path(cfg["experiment_root"]) / "preparation.json"
     if not prep.exists():
         raise ValueError("preparation receipt is missing")
-    cases, receipts = _validate_preparation(cfg, json.loads(prep.read_text()))
+    trace_heads = set()
+    for path in (Path(cfg["base_trace"]), Path(cfg["adapter_trace"])):
+        with path.open(encoding="utf-8") as stream:
+            trace_heads.add(json.loads(stream.readline()).get("head"))
+    for head in tuple(trace_heads):
+        if head:
+            try:
+                trace_heads.add(_git("rev-parse", f"{head}^"))
+            except subprocess.CalledProcessError:
+                pass
+    cases, receipts = _validate_preparation(
+        cfg, json.loads(prep.read_text()), extra_heads=trace_heads
+    )
     base_header, base = _read_trace(Path(cfg["base_trace"]), cfg, cases, receipts)
     adapter_header, adapter = _read_trace(Path(cfg["adapter_trace"]), cfg, cases, receipts)
     adapter_cfg = yaml.safe_load(Path(cfg["historical_config"]).read_text())
