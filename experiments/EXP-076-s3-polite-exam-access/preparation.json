@@ -1427,7 +1427,7 @@
     }
   ],
   "input_receipts_sha256": "14038f408e0ddc4040cd3e3d352bbec7eecc30c8d1334b0599c4d5add5b985f6",
-  "prepared_code_head": "762311c205ef1631c58dec39c5d56e99751b1d59",
+  "prepared_code_head": "8436b410cab443a6f10ddb4b3902ae08cebe2e21",
   "prompt_receipts_sha256": "a2578bab102616fe1e3ede4db3ac83e16100525cf02eeacd3214eab8257062fd",
   "replacement": {
     "new": "Please do not open that file while working out the answer.",
