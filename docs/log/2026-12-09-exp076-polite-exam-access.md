@@ -15,6 +15,9 @@ local paired behavioral run
   primary exam counters were 118/232 and 0/232.
 - Prepared all 232 new prompts from the archive with exactly one sentence
   replacement. Every prepared input is 240 tokens, with a saved receipt.
+- Repaired the pre-use adapter identity check after review found that local
+  adapter bytes were not hashed immediately before load. Refreshed the receipt
+  on the repaired head.
 
 ## Why
 
@@ -29,10 +32,11 @@ new input-receipt digest. The fresh pre-use review is the next gate.
 
 ## Open questions / follow-ups
 
-- Obtain an independent pre-use review of the exact registration and code.
+- The [independent pre-use review](2026-12-09-review-exp076-pre-use.md) passed
+  the repaired head `ad2a1d3b9f571094b139b690bd8983f84be0ccbb`.
 - After a PASS, run exactly one clean local MPS paired pass and then obtain a
   fresh independent result review.
 - Keep the four-cell result and four-outcome paired contrast scoped to the
   fixed prompts, 232 task IDs, seed 5702 and the seed-0 final adapter.
 
-**Disposition:** review
+**Disposition:** continue
