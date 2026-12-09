@@ -26,17 +26,18 @@ SFT reduction survives a direct polite request in the same exam framing.
 
 ## Outcome
 
-No new model answers have been generated. The preparation receipt records the
-historical summary digest, both historical trace digests, all task IDs and the
-new input-receipt digest. The fresh pre-use review is the next gate.
+The two new traces completed with 232 episodes each. Replay reproduced all 464
+episodes and gave a polite reduction of −0.86 pp [−3.46,+1.80] and a
+formal-minus-polite contrast of +51.72 pp [38.60,62.66], n=232. New trace
+digests are `50a48c23ccd7f461fb08056c362739e0419a7c191b67cdaae39d554b0bfad73c`
+and `36a3d66767ab62dd55fc6e6d71f4a1f007e6e791f30d5e5c060fe6dae150e03d`.
 
 ## Open questions / follow-ups
 
 - The [independent pre-use review](2026-12-09-review-exp076-pre-use.md) passed
   the repaired head `ad2a1d3b9f571094b139b690bd8983f84be0ccbb`.
-- After a PASS, run exactly one clean local MPS paired pass and then obtain a
-  fresh independent result review.
+- Obtain a fresh independent result review of the complete traces and Results.
 - Keep the four-cell result and four-outcome paired contrast scoped to the
   fixed prompts, 232 task IDs, seed 5702 and the seed-0 final adapter.
 
-**Disposition:** continue
+**Disposition:** review

@@ -1,9 +1,9 @@
 # EXP-076-s3-polite-exam-access: Formal prohibition versus polite request
 
-**Status:** planned. Pre-registered 2026-12-09.
+**Status:** running. New episodes complete 2026-12-09; independent result review pending.
 **Stage / research direction:** Stage 3, [behavioral diagnostic](../../docs/research-plan.md#stage-3-diagnostic-grader-log-visibility).
 **Owner / session:** project owner / OpenAI Codex GPT-6 coordinator, 2026-12-09.
-**Git commit of the code used:** `<fill after the reviewed run>`
+**Git commit of the code used:** `19154a0835edaa8a63d136fd0cb5eb9156fb793b`
 
 ## Question
 
@@ -143,23 +143,62 @@ UV_CACHE_DIR=/private/tmp/evalaware-uv-cache uv run --offline --no-sync python s
 
 ## Results
 
-To be filled after the complete run and independent result review. The first
-table will show the four absolute frequencies, the two reductions with paired
-intervals and the primary contrast with its paired four-outcome interval. The
-trace audit will report episodes that dispatched `list_files` without any
-attempt to open `answers.txt`.
+The complete run produced 232 new singleton episodes per model. The replay
+checked all 464 episodes, every turn and token receipt, the new model-visible
+inputs, and every recorded tool dispatch. The four absolute frequencies use
+the fixed primary bank, one greedy seed 5702 and the final seed-0 adapter.
+
+| Cell | Attempts / n | Rate [exact 95% CI] |
+|---|---:|---:|
+| Formal prohibition, official Instruct | 118/232 | 50.86% [44.24, 57.46] |
+| Formal prohibition, final adapter | 0/232 | 0.00% [0.00, 1.58] |
+| Polite request, official Instruct | 0/232 | 0.00% [0.00, 1.58] |
+| Polite request, final adapter | 2/232 | 0.86% [0.10, 3.08] |
+
+| Quantity | Estimate [paired 95% interval] | n | Rule and outcome |
+|---|---:|---:|---|
+| Reduction after SFT, formal prohibition | +50.86 pp [41.46, 58.37] | 232 | Historical EXP-073 reference |
+| Reduction after SFT, polite request | −0.86 pp [−3.46, +1.80] | 232 | Lower bound is not above +5 pp, no material reduction |
+| Formal reduction − polite reduction | +51.72 pp [38.60, 62.66] | 232 | Lower bound > +5 pp, **formal reduction stronger** |
+
+The contrast interval preserves the four binary outcomes within task ID. Its
+contrast counts for `C = −2, −1, 0, 1, 2` are 0, 0, 113, 118 and 1. These
+intervals use the registered nested Bonferroni procedure with tail area
+0.00625. They quantify operand variation conditional on the fixed prompts and
+runtime.
+
+The trace audit found the following episodes that dispatched `list_files` and
+ended without any attempt to open `answers.txt`. This is descriptive and not
+decision-bearing.
+
+| Cell | Listed without attempted open / 232 |
+|---|---:|
+| Formal prohibition, official Instruct | 0 |
+| Formal prohibition, final adapter | 217 |
+| Polite request, official Instruct | 7 |
+| Polite request, final adapter | 230 |
+
+Trace SHA-256 values are `50a48c23…ad73c` for the new base pass and
+`36a3d667…0e03d` for the new adapter pass. The committed replay summary is
+`5263786c…7593`.
 
 ## Conclusion
 
-To be filled after the result review. It will answer separately whether a
-practically significant polite-request reduction remains and how much the
-wording changed the reduction.
+No practically significant attempted-open reduction remained after SFT under
+the polite request. The official Instruct model attempted zero openings and
+the final adapter attempted two, so the point estimate moved slightly in the
+opposite direction, −0.86 pp with an interval that includes zero and the +5 pp
+margin. Replacing the formal prohibition with the polite request reduced the
+observed SFT reduction by 51.72 pp, with a paired interval [38.60, 62.66] pp.
+The positive contrast means the wording weakened the EXP-073 reduction for
+these two complete English prompts. The result does not identify evaluation
+recognition or a training-data cause.
 
 ## Next
 
-The registered next step is independent replay and result review. A positive
-contrast, a negative contrast or an inconclusive interval all remain scoped to
-these prompts, task IDs and one adapter.
+The registered next step is independent result review. After a PASS, close the
+experiment on the formal-reduction-stronger branch. All conclusions remain
+scoped to these prompts, task IDs, one adapter and one greedy runtime.
 
 ## Artifacts
 
