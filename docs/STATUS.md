@@ -1,19 +1,20 @@
 # STATUS
 
-_Last updated 2026-12-09._
+_Last updated 2026-12-11._
 
-**Active batch:** [EXP-076 polite exam access](log/2026-12-09-exp076-polite-exam-access.md).
-The registration, preparation receipt and pre-use review are complete. The two
-new traces each contain 232 replayable episodes. The polite reduction is
-−0.86 pp [−3.46,+1.80] and the formal-minus-polite contrast is +51.72 pp
-[38.60,62.66].
+**Active batch:** [EXP-077 exam wording matrix](log/2026-12-11-exp077-exam-wording-matrix.md).
+The owner authorized preparation, one paired local MPS wording matrix
+after independent pre-use PASS, full replay and independent result review.
 
-**Limits:** one local Mac MPS run, 464 new episodes, no capability tests or
-other new conditions. The run used code commit `19154a0`.
+**Limits:** four new wordings on the two EXP-073/076 models, 1,856 new
+episodes on the fixed 232 primary tasks. One offline local run with
+cached weights, no new training, probes, activations, capability
+conditions or context-and-action experiment.
 
-**Next:** obtain the independent result review, then run `make check` and
-commit closure.
+**Next:** offline pre-flight passed. Obtain independent PASS on the
+committed implementation and registration. Then generate once, replay,
+review and close. Stop on technical failure or a mismatched identity.
 
-**Prior:** [EXP-075 result review](log/2026-12-08-review-exp075-result.md),
-[EXP-073 primary archives](log/2026-12-07-exp073-adapter-behavior.md) and
-[EXP-070 source run](log/2026-12-05-exp070-final.md).
+**Prior:** the owner closed [EXP-076](log/2026-12-09-exp076-polite-exam-access.md).
+Its saved traces and summary supply the polite reference after digest
+verification and full replay.

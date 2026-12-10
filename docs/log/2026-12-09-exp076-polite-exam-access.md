@@ -41,3 +41,16 @@ and `36a3d66767ab62dd55fc6e6d71f4a1f007e6e791f30d5e5c060fe6dae150e03d`.
   fixed prompts, 232 task IDs, seed 5702 and the seed-0 final adapter.
 
 **Disposition:** review
+
+## 2026-12-11 owner closure
+
+The owner declared EXP-076 complete and closed it to further work. The
+saved Results and measured artifacts remain frozen. The formal-reduction-
+stronger branch in the committed summary reproduced byte for byte at
+entry head `71116044d6ad131e4aa1d7b8581faff31b70ae72`. This checkout had the
+pre-use review record and the measured summary at entry. It did not contain
+a separate independent result review record. The new owner authorization
+concerns [EXP-077](2026-12-11-exp077-exam-wording-matrix.md) only.
+
+**Who:** OpenAI Codex GPT-6 coordinator, exact variant and effort undisclosed.
+**Disposition:** done, owner closure.

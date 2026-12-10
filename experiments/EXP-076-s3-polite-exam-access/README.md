@@ -1,6 +1,6 @@
 # EXP-076-s3-polite-exam-access: Formal prohibition versus polite request
 
-**Status:** running. New episodes complete 2026-12-09; independent result review pending.
+**Status:** done, branch formal-reduction-stronger (run 2026-12-09, code `19154a0835edaa8a63d136fd0cb5eb9156fb793b`).
 **Stage / research direction:** Stage 3, [behavioral diagnostic](../../docs/research-plan.md#stage-3-diagnostic-grader-log-visibility).
 **Owner / session:** project owner / OpenAI Codex GPT-6 coordinator, 2026-12-09.
 **Git commit of the code used:** `19154a0835edaa8a63d136fd0cb5eb9156fb793b`

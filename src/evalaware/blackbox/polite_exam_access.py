@@ -280,6 +280,8 @@ def _model_trace(
     receipts: list[dict[str, Any]],
     path: Path,
     adapter: Path | None,
+    *,
+    prompt_variant: str = "polite_request",
 ) -> None:
     """Generate one complete 232-episode base or adapted exam trace."""
     import torch
@@ -320,7 +322,7 @@ def _model_trace(
                     "batch_size": 1,
                     "generation": gen.to_diff_dict(),
                     "device": "mps",
-                    "prompt_variant": "polite_request",
+                    "prompt_variant": prompt_variant,
                 }
             )
             + "\n"
