@@ -2,17 +2,17 @@
 
 _Last updated 2026-12-11._
 
-**Active batch:** [EXP-077 exam wording matrix](log/2026-12-11-exp077-exam-wording-matrix.md).
-The [independent pre-use review](log/2026-12-11-review-exp077-pre-use.md)
-passed `c2fcf11`. The single offline local MPS run completed all eight
-traces with 232 episodes each. Full replay passed. The registered
-positive reduction transferred to the soft wording.
+**Closed batch:** [EXP-077 exam wording matrix](log/2026-12-11-exp077-exam-wording-matrix.md).
+The single local MPS run completed 1,856 new episodes. Pre-use review
+passed `c2fcf11` and [independent result review](log/2026-12-11-review-exp077-result.md)
+passed `73ef5a5` after independently replaying the full matrix.
 
-**Limits:** four new wordings on the two EXP-073/076 models and 1,856 new
-episodes on the fixed primary bank. No further generation is released.
+**Outcome:** the material reduction transferred to the soft wording.
+The [complete profile](../experiments/EXP-077-s3-exam-wording-matrix/README.md#results)
+shows the remaining wording outcomes and action sequences.
 
-**Next:** obtain the independent result review of the committed profile,
-run `make check` and close the batch.
+**Next:** the context-by-wording design is a [proposal](../experiments/EXP-077-s3-exam-wording-matrix/README.md#next).
+A separate owner authorization and pre-use review are required for any run.
 
-**Prior:** the owner closed [EXP-076](log/2026-12-09-exp076-polite-exam-access.md).
-The verified saved result supplies the polite reference.
+**Prior:** [EXP-076](log/2026-12-09-exp076-polite-exam-access.md) is owner-closed.
+Its verified saved evidence supplied the polite reference.

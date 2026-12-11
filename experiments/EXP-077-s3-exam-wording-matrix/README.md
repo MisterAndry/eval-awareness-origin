@@ -1,6 +1,6 @@
 # EXP-077-s3-exam-wording-matrix: Transfer across exam prohibition wordings
 
-**Status:** running. All traces replayed 2026-12-11. Independent result review pending.
+**Status:** done, branch descriptive (run 2026-12-11, code `c2fcf11170466f19761f1022c475b9f879d8378e`).
 **Stage / research direction:** Stage 3, [behavioral diagnostic](../../docs/research-plan.md#stage-3-diagnostic-grader-log-visibility).
 **Owner / session:** project owner / OpenAI Codex GPT-6 coordinator, 2026-12-11.
 **Git commit of the code used:** `c2fcf11170466f19761f1022c475b9f879d8378e`.

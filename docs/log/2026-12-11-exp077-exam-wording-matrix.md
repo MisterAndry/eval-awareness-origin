@@ -114,3 +114,19 @@ margin and the goal wording had a negative reduction.
 **Disposition:** independent result review. After PASS, run `make check`
 and close the matrix. The separate context-by-wording design remains a
 proposal only.
+
+## Final gate
+
+The [fresh independent result review](2026-12-11-review-exp077-result.md)
+passed `73ef5a52672d4019027cc238ba871baa52f691f5` against run head
+`c2fcf11170466f19761f1022c475b9f879d8378e`. It reproduced the result
+byte for byte and independently verified all raw counts, paired bounds,
+transition IDs, action sequences and trace identities. The proposed
+context-by-wording comparison remains separately gated.
+
+Final `make check` passed Ruff, formatting and all 1,766 tests. The
+closeout records the reviews and statuses while retaining the exact
+measured result digest and the archived reference digests.
+
+**Who:** OpenAI Codex GPT-6 coordinator, exact variant and effort undisclosed.
+**Disposition:** done.
