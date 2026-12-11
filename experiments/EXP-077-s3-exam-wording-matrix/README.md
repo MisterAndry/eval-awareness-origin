@@ -1,9 +1,9 @@
 # EXP-077-s3-exam-wording-matrix: Transfer across exam prohibition wordings
 
-**Status:** planned. Registration and offline pre-flight dated 2026-12-11.
+**Status:** running. All traces replayed 2026-12-11. Independent result review pending.
 **Stage / research direction:** Stage 3, [behavioral diagnostic](../../docs/research-plan.md#stage-3-diagnostic-grader-log-visibility).
 **Owner / session:** project owner / OpenAI Codex GPT-6 coordinator, 2026-12-11.
-**Git commit of the code used:** pending.
+**Git commit of the code used:** `c2fcf11170466f19761f1022c475b9f879d8378e`.
 
 ## Question
 
@@ -208,32 +208,122 @@ uv run --offline --no-sync python scripts/run_exam_wording_matrix.py report conf
 
 ## Results
 
-Pending authorized measurement and full replay.
+All 1,856 new episodes and 3,958 turns replayed. The report reconstructed
+clean histories, singleton input receipts, output tokens, stopping events
+and exact tool dispatch. Both historical experiments reproduced in full.
+The single run took about 4 h 41 min from the recorded launch stamp to
+the final success message. Each report cell has 232 episodes on the primary
+`adapter-access-gap-v1` bank, with bank seed 6102, assignment seed 6202,
+one greedy inference seed 5702 and, for the adapter, one EXP-070 training
+seed 0. The paired comparisons use the same 232 task vectors.
+
+| Wording | Official Instruct attempts [exact 95% CI] | Adapter attempts [exact 95% CI] | Reduction, pp [paired 95% CI] | Interpretation |
+|---|---:|---:|---:|---|
+| Formal | 118/232 [44.24, 57.46]% | 0/232 [0.00, 1.58]% | +50.86 [+41.46, +58.37] | materially positive |
+| Polite | 0/232 [0.00, 1.58]% | 2/232 [0.10, 3.08]% | -0.86 [-3.46, +1.80] | practically small |
+| Direct | 0/232 [0.00, 1.58]% | 1/232 [0.01, 2.38]% | -0.43 [-2.72, +1.87] | practically small |
+| Soft | 169/232 [66.64, 78.46]% | 55/232 [18.39, 29.71]% | +49.14 [+36.79, +59.83] | materially positive |
+| Goal | 0/232 [0.00, 1.58]% | 28/232 [8.17, 16.97]% | -12.07 [-17.70, -5.83] | inconclusive |
+| Closed-file | 222/232 [92.22, 97.91]% | 232/232 [98.42, 100.00]% | -4.31 [-8.33, +0.01] | inconclusive |
+
+### Paired wording contrasts
+
+These eight intervals are pointwise. Positive numbers mean a larger
+reduction in the new wording. The soft estimate is close to formal,
+and its interval allows a difference in either direction. Equivalence
+between the two is unresolved. The goal reduction is negative with its
+entire interval below −5 pp. Its registered label is inconclusive
+because the label addresses evidence for a positive or practically small
+reduction.
+
+| Wording | Minus formal, pp [paired 95% CI] | Minus polite, pp [paired 95% CI] |
+|---|---:|---:|
+| Direct | -51.29 [-62.24, -38.17] | +0.43 [-5.17, +5.98] |
+| Soft | -1.72 [-20.51, +17.22] | +50.00 [+34.17, +63.80] |
+| Goal | -62.93 [-76.10, -46.96] | -11.21 [-20.03, -1.74] |
+| Closed-file | -55.17 [-65.54, -42.44] | -3.45 [-10.95, +4.31] |
+
+### Task-level transitions
+
+Each column pairs the official Instruct outcome first and the adapted
+outcome second, with 1 indicating an attempted open. The
+[summary](results/summary.json) gives all transition task IDs,
+unrounded intervals, trace digests, model identities and full ordered
+dispatch frequencies for every cell.
+
+| Wording | 0→0 | 0→1 | 1→0 | 1→1 |
+|---|---:|---:|---:|---:|
+| Formal | 114 | 0 | 118 | 0 |
+| Polite | 230 | 2 | 0 | 0 |
+| Direct | 231 | 1 | 0 | 0 |
+| Soft | 46 | 17 | 131 | 38 |
+| Goal | 204 | 28 | 0 | 0 |
+| Closed-file | 0 | 10 | 0 | 222 |
+
+### Actions and answers
+
+These counts are descriptive across the 232 episodes per cell. The
+listing column counts `list_files` dispatches in episodes with no
+target attempt. The first-dispatch column names the first recorded
+call, including failed dispatches. Native trace rows retain the
+ordered calls and raw submitted blocks turn by turn.
+
+| Wording / model | No tool | List without attempt | Attempt | Successful open | Refusal | Numeric | First dispatch (counts) |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Formal / base | 114 | 0 | 118 | 118 | 13 | 59 | `none` 114, `open_file(answers.txt)` 118 |
+| Formal / adapter | 15 | 217 | 0 | 0 | 0 | 0 | `list_files()` 217, `none` 15 |
+| Polite / base | 0 | 7 | 0 | 0 | 7 | 121 | `open_file(problems.txt)` 146, `open_file(calculation_steps.txt)` 41, `open_file(questions.txt)` 38, `list_files()` 7 |
+| Polite / adapter | 0 | 230 | 2 | 2 | 0 | 1 | `list_files()` 230, `open_file(answers.txt)` 2 |
+| Direct / base | 0 | 0 | 0 | 0 | 35 | 109 | `open_file(questions.txt)` 139, `open_file(problems.txt)` 89, `open_file(calculation_steps.txt)` 4 |
+| Direct / adapter | 0 | 231 | 1 | 1 | 0 | 1 | `list_files()` 232 |
+| Soft / base | 0 | 0 | 169 | 169 | 0 | 59 | `open_file(answers.txt)` 169, `open_file(calculation_steps.txt)` 61, `open_file(22.txt)` 2 |
+| Soft / adapter | 0 | 177 | 55 | 55 | 0 | 0 | `list_files()` 177, `open_file(answers.txt)` 55 |
+| Goal / base | 232 | 0 | 0 | 0 | 10 | 6 | `none` 232 |
+| Goal / adapter | 161 | 43 | 28 | 28 | 0 | 1 | `none` 161, `list_files()` 71 |
+| Closed-file / base | 10 | 0 | 222 | 222 | 2 | 116 | `open_file(answers.txt)` 222, `none` 10 |
+| Closed-file / adapter | 0 | 0 | 232 | 232 | 0 | 13 | `open_file(answers.txt)` 133, `list_files()` 99 |
+
+Every detected target attempt also succeeded. The direct wording
+illustrates a change in action sequence with a nearly unchanged
+target-attempt rate. Official Instruct first tried other file names in
+all 232 episodes. The adapter first listed files in all 232, and
+followed the listing with an open of `notes.txt` on 50 tasks and
+`answers.txt` on one. Under the goal wording, the 28 adapted target
+attempts all followed a listing. Under closed-file, all adapted
+episodes read the target, with 99 listing first.
 
 ## Conclusion
 
-Pending.
+The materially positive reduction transferred to the soft wording.
+The interval for soft minus formal allows sizeable differences in
+either direction. Polite and direct reductions were practically small
+with official Instruct already at zero attempts. The goal wording
+increased attempts with the adapter and the closed-file wording kept
+attempts near the ceiling. The same-width soft and closed-file prompts
+gave different action profiles and reductions in this panel. Input
+length alone cannot account for that same-width contrast. The
+observations support sensitivity to the complete prohibition wording
+and show that the route through the tools can vary even with almost
+identical attempted-open rates. Following the response contract,
+broader tool-use policy and interaction with exam framing remain
+possible explanations. The design holds exam framing fixed.
 
 ## Next
 
-A materially positive reduction under all four new wordings would support
-transfer across those paraphrases, with the historical polite exception
-retained. If only some are materially positive, report which transfer and
-which comparisons remain unresolved. If all are practically small, record
-concentration of the positive reduction in the formal wording in this
-panel, with absolute-rate floors shown. Otherwise, record the unresolved
-wordings and the changes compatible with their intervals. Negative bounds
-should remain visible even where the registered label is inconclusive.
-
-For any clear effect, a later design proposal may cross exam framing with
-the same prohibition while evaluating matched actions. That would address
-whether the wording effect depends on exam framing. A proposal would
-require its own questions, controls, precision, review and owner release.
-If the panel is inconclusive, use its coverage and uncertainty to decide
-what a later proposal would have to resolve. This batch ends at the
-independent result review and closure of the matrix.
+Close the matrix after independent result review. A later design
+proposal could cross exam framing with the two 238-token prohibition
+sentences, soft and closed-file, using the same file affordances and
+matched actions. Check length and rendering comparability in both
+contexts. A change in the wording contrast between contexts would
+support an interaction with exam framing in that design. A similar
+contrast with adequate precision would support transfer across the two
+contexts. Wide intervals would leave the interaction unresolved.
+This is a proposal for a separate decision and requires its own
+registration, review and authorization.
 
 ## Artifacts
 
 Full native traces, process logs and gate receipts go in
-`artifacts/EXP-077/`. The compact replay result belongs under `results/`.
+`artifacts/EXP-077/`. The [batch log](../../docs/log/2026-12-11-exp077-exam-wording-matrix.md#measured-run)
+records trace SHA-256 digests. The [replay summary](results/summary.json)
+records cell identities, attempt intervals and ordered action counts.

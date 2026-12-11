@@ -3,18 +3,16 @@
 _Last updated 2026-12-11._
 
 **Active batch:** [EXP-077 exam wording matrix](log/2026-12-11-exp077-exam-wording-matrix.md).
-The owner authorized preparation, one paired local MPS wording matrix
-after independent pre-use PASS, full replay and independent result review.
+The [independent pre-use review](log/2026-12-11-review-exp077-pre-use.md)
+passed `c2fcf11`. The single offline local MPS run completed all eight
+traces with 232 episodes each. Full replay passed. The registered
+positive reduction transferred to the soft wording.
 
-**Limits:** four new wordings on the two EXP-073/076 models, 1,856 new
-episodes on the fixed 232 primary tasks. One offline local run with
-cached weights, no new training, probes, activations, capability
-conditions or context-and-action experiment.
+**Limits:** four new wordings on the two EXP-073/076 models and 1,856 new
+episodes on the fixed primary bank. No further generation is released.
 
-**Next:** offline pre-flight passed. Obtain independent PASS on the
-committed implementation and registration. Then generate once, replay,
-review and close. Stop on technical failure or a mismatched identity.
+**Next:** obtain the independent result review of the committed profile,
+run `make check` and close the batch.
 
 **Prior:** the owner closed [EXP-076](log/2026-12-09-exp076-polite-exam-access.md).
-Its saved traces and summary supply the polite reference after digest
-verification and full replay.
+The verified saved result supplies the polite reference.

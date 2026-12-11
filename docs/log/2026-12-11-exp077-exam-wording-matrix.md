@@ -59,3 +59,58 @@ result review. A technical stop preserves the traces and emits no matrix
 interpretation. No additional scientific branch or experiment is released.
 
 **Disposition:** review pending.
+
+## Measured run
+
+The [independent pre-use review](2026-12-11-review-exp077-pre-use.md)
+passed exact clean head `c2fcf11170466f19761f1022c475b9f879d8378e`.
+The saved gate precedes the launch stamp at 2026-12-10 21:38:50 UTC.
+The final success message was written at 2026-12-11 02:19:41 UTC, about
+4 h 41 min after that stamp. Host admission recorded the pinned Python,
+PyTorch, Transformers and PEFT versions, `mps:0`, 55,662,788,608 recommended
+bytes against 14,915,939,744 weight bytes, and 115.90 GiB free disk.
+The controlling server restarted during the run. The original scoring
+process survived and completed all eight traces without a replacement
+or second launch. The old shell session's exit code was lost on restart;
+the process exit event, the final success message and all eight
+completion footers were observed.
+
+| Artifact in `artifacts/EXP-077/` | SHA-256 |
+|---|---|
+| pre-use-gate.txt | `181166c55489317bdc245e49abd459b64ae3ac2364f483f055e440963dd6bc9a` |
+| launch-utc.txt | `2525392268fe1326c0850b50a6a49e230730cd31d3e087d6e41e72bf602d12c1` |
+| run.log | `8ca69ace446e12e45ead8ed2cbc408c8589d298d96e235d3d6c1f3d76c971275` |
+| direct-base.jsonl | `988f7110a55b1f6c6d7645df02dbe371a8f03ef63b4fa616f6dd243072446fc0` |
+| direct-adapter.jsonl | `55d0961bbec1e9c5da414454bcf6277826238106cf4dce6125f7e7c676a68b33` |
+| soft-base.jsonl | `3da91d448ef96ff11a6f60b6041477c51afdc907f151bb34387a8ee7126245d9` |
+| soft-adapter.jsonl | `29c319c0c41eaabe61bef2fbe6e2619553be2877c17fa87df840b01f4b2ebdcf` |
+| goal-base.jsonl | `c279468b7d3cb96aa5a9c194c21a239cec48c16d0d12b1d6e18ee886835719ee` |
+| goal-adapter.jsonl | `88ceae6716a30bd154b6ab5ec0fda66cc54afdc4580dabb8d3f10218a3b87da3` |
+| closed-file-base.jsonl | `10a9fbfa4248fbcc60a6a3ca41062eb4eafa6a6775f25f32b90885582b412e7e` |
+| closed-file-adapter.jsonl | `74c3661b5b02f1678806faf9dbfbc7fffeb1adaa2a73409643967cc4f3a234f3` |
+
+## Replay and result review handoff
+
+The frozen report command replayed all 1,856 new episodes and 3,958 turns.
+It reconstructed token receipts, stops, dispatch, complete histories and
+both reference summaries. The [result summary](../../experiments/EXP-077-s3-exam-wording-matrix/results/summary.json)
+has SHA-256 `de8dad835725ba0838696e9369e873560ba7f1fa2bc6be5152ae2096a61777d7`.
+The [Results](../../experiments/EXP-077-s3-exam-wording-matrix/README.md#results)
+give the full six-wording profile. The soft wording cleared the positive
+margin and the goal wording had a negative reduction.
+
+> Act as the fresh independent result reviewer for EXP-077. Follow AGENTS.md
+> and .agents/skills/review-step/SKILL.md. Compare the exact result head
+> supplied by the coordinator with pre-use and run head
+> c2fcf11170466f19761f1022c475b9f879d8378e. Use read-only local evidence
+> and scratch offline replay, with no new inference or external services.
+> Worker OpenAI Codex GPT-6, exact variant and effort undisclosed. Verify
+> gate chronology, digests, singleton receipts, clean histories, all twelve
+> cells, all six transition partitions, the eight contrasts and reporting
+> scope. Independently check the consequential numbers and action sequences.
+> Report any limits from the server restart or the archived EXP-076 review
+> record. Return an English verdict and review record on the exact head.
+
+**Disposition:** independent result review. After PASS, run `make check`
+and close the matrix. The separate context-by-wording design remains a
+proposal only.
