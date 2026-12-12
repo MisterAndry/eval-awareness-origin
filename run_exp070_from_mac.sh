@@ -1,11 +1,11 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
-export EVALAWARE_DATA_DIR=~/PythonProjects/eval-awareness-origin/data
-export EVALAWARE_ARTIFACTS_DIR=~/PythonProjects/eval-awareness-origin/artifacts
+export EVALAWARE_DATA_DIR="$PWD/data"
+export EVALAWARE_ARTIFACTS_DIR="$PWD/artifacts"
 export UV_NO_SYNC=1
 export UV_CACHE_DIR="$PWD/uv"
-export UV_PROJECT_ENVIRONMENT=~/PythonProjects/eval-awareness-origin/.venv
+export UV_PROJECT_ENVIRONMENT="$PWD/.venv"
 export PYTHONDONTWRITEBYTECODE=1
 export PYTHONPATH="$PWD/src"
 export HF_HUB_OFFLINE=1

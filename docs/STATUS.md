@@ -4,7 +4,8 @@ _Last updated 2026-12-12._
 
 **Publication batch** [Local candidate](log/2026-12-12-public-release.md) under
 [ADR-0102](decisions/ADR-0102-public-research-releases.md). Prepare an isolated
-export, check it and obtain fresh review. No upload or artifact deletion.
+export for independent review. Evidence and verdict travel with the release
+packet. No upload or artifact deletion.
 
 
 **Current priority** [Qwen3.5 behavioral feasibility](research-plan.md#qwen35-behavioral-feasibility)

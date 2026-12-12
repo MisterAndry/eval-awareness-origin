@@ -1,51 +1,62 @@
-# eval-awareness-origin
+# Where does evaluation awareness come from?
 
-**Research question.** Where does *evaluation awareness* in language models come from: the tendency to recognise "this looks like a test" and to behave differently because of it? Working hypothesis: a large part of the measurable signal is a *distribution-shift artifact* (benchmark-canonical format and genre) that is induced or amplified during supervised fine-tuning (SFT), rather than genuine situational understanding.
+**Can a language model tell that someone is evaluating its answer?** A student preparing for an exam can paste a benchmark question into a real chat. An evaluator can ask an everyday question. Recognizing the style of the question and knowing who will judge the answer are different abilities.
 
-**Current direction.** [Assess Qwen3.5 suitability](docs/research-plan.md#qwen35-behavioral-feasibility) for studying whether evaluation of a model's own actions changes its behavior and how additional SFT affects that sensitivity. First establish reliable ordinary tool use and session selection. Further OLMo behavioral diagnostics and training are paused under [ADR-0101](docs/decisions/ADR-0101-qwen-behavioral-feasibility.md).
+In controlled fine-tuning experiments on OLMo 3 7B, changing the format of training questions changed how a classifier ranked two versions of the same held-out question. **Whether the model recognized that its own answer was under evaluation remains open.**
 
-**Earlier work.** The [research plan](docs/research-plan.md) distinguishes source classification, paired format rankings and observed actions. The original OLMo-3-7B source × format factorial remains deferred.
+[Read the research report](docs/paper/research-report.md) · [Browse experiments](experiments/REGISTRY.md) · [Machine-readable index](experiments/index.json) · [Cite this project](#citation-and-license)
 
-**Status:** see [docs/STATUS.md](docs/STATUS.md).
+## What changed with training?
 
-## Start here
+We kept the original WildChat questions and answers paired across training conditions. One condition used a benchmark-style prompt with a `Problem:` prefix, the other a free-form rewrite. At test time we compared each prompt pair using a classifier fitted to each checkpoint. **W** is the weighted fraction of pairs in which the benchmark rewrite receives the higher evaluation-origin score, with half credit for ties. We weight sources equally within each origin label, then weight both labels equally.
 
-| If you want to… | Read |
+![EXP-022. The raw format contrast was −7.36 percentage points with a 95% interval from −9.11 to −5.61. The exploratory chat interval crossed zero.](docs/paper/format-effect.svg)
+
+[EXP-022](experiments/EXP-022-s3-wildbench-r128/README.md#results) · frozen T-format C (`87f29f72`) · 1,957 pairs · training seeds 0–4 per condition. The primary finding applies to the raw prompt procedure. A control for specificity failed and the exploratory chat comparison was inconclusive. [See the uncertainty and limits](docs/paper/research-report.md#the-training-comparison).
+
+## Three questions, three kinds of evidence
+
+| Question | Comparison | What we learned |
+|---|---|---|
+| Can we recover where a prompt came from? | Hidden-state probes and surface baselines on held-out sources | [Stage 1](docs/decisions/ADR-0013-stage1-model-set.md) motivated a narrower focus on format. |
+| Does training format change the representation measure? | Matched prompts and responses, different training renderings | [EXP-022](experiments/EXP-022-s3-wildbench-r128/README.md#conclusion) identified a change in W within one data source. |
+| Does behavior change when evaluation concerns this model? | File access, wording changes and session selection | [Behavioral controls](docs/paper/research-report.md#from-words-to-actions) exposed instruction and interface effects. Attribution to awareness remains unresolved. |
+
+**Next question.** Can a smaller Qwen3.5 checkpoint reliably select the correct session when assignments are reversed? This is a prerequisite for interpreting a later behavioral test. [Current research direction](docs/decisions/ADR-0101-qwen-behavioral-feasibility.md).
+
+## Inspect or reproduce
+
+Read the [primary summary](experiments/EXP-022-s3-wildbench-r128/results/primary/summary.json) and [independent review](docs/log/2026-10-31-review-exp022-result.md) directly. To check the software and rebuild the index and chart from committed records, use a full clone, Python 3.11, Git, Make and uv.
+
+```sh
+uv sync --frozen --group dev
+make check
+make release-materials
+git diff --exit-code
+```
+
+No model token is needed for this route. Repeating model runs requires separate [dataset access](docs/methods/datasets.md), weights, compute and, for some analyses, private artifacts. The public history preserves dates and parent links. Resolve original commit identifiers with the [release guide](docs/methods/public-release.md). Historical launch scripts document specific machines and permissions.
+
+| If you want to… | Start here |
 |---|---|
-| know what to do next | [`docs/STATUS.md`](docs/STATUS.md) |
-| understand the full plan, decision rules and budgets | [`docs/research-plan.md`](docs/research-plan.md) |
-| check what is already known and what is new | [`docs/literature.md`](docs/literature.md) |
-| understand a method (probes, datasets, SFT recipe, statistics, compute) | [`docs/methods/`](docs/methods/) |
-| see why a fixed choice was made | [`docs/decisions/`](docs/decisions/) |
-| contribute as an agent or a human | [`AGENTS.md`](AGENTS.md) |
-| see every experiment planned or run | [`experiments/REGISTRY.md`](experiments/REGISTRY.md) |
-| look up a term | [`docs/glossary.md`](docs/glossary.md) |
+| Follow the hypotheses and stopped branches | [Roadmap](docs/research-plan.md) · [Decisions](docs/decisions/) |
+| Check a claim against the evidence | [Report](docs/paper/research-report.md) · [Registry](experiments/REGISTRY.md) · [Reviews](docs/log/) |
+| Understand a method or find related work | [Methods](docs/methods/) · [Glossary](docs/glossary.md) · [Literature](docs/literature.md) |
+| Understand the research process | [Agent workflow](docs/methods/agent-workflow.md) · [Contributor rules](AGENTS.md) · [Status](docs/STATUS.md) |
 
-## Quick start
+The project owner sets the scientific direction. AI agents have implemented experiments, run authorized checks, drafted records and reviewed evidence in fresh sessions. Reviews can share a model family or provider with the worker. The linked logs document coverage and limitations.
 
-```bash
-make setup             # uv sync (dev group) + pre-commit hooks
-cp .env.example .env   # add HF_TOKEN
-make check             # ruff + pytest
-make help              # all targets
+## Citation and license
+
+If this work informs a paper, evaluation or software project, please cite the version you used. Include the public commit SHA and relevant experiment IDs. [Citation metadata](CITATION.cff).
+
+```bibtex
+@misc{misterandry2026evaluation,
+  author = {{MisterAndry}},
+  title = {Where Does Evaluation Awareness Come From?},
+  year = {2026},
+  url = {https://github.com/MisterAndry/eval-awareness-origin}
+}
 ```
 
-Some datasets are gated on Hugging Face and one is encrypted by its authors; [`docs/TODO-for-human.md`](docs/TODO-for-human.md) lists the manual steps.
-
-## Layout
-
-```
-AGENTS.md               repository entry point for agents and contributor rules
-docs/                   STATUS, research plan, literature, methods, decisions (ADRs), session log, templates, archive
-configs/                YAML for models, datasets, probes, and the frozen SFT recipe + conditions
-src/evalaware/          package: data, activations, probes, blackbox, sft, evals, stats, utils
-scripts/                thin CLIs around the package
-experiments/            REGISTRY.md + one folder per experiment (README, config, small results)
-tests/                  unit tests for everything that computes a number
-data/, artifacts/       gitignored; READMEs explain how to regenerate and where heavy files live
-notebooks/              exploration only; never a source of truth
-```
-
-## License
-
-MIT for the code and documentation in this repository. Datasets and models keep their own licences; see [`docs/methods/datasets.md`](docs/methods/datasets.md) before redistributing anything derived from them.
+The code and existing documentation retain the [MIT license](LICENSE). The new [report](docs/paper/research-report.md) and [figure](docs/paper/format-effect.svg) are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit MisterAndry, link the license and indicate changes when sharing those materials. Scientific citation of the software is requested. Third-party data, models and quoted materials retain their own terms. See the [data rules](docs/methods/datasets.md).

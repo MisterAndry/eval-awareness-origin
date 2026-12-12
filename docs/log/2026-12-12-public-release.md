@@ -18,3 +18,27 @@ or scientific runs. No changes to historical private registrations or results.
 
 Prepare the release tools, reader's guide and verifiable export. Review the
 exact candidate in a fresh session. No upload or disk cleanup. Disposition: continue.
+
+## Candidate handoff
+
+Coordinator as above, e703287 through the preparation commit containing
+this entry. The [reader report](../paper/research-report.md), index and
+chart summarize existing evidence. [Publication guide](../methods/public-release.md)
+covers the release commands, archive IDs, controls and limitations. The
+full exported hash manifest and reviewer record belong to the external
+release packet to avoid including the hash of a commit in itself.
+
+- Verified Git backup and independent recovery of all four private tips.
+  Main-only baseline export covered 1,141 commits through 6fd4546,
+  public counterpart 9bbb4f532cc8956d462b933b0429273d7865c467.
+- No changes to the private checkout, inputs or frozen evidence. Path
+  portability fixes cover the two EXP-070 operator entry points. Their
+  original admission checks still require private inputs and identities.
+- Preparation checkout offline check passed Ruff and 1,750 tests with
+  35 skips. Targeted checks covered subsequent index changes. The release
+  must pass its own clean-clone checks. Scans are heuristic. Hosting,
+  external access, full model replay and disk cleanup remain outside scope.
+- Fresh release reviewer to verify the exact exported head, historical
+  transformations, data rights, scientific scope, clean clone and handoff
+  under review-step. Record any limits or corrections before owner review.
+  Disposition: review. No publication authority.

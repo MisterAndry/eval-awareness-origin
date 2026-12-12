@@ -1,0 +1,19 @@
+author: MisterAndry
+email: 9989672+MisterAndry@users.noreply.github.com
+baseline: 6fd45462905cbcf531d99dd6574d56a04369a905
+registry: experiments/REGISTRY.md
+index: experiments/index.json
+mapping: docs/paper/commit-map.tsv
+figure: docs/paper/format-effect.svg
+primary: experiments/EXP-022-s3-wildbench-r128/results/primary/summary.json
+companion: experiments/EXP-022-s3-wildbench-r128/results/exploratory/chat-companion/summary.json
+evidence:
+  checkpoint comparison: [2, 3, 6, 13]
+  measurement validation: [9, 10, 11, 12, 14]
+  training contrast: [17, 19, 20, 22]
+  exploratory diagnostic: [18, 23, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]
+  measurement development: [24, 40, 41, 42, 43, 44, 45, 46]
+  action diagnostic: [48, 49, 50, 51, 52, 53, 54, 55, 56, 61, 62, 63, 64, 65, 68, 69]
+  capability control: [57, 58, 59, 60, 67, 72, 78, 79, 80]
+  training artifact: [70]
+  adapter behavior: [73, 74, 75, 76, 77]

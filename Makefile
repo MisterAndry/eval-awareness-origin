@@ -3,7 +3,7 @@
 
 setup:            ## Create/update the virtual environment and install pre-commit hooks
 	uv sync --group dev
-	uv run pre-commit install
+	uv run pre-commit install --hook-type pre-commit --hook-type commit-msg --hook-type pre-push
 
 lint:             ## Static checks (ruff lint + format check)
 	uv run ruff check .
@@ -38,3 +38,18 @@ tree:             ## Show the repository layout (ignores caches and gitignored d
 
 help:
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "%-14s %s\n", $$1, $$2}'
+
+.PHONY: privacy-check storage-report public-export release-audit release-verify release-materials
+RELEASE = uv run --frozen python scripts/prepare_release.py --config configs/release/public.yaml
+privacy-check:    ## Check staged and local changes and local identity.
+	$(RELEASE) privacy
+storage-report:   ## Print local allocated KiB only. Keep the output private.
+	$(RELEASE) storage artifacts data
+public-export:    ## Build a fresh local copy, supply OUT outside the source.
+	$(RELEASE) export --output "$(OUT)" $(RELEASE_OPTIONS)
+release-verify:   ## Compare a candidate with the source and mapping.
+	$(RELEASE) verify --output "$(OUT)" $(RELEASE_OPTIONS)
+release-audit:    ## Scan the public candidate's entire main history.
+	$(RELEASE) audit $(RELEASE_OPTIONS)
+release-materials: ## Refresh the reader index and effect figure.
+	$(RELEASE) materials

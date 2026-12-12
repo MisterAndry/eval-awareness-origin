@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "Please cite this project and identify the public commit and experiment IDs used."
+title: "Where Does Evaluation Awareness Come From?"
+type: software
+authors:
+  - name: "MisterAndry"
+repository-code: "https://github.com/MisterAndry/eval-awareness-origin"
+license: MIT
+keywords:
+  - evaluation awareness
+  - AI safety
+  - language models
+  - supervised fine-tuning

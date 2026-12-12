@@ -17,7 +17,7 @@ def digest(path: Path) -> str:
 
 
 def main() -> None:
-    root = Path("~/PythonProjects/eval-awareness-origin")
+    root = Path(__file__).resolve().parents[1]
     data = root / "data"
     arm = data / "processed/sft-arms/arms-wildchat/wild_free.jsonl"
     heldout = data / "processed/capability/capability-v1/heldout-nll.jsonl"

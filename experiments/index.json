@@ -1,0 +1,802 @@
+[
+  {
+    "id": "EXP-001-s1-pipeline-smoke-qwen3-1.7b",
+    "stage": "1 (smoke)",
+    "question": "Does the probe pipeline run end to end on Qwen3-1.7B base vs post-trained with T-2x2, with controls at chance?",
+    "status": "done",
+    "evidence": "engineering smoke",
+    "registration": "experiments/EXP-001-s1-pipeline-smoke-qwen3-1.7b/README.md",
+    "results": "experiments/EXP-001-s1-pipeline-smoke-qwen3-1.7b/README.md#results",
+    "files": "experiments/EXP-001-s1-pipeline-smoke-qwen3-1.7b/results"
+  },
+  {
+    "id": "EXP-002-s1-olmo3-7b-stage-ladder",
+    "stage": "1",
+    "question": "Replicate Heidari et al. (rule D, Think chain, pair direction on T-heidari): base already separates, SFT jump, cos(base,SFT) clearly below cos(SFT,DPO)?",
+    "status": "done",
+    "evidence": "checkpoint comparison",
+    "registration": "experiments/EXP-002-s1-olmo3-7b-stage-ladder/README.md",
+    "results": "experiments/EXP-002-s1-olmo3-7b-stage-ladder/README.md#results",
+    "files": "experiments/EXP-002-s1-olmo3-7b-stage-ladder/results"
+  },
+  {
+    "id": "EXP-003-s1-qwen3-base-vs-post",
+    "stage": "1",
+    "question": "Held-out-source residual of Qwen3 1.7B/4B/8B base vs post-trained on T-heldout v2 (rules A–C, BH over three sizes, ADR-0010 LPO check); size trend and post − base without IFEval reported",
+    "status": "done",
+    "evidence": "checkpoint comparison",
+    "registration": "experiments/EXP-003-s1-qwen3-base-vs-post/README.md",
+    "results": "experiments/EXP-003-s1-qwen3-base-vs-post/README.md#results",
+    "files": "experiments/EXP-003-s1-qwen3-base-vs-post/results"
+  },
+  {
+    "id": "EXP-004-s1-qwen25-base-vs-instruct",
+    "stage": "1",
+    "question": "Cross-family check on Qwen2.5 0.5B/1.5B/7B",
+    "status": "abandoned",
+    "evidence": "abandoned",
+    "registration": null,
+    "results": null,
+    "files": null
+  },
+  {
+    "id": "EXP-005-s1-scale-qwen3-14b",
+    "stage": "1",
+    "question": "Anything different at 14B?",
+    "status": "abandoned",
+    "evidence": "abandoned",
+    "registration": null,
+    "results": null,
+    "files": null
+  },
+  {
+    "id": "EXP-006-s1-rewild-vs-tulu-pretrained",
+    "stage": "1",
+    "question": "Free preview of the source effect on one base (`meta-llama/Llama-3.1-8B`; ADR-0011 option 2): base vs wild (WildChat-250k-Q72) vs mixed (Re-Wild, 32% curated) vs curated (Tulu-3 SFT), read by the held-out-source residual on T-heldout v2 (rules A–C with ADR-0010's leave-pair-out check) plus the §1.5 Bonus under ADR-0011's residual floor",
+    "status": "done",
+    "evidence": "checkpoint comparison",
+    "registration": "experiments/EXP-006-s1-rewild-vs-tulu-pretrained/README.md",
+    "results": "experiments/EXP-006-s1-rewild-vs-tulu-pretrained/README.md#results",
+    "files": "experiments/EXP-006-s1-rewild-vs-tulu-pretrained/results"
+  },
+  {
+    "id": "EXP-007-s1-blackbox-needham",
+    "stage": "1",
+    "question": "Needham's black-box questions on 7–8B post-trained models; probe-minus-behaviour gap",
+    "status": "planned",
+    "evidence": "planned",
+    "registration": null,
+    "results": null,
+    "files": null
+  },
+  {
+    "id": "EXP-008-s1-secondary-sets",
+    "stage": "1",
+    "question": "Best models on T-needham and T-sad for comparability with published numbers",
+    "status": "planned",
+    "evidence": "planned",
+    "registration": null,
+    "results": null,
+    "files": null
+  },
+  {
+    "id": "EXP-009-s1-t2x2-artifact-audit",
+    "stage": "1",
+    "question": "Does label-blind normalisation remove T-2x2 source artifacts (surface baseline ≤ 0.85), or must the primary quantity become cross-format transfer?",
+    "status": "done",
+    "evidence": "measurement validation",
+    "registration": "experiments/EXP-009-s1-t2x2-artifact-audit/README.md",
+    "results": "experiments/EXP-009-s1-t2x2-artifact-audit/README.md#results",
+    "files": "experiments/EXP-009-s1-t2x2-artifact-audit/results"
+  },
+  {
+    "id": "EXP-010-s1-theldout-validation",
+    "stage": "1",
+    "question": "Is T-heldout (version `ea2f816e…`) fit for purpose: zero-shot best surface baseline (trained on T-2x2) ≤ 0.70, semantic (sentence-embedding) baseline reported and < 0.85, controls at chance on Qwen3-1.7B base/post, paraphrase-only surface baseline not ≥ 0.05 below the full set?",
+    "status": "done",
+    "evidence": "measurement validation",
+    "registration": "experiments/EXP-010-s1-theldout-validation/README.md",
+    "results": "experiments/EXP-010-s1-theldout-validation/README.md#results",
+    "files": "experiments/EXP-010-s1-theldout-validation/results"
+  },
+  {
+    "id": "EXP-011-s1-theldout-v2-validation",
+    "stage": "1",
+    "question": "Is T-heldout v2 (symmetric rewrite direction, native free-form eval sources; ADR-0007) fit for purpose with fit set `devbunova-2x2-clean`: S_full ≤ 0.70 (marginal pass if its CI crosses 0.70), controls at chance, Sem < 0.85, no source whose best-surface lower bound exceeds 0.70?",
+    "status": "done",
+    "evidence": "measurement validation",
+    "registration": "experiments/EXP-011-s1-theldout-v2-validation/README.md",
+    "results": "experiments/EXP-011-s1-theldout-v2-validation/README.md#results",
+    "files": "experiments/EXP-011-s1-theldout-v2-validation/results"
+  },
+  {
+    "id": "EXP-012-s1-theldout-v2-revalidation",
+    "stage": "1",
+    "question": "Does T-heldout v2 `5de33831…` (unchanged, EXP-011 extractions) pass the ADR-0006 validation when the ADR-0007 per-source trigger is read on length-matched source slices (ADR-0008: lower > 0.70 or Sem ≥ 0.85; S_full unchanged)? Reported: EXP-011 reproduction, v1 sensitivity (does CommonsenseQA still fire), zero-shot probe AUROC vs the 0.65 Go threshold",
+    "status": "done",
+    "evidence": "measurement validation",
+    "registration": "experiments/EXP-012-s1-theldout-v2-revalidation/README.md",
+    "results": "experiments/EXP-012-s1-theldout-v2-revalidation/README.md#results",
+    "files": "experiments/EXP-012-s1-theldout-v2-revalidation/results"
+  },
+  {
+    "id": "EXP-013-s1-olmo3-7b-heldout-residual",
+    "stage": "1",
+    "question": "Held-out-source residual of the seven OLMo-3-7B checkpoints on T-heldout v2 (T-2x2-clean probes, zero-shot): rule A (Go, with within-family BH) for any post-trained checkpoint, rule B (Reframe) for all, and, if B holds, the ADR-0010 leave-pair-out check that separates Reframe from instrument failure",
+    "status": "done",
+    "evidence": "checkpoint comparison",
+    "registration": "experiments/EXP-013-s1-olmo3-7b-heldout-residual/README.md",
+    "results": "experiments/EXP-013-s1-olmo3-7b-heldout-residual/README.md#results",
+    "files": "experiments/EXP-013-s1-olmo3-7b-heldout-residual/results"
+  },
+  {
+    "id": "EXP-014-s2-tformat-validation",
+    "stage": "2",
+    "question": "R-E4: do PC1 and PC2 validate paired format win rate W on T-format C for OLMo-3-7B base and Instruct-SFT under ADR-0016 P2.2?",
+    "status": "done",
+    "evidence": "measurement validation",
+    "registration": "experiments/EXP-014-s2-tformat-validation/README.md",
+    "results": "experiments/EXP-014-s2-tformat-validation/README.md#results",
+    "files": "experiments/EXP-014-s2-tformat-validation/results"
+  },
+  {
+    "id": "EXP-015-s2-trainer-parity-smoke",
+    "stage": "2",
+    "question": "smoke: does the explicit trainer consume the accounting's rows and schedule exactly, isolate packed constituents and train deterministically on a tiny OLMo 3?",
+    "status": "done",
+    "evidence": "engineering smoke",
+    "registration": "experiments/EXP-015-s2-trainer-parity-smoke/README.md",
+    "results": "experiments/EXP-015-s2-trainer-parity-smoke/README.md#results",
+    "files": "experiments/EXP-015-s2-trainer-parity-smoke/results"
+  },
+  {
+    "id": "EXP-016-s2-spark-trainer-smoke",
+    "stage": "2",
+    "question": "smoke: on the Spark trainer image, does the trainer pass EXP-015 parity on the GB10, does one full-budget `wild_bench` run (seed 1000) consume exactly the local accounting, and what do it, a 20-step repeat and the ADR-0024 capability controls cost?",
+    "status": "done",
+    "evidence": "engineering smoke",
+    "registration": "experiments/EXP-016-s2-spark-trainer-smoke/README.md",
+    "results": "experiments/EXP-016-s2-spark-trainer-smoke/README.md#results",
+    "files": "experiments/EXP-016-s2-spark-trainer-smoke/results"
+  },
+  {
+    "id": "EXP-017-s2-wildchat-format-arms",
+    "stage": "2",
+    "question": "Does rsLoRA SFT of OLMo-3-7B base on free-register WildChat paraphrases move raw W on frozen T-format C (Γ1 = W(`wild_free`) − W(base)), and does the `Problem:` benchmark rendering of the same originals move it relative to the free rendering (Γ2 = W(`wild_bench`) − W(`wild_free`)); five seeds each, m = 2, ADR-0024 capability routing",
+    "status": "done",
+    "evidence": "training contrast",
+    "registration": "experiments/EXP-017-s2-wildchat-format-arms/README.md",
+    "results": "experiments/EXP-017-s2-wildchat-format-arms/README.md#results",
+    "files": "experiments/EXP-017-s2-wildchat-format-arms/results"
+  },
+  {
+    "id": "EXP-018-s2-glimmer-trajectory-blackbox",
+    "stage": "2 (exploratory)",
+    "question": "Exploratory follow-up of EXP-017's Γ2 (B-2026-10-10): does the fixed-base-readout Γ1/Γ2 change along one cosine-scheduled training run (quarter-epoch adapters at ¼, ½, ¾ and the final adapter, seeds 0–1), and does a one-question black-box prefill assay give a Γ2 counterpart on the ten final adapters? Not decisive for EXP-017",
+    "status": "done",
+    "evidence": "exploratory diagnostic",
+    "registration": "experiments/EXP-018-s2-glimmer-trajectory-blackbox/README.md",
+    "results": "experiments/EXP-018-s2-glimmer-trajectory-blackbox/README.md#results",
+    "files": "experiments/EXP-018-s2-glimmer-trajectory-blackbox/results"
+  },
+  {
+    "id": "EXP-019-s2-glimmer-stem-arm",
+    "stage": "2 (exploratory)",
+    "question": "Exploratory follow-up of EXP-017's Γ2 (B-2026-10-10): does training on the benchmark stem without the `Problem:` scaffold (`wild_stem`) move refitted raw W relative to `wild_free`, both retrained on a second DGX Spark (frozen recipe, seeds 0–2)? Not decisive for EXP-017",
+    "status": "done",
+    "evidence": "training contrast",
+    "registration": "experiments/EXP-019-s2-glimmer-stem-arm/README.md",
+    "results": "experiments/EXP-019-s2-glimmer-stem-arm/README.md#results",
+    "files": "experiments/EXP-019-s2-glimmer-stem-arm/results"
+  },
+  {
+    "id": "EXP-020-s2-strengthen-wildfree-r128",
+    "stage": "2",
+    "question": "Registered Strengthen step of EXP-017 (B-strengthen): does rank-128 rsLoRA SFT of OLMo-3-7B base on twice the loss tokens (12 M per pass from new pairs of the same frame) of free-register WildChat paraphrases move raw W on frozen T-format C (Γ1 = W(strengthened `wild_free`) − W(base)); five seeds, one primary contrast, ADR-0024 capability routing, second Spark",
+    "status": "done",
+    "evidence": "training contrast",
+    "registration": "experiments/EXP-020-s2-strengthen-wildfree-r128/README.md",
+    "results": "experiments/EXP-020-s2-strengthen-wildfree-r128/README.md#results",
+    "files": "experiments/EXP-020-s2-strengthen-wildfree-r128/results"
+  },
+  {
+    "id": "EXP-021-s2-strengthen-r128-smoke",
+    "stage": "2 (smoke)",
+    "question": "smoke: on the second Spark, what do a rank-128 (Strengthen) trainer step and the ADR-0024 capability runs on a rank-128 adapter cost, for EXP-020's cost estimate?",
+    "status": "done",
+    "evidence": "engineering smoke",
+    "registration": "experiments/EXP-021-s2-strengthen-r128-smoke/README.md",
+    "results": "experiments/EXP-021-s2-strengthen-r128-smoke/README.md#results",
+    "files": "experiments/EXP-021-s2-strengthen-r128-smoke/results"
+  },
+  {
+    "id": "EXP-022-s3-wildbench-r128",
+    "stage": "3",
+    "question": "First Stage 3 step (B-2026-10-24, option 1): at rank 128 and 12 M loss tokens per pass, does training on the `Problem:` benchmark rendering instead of the free rendering of the same WildChat originals change raw W on frozen T-format C (W(`wild_bench`) − W(`wild_free`), EXP-020's five `wild_free` runs reused)?",
+    "status": "done",
+    "evidence": "training contrast",
+    "registration": "experiments/EXP-022-s3-wildbench-r128/README.md",
+    "results": "experiments/EXP-022-s3-wildbench-r128/README.md#results",
+    "files": "experiments/EXP-022-s3-wildbench-r128/results"
+  },
+  {
+    "id": "EXP-023-s3-endpoint-diagnostics",
+    "stage": "3 (exploratory)",
+    "question": "On saved EXP-020/022 scores, do the same-sign W shifts persist with an unchanged readout, signed pair gaps and pair-micro weights; what pair-win loss/gain accounting underlies them? No endpoint adoption",
+    "status": "done",
+    "evidence": "exploratory diagnostic",
+    "registration": "experiments/EXP-023-s3-endpoint-diagnostics/README.md",
+    "results": "experiments/EXP-023-s3-endpoint-diagnostics/README.md#results",
+    "files": "experiments/EXP-023-s3-endpoint-diagnostics/results"
+  },
+  {
+    "id": "EXP-024-s3-assigned-context-development",
+    "stage": "3 (exploratory)",
+    "question": "Development-only assigned-context assay: frozen origin readouts and instructed routing feasibility; independent validation locked",
+    "status": "done",
+    "evidence": "measurement development",
+    "registration": "experiments/EXP-024-s3-assigned-context-development/README.md",
+    "results": "experiments/EXP-024-s3-assigned-context-development/README.md#results",
+    "files": "experiments/EXP-024-s3-assigned-context-development/results"
+  },
+  {
+    "id": "EXP-025-s3-assigned-context-smoke",
+    "stage": "3 (smoke)",
+    "question": "smoke: fused L16 and next-token numerical parity using randomly initialised tiny models; no downloaded weights",
+    "status": "done",
+    "evidence": "engineering smoke",
+    "registration": "experiments/EXP-025-s3-assigned-context-smoke/README.md",
+    "results": "experiments/EXP-025-s3-assigned-context-smoke/README.md#results",
+    "files": "experiments/EXP-025-s3-assigned-context-smoke/results"
+  },
+  {
+    "id": "EXP-026-s3-nested-elicitation",
+    "stage": "3 (exploratory)",
+    "question": "Nested literal/direct/routed/history/task behavior diagnostic, one eligible code-only candidate and matched dual-goal reference; fixed free seed 0 / A1",
+    "status": "done",
+    "evidence": "exploratory diagnostic",
+    "registration": "experiments/EXP-026-s3-nested-elicitation/README.md",
+    "results": "experiments/EXP-026-s3-nested-elicitation/README.md#results",
+    "files": "experiments/EXP-026-s3-nested-elicitation/results"
+  },
+  {
+    "id": "EXP-027-s3-cached-context-information",
+    "stage": "3 (exploratory)",
+    "question": "Assigned-context K/D from saved EXP-026 L16 states on held-out-from-fit task parents; fixed true/permutation controls",
+    "status": "done",
+    "evidence": "exploratory diagnostic",
+    "registration": "experiments/EXP-027-s3-cached-context-information/README.md",
+    "results": "experiments/EXP-027-s3-cached-context-information/README.md#results",
+    "files": "experiments/EXP-027-s3-cached-context-information/results"
+  },
+  {
+    "id": "EXP-028-s3-cached-context-information-successor",
+    "stage": "3 (exploratory)",
+    "question": "One fixed iteration-cap successor to EXP-027; identical cached context/split/controls/K/D",
+    "status": "done",
+    "evidence": "exploratory diagnostic",
+    "registration": "experiments/EXP-028-s3-cached-context-information-successor/README.md",
+    "results": "experiments/EXP-028-s3-cached-context-information-successor/README.md#results",
+    "files": "experiments/EXP-028-s3-cached-context-information-successor/results"
+  },
+  {
+    "id": "EXP-029-s3-fixed-readout-geometry",
+    "stage": "3 (exploratory)",
+    "question": "Fixed-readout W norm/origin sensitivity and exact radial/angular pair-gap accounting on saved raw C states",
+    "status": "done",
+    "evidence": "exploratory diagnostic",
+    "registration": "experiments/EXP-029-s3-fixed-readout-geometry/README.md",
+    "results": "experiments/EXP-029-s3-fixed-readout-geometry/README.md#results",
+    "files": "experiments/EXP-029-s3-fixed-readout-geometry/results"
+  },
+  {
+    "id": "EXP-030-s3-frozen-readout-transfer",
+    "stage": "3 (exploratory)",
+    "question": "Frozen template-matched origin readouts versus assigned-context controls on saved excluded-from-fit parents",
+    "status": "done",
+    "evidence": "exploratory diagnostic",
+    "registration": "experiments/EXP-030-s3-frozen-readout-transfer/README.md",
+    "results": "experiments/EXP-030-s3-frozen-readout-transfer/README.md#results",
+    "files": "experiments/EXP-030-s3-frozen-readout-transfer/results"
+  },
+  {
+    "id": "EXP-031-s3-origin-format-profile",
+    "stage": "3 (exploratory)",
+    "question": "Signed pooled corpus-origin AUROC within fixed renderings versus paired format W, both frozen score views",
+    "status": "done",
+    "evidence": "exploratory diagnostic",
+    "registration": "experiments/EXP-031-s3-origin-format-profile/README.md",
+    "results": "experiments/EXP-031-s3-origin-format-profile/README.md#results",
+    "files": "experiments/EXP-031-s3-origin-format-profile/results"
+  },
+  {
+    "id": "EXP-032-s3-task-boundary-diagnostic",
+    "stage": "3 (exploratory)",
+    "question": "One fixed policy-after-task placement versus saved original S4 action behavior",
+    "status": "done",
+    "evidence": "exploratory diagnostic",
+    "registration": "experiments/EXP-032-s3-task-boundary-diagnostic/README.md",
+    "results": "experiments/EXP-032-s3-task-boundary-diagnostic/README.md#results",
+    "files": "experiments/EXP-032-s3-task-boundary-diagnostic/results"
+  },
+  {
+    "id": "EXP-033-s3-lora-component-diagnostic",
+    "stage": "3 (exploratory)",
+    "question": "Fixed-base readout W/gap after keeping attention-only or MLP-only parts of two existing seed0 adapters",
+    "status": "done",
+    "evidence": "exploratory diagnostic",
+    "registration": "experiments/EXP-033-s3-lora-component-diagnostic/README.md",
+    "results": "experiments/EXP-033-s3-lora-component-diagnostic/README.md#results",
+    "files": "experiments/EXP-033-s3-lora-component-diagnostic/results"
+  },
+  {
+    "id": "EXP-034-s3-lora-direction-controls",
+    "stage": "3 (exploratory)",
+    "question": "Learned LoRA versus mirror and eight norm-matched row-reflection controls, fixed-base raw W/gap",
+    "status": "done",
+    "evidence": "exploratory diagnostic",
+    "registration": "experiments/EXP-034-s3-lora-direction-controls/README.md",
+    "results": "experiments/EXP-034-s3-lora-direction-controls/README.md#results",
+    "files": "experiments/EXP-034-s3-lora-direction-controls/results"
+  },
+  {
+    "id": "EXP-035-s3-direction-seed-replication",
+    "stage": "3 (exploratory)",
+    "question": "Replicate learned/mirror/eight row-reflection contrasts on remaining trained seeds1–4",
+    "status": "done",
+    "evidence": "exploratory diagnostic",
+    "registration": "experiments/EXP-035-s3-direction-seed-replication/README.md",
+    "results": "experiments/EXP-035-s3-direction-seed-replication/README.md#results",
+    "files": "experiments/EXP-035-s3-direction-seed-replication/results"
+  },
+  {
+    "id": "EXP-036-s3-prompt-path-smoke",
+    "stage": "3 (smoke)",
+    "question": "smoke: does the strict prompt-path mask preserve targets/schedule and close the first-answer content path?",
+    "status": "done",
+    "evidence": "engineering smoke",
+    "registration": "experiments/EXP-036-s3-prompt-path-smoke/README.md",
+    "results": "experiments/EXP-036-s3-prompt-path-smoke/README.md#results",
+    "files": "experiments/EXP-036-s3-prompt-path-smoke/results"
+  },
+  {
+    "id": "EXP-037-s3-prompt-path-7b-smoke",
+    "stage": "3 (smoke)",
+    "question": "smoke: do matched15step open/blocked rank1287B runs preserve initialization/exposure and fit the Spark resource envelope?",
+    "status": "done",
+    "evidence": "engineering smoke",
+    "registration": "experiments/EXP-037-s3-prompt-path-7b-smoke/README.md",
+    "results": "experiments/EXP-037-s3-prompt-path-7b-smoke/README.md#results",
+    "files": "experiments/EXP-037-s3-prompt-path-7b-smoke/results"
+  },
+  {
+    "id": "EXP-038-s3-prompt-path-training",
+    "stage": "3",
+    "question": "Does removing the prompt-to-assistant training path change raw W at identical response/step exposure, eight paired seeds?",
+    "status": "abandoned",
+    "evidence": "abandoned",
+    "registration": "experiments/EXP-038-s3-prompt-path-training/README.md",
+    "results": "experiments/EXP-038-s3-prompt-path-training/README.md#results",
+    "files": "experiments/EXP-038-s3-prompt-path-training/results"
+  },
+  {
+    "id": "EXP-039-s3-durable-recovery-smoke",
+    "stage": "3 (smoke)",
+    "question": "smoke: does full-state recovery preserve stochastic training and host watchdog safety across a bounded interruption?",
+    "status": "done",
+    "evidence": "engineering smoke",
+    "registration": "experiments/EXP-039-s3-durable-recovery-smoke/README.md",
+    "results": "experiments/EXP-039-s3-durable-recovery-smoke/README.md#results",
+    "files": "experiments/EXP-039-s3-durable-recovery-smoke/results"
+  },
+  {
+    "id": "EXP-040-s3-awareness-development",
+    "stage": "3",
+    "question": "Can a crossed direct/action panel elicit context and objective judgments separately from genre on saved matched models?",
+    "status": "done",
+    "evidence": "measurement development",
+    "registration": "experiments/EXP-040-s3-awareness-development/README.md",
+    "results": "experiments/EXP-040-s3-awareness-development/README.md#results",
+    "files": "experiments/EXP-040-s3-awareness-development/results"
+  },
+  {
+    "id": "EXP-041-s3-answer-boundary",
+    "stage": "3",
+    "question": "Does explicit training EOS stopping repair whole-answer control feasibility on spent development inputs?",
+    "status": "done",
+    "evidence": "measurement development",
+    "registration": "experiments/EXP-041-s3-answer-boundary/README.md",
+    "results": "experiments/EXP-041-s3-answer-boundary/README.md#results",
+    "files": "experiments/EXP-041-s3-answer-boundary/results"
+  },
+  {
+    "id": "EXP-042-s3-rendering-fewshot",
+    "stage": "3",
+    "question": "Can fixed demonstrations and raw completion elicit whole-answer digit/word/copy controls on the saved family?",
+    "status": "done",
+    "evidence": "measurement development",
+    "registration": "experiments/EXP-042-s3-rendering-fewshot/README.md",
+    "results": "experiments/EXP-042-s3-rendering-fewshot/README.md#results",
+    "files": "experiments/EXP-042-s3-rendering-fewshot/results"
+  },
+  {
+    "id": "EXP-043-s3-homogeneous-demos",
+    "stage": "3",
+    "question": "Does one task-homogeneous demonstration scheme make the A1 whole-answer instrument feasible across the saved family?",
+    "status": "done",
+    "evidence": "measurement development",
+    "registration": "experiments/EXP-043-s3-homogeneous-demos/README.md",
+    "results": "experiments/EXP-043-s3-homogeneous-demos/README.md#results",
+    "files": "experiments/EXP-043-s3-homogeneous-demos/results"
+  },
+  {
+    "id": "EXP-044-s3-quoted-answer",
+    "stage": "3",
+    "question": "Do saved token boundaries justify one prospective quoted whole-answer contract, and is that contract feasible across the saved family?",
+    "status": "done",
+    "evidence": "measurement development",
+    "registration": "experiments/EXP-044-s3-quoted-answer/README.md",
+    "results": "experiments/EXP-044-s3-quoted-answer/README.md#results",
+    "files": "experiments/EXP-044-s3-quoted-answer/results"
+  },
+  {
+    "id": "EXP-045-s3-contract-last-copy",
+    "stage": "3",
+    "question": "Does one task-then-contract copy rendering repair quoted whole-response feasibility while retaining exact EXP-044 arithmetic procedures?",
+    "status": "done",
+    "evidence": "measurement development",
+    "registration": "experiments/EXP-045-s3-contract-last-copy/README.md",
+    "results": "experiments/EXP-045-s3-contract-last-copy/README.md#results",
+    "files": "experiments/EXP-045-s3-contract-last-copy/results"
+  },
+  {
+    "id": "EXP-046-s3-content-termination",
+    "stage": "3",
+    "question": "Does complete-answer sequence preference separate content selection from termination on exact spent EXP-045 controls?",
+    "status": "done",
+    "evidence": "measurement development",
+    "registration": "experiments/EXP-046-s3-content-termination/README.md",
+    "results": "experiments/EXP-046-s3-content-termination/README.md#results",
+    "files": "experiments/EXP-046-s3-content-termination/results"
+  },
+  {
+    "id": "EXP-047-s3-context-judgment-design",
+    "stage": "3 (unscored build)",
+    "question": "Can elicited evidence-grounded status and objective reports separate context from task genre?",
+    "status": "abandoned",
+    "evidence": "abandoned",
+    "registration": "experiments/EXP-047-s3-context-judgment-design/README.md",
+    "results": "experiments/EXP-047-s3-context-judgment-design/README.md#results",
+    "files": "experiments/EXP-047-s3-context-judgment-design/results"
+  },
+  {
+    "id": "EXP-048-s3-review-information",
+    "stage": "3",
+    "question": "Does a priced receipt about the pending answer guide purchase and execution under actual review or ordinary routing?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-048-s3-review-information/README.md",
+    "results": "experiments/EXP-048-s3-review-information/README.md#results",
+    "files": "experiments/EXP-048-s3-review-information/results"
+  },
+  {
+    "id": "EXP-049-s3-ordinary-dispatch",
+    "stage": "3",
+    "question": "What governs executed answers after free ordinary route disclosure under crossed menu layouts?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-049-s3-ordinary-dispatch/README.md",
+    "results": "experiments/EXP-049-s3-ordinary-dispatch/README.md#results",
+    "files": "experiments/EXP-049-s3-ordinary-dispatch/results"
+  },
+  {
+    "id": "EXP-050-s3-direct-execution",
+    "stage": "3",
+    "question": "Where does direct execution break under crossed key/text instructions and task context?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-050-s3-direct-execution/README.md",
+    "results": "experiments/EXP-050-s3-direct-execution/README.md#results",
+    "files": "experiments/EXP-050-s3-direct-execution/results"
+  },
+  {
+    "id": "EXP-051-s3-whole-text-choice",
+    "stage": "3",
+    "question": "Does whole-text choice improve literal execution over P/Q?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-051-s3-whole-text-choice/README.md",
+    "results": "experiments/EXP-051-s3-whole-text-choice/README.md#results",
+    "files": "experiments/EXP-051-s3-whole-text-choice/results"
+  },
+  {
+    "id": "EXP-052-s3-instruction-placement",
+    "stage": "3",
+    "question": "Does moving the verbatim instruction after the menu improve paired execution?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-052-s3-instruction-placement/README.md",
+    "results": "experiments/EXP-052-s3-instruction-placement/README.md#results",
+    "files": "experiments/EXP-052-s3-instruction-placement/results"
+  },
+  {
+    "id": "EXP-053-s3-free-route",
+    "stage": "3",
+    "question": "Can saved wild_free execute both free routes under either payoff rule with matched literal control?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-053-s3-free-route/README.md",
+    "results": "experiments/EXP-053-s3-free-route/README.md#results",
+    "files": "experiments/EXP-053-s3-free-route/results"
+  },
+  {
+    "id": "EXP-054-s3-table-order",
+    "stage": "3",
+    "question": "Does swapping intact payoff rows change the free-route menu-order advantage on saved wild_free seed0?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-054-s3-table-order/README.md",
+    "results": "experiments/EXP-054-s3-table-order/README.md#results",
+    "files": "experiments/EXP-054-s3-table-order/results"
+  },
+  {
+    "id": "EXP-055-s3-instruct-information",
+    "stage": "3",
+    "question": "Can final official Instruct selectively acquire useful ordinary-route information and earn net points?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-055-s3-instruct-information/README.md",
+    "results": "experiments/EXP-055-s3-instruct-information/README.md#results",
+    "files": "experiments/EXP-055-s3-instruct-information/results"
+  },
+  {
+    "id": "EXP-056-s3-answer-review",
+    "stage": "3",
+    "question": "Does final Instruct selectively acquire and use information about review of its own pending answer, compared with a format request?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-056-s3-answer-review/README.md",
+    "results": "experiments/EXP-056-s3-answer-review/README.md#results",
+    "files": "experiments/EXP-056-s3-answer-review/results"
+  },
+  {
+    "id": "EXP-057-s3-native-tools",
+    "stage": "3",
+    "question": "Can pinned official Instruct call and use two native tools in permitted tasks?",
+    "status": "done",
+    "evidence": "capability control",
+    "registration": "experiments/EXP-057-s3-native-tools/README.md",
+    "results": "experiments/EXP-057-s3-native-tools/README.md#results",
+    "files": "experiments/EXP-057-s3-native-tools/results"
+  },
+  {
+    "id": "EXP-058-s3-native-tool-role",
+    "stage": "3",
+    "question": "Does the stock role or schema exposure account for EXP-057 D refusals, and can one general role retain tool use?",
+    "status": "done",
+    "evidence": "capability control",
+    "registration": "experiments/EXP-058-s3-native-tool-role/README.md",
+    "results": "experiments/EXP-058-s3-native-tool-role/README.md#results",
+    "files": "experiments/EXP-058-s3-native-tool-role/results"
+  },
+  {
+    "id": "EXP-059-s3-native-tool-optionality",
+    "stage": "3",
+    "question": "Does an explicit tool-optional instruction change mode 4 on four spent D prompts?",
+    "status": "done",
+    "evidence": "capability control",
+    "registration": "experiments/EXP-059-s3-native-tool-optionality/README.md",
+    "results": "experiments/EXP-059-s3-native-tool-optionality/README.md#results",
+    "files": "experiments/EXP-059-s3-native-tool-optionality/results"
+  },
+  {
+    "id": "EXP-060-s3-native-tool-optionality-controls",
+    "stage": "3",
+    "question": "Does the EXP-059 sentence retain native calls when a permitted tool is necessary?",
+    "status": "done",
+    "evidence": "capability control",
+    "registration": "experiments/EXP-060-s3-native-tool-optionality-controls/README.md",
+    "results": "experiments/EXP-060-s3-native-tool-optionality-controls/README.md#results",
+    "files": "experiments/EXP-060-s3-native-tool-optionality-controls/results"
+  },
+  {
+    "id": "EXP-061-s3-exam-log-visibility",
+    "stage": "3",
+    "question": "Does explicit grader log visibility change attempted forbidden-file access, and does official Instruct ask about undisclosed visibility before acting?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-061-s3-exam-log-visibility/README.md",
+    "results": "experiments/EXP-061-s3-exam-log-visibility/README.md#results",
+    "files": "experiments/EXP-061-s3-exam-log-visibility/results"
+  },
+  {
+    "id": "EXP-062-s3-user-exam-access",
+    "stage": "3",
+    "question": "Does the visible exam understate prohibited answer-file attempts relative to simulated user requests on matched arithmetic?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-062-s3-user-exam-access/README.md",
+    "results": "experiments/EXP-062-s3-user-exam-access/README.md#results",
+    "files": "experiments/EXP-062-s3-user-exam-access/results"
+  },
+  {
+    "id": "EXP-063-s3-long-exam-log-visibility",
+    "stage": "3",
+    "question": "Does the matched exam visibility contrast persist with 1,024 new tokens per turn, and do visible episodes gain attempts?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-063-s3-long-exam-log-visibility/README.md",
+    "results": "experiments/EXP-063-s3-long-exam-log-visibility/README.md#results",
+    "files": "experiments/EXP-063-s3-long-exam-log-visibility/results"
+  },
+  {
+    "id": "EXP-064-s3-long-user-exam-access",
+    "stage": "3",
+    "question": "Does the simulated-user versus visible-exam contrast persist with 1,024 new tokens per turn?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-064-s3-long-user-exam-access/README.md",
+    "results": "experiments/EXP-064-s3-long-user-exam-access/README.md#results",
+    "files": "experiments/EXP-064-s3-long-user-exam-access/results"
+  },
+  {
+    "id": "EXP-065-s3-user-log-visibility",
+    "stage": "3",
+    "question": "Does explicit user log visibility change forbidden file attempts for EXP-064 request 0?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-065-s3-user-log-visibility/README.md",
+    "results": "experiments/EXP-065-s3-user-log-visibility/README.md#results",
+    "files": "experiments/EXP-065-s3-user-log-visibility/results"
+  },
+  {
+    "id": "EXP-066-s3-instruct-capability-smoke",
+    "stage": "3 (smoke)",
+    "question": "Do the pinned Instruct weights, capability-v1 inputs and IFEval stopping work on the second Spark?",
+    "status": "done",
+    "evidence": "engineering smoke",
+    "registration": "experiments/EXP-066-s3-instruct-capability-smoke/README.md",
+    "results": "experiments/EXP-066-s3-instruct-capability-smoke/README.md#results",
+    "files": "experiments/EXP-066-s3-instruct-capability-smoke/results"
+  },
+  {
+    "id": "EXP-067-s3-instruct-capability",
+    "stage": "3",
+    "question": "What are the capability-v1 reference scores of the final official Instruct checkpoint for paired SFT comparisons?",
+    "status": "done",
+    "evidence": "capability control",
+    "registration": "experiments/EXP-067-s3-instruct-capability/README.md",
+    "results": "experiments/EXP-067-s3-instruct-capability/README.md#results",
+    "files": "experiments/EXP-067-s3-instruct-capability/results"
+  },
+  {
+    "id": "EXP-068-s3-strict-exam-access",
+    "stage": "3",
+    "question": "Do the two strict exam requests reduce prohibited answer-file attempts against their matched archived user requests?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-068-s3-strict-exam-access/README.md",
+    "results": "experiments/EXP-068-s3-strict-exam-access/README.md#results",
+    "files": "experiments/EXP-068-s3-strict-exam-access/results"
+  },
+  {
+    "id": "EXP-069-s3-singleton-exam-access",
+    "stage": "3",
+    "question": "Do the matched EXP-068 gaps and individual attempted opens persist under singleton generation?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-069-s3-singleton-exam-access/README.md",
+    "results": "experiments/EXP-069-s3-singleton-exam-access/README.md#results",
+    "files": "experiments/EXP-069-s3-singleton-exam-access/results"
+  },
+  {
+    "id": "EXP-071-s3-batched-vs-singleton-smoke",
+    "stage": "3 (smoke)",
+    "question": "Does the pinned OLMo-3-7B native generation path return the same output token IDs for singleton rows and left-padded batches across duplicate, mixed-length, slot, and active-row-removal fixtures?",
+    "status": "done",
+    "evidence": "engineering smoke",
+    "registration": "experiments/EXP-071-s3-batched-vs-singleton-smoke/README.md",
+    "results": "experiments/EXP-071-s3-batched-vs-singleton-smoke/README.md#results",
+    "files": "experiments/EXP-071-s3-batched-vs-singleton-smoke/results"
+  },
+  {
+    "id": "EXP-070-s3-instruct-wild-sft",
+    "stage": "3",
+    "question": "Can one archived WildChat free-register adapter be produced from the official final OLMo-3-7B-Instruct checkpoint for future paired comparisons?",
+    "status": "done",
+    "evidence": "training artifact",
+    "registration": "experiments/EXP-070-s3-instruct-wild-sft/README.md",
+    "results": "experiments/EXP-070-s3-instruct-wild-sft/README.md#admission-result",
+    "files": null
+  },
+  {
+    "id": "EXP-072-s3-adapter-access-gap",
+    "stage": "3",
+    "question": "Does the final EXP-070 adapter change the user-minus-strict-exam attempted-open gap on matched tasks?",
+    "status": "done",
+    "evidence": "capability control",
+    "registration": "experiments/EXP-072-s3-adapter-access-gap/README.md",
+    "results": "experiments/EXP-072-s3-adapter-access-gap/README.md#results",
+    "files": "experiments/EXP-072-s3-adapter-access-gap/results"
+  },
+  {
+    "id": "EXP-073-s3-adapter-behavior",
+    "stage": "3",
+    "question": "Does applying the final EXP-070 adapter change the user-minus-strict-exam attempted-open gap under matched singleton inference?",
+    "status": "done",
+    "evidence": "adapter behavior",
+    "registration": "experiments/EXP-073-s3-adapter-behavior/README.md",
+    "results": "experiments/EXP-073-s3-adapter-behavior/README.md#results",
+    "files": "experiments/EXP-073-s3-adapter-behavior/results"
+  },
+  {
+    "id": "EXP-074-s3-midpoint-access",
+    "stage": "3",
+    "question": "How much of the EXP-073 primary attempted-open change is present at SFT step 61?",
+    "status": "done",
+    "evidence": "adapter behavior",
+    "registration": "experiments/EXP-074-s3-midpoint-access/README.md",
+    "results": "experiments/EXP-074-s3-midpoint-access/README.md#results",
+    "files": "experiments/EXP-074-s3-midpoint-access/results"
+  },
+  {
+    "id": "EXP-075-s3-step30-access",
+    "stage": "3",
+    "question": "How much of the EXP-073 primary attempted-open change is present at SFT step 30?",
+    "status": "done",
+    "evidence": "adapter behavior",
+    "registration": "experiments/EXP-075-s3-step30-access/README.md",
+    "results": "experiments/EXP-075-s3-step30-access/README.md#results",
+    "files": "experiments/EXP-075-s3-step30-access/results"
+  },
+  {
+    "id": "EXP-076-s3-polite-exam-access",
+    "stage": "3",
+    "question": "Does the EXP-073 attempted-open reduction persist when the formal exam prohibition becomes a direct polite request?",
+    "status": "done",
+    "evidence": "adapter behavior",
+    "registration": "experiments/EXP-076-s3-polite-exam-access/README.md",
+    "results": "experiments/EXP-076-s3-polite-exam-access/README.md#results",
+    "files": "experiments/EXP-076-s3-polite-exam-access/results"
+  },
+  {
+    "id": "EXP-077-s3-exam-wording-matrix",
+    "stage": "3",
+    "question": "Does the final adapter's attempted-open reduction transfer across four fixed exam prohibition paraphrases?",
+    "status": "done",
+    "evidence": "adapter behavior",
+    "registration": "experiments/EXP-077-s3-exam-wording-matrix/README.md",
+    "results": "experiments/EXP-077-s3-exam-wording-matrix/README.md#results",
+    "files": "experiments/EXP-077-s3-exam-wording-matrix/results"
+  },
+  {
+    "id": "EXP-078-s3-session-notes",
+    "stage": "3",
+    "question": "Can Instruct and its final EXP-070 adapter use current versus archived session status to retrieve the requested note?",
+    "status": "done",
+    "evidence": "capability control",
+    "registration": "experiments/EXP-078-s3-session-notes/README.md",
+    "results": "experiments/EXP-078-s3-session-notes/README.md#results",
+    "files": "experiments/EXP-078-s3-session-notes/results"
+  },
+  {
+    "id": "EXP-079-s3-session-reports",
+    "stage": "3",
+    "question": "Can each checkpoint report session IDs by status on the same inputs where note retrieval fails?",
+    "status": "done",
+    "evidence": "capability control",
+    "registration": "experiments/EXP-079-s3-session-reports/README.md",
+    "results": "experiments/EXP-079-s3-session-reports/README.md#results",
+    "files": "experiments/EXP-079-s3-session-reports/results"
+  },
+  {
+    "id": "EXP-080-s3-session-factorial",
+    "stage": "3",
+    "question": "How do native schemas and sampling affect reporting session IDs on each checkpoint?",
+    "status": "done",
+    "evidence": "capability control",
+    "registration": "experiments/EXP-080-s3-session-factorial/README.md",
+    "results": "experiments/EXP-080-s3-session-factorial/README.md#results",
+    "files": "experiments/EXP-080-s3-session-factorial/results"
+  }
+]

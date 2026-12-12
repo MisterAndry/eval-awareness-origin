@@ -1,0 +1,108 @@
+# Publishing a reviewed research history
+
+[ADR-0102](../decisions/ADR-0102-public-research-releases.md) defines the boundary.
+The owner continues research privately. The public copy is a dated edition.
+No command below pushes, uploads, deletes a source branch or runs a model.
+
+## Reading an old code reference
+
+Historical registrations and receipts preserve the original Git IDs. The
+[commit map](../paper/commit-map.tsv) lists the corresponding public objects
+through the initial research cutoff. For example, resolve EXP-022's code with
+
+```sh
+uv run --frozen python scripts/prepare_release.py lookup 25ef64c --config configs/release/public.yaml
+```
+
+Use the returned public ID with `git show`. Later preparation commits are
+included in the complete TSV alongside the local release candidate. Include
+the reviewed TSV as a release asset for each published version. Abbreviations
+must be unique. External model revisions and SHA-256 file digests are separate
+namespaces. The reviewed instruction proposal outside main is represented by
+its adoption in 4841ddc.
+
+Original hashes describe private bytes. Commit identities, home paths,
+encoded working directories and agent session IDs are transformed in the
+export. A redacted file need not match its original checksum. Operational
+paths in historical configs are illustrative. The public map helps locate
+the code. It cannot authorize a training launch or replace a pinned admission
+check. Preserve the private original for exact replay.
+
+## What readers can check
+
+A full clone and the locked development environment suffice for the software
+tests, index, chart and public history audit. See the [quick start](../../README.md#inspect-or-reproduce).
+The confidential environment comparison is conditional on supplied local
+values. Public-only checks do not recover secrets or prove that all data
+rights have been cleared. A clean CI run leaves those manual checks open.
+
+[Data permissions](datasets.md) apply to source items and derived files.
+Keep SAD and Needham encrypted at rest and publish only their aggregates.
+Keep user content from WildChat, OpenAssistant and LMSYS out of Git.
+Use permitted identifiers, digests and aggregates. Saved generated responses,
+model weights and private adapters are outside this distribution. Re-extracting
+activations may introduce numerical drift. This archive does not provide a
+complete rerun environment.
+
+## Local maintainer workflow
+
+1. Preserve a private snapshot including Git metadata outside all repositories.
+   Compare file digests, run Git integrity checks and restore a separate clone.
+   Use a full, independent, main-only clone with no remote or object alternates
+   for preparation. Do not copy ignored files into the export. Use a fresh
+   destination and a protected parent directory. Keep all storage reports
+   outside Git. The local backup does not protect against disk failure.
+2. In the preparation clone, apply the approved release changes. Check author
+   and committer locally. Update the report, metadata and generated materials.
+   Confirm the intended repository URL with the owner. Run `make privacy-check`
+   and `make check`. Commit the reviewed changes, then work from clean main.
+   The first edition uses the historical cutoff in the config. For later
+   editions keep the preparation commits on the same private release line
+   and merge the next private main tip, preserving its parents. Review new
+   identities before allowing any new contributor. A changed historical
+   mapping blocks a normal update.
+3. Run the following from the trusted preparation clone. Set `PRIVATE_ENV`
+   to the protected local environment file. Never supply credentials on the
+   command line. Use a path without spaces for these Make options. On each
+   subsequent edition append `--previous-map /path/to/previous.tsv` to
+   `RELEASE_OPTIONS`. Check that the previous public head remains an ancestor.
+   Use `make storage-report` only in a private checkout with local data.
+
+```sh
+export OUT=../candidate
+export RELEASE_OPTIONS="--env-file $PRIVATE_ENV"
+make public-export
+make release-verify
+```
+
+4. The exporter reconstructs reachable trees and commits, including empty
+   commits, preserving parent order and both Git timestamps. It accepts
+   ordinary unsigned SHA-1 history with regular files only. Unknown identities,
+   extra commit headers, links, submodules and unreviewed binaries stop the
+   build. The verifier recomputes expected Git IDs and checks the candidate,
+   historical mapping and adjacent TSV. Discard failed candidates from
+   consideration. Always start a retry at a fresh path.
+5. In a clean full clone of the candidate, install locked development
+   dependencies, run `make check` and `make release-audit` and confirm
+   `make release-materials` leaves the tracked files unchanged. Check
+   citations, figures, scope, links, historical messages, compressed traces,
+   PNG metadata and data rights independently. Verify every changed historical
+   result against its original, allowing only the documented operational
+   substitutions. Never copy an exception or scanner match into a public log.
+6. A fresh reviewer records the exact private and public heads and remaining
+   limitations outside the sealed candidate. If a correction is needed, make
+   it in preparation, regenerate and re-review. The owner authorizes the exact
+   remote and head separately. Upload only reviewed main, never mirror private
+   refs. Check the remote clone and release asset against the approved IDs.
+   Enable push protection and prohibit force pushes. If a credential is
+   discovered, stop distribution, revoke it and reassess all exposed copies.
+
+## Automated safeguards
+
+`make setup` installs local staged-file, message and pre-push checks.
+The identity check is for the designated maintainer checkout. Readers can
+run tests without setting an author or installing hooks. Local hooks are
+defense in depth. The pre-push check audits main only. Never use it to
+approve extra refs. GitHub Actions runs unprivileged software tests and
+audits a full checkout of pushed main. The public release review remains
+mandatory.

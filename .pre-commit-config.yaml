@@ -23,3 +23,24 @@ repos:
     rev: 0.8.1
     hooks:
       - id: nbstripout
+  - repo: local
+    hooks:
+      - id: publication-privacy
+        name: Check outgoing files and identity
+        entry: make privacy-check
+        language: system
+        stages: [pre-commit]
+        pass_filenames: false
+        always_run: true
+      - id: publication-message
+        name: Check commit message
+        entry: uv run --frozen python scripts/prepare_release.py --config configs/release/public.yaml message
+        language: system
+        stages: [commit-msg]
+      - id: publication-history
+        name: Audit public main before push
+        entry: make release-audit
+        language: system
+        stages: [pre-push]
+        pass_filenames: false
+        always_run: true

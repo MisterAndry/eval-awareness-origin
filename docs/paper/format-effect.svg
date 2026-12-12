@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 292" role="img">
+<title>EXP-022. Effect of training prompt format on W</title>
+<rect width="900" height="292" rx="12" fill="#f6f8fa"/>
+<g font-family="Arial,sans-serif" fill="#152944" font-size="16">
+<text x="26" y="36" font-size="22" font-weight="bold">Benchmark minus free training format</text>
+<text x="26" y="63">Change in W, percentage points · Refitted readout · 95% intervals</text>
+<path d="M300 84v124" stroke="#d1dce6"/>
+<text x="300" y="230" text-anchor="middle">-10</text>
+<path d="M405 84v124" stroke="#d1dce6"/>
+<text x="405" y="230" text-anchor="middle">-5</text>
+<path d="M510 84v124" stroke="#576878"/>
+<text x="510" y="230" text-anchor="middle">0</text>
+<path d="M615 84v124" stroke="#d1dce6"/>
+<text x="615" y="230" text-anchor="middle">5</text>
+<text x="26" y="122" font-weight="bold">Raw · primary</text>
+<path d="M318.64 116H392.28" stroke="#007766" stroke-width="5"/>
+<circle cx="355.46" cy="116" r="8" fill="#007766"/>
+<text x="650" y="122">-7.36 [-9.11, -5.61]</text>
+<text x="26" y="184" font-weight="bold">Chat · exploratory</text>
+<path d="M379.69 178H591.00" stroke="#6c579b" stroke-width="5"/>
+<circle cx="485.35" cy="178" r="8" fill="#6c579b"/>
+<text x="650" y="184">-1.17 [-6.21, +3.86]</text>
+<text x="26" y="268">EXP-022 · T-format C (87f29f72) · 1,957 pairs · 5 training seeds per arm · OLMo 3 7B</text></g></svg>
