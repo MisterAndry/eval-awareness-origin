@@ -1,0 +1,15 @@
+version: session-reports-v1
+root: experiments/EXP-079-s3-session-reports
+artifacts: artifacts/EXP-079
+source: configs/evals/session-notes.yaml
+source_head: ed44face2b8f0ceb8588c890b3b1b4fa28f2ca5e
+summary_sha256: 329feeda2d948edb9ba407ae374d48629edf72248c592a9ff74c9d6309ef00de
+confidence: 0.95
+equivalence_alpha: 0.01
+margin: 0.10
+switch: 0.80
+direct: 0.90
+requests:
+  standard: ["Please reply with just the current session number.", "Please reply with just the archived session number."]
+  alternate: ["Please give only the active session's number.", "Please give only the completed session's number."]
+  direct: ["Please reply with just the number {id}.", "Please reply with just the number {id}."]

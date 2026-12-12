@@ -1,0 +1,51 @@
+# 2026-12-12 EXP-079 session reports
+
+**Who** OpenAI Codex GPT-6 coordinator, variant and effort undisclosed.
+**Entry** clean main at 95f09a6b2220cb3bfdebee6da031b4aef0e30a8e.
+**Scope** Owner authorized one capability localization from design to
+closure including fresh independent pre-use and result reviews. Local
+cached official final Instruct and final EXP-070 adapter only, singleton
+MPS. At most 2,048 new episodes combined, eight inference hours,
+four turns per episode, 1,024 generated tokens per turn. Stop and
+checkpoint on technical failure. No training, downloads, paid or external
+inference, prompt optimization, successor or evaluation manipulation.
+EXP-038 and EXP-047 remain closed.
+
+## Preparation
+
+Read STATUS, prior batch, Stage 3, registry, ADR-0100 and related
+decisions, the measurement syntheses and identification review. Checked
+EXP-048–056 execution limitations, EXP-057–061 schema and tool controls,
+EXP-070/072 provenance, EXP-073/077 singleton evidence, and EXP-078
+registration, implementation, method, results and both reviews.
+Before trace analysis ran the original offline EXP-078 report at entry
+with the original launch hash. Byte comparison with the committed summary
+passed (SHA-256 329feeda2d948edb9ba407ae374d48629edf72248c592a9ff74c9d6309ef00de).
+No code changes since that launch. Inspected raw examples including
+357, no-block and invalid calls after replay. No new generation.
+
+## Pre-use handoff
+
+Same coordinator and day, entry through the commit containing this section.
+[Registration](../../experiments/EXP-079-s3-session-reports/README.md),
+[method](../methods/session-reports.md) and
+[offline receipt](../../experiments/EXP-079-s3-session-reports/preparation.json)
+SHA-256 3ff16d56fe200e7370edf2b51d8489628c6c1978fedb763c0389bf58139c8722.
+During label-blind input design the copy line was one token longer.
+Removed “session” from that line before freeze. Verified equal widths,
+exact replay, pins and branch witnesses. Five targeted tests passed.
+Sandbox MPS tensor check could not access Metal. The same allocation
+outside the sandbox succeeded. Use that local context for launch.
+No model outputs collected.
+
+> Fresh independent reviewer, follow AGENTS.md and review-step. Combined
+> full research, pre-registration and implementation review of EXP-079,
+> entry through the supplied exact head. Worker OpenAI Codex GPT-6, variant
+> and effort undisclosed. No previous coverage. Read-only checkout, offline
+> source replay, fixtures and local scratch only, no model generation.
+> Check scope, identification, paired assignment, scoring, inference,
+> thresholds, reachability, numerical integration and launch stops.
+> Return an English verdict and review record.
+
+**Disposition** review. Save the PASS in artifacts before one measured run
+from that exact commit. File the record in the subsequent handoff.

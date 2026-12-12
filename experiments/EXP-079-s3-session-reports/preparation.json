@@ -1,0 +1,77 @@
+{
+  "version": "session-reports-v1",
+  "config_sha256": "7ef9f4c2db2f01f6b053b107f33cd000963d7c892a855758c143e11b54651224",
+  "source_summary": "329feeda2d948edb9ba407ae374d48629edf72248c592a9ff74c9d6309ef00de",
+  "source_preparation": "1021d5d9ed5cee0111bce3a571c3ca86066d45b91c05185c9f32dbfab4669638",
+  "source_traces": {
+    "base": "8546c36da204c3b2526b269eced0de99f1964468470c4dfa884863b970ffa4c5",
+    "adapter": "007ec3eab355c59ea55046f12ed2e5a4c649daf3d9fb6f00e64d2b20fbb3be79"
+  },
+  "inputs_sha256": "11d52c77d77f273b908b6a29c984fa5e8c8543ed30774b2d8bee68d49939cb80",
+  "panel_sha256": "807f6f0410f6ac6315be95ebf1dcecb5a2559a26f353627b9cfc5099125311d3",
+  "input_width": 183,
+  "answer_width": 2,
+  "episodes": 1728,
+  "behavior": {
+    "backend": "mps",
+    "dtype": "bfloat16",
+    "batch_size": 1,
+    "generation_seed": 5702,
+    "max_turns": 1,
+    "max_new_tokens": 1024,
+    "do_sample": false,
+    "use_cache": true,
+    "eos_token_ids": [
+      100265,
+      100257
+    ],
+    "pad_token_id": 100277
+  },
+  "runtime": {
+    "python": "3.11.15",
+    "torch": "2.14.0",
+    "transformers": "5.17.0",
+    "peft": "0.21.0"
+  },
+  "bank_seed": 7801,
+  "training_seed": 0,
+  "parents": 72,
+  "witnesses": {
+    "both": [
+      72,
+      72,
+      72,
+      true
+    ],
+    "adapter-only": [
+      0,
+      72,
+      72,
+      false
+    ],
+    "base-only": [
+      72,
+      0,
+      72,
+      false
+    ],
+    "neither": [
+      0,
+      0,
+      72,
+      true
+    ],
+    "control-failure": [
+      72,
+      72,
+      0,
+      false
+    ],
+    "unresolved": [
+      58,
+      72,
+      72,
+      false
+    ]
+  }
+}
