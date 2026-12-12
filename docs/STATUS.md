@@ -23,3 +23,7 @@ the role edit proposed after [EXP-080](log/2026-12-12-exp080-session-factorial.m
 [Results](../experiments/EXP-080-s3-session-factorial/README.md#results)
 and [independent review](log/2026-12-12-review-exp080-result.md) stand.
 EXP-038 and EXP-047 remain closed.
+
+**GitHub updates** Start in this checkout with [NEXT-RELEASE.md](methods/NEXT-RELEASE.md).
+The [workflow handoff](log/2026-12-12-release-workflow-adoption.md) covers
+local adoption and privacy checks. No upload is authorized.
