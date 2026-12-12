@@ -45,3 +45,24 @@ six synthetic tests passed. No new measurements.
 
 **Disposition** review. Require exact PASS, clean checks and gate before
 one launch. On success replay, commit results and obtain fresh review.
+
+## Measured handoff
+
+Same coordinator, 2026-12-12, launch commit
+8994e9207503250ac795c8714d0b390abf065765 through the result commit
+containing this handoff. [Combined review](2026-12-12-review-exp080-pre-use.md)
+passed. [Decisive record](2026-12-12-exp080-run.md) has checks, digests
+and complete replay. Both models take E. The report interface remains
+unqualified. Preserve the precision caution on interactions and differences
+of effects. No deviations or further inference.
+
+> Fresh result reviewer, follow AGENTS and review-step from launch through
+> the supplied result head. Worker OpenAI Codex GPT-6, exact variant and
+> effort undisclosed. No prior coverage. Offline cached evidence, read-only
+> checkout and local scratch only. Reproduce both original summaries before
+> analyzing the new ledgers. Verify chronology, denominators, uncertainty,
+> paired contrasts, categories, examples and interpretation. Return an
+> English verdict and review record.
+
+**Disposition** review. File result review and close after PASS and
+make check. No successor.

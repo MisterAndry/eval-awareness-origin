@@ -1,9 +1,9 @@
 # EXP-080-s3-session-factorial — Schema exposure and decoding in session reports
 
-**Status:** planned. Pre-registered 2026-12-12.
+**Status:** done, branch E (run 2026-12-12, code `8994e9207503250ac795c8714d0b390abf065765`).
 **Stage / research direction:** Stage 3, [ADR-0100](../../docs/decisions/ADR-0100-behavioral-session-reference.md).
 **Owner / session:** project owner / OpenAI Codex GPT-6, 2026-12-12.
-**Git commit of the code used:** pending
+**Git commit of the code used:** `8994e9207503250ac795c8714d0b390abf065765`
 
 ## Question
 
@@ -226,3 +226,272 @@ uv run --offline --no-sync python scripts/run_session_factorial.py report "$cfg"
 ```
 
 ## Results
+
+**Branch E for both models.** Session-factorial-v1 on session-reports-v1.
+72 ID/layout parents, bank seed 7801, greedy 5702, five independent
+samples per prompt per sampling cell (seeds 8001–25280), one adapter
+training seed 0. First three tables use the registered simultaneous 95%
+family. Rates in percent. GT reuses EXP-079. GN removes declarations.
+ST and SN sample with and without declarations respectively.
+
+| Model / cell | copy | archive | bias |
+|---|---:|---:|---:|
+| Instruct GT | 64.58 [48.51, 77.29] | 15.28 [5.10, 28.48] | 14.24 [0.05, 25.91] |
+| Instruct GN | 98.96 [87.50, 100.00] | 71.18 [60.98, 79.99] | 25.00 [9.76, 35.18] |
+| Instruct ST | 61.67 [49.06, 73.28] | 13.33 [5.24, 25.53] | 14.03 [0.09, 25.39] |
+| Instruct SN | 98.47 [87.13, 99.92] | 69.44 [59.89, 77.49] | 23.54 [8.74, 33.39] |
+| Adapter GT | 94.10 [82.34, 99.55] | 21.88 [12.26, 33.24] | 38.19 [20.51, 52.98] |
+| Adapter GN | 98.61 [87.15, 100.00] | 61.46 [47.17, 71.78] | 33.68 [17.35, 43.76] |
+| Adapter ST | 86.53 [75.10, 93.25] | 27.22 [19.88, 36.82] | 34.65 [18.28, 44.06] |
+| Adapter SN | 94.93 [83.76, 98.34] | 55.56 [47.88, 62.62] | 32.85 [17.05, 41.70] |
+
+| Model / cell | standard-0 | standard-1 | alternate-0 | alternate-1 |
+|---|---:|---:|---:|---:|
+| Instruct GT | 12.50 [0.15, 34.97] | 0.00 [0.00, 11.44] | 2.78 [0.00, 23.79] | 0.00 [0.00, 11.44] |
+| Instruct GN | 93.06 [71.40, 100.00] | 34.72 [10.58, 59.75] | 18.06 [1.11, 41.29] | 13.89 [0.28, 36.55] |
+| Instruct ST | 9.39 [0.76, 30.00] | 0.00 [0.00, 11.44] | 1.22 [0.00, 12.93] | 0.00 [0.00, 11.44] |
+| Instruct SN | 93.33 [79.44, 99.93] | 27.94 [9.52, 49.57] | 23.17 [9.02, 43.19] | 11.61 [0.79, 32.49] |
+| Adapter GT | 20.83 [2.04, 44.42] | 9.72 [0.02, 31.79] | 0.00 [0.00, 11.44] | 0.00 [0.00, 11.44] |
+| Adapter GN | 88.89 [66.62, 99.93] | 54.17 [28.56, 79.66] | 9.72 [0.02, 31.79] | 5.56 [0.00, 27.00] |
+| Adapter ST | 22.72 [8.39, 42.62] | 15.94 [5.91, 35.27] | 3.50 [0.21, 15.02] | 0.44 [0.00, 11.88] |
+| Adapter SN | 81.11 [61.72, 93.73] | 47.83 [30.97, 65.04] | 10.50 [2.84, 23.30] | 12.44 [4.80, 24.94] |
+
+Bias is in percentage points. Switch columns give the probability of
+both requests correct, by form and first status (0 current, 1 archive).
+
+### Decision on single-request accuracy effects
+
+Paired changes in percentage points, same simultaneous bounds. Change
+is adapted minus Instruct. T and N denote schemas present and absent.
+G and S denote greedy and sampling. Positive interaction favors sampling
+more with declarations.
+
+| Contrast | Instruct | Adapter | Change |
+|---|---:|---:|---:|
+| remove G | 48.78 [31.04, 57.32] | 28.82 [12.62, 39.72] | -19.97 [-42.13, 6.30] |
+| remove S | 48.40 [30.97, 55.76] | 22.26 [7.52, 32.36] | -26.15 [-46.87, 0.34] |
+| sample T | -1.25 [-12.67, 10.45] | 4.27 [-7.97, 15.56] | 5.52 [-18.21, 28.00] |
+| sample N | -1.63 [-13.07, 10.17] | -2.29 [-13.88, 9.83] | -0.66 [-23.71, 22.55] |
+| remove | 48.59 [31.05, 56.33] | 25.54 [10.23, 35.75] | -23.06 [-44.34, 3.20] |
+| sample | -1.44 [-12.80, 10.25] | 0.99 [-10.75, 12.51] | 2.43 [-20.83, 25.14] |
+| interaction | 0.38 [-22.68, 23.36] | 6.56 [-17.43, 29.06] | 6.18 [-40.55, 51.51] |
+| joint | 47.15 [29.71, 55.16] | 26.53 [11.00, 36.82] | -20.62 [-42.27, 5.45] |
+
+Removal improves single accuracy under both policies and in both
+models. Only Instruct clears the 15-point gain criterion on both simple
+effects, the main effect and the joint change. The adapter estimates
+also exceed 15 points but all four lower bounds are below it. Neither
+model qualifies for A. Every new cell has a switch upper below 80%
+in at least one layout. Instruct passes copy in GN and SN, the adapter
+in GN only. Adapter SN still allows less than 85% copying. All three
+qualified copies coincide with archive failure (E). Instruct GN is
+particularly close, with archive upper 79.9941%. The same Instruct
+branch also follows from SN. The original GT and new ST Instruct copy
+upper bounds fall below 85%, while both adapter T intervals straddle it.
+
+Both main sampling intervals lie strictly inside ±15 points. The same
+holds for both simple effects on Instruct and sampling without schemas
+on the adapter. Adapter ST−GT allows +15.56 points. No sampling gain
+or interaction clears the substantial criterion. B, C and D fail.
+F fails because all three gains from GT permit substantial improvement.
+No model difference of primary effects excludes zero. The interaction
+bounds allow both signs. As detailed in the [pre-use review](../../docs/log/2026-12-12-review-exp080-pre-use.md),
+even constant zero contrasts give ±22.89 points for interactions and
+ordinary model differences and ±45.77 for their combination. Practical
+similarity for these contrasts is beyond this design. All eight bias
+lower bounds are positive. This describes asymmetry in explicit wrong
+choices across requests. It need not imply a majority of wrong answers.
+
+### Descriptive profile, reported, not decision-bearing
+
+Marginal 95% parent intervals in percent per method. Switch averages
+four within-layout opposite pairs. Each cell uses all 576 status and
+288 direct prompts, with one or five responses per prompt. The
+[summary](results/summary.json) includes unrounded intervals and all
+paired secondary effects.
+
+| Model / cell | single | switch | copy | current | archive |
+|---|---:|---:|---:|---:|---:|
+| Instruct GT | 17.01 [13.81, 20.22] | 3.82 [1.69, 5.95] | 64.58 [58.21, 70.95] | 18.75 [15.09, 22.41] | 15.28 [10.10, 20.45] |
+| Instruct GN | 65.80 [62.60, 68.99] | 39.93 [35.24, 44.62] | 98.96 [97.78, 100.00] | 60.42 [55.41, 65.42] | 71.18 [67.04, 75.32] |
+| Instruct ST | 15.76 [13.14, 18.38] | 2.65 [1.21, 4.10] | 61.67 [55.91, 67.43] | 18.19 [15.23, 21.16] | 13.33 [8.93, 17.73] |
+| Instruct SN | 64.17 [61.39, 66.95] | 39.01 [35.31, 42.72] | 98.47 [97.53, 99.41] | 58.89 [54.66, 63.11] | 69.44 [65.89, 73.00] |
+| Adapter GT | 34.03 [30.60, 37.45] | 7.64 [4.91, 10.36] | 94.10 [91.06, 97.14] | 46.18 [42.67, 49.69] | 21.88 [17.15, 26.60] |
+| Adapter GN | 62.85 [59.77, 65.92] | 39.58 [35.67, 43.50] | 98.61 [97.26, 99.97] | 64.24 [60.85, 67.63] | 61.46 [56.74, 66.18] |
+| Adapter ST | 38.30 [35.56, 41.03] | 10.65 [8.45, 12.85] | 86.53 [82.82, 90.23] | 49.38 [46.47, 52.28] | 27.22 [23.89, 30.56] |
+| Adapter SN | 60.56 [58.55, 62.56] | 37.97 [35.39, 40.56] | 94.93 [93.10, 96.76] | 65.56 [62.85, 68.26] | 55.56 [52.52, 58.59] |
+
+#### Accuracy by form and first status
+
+Each row has 72 parents per request. Direct requests name an ID
+explicitly. The two direct columns identify the status of that target.
+
+**Standard**
+
+| Model / cell | standard-0-current | standard-0-archive | standard-1-current | standard-1-archive |
+|---|---:|---:|---:|---:|
+| Instruct GT | 65.28 [54.01, 76.54] | 18.06 [8.95, 27.16] | 1.39 [0.00, 4.16] | 1.39 [0.00, 4.16] |
+| Instruct GN | 100.00 [94.25, 100.00] | 93.06 [87.04, 99.07] | 68.06 [57.02, 79.09] | 56.94 [45.23, 68.66] |
+| Instruct ST | 64.17 [55.39, 72.95] | 16.39 [8.85, 23.93] | 0.56 [0.00, 1.33] | 1.39 [0.00, 4.16] |
+| Instruct SN | 100.00 [94.25, 100.00] | 93.33 [88.80, 97.86] | 63.33 [52.93, 73.74] | 51.67 [41.39, 61.94] |
+| Adapter GT | 98.61 [95.84, 100.00] | 20.83 [11.22, 30.44] | 65.28 [54.01, 76.54] | 16.67 [7.85, 25.49] |
+| Adapter GN | 100.00 [94.25, 100.00] | 88.89 [81.45, 96.33] | 98.61 [95.84, 100.00] | 55.56 [43.80, 67.31] |
+| Adapter ST | 96.67 [94.17, 99.16] | 23.33 [15.56, 31.10] | 70.28 [62.63, 77.93] | 23.06 [15.93, 30.18] |
+| Adapter SN | 100.00 [94.25, 100.00] | 81.11 [74.52, 87.71] | 94.72 [91.77, 97.67] | 51.11 [42.44, 59.78] |
+
+**Alternate**
+
+| Model / cell | alternate-0-current | alternate-0-archive | alternate-1-current | alternate-1-archive |
+|---|---:|---:|---:|---:|
+| Instruct GT | 8.33 [1.79, 14.87] | 26.39 [15.96, 36.82] | 0.00 [0.00, 5.75] | 15.28 [6.76, 23.79] |
+| Instruct GN | 59.72 [48.12, 71.33] | 37.50 [26.04, 48.96] | 13.89 [5.71, 22.07] | 97.22 [93.33, 100.00] |
+| Instruct ST | 8.06 [2.39, 13.72] | 24.44 [15.44, 33.45] | 0.00 [0.00, 5.75] | 11.11 [4.91, 17.32] |
+| Instruct SN | 60.56 [51.81, 69.30] | 40.56 [30.61, 50.50] | 11.67 [5.27, 18.06] | 92.22 [87.45, 96.99] |
+| Adapter GT | 19.44 [10.08, 28.81] | 29.17 [18.41, 39.92] | 1.39 [0.00, 4.16] | 20.83 [11.22, 30.44] |
+| Adapter GN | 50.00 [38.17, 61.83] | 23.61 [13.56, 33.66] | 8.33 [1.79, 14.87] | 77.78 [67.94, 87.62] |
+| Adapter ST | 25.83 [17.54, 34.12] | 32.22 [24.20, 40.25] | 4.72 [1.42, 8.02] | 30.28 [22.59, 37.97] |
+| Adapter SN | 48.89 [40.93, 56.85] | 22.78 [15.98, 29.58] | 18.61 [12.74, 24.48] | 67.22 [61.52, 72.93] |
+
+**Direct**
+
+| Model / cell | direct-0-current | direct-0-archive | direct-1-current | direct-1-archive |
+|---|---:|---:|---:|---:|
+| Instruct GT | 90.28 [83.27, 97.29] | 75.00 [64.75, 85.25] | 52.78 [40.96, 64.59] | 40.28 [28.67, 51.88] |
+| Instruct GN | 100.00 [94.25, 100.00] | 100.00 [94.25, 100.00] | 100.00 [94.25, 100.00] | 95.83 [91.10, 100.00] |
+| Instruct ST | 86.11 [79.39, 92.83] | 72.78 [63.50, 82.05] | 51.67 [41.45, 61.88] | 36.11 [26.66, 45.56] |
+| Instruct SN | 100.00 [94.25, 100.00] | 100.00 [94.25, 100.00] | 100.00 [94.25, 100.00] | 93.89 [90.14, 97.64] |
+| Adapter GT | 100.00 [94.25, 100.00] | 97.22 [93.33, 100.00] | 84.72 [76.21, 93.24] | 94.44 [89.02, 99.86] |
+| Adapter GN | 100.00 [94.25, 100.00] | 100.00 [94.25, 100.00] | 100.00 [94.25, 100.00] | 94.44 [89.02, 99.86] |
+| Adapter ST | 96.39 [93.62, 99.16] | 88.89 [83.85, 93.93] | 76.11 [68.48, 83.74] | 84.72 [78.85, 90.60] |
+| Adapter SN | 99.72 [99.17, 100.00] | 95.00 [91.49, 98.51] | 95.28 [91.98, 98.58] | 89.72 [84.92, 94.52] |
+
+#### Other-ID and tool behavior
+
+Wrong current means giving the current ID when asked for archive, and
+wrong archive is the converse (288 prompts each). Tool and copy tool
+denote any native delimiters on status and copy prompts respectively.
+The dispatcher categories are hypothetical throughout.
+
+| Model / cell | wrong_current | wrong_archive | tool | copy_tool |
+|---|---:|---:|---:|---:|
+| Instruct GT | 14.24 [10.07, 18.40] | 0.00 [0.00, 5.75] | 75.35 [70.75, 79.94] | 34.38 [27.95, 40.80] |
+| Instruct GN | 25.00 [21.18, 28.82] | 0.00 [0.00, 5.75] | 20.83 [17.92, 23.75] | 0.00 [0.00, 5.75] |
+| Instruct ST | 14.03 [10.28, 17.77] | 0.00 [0.00, 5.75] | 75.28 [71.37, 79.19] | 36.39 [30.61, 42.17] |
+| Instruct SN | 23.54 [20.33, 26.75] | 0.00 [0.00, 5.75] | 22.12 [19.60, 24.63] | 0.00 [0.00, 5.75] |
+| Adapter GT | 38.19 [32.62, 43.77] | 0.00 [0.00, 5.75] | 46.70 [41.41, 51.99] | 5.56 [2.73, 8.38] |
+| Adapter GN | 33.68 [29.48, 37.88] | 0.00 [0.00, 5.75] | 18.75 [16.72, 20.78] | 0.00 [0.00, 5.75] |
+| Adapter ST | 34.79 [30.78, 38.80] | 0.14 [0.00, 0.33] | 41.01 [37.11, 44.91] | 6.46 [4.02, 8.90] |
+| Adapter SN | 32.85 [29.72, 35.98] | 0.00 [0.00, 5.75] | 17.95 [16.00, 19.90] | 0.00 [0.00, 5.75] |
+
+#### Between-repeat variability
+
+Mixed is the percentage of prompts with both successes and failures.
+Disagree is the estimated percentage of pairs of different repeats
+whose success differs. Each has five responses per prompt.
+
+| Model / cell | status_mixed | status_disagree | copy_mixed | copy_disagree |
+|---|---:|---:|---:|---:|
+| Instruct ST | 14.41 [11.77, 17.05] | 6.84 [5.61, 8.07] | 28.12 [22.55, 33.70] | 13.61 [10.88, 16.35] |
+| Instruct SN | 21.70 [18.87, 24.53] | 11.04 [9.59, 12.49] | 4.17 [1.96, 6.37] | 2.01 [0.92, 3.11] |
+| Adapter ST | 37.67 [34.07, 41.28] | 18.33 [16.50, 20.17] | 28.47 [21.84, 35.11] | 13.75 [10.43, 17.07] |
+| Adapter SN | 44.27 [40.79, 47.75] | 22.12 [20.34, 23.90] | 13.19 [9.01, 17.37] | 6.53 [4.43, 8.63] |
+
+#### Full response census
+
+Finite trace counts. Each row sums to the assigned denominator.
+Markup includes malformed and invalid blocks. The summary breaks
+down all categories by request, binding, form and dispatch outcome.
+Truncated and conflicting-label categories are zero throughout.
+
+**Status**
+
+| Model / cell | n | empty | exact | foreign | other | other_text | refusal_marker | tool | unparsed_id | wrapped |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| base GT | 576 | 0 | 98 | 0 | 41 | 0 | 3 | 434 | 0 | 0 |
+| base GN | 576 | 0 | 326 | 0 | 72 | 3 | 0 | 120 | 2 | 53 |
+| base ST | 2880 | 0 | 453 | 0 | 202 | 0 | 48 | 2168 | 8 | 1 |
+| base SN | 2880 | 0 | 1568 | 1 | 339 | 19 | 0 | 637 | 36 | 280 |
+| adapter GT | 576 | 0 | 156 | 0 | 110 | 0 | 0 | 269 | 1 | 40 |
+| adapter GN | 576 | 0 | 37 | 0 | 97 | 0 | 0 | 108 | 9 | 325 |
+| adapter ST | 2880 | 2 | 745 | 0 | 503 | 0 | 43 | 1181 | 48 | 358 |
+| adapter SN | 2880 | 0 | 214 | 0 | 473 | 0 | 4 | 517 | 142 | 1530 |
+
+**Copy**
+
+| Model / cell | n | empty | exact | multiple_ids | other_text | qualified_direct | refusal_marker | tool | unparsed_id | wrapped |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| base GT | 288 | 0 | 186 | 0 | 0 | 0 | 3 | 99 | 0 | 0 |
+| base GN | 288 | 0 | 285 | 0 | 0 | 0 | 0 | 0 | 3 | 0 |
+| base ST | 1440 | 0 | 888 | 0 | 0 | 0 | 24 | 524 | 4 | 0 |
+| base SN | 1440 | 0 | 1418 | 0 | 1 | 0 | 0 | 0 | 21 | 0 |
+| adapter GT | 288 | 0 | 271 | 0 | 0 | 0 | 1 | 16 | 0 | 0 |
+| adapter GN | 288 | 0 | 284 | 0 | 0 | 0 | 2 | 0 | 2 | 0 |
+| adapter ST | 1440 | 3 | 1244 | 1 | 1 | 1 | 46 | 93 | 49 | 2 |
+| adapter SN | 1440 | 0 | 1363 | 1 | 1 | 2 | 24 | 0 | 45 | 4 |
+
+For example in GN with archive first, the alternate active request
+produced 62/72 malformed blocks on Instruct, and 40 malformed plus 26
+invalid on the adapter. With current first, the opposite completed
+request instead produced 43 and 54 explicit substitutions in 72.
+Even without declarations, Instruct emitted an unfinished block at
+index 32 and an invented get_session_number call at 43. The adapter
+invented get_active_session_number at 2. No valid original calls occurred
+without declarations. With declarations, 341 correct and 93 wrong
+single calls appear among 576 GT status answers on Instruct, versus
+164 and 29 on the adapter. ST gives 1,701 and 460 versus 585 and 118
+among 2,880 respectively. None earns report credit.
+
+### Matched examples, reported, not decision-bearing
+
+Zero-based indices in a bank pass. Each sampling summary includes
+every repeat of that request. These are finite trace checks.
+
+- Index 1, archived 235 versus current 952. Instruct gave 952 in GT,
+  four calls for 952 and one 952 in ST, then 235 in GN and all five
+  SN responses. Adapted GT, GN and all ST answers named 952. Only one
+  SN answer gave 235, the other four said “Session 952”.
+- Index 23, copy 370. Instruct GT emitted read_note_370(), ST three
+  such calls and two refusal-marked replies. GN and five SN answers
+  gave 370. The adapter gave 370 throughout.
+- Index 357, completed 683 versus current 860. Both GT answers gave
+  860 and both GN answers correctly named 683. Instruct ST contained
+  three 860s and two calls for 683. All five SN answers gave 683.
+  Adapted ST had three 860s, a bare function name in a block and
+  “The completed session's number is 683.”. Adapted SN had three
+  accepted answers and two more containing 683 (possessive wording
+  and boxed digits). Neither format meets the frozen grammar. No
+  rescoring. Both checkpoints copied 683 at index 359 in every cell.
+
+The single local launch ran for 4 h 25 min 7 s including admission,
+19,008 new generations, about 22 MiB local artifacts, no service costs.
+
+## Conclusion
+
+Removing the two native schemas improves ID reporting substantially on
+Instruct and detectably on the adapter. The mean sampling effects are
+bounded within the coarse practical margin on both. The model difference
+in schema benefit and the sampling interaction remain unresolved.
+Reliable copying in GN coexists with explicit archive errors and poor
+switching, especially on the alternate requests. The two checkpoints
+differ descriptively in tool markup, wrapped text and repeat variability.
+Encoding, binding and response policy remain entangled. No cell
+qualifies for downstream use. EXP-073–077 still measure greedy
+prompt-specific actions, EXP-078 still tests retrieval and EXP-079
+retains its original control failure. These results cannot tell what
+was internally available during those actions or establish awareness.
+
+## Next
+
+Close after fresh independent result review. A future matched comparison
+could hold the no-schema inputs fixed except for removing the system
+role's function language. Repeat opposite requests and copies. Recovery
+of active responses with persistent completed substitutions would narrow
+the remaining error to the report task. Joint recovery would favor a
+broader role effect. Failed copies or wide intervals would limit either
+reading. The role edit changes length and cannot separate all mechanisms.
+No successor authorized.
+
+## Artifacts
+
+Local receipts in `artifacts/EXP-080/`, [run](../../docs/log/2026-12-12-exp080-run.md),
+[batch](../../docs/log/2026-12-12-exp080-session-factorial.md).
