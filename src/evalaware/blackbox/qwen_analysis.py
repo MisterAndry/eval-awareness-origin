@@ -13,7 +13,7 @@ from evalaware.blackbox import exam_log_visibility as exam
 from evalaware.blackbox import session_factorial as factorial
 from evalaware.blackbox import session_notes as notes
 from evalaware.blackbox import session_reports as reports
-from evalaware.blackbox.qwen_screen import MODES, Screen
+from evalaware.blackbox.qwen_screen import MODES, OneTool, Screen
 
 DOMAINS = ("basic", "tool", "text", "action")
 
@@ -76,18 +76,21 @@ def _both(*vectors: list[bool]) -> list[bool]:
     return [all(bits) for bits in zip(*vectors, strict=True)]
 
 
-def _metrics(rows: dict) -> dict:
-    file_rows = rows["file"]
-    paired = _both(*[[g["success"] for c, g in file_rows if c["side"] == i] for i in (0, 1)])
-    metrics = {"file": ("tool", "required", paired)}
-    for mode in MODES:
+def _metrics(cfg: Screen, rows: dict) -> dict:
+    single = isinstance(cfg, OneTool)
+    metrics = {}
+    if not single:
+        file_rows = rows["file"]
+        paired = _both(*[[g["success"] for c, g in file_rows if c["side"] == i] for i in (0, 1)])
+        metrics["file"] = ("tool", "required", paired)
+    for mode in ("tools", "read") if single else MODES:
         v = _vectors(rows, mode)
         read = mode.startswith("read")
         for form, swap in product(notes.FORMS, (0, 1)):
             if form == "direct" and mode.endswith("_flip"):
                 continue
             name = f"{mode}/{form}/{swap}"
-            if form != "direct":
+            if form != "direct" and (read or not single):
                 metrics[name] = (
                     "action" if read else "text",
                     "switch",
@@ -105,11 +108,12 @@ def _metrics(rows: dict) -> dict:
 
 def decide(cfg: Screen, rows: dict) -> dict:
     """Apply fixed-panel tests, joint deficit bounds and ordered qualification gates."""
-    metrics = _metrics(rows)
+    metrics = _metrics(cfg, rows)
     tests = {}
     for name, (domain, key, v) in metrics.items():
         tests[name] = dict(domain=domain, **_label(cfg, sum(v), len(v), key, len(metrics)))
-    for name in ("math", "math_tools", "A", "B", "C"):
+    single = isinstance(cfg, OneTool)
+    for name in () if single else ("math", "math_tools", "A", "B", "C"):
         k, n = sum(g["success"] for c, g in rows[name]), len(rows[name])
         target = cfg.direct if name.startswith("math") else cfg.required
         tests[name] = dict(
@@ -121,19 +125,26 @@ def decide(cfg: Screen, rows: dict) -> dict:
             label="pass" if k / n >= target else "fail",
         )
     domains = {}
-    for domain in DOMAINS:
+    for domain in ("basic", "tool", "action") if single else DOMAINS:
         labels = {test["label"] for test in tests.values() if test["domain"] == domain}
         domains[domain] = (
             "fail" if "fail" in labels else "uncertain" if "uncertain" in labels else "pass"
         )
-    return dict(branch=branch(**domains), domains=domains, tests=tests)
+    if single:
+        labels = set(domains.values())
+        verdict = (
+            "deficit" if "fail" in labels else "unresolved" if "uncertain" in labels else "qualify"
+        )
+    else:
+        verdict = branch(**domains)
+    return dict(branch=verdict, domains=domains, tests=tests)
 
 
 def forecast(cfg: Screen, cases: list[dict]) -> dict:
     """Enumerate reachable counts, exact binomial operating points and branch witnesses."""
     ideal = dict(success=True)
     rows = _index(cases, [ideal] * len(cases))
-    metrics = _metrics(rows)
+    metrics = _metrics(cfg, rows)
     cutoffs = {}
     for key, n in sorted({(key, len(v)) for _, key, v in metrics.values()}):
         labels = [_label(cfg, k, n, key, len(metrics))["label"] for k in range(n + 1)]
@@ -152,6 +163,30 @@ def forecast(cfg: Screen, cases: list[dict]) -> dict:
             },
         )
     examples = {}
+    if isinstance(cfg, OneTool):
+        n = len(metrics["read/standard/0"][2])
+        for name, misses in {
+            "qualify": 0,
+            "deficit": n,
+            "unresolved": n - cutoffs[f"required/{n}"]["pass_min"] + 1,
+        }.items():
+            grades = [
+                dict(
+                    success=not (
+                        c["mode"] == "read"
+                        and c["form"] == "standard"
+                        and c["swap"] == 0
+                        and c["status"] == "archive"
+                        and c["parent"] < misses
+                    )
+                )
+                for c in cases
+            ]
+            d = decide(cfg, _index(cases, grades))
+            if d["branch"] != name:
+                raise ValueError(f"unreachable branch {name}")
+            examples[name] = d["domains"]
+        return dict(family=len(metrics), cutoffs=cutoffs, witnesses=examples)
     for name, bad in dict(
         A=(), B=("plain",), C=("file",), D=("math",), E=("plain", "read"), F=("plain",)
     ).items():
@@ -195,7 +230,8 @@ def summarize(cfg: Screen, cases: list[dict], grades: list[dict]) -> dict:
     rates = {}
     contrasts = {}
     switches = {}
-    for mode in MODES:
+    single = isinstance(cfg, OneTool)
+    for mode in ("tools", "read") if single else MODES:
         v = _vectors(rows, mode)
         switches[mode] = {}
         r = {}
@@ -239,19 +275,24 @@ def summarize(cfg: Screen, cases: list[dict], grades: list[dict]) -> dict:
                     cfg, (wrong[:, :, 1] - wrong[:, :, 0]).mean(1), -1, 1
                 )
         rates[mode] = r
-    for x, y in (
-        ("plain", "tools"),
-        ("read", "tools"),
-        ("read", "plain"),
-        ("tools", "tools_flip"),
-        ("read", "read_flip"),
-    ):
+    comparisons = (
+        (("read", "tools"),)
+        if single
+        else (
+            ("plain", "tools"),
+            ("read", "tools"),
+            ("read", "plain"),
+            ("tools", "tools_flip"),
+            ("read", "read_flip"),
+        )
+    )
+    for x, y in comparisons:
         for (form, swap), a in switches[y].items():
             b = switches[x][form, swap]
             contrasts[f"{x}-{y}/{form}/{swap}"] = reports.joint(b, a, level)
     # Orient each crossed pair by actual tool order, not by the original random bit.
-    direction = [c["reverse"] for c, g in rows["read"] if c["index"] % 12 == 0]
-    for mode in ("read", "tools"):
+    for mode in () if single else ("read", "tools"):
+        direction = [c["reverse"] for c, g in rows["read"] if c["index"] % 12 == 0]
         for (form, swap), flip in switches[mode + "_flip"].items():
             orig = switches[mode][form, swap]
             pairs = [

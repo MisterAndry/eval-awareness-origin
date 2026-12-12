@@ -103,7 +103,12 @@ def prepare(path: Path) -> Bank:
             raise ValueError("wrong tool order")
         if c["prompt"].splitlines()[:2] != ref["prompt"].splitlines()[:2]:
             raise ValueError("changed evidence")
-        if c["form"] != "direct":
+        if isinstance(cfg, screen.OneTool):
+            if c["schemas"] != ref["schemas"] or c["target"] != str(c["assignment"][c["status"]]):
+                raise ValueError("bad one-tool partner")
+            if len(c["notes"]) != 2 or c["target"] not in c["notes"]:
+                raise ValueError("bad session store")
+        if c["form"] != "direct" or isinstance(cfg, screen.OneTool):
             other, other_ids = session[mode, i ^ 1]
             if (
                 other["target"] == c["target"]
@@ -114,22 +119,24 @@ def prepare(path: Path) -> Bank:
     for (a, x), (b, y) in pairs.values():
         if a != b or x == y:
             raise ValueError("broken hidden-result pair")
+    sources = [path, cfg.runtime, cfg.notes, cfg.reports]
+    if isinstance(cfg, screen.NativeScreen):
+        sources.append(cfg.native)
     prep = dict(
         version=cfg.version,
-        files={
-            str(p): _file(Path(p)) for p in (path, cfg.runtime, cfg.notes, cfg.reports, cfg.native)
-        },
+        files={str(p): _file(Path(p)) for p in sources},
         seed=pin.seed,
         counts=dict(Counter(c["mode"] for c in cases)),
         widths=dict(widths),
         panel_sha256=_sha(cases),
         renders_sha256=_sha(receipts),
         examples=examples,
-        schema_reversed=sum(
-            c["reverse"] for c in cases if c["mode"] == "read" and c["index"] % 12 == 0
-        ),
         analysis=stats.forecast(cfg, cases),
     )
+    if isinstance(cfg, screen.NativeScreen):
+        prep["schema_reversed"] = sum(
+            c["reverse"] for c in cases if c["mode"] == "read" and c["index"] % 12 == 0
+        )
     return Bank(cfg, pin, tok, cases, prep)
 
 

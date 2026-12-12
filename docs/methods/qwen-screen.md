@@ -86,3 +86,20 @@ differences use the two discordance intervals from EXP-079. Average
 rates and signed substitution asymmetry use EXP-080's descriptive
 parent t intervals clipped to support, with bounded intervals for
 constant vectors. These marginal summaries support diagnosis only.
+
+## One-tool session variant
+
+[EXP-083](../../experiments/EXP-083-s3-qwen-one-tool/README.md) keeps
+the same native parser, tokenizer, isolated stores and singleton replay.
+Replace the two declarations with one `read_note` function. Rekey
+the original opaque note values by the exact decimal ID strings.
+After native whitespace trimming, require the single argument
+`session_id` and look it up literally. Thus `235` can retrieve a note
+where `0235`, `"235"` and `235.0` all return an unknown-ID error.
+Wrong parameters are invalid. An existing distractor ID returns
+that note and fails the target check. Compare argument and receipt.
+As above, dispatch all complete submitted calls in a valid turn,
+with zero credit for multiple calls or any call on a report.
+Keep the two matched modes, tools for reports and read for actions.
+The original random function-order bit no longer enters the inputs
+or the analysis. Use the experiment's own reliability gates.

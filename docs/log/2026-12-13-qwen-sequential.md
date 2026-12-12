@@ -1,0 +1,66 @@
+# 2026-12-13 Sequential Qwen ordinary capability screens
+
+**Who:** OpenAI Codex GPT-6, 2B design and build worker. Requested
+GPT-6.3 Astra high. Exact runtime variant and effort unverified.
+**Scope:** Clean main at b16a34e569f745b8dac722b0f8213525b7ae8756.
+Read STATUS, [previous batch](2026-12-13-qwen-screen.md), roadmap,
+registry, ADR-0100 and [ADR-0101](../decisions/ADR-0101-qwen-behavioral-feasibility.md).
+
+## Authorization and stops
+
+The owner requested a local one-tool 2B test followed only if needed
+by a full 4B screen, with separate workers and fresh independent
+review-step gates. Each screen has one registration, engineering tests,
+a combined design and integration review before use, one measured run
+after PASS, replay and separate fresh result review before branching.
+Re-review changed risks after targeted repairs. One writer at a time.
+
+The coordinator capped offline BF16 MPS inference on supplied snapshots
+at one hour and 2,048 episodes for the 2B screen, four hours and 5,200
+episodes for 4B, five hours in total. Stop and checkpoint a technical failure
+without retry or successor. No downloads, remote services, external data
+transfer, OLMo, search, evaluation contrast in screening, effect selection,
+training or publication.
+
+If 2B qualifies on executed reads and ordinary controls, stop screening
+and skip 4B throughout this batch. The owner then permits up to two
+separate local 2B studies of behavioral use of evaluation evidence
+concerning the acting model. The coordinator decides whether to proceed,
+prioritizing economy within the same five measured hours total. Scope
+and preregister each study separately before use, with independent
+pre-use and result gates and replay as above.
+
+Only a reviewed scientific deficit or unresolved qualification leads to
+registering 4B separately. Preserve the full native screen including
+actual tool alignment, the single-tool comparison and distinct text,
+format and action decisions. No further candidate. Keep fresh evidence
+for future work.
+
+**Disposition** continue with 2B design and implementation.
+
+## 2026-12-13 — 2B design and build
+
+Same worker, clean entry above through the registration commit containing
+this handoff. Reserved [EXP-083](../../experiments/EXP-083-s3-qwen-one-tool/)
+first. Reused [native execution](../methods/qwen-screen.md#one-tool-session-variant),
+the [2B pin](../../configs/compute/qwen-screen.yaml) and the reviewed
+EXP-082 runtime. No model execution, historical score processing, network
+access or new scientific outputs. No change to EXP-081's registered inputs
+or Results. Its preparation reproduced byte for byte.
+
+[Preparation](../../experiments/EXP-083-s3-qwen-one-tool/preparation.json)
+SHA-256 `e5232b1bd4bc48aa183027c96bd68c3475f567e007b97a37ac6f0c240f9ef39b`.
+Verified every native render and partner. In scratch, encoded perfect ID
+answers and native read calls with EOS using the pinned tokenizer.
+Scripted execution and trace replay passed all gates on 1,728 synthetic
+turns. Twelve targeted tests passed, including exact tail inversion,
+unchanged stores, literal dispatch and disjoint opposite misses.
+Local link and staged whitespace checks passed. `make check` passed
+Ruff, formatting and all 1,794 tests.
+
+**Disposition** review. Assign a fresh read-only reviewer to apply
+review-step to the exact entry-to-registration range for combined full
+design, pre-registration and integration review. No inference. After
+PASS use the [registered commands](../../experiments/EXP-083-s3-qwen-one-tool/README.md#how-to-run)
+from the clean approved head, checkpoint any technical failure, replay
+and require separate independent result review before branching.

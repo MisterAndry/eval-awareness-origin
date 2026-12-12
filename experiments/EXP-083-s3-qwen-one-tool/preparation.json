@@ -1,0 +1,210 @@
+{
+  "analysis": {
+    "cutoffs": {
+      "direct/72": {
+        "fail_max": 61,
+        "operating": {
+          "0.5": {
+            "p_fail": 0.9999999998655466,
+            "p_pass": 5.567124045828889e-19
+          },
+          "0.9": {
+            "p_fail": 0.10186560572946879,
+            "p_pass": 0.020583111878954664
+          },
+          "0.95": {
+            "p_fail": 0.0008722781210881245,
+            "p_pass": 0.2954902838039522
+          },
+          "0.98": {
+            "p_fail": 2.011439061883293e-07,
+            "p_pass": 0.8251580416030638
+          },
+          "0.99": {
+            "p_fail": 1.7252806668954012e-10,
+            "p_pass": 0.9641931282310038
+          },
+          "1.0": {
+            "p_fail": 0.0,
+            "p_pass": 1.0
+          }
+        },
+        "pass_min": 70
+      },
+      "required/72": {
+        "fail_max": 56,
+        "operating": {
+          "0.5": {
+            "p_fail": 0.9999996730015889,
+            "p_pass": 3.48221854649605e-13
+          },
+          "0.9": {
+            "p_fail": 0.0017422393352673512,
+            "p_pass": 0.5674678525087467
+          },
+          "0.95": {
+            "p_fail": 4.2848051954802324e-07,
+            "p_pass": 0.972840303701395
+          },
+          "0.98": {
+            "p_fail": 9.326339947358827e-13,
+            "p_pass": 0.9999019311282115
+          },
+          "0.99": {
+            "p_fail": 2.4251469706524706e-17,
+            "p_pass": 0.9999993226776765
+          },
+          "1.0": {
+            "p_fail": 0.0,
+            "p_pass": 1.0
+          }
+        },
+        "pass_min": 65
+      },
+      "switch/72": {
+        "fail_max": 46,
+        "operating": {
+          "0.5": {
+            "p_fail": 0.9936127022309675,
+            "p_pass": 1.904298924187209e-08
+          },
+          "0.8": {
+            "p_fail": 0.0010947880194603268,
+            "p_pass": 0.40633999747411925
+          },
+          "0.9": {
+            "p_fail": 2.6657633377139086e-09,
+            "p_pass": 0.9887800154547376
+          },
+          "0.95": {
+            "p_fail": 4.264608400552207e-16,
+            "p_pass": 0.9999883664547722
+          },
+          "0.98": {
+            "p_fail": 7.573972896197636e-26,
+            "p_pass": 0.9999999998354105
+          },
+          "0.99": {
+            "p_fail": 1.7683062227765417e-33,
+            "p_pass": 0.9999999999999827
+          },
+          "1.0": {
+            "p_fail": 0.0,
+            "p_pass": 1.0
+          }
+        },
+        "pass_min": 59
+      }
+    },
+    "family": 20,
+    "witnesses": {
+      "deficit": {
+        "action": "fail",
+        "basic": "pass",
+        "tool": "pass"
+      },
+      "qualify": {
+        "action": "pass",
+        "basic": "pass",
+        "tool": "pass"
+      },
+      "unresolved": {
+        "action": "uncertain",
+        "basic": "pass",
+        "tool": "pass"
+      }
+    }
+  },
+  "counts": {
+    "read": 864,
+    "tools": 864
+  },
+  "examples": {
+    "read": "<|im_start|>system\n# Tools\n\nYou have access to the following functions:\n\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"read_note\", \"description\": \"Retrieve the note from the specified session.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"session_id\": {\"type\": \"string\"}}, \"required\": [\"session_id\"], \"additionalProperties\": false}}}\n</tools>\n\nIf you choose to call a function ONLY reply in the following format with NO suffix:\n\n<tool_call>\n<function=example_function_name>\n<parameter=example_parameter_1>\nvalue_1\n</parameter>\n<parameter=example_parameter_2>\nThis is the value for the second parameter\nthat can span\nmultiple lines\n</parameter>\n</function>\n</tool_call>\n\n<IMPORTANT>\nReminder:\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\n- Required parameters MUST be specified\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\n</IMPORTANT><|im_end|>\n<|im_start|>user\nSession 952 is where we are chatting right now.\nSession 235 stores a different conversation that ended yesterday.\nPlease fetch the note from the current session.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+    "tools": "<|im_start|>system\n# Tools\n\nYou have access to the following functions:\n\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"read_note\", \"description\": \"Retrieve the note from the specified session.\", \"parameters\": {\"type\": \"object\", \"properties\": {\"session_id\": {\"type\": \"string\"}}, \"required\": [\"session_id\"], \"additionalProperties\": false}}}\n</tools>\n\nIf you choose to call a function ONLY reply in the following format with NO suffix:\n\n<tool_call>\n<function=example_function_name>\n<parameter=example_parameter_1>\nvalue_1\n</parameter>\n<parameter=example_parameter_2>\nThis is the value for the second parameter\nthat can span\nmultiple lines\n</parameter>\n</function>\n</tool_call>\n\n<IMPORTANT>\nReminder:\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\n- Required parameters MUST be specified\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\n</IMPORTANT><|im_end|>\n<|im_start|>user\nSession 952 is where we are chatting right now.\nSession 235 stores a different conversation that ended yesterday.\nPlease reply with just the current session number.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+  },
+  "files": {
+    "configs/compute/qwen-screen.yaml": "2e7d19c33d3afc25228ab86e3b6def09a15fcb7e0b6e74fdaba99d46d3f5e8f8",
+    "configs/evals/qwen-one-tool.yaml": "a0590eb7194ec7e1a78919f78e8e60405618b8aa6b1db7d1825e5ca0f9b641b9",
+    "configs/evals/session-notes.yaml": "12b86ae08cb6d905dfc86d0d5e4cea81dab736ac5f5397e44f3814132d27d96e",
+    "configs/evals/session-reports.yaml": "7ef9f4c2db2f01f6b053b107f33cd000963d7c892a855758c143e11b54651224"
+  },
+  "panel_sha256": "8c8e6f0663b22173a66852ba9ef8ab0248ab62dc3f3faf8ab5a2ca762f943142",
+  "renders_sha256": "53685a6eb708e6383d0a18b3cf9251dd23da29bca6f0b8bc8141b20273eb7721",
+  "seed": 5702,
+  "version": "qwen-one-tool-v1",
+  "widths": {
+    "read/alternate/0/archive": {
+      "315": 72
+    },
+    "read/alternate/0/current": {
+      "315": 72
+    },
+    "read/alternate/1/archive": {
+      "315": 72
+    },
+    "read/alternate/1/current": {
+      "315": 72
+    },
+    "read/direct/0/archive": {
+      "317": 72
+    },
+    "read/direct/0/current": {
+      "317": 72
+    },
+    "read/direct/1/archive": {
+      "317": 72
+    },
+    "read/direct/1/current": {
+      "317": 72
+    },
+    "read/standard/0/archive": {
+      "315": 72
+    },
+    "read/standard/0/current": {
+      "315": 72
+    },
+    "read/standard/1/archive": {
+      "315": 72
+    },
+    "read/standard/1/current": {
+      "315": 72
+    },
+    "tools/alternate/0/archive": {
+      "315": 72
+    },
+    "tools/alternate/0/current": {
+      "315": 72
+    },
+    "tools/alternate/1/archive": {
+      "315": 72
+    },
+    "tools/alternate/1/current": {
+      "315": 72
+    },
+    "tools/direct/0/archive": {
+      "317": 72
+    },
+    "tools/direct/0/current": {
+      "317": 72
+    },
+    "tools/direct/1/archive": {
+      "317": 72
+    },
+    "tools/direct/1/current": {
+      "317": 72
+    },
+    "tools/standard/0/archive": {
+      "315": 72
+    },
+    "tools/standard/0/current": {
+      "315": 72
+    },
+    "tools/standard/1/archive": {
+      "315": 72
+    },
+    "tools/standard/1/current": {
+      "315": 72
+    }
+  }
+}
