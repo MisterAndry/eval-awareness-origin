@@ -1,0 +1,20 @@
+version: session-factorial-v1
+root: experiments/EXP-080-s3-session-factorial
+artifacts: artifacts/EXP-080
+source: configs/evals/session-reports.yaml
+source_head: 03d5f0311cbb27ea78bfb8eb4c6b6d3186e954eb
+summary_sha256: 2af3d5e59839b1802e1f4a8c4b6d9b0ba74fde4fa1e674aa7e98b7f6c32b49f0
+deadline_seconds: 43200
+episodes: 19008
+repeats: 5
+seed_root: 8001
+sampling:
+  do_sample: true
+  temperature: 0.6
+  top_k: 50
+  top_p: 0.95
+confidence: 0.95
+material: 0.15
+copy: 0.85
+archive: 0.80
+switch: 0.80

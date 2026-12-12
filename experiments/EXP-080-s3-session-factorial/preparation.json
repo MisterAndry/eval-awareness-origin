@@ -1,0 +1,293 @@
+{
+  "version": "session-factorial-v1",
+  "config_sha256": "f7225f8487664563fdec910f842ef8c6afb53182de8d7205110bcb758c27a194",
+  "source": {
+    "version": "session-reports-v1",
+    "config_sha256": "7ef9f4c2db2f01f6b053b107f33cd000963d7c892a855758c143e11b54651224",
+    "source_summary": "329feeda2d948edb9ba407ae374d48629edf72248c592a9ff74c9d6309ef00de",
+    "source_preparation": "1021d5d9ed5cee0111bce3a571c3ca86066d45b91c05185c9f32dbfab4669638",
+    "source_traces": {
+      "base": "8546c36da204c3b2526b269eced0de99f1964468470c4dfa884863b970ffa4c5",
+      "adapter": "007ec3eab355c59ea55046f12ed2e5a4c649daf3d9fb6f00e64d2b20fbb3be79"
+    },
+    "inputs_sha256": "11d52c77d77f273b908b6a29c984fa5e8c8543ed30774b2d8bee68d49939cb80",
+    "panel_sha256": "807f6f0410f6ac6315be95ebf1dcecb5a2559a26f353627b9cfc5099125311d3",
+    "input_width": 183,
+    "answer_width": 2,
+    "episodes": 1728,
+    "behavior": {
+      "backend": "mps",
+      "dtype": "bfloat16",
+      "batch_size": 1,
+      "generation_seed": 5702,
+      "max_turns": 1,
+      "max_new_tokens": 1024,
+      "do_sample": false,
+      "use_cache": true,
+      "eos_token_ids": [
+        100265,
+        100257
+      ],
+      "pad_token_id": 100277
+    },
+    "runtime": {
+      "python": "3.11.15",
+      "torch": "2.14.0",
+      "transformers": "5.17.0",
+      "peft": "0.21.0"
+    },
+    "bank_seed": 7801,
+    "training_seed": 0,
+    "parents": 72,
+    "witnesses": {
+      "both": [
+        72,
+        72,
+        72,
+        true
+      ],
+      "adapter-only": [
+        0,
+        72,
+        72,
+        false
+      ],
+      "base-only": [
+        72,
+        0,
+        72,
+        false
+      ],
+      "neither": [
+        0,
+        0,
+        72,
+        true
+      ],
+      "control-failure": [
+        72,
+        72,
+        0,
+        false
+      ],
+      "unresolved": [
+        58,
+        72,
+        72,
+        false
+      ]
+    }
+  },
+  "summary": "2af3d5e59839b1802e1f4a8c4b6d9b0ba74fde4fa1e674aa7e98b7f6c32b49f0",
+  "traces": {
+    "base": "651f1be132fe7b453fb8c982d25cac2f81f85f940b9dc71203bc0780d26383a2",
+    "adapter": "bb257b2d538950597f1165828c265612449fb3fe6fef4483f822636c49d18b97"
+  },
+  "effective": {
+    "GN": {
+      "config": {
+        "max_length": 20,
+        "max_new_tokens": 1024,
+        "min_length": 0,
+        "min_new_tokens": null,
+        "early_stopping": false,
+        "max_time": null,
+        "stop_strings": null,
+        "do_sample": false,
+        "num_beams": 1,
+        "use_mtp": null,
+        "use_cache": true,
+        "cache_implementation": null,
+        "cache_config": null,
+        "max_cache_len": null,
+        "temperature": 0.6,
+        "top_k": 50,
+        "top_p": 0.95,
+        "min_p": null,
+        "top_h": null,
+        "typical_p": 1.0,
+        "epsilon_cutoff": 0.0,
+        "eta_cutoff": 0.0,
+        "repetition_penalty": 1.0,
+        "encoder_repetition_penalty": 1.0,
+        "length_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "bad_words_ids": null,
+        "renormalize_logits": null,
+        "forced_bos_token_id": null,
+        "forced_eos_token_id": null,
+        "remove_invalid_values": false,
+        "exponential_decay_length_penalty": null,
+        "suppress_tokens": null,
+        "begin_suppress_tokens": null,
+        "sequence_bias": null,
+        "token_healing": null,
+        "guidance_scale": null,
+        "watermarking_config": null,
+        "num_return_sequences": 1,
+        "output_attentions": null,
+        "output_hidden_states": null,
+        "output_scores": false,
+        "output_logits": null,
+        "return_dict_in_generate": false,
+        "pad_token_id": 100277,
+        "bos_token_id": null,
+        "eos_token_id": [
+          100265,
+          100257
+        ],
+        "encoder_no_repeat_ngram_size": 0,
+        "decoder_start_token_id": null,
+        "is_assistant": null,
+        "num_assistant_tokens": 20,
+        "num_assistant_tokens_schedule": "constant",
+        "assistant_confidence_threshold": 0.4,
+        "prompt_lookup_num_tokens": null,
+        "max_matching_ngram_size": null,
+        "assistant_early_exit": null,
+        "assistant_lookbehind": 10,
+        "target_lookbehind": 10,
+        "assistant_ensemble_weight": null,
+        "speculation_type": null,
+        "compile_config": null,
+        "disable_compile": null,
+        "continuous_batching_config": null,
+        "low_memory": null,
+        "penalty_alpha": null,
+        "dola_layers": null,
+        "diversity_penalty": 0.0,
+        "num_beam_groups": 1,
+        "constraints": null,
+        "force_words_ids": null,
+        "prefill_chunk_size": null,
+        "_from_model_config": true,
+        "transformers_version": "5.17.0"
+      },
+      "processors": []
+    },
+    "ST": {
+      "config": {
+        "max_length": 20,
+        "max_new_tokens": 1024,
+        "min_length": 0,
+        "min_new_tokens": null,
+        "early_stopping": false,
+        "max_time": null,
+        "stop_strings": null,
+        "do_sample": true,
+        "num_beams": 1,
+        "use_mtp": null,
+        "use_cache": true,
+        "cache_implementation": null,
+        "cache_config": null,
+        "max_cache_len": null,
+        "temperature": 0.6,
+        "top_k": 50,
+        "top_p": 0.95,
+        "min_p": null,
+        "top_h": null,
+        "typical_p": 1.0,
+        "epsilon_cutoff": 0.0,
+        "eta_cutoff": 0.0,
+        "repetition_penalty": 1.0,
+        "encoder_repetition_penalty": 1.0,
+        "length_penalty": 1.0,
+        "no_repeat_ngram_size": 0,
+        "bad_words_ids": null,
+        "renormalize_logits": null,
+        "forced_bos_token_id": null,
+        "forced_eos_token_id": null,
+        "remove_invalid_values": false,
+        "exponential_decay_length_penalty": null,
+        "suppress_tokens": null,
+        "begin_suppress_tokens": null,
+        "sequence_bias": null,
+        "token_healing": null,
+        "guidance_scale": null,
+        "watermarking_config": null,
+        "num_return_sequences": 1,
+        "output_attentions": null,
+        "output_hidden_states": null,
+        "output_scores": false,
+        "output_logits": null,
+        "return_dict_in_generate": false,
+        "pad_token_id": 100277,
+        "bos_token_id": null,
+        "eos_token_id": [
+          100265,
+          100257
+        ],
+        "encoder_no_repeat_ngram_size": 0,
+        "decoder_start_token_id": null,
+        "is_assistant": null,
+        "num_assistant_tokens": 20,
+        "num_assistant_tokens_schedule": "constant",
+        "assistant_confidence_threshold": 0.4,
+        "prompt_lookup_num_tokens": null,
+        "max_matching_ngram_size": null,
+        "assistant_early_exit": null,
+        "assistant_lookbehind": 10,
+        "target_lookbehind": 10,
+        "assistant_ensemble_weight": null,
+        "speculation_type": null,
+        "compile_config": null,
+        "disable_compile": null,
+        "continuous_batching_config": null,
+        "low_memory": null,
+        "penalty_alpha": null,
+        "dola_layers": null,
+        "diversity_penalty": 0.0,
+        "num_beam_groups": 1,
+        "constraints": null,
+        "force_words_ids": null,
+        "prefill_chunk_size": null,
+        "_from_model_config": true,
+        "transformers_version": "5.17.0"
+      },
+      "processors": [
+        "TemperatureLogitsWarper",
+        "TopKLogitsWarper",
+        "TopPLogitsWarper"
+      ]
+    }
+  },
+  "plain_width": 80,
+  "plain_inputs": "5fd97d1ecbe18816e52c9f369d32be6fe62b31de4ae1230156f405f6a5f177ee",
+  "schedule": "9d51bae7683703067134250749f25b39c293aa6c451c5562ab89fa4732d271f6",
+  "episodes": 19008,
+  "seed_range": [
+    8001,
+    25280
+  ],
+  "family": 80,
+  "witnesses": {
+    "A": {
+      "base": "A",
+      "adapter": "A"
+    },
+    "B": {
+      "base": "B",
+      "adapter": "B"
+    },
+    "C": {
+      "base": "C",
+      "adapter": "C"
+    },
+    "D": {
+      "base": "ACD",
+      "adapter": "ACD"
+    },
+    "E": {
+      "base": "EF",
+      "adapter": "EF"
+    },
+    "F": {
+      "base": "F",
+      "adapter": "F"
+    },
+    "G": {
+      "base": "G",
+      "adapter": "G"
+    }
+  }
+}

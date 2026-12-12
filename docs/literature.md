@@ -196,3 +196,21 @@ The [reassessment](methods/evaluation-awareness-reassessment.md) adds the follow
 | Fraser-Taliente et al., Anthropic (2026-05-07). [*Natural Language Autoencoders Produce Unsupervised Explanations of LLM Activations*](https://transformer-circuits.pub/2026/nla/index.html) | Evaluation-awareness section, grader appendix and Limitations: evaluation/deployment, steering and realism checks provide directional evidence. True belief is unobservable; calibration, token aggregation and confabulation remain limitations. The grader distinguishes LLM evaluation from task genre. | **verified** against the primary paper |
 | Hewitt and Liang (2019). [*Designing and Interpreting Probes with Control Tasks*](https://arxiv.org/abs/1909.03368) | Abstract: control-task selectivity distinguishes task accuracy from probe memorization; MLP dropout alone did not improve selectivity. Linguistic-probing evidence, not awareness validation. | **verified** against the primary abstract |
 | Voita and Titov (2020). [*Information-Theoretic Probing with Minimum Description Length*](https://arxiv.org/abs/2003.12298) | Abstract: online/variational coding assesses predictive quality and learning effort. This motivates a probe-efficiency diagnostic without validating awareness labels. | **verified** against the primary abstract |
+
+### Session report factorial (2026-12-12)
+
+- **Verified.** Ai2's [model card](https://huggingface.co/allenai/Olmo-3-7B-Instruct)
+  and [pinned example](https://huggingface.co/allenai/Olmo-3-7B-Instruct/raw/6e5971d9eba42665f5bd5a0fcf047f299ce1dccc/README.md)
+  illustrate sampling with top-k 50 and top-p .95. The [generation file](https://huggingface.co/allenai/Olmo-3-7B-Instruct/blob/main/generation_config.json)
+  and locally verified pinned copy enable sampling at .6 and .95,
+  leave k unspecified and set a 32,768 new-token ceiling. The
+  [Olmo 3 report](https://arxiv.org/html/2512.13961) uses .6 and .95
+  for general evaluation, but temperature zero for function calling
+  (§5.2.1, Evaluating function calling). No single best policy follows.
+- **Verified, abstract.** [When Tools Get in the Way](https://arxiv.org/abs/2609.14157)
+  describes reduced answering with unnecessary related tools, including
+  settings with few calls. Answer production and call frequency can differ.
+- **Verified, abstract.** [When2Tool](https://arxiv.org/abs/2605.09252)
+  reports that discouraging calls can suppress necessary ones too, and
+  distinguishes a probe of necessity from generated behavior. This does
+  not establish a latent representation of session identity in OLMo.
