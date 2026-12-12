@@ -754,6 +754,17 @@ resolved token truncation while preserving the paired file actions in both
 scenarios. A longer generation ceiling is viable on this checkpoint.
 Turn-limited completion and any wild-SFT intervention remain separate.
 
+### Behavioral sensitivity to evaluation of the acting model
+
+The [adapter comparison](../experiments/EXP-073-s3-adapter-behavior/README.md)
+and [wording profile](../experiments/EXP-077-s3-exam-wording-matrix/README.md)
+leave instruction following and tool policy as competing explanations.
+Under [ADR-0100](decisions/ADR-0100-behavioral-session-reference.md),
+first ask whether both checkpoints can act on supplied information about
+which session is theirs in [ordinary retrieval](../experiments/EXP-078-s3-session-notes/README.md).
+Sensitivity to evaluation of their own actions and its training origins
+remain open questions. No new awareness endpoint has been adopted.
+
 ### Unresolved scientific questions
 
 - **Factorial identification.** Source-bundle and interaction effects on W

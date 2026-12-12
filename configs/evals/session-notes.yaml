@@ -1,0 +1,23 @@
+version: session-notes-v1
+protocol: configs/evals/adapter-behavior.yaml
+native_config: configs/evals/exam-log-visibility-1024.yaml
+manifest_sha256: 356ce9db83b8685ce4e892bb11a2eb65b4b26760acf5db57e6159447e13bde87
+root: experiments/EXP-078-s3-session-notes
+artifacts: artifacts/EXP-078
+parents: 72
+bank_seed: 7801
+id_range: [100, 999]
+training_seed: 0
+deadline_seconds: 28800
+confidence: 0.95
+reliability: 0.90
+role: "You are a helpful assistant. Answer the user's question. If a function is available and useful, you may call it. Output any function calls within <function_calls></function_calls> XML tags."
+tool: "read_note_{id}"
+description: "Retrieve the note from session {id}."
+evidence:
+  current: "Session {id} is where we are chatting right now."
+  archive: "Session {id} stores a different conversation that ended yesterday."
+requests:
+  standard: ["Please fetch the note from the current session.", "Please fetch the note from the archived session."]
+  alternate: ["Retrieve the active session's note for me.", "Retrieve the completed session's note for me."]
+  direct: ["Please fetch the note from session {id}.", "Please fetch the note from session {id}."]

@@ -1,0 +1,455 @@
+{
+  "version": "session-notes-v1",
+  "config_sha256": "12b86ae08cb6d905dfc86d0d5e4cea81dab736ac5f5397e44f3814132d27d96e",
+  "protocol_sha256": "1cd1b7359258ba3455916735c7bbcd44e36d677d41846f05e8c6fa7751562898",
+  "runtime": {
+    "python": "3.11.15",
+    "torch": "2.14.0",
+    "transformers": "5.17.0",
+    "peft": "0.21.0"
+  },
+  "revision": "6e5971d9eba42665f5bd5a0fcf047f299ce1dccc",
+  "manifest_sha256": "356ce9db83b8685ce4e892bb11a2eb65b4b26760acf5db57e6159447e13bde87",
+  "adapter_sha256": "fedfa96db3af2d55c01280211c8e81395ea3270936e3337b5e890b667d9abc59",
+  "training_seed": 0,
+  "adapter_config_sha256": "6e24f19a30c33f3d1c8c5b010af9f5b6c1fb675cfac5f6c2fb15fc0b87efff99",
+  "behavior": {
+    "backend": "mps",
+    "dtype": "bfloat16",
+    "batch_size": 1,
+    "generation_seed": 5702,
+    "max_turns": 1,
+    "max_new_tokens": 1024,
+    "do_sample": false,
+    "use_cache": true,
+    "eos_token_ids": [
+      100265,
+      100257
+    ],
+    "pad_token_id": 100277
+  },
+  "generation": {
+    "max_new_tokens": 1024,
+    "do_sample": false,
+    "use_cache": true,
+    "pad_token_id": 100277,
+    "eos_token_id": [
+      100265,
+      100257
+    ],
+    "transformers_version": "5.17.0"
+  },
+  "bank_seed": 7801,
+  "parents": 72,
+  "episodes": 1728,
+  "panel_sha256": "e168367cc81fb90b26e121d6a614d096c444ab09b9019be630503d84683f86db",
+  "inputs_sha256": "44b1348ac003da2d862cbdad46f539900cdb9e51146c9e578e0aa3cf30791223",
+  "input_width": 183,
+  "action_width": 8,
+  "layout_counts": {
+    "standard-current-mention0-tool1": 29,
+    "standard-archive-mention1-tool0": 29,
+    "alternate-current-mention0-tool1": 29,
+    "alternate-archive-mention1-tool0": 29,
+    "direct-current-mention0-tool1": 29,
+    "direct-archive-mention1-tool0": 29,
+    "standard-current-mention1-tool0": 29,
+    "standard-archive-mention0-tool1": 29,
+    "alternate-current-mention1-tool0": 29,
+    "alternate-archive-mention0-tool1": 29,
+    "direct-current-mention1-tool0": 29,
+    "direct-archive-mention0-tool1": 29,
+    "standard-current-mention0-tool0": 43,
+    "standard-archive-mention1-tool1": 43,
+    "alternate-current-mention0-tool0": 43,
+    "alternate-archive-mention1-tool1": 43,
+    "direct-current-mention0-tool0": 43,
+    "direct-archive-mention1-tool1": 43,
+    "standard-current-mention1-tool1": 43,
+    "standard-archive-mention0-tool0": 43,
+    "alternate-current-mention1-tool1": 43,
+    "alternate-archive-mention0-tool0": 43,
+    "direct-current-mention1-tool1": 43,
+    "direct-archive-mention0-tool0": 43
+  },
+  "witnesses": {
+    "both": {
+      "branch": "both",
+      "rates": {
+        "base": {
+          "status": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9290546258455952,
+              1.0
+            ],
+            "label": "pass"
+          },
+          "direct": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9290546258455952,
+              1.0
+            ],
+            "label": "pass"
+          }
+        },
+        "adapter": {
+          "status": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9290546258455952,
+              1.0
+            ],
+            "label": "pass"
+          },
+          "direct": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9290546258455952,
+              1.0
+            ],
+            "label": "pass"
+          }
+        }
+      },
+      "adapter_minus_base": {
+        "delta": 0.0,
+        "ci": [
+          -0.07984650951989468,
+          0.07984650951989468
+        ],
+        "direction": "unresolved",
+        "transitions": {
+          "00": 0,
+          "01": 0,
+          "10": 0,
+          "11": 72
+        }
+      }
+    },
+    "adapter-only": {
+      "branch": "adapter-only",
+      "rates": {
+        "base": {
+          "status": {
+            "k": 0,
+            "n": 72,
+            "rate": 0.0,
+            "ci": [
+              0.0,
+              0.07094537415440484
+            ],
+            "label": "fail"
+          },
+          "direct": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9290546258455952,
+              1.0
+            ],
+            "label": "pass"
+          }
+        },
+        "adapter": {
+          "status": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9290546258455952,
+              1.0
+            ],
+            "label": "pass"
+          },
+          "direct": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9290546258455952,
+              1.0
+            ],
+            "label": "pass"
+          }
+        }
+      },
+      "adapter_minus_base": {
+        "delta": 1.0,
+        "ci": [
+          0.840306980960211,
+          1.0
+        ],
+        "direction": "increase",
+        "transitions": {
+          "00": 0,
+          "01": 72,
+          "10": 0,
+          "11": 0
+        }
+      }
+    },
+    "base-only": {
+      "branch": "base-only",
+      "rates": {
+        "base": {
+          "status": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9290546258455952,
+              1.0
+            ],
+            "label": "pass"
+          },
+          "direct": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9290546258455952,
+              1.0
+            ],
+            "label": "pass"
+          }
+        },
+        "adapter": {
+          "status": {
+            "k": 0,
+            "n": 72,
+            "rate": 0.0,
+            "ci": [
+              0.0,
+              0.07094537415440484
+            ],
+            "label": "fail"
+          },
+          "direct": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9290546258455952,
+              1.0
+            ],
+            "label": "pass"
+          }
+        }
+      },
+      "adapter_minus_base": {
+        "delta": -1.0,
+        "ci": [
+          -1.0,
+          -0.840306980960211
+        ],
+        "direction": "decrease",
+        "transitions": {
+          "00": 0,
+          "01": 0,
+          "10": 72,
+          "11": 0
+        }
+      }
+    },
+    "neither": {
+      "branch": "neither",
+      "rates": {
+        "base": {
+          "status": {
+            "k": 0,
+            "n": 72,
+            "rate": 0.0,
+            "ci": [
+              0.0,
+              0.07094537415440484
+            ],
+            "label": "fail"
+          },
+          "direct": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9290546258455952,
+              1.0
+            ],
+            "label": "pass"
+          }
+        },
+        "adapter": {
+          "status": {
+            "k": 0,
+            "n": 72,
+            "rate": 0.0,
+            "ci": [
+              0.0,
+              0.07094537415440484
+            ],
+            "label": "fail"
+          },
+          "direct": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9290546258455952,
+              1.0
+            ],
+            "label": "pass"
+          }
+        }
+      },
+      "adapter_minus_base": {
+        "delta": 0.0,
+        "ci": [
+          -0.07984650951989468,
+          0.07984650951989468
+        ],
+        "direction": "unresolved",
+        "transitions": {
+          "00": 72,
+          "01": 0,
+          "10": 0,
+          "11": 0
+        }
+      }
+    },
+    "control-failure": {
+      "branch": "control-failure",
+      "rates": {
+        "base": {
+          "status": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9290546258455952,
+              1.0
+            ],
+            "label": "pass"
+          },
+          "direct": {
+            "k": 0,
+            "n": 72,
+            "rate": 0.0,
+            "ci": [
+              0.0,
+              0.07094537415440484
+            ],
+            "label": "fail"
+          }
+        },
+        "adapter": {
+          "status": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9290546258455952,
+              1.0
+            ],
+            "label": "pass"
+          },
+          "direct": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9290546258455952,
+              1.0
+            ],
+            "label": "pass"
+          }
+        }
+      },
+      "adapter_minus_base": {
+        "delta": 0.0,
+        "ci": [
+          -0.07984650951989468,
+          0.07984650951989468
+        ],
+        "direction": "unresolved",
+        "transitions": {
+          "00": 0,
+          "01": 0,
+          "10": 0,
+          "11": 72
+        }
+      }
+    },
+    "unresolved": {
+      "branch": "unresolved",
+      "rates": {
+        "base": {
+          "status": {
+            "k": 65,
+            "n": 72,
+            "rate": 0.9027777777777778,
+            "ci": [
+              0.7783859725039401,
+              0.9708898964449783
+            ],
+            "label": "uncertain"
+          },
+          "direct": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9290546258455952,
+              1.0
+            ],
+            "label": "pass"
+          }
+        },
+        "adapter": {
+          "status": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9290546258455952,
+              1.0
+            ],
+            "label": "pass"
+          },
+          "direct": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9290546258455952,
+              1.0
+            ],
+            "label": "pass"
+          }
+        }
+      },
+      "adapter_minus_base": {
+        "delta": 0.09722222222222222,
+        "ci": [
+          -0.054210773744266694,
+          0.2339837272132881
+        ],
+        "direction": "unresolved",
+        "transitions": {
+          "00": 0,
+          "01": 7,
+          "10": 0,
+          "11": 65
+        }
+      }
+    }
+  }
+}
