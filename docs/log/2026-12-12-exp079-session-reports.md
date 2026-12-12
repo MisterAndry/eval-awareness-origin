@@ -88,3 +88,19 @@ No adaptive changes or further launch.
 
 **Disposition** review. File the result verdict and close after PASS and
 make check. No successor authorized.
+
+## Closure
+
+OpenAI Codex GPT-6 coordinator, exact variant and effort undisclosed,
+2026-12-12. [Fresh independent result PASS](2026-12-12-review-exp079-result.md)
+covers 03d5f0311cbb27ea78bfb8eb4c6b6d3186e954eb through
+6fbbb123eee937f56ca41f45e242384e5a5c0127. Both summaries reproduced
+byte for byte. Review notes a harmless difference in display rounding
+in the pre-flight. The closure commit files the verdict and navigation
+only. All hashes and scientific limits in the measured handoff stand.
+The [schema exposure proposal](../../experiments/EXP-079-s3-session-reports/README.md#next)
+remains outside this authorization.
+
+Unmodified `make check` passed Ruff, formatting and all 1,776 tests at closure.
+
+**Disposition** done. Await separate owner authorization for any successor.
