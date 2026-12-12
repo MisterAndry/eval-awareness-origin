@@ -214,3 +214,16 @@ The [reassessment](methods/evaluation-awareness-reassessment.md) adds the follow
   reports that discouraging calls can suppress necessary ones too, and
   distinguishes a probe of necessity from generated behavior. This does
   not establish a latent representation of session identity in OLMo.
+
+## 11. Qwen3.5 screen interface (2026-12-13)
+
+- **Verified.** The [2B card](https://huggingface.co/Qwen/Qwen3.5-2B#quickstart)
+  describes non-thinking as the default. [Best practices](https://huggingface.co/Qwen/Qwen3.5-2B#best-practices)
+  recommends sampling for text in that mode (temperature 1, top-p 1,
+  top-k 20, min-p 0, presence penalty 2, repetition penalty 1).
+  Greedy decoding is an experimental choice here.
+- **Verified.** [Pinned model files](https://huggingface.co/Qwen/Qwen3.5-2B/tree/15852e8c16360a2fea060d615a32b45270f8a8fc)
+  and [weight receipt](https://huggingface.co/Qwen/Qwen3.5-2B/blob/15852e8c16360a2fea060d615a32b45270f8a8fc/model.safetensors-00001-of-00001.safetensors).
+  The [Transformers implementation](https://github.com/huggingface/transformers/blob/v5.17.0/src/transformers/models/qwen3_5/modeling_qwen3_5.py)
+  supports a causal text tower. The installed implementation and local
+  config were checked directly. [Architecture overview](https://huggingface.co/docs/transformers/model_doc/qwen3_5).

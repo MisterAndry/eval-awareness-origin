@@ -1,29 +1,16 @@
 # STATUS
 
-_Last updated 2026-12-12._
+_Last updated 2026-12-13._
 
-**Current priority** [Qwen3.5 behavioral feasibility](research-plan.md#qwen35-behavioral-feasibility)
+**Active batch** [Qwen3.5 capability screen](log/2026-12-13-qwen-screen.md)
 under [ADR-0101](decisions/ADR-0101-qwen-behavioral-feasibility.md).
-The [direction handoff](log/2026-12-12-qwen-direction.md) closes the
-documentation batch. No experimental batch is open.
+One scientific [EXP-081](../experiments/EXP-081-s3-qwen-screen/)
+and [engineering smoke](../experiments/EXP-082-s3-qwen-smoke/).
+Build, synthetic checks and score-blind preparation in progress.
+Next gate is fresh full design, pre-use and numerical review.
+Use only the supplied 2B snapshot on local MPS BF16. Limits and
+stops are in the batch log. No measured use before review.
 
-**Next candidate** `Qwen/Qwen3.5-2B`. The owner supplied the weights in
-`~/.cache/huggingface/hub/models--Qwen--Qwen3.5-2B`.
-The [local weight check](log/2026-12-12-qwen-direction.md#local-weight-check)
-passed. Verify the full snapshot offline before use. No model was loaded.
-4B remains an option. No training checkpoint has been selected.
-
-**Next gate** Scope a bounded capability screen with the owner.
-Check direct answers, required tool use and reversed session assignments
-before considering an evaluation contrast or SFT. No agent download,
-inference, training or experiment registration is authorized by this handoff.
-
-**Paused** Further OLMo behavioral diagnostics and training, including
-the role edit proposed after [EXP-080](log/2026-12-12-exp080-session-factorial.md).
-[Results](../experiments/EXP-080-s3-session-factorial/README.md#results)
-and [independent review](log/2026-12-12-review-exp080-result.md) stand.
-EXP-038 and EXP-047 remain closed.
-
-**GitHub updates** Start in this checkout with [NEXT-RELEASE.md](methods/NEXT-RELEASE.md).
-The [workflow handoff](log/2026-12-12-release-workflow-adoption.md) covers
-local adoption and privacy checks. No upload is authorized.
+**Paused** OLMo diagnostics and training. EXP-038 and EXP-047 remain closed.
+No successor, training or publication authorized.
+For GitHub updates follow [NEXT-RELEASE](methods/NEXT-RELEASE.md).
