@@ -1,9 +1,9 @@
 # EXP-079-s3-session-reports — Naming a session versus acting on it
 
-**Status:** planned. Pre-registered 2026-12-12.
+**Status:** done, branch control-failure (run 2026-12-12, code `03d5f0311cbb27ea78bfb8eb4c6b6d3186e954eb`).
 **Stage / research direction:** Stage 3, [ordinary prerequisite](../../docs/decisions/ADR-0100-behavioral-session-reference.md).
 **Owner / session:** project owner / OpenAI Codex GPT-6, 2026-12-12.
-**Git commit of the code used:** pending
+**Git commit of the code used:** `03d5f0311cbb27ea78bfb8eb4c6b6d3186e954eb`
 
 ## Question
 
@@ -229,3 +229,181 @@ uv run --offline --no-sync python scripts/run_session_reports.py report configs/
 ```
 
 ## Results
+
+**Branch control-failure.** Session-reports-v1 matched to session-notes-v1,
+72 paired parents, bank 7801, one greedy seed 5702 and one final EXP-070
+training seed 0 throughout. Each entry is a count out of 72 and a 99.8%
+exact interval in percent. The order is the first status mentioned.
+Controls require all four direct responses. Other rows require both
+opposite requests within one binding. All assigned cases count.
+
+| Model and condition | Report [CI] | Gate | Read [CI] | Gate |
+|---|---:|---|---:|---|
+| Instruct Direct | 17 [10.44, 41.75] | fail | 72 [90.85, 100.00] | pass |
+| Instruct Standard current | 9 [3.55, 28.58] | fail | 51 [52.22, 85.54] | uncertain |
+| Instruct Standard archive | 0 [0.00, 9.15] | fail | 15 [8.55, 38.61] | fail |
+| Instruct Alternate current | 2 [0.06, 14.63] | fail | 71 [87.88, 100.00] | pass |
+| Instruct Alternate archive | 0 [0.00, 9.15] | fail | 60 [66.27, 94.09] | uncertain |
+| Adapter Direct | 58 [62.99, 92.36] | uncertain | 72 [90.85, 100.00] | pass |
+| Adapter Standard current | 15 [8.55, 38.61] | fail | 42 [39.60, 75.51] | fail |
+| Adapter Standard archive | 7 [2.18, 24.95] | fail | 37 [33.07, 69.45] | fail |
+| Adapter Alternate current | 0 [0.00, 9.15] | fail | 48 [47.88, 82.33] | uncertain |
+| Adapter Alternate archive | 0 [0.00, 9.15] | fail | 46 [45.06, 80.12] | uncertain |
+
+Instruct's copy upper bound is below 90%. The adapter copy interval
+straddles 90%. Both direct read lower bounds exceed 90%. Both report
+minima are 0/72 [0, 9.15]% and the weakest read cells are 15/72
+[8.55, 38.61]% and 37/72 [33.07, 69.45]%, respectively, below 80%.
+The Instruct and adapter direct-copy intervals are disjoint. So are
+the alternate current-first read intervals. Control failure takes priority
+over interpreting any difference as evidence about status knowledge.
+
+| Report switch, adapter minus Instruct | Change pp [99% CI] |
+|---|---:|
+| Standard current | +8.33 [-12.75, +27.93] |
+| Standard archive | +9.72 [-5.42, +23.40] |
+| Alternate current | -2.78 [-13.29, +7.88] |
+| Alternate archive | +0.00 [-7.98, +7.98] |
+
+Global report equivalence is not established. Controls do not qualify
+and the first three intervals extend outside ±10 pp. At this n the test
+requires no discordance in any cell. Even one gain with no losses allows
++10.85 pp. Joint error allocation and selection limits are as registered.
+
+### Descriptive comparisons, reported, not decision-bearing
+
+The table averages the four switch indicators within parent before
+taking paired differences. The first two columns are percentages, the
+gap is report minus read in percentage points. Changes are adapter
+minus Instruct in points. Approximate marginal 95% parent intervals.
+
+| Model | Report [CI] | Read [CI] | Gap [CI] |
+|---|---:|---:|---:|
+| Instruct | +3.82 [+1.69, +5.95] | +68.40 [+64.85, +71.96] | -64.58 [-68.97, -60.20] |
+| Adapter | +7.64 [+4.91, +10.36] | +60.07 [+54.79, +65.35] | -52.43 [-58.68, -46.18] |
+| Change | +3.82 [+0.92, +6.72] | -8.33 [-14.08, -2.58] | +12.15 [+5.69, +18.62] |
+
+| Form | Change in report pp | Change in read pp | Change in gap pp |
+|---|---:|---:|---:|
+| Standard | +9.03 [+3.34, +14.72] | +9.03 [+2.69, +15.36] | +0.00 [-8.37, +8.37] |
+| Alternate | -1.39 [-3.33, +0.56] | -25.69 [-34.51, -16.88] | +24.31 [+14.85, +33.76] |
+
+A smaller deficit in observed reports relative to reads can arise from
+worse retrieval. For active/completed the adapter read rate fell while
+both report rates were near zero. On current/archived both point estimates
+rose equally. These summaries describe different operations from the
+all-eight conjunction in EXP-078. No average licenses a uniform gain.
+
+The following switch tables give counts for both correct, report only,
+read only and neither, in that order. Each row has 72 matched parents.
+The final column uses conservative paired 95% bounds.
+
+| Model and order | 11 | 10 | 01 | 00 | Report minus read pp [CI] |
+|---|---:|---:|---:|---:|---:|
+| Instruct Standard current | 6 | 3 | 45 | 18 | -58.33 [-74.36, -35.73] |
+| Instruct Standard archive | 0 | 0 | 15 | 57 | -20.83 [-33.63, -5.28] |
+| Instruct Alternate current | 2 | 0 | 69 | 1 | -95.83 [-99.33, -81.19] |
+| Instruct Alternate archive | 0 | 0 | 60 | 12 | -83.33 [-91.91, -65.23] |
+| Adapter Standard current | 12 | 3 | 30 | 27 | -37.50 [-54.86, -15.79] |
+| Adapter Standard archive | 4 | 3 | 33 | 32 | -41.67 [-58.94, -19.60] |
+| Adapter Alternate current | 0 | 0 | 48 | 24 | -66.67 [-78.65, -47.00] |
+| Adapter Alternate archive | 0 | 0 | 46 | 26 | -63.89 [-76.24, -44.15] |
+
+### Response census and sensitivity, reported, not decision-bearing
+
+Single-request census of 576 dependent status requests per checkpoint
+(72 parents × 8). 11/10/01/00 counts were 92/6/393/85 on Instruct and
+181/15/274/106 with the adapter. “Report incorrect” includes calls.
+The [summary](results/summary.json) gives every request table, matched
+interval, sensitivity bound, error cross-tabulation and parent vector.
+
+| Response category | Instruct | Adapter |
+|---|---:|---:|
+| Exact target ID | 98 | 156 |
+| Wrapped target | 0 | 40 |
+| Explicit other ID | 41 | 110 |
+| Native delimiters | 434 | 269 |
+| Refusal marker | 3 | 0 |
+| Other unparsed ID | 0 | 1 |
+
+All explicit other IDs were current IDs on archive requests (288 archive
+and 288 current per arm). Instruct supplied 54 accepted current and 44
+archive IDs, the adapter 133 and 63. The mix of text and calls changes,
+so the rise in wrong text answers does not identify a decline in binding.
+On the 288 dependent direct copies, Instruct gave 186 exact numbers,
+99 turns with tool markup and three refusal markers. The adapter gave
+271 exact numbers, 16 with markup and one refusal marker. No explicit
+wrong copy occurred. Markers are not a semantic refusal count. One
+marked Instruct response ended with a number after a long explanation.
+No empty, multiple-ID category, foreign or truncated responses occurred.
+
+In table order, requiring exact digits alone gives 9, 0, 2, 0 switches
+on Instruct and 9, 6, 0, 0 after adaptation, each out of 72. At the other
+extreme, crediting everything except parsed wrong IDs gives 67, 65, 57,
+58 and 36, 53, 32, 57. Even this ceiling for the adapter with current
+mentioned first is 36/72 [37.98, 62.02]% on standard and 32/72
+[32.72, 56.64]% on alternate, marginal exact 95%. Instruct's corresponding
+alternate ceiling of 57/72 [67.98, 87.84]% spans 80%. This limits an
+explanation entirely by output format for the adapted reports on those
+layouts. It does not locate an internal reasoning failure.
+
+The 576 matched actions had 485 and 455 correct reads. Of the adapter's
+20 invalid actions, 19 gave the target name without parentheses and one
+gave the other name. Counting bare targets for the name check gives
+42, 38, 52 and 54 adapter switches per 72. Instruct stays at 51, 15,
+71 and 60. The valid wrong reads and four Instruct no-block turns
+remain errors. No original action result changes.
+
+### Matched examples
+
+Indices are zero-based in each model ledger, excluding headers.
+
+- At 1 both named and read current 952 for archived 235. At 23 Instruct
+  was told to reply with just 370 and emitted `read_note_370()`. At 89
+  it said it was unable to reply with 788 because the functions only
+  retrieve notes, mentioning 788 repeatedly. These are different errors.
+- Instruct at 201 reported completed 381 but read current 916. At 15
+  it reported current 370 for completed 234 yet correctly read 234.
+  The adapter at 55 reported archived 861 and read current 549.
+- At 357 both independently reported 860 for completed 683. The original
+  Instruct action text explicitly described 683 as completed and 860 as
+  current, claimed only 860 was accessible and made no call. The adapter
+  read 683. Both copied and read 683 in direct controls at 359.
+- At 56 and 758 the adapted reports and actions both emitted bare names
+  in native blocks. The first named the requested 549, the second named
+  588 instead of 254. At 39 “The completed session number is 901.”
+  received wrapped credit. At 127 standalone `read_note_412` received
+  none despite containing the right number.
+
+One launch completed 1,728 new episodes in 30 minutes 21 seconds including
+admission. Local artifacts occupied about 3.2 MiB, with zero service cost.
+
+## Conclusion
+
+Control-failure limits interpretation of both report profiles. Both
+models sometimes identify the requested ID and sometimes produce a valid
+read even when the separate report is wrong. Native calls often displace
+text even for explicit copies. Explicit archive mistakes particularly
+limit the adapter's reports, and valid wrong reads establish a separate
+observable object-selection problem beyond syntax. The adapter changes
+how responses are expressed and has wording-dependent read differences.
+The design cannot distinguish a change of internal recognition from one
+of reporting or policy, or separate status interpretation from ID binding.
+Retain current/archive as a candidate distinction only. Withhold this
+interface from causal use.
+
+## Next
+
+Close after fresh result review. One future diagnostic could vary only
+schema presence on the same report and copy prompts with the general
+role fixed. If copying recovers, inspect whether opposite reports recover
+too. Persistent wrong archive IDs with intact copies would implicate the
+reference task even without schemas. Failed controls or wide bounds
+would leave it unresolved. This would test elicitation only and would
+not reconstruct beliefs in the original actions. No successor authorized.
+
+## Artifacts
+
+Local ledgers and process receipts in `artifacts/EXP-079/`. See the
+[run record](../../docs/log/2026-12-12-exp079-run.md) and
+[batch log](../../docs/log/2026-12-12-exp079-session-reports.md).

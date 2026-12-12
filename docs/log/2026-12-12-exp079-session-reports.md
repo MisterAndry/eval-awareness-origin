@@ -68,3 +68,23 @@ preparation digest. Retain the reviewer's equivalence precision warning.
 from the blocked head to this exact commit including downstream replay
 and negative joins, under the same evidence limits. Only after PASS
 save gate and review, then launch once from this commit.
+
+## Measured result handoff
+
+Same coordinator, 2026-12-12. The targeted review passed the repair.
+The [decisive run](2026-12-12-exp079-run.md) records hashes, full checks,
+scope and replay from 03d5f0311cbb27ea78bfb8eb4c6b6d3186e954eb through
+the result commit containing this handoff. Registered control-failure.
+Text reports are confounded by incidental tool calls even for copying.
+No adaptive changes or further launch.
+
+> Fresh independent result reviewer, follow AGENTS.md and review-step.
+> Review the exact run head above through the supplied result commit.
+> Worker OpenAI Codex GPT-6, exact variant and effort undisclosed. No prior
+> coverage. Read-only checkout, offline cached evidence and local scratch.
+> Reproduce EXP-078 first, then EXP-079 from full traces. Check chronology,
+> alignment, categories, examples, paired analysis, bounds and conclusions.
+> Return an English verdict and review record. No inference or edits.
+
+**Disposition** review. File the result verdict and close after PASS and
+make check. No successor authorized.

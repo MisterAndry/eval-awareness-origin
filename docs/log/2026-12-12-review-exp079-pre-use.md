@@ -11,3 +11,15 @@
 **Design and arithmetic.** Session-reports-v1 uses 72 paired parents. First-tool selection wins zero switches. A fixed request-to-tool mapping wins 43 and 29 across reversed bindings. The report tests elicited ID selection with supplied evidence. It cannot establish the computation used in an action or evaluation awareness. Independent binomial inversion confirmed all 73 count classifications at 99.8% for both floors. In-memory fixture normalization isolated downstream arithmetic and reproduced the spent action counts. The 20-rate error allocation and intersection test are coherent under the fixed-design assumptions. Enumeration of all feasible discordances showed that ±10 pp global equivalence requires **zero discordances in every cell**. One gain and zero losses already gives a 99% interval of −7.98 to +10.85 pp. This precision limit merits explicit reporting. Disjoint action intervals and equivalent reports could motivate a policy hypothesis, without identifying its cause.
 
 **Disposition.** Return to build for the pairing repair and targeted re-review. No launch approval.
+
+## 2026-12-12 EXP-079 targeted pre-use re-review
+
+**PASS** for the targeted pre-use re-review of `f9f8b5012b5716351187e1074b074e42bc27b82e..03d5f0311cbb27ea78bfb8eb4c6b6d3186e954eb`. The pairing defect is resolved. The coordinator may launch once from the exact repaired head under the registered limits.
+
+Same independent reviewer as the combined review, no inherited worker history or personal memory. Worker and reviewer both OpenAI Codex GPT-6, same family and provider, exact variants and efforts undisclosed. Clean `main` at entry and exit. Read-only offline review with scratch fixtures, no inference. Full review completed (EXP-079 capability localization at the prior gate, with targeted pairing re-review here).
+
+Verified imports resolved in this checkout. `_checked` reproduced the original EXP-078 summary byte-for-byte, SHA-256 `329feeda2d948edb9ba407ae374d48629edf72248c592a9ff74c9d6309ef00de`, and matched unchanged EXP-079 preparation, file SHA-256 `3ff16d56fe200e7370edf2b51d8489628c6c1978fedb763c0389bf58139c8722`. All 864 partners per arm differed only in the final request line. Analysis now regenerates and checks both banks independently.
+
+Using the admitted bank and actual source actions, I supplied two complete scratch report ledgers with scripted target IDs, real tokenizer receipts and exact head. `report` replayed both, serialized successfully, returned the expected `both` branch and equivalence for perfect reports, preserved every spent action switch count and yielded the expected mean gap change of 1/12. Swapping adapter actions, replacing an action prompt with its report prompt, and replacing a report prompt with its action prompt each stopped replay. Five targeted tests and `git diff --check` passed.
+
+The prior scientific and precision limits stand. The scripted results are engineering checks only. Coordinator files the review, runs `make check`, records the exact PASS and launches once. Stop on technical failure. Require independent result review after complete replay.
