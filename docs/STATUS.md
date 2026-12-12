@@ -2,11 +2,10 @@
 
 _Last updated 2026-12-12._
 
-**Publication batch** [Local candidate](log/2026-12-12-public-release.md) under
-[ADR-0102](decisions/ADR-0102-public-research-releases.md). Check the registry and launcher
-update and review the new export. Evidence and verdict travel with the release
-packet. No upload or artifact deletion.
-
+**Publication batch** [CI portability](log/2026-12-12-public-release.md#2026-12-12--github-actions-portability)
+under [ADR-0102](decisions/ADR-0102-public-research-releases.md). Verify
+the exported test repair, obtain a fresh review and seek owner approval
+for its exact public head. Confirm Linux checks after publication.
 
 **Current priority** [Qwen3.5 behavioral feasibility](research-plan.md#qwen35-behavioral-feasibility)
 under [ADR-0101](decisions/ADR-0101-qwen-behavioral-feasibility.md).

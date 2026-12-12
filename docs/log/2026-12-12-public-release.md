@@ -81,3 +81,30 @@ No client, Spark call or training ran. No scientific status or result changed.
 The publication method describes later batches. Compare the new export
 against the prior map, check the public clone and re-review the exact update.
 Keep final checks with the release packet. Disposition: review.
+
+## 2026-12-12 · GitHub Actions portability
+
+OpenAI Codex GPT-6 coordinator, effort undisclosed. Clean preparation
+`91915be` and published `a22f43a` at entry. The owner reported the first
+[Public checks failure](https://github.com/MisterAndry/eval-awareness-origin/actions/runs/49016639871).
+Linux reported 1,703 passes, 78 skips and four failures. The history audit
+step did not run. Three synthetic probe comparisons differed in 254 raw
+float values (maximum absolute difference below 0.000001). The descriptive
+N10 10% increase gave 0.89215 on Linux and 0.8958 locally with 20,000 draws
+and seed zero. The logs do not identify the underlying numerical library
+operation. No model result was involved.
+
+This release-only change follows the [numerical test procedure](../methods/public-release.md#numerical-regression-tests).
+The N10 comparison to rounded historical estimates on other platforms
+allows half a printed unit plus four standard errors for two estimates
+of the same probability. This is a regression check, not an inference
+about the data. All seeded counts must separately match a scalar reference
+exactly. The registered 0.95 sizing criterion, production code, archived
+snapshot, experiment inputs and frozen outputs are unchanged.
+
+The original historical replay matched the entire archived JSON locally.
+Ruff, formatting and seven targeted tests passed. Record full clean-clone
+checks and review in the private packet. Request a targeted fresh review
+of the exported successor, both reference commits, numeric checks, mapping
+and scope. No research trigger. Verify Linux on the next authorized push.
+Disposition **review**. No upload under the earlier approval.

@@ -122,6 +122,21 @@ still checks the original receipt identities. The test adapter grants no
 runtime permissions. Retired EXP-047 continuation work stays outside the
 default test set under [ADR-0095](../decisions/ADR-0095-retire-exp047.md).
 
+### Numerical regression tests
+
+Use a full clone. The probe tests run the existing synthetic snapshot
+generator in a temporary checkout of the pinned historical code at
+`f3118c1` (public `e769b0f`). Current outputs must match all old fields
+exactly on the same machine and numerical libraries. On Apple Silicon
+macOS the replay must also equal the archived JSON. The tests use the
+installed dependencies and need no network access.
+
+The descriptive N10 sizing check compares all four probabilities exactly
+with a draw-by-draw count on the same seeded samples. The original Mac
+check against the rounded note remains. Elsewhere only the comparison
+to the printed estimates allows rounding and Monte Carlo variation.
+The registered count and precision tests still apply unchanged.
+
 ## Publishing a later batch
 
 Continue day-to-day work on private main. Commit release edits on the

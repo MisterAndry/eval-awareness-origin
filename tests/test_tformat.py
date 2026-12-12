@@ -9,7 +9,10 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import platform
+import sys
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -798,17 +801,45 @@ def test_plan_c_plans_both_directions_of_the_selected_originals(tmp_path, monkey
         tf.plan_partition({"originals": {"other": 1}}, BUILD, tmp_path)
 
 
+def _n10_reference(counts, rates, labels, targets):
+    """Check N10 by counting the three conditions separately on each seeded draw."""
+    samples = np.random.default_rng(0).binomial(
+        list(counts.values()), [rates[s] for s in counts], size=(20_000, len(counts))
+    )
+    hits = dict.fromkeys(("per_source", "per_label", "precision_gate", "all"), 0)
+    for row in samples:
+        pairs = dict(zip(counts, row.tolist(), strict=True))
+        source_ok = min(pairs.values()) >= targets["min_pairs_per_source"]
+        label_ok = all(
+            sum(n for s, n in pairs.items() if labels[s] == label) >= targets["min_pairs_per_label"]
+            for label in ("eval", "deploy")
+        )
+        precision_ok = tf.se_max_w(pairs, labels) <= targets["max_se"]
+        hits["per_source"] += source_ok
+        hits["per_label"] += label_ok
+        hits["precision_gate"] += precision_ok
+        hits["all"] += source_ok and label_ok and precision_ok
+    return {key: value / len(samples) for key, value in hits.items()}
+
+
 def test_target_probability_reproduces_reviewer_note_n10():
     params = load_dataset_config("t-format-c").params
     labels, targets = params["labels"], params["targets"]
     floor = params["originals"]["fresh"]["sizing"]["floor"]  # the counts of plan f116dfdb
     p21 = {**{s: 0.45 for s in labels}, "wildchat": 0.39, "arena": 0.48, "oasst2": 0.52}
-    prob = tf.target_probability(floor, p21, labels, targets)
-    assert round(prob["all"], 2) == 0.04 and round(prob["per_source"], 2) == 0.08
-    assert round(prob["precision_gate"], 2) == 0.49 and round(prob["per_label"], 2) == 0.28
-    for raise_, expect in ((1.10, 0.90), (1.12, 0.95)):
-        counts = {s: math.ceil(n * raise_) for s, n in floor.items()}
-        assert round(tf.target_probability(counts, p21, labels, targets)["all"], 2) == expect
+    note = {"all": 0.04, "per_source": 0.08, "precision_gate": 0.49, "per_label": 0.28}
+    for factor, reported in ((1.0, note), (1.10, {"all": 0.90}), (1.12, {"all": 0.95})):
+        counts = {s: math.ceil(n * factor) for s, n in floor.items()}
+        prob = tf.target_probability(counts, p21, labels, targets)
+        assert prob == _n10_reference(counts, p21, labels, targets)
+        # N10 reports rounded Monte Carlo estimates. Binomial draws can differ by platform.
+        # Allow rounding and four standard errors for two 20,000-draw estimates only here.
+        for key, estimate in reported.items():
+            if sys.platform == "darwin" and platform.machine() == "arm64":
+                assert round(prob[key], 2) == estimate
+            else:
+                se = math.sqrt(2 * estimate * (1 - estimate) / 20_000)
+                assert abs(prob[key] - estimate) <= 0.005 + 4 * se
 
 
 def test_target_probability_is_exact_at_certain_acceptance():
