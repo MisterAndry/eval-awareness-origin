@@ -78,3 +78,21 @@ wrong reads. No revised score or follow-up.
 to the measured handoff, reproduce the summary from local traces and
 independently verify the decision, examples, intervals and limits.
 No further model use. File review and close with make check.
+
+## 2026-12-13 — closure
+
+OpenAI Codex GPT-6 coordinator, exact variant and effort undisclosed.
+From 05278f5158d9108f5aaced43d54b0117fd47b0c9 through the closure
+commit. [Fresh result PASS](2026-12-13-review-exp081-result.md)
+reproduced the summary byte for byte and checked all calls, decisions
+and paired contrasts. All [receipts](2026-12-13-exp081-run.md) stand.
+No change to registration, data, code or Results. Local links and
+git diff whitespace checks passed. Final make check passed Ruff, formatting
+and all 1,789 tests in the unchanged environment.
+
+**Disposition** done. The current screen does not qualify
+2B for the agentic comparison. An optional next owner scope is one
+bounded 4B screen retaining the crossed tool orders and distinguishing
+format from retrieval. Shared failures would favor revisiting how the
+task expresses session reference. This suggestion makes no selection,
+registration, authorization or change to the roadmap.
