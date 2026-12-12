@@ -84,3 +84,17 @@ Direct reads passed. The primary change remains unresolved.
 
 **Disposition** review. Close after independent PASS and make check.
 No successor or evaluation matrix is authorized.
+
+## Closure
+
+The [fresh result review](2026-12-12-review-exp078-result.md) passed
+`ed44face2b8f0ceb8588c890b3b1b4fa28f2ca5e..6a37d1ea9075cae6bb1b52fd2f1f58a9f12f4208`
+and reproduced the summary byte for byte. Full unmodified `make check`
+passed Ruff, formatting and 1,771 tests without exclusions. The closure
+commit files the review and updates navigation only. The measured
+registration, code, result, artifact hashes and limitations stand.
+The [proposed localization step](../../experiments/EXP-078-s3-session-notes/README.md#next)
+has no authorization. No owner action needed for closure.
+
+**Who** OpenAI Codex GPT-6 coordinator, variant and effort undisclosed.
+**Disposition** done. Await a separate owner decision before any new experiment.
