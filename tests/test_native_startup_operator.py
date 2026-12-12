@@ -1,5 +1,6 @@
 """Known-zero-exposure startup controller negatives; no remote/model construction."""
 
+import hashlib
 import importlib.util
 import io
 import json
@@ -16,6 +17,22 @@ P = str(
     / "experiments/EXP-039-s3-durable-recovery-smoke/results/v2"
     / "native-operator-v2-deferred-cache.py.txt"
 )
+
+
+def _verified_test_revision(m, original, expected):
+    """Resolve a test-only archive after checking all five original tree entries."""
+    from evalaware.release.cli import mapped
+    from evalaware.release.history import git
+
+    repo = m.REPO_ROOT
+    revision = original
+    if subprocess.run(
+        ["git", "cat-file", "-e", original + "^{commit}"], cwd=repo, stderr=subprocess.DEVNULL
+    ).returncode:
+        revision = mapped(repo / "docs/paper/commit-map.tsv")[original]
+    entries = git(repo, "ls-tree", revision, "--", *m.sr.ARCHIVE_PATHS)
+    assert hashlib.sha256(entries).hexdigest() == expected
+    return revision
 
 
 def fixture(tmp_path, monkeypatch):
@@ -179,7 +196,20 @@ def test_actual_prior_proof_requires_known_end_and_exact_source_checks(
         m.sr, "poll_once", lambda *a: ({"up": up, "exit": code, "wrapper": wrapper}, "")
     )
     if accepted:
-        m.verify_prior_startup(r, m.load_native_smoke())
+        cfg = m.load_native_smoke()
+        revision = _verified_test_revision(
+            m, cfg.prior_code, "58d50e2adb9fb4b58f6b0a069482de96bfe4027051e4bb9c19ca4e7529baa139"
+        )
+
+        def read_prior_source(argv, **kwargs):
+            assert argv[:2] == ["git", "show"]
+            commit, name = argv[2].split(":", 1)
+            assert commit == cfg.prior_code
+            return subprocess.check_output(["git", "show", revision + ":" + name], **kwargs)
+
+        # Only this offline operator instance sees the mapped object lookup.
+        monkeypatch.setattr(m, "subprocess", SimpleNamespace(check_output=read_prior_source))
+        m.verify_prior_startup(r, cfg)
         assert (
             len(checks) == 1
             and "watchdog.py" in checks[0]
@@ -211,6 +241,10 @@ def test_exact_changed_source_config_and_operator_bind_offline_fixture_gate(tmp_
 
     from evalaware.utils import config
 
+    revision = _verified_test_revision(
+        m, m.SOURCE, "de2d4af5e6f6dcf8c9c4072d81ac111fa13046c23135216f87267f76b6b8f743"
+    )
+    monkeypatch.setattr(m, "SOURCE", revision)
     repo = m.REPO_ROOT
     snapshot = tmp_path / "source"
     snapshot.mkdir()

@@ -47,8 +47,15 @@ def test_private_patterns(tmp_path):
     with pytest.raises(ValueError):
         audit(b"ok", "data/raw/file.txt", CFG, {})
     assert redact(fake_home + b"/test", "sample") == b"~/test"
+    assert (
+        redact(fake_home + b"/key", "configs/evals/fixture.yaml") == b"/nonexistent/researcher/key"
+    )
     uid = b"0" * 8 + (b"-" + b"0" * 4) * 3 + b"-" + b"0" * 12
     assert redact(uid, "docs/log/example") != uid
+    assert redact(uid, "docs/STATUS.md") == redact(uid, "docs/log/example")
+    with pytest.raises(ValueError):
+        audit(uid, "docs/other.md", CFG, {})
+    audit(uid, "experiments/EXP-010-study/results/primary/item_scores_primary.csv", CFG, {})
     assert redact(uid, "experiments/EXP-010-example/result") == uid
     assert str(tmp_path.resolve()) in inventory([tmp_path])
 

@@ -77,10 +77,14 @@ def redact(data: bytes, path: str) -> bytes:
     """Pseudonymize operational metadata only, preserving dataset identifiers."""
     if b"\0" in data:
         return data
-    data = _HOME.sub(b"~", data)
+    home = b"/nonexistent/researcher" if path.startswith("configs/evals/") else b"~"
+    data = _HOME.sub(home, data)
     data = _ENCODED.sub(b"project", data)
     data = data.replace(b"claude-" + b"501/", b"agent/")
-    if path.startswith(("docs/log/", "experiments/EXP-047-")) or path == "commit":
+    if path.startswith(("docs/log/", "experiments/EXP-047-")) or path in (
+        "commit",
+        "docs/STATUS.md",
+    ):
 
         def token(m):
             return b"session-" + hashlib.sha256(m[0]).hexdigest()[:16].encode()
@@ -137,6 +141,10 @@ def audit(data: bytes, path: str, cfg: Settings, private: dict[str, bytes]) -> N
             reject("binary content")
     if redact(data, path) != data or _HOME.search(path.encode()) or _ENCODED.search(path.encode()):
         reject("operational identifier")
+    if _SESSION.search(data) and not re.fullmatch(
+        r"experiments/EXP-01[012]-[^/]+/results/[^/]+/item_scores_primary\.csv", path
+    ):
+        reject("unreviewed session or dataset identifier")
     if _KEY.search(data) or any(
         b"INERT-" not in m[0] or path != "tests/test_role_bridge_v5.py"
         for m in _ACCOUNT.finditer(data)

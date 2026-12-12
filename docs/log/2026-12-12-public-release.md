@@ -30,7 +30,7 @@ release packet to avoid including the hash of a commit in itself.
 
 - Verified Git backup and independent recovery of all four private tips.
   Main-only baseline export covered 1,141 commits through 6fd4546,
-  public counterpart 9bbb4f532cc8956d462b933b0429273d7865c467.
+  revised public counterpart 6cf6cb0b751938c5aa7437a5e6831717862f3a1d.
 - No changes to the private checkout, inputs or frozen evidence. Path
   portability fixes cover the two EXP-070 operator entry points. Their
   original admission checks still require private inputs and identities.
@@ -42,3 +42,25 @@ release packet to avoid including the hash of a commit in itself.
   transformations, data rights, scientific scope, clean clone and handoff
   under review-step. Record any limits or corrections before owner review.
   Disposition: review. No publication authority.
+
+## Revision after first independent release review
+
+OpenAI Codex GPT-6 coordinator and fresh reviewer, same family and provider,
+effort undisclosed. Source 735db0ffc337f1ce19ea9d667fe5a1a52b4a6a26,
+rejected local draft e5f06ac2e688169b3955340be33cf8d49cbd912b. No upload.
+FIX-BEFORE-USE. A session identifier survived in a historical STATUS
+revision. The report also overstated exclusions of generated responses.
+Cover STATUS in the transformation, block unreviewed identifier contexts,
+test both and distinguish committed synthetic traces from private rewrites.
+The new baseline mapping replaces the unpublished draft.
+
+The first clean clone had 17 test failures. Fifteen needed an absolute
+inert placeholder in archived role profiles. Two offline operator tests
+use archived Git revisions. The tests now resolve the mapped revision
+when necessary and verify the five original archive entries by SHA-256
+before reading it. The production operator and frozen receipts are intact.
+The original and public entries matched at both historical revisions.
+
+Targeted tests on the source checkout passed. Next check the entire
+re-export in a fresh clone and obtain a targeted independent recheck covering
+privacy, documentation and test compatibility. Disposition: review.

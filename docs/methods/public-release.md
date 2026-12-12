@@ -39,8 +39,12 @@ rights have been cleared. A clean CI run leaves those manual checks open.
 [Data permissions](datasets.md) apply to source items and derived files.
 Keep SAD and Needham encrypted at rest and publish only their aggregates.
 Keep user content from WildChat, OpenAssistant and LMSYS out of Git.
-Use permitted identifiers, digests and aggregates. Saved generated responses,
-model weights and private adapters are outside this distribution. Re-extracting
+Use permitted identifiers, digests and aggregates. The archived action traces
+in EXP-057 through EXP-065 and EXP-068 through EXP-069 include model outputs
+on synthetic tasks, sometimes with the rendered prompts. See the
+[task design](../../experiments/EXP-057-s3-native-tools/README.md#design-and-config)
+and [compressed trace provenance](../../experiments/EXP-061-s3-exam-log-visibility/README.md#results).
+Private training rewrites, weights and adapters are excluded. Re-extracting
 activations may introduce numerical drift. This archive does not provide a
 complete rerun environment.
 
@@ -106,3 +110,14 @@ defense in depth. The pre-push check audits main only. Never use it to
 approve extra refs. GitHub Actions runs unprivileged software tests and
 audits a full checkout of pushed main. The public release review remains
 mandatory.
+
+## Compatibility of historical evidence
+
+In archived role profiles, absolute home paths point to an intentionally
+unavailable directory. These files cannot start a client with the owner's
+credentials. The two EXP-039 offline fixture lookups use the mapped public
+commit only after verifying the SHA-256 of the original Git tree listing
+for the locked environment, package, scripts and configs. The frozen operator
+still checks the original receipt identities. The test adapter grants no
+runtime permissions. Retired EXP-047 continuation work stays outside the
+default test set under [ADR-0095](../decisions/ADR-0095-retire-exp047.md).

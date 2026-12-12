@@ -83,7 +83,7 @@ The owner cancelled [EXP-038](../research-plan.md#prompt-path-training-intervent
 
 ## Reproducibility and provenance
 
-The [registry](../../experiments/REGISTRY.md) links registrations, outcome rules and small results. See [data versions and permissions](../methods/datasets.md), [compute](../methods/compute.md) and [public release scope](../methods/public-release.md). The chart uses committed summaries. Rebuilding it checks presentation, not extraction or training. Restricted inputs, locally saved generations, activations and adapters are absent. Some replay procedures require access to those original bytes.
+The [registry](../../experiments/REGISTRY.md) links registrations, outcome rules and small results. See [data versions and permissions](../methods/datasets.md), [compute](../methods/compute.md) and [public release scope](../methods/public-release.md). The chart uses committed summaries. Rebuilding it checks presentation, not extraction or training. The archive includes synthetic tool-task traces with model responses, for example [EXP-057](../../experiments/EXP-057-s3-native-tools/README.md#results). Restricted source texts, private training rewrites, activations and adapters are excluded. Some replay procedures require access to those original bytes.
 
 The owner directed this work. AI-assisted implementation and reviews are documented in the [research logs](../log/). This interim synthesis adds no new experiments. For prior literature and verification notes, see the [source table](../literature.md#2-source-table).
 
