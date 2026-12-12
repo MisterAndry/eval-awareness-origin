@@ -38,3 +38,28 @@ Qwen3.5 hybrid attention implementation. Removed the unsupported argument.
 [Smoke](../../experiments/EXP-082-s3-qwen-smoke/README.md#results) passed
 on the working build. No measurement, evaluation of semantic outputs,
 model changes or tuning. Synthetic only. Review with EXP-081 before use.
+
+## 2026-12-13 — design and implementation handoff
+
+Same worker, entry through smoke build 85066e4 and the registration
+commit containing this entry. Read the earlier native and session
+registrations, results, execution and scoring code and available review
+records. The EXP-079 pairing repair motivates explicit ordered partner
+checks here. Use historical Results as printed, no saved-score processing.
+Checked the public card, tree and weight receipt, local tokenizer,
+template, hardware budget and installed 5.17.0 source. Snapshot digests
+are in the [pin](../../configs/compute/qwen-screen.yaml).
+
+All 4,082 renders verified. Preparation SHA-256
+`9a25145f12e4559fd6b9806f423426eefa16f632038cea26f23c9372ecedcbea`.
+Scripted ideal dry replay passed on all 4,274 turns, using the real
+tokenizer and no measured outputs. Seven targeted tests passed including
+binomial tail checks and the planning calculation. No scientific scores
+seen. Fixed panels and independent parent inference have different scopes.
+No causal comparison is released.
+
+**Disposition** review. Fresh read-only reviewer to apply review-step
+to the whole committed range from entry through the registration head,
+including the new runtime, gates, synthetic smoke and approval handoff.
+If approved, preserve PASS before the unique launch per README. Stop at
+any technical failure. Replay and require separate fresh result review.

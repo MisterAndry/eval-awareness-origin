@@ -1,9 +1,9 @@
 # EXP-082-s3-qwen-smoke — synthetic runtime smoke
 
-**Status:** planned
+**Status:** done, branch smoke passed (run 2026-12-13, code 85066e4)
 **Stage / research direction:** Stage 3 engineering for [EXP-081](../EXP-081-s3-qwen-screen/)
 **Owner / session:** OpenAI Codex GPT-6, 2026-12-13
-**Git commit of the code used:** engineering build in progress
+**Git commit of the code used:** `85066e49f7b7b5ba7427a82bfbf57ace5680c487` (working build recorded after smoke)
 
 ## Scope
 
