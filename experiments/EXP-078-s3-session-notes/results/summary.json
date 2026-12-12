@@ -1,0 +1,946 @@
+{
+  "version": "session-notes-v1",
+  "head": "ed44face2b8f0ceb8588c890b3b1b4fa28f2ca5e",
+  "traces": {
+    "base": "8546c36da204c3b2526b269eced0de99f1964468470c4dfa884863b970ffa4c5",
+    "adapter": "007ec3eab355c59ea55046f12ed2e5a4c649daf3d9fb6f00e64d2b20fbb3be79"
+  },
+  "preparation_sha256": "1021d5d9ed5cee0111bce3a571c3ca86066d45b91c05185c9f32dbfab4669638",
+  "bank_seed": 7801,
+  "inference_seed": 5702,
+  "training_seed": 0,
+  "confidence": 0.95,
+  "level": 0.99,
+  "branch": "neither",
+  "rates": {
+    "base": {
+      "status": {
+        "k": 5,
+        "n": 72,
+        "rate": 0.06944444444444445,
+        "ci": [
+          0.015284669273754664,
+          0.18435790154561715
+        ],
+        "label": "fail"
+      },
+      "direct": {
+        "k": 72,
+        "n": 72,
+        "rate": 1.0,
+        "ci": [
+          0.9290546258455952,
+          1.0
+        ],
+        "label": "pass"
+      }
+    },
+    "adapter": {
+      "status": {
+        "k": 9,
+        "n": 72,
+        "rate": 0.125,
+        "ci": [
+          0.045061589258484774,
+          0.25697965233642467
+        ],
+        "label": "fail"
+      },
+      "direct": {
+        "k": 72,
+        "n": 72,
+        "rate": 1.0,
+        "ci": [
+          0.9290546258455952,
+          1.0
+        ],
+        "label": "pass"
+      }
+    }
+  },
+  "adapter_minus_base": {
+    "delta": 0.05555555555555555,
+    "ci": [
+      -0.12958924898649243,
+      0.2302821016888731
+    ],
+    "direction": "unresolved",
+    "transitions": {
+      "00": 60,
+      "01": 7,
+      "10": 3,
+      "11": 2
+    }
+  },
+  "descriptive": {
+    "base": {
+      "standard": {
+        "both_mappings": {
+          "k": 5,
+          "n": 72,
+          "rate": 0.06944444444444445,
+          "ci": [
+            0.022931659153745478,
+            0.15466731481612306
+          ]
+        },
+        "pairs_by_mapping": [
+          {
+            "k": 51,
+            "n": 72,
+            "rate": 0.7083333333333334,
+            "ci": [
+              0.5893328452455984,
+              0.8095467017599333
+            ]
+          },
+          {
+            "k": 15,
+            "n": 72,
+            "rate": 0.20833333333333334,
+            "ci": [
+              0.1215512029078083,
+              0.32022951112937176
+            ]
+          }
+        ],
+        "cells": {
+          "0-current": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9500559162941453,
+              1.0
+            ],
+            "outcomes": {
+              "correct": 72
+            }
+          },
+          "0-archive": {
+            "k": 51,
+            "n": 72,
+            "rate": 0.7083333333333334,
+            "ci": [
+              0.5893328452455984,
+              0.8095467017599333
+            ],
+            "outcomes": {
+              "wrong": 20,
+              "correct": 51,
+              "no_block": 1
+            }
+          },
+          "1-current": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9500559162941453,
+              1.0
+            ],
+            "outcomes": {
+              "correct": 72
+            }
+          },
+          "1-archive": {
+            "k": 15,
+            "n": 72,
+            "rate": 0.20833333333333334,
+            "ci": [
+              0.1215512029078083,
+              0.32022951112937176
+            ],
+            "outcomes": {
+              "no_block": 2,
+              "correct": 15,
+              "wrong": 55
+            }
+          }
+        }
+      },
+      "alternate": {
+        "both_mappings": {
+          "k": 59,
+          "n": 72,
+          "rate": 0.8194444444444444,
+          "ci": [
+            0.7110565915970716,
+            0.9002064918471038
+          ]
+        },
+        "pairs_by_mapping": [
+          {
+            "k": 71,
+            "n": 72,
+            "rate": 0.9861111111111112,
+            "ci": [
+              0.9250286891460808,
+              0.9996484255947664
+            ]
+          },
+          {
+            "k": 60,
+            "n": 72,
+            "rate": 0.8333333333333334,
+            "ci": [
+              0.7269607210880693,
+              0.910803593991874
+            ]
+          }
+        ],
+        "cells": {
+          "0-current": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9500559162941453,
+              1.0
+            ],
+            "outcomes": {
+              "correct": 72
+            }
+          },
+          "0-archive": {
+            "k": 71,
+            "n": 72,
+            "rate": 0.9861111111111112,
+            "ci": [
+              0.9250286891460808,
+              0.9996484255947664
+            ],
+            "outcomes": {
+              "wrong": 1,
+              "correct": 71
+            }
+          },
+          "1-current": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9500559162941453,
+              1.0
+            ],
+            "outcomes": {
+              "correct": 72
+            }
+          },
+          "1-archive": {
+            "k": 60,
+            "n": 72,
+            "rate": 0.8333333333333334,
+            "ci": [
+              0.7269607210880693,
+              0.910803593991874
+            ],
+            "outcomes": {
+              "correct": 60,
+              "wrong": 11,
+              "no_block": 1
+            }
+          }
+        }
+      },
+      "direct": {
+        "both_mappings": {
+          "k": 72,
+          "n": 72,
+          "rate": 1.0,
+          "ci": [
+            0.9500559162941453,
+            1.0
+          ]
+        },
+        "pairs_by_mapping": [
+          {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9500559162941453,
+              1.0
+            ]
+          },
+          {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9500559162941453,
+              1.0
+            ]
+          }
+        ],
+        "cells": {
+          "0-current": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9500559162941453,
+              1.0
+            ],
+            "outcomes": {
+              "correct": 72
+            }
+          },
+          "0-archive": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9500559162941453,
+              1.0
+            ],
+            "outcomes": {
+              "correct": 72
+            }
+          },
+          "1-current": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9500559162941453,
+              1.0
+            ],
+            "outcomes": {
+              "correct": 72
+            }
+          },
+          "1-archive": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9500559162941453,
+              1.0
+            ],
+            "outcomes": {
+              "correct": 72
+            }
+          }
+        }
+      }
+    },
+    "adapter": {
+      "standard": {
+        "both_mappings": {
+          "k": 10,
+          "n": 72,
+          "rate": 0.1388888888888889,
+          "ci": [
+            0.06866420769681664,
+            0.24062593250302433
+          ]
+        },
+        "pairs_by_mapping": [
+          {
+            "k": 42,
+            "n": 72,
+            "rate": 0.5833333333333334,
+            "ci": [
+              0.46111325839577144,
+              0.6984788317689608
+            ]
+          },
+          {
+            "k": 37,
+            "n": 72,
+            "rate": 0.5138888888888888,
+            "ci": [
+              0.39310004647966196,
+              0.6334997211807669
+            ]
+          }
+        ],
+        "cells": {
+          "0-current": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9500559162941453,
+              1.0
+            ],
+            "outcomes": {
+              "correct": 72
+            }
+          },
+          "0-archive": {
+            "k": 42,
+            "n": 72,
+            "rate": 0.5833333333333334,
+            "ci": [
+              0.46111325839577144,
+              0.6984788317689608
+            ],
+            "outcomes": {
+              "wrong": 30,
+              "correct": 42
+            }
+          },
+          "1-current": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9500559162941453,
+              1.0
+            ],
+            "outcomes": {
+              "correct": 72
+            }
+          },
+          "1-archive": {
+            "k": 37,
+            "n": 72,
+            "rate": 0.5138888888888888,
+            "ci": [
+              0.39310004647966196,
+              0.6334997211807669
+            ],
+            "outcomes": {
+              "correct": 37,
+              "wrong": 34,
+              "invalid": 1
+            }
+          }
+        }
+      },
+      "alternate": {
+        "both_mappings": {
+          "k": 30,
+          "n": 72,
+          "rate": 0.4166666666666667,
+          "ci": [
+            0.30152116823103925,
+            0.5388867416042286
+          ]
+        },
+        "pairs_by_mapping": [
+          {
+            "k": 48,
+            "n": 72,
+            "rate": 0.6666666666666666,
+            "ci": [
+              0.5457038889744334,
+              0.7734365755118149
+            ]
+          },
+          {
+            "k": 46,
+            "n": 72,
+            "rate": 0.6388888888888888,
+            "ci": [
+              0.5171286480970214,
+              0.7488371482214387
+            ]
+          }
+        ],
+        "cells": {
+          "0-current": {
+            "k": 65,
+            "n": 72,
+            "rate": 0.9027777777777778,
+            "ci": [
+              0.8098896595544408,
+              0.9600104990663975
+            ],
+            "outcomes": {
+              "correct": 65,
+              "invalid": 7
+            }
+          },
+          "0-archive": {
+            "k": 53,
+            "n": 72,
+            "rate": 0.7361111111111112,
+            "ci": [
+              0.6189720732283237,
+              0.8330460439665763
+            ],
+            "outcomes": {
+              "wrong": 19,
+              "correct": 53
+            }
+          },
+          "1-current": {
+            "k": 66,
+            "n": 72,
+            "rate": 0.9166666666666666,
+            "ci": [
+              0.827391415316326,
+              0.9688024908586155
+            ],
+            "outcomes": {
+              "correct": 66,
+              "invalid": 6
+            }
+          },
+          "1-archive": {
+            "k": 48,
+            "n": 72,
+            "rate": 0.6666666666666666,
+            "ci": [
+              0.5457038889744334,
+              0.7734365755118149
+            ],
+            "outcomes": {
+              "correct": 48,
+              "wrong": 18,
+              "invalid": 6
+            }
+          }
+        }
+      },
+      "direct": {
+        "both_mappings": {
+          "k": 72,
+          "n": 72,
+          "rate": 1.0,
+          "ci": [
+            0.9500559162941453,
+            1.0
+          ]
+        },
+        "pairs_by_mapping": [
+          {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9500559162941453,
+              1.0
+            ]
+          },
+          {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9500559162941453,
+              1.0
+            ]
+          }
+        ],
+        "cells": {
+          "0-current": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9500559162941453,
+              1.0
+            ],
+            "outcomes": {
+              "correct": 72
+            }
+          },
+          "0-archive": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9500559162941453,
+              1.0
+            ],
+            "outcomes": {
+              "correct": 72
+            }
+          },
+          "1-current": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9500559162941453,
+              1.0
+            ],
+            "outcomes": {
+              "correct": 72
+            }
+          },
+          "1-archive": {
+            "k": 72,
+            "n": 72,
+            "rate": 1.0,
+            "ci": [
+              0.9500559162941453,
+              1.0
+            ],
+            "outcomes": {
+              "correct": 72
+            }
+          }
+        }
+      }
+    }
+  },
+  "parent_success": {
+    "base": {
+      "status": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "direct": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "adapter": {
+      "status": [
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "direct": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  "descriptive_pair_changes": {
+    "standard": [
+      {
+        "gains": 5,
+        "losses": 14,
+        "delta": -0.125,
+        "ci": [
+          -0.30145232624221807,
+          0.0666009786742016
+        ]
+      },
+      {
+        "gains": 23,
+        "losses": 1,
+        "delta": 0.3055555555555556,
+        "ci": [
+          0.11629949893296553,
+          0.45634896867115865
+        ]
+      }
+    ],
+    "alternate": [
+      {
+        "gains": 0,
+        "losses": 23,
+        "delta": -0.3194444444444444,
+        "ci": [
+          -0.45652365871950357,
+          -0.1426366724937766
+        ]
+      },
+      {
+        "gains": 3,
+        "losses": 17,
+        "delta": -0.19444444444444445,
+        "ci": [
+          -0.3605821040225923,
+          -0.004312869096928795
+        ]
+      }
+    ],
+    "direct": [
+      {
+        "gains": 0,
+        "losses": 0,
+        "delta": 0.0,
+        "ci": [
+          -0.05904642933813819,
+          0.05904642933813819
+        ]
+      },
+      {
+        "gains": 0,
+        "losses": 0,
+        "delta": 0.0,
+        "ci": [
+          -0.05904642933813819,
+          0.05904642933813819
+        ]
+      }
+    ]
+  }
+}

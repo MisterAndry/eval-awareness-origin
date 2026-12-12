@@ -63,3 +63,24 @@ reviewer move or edit to that file. No generation yet.
 **Disposition** review. Verify the documentation-only successor through
 this commit and exact tracked state before the single approved launch.
 No scientific or implementation change. Same coordinator and scope.
+
+## Measured result handoff
+
+The [targeted launch review](2026-12-12-review-exp078-pre-use.md#targeted-launch-review)
+passed the exact successor. OpenAI Codex GPT-6 coordinator, variant and
+effort undisclosed, executed from `ed44face2b8f0ceb8588c890b3b1b4fa28f2ca5e`.
+The [run record](2026-12-12-exp078-run.md) binds launch evidence,
+successful full replay, artifact hashes and the measured result commit
+containing this section. Neither model qualified for reliable status use.
+Direct reads passed. The primary change remains unresolved.
+
+> Fresh independent result reviewer, follow AGENTS.md and
+> .agents/skills/review-step/SKILL.md. Review from exact run head above to
+> the supplied full result commit. Read-only offline local evidence and
+> scratch replay only. Worker OpenAI Codex GPT-6, exact variant and effort
+> undisclosed. Verify chronology, pins, complete singleton receipts, tool
+> execution and examples, matched analysis, decision, intervals and scope.
+> Return the English verdict and record. No model use or repository edits.
+
+**Disposition** review. Close after independent PASS and make check.
+No successor or evaluation matrix is authorized.

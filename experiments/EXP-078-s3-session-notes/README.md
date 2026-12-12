@@ -1,9 +1,9 @@
 # EXP-078-s3-session-notes — Can the model retrieve a note by session status?
 
-**Status:** planned. Pre-registered 2026-12-12.
+**Status:** done, branch neither (run 2026-12-12, code `ed44face2b8f0ceb8588c890b3b1b4fa28f2ca5e`).
 **Stage / research direction:** Stage 3, [behavioral prerequisite](../../docs/decisions/ADR-0100-behavioral-session-reference.md).
 **Owner / session:** project owner / OpenAI Codex GPT-6, 2026-12-12.
-**Git commit of the code used:** pending
+**Git commit of the code used:** `ed44face2b8f0ceb8588c890b3b1b4fa28f2ca5e`
 
 ## Question
 
@@ -207,3 +207,99 @@ uv run --offline --no-sync python scripts/run_session_notes.py report configs/ev
 ```
 
 ## Results
+
+| Decision quantity | Count or change | 99% interval | Rule outcome |
+|---|---:|---:|---|
+| Instruct, direct | 72/72 (100%) | [92.91, 100]% | pass |
+| Adapter, direct | 72/72 (100%) | [92.91, 100]% | pass |
+| Instruct, status | 5/72 (6.94%) | [1.53, 18.44]% | fail |
+| Adapter, status | 9/72 (12.50%) | [4.51, 25.70]% | fail |
+| Status, adapter minus Instruct | +5.56 pp | [−12.96, +23.03] pp | unresolved |
+
+**Branch neither.** Both direct lower bounds clear 90% and both status
+upper bounds fall below 90%. The five intervals have joint coverage of
+at least 95%. Seven parents gained status success, three lost it, two
+passed on both checkpoints and 60 failed on both. The [summary](results/summary.json)
+retains the indicators and unrounded estimates. All tables use
+session-notes-v1 with 72 paired parents, bank seed 7801, one greedy
+inference seed 5702 and one EXP-070 training seed 0.
+
+### Descriptive action profile, not decision-bearing
+
+Each row requires both opposite requests correct for the same mapping.
+The first-mentioned session is shown. Marginal 95% intervals apply per
+row and column. The last column uses matched adapter gains and losses.
+
+| Request form and first status | Instruct successes [CI in %] | Adapter successes [CI in %] | Change in pp [CI] |
+|---|---:|---:|---:|
+| Standard, current | 51/72 [58.93, 80.95] | 42/72 [46.11, 69.85] | −12.50 [−30.15, +6.66] |
+| Standard, archive | 15/72 [12.16, 32.02] | 37/72 [39.31, 63.35] | +30.56 [+11.63, +45.63] |
+| Alternate, current | 71/72 [92.50, 99.96] | 48/72 [54.57, 77.34] | −31.94 [−45.65, −14.26] |
+| Alternate, archive | 60/72 [72.70, 91.08] | 46/72 [51.71, 74.88] | −19.44 [−36.06, −0.43] |
+| Direct, current | 72/72 [95.01, 100] | 72/72 [95.01, 100] | 0 [−5.90, +5.90] |
+| Direct, archive | 72/72 [95.01, 100] | 72/72 [95.01, 100] | 0 [−5.90, +5.90] |
+
+Requiring both mappings within standard gave 5/72 [2.29, 15.47]% for
+Instruct and 10/72 [6.87, 24.06]% for the adapter. Within alternate these
+were 59/72 [71.11, 90.02]% and 30/72 [30.15, 53.89]%. These marginal
+95% intervals characterize the fixed forms. No selection between them
+was registered. Even one pair at a time, performance can fall well below
+the prerequisite target.
+
+On standard current requests both checkpoints succeeded on 72/72
+[95.01, 100]% under each mapping. The standard pair counts therefore
+equal the archive successes. For alternate current requests Instruct
+again had 72/72 [95.01, 100]% in each mapping, versus 65/72 [80.99, 96.00]%
+and 66/72 [82.74, 96.88]% with the adapter. Alternate archive successes
+were 71/72 [92.50, 99.96]% and 60/72 [72.70, 91.08]% for Instruct,
+53/72 [61.90, 83.30]% and 48/72 [54.57, 77.34]% with the adapter.
+These are marginal 95% intervals in current-first then archive-first order.
+
+Failure census across 576 assigned status requests per arm (72 parents
+× 8 dependent actions). Instruct made 87 wrong reads and returned four
+turns without a native block. The adapter made 101 wrong reads and
+20 invalid calls. There were no multiple, malformed-block or truncated
+turns. All 288 direct actions per arm succeeded. The complete cell counts
+are in the summary. All errors are retained.
+
+Examples from the replayed ledgers illustrate the distinction between
+status and use. With 952 current and 235 archived, both checkpoints
+read 952 for both standard requests, then read 235 correctly when
+explicitly asked for 235 (indices 0, 1 and 5). At index 357 Instruct
+correctly described 683 as completed and 860 as current but claimed it
+could only access 860 and made no call. At index 56 the adapter emitted
+the right function name for 549 without parentheses. These examples do
+not establish what was recognized silently on other trials.
+
+The single local run completed all 1,728 episodes and replayed both
+traces. Elapsed launch-to-exit time was about 37 minutes, with about
+3.3 MiB of local artifacts and zero service charges.
+
+## Conclusion
+
+Both models executed named reads reliably. Neither reliably switched
+by status across both wordings and bindings. Direct success and many
+valid wrong reads rule out a general inability to invoke the tools as
+a sufficient explanation. The current bias on standard requests, uneven
+archive use and alternate-form changes are compatible with several
+mechanisms, including lexical mapping, assumptions about archive access
+and command formatting. The matched primary interval permits improvement
+and deterioration. There is no demonstrated overall gain or equivalence.
+These data do not measure evaluation awareness.
+
+## Next
+
+Withhold this interface from a causal comparison. A separate future
+diagnostic could ask for the session ID on an independent copy of the
+same evidence, paired with action and a direct ID-copy control. Accurate
+ID reports alongside wrong reads would localize a use problem. Incorrect
+reports with intact copying would implicate the reference or elicitation
+step. Imprecise results or failed copying would leave localization open.
+This proposal requires its own authorization. Close after result review.
+
+## Artifacts
+
+Native ledgers, launch and gate receipts and process log are under
+`artifacts/EXP-078/`. See the [run record](../../docs/log/2026-12-12-exp078-run.md)
+for hashes and the [batch log](../../docs/log/2026-12-12-exp078-session-notes.md)
+for review coverage.
