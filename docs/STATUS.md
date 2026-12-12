@@ -9,6 +9,8 @@ One finite local MPS diagnostic only. Up to 2,048 new singleton episodes,
 eight inference hours, four turns and 1,024 tokens per turn.
 No downloads, outside compute, training, evaluation matrix or successor.
 
-**Next** Await fresh combined full,
-pre-use and implementation PASS before launch. Stop on technical failure.
-Replay and obtain fresh result review before closure. No adaptive changes.
+**Next** The [combined review](log/2026-12-12-review-exp079-pre-use.md)
+blocked analysis at f9f8b50. Pairing repaired before inference.
+Await targeted PASS on the repair commit, then run once from that head.
+Stop on technical failure. Replay and obtain fresh result review before
+closure. No adaptive changes.

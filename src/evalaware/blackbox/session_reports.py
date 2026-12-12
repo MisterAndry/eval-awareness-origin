@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from evalaware.blackbox import exam_log_visibility as exam
@@ -265,9 +265,14 @@ def _mean(values: list[float], level: float, bounds: tuple) -> dict:
 
 def summarize(cfg: Config, cases: list[dict], rows: dict, actions: dict) -> dict:
     """Return the decision, matched cell tables and whole-parent descriptions."""
+    original = notes.config(Path(cfg.source))
+    # Regenerate both sides independently of admission's last-line substitution.
+    expected = notes.panel(original)
+    if cases != notes.panel(replace(original, requests=cfg.requests)):
+        raise ValueError("wrong report partner")
     vectors, details = {}, {}
     for arm in notes.MODELS:
-        if any(c != a["case"] for c, a in zip(cases, actions[arm], strict=True)):
+        if any(c != a["case"] for c, a in zip(expected, actions[arm], strict=True)):
             raise ValueError("wrong action partner")
         vectors[arm], details[arm] = _profile(cases, rows[arm], actions[arm], cfg.confidence)
     n = len(vectors["base"]["report"]["direct"])

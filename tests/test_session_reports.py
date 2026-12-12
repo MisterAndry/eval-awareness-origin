@@ -17,6 +17,7 @@ PATH = Path("configs/evals/session-reports.yaml")
 CFG = sr.config(PATH)
 OLD = notes.config(Path(CFG.source))
 CASES = notes.panel(OLD)
+REPORTS = notes.panel(replace(OLD, requests=CFG.requests))
 
 
 def test_answer_contract():
@@ -66,7 +67,7 @@ def test_pairing_and_gap_change():
     bad = [dict(raw="", ended=False)] + correct[1:]
     wrong = [dict(case=CASES[0], outcome="wrong")] + actions[1:]
     result = sr.summarize(
-        CFG, CASES, dict(base=bad, adapter=correct), dict(base=actions, adapter=wrong)
+        CFG, REPORTS, dict(base=bad, adapter=correct), dict(base=actions, adapter=wrong)
     )
     assert result["branch"] == "both"
     assert result["descriptive"]["base"]["standard-0"]["paired"]["counts"] == {
@@ -81,8 +82,21 @@ def test_pairing_and_gap_change():
     assert result["mean_switches"]["standard"]["change_action"]["mean"] == pytest.approx(-1 / 144)
     with pytest.raises(ValueError):
         sr.summarize(
-            CFG, CASES, dict(base=bad, adapter=correct), dict(base=actions[::-1], adapter=wrong)
+            CFG, REPORTS, dict(base=bad, adapter=correct), dict(base=actions[::-1], adapter=wrong)
         )
+    for change in (
+        {"prompt": CASES[0]["prompt"]},
+        {"target": CASES[1]["target"]},
+        {"schemas": CASES[0]["schemas"][::-1]},
+        {"parent": 1},
+    ):
+        with pytest.raises(ValueError, match="wrong report partner"):
+            sr.summarize(
+                CFG,
+                [REPORTS[0] | change, *REPORTS[1:]],
+                dict(base=bad, adapter=correct),
+                dict(base=actions, adapter=wrong),
+            )
     with pytest.raises(ValueError):
         sr.switches(CASES, [True] * 863)
     first = [c["target"] == c["schemas"][0]["function"]["name"] for c in CASES]
@@ -113,7 +127,7 @@ def test_replay(tmp_path, monkeypatch):
         None,
         range(3),
         SimpleNamespace(eos_token_id=[2], max_new_tokens=2),
-        CASES,
+        REPORTS,
         [initial] * len(CASES),
         {},
     )
@@ -130,6 +144,10 @@ def test_replay(tmp_path, monkeypatch):
         rows.append({"complete": True})
         path.write_text("\n".join(map(json.dumps, rows)))
     assert runner.report(PATH, "test")["branch"] == "control-failure"
+    actions[0], actions[1] = actions[1], actions[0]
+    with pytest.raises(ValueError, match="wrong action partner"):
+        runner.report(PATH, "test")
+    actions[0], actions[1] = actions[1], actions[0]
     for damage in (
         rows[:-1],
         rows[:1] + rows[2:],

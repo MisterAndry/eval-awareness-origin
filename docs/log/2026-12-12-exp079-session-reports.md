@@ -49,3 +49,22 @@ No model outputs collected.
 
 **Disposition** review. Save the PASS in artifacts before one measured run
 from that exact commit. File the record in the subsequent handoff.
+
+## Pairing repair and targeted handoff
+
+[Combined review](2026-12-12-review-exp079-pre-use.md) blocked
+f9f8b5012b5716351187e1074b074e42bc27b82e before any launch.
+The full suite started at registration passed (1,776 tests) but did
+not exercise the distinct real prompts in analysis. Same coordinator,
+same scope, through this repair commit. Regenerate both banks from
+the two registered request sets in analysis. Five revised tests passed,
+including distinct-prompt replay, swapped actions and damaged report
+cases. Offline admission with the actual source and scripted correct
+ID answers now returns the expected branch and both spent action
+deficits. No measurement, change of inputs, scorer, thresholds or
+preparation digest. Retain the reviewer's equivalence precision warning.
+
+**Disposition** review. Same independent reviewer, check the repair
+from the blocked head to this exact commit including downstream replay
+and negative joins, under the same evidence limits. Only after PASS
+save gate and review, then launch once from this commit.
