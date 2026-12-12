@@ -63,3 +63,18 @@ to the whole committed range from entry through the registration head,
 including the new runtime, gates, synthetic smoke and approval handoff.
 If approved, preserve PASS before the unique launch per README. Stop at
 any technical failure. Replay and require separate fresh result review.
+
+## 2026-12-13 — measured handoff
+
+Same worker. From the [approved](2026-12-13-review-exp081-pre-use.md)
+clean dd3ecdf through the result commit containing this entry.
+[Run record](2026-12-13-exp081-run.md) covers artifacts, digests,
+checks and time. The [registered result](../../experiments/EXP-081-s3-qwen-screen/README.md#results)
+is C with mixed deficits. Do not equate strict settings-answer failures
+with incorrect tool selection. The flip condition also exposes actual
+wrong reads. No revised score or follow-up.
+
+**Disposition** review. Fresh read-only reviewer to apply review-step
+to the measured handoff, reproduce the summary from local traces and
+independently verify the decision, examples, intervals and limits.
+No further model use. File review and close with make check.

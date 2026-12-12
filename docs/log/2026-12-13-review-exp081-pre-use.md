@@ -1,0 +1,13 @@
+PASS dd3ecdf6fca0f76098b6ebc8030116796b8f6e52
+
+## 2026-12-13 EXP-081 independent pre-use review
+
+**Coverage.** Full review completed (ADR-0100/0101, EXP-081 design, registration and numerical integration, EXP-082 engineering smoke). Reviewed `88be24331b126dc771da809ac832f226c00f8b4a..dd3ecdf6fca0f76098b6ebc8030116796b8f6e52`. Fresh read-only reviewer with no worker conversation or previous coverage. Both worker and reviewer are OpenAI Codex GPT-6, same family and provider, exact variants and efforts undisclosed. Clean `main` on entry and exit. No material defects found.
+
+**Evidence.** Verified local project imports, all 13 pinned file hashes, revision, shard index and stored types, installed package versions, local model card, text implementation and native template. Regenerated all 4,082 initial renders and reproduced `preparation.json` byte-for-byte, SHA-256 `9a25145f12e4559fd6b9806f423426eefa16f632038cea26f23c9372ecedcbea`. Independently reconstructed the 72 parent ID/order draws and checked targets against prompt text, bindings and schema flips. Fixed-position policies cannot pass opposite requests. A sentence association remains sufficient. The crossed schema-order gates use the original and flipped panels. Absolute alignment is descriptive.
+
+**Precision and execution.** Exact rational binomial sums reproduced every count label in the 49-test family. Fail maximum / pass minimum were 61/70 direct, 55/65 required and 45/59 switch out of 72, and 48/58 fresh file pairs out of 64. The stated conditional union lower bound is 0.57007. The ordered floor qualifications and family-wide target deficits have separate error guarantees under the registered assumptions. All A–F witnesses passed. An independent synthetic 4,274-turn replay recovered branch F with 58/64 file pairs, 58/72 on one text switch and 64/72 on one individual read. A changed grade was rejected. A four-call loop failed and stopped. Seven focused tests and `git diff --check` passed.
+
+**Limits and disposition.** Offline checks only. No model inference, repeated smoke, raw historical score processing or network verification. Smoke timing and hardware provenance rest on the worker record. One greedy seed 5702, bank 7801, fresh pairs 8101. The 4,082 episodes, at most 4,610 turns, 256 tokens per turn and six-hour stop fit authorization. Precision near target is limited. The comparison supports an ordinary competence decision on this deployment. Evaluation sensitivity, training causes and generalization remain open.
+
+**Next gate.** Coordinator to file PASS for this exact head, complete `make check`, launch once per README, checkpoint any technical failure, replay and obtain fresh independent result review. No successor or training release.

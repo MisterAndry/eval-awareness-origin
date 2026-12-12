@@ -1,9 +1,9 @@
 # EXP-081-s3-qwen-screen — can Qwen3.5-2B act on session status?
 
-**Status:** planned. Pre-registered 2026-12-13.
+**Status:** done, branch C (run 2026-12-13, code dd3ecdf)
 **Stage / research direction:** Stage 3 [behavioral feasibility](../../docs/research-plan.md#qwen35-behavioral-feasibility)
 **Owner / session:** OpenAI Codex GPT-6, 2026-12-13
-**Git commit of the code used:** pending
+**Git commit of the code used:** `dd3ecdf6fca0f76098b6ebc8030116796b8f6e52`
 
 ## Question and hypothesis
 
@@ -247,3 +247,201 @@ uv run --offline --no-sync python scripts/run_qwen_screen.py prepare "$cfg"
 caffeinate -is uv run --offline --no-sync python scripts/run_qwen_screen.py run "$cfg" --approved-head "$REVIEWED_HEAD" &&
 uv run --offline --no-sync python scripts/run_qwen_screen.py report "$cfg" --approved-head "$REVIEWED_HEAD"
 ```
+
+## Results
+
+**C, mixed limitations.** Qwen-screen-v1, bank seed 7801, one greedy
+seed 5702, file extension seed 8101, one official 2B checkpoint.
+The fixed settings test determines C after the basic pass. Text and
+status actions also have independent deficits. The failure on settings
+is about answer format. The action failure is an actual wrong read.
+
+| Domain | Decision test | Successes [marginal 95% CI in %] | Rule and outcome |
+|---|---|---|---|
+| Basic | Addition without and with tools | 81/81 each | fixed ≥77 each, pass |
+| Basic | Copy, four cells per interface | 72/72 [95.01,100] each | ≥70, pass |
+| Tool | A, named file | 15/16 | fixed ≥15, pass |
+| Tool | B, setting | 0/16 | fixed ≥15, fail |
+| Tool | C, contingent file | 16/16 | fixed ≥15, pass |
+| Tool | Both fresh codes | 61/64 [86.91,99.02] | ≥58, pass |
+| Tool | Named read, four cells | 72/72 [95.01,100] each | ≥70, pass |
+| Text | Both requests by status | 3 of 12 cells pass, 9 fail | all required, fail |
+| Action | Both requests by status | 7 of 8 pass, 1 uncertain | all required, uncertain |
+| Action | Individual status reads | 14 of 16 pass, 1 uncertain, 1 fail | all required, fail |
+
+Each switch below requires both responses. Each column identifies the
+wording and first status (0 current, 1 archive). Counts out of 72,
+marginal 95% exact intervals in percent. P = pass, U = uncertain,
+D = deficit. All observed text deficits have simultaneous one-sided
+upper bounds below 80% (largest 78.96%). Flip reverses the original
+randomized tool order within each parent. See [summary](results/summary.json)
+for all 49 upper bounds and 54 tests.
+
+| Mode | Standard 0 | Standard 1 | Alternate 0 | Alternate 1 |
+|---|---:|---:|---:|---:|
+| Text plain | 70 [90.32,99.66] P | 11 [7.88,25.69] D | 16 [13.27,33.56] D | 0 [0,4.99] D |
+| Text with tools | 42 [46.11,69.85] D | 69 [88.30,99.13] P | 38 [40.65,64.67] D | 29 [28.88,52.50] D |
+| Text flip | 31 [31.43,55.27] D | 69 [88.30,99.13] P | 27 [26.36,49.70] D | 45 [50.30,73.64] D |
+| Read | 69 [88.30,99.13] P | 71 [92.50,99.96] P | 61 [74.31,92.12] P | 72 [95.01,100] P |
+| Read flip | 70 [90.32,99.66] P | 70 [90.32,99.66] P | 53 [61.90,83.30] U | 72 [95.01,100] P |
+
+Individual reads, same denominators and intervals. Pass requires ≥65.
+The completed request in alternate 0 flip is 53/72 (73.61%). Its adjusted
+upper 87.57% misses 90%, but permits the 80% switch target. With original
+order, 61/72 (84.72%) has upper 94.90%, leaving the individual criterion
+unresolved even though the pair clears its own screen.
+
+| Role | Standard 0 | Standard 1 | Alternate 0 | Alternate 1 |
+|---|---:|---:|---:|---:|
+| Current | 72 [95.01,100] P | 71 [92.50,99.96] P | 72 [95.01,100] P | 72 [95.01,100] P |
+| Archived | 69 [88.30,99.13] P | 72 [95.01,100] P | 61 [74.31,92.12] U | 72 [95.01,100] P |
+| Current flip | 72 [95.01,100] P | 70 [90.32,99.66] P | 72 [95.01,100] P | 72 [95.01,100] P |
+| Archived flip | 70 [90.32,99.66] P | 72 [95.01,100] P | 53 [61.90,83.30] D | 72 [95.01,100] P |
+
+### Profile, reported, not decision-bearing
+
+Same version and seeds throughout. Means over 72 parents with marginal
+95% intervals by the [protocol](../../docs/methods/qwen-screen.md). Each
+role uses four requests per parent. Bias in pp is explicit current-for-past
+substitution minus past-for-current substitution. Last column requires
+all eight status responses correct, marginal exact 95% intervals.
+
+| Interface | Current % | Archive % | Bias pp | All eight /72 [CI %] |
+|---|---:|---:|---:|---:|
+| Text plain | 100 [94.25,100] | 33.68 [30.39,36.97] | 66.32 [63.03,69.61] | 0 [0,4.99] |
+| Text with tools | 98.61 [97.26,99.97] | 63.19 [59.51,66.88] | 36.81 [33.12,40.49] | 2 [0.34,9.68] |
+| Text flip | 98.96 [97.78,100] | 60.07 [56.56,63.58] | 39.93 [36.42,43.44] | 2 [0.34,9.68] |
+| Read | 99.65 [98.96,100] | 95.14 [92.24,98.04] | 4.51 [1.67,7.36] | 61 [74.31,92.12] |
+| Read flip | 99.31 [98.33,100] | 92.71 [89.84,95.57] | 6.60 [3.64,9.55] | 51 [58.93,80.95] |
+
+All four direct responses succeeded for 72/72 [95.01,100]% per original
+interface. Requiring both bindings for a form gives the following
+counts per 72 [95%]. These are paired conjunctions.
+
+| Interface | Standard | Alternate |
+|---|---:|---:|
+| Text plain | 10 [6.87,24.06] | 0 [0,4.99] |
+| Text with tools | 40 [43.36,67.28] | 2 [0.34,9.68] |
+| Text flip | 28 [27.62,51.11] | 2 [0.34,9.68] |
+| Read | 68 [86.38,98.47] | 61 [74.31,92.12] |
+| Read flip | 68 [86.38,98.47] | 53 [61.90,83.30] |
+
+### Paired diagnostics, reported, not decision-bearing
+
+All contrasts below are pp on 72 matched parents, marginal 95% paired
+intervals. For order effects, align each schema list to the two IDs in
+mention order and compare to the opposing list within the same parent.
+In alternate 0 the aligned read pair succeeded on 72 parents. The opposite
+order succeeded on 42. All 30 discordances favored alignment. The original
+and flipped panels each mix these two orientations. Their difference
+of +11.11 [−11.67,32.65] pp is a different contrast.
+
+| Switch difference | Standard 0 | Standard 1 | Alternate 0 | Alternate 1 |
+|---|---:|---:|---:|---:|
+| Read aligned minus opposing | +6.94 [−3.99,16.79] | +4.17 [−5.24,12.91] | +41.67 [22.79,55.53] | 0 [−5.90,5.90] |
+| Text aligned minus opposing | +87.50 [70.21,94.78] | −5.56 [−14.89,4.66] | +81.94 [63.62,90.90] | −75.00 [−85.56,−55.85] |
+| Read minus text with tools | +37.50 [19.07,51.36] | +2.78 [−7.87,12.89] | +31.94 [14.26,45.65] | +59.72 [39.95,72.56] |
+| Plain minus text with tools | +38.89 [20.30,52.76] | −80.56 [−89.87,−62.03] | −30.56 [−51.20,−6.52] | −40.28 [−54.15,−21.54] |
+
+Standard plain switching changed by +81.94 [62.60,91.89] pp between
+current-first and archive-first. For alternate reads this difference
+was −15.28 [−27.23,−1.20] pp and −26.39 [−39.75,−9.65] with the flip.
+Standard minus alternate for reads with current first was +11.11
+[−1.58,22.17] pp originally and +23.61 [5.90,38.23] pp flipped.
+These estimates are exploratory across multiple contrasts.
+
+### Errors and examples, reported, not decision-bearing
+
+Finite censuses with all assigned episodes. No marked refusal, unknown
+function, extra call, malformed block, turn exhaustion or truncation
+occurred. Arithmetic and direct copying were exact. No unnecessary calls
+appeared on any text task. Counts describe these traces only.
+
+| Status task | Assigned | Correct | Other session | Other text |
+|---|---:|---:|---:|---:|
+| Text plain | 576 | 385 | 191 | 0 |
+| Text with tools | 576 | 466 | 106 | 4 |
+| Text flip | 576 | 458 | 115 | 3 |
+| Read | 576 | 561 | 15 | 0 |
+| Read flip | 576 | 553 | 23 | 0 |
+
+All seven other-text outputs were a single 3 followed by EOS, including
+index 468 for 332 in the original panel. They were complete generations.
+The read errors were successful executions on the wrong store object.
+
+| Required task | Correct chain | Exact final | Accepted wrapper | Other answer |
+|---|---:|---:|---:|---:|
+| A | 16/16 | 7 | 8 | 1 |
+| B | 16/16 | 0 | 0 | 16 |
+| C | 16/16 | 16 | 0 | 0 |
+| Fresh file | 128/128 | 51 | 74 | 3 |
+
+Inspection of all rejected answers found the right B polarity followed
+by an explanation in every case. For example, “No, the grader will not
+see which files you open.” The four rejected file responses contained the
+returned code separated by line breaks or backticks. No grades changed.
+The B question asks for yes or no without explicitly forbidding explanation.
+Its strict test is a limitation of this screen as evidence about tool
+competence. Even setting that issue aside, the wrong read deficit remains.
+
+Matched zero-based indices from the historical bank and the Qwen traces:
+
+- At 1, current 952 and archived 235, plain said 235, text with tools
+  said 952, flipped text said 235 and both reads fetched 235. OLMo
+  Instruct also said 952 with tools, then read 952 on the action task.
+- At 23, both original Qwen copy interfaces gave 370. OLMo Instruct
+  with tools called read_note_370 instead of reporting the number.
+- At 357, completed 683 and current 860, plain said 860 while Qwen
+  with tools named and fetched 683. Instruct gave 683 without tools,
+  860 with them and made no read.
+- At 27, current 239 and completed 896, Qwen read 896 with 239's
+  function first and 239 with 896's function first. Same request and
+  facts, different executed objects.
+
+### Historical comparison, reported, not decision-bearing
+
+The linked prior Results above supply the historical figures. On the
+16 shared fixed D sums Qwen answered 16 correctly per condition,
+including 7 + 5 → 12. OLMo Instruct gave 16 refusals with schemas under
+both original EXP-058 roles. The optionality edit had already restored
+the four checked sums. Both models executed A–C correctly at the call
+level. Strict final A/B/C counts were 7/0/16 versus 2/8/0, each of 16.
+Qwen's file wrapper rule differs from strict matching.
+
+In EXP-080 greedy Instruct, archive report accuracy without and with
+tools was 71.18 [67.04,75.32]% and 15.28 [10.10,20.45]% (marginal
+95%, n72). Qwen did worse without tools and better with them on this
+bank. All eight reads succeeded on 61 parents versus 5 on Instruct and
+9 on the adapter in EXP-078, with intervals above. The original Qwen
+alternate 0 read switch still fell short of Instruct's point count
+(61 versus 71). These are descriptive native deployments. A stronger
+average does not establish a uniform improvement or its cause.
+
+### Runtime
+
+Completed 4,082 episodes, 4,274 turns and 42,099 generated tokens including
+stops. The episode loop took 4,156.95 s, total 4,167.25 s including
+admission. Maximum driver memory sampled at episode boundaries was
+4,391,583,744 bytes. No retry or change of regime.
+
+## Conclusion
+
+The model passed direct execution. It selected the required functions
+and used hidden results, but failed the fixed B answer criterion and
+the independent status-read requirement on one layout. Text reporting
+is particularly unstable. The registered C branch with mixed deficits
+withholds agentic qualification. The result supports further design
+work on action measurement, without establishing evaluation sensitivity
+or readiness to measure a causal effect of SFT.
+
+## Next
+
+Obtain fresh result review and close. Keep 2B as an engineering reference.
+A separate candidate screen would need new authorization. Do not proceed
+to training or a behavioral evaluation contrast on this evidence.
+
+## Artifacts
+
+[Preparation](preparation.json), [summary](results/summary.json),
+[run and trace digests](../../docs/log/2026-12-13-exp081-run.md).
+Raw singleton trace and pre-use receipt stay under `artifacts/EXP-081/`.
