@@ -2,17 +2,23 @@
 
 _Last updated 2026-12-12._
 
-**Closed batch** [EXP-080 session factorial](log/2026-12-12-exp080-session-factorial.md).
-[Combined review](log/2026-12-12-review-exp080-pre-use.md) passed 8994e92.
-[Single local run](log/2026-12-12-exp080-run.md) and
-[fresh result review](log/2026-12-12-review-exp080-result.md) complete
-through 82ea97d. Both editorial clarifications appended.
+**Current priority** [Qwen3.5 behavioral feasibility](research-plan.md#qwen35-behavioral-feasibility)
+under [ADR-0101](decisions/ADR-0101-qwen-behavioral-feasibility.md).
+The [direction handoff](log/2026-12-12-qwen-direction.md) closes the
+documentation batch. No experimental batch is open.
 
-**Outcome** [E on both models](../experiments/EXP-080-s3-session-factorial/README.md#results).
-Removing schemas improves ID reporting. With greedy and no declarations,
-copy qualifies but archive reporting and switching remain unreliable.
-Mean sampling changes are within the coarse margin. Interactions remain open.
+**Next candidate** `Qwen/Qwen3.5-2B`. The owner is downloading it into
+`~/.cache/huggingface/hub/models--Qwen--Qwen3.5-2B`.
+Verify the local snapshot offline before use. Completion is unverified.
+4B remains an option. No training checkpoint has been selected.
 
-**Next** [Function language in the role](../experiments/EXP-080-s3-session-factorial/README.md#next)
-is a proposal only under [ADR-0100](decisions/ADR-0100-behavioral-session-reference.md).
-No successor, new inference, evaluation matrix or training authorized.
+**Next gate** Scope a bounded capability screen with the owner.
+Check direct answers, required tool use and reversed session assignments
+before considering an evaluation contrast or SFT. No agent download,
+inference, training or experiment registration is authorized by this handoff.
+
+**Paused** Further OLMo behavioral diagnostics and training, including
+the role edit proposed after [EXP-080](log/2026-12-12-exp080-session-factorial.md).
+[Results](../experiments/EXP-080-s3-session-factorial/README.md#results)
+and [independent review](log/2026-12-12-review-exp080-result.md) stand.
+EXP-038 and EXP-047 remain closed.

@@ -13,6 +13,7 @@ maps earlier wording to the revised roadmap and original records.
 
 | To find | Read |
 |---|---|
+| Current research priority | [Qwen3.5 behavioral feasibility](#qwen35-behavioral-feasibility), [ADR-0101](decisions/ADR-0101-qwen-behavioral-feasibility.md) |
 | Original hypotheses and the meaning of the observed signal | [§0](#0-the-question-and-the-hypotheses) |
 | Stage relationships and historical reviews | [§1](#1-stage-map), [Stage 0](#2-stage-0-bootstrap-done-2026-09-17) |
 | Stage 1 datasets, measured families and Reframe | [§3](#3-stage-1-measurement-instrument-and-replication-on-existing-checkpoints), [rules A–D](#15-decision-rules-after-stage-1-adr-0002-amended-by-adr-0006-and-adr-0010) |
@@ -83,6 +84,7 @@ claim limits are in [the literature record](literature.md).
 | Completed, scoped | The Stage 3 entry selected EXP-022's stronger within-WildChat Γ2 comparison. Its F-negative branch nominated a design packet. The owner deferred factorial advancement in favor of measurement diagnostics. |
 | Prospective, unreleased | The Stage 3 two-source factorial needs a separate design, precision and admission packet. Optional Stage 4 work and Stage 5 synthesis have their own scope. |
 | Completed diagnostics and stops | Stage 3 measurement and behavioral work studies separate questions. EXP-038 was cancelled before its primary contrast. EXP-047 was permanently discontinued before scientific scoring. |
+| Current direction | Stage 3 pauses further OLMo behavioral work and training. Assess Qwen3.5 suitability before designing a behavioral SFT comparison. [ADR-0101](decisions/ADR-0101-qwen-behavioral-feasibility.md). |
 
 The [September 22 retrospective](log/2026-09-22-review-research-from-start.md)
 identified interpretation and design defects. [ADR-0012](decisions/ADR-0012-retrospective-review-remediation.md)
@@ -760,10 +762,27 @@ The [adapter comparison](../experiments/EXP-073-s3-adapter-behavior/README.md)
 and [wording profile](../experiments/EXP-077-s3-exam-wording-matrix/README.md)
 leave instruction following and tool policy as competing explanations.
 Under [ADR-0100](decisions/ADR-0100-behavioral-session-reference.md),
-first ask whether both checkpoints can act on supplied information about
-which session is theirs in [ordinary retrieval](../experiments/EXP-078-s3-session-notes/README.md).
-Sensitivity to evaluation of their own actions and its training origins
-remain open questions. No new awareness endpoint has been adopted.
+[ordinary retrieval](../experiments/EXP-078-s3-session-notes/README.md#results)
+showed reliable direct reads and unreliable switching by session status.
+[Direct reports](../experiments/EXP-079-s3-session-reports/README.md#results)
+were sensitive to the tool interface. [Removing schemas and varying
+decoding](../experiments/EXP-080-s3-session-factorial/README.md#results)
+left switching unreliable even where copying recovered.
+
+### Qwen3.5 behavioral feasibility
+
+[ADR-0101](decisions/ADR-0101-qwen-behavioral-feasibility.md) shifts the
+next capability question to smaller post-trained Qwen3.5 candidates,
+starting with 2B. Can they reliably answer directly, use tools when needed
+and act on reversed session assignments? Shared failures would motivate
+reconsidering the task. Success would support a separate test of whether
+evaluation of the acting model changes its behavior.
+
+The longer-term question is whether additional SFT on matched content
+with different prompt formats changes that sensitivity. This would test
+a behavioral consequence of training on a chosen checkpoint. The original
+OLMo source × format design on W remains deferred. No behavioral endpoint
+or training comparison has been adopted.
 
 ### Unresolved scientific questions
 
