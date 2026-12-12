@@ -7,9 +7,10 @@ under [ADR-0101](decisions/ADR-0101-qwen-behavioral-feasibility.md).
 The [direction handoff](log/2026-12-12-qwen-direction.md) closes the
 documentation batch. No experimental batch is open.
 
-**Next candidate** `Qwen/Qwen3.5-2B`. The owner is downloading it into
+**Next candidate** `Qwen/Qwen3.5-2B`. The owner supplied the weights in
 `~/.cache/huggingface/hub/models--Qwen--Qwen3.5-2B`.
-Verify the local snapshot offline before use. Completion is unverified.
+The [local weight check](log/2026-12-12-qwen-direction.md#local-weight-check)
+passed. Verify the full snapshot offline before use. No model was loaded.
 4B remains an option. No training checkpoint has been selected.
 
 **Next gate** Scope a bounded capability screen with the owner.

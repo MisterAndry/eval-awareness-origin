@@ -3,8 +3,8 @@
 **Who:** Project owner and OpenAI Codex GPT-6 coordinator, variant and
 effort undisclosed.
 **Scope:** Owner decision and documentation only. Clean main at
-`bd75fae95201e3b589e921b13ac919fb23649813` through the commit containing
-this record.
+`bd75fae95201e3b589e921b13ac919fb23649813` through direction commit
+`e6a3026` and the local weight receipt in this follow-up commit.
 
 ## What was done
 
@@ -33,6 +33,15 @@ No snapshot has been admitted or pinned for a run. No agent download,
 model load, inference, data processing, new artifact or experiment ID.
 No change to any frozen result, recipe or scientific model assignment.
 
+## Local weight check
+
+After the direction commit, local `refs/main` matched the revision above.
+The single shard `model.safetensors-00001-of-00001.safetensors` was
+present (4,548,221,488 bytes). Its SHA-256 matched its local blob name,
+`aa33250c4fc64891ddfaba3a314fd9542ea371843c387178b425fbcc5ed680b1`.
+This verifies local file consistency only. Full snapshot verification
+and runtime compatibility remain open. No cache changes by the agent.
+
 ## Open questions and next handoff
 
 After owner authorization, verify the local revision, required files and
@@ -45,7 +54,8 @@ scientific contrast. Obtain the required fresh review before use.
 
 **Checks.** Verified 27 local links and anchors across the edited sections.
 The sandbox denied the uv cache. With cache access, unmodified `make check`
-passed Ruff, formatting and all 1,782 tests. Only this check receipt was
-added afterwards. Owner-choice recording under AGENTS §5 needs no separate review.
+passed Ruff, formatting and all 1,782 tests. The subsequent weight receipt
+and STATUS update use the repository consistency checks and `git diff --check`.
+Owner-choice recording under AGENTS §5 needs no separate review.
 
 **Disposition:** done for documentation. Await scope for the screen.
