@@ -31,3 +31,17 @@ Return PASS, FIX-BEFORE-USE or OWNER-DECISION for the exact gate and head. Rank 
 Prepare an English review record for `docs/log/` per §5. Include coverage, the fresh-context boundary, independent checks, reproducibility limits and the next gate. Report the actual worker and reviewer models, families and providers, shared identities, and any unknowns. Record full-review disposition as “completed (scope)”, “due (new trigger)” or “not due (reason)”. With an explicit write assignment, save the review record and update the batch log and any changed STATUS or REGISTRY entry, run the relevant `make check`, commit and report the working-tree state. For a read-only assignment, return the record and evidence pointers to the caller for filing.
 
 Follow the language rules in `AGENTS.md` §3. Lead with the verdict, evidence, limits, required action and responsible party. Point to the review record and commit or, for a read-only handoff, the reviewed head.
+
+## Public release review
+
+For an assigned release, identify both source and exported heads. Follow the
+[release procedure](../../../docs/methods/public-release.md). Independently
+compare parents, timestamps, identities and approved metadata substitutions.
+Audit all reachable revisions, including deleted files, messages, archives
+and binary metadata. Check data rights, frozen measurements and the mapping
+from cited original commits. Verify a clean offline checkout without private
+credentials after dependency installation. Trace the report and figure to
+the registered evidence, uncertainty and limits. Verify citation, license
+boundaries and reproducibility instructions. Document blind spots and block
+unresolved disclosures. Never include sensitive matches in the review.
+A passing review does not grant upload or deletion authority.

@@ -163,3 +163,22 @@ Open the Russian owner report with what the verdict or branch means in practice 
 - Local Mac (Apple Silicon, MPS, 64 GB): inference and probing for models up to ~14B in bf16; LoRA only for models ≤ 2B and only for debugging.
 - Modal (USD 30/month credit): all measured SFT runs. Before launching, write the cost estimate in the experiment README and check the remaining monthly budget. Prefer one A100-80GB. Do not use QLoRA for measured conditions: quantisation is a confound.
 - If DGX Spark access materialises: ADR first, then update `docs/methods/compute.md`.
+
+## 11. Public releases
+
+[ADR-0102](docs/decisions/ADR-0102-public-research-releases.md) and the
+[release procedure](docs/methods/public-release.md) apply to the publication
+checkout. Treat every tracked revision and commit message as potentially
+public. Use repository-relative paths, environment variables and role names.
+Keep personal contacts, host details, private session identifiers, credentials
+and inventories out of commits. Preserve public scientific attribution.
+Use a verified public commit identity. Inspect staged changes and run
+`make privacy-check` before committing. Check outgoing history before a push.
+A clean scan alone never authorizes publication.
+
+Maintain the report, index and citation when scientific claims or releases
+change. Keep frozen evidence intact. Record local size, recovery cost and
+verification separately before proposing any disposal. Never delete source
+history, datasets or checkpoints as part of a release. Obtain a fresh release
+review and explicit owner authorization for the exact destination and head
+before uploading. Changes to the private checkout require separate adoption.
