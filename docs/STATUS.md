@@ -3,8 +3,8 @@
 _Last updated 2026-12-12._
 
 **Publication batch** [Local candidate](log/2026-12-12-public-release.md) under
-[ADR-0102](decisions/ADR-0102-public-research-releases.md). Prepare an isolated
-export for independent review. Evidence and verdict travel with the release
+[ADR-0102](decisions/ADR-0102-public-research-releases.md). Check the registry and launcher
+update and review the new export. Evidence and verdict travel with the release
 packet. No upload or artifact deletion.
 
 

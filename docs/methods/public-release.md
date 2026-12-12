@@ -121,3 +121,29 @@ for the locked environment, package, scripts and configs. The frozen operator
 still checks the original receipt identities. The test adapter grants no
 runtime permissions. Retired EXP-047 continuation work stays outside the
 default test set under [ADR-0095](../decisions/ADR-0095-retire-exp047.md).
+
+## Publishing a later batch
+
+Continue day-to-day work on private main. Commit release edits on the
+private preparation line. Keep the public clone clean. If it contains a local
+edit, save that diff and bring it into preparation before exporting.
+
+For example, after 20 new commits, fetch the private main tip into the
+preparation checkout by local path. Inspect the commits reachable from that
+tip but absent from preparation. Use the last included private research
+commit and the chosen cutoff to check the range. A count alone cannot
+establish that all intended commits and no others will be exposed.
+
+Merge the chosen private tip into preparation, preserving its ancestry.
+Resolve conflicts there. Keep release documentation, scientific status and
+the [experiment registry](../../experiments/REGISTRY.md) current. Classify
+new completed studies in the release config and regenerate the reader files.
+The export includes the new research commits and release integration commits.
+Follow the previous-map and review steps above. Verify that the last public
+tip is an ancestor of the new public tip before updating the public clone
+by fast-forward. Preserve the new complete TSV for the next edition.
+
+For [EXP-070](../../experiments/EXP-070-s3-instruct-wild-sft/README.md),
+the historical Mac launcher now lives in
+[scripts](../../scripts/run_exp070_from_mac.sh). Its registered private
+revision, access checks and resource requirements still apply.

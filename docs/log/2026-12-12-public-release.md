@@ -64,3 +64,20 @@ The original and public entries matched at both historical revisions.
 Targeted tests on the source checkout passed. Next check the entire
 re-export in a fresh clone and obtain a targeted independent recheck covering
 privacy, documentation and test compatibility. Disposition: review.
+
+## 2026-12-12 · Layout and registry follow-up
+
+OpenAI Codex GPT-6 coordinator, effort undisclosed. The previous release
+passed the targeted recheck at public a417143cb5347576a527cc93e563a3b1d16ba5c0,
+private preparation f1adece9337da02d609ca66141ceb84b2d2200a9. The owner
+removed the empty line between EXP-051 and EXP-052 in the public checkout.
+This commit carries that exact formatting fix into preparation and moves
+the EXP-070 shell launcher under scripts. Its working directory is the
+project root. No other caller referenced the root filename.
+
+Checked shell syntax, executable mode and the normal, low-memory and failure
+paths with an inert command substitute from another working directory.
+No client, Spark call or training ran. No scientific status or result changed.
+The publication method describes later batches. Compare the new export
+against the prior map, check the public clone and re-review the exact update.
+Keep final checks with the release packet. Disposition: review.

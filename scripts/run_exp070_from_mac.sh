@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 export EVALAWARE_DATA_DIR="$PWD/data"
 export EVALAWARE_ARTIFACTS_DIR="$PWD/artifacts"
 export UV_NO_SYNC=1
