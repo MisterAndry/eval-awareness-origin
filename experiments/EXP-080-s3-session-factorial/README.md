@@ -495,3 +495,19 @@ No successor authorized.
 
 Local receipts in `artifacts/EXP-080/`, [run](../../docs/log/2026-12-12-exp080-run.md),
 [batch](../../docs/log/2026-12-12-exp080-session-factorial.md).
+
+## Editorial corrections after independent review (2026-12-12)
+
+The [result review](../../docs/log/2026-12-12-review-exp080-result.md)
+verified the scores and decisions. These clarifications supersede two
+statements in the frozen Results prose.
+
+- The explanation for rejecting F overstates the number of possible
+  substantial gains. On both models GN−GT and SN−GT allow gains above
+  15 pp, sufficient to reject that classification. Instruct ST−GT
+  excludes such a gain (upper +10.45 pp). Adapter ST−GT still allows
+  it (upper +15.56 pp), under the same simultaneous bounds.
+- At index 23 the two Instruct ST replies described as refusal-marked
+  contain refusal language followed by a native null block. Repeats
+  1 and 3 (zero-based) score as tool/invalid, the other three as
+  tool/correct. All five score zero on the requested text response.

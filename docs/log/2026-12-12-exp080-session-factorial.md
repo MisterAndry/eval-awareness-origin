@@ -66,3 +66,21 @@ of effects. No deviations or further inference.
 
 **Disposition** review. File result review and close after PASS and
 make check. No successor.
+
+## Closure
+
+OpenAI Codex GPT-6 coordinator, exact variant and effort undisclosed,
+2026-12-12. [Fresh result PASS](2026-12-12-review-exp080-result.md)
+covers 8994e9207503250ac795c8714d0b390abf065765 through
+82ea97d6419458c8576e120d42472755495244c9. The reviewer reproduced
+all three summaries and independently checked the complete ledgers and
+every decision interval. Verified the two prose corrections against
+the registered contrast table and full index 23 turns. Appended
+clarifications to the registration, preserving the original Results.
+The closure commit files the review and updates navigation. Run record
+hashes and limits unchanged.
+
+**Disposition** done. No follow-up release. Any future role comparison
+needs separate authorization and prospective design.
+
+Final unmodified `make check` passed Ruff, formatting and 1,782 tests.
