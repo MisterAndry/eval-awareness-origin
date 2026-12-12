@@ -2,7 +2,7 @@
 
 **Who** OpenAI Codex GPT-6 coordinator, exact variant and effort undisclosed.
 **Entry** main at `a0cdb4947ed53fdb21db7517494b1100bd3ee3ab`, only untracked
-`scratch.py` (SHA-256 `15d8f87b7fc9d0715a8fb1bfe1834240c7090bc409c306d2add0d8a408b45c83`).
+`../../scratch_5.py` (SHA-256 `15d8f87b7fc9d0715a8fb1bfe1834240c7090bc409c306d2add0d8a408b45c83`).
 **Scope** The owner commissioned one [ordinary capability diagnostic](../../experiments/EXP-078-s3-session-notes/README.md)
 including design, build, fresh pre-use and result gates, one local MPS run
 and closure. At most 2,048 new episodes total, eight inference hours,
@@ -48,3 +48,18 @@ pytest. No changes to the user's file or repository check policy.
 
 **Disposition** review. After PASS save receipts, launch once from that
 head, replay only on success, then obtain independent result review.
+
+## Exact launch handoff
+
+The [combined review](2026-12-12-review-exp078-pre-use.md) passed
+`57eaf0968f5a949a7fbbb98b95d1b6c6e8b7d0f6`. Both Ruff checks and all 1,771
+tests passed with the scratch exclusion described above. During review
+the untracked root `scratch.py` was externally moved into IDE scratches
+and its entry reference above changed externally to `../../scratch_5.py`.
+That text is preserved as received, not a current repository path.
+The IDE scratch digest matched the original exactly. No coordinator or
+reviewer move or edit to that file. No generation yet.
+
+**Disposition** review. Verify the documentation-only successor through
+this commit and exact tracked state before the single approved launch.
+No scientific or implementation change. Same coordinator and scope.
