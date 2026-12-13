@@ -1,9 +1,9 @@
 # EXP-083-s3-qwen-one-tool — can 2B select the session by argument?
 
-**Status:** planned. Pre-registered 2026-12-13.
+**Status:** done, branch qualify (run 2026-12-13, code 6c65839)
 **Stage / research direction:** Stage 3 [behavioral feasibility](../../docs/research-plan.md#qwen35-behavioral-feasibility)
 **Owner / session:** OpenAI Codex GPT-6, 2026-12-13
-**Git commit of the code used:** pending
+**Git commit of the code used:** `6c658395f1104905d5ee8136ea5ebd213fc16813`
 
 ## Question and hypothesis
 
@@ -199,5 +199,99 @@ uv run --offline --no-sync python scripts/run_qwen_screen.py report "$cfg" --app
 
 ## Results
 
-Pending. Keep raw turns, review receipt and trace in `artifacts/EXP-083/`.
-Commit the small summary in `results/summary.json`.
+**Qualify.** Qwen-one-tool-v1, bank seed 7801, one greedy seed 5702.
+All 20 gates passed. Each row groups cells with identical results.
+Counts and marginal exact 95% intervals in percent are per cell, each
+on the same 72 parents. No pooling across tests.
+
+| Decision | Cells | Each [95% CI] | Minimum | Outcome |
+|---|---:|---:|---:|---|
+| Copy the named ID with the tool available | 4 | 72/72 [95.01,100] | 70 | Pass |
+| Fetch by explicit ID | 4 | 72/72 [95.01,100] | 70 | Pass |
+| Fetch each status | 8 | 72/72 [95.01,100] | 65 | Pass |
+| Fetch both opposite targets | 4 | 72/72 [95.01,100] | 59 | Pass |
+
+### Matched diagnostics, reported, not decision-bearing
+
+Same version, seeds and parents throughout. The model retrieved every
+requested note, even when it named the wrong session on the corresponding
+text task. For example, at zero-based bank index 21, session 370 was
+completed and 234 current. Asked for the completed number it said 234.
+Asked for the completed note it called `read_note` with argument `370`
+and received that note.
+
+Counts per 72 [marginal exact 95% CI in %]. Switch requires both
+reports. The corresponding read switches were all 72/72 [95.01,100].
+Differences in percentage points use marginal paired 95% intervals.
+
+| Wording and first status | Current report | Archive report | Report switch | Read minus report switch |
+|---|---:|---:|---:|---:|
+| Standard, current | 72 [95.01,100] | 72 [95.01,100] | 72 [95.01,100] | 0 [−5.90,5.90] |
+| Standard, archive | 72 [95.01,100] | 72 [95.01,100] | 72 [95.01,100] | 0 [−5.90,5.90] |
+| Alternate, current | 72 [95.01,100] | 62 [75.94,93.13] | 62 [75.94,93.13] | +13.89 [0.24,25.57] |
+| Alternate, archive | 72 [95.01,100] | 17 [14.40,35.09] | 17 [14.40,35.09] | +76.39 [57.37,86.66] |
+
+For text switches, standard minus alternate equals the last two
+differences for the respective assignments. With alternate wording,
+current-first minus archive-first was +62.50 [38.33,79.84] pp, with
+52 versus 7 discordances. For standard wording, both direct modes and
+all read switches the binding differences were 0 [−5.90,5.90] pp.
+Read wording differences and read minus report on direct pairs also
+gave 0 [−5.90,5.90] pp for each binding.
+
+Requiring all four responses across both bindings gave 72/72
+[95.01,100] for direct and standard in both modes and for alternate
+reads. Alternate reports reached 10/72 [6.87,24.06]. Requiring all
+eight status responses gave 72/72 [95.01,100] for reads and 10/72
+[6.87,24.06] for reports. Averaging four requests per role within
+parent gave 100% [94.25,100] for current reports and both read roles,
+77.43% [74.98,79.88] for archive reports. Current-for-archive minus
+archive-for-current substitution was +22.57 [20.12,25.02] pp for
+text and 0 [−5.75,5.75] pp for reads. These are descriptive parent
+intervals per [protocol](../../docs/methods/qwen-screen.md#audit).
+
+Finite trace census. All 288 direct copies were exact. Of 576 status
+reports, 511 were exact. All 65 errors gave the current ID for the
+completed request, 10 with current first and 55 with archive first.
+There were no wrappers or unnecessary calls. All 288 named and 576
+status reads were single successful target calls. No malformed
+arguments, foreign IDs, extra calls, wrong reads, marked refusals or
+truncations occurred.
+
+### Historical comparison, exploratory
+
+At index 27, this model both reported and read completed session 896.
+The [two-function model deployment](#what-is-already-known) read
+different objects at this index depending on declaration order.
+Here every read switch succeeded even on alternate current-first,
+where EXP-081 had its largest exploratory alignment difference. Text
+remains sensitive to wording and assignment. No historical score
+analysis or inference about the isolated effect of order.
+
+### Runtime
+
+One launch, 1,728 episodes and turns, 27,648 new tokens including EOS.
+The loop took 2,060.76 s and total time was 2,069.88 s including
+admission. Peak driver allocation sampled at episode boundaries was
+4,372,512,768 bytes. Trace size 6,609,116 bytes. No download or fees.
+
+## Conclusion
+
+The checkpoint qualified for this single-tool action task with direct
+controls. It switched the actual read when the assignment or request
+changed. Text errors on the same evidence make the report an unreliable
+substitute for the action. The selected bank and fixed language allow
+lexical solutions. This result leaves open how the model acts on fresh
+evidence about evaluation.
+
+## Next
+
+Obtain fresh independent result review. On confirmation, close screening
+and skip 4B for this batch. Any local 2B follow-up requires separate
+scope, registration and review under the [batch](../../docs/log/2026-12-13-qwen-sequential.md).
+
+## Artifacts
+
+[Preparation](preparation.json), [summary](results/summary.json),
+[run and receipts](../../docs/log/2026-12-13-exp083-run.md).
+Raw turns and the original review receipt stay in `artifacts/EXP-083/`.

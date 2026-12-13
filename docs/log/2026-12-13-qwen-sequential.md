@@ -64,3 +64,24 @@ design, pre-registration and integration review. No inference. After
 PASS use the [registered commands](../../experiments/EXP-083-s3-qwen-one-tool/README.md#how-to-run)
 from the clean approved head, checkpoint any technical failure, replay
 and require separate independent result review before branching.
+
+## 2026-12-13 — EXP-083 measured handoff
+
+Same worker, [approved](2026-12-13-review-exp083-pre-use.md) clean
+`6c658395f1104905d5ee8136ea5ebd213fc16813` through the result commit
+containing this entry. [Run record](2026-12-13-exp083-run.md) covers
+execution, artifact digests and replay. The [registered decision](../../experiments/EXP-083-s3-qwen-one-tool/README.md#results)
+is qualify on this ordinary action interface. The text diagnostic
+shows errors despite successful reads. No evaluation contrast.
+Of the five measured hours, 2,069.88 seconds were spent including
+admission. At most 15,930 whole seconds remain.
+Verified the unchanged registration outside the two run fields, local
+links and verbatim pre-use receipt. After granting uv cache access,
+`make check` passed Ruff, formatting and all 1,794 tests.
+
+**Disposition** review. A fresh read-only reviewer should apply
+review-step to this measured range, verify the receipt and local trace,
+reproduce the summary, check the assigned denominators, intervals,
+examples and interpretation. No model use. On confirmation skip 4B.
+The coordinator then chooses whether to scope any separate 2B work
+within the authorization above.
