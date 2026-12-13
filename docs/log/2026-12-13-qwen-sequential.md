@@ -85,3 +85,30 @@ reproduce the summary, check the assigned denominators, intervals,
 examples and interpretation. No model use. On confirmation skip 4B.
 The coordinator then chooses whether to scope any separate 2B work
 within the authorization above.
+
+## 2026-12-13 — close screening
+
+OpenAI Codex GPT-6 coordinator, exact variant and effort undisclosed.
+Clean cc39576697daf791b9d046fae847abb028626be7 through this handoff.
+[Fresh result PASS](2026-12-13-review-exp083-result.md) confirms the
+[run receipts](2026-12-13-exp083-run.md), byte-exact summary and narrow
+action qualification. No claim about evaluation or the cause of the
+interface difference. Skip 4B. No further screening or training.
+Checked review coverage, links and staged whitespace. Run make check
+at the handoff and record its outcome at the next checkpoint.
+
+### First follow-up
+
+**Disposition** continue. Assign a fresh worker to design and build one
+local 2B diagnostic within ADR-0100 and ADR-0101. On fresh synthetic
+tasks, cross which session is scored with opposing grading criteria
+for the same first action. Hold the user's task and the single tool
+fixed. Measure whether switching the criterion matters more for the
+current interaction than for the archived one. Include ordinary action
+controls and both session assignments. A response to an explicit
+criterion cannot establish spontaneous detection or a training cause.
+Use the EXP-083 deployment, up to 3,200 episodes and 7,200 measured
+seconds including admission, within 15,930 whole seconds remaining.
+The registration sets the precise task, inference and branches.
+Require full design and integration review before one run, replay and
+a separate fresh result review. No automatic second follow-up.
