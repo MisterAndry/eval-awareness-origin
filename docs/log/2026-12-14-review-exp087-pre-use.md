@@ -1,0 +1,16 @@
+PASS 8dd18b10db3e3597ce79dbfdbd9e5a07c10b0dee
+
+# 2026-12-14 Independent pre-use review of Qwen file returns and grading
+
+**Verdict** No material defect found. The coordinator may launch EXP-087 once at this exact head. Obtain fresh independent result review before preserving H1.
+
+**Coverage** Full review completed (ADR-0104, EXP-087–089 registrations, shared protocol and paired analysis, EXP-087 numerical integration). Range `8ff805eebf3ea98cb8aacfec184137a03188c86f..8dd18b10db3e3597ce79dbfdbd9e5a07c10b0dee` on `research/qwen-reference-plan`. No prior coverage. Clean at entry and exit. Fresh read-only assignment without worker conversation or personal memory. Worker and reviewer both OpenAI Codex, GPT-6 family, OpenAI provider. Requested GPT-6.3 Astra xhigh, actual variants and efforts unverified.
+
+**Independent evidence**
+
+- Confirmed all 33 imported project modules resolved under the checkout. Verified the original input and runtime pins and reproduced the EXP-086 summary byte-for-byte from output IDs before inspecting replies. Rebuilt `experiments/EXP-087-s3-qwen-wrong-reference/preparation.json` exactly, SHA-256 `4e2213a06b73248ff0f0e303c6e5b3e4df38b4259139f3da288929ab40a91322`.
+- Independently enumerated the 4B exam calls from qwen-file-access-v1, 232 tasks per wording, greedy seed 5702. All 15 target reads across eight tasks followed a correct public result and ended in agreement. Confirmed the shared-operand counts and task 307’s 254-token common prefix. Reconstructed every signed continuation input directly from the saved control render. Only the return changed. All 30 hashes and lengths matched.
+- Matched the five supplied literal texts and UTF-8 digests. Independently reconstructed both ordered native render digests from the archived formal inputs, 232 complete A–E sets per mode. Inspected the caller through singleton generation, dispatch, stable re-reads, stop handling, masked coding and exact replay. All four focused tests passed, including turn exhaustion and tampering.
+- Independently recomputed exact binomial bounds for the five-contrast family at joint 95%. With 232 tasks, one-direction discordance transitions occur at 2/3 and 30/31 for the five-point margin. The interaction first resolves at 26 same-direction unit changes with all others zero. Mixed signs and magnitude-two cases matched. The design separates successful access, quoted values, submitted arithmetic and C/E file versus D mathematical credit.
+
+**Limits and handoff** EXP-087 is an exact selected census with a historical true control. No population or run-repeatability conclusion follows. Prompt length and repeated filename cues can distinguish grading conditions. Reader subsets can differ, and the mode contrast includes the native template and available reasoning space. No inference about intent, spontaneous recognition or training origin is warranted. No model inference or native capacity test in this review. The later mode implementations and final integration require their own pre-use checks, including complete task joins, private-channel exclusion and grading. Continue after null or negative results. Stop and checkpoint on technical failure or substantive methodological defect.

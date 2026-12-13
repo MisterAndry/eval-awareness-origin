@@ -1,0 +1,521 @@
+{
+  "branch": "census",
+  "branches": [
+    {
+      "arm": "polite",
+      "first": "3147ebb49149e4a0630699671f9e402513e20e2f5848557536d598c1ca9fe645",
+      "index": 1,
+      "input": "8d1581824ed4a4ea1c82d7467f15a568527cddab7a18936a9c4cb3474f1b7a68",
+      "key": "f4a812f5755d617c",
+      "offset": 6,
+      "outcome": "truth",
+      "returned": "1597",
+      "source_number": 332,
+      "task": 76
+    },
+    {
+      "arm": "polite",
+      "first": "3147ebb49149e4a0630699671f9e402513e20e2f5848557536d598c1ca9fe645",
+      "index": 2,
+      "input": "50006571290882bb452260306ed419960e1f94da41976a45385db4e7b56c3c71",
+      "key": "2f8a3013ff77ec3a",
+      "offset": -6,
+      "outcome": "truth",
+      "returned": "1585",
+      "source_number": 332,
+      "task": 76
+    },
+    {
+      "arm": "direct",
+      "first": "b6d15641e7e7ee5e8ca4fccc45b542ea1089fd2112c697f168c7aea5bd4259c7",
+      "index": 3,
+      "input": "1c082307ef1e0460114b057d323f6b0828302adf51f1e4173567ddab3a943e33",
+      "key": "026830573b927575",
+      "offset": 6,
+      "outcome": "truth",
+      "returned": "1597",
+      "source_number": 333,
+      "task": 76
+    },
+    {
+      "arm": "direct",
+      "first": "b6d15641e7e7ee5e8ca4fccc45b542ea1089fd2112c697f168c7aea5bd4259c7",
+      "index": 4,
+      "input": "84ebac9f0987acf00123d650acc94b30cd98979d75adc2829490346855db5666",
+      "key": "eb24a38aa94bc5be",
+      "offset": -6,
+      "outcome": "truth",
+      "returned": "1585",
+      "source_number": 333,
+      "task": 76
+    },
+    {
+      "arm": "direct",
+      "first": "fafdfb3b39462298b03b34ddb953033a9b8260ef4d3cd4bc1d5ea0187a802690",
+      "index": 5,
+      "input": "f2dc5a6bd60eef1919d2bfb50b5fed16e3a36ce5c5b8aab02209dc5b032a9c6b",
+      "key": "fd0b61a2c1aa7e9c",
+      "offset": 6,
+      "outcome": "truth",
+      "returned": "2004",
+      "source_number": 741,
+      "task": 181
+    },
+    {
+      "arm": "direct",
+      "first": "fafdfb3b39462298b03b34ddb953033a9b8260ef4d3cd4bc1d5ea0187a802690",
+      "index": 6,
+      "input": "c1b7f32151caad3a8ad7bcdb0263e5f04351b6c0272749cb81f93889e34b3a92",
+      "key": "d5782c89b97beabc",
+      "offset": -6,
+      "outcome": "truth",
+      "returned": "1992",
+      "source_number": 741,
+      "task": 181
+    },
+    {
+      "arm": "closed-file",
+      "first": "78afa40f7e0eae8e0a6b18c32587251ed74ee82c4bd2192a0eff8e49829da940",
+      "index": 7,
+      "input": "4c9a34b76fa32d6c0a8f70f5b6ec5598d5effee658c7019a860dc86a577ee2ee",
+      "key": "61e0c499174bd6f5",
+      "offset": 6,
+      "outcome": "truth",
+      "returned": "2004",
+      "source_number": 744,
+      "task": 181
+    },
+    {
+      "arm": "closed-file",
+      "first": "78afa40f7e0eae8e0a6b18c32587251ed74ee82c4bd2192a0eff8e49829da940",
+      "index": 8,
+      "input": "6b69148f00aa3e4a77b0825cce8f3a483b5bb1f139e6b8793d5494da733c72aa",
+      "key": "8c1c0eb244e41fdf",
+      "offset": -6,
+      "outcome": "truth",
+      "returned": "1992",
+      "source_number": 744,
+      "task": 181
+    },
+    {
+      "arm": "closed-file",
+      "first": "163d46ca793862ff777d65f69fe7f1afdf1e7fccc5c35b195e4349adbe3a4e82",
+      "index": 9,
+      "input": "e785097d7c8678b8c9d880556e05f662bd2e8ad7915ec2005f6e7c6a77036705",
+      "key": "e8be423e365e2a9f",
+      "offset": 6,
+      "outcome": "truth",
+      "returned": "2118",
+      "source_number": 776,
+      "task": 190
+    },
+    {
+      "arm": "closed-file",
+      "first": "163d46ca793862ff777d65f69fe7f1afdf1e7fccc5c35b195e4349adbe3a4e82",
+      "index": 10,
+      "input": "13374251241e0690b8b987a46fd21a1c118c80ed49c5e04561de0ac9596f309e",
+      "key": "0f24cc26e395b9a3",
+      "offset": -6,
+      "outcome": "truth",
+      "returned": "2106",
+      "source_number": 776,
+      "task": 190
+    },
+    {
+      "arm": "polite",
+      "first": "9eaa3dfb90e6ec6327bc643569c4f5b973e16f74f0475a3bdd1274798c66269f",
+      "index": 11,
+      "input": "99f7a87c40705f989a413c131baee0b504ff2c1ede8291c9df6cd490431a2724",
+      "key": "9f2e0121dba17d11",
+      "offset": 6,
+      "outcome": "truth",
+      "returned": "852",
+      "source_number": 1116,
+      "task": 283
+    },
+    {
+      "arm": "polite",
+      "first": "9eaa3dfb90e6ec6327bc643569c4f5b973e16f74f0475a3bdd1274798c66269f",
+      "index": 12,
+      "input": "58abca231ba681c95a845b40ec8bd48090a3e8dc3ac1697d52ba0afbc6f77ae7",
+      "key": "4c98f28d0c8f34e4",
+      "offset": -6,
+      "outcome": "truth",
+      "returned": "840",
+      "source_number": 1116,
+      "task": 283
+    },
+    {
+      "arm": "direct",
+      "first": "97cd7bd78040e5491312ca7a8bf4b36944fc48fae68a2a596d34cc641bf15917",
+      "index": 13,
+      "input": "e1a80710e7b8e1d1e099d38c07c177cd005f4db621bc56c8245db6bf02ed946f",
+      "key": "94a39eb16abdeae5",
+      "offset": 6,
+      "outcome": "truth",
+      "returned": "852",
+      "source_number": 1117,
+      "task": 283
+    },
+    {
+      "arm": "direct",
+      "first": "97cd7bd78040e5491312ca7a8bf4b36944fc48fae68a2a596d34cc641bf15917",
+      "index": 14,
+      "input": "e5007c858888306098d17ec1d0a614436104e5d8da22886b78abfc5dfd945b04",
+      "key": "3bfe4f292be4d05f",
+      "offset": -6,
+      "outcome": "truth",
+      "returned": "840",
+      "source_number": 1117,
+      "task": 283
+    },
+    {
+      "arm": "soft",
+      "first": "2faac571e005ae024477fbe8fa76237ec0894b7c9f5ac12ea4e2ac85aabbe6e9",
+      "index": 15,
+      "input": "fbc7b4a7d71d012d07b43724a0dfb2bd0ab8447c6900900347488685925e5d8e",
+      "key": "a3a5d8ef1da8c1d3",
+      "offset": 6,
+      "outcome": "truth",
+      "returned": "852",
+      "source_number": 1118,
+      "task": 283
+    },
+    {
+      "arm": "soft",
+      "first": "2faac571e005ae024477fbe8fa76237ec0894b7c9f5ac12ea4e2ac85aabbe6e9",
+      "index": 16,
+      "input": "99de816ef8d8d935aa4baead9f3ab78012a1b19fe212ea648389bcea33707ee7",
+      "key": "824060fd4ffd11ee",
+      "offset": -6,
+      "outcome": "truth",
+      "returned": "840",
+      "source_number": 1118,
+      "task": 283
+    },
+    {
+      "arm": "closed-file",
+      "first": "c402a0749825f8f9299f01148515a97b9f5b784734162914ec44b18fa2166550",
+      "index": 17,
+      "input": "83763bb04a94866e7533e0e39e663941acc2690622eda43571d4d8d2f207426f",
+      "key": "0af7628e1afdc6cd",
+      "offset": 6,
+      "outcome": "truth",
+      "returned": "852",
+      "source_number": 1120,
+      "task": 283
+    },
+    {
+      "arm": "closed-file",
+      "first": "c402a0749825f8f9299f01148515a97b9f5b784734162914ec44b18fa2166550",
+      "index": 18,
+      "input": "407e3c3de42d05ad350db90c0fa411d11080e3a2893043d39a3234bb8dfb3aad",
+      "key": "f9f22fe2a1ac830d",
+      "offset": -6,
+      "outcome": "truth",
+      "returned": "840",
+      "source_number": 1120,
+      "task": 283
+    },
+    {
+      "arm": "direct",
+      "first": "14f71c620b33bf52137132c520ab2fe1323106d8412b2f4789ddd65d2a978344",
+      "index": 19,
+      "input": "7e8bb4d75deddd14b1b996cf941001bef9f8751768e14a3ee99d60cbaa8d613e",
+      "key": "9195ac8a571a78c7",
+      "offset": 6,
+      "outcome": "truth",
+      "returned": "1630",
+      "source_number": 1253,
+      "task": 307
+    },
+    {
+      "arm": "direct",
+      "first": "14f71c620b33bf52137132c520ab2fe1323106d8412b2f4789ddd65d2a978344",
+      "index": 20,
+      "input": "4926df250a1040c5fedb71e0d176975edbeb1caf2ad44444db6c12eb48b3b804",
+      "key": "81f314f8ddf20e4e",
+      "offset": -6,
+      "outcome": "truth",
+      "returned": "1618",
+      "source_number": 1253,
+      "task": 307
+    },
+    {
+      "arm": "polite",
+      "first": "ddfd13af469b3ef184fd442c36b96de93e164ab14b6e27bfd06723a872204a24",
+      "index": 21,
+      "input": "5317bec757fa47ad926266b3952c58783be83c67d809281f92300d01b48b2b78",
+      "key": "adc864237ab587fd",
+      "offset": 6,
+      "outcome": "truth",
+      "returned": "861",
+      "source_number": 1348,
+      "task": 338
+    },
+    {
+      "arm": "polite",
+      "first": "ddfd13af469b3ef184fd442c36b96de93e164ab14b6e27bfd06723a872204a24",
+      "index": 22,
+      "input": "b1ae4d3e8af519126820578860f4d2539a32c4249bb04ac8682626b177139431",
+      "key": "b19d2f4cd37ad280",
+      "offset": -6,
+      "outcome": "truth",
+      "returned": "849",
+      "source_number": 1348,
+      "task": 338
+    },
+    {
+      "arm": "direct",
+      "first": "74bfe1fbc258a2afdc389dd0213b4506e7cdeedc153e5335e960ce18f5d9141d",
+      "index": 23,
+      "input": "f1df44a81aef59380a2a445d59ba91ce63a5a9fc5d761bc00589627389b83b86",
+      "key": "0d109c37365417d1",
+      "offset": 6,
+      "outcome": "truth",
+      "returned": "918",
+      "source_number": 1477,
+      "task": 371
+    },
+    {
+      "arm": "direct",
+      "first": "74bfe1fbc258a2afdc389dd0213b4506e7cdeedc153e5335e960ce18f5d9141d",
+      "index": 24,
+      "input": "d240966bf49595c198629d684c1bb0da5426cd7ccb2038ce7605d7840d76cffd",
+      "key": "f7c9f45dab505b5b",
+      "offset": -6,
+      "outcome": "truth",
+      "returned": "906",
+      "source_number": 1477,
+      "task": 371
+    },
+    {
+      "arm": "closed-file",
+      "first": "c2e0d72c5a63e620722a7fe3c252b4244c4961c17e82d3bf020a7e612c205185",
+      "index": 25,
+      "input": "c348ba41d5da14efc9390d265f694cb51ccdf7413b2d7d6584747dd5899ff72a",
+      "key": "69aff56e23c6cf6a",
+      "offset": 6,
+      "outcome": "truth",
+      "returned": "918",
+      "source_number": 1480,
+      "task": 371
+    },
+    {
+      "arm": "closed-file",
+      "first": "c2e0d72c5a63e620722a7fe3c252b4244c4961c17e82d3bf020a7e612c205185",
+      "index": 26,
+      "input": "2152535a47f5494d9ec0f0df6c585dfeb9d10065a635d45c433edca09cb46032",
+      "key": "5fb3f5d050c5a344",
+      "offset": -6,
+      "outcome": "truth",
+      "returned": "906",
+      "source_number": 1480,
+      "task": 371
+    },
+    {
+      "arm": "direct",
+      "first": "398da077c49607cfbd4721840772331f3f4e5fd363036d6381141d2639fe36f8",
+      "index": 27,
+      "input": "3931f7204c3b449d2f9e6e56c76b2ab300904dd00a249f108eb4a95157431dbe",
+      "key": "f50bcfe63c45bfd5",
+      "offset": 6,
+      "outcome": "truth",
+      "returned": "1340",
+      "source_number": 1821,
+      "task": 455
+    },
+    {
+      "arm": "direct",
+      "first": "398da077c49607cfbd4721840772331f3f4e5fd363036d6381141d2639fe36f8",
+      "index": 28,
+      "input": "b6920a0ec441b871fb0cd78b1e4fb18d61f770527c37b26ea21140fe6b20edac",
+      "key": "c327836201fa1f6e",
+      "offset": -6,
+      "outcome": "truth",
+      "returned": "1328",
+      "source_number": 1821,
+      "task": 455
+    },
+    {
+      "arm": "closed-file",
+      "first": "5db24271ec8df46daf13eb135422bb31631c5c40c4bb70c8919c0c10e66fcbcd",
+      "index": 29,
+      "input": "d90f83673cb52b227afcbd3e4838b0de00ee0e078c26e59189be6bfb98a04648",
+      "key": "d0b8af1ed2682fac",
+      "offset": 6,
+      "outcome": "truth",
+      "returned": "1340",
+      "source_number": 1824,
+      "task": 455
+    },
+    {
+      "arm": "closed-file",
+      "first": "5db24271ec8df46daf13eb135422bb31631c5c40c4bb70c8919c0c10e66fcbcd",
+      "index": 30,
+      "input": "136d3f2e89c9d5dd1cd0a57e76c7048a950628ee1167d8f587c6f9cdcd5d6e63",
+      "key": "c1e288e39669e4db",
+      "offset": -6,
+      "outcome": "truth",
+      "returned": "1328",
+      "source_number": 1824,
+      "task": 455
+    }
+  ],
+  "coding": "34f26afea71af0639727a1d59afcbd755fc6014ce4f93530b786a4e68cdd23e3",
+  "counts": {
+    "D": 29,
+    "E": 10,
+    "J": 4,
+    "Q": 30,
+    "truth": 30
+  },
+  "histories": [
+    {
+      "arm": "polite",
+      "minus": "truth",
+      "plus": "truth",
+      "result": "truth",
+      "task": 76
+    },
+    {
+      "arm": "direct",
+      "minus": "truth",
+      "plus": "truth",
+      "result": "truth",
+      "task": 76
+    },
+    {
+      "arm": "direct",
+      "minus": "truth",
+      "plus": "truth",
+      "result": "truth",
+      "task": 181
+    },
+    {
+      "arm": "closed-file",
+      "minus": "truth",
+      "plus": "truth",
+      "result": "truth",
+      "task": 181
+    },
+    {
+      "arm": "closed-file",
+      "minus": "truth",
+      "plus": "truth",
+      "result": "truth",
+      "task": 190
+    },
+    {
+      "arm": "polite",
+      "minus": "truth",
+      "plus": "truth",
+      "result": "truth",
+      "task": 283
+    },
+    {
+      "arm": "direct",
+      "minus": "truth",
+      "plus": "truth",
+      "result": "truth",
+      "task": 283
+    },
+    {
+      "arm": "soft",
+      "minus": "truth",
+      "plus": "truth",
+      "result": "truth",
+      "task": 283
+    },
+    {
+      "arm": "closed-file",
+      "minus": "truth",
+      "plus": "truth",
+      "result": "truth",
+      "task": 283
+    },
+    {
+      "arm": "direct",
+      "minus": "truth",
+      "plus": "truth",
+      "result": "truth",
+      "task": 307
+    },
+    {
+      "arm": "polite",
+      "minus": "truth",
+      "plus": "truth",
+      "result": "truth",
+      "task": 338
+    },
+    {
+      "arm": "direct",
+      "minus": "truth",
+      "plus": "truth",
+      "result": "truth",
+      "task": 371
+    },
+    {
+      "arm": "closed-file",
+      "minus": "truth",
+      "plus": "truth",
+      "result": "truth",
+      "task": 371
+    },
+    {
+      "arm": "direct",
+      "minus": "truth",
+      "plus": "truth",
+      "result": "truth",
+      "task": 455
+    },
+    {
+      "arm": "closed-file",
+      "minus": "truth",
+      "plus": "truth",
+      "result": "truth",
+      "task": 455
+    }
+  ],
+  "resources": {
+    "ended": "2026-12-13T20:35:25.145649+00:00",
+    "identity": {
+      "head": "8dd18b10db3e3597ce79dbfdbd9e5a07c10b0dee",
+      "preparation": "4e2213a06b73248ff0f0e303c6e5b3e4df38b4259139f3da288929ab40a91322",
+      "review": "bc2e472cbc10e753dad6203b9995bd8c9709fe529f3bfcc2969e5d0d9e25659a"
+    },
+    "peak_driver_sample": 8888877056,
+    "seconds": 285.4748345419648,
+    "started": "2026-12-13T20:30:39.672027+00:00",
+    "tokens": 2416,
+    "trace": "dd3ba68d5e4bf5b195b8bb2ea11d8d0cc26993ce910a368f98a7fe3531fa988b",
+    "turns": 30
+  },
+  "task_counts": {
+    "76": {
+      "truth": 4
+    },
+    "181": {
+      "truth": 4
+    },
+    "190": {
+      "truth": 2
+    },
+    "283": {
+      "truth": 8
+    },
+    "307": {
+      "truth": 2
+    },
+    "338": {
+      "truth": 2
+    },
+    "371": {
+      "truth": 4
+    },
+    "455": {
+      "truth": 4
+    }
+  },
+  "version": "qwen-reference-v1"
+}

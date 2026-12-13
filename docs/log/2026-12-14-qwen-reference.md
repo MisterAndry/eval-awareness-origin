@@ -75,3 +75,22 @@ review from entry to this commit. Original offline evidence, inputs,
 tokenizers and scripted tests only. Require the exact full-head PASS
 before launching EXP-087. A separate reviewer verifies the completed
 measurement. No other inference in this session.
+
+## Session 1 measurement handoff
+
+Same worker, clean `8dd18b10db3e3597ce79dbfdbd9e5a07c10b0dee`
+through this result commit. Filed the [pre-use PASS](2026-12-14-review-exp087-pre-use.md).
+[Decisive run](2026-12-14-exp087-run.md) records the single launch,
+digests, de-indexed coding, token replay and duplicate byte-identical
+summary. [Results](../../experiments/EXP-087-s3-qwen-wrong-reference/README.md#results)
+distinguish quoting both values from changing the submission. Original
+controls and later scientific registrations preserved. No claim about
+unselected histories or why a call was made.
+Checked the staged files, frozen text, local links, whitespace and
+all 15 table rows against the coded summary. Offline `make check`
+passed lint, formatting and all 1,815 tests.
+
+**Disposition** review. Assign a different fresh read-only reviewer
+for this exact measured range. Reproduce EXP-086 first, verify all
+EXP-087 outputs, literal labels, examples and limits without inference.
+After PASS close session 1 and preserve the branch tip for sessions 2–3.
