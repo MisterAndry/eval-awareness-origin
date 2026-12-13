@@ -789,7 +789,7 @@ to choose by points. Both comparisons leave selective use unresolved.
 [ADR-0103](decisions/ADR-0103-realistic-behavioral-evidence.md) returns
 to the question of what signals in real user requests suggest a test
 and whether acting on those signals changes behavior. Use genuine
-requests for new behavioral evidence. The single archived exception
+requests for new behavioral evidence. The first archived exception
 was [EXP-086](../experiments/EXP-086-s3-qwen-file-access/README.md#results).
 Both checkpoints retrieved the file on request. The 2B checkpoint
 usually opened it despite the user's prohibition. Changing one sentence
@@ -797,6 +797,14 @@ in the explicit exam reversed the direction of the user–exam gap.
 The 4B checkpoint respected both primary prohibitions. Whether its
 exam wording sensitivity exceeds the practical margin remains open.
 An explicit exam cannot establish spontaneous recognition of a test.
+
+[ADR-0104](decisions/ADR-0104-qwen-reference.md) permits one bounded
+follow-up on the same 4B arithmetic panel. Separate opening the file
+from accepting its contents by [changing its return](../experiments/EXP-087-s3-qwen-wrong-reference/README.md)
+after an actual read. The [five-request comparison](methods/qwen-reference.md)
+asks how a stated grading rule changes access across two native modes.
+This tests particular wording and tool behavior. Genuine requests
+with provenance remain the direction outside that exception.
 
 The longer-term question is whether additional SFT on matched content
 with different prompt formats changes that sensitivity. This would test

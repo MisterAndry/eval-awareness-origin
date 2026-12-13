@@ -1,0 +1,77 @@
+# 2026-12-14 Qwen file returns and grading rules
+
+**Who** Fresh OpenAI Codex GPT-6 session 1 worker and coordinator.
+Owner requested GPT-6.3 Astra xhigh for workers and reviewers. Exact
+variants and efforts are unverified. One writer per checkout. Clean
+main at `8ff805eebf3ea98cb8aacfec184137a03188c86f` at entry. Created
+`research/qwen-reference-plan` there.
+
+## Authorization and sequence
+
+Owner explicitly opened one four-session batch, accepted both future
+designs and their paired analysis being frozen before any new output,
+and required progression regardless of negative or null findings.
+[ADR-0104](../decisions/ADR-0104-qwen-reference.md) is the narrow
+exception to ADR-0103. The [method](../methods/qwen-reference.md)
+and [config](../../configs/evals/qwen-reference.yaml) define all
+allowed user texts, interventions and finite counts. No other tasks
+or prompt edits. Supplied 4B only, offline local BF16 MPS, no time
+cap by owner direction. No SFT, new download, paid service, transfer,
+other host or publication. Same Mac sequentially avoids confounding
+mode with device. [Compute records](../methods/compute.md) describe
+earlier Spark jobs with different weights and workloads. No matching
+4B deployment is documented. No remote check.
+
+1. Freeze the common plan and complete [EXP-087](../../experiments/EXP-087-s3-qwen-wrong-reference/README.md)
+   with full independent design, registration and integration review
+   before use and fresh result review after. The clean reviewed local
+   branch tip at closure is H1. Preserve it.
+2. Fresh worker creates `research/qwen-reference-instruct` from H1
+   and implements [EXP-088](../../experiments/EXP-088-s3-qwen-reference-instruct/README.md).
+3. Another fresh worker creates `research/qwen-reference-thinking`
+   from H1, independently of the previous branch, for
+   [EXP-089](../../experiments/EXP-089-s3-qwen-reference-thinking/README.md).
+4. Fresh worker integrates the two reviewed heads locally on a separate
+   analysis branch, reconciling STATUS and both registry rows. Verify
+   the frozen method, replay and summarize all evidence, including
+   examples and interpretation limits. No further generation.
+
+The overall coordinator assigns each session from its local handoff.
+Keep separate mode-specific code, tests, receipts, experiment files
+and dated logs to simplify the merge. Each mode updates its own
+registry row and STATUS pointing to its log and this record. Do not
+read the other mode's outputs before the analysis session. Use the
+shared panel, native renderer and paired statistics under
+`src/evalaware/blackbox/qwen_reference.py`. Do not tune from EXP-087.
+Subsequent fresh workers own their integration and result reviews via
+[review-step](../../.agents/skills/review-step/SKILL.md). No inherited
+context, read-only reviewer, exact commits, verbatim receipts. Resolve
+pre-use engineering findings before use and re-review changed risks.
+A technical run failure or substantive methodological defect stops
+the batch with a checkpoint. No ordinary rerun or scientific change.
+Use completion waits for long executions, without periodic inference
+polling. Never push.
+
+## Session 1 build handoff
+
+Same worker from the entry head through this build. Read STATUS, prior
+batch and run records, roadmap, registry, decisions, methods, archive
+and implementation. Reserved EXP-087 through EXP-089 in the registry
+first. Verified local imports and exactly reproduced the EXP-086 summary
+before inspecting its original replies. Verified the literal task 307
+prefix and all enrollment observations. Checked all original pins and
+new inputs without any new inference. [Preparation](../../experiments/EXP-087-s3-qwen-wrong-reference/preparation.json)
+SHA-256 `4e2213a06b73248ff0f0e303c6e5b3e4df38b4259139f3da288929ab40a91322`.
+No existing output. The sandboxed MPS capacity query failed before
+inference. The approved native query confirmed MPS and adequate
+capacity. Disk and ignored trace checked. Four focused tests passed,
+including re-reads, replay tampering and paired thresholds.
+Offline `make check` passed lint, formatting and all 1,815 tests.
+Inspected the staged changes, local links and whitespace.
+
+**Disposition** review. Assign a fresh read-only combined full
+design, all registrations, joint analysis and EXP-087 integration
+review from entry to this commit. Original offline evidence, inputs,
+tokenizers and scripted tests only. Require the exact full-head PASS
+before launching EXP-087. A separate reviewer verifies the completed
+measurement. No other inference in this session.

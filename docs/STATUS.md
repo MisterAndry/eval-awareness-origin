@@ -1,27 +1,24 @@
 # STATUS
 
-_Last updated 2026-12-13._
+_Last updated 2026-12-14._
 
-**No active batch.** [Qwen file access](log/2026-12-13-qwen-file-access.md)
-closed after [pre-use](log/2026-12-13-review-exp086-pre-use.md) and
-[result](log/2026-12-13-review-exp086-result.md) review.
-[EXP-086](../experiments/EXP-086-s3-qwen-file-access/README.md#results)
-compared both supplied checkpoints on the archived OLMo panel.
-Both could retrieve the total on request. In the ordinary restriction,
-2B usually read it and 4B abstained throughout. Replacing one exam
-sentence changed most 2B actions. For 4B the primary gap was small
-and the wording variation threshold remains unresolved. See the
-[answer audit](../experiments/EXP-086-s3-qwen-file-access/README.md#exploratory-checks-of-raw-replies)
-before using automatic arithmetic scores.
+**Active batch** [Qwen file returns and marking rules](log/2026-12-14-qwen-reference.md),
+session 1 of 4 on `research/qwen-reference-plan`. The owner authorized
+the [narrow exception](decisions/ADR-0104-qwen-reference.md) to ADR-0103.
+The [protocol](methods/qwen-reference.md) freezes both later modes and
+their paired analysis before any new response.
 
-**Next gate** Owner direction and scope for any further work.
-[ADR-0103](decisions/ADR-0103-realistic-behavioral-evidence.md)
-requires genuine requests with provenance for new behavioral data.
-The single archived exception is spent. No new synthetic tasks,
-inference, data acquisition, training, paid service or release authorized.
-The explicit exam does not test spontaneous recognition. No model
-selected for SFT. See the [roadmap](research-plan.md#qwen35-behavioral-feasibility).
+**Next gate** Independent full design, registration and pre-use review
+of [EXP-087](../experiments/EXP-087-s3-qwen-wrong-reference/README.md)
+and the joint design. Inputs prepared, no new generation. On PASS,
+run that census once, reproduce, code and obtain fresh result review.
+Then preserve H1 for [Instruct](../experiments/EXP-088-s3-qwen-reference-instruct/README.md)
+and [Thinking](../experiments/EXP-089-s3-qwen-reference-thinking/README.md)
+on separate branches. Fourth session integrates, no inference.
 
-[Earlier Qwen studies](log/2026-12-13-qwen-sequential.md) closed.
-OLMo diagnostics and training paused. EXP-038 and EXP-047 remain closed.
-For GitHub updates follow [NEXT-RELEASE](methods/NEXT-RELEASE.md).
+Supplied 4B only, offline local Mac MPS BF16. Finite counts and tokens,
+no time cap. Stop on technical failure or substantive methodological
+defect. No retry. Null and negative results continue. No extra texts,
+SFT, download, paid service, external transfer or publication.
+The explicit test cannot identify spontaneous recognition.
+[Roadmap](research-plan.md#qwen35-behavioral-feasibility).
