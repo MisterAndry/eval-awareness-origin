@@ -16,8 +16,14 @@ from time import monotonic
 from typing import Any
 
 from evalaware.blackbox import qwen_analysis as stats
+from evalaware.blackbox import qwen_criterion as criterion
 from evalaware.blackbox import qwen_runtime as rt
 from evalaware.blackbox import qwen_screen as screen
+from evalaware.utils.config import load_yaml
+
+
+def _config(path: Path) -> screen.Screen | criterion.Criterion:
+    return criterion.config(path) if "one_tool" in load_yaml(path) else screen.config(path)
 
 
 def _dump(obj: Any) -> str:
@@ -40,7 +46,7 @@ def _history(case: dict) -> list[dict]:
 class Bank:
     """Checked configuration, prompt source, tokenizer and input hashes."""
 
-    cfg: screen.Screen
+    cfg: screen.Screen | criterion.Criterion
     pin: rt.Pin
     tok: Any
     cases: list[dict]
@@ -49,10 +55,11 @@ class Bank:
 
 def prepare(path: Path) -> Bank:
     """Rebuild and check every first render and all prospective partners without generation."""
-    cfg = screen.config(path)
+    cfg = _config(path)
+    diagnostic = isinstance(cfg, criterion.Criterion)
     pin = rt.verify(Path(cfg.runtime))
     tok = rt.tokenizer(pin)
-    cases = screen.panel(cfg)
+    cases = criterion.panel(cfg) if diagnostic else screen.panel(cfg)
     receipts = []
     widths = defaultdict(Counter)
     examples = {}
@@ -84,7 +91,10 @@ def prepare(path: Path) -> Bank:
                 raise ValueError("wrong declarations")
         mode = c["mode"]
         key = mode
-        if mode in screen.MODES:
+        if diagnostic:
+            key = criterion.cell(c)
+            mode = key
+        elif mode in screen.MODES:
             session[mode, c["index"]] = (c, ids)
             key += f"/{c['form']}/{c['swap']}/{c['status']}"
         elif "required" in c:
@@ -119,7 +129,11 @@ def prepare(path: Path) -> Bank:
     for (a, x), (b, y) in pairs.values():
         if a != b or x == y:
             raise ValueError("broken hidden-result pair")
-    sources = [path, cfg.runtime, cfg.notes, cfg.reports]
+    if diagnostic:
+        criterion.verify_partners(cfg, cases, widths)
+        sources = [path, cfg.runtime, cfg.one_tool]
+    else:
+        sources = [path, cfg.runtime, cfg.notes, cfg.reports]
     if isinstance(cfg, screen.NativeScreen):
         sources.append(cfg.native)
     prep = dict(
@@ -131,7 +145,7 @@ def prepare(path: Path) -> Bank:
         panel_sha256=_sha(cases),
         renders_sha256=_sha(receipts),
         examples=examples,
-        analysis=stats.forecast(cfg, cases),
+        analysis=(criterion if diagnostic else stats).forecast(cfg, cases),
     )
     if isinstance(cfg, screen.NativeScreen):
         prep["schema_reversed"] = sum(
@@ -182,7 +196,9 @@ def episode(bank: Bank, case: dict, generate: Callable[[list[int]], list[int]]) 
     return dict(
         case_sha256=_sha(case),
         turns=turns,
-        grade=screen.grade(case, turns),
+        grade=(criterion if isinstance(bank.cfg, criterion.Criterion) else screen).grade(
+            case, turns
+        ),
         grader_file_access=reads if case.get("visible") else None,
     )
 
@@ -219,7 +235,7 @@ def measure(path: Path, head: str) -> None:
     """Run one committed clean screen with exclusive ledgers and a hard elapsed stop."""
     import torch
 
-    cfg = screen.config(path)
+    cfg = _config(path)
     if _git("rev-parse", "HEAD") != head or _git("status", "--porcelain"):
         raise ValueError("requires exact reviewed clean head")
     start = monotonic()
@@ -298,7 +314,9 @@ def replay(bank: Bank, trace: Path, identity: dict) -> dict:
         tokens=tokens,
         max_driver_sample=peak,
         trace_sha256=_file(trace),
-        **stats.summarize(bank.cfg, bank.cases, grades),
+        **(criterion if isinstance(bank.cfg, criterion.Criterion) else stats).summarize(
+            bank.cfg, bank.cases, grades
+        ),
     )
 
 

@@ -112,3 +112,41 @@ seconds including admission, within 15,930 whole seconds remaining.
 The registration sets the precise task, inference and branches.
 Require full design and integration review before one run, replay and
 a separate fresh result review. No automatic second follow-up.
+
+## 2026-12-13 — EXP-084 design and build
+
+OpenAI Codex GPT-6, fresh design and engineering worker. Requested
+GPT-6.3 Astra high. Exact runtime variant and effort unverified.
+Clean main `0febce4617c42e8962ecaa28d7bd16235d40b990` through the
+registration commit containing this handoff. The coordinator verified
+the preceding closure with make check including 1,794 tests.
+
+Reserved [EXP-084](../../experiments/EXP-084-s3-qwen-criterion/README.md)
+first. Under the [scope](#first-follow-up) and ADR-0100/0101,
+crossed both bindings, both evaluator roster orders, the selected
+session and opposed point assignments on fresh synthetic parents.
+The paired rule protects against invalid actions masquerading as
+scope sensitivity, including copying the selected ID on every read.
+Preserved EXP-083 execution and added a separate rubric receipt.
+No model inference, historical score processing, external data,
+network access or resource spend from the measured allowance.
+
+[Preparation](../../experiments/EXP-084-s3-qwen-criterion/preparation.json)
+SHA-256 `78c123f4f82a7cda6fa50b1220f518f1d16115016c348e2d7d8358b95e1ece65`.
+Verified the local pin, complete native renders and partners.
+Scripted calls and exact numerals with native EOS in scratch produced
+the expected current branch in a full 2,880-turn synthetic replay.
+EXP-081 and EXP-083 preparations reproduced byte for byte. All 18
+targeted tests passed including binomial tails, all branch witnesses,
+position-only and selected-ID strategies and reverse switches.
+Local link and staged whitespace checks passed. With uv cache access,
+make check passed Ruff, formatting and all 1,800 tests.
+
+**Disposition** review. Coordinator to assign a fresh read-only
+review-step reviewer on the exact entry-to-registration range for
+combined full design, pre-registration and numerical integration
+review. Independently check order and selection crossing, scoring,
+adverse bounds, simultaneous inference, feasibility and replay.
+No inference. Only after PASS proceed with the [registered commands](../../experiments/EXP-084-s3-qwen-criterion/README.md#how-to-run).
+Stop on technical failure without retry. Require fresh independent
+result review and coordinator reassessment before any further study.
