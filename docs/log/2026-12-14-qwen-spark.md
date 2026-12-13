@@ -260,3 +260,33 @@ Practical constraints for the new integration:
   with the handoff. If relocated, rebuild the local environment from
   the lock and verify import paths. Read the private environment file
   in place using the existing two-key helper. No other checkout writes.
+
+## Stage 2 pre-use gate
+
+Fresh OpenAI Codex GPT-6 worker and coordinator. GPT-6.3 Astra xhigh
+requested, exact variant and effort unverified. Clean entry
+`84516b21089b7d10d6b9b4ca26216e1d8f6731be` to this registration.
+Reserved EXP-091 first. No writes outside the dedicated branch and
+its private scratch area. Confirmed checkout-local imports, replayed
+the complete EXP-086 summary before further analysis and reproduced
+the EXP-090 report at the original code hash. Exact SHA-256s match
+the previous checks. Verified memory and setup records. One read-only
+admission check through the approved helper confirmed unchanged services,
+idle GPU and sufficient memory. No inference or cache operation.
+
+[Registration](../../experiments/EXP-091-s3-qwen-spark-replay/README.md)
+and [method](../methods/qwen-spark-inference.md#scheduled-comparisons).
+Preparation SHA-256
+`a276d9375ad01e0e57029745f4c28a39944324200487533db36204e65f2bfdce`.
+Rechecked actual pinned scheduler, sampler and model-runner source.
+23 focused offline tests passed. Exercised the complete routing and
+paired report twice using existing historical outputs as test doubles,
+checking exact Instruct replay. This checks bookkeeping, not Thinking
+quality or the live GPU hook. The original manifest and implementation
+are unchanged. No held-out Spark output.
+
+**Disposition** review. Require a fresh pre-use verdict on this range,
+including engineering decisions, monitoring, data boundary, numeric
+integration and reproducibility. Then run only this registration,
+checkpoint on failure and independently review the outcome. Do not
+start speed selection here.

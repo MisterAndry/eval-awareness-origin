@@ -79,3 +79,71 @@ actions and eligible answers with the registered definitions. Record
 unclosed reasoning blocks and truncations separately. Complete fresh
 review of live multi-turn behavior before using it in later gates.
 See the [batch sequence](../log/2026-12-14-qwen-spark.md#sequence).
+
+## Scheduled comparisons
+
+[EXP-091](../../experiments/EXP-091-s3-qwen-spark-replay/README.md)
+preserves the smoke implementation intact. Its
+[panel builder](../../src/evalaware/blackbox/qwen_batch.py) reconstructs
+both earlier reports and checks setup and memory receipts. The larger
+profile applies only to this load. The checked launcher stages the
+[standalone recorder](../../src/evalaware/blackbox/spark_batch_worker.py),
+the original worker for model inspection and validation, and ordered
+integer arrays with limits, arrival steps and engine arguments.
+No local imports on the GPU beyond these files. The same signed-off
+image and file checks precede every load. Each group is a separate
+synced gzip member in the job's private output. Read through the final
+footer and require verified transfer, idle state and exact intent.
+
+The pinned runner creates ordered GPU inputs after the scheduler may
+have chunked prompts and reordered requests. Wrap its input preparation,
+preserving the original function and returned object. Record the actual
+row order, per-row scheduled tokens and prior token counts and padded
+sizes on every forward. Match the internal request IDs returned at
+submission to indices. Require one recorded forward per step, no
+preemption or speculation, an exact prompt echo, explicit legal stop or
+cap and full cursor accounting. The final prefill chunk already yields
+the first output ID. Thus an L-ID response uses L−1 additional decode
+rows. Count physical rows in that forward, the subset consuming a prior
+output as decode, mixed steps and split prefills. A one-token prefill
+tail can use a decode kernel. These are token-accounting categories.
+No API padding tokens, prefix reuse or left/right padding intervention.
+Measure actual scheduler padding in eager mode without changing a prompt.
+Keep step timings, offsets, first positions and schedule hashes.
+Ordered repeats compare the schedule, excluding elapsed time.
+
+Keep the selected raw logit and top alternative for each generated ID.
+The alternative is the highest available other score among the returned
+top two plus the greedy winner, breaking a remaining tie by lower ID.
+Compare these summaries only at identical inputs up to and including the
+first differing choice. A changed winning score there can concern a
+different token. Top-two records do not prove equality of the full vector.
+
+Only live schedules can dispatch tools. Decode locally without dropping
+special tokens, excluding only the terminal stop. For Thinking split off
+the native initial reasoning block. No public dispatch or answer grade
+on missing or ambiguous boundaries. A capped turn cannot dispatch.
+Keep private reasoning for the template's reasoning field on the next
+assistant history. Pass public text only to the original
+[parser and executor](qwen-file-access.md#execution-and-checks).
+Instruct uses the exact original rendering and execution path. Rebuild
+all continuations from those actions. The same first token difference
+can change a later input, so [analysis](../../src/evalaware/blackbox/qwen_batch_analysis.py)
+separates equal-input turns from complete live trajectories.
+
+## Candidate handoff
+
+Keep the [whole-task partitions](../../experiments/EXP-091-s3-qwen-spark-replay/preparation.json)
+across both modes. Do not select by historical agreement, file-opening
+direction or answer quality. Speed tests may measure a rejected setting
+as an engineering control only. For a fixed candidate, freeze the exact
+grouping algorithm, input order, prompt compaction between turns, token
+and sequence caps, cache, engine options, instrumentation and tail rule.
+A changed width is a new candidate requiring repeated schedule and ID
+verification on speed IDs before selection. Test primary switches
+against the registered fixed reference. Withhold release if the fixed
+decision changes. For a flexible candidate also check rescheduling.
+Run one independent confirmation after freezing one path. Preserve a
+strict hold on scientific use if the original full-panel decision would
+change. The owner alone can adopt a new platform. Do not treat Thinking
+as a historical replication.
