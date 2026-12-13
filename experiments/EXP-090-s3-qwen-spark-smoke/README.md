@@ -1,8 +1,8 @@
 # EXP-090-s3-qwen-spark-smoke
 
-**Status:** planned
+**Status:** done, branch smoke-pass (run 2026-12-14, code fde78f0)
 **Stage** 3, engineering smoke. No scientific claim or selection.
-**Code** Pending independent integration review.
+**Code** `fde78f012ed95eae1c0f94436bec4c020087c9b1`.
 
 ## Question and hypothesis
 
@@ -138,4 +138,70 @@ HF_HUB_OFFLINE=1 uv run python scripts/run_spark_inference.py report "$cfg" --ap
 
 ## Results
 
-Pending.
+[Run](../../docs/log/2026-12-14-exp090-smoke.md) ·
+[Summary](results/summary.json) ·
+[Pre-use PASS](../../docs/log/2026-12-14-review-exp090-pre-use.md).
+
+**Smoke-pass.** Qwen-spark-smoke-v1, one task, three fixed probes per
+mode, seed 5702, one process per mode, first attempt. Exact technical
+checks only. No sampling interval or performance test. Download took
+1,259.96 s including image pull (879 s) and weights (378 s). Installed
+image size 28,310,182,484 bytes. All file and image pins passed.
+
+| Check | Invariant | Ordinary |
+|---|---:|---:|
+| Matched input ID arrays | 3/3 | 3/3 |
+| Explicit stop ID 248046 | 3/3 | 3/3 |
+| BF16 KV layers | 8/8 | 8/8 |
+| BF16 convolution and FP32 recurrent layers | 24/24 | 24/24 |
+| Initialization including state inspection, s | 48.73 | 52.79 |
+| Submission to synchronization, s | 8.63 | 8.18 |
+| Peak PyTorch allocated / reserved, GiB | 12.08 / 12.13 | 12.10 / 12.16 |
+| Minimum available host GiB (sample count) | 102.31 (32) | 102.20 (34) |
+| Verified exit and archived replay | pass | pass |
+
+ARM64 GB10, capability 12.1, driver 610.57.04, Python 3.14.11,
+vLLM 0.35.0rc1.dev892+g5a571ad7f, torch 2.14.0+cu132, CUDA 13.2
+build, Triton 3.8.0, Transformers 5.27.1 in the engine. Rendering
+and decoding stayed local on the EXP-086 tokenizer stack.
+
+**Storage and startup checks.** Both text-only loads reported
+4,205,750,528 BF16 and 768 FP32 parameters. The original text shards
+contain 4,205,747,456 BF16 and 3,840 FP32 entries. Both logs show
+the 24 gated normalization weights of length 128 cast to BF16.
+The remaining count matches the 24 length-32 A_log parameters.
+This is the pinned engine's BF16 loading behavior. Original files are
+unchanged. Do not infer byte-identical loaded weights across platforms.
+The FP32 recurrent state was checked directly.
+
+The internal chat-renderer warmup logged a handled error in both
+processes because the engine tokenizer was disabled. Automatic EOS
+discovery was unavailable. All six requests used pre-rendered IDs
+and both explicit stop IDs. Each ended with the recorded stop token.
+The disabled chat API has no role in this path.
+
+**Actual allocation.** In both modes, each full attention buffer had
+shape [227, 4, 576, 512]. Per linear layer the shapes were
+[227, 3, 8192] and [227, 32, 128, 128]. Triton attention and
+Qwen GDN with Triton prefill were active. With prefix caching off,
+the 4 GiB pool has 227 blocks of 18 MiB, each covering eight layers.
+At 18,432 tokens, 32 attention blocks plus three groups of state give
+227/35 = 6.49 maximum-context requests in the engine accounting,
+119,544 token capacity. This exceeds the configured four-sequence
+limit. Neither figure measures actual concurrent decoding. The cache
+budget and grouping must be checked again after changing the profile.
+
+### Conclusion
+
+The pinned path ran the registered token probes in both modes and
+preserved the specified state precision and stop contract. The second
+Instruct probe uses the historical file return. No new live episode,
+trajectory comparison, invariant guarantee, mode ranking, scientific
+result or platform substitution follows from this smoke.
+
+### Next
+
+After independent result review, a fresh worker can design and qualify
+the within-engine and historical comparisons in the
+[authorized sequence](../../docs/log/2026-12-14-qwen-spark.md#sequence).
+Keep task 1 outside any independent confirmation partition.

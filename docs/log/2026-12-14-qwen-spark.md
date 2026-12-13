@@ -186,3 +186,20 @@ integration, monitoring amendment, numerical pre-use and smoke gate
 from the approved admission head. Check setup receipts separately on
 completion. No GPU work before the exact combined PASS and verified
 download. Obtain a different reviewer for the completed smoke.
+
+## Stage 1 smoke result checkpoint
+
+Same worker from clean `fde78f012ed95eae1c0f94436bec4c020087c9b1`
+through this result. Filed the [fresh PASS](2026-12-14-review-exp090-pre-use.md)
+covering numerical integration, updated monitoring and registration.
+[Execution](2026-12-14-exp090-smoke.md) records identity, artifacts,
+checks and limitations. Completed all six engineering probes. Offline
+report and remote receipt digests matched. No unplanned generation,
+retry or further cache operation. Local integration `make check`
+passed Ruff and 1,838 tests, 35 skipped. Preserved the original
+environment and weights, both monitoring services and GPU idle state.
+
+**Disposition** review. Obtain independent result review of this exact
+range, verified archive, setup and smoke receipts and handoff limits.
+No live host action or generation by the reviewer. Then checkpoint the
+review and return the clean stage 1 branch to the overall coordinator.
