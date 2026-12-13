@@ -100,3 +100,24 @@ Preserve the intent, outcome and subsequent confirmation digest under
 the configured artifacts root across handoffs.
 Each subsequent load requires another idle check. No further flush
 boundary has been released by this implementation.
+
+### Restored monitoring services
+
+The empty-Docker admission above ended before restoring exactly the
+two inventory exporters on the owner's instruction. The separate
+[setup path](../../src/evalaware/compute/spark_setup.py) validates
+both durable records and their confirmation. Use a private baseline
+under the artifact root, `monitor.sha256`. Validate the two original
+IDs, image IDs, running status, post-restoration start timestamps,
+restart and OOM state and GPU-free device requests and mappings.
+Hash the two sorted container inspection rows with the exact format
+in `service_guard`. Verify the running set and this baseline before
+and after use. A changed service blocks admission. Do not reconstruct
+the baseline from an unverified live set. Preserve it across handoff.
+
+[Setup](../../scripts/setup_spark_inference.py) has no cache operation.
+Use the pinned ARM manifest and public HTTPS revision, inspect image ID,
+architecture and source revision, and check all model files. No host
+credential is sent in the script. The workspace and all receipts are
+private. Watch host memory and OOM during transfers. One attempt at a
+given boundary. Preserve partial results and diagnose on failure.

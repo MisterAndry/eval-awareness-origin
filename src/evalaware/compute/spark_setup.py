@@ -1,0 +1,230 @@
+"""Pinned public downloads for the exclusive inference path in docs/methods/compute.md."""
+
+import re
+import shlex
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from time import monotonic
+
+from evalaware.compute import spark
+from evalaware.compute.spark_exclusive import (
+    Exclusive,
+    check_receipts,
+    checked,
+    connect,
+    idle_script,
+    parse_idle,
+)
+from evalaware.utils.config import from_dict, load_yaml
+
+
+@dataclass(frozen=True)
+class Runtime:
+    """Immutable ARM image plus the original verified model inventory."""
+
+    profile: str
+    weights: str
+    bytes: int
+    image: str
+    manifest: str
+    image_id: str
+    revision: str
+    pull_bytes: int
+    pull_plan_gib: int
+
+    def __post_init__(self) -> None:
+        if (
+            not all(re.fullmatch("sha256:[0-9a-f]{64}", d) for d in (self.manifest, self.image_id))
+            or not re.fullmatch("[0-9a-f]{40}", self.revision)
+            or not re.fullmatch("[a-z0-9-]+/[a-z0-9-]+", self.image)
+            or min(self.bytes, self.pull_bytes) <= 0
+            or self.pull_plan_gib * spark.GIB < self.bytes + self.pull_bytes
+        ):
+            raise ValueError("invalid runtime pin")
+
+
+def runtime(path: Path) -> Runtime:
+    """Load the strict YAML runtime registration."""
+    return from_dict(Runtime, load_yaml(path), where=str(path))
+
+
+def service_guard(cfg: Exclusive, acc: spark.SparkAccess) -> str:
+    """Permit only the two restored, unchanged monitoring services on Spark-B."""
+    baseline = (Path(cfg.local) / "monitor.sha256").read_text()
+    if not re.fullmatch("[a-f0-9]{64}\\n", baseline):
+        raise ValueError("unverified service baseline")
+    guard = r"""
+    list_services(){ docker ps -q --no-trunc 2>&1 | sort; }
+    live=$(capture list_services) || exit 63
+    [[ "$live" =~ ^([a-f0-9]{64})$'\n'([a-f0-9]{64})$'\n@'$ ]] || exit 63
+    services=("${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}")
+    [[ "${services[0]}" != "${services[1]}" ]] || exit 63
+    template='{{.Id}} {{.Image}} {{.State.Status}} {{.State.StartedAt}} {{.RestartCount}}'
+    template+=' {{.State.OOMKilled}} {{json .HostConfig.DeviceRequests}}'
+    template+=' {{json .HostConfig.Devices}}'
+    current=$(docker inspect --format "$template" "${services[@]}" 2>&1 | sha256sum) || exit 63
+    [[ "$current" == "DIGEST  -" ]] || exit 63
+    """
+    source = idle_script(cfg, acc)
+    # Replace only the zero-container clause. Keep the no-GPU and all host checks.
+    clause = """    cid=$(docker ps --no-trunc -q 2>&1 | wc -c) || exit 61
+    [[ "$cid" =~ ^[[:blank:]]*0$ ]] || exit 61"""
+    if source.count(clause) != 1:
+        raise ValueError("guard changed")
+    return source.replace(clause, guard.replace("DIGEST", baseline.strip()))
+
+
+def monitored_admit(cfg: Exclusive, acc: spark.SparkAccess) -> int:
+    """Require the initial memory confirmation and exactly the two inventory exporters."""
+    check_receipts(cfg)
+    receipt = checked(
+        acc,
+        service_guard(cfg, acc)
+        + f"test -d {cfg.workspace} && test ! -L {cfg.workspace} || exit 64\n",
+    )
+    available = parse_idle(cfg, receipt)
+    if available < cfg.admit_kib:
+        raise RuntimeError("memory below launch floor")
+    return available
+
+
+# Every watched command is our own foreground client. The GPU launcher also
+# supplies the exact newly-created container ID so a lost SSH connection or
+# unreadable host check cannot leave an orphaned model process.
+WATCH = r"""
+unset client cid_ours
+watch_host() {
+    snapshot=$(capture awk '/^MemAvailable:/ {if (NF!=3 || $2!~/^[1-9][0-9]*$/ || $3!="kB") exit 1
+       print $2}' /proc/meminfo) || return 1
+    [[ "$snapshot" =~ ^([1-9][0-9]{0,9})$'\n@'$ ]] || return 1
+    snapshot=${BASH_REMATCH[1]}
+    oom=$(capture grep '^oom_kill ' /proc/vmstat) || return 1
+    [[ "$oom" == "oom_kill 0"$'\n@' ]] || return 1
+    (( snapshot >= reserve_kib && snapshot <= expected_total )) || return 1
+    echo "$SECONDS $snapshot" >>"$samples" || return 1
+}
+stop_ours() {
+    if [[ -n "${cid_ours:-}" ]]; then
+        docker kill "$cid_ours" >/dev/null || :
+    fi
+    if [[ -n "${client:-}" ]]; then
+        kill -TERM "$client" 2>/dev/null || :
+    fi
+}
+guarded() {
+    watch_host || exit 76
+    trap 'stop_ours' EXIT
+    trap 'exit 77' HUP INT TERM
+    "$@" &
+    client=$!
+    while kill -0 "$client" 2>/dev/null; do
+        watch_host || exit 76
+        sleep 2
+    done
+    code=0
+    wait "$client" || code=$?
+    client=
+    if (( code != 0 )); then exit "$code"; fi
+    trap - EXIT HUP INT TERM
+    watch_host || exit 76
+}
+"""
+
+
+def weights_script(pin: dict, size: int, download: bool) -> str:
+    """Retrieve only the official pin, or check the full inventory in place."""
+    if (
+        not re.fullmatch(r"[\w.-]+/[\w.-]+", pin["repo"])
+        or not re.fullmatch("[0-9a-f]{40}", pin["revision"])
+        or not pin["sha256"]
+    ):
+        raise ValueError("invalid snapshot")
+    base = "https://huggingface.co/" + pin["repo"] + "/resolve/" + pin["revision"] + "/"
+    commands = ["mkdir -m 700 weights"] if download else []
+    commands += ["test ! -L weights", "cd weights"]
+    for name, digest in pin["sha256"].items():
+        if (
+            not re.fullmatch(r"[.\w][\w.-]*", name)
+            or name in (".", "..")
+            or not re.fullmatch("[0-9a-f]{64}", digest)
+        ):
+            raise ValueError("invalid file pin")
+        if download:
+            commands.append(
+                "guarded curl -q -fsSL --proto '=https' --proto-redir '=https' "
+                f"-o {name} {shlex.quote(base + name)}"
+            )
+        commands += [
+            f"test ! -L {name} && test -f {name} || exit 72",
+            f"echo '{digest}  {name}' | sha256sum -c --status",
+        ]
+    commands += [
+        "count=$(find . -mindepth 1 -printf x)",
+        f"(( ${{#count}} == {len(pin['sha256'])} )) || exit 73",
+        "total=$(stat -c %s -- .[^.]* * | awk '{s+=$1} END{printf \"%.0f\",s}')",
+        f'[[ "$total" == {size} ]] || exit 74',
+    ]
+    return "(\n" + "\n".join(commands) + "\n)\n"
+
+
+def image_script(run: Runtime) -> str:
+    """Verify the local image config id, architecture and source revision."""
+    return (
+        "meta=$(docker image inspect --format "
+        "'{{.Id}} {{.Architecture}} "
+        """{{index .Config.Labels "org.opencontainers.image.revision"}}' """
+        f"{run.image}@{run.manifest} 2>&1)\n"
+        f'[[ "$meta" == "{run.image_id} arm64 {run.revision}" ]] || exit 75\n'
+    )
+
+
+def setup_script(cfg: Exclusive, acc: spark.SparkAccess, run: Runtime) -> str:
+    """Build one checked setup script without sending private tokens or local model data."""
+    pin = load_yaml(Path(run.weights))
+    return (
+        service_guard(cfg, acc)
+        + f"""
+(( avail >= {cfg.admit_kib} && disk >= disk_min + {run.pull_plan_gib * spark.GIB} )) || exit 71
+test ! -L {cfg.workspace} || exit 64
+cd {cfg.workspace}
+mkdir -m 700 download-v1
+exec 2>download-v1/stderr
+grep -q '^oom_kill 0$' /proc/vmstat
+samples="$PWD/download-v1/memory"
+reserve_kib={cfg.reserve_gib * 2**20}
+{WATCH}
+start=$SECONDS
+guarded docker pull --platform linux/arm64 {run.image}@{run.manifest} >download-v1/pull
+{image_script(run)}
+echo image $((SECONDS - start))
+start=$SECONDS
+{weights_script(pin, run.bytes, True)}
+echo weights $((SECONDS - start))
+"""
+    )
+
+
+def setup(path: Path, credentials: Path) -> dict:
+    """Check admission, fetch once to Spark-B and record the verified download."""
+    run = runtime(path)
+    cfg, acc = connect(Path(run.profile), credentials)
+    monitored_admit(cfg, acc)
+    out = Path(cfg.local)
+    spark.publish_record(out / "setup-intent.json", asdict(run))
+    start = monotonic()
+    try:
+        res = acc.run(setup_script(cfg, acc, run), timeout_s=24 * 3600, redact_stdout=False)
+    except Exception:
+        raise RuntimeError("unconfirmed setup") from None
+    m = re.fullmatch(r"idle \d+ \d+\nimage (\d+)\nweights (\d+)\n", res.stdout)
+    if res.returncode or res.stderr or not m:
+        raise RuntimeError(f"setup unverified, exit {res.returncode}")
+    result = dict(
+        runtime=asdict(run),
+        seconds=monotonic() - start,
+        image_s=int(m[1]),
+        weights_s=int(m[2]),
+        available_kib=monitored_admit(cfg, acc),
+    )
+    spark.publish_record(out / "setup.json", result)
+    return result

@@ -206,8 +206,8 @@ def prepare_memory(cfg: Exclusive, access: spark.SparkAccess) -> dict:
     return record
 
 
-def admit(cfg: Exclusive, access: spark.SparkAccess) -> int:
-    """Require matching durable local receipts and a fresh idle check before load."""
+def check_receipts(cfg: Exclusive) -> None:
+    """Verify the durable intent, outcome and confirmation before any new operation."""
     root = Path(cfg.local)
 
     def read(name: str) -> dict:
@@ -243,6 +243,11 @@ def admit(cfg: Exclusive, access: spark.SparkAccess) -> int:
         or any(outcome[k] < cfg.admit_kib for k in after)
     ):
         raise ValueError("missing or conflicting admission")
+
+
+def admit(cfg: Exclusive, access: spark.SparkAccess) -> int:
+    """Require matching durable local receipts and a fresh idle check before load."""
+    check_receipts(cfg)
     receipt = checked(access, idle_script(cfg, access) + f"test -d {cfg.workspace}\n")
     available = parse_idle(cfg, receipt)
     if available < cfg.admit_kib:

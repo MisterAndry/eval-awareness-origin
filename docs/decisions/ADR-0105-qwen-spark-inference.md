@@ -41,3 +41,14 @@ allocator evidence to set stage-specific budgets with a host watchdog.
 Do not carry shared-machine caps into exclusive measurements. A negative
 or inconclusive finding remains evidence about this implementation and
 these prompts only.
+
+### Operating amendment
+
+After memory admission the owner specifically requested restoration
+and retention of the original host and container metrics exporters.
+The old inference service stays stopped. For downloads and inference
+replace only the zero-container condition with exact matching to the
+two privately verified, unchanged, GPU-free monitoring services.
+The guard for cache release still requires empty Docker and remains
+spent. The owner also explicitly confirmed access to necessary vLLM
+images and dependencies within this scope.

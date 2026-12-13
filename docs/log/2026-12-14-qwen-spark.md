@@ -130,3 +130,36 @@ dependencies on this host.
 
 **Disposition** review. Obtain fresh targeted admission re-review.
 No cache action yet. Require PASS for the exact implementation.
+
+## Reviewed admission and owner monitoring amendment
+
+Same worker, clean `95c5da4fc4feca8eb920123f1f9c6089ede531f9`
+through this setup checkpoint. [Independent PASS](2026-12-14-review-spark-admission-3.md)
+filed privately before use. One memory-only cache operation under
+the reviewed procedure succeeded. Idle postcheck passed. Private
+`artifacts/EXP-090/memory.json` SHA-256
+`a3b7ed615a7e2b842254ac6eea6a29dfc04e9568dc6894d298e4ccd77441ecd5`.
+Preserve the adjacent intent, confirmation digest and service baseline.
+
+The owner requested restoring just the two monitoring exporters as
+soon as the necessary empty-host cache operation finished, then
+retaining both throughout. After checking identities, no GPU requests
+and no attached GPU devices, restarted both original containers without
+configuration changes. Confirmed running, unchanged restart counts,
+low memory and CPU use, no GPU compute process, no OOM, original model
+server still stopped. Verified private baseline against the original
+inventory. Keep the exporter receipts alongside the recovery inventory.
+Read-only service guard passed on the live host. The initial cache
+boundary stays spent. No model execution.
+
+Checked public primary sources, Hub metadata and exact official ARM
+manifest. [Smoke costs](../../experiments/EXP-090-s3-qwen-spark-smoke/README.md#resources-and-prerequisites)
+and new [service guard](../methods/compute.md#restored-monitoring-services)
+are committed before setup. Checked archive totals and the historical
+OLMo comparison, without any new generation. Ruff and all 47 focused
+offline tests passed including exporter changes and admission replay.
+
+**Disposition** continue. Fetch the pinned image and snapshot with
+the verified two-service guard. Check every digest. Preserve setup
+and stop on any error. Obtain fresh independent integration review
+including the monitoring changes before GPU load.
