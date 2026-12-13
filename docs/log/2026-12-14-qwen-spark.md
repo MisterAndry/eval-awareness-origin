@@ -1,0 +1,101 @@
+# 2026-12-14 Qwen3.5-4B inference on the second Spark
+
+**Who** Fresh stage 1 OpenAI Codex GPT-6 worker and gate coordinator.
+GPT-6.3 Astra xhigh requested. Actual variant and effort unverified.
+Clean `research/qwen-spark-inference` from H1
+`bddad1fb0798e37f35152c76c611c18d85408587`. One writer in a dedicated
+checkout with its own environment and artifacts. Preserve the other
+checkouts and their processes, indexes and evidence. Do not follow
+their STATUS, inspect sibling runs, merge, push or publish.
+
+## Independent owner authorization
+
+The owner authorizes design, engineering, testing, measurement,
+independent review, repairs and handoffs within [ADR-0105](../decisions/ADR-0105-qwen-spark-inference.md).
+The overall coordinator assigns four fresh workers sequentially. Each
+owns its independent reviews with fresh read-only reviewers via
+[review-step](../../.agents/skills/review-step/SKILL.md), no inherited
+worker context, requested GPT-6.3 Astra xhigh, exact ranges, separate
+pre-use and outcome gates, verbatim English records. File checks and
+commit here. Re-review changed risks. Do not start the next stage.
+
+Use **only Spark-B** for model execution. Exclusive machine, no time cap,
+finite prospective plans. Local analysis and checks only. No training,
+other hosts, paid services, driver, daemon or permanent system changes.
+Official [4B pin](../../configs/compute/qwen-file-4b.yaml), isolated
+dependencies, images or build allowed. Only minimal verified code and
+permitted EXP-086 inputs may go there. No credentials or private user
+data. No new tasks. No quantization. Keep BF16 weights and KV, native
+FP32 state, tokenizer, template, exact IDs, greedy stopping and tools.
+Reproduce EXP-086 before re-analysis. No changes to frozen evidence.
+
+Before load, private recovery inventory, then graceful stop of all
+original Docker services except clearly irreplaceable running work.
+Do not restart automatically or delete other resources. Never kill
+non-Docker processes. Check GPU, available memory and disk, allow guarded
+cache release only for insufficient memory with independent approval,
+then recheck. Use actual capacity with OS reserve and host watchdog.
+Free GPU after work and retain weights, environment, configs and
+artifacts. Prefer completion waits. Stop and checkpoint on data or host
+risk, serious OOM or substantive methodological defect. For repairable
+failures checkpoint, version, test and independently review before reuse.
+
+## Sequence
+
+1. Current worker. Verify sources and archived replay. Pin environment,
+   prepare weights and run a reviewed engineering smoke only. No decisive
+   measurement. [EXP-090](../../experiments/EXP-090-s3-qwen-spark-smoke/README.md).
+2. Fresh worker. Test repeats, within-engine batch effects and ordinary
+   versus invariant execution on archived tasks, separate historical
+   singleton Mac comparison. Instruct and Thinking get up to 4,096 new
+   tokens per turn and four turns. Historical Instruct replay keeps
+   1,024. No corresponding historical Thinking control. Test 1, 2, 4,
+   8, 16, 32, 64, 128 and 256 where safe and informative, varying
+   neighbors, lengths, position, order, arrival, exit, padding, prefill
+   and cache. Preserve IDs, first divergence, feasible logit evidence,
+   calls and arguments, forbidden opens, answers, paired uncertainty
+   and individual changes even when totals agree.
+3. Fresh worker. Benchmark qualified modes separately on actual turn
+   structure. Include small to large concurrency, up to 512 if justified.
+   Distinguish offered batches, configured sequence and token caps and
+   observed concurrency. Measure cold start, warmup, wall, generated
+   tokens/s, prefill and decode, episodes/h, actual peak memory,
+   stability and invariant cost. Before measurement freeze selection
+   of the smallest eligible setting reaching at least 95% of sustainable
+   maximum. Report fastest and largest safely tested separately.
+4. Fresh worker. Freeze one path and use confirmation tasks held apart
+   from selection where feasible. If admitted, replay all EXP-086 4B
+   episodes on Spark with tools, assess throughput, conclusion stability
+   and Thinking applicability, finalize protocol and independent review.
+   No equivalence from nonsignificance, no automatic rejection on Mac
+   mismatch, no new scientific goal or adoption. Preserve tables,
+   figures, non-sensitive examples, resource times, commits and reviews
+   for the overall coordinator.
+
+## Stage 1 admission checkpoint
+
+Same worker from H1 to this commit. Reserved EXP-090 first. Read prior
+records and compute decisions including ADR-0021 and ADR-0081/82.
+Read only the required frozen input copies from the research checkout.
+With the local pinned environment, the original EXP-086 report reproduced
+byte for byte before further analysis, summary SHA-256
+`e4d9cb975d7450ed45aa68726c4e8463e621b7e31ba1474778947876c7da22b4`.
+No inference. Hub metadata read. Existing image available.
+
+The first Docker inventory query rejected a process field. Corrected
+the read and privately saved the original identities and recovery state
+before changes. Three long-running services, no indication of an
+irreplaceable computation. Verified exact IDs and no auto-remove.
+Stopped all gracefully with no forced timeout. No restart or deletion.
+Postcheck confirmed no active containers or compute PIDs, no OOM,
+available memory still about 36 GiB. Private recovery inventory held
+beside this worktree under `private/inventory`. Preserve privately on
+relocation. A read-only test confirmed the idle probe on Spark-B.
+Shell fault tests caught reliance on implicit error handling. Explicit
+stops passed all 20 focused tests. No memory mutation or model execution.
+
+**Disposition** review. Review this range for exclusive admission only.
+Do not run the cache operation until PASS. Then file the record, apply
+the [one-shot procedure](../methods/compute.md#exclusive-spark-b-inference)
+and checkpoint the result. The next build gate independently reviews
+the numerical path before smoke.

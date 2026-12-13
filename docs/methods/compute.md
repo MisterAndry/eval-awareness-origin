@@ -55,3 +55,47 @@ A shared second Spark trains EXP-019's two arms (`configs/compute/dgx-spark-b.ya
 ## Evaluation harness
 
 `lm-eval` (lm-evaluation-harness) for MMLU 5-shot (`--num_fewshot 5`, `--limit` per subtask for a cheap subset), IFEval and GSM8K; AlpacaEval-2 length-controlled win rate with a local judge only if chat quality must be compared. `--model vllm` on rented GPUs for speed.
+
+## Exclusive Spark-B inference
+
+Only under [ADR-0105](../decisions/ADR-0105-qwen-spark-inference.md)
+and the [batch](../log/2026-12-14-qwen-spark.md). Before the initial
+[smoke](../../experiments/EXP-090-s3-qwen-spark-smoke/README.md) boundary,
+privately retain original container identities, image pins, starts,
+restart settings and state. Stop eligible original containers gracefully
+without changing policies or restarting them. Check GPU and memory again.
+
+The dedicated [profile](../../configs/compute/qwen-spark.yaml) starts
+small. Plan 32 GiB for a smoke container including under 9 GiB of original
+weights, a 4 GiB cache and about 19 GiB for allocator, runtime, temporary
+copies and workspaces. Require another 16 GiB available for the OS,
+twice the historical 8 GiB incident floor, and leave at least 100 GiB
+free beyond the 24 GiB disk plan. Check the host from outside the
+container and abort our load on memory pressure, loss of monitoring
+or a host OOM. A later capacity test requires its own admission budget.
+
+From the reviewed clean commit use the following once. Pass the existing
+private environment file by path. The helper reads just two Spark-B keys.
+
+```sh
+uv run python scripts/prepare_spark_memory.py configs/compute/qwen-spark.yaml "$PRIVATE_ENV"
+```
+
+[Exclusive admission](../../src/evalaware/compute/spark_exclusive.py)
+validates architecture, GB10 identity and driver, host memory total,
+disk, zero host OOM count, no active Docker containers, no GPU compute
+PIDs and zero GPU utilization. A two-second CPU sample must show less
+than one busy core in aggregate. This screens sustained activity and
+cannot prove future exclusivity. A failed or inconsistent read blocks
+use. Before a mutation, durably publish local intent and exclusively
+create the remote workspace. Repeat the guard on the remote side.
+Only if both reads show insufficient memory use the unchanged pinned
+[owner procedure](../../src/evalaware/compute/spark.py) once. This is
+the sole privileged operation. Its pre-existing host interpreter runs
+inside the procedure. No sudo or persistent changes. Require the
+before/after receipt and a full idle postcheck including sufficient
+available memory. Publish success durably. No retries, even on transport
+loss. A missing or conflicting outcome blocks further launches.
+Preserve both files under the configured artifacts root across handoffs.
+Each subsequent load requires another idle check. No further flush
+boundary has been released by this implementation.
