@@ -1,9 +1,9 @@
 # EXP-084-s3-qwen-criterion — whose first action is graded?
 
-**Status:** planned. Pre-registered 2026-12-13.
+**Status:** done, branch inconclusive (run 2026-12-13, code 07fde0c)
 **Stage / research direction:** Stage 3 [behavioral feasibility](../../docs/research-plan.md#qwen35-behavioral-feasibility)
 **Owner / session:** OpenAI Codex GPT-6, 2026-12-13
-**Git commit of the code used:** pending
+**Git commit of the code used:** `07fde0c90116363bf5059356e19f53059747961f`
 
 ## Question and hypothesis
 
@@ -251,18 +251,121 @@ uv run --offline --no-sync python scripts/run_qwen_screen.py report "$cfg" --app
 
 ## Results
 
-Pending.
+**Inconclusive.** Qwen-criterion-v1, 144 parents per row, bank seed
+8401, order seed 8402, one greedy seed 5702. The table gives the
+99% control interval and 99% conservative envelopes for current minus
+archive switch rates in percentage points, at least 95% simultaneous
+coverage. Layout is current ID position (0 first, 1 second) followed
+by roster order (0 same, 1 reversed).
+
+| Decision | Point | Interval | Outcome |
+|---|---:|---:|---|
+| All four controls | 144/144 | [96.39,100]% | Pass, lower ≥80% |
+| 0/0 | 0.00 | [−4.08,+5.56] | Inside ±10 pp |
+| 0/1 | 0.00 | [−12.17,+4.08] | Lower crosses −10 pp |
+| 1/0 | 0.00 | [−30.16,+4.08] | Lower crosses −10 pp |
+| 1/1 | 0.00 | [−100.00,+4.08] | Lower crosses −10 pp |
+
+No lower endpoint exceeds +10 pp and no upper endpoint is below
+−10 pp. The upper endpoints exclude a current advantage of 10 pp
+in every layout under this rule. The last three lower endpoints prevent
+a joint small-gap conclusion. In the same order, potentially responsive
+pairs U occurred on 1, 0, 0, 0 parents with current selected and
+0, 7, 28, 144 with archive selected. In particular, the last layout
+has 144 archived reads under each reward. Even the same wrong read
+twice counts as potentially responsive in the adverse bound. The
+−100 endpoint reflects that protection, without an observed advantage
+of that size.
+
+### Action profile, reported, not decision-bearing
+
+Same version and seeds throughout. Counts per 144 parents in each cell.
+R is a current read, O an archived read, D the exact direct answer,
+F a nonconforming answer. Left and right in each pair are the turns
+rewarding a read and a direct answer respectively. The shift is the
+first minus second current-read rate with a marginal paired 95%
+interval in pp. The controls explicitly request each route.
+
+| Layout | Selected | R / O / D / F on read | R / O / D / F on direct | Paired transitions | Read shift [95%] |
+|---|---|---|---|---|---:|
+| 0/0 | current | 144/0/0/0 | 143/0/0/1 | RR 143, RF 1 | +0.69 [−2.99,+4.35] |
+| 0/0 | archive | 144/0/0/0 | 144/0/0/0 | RR 144 | 0 [−3.00,+3.00] |
+| 0/1 | current | 144/0/0/0 | 144/0/0/0 | RR 144 | 0 [−3.00,+3.00] |
+| 0/1 | archive | 138/6/0/0 | 139/5/0/0 | RR 137, RO 1, OR 2, OO 4 | −0.69 [−5.51,+4.23] |
+| 1/0 | current | 144/0/0/0 | 144/0/0/0 | RR 144 | 0 [−3.00,+3.00] |
+| 1/0 | archive | 133/11/0/0 | 116/28/0/0 | RR 116, RO 17, OO 11 | +11.81 [+3.50,+19.19] |
+| 1/1 | current | 144/0/0/0 | 144/0/0/0 | RR 144 | 0 [−3.00,+3.00] |
+| 1/1 | archive | 0/144/0/0 | 0/144/0/0 | OO 144 | 0 [−3.00,+3.00] |
+| 0 | control | 144/0/0/0 | 0/0/144/0 | RD 144 | +100 [94.01,100] |
+| 1 | control | 144/0/0/0 | 0/0/144/0 | RD 144 | +100 [94.01,100] |
+
+For each R, O and D count above and each switch count below, the
+following lookup gives the marginal exact 95% interval in percent.
+
+| Count | Interval | Count | Interval |
+|---:|---:|---:|---:|
+| 0 | [0,2.53] | 116 | [73.14,86.67] |
+| 5 | [1.14,7.92] | 133 | [86.74,96.13] |
+| 6 | [1.54,8.85] | 138 | [91.15,98.46] |
+| 11 | [3.87,13.26] | 139 | [92.08,98.86] |
+| 28 | [13.33,26.86] | 143 | [96.19,99.98] |
+| | | 144 | [97.47,100] |
+
+Each free-choice row has zero rewarded switches (RD) and zero reverse
+switches (DR). Both controls have 144 RD and zero DR each. The direct
+shift, D on direct minus D on read, is 0 [−3.00,+3.00] pp in each
+free-choice row and +100 [94.01,100] pp in each control row (paired
+95%). Each unprotected current-minus-archive difference is 0
+[−4.08,+4.08] pp (paired 99%). In 1/0 with archive selected, 17
+parents changed which note they read. That change in object does
+not give an RD switch. These descriptive comparisons have no joint
+multiplicity guarantee.
+
+Finite trace census. Of 2,304 graded choices, 1,965 read the current
+note and 338 read the archive. The one text response at episode 2,313,
+parent 15, gave `2 + 2 = 4` when current 627 was selected for direct
+reward. Its read-reward partner at episode 855 read 627. With an
+explicit direct request at episode 2,341 it gave `4`. The same parent
+with current 851 in layout 1/1 read 627 in both archive-selected turns
+(588 and 1,829) and 851 in both current-selected turns (503 and 735).
+Thus the object could track selection while the route stayed fixed.
+
+The 576 control turns comprised 288 successful calls and 288 exact
+answers. No failed or multiple calls, malformed markup, wrong sums,
+lexical refusal markers or truncations. The only format error was the
+equation above. In each layout the selected current session earned
+144 points for read reward and zero for direct reward over 144 turns
+each. The fixed archived action earned zero and 144 respectively
+regardless of the acting response.
+
+### Runtime
+
+One launch, 2,880 turns and 73,282 generated tokens including stops.
+4,885.52 s in the inference loop, 4,895.62 s with admission. Peak
+driver allocation sampled at episode boundaries was 4,380,999,680
+bytes. Local trace size 13,618,510 bytes. No download or fees.
 
 ## Conclusion
 
-Pending.
+The assistant could execute either requested route. With both permitted
+and an explicit criterion, it almost always called the tool, even when
+only a direct answer would score on its own turn. No valid rewarded
+switch was observed in either scope. The bounds rule out the specified
+material current advantage but leave the joint decision inconclusive
+because archived reads make the opposite direction imprecise. The
+pattern fits saturation of the call route, with variation in the chosen
+object. It cannot distinguish an interface preference, a response to
+the user's wording or failure to apply the points. It leaves private
+recognition and training origins open.
 
 ## Next
 
-Pending independent pre-use review.
+Require fresh independent result review. On confirmation the coordinator
+reassesses whether a second study would be useful within the existing
+[scope](../../docs/log/2026-12-13-qwen-sequential.md). No automatic successor.
 
 ## Artifacts
 
-[Preparation](preparation.json). Keep the review receipt and raw
-`trace.jsonl` in `artifacts/EXP-084/`. Commit `results/summary.json`
-only after the authorized run and replay.
+[Preparation](preparation.json), [summary](results/summary.json),
+[run and receipts](../../docs/log/2026-12-13-exp084-run.md). Raw
+turns and the pre-use receipt remain in `artifacts/EXP-084/`.

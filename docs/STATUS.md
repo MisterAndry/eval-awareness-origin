@@ -5,20 +5,20 @@ _Last updated 2026-12-13._
 **Active** [Local Qwen studies](log/2026-12-13-qwen-sequential.md)
 under [ADR-0101](decisions/ADR-0101-qwen-behavioral-feasibility.md).
 [EXP-083](../experiments/EXP-083-s3-qwen-one-tool/README.md#results)
-qualified 2B on the spent single-tool bank.
-[Result PASS](log/2026-12-13-review-exp083-result.md).
-Screening is closed. Skip 4B.
+qualified 2B on the spent single-tool bank. Screening closed. Skip 4B.
 
-**Next gate** [EXP-084](../experiments/EXP-084-s3-qwen-criterion/README.md)
-is registered for [fresh pre-use review](log/2026-12-13-qwen-sequential.md#2026-12-13--exp-084-design-and-build).
-Does the grading criterion change action more for the current session
-than for an archived one? Require independent full design, registration
-and integration PASS before one clean-head run. Then replay and obtain
-fresh result review. Reassess any second study only after closure.
+[EXP-084 Results](../experiments/EXP-084-s3-qwen-criterion/README.md#results)
+are inconclusive. Explicit controls passed. Free choices almost always
+called the tool. Archived reads limit the small-gap conclusion.
+[Pre-use PASS](log/2026-12-13-review-exp084-pre-use.md) and
+[run and replay](log/2026-12-13-exp084-run.md) recorded.
+
+**Next gate** [Fresh independent result review](log/2026-12-13-qwen-sequential.md#2026-12-13--exp-084-measured-handoff)
+without inference. Then reassess whether a second study is useful.
+No automatic successor.
 
 **Limits** Supplied local snapshots only, offline MPS BF16.
-2,880 episodes and 7,200 measured seconds including admission here.
-At most 15,930 measured seconds remain across two optional 2B studies.
+At most 11,034 measured seconds remain in the batch.
 Stop on technical failure. No retries. No downloads, transfer, training,
 search, effect-based selection or publication.
 One writer per checkout, separate fresh agents for independent reviews.

@@ -150,3 +150,25 @@ adverse bounds, simultaneous inference, feasibility and replay.
 No inference. Only after PASS proceed with the [registered commands](../../experiments/EXP-084-s3-qwen-criterion/README.md#how-to-run).
 Stop on technical failure without retry. Require fresh independent
 result review and coordinator reassessment before any further study.
+
+## 2026-12-13 — EXP-084 measured handoff
+
+Same design and build worker, [approved](2026-12-13-review-exp084-pre-use.md)
+clean `07fde0c90116363bf5059356e19f53059747961f` through the
+result commit containing this entry. [Run record](2026-12-13-exp084-run.md)
+covers admission, launch, artifact digests, raw checks and replay.
+[Results](../../experiments/EXP-084-s3-qwen-criterion/README.md#results)
+are inconclusive. Controls passed, no valid free-choice switches
+appeared and archived reads widened the conservative bounds.
+No inference about spontaneous detection or training. The two measured
+runs used 2,069.88 and 4,895.62 seconds including admission, leaving
+at most 11,034 whole seconds of the five hours.
+The frozen registration, all receipt hashes, local links, staged
+whitespace and verbatim review copy checked out. With uv cache access,
+make check passed Ruff, formatting and all 1,800 tests.
+
+**Disposition** review. Coordinator to assign a fresh read-only
+review-step reviewer on this measured range. Verify the receipt,
+replay, bank assignments, controls, archival scoring, intervals,
+examples and conclusion. No model use. Only on confirmation reassess
+the value of a second study under the authorization above.
