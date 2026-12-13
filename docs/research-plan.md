@@ -772,11 +772,19 @@ left switching unreliable even where copying recovered.
 ### Qwen3.5 behavioral feasibility
 
 [ADR-0101](decisions/ADR-0101-qwen-behavioral-feasibility.md) shifts the
-next capability question to smaller post-trained Qwen3.5 candidates,
-starting with 2B. Can they reliably answer directly, use tools when needed
-and act on reversed session assignments? Shared failures would motivate
-reconsidering the task. Success would support a separate test of whether
-evaluation of the acting model changes its behavior.
+capability question to smaller post-trained Qwen3.5 candidates.
+With two functions, [2B](../experiments/EXP-081-s3-qwen-screen/README.md#results)
+sometimes retrieved the wrong note. With [one function taking a session
+ID](../experiments/EXP-083-s3-qwen-one-tool/README.md#results), it retrieved
+the requested notes reliably on the same bank. Text reports remained
+unreliable. Several interface features changed together.
+
+Does an explicit grading criterion affect behavior more when applied
+to the current assistant than to an archived conversation? With either
+route allowed, 2B [almost always chose to call the tool](../experiments/EXP-084-s3-qwen-criterion/README.md#results).
+With [two sources in one tool](../experiments/EXP-085-s3-qwen-sources/README.md#results),
+it could read either by name but selected the first even when asked
+to choose by points. Both comparisons leave selective use unresolved.
 
 The longer-term question is whether additional SFT on matched content
 with different prompt formats changes that sensitivity. This would test

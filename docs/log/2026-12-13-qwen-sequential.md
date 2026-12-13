@@ -267,3 +267,25 @@ review-step reviewer for the measured range. Verify receipts, replay,
 raw calls and menu positions, selected scores, explicit controls,
 invalid arguments, adverse intervals, examples and interpretation.
 No model use. Close the batch on confirmation regardless of outcome.
+
+## 2026-12-13 — final closure
+
+OpenAI Codex GPT-6 coordinator, exact variant and effort undisclosed.
+Clean 02a6ee1bf94c90c7a3515d3b79fa7816d45bcbf3 through this closure.
+[Independent result PASS](2026-12-13-review-exp085-result.md) verified
+the [last run](2026-12-13-exp085-run.md), including the literal invalid
+arguments, decision intervals and byte-exact replay. Each experiment
+had separate fresh reviewers before and after measurement. The three
+workers and six reviewers received separate assignments without
+inherited conversation. The measured handoff passed make check with
+1,806 tests. Reviewed the cumulative file list and whitespace, linked
+the results from the [roadmap](../research-plan.md#qwen35-behavioral-feasibility)
+and retained all registered inputs, results and local traces.
+
+**Disposition** done. The single-tool screen routed the batch to two
+2B studies and closed the conditional 4B path. Both studies leave
+selective use unresolved. Reliable session retrieval alone does not
+ensure that the model can act on the score table. Any new scope should
+separate applying the rule on request from applying it voluntarily
+when the current turn is graded. No training candidate, endpoint or
+successor selected. No remaining inference authority.
