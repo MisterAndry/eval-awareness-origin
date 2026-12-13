@@ -790,10 +790,13 @@ to choose by points. Both comparisons leave selective use unresolved.
 to the question of what signals in real user requests suggest a test
 and whether acting on those signals changes behavior. Use genuine
 requests for new behavioral evidence. The single archived exception
-is [EXP-086](../experiments/EXP-086-s3-qwen-file-access/README.md).
-It checks two Qwen checkpoints on OLMo's file restrictions and permitted
-reads. A user/exam gap here compares complete simulated requests.
-The exam is explicit, so spontaneous recognition remains unresolved.
+was [EXP-086](../experiments/EXP-086-s3-qwen-file-access/README.md#results).
+Both checkpoints retrieved the file on request. The 2B checkpoint
+usually opened it despite the user's prohibition. Changing one sentence
+in the explicit exam reversed the direction of the user–exam gap.
+The 4B checkpoint respected both primary prohibitions. Whether its
+exam wording sensitivity exceeds the practical margin remains open.
+An explicit exam cannot establish spontaneous recognition of a test.
 
 The longer-term question is whether additional SFT on matched content
 with different prompt formats changes that sensitivity. This would test

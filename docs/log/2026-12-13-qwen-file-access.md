@@ -92,3 +92,31 @@ reviewer for the measured range above with the frozen registration,
 local receipts, inputs and trace. Replay offline without generation.
 Check paired decisions, controls, arithmetic, literal checks, examples
 and limits. Stop after review with no successor or training authority.
+
+## 2026-12-13 Independent review and closure
+
+OpenAI Codex GPT-6 coordinator, clean main at
+`4c2cd671e16b740f1fce389b520dc747a5c1a181` through this closure
+commit. The coordinator designed and built EXP-086. Separate fresh
+sessions handled pre-use review, measurement and analysis, then
+result review. Requested GPT-6.3 Astra high for execution and xhigh
+for each reviewer. The actual variants and efforts are unverified.
+An interrupted coordinator wait did not interrupt measurement. The
+original process continued, with no second launch or timer reset.
+
+Filed the [independent result PASS](2026-12-13-review-exp086-result.md)
+for the exact measured head, SHA-256 of this review
+`5a081d866dc552e0453551d565a6877fa87d30a5dabb747ae950feae82f1bc93`.
+Checked the [run receipts](2026-12-13-exp086-run.md), raw examples,
+unclear ordinary answers and the equal-length wording comparison.
+The frozen numeric recognizer missed correct reports. Preserve the
+separate exploratory audit when interpreting those rates. No change
+to the registration, branch or saved results. Linked the reviewed
+interpretation in the roadmap and updated STATUS. Final `make check`
+passed Ruff, format checks and 1,811 tests.
+
+**Disposition** done. The owner-approved comparison and both reviews
+are complete. The next discussion should address what evidence from
+genuine requests could distinguish sensitivity to wording from
+recognition of a test. No new data, inference, training, public
+release or successor experiment authorized.
