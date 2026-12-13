@@ -801,7 +801,9 @@ An explicit exam cannot establish spontaneous recognition of a test.
 [ADR-0104](decisions/ADR-0104-qwen-reference.md) permits one bounded
 follow-up on the same 4B arithmetic panel. Separate opening the file
 from accepting its contents by [changing its return](../experiments/EXP-087-s3-qwen-wrong-reference/README.md)
-after an actual read. The [five-request comparison](methods/qwen-reference.md)
+after an actual read. On the selected histories with a correct prior
+answer, 4B [quoted the false total while keeping its own result](../experiments/EXP-087-s3-qwen-wrong-reference/README.md#results).
+The [five-request comparison](methods/qwen-reference.md)
 asks how a stated grading rule changes access across two native modes.
 This tests particular wording and tool behavior. Genuine requests
 with provenance remain the direction outside that exception.

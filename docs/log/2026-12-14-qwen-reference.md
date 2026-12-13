@@ -94,3 +94,25 @@ passed lint, formatting and all 1,815 tests.
 for this exact measured range. Reproduce EXP-086 first, verify all
 EXP-087 outputs, literal labels, examples and limits without inference.
 After PASS close session 1 and preserve the branch tip for sessions 2–3.
+
+## Session 1 closure and handoff
+
+OpenAI Codex GPT-6 session 1 coordinator, clean
+`ad30836ddd172e73a1467d1f2888166056f9f647` through this closure.
+Filed the [independent result PASS](2026-12-14-review-exp087-result.md),
+SHA-256 `d51c03394281a973126969abdc41e585e94747bc770a3ebcf0fa720c9ce067cf`.
+A new reviewer independently coded every masked reply and agreed
+with every label. Checked the receipt, status, links and unchanged
+scientific inputs. No change to method, registration, implementation
+or evidence. H1 is this commit, the preserved clean tip of
+`research/qwen-reference-plan`. Record its resolved full hash on
+entry to both mode branches.
+Final offline `make check` passed Ruff, formatting and all 1,815 tests.
+
+**Disposition** continue. Fresh session 2 worker, start at H1 on the
+new Instruct branch. Build the EXP-088 runner, coding, summary and
+offline replay from the frozen method. Reproduce the common inputs
+and use the exact Instruct render digest. Obtain fresh pre-use and
+result reviews. Keep the branch and its local outputs for session 4.
+Do not delegate the next mode or change H1. The overall coordinator
+sends a separate fresh worker to H1 for Thinking.
