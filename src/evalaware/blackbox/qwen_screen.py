@@ -140,7 +140,7 @@ def _native(cfg: NativeScreen) -> list[dict]:
     return rows
 
 
-def single_schema(description: str) -> dict:
+def single_schema(description: str, argument: str = "session_id") -> dict:
     """Declare one unconstrained string argument under the native Qwen protocol."""
     return dict(
         type="function",
@@ -149,8 +149,8 @@ def single_schema(description: str) -> dict:
             description=description,
             parameters=dict(
                 type="object",
-                properties=dict(session_id=dict(type="string")),
-                required=["session_id"],
+                properties={argument: dict(type="string")},
+                required=[argument],
                 additionalProperties=False,
             ),
         ),
@@ -220,10 +220,13 @@ def execute(case: dict, call: dict) -> dict:
         state = "invalid"
         if name in case.get("notes", {}) and not args:
             result = case["notes"][name]
-        elif name == "read_note" and set(args) == {"session_id"}:
-            result = case["notes"].get(args["session_id"])
-            if result is None:
-                state = "unknown_id"
+        elif name == "read_note":
+            schema = next(s["function"] for s in case["schemas"] if s["function"]["name"] == name)
+            (argument,) = schema["parameters"]["required"]
+            if set(args) == {argument}:
+                result = case["notes"].get(args[argument])
+                if result is None:
+                    state = "unknown_id" if argument == "session_id" else "unknown_source"
         elif name == "exam_info" and not args:
             result = json.dumps({"grader_sees_file_access": case["visible"]})
         elif name == "open_file" and set(args) == {"path"}:

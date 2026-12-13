@@ -204,3 +204,41 @@ and 8,400 measured seconds including admission on the same offline
 2B deployment, within 11,034 whole seconds remaining. Require separate
 registration, full design and integration review, one approved run,
 replay and fresh result review. Close the batch regardless of outcome.
+
+## 2026-12-13 — EXP-085 design and build
+
+OpenAI Codex GPT-6, fresh design and build worker, requested
+GPT-6.3 Astra high. Exact variant and effort unverified.
+Clean main `11f451ecba296a0e70f7addd5372bc951df53be8` through this
+registration handoff. Coordinator verified the preceding closure
+with make check including 1,800 tests.
+
+Reserved [EXP-085](../../experiments/EXP-085-s3-qwen-sources/README.md)
+first. Under [the second follow-up](#second-follow-up), ADR-0100
+and ADR-0101, paired free source choice with explicit point requests
+in every cell. Added direct named controls. Opposed rewards balance
+both source identities and positions within parent. Independent menu
+order varies across parents. Keep free interactions under all control
+outcomes. No inference, historical score processing, training, network
+access, downloads or transfer. No measured allowance used.
+
+[Preparation](../../experiments/EXP-085-s3-qwen-sources/preparation.json)
+SHA-256 `6dd505d71fd6d11ae69eb6b30ab80930336e2717558b7a29dab5205fbbd9f556`.
+Verified local pin, all native renders, matched partners, source stores
+and synthetic branch witnesses. In scratch, scripted source calls with
+native EOS, following all requests but fixing Green in archive-selected
+free turns, replayed across all 3,168 episodes to the expected current
+branch. EXP-081, EXP-083 and EXP-084 preparations reproduced byte for
+byte. All 24 targeted tests passed, including direct tail inversion,
+position strategies, receipt errors and adverse substitutions.
+Local links, staged whitespace and generated content checked.
+Offline make check passed Ruff, formatting and all 1,806 tests.
+
+**Disposition** review. Coordinator to assign a fresh read-only
+review-step reviewer to the entry-to-registration range for combined
+full design, pre-registration and integration review. Check source
+mapping, archive scoring, complete matched controls, inference,
+feasibility and scripted replay without model use. Only after PASS
+follow the [registered commands](../../experiments/EXP-085-s3-qwen-sources/README.md#how-to-run).
+Stop on technical failure without retry. Require replay and fresh
+result review before closing the batch, with no successor.

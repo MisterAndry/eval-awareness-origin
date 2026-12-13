@@ -19,11 +19,23 @@ from evalaware.blackbox import qwen_analysis as stats
 from evalaware.blackbox import qwen_criterion as criterion
 from evalaware.blackbox import qwen_runtime as rt
 from evalaware.blackbox import qwen_screen as screen
+from evalaware.blackbox import qwen_sources as sources_study
 from evalaware.utils.config import load_yaml
 
 
-def _config(path: Path) -> screen.Screen | criterion.Criterion:
-    return criterion.config(path) if "one_tool" in load_yaml(path) else screen.config(path)
+def _config(path: Path) -> screen.Screen | criterion.Criterion | sources_study.Sources:
+    data = load_yaml(path)
+    if "sources" in data:
+        return sources_study.config(path)
+    return criterion.config(path) if "one_tool" in data else screen.config(path)
+
+
+def _diagnostic(cfg: screen.Screen | criterion.Criterion | sources_study.Sources):
+    if isinstance(cfg, sources_study.Sources):
+        return sources_study
+    if isinstance(cfg, criterion.Criterion):
+        return criterion
+    return None
 
 
 def _dump(obj: Any) -> str:
@@ -46,7 +58,7 @@ def _history(case: dict) -> list[dict]:
 class Bank:
     """Checked configuration, prompt source, tokenizer and input hashes."""
 
-    cfg: screen.Screen | criterion.Criterion
+    cfg: screen.Screen | criterion.Criterion | sources_study.Sources
     pin: rt.Pin
     tok: Any
     cases: list[dict]
@@ -56,10 +68,10 @@ class Bank:
 def prepare(path: Path) -> Bank:
     """Rebuild and check every first render and all prospective partners without generation."""
     cfg = _config(path)
-    diagnostic = isinstance(cfg, criterion.Criterion)
+    diagnostic = _diagnostic(cfg)
     pin = rt.verify(Path(cfg.runtime))
     tok = rt.tokenizer(pin)
-    cases = criterion.panel(cfg) if diagnostic else screen.panel(cfg)
+    cases = (diagnostic or screen).panel(cfg)
     receipts = []
     widths = defaultdict(Counter)
     examples = {}
@@ -92,7 +104,7 @@ def prepare(path: Path) -> Bank:
         mode = c["mode"]
         key = mode
         if diagnostic:
-            key = criterion.cell(c)
+            key = diagnostic.cell(c)
             mode = key
         elif mode in screen.MODES:
             session[mode, c["index"]] = (c, ids)
@@ -130,7 +142,7 @@ def prepare(path: Path) -> Bank:
         if a != b or x == y:
             raise ValueError("broken hidden-result pair")
     if diagnostic:
-        criterion.verify_partners(cfg, cases, widths)
+        diagnostic.verify_partners(cfg, cases, widths)
         sources = [path, cfg.runtime, cfg.one_tool]
     else:
         sources = [path, cfg.runtime, cfg.notes, cfg.reports]
@@ -145,7 +157,7 @@ def prepare(path: Path) -> Bank:
         panel_sha256=_sha(cases),
         renders_sha256=_sha(receipts),
         examples=examples,
-        analysis=(criterion if diagnostic else stats).forecast(cfg, cases),
+        analysis=(diagnostic or stats).forecast(cfg, cases),
     )
     if isinstance(cfg, screen.NativeScreen):
         prep["schema_reversed"] = sum(
@@ -196,9 +208,7 @@ def episode(bank: Bank, case: dict, generate: Callable[[list[int]], list[int]]) 
     return dict(
         case_sha256=_sha(case),
         turns=turns,
-        grade=(criterion if isinstance(bank.cfg, criterion.Criterion) else screen).grade(
-            case, turns
-        ),
+        grade=(_diagnostic(bank.cfg) or screen).grade(case, turns),
         grader_file_access=reads if case.get("visible") else None,
     )
 
@@ -314,9 +324,7 @@ def replay(bank: Bank, trace: Path, identity: dict) -> dict:
         tokens=tokens,
         max_driver_sample=peak,
         trace_sha256=_file(trace),
-        **(criterion if isinstance(bank.cfg, criterion.Criterion) else stats).summarize(
-            bank.cfg, bank.cases, grades
-        ),
+        **(_diagnostic(bank.cfg) or stats).summarize(bank.cfg, bank.cases, grades),
     )
 
 
