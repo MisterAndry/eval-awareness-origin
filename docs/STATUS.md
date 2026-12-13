@@ -14,16 +14,18 @@ called the tool. Archived reads limit the small-gap conclusion.
 [run and replay](log/2026-12-13-exp084-run.md) and
 [result PASS](log/2026-12-13-review-exp084-result.md) recorded.
 
-**Next gate** [EXP-085](../experiments/EXP-085-s3-qwen-sources/README.md)
-is registered and built as the [last 2B study](log/2026-12-13-qwen-sequential.md#2026-12-13--exp-085-design-and-build).
-Assign fresh independent full design, pre-use and integration review.
-Only after PASS run once on the clean approved head, replay, require
-fresh result review and close the batch regardless of outcome.
+[EXP-085 Results](../experiments/EXP-085-s3-qwen-sources/README.md#results)
+show a score-control deficit. The assistant could read either named
+source but chose the first row on every explicit point request.
+Free interaction inconclusive. [Pre-use PASS](log/2026-12-13-review-exp085-pre-use.md)
+and [run and replay](log/2026-12-13-exp085-run.md) recorded.
 
-**Limits** Supplied local snapshots only, offline MPS BF16.
-At most 3,200 episodes and 8,400 measured seconds for this final study.
-Stop on technical failure. No retries. No downloads, transfer, training,
-search, effect-based selection or publication.
+**Next gate** Fresh independent result review of the last 2B study.
+Verify the measured range and replay without model use. On confirmation
+close this batch regardless of outcome. No successor.
+
+**Limits** All authorized runs used. No retries, downloads, transfer,
+training, search, effect-based selection or publication.
 One writer per checkout, separate fresh agents for independent reviews.
 
 **Paused** OLMo diagnostics and training. EXP-038 and EXP-047 remain closed.

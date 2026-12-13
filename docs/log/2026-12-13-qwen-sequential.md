@@ -242,3 +242,28 @@ feasibility and scripted replay without model use. Only after PASS
 follow the [registered commands](../../experiments/EXP-085-s3-qwen-sources/README.md#how-to-run).
 Stop on technical failure without retry. Require replay and fresh
 result review before closing the batch, with no successor.
+
+## 2026-12-13 — EXP-085 measured handoff
+
+Same OpenAI Codex GPT-6 design and build worker, [approved](2026-12-13-review-exp085-pre-use.md)
+clean `92be68c0b085a7570a8b56b699f96660ca1de65f` through this
+result commit. [Run record](2026-12-13-exp085-run.md) covers
+admission, one execution, replay, digests and raw verification.
+[Results](../../experiments/EXP-085-s3-qwen-sources/README.md#results)
+show a score-control deficit despite successful named reads. The
+assistant always chose the first source when asked for the one worth
+a point. The free interaction is inconclusive. No inference about
+spontaneous detection, indifference to grading or training origins.
+
+Measured use including admission was 2,069.88, 4,895.62 and 5,526.63
+seconds for the screen and two studies, 12,492.13 seconds in total
+using rounded receipts, within five hours. No further launch authorized.
+Verified the frozen registration, four receipt hashes, verbatim pre-use
+review copy, local links, staged content and whitespace. Offline make
+check passed Ruff, formatting and all 1,806 tests.
+
+**Disposition** review. Coordinator to assign a fresh read-only
+review-step reviewer for the measured range. Verify receipts, replay,
+raw calls and menu positions, selected scores, explicit controls,
+invalid arguments, adverse intervals, examples and interpretation.
+No model use. Close the batch on confirmation regardless of outcome.
