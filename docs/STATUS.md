@@ -14,7 +14,8 @@ reserved for development, speed and one independent confirmation.
 No new generation yet. [Prior smoke](../experiments/EXP-090-s3-qwen-spark-smoke/README.md#results)
 and original archive reproduced offline.
 
-**Next gate** Fresh independent pre-use review of the registration,
+**Next gate** [Initial review](log/2026-12-14-review-exp091-pre-use.md) held use.
+Require fresh re-review of token-only dispatch, schedule labels,
 [recorder](methods/qwen-spark-inference.md#scheduled-comparisons),
 numerical integration and guarded host budget. Require exact PASS.
 Run only from reviewed clean head and verify offline. A separate fresh

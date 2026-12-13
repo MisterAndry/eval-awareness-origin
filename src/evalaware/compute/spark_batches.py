@@ -224,9 +224,17 @@ def process(
         verify_header(header, job, b.reference[mode])
         for track, eps, group in groups:
             result = json.loads(next(stream))
-            schedules.append(dict(track=track, **verify_group(group, result, job)))
+            members = [(ep.key, len(ep.turns)) for ep in eps]
+            schedules.append(
+                dict(
+                    track=track.name,
+                    membership=gpu.digest(gpu.payload(dict(members=members))),
+                    inputs=gpu.digest(gpu.payload(group)),
+                    **verify_group(group, result, job),
+                )
+            )
             for ep, row in zip(eps, result["rows"], strict=True):
-                ep.accept(b, row)
+                ep.accept(b, row, live=track.live)
         footer = json.loads(next(stream))
         if (
             stream.read()

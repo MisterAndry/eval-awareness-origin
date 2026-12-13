@@ -147,3 +147,11 @@ Run one independent confirmation after freezing one path. Preserve a
 strict hold on scientific use if the original full-panel decision would
 change. The owner alone can adopt a new platform. Do not treat Thinking
 as a historical replication.
+
+Agreement labels for each cross-engine comparison cover all its groups.
+`schedule_equal` compares the ordered group-local GPU shapes and cursors.
+`membership_equal` compares ordered task and arm identities and prior
+turn counts. `inputs_equal` compares actual ordered IDs, limits and
+arrivals. Equal shapes alone do not establish the other two. Non-live
+probes and historical locked turns retain just the token receipts and
+logits, without decoding, calling a tool or appending to history.

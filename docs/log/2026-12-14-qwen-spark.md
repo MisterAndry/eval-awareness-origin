@@ -290,3 +290,21 @@ including engineering decisions, monitoring, data boundary, numeric
 integration and reproducibility. Then run only this registration,
 checkpoint on failure and independently review the outcome. Do not
 start speed selection here.
+
+## Stage 2 dispatch repair
+
+Same worker from clean `3cfe61f6cfa8e0619f6e6c4d2aa89fb63a09a438`
+through this repair. Initial offline `make check` passed Ruff and
+1,850 tests with 35 skips. The [review](2026-12-14-review-exp091-pre-use.md)
+found that locked histories and numerical probes could still execute
+in-memory tools. They now bypass decoding and dispatch entirely. Cross-
+engine records distinguish row schedule, task membership and actual
+input agreement, including non-live comparisons. Unchanged registration,
+preparation, remote worker, host guard and decision. No new generation.
+26 focused tests, formatting and whitespace passed. Replayed the full
+routing with archived outputs, verified raw non-live receipts and all
+36 paired tables twice. No new host action.
+
+**Disposition** review. Require targeted fresh re-review of the changed
+risks and dependencies. Launch only from exact PASS with a separate
+outcome gate.

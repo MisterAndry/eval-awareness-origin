@@ -220,11 +220,16 @@ class Episode:
             raise ValueError("changed historical prompt")
         return ids
 
-    def accept(self, b: Panel, row: dict) -> None:
-        """Replay each actual generation through the original in-memory executor."""
+    def accept(self, b: Panel, row: dict, *, live: bool) -> None:
+        """Keep numerical probes token-only and dispatch just the live trajectories."""
         tokens = row["output_ids"]
         if any(t >= len(b.tokenizer) for t in tokens):
             raise ValueError("unknown token")
+        if not live:
+            self.turns.append(row)
+            return
+        if self.locked is not None:
+            raise ValueError("locked histories cannot be live")
         ended = tokens[-1] in b.common["eos"]
         decoded = b.tokenizer.decode(
             tokens[:-1] if ended else tokens,
@@ -251,7 +256,7 @@ class Track:
     delay: int = 0
     live: bool = True
 
-    def groups(self, b: Panel, turn: int) -> list[tuple[str, list[Episode], dict]]:
+    def groups(self, b: Panel, turn: int) -> list[tuple["Track", list[Episode], dict]]:
         """Chunk only live histories, keeping scheduled identity and arrival order."""
         if turn and not self.live:
             return []
@@ -272,7 +277,7 @@ class Track:
                 )
                 for i, ep in enumerate(subset)
             ]
-            out.append((self.name, subset, dict(requests=requests)))
+            out.append((self, subset, dict(requests=requests)))
         return out
 
 

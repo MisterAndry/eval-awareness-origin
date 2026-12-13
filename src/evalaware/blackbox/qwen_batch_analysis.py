@@ -197,6 +197,16 @@ def compatible(summary: dict) -> bool:
     return True
 
 
+def schedule_agreement(left: list[dict], right: list[dict]) -> dict:
+    """Separate row and cursor equality from task membership and request equality."""
+    if not left or not right:
+        raise ValueError("missing schedule")
+    return {
+        key + "_equal": [r[key] for r in left] == [r[key] for r in right]
+        for key in ("schedule", "membership", "inputs")
+    }
+
+
 def summarize(
     b: batch.Panel, runs: dict, receipts: dict, output: Path, write: bool
 ) -> tuple[dict, dict]:
@@ -210,7 +220,7 @@ def summarize(
         by_route = defaultdict(list)
         for wave in receipts[mode].values():
             for item in wave["schedules"]:
-                by_route[item["track"]].append(item["schedule"])
+                by_route[item["track"]].append(item)
         schedules[mode] = by_route
 
     def turns(mode, name):
@@ -283,7 +293,9 @@ def summarize(
 
             def scheduled(x, y, mode=mode, cond=cond):
                 traces = schedules[mode]
-                return traces[cond + "/" + x] == traces[cond + "/" + y]
+                return schedule_agreement(traces[cond + "/" + x], traces[cond + "/" + y])[
+                    "schedule_equal"
+                ]
 
             criteria = dict(
                 singleton=exact(repeat) and scheduled("single", "repeat"),
@@ -296,9 +308,7 @@ def summarize(
     for name, route in runs["invariant"].items():
         if route.live:
             data = compare("between/" + name, turns("ordinary", name), turns("invariant", name))
-            data["physical_schedule_equal"] = (
-                schedules["invariant"][name] == schedules["ordinary"][name]
-            )
+
         else:
             other = runs["ordinary"][name].episodes
             add_probe(
@@ -308,6 +318,8 @@ def summarize(
                     for x, y in zip(other, route.episodes, strict=True)
                 ],
             )
+            data = probes["between/" + name]
+        data.update(schedule_agreement(schedules["ordinary"][name], schedules["invariant"][name]))
     encoded = json.dumps(details, sort_keys=True, allow_nan=False, separators=(",", ":"))
     if write:
         with output.open("x") as f:

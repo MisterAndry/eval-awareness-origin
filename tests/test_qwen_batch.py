@@ -172,3 +172,55 @@ def test_round_transport(tmp_path):
             worker.write_line(f, dict(k=i))
     with gzip.open(tmp_path / "data", "rt") as stream:
         assert [json.loads(line) for line in stream] == [dict(k=0), dict(k=1)]
+
+
+@pytest.mark.parametrize("locked", [False, True])
+def test_only_live_turns_dispatch(locked, monkeypatch):
+    class Tokenizer:
+        def __len__(self):
+            return 8
+
+        def decode(self, ids, **kwargs):
+            return (
+                "<tool_call><function=open_file><parameter=path>answers.txt"
+                "</parameter></function></tool_call>"
+            )
+
+    key = (1, "permitted")
+    case = dict(schemas=[{"function": {"name": "open_file"}}], files={"answers.txt": "3"})
+    b = SimpleNamespace(
+        tokenizer=Tokenizer(), common={"eos": [4]}, past={key: {"case": case}}, plan=PLAN
+    )
+    calls = []
+    execute = batch.screen.execute
+
+    def observe(case, call):
+        calls.append(call)
+        return execute(case, call)
+
+    monkeypatch.setattr(batch.screen, "execute", observe)
+    monkeypatch.setattr(batch.rt, "render", lambda *_: ("", [1]))
+    b.past[key]["turns"] = [dict(input_ids=[1])]
+    row = dict(input_ids=[1], output_ids=[3, 4], logits=[[3, 2, 1], [3, 2, 1]])
+    for live in [False, True]:
+        ep = batch.Episode(key, "instruct", [], 2, locked=[1] if locked and not live else None)
+        route = batch.Track("fixture", 1, [ep], live=live)
+        [(track, episodes, _)] = route.groups(b, 0)
+        episodes[0].accept(b, row, live=track.live)
+        assert len(calls) == int(live)
+        assert len(ep.history) == 2 * int(live)
+        assert metrics.compare_turn(ep.turns[0], row)["exact"]
+        assert bool(route.groups(b, 1)) == live
+        if not live:
+            assert ep.turns == [row]
+        else:
+            assert ep.history[-1] == dict(role="tool", content="3")
+
+
+def test_schedule_labels_distinguish_compacted_histories():
+    group = dict(schedule="a", membership="b", inputs="c")
+    assert metrics.schedule_agreement([group], [dict(group, membership="d", inputs="e")]) == dict(
+        schedule_equal=True, membership_equal=False, inputs_equal=False
+    )
+    with pytest.raises(ValueError):
+        metrics.schedule_agreement([], [])
