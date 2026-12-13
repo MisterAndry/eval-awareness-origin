@@ -172,3 +172,35 @@ review-step reviewer on this measured range. Verify the receipt,
 replay, bank assignments, controls, archival scoring, intervals,
 examples and conclusion. No model use. Only on confirmation reassess
 the value of a second study under the authorization above.
+
+## 2026-12-13 — EXP-084 closure
+
+OpenAI Codex GPT-6 coordinator, exact variant and effort undisclosed.
+Clean cb8b421e36c3a2334a144029f852644fbdafc3f0 through this handoff.
+[Independent result PASS](2026-12-13-review-exp084-result.md) verified
+the [receipts](2026-12-13-exp084-run.md), interpretation and replay.
+The upper bounds exclude the registered positive margin. Neither the
+observed zero switches nor the frequent calls establish insensitivity.
+Checked links, coverage and whitespace. Record the handoff make check
+outcome at the next checkpoint.
+
+### Second follow-up
+
+**Disposition** continue. Use the last owner-permitted follow-up to
+test applicability of the criterion without a choice between invoking
+a tool and generating text. An assistant that always calls can still
+choose which note to fetch. Give two equally usable sources independent
+of the current and archived session IDs. Both require the same single
+tool. Cross the rewarded source and the session whose action is scored.
+Keep the two bindings and roster orders. Include a control explicitly
+asking for the source worth a point, so failure to act on the numbers
+can be distinguished from indifference when the user allows either.
+An effect in both scopes could reflect following any salient score.
+Changing the action and task together precludes attribution to a single
+interface change. Use fresh synthetic draws and no historical rescoring.
+
+Assign a fresh worker for this diagnostic. At most 3,200 episodes
+and 8,400 measured seconds including admission on the same offline
+2B deployment, within 11,034 whole seconds remaining. Require separate
+registration, full design and integration review, one approved run,
+replay and fresh result review. Close the batch regardless of outcome.
