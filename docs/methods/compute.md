@@ -96,6 +96,7 @@ inside the procedure. No sudo or persistent changes. Require the
 before/after receipt and a full idle postcheck including sufficient
 available memory. Publish success durably. No retries, even on transport
 loss. A missing or conflicting outcome blocks further launches.
-Preserve both files under the configured artifacts root across handoffs.
+Preserve the intent, outcome and subsequent confirmation digest under
+the configured artifacts root across handoffs.
 Each subsequent load requires another idle check. No further flush
 boundary has been released by this implementation.

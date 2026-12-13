@@ -1,5 +1,6 @@
 """Exclusive Spark-B admission for docs/methods/compute.md, ADR-0105."""
 
+import hashlib
 import json
 import re
 import shlex
@@ -68,33 +69,49 @@ umask 077
 export LC_ALL=C DOCKER_HOST=unix:///var/run/docker.sock
 unset DOCKER_CONTEXT
 read_idle() {
-    arch=$(uname -m 2>&1) || exit 61
-    [[ "$arch" == aarch64 ]] || exit 61
-    ticks=$(getconf CLK_TCK 2>&1) || exit 61
-    [[ "$ticks" =~ ^[1-9][0-9]*$ ]] || exit 61
+    exact() {
+        "$@" 2>&1 | cmp -s - <(printf '%s\n' "$expected") || exit 61
+    }
+    # Preserve trailing line breaks and make control bytes visible in shell variables.
+    capture() {
+        "$@" 2>&1 | tr -c '[:print:]\n\t' '?' || return 1
+        printf '@'
+    }
+    expected=aarch64
+    exact uname -m
+    counter=$(capture getconf CLK_TCK) || exit 61
+    [[ "$counter" =~ ^([1-9][0-9]{0,5})$'\n@'$ ]] || exit 61
+    ticks=${BASH_REMATCH[1]}
     busy() {
         awk '$1=="cpu" {if(NF!=11) exit 1; for(i=2;i<=NF;i++) if($i!~/^[0-9]+$/) exit 1
              printf "%.0f\n",$2+$3+$4+$7+$8+$9; n++} END {if(n!=1) exit 1}' /proc/stat
     }
-    old=$(busy) || exit 61
+    old=$(capture busy) || exit 61
+    [[ "$old" =~ ^([0-9]{1,16})$'\n@'$ ]] || exit 61
+    first=${BASH_REMATCH[1]}
     sleep 2 || exit 61
-    now=$(busy) || exit 61
-    (( now >= old && now - old < 2 * ticks )) || exit 61
-    readmem=$(awk '/^Mem(Total|Available):/ {if (NF!=3 || $2!~/^[1-9][0-9]*$/ || $3!="kB") exit 1
-       print $1,$2}' /proc/meminfo 2>&1) || exit 61
-    [[ "$readmem" =~ ^MemTotal:\ ([0-9]+)$'\n'MemAvailable:\ ([0-9]+)$ ]] || exit 61
+    now=$(capture busy) || exit 61
+    [[ "$now" =~ ^([0-9]{1,16})$'\n@'$ ]] || exit 61
+    last=${BASH_REMATCH[1]}
+    (( last >= first && last - first < 2 * ticks )) || exit 61
+    readmem=$(capture awk '/^Mem(Total|Available):/ {
+      if(NF!=3 || $2!~/^[1-9][0-9]*$/ || $3!="kB") exit 1
+      print $1,$2}' /proc/meminfo) || exit 61
+    pattern='^MemTotal: ([0-9]{1,10})'$'\n''MemAvailable: ([0-9]{1,10})'$'\n''@$'
+    [[ "$readmem" =~ $pattern ]] || exit 61
     total=${BASH_REMATCH[1]}
     avail=${BASH_REMATCH[2]}
     (( total == expected_total && 0 < avail && avail <= total )) || exit 61
-    free=$(df -B1 --output=avail . 2>&1) || exit 61
-    [[ "$free" =~ ^[[:blank:]]*Avail$'\n'[[:blank:]]*([1-9][0-9]*)$ ]] || exit 61
+    free=$(capture df -B1 --output=avail .) || exit 61
+    pattern='^[[:blank:]]*Avail'$'\n''[[:blank:]]*([1-9][0-9]{0,17})'$'\n''@$'
+    [[ "$free" =~ $pattern ]] || exit 61
     disk=${BASH_REMATCH[1]}
     (( disk >= disk_min )) || exit 61
-    oom=$(grep '^oom_kill ' /proc/vmstat 2>&1) || exit 61
-    [[ "$oom" == "oom_kill 0" ]] || exit 61
+    expected="oom_kill 0"
+    exact grep '^oom_kill ' /proc/vmstat
     fields=name,compute_cap,driver_version,utilization.gpu
-    device=$(nvidia-smi --query-gpu=$fields --format=csv,noheader,nounits 2>&1) || exit 61
-    [[ "$device" == "NVIDIA GB10, 12.1, $driver, 0" ]] || exit 61
+    expected="NVIDIA GB10, 12.1, $driver, 0"
+    exact nvidia-smi --query-gpu=$fields --format=csv,noheader,nounits
     cid=$(docker ps --no-trunc -q 2>&1 | wc -c) || exit 61
     [[ "$cid" =~ ^[[:blank:]]*0$ ]] || exit 61
     query=--query-compute-apps=pid
@@ -110,9 +127,13 @@ def idle_script(cfg: Exclusive, access: spark.SparkAccess) -> str:
     """Check the exact host, CPU, GPU, Docker, disk, OOM and memory state once."""
     if access.config.id != cfg.host:
         raise ValueError("wrong host")
+    root = access.env_value(access.config.access["work_root_env"])
+    if not root or not root.startswith("/"):
+        raise ValueError("missing work root")
     minimum = cfg.disk_plan_gib + int(access.config.thresholds["min_free_disk_gib"])
     return (
         "(( $? == 0 )) || exit 60\n"
+        f'[[ "$HOME" == {shlex.quote(root)} ]] || exit 60\n'
         f"driver={shlex.quote(cfg.driver)}\n"
         f"expected_total={cfg.memory_kib}\ndisk_min={minimum * spark.GIB}\n" + _IDLE
     )
@@ -177,6 +198,11 @@ def prepare_memory(cfg: Exclusive, access: spark.SparkAccess) -> dict:
         record.update(flush_before_kib=prior, flush_after_kib=post)
     record.update(before_kib=before, after_kib=after, verified=True)
     spark.publish_record(outcome, record)
+    # This witness is created only after both records and their directory
+    # entries are durable. Loss or damage to the witness also blocks admission.
+    digest = hashlib.sha256(outcome.read_bytes()).hexdigest()
+    with (root / "memory-confirmed.sha256").open("x") as proof:
+        proof.write(digest + "\n")
     return record
 
 
@@ -193,6 +219,9 @@ def admit(cfg: Exclusive, access: spark.SparkAccess) -> int:
 
     intent = read("memory-intent.json")
     outcome = read("memory.json")
+    digest = hashlib.sha256((root / "memory.json").read_bytes()).hexdigest()
+    if (root / "memory-confirmed.sha256").read_text() != digest + "\n":
+        raise ValueError("unconfirmed durable receipt")
     fields = {"profile", "initial_kib", "flush"}
     before = {"initial_kib", "before_kib"}
     after = {"after_kib"}

@@ -24,6 +24,9 @@ class Fake:
         self.receipts = iter(receipts)
         self.config = load_spark_config("dgx-spark-b")
 
+    def env_value(self, key):
+        return str(Path.cwd())
+
     def run(self, command, **kwargs):
         self.commands.append(command)
         return SimpleNamespace(stdout=next(self.receipts), stderr="", returncode=0)
@@ -69,7 +72,10 @@ def test_unconfirmed_is_terminal(profile, after):
 @pytest.mark.parametrize(
     "change",
     [
-        "false",
+        "HOME=/; readonly HOME",
+        "df(){ echo Avail; echo 1000000000000; echo; }",
+        "nvidia-smi(){ echo 'NVIDIA GB10, 12.1, 610.57.04, 0'; echo; }",
+        "uname(){ echo aarch64; echo; }",
         "cd(){ return 1; }",
         "docker(){ echo; }",
         "nvidia-smi(){ if [[ $1 == --query-gpu* ]]; then echo 'NVIDIA GB10, 12.1, 610.57.04, 0'; "
@@ -105,7 +111,14 @@ docker(){ :; }
     action = ex.spark.flush_script(access.config.flush["image_id"])
     assert access.commands[1].count(action) == 1
     stub = access.commands[1].replace(action, "echo admitted\n")
-    command = mocks + "mkdir(){ :; }\nsync(){ :; }\n" + change + "\n" + stub
+    command = (
+        mocks
+        + "mkdir(){ :; }\nsync(){ :; }\n"
+        + change
+        + "\n"
+        + ex.spark.anchor_prologue(str(Path.cwd()))
+        + stub
+    )
     run = subprocess.run(["bash", "-s"], input=command, capture_output=True, text=True)
     assert (run.returncode == 0) == (not change), run.stderr
     assert ("admitted" in run.stdout) == (not change)
@@ -143,3 +156,21 @@ def test_ssh_exception_chaining():
     with pytest.raises(RuntimeError) as exc:
         ex.checked(Timeout(), "")
     assert "private-address" not in "".join(traceback.format_exception(exc.value))
+
+
+def test_failed_directory_sync_blocks_restart(profile, monkeypatch):
+    real = ex.spark._sync_directory
+
+    def fail_on_outcome(directory):
+        if (directory / "memory.json").exists():
+            raise OSError("sync error")
+        real(directory)
+
+    monkeypatch.setattr(ex.spark, "_sync_directory", fail_on_outcome)
+    with pytest.raises(OSError):
+        ex.prepare_memory(profile, Fake(LOW, LOW + PAIR + HIGH))
+    assert (Path(profile.local) / "memory.json").exists()
+    with pytest.raises(FileNotFoundError):
+        ex.admit(profile, Fake(HIGH))
+    with pytest.raises(RuntimeError):
+        ex.prepare_memory(profile, Fake(HIGH))

@@ -115,3 +115,18 @@ command through local shell stubs. No remote operation since review.
 **Disposition** review. Fresh targeted admission re-review of the
 successor and dependencies. Require PASS before use. Numerical
 integration and the eventual smoke still require review.
+
+## Second admission repair checkpoint
+
+Same worker, clean `0b73fbaf5000692b9feb3dc7e25bc1d18728133d` to
+this commit. [Targeted re-review](2026-12-14-review-spark-admission-2.md)
+held use. Verify the literal designated root, preserve line boundaries
+and compare exact device bytes. Require a separate receipt digest written
+only after both durable publications have succeeded. Passed 35 focused
+tests, Ruff and whitespace. Only remote read was the public version
+label on an already stopped image at the owner's request. The owner
+also confirmed permission to download necessary vLLM images and
+dependencies on this host.
+
+**Disposition** review. Obtain fresh targeted admission re-review.
+No cache action yet. Require PASS for the exact implementation.
