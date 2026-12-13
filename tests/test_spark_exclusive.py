@@ -1,6 +1,8 @@
 """No SSH. Exercise exclusive admission and irreversible boundary failures."""
 
+import json
 import subprocess
+import traceback
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
@@ -67,6 +69,11 @@ def test_unconfirmed_is_terminal(profile, after):
 @pytest.mark.parametrize(
     "change",
     [
+        "false",
+        "cd(){ return 1; }",
+        "docker(){ echo; }",
+        "nvidia-smi(){ if [[ $1 == --query-gpu* ]]; then echo 'NVIDIA GB10, 12.1, 610.57.04, 0'; "
+        "else echo; fi; }",
         "docker(){ return 1; }",
         "docker(){ echo active; }",
         "nvidia-smi(){ return 1; }",
@@ -80,6 +87,7 @@ def test_unconfirmed_is_terminal(profile, after):
 def test_remote_guard_precedes_action(profile, change):
     # Never execute the mutation script, even in a stubbed shell.
     mocks = r"""
+export HOME="$PWD"
 uname(){ echo aarch64; }
 sleep(){ :; }
 getconf(){ echo 100; }
@@ -92,7 +100,46 @@ grep(){ echo 'oom_kill 0'; }
 nvidia-smi(){ if [[ "$1" == --query-gpu* ]]; then echo 'NVIDIA GB10, 12.1, 610.57.04, 0'; fi; }
 docker(){ :; }
 """
-    command = mocks + change + "\n" + ex.idle_script(profile, Fake()) + "echo admitted\n"
+    access = Fake(LOW, LOW + PAIR + HIGH)
+    ex.prepare_memory(profile, access)
+    action = ex.spark.flush_script(access.config.flush["image_id"])
+    assert access.commands[1].count(action) == 1
+    stub = access.commands[1].replace(action, "echo admitted\n")
+    command = mocks + "mkdir(){ :; }\nsync(){ :; }\n" + change + "\n" + stub
     run = subprocess.run(["bash", "-s"], input=command, capture_output=True, text=True)
     assert (run.returncode == 0) == (not change), run.stderr
     assert ("admitted" in run.stdout) == (not change)
+
+
+@pytest.mark.parametrize(
+    "key,value",
+    [
+        ("flush_before_kib", None),
+        ("before_kib", 50331648),
+        ("flush_after_kib", 1),
+        ("initial_kib", True),
+        ("verified", 1),
+        ("unexpected", 123),
+    ],
+)
+def test_replay_rejects_conflicts(profile, key, value):
+    ex.prepare_memory(profile, Fake(LOW, LOW + PAIR + HIGH))
+    path = Path(profile.local) / "memory.json"
+    data = json.loads(path.read_text())
+    if value is None:
+        del data[key]
+    else:
+        data[key] = value
+    path.write_text(json.dumps(data, indent=1) + "\n")
+    with pytest.raises(ValueError):
+        ex.admit(profile, Fake(HIGH))
+
+
+def test_ssh_exception_chaining():
+    class Timeout:
+        def run(self, *args, **kwargs):
+            raise subprocess.TimeoutExpired(["stub", "private-address"], 1)
+
+    with pytest.raises(RuntimeError) as exc:
+        ex.checked(Timeout(), "")
+    assert "private-address" not in "".join(traceback.format_exception(exc.value))

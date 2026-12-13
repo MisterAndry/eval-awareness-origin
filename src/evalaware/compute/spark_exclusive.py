@@ -52,13 +52,18 @@ def connect(config: Path, credentials: Path) -> tuple[Exclusive, spark.SparkAcce
     if len(lines) != len(keys):
         raise ValueError("missing or duplicate Spark-B access")
     env = dotenv_values(stream=StringIO("\n".join(lines)), interpolate=False)
-    return cfg, spark.SparkAccess(host, env)
+    try:
+        return cfg, spark.SparkAccess(host, env)
+    except Exception:
+        raise RuntimeError("invalid private access") from None
 
 
 # Use only local Docker. Every query must succeed and match its entire grammar.
 # An idle couple of seconds cannot rule out future background activity.
 _IDLE = r"""
 set -euo pipefail
+cd -- "$HOME" || exit 60
+[[ "$PWD" -ef "$HOME" ]] || exit 60
 umask 077
 export LC_ALL=C DOCKER_HOST=unix:///var/run/docker.sock
 unset DOCKER_CONTEXT
@@ -90,10 +95,11 @@ read_idle() {
     fields=name,compute_cap,driver_version,utilization.gpu
     device=$(nvidia-smi --query-gpu=$fields --format=csv,noheader,nounits 2>&1) || exit 61
     [[ "$device" == "NVIDIA GB10, 12.1, $driver, 0" ]] || exit 61
-    cid=$(docker ps --no-trunc -q 2>&1) || exit 61
-    [[ -z "$cid" ]] || exit 61
-    pids=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader 2>&1) || exit 61
-    [[ -z "$pids" ]] || exit 61
+    cid=$(docker ps --no-trunc -q 2>&1 | wc -c) || exit 61
+    [[ "$cid" =~ ^[[:blank:]]*0$ ]] || exit 61
+    query=--query-compute-apps=pid
+    pids=$(nvidia-smi "$query" --format=csv,noheader 2>&1 | wc -c) || exit 61
+    [[ "$pids" =~ ^[[:blank:]]*0$ ]] || exit 61
     echo "idle $avail $disk"
 }
 read_idle
@@ -106,6 +112,7 @@ def idle_script(cfg: Exclusive, access: spark.SparkAccess) -> str:
         raise ValueError("wrong host")
     minimum = cfg.disk_plan_gib + int(access.config.thresholds["min_free_disk_gib"])
     return (
+        "(( $? == 0 )) || exit 60\n"
         f"driver={shlex.quote(cfg.driver)}\n"
         f"expected_total={cfg.memory_kib}\ndisk_min={minimum * spark.GIB}\n" + _IDLE
     )
@@ -113,7 +120,10 @@ def idle_script(cfg: Exclusive, access: spark.SparkAccess) -> str:
 
 def checked(access: spark.SparkAccess, command: str) -> str:
     """Require an error-free SSH receipt. Do not log remote diagnostics."""
-    result = access.run(command, redact_stdout=False)
+    try:
+        result = access.run(command, redact_stdout=False)
+    except Exception:
+        raise RuntimeError("unconfirmed Spark operation") from None
     if result.returncode or result.stderr:
         raise RuntimeError(f"unverified Spark operation, exit {result.returncode}")
     return result.stdout
@@ -173,13 +183,35 @@ def prepare_memory(cfg: Exclusive, access: spark.SparkAccess) -> dict:
 def admit(cfg: Exclusive, access: spark.SparkAccess) -> int:
     """Require matching durable local receipts and a fresh idle check before load."""
     root = Path(cfg.local)
-    intent = json.loads((root / "memory-intent.json").read_text())
-    outcome = json.loads((root / "memory.json").read_text())
+
+    def read(name: str) -> dict:
+        data = (root / name).read_text()
+        record = json.loads(data)
+        if not isinstance(record, dict) or data != json.dumps(record, indent=1) + "\n":
+            raise ValueError("damaged admission receipt")
+        return record
+
+    intent = read("memory-intent.json")
+    outcome = read("memory.json")
+    fields = {"profile", "initial_kib", "flush"}
+    before = {"initial_kib", "before_kib"}
+    after = {"after_kib"}
+    if intent.get("flush") is True:
+        before.add("flush_before_kib")
+        after.add("flush_after_kib")
     if (
-        intent["profile"] != asdict(cfg)
-        or any(outcome[k] != v for k, v in intent.items())
+        set(intent) != fields
+        or set(outcome) != fields | before | after | {"verified"}
+        or type(intent["flush"]) is not bool
+        or json.dumps(intent["profile"]) != json.dumps(asdict(cfg))
+        or any(json.dumps(outcome[k]) != json.dumps(v) for k, v in intent.items())
         or outcome["verified"] is not True
-        or not cfg.admit_kib <= outcome["after_kib"] <= cfg.memory_kib
+        or any(
+            type(outcome[k]) is not int or not 0 < outcome[k] <= cfg.memory_kib
+            for k in before | after
+        )
+        or any((outcome[k] < cfg.admit_kib) != intent["flush"] for k in before)
+        or any(outcome[k] < cfg.admit_kib for k in after)
     ):
         raise ValueError("missing or conflicting admission")
     receipt = checked(access, idle_script(cfg, access) + f"test -d {cfg.workspace}\n")

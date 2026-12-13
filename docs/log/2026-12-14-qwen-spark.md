@@ -99,3 +99,19 @@ Do not run the cache operation until PASS. Then file the record, apply
 the [one-shot procedure](../methods/compute.md#exclusive-spark-b-inference)
 and checkpoint the result. The next build gate independently reviews
 the numerical path before smoke.
+
+## Admission repair checkpoint
+
+Same worker, clean `0eaa5f715e907f7256b766621040c2e5f55e2393` to
+this commit. First offline `make check` passed Ruff and 1,800 tests,
+35 skipped with no local secrets or optional data. The [independent
+review](2026-12-14-review-spark-admission.md) held use. Check the
+work-root command status and re-enter explicitly. Count exact activity
+output bytes. Suppress private transport chains. Replay canonical typed
+intent and outcome receipts including the complete memory branch.
+Regression tests replace the action with a marker and run the second
+command through local shell stubs. No remote operation since review.
+
+**Disposition** review. Fresh targeted admission re-review of the
+successor and dependencies. Require PASS before use. Numerical
+integration and the eventual smoke still require review.
