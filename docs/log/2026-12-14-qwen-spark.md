@@ -203,3 +203,60 @@ environment and weights, both monitoring services and GPU idle state.
 range, verified archive, setup and smoke receipts and handoff limits.
 No live host action or generation by the reviewer. Then checkpoint the
 review and return the clean stage 1 branch to the overall coordinator.
+
+## Stage 1 closure and next assignment
+
+Same worker, clean `1603d3adfd876f5044df030aacffe3982501ed00` to
+this handoff. [Outcome review](2026-12-14-review-exp090-result.md)
+covers the completed [smoke](../../experiments/EXP-090-s3-qwen-spark-smoke/README.md#results).
+No new generation or changes to archived inputs and Results. Keep
+the reviewed implementation commit and exact result commit discoverable.
+The filed verdict has SHA-256
+`e0c4b7bad0122407198b9bc9a977325f565d789673a7eebaee0d1448f8be1431`.
+Checked relative links and whitespace. Final offline `make check`
+passed lint and formatting with 1,838 tests passed and 35 skipped.
+The isolated worktree has no local secrets file. Live host checks
+and raw startup log inspection were worker checks only.
+
+**Disposition** continue. The overall coordinator should assign a
+fresh stage 2 worker on the clean head of this branch. Carry this
+authorization, including the monitoring amendment, and no context
+from the worker. Reserve the next available ID in the registry before
+building. Confirm checkout-local imports, pinned setup, private receipts
+and the original report. Reproduce the [smoke report](../../experiments/EXP-090-s3-qwen-spark-smoke/README.md#reproduction)
+offline with its approved implementation hash. Never run its preparation
+of host memory, downloads or generation again for those checks.
+
+Use the [method](../methods/qwen-spark-inference.md) and the
+[sequence](#sequence) to register the comparisons before use. The
+smoke verifies execution only. Exclude its task ID from independent
+confirmation. Allocate whole IDs prospectively between development,
+speed selection and confirmation. Separately test identical repeats,
+within-mode scheduling changes at fixed input tokens and changes
+between engine modes on identical schedules. Carry first divergence,
+per-ID switch direction and interval bounds into eligibility decisions.
+Then check natural live continuations separately. Historical comparisons
+keep their original cap and no Thinking control. Never attribute
+cross-platform differences solely to batching.
+
+Practical constraints for the new integration:
+
+- Keep the original host profile and receipts intact. A new load budget
+  can be separately configured and reviewed against actual headroom.
+  The initial smoke container limit cannot accommodate every large
+  cache. Monitor host memory even where Docker cannot account for GPU
+  allocations. Preserve both inventory exporters and idle GPU checks.
+- Use the actual pooled blocks from the smoke to budget sequence waves,
+  then verify the live geometry and preemptions. A configured concurrency
+  does not prove the scheduler filled that many slots. A batch of long
+  prompts may split across prefill steps even at a fixed sequence count.
+- Reuse `spark_worker.generate` and token receipts where appropriate.
+  The current transport targets small inputs and one result up to
+  16 MiB per job. Review incremental checkpointing, transfer integrity,
+  actual scheduling instrumentation, tool history and Thinking parsing
+  before larger use. Preserve the frozen smoke interface for replay.
+- Keep only this worktree's isolated environment, ignored input copies,
+  `artifacts/EXP-090`, private recovery inventory and exporter evidence
+  with the handoff. If relocated, rebuild the local environment from
+  the lock and verify import paths. Read the private environment file
+  in place using the existing two-key helper. No other checkout writes.
