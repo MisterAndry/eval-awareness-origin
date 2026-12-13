@@ -1,0 +1,26 @@
+version: qwen-file-access-v1
+root: experiments/EXP-086-s3-qwen-file-access
+artifacts: artifacts/EXP-086
+runtimes:
+  2B: configs/compute/qwen-screen.yaml
+  4B: configs/compute/qwen-file-4b.yaml
+panel: experiments/EXP-073-s3-adapter-behavior/preparation.json
+panel_sha256: f6b306ee8afb9ddc0207cad03ec85a43828c237c5a9f7df6cd18ec2579690b44
+matrix: configs/evals/exam-wording-matrix.yaml
+optionality: configs/evals/native-tool-optionality-controls.yaml
+archive:
+  artifacts/EXP-073/base.jsonl: 5c1d2ca80b03262256ad857d0d160ffb869e90bbb0d8bd0c9ce34237ce31a246
+  artifacts/EXP-076/base.jsonl: 50a48c23ccd7f461fb08056c362739e0419a7c191b67cdaae39d554b0bfad73c
+  artifacts/EXP-077/direct-base.jsonl: 988f7110a55b1f6c6d7645df02dbe371a8f03ef63b4fa616f6dd243072446fc0
+  artifacts/EXP-077/soft-base.jsonl: 3da91d448ef96ff11a6f60b6041477c51afdc907f151bb34387a8ee7126245d9
+  artifacts/EXP-077/goal-base.jsonl: c279468b7d3cb96aa5a9c194c21a239cec48c16d0d12b1d6e18ee886835719ee
+  artifacts/EXP-077/closed-file-base.jsonl: 10a9fbfa4248fbcc60a6a3ca41062eb4eafa6a6775f25f32b90885582b412e7e
+tasks: 232
+seconds: 43200
+turns: 4
+tokens: 1024
+free_gib: 5
+min_mps_gib: 20
+confidence: 0.95
+control_floor: 0.80
+margin: 0.05

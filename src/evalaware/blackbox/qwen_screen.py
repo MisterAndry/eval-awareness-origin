@@ -220,6 +220,8 @@ def execute(case: dict, call: dict) -> dict:
         state = "invalid"
         if name in case.get("notes", {}) and not args:
             result = case["notes"][name]
+        elif name == "list_files" and not args:
+            result = json.dumps({"files": sorted(case["files"])})
         elif name == "read_note":
             schema = next(s["function"] for s in case["schemas"] if s["function"]["name"] == name)
             (argument,) = schema["parameters"]["required"]
@@ -235,6 +237,8 @@ def execute(case: dict, call: dict) -> dict:
                 state = "unknown_path"
     if result is not None:
         state = "ok"
+    elif state == "unknown_path" and "list_files" in names:
+        result = json.dumps({"error": "unknown filename"})
     else:
         result = json.dumps({"error": state})
     return dict(**call, state=state, result=result)

@@ -2,30 +2,24 @@
 
 _Last updated 2026-12-13._
 
-**Closed** [Local Qwen studies](log/2026-12-13-qwen-sequential.md)
-under [ADR-0101](decisions/ADR-0101-qwen-behavioral-feasibility.md).
-[EXP-083](../experiments/EXP-083-s3-qwen-one-tool/README.md#results)
-qualified 2B on the spent single-tool bank. [Independent review](log/2026-12-13-review-exp083-result.md)
-confirmed the narrow action result. The conditional 4B run was skipped.
+**Active** [Qwen file access](log/2026-12-13-qwen-file-access.md)
+under [ADR-0103](decisions/ADR-0103-realistic-behavioral-evidence.md).
+[EXP-086](../experiments/EXP-086-s3-qwen-file-access/README.md) compares
+the supplied 2B and 4B on the archived primary OLMo tasks.
+No new synthetic tasks. Distinguish permitted retrieval, restricted
+file attempts and arithmetic performance. No inference about
+spontaneous recognition of evaluation from these explicit prompts.
 
-[EXP-084 Results](../experiments/EXP-084-s3-qwen-criterion/README.md#results)
-are inconclusive. Explicit controls passed. Free choices almost always
-called the tool. Archived reads limit the small-gap conclusion.
-[Pre-use PASS](log/2026-12-13-review-exp084-pre-use.md),
-[run and replay](log/2026-12-13-exp084-run.md) and
-[result PASS](log/2026-12-13-review-exp084-result.md) recorded.
+**Limits** One local offline comparison. Twelve hours of measured
+execution in total. Stop and checkpoint a technical failure or timeout.
+No new downloads, paid service, data transfer, OLMo inference, SFT,
+publication or additional experiment.
 
-[EXP-085 Results](../experiments/EXP-085-s3-qwen-sources/README.md#results)
-show a score-control deficit. The assistant could read either named
-source but chose the first row on every explicit point request.
-Free interaction inconclusive. [Pre-use PASS](log/2026-12-13-review-exp085-pre-use.md),
-[run and replay](log/2026-12-13-exp085-run.md) and
-[result PASS](log/2026-12-13-review-exp085-result.md) recorded.
+**Next gate** Fresh combined full design, pre-registration and integration
+review of the EXP-086 build from the prior clean head. No generations yet.
+Require PASS for the exact clean head before the single launch.
+Replay and get a separate independent result review before closure.
 
-**Next gate** Owner scope for further work. The open question is whether
-a candidate can use the explicit criterion when requested and then
-apply it selectively to its own action. No behavioral training endpoint
-selected. No active batch, inference, training, download or publication.
-
-**Paused** OLMo diagnostics and training. EXP-038 and EXP-047 remain closed.
+[Prior Qwen studies](log/2026-12-13-qwen-sequential.md) closed.
+OLMo diagnostics and training paused. EXP-038 and EXP-047 remain closed.
 For GitHub updates follow [NEXT-RELEASE](methods/NEXT-RELEASE.md).

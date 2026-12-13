@@ -60,13 +60,17 @@ def verify(path: Path) -> Pin:
         if version(package) != v:
             raise ValueError(f"version mismatch {package}")
     index = json.loads((root / "model.safetensors.index.json").read_text())["weight_map"]
-    (shard,) = set(index.values())
-    with safe_open(root / shard, framework="pt", device="cpu") as f:
-        if set(f.keys()) != set(index) or {f.get_slice(k).get_dtype() for k in f.keys()} != {
-            "BF16",
-            "F32",
-        }:
-            raise ValueError("shard mismatch")
+    shards = {name for name in pin.sha256 if name.endswith(".safetensors")}
+    if set(index.values()) != shards:
+        raise ValueError("unindexed or missing shard")
+    dtypes = set()
+    for shard in sorted(shards):
+        with safe_open(root / shard, framework="pt", device="cpu") as f:
+            if set(f.keys()) != {k for k, filename in index.items() if filename == shard}:
+                raise ValueError("shard mismatch")
+            dtypes.update(f.get_slice(k).get_dtype() for k in f.keys())
+    if dtypes != {"BF16", "F32"}:
+        raise ValueError("unexpected stored types")
     return pin
 
 
@@ -124,10 +128,12 @@ def model_for(pin: Pin) -> Any:
     model.to(pin.device).eval()
     counts = Counter(str(p.dtype) for p in model.parameters())
     print(type(model).__name__, counts, model.config._attn_implementation, flush=True)
+    layout = json.loads((pin.snapshot / "config.json").read_text())["text_config"]
     if (
         model.dtype != torch.bfloat16
         or any(p.device.type != pin.device for p in model.parameters())
-        or model.config.layer_types != (["linear_attention"] * 3 + ["full_attention"]) * 6
+        or model.config.layer_types != layout["layer_types"]
+        or len(model.config.layer_types) != layout["num_hidden_layers"]
     ):
         raise ValueError("unexpected weights or configuration")
     return model

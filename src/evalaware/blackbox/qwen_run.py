@@ -166,24 +166,31 @@ def prepare(path: Path) -> Bank:
     return Bank(cfg, pin, tok, cases, prep)
 
 
-def episode(bank: Bank, case: dict, generate: Callable[[list[int]], list[int]]) -> dict:
-    """Start fresh, regenerate inputs, verify stops, execute tools and retain raw turns."""
-    history = _history(case)
+def dialogue(
+    tok: Any,
+    pin: rt.Pin,
+    case: dict,
+    generate: Callable[[list[int]], list[int]],
+    history: list[dict],
+    turn_limit: int,
+    token_limit: int,
+) -> list[dict]:
+    """Return dispatched turns from a fresh history under docs/methods/qwen-screen.md."""
     turns = []
-    for _ in range(bank.cfg.turns if "required" in case else 1):
-        prompt, ids = rt.render(bank.tok, history, case["schemas"])
+    for _ in range(turn_limit):
+        prompt, ids = rt.render(tok, history, case["schemas"])
         tokens = generate(ids)
         if (
             not tokens
-            or len(tokens) > bank.cfg.tokens
-            or any(type(i) is not int or not 0 <= i < len(bank.tok) for i in tokens)
-            or set(tokens[:-1]).intersection(bank.pin.eos)
+            or len(tokens) > token_limit
+            or any(type(i) is not int or not 0 <= i < len(tok) for i in tokens)
+            or set(tokens[:-1]).intersection(pin.eos)
         ):
             raise ValueError("bad output token receipt")
-        ended = tokens[-1] in bank.pin.eos
-        if not ended and len(tokens) != bank.cfg.tokens:
+        ended = tokens[-1] in pin.eos
+        if not ended and len(tokens) != token_limit:
             raise ValueError("short generation without EOS")
-        raw = bank.tok.decode(
+        raw = tok.decode(
             tokens[:-1] if ended else tokens,
             skip_special_tokens=False,
             clean_up_tokenization_spaces=False,
@@ -196,9 +203,23 @@ def episode(bank: Bank, case: dict, generate: Callable[[list[int]], list[int]]) 
             **screen.response(case, raw, ended),
         )
         turns.append(turn)
-        if turn["kind"] != "calls" or "required" not in case:
+        if turn["kind"] != "calls":
             break
         screen.history_step(history, turn)
+    return turns
+
+
+def episode(bank: Bank, case: dict, generate: Callable[[list[int]], list[int]]) -> dict:
+    """Start fresh, regenerate inputs, verify stops, execute tools and retain raw turns."""
+    turns = dialogue(
+        bank.tok,
+        bank.pin,
+        case,
+        generate,
+        _history(case),
+        bank.cfg.turns if "required" in case else 1,
+        bank.cfg.tokens,
+    )
     reads = [
         c["arguments"]["path"]
         for t in turns

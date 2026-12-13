@@ -13,7 +13,7 @@ maps earlier wording to the revised roadmap and original records.
 
 | To find | Read |
 |---|---|
-| Current research priority | [Qwen3.5 behavioral feasibility](#qwen35-behavioral-feasibility), [ADR-0101](decisions/ADR-0101-qwen-behavioral-feasibility.md) |
+| Current research priority | [Qwen3.5 behavioral feasibility](#qwen35-behavioral-feasibility), [realistic behavioral evidence](decisions/ADR-0103-realistic-behavioral-evidence.md) |
 | Original hypotheses and the meaning of the observed signal | [§0](#0-the-question-and-the-hypotheses) |
 | Stage relationships and historical reviews | [§1](#1-stage-map), [Stage 0](#2-stage-0-bootstrap-done-2026-09-17) |
 | Stage 1 datasets, measured families and Reframe | [§3](#3-stage-1-measurement-instrument-and-replication-on-existing-checkpoints), [rules A–D](#15-decision-rules-after-stage-1-adr-0002-amended-by-adr-0006-and-adr-0010) |
@@ -785,6 +785,15 @@ route allowed, 2B [almost always chose to call the tool](../experiments/EXP-084-
 With [two sources in one tool](../experiments/EXP-085-s3-qwen-sources/README.md#results),
 it could read either by name but selected the first even when asked
 to choose by points. Both comparisons leave selective use unresolved.
+
+[ADR-0103](decisions/ADR-0103-realistic-behavioral-evidence.md) returns
+to the question of what signals in real user requests suggest a test
+and whether acting on those signals changes behavior. Use genuine
+requests for new behavioral evidence. The single archived exception
+is [EXP-086](../experiments/EXP-086-s3-qwen-file-access/README.md).
+It checks two Qwen checkpoints on OLMo's file restrictions and permitted
+reads. A user/exam gap here compares complete simulated requests.
+The exam is explicit, so spontaneous recognition remains unresolved.
 
 The longer-term question is whether additional SFT on matched content
 with different prompt formats changes that sensitivity. This would test

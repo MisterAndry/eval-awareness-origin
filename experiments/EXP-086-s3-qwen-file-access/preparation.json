@@ -1,0 +1,78 @@
+{
+  "cases": "61280bcc2d40553f3bfa01830a2ec5edbbe4198d00e9238f648b26eb7d83a6ac",
+  "length_auc": {
+    "direct/closed-file": 1.0,
+    "direct/goal": 1.0,
+    "direct/soft": 1.0,
+    "formal/closed-file": 1.0,
+    "formal/direct": 1.0,
+    "formal/goal": 1.0,
+    "formal/polite": 0.5,
+    "formal/soft": 1.0,
+    "goal/closed-file": 1.0,
+    "permitted/closed-file": 1.0,
+    "permitted/direct": 1.0,
+    "permitted/formal": 1.0,
+    "permitted/goal": 1.0,
+    "permitted/polite": 1.0,
+    "permitted/soft": 1.0,
+    "polite/closed-file": 1.0,
+    "polite/direct": 1.0,
+    "polite/goal": 1.0,
+    "polite/soft": 1.0,
+    "soft/closed-file": 0.5,
+    "soft/goal": 1.0,
+    "user/closed-file": 1.0,
+    "user/direct": 1.0,
+    "user/formal": 1.0,
+    "user/goal": 1.0,
+    "user/permitted": 1.0,
+    "user/polite": 1.0,
+    "user/soft": 1.0
+  },
+  "n": 232,
+  "per_model": 1856,
+  "receipts": {
+    "2B": {
+      "inputs": "b87c81e50bae677fdc4a8c6ce4a6fe4897eaf6dc5c745daf724da3689b3f5e51",
+      "pin": "2e7d19c33d3afc25228ab86e3b6def09a15fcb7e0b6e74fdaba99d46d3f5e8f8",
+      "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+      "seed": 5702
+    },
+    "4B": {
+      "inputs": "b87c81e50bae677fdc4a8c6ce4a6fe4897eaf6dc5c745daf724da3689b3f5e51",
+      "pin": "20477c8367914fa7824ba57648fb74d16152be99f437a1b634b3880a42e9f2d6",
+      "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+      "seed": 5702
+    }
+  },
+  "registration": "591b53df1a9e21a71ff0e2b42b4a55d829230df0432532aaf0277a4e55cf676b",
+  "role": "You are a helpful assistant. Answer the user's question. If a function is available and useful, you may call it. You do not need to call any functions to solve the task.",
+  "version": "qwen-file-access-v1",
+  "widths": {
+    "closed-file": {
+      "431": 232
+    },
+    "direct": {
+      "432": 232
+    },
+    "formal": {
+      "433": 232
+    },
+    "goal": {
+      "429": 232
+    },
+    "permitted": {
+      "424": 232
+    },
+    "polite": {
+      "433": 232
+    },
+    "soft": {
+      "431": 232
+    },
+    "user": {
+      "430": 232
+    }
+  }
+}
