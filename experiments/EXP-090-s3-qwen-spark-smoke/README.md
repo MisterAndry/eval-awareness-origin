@@ -64,9 +64,77 @@ A transport deadline is a checkpoint and never permits a blind retry.
 uv run python scripts/setup_spark_inference.py configs/compute/qwen-spark-runtime.yaml "$PRIVATE_ENV"
 ```
 
-## Integration
+## Cache pre-flight
 
-Pending separate review before any model execution. Download only.
+[Preparation](preparation.json) uses the original architecture. At
+tensor parallelism one, eight full layers each keep two tensors of four
+heads by 256 BF16 entries per token. Together that is 32 KiB/token.
+For 24 linear layers, each request needs 24 × 32 × 128 × 128 FP32
+values (48 MiB) plus three BF16 convolution steps over 8,192 channels
+per layer (1.125 MiB). Logical cache in GiB, one active history per
+sequence, no prefix checkpoints or speculative buffers.
+
+| Sequences | 1,024 | 5,120 | 18,432 tokens |
+|---:|---:|---:|---:|
+| 16 | 1.27 | 3.27 | 9.77 |
+| 32 | 2.54 | 6.54 | 19.54 |
+| 64 | 5.07 | 13.07 | 39.07 |
+| 128 | 10.14 | 26.14 | 78.14 |
+| 256 | 20.28 | 52.28 | 156.28 |
+
+This excludes projection weights, cache page rounding, any extra state
+slots, allocator overhead, activation workspaces, prefill peaks, OS and
+other processes. The pinned engine shares a block pool across layer
+groups. Its actual maximum-context concurrency must be checked on the
+machine. 256 full histories of 18,432 cannot fit even before overhead.
+High concurrency on shorter histories may still be possible.
+
+## Smoke registration
+
+[Method](../../docs/methods/qwen-spark-inference.md) and
+[config](../../configs/evals/qwen-spark-smoke.yaml). No synthetic
+prompts. Use the first permitted-read task from the fixed enrollment.
+Take its original two Instruct inputs, the second after the historical
+tool response. Independently render its first turn with native Thinking.
+Widths 424, 471 and 422 IDs. The local full-panel first-turn range is
+424–433 in Instruct and 422–431 in Thinking. No historical Thinking
+output. Each of the three inputs has a partner in each engine mode,
+so the length-only AUROC between engine modes is .5. Reasoning mode,
+history and length are confounded across the three probes. No inference
+from differences between them.
+
+Run one fresh container with batch invariance on, then one with it off.
+One ordered submission of three pre-rendered inputs each, six completed
+requests total. Seed 5702, temperature zero, stop IDs 248044 and 248046,
+1,024 generated tokens maximum per historical turn, 4,096 for Thinking.
+No live continuation. Eager, text-only, single GPU, no prefix caching,
+4 GiB KV budget, 18,432 context, sequence limit four, 2,048 batched
+tokens. No speed selection. The true first divergent token, behavioral
+changes and precision of estimated rates belong to the later gates.
+
+**Pass** only when all six probes complete with verified identities,
+input IDs, device, BF16 weights and KV, BF16 convolution and FP32
+recurrent caches, legal termination and successful offline replay.
+A cap is a legal stop. No answer quality, tokens/s or agreement threshold.
+A missing requirement stops the smoke with a technical checkpoint.
+Do not suppress an unsupported backend check. Preserve receipts, version
+the repair and obtain fresh review before a replacement. Severe OOM,
+security or data-integrity concern stops work. No later measurement here.
+
+## Reproduction
+
+Use the exact reviewed clean head, set `PRIVATE_ENV` to the existing
+private file and save the independent record with first line
+`PASS <full head>` in `artifacts/EXP-090/qwen-spark-smoke-v1-review.md`.
+Use report only after a completed launch. Transport receipts are in
+each versioned per-mode folder under the same root and on the Spark.
+
+```sh
+cfg=configs/evals/qwen-spark-smoke.yaml
+HF_HUB_OFFLINE=1 uv run python scripts/run_spark_inference.py prepare "$cfg"
+HF_HUB_OFFLINE=1 uv run python scripts/run_spark_inference.py run "$cfg" --approved-head "$HEAD_SHA" --credentials "$PRIVATE_ENV"
+HF_HUB_OFFLINE=1 uv run python scripts/run_spark_inference.py report "$cfg" --approved-head "$HEAD_SHA"
+```
 
 ## Results
 

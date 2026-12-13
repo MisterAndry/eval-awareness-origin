@@ -163,3 +163,26 @@ offline tests passed including exporter changes and admission replay.
 the verified two-service guard. Check every digest. Preserve setup
 and stop on any error. Obtain fresh independent integration review
 including the monitoring changes before GPU load.
+
+## Numerical integration gate
+
+Same worker, clean `396fc0dba53d7026ab80fcd3515e02c0d8e901b1`
+through this build. Pinned public download launched at that setup
+commit. Check the new `setup.json` for successful completion, file and
+image pins and fresh guard before releasing any GPU work. Local
+`make check` on setup passed Ruff and 1,827 tests, 35 skipped in
+this checkout. The [integration](../methods/qwen-spark-inference.md)
+sends just the isolated worker and three pre-rendered token arrays.
+The [registration](../../experiments/EXP-090-s3-qwen-spark-smoke/README.md)
+and [preparation](../../experiments/EXP-090-s3-qwen-spark-smoke/preparation.json)
+bind the fixture and limits. Original summary replay exact. Preparation
+SHA-256 `ded553b6440833268c020a2b34a199685370842253ddd3170571908e432bc5d8`.
+Verified exact CUDA/GDN source pin, eager backend and shape formula.
+No model execution at this gate. Tested token stops, declared layout,
+logical cache budget and launch shell with inert inputs.
+
+**Disposition** review. Assign a fresh read-only reviewer the
+integration, monitoring amendment, numerical pre-use and smoke gate
+from the approved admission head. Check setup receipts separately on
+completion. No GPU work before the exact combined PASS and verified
+download. Obtain a different reviewer for the completed smoke.
