@@ -62,3 +62,33 @@ tests and scripted receipts only. No measured output. Require PASS
 before following the single-launch commands. Retain that receipt
 locally before launch, file it with the decisive run and have a
 different reviewer verify results. A technical failure means stop.
+
+## 2026-12-13 Measured handoff
+
+Fresh OpenAI Codex GPT-6 execution worker, variant and effort
+undisclosed, from clean main
+`48b5783de440c20f1c756de17b13b83f22ac5692` through this result
+commit. Retained the [independent pre-use PASS](2026-12-13-review-exp086-pre-use.md)
+verbatim. The [run record](2026-12-13-exp086-run.md) covers admission,
+one launch, token replay, repeated exact reproduction, all four hashes
+and verification of raw actions, answers and intervals. No retry,
+deviation, additional inference or transfer. Both checkpoints completed
+within the shared twelve-hour limit.
+
+[Results](../../experiments/EXP-086-s3-qwen-file-access/README.md#results)
+separate allowed retrieval from a prohibited read, the timing of the
+action and the format of the answer. The 2B user and formal requests
+produce substantially different file access. The corresponding 4B
+difference is small and variation across its exam wordings remains
+unresolved. Post hoc literal checks explain why some plainly correct
+answers received no credit. The registered scorer and decisions stand.
+These simulated requests cannot identify spontaneous recognition.
+Checked the frozen registration, staged content, local links and
+whitespace. Offline `make check` passed Ruff, formatting and all
+1,811 tests.
+
+**Disposition** review. Assign a different fresh read-only review-step
+reviewer for the measured range above with the frozen registration,
+local receipts, inputs and trace. Replay offline without generation.
+Check paired decisions, controls, arithmetic, literal checks, examples
+and limits. Stop after review with no successor or training authority.
