@@ -621,3 +621,21 @@ No host access or new scores in this build.
 integration risks from the approved v5 head. After PASS run v6 once
 only, up to two guarded ordinary loads. No prior launch or admission
 may be repeated. Stop on failure. Require a separate outcome review.
+
+## Stage 3 outcome gate
+
+Same worker from clean `9e007c0fbac73f56cc17ae8b251f4f259ff279ba`
+through the outcome commit. Offline `make check` at pre-use passed
+Ruff and 1,929 tests, 35 skipped. [Prior independent approval](2026-12-14-review-exp092-finish.md)
+saved before the [last load, analysis and replay](2026-12-14-exp092-run.md#v6-final-turn-and-decision).
+All six original workloads replayed and verified. The separate
+post-replay accounting covers raw lengths and disjoint costs only.
+Focused speed tests including descriptive accounting passed. Model,
+dependencies, image and records retained. No confirmation used.
+
+**Disposition** review. Fresh independent outcome review of
+[EXP-092](../../experiments/EXP-092-s3-qwen-spark-speed/README.md#decision)
+including the [frozen path](../methods/qwen-spark-inference.md#exp-092-frozen-path),
+all execution versions, registered gate, measured and derived clocks,
+geometry, plots, evidence and limits. Use offline report commands
+only. No more stage 3 inference. Keep the next stage separate.

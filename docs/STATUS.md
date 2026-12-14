@@ -9,14 +9,13 @@ writer in this checkout. Preserve sibling work and all prior Results.
 [EXP-091](../experiments/EXP-091-s3-qwen-spark-replay/README.md#results)
 and [independent verdict](log/2026-12-14-review-exp091-outcome.md)
 permit the tested BI schedule changes. Ordinary is fixed only.
-Original reports and five jobs verified.
 
-**Next gate** Independent pre-use review of [final ordinary turns](log/2026-12-14-qwen-spark.md#stage-3-final-ordinary-gate).
-After the [read-only stop](log/2026-12-14-exp092-run.md#v5-second-turns-and-read-only-stop)
-use the [v6 procedure](methods/qwen-spark-inference.md#exp-092-final-ordinary-turns)
-only after PASS. Preserve the five loads, require fresh absence proof
-and all guards. Keep 136 confirmation IDs separate.
-Preserve the [registration](../experiments/EXP-092-s3-qwen-spark-speed/README.md).
+**Next gate** Fresh independent [EXP-092 outcome review](log/2026-12-14-qwen-spark.md#stage-3-outcome-gate).
+All [six jobs and reports](log/2026-12-14-exp092-run.md#v6-final-turn-and-decision)
+verified. Review the [decision](../experiments/EXP-092-s3-qwen-spark-speed/README.md#decision)
+and [frozen path](methods/qwen-spark-inference.md#exp-092-frozen-path).
+Use offline replay only. Do not start stage 4. Preserve all earlier
+records, dependencies and the 136 confirmation tasks.
 
 **Resources** Spark-B only. Idle GPU, [both exporters](methods/compute.md#restored-monitoring-services)
 unchanged. Original server stopped. Available memory below launch

@@ -350,3 +350,53 @@ def test_finish_requires_exact_second_turns_and_read_only_stop(tmp_path):
         finish.require(tmp_path, tail, path)
     with pytest.raises(ValueError):
         finish.stopped(b, tail, current, job["data"])
+
+
+def test_descriptive_wave_account(tmp_path):
+    import gzip
+
+    from evalaware.blackbox.qwen_speed_account import account
+
+    root = tmp_path / "job"
+    root.mkdir()
+    output = root / "output.gz"
+    header = dict(setup_seconds=2)
+    footer = dict(total_seconds=11, allocated=35, reserved=48)
+    short = dict(rows=[dict(input_ids=[1, 2, 3], output_ids=[1])])
+    long = dict(rows=[dict(input_ids=[2], output_ids=[4, 5, 6, 7])])
+    with gzip.open(output, "wt") as stream:
+        for record in (header, short, long, footer):
+            stream.write(json.dumps(record) + "\n")
+    job = dict(
+        header=header,
+        footer=footer,
+        groups=2,
+        requests=2,
+        wall=22,
+        token_job_bytes=30,
+        output_bytes=32,
+        host=dict(samples=6, min_kib=16, max_gap_s=1),
+        receipt=dict(
+            output=run._file(output), wall_s=14, guard_s=3, stage_ns=1_000_000, drain_ns=10_000
+        ),
+    )
+    warm = dict(
+        episodes=None, worker_s=2, render_s=1, accept_s=1, prompt=3, generated=1, groups=1, turns=1
+    )
+    live = dict(warm, episodes=1, worker_s=6, prompt=1, generated=4)
+    rates = {"warm": warm, "live": live}
+    data = account(tmp_path, {"job": job}, rates)
+    assert data["details"]["job"] == dict(prompt=4, generated=5, max_input=3, max_input_output=5)
+    assert data["remaining_local_s"] == 1
+    assert data["stage_s"] == 0.001 and data["drain_s"] == 0.00001
+    assert data["live_tps_including_shared_work"] == 4 / 22
+    assert data["live_episodes_hour_including_shared_work"] == 3600 / 22
+    assert data["all_group_s"] == 8 and data["warm_group_s"] == 2
+    for change in (dict(groups=2), dict(generated=3), dict(worker_s=10)):
+        with pytest.raises(ValueError):
+            account(tmp_path, {"job": job}, dict(rates, live=dict(live, **change)))
+    with pytest.raises(ValueError):
+        account(tmp_path, {"job": dict(job, wall=20)}, rates)
+    output.write_bytes(b"corrupt")
+    with pytest.raises(ValueError):
+        account(tmp_path, {"job": job}, rates)

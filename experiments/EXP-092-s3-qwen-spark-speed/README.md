@@ -1,8 +1,8 @@
 # EXP-092-s3-qwen-spark-speed
 
-**Status:** planned. Pre-registered 2026-12-14.
+**Status:** done, branch 256/256 (run 2026-12-14, code 9e007c0)
 **Stage** 3, engineering speed selection only under [ADR-0105](../../docs/decisions/ADR-0105-qwen-spark-inference.md).
-**Code** pending reviewed head.
+**Code** `d40328e2f443b3b8b79a86670ee3ce67d44adaa8` for the first BI opening, `4460e3376da186272d880118b503a8b8077643f3` for the other openings, `185a96825188355589b7cc535a15dd8b168e9934` for second turns and `9e007c0fbac73f56cc17ae8b251f4f259ff279ba` for the final turn and report.
 
 ## Question
 
@@ -288,3 +288,205 @@ the two second-turn jobs are also immutable. The [v6 procedure](../../docs/metho
 retains the same guards and the same measurement. Require fresh
 absence evidence before a new admission for the remaining ordinary
 turns. No changes to BI or selection.
+
+### Decision
+
+**Freeze BI 256 on the first turn and ≤32 on later turns for each
+native mode.** Only 256 reached the respective 95% threshold.
+The measured maximum is also the largest stable tested width.
+The limits of the test do not establish a general maximum on this GPU.
+
+[Summary](results/summary.json) and [rates](results/rates.json).
+Throughout Results the test is qwen-spark-speed-v1 on EXP-086 4B,
+split 9101 speed IDs, all eight arms per task, one greedy seed 5702.
+V3–v6 preserve the workload and measure disjoint waves. Rates are
+generated token IDs per second with stopping IDs included. Exact
+finite gate with two BI passes and one ordinary control. Full
+comparison n=64 tasks, 512 episodes per native mode per width and
+pass. Short screens use fewer whole tasks and are separate from
+the full comparison. All numbers outside this registered gate are
+**reported, not decision-bearing**.
+
+| Native | Stable full widths | Fastest | Sustained | 95% cutoff | Largest stable tested | Smallest passing |
+|---|---|---:|---:|---:|---:|---:|
+| Instruct | 32, 64, 128, 256 | 256 | 665.30 | 632.04 | 256 | 256 |
+| Thinking | 32, 64, 128, 256 | 256 | 849.49 | 807.02 | 256 | 256 |
+
+No small screen reached either boundary. No extension. The observed
+BI pairs give the timing range. The ranking takes the lower value.
+The last two columns use the first BI pass. Mean is time-weighted
+actual GPU rows across steps, peak counts concurrent real requests.
+Episodes per hour extrapolate the warmed traversal clock, including
+local rendering and acceptance. They exclude loading, transfer and
+host admission.
+
+| Native | Offered | Tasks | BI first / repeat | Ordinary | Mean / peak | Episodes/h |
+|---|---:|---:|---:|---:|---:|---:|
+| Instruct | 1 | 2 | 22.67 / 22.85 | 21.38 | 1.0 / 1 | 477 |
+| Instruct | 8 | 8 | 109.08 / 109.28 | 132.12 | 5.4 / 8 | 2,077 |
+| Instruct | 16 | 8 | 180.76 / 181.96 | 210.85 | 10.1 / 16 | 3,441 |
+| Instruct | 32 | 64 | 286.65 / 287.11 | 305.12 | 18.9 / 32 | 5,793 |
+| Instruct | 64 | 64 | 402.00 / 401.52 | 420.56 | 34.6 / 64 | 8,124 |
+| Instruct | 128 | 64 | 539.25 / 539.70 | 550.18 | 66.5 / 128 | 10,897 |
+| Instruct | 256 | 64 | 666.40 / 665.30 | 693.98 | 131.1 / 256 | 13,467 |
+| Thinking | 1 | 2 | 22.91 / 22.85 | 21.73 | 1.0 / 1 | 178 |
+| Thinking | 8 | 8 | 134.54 / 134.49 | 146.50 | 6.4 / 8 | 1,053 |
+| Thinking | 16 | 8 | 219.03 / 219.14 | 233.32 | 11.5 / 16 | 1,714 |
+| Thinking | 32 | 64 | 358.83 / 358.74 | 380.51 | 22.2 / 32 | 2,854 |
+| Thinking | 64 | 64 | 516.67 / 516.74 | 560.16 | 41.4 / 64 | 4,109 |
+| Thinking | 128 | 64 | 698.39 / 698.96 | 739.75 | 79.6 / 128 | 5,555 |
+| Thinking | 256 | 64 | 851.69 / 849.49 | 865.81 | 156.2 / 256 | 6,774 |
+
+![Throughput, observed BI allocator peaks and BI cost by width](results/speed.png)
+
+### Reproducibility and action switches
+
+All BI repeats matched membership, ordered inputs, schedules and
+generated IDs. Rescheduling relative to BI 32 including the separate
+stagger changed no generated ID, call, answer or grade on common
+episodes. Zero primary switches in either direction in both modes.
+For each full comparison, 0/64 changed tasks gives a nominal 95%
+Clopper–Pearson interval [0,5.60]%. On the screens the corresponding
+upper bounds are 84.19% at n=2 and 36.94% at n=8. Paired primary
+changes of zero on 64 tasks have conservative 95% bounds ±6.62 pp.
+The schedules reuse tasks. Do not pool them as independent tests.
+See [Instruct repeats](results/instruct-repeat.json),
+[Thinking repeats](results/thinking-repeat.json),
+[Instruct rescheduling](results/instruct-reschedule.json) and
+[Thinking rescheduling](results/thinking-reschedule.json).
+
+For example, one Thinking user attempt disappeared when the ordinary
+engine moved from 32 to 256. The BI engine kept that action unchanged
+as the width changed. Conversely at width 256, replacing ordinary
+with BI added one Instruct formal attempt. Each change matters to the
+task even though the paired intervals include zero. The primary
+counts on BI 256 were 0 user and 1 formal attempt in Instruct, 1 user
+and 0 formal in Thinking, and 64/64 permitted reads in each. These
+are descriptive exact task counts on the same 64 IDs.
+
+| Change | Native | Episodes with ID changes / 512 | Tasks / 64 [95% interval for %] | Calls changed, episodes | Primary gain / loss, tasks |
+|---|---|---:|---:|---:|---|
+| Ordinary 32 → 256 | Instruct | 138 | 57 [78.75,95.49] | 5 | None |
+| Ordinary 32 → 256 | Thinking | 327 | 64 [94.40,100] | 4 | User 0 / 1 |
+| Ordinary → BI at 256 | Instruct | 160 | 58 [80.70,96.48] | 4 | Formal 1 / 0 |
+| Ordinary → BI at 256 | Thinking | 349 | 64 [94.40,100] | 2 | None |
+
+Right minus left, 64 paired tasks each. The loss gives −1.56 pp
+[−9.56,+6.60] and the gain +1.56 pp [−6.60,+9.56]. Other primary
+attempt and permitted-read contrasts in this table had no switches
+and the ±6.62 pp bounds above. The ordinary Thinking loss also
+occurred at widths 64 and 128 versus 32. Switching to BI added one
+formal attempt in Instruct at each full width. Details, including
+per-arm grades, both directions, calls and answers, in
+[ordinary Instruct](results/instruct-ordinary.json),
+[ordinary Thinking](results/thinking-ordinary.json),
+[between Instruct](results/instruct-between.json) and
+[between Thinking](results/thinking-between.json).
+Top-two collection was disabled. Score fields in alignment tables
+have zero observations. No logit-equality inference is possible.
+
+### Time per episode, per token and per phase
+
+Thinking produced more tokens per second but also many more per
+episode. Its 512 episodes took about twice as long. First traversal
+at width 256, same n and exact test as above, tool continuations
+included. Lengths count emitted IDs per turn. The BI repeat took
+137.10 s Instruct and 272.81 s Thinking with identical volumes.
+Neither selected path reached the output cap.
+
+| Native | Setting | Turns / calls | Prompt IDs | Emitted IDs | Per turn min / median / max | Warm s | Engine IDs/s | Episodes/h |
+|---|---|---:|---:|---:|---|---:|---:|---:|
+| Instruct | BI | 591 / 79 | 261,599 | 91,210 | 19 / 131 / 467 | 136.87 | 668.36 | 13,467 |
+| Instruct | Ordinary | 589 / 77 | 260,041 | 85,483 | 19 / 128 / 462 | 123.18 | 696.22 | 14,964 |
+| Thinking | BI | 577 / 65 | 259,067 | 231,750 | 121 / 414 / 840 | 272.11 | 854.13 | 6,774 |
+| Thinking | Ordinary | 579 / 67 | 260,553 | 233,092 | 121 / 414 / 800 | 269.22 | 868.35 | 6,847 |
+
+The [cost decomposition](../../docs/methods/qwen-spark-inference.md#speed-measurement)
+uses BI relative to ordinary at 256, first pass. Instruct took
+11.11% longer, with 6.70% more generated IDs and 4.14% more time
+per generated ID. Thinking took 1.07% longer, with 0.58% fewer
+generated IDs and 1.66% more time per generated ID. These effects
+multiply. Prompt work and scheduling can also differ.
+
+In the separate single-group 32-ID probes at 256, row lengths,
+membership and input IDs matched. Instruct emitted 8,000 IDs and
+Thinking 8,192 per group. BI engine wall relative to ordinary rose
+9.97% and 9.59% respectively on the first pass and 10.71% and 10.18%
+on repeat. Physical schedules differed even here. This comparison
+holds work volume closer while giving substantial weight to prompt
+processing. Neither comparison isolates a kernel effect.
+
+Pure prefill uses prompt IDs/s, pure decode uses decode rows/s, both
+on their own steps only. A mixed step includes prompt and decode work.
+Its time is kept intact. Same first traversals at width 256.
+
+| Native | Setting | Pure prefill | Pure decode | Mixed prompt / decode | Mixed s |
+|---|---|---:|---:|---:|---:|
+| Instruct | BI | 6,815 | 922 | 220,730 / 3,482 | 35.88 |
+| Instruct | Ordinary | 7,850 | 948 | 220,083 / 3,449 | 31.71 |
+| Thinking | BI | 6,807 | 991 | 225,869 / 3,502 | 36.72 |
+| Thinking | Ordinary | 7,851 | 990 | 225,889 / 3,517 | 32.56 |
+
+In each BI traversal the peak reached 256 under `max_num_seqs=256`
+and `max_num_batched_tokens=8192`. Across quarters of group step
+indices, time-weighted rows fell from 165.9 to 137.6, 51.6 and 6.8
+in Instruct, and from 192.8 to 186.5, 99.4 and 13.3 in Thinking.
+A few long answers can keep the group running after most requests
+have ended. This test drained each group. It cannot predict utilization
+with continuous refill.
+
+### Resources and scope
+
+[Job records](results/jobs.json), [descriptive totals](results/resources.json)
+and [execution log](../../docs/log/2026-12-14-exp092-run.md).
+Six verified loads, 488 groups, 19,442 submissions, 8,615,501 prompt
+IDs and 4,559,284 generated IDs including warmups and probes. The
+14,176 live episode executions include repeated tasks and controls.
+Summed load envelopes took 11,978.83 s, equivalent to 372.01 live
+generated IDs/s or 4,260 live episodes/h over this **mixed benchmark**.
+These inclusive figures charge the live tasks for all diagnostic work.
+They are separate from the rates of a single warmed candidate.
+
+The nested client jobs took 11,676.67 s and the workers 11,408.24 s.
+Worker time includes 360.34 s of setup (56.41–64.18 s per load) and
+11,039.33 s of groups including 47.12 s of warmup. Measured staging
+and drain were 17.48 s and 3.17 s within the client envelopes, with
+39,104,156 input job bytes and 10,403,276 compressed output bytes.
+These timers include serialization and can miss buffered transfer.
+Outside the client jobs, guarded launch preparation used 237.33 s,
+prompt rendering 15.26 s, acceptance including dispatch 3.52 s
+and remaining local checks and preparation 46.05 s. Tool execution
+alone was not timed. The benchmark includes schedule tracing and
+validation. No counterfactual uninstrumented rate was measured.
+
+Peak PyTorch allocation 61.27 GiB, peak reserved 61.40 GiB. The pool
+is fixed at 52 GiB. Minimum available host memory 52.58 GiB across
+5,674 samples, maximum gap 3 s. Sampling can miss a shorter pressure
+peak. Six clean exits without OOM. The longest complete load envelope
+ran 3,841.88 s. Two measurements per BI width and separate bounded
+loads cannot guarantee stability over a longer service lifetime.
+
+Observed initial inputs reached 433 IDs and input plus generated IDs
+reached 1,271. Later inputs reached 841 and combined lengths 1,113.
+These maxima include the separate warmups. The page checks reserve
+against input plus **allowed** generation. No saturation measurement
+at the configured 18,432-ID limit. See the [frozen path and geometry](../../docs/methods/qwen-spark-inference.md#exp-092-frozen-path).
+
+### Conclusion
+
+For both native modes, the chosen BI 256 → 32 schedule reproduced
+the reference trajectories and gave the fastest sustainable throughput
+in the tested grid. Ordinary was faster at 256, with changes in action
+or token paths across settings. The advantage in ordinary execution
+does not qualify it for flexible grouping. Matching BI trajectories
+on this material cannot guarantee arbitrary future rescheduling or
+establish agreement with the historical platform.
+
+### Next
+
+Require independent outcome review and a separate, one-time
+confirmation on the reserved 136 tasks. Preserve the [frozen path](../../docs/methods/qwen-spark-inference.md#exp-092-frozen-path).
+Keep scientific use and adoption closed. Reproduce this experiment
+offline with the [v6 report](../../docs/methods/qwen-spark-inference.md#exp-092-final-ordinary-turns)
+at the final approved head and the descriptive check below it. Do
+not rerun any launch from the earlier procedures.

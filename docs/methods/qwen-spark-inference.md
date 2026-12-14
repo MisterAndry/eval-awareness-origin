@@ -450,3 +450,65 @@ uv run python scripts/run_qwen_speed.py run "$cfg" --continuation "$next" --high
 uv run python scripts/run_qwen_speed.py report "$cfg" --continuation "$next" --high-memory "$high" --window "$window" --tail "$tail" --finish "$finish" --approved-head "$HEAD_SHA"
 uv run python scripts/plot_qwen_speed.py "$cfg"
 ```
+
+## EXP-092 frozen path
+
+Both [speed candidates](../../experiments/EXP-092-s3-qwen-spark-speed/README.md#decision)
+use the same grouping and runtime. Keep native Instruct and Thinking
+separate. Use the [exact engine options](../../experiments/EXP-092-s3-qwen-spark-speed/results/summary.json)
+in `engine`, mode `invariant`, `VLLM_BATCH_INVARIANT=1` before import,
+`logits=null`, actual schedule traces and token checks. Keep the
+[token-only worker](../../src/evalaware/blackbox/spark_speed_worker.py)
+SHA-256 `0291d6b09010aeb3f42f19bd305f112c9cad54ebc97b0b399585b08086460b49`
+and its [support module](../../src/evalaware/blackbox/spark_worker.py)
+`04255656a99149bc29f26526e4cbc97ceda393da68ddb9910b155c56670a7ec6`.
+The [runtime](../../configs/compute/qwen-spark-runtime.yaml) image,
+dependencies and exact 9,342,907,469-byte weight inventory remain on
+Spark-B. Verify in place with the existing image and weight checks,
+downloads disabled. Preserve both exporters, local offline environment,
+copied source records, private transport receipts and post-load guards.
+
+Use the ordered IDs of the target panel crossed with `qwen_access.ARMS`
+in order. Use [Track.groups](../../src/evalaware/blackbox/qwen_batch.py)
+at width 256, no delay. Submit one complete group and drain it.
+Continue histories ending in calls only, compacting in original order
+at width 32. Retain the last short group. Render, dispatch and grade
+locally. Keep up to four turns and the native 4,096-ID generation
+limit per turn. Retain a separate 1,024-ID Instruct route for the
+historical target. Its cap needs explicit testing. It cannot inherit
+4,096-ID evidence without checking. Use guarded fresh engine processes
+for nonempty waves with one same-panel 64-request Instruct warmup capped
+at 32 IDs, without dispatch. Keep comparison schedules separate.
+
+The measured page layout in [jobs](../../experiments/EXP-092-s3-qwen-spark-speed/results/jobs.json)
+has 2,958 pooled pages of 18 MiB under an explicit 52 GiB budget.
+For each request let L be input IDs plus the full allowed generation,
+including the current tool history in the input. The actual
+`verify_pool` precondition is L ≤ 18,432, at most 256 requests,
+and sum of `3 + ceil(L/576)` over requests **strictly below 2,958**.
+For a uniform bound L the calculated width is at most
+`min(256, floor(2957 / (3 + ceil(L/576))))`. At 433 + 4,096,
+256 requests need 2,816 pages. At L=18,432 the capacity bound is
+84, also consistent with the measured layout's reported theoretical
+concurrency of 84.51. These are page checks. Neither the latter
+length nor a rate at that length was tested. Preserve the separate
+8,192-token step budget. Verify actual submitted IDs, layout, page
+demand, memory floor and watchdog even when the arithmetic fits.
+
+### Offline descriptive verification
+
+First run only the v6 **report** and plot commands above using
+`HEAD_SHA=9e007c0fbac73f56cc17ae8b251f4f259ff279ba` and the
+isolated environment. This reproduces EXP-086, EXP-090 and EXP-091
+before the full speed report. Then verify the descriptive accounting
+added after scoring. It checks file hashes, raw ID totals against
+the registered tracks, maxima and nested timers without rescoring.
+The wave total counts each successful job once. Earlier stops,
+interruption and review time are outside it. Shared work includes
+controls and diagnostic probes. The remaining local time includes
+additional checks such as absence verification.
+
+```sh
+digest=66f0b15c40399e6ceb9e9ed251f2c4be0f09e7bff4391b7b02e086f9015ade4d
+uv run python scripts/summarize_qwen_speed.py "$cfg" --digest "$digest" | cmp - experiments/EXP-092-s3-qwen-spark-speed/results/resources.json
+```
