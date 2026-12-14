@@ -11,20 +11,20 @@ native modes on one Spark-B deployment. Preserve Mac evidence,
 [prior integrations](log/2026-12-14-qwen-spark.md#local-integration-into-main)
 and the dedicated worktree for this series.
 
-**Common gate passed.** [Design and integration](log/2026-12-14-review-exp094-pre-use.md),
-[technical execution](log/2026-12-14-exp094-run.md) and independent
-[outcome review](log/2026-12-14-review-exp094-outcome.md).
-Preserve the clean common branch tip S1 and all private receipts.
+**Thinking branch** Created directly at the
+[reviewed common closure](log/2026-12-14-review-exp094-outcome.md).
+Verified only the Instruct technical handoff. Preserve both branches,
+private ledgers and all reviewed inputs. Keep mode outcomes separate.
 
-**Next** [Fresh Instruct assignment](log/2026-12-14-qwen-reference-spark.md#common-closure-and-instruct-assignment).
-Start [EXP-095](../experiments/EXP-095-s3-qwen-reference-spark-instruct/README.md)
-on a new local branch at S1. Verify the technical predecessor and
-obtain fresh pre-use review under the [protocol](methods/qwen-reference-spark.md).
-Subsequent [Thinking](../experiments/EXP-096-s3-qwen-reference-spark-thinking/README.md)
-from S1 and local paired synthesis require separate fresh workers.
+**Next** [Independent pre-use gate](log/2026-12-14-qwen-reference-spark.md#thinking-pre-use-handoff)
+for [EXP-096](../experiments/EXP-096-s3-qwen-reference-spark-thinking/README.md).
+Require fresh PASS for this exact clean head and successful local checks
+before one [guarded Thinking run](methods/qwen-reference-spark.md#commands-and-gates).
+Audit all readers, reproduce offline and obtain fresh outcome review.
+Separate fresh worker and gates for local synthesis.
 
 **Resources** Exclusive Spark-B, unchanged exporters and stopped server.
 [Post-load guards](methods/compute.md#post-load-spark-b-round-admission)
 with at most one verified memory-only operation per new job as needed.
 All previous approvals spent. Stop on technical failure or substantial
-defect. No downloads, training, fees, push or publication.
+defect. No retry, downloads, training, fees, push or publication.

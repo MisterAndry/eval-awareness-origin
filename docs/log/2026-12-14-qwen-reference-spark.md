@@ -151,3 +151,38 @@ record its full hash at entry. Do not move it.
 > verify coding. File the verbatim outcome PASS at the YAML verdict
 > path, retain the reviewed branch and return its clean closure SI
 > to the curator. Do not create the Thinking branch, merge or publish.
+
+## Thinking pre-use handoff
+
+2026-12-14. Fresh OpenAI Codex GPT-6 worker and coordinator for
+[EXP-096](../../experiments/EXP-096-s3-qwen-reference-spark-thinking/README.md).
+GPT-6.3 Astra xhigh requested, exact variant and effort unverified.
+Entry at clean SI `b8014b35cbedd915d30e5b0bb313da5587bb5720` in the
+dedicated worktree. Used S1 documents for the session read order.
+Created `research/qwen-reference-spark-thinking` directly from clean
+S1 `738f264fdf9a109dc6f0be59940f2e2a64abe9e9` through this commit.
+Preserve SI and S1. No scientific inspection of the paired branch.
+Only this log and STATUS change. No host use or inference yet.
+
+Verified Python 3.11.15 offline dependencies and checkout imports,
+93 GiB free disk and unused local and tracked output paths.
+The [mode preparation](../methods/qwen-reference-spark.md#commands-and-gates)
+reproduced EXP-086–088, historical bindings and common manifest
+`eb92a953ab89cc02a665014d7656b1483071718cee5945ae346a43ea6649489e`.
+Thinking ordered input digest
+`182e1b99a0d5575372ca08a91d4f2c9d23c1f2f6337cd44c9cc293b059aff7b9`.
+The verified SI technical receipt has SHA-256
+`1541718b618d60f532f3cf067bd01589770faf746c2bd2f844d60ae806b96c88`,
+private inventory
+`7c0be17a28bf80072927ad2e8a7e1c5f1af275073665a94a6cb9965c6bd4b994`,
+last job `qwen-reference-spark-v1-instruct-1`, output
+`c32b4f9778053adc5852951a1fad37a660cfaa0a747c846d8595963b446acf63`
+and 65,858,961,408 reserved bytes. No previous admission may be reused.
+
+**Disposition** review. Fresh independent read-only reviewer checks S1
+through this handoff, the unchanged common implementation, native
+Thinking channel, scientific and technical guards, and predecessor
+offline. No SI science, live host or model access. Require successful
+local checks and exact PASS. Use PHASE=thinking and PREVIOUS=SI once.
+Stop on failure. Otherwise audit coding, replay and obtain independent
+outcome review before closing ST. Leave the join to a fresh worker.
