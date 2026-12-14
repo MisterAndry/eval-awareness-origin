@@ -1,0 +1,13 @@
+version: qwen-folder-v2
+local: artifacts/EXP-097-v2
+retired: qwen-folder-v1-0
+marker_epoch: 1797259409
+stopped_head: 56ab4747728c65f8d6c7eca0c60b00b286815e7c
+preparation: 3ebd9cdfd7644e6ba60065231cd6dd4a967512c4767c4b1b0c48a8bcaa026c53
+inventory: 34cf36a16604d6b99304462bd26f41124c6fa4136fcd2f741635aec84a752bb0
+observation: artifacts/EXP-097-v1-event-observation.json
+witnesses:
+  artifacts/EXP-097-v1-observation.json: a6a41d5cb3a2e47c60d8cd744fb9da12243a98a41404c1e9adc723bfc7720713
+  artifacts/EXP-097-v1-event-observation.json: 5e46a0f95308f00dcf1eab26a91af5541a4448aa550b6beb776205272adecea4
+  artifacts/EXP-097-v1-kernel-observation.json: f7b2200a9f0c05738f05236e258a1827e88f30d36b58c5c545c5c635ed5310f0
+  artifacts/EXP-097-v1-counter-observation.json: 05e91f0aecc39c06940ee0785fb012e6bf01bcc957943f72a34da569216a6854

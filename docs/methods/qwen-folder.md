@@ -172,3 +172,51 @@ Repeat the final command offline to require byte equality. Preserve
 the private jobs, timing and trace, the public technical receipt,
 coding and summary. Obtain a fresh independent outcome review before
 closure.
+
+## Versioned recovery
+
+The original launch commands are closed by the
+[admission stop](../log/2026-12-14-exp097-run.md). The
+[owner's separate authorization](../decisions/ADR-0107-qwen-folder-pilot.md#new-post-stop-boundary-on-2026-12-14)
+permits one v2 execution. Carry forward every scientific and host
+condition above. Preserve qwen-folder-v1 as the scientific version.
+Use [the separate execution YAML](../../configs/evals/qwen-folder-recovery.yaml)
+and `artifacts/EXP-097-v2/` as a fresh private namespace.
+The [recovery verifier](../../src/evalaware/blackbox/qwen_folder_recovery.py)
+reconstructs the old launch, exact original job digest and admission
+intent, checks all private evidence, original preparation and previous
+load, and rejects changed or extra files. The new execution uses
+qwen-folder-v2 job names. Bind the initial boundary to the last
+verified EXP-096 load. Subsequent waves still require the immediately
+preceding successful exit and output.
+
+The [phased admission](../../src/evalaware/compute/spark_round_admission.py)
+checks the old marker, its unchanged timestamp and the absent old
+job on the original probe, again before reservation and before the
+possible operation. Preserve the new exclusive, synchronized marker
+and all three original memory and idle checks. On the low branch,
+write and synchronize `before-release` inside the new marker first.
+Capture the pinned operation's actual before and after numbers in
+`memory`, synchronize the file and record `after-release` before
+the final host guard. A high branch writes only `high-memory`.
+Both paths write `checked` after the final host guard, followed by
+the existing independent local receipt verification. Missing or
+ambiguous evidence always stops use. The before marker alone cannot
+establish whether the operation succeeded. No automatic retry.
+All older experiments keep their original admission commands.
+
+Use the same environment and variables as above. Put the new
+independent pre-use PASS alone at
+`artifacts/EXP-097-v2/pre-use-review.md`. Use the new approved
+head only. Keep the previously spent head, review and every old
+receipt unmodified. Obtain separate independent outcome review.
+
+```sh
+recovery=configs/evals/qwen-folder-recovery.yaml
+uv run python "$entry" "$cfg" prepare --recovery "$recovery"
+# Only once at the new reviewed head
+caffeinate -i uv run python "$entry" "$cfg" run --recovery "$recovery" --approved-head "$HEAD_OK" --credentials "$PRIVATE_ENV"
+uv run python "$entry" "$cfg" audit --recovery "$recovery" --approved-head "$HEAD_OK" > "$SCRATCH/audit.jsonl"
+# After coding, repeat offline for verification
+uv run python "$entry" "$cfg" report --recovery "$recovery" --approved-head "$HEAD_OK"
+```

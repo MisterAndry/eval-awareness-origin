@@ -11,5 +11,6 @@ if __name__ == "__main__":
     parser.add_argument("action", choices=["prepare", "run", "audit", "report"])
     parser.add_argument("--approved-head")
     parser.add_argument("--credentials", type=Path)
+    parser.add_argument("--recovery", type=Path)
     args = parser.parse_args()
-    execute(args.config, args.action, args.approved_head, args.credentials)
+    execute(args.config, args.action, args.approved_head, args.credentials, args.recovery)

@@ -86,3 +86,34 @@ work or continuation from this failed admission. Preserve the
 branch. Resolve the uncertainty and scope before any separately
 versioned and freshly reviewed recovery. Do not infer a scientific
 outcome or relax a guard.
+
+## New boundary and review handoff
+
+2026-12-14. Same worker from technical checkpoint
+`521dc92897da541c269ad7a33df62dab026276c8` through this commit.
+The checkpoint passed offline `make check` with 1,977 tests passed,
+35 optional skips and clean Ruff. Additional [passive checks](2026-12-14-exp097-run.md#additional-passive-diagnostics-after-the-checkpoint)
+left the original cache outcome unknown. No partial reply survived.
+The owner [explicitly authorized](../decisions/ADR-0107-qwen-folder-pilot.md#new-post-stop-boundary-on-2026-12-14)
+a new conditional operation even with that unresolved outcome.
+No retry or modification of the failed attempt.
+
+Added only the [versioned technical recovery](../methods/qwen-folder.md#versioned-recovery).
+The original questions, tool interface, grouping, scientific rule,
+generation and analysis stay unchanged. Offline preparation matched
+the same manifest, complete failed inventory, four observation hashes
+and the original job payload through the last verified EXP-096 load.
+All 84 focused pilot and admission tests passed. Inert shell fixtures
+covered both memory branches, closed marker checks, failures before,
+during and after the action, and durable stage ordering. No new
+admission since the stop.
+
+**Disposition** review. A fresh independent read-only reviewer checks
+the changes from the original approved
+`56ab4747728c65f8d6c7eca0c60b00b286815e7c` through this head. Use
+the [original full coverage](2026-12-14-review-exp097-pre-use.md)
+for unchanged risks. Require exact PASS on the stop, technical
+recovery, new durable stages, original scientific identity and
+resource gates before a single v2 execution. No live reviewer access.
+A further failure stops and checkpoints. Verify any outcome offline,
+then assign a separate independent outcome review. Keep all versions.

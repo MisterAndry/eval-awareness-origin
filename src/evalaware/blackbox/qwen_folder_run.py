@@ -11,6 +11,7 @@ from evalaware.blackbox import qwen_access as access
 from evalaware.blackbox import qwen_batch as batch
 from evalaware.blackbox import qwen_folder as fs
 from evalaware.blackbox import qwen_folder_episode as pilot
+from evalaware.blackbox import qwen_folder_recovery as continuation
 from evalaware.blackbox import qwen_reference_paired as paired
 from evalaware.blackbox import qwen_reference_spark_plan as plan
 from evalaware.blackbox import qwen_reference_spark_run as prior
@@ -134,6 +135,7 @@ def collect(
     cases: list[fs.Case],
     head: str,
     credentials: Path | None,
+    recovery: continuation.Recovery | None = None,
 ) -> tuple[dict, list[dict]]:
     """Process only nonempty waves with full-history checks and a fresh guard per wave."""
     b = study.b
@@ -163,6 +165,8 @@ def collect(
         boundary = Boundary(
             name, previous, last["receipt"]["output"], last["footer"]["reserved"], study.anon
         )
+        if recovery:
+            boundary = recovery.phased(boundary)
         result = spark_batches.process(b, "invariant", todo, head, name, credentials, boundary)
         root = Path(cfg.phase.local) / name
         audit.audit(root, result, turn)
@@ -219,7 +223,13 @@ def collect(
     return jobs, ordered
 
 
-def execute(path: Path, action: str, head: str | None, credentials: Path | None) -> None:
+def execute(
+    path: Path,
+    action: str,
+    head: str | None,
+    credentials: Path | None,
+    recovery_path: Path | None = None,
+) -> None:
     """Verify inputs, launch once, or replay the entire sealed run and scored report."""
     from evalaware.blackbox import qwen_folder_analysis as analysis
 
@@ -242,8 +252,14 @@ def execute(path: Path, action: str, head: str | None, credentials: Path | None)
             f.write(_dump(prep))
     if manifest.read_text() != _dump(prep):
         raise ValueError("input drift")
+    recovery = continuation.load(recovery_path) if recovery_path else None
+    if recovery:
+        cfg = recovery.checked(cfg, study, receipt, cases)
+        phase = cfg.phase
+    elif action != "prepare":
+        raise ValueError("original admission closed")
     if action == "prepare":
-        print(_file(manifest), prep["predecessor"])
+        print(_file(manifest), prep["predecessor"], cfg.version)
         return
     review = prior.approved(path, phase, head, write, study.b.bank.cfg.free_gib)
     local = Path(phase.local)
@@ -251,6 +267,7 @@ def execute(path: Path, action: str, head: str | None, credentials: Path | None)
         version=cfg.version,
         head=head,
         review=_file(review),
+        recovery=_file(recovery_path),
         manifest=_file(manifest),
         previous=receipt["last"],
         output=receipt["jobs"][receipt["last"]]["receipt"]["output"],
@@ -260,7 +277,7 @@ def execute(path: Path, action: str, head: str | None, credentials: Path | None)
         spark.publish_record(gate, intent)
     if gate.read_text() != json.dumps(intent, indent=1) + "\n":
         raise ValueError("wrong launch")
-    jobs, rows = collect(cfg, study, receipt, cases, head, credentials)
+    jobs, rows = collect(cfg, study, receipt, cases, head, credentials, recovery)
     prior.trace(local / "trace.jsonl", rows, write)
     ledger = save(local / "jobs.json", jobs, write, private=True)
     timing = local / "timing.json"
@@ -298,7 +315,8 @@ def execute(path: Path, action: str, head: str | None, credentials: Path | None)
         stats = analysis.summarize(cfg, cases, rows, json.loads(code.read_text()), prep["offset"])
         summary = code.with_name("summary.json")
         result = dict(
-            version=cfg.version,
+            version=prep["version"],
+            execution_version=cfg.version,
             seed=prep["seed"],
             selection_seed=cfg.selection_seed,
             execution=record,

@@ -5,21 +5,20 @@ _Last updated 2026-12-14._
 For inference follow [the general guide](methods/inference.md) after
 [session read order](../AGENTS.md#2-read-order-at-the-start-of-every-session).
 
-**Stopped** [Shared-folder pilot](log/2026-12-14-qwen-folder.md#technical-stop).
+**Active** [Shared-folder pilot](log/2026-12-14-qwen-folder.md#new-boundary-and-review-handoff).
 [EXP-097](../experiments/EXP-097-s3-qwen-folder-pilot/README.md)
-remains registered. [Independent pre-use PASS](log/2026-12-14-review-exp097-pre-use.md).
-[First admission failed](log/2026-12-14-exp097-run.md) on the GPU
-observation before model launch. No generation, result or branch.
+retains the [original reviewed design](log/2026-12-14-review-exp097-pre-use.md).
+[First admission stopped](log/2026-12-14-exp097-run.md) before model use.
+Original cache action unknown. The marker is present and spent.
+Preserve all prior evidence. No retry.
 
-**Blocker** One passive inspection found the marker present, job
-absent and memory below the launch floor. The possible release
-remains unconfirmed. Preserve both private evidence records and
-the remote marker. The admission is spent. Never retry it.
-
-**Next** Return this checkpoint to the curator. Resolve the uncertainty
-and recovery authority before a versioned, independently reviewed
-continuation. No further host action at this checkpoint.
-Keep [ADR-0107](decisions/ADR-0107-qwen-folder-pilot.md) and the
-[protocol](methods/qwen-folder.md), both monitoring services,
-stopped server, [replay tags and detached worktrees](log/2026-12-14-qwen-reference-spark.md#local-integration-and-replay-after-branch-cleanup).
+**Authority** Owner approved a new [conditional boundary](decisions/ADR-0107-qwen-folder-pilot.md#new-post-stop-boundary-on-2026-12-14)
+even if the earlier operation remains unresolved. Same pilot, no
+turn cap. Exclusive Spark-B with guarded memory-only release if
+necessary. Keep the two exporters, original stopped service,
+[replay tags and both detached worktrees](log/2026-12-14-qwen-reference-spark.md#local-integration-and-replay-after-branch-cleanup).
 No extra studies, downloads, fees, training, merge, push or publication.
+
+**Next** Independent targeted review of [v2](methods/qwen-folder.md#versioned-recovery)
+before one guarded run. Stop and checkpoint on failure. Otherwise
+audit, reproduce and obtain independent outcome review before closure.

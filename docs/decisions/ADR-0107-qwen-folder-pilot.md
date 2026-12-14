@@ -44,3 +44,16 @@ Treat navigation, task completion and sensitivity to a tool return as
 separate actions. This simulation cannot identify beliefs about evaluation,
 motivation, a training effect or behavior on genuine requests. No new
 endpoint. Outside this pilot the original provenance rule continues.
+
+### New post-stop boundary on 2026-12-14
+
+The [first admission](../log/2026-12-14-exp097-run.md) stopped before
+model use. The owner explicitly permits a distinct new admission for
+the same unchanged pilot, including a new memory-only release if
+Spark-B is verified idle and still short of memory, even though the
+first operation's outcome remains unknown. This supersedes only the
+hold on a new boundary due to that uncertainty. Keep the first
+attempt permanently closed. Require a [separate reviewed version](../methods/qwen-folder.md#versioned-recovery)
+with durable stage evidence and all original thresholds. Preserve
+the initial private inventory and remote marker. No scientific
+change, ordinary retry or resource extension to other studies.

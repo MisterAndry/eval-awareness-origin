@@ -31,6 +31,33 @@ class Boundary:
             raise ValueError("invalid memory boundary")
 
 
+@dataclass(frozen=True)
+class Phased(Boundary):
+    """A fresh pilot admission after a closed marker under docs/methods/qwen-folder.md."""
+
+    retired: str
+    marker_epoch: int
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if (
+            not re.fullmatch("[a-z][a-z0-9-]*", self.retired)
+            or self.retired in (self.name, self.previous)
+            or type(self.marker_epoch) is not int
+            or self.marker_epoch <= 0
+        ):
+            raise ValueError("invalid retired attempt")
+
+    def check_retired(self) -> str:
+        """Require the original marker with an unchanged timestamp and no old job."""
+        return f"""
+retired={self.retired}
+test ! -e "$retired" && test ! -L "$retired" || exit 65
+test -d "$retired-admission" && test ! -L "$retired-admission" || exit 65
+[[ "$(stat -c %Y "$retired-admission")" == "{self.marker_epoch}" ]] || exit 65
+"""
+
+
 def _floor(profile: Exclusive, boundary: Boundary) -> int:
     # The shortfall must fit within the preceding job's reserved GPU bytes.
     return max(profile.reserve_gib * 2**20, profile.admit_kib - boundary.reserved // 1024)
@@ -67,6 +94,7 @@ check_bound() {{
 }}
 check_bound
 """
+        + (boundary.check_retired() if isinstance(boundary, Phased) else "")
     )
 
 
@@ -84,13 +112,36 @@ read_idle
 check_bound
 """
     )
+    phased = isinstance(boundary, Phased)
+    if phased:
+        script += """
+stage() {
+    local dest="$job-admission/$1"
+    (set -C; printf '%s %s\\n' "$job" "$1" > "$dest")
+    sync -f "$dest"
+}
+""" + boundary.check_retired()
     script += check
     if flush:
         image_id = acc.config.flush["image_id"]
         if not re.fullmatch("sha256:[a-f0-9]{64}", image_id):
             raise ValueError("invalid flush image")
+        if phased:
+            script += "stage before-release\n{\n"
         script += spark.flush_script(image_id)
-    return script + "read_idle\ncheck_bound\n"
+        if phased:
+            script += """
+} > "$job-admission/memory"
+sync -f "$job-admission/memory"
+stage after-release
+cat "$job-admission/memory"
+"""
+    elif phased:
+        script += "stage high-memory\n"
+    script += "read_idle\ncheck_bound\n"
+    if phased:
+        script += "stage checked\n"
+    return script
 
 
 def _parse(lines: list[str], profile: Exclusive, boundary: Boundary) -> int:
