@@ -98,7 +98,7 @@ def launch(
         raw += newline
         extra = dict(guard_s=start - guard_start, stage_ns=stage, drain_ns=drain)
     host, output, readings = gpu.decode_receipt(b.profile, raw)
-    if isinstance(b.profile, setup.Window):
+    if isinstance(b.profile, (setup.Window, setup.Dedicated)):
         extra.update(windows=[s.split(" ")[-1] for s in raw.split("\n", 3)[:3]])
     for fn, data in (("host", host), ("output.gz", output)):
         with (root / fn).open("xb") as f:
@@ -295,7 +295,11 @@ def replay(
     )
     receipt = json.loads((root / "receipt.json").read_text())
     a, before, after = receipt["available_kib"]
-    if isinstance(b.profile, setup.Window):
+    if isinstance(b.profile, setup.Dedicated):
+        observation = json.loads((root / "monitor.json").read_text())["observation"]
+        if setup.parse_idle(b.profile, observation) < b.profile.admit_kib:
+            raise ValueError("insufficient monitor memory")
+    if isinstance(b.profile, (setup.Window, setup.Dedicated)):
         if len(receipt["windows"]) != 3:
             raise ValueError("missing idle windows")
         for series in receipt["windows"]:

@@ -18,6 +18,13 @@ def instrument(command: str, stage: str) -> str:
     """Keep the idle test, report numeric context only at its over-limit rejection."""
     phases = _PHASES[stage]
     calls = re.split(r"^read_idle\n", command, flags=re.MULTILINE)
+    if (
+        "    cpu_series=\n" in command
+        and len(calls) == len(phases) + 1
+        and "exit 111" not in command
+    ):
+        # The dedicated profile logs all valid percentages. There is no pulse rejection.
+        return command
     if len(calls) != len(phases) + 1 or command.count("exit 111") != 1:
         raise ValueError("unexpected idle stages")
     script = calls[0]

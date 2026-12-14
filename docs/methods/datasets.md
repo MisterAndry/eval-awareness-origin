@@ -739,3 +739,13 @@ in that order of questions, one formula per question. Keep the
 normalized formulas in ignored storage. No other Stack Exchange
 materials, redistribution or future study authorized. No text or
 metadata from public answers goes into model inputs.
+
+### qwen-integral-responses-v1
+
+[EXP-101](../../experiments/EXP-101-s3-qwen-integral-responses/README.md)
+uses the complete private qwen-integrals-v1 bank in the original
+order, with no new external inputs. Keep the original [source
+attribution and derivations](../../experiments/EXP-100-s3-qwen-integrals/gold.md).
+Only the virtual layout and conditional JSON content change per
+[the procedure](qwen-integral-responses.md). The expected fields
+are study fixtures, never attributed to the question authors.

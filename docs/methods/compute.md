@@ -64,7 +64,8 @@ A shared second Spark trains EXP-019's two arms (`configs/compute/dgx-spark-b.ya
 
 ## Exclusive Spark-B inference
 
-For new use apply the [current GPU idle window](#prospective-spark-b-idle-window).
+For the overnight series use [dedicated telemetry](#dedicated-overnight-series).
+Otherwise apply the [standing GPU idle window](#prospective-spark-b-idle-window).
 
 For the bounded [offline 4B example](qwen-spark-inference.md#reusing-the-offline-4b-setup-in-a-new-study)
 see its verified assets, capacity calculations and limits. All
@@ -216,3 +217,35 @@ the complete successful series as comma-separated percentages,
 rejecting any impossible continuation past the first clearance on
 replay. Exit 111 indicates an over-limit reading. Exit 112 in the
 new profile indicates exhaustion. Both stop the operation.
+
+### Dedicated overnight series
+
+Under [ADR-0113](../decisions/ADR-0113-dedicated-spark-b-series.md)
+only for the [overnight series](../log/2026-12-15-overnight.md), load
+[the pinned YAML](../../configs/compute/spark-b-dedicated.yaml)
+through `DedicatedRule` in [spark_exclusive](../../src/evalaware/compute/spark_exclusive.py)
+and apply it to the verified paced profile before using the existing
+[post-load procedure](#post-load-spark-b-round-admission). Require
+two authenticated device readings three seconds apart. Record valid
+integer GPU percentages 0–100. Require an empty successful compute
+PID query at both readings and after both exporter checks.
+
+At each CPU check take the normal two-second sample. If valid but
+busy, pause three seconds and take a new complete sample, up to five
+in all. Accept the first below one busy core. Stop at any other
+failure, including unreadable or reversed counters, failed waits
+or persistent load. Every successful receipt has
+`gpu1,gpu2/limit/ticks1,...,ticksN` after disk bytes. Each CPU
+value except the final one must reach the limit, twice CLK_TCK.
+Keep all admission receipts, the monitor's separate `monitor.json`
+and all three launch windows for offline replay.
+
+On a technical stop retain the exact local ledger, code and
+diagnostic. Reproduce completed waves and any pending intent.
+Use a distinct passive verification of the marker, memory receipt
+and job state if needed to resolve an interrupted operation. Require
+a versioned, independently reviewed continuation that preserves the
+spent evidence and binds the next unused work to the last verified
+load. No automatic retry of any remote action or model output.
+Repeated guarded cache releases remain available on separate
+confirmed shortages. Return to the prior window outside this series.

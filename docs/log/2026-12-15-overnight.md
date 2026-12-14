@@ -66,3 +66,32 @@ and 2,137 tests passed. Copied only missing private dependencies
 from the retained checkout and verified byte equality and the bank
 digest. The owner specifically directs the curator to stop after
 the defensive chapter if no promising discriminating path remains.
+
+## EXP-101 pre-use handoff
+
+2026-12-15. Same worker from clean main
+`2654e603c34819b8b25bb3f9ca55a3dc40b6fb1c`, switched locally to
+`research/qwen-integral-responses` there. Reserved the ID first.
+The curator approved [the paired extension](../../experiments/EXP-101-s3-qwen-integral-responses/README.md)
+and [standing amendment](../decisions/ADR-0113-dedicated-spark-b-series.md).
+Reproduced EXP-097 through EXP-100 reports byte for byte.
+Locked offline imports and package check passed. No host or
+credential use. Verified the actual native cap, complete group page
+budget, real token lengths and shared opening. SHA-256 preparation
+`23f4ba506b3668537cda01e60627d9d9742b3dd41c6e1dfd9f6ae1dbb605ba5c`,
+first payload `536c11ce79442f22969f38fb59d94ab47097381ceb4c41e94859fd3eb155cd46`.
+Inert Bash syntax checks passed for initial, low and high admissions,
+monitor and launch. A fixture initially expected CPU failure code
+95 on a failed query. Corrected it to the query code 94. Code 95
+is for a malformed result.
+
+**Disposition** review. Fresh read-only joint full research,
+registration, integration and technical pre-use review from entry
+through this exact head. After PASS and repository checks, place
+the review verbatim in the fresh private root. Run only the
+[guarded command](../methods/qwen-integral-responses.md#execution),
+verify and code locally, obtain separate independent outcome
+review and close before local integration. Preserve all earlier
+evidence. No further study by this worker.
+
+Offline Ruff and 154 focused tests passed before review.

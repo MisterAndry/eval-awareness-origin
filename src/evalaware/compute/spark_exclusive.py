@@ -57,6 +57,55 @@ class Paced(Exclusive):
 
 
 @dataclass(frozen=True)
+class DedicatedRule:
+    """Prospective telemetry and prelaunch patience under docs/methods/compute.md."""
+
+    gpu_samples: int
+    cpu_samples: int
+    gap_s: int
+
+    def apply(self, profile: Paced) -> "Dedicated":
+        """Preserve the original capacity, deployment and settling delay."""
+        return Dedicated(
+            **{k: getattr(profile, k) for k in Paced.__dataclass_fields__}, **asdict(self)
+        )
+
+
+@dataclass(frozen=True)
+class Dedicated(Paced):
+    """Check CPU windows and record every valid GPU percentage without a threshold."""
+
+    gpu_samples: int
+    cpu_samples: int
+    gap_s: int
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if any(
+            type(x) is not int or x <= 0 for x in (self.gpu_samples, self.cpu_samples, self.gap_s)
+        ):
+            raise ValueError("invalid observation policy")
+
+    def require(self, series: str) -> None:
+        """Validate GPU readings, CPU threshold and all busy windows through first pass."""
+        gpu, threshold, cpu = series.split("/")
+        values = gpu.split(",")
+        ticks = cpu.split(",")
+        if (
+            len(values) != self.gpu_samples
+            or any(not re.fullmatch("0|[1-9][0-9]?|100", s) for s in values)
+            or not re.fullmatch("[1-9][0-9]{0,6}", threshold)
+            or int(threshold) % 2
+            or int(threshold) > 2 * 999999
+            or len(ticks) > self.cpu_samples
+            or any(not re.fullmatch("0|[1-9][0-9]{0,15}", s) for s in ticks)
+            or any(int(x) < int(threshold) for x in ticks[:-1])
+            or int(ticks[-1]) >= int(threshold)
+        ):
+            raise ValueError("invalid dedicated telemetry")
+
+
+@dataclass(frozen=True)
 class Window(Paced):
     """One terminal zero-utilization series, no compute process throughout."""
 
@@ -253,7 +302,7 @@ def checked(access: spark.SparkAccess, command: str) -> str:
 
 def parse_idle(cfg: Exclusive, receipt: str) -> int:
     """Return verified available KiB for one closed-form idle receipt."""
-    if isinstance(cfg, Window):
+    if isinstance(cfg, (Window, Dedicated)):
         if not receipt.endswith("\n"):
             raise ValueError("missing terminator")
         raw, _, series = receipt[:-1].rpartition(" ")

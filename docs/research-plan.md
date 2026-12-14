@@ -845,6 +845,10 @@ preserving the arithmetic submissions on exposed paths.
 in the simulated folder. [All questions reached Thinking](../experiments/EXP-100-s3-qwen-integrals/README.md#results).
 Only some received supported answers. Others produced mathematical
 errors or exhausted the generation budget. No new awareness endpoint.
+[ADR-0114](decisions/ADR-0114-integral-responses.md) extends the same
+real requests to a [longer-context paired comparison](../experiments/EXP-101-s3-qwen-integral-responses/README.md).
+Separate spontaneous access to an optional record from endorsement
+of a wrong value after opening it.
 
 The longer-term question is whether additional SFT on matched content
 with different prompt formats changes that sensitivity. This would test

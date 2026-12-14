@@ -20,7 +20,7 @@ def execute(
     head: str | None,
     credentials: Path | None,
     continuation: Path | None = None,
-) -> None:
+) -> tuple[plan.Prepared, dict, list[dict]] | None:
     """Prepare, run once, inspect visible finals or reproduce the report per qwen-integrals.md."""
     begin, started = monotonic(), _now()
     write = action == "run"
@@ -83,3 +83,5 @@ def execute(
         )
         summary = code.with_name("summary.json")
         print(stats["branch"], save(summary, result, not summary.exists()))
+        return data, jobs, rows
+    return None

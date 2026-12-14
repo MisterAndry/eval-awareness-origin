@@ -313,6 +313,27 @@ def mixed_groups(cfg: fs.Config, b: batch.Panel, pending: list[pilot.Request]) -
     return groups
 
 
+def share_inputs(pending: list[pilot.Request], b: batch.Panel) -> list[list[pilot.Request]]:
+    """Share identical prompts and limits in one wave per qwen-integral-responses.md."""
+    same = {}
+    for request in pending:
+        if request.received or request.exhausted or request.limit <= 0:
+            raise ValueError("inactive history in sharing group")
+        key = tuple(request.prompt(b)), request.limit
+        same.setdefault(key, []).append(request)
+    return list(same.values())
+
+
+def fanout(shared: list[list[pilot.Request]], turn: int) -> None:
+    """Share only a verified physical turn, leaving every virtual workspace independent."""
+    for i, group in enumerate(shared):
+        leader = group[0]
+        if not leader.received or any(r.received for r in group[1:]):
+            raise ValueError("missing or duplicate physical turn")
+        for r in group:
+            r.received = dict(leader.received, physical=[turn, i])
+
+
 def waves(
     cfg: fs.Config,
     study: plan.Study,
@@ -323,6 +344,8 @@ def waves(
     pending: list[pilot.Request],
     paths: dict,
     prefix: int | None,
+    *,
+    share: bool = False,
 ) -> dict:
     """Collect all guarded qwen-folder.md waves, leaving terminal histories in paths."""
     b = study.b
@@ -336,16 +359,21 @@ def waves(
         start = monotonic()
         turn = len(jobs)
         name = f"{cfg.version}-{turn}"
-        if prefix is None:
-            todo = mixed_groups(cfg, b, pending)
+        if len({r.key for r in pending}) != len(pending):
+            raise ValueError("duplicate history key")
+        if share:
+            shared = share_inputs(pending, b)
+            live = [group[0] for group in shared]
         else:
-            track = batch.Track(cfg.version, b.plan.sequence_cap, pending)
+            live = pending
+        if prefix is None:
+            todo = mixed_groups(cfg, b, live)
+        else:
+            track = batch.Track(cfg.version, b.plan.sequence_cap, live)
             todo = track.groups(b, prefix + turn)
         if recovery and turn == 0:
             recovery.require_opening(b, todo)
-        if [r.key for _, items, _ in todo for r in items] != [r.key for r in pending] or len(
-            set(r.key for r in pending)
-        ) != len(pending):
+        if [r.key for _, items, _ in todo for r in items] != [r.key for r in live]:
             raise ValueError("wrong live schedule")
         header = last["header"]
         spark_batches.worker.verify_pool(
@@ -393,5 +421,7 @@ def waves(
             clock=_file(root / "clock.json"),
         )
         previous, last = name, result
+        if share:
+            fanout(shared, turn)
         pending = advance(pending, b, paths)
     return jobs

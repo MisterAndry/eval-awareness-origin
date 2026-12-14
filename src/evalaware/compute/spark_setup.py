@@ -8,6 +8,7 @@ from time import monotonic
 
 from evalaware.compute import spark, spark_folder_observation
 from evalaware.compute.spark_exclusive import (
+    Dedicated,
     Exclusive,
     IdleWindow,
     Paced,
@@ -91,12 +92,66 @@ def _bounded_observation(source: str, cfg: IdleWindow, check: str, output: str) 
     )
 
 
-def observe(source: str, cfg: Window) -> str:
-    """Observe zero compute PIDs at each reading, then require consecutive zeros."""
+def _dedicated(source: str, cfg: Dedicated, check: str, output: str) -> str:
+    """Recheck only valid busy CPU samples, then retain all GPU and exporter checks."""
+    start = "    old=$(capture busy)"
+    stop = (
+        "    (( last >= first && last - first < 2 * ticks ))"
+        ' || { echo "busy_ticks $((last-first)) $((2*ticks))"; exit 99; }'
+    )
+    if source.count(start) != 1 or source.count(stop) != 1:
+        raise ValueError("unexpected CPU guard")
+    before = r"""
+    cpu_series=
+    cpu_samples=0
+    while :; do
+"""
+    after = r"""
+        (( last >= first )) || exit 99
+        cpu_series+="${cpu_series:+,}$((last-first))"
+        cpu_samples=$((cpu_samples+1))
+        if (( last-first < 2*ticks )); then break; fi
+        if (( cpu_samples >= CPU_SAMPLES )); then
+            echo "busy_ticks $((last-first)) $((2*ticks))"
+            exit 99
+        fi
+        sleep GAP || exit 110
+    done"""
+    monitor = r"""
+    gpu_series=
+    gpu_samples=0
+    while (( gpu_samples < GPU_SAMPLES )); do
+        query=--query-compute-apps=pid
+        pids=$(nvidia-smi "$query" --format=csv,noheader 2>&1 | wc -c) || exit 106
+        [[ "$pids" =~ ^[[:blank:]]*0$ ]] || exit 107
+        observed=$(capture nvidia-smi --query-gpu=$fields --format=csv,noheader,nounits) || exit 113
+        [[ "$observed" == "$expected"$'\n@' ||
+           "$observed" == "${expected%0}"[1-9]$'\n@' ||
+           "$observed" == "${expected%0}"[1-9][0-9]$'\n@' ||
+           "$observed" == "${expected%0}100"$'\n@' ]] || exit 109
+        value=${observed#"${expected%0}"}
+        gpu_series+="${gpu_series:+,}${value%%$'\n'*}"
+        gpu_samples=$((gpu_samples+1))
+        if (( gpu_samples < GPU_SAMPLES )); then sleep GAP || exit 110; fi
+    done"""
+    after = after.replace("CPU_SAMPLES", str(cfg.cpu_samples)).replace("GAP", str(cfg.gap_s))
+    monitor = monitor.replace("GPU_SAMPLES", str(cfg.gpu_samples)).replace("GAP", str(cfg.gap_s))
+    return (
+        source.replace(start, before + start)
+        .replace(stop, after)
+        .replace(check, monitor)
+        .replace(output, '    echo "idle $avail $disk $gpu_series/$((2*ticks))/$cpu_series"')
+    )
+
+
+def observe(source: str, cfg: Window | Dedicated) -> str:
+    """Check for compute PIDs and apply the chosen telemetry profile under compute.md."""
     check = "    idle_exact=109 exact nvidia-smi --query-gpu=$fields --format=csv,noheader,nounits"
     output = '    echo "idle $avail $disk"'
     if source.count(check) != 1 or source.count(output) != 1:
         raise ValueError("unrecognized GPU guard")
+    if isinstance(cfg, Dedicated):
+        return _dedicated(source, cfg, check, output)
     if isinstance(cfg, IdleWindow):
         return _bounded_observation(source, cfg, check, output)
     monitor = r"""
@@ -187,7 +242,7 @@ def service_guard(cfg: Exclusive, acc: spark.SparkAccess) -> str:
         raise ValueError("guard changed")
     source = source.replace(clause, guard.replace("DIGEST", baseline.strip()))
     source = identify(source, cfg) if isinstance(cfg, Paced) else source
-    return observe(source, cfg) if isinstance(cfg, Window) else source
+    return observe(source, cfg) if isinstance(cfg, (Window, Dedicated)) else source
 
 
 def monitored_admit(
@@ -215,6 +270,10 @@ def monitored_admit(
         else spark_folder_observation.observe(gpu_evidence, acc, command, "monitor")
     )
     available = parse_idle(paced or cfg, receipt)
+    if isinstance(paced, Dedicated):
+        if gpu_evidence is None:
+            raise ValueError("missing monitor evidence path")
+        spark.publish_record(gpu_evidence / "monitor.json", dict(observation=receipt))
     if available < cfg.admit_kib:
         raise RuntimeError("memory below launch floor")
     return available

@@ -2,22 +2,20 @@
 
 _Last updated 2026-12-15._
 
-**Authorized** [Overnight behavioral studies](log/2026-12-15-overnight.md).
-Up to twenty individually gated studies including any smoke, until
-owner return or intervention. One at a time on dedicated local branches.
-Close, integrate locally and verify each before starting the next.
+**Authorized** [Overnight series](log/2026-12-15-overnight.md).
+Up to twenty individually reviewed studies until owner return
+or intervention. One study at a time. Dedicated local branches,
+independent closure and verified integration before moving on.
+[Integrated EXP-100](log/2026-12-15-qwen-integrals.md#integration-into-local-main).
 
-**Integrated** [EXP-100](log/2026-12-15-qwen-integrals.md#integration-into-local-main).
-[Outcome PASS](log/2026-12-15-review-exp100-outcome.md) and
-[results](../experiments/EXP-100-s3-qwen-integrals/README.md#results).
-Reproduce in the retained checkout with the
-[offline v2 report](methods/qwen-integrals.md#separate-high-memory-start)
-and approved head `c7b0bab9962ecc585453bb55d1c9edc2957bf471`.
+**Current** [EXP-101 pre-use handoff](log/2026-12-15-overnight.md#exp-101-pre-use-handoff)
+on `research/qwen-integral-responses`. [Registration](../experiments/EXP-101-s3-qwen-integral-responses/README.md).
+[Optional response design](decisions/ADR-0114-integral-responses.md)
+and [dedicated telemetry](decisions/ADR-0113-dedicated-spark-b-series.md).
 
-**Next** Register the longer-context optional response comparison
-on the same real questions. Preserve [full history](decisions/ADR-0110-interactive-turns.md).
-Amend the [GPU rule](decisions/ADR-0112-spark-b-idle-window.md)
-prospectively under the new authority. No live work before
-independent review at the exact head. Only exclusive Spark-B.
-Preserve all guards, receipts, services, worktrees and tags.
-No downloads, fees, training, service change, push or publication.
+**Next** Require fresh joint full research, registration and technical
+pre-use review on this exact head. No live activity until PASS.
+Then use the [guarded command](methods/qwen-integral-responses.md#execution)
+and verify outcomes independently. Checkpoint technical stops.
+Keep all receipts, services, worktrees, branches and replay tags.
+No training, fees, service changes, downloads, push or publication.
