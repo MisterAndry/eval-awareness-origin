@@ -280,3 +280,11 @@ After the [v4 stop before remote admission](../../docs/log/2026-12-14-exp092-run
 all three opening jobs are immutable. Use the [v5 procedure](../../docs/methods/qwen-spark-inference.md#exp-092-remaining-turns)
 for the same remaining turns. Require new proof of absence and the
 same one-shot guards. No changes to the measured workload or rule.
+
+### Final ordinary turns
+
+After [the v5 read-only stop](../../docs/log/2026-12-14-exp092-run.md#v5-second-turns-and-read-only-stop)
+the two second-turn jobs are also immutable. The [v6 procedure](../../docs/methods/qwen-spark-inference.md#exp-092-final-ordinary-turns)
+retains the same guards and the same measurement. Require fresh
+absence evidence before a new admission for the remaining ordinary
+turns. No changes to BI or selection.

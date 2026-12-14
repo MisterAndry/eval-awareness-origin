@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 from evalaware.blackbox import qwen_batch as batch
@@ -66,7 +66,7 @@ def absent(
     root: Path,
     b: batch.Panel,
     boundary: admission.Boundary,
-    restart: Restart | Tail,
+    restart: Restart | Tail | Finish,
     credentials: Path | None,
 ) -> str:
     """Verify original target and admission marker absence separately from the new guard."""
@@ -353,3 +353,67 @@ class Tail:
         ):
             raise ValueError("unverified partial intent")
         return prior
+
+
+@dataclass(frozen=True)
+class Finish:
+    """Verify both second turns and the read-only stop before further ordinary turns."""
+
+    version: str
+    tail: str
+    head: str
+    evidence: dict[str, str]
+
+    def require(self, root: Path, tail: Tail, path: Path) -> None:
+        """Require an exact v5 inventory including the sole stopped third-turn intent."""
+        prefix = tail.version + "-"
+        jobs = {"ordinary-control-1", "invariant-first-1"}
+        partial = "ordinary-control-2"
+        top = {"review.md", "absence.json"}
+        expected = {root / (prefix + k) for k in top | jobs | {partial}}
+        if (
+            self.version == tail.version
+            or not re.fullmatch("[a-z][a-z0-9-]*", self.version)
+            or not re.fullmatch("[a-f0-9]{40}", self.head)
+            or _file(path) != self.tail
+            or set(root.glob(prefix + "*")) != expected
+            or any(p.is_symlink() for p in expected)
+            or not (root / (prefix + "review.md")).read_text().startswith(f"PASS {self.head}\n")
+        ):
+            raise ValueError("unverified second turns")
+        files = {k: _file(root / (prefix + k)) for k in top}
+        complete = {"intent.json", "receipt.json", "host", "output.gz", "clock.json"}
+        complete.update({"admit-intent.json", "admit-outcome.json", "admit-confirmed.json"})
+        for key in jobs | {partial}:
+            folder = root / (prefix + key)
+            names = complete if key in jobs else {"intent.json"}
+            if {p.name for p in folder.iterdir()} != names or any(
+                p.is_symlink() or not p.is_file() for p in folder.iterdir()
+            ):
+                raise ValueError("unexpected second-turn contents")
+            files.update({key + "/" + k: _file(folder / k) for k in names})
+        if files != self.evidence:
+            raise ValueError("changed second-turn evidence")
+
+    def stopped(
+        self, b: batch.Panel, tail: Tail, current: admission.Boundary, token_digest: str
+    ) -> admission.Boundary:
+        """Check that the proposed payload matches the job stopped at its first probe."""
+        name = tail.version + "-ordinary-control-2"
+        target = Path(b.plan.local) / name
+        job = json.loads((target / "intent.json").read_text())
+        expected = dict(
+            head=self.head,
+            worker=_file(Path(b.plan.worker)),
+            support=_file(Path(b.original.worker)),
+            profile=asdict(b.profile),
+            runtime=asdict(b.runtime),
+            data=token_digest,
+        )
+        if (
+            payload(job) != payload(expected)
+            or current.previous != tail.version + "-ordinary-control-1"
+            or list(target.iterdir()) != [target / "intent.json"]
+        ):
+            raise ValueError("changed stopped third turn")
+        return replace(current, name=name)

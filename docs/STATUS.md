@@ -11,10 +11,11 @@ and [independent verdict](log/2026-12-14-review-exp091-outcome.md)
 permit the tested BI schedule changes. Ordinary is fixed only.
 Original reports and five jobs verified.
 
-**Next gate** Build after the [read-only stop](log/2026-12-14-exp092-run.md#v5-second-turns-and-read-only-stop).
-Retain the immutable five loads. Before the [remaining ordinary turns](log/2026-12-14-qwen-spark.md#stage-3-ordinary-probe-stop)
-require a new version and independent review. Preserve all guards and
-require positive absence evidence. Keep 136 confirmation IDs separate.
+**Next gate** Independent pre-use review of [final ordinary turns](log/2026-12-14-qwen-spark.md#stage-3-final-ordinary-gate).
+After the [read-only stop](log/2026-12-14-exp092-run.md#v5-second-turns-and-read-only-stop)
+use the [v6 procedure](methods/qwen-spark-inference.md#exp-092-final-ordinary-turns)
+only after PASS. Preserve the five loads, require fresh absence proof
+and all guards. Keep 136 confirmation IDs separate.
 Preserve the [registration](../experiments/EXP-092-s3-qwen-spark-speed/README.md).
 
 **Resources** Spark-B only. Idle GPU, [both exporters](methods/compute.md#restored-monitoring-services)

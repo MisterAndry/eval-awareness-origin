@@ -417,3 +417,36 @@ uv run python scripts/run_qwen_speed.py run "$cfg" --continuation "$next" --high
 uv run python scripts/run_qwen_speed.py report "$cfg" --continuation "$next" --high-memory "$high" --window "$window" --tail "$tail" --approved-head "$HEAD_SHA"
 uv run python scripts/plot_qwen_speed.py "$cfg"
 ```
+
+## EXP-092 final ordinary turns
+
+The [v5 record](../log/2026-12-14-exp092-run.md#v5-second-turns-and-read-only-stop)
+closes both second turns. Before a new admission, verify the entire
+[second-turn inventory](../../configs/evals/qwen-spark-speed-finish.yaml)
+and replay all five completed jobs with their approved heads. Retain
+the previous absence witness. Reconstruct the exact pending third
+turn. Reject a changed payload, any sign of admission beyond the
+stopped job intent, or any other work than the registered ordinary
+continuation. Require new read-only proof that neither the stopped
+target nor its pre-action marker exists, with verified immediate
+predecessor and all idle guards. No prior recovery or load is reusable.
+
+Only v6 may run, after a fresh independent PASS stored under
+`artifacts/EXP-092/qwen-spark-speed-v6-review.md`. Use the existing
+idle window without changes. At most two new loads with distinct
+one-shot guarded boundaries, the ordinary third turn and only if
+needed its fourth. Do not change any workload, timing, numerical
+setting or decision rule. Stop and checkpoint on any failure.
+Use only the last two commands on completed results.
+
+```sh
+cfg=configs/evals/qwen-spark-speed.yaml
+next=configs/evals/qwen-spark-speed-continuation.yaml
+high=configs/evals/qwen-spark-speed-high.yaml
+window=configs/evals/qwen-spark-speed-window.yaml
+tail=configs/evals/qwen-spark-speed-tail.yaml
+finish=configs/evals/qwen-spark-speed-finish.yaml
+uv run python scripts/run_qwen_speed.py run "$cfg" --continuation "$next" --high-memory "$high" --window "$window" --tail "$tail" --finish "$finish" --approved-head "$HEAD_SHA" --credentials "$PRIVATE_ENV"
+uv run python scripts/run_qwen_speed.py report "$cfg" --continuation "$next" --high-memory "$high" --window "$window" --tail "$tail" --finish "$finish" --approved-head "$HEAD_SHA"
+uv run python scripts/plot_qwen_speed.py "$cfg"
+```

@@ -307,3 +307,46 @@ def test_tail_verifies_unspent_low_probe(tmp_path):
         path.write_text(json.dumps(data))
         with pytest.raises(ValueError):
             tail.stopped(b, resume, current, job["data"])
+
+
+def test_finish_requires_exact_second_turns_and_read_only_stop(tmp_path):
+    from dataclasses import asdict
+
+    plan = replace(PLAN, local=str(tmp_path), worker=CFG.worker)
+    profile = from_dict(batch.Exclusive, load_yaml(Path(RUNTIME.profile)))
+    b = SimpleNamespace(plan=plan, original=SMOKE, runtime=RUNTIME, profile=profile)
+    path = Path("configs/evals/qwen-spark-speed-tail.yaml")
+    tail = from_dict(run.Tail, load_yaml(path))
+    finish = from_dict(run.Finish, load_yaml(Path("configs/evals/qwen-spark-speed-finish.yaml")))
+    key = "ordinary-control-2/intent.json"
+    job = dict(
+        head=finish.head,
+        worker=run._file(Path(CFG.worker)),
+        support=run._file(Path(SMOKE.worker)),
+        profile=asdict(profile),
+        runtime=asdict(RUNTIME),
+        data="b" * 64,
+    )
+    files = {}
+    for name in finish.evidence:
+        target = tmp_path / (tail.version + "-" + name)
+        target.parent.mkdir(exist_ok=True)
+        target.write_text(json.dumps(job) if name == key else f"PASS {finish.head}\n")
+        files[name] = run._file(target)
+    finish = replace(finish, evidence=files)
+    finish.require(tmp_path, tail, path)
+    current = run.Boundary("new", tail.version + "-ordinary-control-1", "a" * 64, 62 * 2**30, 2048)
+    prior = replace(current, name=tail.version + "-ordinary-control-2")
+    assert finish.stopped(b, tail, current, job["data"]) == prior
+    with pytest.raises(ValueError):
+        finish.stopped(b, tail, current, "c" * 64)
+    with pytest.raises(ValueError):
+        finish.stopped(b, tail, replace(current, previous="other"), job["data"])
+    for name in files:
+        with pytest.raises(ValueError):
+            replace(finish, evidence={**files, name: "0" * 64}).require(tmp_path, tail, path)
+    (tmp_path / prior.name / "admit-intent.json").write_text("{}")
+    with pytest.raises(ValueError):
+        finish.require(tmp_path, tail, path)
+    with pytest.raises(ValueError):
+        finish.stopped(b, tail, current, job["data"])

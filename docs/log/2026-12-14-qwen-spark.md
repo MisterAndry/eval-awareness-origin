@@ -605,3 +605,19 @@ admission. Later inspection found no job or marker. Cause unknown.
 pending payload, with fresh absence proof and the same admission and
 idle requirements. New version and independent review before any
 remaining ordinary work. Preserve dependencies for the final stage.
+
+## Stage 3 final ordinary gate
+
+Same worker from clean `aa239bbd151084d1feddfe91c90c79b49e7aea24`
+through the [v6 build](../methods/qwen-spark-inference.md#exp-092-final-ordinary-turns).
+149 focused tests passed. Offline reconstruction verified all earlier
+reports and the complete five jobs. Matched the pending third-turn
+payload, SHA-256 `d3c2b3b60351d19f78b811f534d1199191ee03708251d0a235bf5120d5fc0312`,
+and stopped the fixture before the new live absence check. [V5 pins](../../configs/evals/qwen-spark-speed-finish.yaml)
+include all earlier second-turn clocks, admissions and absence evidence.
+No host access or new scores in this build.
+
+**Disposition** review. Require fresh pre-use review of changed
+integration risks from the approved v5 head. After PASS run v6 once
+only, up to two guarded ordinary loads. No prior launch or admission
+may be repeated. Stop on failure. Require a separate outcome review.
