@@ -308,3 +308,19 @@ routing with archived outputs, verified raw non-live receipts and all
 **Disposition** review. Require targeted fresh re-review of the changed
 risks and dependencies. Launch only from exact PASS with a separate
 outcome gate.
+
+## Stage 2 first admission stop
+
+Same worker from clean `3a2a8b0af943fc6cb16de07493e0232ecbac19f3`
+through this checkpoint. Fresh [PASS](2026-12-14-review-exp091-pre-use-2.md)
+filed before the [first wave](2026-12-14-exp091-run.md). The second
+admission failed only on memory. Preserved wave zero and all digests,
+no comparative score, no OOM and no cache action. Do not launch v1 again.
+The coordinator confirmed owner authority for necessary new, independently
+reviewed one-shot boundaries while preserving both exporters. Original
+empty-host admission and historical ledgers remain spent.
+
+**Disposition** continue. Return to build with a versioned admission
+procedure. Preserve all 52 GiB cache geometry across matched schedules.
+Require fresh review of authority, guards, durable intent and replay
+before proceeding. Do not inspect comparative scores to change the plan.
