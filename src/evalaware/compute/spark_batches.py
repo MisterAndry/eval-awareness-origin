@@ -93,6 +93,8 @@ def launch(
         raw += newline
         extra = dict(guard_s=start - guard_start, stage_ns=stage, drain_ns=drain)
     host, output, readings = gpu.decode_receipt(b.profile, raw)
+    if isinstance(b.profile, setup.Window):
+        extra.update(windows=[s.split(" ")[-1] for s in raw.split("\n", 3)[:3]])
     for fn, data in (("host", host), ("output.gz", output)):
         with (root / fn).open("xb") as f:
             f.write(data)
@@ -259,6 +261,11 @@ def process(
     )
     receipt = json.loads((root / "receipt.json").read_text())
     a, before, after = receipt["available_kib"]
+    if isinstance(b.profile, setup.Window):
+        if len(receipt["windows"]) != 3:
+            raise ValueError("missing idle windows")
+        for series in receipt["windows"]:
+            b.profile.require(series)
     host = smoke.memory_trace((root / "host").read_text(), b.profile)
     if (
         receipt["host"] != _file(root / "host")

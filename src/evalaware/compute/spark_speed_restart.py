@@ -1,4 +1,6 @@
-"""Verify the read-only stop before EXP-092 v2 under docs/methods/qwen-spark-inference.md."""
+"""Verify stopped EXP-092 attempts under docs/methods/qwen-spark-inference.md."""
+
+from __future__ import annotations
 
 import json
 import re
@@ -166,10 +168,10 @@ def high_only(
     root: Path,
     b: batch.Panel,
     stopped: admission.Boundary,
-    high: HighMemory,
+    high: HighMemory | Resume,
     credentials: Path | None,
 ) -> str:
-    """Read the closed v2 boundary and require idle high memory without any release."""
+    """Read the closed prior boundary and require idle high memory without any release."""
     path = root / (high.version + "-ready.json")
     if credentials is not None:
         original, acc = connect(Path(b.runtime.profile), credentials)
@@ -199,3 +201,78 @@ echo spent
     ):
         raise ValueError("unverified high memory or spent marker")
     return _file(path)
+
+
+@dataclass(frozen=True)
+class Resume:
+    """Preserve a completed v3 opening and verify the blocked second launch."""
+
+    version: str
+    high: str
+    head: str
+    review: str
+    ready: str
+    opening: str
+    receipt: str
+    clock: str
+    intent: str
+    witness: str
+    zeros: int
+    pulse_pct: int
+    gap_s: int
+
+    def first(self, root: Path, high: HighMemory, config: Path, readiness: str) -> str:
+        """Pin the old head, exact wave and stop evidence before any live interaction."""
+        version = high.version
+        first = root / (version + "-invariant-first-0")
+        second = root / (version + "-ordinary-control-0")
+        review = root / (version + "-review.md")
+        ready = root / (version + "-ready.json")
+        files = {first, second, review, ready}
+        completed = {"intent.json", "receipt.json", "clock.json", "host", "output.gz"}
+        spent = {"intent.json", "admit-intent.json", "admit-outcome.json", "admit-confirmed.json"}
+        if (
+            not re.fullmatch("[a-z][a-z0-9-]*", self.version)
+            or self.version == version
+            or not re.fullmatch("[a-f0-9]{40}", self.head)
+            or self.high != _file(config)
+            or self.ready != readiness
+            or set(root.glob(version + "-*")) != files
+            or any(p.is_symlink() for p in [*files, *first.iterdir(), *second.iterdir()])
+            or {p.name for p in first.iterdir()} != completed
+            or {p.name for p in second.iterdir()} != spent
+            or self.review != _file(review)
+            or not review.read_text().startswith(f"PASS {self.head}\n")
+            or self.opening != _file(first / "intent.json")
+            or self.receipt != _file(first / "receipt.json")
+            or self.clock != _file(first / "clock.json")
+            or self.intent != _file(second / "intent.json")
+            or self.witness != _file(second / "admit-confirmed.json")
+        ):
+            raise ValueError("unverified prior speed evidence")
+        return first.name
+
+    def second(
+        self, b: batch.Panel, previous: str, record: dict, anon: int, token_digest: str
+    ) -> admission.Boundary:
+        """Reconstruct the original admission against the verified first output and stop."""
+        name = previous.removesuffix("-invariant-first-0") + "-ordinary-control-0"
+        target = Path(b.plan.local) / name
+        prior = admission.Boundary(
+            name, previous, record["receipt"]["output"], record["footer"]["reserved"], anon
+        )
+        job = json.loads((target / "intent.json").read_text())
+        expected = dict(
+            head=self.head,
+            worker=_file(Path(b.plan.worker)),
+            support=_file(Path(b.original.worker)),
+            profile=asdict(b.profile),
+            runtime=asdict(b.runtime),
+            data=token_digest,
+        )
+        if (
+            payload(job) != payload(expected)
+            or not admission.verify(target, b.profile, prior, job)["flush"]
+        ):
+            raise ValueError("unconfirmed ordinary admission")
+        return prior

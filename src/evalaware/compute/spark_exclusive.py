@@ -44,6 +44,45 @@ class Exclusive:
         return (self.reserve_gib + self.container_gib) * 2**20
 
 
+@dataclass(frozen=True)
+class Paced(Exclusive):
+    """A passive pause before each complete idle sample under the speed protocol."""
+
+    settle_s: int
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if type(self.settle_s) is not int or self.settle_s <= 0:
+            raise ValueError("expected integral positive settling time")
+
+
+@dataclass(frozen=True)
+class Window(Paced):
+    """One terminal zero-utilization series, no compute process throughout."""
+
+    zeros: int
+    pulse_pct: int
+    gap_s: int
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if (
+            any(type(v) is not int for v in (self.zeros, self.pulse_pct, self.gap_s))
+            or self.zeros < 2
+            or not 0 < self.pulse_pct < 10
+            or self.gap_s <= 0
+        ):
+            raise ValueError("invalid observation window")
+
+    def require(self, series: str) -> None:
+        """Reject any other series, including samples after an earlier complete clearance."""
+        ending = "0" * self.zeros
+        if series == ending:
+            return
+        if not re.fullmatch(f"0{{0,{self.zeros - 1}}}[1-{self.pulse_pct}]" + ending, series):
+            raise ValueError("unconfirmed GPU idle series")
+
+
 def connect(config: Path, credentials: Path) -> tuple[Exclusive, spark.SparkAccess]:
     """Read only the Spark-B SSH and work-root keys. No interpolation or shell sourcing."""
     cfg = from_dict(Exclusive, load_yaml(config), where=str(config))
@@ -164,6 +203,12 @@ def checked(access: spark.SparkAccess, command: str) -> str:
 
 def parse_idle(cfg: Exclusive, receipt: str) -> int:
     """Return verified available KiB for one closed-form idle receipt."""
+    if isinstance(cfg, Window):
+        if not receipt.endswith("\n"):
+            raise ValueError("missing terminator")
+        raw, _, series = receipt[:-1].rpartition(" ")
+        cfg.require(series)
+        receipt = raw + "\n"
     match = re.fullmatch(r"idle ([1-9][0-9]*) ([1-9][0-9]*)\n", receipt)
     if not match or int(match[1]) > cfg.memory_kib:
         raise ValueError("invalid idle receipt")

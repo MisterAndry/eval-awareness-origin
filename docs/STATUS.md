@@ -11,11 +11,12 @@ and [independent verdict](log/2026-12-14-review-exp091-outcome.md)
 permit the tested BI schedule changes. Ordinary is fixed only.
 Original reports reproduced. Initial BI wave verified.
 
-**Next gate** Build after the [GPU guard stop](log/2026-12-14-exp092-run.md#v3-verified-first-wave-and-gpu-guard-stop).
+**Next gate** Review [v4](methods/qwen-spark-inference.md#exp-092-continuation-after-gpu-observation)
+after the [GPU guard stop](log/2026-12-14-exp092-run.md#v3-verified-first-wave-and-gpu-guard-stop).
 Preserve the completed load and spent admissions. No prior launch or
 recovery may be repeated. Require a reviewed bounded idle observation
 and high-memory restart before the ordinary control.
-Read the [checkpoint](log/2026-12-14-qwen-spark.md#stage-3-gpu-guard-stop).
+Read the [checkpoint](log/2026-12-14-qwen-spark.md#stage-3-bounded-observation-gate).
 Keep 136 confirmation IDs separate and preserve the
 [registration](../experiments/EXP-092-s3-qwen-spark-speed/README.md).
 

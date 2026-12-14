@@ -17,8 +17,8 @@ from evalaware.compute import spark
 from evalaware.compute import spark_batches as waves
 from evalaware.compute import spark_inference as gpu
 from evalaware.compute.spark_round_admission import Boundary
-from evalaware.compute.spark_setup import Paced
-from evalaware.compute.spark_speed_restart import HighMemory, Restart, high_only
+from evalaware.compute.spark_setup import Paced, Window
+from evalaware.compute.spark_speed_restart import HighMemory, Restart, Resume, high_only
 from evalaware.utils.config import from_dict, load_yaml
 
 
@@ -63,6 +63,9 @@ def collect(
     head: str,
     credentials: Path | None,
     first_digest: str,
+    resume: Resume,
+    opening: str,
+    recovery: dict,
 ) -> tuple[dict, dict, dict, dict]:
     """Load three first-turn processes, then coalesce continued histories by mode and turn."""
     tracks = {k: t for which in speed.PASSES for k, t in speed.tracks(cfg, b, which).items()}
@@ -70,6 +73,7 @@ def collect(
     groups = defaultdict(list)
     seconds = Counter()
     previous = cfg.last
+    paced = b
     work = [(0, mode, [name]) for name, mode in speed.PASSES.items()]
     for turn in range(1, b.bank.cfg.turns):
         work.extend(
@@ -104,19 +108,38 @@ def collect(
         waves.worker.verify_pool(
             ref["layout"], b.common["engine"], ref["block_size"], [g for _, _, g in todo]
         )
+        job = dict(**b.common, mode=mode, groups=[g for _, _, g in todo])
+        launch_as = credentials
+        approved = head
         boundary = None
-        if records:
+        if not records:
+            if gpu.digest(gpu.payload(job)) != first_digest:
+                raise ValueError("different first payload")
+            name = opening
+            approved = resume.head
+            launch_as = None
+        elif len(records) == 1:
+            if mode != "ordinary" or turn:
+                raise ValueError("unexpected continuation")
+            prior = resume.second(paced, previous, last, anon, gpu.digest(gpu.payload(job)))
+            b = replace(
+                paced,
+                profile=Window(
+                    **asdict(paced.profile),
+                    zeros=resume.zeros,
+                    pulse_pct=resume.pulse_pct,
+                    gap_s=resume.gap_s,
+                ),
+            )
+            recovery["ordinary_ready"] = high_only(Path(cfg.local), b, prior, resume, credentials)
+        else:
             boundary = Boundary(
                 name, previous, last["receipt"]["output"], last["footer"]["reserved"], anon
             )
-        if not records:
-            opening = dict(**b.common, mode=mode, groups=[g for _, _, g in todo])
-            if gpu.digest(gpu.payload(opening)) != first_digest:
-                raise ValueError("different first payload")
-        result = waves.process(b, mode, todo, head, name, credentials, boundary)
+        result = waves.process(b, mode, todo, approved, name, launch_as, boundary)
         root = Path(cfg.local) / name
         analysis.audit(root, result, turn)
-        timers = clock(root, result, render, monotonic() - start, credentials is not None)
+        timers = clock(root, result, render, monotonic() - start, launch_as is not None)
         seconds.update(timers["render"])
         schedules = result.pop("schedules")
         for s in schedules:
@@ -217,6 +240,7 @@ def execute(
     credentials: Path | None,
     continuation: Path | None = None,
     high_memory: Path | None = None,
+    window: Path | None = None,
 ) -> None:
     """Prepare, run once from an approved clean checkout, or replay every report offline."""
     cfg = speed.load(path)
@@ -231,15 +255,18 @@ def execute(
     print(manifest, _file(manifest), flush=True)
     if mode == "prepare":
         return
-    if continuation is None or high_memory is None:
-        raise ValueError("v1 and v2 are closed")
+    if continuation is None or high_memory is None or window is None:
+        raise ValueError("v1, v2 and v3 are closed")
     restart = from_dict(Restart, load_yaml(continuation))
     old, first_digest = restart.prior(cfg, b, path)
     high = from_dict(HighMemory, load_yaml(high_memory))
     original = Boundary(old, cfg.last, last["receipt"]["output"], last["footer"]["reserved"], anon)
     stopped = high.validate(cfg, b, restart, continuation, original, first_digest)
     b = replace(b, profile=Paced(**asdict(b.profile), settle_s=high.settle_s))
-    cfg = replace(cfg, version=high.version)
+    resume = from_dict(Resume, load_yaml(window))
+    readiness = high_only(Path(cfg.local), b, stopped, high, None)
+    opening = resume.first(Path(cfg.local), high, high_memory, readiness)
+    cfg = replace(cfg, version=resume.version)
     local = Path(cfg.local)
     review = local / (cfg.version + "-review.md")
     write = mode == "run"
@@ -257,6 +284,7 @@ def execute(
         or _git("ls-files", "--error-unmatch", "--", str(path)) != str(path)
         or _git("ls-files", "--error-unmatch", "--", str(continuation)) != str(continuation)
         or _git("ls-files", "--error-unmatch", "--", str(high_memory)) != str(high_memory)
+        or _git("ls-files", "--error-unmatch", "--", str(window)) != str(window)
         or (Path(cfg.root) / "results").exists()
         or any(p != review for p in local.glob(cfg.version + "-*"))
         or shutil.disk_usage(local).free < b.bank.cfg.free_gib * 2**30
@@ -266,7 +294,10 @@ def execute(
         config=_file(continuation),
         high=_file(high_memory),
         absence=high.absence,
-        ready=high_only(local, b, stopped, high, credentials),
+        ready=readiness,
+        window=_file(window),
+        opening=opening,
+        prior_head=resume.head,
     )
-    runs = collect(cfg, b, last, anon, head, credentials, first_digest)
+    runs = collect(cfg, b, last, anon, head, credentials, first_digest, resume, opening, recovery)
     report(cfg, b, head, review, write, recovery, *runs)

@@ -9,6 +9,8 @@ from time import monotonic
 from evalaware.compute import spark
 from evalaware.compute.spark_exclusive import (
     Exclusive,
+    Paced,
+    Window,
     check_receipts,
     checked,
     connect,
@@ -48,16 +50,43 @@ def runtime(path: Path) -> Runtime:
     return from_dict(Runtime, load_yaml(path), where=str(path))
 
 
-@dataclass(frozen=True)
-class Paced(Exclusive):
-    """A passive pause before each complete idle sample under the speed protocol."""
-
-    settle_s: int
-
-    def __post_init__(self) -> None:
-        super().__post_init__()
-        if type(self.settle_s) is not int or self.settle_s <= 0:
-            raise ValueError("expected integral positive settling time")
+def observe(source: str, cfg: Window) -> str:
+    """Observe zero compute PIDs at each reading, then require consecutive zeros."""
+    check = "    idle_exact=109 exact nvidia-smi --query-gpu=$fields --format=csv,noheader,nounits"
+    output = '    echo "idle $avail $disk"'
+    if source.count(check) != 1 or source.count(output) != 1:
+        raise ValueError("unrecognized GPU guard")
+    monitor = r"""
+    gpu_series=
+    consecutive=0
+    pulse=0
+    while (( consecutive < ZEROS )); do
+        query=--query-compute-apps=pid
+        pids=$(nvidia-smi "$query" --format=csv,noheader 2>&1 | wc -c) || exit 106
+        [[ "$pids" =~ ^[[:blank:]]*0$ ]] || exit 107
+        observed=$(capture nvidia-smi --query-gpu=$fields --format=csv,noheader,nounits) || exit 109
+        if [[ "$observed" == "$expected"$'\n@' ]]; then
+            gpu_series+=0
+            consecutive=$((consecutive+1))
+        elif [[ "$observed" == "${expected%0}"[1-PULSE]$'\n@' && "$pulse" == 0 ]]; then
+            value=${observed#"${expected%0}"}
+            gpu_series+=${value:0:1}
+            pulse=1
+            consecutive=0
+        else
+            exit 109
+        fi
+        if (( consecutive < ZEROS )); then sleep GAP || exit 110; fi
+    done"""
+    # One bounded series. A second pulse or any other response cannot be retried.
+    monitor = (
+        monitor.replace("ZEROS", str(cfg.zeros))
+        .replace("PULSE", str(cfg.pulse_pct))
+        .replace("GAP", str(cfg.gap_s))
+    )
+    return source.replace(check, monitor).replace(
+        output, '    echo "idle $avail $disk $gpu_series"'
+    )
 
 
 def identify(source: str, cfg: Paced) -> str:
@@ -108,7 +137,8 @@ def service_guard(cfg: Exclusive, acc: spark.SparkAccess) -> str:
     if source.count(clause) != 1:
         raise ValueError("guard changed")
     source = source.replace(clause, guard.replace("DIGEST", baseline.strip()))
-    return identify(source, cfg) if isinstance(cfg, Paced) else source
+    source = identify(source, cfg) if isinstance(cfg, Paced) else source
+    return observe(source, cfg) if isinstance(cfg, Window) else source
 
 
 def monitored_admit(cfg: Exclusive, acc: spark.SparkAccess, *, paced: Paced | None = None) -> int:
@@ -125,7 +155,7 @@ def monitored_admit(cfg: Exclusive, acc: spark.SparkAccess, *, paced: Paced | No
         service_guard(paced or cfg, acc)
         + f"test -d {cfg.workspace} && test ! -L {cfg.workspace} || exit 64\n",
     )
-    available = parse_idle(cfg, receipt)
+    available = parse_idle(paced or cfg, receipt)
     if available < cfg.admit_kib:
         raise RuntimeError("memory below launch floor")
     return available

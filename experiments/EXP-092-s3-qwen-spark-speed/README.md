@@ -263,3 +263,13 @@ Only the [v3 procedure](../../docs/methods/qwen-spark-inference.md#exp-092-high-
 applies now. The same registered v1 workload requires verified high
 memory without another recovery on the initial launch. No changes to
 the numerical procedure, clocks or decision.
+
+### Continuation after the first opening
+
+The [verified v3 BI opening](../../docs/log/2026-12-14-exp092-run.md#v3-verified-first-wave-and-gpu-guard-stop)
+is immutable. For the unchanged remaining workload use the
+[v4 procedure](../../docs/methods/qwen-spark-inference.md#exp-092-continuation-after-gpu-observation).
+The subsequent ordinary admission completed before its GPU guard
+stopped the launcher. Require sufficient memory without another
+recovery for that job. The updated observation concerns host admission
+only. No timing, inference or decision change.

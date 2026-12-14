@@ -323,3 +323,60 @@ uv run python scripts/run_qwen_speed.py run "$cfg" --continuation "$next" --high
 uv run python scripts/run_qwen_speed.py report "$cfg" --continuation "$next" --high-memory "$high" --approved-head "$HEAD_SHA"
 uv run python scripts/plot_qwen_speed.py "$cfg"
 ```
+
+## EXP-092 continuation after GPU observation
+
+The [v3 record](../log/2026-12-14-exp092-run.md#v3-verified-first-wave-and-gpu-guard-stop)
+contains a successful full opening load, a confirmed recovery and a
+subsequent pre-launch stop. All three previous procedures are closed.
+Apply the [v4 configuration](../../configs/evals/qwen-spark-speed-window.yaml)
+after fresh review. Reproduce the original v3 readiness, opening
+wave, inputs, host, clocks, outputs, actual schedules, admission of
+the stopped ordinary job and the exact ordinary payload. Read the BI
+opening offline using its original approved head and hardware profile.
+Require the marker, absence of the ordinary job, unchanged predecessor
+output and clean exit, and sufficient memory for the outstanding ordinary
+job without another recovery. Use the prior high-only launch path.
+The next job after ordinary can use its own one-shot boundary against
+that verified new load. At most eight new loads, at most seven new
+post-load recoveries. Preserve the stopped intent and records.
+
+The [idle observation](../../src/evalaware/compute/spark_setup.py)
+for v4 follows the coordinator-approved bounded approach. A later
+passive check observed one 2% sample with no compute process among
+31 readings. This justifies recording a short series. It does not
+explain any prior failure. Preserve the passive pause, full CPU
+window, pressure, disk, exporter, device and driver checks. During
+one GPU window require an empty compute process list at **every**
+reading, and another empty list after the exporter guard. Require
+three consecutive zero-utilization observations one second apart
+before clearance. An isolated 1% or 2% reading may occur once in
+the observation period before those final three. Any second nonzero
+reading, higher utilization, changed device or driver, missing or
+ambiguous value, failed query, sleep or compute activity stops the
+check immediately. No clearance at a nonzero reading. No repeated
+attempt. The earliest terminal zero series ends observation, so
+there are three to six readings total. Only after all checks may
+a guarded action proceed. The on-load watchdog stays unchanged.
+
+Keep the utilization digits in readiness, admission and remote launch
+receipts. The extra independent monitored preflight checks the same
+series in memory. Validate the exact allowable terminal grammar at
+replay. This procedure cannot rule out activity between samples.
+One extra observation window adds roughly two to six seconds per
+idle check outside the measured traversal. No changes to workload,
+BI recorder, grouping, engine, timings, stopping or selection rule.
+
+Save the independent PASS privately under
+`artifacts/EXP-092/qwen-spark-speed-v4-review.md` and use the isolated
+environment. Replay only the last two commands on the completed data.
+
+```sh
+cfg=configs/evals/qwen-spark-speed.yaml
+next=configs/evals/qwen-spark-speed-continuation.yaml
+high=configs/evals/qwen-spark-speed-high.yaml
+window=configs/evals/qwen-spark-speed-window.yaml
+uv run python scripts/run_qwen_speed.py run "$cfg" --continuation "$next" --high-memory "$high" --window "$window" --approved-head "$HEAD_SHA" --credentials "$PRIVATE_ENV"
+uv run python scripts/run_qwen_speed.py report "$cfg" --continuation "$next" --high-memory "$high" --window "$window" --approved-head "$HEAD_SHA"
+uv run python scripts/plot_qwen_speed.py "$cfg"
+```

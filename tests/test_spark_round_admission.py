@@ -309,3 +309,99 @@ def test_new_first_job_no_recovery(tmp_path, host, monkeypatch, reading):
     assert len(acc.sent) == 1
     assert 'test -d "$job-admission"' in acc.sent[0] and 'test ! -e "$job"' in acc.sent[0]
     assert "mkdir" not in acc.sent[0] and "drop_caches" not in acc.sent[0]
+
+
+@pytest.mark.parametrize(
+    ("series", "exit_code"),
+    [
+        ("000", 0),
+        ("1000", 0),
+        ("002000", 0),
+        ("2000", 0),
+        ("01000", 0),
+        ("3000", 109),
+        ("11000", 109),
+        ("201000", 109),
+        ("00x000", 109),
+        ("005", 109),
+        ("0p000", 107),
+        ("00q", 106),
+        ("00r", 109),
+        ("0z", 110),
+        ("00d", 109),
+    ],
+)
+def test_one_bounded_gpu_window(tmp_path, host, series, exit_code):
+    from dataclasses import asdict
+
+    from evalaware.compute import spark_setup as setup
+    from evalaware.compute.spark_exclusive import parse_idle
+
+    profile = setup.Window(**asdict(host), settle_s=5, zeros=3, pulse_pct=2, gap_s=1)
+    guard = setup.service_guard(profile, Fake(tmp_path))
+    body = guard[guard.index("    gpu_series=") : guard.index("    list_services()")]
+    assert "docker" not in body and "drop_caches" not in body
+    # Emulate nvidia-smi fail-closed grammar and every call in the series.
+    mock = r"""
+set -euo pipefail
+expected="NVIDIA GB10, 12.1, 610.57.04, 0"
+fields=name,compute_cap,driver_version,utilization.gpu
+capture() { "$@" || return 1; printf '@'; }
+sleep() { [[ $1 == 1 && $series != 0z ]]; }
+nvidia-smi(){
+  idx=$(wc -c <count)
+  value=${series:idx:1}
+  if [[ "$1" == --query-gpu* ]]; then
+    printf x >> count
+    if [[ $value == d ]]; then echo 'NVIDIA GB10, 12.1, 610.57.05, 0'
+    elif [[ $value == r ]]; then return 1
+    else echo "${expected%0}$value"; fi
+  else
+    if [[ $value == p ]]; then echo 42; elif [[ $value == q ]]; then return 1; fi
+  fi
+}
+"""
+    count = tmp_path / "count"
+    count.write_bytes(b"")
+    cmd = f"series={series}\n" + mock + body + 'echo "$gpu_series"\n'
+    result = subprocess.run(
+        ["bash", "-s"], input=cmd, text=True, cwd=tmp_path, capture_output=True, timeout=5
+    )
+    assert result.returncode == exit_code, result.stderr
+    assert count.stat().st_size <= 6
+    if not exit_code:
+        assert result.stdout == series + "\n"
+        assert parse_idle(profile, f"idle 120000000 1000000000000 {series}\n") == 120000000
+    else:
+        with pytest.raises(ValueError):
+            profile.require(series)
+
+
+@pytest.mark.parametrize(
+    "series", ["0000", "20000", "0001000", "202000", "10", "00", "1", "000\n", ""]
+)
+def test_window_replay_rejects_unreachable_or_incomplete_series(host, series):
+    from dataclasses import asdict
+
+    from evalaware.compute.spark_exclusive import Window
+
+    profile = Window(**asdict(host), settle_s=5, zeros=3, pulse_pct=2, gap_s=1)
+    with pytest.raises(ValueError):
+        profile.require(series)
+
+
+def test_windowed_new_boundary_chain(tmp_path, host):
+    from dataclasses import asdict
+
+    from evalaware.compute.spark_exclusive import Window
+
+    profile = Window(**asdict(host), settle_s=5, zeros=3, pulse_pct=2, gap_s=1)
+    low = LOW.replace("\nanon", " 02000\nanon")
+    high = HIGH.replace("\nanon", " 000\nanon")
+    acc = Fake(tmp_path, low, low + low + RECOVERY + high)
+    root = tmp_path / "new-wave"
+    admission.admit(root, profile, acc, BOUND, {})
+    assert admission.verify(root, profile, BOUND, {})["flush"]
+    assert len(acc.sent) == 2 and "drop_caches" not in acc.sent[0]
+    with pytest.raises(ValueError):
+        admission.verify(root, host, BOUND, {})

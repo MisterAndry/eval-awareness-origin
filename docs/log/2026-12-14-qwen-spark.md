@@ -543,3 +543,20 @@ observation window requiring a final uninterrupted series of zero
 utilization, no compute process throughout and immediate rejection of
 persistent activity, ambiguous state or any unconfirmed operation.
 Version and review first. Never repeat the recorded wave or recovery.
+
+## Stage 3 bounded observation gate
+
+Same worker from clean `448b33761587d41f30e3271078a3f158b871253b`
+through the [v4 build](../methods/qwen-spark-inference.md#exp-092-continuation-after-gpu-observation).
+Reproduced all earlier reports and stopped-attempt receipts. Verified
+the complete immutable v3 opening and matched the ordinary payload
+to the stopped admission offline. No comparative rate or decision.
+147 focused tests passed, including isolated low utilization, repeated
+activity, corrupted identity, compute process and malformed receipt
+failures. No further host operation.
+
+**Disposition** review. Fresh pre-use review of changed risks and
+dependencies from the prior approved v3 head. Require exact PASS for
+the bounded observation, high-only ordinary start, preserved BI wave
+and subsequent chain. Stop on any failure and preserve a separate
+fresh outcome gate.
