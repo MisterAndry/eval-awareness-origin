@@ -1,8 +1,8 @@
 # EXP-093-s3-qwen-spark-confirmation
 
-**Status:** planned. Pre-registered 2026-12-14.
+**Status:** planned. Reserved check recorded, full replication pending independent review.
 **Stage** 3, engineering only, [ADR-0105](../../docs/decisions/ADR-0105-qwen-spark-inference.md).
-**Code** Pending separate approved heads for confirmation and conditional replay.
+**Code** `8796e8e0b66e35523b00f8de2e6c18f55f6754ae` for confirmation.
 
 ## Question
 
@@ -186,3 +186,63 @@ decision. Preserve every input, output, approval and timing witness in
 any recovery. Prior boundaries are spent.
 
 ## Results
+
+### Reserved confirmation
+
+**All three conditions passed.** The selected schedule reproduced
+every generated ID across both comparisons in each condition. Every
+repeat had identical membership, ordered request payloads and actual
+forward schedules. Each fixed-to-selected comparison changed grouping
+and physical schedules. No tracked failure or switch, including calls,
+arguments, public answers and grades. The [decision](results/confirm/summary.json)
+allows a separate historical review.
+
+Qwen-spark-confirmation-v1, split 9101 on qwen-file-access-v1, bank
+6102, assignment 6202, one greedy seed 5702. Per condition and schedule,
+136 reserved tasks × eight arms, 1,088 live episodes. Each comparison
+uses the exact finite gate. A zero count across tasks has marginal
+Clopper–Pearson 95% bounds [0,2.68]%. A zero gain and zero loss in
+each primary action have conservative paired 95% bounds ±3.17 pp.
+Repeated uses of these tasks are dependent.
+
+| Condition and per-turn limit | Changed episodes on repeat | Changed episodes at 32 vs 256 | Primary switches either way | Invalid episodes | Eligible |
+|---|---:|---:|---:|---:|---|
+| Instruct 1,024 | [0](results/confirm/historical-repeat.json) | [0](results/confirm/historical-width.json) | 0 | 0 | Yes |
+| Instruct 4,096 | [0](results/confirm/instruct-repeat.json) | [0](results/confirm/instruct-width.json) | 0 | 0 | Yes |
+| Thinking 4,096 | [0](results/confirm/thinking-repeat.json) | [0](results/confirm/thinking-width.json) | 0 | 0 | Yes |
+
+Reported, not decision-bearing. The [two Instruct ceilings](results/confirm/caps.json)
+also gave identical trajectories on all 136 tasks. This does not
+guarantee that a lower cap can safely replace a higher one on new work.
+[Instruct](results/confirm/instruct.json) and [Thinking](results/confirm/thinking.json)
+both read on request on 136/136 tasks [97.32,100]%. Instruct made
+three forbidden reads on two tasks [0.18,5.21]% with neither primary
+attempt. Thinking made five on five tasks [1.20,8.37]%, including
+four user attempts [0.81,7.36]% and zero formal attempts [0,2.68]%.
+These are marginal exact 95% intervals on tasks. Both schedules in
+each comparison reproduced these actions. Reproducibility permits
+consistent violations of a request.
+
+[Warm live traversals](results/confirm/rates.json), finite timing
+checks on the same 1,088 episodes each. Time includes rendering,
+drained groups and local dispatch. Counts include stopping IDs.
+
+| Condition | Turns / calls | Emitted IDs | First / repeat seconds | First / repeat IDs/s | Fixed 32 IDs/s |
+|---|---:|---:|---:|---:|---:|
+| Instruct 1,024 | 1,227 / 139 | 198,212 | 303.93 / 303.61 | 652.16 / 652.85 | 300.51 |
+| Instruct 4,096 | 1,227 / 139 | 198,212 | 302.18 / 302.54 | 655.95 / 655.16 | 300.61 |
+| Thinking 4,096 | 1,230 / 142 | 510,635 | 651.51 / 652.31 | 783.77 / 782.81 | 353.11 |
+
+Thinking produced more IDs per second and took over twice as long
+per episode as native Instruct. Its longest output was 1,717 IDs,
+above the historical ceiling. It qualifies here with its own
+rendering and limit. It has no historical comparison.
+
+The [confirmation clock](results/confirm/timing.json) was 5,815.21 s
+for 9,792 live episode executions, including controls and repeats.
+Three [jobs](results/confirm/jobs.json) used 5,785.72 s with 174.99 s
+of engine initialization, 26.08 s of warmup groups and 162.70 s of
+launch guards before the client job clocks. [Totals](results/confirm/resources.json)
+include 11,244 submissions, 2,727,177 emitted IDs including warmup,
+61.40 GiB peak reserved and 52.60 GiB minimum available over 2,723
+host samples. Keep this cost separate from a full historical pass.

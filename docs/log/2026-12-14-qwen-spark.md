@@ -749,3 +749,20 @@ new score or remote action.
 **Disposition** review. Fresh targeted review of the changed analysis
 and dependencies. Require exact PASS before use. Keep the distinct
 outcome and conditional historical release gates.
+
+## Stage 4 confirmation outcome gate
+
+Same worker from clean `8796e8e0b66e35523b00f8de2e6c18f55f6754ae`
+through this outcome. Pre-use offline `make check` passed Ruff and
+1,941 tests with 35 skips. [Pre-use PASS](2026-12-14-review-exp093-pre-use-2.md)
+filed before the [reserved run](2026-12-14-exp093-run.md). All three
+gates passed. Reproduced exact report bytes and verified the live
+host and evidence. The full historical phase is still closed.
+
+**Disposition** review. Fresh combined reserved outcome and historical
+pre-use review, including the [new guarded boundaries](../methods/compute.md#post-load-spark-b-round-admission).
+After PASS use the [one-time procedure](../methods/qwen-spark-inference.md#one-time-confirmation)
+only for the historical phase, with this outcome head, the previous
+approved confirmation head and the [recorded timing pin](2026-12-14-exp093-run.md#reserved-confirmation).
+No confirmation relaunch. Stop on any failure and obtain a separate
+outcome and method review. No scientific adoption.
