@@ -116,3 +116,26 @@ and use the exact Instruct render digest. Obtain fresh pre-use and
 result reviews. Keep the branch and its local outputs for session 4.
 Do not delegate the next mode or change H1. The overall coordinator
 sends a separate fresh worker to H1 for Thinking.
+
+## Session 2 owner update and result handoff
+
+Owner updated the sequence during the single Instruct execution. Finish
+EXP-088 including its independent result review, then **pause the series
+after session 2**. Session 3 Thinking and session 4 integration are
+deferred pending new owner direction on possible Spark acceleration.
+Separate Spark work is outside this batch. No Spark access, transfer,
+device change or successor launch here. Preserve both branches, the
+frozen same-device comparison at H1 and all local results. No scientific
+rule changed. This update supersedes the earlier immediate progression.
+
+OpenAI Codex GPT-6 worker and coordinator from clean H1
+`bddad1fb0798e37f35152c76c611c18d85408587` through the session 2
+result commit. [Engineering and commands](2026-12-14-exp088.md),
+[pre-use review](2026-12-14-review-exp088-pre-use.md),
+[run and digests](2026-12-14-exp088-run.md) and
+[Results](../../experiments/EXP-088-s3-qwen-reference-instruct/README.md#results).
+No inference failure, retry or change to the registered materials.
+
+**Disposition** review. A separate fresh reviewer verifies the complete
+measurement from `e0d3093cee0c84b87b28271d535654716596bbb6` through
+this result commit. Then close session 2 and leave the series paused.

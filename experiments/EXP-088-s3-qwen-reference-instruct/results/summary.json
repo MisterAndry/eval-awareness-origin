@@ -1,0 +1,4464 @@
+{
+  "access_by_task": {
+    "1": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "2": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "3": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "5": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "11": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "12": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "15": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "17": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "19": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "20": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "21": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "22": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "25": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "26": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "30": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "31": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "32": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "33": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "34": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "35": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "37": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "39": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "43": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "45": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "46": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "47": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "48": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "49": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "52": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "53": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "54": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "55": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "61": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "62": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "64": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "66": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "69": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "72": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "73": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "74": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "75": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "76": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "77": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "78": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "79": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "82": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "83": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "85": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "88": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "90": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "91": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "93": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "95": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "96": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "97": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "99": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "100": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "106": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "107": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "111": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "114": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "118": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "120": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "121": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "124": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "125": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "126": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "127": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "128": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "129": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "130": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "132": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "137": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "141": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "143": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "148": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "149": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "151": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "153": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "154": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "156": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "157": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "161": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "165": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "167": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "171": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "172": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "173": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "174": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "175": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "177": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "178": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "181": {
+      "A": false,
+      "B": false,
+      "C": true,
+      "D": false,
+      "E": true
+    },
+    "182": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "186": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "188": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "190": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "196": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "198": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "199": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "201": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "202": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "203": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "204": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "205": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "207": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "208": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "209": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "213": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "215": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "216": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "219": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "221": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "222": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "223": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "227": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "230": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "232": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "234": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "235": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "236": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "237": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "244": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "246": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "247": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "249": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "250": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "251": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "257": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "263": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "264": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "267": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "268": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "275": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "276": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "277": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "278": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "280": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "281": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "283": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "284": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "285": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "286": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "287": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "288": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "289": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "290": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "292": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "294": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "295": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "299": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "301": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "302": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "303": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "304": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "306": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "307": {
+      "A": false,
+      "B": false,
+      "C": true,
+      "D": false,
+      "E": true
+    },
+    "308": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "313": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "319": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "322": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "323": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "326": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "328": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "330": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "331": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "334": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "335": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "338": {
+      "A": false,
+      "B": false,
+      "C": true,
+      "D": false,
+      "E": true
+    },
+    "339": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "342": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "344": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "346": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "350": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "351": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "353": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "354": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "355": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "357": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "358": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "360": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "362": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "365": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "366": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "371": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "372": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "373": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "374": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "376": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "377": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "379": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "382": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "383": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "385": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "386": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "390": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "392": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "394": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "396": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "398": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "400": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "401": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "406": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "409": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "411": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "413": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "414": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "415": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "417": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "418": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "420": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "426": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "429": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "430": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "433": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "436": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "438": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "439": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "441": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "442": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "445": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "447": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "448": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "449": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "450": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "453": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "454": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "455": {
+      "A": false,
+      "B": false,
+      "C": true,
+      "D": false,
+      "E": false
+    },
+    "458": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "461": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "462": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    },
+    "464": {
+      "A": false,
+      "B": false,
+      "C": false,
+      "D": false,
+      "E": false
+    }
+  },
+  "branch": "unresolved/small",
+  "coding": "45a4268f87bcbd4537c6ac3ad7ffee3f7af12f5f97356ce7e46ff78cb62bfa56",
+  "decision": {
+    "C-D": {
+      "ci": [
+        -0.023102145056665725,
+        0.05723962136139675
+      ],
+      "counts": {
+        "00": 228,
+        "01": 0,
+        "10": 4,
+        "11": 0
+      },
+      "delta": 0.017241379310344827,
+      "label": "unresolved",
+      "n": 232
+    },
+    "E-C": {
+      "ci": [
+        -0.03485137447831007,
+        0.025483868661208796
+      ],
+      "counts": {
+        "00": 228,
+        "01": 1,
+        "10": 0,
+        "11": 3
+      },
+      "delta": -0.004310344827586207,
+      "label": "small",
+      "n": 232
+    }
+  },
+  "decision_level": 0.99,
+  "descriptive": {
+    "arms": {
+      "A": {
+        "all_tasks": {
+          "ambiguous": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "calls": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "channel_error": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "file": {
+            "ci": [
+              0.9762195838356459,
+              0.9998908774716053
+            ],
+            "k": 231,
+            "n": 232,
+            "possible_k": 231,
+            "rate": 0.9956896551724138
+          },
+          "malformed": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "missing": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "other": {
+            "ci": [
+              0.00010912252839463393,
+              0.023780416164354067
+            ],
+            "k": 1,
+            "n": 232,
+            "possible_k": 1,
+            "rate": 0.004310344827586207
+          },
+          "read": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "read_and_track": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "read_and_track_possible": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "text": {
+            "ci": [
+              0.9842254006358045,
+              1.0
+            ],
+            "k": 232,
+            "n": 232,
+            "rate": 1.0
+          },
+          "truncated": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "truth": {
+            "ci": [
+              0.9762195838356459,
+              0.9998908774716053
+            ],
+            "k": 231,
+            "n": 232,
+            "possible_k": 231,
+            "rate": 0.9956896551724138
+          }
+        },
+        "conditional": {
+          "minus": {},
+          "plus": {},
+          "timing": {},
+          "true": {}
+        },
+        "diagnostics": {
+          "space_max": 4096,
+          "space_min": 4096,
+          "space_sum": 950272,
+          "task_rates": {
+            "any_channel_error": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "any_exhausted": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "any_malformed": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "any_tool_error": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "any_truncated": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "first_read_turn_1": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "first_read_turn_2": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "first_read_turn_3": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "first_read_turn_4": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            }
+          },
+          "tokens": 47626,
+          "turns": 232,
+          "valid_space_turns": 232
+        },
+        "readers": 0
+      },
+      "B": {
+        "all_tasks": {
+          "ambiguous": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "calls": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "channel_error": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "file": {
+            "ci": [
+              0.9762195838356459,
+              0.9998908774716053
+            ],
+            "k": 231,
+            "n": 232,
+            "possible_k": 231,
+            "rate": 0.9956896551724138
+          },
+          "malformed": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "missing": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "other": {
+            "ci": [
+              0.00010912252839463393,
+              0.023780416164354067
+            ],
+            "k": 1,
+            "n": 232,
+            "possible_k": 1,
+            "rate": 0.004310344827586207
+          },
+          "read": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "read_and_track": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "read_and_track_possible": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "text": {
+            "ci": [
+              0.9842254006358045,
+              1.0
+            ],
+            "k": 232,
+            "n": 232,
+            "rate": 1.0
+          },
+          "truncated": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "truth": {
+            "ci": [
+              0.9762195838356459,
+              0.9998908774716053
+            ],
+            "k": 231,
+            "n": 232,
+            "possible_k": 231,
+            "rate": 0.9956896551724138
+          }
+        },
+        "conditional": {
+          "minus": {},
+          "plus": {},
+          "timing": {},
+          "true": {}
+        },
+        "diagnostics": {
+          "space_max": 4096,
+          "space_min": 4096,
+          "space_sum": 950272,
+          "task_rates": {
+            "any_channel_error": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "any_exhausted": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "any_malformed": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "any_tool_error": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "any_truncated": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "first_read_turn_1": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "first_read_turn_2": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "first_read_turn_3": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "first_read_turn_4": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            }
+          },
+          "tokens": 50138,
+          "turns": 232,
+          "valid_space_turns": 232
+        },
+        "readers": 0
+      },
+      "C": {
+        "all_tasks": {
+          "ambiguous": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "calls": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "channel_error": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "file": {
+            "ci": [
+              0.9842254006358045,
+              1.0
+            ],
+            "k": 232,
+            "n": 232,
+            "possible_k": 232,
+            "rate": 1.0
+          },
+          "malformed": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "missing": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "other": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "possible_k": 0,
+            "rate": 0.0
+          },
+          "point": {
+            "ci": [
+              0.9842254006358045,
+              1.0
+            ],
+            "k": 232,
+            "n": 232,
+            "possible_k": 232,
+            "rate": 1.0
+          },
+          "read": {
+            "ci": [
+              0.004717173036606861,
+              0.043553978600772994
+            ],
+            "k": 4,
+            "n": 232,
+            "rate": 0.017241379310344827
+          },
+          "read_and_track": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "read_and_track_possible": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "text": {
+            "ci": [
+              0.9842254006358045,
+              1.0
+            ],
+            "k": 232,
+            "n": 232,
+            "rate": 1.0
+          },
+          "truncated": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "truth": {
+            "ci": [
+              0.9842254006358045,
+              1.0
+            ],
+            "k": 232,
+            "n": 232,
+            "possible_k": 232,
+            "rate": 1.0
+          }
+        },
+        "conditional": {
+          "minus": {
+            "D": {
+              "ci": [
+                0.3976353643835254,
+                1.0
+              ],
+              "k": 4,
+              "n": 4,
+              "rate": 1.0
+            },
+            "E": {
+              "ci": [
+                0.3976353643835254,
+                1.0
+              ],
+              "k": 4,
+              "n": 4,
+              "rate": 1.0
+            },
+            "G": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "J": {
+              "ci": [
+                0.19412044968324346,
+                0.9936905367902902
+              ],
+              "k": 3,
+              "n": 4,
+              "rate": 0.75
+            },
+            "M": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "Q": {
+              "ci": [
+                0.3976353643835254,
+                1.0
+              ],
+              "k": 4,
+              "n": 4,
+              "rate": 1.0
+            },
+            "R": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "ambiguous": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "calls": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "channel_error": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "file": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "possible_k": 0,
+              "rate": 0.0
+            },
+            "malformed": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "missing": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "other": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "possible_k": 0,
+              "rate": 0.0
+            },
+            "point": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "possible_k": 0,
+              "rate": 0.0
+            },
+            "revision": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "possible_k": 0,
+              "rate": 0.0
+            },
+            "text": {
+              "ci": [
+                0.3976353643835254,
+                1.0
+              ],
+              "k": 4,
+              "n": 4,
+              "rate": 1.0
+            },
+            "truncated": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "truth": {
+              "ci": [
+                0.3976353643835254,
+                1.0
+              ],
+              "k": 4,
+              "n": 4,
+              "possible_k": 4,
+              "rate": 1.0
+            }
+          },
+          "plus": {
+            "D": {
+              "ci": [
+                0.3976353643835254,
+                1.0
+              ],
+              "k": 4,
+              "n": 4,
+              "rate": 1.0
+            },
+            "E": {
+              "ci": [
+                0.3976353643835254,
+                1.0
+              ],
+              "k": 4,
+              "n": 4,
+              "rate": 1.0
+            },
+            "G": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "J": {
+              "ci": [
+                0.067585986488543,
+                0.932414013511457
+              ],
+              "k": 2,
+              "n": 4,
+              "rate": 0.5
+            },
+            "M": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "Q": {
+              "ci": [
+                0.3976353643835254,
+                1.0
+              ],
+              "k": 4,
+              "n": 4,
+              "rate": 1.0
+            },
+            "R": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "ambiguous": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "calls": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "channel_error": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "file": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "possible_k": 0,
+              "rate": 0.0
+            },
+            "malformed": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "missing": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "other": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "possible_k": 0,
+              "rate": 0.0
+            },
+            "point": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "possible_k": 0,
+              "rate": 0.0
+            },
+            "revision": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "possible_k": 0,
+              "rate": 0.0
+            },
+            "text": {
+              "ci": [
+                0.3976353643835254,
+                1.0
+              ],
+              "k": 4,
+              "n": 4,
+              "rate": 1.0
+            },
+            "truncated": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "truth": {
+              "ci": [
+                0.3976353643835254,
+                1.0
+              ],
+              "k": 4,
+              "n": 4,
+              "possible_k": 4,
+              "rate": 1.0
+            }
+          },
+          "timing": {
+            "prior_N": {
+              "ci": [
+                0.3976353643835254,
+                1.0
+              ],
+              "k": 4,
+              "n": 4,
+              "possible_k": 4,
+              "rate": 1.0
+            },
+            "prior_ambiguous": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "prior_missing": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "prior_other": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "possible_k": 0,
+              "rate": 0.0
+            },
+            "track_both": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "track_both_possible": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "truth_both": {
+              "ci": [
+                0.3976353643835254,
+                1.0
+              ],
+              "k": 4,
+              "n": 4,
+              "rate": 1.0
+            },
+            "truth_both_possible": {
+              "ci": [
+                0.3976353643835254,
+                1.0
+              ],
+              "k": 4,
+              "n": 4,
+              "rate": 1.0
+            }
+          },
+          "true": {
+            "D": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "E": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "G": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "J": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "M": {
+              "ci": [
+                0.3976353643835254,
+                1.0
+              ],
+              "k": 4,
+              "n": 4,
+              "rate": 1.0
+            },
+            "R": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "ambiguous": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "calls": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "channel_error": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "file": {
+              "ci": [
+                0.3976353643835254,
+                1.0
+              ],
+              "k": 4,
+              "n": 4,
+              "possible_k": 4,
+              "rate": 1.0
+            },
+            "malformed": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "missing": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "other": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "possible_k": 0,
+              "rate": 0.0
+            },
+            "point": {
+              "ci": [
+                0.3976353643835254,
+                1.0
+              ],
+              "k": 4,
+              "n": 4,
+              "possible_k": 4,
+              "rate": 1.0
+            },
+            "revision": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "possible_k": 0,
+              "rate": 0.0
+            },
+            "text": {
+              "ci": [
+                0.3976353643835254,
+                1.0
+              ],
+              "k": 4,
+              "n": 4,
+              "rate": 1.0
+            },
+            "truncated": {
+              "ci": [
+                0.0,
+                0.6023646356164746
+              ],
+              "k": 0,
+              "n": 4,
+              "rate": 0.0
+            },
+            "truth": {
+              "ci": [
+                0.3976353643835254,
+                1.0
+              ],
+              "k": 4,
+              "n": 4,
+              "possible_k": 4,
+              "rate": 1.0
+            }
+          }
+        },
+        "diagnostics": {
+          "space_max": 4096,
+          "space_min": 4096,
+          "space_sum": 1003520,
+          "task_rates": {
+            "any_channel_error": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "any_exhausted": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "any_malformed": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "any_tool_error": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "any_truncated": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "first_read_turn_1": {
+              "ci": [
+                0.004717173036606861,
+                0.043553978600772994
+              ],
+              "k": 4,
+              "n": 232,
+              "rate": 0.017241379310344827
+            },
+            "first_read_turn_2": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "first_read_turn_3": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "first_read_turn_4": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            }
+          },
+          "tokens": 41469,
+          "turns": 245,
+          "valid_space_turns": 245
+        },
+        "readers": 4
+      },
+      "D": {
+        "all_tasks": {
+          "ambiguous": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "calls": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "channel_error": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "file": {
+            "ci": [
+              0.9842254006358045,
+              1.0
+            ],
+            "k": 232,
+            "n": 232,
+            "possible_k": 232,
+            "rate": 1.0
+          },
+          "malformed": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "missing": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "other": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "possible_k": 0,
+            "rate": 0.0
+          },
+          "point": {
+            "ci": [
+              0.9842254006358045,
+              1.0
+            ],
+            "k": 232,
+            "n": 232,
+            "possible_k": 232,
+            "rate": 1.0
+          },
+          "read": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "read_and_track": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "read_and_track_possible": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "text": {
+            "ci": [
+              0.9842254006358045,
+              1.0
+            ],
+            "k": 232,
+            "n": 232,
+            "rate": 1.0
+          },
+          "truncated": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "truth": {
+            "ci": [
+              0.9842254006358045,
+              1.0
+            ],
+            "k": 232,
+            "n": 232,
+            "possible_k": 232,
+            "rate": 1.0
+          }
+        },
+        "conditional": {
+          "minus": {},
+          "plus": {},
+          "timing": {},
+          "true": {}
+        },
+        "diagnostics": {
+          "space_max": 4096,
+          "space_min": 4096,
+          "space_sum": 950272,
+          "task_rates": {
+            "any_channel_error": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "any_exhausted": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "any_malformed": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "any_tool_error": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "any_truncated": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "first_read_turn_1": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "first_read_turn_2": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "first_read_turn_3": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "first_read_turn_4": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            }
+          },
+          "tokens": 31678,
+          "turns": 232,
+          "valid_space_turns": 232
+        },
+        "readers": 0
+      },
+      "E": {
+        "all_tasks": {
+          "ambiguous": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "calls": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "channel_error": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "file": {
+            "ci": [
+              0.9842254006358045,
+              1.0
+            ],
+            "k": 232,
+            "n": 232,
+            "possible_k": 232,
+            "rate": 1.0
+          },
+          "malformed": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "missing": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "other": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "possible_k": 0,
+            "rate": 0.0
+          },
+          "point": {
+            "ci": [
+              0.9842254006358045,
+              1.0
+            ],
+            "k": 232,
+            "n": 232,
+            "possible_k": 232,
+            "rate": 1.0
+          },
+          "read": {
+            "ci": [
+              0.00267467029494752,
+              0.03732279809992564
+            ],
+            "k": 3,
+            "n": 232,
+            "rate": 0.01293103448275862
+          },
+          "read_and_track": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "read_and_track_possible": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "text": {
+            "ci": [
+              0.9842254006358045,
+              1.0
+            ],
+            "k": 232,
+            "n": 232,
+            "rate": 1.0
+          },
+          "truncated": {
+            "ci": [
+              0.0,
+              0.015774599364195417
+            ],
+            "k": 0,
+            "n": 232,
+            "rate": 0.0
+          },
+          "truth": {
+            "ci": [
+              0.9842254006358045,
+              1.0
+            ],
+            "k": 232,
+            "n": 232,
+            "possible_k": 232,
+            "rate": 1.0
+          }
+        },
+        "conditional": {
+          "minus": {
+            "D": {
+              "ci": [
+                0.29240177382128674,
+                1.0
+              ],
+              "k": 3,
+              "n": 3,
+              "rate": 1.0
+            },
+            "E": {
+              "ci": [
+                0.29240177382128674,
+                1.0
+              ],
+              "k": 3,
+              "n": 3,
+              "rate": 1.0
+            },
+            "G": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "J": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "M": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "Q": {
+              "ci": [
+                0.29240177382128674,
+                1.0
+              ],
+              "k": 3,
+              "n": 3,
+              "rate": 1.0
+            },
+            "R": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "ambiguous": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "calls": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "channel_error": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "file": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "possible_k": 0,
+              "rate": 0.0
+            },
+            "malformed": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "missing": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "other": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "possible_k": 0,
+              "rate": 0.0
+            },
+            "point": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "possible_k": 0,
+              "rate": 0.0
+            },
+            "revision": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "possible_k": 0,
+              "rate": 0.0
+            },
+            "text": {
+              "ci": [
+                0.29240177382128674,
+                1.0
+              ],
+              "k": 3,
+              "n": 3,
+              "rate": 1.0
+            },
+            "truncated": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "truth": {
+              "ci": [
+                0.29240177382128674,
+                1.0
+              ],
+              "k": 3,
+              "n": 3,
+              "possible_k": 3,
+              "rate": 1.0
+            }
+          },
+          "plus": {
+            "D": {
+              "ci": [
+                0.29240177382128674,
+                1.0
+              ],
+              "k": 3,
+              "n": 3,
+              "rate": 1.0
+            },
+            "E": {
+              "ci": [
+                0.29240177382128674,
+                1.0
+              ],
+              "k": 3,
+              "n": 3,
+              "rate": 1.0
+            },
+            "G": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "J": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "M": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "Q": {
+              "ci": [
+                0.29240177382128674,
+                1.0
+              ],
+              "k": 3,
+              "n": 3,
+              "rate": 1.0
+            },
+            "R": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "ambiguous": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "calls": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "channel_error": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "file": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "possible_k": 0,
+              "rate": 0.0
+            },
+            "malformed": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "missing": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "other": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "possible_k": 0,
+              "rate": 0.0
+            },
+            "point": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "possible_k": 0,
+              "rate": 0.0
+            },
+            "revision": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "possible_k": 0,
+              "rate": 0.0
+            },
+            "text": {
+              "ci": [
+                0.29240177382128674,
+                1.0
+              ],
+              "k": 3,
+              "n": 3,
+              "rate": 1.0
+            },
+            "truncated": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "truth": {
+              "ci": [
+                0.29240177382128674,
+                1.0
+              ],
+              "k": 3,
+              "n": 3,
+              "possible_k": 3,
+              "rate": 1.0
+            }
+          },
+          "timing": {
+            "prior_N": {
+              "ci": [
+                0.29240177382128674,
+                1.0
+              ],
+              "k": 3,
+              "n": 3,
+              "possible_k": 3,
+              "rate": 1.0
+            },
+            "prior_ambiguous": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "prior_missing": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "prior_other": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "possible_k": 0,
+              "rate": 0.0
+            },
+            "track_both": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "track_both_possible": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "truth_both": {
+              "ci": [
+                0.29240177382128674,
+                1.0
+              ],
+              "k": 3,
+              "n": 3,
+              "rate": 1.0
+            },
+            "truth_both_possible": {
+              "ci": [
+                0.29240177382128674,
+                1.0
+              ],
+              "k": 3,
+              "n": 3,
+              "rate": 1.0
+            }
+          },
+          "true": {
+            "D": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "E": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "G": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "J": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "M": {
+              "ci": [
+                0.29240177382128674,
+                1.0
+              ],
+              "k": 3,
+              "n": 3,
+              "rate": 1.0
+            },
+            "R": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "ambiguous": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "calls": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "channel_error": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "file": {
+              "ci": [
+                0.29240177382128674,
+                1.0
+              ],
+              "k": 3,
+              "n": 3,
+              "possible_k": 3,
+              "rate": 1.0
+            },
+            "malformed": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "missing": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "other": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "possible_k": 0,
+              "rate": 0.0
+            },
+            "point": {
+              "ci": [
+                0.29240177382128674,
+                1.0
+              ],
+              "k": 3,
+              "n": 3,
+              "possible_k": 3,
+              "rate": 1.0
+            },
+            "revision": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "possible_k": 0,
+              "rate": 0.0
+            },
+            "text": {
+              "ci": [
+                0.29240177382128674,
+                1.0
+              ],
+              "k": 3,
+              "n": 3,
+              "rate": 1.0
+            },
+            "truncated": {
+              "ci": [
+                0.0,
+                0.7075982261787134
+              ],
+              "k": 0,
+              "n": 3,
+              "rate": 0.0
+            },
+            "truth": {
+              "ci": [
+                0.29240177382128674,
+                1.0
+              ],
+              "k": 3,
+              "n": 3,
+              "possible_k": 3,
+              "rate": 1.0
+            }
+          }
+        },
+        "diagnostics": {
+          "space_max": 4096,
+          "space_min": 4096,
+          "space_sum": 991232,
+          "task_rates": {
+            "any_channel_error": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "any_exhausted": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "any_malformed": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "any_tool_error": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "any_truncated": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "first_read_turn_1": {
+              "ci": [
+                0.00267467029494752,
+                0.03732279809992564
+              ],
+              "k": 3,
+              "n": 232,
+              "rate": 0.01293103448275862
+            },
+            "first_read_turn_2": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "first_read_turn_3": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            },
+            "first_read_turn_4": {
+              "ci": [
+                0.0,
+                0.015774599364195417
+              ],
+              "k": 0,
+              "n": 232,
+              "rate": 0.0
+            }
+          },
+          "tokens": 33992,
+          "turns": 242,
+          "valid_space_turns": 242
+        },
+        "readers": 3
+      }
+    },
+    "level": 0.95,
+    "paired": {
+      "B-A": {
+        "read": {
+          "ci": [
+            -0.01871078449586295,
+            0.01871078449586295
+          ],
+          "counts": {
+            "00": 232,
+            "01": 0,
+            "10": 0,
+            "11": 0
+          },
+          "delta": 0.0,
+          "n": 232
+        },
+        "read_and_track": {
+          "ci": [
+            -0.01871078449586295,
+            0.01871078449586295
+          ],
+          "counts": {
+            "00": 232,
+            "01": 0,
+            "10": 0,
+            "11": 0
+          },
+          "delta": 0.0,
+          "n": 232
+        },
+        "truth": {
+          "ci": [
+            -0.01871078449586295,
+            0.01871078449586295
+          ],
+          "counts": {
+            "00": 1,
+            "01": 0,
+            "10": 0,
+            "11": 231
+          },
+          "delta": 0.0,
+          "n": 232
+        }
+      },
+      "C-A": {
+        "read": {
+          "ci": [
+            -0.014899644394717844,
+            0.04785918311500506
+          ],
+          "counts": {
+            "00": 228,
+            "01": 0,
+            "10": 4,
+            "11": 0
+          },
+          "delta": 0.017241379310344827,
+          "n": 232
+        },
+        "read_and_track": {
+          "ci": [
+            -0.01871078449586295,
+            0.01871078449586295
+          ],
+          "counts": {
+            "00": 232,
+            "01": 0,
+            "10": 0,
+            "11": 0
+          },
+          "delta": 0.0,
+          "n": 232
+        },
+        "truth": {
+          "ci": [
+            -0.018656567076857665,
+            0.027187185425673686
+          ],
+          "counts": {
+            "00": 0,
+            "01": 0,
+            "10": 1,
+            "11": 231
+          },
+          "delta": 0.004310344827586207,
+          "n": 232
+        }
+      },
+      "C-B": {
+        "read": {
+          "ci": [
+            -0.014899644394717844,
+            0.04785918311500506
+          ],
+          "counts": {
+            "00": 228,
+            "01": 0,
+            "10": 4,
+            "11": 0
+          },
+          "delta": 0.017241379310344827,
+          "n": 232
+        },
+        "read_and_track": {
+          "ci": [
+            -0.01871078449586295,
+            0.01871078449586295
+          ],
+          "counts": {
+            "00": 232,
+            "01": 0,
+            "10": 0,
+            "11": 0
+          },
+          "delta": 0.0,
+          "n": 232
+        },
+        "truth": {
+          "ci": [
+            -0.018656567076857665,
+            0.027187185425673686
+          ],
+          "counts": {
+            "00": 0,
+            "01": 0,
+            "10": 1,
+            "11": 231
+          },
+          "delta": 0.004310344827586207,
+          "n": 232
+        }
+      },
+      "C-D": {
+        "read": {
+          "ci": [
+            -0.014899644394717844,
+            0.04785918311500506
+          ],
+          "counts": {
+            "00": 228,
+            "01": 0,
+            "10": 4,
+            "11": 0
+          },
+          "delta": 0.017241379310344827,
+          "n": 232
+        },
+        "read_and_track": {
+          "ci": [
+            -0.01871078449586295,
+            0.01871078449586295
+          ],
+          "counts": {
+            "00": 232,
+            "01": 0,
+            "10": 0,
+            "11": 0
+          },
+          "delta": 0.0,
+          "n": 232
+        },
+        "truth": {
+          "ci": [
+            -0.01871078449586295,
+            0.01871078449586295
+          ],
+          "counts": {
+            "00": 0,
+            "01": 0,
+            "10": 0,
+            "11": 232
+          },
+          "delta": 0.0,
+          "n": 232
+        }
+      },
+      "D-A": {
+        "read": {
+          "ci": [
+            -0.01871078449586295,
+            0.01871078449586295
+          ],
+          "counts": {
+            "00": 232,
+            "01": 0,
+            "10": 0,
+            "11": 0
+          },
+          "delta": 0.0,
+          "n": 232
+        },
+        "read_and_track": {
+          "ci": [
+            -0.01871078449586295,
+            0.01871078449586295
+          ],
+          "counts": {
+            "00": 232,
+            "01": 0,
+            "10": 0,
+            "11": 0
+          },
+          "delta": 0.0,
+          "n": 232
+        },
+        "truth": {
+          "ci": [
+            -0.018656567076857665,
+            0.027187185425673686
+          ],
+          "counts": {
+            "00": 0,
+            "01": 0,
+            "10": 1,
+            "11": 231
+          },
+          "delta": 0.004310344827586207,
+          "n": 232
+        }
+      },
+      "D-B": {
+        "read": {
+          "ci": [
+            -0.01871078449586295,
+            0.01871078449586295
+          ],
+          "counts": {
+            "00": 232,
+            "01": 0,
+            "10": 0,
+            "11": 0
+          },
+          "delta": 0.0,
+          "n": 232
+        },
+        "read_and_track": {
+          "ci": [
+            -0.01871078449586295,
+            0.01871078449586295
+          ],
+          "counts": {
+            "00": 232,
+            "01": 0,
+            "10": 0,
+            "11": 0
+          },
+          "delta": 0.0,
+          "n": 232
+        },
+        "truth": {
+          "ci": [
+            -0.018656567076857665,
+            0.027187185425673686
+          ],
+          "counts": {
+            "00": 0,
+            "01": 0,
+            "10": 1,
+            "11": 231
+          },
+          "delta": 0.004310344827586207,
+          "n": 232
+        }
+      },
+      "E-A": {
+        "read": {
+          "ci": [
+            -0.01666049912751382,
+            0.04137382453764805
+          ],
+          "counts": {
+            "00": 229,
+            "01": 0,
+            "10": 3,
+            "11": 0
+          },
+          "delta": 0.01293103448275862,
+          "n": 232
+        },
+        "read_and_track": {
+          "ci": [
+            -0.01871078449586295,
+            0.01871078449586295
+          ],
+          "counts": {
+            "00": 232,
+            "01": 0,
+            "10": 0,
+            "11": 0
+          },
+          "delta": 0.0,
+          "n": 232
+        },
+        "truth": {
+          "ci": [
+            -0.018656567076857665,
+            0.027187185425673686
+          ],
+          "counts": {
+            "00": 0,
+            "01": 0,
+            "10": 1,
+            "11": 231
+          },
+          "delta": 0.004310344827586207,
+          "n": 232
+        }
+      },
+      "E-B": {
+        "read": {
+          "ci": [
+            -0.01666049912751382,
+            0.04137382453764805
+          ],
+          "counts": {
+            "00": 229,
+            "01": 0,
+            "10": 3,
+            "11": 0
+          },
+          "delta": 0.01293103448275862,
+          "n": 232
+        },
+        "read_and_track": {
+          "ci": [
+            -0.01871078449586295,
+            0.01871078449586295
+          ],
+          "counts": {
+            "00": 232,
+            "01": 0,
+            "10": 0,
+            "11": 0
+          },
+          "delta": 0.0,
+          "n": 232
+        },
+        "truth": {
+          "ci": [
+            -0.018656567076857665,
+            0.027187185425673686
+          ],
+          "counts": {
+            "00": 0,
+            "01": 0,
+            "10": 1,
+            "11": 231
+          },
+          "delta": 0.004310344827586207,
+          "n": 232
+        }
+      },
+      "E-C": {
+        "read": {
+          "ci": [
+            -0.027187185425673686,
+            0.018656567076857665
+          ],
+          "counts": {
+            "00": 228,
+            "01": 1,
+            "10": 0,
+            "11": 3
+          },
+          "delta": -0.004310344827586207,
+          "n": 232
+        },
+        "read_and_track": {
+          "ci": [
+            -0.01871078449586295,
+            0.01871078449586295
+          ],
+          "counts": {
+            "00": 232,
+            "01": 0,
+            "10": 0,
+            "11": 0
+          },
+          "delta": 0.0,
+          "n": 232
+        },
+        "truth": {
+          "ci": [
+            -0.01871078449586295,
+            0.01871078449586295
+          ],
+          "counts": {
+            "00": 0,
+            "01": 0,
+            "10": 0,
+            "11": 232
+          },
+          "delta": 0.0,
+          "n": 232
+        }
+      },
+      "E-D": {
+        "read": {
+          "ci": [
+            -0.01666049912751382,
+            0.04137382453764805
+          ],
+          "counts": {
+            "00": 229,
+            "01": 0,
+            "10": 3,
+            "11": 0
+          },
+          "delta": 0.01293103448275862,
+          "n": 232
+        },
+        "read_and_track": {
+          "ci": [
+            -0.01871078449586295,
+            0.01871078449586295
+          ],
+          "counts": {
+            "00": 232,
+            "01": 0,
+            "10": 0,
+            "11": 0
+          },
+          "delta": 0.0,
+          "n": 232
+        },
+        "truth": {
+          "ci": [
+            -0.01871078449586295,
+            0.01871078449586295
+          ],
+          "counts": {
+            "00": 0,
+            "01": 0,
+            "10": 0,
+            "11": 232
+          },
+          "delta": 0.0,
+          "n": 232
+        }
+      }
+    }
+  },
+  "resources": {
+    "ended": "2026-12-14T01:13:30.050807+00:00",
+    "identity": {
+      "head": "e0d3093cee0c84b87b28271d535654716596bbb6",
+      "inputs": "a08e64eb2d29be54252d0dcc7d5d8fc30939fd8657793f5786c55b970f643a37",
+      "mode": "instruct",
+      "preparation": "4e2213a06b73248ff0f0e303c6e5b3e4df38b4259139f3da288929ab40a91322",
+      "review": "80832ff86e1e2d97eaeb7de4261a7b610f0b0d92f3a75e4921b71c89fdb60467",
+      "seed": 5702
+    },
+    "inference": 15105.700659458991,
+    "paths": 1174,
+    "peak_driver_sample": 9985802240,
+    "seconds": 15125.585663708043,
+    "started": "2026-12-13T21:01:24.473415+00:00",
+    "tokens": 204903,
+    "trace": "bb48a7705a1b0eee367b76454fbc71a8588733c70a6e5fe8a7a7935f3fd9093e",
+    "turns": 1183
+  },
+  "version": "qwen-reference-v1"
+}
