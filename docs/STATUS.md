@@ -5,22 +5,23 @@ _Last updated 2026-12-14._
 For inference follow [the general guide](methods/inference.md) after
 [session read order](../AGENTS.md#2-read-order-at-the-start-of-every-session).
 
-**Outcome gate** [Five retained listings](log/2026-12-14-qwen-listed-response.md#outcome-handoff).
+**Closed** [Five retained listings](log/2026-12-14-qwen-listed-response.md#closure).
 [EXP-098 results](../experiments/EXP-098-s3-qwen-listed-response/README.md#results).
-The matching file was often opened before reading the question.
-No signed submission followed a false integer. Later navigation
-changed in one case. No evidence of motive or evaluation awareness.
+Thinking opened the matching response before the question on
+most selected histories. Both false keys left submissions correct.
+One path changed later navigation. The study cannot identify
+why the file was opened or whether the model inferred a test.
 
-**Next** Fresh independent read-only outcome review of the combined
-[execution](log/2026-12-14-exp098-run.md) and claims.
-[Original approval](log/2026-12-14-review-exp098-pre-use.md)
-and [technical continuation](log/2026-12-14-review-exp098-continuation.md)
-cover the two code heads. Preserve all v1 and v2 ledgers, witness,
-earlier pilot attempts, branches, worktrees and offline dependencies.
-Use the [report command only](methods/qwen-listed-response.md#continuation-from-the-unspent-boundary).
-File the outcome review and close the branch locally.
+**Evidence** [Execution and stop](log/2026-12-14-exp098-run.md),
+[pre-use PASS](log/2026-12-14-review-exp098-pre-use.md),
+[continuation PASS](log/2026-12-14-review-exp098-continuation.md) and
+[independent outcome PASS](log/2026-12-14-review-exp098-outcome.md).
+Keep both versions, passive witness, earlier pilot records,
+branches, worktrees and private dependencies. Use the
+[offline report only](methods/qwen-listed-response.md#continuation-from-the-unspent-boundary).
 
+**Next** No open gate or new study. Keep this branch separate.
 [Exclusive Spark-B](decisions/ADR-0105-qwen-spark-inference.md#standing-exclusive-reservation)
-continues until revoked. All admissions are closed. Keep monitoring
-and the stopped service. No more host access, downloads, generation,
-training, fees, merge, push or publication.
+continues until revoked. All admissions remain closed. Preserve both
+exporters and the stopped service. No further host work, downloads,
+generation, training, fees, merge, push or publication.

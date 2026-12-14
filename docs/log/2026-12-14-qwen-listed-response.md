@@ -163,3 +163,33 @@ the sealed reports, inspect the prior stop and both execution
 versions, verify every action, code, comparison, example and
 claim. No credentials, host access, model use or new study.
 Then file the exact review and close locally. No merge or push.
+
+## Closure
+
+2026-12-14. Same worker and coordinator from the clean reviewed result
+`02c7439e0b82af77c7a7a50fa64e6c589f3c7e2c` through this closure.
+Filed the [verbatim outcome PASS](2026-12-14-review-exp098-outcome.md),
+SHA-256 `4f134708a60c95a78e2d2e55bd6ff0e6f19518a9a0f33b927a686a3da2220109`.
+The reviewer reproduced both reports byte for byte, checked all
+six loads, the pre-reservation stop, completed and pending histories,
+actions and text codes, and confirmed [the registered verdict and
+limits](../../experiments/EXP-098-s3-qwen-listed-response/README.md#results).
+No material defect or further model use. The result passed offline
+`make check` with clean Ruff, 2,038 tests passed and 35 optional skips.
+
+For offline verification locate `research/qwen-listed-response`
+in `git worktree list --porcelain`. Keep its environment, the
+[sealed inventories and witness](2026-12-14-exp098-run.md),
+original pilot worktree and [prior dependencies](2026-12-14-qwen-folder.md#closure).
+Use [the continuation report](../methods/qwen-listed-response.md#continuation-from-the-unspent-boundary)
+with approved head `7b3d581cf3338cb9da14209bd9bdaa3a74742134`.
+For consistent access guidance across branches, the standing
+reservation addendum stands alone. Study-specific permissions
+remain in [ADR-0108](../decisions/ADR-0108-listed-response.md).
+Both versions are closed. Preserve the original pilot's unconfirmed
+first operation. Keep both exporters and the stopped server.
+
+**Disposition** done. Return the clean branch to the curator.
+No open review, new study, merge, publication or further host work.
+The [standing exclusive reservation](../decisions/ADR-0105-qwen-spark-inference.md#standing-exclusive-reservation)
+remains in effect until revoked and grants no authority by itself.

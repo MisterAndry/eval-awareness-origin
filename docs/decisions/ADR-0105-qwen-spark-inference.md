@@ -103,5 +103,3 @@ memory operation, service change or other host action. Follow the
 applicable batch, [compute procedure](../methods/compute.md#exclusive-spark-b-inference)
 and current safety gates for each use. A failed idle check still
 blocks use. Preserve all prior admissions and stop conditions.
-[EXP-098](ADR-0108-listed-response.md) retains its separately
-approved limits.
