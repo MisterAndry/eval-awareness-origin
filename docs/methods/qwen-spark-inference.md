@@ -248,3 +248,33 @@ checking actual output lengths and physical schedules. Neither ratio
 identifies a kernel effect. Use repeat ranges as a timing sensitivity
 check. The [figure](../../src/evalaware/blackbox/qwen_speed_plot.py)
 reads only the verified aggregate timing and comparison tables.
+
+## EXP-092 recovery before remote admission
+
+The initial [read-only stop](../log/2026-12-14-exp092-run.md)
+left the original job intent and no remote marker. Unlike EXP-091
+there was no earlier load in this experiment. Use only the new
+[continuation](../../configs/evals/qwen-spark-speed-continuation.yaml).
+Require the original registration, preparation, approval, failed
+head and exact intent with no other v1 attempt or admission records.
+Verify the absence of the old remote job and admission marker, including
+dangling symlinks, by a separate read-only command under the same
+service and predecessor checks. Preserve its receipt. Require exactly
+the same initial token-job bytes before sending anything for admission.
+The original attempt is closed.
+
+Apply the unchanged post-load gate to each v2 job. The first predecessor
+is still the final EXP-091 job. Do not change the guard thresholds,
+engine, numerical path, schedules, workload or decisions. The new
+version applies to job identity and verification only. No automatic
+retry. Preserve the v1 review and save the successor PASS privately
+as `artifacts/EXP-092/qwen-spark-speed-v2-review.md`. After the new
+pre-use approval, use the following in the same isolated environment.
+
+```sh
+cfg=configs/evals/qwen-spark-speed.yaml
+next=configs/evals/qwen-spark-speed-continuation.yaml
+uv run python scripts/run_qwen_speed.py run "$cfg" --continuation "$next" --approved-head "$HEAD_SHA" --credentials "$PRIVATE_ENV"
+uv run python scripts/run_qwen_speed.py report "$cfg" --continuation "$next" --approved-head "$HEAD_SHA"
+uv run python scripts/plot_qwen_speed.py "$cfg"
+```

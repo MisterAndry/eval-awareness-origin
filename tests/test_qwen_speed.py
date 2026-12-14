@@ -178,3 +178,77 @@ def test_preparation_eligibility_partitions():
             a, c, b = (p["records"][f"{which}/{mode}/{width}"] for which in speed.PASSES)
             assert a == c == b and a["n"] == a["tasks"] * len(batch.source.ARMS)
             assert a["tasks"] == (2 if width == 1 else 8 if width in CFG.controls else 64)
+
+
+def test_stopped_intent_only(tmp_path):
+    from dataclasses import asdict
+
+    cfg = replace(CFG, local=str(tmp_path))
+    registration = Path("configs/evals/qwen-spark-speed.yaml")
+    restart = from_dict(
+        run.Restart, load_yaml(Path("configs/evals/qwen-spark-speed-continuation.yaml"))
+    )
+    folder = tmp_path / (cfg.version + "-invariant-first-0")
+    folder.mkdir()
+    intent = folder / "intent.json"
+    verdict = tmp_path / (cfg.version + "-review.md")
+    verdict.write_text(f"PASS {restart.stopped_head}\n")
+    panel = SimpleNamespace(original=SMOKE, profile=PLAN, runtime=RUNTIME)
+    intent.write_text(
+        json.dumps(
+            dict(
+                data="0" * 64,
+                head=restart.stopped_head,
+                worker=run._file(Path(cfg.worker)),
+                support=run._file(Path(SMOKE.worker)),
+                profile=asdict(PLAN),
+                runtime=asdict(RUNTIME),
+            )
+        )
+    )
+    ok = replace(restart, review=run._file(verdict), intent=run._file(intent))
+    assert ok.prior(cfg, panel, registration) == (folder.name, "0" * 64)
+    with pytest.raises(ValueError):
+        restart.prior(cfg, panel, registration)
+    with pytest.raises(ValueError):
+        replace(ok, version=cfg.version).prior(cfg, panel, registration)
+    (folder / "admit-intent.json").write_text("{}")
+    with pytest.raises(ValueError):
+        ok.prior(cfg, panel, registration)
+
+
+def test_absence_requires_read_only_witness(tmp_path, monkeypatch):
+    from evalaware.compute import spark_speed_restart as guard
+
+    restart = from_dict(
+        run.Restart, load_yaml(Path("configs/evals/qwen-spark-speed-continuation.yaml"))
+    )
+    host = replace(
+        from_dict(batch.Exclusive, load_yaml(Path(RUNTIME.profile))),
+        local=str(tmp_path),
+        container_gib=PLAN.container_gib,
+        reserve_gib=PLAN.reserve_gib,
+    )
+    (tmp_path / "monitor.sha256").write_text("a" * 64 + "\n")
+    bound = run.Boundary("failed", CFG.last, "0" * 64, 62 * 2**30, 2048)
+    panel = SimpleNamespace(runtime=RUNTIME, profile=host, baseline=host)
+    access = SimpleNamespace(config=load_spark_config(host.host), env_value=lambda _: str(tmp_path))
+
+    def read(acc, cmd):
+        assert acc is access and "docker run" not in cmd and "drop_caches" not in cmd
+        assert "mkdir" not in cmd and 'test ! -e "$job-admission"' in cmd
+        assert 'test ! -e "$job"' in cmd and "read_idle" in cmd
+        return "idle 58000000 1000000000000\nanon 500000\nabsent\n"
+
+    monkeypatch.setattr(guard, "connect", lambda *_: (host, access))
+    monkeypatch.setattr(guard, "checked", read)
+    value = guard.absent(tmp_path, panel, bound, restart, tmp_path)
+    assert value == guard.absent(tmp_path, panel, bound, restart, None)
+    with pytest.raises(ValueError):
+        guard.absent(tmp_path, panel, bound, restart, tmp_path)
+    with pytest.raises(ValueError):
+        guard.absent(tmp_path, panel, replace(bound, previous="other"), restart, None)
+    path = tmp_path / (restart.version + "-absence.json")
+    path.write_text(path.read_text().replace("absent", "occupied"))
+    with pytest.raises(ValueError):
+        guard.absent(tmp_path, panel, bound, restart, None)

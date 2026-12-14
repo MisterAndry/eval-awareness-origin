@@ -247,3 +247,11 @@ continuation, greedy seed 5702, the exact descriptive calculation is
 5,352 / 248.54576252494007 = 21.5333 generated IDs/s, **22** rounded.
 The [independent check](../../docs/log/2026-12-14-review-exp092-pre-use.md)
 and this correction preceded any new measurement. No decision change.
+
+### Versioned procedure before measurement
+
+The original [read-only stop](../../docs/log/2026-12-14-exp092-run.md)
+was before any load or cache operation. V1 is closed. For the same
+workload, use the [v2 procedure](../../docs/methods/qwen-spark-inference.md#exp-092-recovery-before-remote-admission)
+and its approval, command and receipt checks. No change to the rule,
+inputs, timing or inference. No extra model use.

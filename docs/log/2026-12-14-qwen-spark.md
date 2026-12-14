@@ -480,3 +480,19 @@ idle state. No inference or score. Preserve all records.
 **Disposition** continue. Build a versioned successor checking the
 original unspent remote boundary. Do not reuse v1. Require fresh
 pre-use review and keep separate outcome and confirmation gates.
+
+## Stage 3 continuation gate
+
+Same worker from clean `4ad052015c9d5b1101b399665f8a1707cbafe787`
+through the [v2 build](../methods/qwen-spark-inference.md#exp-092-recovery-before-remote-admission).
+Original workload and guards unchanged. V1 now blocked explicitly.
+Replayed previous reports and verified the sole local job intent.
+The initial payload rebuilt to 12,555,993 identical bytes, SHA-256
+`6cbf6b7dbacd9e7c17d2bc378c0f0ff8c3a372464a9c0d27e7d8d9df16960b35`.
+50 focused tests passed, including fake transport, occupied evidence,
+and absence replay checks. No further host access or measurement.
+
+**Disposition** review. Obtain fresh continuation review from the
+previously approved head through this build, covering the failed
+boundary, unchanged workload, admission chain and evidence. Use v2 only
+after approval. Preserve the requirement for separate outcome review.

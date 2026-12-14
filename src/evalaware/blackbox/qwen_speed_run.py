@@ -5,6 +5,7 @@ import math
 import re
 import shutil
 from collections import Counter, defaultdict
+from dataclasses import replace
 from pathlib import Path
 from time import monotonic
 
@@ -16,6 +17,8 @@ from evalaware.compute import spark
 from evalaware.compute import spark_batches as waves
 from evalaware.compute import spark_inference as gpu
 from evalaware.compute.spark_round_admission import Boundary
+from evalaware.compute.spark_speed_restart import Restart, absent
+from evalaware.utils.config import from_dict, load_yaml
 
 
 def clock(root: Path, result: dict, render: dict, wall: float, write: bool) -> dict:
@@ -52,7 +55,13 @@ def clock(root: Path, result: dict, render: dict, wall: float, write: bool) -> d
 
 
 def collect(
-    cfg: speed.Speed, b: batch.Panel, last: dict, anon: int, head: str, credentials: Path | None
+    cfg: speed.Speed,
+    b: batch.Panel,
+    last: dict,
+    anon: int,
+    head: str,
+    credentials: Path | None,
+    first_digest: str,
 ) -> tuple[dict, dict, dict, dict]:
     """Load three first-turn processes, then coalesce continued histories by mode and turn."""
     tracks = {k: t for which in speed.PASSES for k, t in speed.tracks(cfg, b, which).items()}
@@ -97,6 +106,10 @@ def collect(
         boundary = Boundary(
             name, previous, last["receipt"]["output"], last["footer"]["reserved"], anon
         )
+        if not records:
+            opening = dict(**b.common, mode=mode, groups=[g for _, _, g in todo])
+            if gpu.digest(gpu.payload(opening)) != first_digest:
+                raise ValueError("different first payload")
         result = waves.process(b, mode, todo, head, name, credentials, boundary)
         root = Path(cfg.local) / name
         analysis.audit(root, result, turn)
@@ -146,6 +159,7 @@ def report(
     head: str,
     review: Path,
     write: bool,
+    recovery: dict,
     records: dict,
     metrics: dict,
     tracks: dict,
@@ -176,6 +190,7 @@ def report(
             files[name] = save(folder / (name + ".json"), section, write)
     summary = dict(
         head=head,
+        recovery=recovery,
         review=_file(review),
         version=cfg.version,
         preparation=_file(root / "preparation.json"),
@@ -192,7 +207,13 @@ def report(
     return summary
 
 
-def execute(path: Path, mode: str, head: str | None, credentials: Path | None) -> None:
+def execute(
+    path: Path,
+    mode: str,
+    head: str | None,
+    credentials: Path | None,
+    continuation: Path | None = None,
+) -> None:
     """Prepare, run once from an approved clean checkout, or replay every report offline."""
     cfg = speed.load(path)
     b, last, anon = speed.panel(cfg)
@@ -206,6 +227,11 @@ def execute(path: Path, mode: str, head: str | None, credentials: Path | None) -
     print(manifest, _file(manifest), flush=True)
     if mode == "prepare":
         return
+    if continuation is None:
+        raise ValueError("v1 is closed")
+    restart = from_dict(Restart, load_yaml(continuation))
+    old, first_digest = restart.prior(cfg, b, path)
+    cfg = replace(cfg, version=restart.version)
     local = Path(cfg.local)
     review = local / (cfg.version + "-review.md")
     write = mode == "run"
@@ -221,10 +247,15 @@ def execute(path: Path, mode: str, head: str | None, credentials: Path | None) -
         _git("rev-parse", "HEAD") != head
         or _git("--no-optional-locks", "status", "--porcelain")
         or _git("ls-files", "--error-unmatch", "--", str(path)) != str(path)
+        or _git("ls-files", "--error-unmatch", "--", str(continuation)) != str(continuation)
         or (Path(cfg.root) / "results").exists()
         or any(p != review for p in local.glob(cfg.version + "-*"))
         or shutil.disk_usage(local).free < b.bank.cfg.free_gib * 2**30
     ):
         raise ValueError("prior output or unauthorized checkout")
-    runs = collect(cfg, b, last, anon, head, credentials)
-    report(cfg, b, head, review, write, *runs)
+    stopped = Boundary(old, cfg.last, last["receipt"]["output"], last["footer"]["reserved"], anon)
+    recovery = dict(
+        config=_file(continuation), absence=absent(local, b, stopped, restart, credentials)
+    )
+    runs = collect(cfg, b, last, anon, head, credentials, first_digest)
+    report(cfg, b, head, review, write, recovery, *runs)
