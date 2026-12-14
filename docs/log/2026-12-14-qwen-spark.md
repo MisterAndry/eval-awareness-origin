@@ -448,3 +448,21 @@ range, controls, decision, timing and launch path required. After
 PASS file the approval privately, run only this registration on Spark-B
 and stop on any error. Replay the reports and arrange distinct outcome
 review before any handoff. Never use confirmation or start stage 4.
+
+## Stage 3 screening repair
+
+Same worker from clean `08c64d57950f4e5a0da89975b7b5f2ebe1ecaa0b`
+through this repair. Initial offline `make check` passed Ruff and
+1,886 tests with 35 skips. The [pre-use hold](2026-12-14-review-exp092-pre-use.md)
+identified a spurious extension after a failed flexibility, primary
+or repeat gate. Require no prior veto before suggesting any additional
+small group measurement. Added crossed tests, retaining the equality
+trigger for eligible modes and no expansion without stable widths.
+Recomputed all 32 descriptive rates from the saved predecessor clocks.
+Corrected the sole rounding error in a [pre-use erratum](../../experiments/EXP-092-s3-qwen-spark-speed/README.md#pre-use-erratum)
+to preserve the frozen text. Unchanged registration rule, preparation,
+worker, transport and admission. No new host activity or measurement.
+
+**Disposition** review. Require fresh targeted re-review of changed
+decision risks, historical correction and dependencies on this head.
+Use the approved registration only after exact PASS and checks.

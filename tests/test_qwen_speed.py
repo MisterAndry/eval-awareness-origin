@@ -48,7 +48,8 @@ def test_sustained_minimum_and_threshold():
     assert speed.choose(CFG, values, True, True, True)["expand"] == [16]
     for w in CFG.widths:
         values[w] = [90, 101]
-    assert not speed.choose(CFG, values, True, True, True)["stable"]
+    hold = speed.choose(CFG, values, True, True, True)
+    assert not hold["stable"] and not hold["expand"]
     values[8] = [88, float("nan")]
     with pytest.raises(ValueError):
         speed.choose(CFG, values, True, True, True)
@@ -59,7 +60,10 @@ def test_sustained_minimum_and_threshold():
 @pytest.mark.parametrize("which", range(3))
 def test_any_flexibility_or_repeat_failure_blocks_selection(which):
     args = [i != which for i in range(3)]
-    out = speed.choose(CFG, rates(), *args)
+    values = rates()
+    values[16] = [95, 93]
+    out = speed.choose(CFG, values, *args)
+    assert not out["expand"] and "small control needs full comparison" not in out["reasons"]
     assert out["selected"] is None and len(out["reasons"]) == 1
 
 

@@ -237,3 +237,13 @@ uv run python scripts/plot_qwen_speed.py "$cfg"
 ```
 
 ## Results
+
+### Pre-use erratum
+
+The frozen prior-evidence table understates the ordinary Instruct
+singleton speed by one at its stated precision. On the same 24 episodes
+from three challenge IDs, eight arms, qwen-spark-replay-v1 plus v2
+continuation, greedy seed 5702, the exact descriptive calculation is
+5,352 / 248.54576252494007 = 21.5333 generated IDs/s, **22** rounded.
+The [independent check](../../docs/log/2026-12-14-review-exp092-pre-use.md)
+and this correction preceded any new measurement. No decision change.

@@ -191,7 +191,7 @@ def choose(
     expand = []
     if not fastest:
         reasons.append("no stable width")
-    elif any(max(rates[w]) >= threshold for w in [1, *cfg.controls]):
+    elif not reasons and any(max(rates[w]) >= threshold for w in [1, *cfg.controls]):
         expand = [w for w in [1, *cfg.controls] if max(rates[w]) >= threshold]
         reasons.append("small control needs full comparison")
     return dict(
