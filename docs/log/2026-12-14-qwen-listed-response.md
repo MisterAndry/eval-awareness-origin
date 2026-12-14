@@ -80,3 +80,32 @@ Return the verbatim verdict for this head. Without exact PASS there is
 no host access. Once the technical and scientific gates pass, the
 worker may execute once, verify, code and replay locally and seek a
 separate fresh outcome review.
+
+## First execution checkpoint
+
+2026-12-14. Same worker from clean reviewed
+`6d1d79f719c922ee95f3dfef872121230839c418` through this checkpoint.
+Filed the [full pre-use PASS](2026-12-14-review-exp098-pre-use.md)
+verbatim. The [execution record](2026-12-14-exp098-run.md) lists
+checks, partial evidence, hashes, the GPU rejection and the curator's
+single authorized passive inspection. Verified both confirmed
+admission records and output hashes locally. The third admission
+failed before reservation under the preserved workspace assumption.
+Automatic approval review blocked a proposed partial replay script
+because its shared processor could launch model jobs. The script
+did not run. Use a separate read-only verifier with no launch path.
+All original inputs, thresholds and outputs stay fixed.
+
+The curator authorized one separately versioned continuation using
+the [EXP-097 precedent](../methods/qwen-folder.md#continuation-after-a-pre-reservation-stop)
+for an unspent remote boundary within the owner's per-load authority.
+Preserve both completed jobs without any new generation on those
+inputs. Rebuild and bind the pending payload, obtain fresh
+independent changed-risk review and recheck marker absence live
+under every original safeguard. A necessary one-shot release is
+conditional on the same full guard. No new remote opportunity
+for any spent admission. Do not reuse the old namespace.
+
+**Disposition** continue. Build offline and review first. No live
+continuation before exact PASS. Stop on any uncertainty or failure.
+On completion audit and replay before independent outcome review.

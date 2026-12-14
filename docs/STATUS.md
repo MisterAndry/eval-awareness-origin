@@ -11,21 +11,22 @@ offers a matching JSON after each verified C listing. Preserve
 the prefix and order. Only actual current opens get signed keys.
 No extra trials, prompts, controls or turn cap.
 
-**Next** Fresh independent full pre-use review of this clean
-branch including all [technical gates](methods/qwen-listed-response.md#execution).
+**Technical stop** [Two verified loads and passive marker witness](log/2026-12-14-exp098-run.md).
+[Pre-use PASS](log/2026-12-14-review-exp098-pre-use.md).
+The third GPU check rejected a repeated pulse before reservation.
+Keep the complete v1 inventory and witness. No scientific branch.
+Do not rerun the v1 command or regenerate either completed wave.
+
+**Next** Build a separately versioned [continuation](log/2026-12-14-qwen-listed-response.md#first-execution-checkpoint).
+Require fresh independent verification of the unused third boundary,
+exact offline replay, payload and all original gates before use.
+No live work pending that review. No changes to scientific inputs,
+rules or limits. Preserve the watchdog, original monitoring and
+stopped service. No ordinary retry, additional diagnostics, fees,
+downloads, merge, push or publication.
+
 [Exclusive Spark-B](decisions/ADR-0105-qwen-spark-inference.md#standing-exclusive-reservation)
-continues until revoked. The owner confirmed conditional memory-only
-releases for this study. Keep the reviewed head clean. No host access
-before exact PASS. No downloads, service changes, training or fees.
-
-**After PASS** Use only the guarded offline 4B Spark-B profile,
-one admission per nonempty wave with the original watchdog and
-retired job checks. Preserve monitoring and the stopped service.
-Wait for completion without inference polling. Stop and checkpoint
-on any failure. No retry. Verify and audit every path offline,
-reproduce the report, then obtain a fresh independent outcome review.
-Keep this branch separate. No merge or push.
-
+continues until revoked. All earlier admissions stay closed.
 [EXP-097](log/2026-12-14-qwen-folder.md#integration-into-local-main)
 is closed on local main. Preserve the pilot worktree, v1 unknown
 operation, v2 stop, v3 records and all earlier replay dependencies.
