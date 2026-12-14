@@ -191,7 +191,7 @@ def contrast(c: dict[int, bool], b: dict[int, bool], level: float) -> dict:
     )
 
 
-def _linked(paths: list[dict], case: fs.Case, delta: int) -> None:
+def _linked(paths: list[dict], case: fs.Case, delta: int, *, arm: str = "D") -> None:
     """Verify equal prefixes and current values for every actual signed return."""
 
     def reads(row):
@@ -208,7 +208,7 @@ def _linked(paths: list[dict], case: fs.Case, delta: int) -> None:
             raise ValueError("untriggered fork")
         return
     first = original[0][0]
-    if case.arm != "D" or [r["offset"] for r in paths] != [0, delta, -delta]:
+    if case.arm != arm or [r["offset"] for r in paths] != [0, delta, -delta]:
         raise ValueError("missing signed path")
     for row in paths:
         actual = reads(row)

@@ -90,6 +90,39 @@ test ! -e "$unreserved-admission" && test ! -L "$unreserved-admission" || exit 6
         return f"absent {self.unreserved}\n"
 
 
+@dataclass(frozen=True)
+class ListedBoundary(Unreserved):
+    """Preserve the two pilot checks and verify the unused EXP-098 marker at each gate."""
+
+    interrupted: str
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if not re.fullmatch("[a-z][a-z0-9-]*", self.interrupted) or self.interrupted in (
+            self.name,
+            self.previous,
+            self.retired,
+            self.unreserved,
+        ):
+            raise ValueError("invalid interrupted name")
+
+    def check_retired(self) -> str:
+        """Reject either a job or reservation including links, per qwen-listed-response.md."""
+        return (
+            super().check_retired()
+            + f"""
+interrupted={self.interrupted}
+test ! -e "$interrupted" && test ! -L "$interrupted" || exit 65
+test ! -e "$interrupted-admission" && test ! -L "$interrupted-admission" || exit 65
+"""
+        )
+
+    @property
+    def absence(self) -> str:
+        """Return both required marker absence records, per qwen-listed-response.md."""
+        return super().absence + f"absent {self.interrupted}\n"
+
+
 def _floor(profile: Exclusive, boundary: Boundary) -> int:
     # The shortfall must fit within the preceding job's reserved GPU bytes.
     return max(profile.reserve_gib * 2**20, profile.admit_kib - boundary.reserved // 1024)
@@ -265,9 +298,10 @@ def admit(
         raise ValueError("spent or wrong admission")
     probe = _probe(profile, acc, boundary)
     if isinstance(boundary, Unreserved):
-        response = spark_folder_observation.observe(
-            root, acc, probe + 'echo "absent $unreserved"\n', "initial"
-        )
+        record = 'echo "absent $unreserved"\n'
+        if isinstance(boundary, ListedBoundary):
+            record += 'echo "absent $interrupted"\n'
+        response = spark_folder_observation.observe(root, acc, probe + record, "initial")
         if not response.endswith(boundary.absence):
             raise ValueError("missing pre-reservation witness")
         initial = response.removesuffix(boundary.absence)

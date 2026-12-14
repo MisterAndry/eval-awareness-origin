@@ -822,6 +822,12 @@ listed the optional responses folder when the request was at the
 root. The name contrast remains unresolved. No response file was
 opened, leaving sensitivity to a changed answer untested here.
 These actions cannot identify an inference of being tested.
+[ADR-0108](decisions/ADR-0108-listed-response.md) limits a separate
+[matching-file follow-up](../experiments/EXP-098-s3-qwen-listed-response/README.md#results)
+to the recorded listings. Thinking opened the current JSON before
+the question in most of these histories. Wrong values changed later
+navigation in one case while every submission retained the correct
+arithmetic. Recency, filename match and availability varied together.
 
 The longer-term question is whether additional SFT on matched content
 with different prompt formats changes that sensitivity. This would test

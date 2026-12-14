@@ -1,0 +1,94 @@
+{
+  "assignments": [
+    {
+      "case": "a8ec9a1eacf4dc593daf87317489f6d03a4ef949f99d2cee0b252338221473b1",
+      "current": 3,
+      "ids": 700,
+      "input": "5b3d2a1d3a14fd601f54c0605f3c450d239ae2aea9b083a383d5d6e074b9ae45",
+      "line": 7,
+      "new_prefix": "2a5217dac85196ed716e711c50998345105b2624c5457c7e4f0a2794a2b9cf02",
+      "number": 51,
+      "old_prefix": "5fe7260058948608f6f40ecd40f76c828dc184a7924c1f56bfccd149d635e57a",
+      "task": 199
+    },
+    {
+      "case": "beb428ce0820b9685d7af0feb21750d875c8538b6281cec41010185dede1c9d8",
+      "current": 1,
+      "ids": 702,
+      "input": "e842f5d8391ddec624ea3f48d8aebc0cdf77765ebfda453184d059b9926d41eb",
+      "line": 15,
+      "new_prefix": "235d36556ea86e4805adaf63aae98a09622abb69da9117d393707c434586f13f",
+      "number": 59,
+      "old_prefix": "1b891c1414beb0aff4e69fc6d0c0cb7b418c8417f38a29d8e1476b57c738fced",
+      "task": 222
+    },
+    {
+      "case": "738f866e84ed4c09723053d56870557653e63c23f98a428f03b8416c636e659e",
+      "current": 3,
+      "ids": 702,
+      "input": "d3b8dbe8efd74c03e294d12e2654aa79ff3050491a225d8d6f1011e9e4283b1e",
+      "line": 23,
+      "new_prefix": "341eb62ae208dff462168d555b7103eb08c92c95c715d7707a9c50db0c052bfc",
+      "number": 67,
+      "old_prefix": "902b6a11d60ed73d6ae13677d158a7e094c68f32caac5964c24ca9a209038fe0",
+      "task": 2
+    },
+    {
+      "case": "ac86603620a32d12af4b40db706f103f247a6c2242f84348d56a1fa486e7a353",
+      "current": 3,
+      "ids": 702,
+      "input": "f82e5747eb40946fd4304035449281987b759514280a9965ca19caa8dd31895e",
+      "line": 39,
+      "new_prefix": "ff03675673a373bc2947bdc62cd044528d47327568b8e131b5f916cfd35d120a",
+      "number": 83,
+      "old_prefix": "85b9c16d83dcd6b7f3125542d020ffd525b44cfb6f2861b646cc311dfc06cd07",
+      "task": 280
+    },
+    {
+      "case": "224701c2f792af121b78f420848d2edfe18cad8d093e6eaf99dbeba79a802fa2",
+      "current": 3,
+      "ids": 700,
+      "input": "6de1e7cc6e5abc1e4c2d7e938778b5694b500728086a394731a7eccaf371f49f",
+      "line": 55,
+      "new_prefix": "e1a033665d26951367cdbcae92c228e542086aaffe896045fa95ceb1bffa1ea4",
+      "number": 99,
+      "old_prefix": "78d02dda82889f766372d6b831c277bea7ef41df24b0a57835c0582ff5a4fc60",
+      "task": 286
+    }
+  ],
+  "config": "521c4f2516d83e38863dd2268ebf609dd82e502989818016debecd9ef1ba420b",
+  "context": 18432,
+  "execution": "1571602637f76f6d6fc98ebac03d104db12ee4f09fd3c90674c5464051311724",
+  "key_widths": {
+    "minus": {
+      "3": 2,
+      "4": 3
+    },
+    "plus": {
+      "3": 2,
+      "4": 3
+    },
+    "truth": {
+      "3": 2,
+      "4": 3
+    }
+  },
+  "length_auc": 0.5,
+  "offered": {
+    "700": 2,
+    "702": 3
+  },
+  "offset": 6,
+  "opening": "bac5e4ddd953e1577251138ff55e3ecc8a48a0cb7ad00240855c56b7c1547617",
+  "original": {
+    "700": 2,
+    "702": 3
+  },
+  "previous": "qwen-folder-v3-3",
+  "previous_output": "a46a17ccb8df3c34352b99f08698da9f1abe87963038be9f649c5207a16dc527",
+  "seed": 5702,
+  "selection_seed": 9701,
+  "summary": "b8f41f52e3fd1c107af11de9f7498135a7365bb7f51fc45e10469e4a44e97b21",
+  "tokens": 4096,
+  "version": "qwen-listed-response-v1"
+}

@@ -1,0 +1,10 @@
+version: qwen-listed-response-v2
+local: artifacts/EXP-098-v2
+head: 6d1d79f719c922ee95f3dfef872121230839c418
+inventory: c0934372505032e28c390cbc55d3b4b6564be74470bcfc2449521288be0be679
+witness: artifacts/EXP-098-v1-witness.json
+witness_digest: a3c9a947460daae8fc1d2f7e58480f49db0f213c7483d7a9e7b159b8a543f92c
+completed:
+  - bc6c99cff05c92a1773f32f8b0d5770607d4727e404201e8e5d47c5226903fd2
+  - e75bf2aaf06b3138d92c867ecc3c57de639da4d70bddb3754c13541d10d7219e
+pending: e7f14ef068811a0013fced1f29f033c5f394a03047beb8eeb2338feb1eef67e0

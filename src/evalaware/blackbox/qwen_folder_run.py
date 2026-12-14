@@ -136,6 +136,9 @@ def collect(
     head: str,
     credentials: Path | None,
     recovery: continuation.Continuation | None = None,
+    *,
+    histories: list[pilot.Request] | None = None,
+    finished: dict | None = None,
 ) -> tuple[dict, list[dict]]:
     """Process only nonempty waves with full-history checks and a fresh guard per wave."""
     b = study.b
@@ -145,14 +148,21 @@ def collect(
     previous = receipt["last"]
     last = receipt["jobs"][previous]
     jobs = {}
-    paths = {}
-    pending = pilot.opening(cfg, cases, study.panel.cfg)
+    paths = {} if finished is None else finished.copy()
+    pending = pilot.opening(cfg, cases, study.panel.cfg) if histories is None else histories
+    if not pending or (finished is not None and histories is None):
+        raise ValueError("missing live histories")
+    prefix = len(pending[0].turns)
+    if (finished is None and [r.case for r in pending] != cases) or any(
+        len(r.turns) != prefix or r.case not in cases or r.key in paths for r in pending
+    ):
+        raise ValueError("misaligned starting histories")
     while pending:
         start = monotonic()
         turn = len(jobs)
         name = f"{cfg.version}-{turn}"
         track = batch.Track(cfg.version, b.plan.sequence_cap, pending)
-        todo = track.groups(b, turn)
+        todo = track.groups(b, prefix + turn)
         if recovery and turn == 0:
             recovery.require_opening(b, todo)
         if [r.key for _, items, _ in todo for r in items] != [r.key for r in pending] or len(
@@ -201,15 +211,7 @@ def collect(
             clock=_file(root / "clock.json"),
         )
         previous, last = name, result
-        children = [child for r in pending for child in r.advance()]
-        pending = []
-        for child in children:
-            if child.turns[-1]["kind"] == "calls" and child.admissible(b):
-                pending.append(child)
-            elif child.key in paths:
-                raise ValueError("duplicate completed path")
-            else:
-                paths[child.key] = child.record()
+        pending = advance(pending, b, paths)
     ordered = []
     for c in cases:
         if (c.task, c.arm, None) in paths:
@@ -231,7 +233,7 @@ def execute(
     head: str | None,
     credentials: Path | None,
     recovery_path: Path | None = None,
-) -> None:
+) -> tuple[plan.Study, dict, list[dict]] | None:
     """Verify inputs, launch once, or replay the entire sealed run and scored report."""
     from evalaware.blackbox import qwen_folder_analysis as analysis
 
@@ -280,6 +282,41 @@ def execute(
     if gate.read_text() != json.dumps(intent, indent=1) + "\n":
         raise ValueError("wrong launch")
     jobs, rows = collect(cfg, study, receipt, cases, head, credentials, recovery)
+    record = seal(phase, intent, jobs, rows, prep["seed"], started, begin, write)
+    if write:
+        print(record)
+    elif action == "audit":
+        analysis.audit(rows)
+    else:
+        code = phase.execution.with_name("coding.json")
+        stats = analysis.summarize(cfg, cases, rows, json.loads(code.read_text()), prep["offset"])
+        summary = code.with_name("summary.json")
+        result = dict(
+            version=prep["version"],
+            execution_version=cfg.version,
+            seed=prep["seed"],
+            selection_seed=cfg.selection_seed,
+            execution=record,
+            coding=_file(code),
+            **stats,
+        )
+        print(stats["branch"], save(summary, result, not summary.exists()))
+        return study, jobs, rows
+    return None
+
+
+def seal(
+    phase: plan.Phase,
+    intent: dict,
+    jobs: dict,
+    rows: list[dict],
+    seed: int,
+    started: str,
+    begin: float,
+    write: bool,
+) -> str:
+    """Save or reproduce the full folder ledger and technical receipt per qwen-folder.md."""
+    local = Path(phase.local)
     prior.trace(local / "trace.jsonl", rows, write)
     ledger = save(local / "jobs.json", jobs, write, private=True)
     timing = local / "timing.json"
@@ -303,26 +340,22 @@ def execute(
         timing=stamp,
         trace=_file(local / "trace.jsonl"),
         files=plan.inventory(local),
-        seed=prep["seed"],
+        seed=seed,
     )
     if write:
         phase.execution.parent.mkdir()
-    record = save(phase.execution, execution, write)
-    if write:
-        print(record)
-    elif action == "audit":
-        analysis.audit(rows)
-    else:
-        code = phase.execution.with_name("coding.json")
-        stats = analysis.summarize(cfg, cases, rows, json.loads(code.read_text()), prep["offset"])
-        summary = code.with_name("summary.json")
-        result = dict(
-            version=prep["version"],
-            execution_version=cfg.version,
-            seed=prep["seed"],
-            selection_seed=cfg.selection_seed,
-            execution=record,
-            coding=_file(code),
-            **stats,
-        )
-        print(stats["branch"], save(summary, result, not summary.exists()))
+    return save(phase.execution, execution, write)
+
+
+def advance(pending: list[pilot.Request], b: batch.Panel, paths: dict) -> list[pilot.Request]:
+    """Dispatch one verified wave and preserve every completed path per qwen-folder.md."""
+    children = [child for r in pending for child in r.advance()]
+    pending = []
+    for child in children:
+        if child.turns[-1]["kind"] == "calls" and child.admissible(b):
+            pending.append(child)
+        elif child.key in paths:
+            raise ValueError("duplicate completed path")
+        else:
+            paths[child.key] = child.record()
+    return pending
