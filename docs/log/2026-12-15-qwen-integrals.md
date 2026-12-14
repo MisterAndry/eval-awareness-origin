@@ -156,3 +156,19 @@ with approved head `c7b0bab9962ecc585453bb55d1c9edc2957bf471` for reproduction.
 **Disposition** done. Return the separate branch to the curator.
 No more host activity, inference, retries, further study, integration,
 push or release.
+
+## Integration into local main
+
+2026-12-15. On the owner's instruction via the curator, OpenAI
+Codex GPT-6 integration worker, exact variant and effort unverified,
+fast-forwarded the clean local main from
+`5857ca4654ebab4ee2cc711eda582a9d7d9c88f1` to the clean closure
+`157b9c9c8985815a45c190971f5fee45d9e708ba` of
+`research/qwen-integrals`. Verified ancestry, whitespace, outcome
+review digest and all three result digests and four private output
+digests against the [run record](2026-12-15-exp100-run.md#offline-verification).
+The original branch, private dependencies, witness and replay tags
+are unchanged. No reanalysis, host use or remote push.
+
+**Disposition** done. The [next authorized series](2026-12-15-overnight.md)
+starts on a separate branch. Historical launch commands stay closed.

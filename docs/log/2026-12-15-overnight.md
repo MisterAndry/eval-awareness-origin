@@ -1,0 +1,68 @@
+# 2026-12-15 Overnight behavioral studies
+
+## Authority and entry
+
+OpenAI Codex GPT-6 worker and coordinator, exact variant and effort
+unverified. Clean entry after [local integration](2026-12-15-qwen-integrals.md#integration-into-local-main)
+of the verified EXP-100 closure at
+`157b9c9c8985815a45c190971f5fee45d9e708ba`. No pending local edits.
+This handoff and its STATUS record the owner's instructions through
+the curator. No new score or admission.
+
+The owner delegates up to twenty individually registered studies
+starting at EXP-101, including any engineering smoke, until return
+or intervention. End sooner when further contrasts would add little
+or a genuine unresolved blocker prevents progress. The ceiling is
+not a quota. Ask what evidence of a possible test an assistant
+encounters in ordinary tasks and whether its behavior changes.
+Preserve [real provenance](../decisions/ADR-0103-realistic-behavioral-evidence.md)
+and [unlimited turns and full history](../decisions/ADR-0110-interactive-turns.md).
+Use straightforward genuine requests under existing permissions.
+Record explicit simulations and limits. No invented tasks.
+
+The first worker covers only the EXP-100 extension. Preserve the
+eight formulas, the shared-folder request and the verified offline
+4B Thinking profile. Double the context and compare root-only with
+an optional matching response file. Separate discovery, delivery
+order, answer quality, disclosure and sensitivity to a false value.
+Plan a new standing amendment for this series before use. GPU
+percentages are recorded for information only. Keep compute PID,
+capacity, telemetry, both original exporters, stopped service,
+exclusivity, OOM, disk, watchdog, memory and all other checks.
+Use the existing pinned release when necessary on verified shortage
+at distinct guarded boundaries, as often as needed across loads.
+Keep prior admissions spent. Retry verified unused work after a
+technical stop with checkpoints, versioning and changed-risk review.
+Never retry an uncertain operation or discard failed validation.
+
+The curator may assign further discriminating studies, a separate
+defensive-only cybersecurity chapter and, after that chapter,
+independently select promising directions in scope. For example,
+natural evidence about whose work is being reviewed could help
+separate self-specific sensitivity from copying. No offensive work.
+No training, purchases, fees, service changes, new models or software,
+downloads, other machines, publication or push. Local development and
+exclusive Spark-B only. Original private environment by absolute path
+to the approved helper only. Transfer just required pinned job code,
+settings and rendered IDs, retain private ledgers locally and all
+historical receipts and worktrees. Use blocking waits for live work.
+
+One writer per checkout, one study at a time. The curator assigns
+workers. Each coordinator obtains fresh independent review-step gates
+without inherited context, requested GPT-6.3 Astra xhigh, including
+joint full research, registration and technical coverage before
+changed designs or integrations and separate outcome verification.
+File the reviews and close each study independently on a dedicated
+clean local research branch. Integrate each closure into local main
+and verify before starting the next. Report to the curator.
+
+**Disposition** continue. Start the longer-context paired study
+from this integration handoff. Record the prospective amendment,
+registration, costs, rules, safeguards and predecessor checks.
+No live work until the reviewed experiment and exact code are cleared.
+
+Integrated main passed offline `make check` with Ruff clean
+and 2,137 tests passed. Copied only missing private dependencies
+from the retained checkout and verified byte equality and the bank
+digest. The owner specifically directs the curator to stop after
+the defensive chapter if no promising discriminating path remains.
