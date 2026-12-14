@@ -135,7 +135,7 @@ def collect(
     cases: list[fs.Case],
     head: str,
     credentials: Path | None,
-    recovery: continuation.Recovery | None = None,
+    recovery: continuation.Continuation | None = None,
 ) -> tuple[dict, list[dict]]:
     """Process only nonempty waves with full-history checks and a fresh guard per wave."""
     b = study.b
@@ -153,6 +153,8 @@ def collect(
         name = f"{cfg.version}-{turn}"
         track = batch.Track(cfg.version, b.plan.sequence_cap, pending)
         todo = track.groups(b, turn)
+        if recovery and turn == 0:
+            recovery.require_opening(b, todo)
         if [r.key for _, items, _ in todo for r in items] != [r.key for r in pending] or len(
             set(r.key for r in pending)
         ) != len(pending):

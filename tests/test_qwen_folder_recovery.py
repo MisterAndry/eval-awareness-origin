@@ -189,3 +189,152 @@ def test_end_to_end_receipt_audit_report_and_digest_drift(tmp_path, monkeypatch,
     jobs["new"]["receipt"]["output"] = "d" * 64
     with pytest.raises(ValueError, match="report changed"):
         run.execute(source, "report", head, None, version)
+
+
+def _v3():
+    return from_dict(
+        recovery.Continuation, load_yaml(Path("configs/evals/qwen-folder-continuation.yaml"))
+    )
+
+
+@pytest.mark.parametrize("failure", ["", "old", "oldlink", "marker", "markerlink", "no_v1"])
+def test_live_absence_required(tmp_path, failure):
+    bound = _v3().phased(replace(BOUND, name="third"))
+    old = tmp_path / bound.unreserved
+    mk = tmp_path / (bound.unreserved + "-admission")
+    if failure != "no_v1":
+        (tmp_path / (bound.retired + "-admission")).mkdir()
+    if failure in ("old", "marker"):
+        (old if failure == "old" else mk).mkdir()
+    if failure in ("oldlink", "markerlink"):
+        (old if failure == "oldlink" else mk).symlink_to(tmp_path / "missing")
+    program = "stat(){ echo " + str(bound.marker_epoch) + "; }\n" + bound.check_retired()
+    res = subprocess.run(
+        ["bash", "-s"], input=program, cwd=tmp_path, text=True, capture_output=True
+    )
+    assert res.returncode == (65 if failure else 0)
+
+
+@pytest.mark.parametrize(
+    "phase",
+    [
+        "initial",
+        "reserve",
+        "pre_action",
+        "post_action",
+        "monitor",
+        "staging",
+        "pre_model",
+        "post_model",
+    ],
+)
+def test_failure_only_numeric_reading(tmp_path, phase):
+    import json
+    from types import SimpleNamespace
+
+    from evalaware.compute import spark_folder_observation as recorder
+
+    stage = next(k for k, v in recorder._PHASES.items() if phase in v)
+
+    class Inert:
+        def run(self, cmd, **kwargs):
+            proc = subprocess.run(["bash", "-s"], input=cmd, text=True, capture_output=True)
+            assert proc.returncode == 111 and not proc.stderr
+            return SimpleNamespace(returncode=111, stdout="irrelevant\n" + proc.stdout, stderr="")
+
+    body = (
+        r"""set -eu
+read_idle(){
+    if [[ "$observation_phase" == reject ]]; then
+        expected="device 0"
+        observed="device 13"$'\n@'
+        exit 111
+    fi
+}
+""".replace("reject", phase)
+        + "read_idle\n" * len(recorder._PHASES[stage])
+    )
+    with pytest.raises(RuntimeError, match="exit 111"):
+        recorder.observe(tmp_path, Inert(), body, stage)
+    data = json.loads((tmp_path / "gpu-stop.json").read_text())
+    assert data.pop("epoch") > 0 and data == dict(phase=phase, gpu_pct=13, compute_pids=0)
+
+
+def test_v3_admission_and_replay(tmp_path):
+    from types import SimpleNamespace
+
+    from evalaware.compute.spark_exclusive import Window
+
+    (tmp_path / "monitor.sha256").write_text(hashlib.sha256(b"private").hexdigest() + "\n")
+    profile = Window(
+        **asdict(replace(PROFILE, local=str(tmp_path))), settle_s=5, zeros=3, pulse_pct=2, gap_s=1
+    )
+    bound = _v3().phased(replace(BOUND, name="third"))
+    path = tmp_path / bound.name
+    path.mkdir()
+    low = "idle 58000000 1000000000000 000\nanon 500000\n"
+    high = "idle 120000000 1000000000000 000\nanon 500000\n"
+    memory = "before_kb 58000000\nafter_kb 120000000\n"
+    outputs = iter([low + bound.absence, low + low + memory + high])
+
+    class Fake(_Host):
+        def run(self, cmd, **kwargs):
+            subprocess.run(["bash", "-n"], input=cmd, text=True, check=True)
+            assert bound.check_retired() in cmd and "folder_gpu" in cmd
+            return SimpleNamespace(returncode=0, stdout=next(outputs), stderr="")
+
+    admission.admit(path, profile, Fake(), bound, {})
+    assert admission.verify(path, profile, bound, {})["flush"]
+    assert not (path / "gpu-stop.json").exists()
+    (path / "admit-absence.json").write_text("{}\n")
+    with pytest.raises(ValueError, match="second stop"):
+        admission.verify(path, profile, bound, {})
+
+
+def test_observed_launch_and_monitor(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from evalaware.compute import spark_folder_observation as recorder
+    from evalaware.compute import spark_inference as gpu
+    from evalaware.compute import spark_setup as setup
+    from evalaware.compute.spark_exclusive import Window
+
+    (tmp_path / "monitor.sha256").write_text("a" * 64 + "\n")
+    cfg = replace(PROFILE, local=str(tmp_path))
+    profile = Window(**asdict(cfg), settle_s=5, zeros=3, pulse_pct=2, gap_s=1)
+    run = setup.runtime(Path("configs/compute/qwen-spark-runtime.yaml"))
+    script = gpu.launch_script(profile, _Host(), run, "next", b"test", {"mode": "invariant"})
+    new = recorder.instrument(script, "launch")
+    assert new.count("read_idle\n") == 3 and "drop_caches" not in new
+    before = new.index("observation_phase=pre_model")
+    assert before < new.index("guarded docker start") < new.index("observation_phase=post_model")
+    subprocess.run(["bash", "-n"], input=new, text=True, check=True)
+
+    class Fake(_Host):
+        def run(self, cmd, **kwargs):
+            assert ("observation_phase=monitor" in cmd) == self.watch
+            return SimpleNamespace(
+                returncode=0, stdout="idle 120000000 1000000000000 000\n", stderr=""
+            )
+
+    monkeypatch.setattr(setup, "check_receipts", lambda *_: None)
+    host = Fake()
+    for evidence in (None, tmp_path):
+        host.watch = evidence is not None
+        assert setup.monitored_admit(cfg, host, paced=profile, gpu_evidence=evidence) == 120000000
+    for bad in ["monitor 1212345678 2 0", "staging 1212345678 101 0", "pre_model 1212345678 3 1"]:
+        recorder.save(tmp_path, "\nfolder_gpu " + bad + "\n", "launch")
+    assert not (tmp_path / "gpu-stop.json").exists()
+
+
+def test_actual_opening_job_is_bound():
+    from types import SimpleNamespace
+
+    from evalaware.compute.spark_inference import digest, payload
+
+    first = dict(mode="invariant", groups=[{"requests": []}])
+    b = SimpleNamespace(common={})
+    version = replace(_v3(), opening=digest(payload(first)))
+    version.require_opening(b, [(None, None, first["groups"][0])])
+    with pytest.raises(ValueError, match="opening payload"):
+        version.require_opening(b, [])

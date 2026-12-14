@@ -6,7 +6,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from time import monotonic
 
-from evalaware.compute import spark
+from evalaware.compute import spark, spark_folder_observation
 from evalaware.compute.spark_exclusive import (
     Exclusive,
     Paced,
@@ -147,7 +147,13 @@ def service_guard(cfg: Exclusive, acc: spark.SparkAccess) -> str:
     return observe(source, cfg) if isinstance(cfg, Window) else source
 
 
-def monitored_admit(cfg: Exclusive, acc: spark.SparkAccess, *, paced: Paced | None = None) -> int:
+def monitored_admit(
+    cfg: Exclusive,
+    acc: spark.SparkAccess,
+    *,
+    paced: Paced | None = None,
+    gpu_evidence: Path | None = None,
+) -> int:
     """Require the initial memory confirmation and exactly the two inventory exporters."""
     check_receipts(cfg)
     if paced is not None and any(
@@ -156,10 +162,14 @@ def monitored_admit(cfg: Exclusive, acc: spark.SparkAccess, *, paced: Paced | No
         if k not in ("container_gib", "reserve_gib")
     ):
         raise ValueError("changed monitored baseline")
-    receipt = checked(
-        acc,
+    command = (
         service_guard(paced or cfg, acc)
-        + f"test -d {cfg.workspace} && test ! -L {cfg.workspace} || exit 64\n",
+        + f"test -d {cfg.workspace} && test ! -L {cfg.workspace} || exit 64\n"
+    )
+    receipt = (
+        checked(acc, command)
+        if gpu_evidence is None
+        else spark_folder_observation.observe(gpu_evidence, acc, command, "monitor")
     )
     available = parse_idle(paced or cfg, receipt)
     if available < cfg.admit_kib:

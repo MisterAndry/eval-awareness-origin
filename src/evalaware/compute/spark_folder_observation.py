@@ -1,0 +1,61 @@
+"""Bounded failure evidence only under docs/methods/qwen-folder.md."""
+
+import re
+from pathlib import Path
+
+from evalaware.compute import spark
+from evalaware.compute.spark_exclusive import guard_error
+
+_PHASES = {
+    "initial": ("initial",),
+    "admission": ("reserve", "pre_action", "post_action"),
+    "monitor": ("monitor",),
+    "launch": ("staging", "pre_model", "post_model"),
+}
+
+
+def instrument(command: str, stage: str) -> str:
+    """Keep the idle test, report numeric context only at its over-limit rejection."""
+    phases = _PHASES[stage]
+    calls = re.split(r"^read_idle\n", command, flags=re.MULTILINE)
+    if len(calls) != len(phases) + 1 or command.count("exit 111") != 1:
+        raise ValueError("unexpected idle stages")
+    script = calls[0]
+    for phase, tail in zip(phases, calls[1:], strict=True):
+        script += f"observation_phase={phase}\nread_idle\n" + tail
+    # The existing PID predicate already required a successful empty result at this reading.
+    detail = r"""
+            value=${observed#"${expected%0}"}
+            reading=${value%%$'\n'*}
+            printf '\nfolder_gpu %s %s %s 0\n' "$observation_phase" "$(date -u +%s)" "$reading"
+            exit 111"""
+    return script.replace("exit 111", detail)
+
+
+def save(root: Path, stdout: str, stage: str) -> None:
+    """Keep only the bounded numeric tail from a 111 failure, never arbitrary output."""
+    m = re.search(
+        r"\nfolder_gpu ([a-z_]{1,16}) ([1-9][0-9]{8,11}) ([1-9][0-9]?|100) 0\n\Z",
+        stdout,
+    )
+    if m and m[1] in _PHASES[stage]:
+        spark.publish_record(
+            root / "gpu-stop.json",
+            dict(phase=m[1], epoch=int(m[2]), gpu_pct=int(m[3]), compute_pids=0),
+        )
+
+
+def observe(root: Path, acc: spark.SparkAccess, command: str, stage: str) -> str:
+    """Keep only a strictly validated aggregate on exit 111 and always block the operation."""
+    cmd = instrument(command, stage)
+    try:
+        result = acc.run(cmd, redact_stdout=False)
+    except Exception:
+        raise RuntimeError("unconfirmed Spark operation") from None
+    if result.returncode == 111:
+        save(root, result.stdout, stage)
+    if result.returncode or result.stderr:
+        raise RuntimeError(
+            f"unverified Spark operation, {guard_error(result.returncode, result.stdout)}"
+        )
+    return result.stdout

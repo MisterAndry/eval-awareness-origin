@@ -220,3 +220,40 @@ uv run python "$entry" "$cfg" audit --recovery "$recovery" --approved-head "$HEA
 # After coding, repeat offline for verification
 uv run python "$entry" "$cfg" report --recovery "$recovery" --approved-head "$HEAD_OK"
 ```
+
+## Continuation after a pre-reservation stop
+
+V2 is closed. Its [private witness](../log/2026-12-14-exp097-run.md#v2-pre-reservation-stop)
+shows that the single new remote reservation was never made.
+The [earlier precedent](../log/2026-12-14-exp092-run.md) requires
+preserving the stopped attempts and reconfirming absence before
+using the unspent boundary. Keep v1 spent with its outcome unknown.
+
+Use the commands from Versioned recovery with
+`recovery=configs/evals/qwen-folder-continuation.yaml`,
+a new clean approved head, and the fresh private review and job
+namespace `artifacts/EXP-097-v3/`. Do not use either old command.
+The [continuation YAML](../../configs/evals/qwen-folder-continuation.yaml)
+pins the v2 configuration, evidence inventory, absence diagnostic
+and actual opening job digest. Rebuild both old launches and intents
+offline and require the same digest of the first model job live.
+Keep the original registration and preparation for every version.
+
+For each new job, verify the prior successful exit and output
+and both closed attempts in the trusted workspace. Require v1's
+unchanged marker timestamp, both old jobs absent, and no v2
+reservation marker, including dangling symlinks. Keep the new
+initial absence response and boundary in `admit-absence.json`
+for replay. Recheck both old attempts before the fresh reservation
+and before any possible action. Retain all v2 stage evidence,
+thresholds and monitoring.
+
+On GPU guard exit 111 only, the
+[observer](../../src/evalaware/compute/spark_folder_observation.py)
+records the existing utilization reading, failure stage, UTC epoch
+second and immediately preceding empty compute PID check in private
+`gpu-stop.json` when the numeric response survives. It covers the
+probe, admission, monitoring check and launch guards. No extra query
+or retry. This cannot identify a cause or exclude concurrent work.
+All failures, even without a diagnostic, block use. No further
+execution on any uncertainty.

@@ -160,3 +160,36 @@ and markers unchanged. V1's operation remains unconfirmed.
 independent technical review of any separately versioned recovery.
 No re-use of the v2 command or admission. No scientific conclusion
 or outcome gate yet.
+
+## Pre-reservation continuation
+
+2026-12-14. Same worker from
+`4a801630c0f3ec882e78e695f37cf6860ba83914` through this commit.
+The curator directed a [v3 execution](../methods/qwen-folder.md#continuation-after-a-pre-reservation-stop)
+only if an independent reviewer verifies the unused remote reservation.
+The [v2 absence evidence](2026-12-14-exp097-run.md#v2-pre-reservation-stop)
+and fresh absence gate address the same risk as the EXP-092 v4 stop.
+There is one renewed conditional release. No additional remote
+reservation, replay of a local attempt or relaxation of the guard.
+The uncertainty over the v1 operation remains.
+
+Both stopped launches and intents replayed offline against the
+original manifest and EXP-096 predecessor. The new version pins the
+opening input payload SHA-256
+`3da12257bf962dbd869ec97b61ba115e18efb1f82565ef15db66f68b6013b6e3`.
+At the owner's request for a cause, added strictly bounded private
+failure-only evidence for GPU reading, stage, time and process count.
+Neither the earlier 111 readings nor their cause can be recovered.
+The 113 focused offline tests passed, including absent-job and
+symlink checks, numerical GPU rejection fixtures at all eight stages,
+inert launch and monitoring checks, payload binding, receipt replay
+and drift. No host access in this build.
+
+**Disposition** review. Fresh independent reviewer covers changed
+risks from the last approved
+`5f22058984beb7791cd5d5c34b4e615462d11085` through this commit.
+Verify the unspent remote boundary or block, and check continuity
+of every prior scientific and technical condition. Require exact PASS
+before one v3 execution under all live guards. Stop and checkpoint
+on any further failure or uncertainty. Otherwise verify offline and
+obtain a separate independent outcome review.

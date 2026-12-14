@@ -5,7 +5,7 @@ import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
-from evalaware.compute import spark
+from evalaware.compute import spark, spark_folder_observation
 from evalaware.compute.spark_exclusive import Exclusive, checked, parse_idle
 from evalaware.compute.spark_inference import digest, payload
 from evalaware.compute.spark_setup import service_guard
@@ -56,6 +56,38 @@ test ! -e "$retired" && test ! -L "$retired" || exit 65
 test -d "$retired-admission" && test ! -L "$retired-admission" || exit 65
 [[ "$(stat -c %Y "$retired-admission")" == "{self.marker_epoch}" ]] || exit 65
 """
+
+
+@dataclass(frozen=True)
+class Unreserved(Phased):
+    """Require both the original marker and no reservation at the interrupted second stop."""
+
+    unreserved: str
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if not re.fullmatch("[a-z][a-z0-9-]*", self.unreserved) or self.unreserved in (
+            self.name,
+            self.previous,
+            self.retired,
+        ):
+            raise ValueError("invalid unreserved name")
+
+    def check_retired(self) -> str:
+        """Check both closed attempts without following symbolic links."""
+        return (
+            super().check_retired()
+            + f"""
+unreserved={self.unreserved}
+test ! -e "$unreserved" && test ! -L "$unreserved" || exit 65
+test ! -e "$unreserved-admission" && test ! -L "$unreserved-admission" || exit 65
+"""
+        )
+
+    @property
+    def absence(self) -> str:
+        """Return the marker-absence receipt suffix under qwen-folder.md."""
+        return f"absent {self.unreserved}\n"
 
 
 def _floor(profile: Exclusive, boundary: Boundary) -> int:
@@ -206,6 +238,10 @@ def verify(root: Path, profile: Exclusive, boundary: Boundary, job: dict) -> dic
         raise ValueError("unverified admission")
     intent = read("admit-intent.json")
     outcome = read("admit-outcome.json")
+    if isinstance(boundary, Unreserved) and read("admit-absence.json") != dict(
+        boundary=asdict(boundary), response=intent["initial"] + boundary.absence
+    ):
+        raise ValueError("invalid second stop witness")
     if (
         payload(intent) != payload(_intent(profile, boundary, job, intent["initial"]))
         or set(outcome) != {"response"}
@@ -227,11 +263,28 @@ def admit(
     """Spend exactly one versioned admission. Any disputed outcome blocks continuation."""
     if root.name != boundary.name or any(root.glob("admit-*")):
         raise ValueError("spent or wrong admission")
-    initial = checked(acc, _probe(profile, acc, boundary))
+    probe = _probe(profile, acc, boundary)
+    if isinstance(boundary, Unreserved):
+        response = spark_folder_observation.observe(
+            root, acc, probe + 'echo "absent $unreserved"\n', "initial"
+        )
+        if not response.endswith(boundary.absence):
+            raise ValueError("missing pre-reservation witness")
+        initial = response.removesuffix(boundary.absence)
+        _parse(initial.splitlines(True), profile, boundary)
+        spark.publish_record(
+            root / "admit-absence.json", dict(boundary=asdict(boundary), response=response)
+        )
+    else:
+        initial = checked(acc, probe)
     intent = _intent(profile, boundary, job, initial)
     cmd = _command(profile, acc, boundary, intent["flush"])
     spark.publish_record(root / "admit-intent.json", intent)
-    result = checked(acc, cmd)
+    result = (
+        spark_folder_observation.observe(root, acc, cmd, "admission")
+        if isinstance(boundary, Unreserved)
+        else checked(acc, cmd)
+    )
     _verify(profile, boundary, initial, result)
     spark.publish_record(root / "admit-outcome.json", dict(response=result))
     spark.publish_record(root / "admit-confirmed.json", _proof(root))

@@ -12,7 +12,7 @@ from evalaware.blackbox import qwen_spark as smoke
 from evalaware.blackbox import spark_batch_worker as worker
 from evalaware.blackbox import spark_worker as base
 from evalaware.blackbox.qwen_run import _file, _git
-from evalaware.compute import spark
+from evalaware.compute import spark, spark_folder_observation
 from evalaware.compute import spark_inference as gpu
 from evalaware.compute import spark_round_admission as admission
 from evalaware.compute import spark_setup as setup
@@ -72,6 +72,9 @@ def launch(
     root = Path(b.plan.local) / name
     root.mkdir(mode=0o700)
     spark.publish_record(root / "intent.json", intent)
+    if isinstance(boundary, admission.Unreserved):
+        cmd = spark_folder_observation.instrument(cmd, "launch")
+        options["gpu_evidence"] = root
     if boundary is not None:
         admission.admit(root, b.profile, acc, boundary, intent)
         if setup.monitored_admit(original, acc, **options) < b.profile.admit_kib:
@@ -81,6 +84,8 @@ def launch(
         result = acc.run(cmd, timeout_s=24 * 3600, redact_stdout=False)
     except Exception:
         raise RuntimeError("unverified transport, inspect host") from None
+    if isinstance(boundary, admission.Unreserved) and result.returncode == 111:
+        spark_folder_observation.save(root, result.stdout, "launch")
     if result.returncode or result.stderr:
         raise RuntimeError(f"unverified launch, {guard_error(result.returncode, result.stdout)}")
     raw = result.stdout

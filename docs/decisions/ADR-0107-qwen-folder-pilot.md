@@ -57,3 +57,11 @@ attempt permanently closed. Require a [separate reviewed version](../methods/qwe
 with durable stage evidence and all original thresholds. Preserve
 the initial private inventory and remote marker. No scientific
 change, ordinary retry or resource extension to other studies.
+
+The [v2 stop](../log/2026-12-14-exp097-run.md#v2-pre-reservation-stop)
+predates the required remote marker. The curator directed a
+[versioned continuation](../methods/qwen-folder.md#continuation-after-a-pre-reservation-stop)
+on that unspent remote boundary, subject to independent verification
+and fresh live evidence of absence. Keep both local attempts closed.
+This consumes the same single authorized opportunity. Stop on any
+uncertainty or new failure.
