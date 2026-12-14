@@ -117,3 +117,30 @@ recovery, new durable stages, original scientific identity and
 resource gates before a single v2 execution. No live reviewer access.
 A further failure stops and checkpoints. Verify any outcome offline,
 then assign a separate independent outcome review. Keep all versions.
+
+## Receipt repair and targeted re-review
+
+2026-12-14. Same worker from
+`eb2c0e22042b02396b37c4d780cd892b76b913ad` through this commit.
+The [recovery review](2026-12-14-review-exp097-recovery.md) verified
+the recovery and found one blocking receipt bug inherited from the
+first version. Filed the full record, SHA-256
+`6ccb2f038c59eabf58f630023de1ecac5ff4bdd7791dbd8e8f53fe6d17064a67`.
+The first version stopped before model use. There is no v2 attempt.
+The earlier tests and the 1,988 passing repository tests with
+35 optional skips did not exercise the final execution writer.
+
+The new v2 launch key is `previous_output`. The separate `output`
+in the final execution record remains the final job digest. Preserve
+the first version's original launch schema and all frozen evidence.
+The new [inert regression](../../tests/test_qwen_folder_recovery.py)
+runs the actual launch, trace, job, clock and receipt writers with a
+collector double. It audits all 128 synthetic finals, replays two
+identical summaries, and rejects drift in either digest and its source.
+All twelve recovery tests passed. No inference or host activity.
+
+**Disposition** review. Fresh independent targeted re-review only of
+the receipt correction and dependent replay from that held head.
+Preserve the original technical coverage. Require exact PASS before
+the one new versioned execution. No change to the design, schedules,
+guard, authority or stop rules.

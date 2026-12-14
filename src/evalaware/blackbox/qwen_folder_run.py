@@ -270,7 +270,7 @@ def execute(
         recovery=_file(recovery_path),
         manifest=_file(manifest),
         previous=receipt["last"],
-        output=receipt["jobs"][receipt["last"]]["receipt"]["output"],
+        previous_output=receipt["jobs"][receipt["last"]]["receipt"]["output"],
     )
     gate = local / "launch.json"
     if write:

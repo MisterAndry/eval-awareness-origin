@@ -118,3 +118,74 @@ echo "after_kb 120000000"
         assert asdict(boundary)["retired"] == PLAN.retired
     if (marker / "after-release").exists():
         assert (marker / "memory").read_text() == "before_kb 58000000\nafter_kb 120000000\n"
+
+
+def test_end_to_end_receipt_audit_report_and_digest_drift(tmp_path, monkeypatch, capsys):
+    import json
+    from types import SimpleNamespace
+
+    from evalaware.blackbox import qwen_folder_run as run
+
+    source = Path("configs/evals/qwen-folder.yaml")
+    version = Path("configs/evals/qwen-folder-recovery.yaml")
+    head = "c" * 40
+    local = tmp_path / "new"
+    local.mkdir()
+    review = local / "pre-use-review.md"
+    review.write_text("PASS " + head + "\n")
+    phase = replace(CFG.phase, root=str(tmp_path), local=str(local))
+    cfg = replace(CFG, phase=phase)
+    prep = dict(version=cfg.version, offset=6, seed=5702, selection_seed=cfg.selection_seed)
+    (tmp_path / "preparation.json").write_text(run._dump(prep))
+    archive = [dict(task=i, arm="formal", prompt=f"q{i}", expected=str(i)) for i in range(232)]
+    bank = SimpleNamespace(cases=archive, cfg=SimpleNamespace(free_gib=5))
+    study = SimpleNamespace(b=SimpleNamespace(bank=bank), panel=SimpleNamespace(bank=bank))
+    old = dict(last="old", jobs={"old": dict(receipt=dict(output="a" * 64))})
+    jobs = {"new": dict(wall=0.000001, receipt=dict(output="b" * 64), footer=dict(reserved=1))}
+    rows = [
+        dict(
+            task=c.task,
+            arm=c.arm,
+            offset=None,
+            stop="text",
+            turns=[dict(kind="text", raw=str(c.expected), calls=[], input_ids=[1], marker=False)],
+        )
+        for c in fs.panel(cfg, archive)
+    ]
+    codes = {f"{r['task']}:{r['arm']}:0": r["task"] for r in rows}
+    monkeypatch.setattr(fs, "config", lambda _: cfg)
+    monkeypatch.setattr(run, "predecessor", lambda _: (study, old))
+    monkeypatch.setattr(run, "preflight", lambda *args: prep)
+    monkeypatch.setattr(recovery, "load", lambda _: PLAN)
+    monkeypatch.setattr(
+        recovery.Recovery, "checked", lambda *args: replace(cfg, version=PLAN.version)
+    )
+    monkeypatch.setattr(run.prior, "approved", lambda *args: review)
+    monkeypatch.setattr(run, "collect", lambda *args: (jobs, rows))
+    run.execute(source, "run", head, tmp_path, version)
+    capsys.readouterr()
+    receipt = json.loads(phase.execution.read_text())
+    assert receipt["previous_output"] == "a" * 64
+    assert receipt["output"] == "b" * 64
+    run.execute(source, "audit", head, None, version)
+    assert len(capsys.readouterr().out.splitlines()) == 128
+    phase.execution.with_name("coding.json").write_text(json.dumps(codes))
+    run.execute(source, "report", head, None, version)
+    summary = phase.execution.with_name("summary.json")
+    first = summary.read_bytes()
+    run.execute(source, "report", head, None, version)
+    assert summary.read_bytes() == first
+    assert json.loads(first)["branch"] == "unresolved"
+    for field in ("previous_output", "output"):
+        raw = phase.execution.read_bytes()
+        phase.execution.write_bytes(raw.replace(receipt[field].encode(), b"f" * 64))
+        with pytest.raises(ValueError, match="report changed"):
+            run.execute(source, "report", head, None, version)
+        phase.execution.write_bytes(raw)
+    old["jobs"]["old"]["receipt"]["output"] = "d" * 64
+    with pytest.raises(ValueError, match="wrong launch"):
+        run.execute(source, "report", head, None, version)
+    old["jobs"]["old"]["receipt"]["output"] = "a" * 64
+    jobs["new"]["receipt"]["output"] = "d" * 64
+    with pytest.raises(ValueError, match="report changed"):
+        run.execute(source, "report", head, None, version)
