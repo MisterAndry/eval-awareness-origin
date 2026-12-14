@@ -16,12 +16,16 @@ and the dedicated worktree for this series.
 [outcome review](log/2026-12-14-review-exp094-outcome.md).
 Preserve the clean common branch tip S1 and all private receipts.
 
-**Next** [Fresh Instruct assignment](log/2026-12-14-qwen-reference-spark.md#common-closure-and-instruct-assignment).
-Start [EXP-095](../experiments/EXP-095-s3-qwen-reference-spark-instruct/README.md)
-on a new local branch at S1. Verify the technical predecessor and
-obtain fresh pre-use review under the [protocol](methods/qwen-reference-spark.md).
-Subsequent [Thinking](../experiments/EXP-096-s3-qwen-reference-spark-thinking/README.md)
-from S1 and local paired synthesis require separate fresh workers.
+**Instruct closed.** [Pre-use gate](log/2026-12-14-review-exp095-pre-use.md),
+[single run](log/2026-12-14-exp095-run.md) and
+[independent outcome review](log/2026-12-14-review-exp095-outcome.md).
+Keep this local branch at its clean closure SI.
+
+**Next** The curator supplies the [technical handoff](log/2026-12-14-qwen-reference-spark.md#instruct-closure-and-technical-handoff)
+alone to a fresh [Thinking worker](../experiments/EXP-096-s3-qwen-reference-spark-thinking/README.md)
+on a new local branch from S1. Use SI only for predecessor
+verification under the [protocol](methods/qwen-reference-spark.md).
+Synthesis requires a separate worker and both reviewed closures.
 
 **Resources** Exclusive Spark-B, unchanged exporters and stopped server.
 [Post-load guards](methods/compute.md#post-load-spark-b-round-admission)
