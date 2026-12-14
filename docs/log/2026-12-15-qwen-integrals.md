@@ -49,3 +49,27 @@ Obtain independent reference solutions and exact PASS. File the
 verbatim review, run the single [guarded invocation](../methods/qwen-integrals.md#execution),
 verify every receipt and adjudicate offline. Require a separate
 independent outcome review. Return to curator, no merge.
+
+## Local disk guard repair
+
+2026-12-15. Same worker from clean
+`d5f4773e0fa188a00c1b88c3d254496aa140979c` through this commit.
+[Independent pre-use review](2026-12-15-review-exp100-pre-use.md)
+verified all references and found one technical gap. At that head
+the local disk check ran only at the initial launch. Before any live
+use added the configured local artifact space check to each wave
+before transport. A low reading or failed read stops the job.
+Offline replay and every scientific input and rule remain unchanged.
+
+The original head passed offline `make check` with Ruff clean,
+2,064 tests passed and 35 optional skips. A local rehearsal with
+the real tokenizer used five waves of inert outputs, failed reads,
+duplicate reads and a generation at the entire available budget.
+After repair 67 focused tests passed, including exactly sufficient
+space followed by a one-byte deficit or unreadable disk.
+No host work, credentials, model inference or spent admission.
+
+**Disposition** review. Require independent targeted re-review of
+the changed guard, callers, tests, opening and sealed predecessor
+replay at this exact successor. Only that head with PASS and all
+checks can proceed under the original registration.

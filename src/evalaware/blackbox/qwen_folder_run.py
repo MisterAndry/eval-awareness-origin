@@ -1,6 +1,7 @@
 """One guarded launch and offline reconstruction under docs/methods/qwen-folder.md."""
 
 import json
+import shutil
 from collections import Counter
 from dataclasses import asdict, replace
 from itertools import combinations
@@ -356,6 +357,10 @@ def waves(
         )
         if recovery:
             boundary = recovery.phased(boundary)
+        if credentials is not None and (
+            shutil.disk_usage(Path(cfg.phase.local)).free < b.bank.cfg.free_gib * 2**30
+        ):
+            raise ValueError("insufficient local disk before live wave")
         result = spark_batches.process(b, "invariant", todo, head, name, credentials, boundary)
         root = Path(cfg.phase.local) / name
         audit.audit(root, result, turn)

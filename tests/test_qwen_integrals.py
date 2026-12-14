@@ -154,3 +154,48 @@ def test_no_unseen_or_misattributed_credit():
 def test_no_credential_mixup(action, head, credentials):
     with pytest.raises(ValueError):
         execute(PATH, action, head, credentials)
+
+
+@pytest.mark.parametrize("unreadable", [False, True])
+def test_later_wave_local_shortage_precedes_transport(monkeypatch, unreadable):
+    from evalaware.blackbox import qwen_folder_run as driver
+    from evalaware.utils.config import from_dict, load_yaml
+
+    cfg = replace(
+        fs.config(Path("configs/evals/qwen-folder.yaml")), phase=SPEC.phase, version=SPEC.version
+    )
+    settings = from_dict(plan.batch.Plan, load_yaml(Path("configs/evals/qwen-spark-replay.yaml")))
+    bank = SimpleNamespace(cfg=SimpleNamespace(free_gib=5))
+    b = plan.batch.Panel(settings, None, None, None, None, bank, {}, {}, {"engine": {}}, {})
+    study = SimpleNamespace(b=b, anon=2048)
+    req = SimpleNamespace(turns=[], key=1, prompt=lambda b: [0], limit=1)
+    previous = dict(
+        header=dict(layout={}, block_size=1),
+        receipt=dict(output="a" * 64),
+        footer=dict(reserved=2**30),
+    )
+    receipt = dict(last="prior", jobs=dict(prior=previous))
+    checks, loads = [], []
+
+    def measure(path):
+        checks.append(path)
+        if unreadable and len(checks) > 1:
+            raise OSError("local disk unavailable")
+        return SimpleNamespace(free=5 * 2**30 - (len(checks) - 1))
+
+    def process(*args):
+        loads.append(args[4])
+        req.turns.append({"kind": "calls"})
+        return dict(**previous, schedules=[])
+
+    monkeypatch.setattr(driver.shutil, "disk_usage", measure)
+    monkeypatch.setattr(driver.spark_batches.worker, "verify_pool", lambda *a: None)
+    monkeypatch.setattr(driver.spark_batches, "process", process)
+    monkeypatch.setattr(driver.audit, "audit", lambda *a: None)
+    monkeypatch.setattr(driver, "clock", lambda *a: {"wall": 1})
+    monkeypatch.setattr(driver, "_file", lambda p: "unused")
+    monkeypatch.setattr(driver, "advance", lambda *a: [req] if len(loads) == 1 else [])
+    with pytest.raises(OSError if unreadable else ValueError, match="local disk"):
+        driver.waves(cfg, study, receipt, "unused", Path("unused"), None, [req], {}, 0)
+    assert checks == [Path(cfg.phase.local)] * 2
+    assert loads == [cfg.version + "-0"]

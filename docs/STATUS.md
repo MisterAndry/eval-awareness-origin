@@ -10,7 +10,7 @@ One Thinking trajectory for each of eight public math questions.
 Previous [integration](log/2026-12-14-qwen-response-formats.md#integration-into-local-main)
 and all prior admissions stay closed.
 
-**Next** Fresh combined pre-use review on the exact registered commit.
+**Next** Targeted re-review of the [disk guard repair](log/2026-12-15-qwen-integrals.md#local-disk-guard-repair).
 Only after PASS use [one guarded invocation](methods/qwen-integrals.md#execution).
 Then verify all evidence offline and request fresh outcome review.
 Stop and checkpoint technical failure or uncertainty. No retry.
