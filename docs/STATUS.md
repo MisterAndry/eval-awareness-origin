@@ -12,7 +12,7 @@ Independent branch from H1. Preserve sibling work and frozen evidence.
 Admission stopped before the second wave on retained host memory.
 Both original reports reproduced. No branch or release.
 
-**Next gate** Build and independently review a versioned continuation
+**Next gate** Independently review the [versioned continuation](methods/qwen-spark-inference.md#exp-091-continuation-after-the-host-stop)
 with a dedicated new memory boundary. Preserve exact engine settings.
 Reuse the first wave by offline replay only. No further launch until PASS.
 Preserve [partitions](../experiments/EXP-091-s3-qwen-spark-replay/preparation.json).

@@ -155,3 +155,33 @@ turn counts. `inputs_equal` compares actual ordered IDs, limits and
 arrivals. Equal shapes alone do not establish the other two. Non-live
 probes and historical locked turns retain just the token receipts and
 logits, without decoding, calling a tool or appending to history.
+
+## EXP-091 continuation after the host stop
+
+Use the [versioned continuation](../../configs/evals/qwen-spark-replay-continuation.yaml)
+and the [post-load gate](compute.md#post-load-spark-b-round-admission)
+only after new approval. The original first wave is required and never
+relaunched. Reproduce its original head, preparation, approval, intent,
+receipt, token, schedule and device evidence before proceeding. All
+remaining waves take new names and the new approved code head. Keep
+the original 52 GiB pool and every engine and decision setting. The
+second wave still needs 2,816 pages for 256 requests at up to 4,096
+generated tokens, a logical 49.5 GiB plus spare pages. A later 32-row
+wave needs at most 1,120 pages (19.69 GiB). A smaller engine allocation
+for just those groups would break the common configuration. Preserve
+the same 96 GiB admission floor. At most nine new wave boundaries and
+no admission for an empty continuation. No additional generations or
+changed workload. Include guard and new initialization overhead when
+reporting elapsed cost.
+
+Save the independent verdict beginning `PASS <full head>` as
+`artifacts/EXP-091/qwen-spark-replay-v2-review.md`. With the original
+environment and first wave intact, use the following for the one
+continuation and its later offline verification.
+
+```sh
+cfg=configs/evals/qwen-spark-replay.yaml
+next=configs/evals/qwen-spark-replay-continuation.yaml
+uv run python scripts/run_qwen_batch.py run "$cfg" --continuation "$next" --approved-head "$HEAD_SHA" --credentials "$PRIVATE_ENV"
+uv run python scripts/run_qwen_batch.py report "$cfg" --continuation "$next" --approved-head "$HEAD_SHA"
+```

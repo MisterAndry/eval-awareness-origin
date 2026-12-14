@@ -14,6 +14,7 @@ from evalaware.blackbox import spark_worker as base
 from evalaware.blackbox.qwen_run import _file, _git
 from evalaware.compute import spark
 from evalaware.compute import spark_inference as gpu
+from evalaware.compute import spark_round_admission as admission
 from evalaware.compute import spark_setup as setup
 from evalaware.compute.spark_exclusive import connect
 
@@ -33,7 +34,14 @@ def script(b: batch.Panel, acc: spark.SparkAccess, name: str, job: dict) -> str:
     )
 
 
-def launch(b: batch.Panel, credentials: Path, name: str, job: dict, intent: dict) -> None:
+def launch(
+    b: batch.Panel,
+    credentials: Path,
+    name: str,
+    job: dict,
+    intent: dict,
+    boundary: admission.Boundary | None,
+) -> None:
     """Admit through both original receipts and the larger round guard, once only."""
     original, acc = connect(Path(b.runtime.profile), credentials)
     if (
@@ -43,11 +51,16 @@ def launch(b: batch.Panel, credentials: Path, name: str, job: dict, intent: dict
     ):
         raise ValueError("unapproved checkout or host")
     cmd = script(b, acc, name, job)
-    if setup.monitored_admit(original, acc) < b.profile.admit_kib:
+    setup.check_receipts(original)
+    if boundary is None and setup.monitored_admit(original, acc) < b.profile.admit_kib:
         raise ValueError("insufficient round budget")
     root = Path(b.plan.local) / name
     root.mkdir(mode=0o700)
     spark.publish_record(root / "intent.json", intent)
+    if boundary is not None:
+        admission.admit(root, b.profile, acc, boundary, intent)
+        if setup.monitored_admit(original, acc) < b.profile.admit_kib:
+            raise ValueError("insufficient round budget")
     start = monotonic()
     try:
         result = acc.run(cmd, timeout_s=24 * 3600, redact_stdout=False)
@@ -186,7 +199,13 @@ def verify_header(header: dict, job: dict, ref: dict) -> None:
 
 
 def process(
-    b: batch.Panel, mode: str, groups: list, head: str, name: str, credentials: Path | None
+    b: batch.Panel,
+    mode: str,
+    groups: list,
+    head: str,
+    name: str,
+    credentials: Path | None,
+    boundary: admission.Boundary | None = None,
 ) -> dict:
     """Run one sealed wave or reproduce it, binding every result back to an episode."""
     job = dict(**b.common, mode=mode, groups=[g for _, _, g in groups])
@@ -201,9 +220,14 @@ def process(
     )
     if credentials is not None:
         print(name, len(groups), "groups", flush=True)
-        launch(b, credentials, name, job, intent)
+        launch(b, credentials, name, job, intent, boundary)
     if json.loads((root / "intent.json").read_text()) != intent:
         raise ValueError("stale intent")
+    guard = (
+        {}
+        if boundary is None
+        else dict(admission=admission.verify(root, b.profile, boundary, intent))
+    )
     receipt = json.loads((root / "receipt.json").read_text())
     a, before, after = receipt["available_kib"]
     host = smoke.memory_trace((root / "host").read_text(), b.profile)
@@ -246,4 +270,6 @@ def process(
             raise ValueError("incomplete run")
     if credentials is not None:
         print(name, "verified", flush=True)
-    return dict(footer=footer, header=header, receipt=receipt, host=host, schedules=schedules)
+    return dict(
+        footer=footer, header=header, receipt=receipt, host=host, schedules=schedules, **guard
+    )

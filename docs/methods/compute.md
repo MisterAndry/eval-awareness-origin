@@ -121,3 +121,34 @@ architecture and source revision, and check all model files. No host
 credential is sent in the script. The workspace and all receipts are
 private. Watch host memory and OOM during transfers. One attempt at a
 given boundary. Preserve partial results and diagnose on failure.
+
+### Post-load Spark-B round admission
+
+Only under the [operating amendment](../decisions/ADR-0105-qwen-spark-inference.md#separate-post-load-boundaries-on-2026-12-14).
+The [post-load gate](../../src/evalaware/compute/spark_round_admission.py)
+is separate from the spent empty-host admission. Before each remaining
+EXP-091 wave, reproduce the preceding job and bind its result SHA-256
+and peak reserved bytes to the new intent. Require the original service,
+GPU, architecture, CPU, OOM, disk and workspace checks and recheck the
+remote output digest and exited, zero, no-OOM container state. Refuse
+an occupied target, less than the OS reserve or a shortfall larger
+than the preceding reserved allocation. Restrict the sum of anonymous
+pages and shared memory to at most 2 GiB, against about 0.38 GiB at
+the stop. These conditions screen an idle machine for plausible retained
+memory. They cannot identify the allocator responsible or exclude a
+future race with another user.
+
+Durably publish the reviewed job intent in an exclusive new directory.
+Take the initial measurement. Publish its branch and complete admission
+intent before sending the one-shot command. Repeat the checks, create
+and sync an exclusive remote admission marker and check again. If and
+only if all three readings are below the load floor with all other
+checks satisfied, run the unchanged pinned cache operation once. Require
+the original before and after receipt, a complete new guard, a durable
+outcome and a separate confirmation digest of intent and outcome.
+For a high-memory admission require all three high reads and no action.
+Require the launch floor and both unchanged exporters again before
+load. Keep all existing load and post-exit guards. Preserve every
+directory and stop on any uncertainty, failed check or transmission
+error. No retry, automatic ledger reset or continuation from an
+unresolved boundary. Replay every admission offline.

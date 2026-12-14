@@ -52,3 +52,24 @@ two privately verified, unchanged, GPU-free monitoring services.
 The guard for cache release still requires empty Docker and remains
 spent. The owner also explicitly confirmed access to necessary vLLM
 images and dependencies within this scope.
+
+### Separate post-load boundaries on 2026-12-14
+
+The [verified first large wave](../log/2026-12-14-exp091-run.md)
+left insufficient reported memory to repeat the same engine profile
+despite a clean exit. Changing pool geometry across the comparison
+would add a numerical confound. The overall coordinator confirmed the
+owner's authority for necessary, newly guarded, one-shot cache operations
+at distinct launch boundaries on the exclusive machine. The original
+empty-host authorization and receipts stay spent. Both original
+exporters must stay active and unchanged. No other running container,
+GPU compute, OOM, unresolved prior exit or failed host check is allowed.
+
+Require prior independent review of the
+[post-load procedure](../methods/compute.md#post-load-spark-b-round-admission)
+and the exact versioned continuation. Tie each new boundary to a
+successful preceding load, the next reviewed intent and a remote
+one-use marker. Only a confirmed memory-only shortfall compatible
+with the preceding allocation can trigger the existing pinned operation.
+An uncertain attempt blocks use. No change to platform settings or
+authority over other processes.

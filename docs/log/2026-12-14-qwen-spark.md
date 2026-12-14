@@ -324,3 +324,21 @@ empty-host admission and historical ledgers remain spent.
 procedure. Preserve all 52 GiB cache geometry across matched schedules.
 Require fresh review of authority, guards, durable intent and replay
 before proceeding. Do not inspect comparative scores to change the plan.
+
+## Stage 2 continuation gate
+
+Same worker, clean `2f445609fa090b305a187d7c066d5f97f55c0fba`
+through this build. [Authority](../decisions/ADR-0105-qwen-spark-inference.md#separate-post-load-boundaries-on-2026-12-14)
+confirmed by the overall coordinator. The [v2 continuation](../methods/qwen-spark-inference.md#exp-091-continuation-after-the-host-stop)
+reuses wave zero without model access and enforces one guarded memory
+decision per remaining launch. No change to registration, worker, inputs
+or branch rule. Replayed the first 112 groups locally, checked the next
+66 groups and 1,072 requests, including the 2,816-page maximum. No
+comparative score, new host action, cache release or further inference.
+97 focused offline tests passed, including failure injection with an
+inert action and duplicated or damaged receipt checks.
+
+**Disposition** review. Require independent review of the new boundaries,
+sole memory action, exact first-wave replay and launch chain from the
+approved numerical head. No launch until exact PASS. Verify all jobs
+and obtain a fresh outcome verdict before any handoff.

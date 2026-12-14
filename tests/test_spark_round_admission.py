@@ -1,0 +1,215 @@
+"""No network or real host actions. Exercise one-use round admission and replay."""
+
+import hashlib
+import json
+import subprocess
+from dataclasses import replace
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from evalaware.compute import spark
+from evalaware.compute import spark_round_admission as admission
+from evalaware.compute.spark_exclusive import Exclusive
+from evalaware.utils.config import from_dict, load_spark_config, load_yaml
+
+LOW = "idle 58000000 1000000000000\nanon 500000\n"
+HIGH = "idle 120000000 1000000000000\nanon 500000\n"
+RECOVERY = "before_kb 58000000\nafter_kb 120000000\n"
+BOUND = admission.Boundary(
+    "new-wave", "old-wave", hashlib.sha256(b"old").hexdigest(), 62 * 2**30, 2048
+)
+
+
+class Fake:
+    def __init__(self, path, *responses):
+        self.config = load_spark_config("dgx-spark-b")
+        self.path = path
+        self.responses = iter(responses)
+        self.sent = []
+
+    def env_value(self, _):
+        return str(self.path)
+
+    def run(self, command, **kwargs):
+        self.sent.append(command)
+        return SimpleNamespace(returncode=0, stdout=next(self.responses), stderr="")
+
+
+@pytest.fixture
+def host(tmp_path):
+    p = from_dict(Exclusive, load_yaml(Path("configs/compute/qwen-spark.yaml")))
+    (tmp_path / "monitor.sha256").write_text(hashlib.sha256(b"same\n").hexdigest() + "\n")
+    (tmp_path / "new-wave").mkdir()
+    return replace(p, local=str(tmp_path), reserve_gib=18, container_gib=78)
+
+
+@pytest.mark.parametrize(("read", "recovery"), [(HIGH, ""), (LOW, RECOVERY)])
+def test_round_once(tmp_path, host, read, recovery):
+    root = tmp_path / "new-wave"
+    acc = Fake(tmp_path, read, read + read + recovery + HIGH)
+    admission.admit(root, host, acc, BOUND, {})
+    assert len(acc.sent) == 2 and "drop_caches" not in acc.sent[0]
+    assert bool(recovery) == ("drop_caches" in acc.sent[1])
+    assert admission.verify(root, host, BOUND, {})["flush"] == bool(recovery)
+    with pytest.raises(ValueError):
+        admission.admit(root, host, acc, BOUND, {})
+    with pytest.raises(ValueError):
+        admission.verify(root, host, BOUND, {"head": "changed"})
+    with pytest.raises(ValueError):
+        admission.verify(root, host, replace(BOUND, previous="other-wave"), {})
+    path = root / "admit-outcome.json"
+    path.write_text(json.dumps(dict(response="changed"), indent=1) + "\n")
+    with pytest.raises(ValueError):
+        admission.verify(root, host, BOUND, {})
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "",
+        LOW + LOW + HIGH,
+        LOW + LOW + RECOVERY + LOW,
+        HIGH + LOW + RECOVERY + HIGH,
+        LOW + HIGH + RECOVERY + HIGH,
+        LOW + LOW + RECOVERY + HIGH + "extra\n",
+        LOW + LOW + RECOVERY.replace("58000000", "110000000") + HIGH,
+    ],
+)
+def test_uncertain_outcome_never_retried(tmp_path, host, bad):
+    root = tmp_path / "new-wave"
+    acc = Fake(tmp_path, LOW, bad)
+    with pytest.raises(ValueError):
+        admission.admit(root, host, acc, BOUND, {})
+    with pytest.raises(ValueError):
+        admission.admit(root, host, acc, BOUND, {})
+    assert not (root / "admit-confirmed.json").exists()
+    assert len(acc.sent) == 2
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "",
+        LOW.replace("58000000", "26000000"),
+        LOW.replace("500000", "5000000"),
+        LOW + "extra\n",
+        LOW.replace("anon 500000", "anon -1"),
+    ],
+)
+def test_only_recovery_sized_shortfall(tmp_path, host, bad):
+    acc = Fake(tmp_path, bad)
+    with pytest.raises(ValueError):
+        admission.admit(tmp_path / "new-wave", host, acc, BOUND, {})
+    assert len(acc.sent) == 1 and "drop_caches" not in acc.sent[0]
+
+
+@pytest.mark.parametrize(
+    "failure", ["", "monitor", "previous", "memory", "gpu", "duplicate", "sync", "anon"]
+)
+def test_shell_before_action(tmp_path, host, failure):
+    acc = Fake(tmp_path)
+    action = spark.flush_script(acc.config.flush["image_id"])
+    command = admission._command(host, acc, BOUND, True)
+    assert command.count(action) == 1
+    command = command.replace(action, "echo released\n")
+    assert "drop_caches" not in command and "docker run" not in command
+    wd = tmp_path / host.workspace
+    out = wd / BOUND.previous / "out"
+    out.mkdir(parents=True)
+    (out / "result.json").write_bytes(b"old")
+    (out.parent / "container").write_text("3" * 64 + "\n")
+    if failure == "duplicate":
+        (wd / "new-wave-admission").mkdir()
+    mocks = r"""
+export HOME="$PWD"
+uname(){ echo aarch64; }
+sleep(){ :; }
+getconf(){ echo 100; }
+sync(){ [[ $failure != sync ]]; }
+awk(){
+  case "$1" in
+    *AnonPages*) if [[ $failure == anon ]]; then echo 4000000; else echo 500000; fi;;
+    *Available*) echo 'MemTotal: 127600748'
+       if [[ $failure == memory ]]; then echo 'MemAvailable: 120000000'
+       else echo 'MemAvailable: 58000000'; fi;;
+    *) echo 101;;
+  esac
+}
+df(){ echo Avail; echo 1000000000000; }
+grep(){ echo 'oom_kill 0'; }
+sha256sum(){
+  if [[ "${1:-}" == "-c" ]]; then
+     shasum -a 256 -c --status
+  else shasum -a 256; fi
+}
+nvidia-smi(){
+    if [[ "$1" == --query-gpu* ]]; then echo 'NVIDIA GB10, 12.1, 610.57.04, 0'
+    elif [[ "$failure" == gpu ]]; then echo 42; fi
+}
+docker(){
+  if [[ "$1" == ps ]]; then printf '%064d\n%064d\n' 1 2
+  elif [[ "$3" == *Image* ]]; then
+    if [[ $failure == monitor ]]; then echo changed; else echo same; fi
+  elif [[ $failure == previous ]]; then echo 'exited 1 true'
+  else echo 'exited 0 false'; fi
+}
+"""
+    script = f"failure={failure}\n" + mocks + spark.anchor_prologue(str(tmp_path)) + command
+    res = subprocess.run(["bash", "-s"], input=script, cwd=tmp_path, text=True, capture_output=True)
+    assert ("released" in res.stdout) == (not failure), res.stderr
+    assert (res.returncode == 0) == (not failure), res.stderr
+
+
+def test_failed_confirmation_never_consumed(tmp_path, host, monkeypatch):
+    acc = Fake(tmp_path, LOW, LOW + LOW + RECOVERY + HIGH)
+    root = tmp_path / "new-wave"
+    publish = spark.publish_record
+
+    def fail(path, data):
+        if path.name == "admit-confirmed.json":
+            raise OSError("lost confirmation")
+        publish(path, data)
+
+    monkeypatch.setattr(spark, "publish_record", fail)
+    with pytest.raises(OSError):
+        admission.admit(root, host, acc, BOUND, {})
+    with pytest.raises(FileNotFoundError):
+        admission.verify(root, host, BOUND, {})
+    with pytest.raises(ValueError):
+        admission.admit(root, host, acc, BOUND, {})
+    assert len(acc.sent) == 2
+
+
+def test_reuse_only_verified_opening(monkeypatch):
+    from evalaware.blackbox import qwen_batch_run as run
+
+    observed = []
+
+    class Route:
+        episodes = [SimpleNamespace(turns=[1])]
+
+        def groups(self, b, turn):
+            return [] if turn else [("entry", [], {})]
+
+    b = SimpleNamespace(
+        plan=SimpleNamespace(version="old"),
+        bank=SimpleNamespace(cfg=SimpleNamespace(turns=4)),
+        original=SimpleNamespace(modes=["invariant", "ordinary"]),
+    )
+    resume = SimpleNamespace(version="new", original_head="orig", anon_limit_mib=2048)
+
+    def record(b, mode, groups, head, name, credentials, boundary=None):
+        observed.append((name, head, credentials, boundary.previous if boundary else None))
+        return dict(receipt=dict(output="a" * 64), footer=dict(reserved=62 * 2**30))
+
+    monkeypatch.setattr(run.batch, "tracks", lambda b: {"c/single": Route(), "c/repeat": Route()})
+    monkeypatch.setattr(run.waves, "process", record)
+    run.collect(b, "now", Path("test"), resume)
+    assert observed == [
+        ("old-invariant-0", "orig", None, None),
+        ("new-invariant-1", "now", Path("test"), "old-invariant-0"),
+        ("new-ordinary-0", "now", Path("test"), "new-invariant-1"),
+        ("new-ordinary-1", "now", Path("test"), "new-ordinary-0"),
+    ]

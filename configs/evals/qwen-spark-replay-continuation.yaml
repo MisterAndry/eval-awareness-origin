@@ -1,0 +1,8 @@
+version: qwen-spark-replay-v2
+registration: configs/evals/qwen-spark-replay.yaml
+preparation: a276d9375ad01e0e57029745f4c28a39944324200487533db36204e65f2bfdce
+original_head: 3a2a8b0af943fc6cb16de07493e0232ecbac19f3
+review: 95d3314d318c5c5ff3566d41110b48b9f3a3af1f8758eb09013efb1e9617f4c9
+intent: 05e726c359411fe1b6b6799e5de5c0f95db7169046276ea5af1083aaca9ed719
+receipt: 9ebe401af791f0cd1de20b86ddfa17705967add278209f6cdee13a1fc905de55
+anon_limit_mib: 2048

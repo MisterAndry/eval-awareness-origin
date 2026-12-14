@@ -1,0 +1,187 @@
+"""One guarded admission per new Spark-B wave, docs/methods/compute.md."""
+
+import json
+import re
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+from evalaware.compute import spark
+from evalaware.compute.spark_exclusive import Exclusive, checked, parse_idle
+from evalaware.compute.spark_inference import digest, payload
+from evalaware.compute.spark_setup import service_guard
+
+
+@dataclass(frozen=True)
+class Boundary:
+    """Prior verified load and current intent bind each one-use admission."""
+
+    name: str
+    previous: str
+    previous_output: str
+    reserved: int
+    anon_limit_mib: int
+
+    def __post_init__(self) -> None:
+        if (
+            not all(re.fullmatch("[a-z][a-z0-9-]*", v) for v in (self.name, self.previous))
+            or self.name == self.previous
+            or not re.fullmatch("[a-f0-9]{64}", self.previous_output)
+            or min(self.reserved, self.anon_limit_mib) <= 0
+        ):
+            raise ValueError("invalid memory boundary")
+
+
+def _floor(profile: Exclusive, boundary: Boundary) -> int:
+    # The shortfall must fit within the preceding job's reserved GPU bytes.
+    return max(profile.reserve_gib * 2**20, profile.admit_kib - boundary.reserved // 1024)
+
+
+def _probe(profile: Exclusive, acc: spark.SparkAccess, boundary: Boundary) -> str:
+    """Check previous output and exit, the exact running services and low anonymous memory."""
+    return (
+        service_guard(profile, acc)
+        + f"""
+test -d {profile.workspace} && test ! -L {profile.workspace} || exit 64
+cd {profile.workspace}
+job={boundary.name}
+previous={boundary.previous}
+test ! -e "$job" && test ! -L "$job" || exit 65
+test ! -L "$previous" && test ! -L "$previous/out" || exit 65
+test ! -L "$previous/out/result.json" && test -f "$previous/out/result.json" || exit 65
+echo '{boundary.previous_output}  {boundary.previous}/out/result.json' | sha256sum -c --status
+prev=$(capture cat "$previous/container") || exit 66
+[[ "$prev" =~ ^([0-9a-f]{{64}})$'\\n@'$ ]] || exit 66
+previous_cid=${{BASH_REMATCH[1]}}
+expected="exited 0 false"
+status_fmt='{{{{.State.Status}}}} {{{{.State.ExitCode}}}} {{{{.State.OOMKilled}}}}'
+exact docker inspect --format "$status_fmt" "$previous_cid"
+check_bound() {{
+    used=$(capture awk '/^(AnonPages|Shmem):/ {{
+      if(NF!=3 || $2!~/^[0-9]+$/ || $3!="kB" || seen[$1]++) exit 1
+      sum+=$2; n++}} END{{if(n!=2) exit 1; printf "%.0f\\n",sum}}' /proc/meminfo) || exit 67
+    [[ "$used" =~ ^([0-9]{{1,10}})$'\\n@'$ ]] || exit 67
+    anon=${{BASH_REMATCH[1]}}
+    (( anon <= {boundary.anon_limit_mib * 1024} )) || exit 67
+    (( avail >= {_floor(profile, boundary)} )) || exit 67
+    echo "anon $anon"
+}}
+check_bound
+"""
+    )
+
+
+def _command(profile: Exclusive, acc: spark.SparkAccess, boundary: Boundary, flush: bool) -> str:
+    """Reserve a permanent remote marker and recheck admission right before any operation."""
+    condition = "<" if flush else ">="
+    check = f"(( avail {condition} {profile.admit_kib} )) || exit 68\n"
+    script = (
+        _probe(profile, acc, boundary)
+        + check
+        + """
+mkdir -m 700 "$job-admission"
+sync -f "$job-admission"
+read_idle
+check_bound
+"""
+    )
+    script += check
+    if flush:
+        image_id = acc.config.flush["image_id"]
+        if not re.fullmatch("sha256:[a-f0-9]{64}", image_id):
+            raise ValueError("invalid flush image")
+        script += spark.flush_script(image_id)
+    return script + "read_idle\ncheck_bound\n"
+
+
+def _parse(lines: list[str], profile: Exclusive, boundary: Boundary) -> int:
+    if len(lines) != 2:
+        raise ValueError("invalid guard")
+    available = parse_idle(profile, lines[0])
+    m = re.fullmatch(r"anon ([0-9]{1,10})\n", lines[1])
+    if not m or int(m[1]) > boundary.anon_limit_mib * 1024 or available < _floor(profile, boundary):
+        raise ValueError("bad pressure receipt")
+    return available
+
+
+def _verify(profile: Exclusive, boundary: Boundary, initial: str, response: str) -> bool:
+    initial_kib = _parse(initial.splitlines(keepends=True), profile, boundary)
+    flush = initial_kib < profile.admit_kib
+    rows = response.splitlines(keepends=True)
+    if len(rows) != (8 if flush else 6):
+        raise ValueError("unexpected round admission")
+    before = [_parse(rows[i : i + 2], profile, boundary) for i in (0, 2)]
+    after = _parse(rows[-2:], profile, boundary)
+    if any((v < profile.admit_kib) != flush for v in before) or after < profile.admit_kib:
+        raise ValueError("conflicting round admission")
+    if flush:
+        raw = "".join(rows[4:6])
+        if not re.fullmatch(r"before_kb [1-9][0-9]*\nafter_kb [1-9][0-9]*\n", raw):
+            raise ValueError("bad release receipt")
+        prior, post = spark.parse_flush_result(raw)
+        if not _floor(profile, boundary) <= prior < profile.admit_kib <= post <= profile.memory_kib:
+            raise ValueError("unverified memory recovery")
+    return flush
+
+
+def _intent(profile: Exclusive, boundary: Boundary, job: dict, initial: str) -> dict:
+    return dict(
+        profile=asdict(profile),
+        boundary=asdict(boundary),
+        intent=digest(payload(job)),
+        initial=initial,
+        flush=_parse(initial.splitlines(keepends=True), profile, boundary) < profile.admit_kib,
+    )
+
+
+def _proof(root: Path) -> dict:
+    return {
+        file: digest((root / file).read_bytes())
+        for file in ("admit-intent.json", "admit-outcome.json")
+    }
+
+
+def verify(root: Path, profile: Exclusive, boundary: Boundary, job: dict) -> dict:
+    """Validate the complete admission and publication order witness without host access."""
+
+    def read(name: str) -> dict:
+        data = (root / name).read_text()
+        value = json.loads(data)
+        if not isinstance(value, dict) or json.dumps(value, indent=1) + "\n" != data:
+            raise ValueError("invalid admission file")
+        return value
+
+    witness = read("admit-confirmed.json")
+    if witness != _proof(root):
+        raise ValueError("unverified admission")
+    intent = read("admit-intent.json")
+    outcome = read("admit-outcome.json")
+    if (
+        payload(intent) != payload(_intent(profile, boundary, job, intent["initial"]))
+        or set(outcome) != {"response"}
+        or not isinstance(outcome["response"], str)
+        or _verify(profile, boundary, intent["initial"], outcome["response"]) != intent["flush"]
+    ):
+        raise ValueError("changed admission")
+    return dict(
+        flush=intent["flush"],
+        initial_kib=_parse(intent["initial"].splitlines(True), profile, boundary),
+        after_kib=_parse(outcome["response"].splitlines(True)[-2:], profile, boundary),
+        witness=witness,
+    )
+
+
+def admit(
+    root: Path, profile: Exclusive, acc: spark.SparkAccess, boundary: Boundary, job: dict
+) -> None:
+    """Spend exactly one versioned admission. Any disputed outcome blocks continuation."""
+    if root.name != boundary.name or any(root.glob("admit-*")):
+        raise ValueError("spent or wrong admission")
+    initial = checked(acc, _probe(profile, acc, boundary))
+    intent = _intent(profile, boundary, job, initial)
+    cmd = _command(profile, acc, boundary, intent["flush"])
+    spark.publish_record(root / "admit-intent.json", intent)
+    result = checked(acc, cmd)
+    _verify(profile, boundary, initial, result)
+    spark.publish_record(root / "admit-outcome.json", dict(response=result))
+    spark.publish_record(root / "admit-confirmed.json", _proof(root))
+    verify(root, profile, boundary, job)
