@@ -576,3 +576,185 @@ the model transition and cleanup and excludes shared initial admission
 and post-run reporting. Divide by Spark phase wall for a same-panel
 speed ratio. For eight hours give both fractional volume and whole
 passes at constant observed cost, with no sustained-service claim.
+
+### Verify the completed EXP-093 record
+
+Both phases and all five admissions are spent. No new generation or
+host access is required. With approved private evidence in place, use
+only the offline commands below after the v6 report above. The full
+report includes confirmation replay. The plot and extra turn breakdown
+verify pinned sources and add no decision.
+
+```sh
+cfg=configs/evals/qwen-spark-confirmation.yaml
+FULL=37912b1443d3c309fe60471d3e0becf4ef4dd9f5
+CONFIRM=8796e8e0b66e35523b00f8de2e6c18f55f6754ae
+PIN=ecc4518bd7067b57dada7a81af75f9bb35a1a79e4a93af14e4b2562f1a937bca
+digest=059a60f8854552c26efd3fc9a63f969136f9c049315947bd17fd3277b45efc19
+timing=9f9e26e24ddd22fd46dda3828bda2828a835999799cfe8173b8146a7c19aac1b
+uv run python scripts/run_qwen_confirmation.py report "$cfg" --approved-head "$FULL" --confirm-head "$CONFIRM" --confirm-pin "$PIN"
+uv run python scripts/plot_qwen_confirmation.py "$cfg" --digest "$digest"
+uv run python scripts/summarize_qwen_confirmation.py "$cfg" --timing "$timing" | cmp - experiments/EXP-093-s3-qwen-spark-confirmation/results/full/turns.json
+```
+
+## Reusing the offline 4B setup in a new study
+
+The completed engineering batch confers no new launch or data
+permission. Start with a new scope, registration, evidence namespace
+and independent pre-use gate. Keep one platform for both sides of a
+scientific contrast. A deployment, tokenizer, workload, reasoning
+mode, KV layout, instrumentation or scheduling change can alter the
+realized experiment. Do a small authorized smoke on representative
+inputs first. Compare the intended groups with a fixed reference,
+exact repeats and the actual tools before freezing a fresh test.
+Preserve the original evidence and keep any new results separate.
+
+### Resolve the environment without downloading
+
+1. Use a dedicated checkout at the reviewed code revision, Python
+   3.11 and [locked local dependencies](../../uv.lock). Verify the
+   local environment with `uv pip check --offline` and import
+   `evalaware` via `uv run`. Check its resolved file is in this
+   checkout. Use `UV_OFFLINE=1 UV_NO_SYNC=1 HF_HUB_OFFLINE=1` and a
+   dedicated `UV_CACHE_DIR`. After relocation check editable imports,
+   launchers and lock versions. Keep private receipts and local
+   source snapshots available. The replay checks both original
+   tokenizers, archive and trace without loading a Mac model.
+2. Resolve the Spark-B configuration using the runtime profile and
+   `spark_exclusive.connect`. Privately supply `PRIVATE_ENV` as a
+   path to the file containing the two keys named in the
+   [access config](../../configs/compute/dgx-spark-b.yaml). Keep trust
+   configuration local. Never source the file or put its contents
+   in shell history, job payloads or results. The helper uses the
+   approved SSH alias and anchored work root. Transfer only authorized
+   prompt token IDs, exact model settings and pinned worker
+   code. No remote repository clone or credential forwarding.
+3. Reuse `<approved work root>/<profile.workspace>/weights`. Verify
+   the [official snapshot](../../configs/compute/qwen-file-4b.yaml)
+   at revision `851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a` including
+   all file hashes, count and byte size. Verify the exact local
+   [ARM64 image](../../configs/compute/qwen-spark-runtime.yaml) by
+   manifest, configuration ID and source revision. Use
+   `spark_setup.image_script` and `weights_script(..., download=False)`
+   inside a reviewed service guard. The immutable image contains
+   Python 3.14.11, PyTorch 2.14.0+cu132, CUDA 13.2, Transformers
+   5.27.1, Triton 3.8.0 and vLLM 0.35.0rc1.dev892+g5a571ad7f.
+   The local Transformers 5.17.0 renders the original template.
+   Missing pins, weight drift or failed host checks block reuse.
+   No implicit pull or installation.
+4. Keep the local receipts of the original services and monitoring
+   baseline private. If a new authorization requires a different host
+   state, agree on a new reviewed admission. Never regenerate a
+   trusted service digest from an unverified host. Never spend a
+   historical intent, recovery marker, approval or job name again.
+
+### Choose a group by total context
+
+For request i, `L_i` includes every input ID in this turn (system,
+schemas, preceding assistant and tool turns, native chat template)
+plus the **full allowed output**, even for early-stopping requests.
+Re-render every continuation and recount. The frozen layout uses
+`p_i = 3 + ceil(L_i / 576)` pooled 18 MiB pages. Check all three
+limits independently before each group and again on the device.
+
+- Every `L_i ≤ 18,432`. No silent truncation or output-cap change.
+- At most `max_num_seqs=256` requests. A later frozen group has at
+  most 32 even when more would fit.
+- `sum(p_i) ≤ 2,957` of 2,958 available pages. Use the actual
+  heterogeneous sum, or apply the worst length to all requests.
+
+Calculated uniform ceilings use `min(256, floor(2957/p))`. K means
+1,024 IDs. The suggested widths are conservative planning choices
+among measured short-input widths, conditional on new approval and
+a small smoke at the intended length. None of the long uniform rows
+is a measured safety or throughput result.
+
+| Total L per request | Pages each | Calculated ceiling | Suggested first group after smoke | Pages at suggestion |
+|---|---:|---:|---:|---:|
+| 1K | 5 | 256 | 256 | 1,280 |
+| 5K | 12 | 246 | 128 | 1,536 |
+| 8K | 18 | 164 | 128 | 2,304 |
+| 12K | 25 | 118 | 64 | 1,600 |
+| 16K | 32 | 92 | 64 | 2,048 |
+| 18K | 35 | 84 | 64 | 2,240 |
+| Archive first turn ≤433 + 1,024 | 6 | 256 | 256 | 1,536 |
+| Native first turn ≤433 + 4,096 | 11 | 256 | 256 | 2,816 |
+| Speed study later input ≤841 + 4,096 | 12 | 246 | 32 | 384 |
+
+If the stated length covers **only the input**, including prior
+history, the calculated ceiling changes again.
+
+| Input IDs | Ceiling with 1,024 new IDs | Ceiling with 4,096 new IDs |
+|---|---:|---:|
+| 1K | 256 | 246 |
+| 5K | 211 | 155 |
+| 8K | 155 | 118 |
+| 12K | 109 | 92 |
+| 16K | 86 | Exceeds context |
+| 18K | Exceeds context | Exceeds context |
+
+For example, at an **input** length of 5K a 4,096-ID output allowance
+makes L=9,216 and p=19. At most 155 uniform requests fit, so try
+128 only after qualification. An 18K input has no generation room
+in this profile. Shorten a future workload prospectively or register
+a different configuration before testing it. Never change a frozen
+episode to fit.
+
+The distinct `max_num_batched_tokens=8192` limits work per scheduler
+step. Chunked prefill can split even a single long input across steps.
+For example 256 inputs of 433 IDs cannot all be prefetched in one
+step. The trace records physical rows and actual per-row tokens.
+Group width, active requests and observed decode rows can differ.
+
+### Why continuation width is 32
+
+[EXP-091](../../experiments/EXP-091-s3-qwen-spark-replay/README.md)
+used 32 as a common fixed reference. [EXP-092](../../experiments/EXP-092-s3-qwen-spark-speed/README.md#decision)
+varied the first-turn offer, retaining the later ceiling for all
+ranked candidates. Compaction at 32 keeps page headroom even for
+longer histories. The worst legal context would use 1,120 pages
+at 32. No separate continuation optimum was tested. Many short
+continuations might fit at a larger width, but changing that rule
+requires a new qualification. Check the [actual per-turn cost](../../experiments/EXP-093-s3-qwen-spark-confirmation/README.md#where-continuation-time-went)
+before investing in it. The second load includes startup and guards
+that a wider group alone would still incur.
+
+### Submit and close a new authorized job
+
+- Bind job identity to reviewed code, engine settings, prompt hashes,
+  ordered membership, worker and support digests, verified previous
+  exit and the current approval. Follow the [post-load gate](compute.md#post-load-spark-b-round-admission)
+  only with new explicit authority. The studied profile requires
+  96 GiB available at load, 78 GiB container including a 52 GiB
+  pool, 18 GiB host reserve, at least 124 GiB free disk at the
+  initial check, and the unchanged monitored services. Reject CPU,
+  GPU, OOM or memory ambiguity. A quiet GPU with low available RAM
+  is insufficient. Any newly permitted memory operation requires
+  its own confirmed memory-only cause checks, exclusive marker and
+  durable before and after records.
+- Use the [guarded launcher](../../src/evalaware/compute/spark_batches.py).
+  Run the image by ID with `--pull never`, no network, no root,
+  read-only input and weights, and one private output directory.
+  Keep eager Triton, text only, synchronous in-process execution,
+  no speculation, prefix caching or quantization. Set BI before
+  vLLM import. Verify actual tensor types including BF16 KV and
+  convolution and FP32 recurrent state. Reuse the recorded engine
+  object, seed 5702 and explicit temperature zero. Render without
+  extra special tokens, confirm round trips and keep terminal IDs
+  248044 and 248046 as stops. Treat malformed, capped and unclosed
+  reasoning outputs as registered failures. Never send reasoning
+  to the tool parser. Keep public and private outputs separate.
+- Monitor from outside the container at approximately two-second
+  intervals. A bad reading, OOM or reserve breach aborts our load.
+  Require full trace accounting, acceptable sample gaps, exit 0,
+  no OOM flag, idle GPU and unchanged services, exact output and
+  host hashes, legal stops and complete histories. Verify the
+  original summary before any re-analysis. Stop and retain partial
+  evidence on error. Diagnose transport loss by passive inspection.
+  Version and independently review any recovery before further use.
+- Close the engine after the load. Preserve weights, image,
+  configurations, dependencies, private traces and approvals. Keep
+  monitoring intact. Leave the old server stopped unless separately
+  instructed. Record measured wall and warmed cost separately,
+  compare exact IDs and task-level switches in both directions and
+  obtain independent outcome review before drawing any conclusion.

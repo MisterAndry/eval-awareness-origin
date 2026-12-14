@@ -766,3 +766,30 @@ only for the historical phase, with this outcome head, the previous
 approved confirmation head and the [recorded timing pin](2026-12-14-exp093-run.md#reserved-confirmation).
 No confirmation relaunch. Stop on any failure and obtain a separate
 outcome and method review. No scientific adoption.
+
+## Stage 4 final outcome gate
+
+Same worker from clean `37912b1443d3c309fe60471d3e0becf4ef4dd9f5`
+through this result. Confirmation outcome `make check` passed Ruff and
+1,941 tests with 35 skips. [Independent combined PASS](2026-12-14-review-exp093-confirm.md)
+filed before the only full launch. [Execution and digests](2026-12-14-exp093-run.md#full-historical-replay)
+include the final host, GPU and retained dependency checks.
+The [registered result](../../experiments/EXP-093-s3-qwen-spark-confirmation/README.md#historical-replication)
+preserves the 4B decision with individual changes. No historical
+Thinking result, scientific change or adoption.
+
+Reproduced all phase reports offline. Tested both page-capacity tables
+against the actual pool using each valid uniform ceiling and rejection
+at the next request. The [reusable guide](../methods/qwen-spark-inference.md#reusing-the-offline-4b-setup-in-a-new-study)
+separates the fixed continuation control, measured short requests and
+calculated longer lengths. The new descriptive scripts only verify
+existing records. 14 confirmation tests passed, including the clock
+partition and read directions. Verified all installed package versions
+against the lock and offline dependency compatibility.
+
+**Disposition** review. Obtain fresh independent final outcome and
+method review, including cost, paired switches, plot, guarded launch
+evidence, held-out scope, capacity and portability. No live host action
+by reviewer. After PASS file the record, run final checks, close this
+engineering batch and return the clean branch to the overall coordinator.
+Do not reuse any launch, guard authorization or partial evidence.

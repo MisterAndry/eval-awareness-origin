@@ -205,3 +205,48 @@ def test_unclear_text_is_valid_and_blank_outside_overlap_blocks_replication(tmp_
     assert tables["full"]["by_arm"]["user"]["empty_final"]["counts"]["10"] == 1
     assert details["full"][0]["grades"][1]["empty_final"]
     assert not tables["overlap"]["changed"]["ids"]["episodes"]
+
+
+def test_plot_correlated_rates_and_bounds():
+    from evalaware.blackbox import qwen_confirmation_plot as plot
+
+    b = panel()
+    d, _ = analysis.comparison(b, turns(b, set()), turns(b, {(1, "direct"), (1, "formal")}), [1, 2])
+    label, fraction, task, bounds = plot.changes(d)[0]
+    assert fraction == 2 / 16 and task == 1 / 2 and bounds[0] < task < bounds[1]
+    with pytest.raises(ValueError):
+        plot.changes(dict(d, episodes=8))
+
+
+def test_descriptive_load_timing_excludes_warmup():
+    from evalaware.blackbox.qwen_confirmation_cost import breakdown
+
+    row = dict(input_ids=[10], output_ids=[20, 30])
+    groups = [dict(rows=[row], seconds=4), dict(rows=[row, row], seconds=6)]
+    job = dict(
+        groups=2,
+        requests=3,
+        wall=30,
+        receipt_sha256="ok",
+        receipt=dict(guard_s=5),
+        header=dict(setup_seconds=7),
+    )
+    timers = dict(render={"archive": 2}, accept=[4, 1], receipt="ok")
+    warm = dict(worker_s=4, turns=1)
+    out = breakdown(job, groups, timers, warm)
+    assert out["generated"] == 4 and out["turns"] == 2 and out["active_s"] == 9
+    assert out["other_s"] == 5
+    for broken in (dict(job, wall=23), dict(job, receipt_sha256="different"), dict(job, groups=3)):
+        with pytest.raises(ValueError):
+            breakdown(broken, groups, timers, warm)
+
+
+def test_figure_read_direction():
+    from evalaware.blackbox.qwen_confirmation_plot import reads
+
+    b = panel()
+    x = turns(b, {(1, "user"), (2, "direct")})
+    y = turns(b, {(2, "permitted"), (1, "direct")})
+    table, _ = analysis.comparison(b, x, y, [1, 2])
+    assert reads(table)[:2] == [("user", 0, 1), ("permitted", 1, 0)]
+    assert ("direct", 1, 1) in reads(table)

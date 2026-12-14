@@ -3,19 +3,16 @@
 _Last updated 2026-12-14._
 
 **Active batch** [Qwen 4B on Spark-B](log/2026-12-14-qwen-spark.md).
-Stage 4, one dedicated checkout and writer.
-[Reserved confirmation](../experiments/EXP-093-s3-qwen-spark-confirmation/README.md#reserved-confirmation)
-completed under [prior review](log/2026-12-14-review-exp093-pre-use-2.md).
+Stage 4, single dedicated writer. [EXP-093](../experiments/EXP-093-s3-qwen-spark-confirmation/README.md#historical-replication)
+completed. [Run ledger](log/2026-12-14-exp093-run.md#full-historical-replay).
+Original decision preserved with individual changes.
 
-**Next gate** Fresh independent confirmation outcome and conditional
-historical pre-use review at the [checkpoint](log/2026-12-14-qwen-spark.md#stage-4-confirmation-outcome-gate).
-Use [the run ledger](log/2026-12-14-exp093-run.md) and
-[procedure](methods/qwen-spark-inference.md#one-time-confirmation).
-No full replay until PASS. Stop on any error. Separate final outcome
-and method review. No scientific release or adoption.
+**Next gate** Fresh independent [outcome and method review](log/2026-12-14-qwen-spark.md#stage-4-final-outcome-gate).
+[Offline replay only](methods/qwen-spark-inference.md#verify-the-completed-exp-093-record).
+[Future use](methods/qwen-spark-inference.md#reusing-the-offline-4b-setup-in-a-new-study)
+requires separate authority. No scientific release or adoption.
 
-**Resources** Spark-B only. GPU idle, [both exporters](methods/compute.md#restored-monitoring-services)
-unchanged, original server stopped, available memory below launch floor.
-All past admissions spent. Only new one-shot boundaries under
-[ADR-0105](decisions/ADR-0105-qwen-spark-inference.md).
-No training, other hosts, new tasks, merge or publication.
+**Resources** GPU idle, [both exporters](methods/compute.md#restored-monitoring-services)
+unchanged, original server stopped. Keep all private evidence,
+snapshots and offline dependencies. All admissions spent.
+No further host use, generation, merge or publication.
