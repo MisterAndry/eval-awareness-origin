@@ -560,3 +560,17 @@ dependencies from the prior approved v3 head. Require exact PASS for
 the bounded observation, high-only ordinary start, preserved BI wave
 and subsequent chain. Stop on any failure and preserve a separate
 fresh outcome gate.
+
+## Stage 3 second-turn stop
+
+Same worker from clean `4460e3376da186272d880118b503a8b8077643f3`
+through this checkpoint. Offline `make check` passed Ruff and 1,927
+tests with 35 skips. [V4 approval](2026-12-14-review-exp092-window.md)
+filed before [the remaining initial turns and guard stop](2026-12-14-exp092-run.md#v4-first-turns-complete-and-second-turn-guard-stop).
+Separate inspections found no remote marker or job for the next
+boundary. No second-turn load, comparative speed or decision.
+
+**Disposition** continue. Verify all openings and partial intent,
+require positive evidence of the pre-mutation stop and retain the
+same resource and observation rules. No repeat of earlier jobs or
+recoveries. Fresh version and independent review before use.
