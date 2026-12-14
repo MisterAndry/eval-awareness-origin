@@ -73,3 +73,20 @@ one-use marker. Only a confirmed memory-only shortfall compatible
 with the preceding allocation can trigger the existing pinned operation.
 An uncertain attempt blocks use. No change to platform settings or
 authority over other processes.
+
+### Inference navigation
+
+Owner addendum, 2026-12-14.
+
+The owner asks that an agent receiving any inference task can find
+the procedure without a separate prompt naming a model or machine.
+Replace the prospective Spark-access note in [AGENTS.md §10](../../AGENTS.md#10-compute-rules)
+with a link to the [general inference guide](../methods/inference.md)
+and the existing [platform decision](ADR-0021-dgx-spark-compute-platform.md).
+Link the same guide from the project entry points.
+
+This is an editorial handoff. The example on Spark-B remains limited
+to its verified model, runtime, lengths and endpoints. Other profiles
+keep their own platform, precision, scheduling and scientific rules.
+No new admission requirement, standing resource permission, blanket
+migration, model assignment, scientific adoption or release follows.

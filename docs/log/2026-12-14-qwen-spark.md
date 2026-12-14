@@ -815,3 +815,32 @@ evidence, offline assets and all spent admission records.
 for agents receiving inference tasks across models. Link the example
 without generalizing its numbers. Finish checks and return this
 branch to the overall coordinator.
+
+## Stage 4 editorial handoff
+
+Same OpenAI Codex GPT-6 stage 4 worker and coordinator from clean
+`201126deffafa0939b751655ba68425606c1f1cf` through this handoff.
+The owner requested an entry point for agents given any inference
+task, independent of model. The [ADR-0105 navigation addendum](../decisions/ADR-0105-qwen-spark-inference.md#inference-navigation)
+updates [AGENTS.md §10](../../AGENTS.md#10-compute-rules). The
+[general guide](../methods/inference.md) is linked from the project
+README, STATUS, compute procedure, plan and specific Spark example.
+It routes by required output, approved platform, model and runtime
+identity, length, scheduling, evidence and authority. Preserve prior
+comparisons and qualify changed assumptions within the existing rules.
+The 4B findings, cache layout and group sizes remain specific to the
+[reviewed example](../methods/qwen-spark-inference.md#reusing-the-offline-4b-setup-in-a-new-study).
+
+Editorial navigation under §5. No new gate, numerical integration,
+scientific decision, host action, permission or change to frozen
+evidence. The [final review](2026-12-14-review-exp093-outcome.md)
+and [run digests](2026-12-14-exp093-run.md#full-historical-replay)
+still apply. Checked the new links and anchors, staged changes and
+whitespace. Final offline `make check` passed Ruff and 1,944 tests,
+35 skips.
+
+**Disposition** done. Return the clean branch to the overall
+coordinator. Preserve private evidence and the isolated environment.
+After any move, verify local imports and [offline replay](../methods/qwen-spark-inference.md#verify-the-completed-exp-093-record).
+A future inference task starts with §2 and the general guide under
+its own authorization. No GPU work, merge or publication is next.

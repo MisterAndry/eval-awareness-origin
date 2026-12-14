@@ -13,6 +13,7 @@
 | If you want to… | Read |
 |---|---|
 | know what to do next | [`docs/STATUS.md`](docs/STATUS.md) |
+| plan, run or replay inference | [Inference guide](docs/methods/inference.md) |
 | understand the full plan, decision rules and budgets | [`docs/research-plan.md`](docs/research-plan.md) |
 | check what is already known and what is new | [`docs/literature.md`](docs/literature.md) |
 | understand a method (probes, datasets, SFT recipe, statistics, compute) | [`docs/methods/`](docs/methods/) |

@@ -4,6 +4,10 @@
 [Host procedure](compute.md#restored-monitoring-services) ·
 [Smoke](../../experiments/EXP-090-s3-qwen-spark-smoke/README.md).
 
+[Start any inference task](inference.md) ·
+[Check whether this profile applies](#reusing-the-offline-4b-setup-in-a-new-study) ·
+[Replay offline](#verify-the-completed-exp-093-record).
+
 ## Boundary
 
 Keep the official [4B revision](../../configs/compute/qwen-file-4b.yaml)

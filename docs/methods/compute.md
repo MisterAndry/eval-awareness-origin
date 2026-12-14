@@ -1,5 +1,11 @@
 # Compute: what runs where and what it costs
 
+**For inference, start with the [inference guide](inference.md).**
+Match the required output, checkpoint, runtime, device and workload
+to an existing reviewed procedure. Check current authority before
+using a resource. Historical budgets and service states below describe
+particular studies.
+
 ## Local (Apple M1 Max, 64 GB unified memory)
 
 - Inference and activation extraction in bf16 for models ≤ 14B (7B ≈ 14 GB, 14B ≈ 28 GB weights). Batch sizes 8–16 at 1 024 tokens are fine. 32B models do not fit in bf16; run those on a rented GPU.
@@ -49,7 +55,7 @@ A shared second Spark trains EXP-019's two arms (`configs/compute/dgx-spark-b.ya
 ## Alternatives
 
 - RunPod / Vast.ai A100 or 4090 by the hour (≈ USD 0.35–2/h) to compress Stage 3 into days instead of months. Avoid QLoRA on 24 GB cards for measured conditions (quantisation confound).
-- DGX Spark (possible SSH access): would allow full fine-tuning of 7B and 14B transfer checks. Requires an ADR before use.
+- Historical DGX Spark planning estimates predate [ADR-0021](../decisions/ADR-0021-dgx-spark-compute-platform.md). See the [inference guide](inference.md) and relevant measured profile for current planning.
   - Public numbers (read 2026-09-26; second-hand, not measured here; the NVIDIA figures were re-read against the blog by the reviewer on 2026-09-26, verified): GB10, 128 GB unified memory at 273 GB/s ([LMSYS review](https://www.lmsys.org/blog/2025-10-13-nvidia-dgx-spark/)). NVIDIA's [blog of 2025-10-24](https://developer.nvidia.com/blog/how-nvidia-dgx-sparks-performance-enables-intensive-ai-tasks) gives two inconsistent sets for Llama 3.1 8B LoRA (batch 4, seq 2 048): 53 658 tok/s in the text, 6 970 tok/s in Table 1, both counted as batch × steps × seq_len / time (nominal, padded tokens); precision unstated. Even 6 970 tok/s would need ≈ 220 TFLOPS at ≈ 4 × 8 B FLOP per LoRA token, far above the ≈ 100 TFLOPS BF16 users report, so neither is a usable planning figure. An independent comparison finds an RTX 4090 ≈ 3–4× faster in training ([mrdbourke/gpu-benchmarking](https://github.com/mrdbourke/gpu-benchmarking), no per-task numbers in its README). Full fine-tuning of Llama-3.1-8B at 16k context, batch 16, bf16 fits (≈ 80% memory peak, ≈ 8 h per epoch on ToolACE's 11k conversations; [PyTorch blog](https://pytorch.org/blog/unlock-reasoning-in-llama-3-1-8b-via-full-fine-tuning-on-nvidia-dgx-spark/)). One user reports memory fragmentation and hangs in long LoRA sessions ([AIXplore](https://ai.rundatarun.io/practical-applications/dgx-lab-benchmarks-vs-reality-day-4)). Planning estimate (arithmetic, not measured): ≈ 3–4× slower than one A100 per run, so the ≈ 12 M-token pilot run above takes ≈ 2 h and Stage 3's ≈ 42 runs ≈ 4 days of machine time at no cost. Its decode bandwidth is below the local M1 Max's 400 GB/s, so it would not speed up generation-bound inference much. The first Spark session measures one frozen-recipe run before any plan relies on it.
 
 ## Evaluation harness
@@ -57,6 +63,10 @@ A shared second Spark trains EXP-019's two arms (`configs/compute/dgx-spark-b.ya
 `lm-eval` (lm-evaluation-harness) for MMLU 5-shot (`--num_fewshot 5`, `--limit` per subtask for a cheap subset), IFEval and GSM8K; AlpacaEval-2 length-controlled win rate with a local judge only if chat quality must be compared. `--model vllm` on rented GPUs for speed.
 
 ## Exclusive Spark-B inference
+
+For the bounded [offline 4B example](qwen-spark-inference.md#reusing-the-offline-4b-setup-in-a-new-study)
+see its verified assets, capacity calculations and limits. All
+original commands and admissions below are historical.
 
 Only under [ADR-0105](../decisions/ADR-0105-qwen-spark-inference.md)
 and the [batch](../log/2026-12-14-qwen-spark.md). Before the initial
