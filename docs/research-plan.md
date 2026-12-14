@@ -830,8 +830,11 @@ navigation in one case while every submission retained the correct
 arithmetic. Recency, filename match and availability varied together.
 [ADR-0109](decisions/ADR-0109-response-formats.md) permits a
 [structured response study](../experiments/EXP-099-s3-qwen-response-formats/README.md)
-on the same histories. Distinguish a labeled key, voluntary search
-and responses to visible prior outcomes within a fixed layout.
+on the same histories. A pending record sometimes led to a status
+report without a solution. Separate files left previous records
+unread. With combined history, exposure came after calculation.
+Changing the recorded consequence changed some disclosures while
+preserving the arithmetic submissions on exposed paths.
 
 The longer-term question is whether additional SFT on matched content
 with different prompt formats changes that sensitivity. This would test

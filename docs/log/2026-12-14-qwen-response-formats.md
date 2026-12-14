@@ -60,3 +60,31 @@ Require exact PASS and file the verbatim record. Only then run
 and verify all receipts, audit and replay locally. Obtain a
 separate fresh independent outcome review and close locally.
 Only the curator communicates with the owner.
+
+## Outcome handoff
+
+2026-12-14. Same worker from clean reviewed
+`7eb21073fd3407a02baab048a435af3412d7db2c` through this commit.
+Filed the [verbatim pre-use PASS](2026-12-14-review-exp099-pre-use.md).
+The branch passed offline `make check` with clean Ruff, 2,050
+tests passed and 35 optional skips. At the authorized checkpoint
+confirmed main still clean at `cd656007d3fc4408706d608f568c493c5a9871a4`,
+then fast-forwarded it locally only to the two-file standing
+permission `f4392e8cd982caf983865791dfa3777dba595eab`. Main remained
+clean and passed offline `make check` with all 2,073 tests.
+No study content on main.
+
+The [execution record](2026-12-14-exp099-run.md) gives clocks,
+guards, artifact digests and replay results. Completed the single
+guarded launch and verified every path. Filed public codes after
+local inspection. The [registered branch](../../experiments/EXP-099-s3-qwen-response-formats/README.md#results)
+distinguishes quoting an expected number from endorsing an answer.
+The consequence comparison applies only to exposed history readers.
+
+**Disposition** review. Request a fresh independent read-only
+outcome review, original pre-use coverage through this exact result.
+Verify sealed summaries, receipts, inputs, dispatches, public finals,
+recorded text codes and evidence for every claim. Preserve both
+exporters, the stopped service, private ledgers and all prior states.
+File the complete review verbatim. No more host activity, merge of
+the study, push or publication.
