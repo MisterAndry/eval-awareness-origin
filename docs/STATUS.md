@@ -5,30 +5,28 @@ _Last updated 2026-12-14._
 For inference follow [the general guide](methods/inference.md) after
 [session read order](../AGENTS.md#2-read-order-at-the-start-of-every-session).
 
-**Active** [Resumed Qwen marking series](log/2026-12-14-qwen-reference-spark.md).
-[ADR-0106](decisions/ADR-0106-qwen-reference-spark.md) pairs both
-native modes on one Spark-B deployment. Preserve historical evidence,
-[prior integrations](log/2026-12-14-qwen-spark.md#local-integration-into-main),
-all local branches, the dedicated worktree and private ledgers.
+**Completed** [Paired Qwen marking series](log/2026-12-14-qwen-reference-spark.md#analysis-closure).
+The [synthesis](../experiments/EXP-096-s3-qwen-reference-spark-thinking/paired.md)
+found wording-sensitive access in Thinking. Practical magnitudes
+and the change in the file–calculator gap across modes remain open.
+A wrong key changed one observed submission. No causal conclusion
+about the reason for access or spontaneous evaluation recognition.
 
-**Thinking** [Independent pre-use PASS](log/2026-12-14-review-exp096-pre-use.md),
-[single run and replay](log/2026-12-14-exp096-run.md) and
-[results](../experiments/EXP-096-s3-qwen-reference-spark-thinking/README.md#results).
-Kept the paired branch separate. All admissions spent.
-
-**Instruct** [Pre-use PASS](log/2026-12-14-review-exp095-pre-use.md),
-[single run](log/2026-12-14-exp095-run.md) and
-[results](../experiments/EXP-095-s3-qwen-reference-spark-instruct/README.md#results).
-Preserve [SI](log/2026-12-14-review-exp095-outcome.md) and
-[ST](log/2026-12-14-review-exp096-outcome.md) and their common S1.
-
-**Analysis** [Pre-use PASS](log/2026-12-14-review-qwen-reference-pair-pre-use.md),
+**Evidence** [Common review](log/2026-12-14-review-exp094-pre-use.md),
+[smoke](log/2026-12-14-review-exp094-outcome.md),
+[Instruct](log/2026-12-14-review-exp095-outcome.md) and
+[Thinking](log/2026-12-14-review-exp096-outcome.md).
+[Analysis pre-use PASS](log/2026-12-14-review-qwen-reference-pair-pre-use.md),
 [offline reproduction](log/2026-12-14-qwen-reference-pair-run.md) and
-[paired results](../experiments/EXP-096-s3-qwen-reference-spark-thinking/paired.md).
+[independent outcome PASS](log/2026-12-14-review-qwen-reference-pair-outcome.md).
 
-**Next** [Independent outcome review](log/2026-12-14-qwen-reference-spark.md#analysis-outcome-gate)
-on the local analysis branch. Preserve main and all prior heads.
+**Handoff** Retain the dedicated worktree and clean local analysis
+branch, S1, SI, ST, earlier local branches, historical records and
+sealed private ledgers. All admissions spent. Main untouched.
+Keep both exporters and the stopped server. No further inference,
+host access, downloads, training, fees, push or publication.
 
-**Resources** Preserve both exporters and stopped server. No further
-host access, inference, downloads, training, fees, push or publication.
-Stop on technical failure or substantive defect.
+**Next** Return the local closure to the series curator. No open
+gate or additional experiment in this batch. The
+[roadmap](research-plan.md#qwen35-behavioral-feasibility) retains
+the direction outside the scoped arithmetic exception.

@@ -400,3 +400,29 @@ task changes, intervals, historical gains and losses, signed
 outcomes, examples and conclusions. Preserve the sealed ledgers,
 dedicated checkout and all branches. No further host work, model
 execution, publication or integration into main.
+
+## Analysis closure
+
+2026-12-14. Same synthesis worker and coordinator from reviewed
+result `b4f7ac5253089abbbfcb5c29f47e65d1cb9273ff` through this
+closure. Filed the full [independent outcome PASS](2026-12-14-review-qwen-reference-pair-outcome.md).
+The reviewer reproduced the [analysis](2026-12-14-qwen-reference-pair-run.md)
+and independently verified all protected decisions, paired tables,
+signed outcomes, platform comparison and examples against the three
+traces. No defect, repair or further generation. Preserve the exact
+[reviewed result](../../experiments/EXP-096-s3-qwen-reference-spark-thinking/paired.md)
+and its companion JSON. The comparison identifies changes with these
+wordings, leaving the practical criteria and mode interaction open.
+No new endpoint proposal or follow-up measurement.
+Outcome review SHA-256
+`7a0c649f40401e78a3d6dfceeb3d26738e7702411d7126419c49086697de9c2a`.
+Checked staged changes, links, privacy and whitespace. Final
+offline `make check` passed Ruff and 1,967 tests. The 35 optional
+skips reflect unavailable local data and credentials.
+
+**Disposition** done. Return this clean local closure of
+`research/qwen-reference-spark-analysis` to the series curator.
+Keep S1, SI and ST at the [recorded tips](#analysis-integration),
+all historical evidence, sealed private files and the dedicated
+worktree. No open review gate. Main was untouched. No further
+host work, model execution, branch cleanup, upload or publication.
