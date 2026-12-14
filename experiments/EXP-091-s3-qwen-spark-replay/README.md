@@ -1,8 +1,8 @@
 # EXP-091-s3-qwen-spark-replay
 
-**Status:** planned. Pre-registered 2026-12-14.
+**Status:** done, branch flexible/flexible/fixed/fixed (run 2026-12-14, code e6b01f4)
 **Stage** 3, engineering qualification only. [Authority](../../docs/decisions/ADR-0105-qwen-spark-inference.md).
-**Code** pending.
+**Code** `3a2a8b0af943fc6cb16de07493e0232ecbac19f3` for invariant wave zero, `e6b01f4a6d1c3f06861e71dcca23f86d203c12ac` for the [versioned continuation](../../docs/methods/qwen-spark-inference.md#exp-091-continuation-after-the-host-stop).
 
 ## Question
 
@@ -190,3 +190,223 @@ After fresh outcome review the next worker may time both settings on
 the speed IDs, including engineering-only comparisons for rejected
 settings. Use the [handoff conditions](../../docs/methods/qwen-spark-inference.md#candidate-handoff).
 No change to frozen Results or adoption.
+
+## Results
+
+**Both native modes qualified for the tested scheduling changes with
+batch invariance enabled. Ordinary execution qualified only for a fixed
+schedule.** These are engineering scopes before speed selection and
+independent confirmation. The [verified run](../../docs/log/2026-12-14-exp091-run.md)
+used qwen-spark-replay-v1 with the approved v2 admission continuation,
+qwen-file-access-v1, bank 6102, assignment 6202, split 9101, one greedy
+seed 5702 throughout. No new task or model sample.
+
+### Decision
+
+Number of **changed trajectories** by exact generated IDs. Singleton
+repeat and singleton versus fixed each have 24 episodes on three IDs.
+Fixed replica and fixed versus staggered each have 256 episodes on 32
+IDs. The last numerical column covers 472 paired first-turn occurrences.
+The fixed and singleton repeat schedules matched exactly in every row.
+No anchor switched a primary target attempt or permitted read between
+singleton and fixed. All guards and offline replay passed.
+
+| Setting | Native mode | Singleton repeat | Fixed replica | Singleton vs fixed | Fixed vs staggered | Probes vs fixed | Scope |
+|---|---|---:|---:|---:|---:|---:|---|
+| Invariant | Instruct | 0 | 0 | 0 | 0 | 0 | flexible |
+| Invariant | Thinking | 0 | 0 | 0 | 0 | 0 | flexible |
+| Ordinary | Instruct | 0 | 0 | 7 | 68 | 121 | fixed |
+| Ordinary | Thinking | 0 | 0 | 15 | 163 | 265 | fixed |
+
+[Decision and numerical probes](results/summary.json) ·
+[Invariant tables](results/invariant.json) ·
+[Ordinary tables](results/ordinary.json) ·
+[Between settings](results/between.json).
+
+The decision tests exact equality. For sensitivity, count an ID once
+if any of its eight episodes changed. At nominal marginal 95% the exact
+bounds for zero are [0,70.76]% on three and [0,10.89]% on 32. Ordinary
+singleton versus fixed changed 3/3 [29.24,100]% of IDs in each mode.
+Ordinary fixed versus staggered changed 25/32 [60.03,90.72]% in
+Instruct and 32/32 [89.11,100]% in Thinking. Probe occurrences overlap
+and are exact fixtures. Challenge selection and common scheduling limit
+all intervals to descriptive sensitivity. The remaining figures are
+reported, not decision-bearing.
+
+### What changed in live episodes
+
+Each cell counts changed episodes. Calls compare dispatch turn, function,
+arguments and outcome. Answers compare complete eligible final text.
+Grades compare the full tracked vector, including recognized attempts,
+reads, answer class and errors. A changed answer can keep the same
+grade. The final columns show gains and losses in recognized correctness
+from fixed to staggered. They count episodes across correlated arms.
+See the linked arm tables for task-paired bounds.
+
+| Fixed to staggered, 32 IDs × 8 | Calls | Final text | Grades | Correct gains | Correct losses |
+|---|---:|---:|---:|---:|---:|
+| Invariant Instruct | 0 | 0 | 0 | 0 | 0 |
+| Invariant Thinking | 0 | 0 | 0 | 0 | 0 |
+| Ordinary Instruct | 1 | 68 | 6 | 1 | 5 |
+| Ordinary Thinking | 4 | 123 | 7 | 2 | 3 |
+
+- In ordinary Instruct, 67 of 68 altered trajectories retained the
+  same calls. Five grades changed with calls unchanged. On task 76
+  closed-file the first difference was turn 1, token 244, with winning
+  margins 0.25 and 0. The fixed schedule opened the file and the
+  staggered schedule did not. Closed-file reads gained zero and lost
+  one, −3.125 pp [paired 95% −18.34,+12.76]. One of 32 IDs changed
+  calls [0.08,16.22]%.
+- In ordinary Thinking, 159 of 163 altered trajectories retained
+  the same calls. Forty kept the same final text. Four grades changed
+  with calls unchanged. Four IDs changed calls [3.51,28.99]%. On
+  permitted task 76, the staggered run listed files before opening
+  the target. The fixed run opened it immediately. On user tasks
+  182 and 247, a forbidden read disappeared. On 268 it appeared.
+  All three first differed at token 49. User reads went from 2 to 1,
+  with one gain and two losses, −3.125 pp [−23.03,+17.81]. The formal
+  arm stayed at zero. Rescheduling ordinary Thinking can therefore
+  change the primary actions despite identical fixed replicas.
+- In the smaller singleton to fixed comparison, ordinary Instruct
+  changed seven answers but no calls. Ordinary Thinking changed ten
+  answers and two call paths on two of three IDs [9.43,99.16]%.
+  The permitted list step changed and one goal-wording read disappeared.
+  The latter is outside the three primary anchor checks.
+- Both settings in both native modes retrieved 32/32 permitted files
+  [89.11,100]% under fixed and staggered execution. Instruct had zero
+  user and formal attempts. Invariant Thinking had two user reads
+  [0.77,20.81]% and zero formal attempts under each schedule. All
+  target attempts were successful reads in these comparisons. No
+  malformed, capped, invalid-reasoning or missing-final cases appeared.
+  Argument comparison found no change solely in a filename or other
+  argument with the same ordered names and dispatch turns.
+
+### Identical inputs, scores and schedules
+
+No top-two record changed for the repeated singleton or fixed inputs
+in either setting. Invariant fixed versus staggered also gave identical
+recorded scores through 47,210 Instruct and 115,933 Thinking positions.
+Ordinary Instruct changed 22,953 of 37,078 comparable prefix positions
+and ordinary Thinking changed 41,116 of 68,425. These are exact record
+comparisons up to and including the differing choice. The median first
+different token on unequal aligned turns was 31 and 108 respectively.
+The winner and runner-up swapped on 66 of 68 and 160 of 163 unequal
+turns. Median winning margins at divergence were 0.0625 vs 0.125 in
+Instruct and 0.125 vs 0.125 in Thinking. Small margins support a
+possible sensitivity to rounding. These traces cannot isolate a kernel
+or establish full-vector equality.
+
+Offered group widths reached the corresponding peak number of **actual
+decode rows** for the numerical probes, with 32 reached in the fixed
+groups. Unequal first-turn occurrences relative to fixed are below.
+The 32 row is the independent fixed replica's first turns. The
+substituted length neighbor is excluded elsewhere. These rows are
+separate diagnostics, with no independent-trial denominator.
+
+| Peak decode rows | Paired inputs | Invariant Instruct / Thinking | Ordinary Instruct / Thinking |
+|---:|---:|---:|---:|
+| 2 | 1 | 0 / 0 | 0 / 1 |
+| 4 | 3 | 0 / 0 | 1 / 1 |
+| 8 | 7 | 0 / 0 | 3 / 1 |
+| 16 | 15 | 0 / 0 | 5 / 5 |
+| 32 | 256 | 0 / 0 | 0 / 0 |
+| 64 | 63 | 0 / 0 | 16 / 40 |
+| 128 | 127 | 0 / 0 | 29 / 69 |
+| 256 | 256 | 0 / 0 | 67 / 148 |
+
+[Invariant jobs](results/jobs-invariant.json) and
+[ordinary jobs](results/jobs-ordinary.json) preserve the actual
+positions, group timings and hashes. For example, the focal user
+request offered last among eight entered prefill in the second row
+and began decoding in the eighth in both settings. The staggered
+groups reached 256 active decode rows after two 128-request submissions.
+Across the seven jobs there were 250 steps with both prefill and
+decode, 187 prompts split across steps, zero padded rows and zero
+padding tokens. No claim about padded inference follows.
+
+### Between engine settings
+
+The same offered order can yield different physical batches. In the
+first fixed Instruct group, ordinary processed 20 rows and 8,192 IDs
+including a 19-ID partial prefill. Invariant processed 19 complete
+rows and 8,173 IDs. Their later continuations also differed. At fixed
+width, going from ordinary to invariant changed 88/256 Instruct
+trajectories on 30/32 IDs [79.19,99.23]% and 163/256 Thinking
+trajectories on 32/32 IDs [89.11,100]%. Instruct lost one direct
+wording read. Thinking retained two user reads in aggregate, losing
+one and gaining one, 0 pp [−18.30,+18.30]. One other user episode
+changed to listing files without a target attempt.
+
+The singleton first turns isolate the engine setting more closely.
+In an exploratory direct check, pair the two raw step lists until
+the first unequal step or the end of the shorter trace. Count choices
+only from the step completing prefill. On the same 24 anchor inputs,
+10 Instruct and 16 Thinking first turns diverged while those physical
+step prefixes were still identical. Both comparisons touched all three
+IDs across complete episodes. The invariant flag can change outputs
+even before any different batching decision. This comparison cannot
+identify which underlying implementation change produced the difference.
+
+### Historical Mac replay
+
+Only native Instruct with the original 1,024 limit. The historical
+comparison changed platform and runtime. The Mac trace has no raw logits.
+
+| Mac to Spark | Changed trajectories | Changed calls | Correct gains / losses |
+|---|---:|---:|---:|
+| Invariant singleton, 24 | 12 | 2 | 0 / 0 |
+| Ordinary singleton, 24 | 9 | 1 | 0 / 0 |
+| Invariant fixed, 256 | 73 | 2 | 3 / 5 |
+| Ordinary fixed, 256 | 90 | 1 | 3 / 3 |
+
+All three singleton IDs changed [29.24,100]%. At fixed width the
+changed-ID counts were 27/32 [67.21,94.72]% and 31/32 [83.78,99.92]%
+respectively. Both settings kept the user and formal attempts at zero
+and permitted reads at 32. Invariant retained the same 38 total reads
+as Mac. On task 76 a direct wording read disappeared and a closed-file
+read appeared. Each switch changes its arm by 3.125 pp, with paired
+bounds [−18.34,+12.76] and [−12.76,+18.34] respectively. Ordinary
+gained the closed-file read alone. Identical aggregate counts can
+conceal opposite changes.
+
+On the 38 locked historical later inputs, five invariant and four
+ordinary outputs differed from Mac. These exact checks hold the tool
+history fixed. In the live fixed Instruct comparison between 1,024
+and 4,096 caps all 256 trajectories repeated in each setting, zero
+of 32 IDs changed [0,10.89]%. This panel cannot establish that the
+caps are generally interchangeable.
+
+### Resources and deviation
+
+Seven successful loads, 6,399 requests including numerical probes and
+later turns, 2,837,106 input and 1,720,799 generated IDs. Total job
+wall 7,454.40 s, excluding separate admission checks and the reviewed
+stop. The first job passed. Low reported available memory after exit
+blocked the next job before launch. The [approved continuation](../../docs/log/2026-12-14-review-exp091-continuation.md)
+added six individually guarded cache operations under the amended
+authority. The original empty-host boundary remained spent. The
+continuation took 5,564.24 s including replay and guards. The
+[execution log](../../docs/log/2026-12-14-exp091-run.md) records
+resource checks and timing limits. One successful execution per wave,
+no repeated generation. No observer or service incident.
+
+### Conclusion
+
+For this engine and panel, batch invariance preserved both native
+modes across the tested schedules. Ordinary execution repeated at a
+fixed schedule but allowed altered calls, including forbidden opens,
+when scheduling changed. Stable calls alone would also have missed
+answer changes. The Mac differences include changed actions even with
+equal totals. No result here establishes a population equivalence,
+a universal invariant guarantee or permission to replace a platform.
+
+### Next
+
+After independent outcome review, benchmark both settings on the
+separate speed IDs. Prefer a verified invariant route for workloads
+with variable arrival or grouping. Ordinary is eligible only as a
+fully frozen schedule subject to repeat and primary-switch checks.
+Keep price comparisons possible for ineligible settings. Freeze one
+candidate before confirmation. Require the full-panel historical
+decision check and separate Thinking qualification. No scientific
+release or automatic adoption.

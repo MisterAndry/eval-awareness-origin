@@ -342,3 +342,23 @@ inert action and duplicated or damaged receipt checks.
 sole memory action, exact first-wave replay and launch chain from the
 approved numerical head. No launch until exact PASS. Verify all jobs
 and obtain a fresh outcome verdict before any handoff.
+
+## Stage 2 outcome gate
+
+Same worker from clean `e6b01f4a6d1c3f06861e71dcca23f86d203c12ac`
+through this result. Offline integration `make check` passed Ruff and
+1,877 tests with 35 skips. [Continuation PASS](2026-12-14-review-exp091-continuation.md)
+saved before use. [Execution record](2026-12-14-exp091-run.md) gives
+identities, digests, guards, commands and costs. Completed every planned
+group with unchanged configuration. Full offline verification passed.
+GPU idle, original weights, receipts and both exporters retained.
+
+[Result](../../experiments/EXP-091-s3-qwen-spark-replay/README.md#results)
+qualifies both native modes for the tested scheduling changes under
+batch invariance and only for fixed execution under ordinary inference.
+Ordinary Thinking changed primary actions under rescheduling. No
+scientific release, speed selection, held-out check or adoption.
+
+**Disposition** review. Obtain fresh read-only outcome review of both
+versions, raw traces, admission chain, decision, paired switches and
+limits before the overall coordinator assigns a fresh stage 3 worker.
