@@ -590,3 +590,18 @@ from the approved v4 head, including the evidence for absence of an
 operation. Require exact PASS before one v5 invocation. Fresh proof of
 absence and all resource guards still apply. No repeated opening or
 previous recovery. Stop on failure. Keep the independent outcome gate.
+
+## Stage 3 ordinary probe stop
+
+Same worker from clean `185a96825188355589b7cc535a15dd8b168e9934`
+through this checkpoint. Offline `make check` passed Ruff and 1,928
+tests with 35 skips. [V5 PASS](2026-12-14-review-exp092-tail.md)
+stored before [two second-turn loads and read-only stop](2026-12-14-exp092-run.md#v5-second-turns-and-read-only-stop).
+Five successful jobs in total. No comparative analysis. The first
+probe for the next ordinary turn rejected two low readings before
+admission. Later inspection found no job or marker. Cause unknown.
+
+**Disposition** continue. Reconstruct five immutable loads and the
+pending payload, with fresh absence proof and the same admission and
+idle requirements. New version and independent review before any
+remaining ordinary work. Preserve dependencies for the final stage.
