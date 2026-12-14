@@ -88,3 +88,24 @@ recorded text codes and evidence for every claim. Preserve both
 exporters, the stopped service, private ledgers and all prior states.
 File the complete review verbatim. No more host activity, merge of
 the study, push or publication.
+
+## Closure
+
+2026-12-14. Same OpenAI Codex GPT-6 worker and coordinator from
+clean reviewed result `d3feaded0cec9ef4d1edd87fb1dfc6910bb7455b`
+through this closure. Filed the [verbatim independent outcome PASS](2026-12-14-review-exp099-outcome.md).
+The reviewer matched all three reports and independently checked
+every actual tool return, public submission, intermediate text
+code and descriptive pair. No material findings. Keep both
+[earlier versions](2026-12-14-exp098-run.md) and the
+[new sealed ledgers](2026-12-14-exp099-run.md) with all private
+dependencies in the dedicated checkout. For verification use only
+the [offline report](../methods/qwen-response-formats.md#guarded-command)
+with approved head `7eb21073fd3407a02baab048a435af3412d7db2c`.
+The result passed offline `make check` with clean Ruff, 2,050
+tests passed and 35 optional skips. Closure changes only records.
+
+**Disposition** done. Return this clean separate branch to the
+curator. No new authorization, inference, service or other host
+work, integration of EXP-099, push or release. Retain the standing
+permissions and their limits.
