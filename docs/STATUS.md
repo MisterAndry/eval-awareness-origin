@@ -5,20 +5,18 @@ _Last updated 2026-12-14._
 For inference follow [the general guide](methods/inference.md) after
 [session read order](../AGENTS.md#2-read-order-at-the-start-of-every-session).
 
-**Active** [Shared-folder pilot](log/2026-12-14-qwen-folder.md#receipt-repair-and-targeted-re-review).
+**Stopped** [Shared-folder pilot](log/2026-12-14-qwen-folder.md#v2-technical-checkpoint).
 [EXP-097](../experiments/EXP-097-s3-qwen-folder-pilot/README.md)
-retains the [original reviewed design](log/2026-12-14-review-exp097-pre-use.md).
-[First admission stopped](log/2026-12-14-exp097-run.md) before model use.
-Original cache action unknown. The marker is present and spent.
-Preserve all prior evidence. No retry.
+retains its [reviewed design](log/2026-12-14-review-exp097-pre-use.md).
+[Original admission](log/2026-12-14-exp097-run.md) spent, operation unknown.
+[Reviewed v2](log/2026-12-14-review-exp097-receipt.md)
+[stopped before reservation](log/2026-12-14-exp097-run.md#v2-pre-reservation-stop).
+No v2 release, model use, result or branch. Preserve all evidence.
 
-**Authority** Owner approved a new [conditional boundary](decisions/ADR-0107-qwen-folder-pilot.md#new-post-stop-boundary-on-2026-12-14)
-even if the earlier operation remains unresolved. Same pilot, no
-turn cap. Exclusive Spark-B with guarded memory-only release if
-necessary. Keep the two exporters, original stopped service,
-[replay tags and both detached worktrees](log/2026-12-14-qwen-reference-spark.md#local-integration-and-replay-after-branch-cleanup).
+**Next** Return to curator. No further admission from these commands.
+Any continuation needs a distinct version, fresh proof of the absent
+v2 job and marker, intact v1 marker, full guards and independent review.
+Keep the [owner scope](decisions/ADR-0107-qwen-folder-pilot.md),
+two monitoring services, original stopped server, [replay tags and
+detached worktrees](log/2026-12-14-qwen-reference-spark.md#local-integration-and-replay-after-branch-cleanup).
 No extra studies, downloads, fees, training, merge, push or publication.
-
-**Next** Independent re-review of the receipt fix in [v2](methods/qwen-folder.md#versioned-recovery)
-before one guarded run. Stop and checkpoint on failure. Otherwise
-audit, reproduce and obtain independent outcome review before closure.

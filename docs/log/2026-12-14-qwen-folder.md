@@ -144,3 +144,19 @@ the receipt correction and dependent replay from that held head.
 Preserve the original technical coverage. Require exact PASS before
 the one new versioned execution. No change to the design, schedules,
 guard, authority or stop rules.
+
+## V2 technical checkpoint
+
+2026-12-14. Same worker from clean approved
+`5f22058984beb7791cd5d5c34b4e615462d11085` through this checkpoint.
+The [receipt re-review](2026-12-14-review-exp097-receipt.md) is filed
+verbatim. The [v2 stop record](2026-12-14-exp097-run.md#v2-pre-reservation-stop)
+gives the guard evidence, fingerprints and separate bounded passive
+diagnostic. The v2 GPU observation rejected admission before marker
+creation. There was no v2 release or model use. Keep all prior records
+and markers unchanged. V1's operation remains unconfirmed.
+
+**Disposition** continue only with curator direction and fresh
+independent technical review of any separately versioned recovery.
+No re-use of the v2 command or admission. No scientific conclusion
+or outcome gate yet.
