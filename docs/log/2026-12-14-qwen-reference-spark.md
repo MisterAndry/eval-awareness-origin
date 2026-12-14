@@ -113,3 +113,41 @@ range offline. Verify the full engineering gate, physical schedules,
 tool histories, timing, admissions and limits. No host access, behavior
 inspection or further generation. Then close S1 and hand back to
 the overall curator.
+
+## Common closure and Instruct assignment
+
+Same worker from the reviewed clean result
+`8cbad856bdb7b1a4770e0ad8249b6a9fc666f6be` through this closure.
+Filed the [independent outcome PASS](2026-12-14-review-exp094-outcome.md)
+verbatim. Both the reviewer and the full suite found one post-run
+test failure. The simulated virgin launch still referred to the
+real results directory, so the production guard correctly refused
+it once the smoke existed. The reviewer reproduced the fix. Isolated
+both directories in the fixture and explicitly tested that an existing
+results folder still blocks launch. All seven focused tests passed.
+No change to production code, registrations, input hashes, approval
+or [verified output](2026-12-14-exp094-run.md#evidence).
+The smoke admission is spent. No further host access in this session.
+Final offline `make check` passed Ruff and 1,957 tests, 35 skipped
+without optional data and credentials. Checked staged changes, local
+links, privacy and whitespace. Outcome review SHA-256
+`a346fce5a0e12886a6c6b26eeebb37f6c4f45360776bbbbdd35204b4a8436bf5`.
+
+**Disposition** continue. The overall curator assigns the following
+to a fresh worker, without inherited context. S1 is this closure,
+the clean tip of `research/qwen-reference-spark-plan`. Resolve and
+record its full hash at entry. Do not move it.
+
+> Work in this dedicated checkout only. Read the session records
+> and [protocol](../methods/qwen-reference-spark.md). Create
+> `research/qwen-reference-spark-instruct` locally from S1 and take
+> only EXP-095 through its independent pre-use and outcome gates.
+> Use the shared command with PHASE=instruct and PREVIOUS=S1,
+> including offline predecessor verification before any host work.
+> Confirm the approved code and unchanged S1 evidence, record the
+> branch handoff and get an exact fresh pre-use PASS. Use the one-shot
+> guarded procedure, no retries. Keep all raw records and local audit
+> private. Reproduce the complete summary and have a fresh reviewer
+> verify coding. File the verbatim outcome PASS at the YAML verdict
+> path, retain the reviewed branch and return its clean closure SI
+> to the curator. Do not create the Thinking branch, merge or publish.

@@ -7,19 +7,21 @@ For inference follow [the general guide](methods/inference.md) after
 
 **Active** [Resumed Qwen marking series](log/2026-12-14-qwen-reference-spark.md).
 [ADR-0106](decisions/ADR-0106-qwen-reference-spark.md) pairs both
-native modes on one Spark-B deployment. Preserve Mac evidence and
-[the prior integrations](log/2026-12-14-qwen-spark.md#local-integration-into-main).
-[Common protocol and commands](methods/qwen-reference-spark.md).
+native modes on one Spark-B deployment. Preserve Mac evidence,
+[prior integrations](log/2026-12-14-qwen-spark.md#local-integration-into-main)
+and the dedicated worktree for this series.
 
-**Next gate** [Independent smoke outcome review](log/2026-12-14-qwen-reference-spark.md#common-smoke-outcome-gate).
-[Pre-use PASS](log/2026-12-14-review-exp094-pre-use.md) and
-[EXP-094 execution](log/2026-12-14-exp094-run.md).
-Use the isolated worktree. No further launch this session.
+**Common gate passed.** [Design and integration](log/2026-12-14-review-exp094-pre-use.md),
+[technical execution](log/2026-12-14-exp094-run.md) and independent
+[outcome review](log/2026-12-14-review-exp094-outcome.md).
+Preserve the clean common branch tip S1 and all private receipts.
 
-Later separate fresh workers from the same reviewed common head
-for [EXP-095](../experiments/EXP-095-s3-qwen-reference-spark-instruct/README.md),
-then [EXP-096](../experiments/EXP-096-s3-qwen-reference-spark-thinking/README.md),
-then offline joint analysis. Preserve all branches and frozen evidence.
+**Next** [Fresh Instruct assignment](log/2026-12-14-qwen-reference-spark.md#common-closure-and-instruct-assignment).
+Start [EXP-095](../experiments/EXP-095-s3-qwen-reference-spark-instruct/README.md)
+on a new local branch at S1. Verify the technical predecessor and
+obtain fresh pre-use review under the [protocol](methods/qwen-reference-spark.md).
+Subsequent [Thinking](../experiments/EXP-096-s3-qwen-reference-spark-thinking/README.md)
+from S1 and local paired synthesis require separate fresh workers.
 
 **Resources** Exclusive Spark-B, unchanged exporters and stopped server.
 [Post-load guards](methods/compute.md#post-load-spark-b-round-admission)

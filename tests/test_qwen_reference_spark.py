@@ -141,8 +141,10 @@ def test_approval_branch_and_spent_intent(tmp_path, monkeypatch):
     with pytest.raises(ValueError):
         replace(cfg, instruct=cfg.smoke)
     head = "b" * 40
-    spec = replace(cfg.smoke, local=str(tmp_path))
-    review = tmp_path / "pre-use-review.md"
+    local = tmp_path / "private"
+    local.mkdir()
+    spec = replace(cfg.smoke, root=str(tmp_path / "experiment"), local=str(local))
+    review = local / "pre-use-review.md"
     review.write_text(f"PASS {head}\n")
     mock = {
         "rev-parse": head,
@@ -156,9 +158,13 @@ def test_approval_branch_and_spent_intent(tmp_path, monkeypatch):
         run.approved(CFG, replace(spec, branch=cfg.thinking.branch), head, True, 0)
     with pytest.raises(ValueError):
         run.approved(CFG, spec, "c" * 40, True, 0)
-    digest = plan.inventory(tmp_path)
-    (tmp_path / "launch.json").write_text("{}")
-    assert plan.inventory(tmp_path) != digest
+    occupied = replace(spec, root=str(tmp_path / "occupied"))
+    occupied.execution.parent.mkdir(parents=True)
+    with pytest.raises(ValueError):
+        run.approved(CFG, occupied, head, True, 0)
+    digest = plan.inventory(local)
+    (local / "launch.json").write_text("{}")
+    assert plan.inventory(local) != digest
     with pytest.raises(ValueError):
         run.approved(CFG, spec, head, True, 0)
     assert run.approved(CFG, spec, head, False, 0) == review
