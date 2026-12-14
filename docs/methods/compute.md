@@ -175,3 +175,15 @@ authorizes this same post-load procedure at the new, bounded
 [marking-series boundaries](qwen-reference-spark.md#frozen-runtime-and-finite-scope)
 only. Preserve the original monitoring baseline, verified predecessor,
 unchanged limits and all spent receipts.
+
+### Standing conditional authority on Spark-B
+
+For necessary loads in owner-approved experiments, the
+[owner's standing instruction](../decisions/ADR-0105-qwen-spark-inference.md#standing-conditional-cache-authority)
+permits the pinned cache release until revoked. Do not ask again
+at each load. Apply the entire [post-load gate](#post-load-spark-b-round-admission).
+Require a distinct fresh verified admission, confirmed idle state
+and a verified memory-only shortfall. At most one pinned release
+per such load, none if memory suffices. Every other safeguard,
+including all historical stops, remains in force. This does not
+open a study, authorize an extra load or change services.

@@ -103,3 +103,21 @@ memory operation, service change or other host action. Follow the
 applicable batch, [compute procedure](../methods/compute.md#exclusive-spark-b-inference)
 and current safety gates for each use. A failed idle check still
 blocks use. Preserve all prior admissions and stop conditions.
+
+### Standing conditional cache authority
+
+Owner addendum, 2026-12-14. Until expressly revoked, for each
+necessary load in an owner-approved experiment on Spark-B, the
+owner permits at most one execution of the existing pinned cache
+release at a distinct verified admission boundary. Use only on a
+confirmed idle machine with a verified memory-only shortfall.
+Apply the complete [post-load procedure](../methods/compute.md#post-load-spark-b-round-admission)
+every time, including independent review of new risks, fresh intent,
+exclusive remote reservation, all repeated checks, receipts, original
+exporters, stopped service, watchdog and failure stops. Do not reset
+or reuse an admission or retry an uncertain operation.
+
+This standing permission removes the need for routine reconfirmation
+of that conditional operation. The study, host access, new load and
+data transfer still require their own applicable scope. No broader
+cache, service, privilege or setup changes follow.
