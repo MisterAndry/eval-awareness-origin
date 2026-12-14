@@ -496,3 +496,17 @@ and absence replay checks. No further host access or measurement.
 previously approved head through this build, covering the failed
 boundary, unchanged workload, admission chain and evidence. Use v2 only
 after approval. Preserve the requirement for separate outcome review.
+
+## Stage 3 second guard stop
+
+Same worker from clean `cf91ab55ce6e44fc51d5d7d74964f9bcb1562a02`
+through this checkpoint. Offline `make check` passed Ruff and 1,888
+tests with 35 skips. [V2 approval](2026-12-14-review-exp092-continuation.md)
+filed before the [confirmed recovery and pre-launch stop](2026-12-14-exp092-run.md#v2-confirmed-admission-and-pre-launch-stop).
+First attempt's absence verified. No job directory or inference.
+V2 marker present, recovery spent. No retry.
+
+**Disposition** continue. Build a successor with separately identified
+guards and an initial high-memory requirement without recovery.
+Preserve the original workload. Obtain fresh integration and admission
+review before use.
