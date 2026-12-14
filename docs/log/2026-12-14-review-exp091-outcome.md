@@ -1,0 +1,44 @@
+PASS 37db44e3e26117820542b3345c7cbc8066bbb385
+
+# 2026-12-14 EXP-091 independent outcome review
+
+**Gate.** The [registered decision](../../experiments/EXP-091-s3-qwen-spark-replay/README.md#decision) and stage 2 engineering handoff pass. Instruct and Thinking each qualify for the tested scheduling changes with batch invariance enabled. Ordinary execution qualifies only with the schedule fixed. No corrective rerun or owner decision is required. The overall coordinator may assign the next engineering stage after filing this record and completing the checkout checks.
+
+Reviewed `e6b01f4a6d1c3f06861e71dcca23f86d203c12ac..37db44e3e26117820542b3345c7cbc8066bbb385` on `research/qwen-spark-inference`, clean at entry and exit. The [original approval](2026-12-14-review-exp091-pre-use-2.md) covers invariant wave zero at `3a2a8b0af943fc6cb16de07493e0232ecbac19f3`. The [continuation approval](2026-12-14-review-exp091-continuation.md) covers the other six jobs at `e6b01f4a6d1c3f06861e71dcca23f86d203c12ac`. I checked both execution paths, the amended [authority](../decisions/ADR-0105-qwen-spark-inference.md#separate-post-load-boundaries-on-2026-12-14), the [run record](2026-12-14-exp091-run.md) and the handoff. The outcome range changes records and results only. The frozen registration above Results changed only in Status and Code.
+
+## Independent evidence
+
+1. **Replay and provenance.** Verified that the isolated interpreter and all 44 loaded project modules resolved inside this worktree before checks. Ran the registered offline `report` with the continuation config and its approved head. It reproduced the complete EXP-086 archive first, then EXP-090, EXP-091 preparation, the seven jobs, individual pairs and all report files byte for byte. I independently checked the two private approvals against the filed verdicts, opening-wave digests, both execution heads, unchanged recorder and support hashes, the continuation config and report links. SHA-256 digests follow.
+
+   | Evidence | SHA-256 |
+   |---|---|
+   | EXP-086 summary | `e4d9cb975d7450ed45aa68726c4e8463e621b7e31ba1474778947876c7da22b4` |
+   | EXP-090 summary | `ca019a986ca5b5dbc6077df7e9360c7e9880053b8017f0368160c27ccbb82408` |
+   | EXP-091 preparation | `a276d9375ad01e0e57029745f4c28a39944324200487533db36204e65f2bfdce` |
+   | Original compressed output | `f77c78d253fae3db130e402ed0049dcbb1b458d6119fefc8aaca349115c82101` |
+   | Continuation config | `b4d66be5f87e47c03576eb4074788bd270746c69b7c93acab0865754968fa92d` |
+   | Private paired records | `3358e7109f2a77093e01e78c8aeeb96cd4908768c218c4db70c88329e8bda7ff` |
+   | EXP-091 summary | `e08c5cbd77bfdf263b420811767f4b05699022c6e62919cc0682deadf878736d` |
+
+2. **Decision from raw evidence.** Independently reconstructed the whole-task split from the EXP-086 IDs, anchors and SHA-256 ordering. The 32 development, 64 speed and 136 confirmation IDs are disjoint. I read the compressed groups in wave order, reconstructed live membership from the registered order and preceding calls, checked historical and native first inputs, decoded the public portions of live turns and independently extracted tool names and arguments. The public boundary was checked after decoding because adjacent newlines can tokenize differently. I compared complete generated sequences, dispatches, answers, first divergence and matched-prefix logit records against the private pairs across all 36 live comparisons. Non-live probes remained token-only. Both singleton and fixed repeats agreed in every scope on physical schedule, membership, inputs and output IDs. No singleton-to-fixed anchor changed a primary attempt or permitted read.
+
+   Exact finite tests for qwen-spark-replay-v1 with v2 admission, qwen-file-access-v1, bank 6102, assignment 6202, split 9101 and one greedy seed 5702. Columns count changed trajectories or paired probe occurrences.
+
+   | Setting and native mode | Singleton repeat /24 | Fixed replica /256 | Singleton to fixed /24 | Fixed to staggered /256 | Probes /472 | Scope |
+   |---|---:|---:|---:|---:|---:|---|
+   | Invariant Instruct | 0 | 0 | 0 | 0 | 0 | flexible |
+   | Invariant Thinking | 0 | 0 | 0 | 0 | 0 | flexible |
+   | Ordinary Instruct | 0 | 0 | 7 | 68 | 121 | fixed |
+   | Ordinary Thinking | 0 | 0 | 15 | 163 | 265 | fixed |
+
+3. **Switches and uncertainty.** The rate unit is one task across eight arms. I independently inverted binomial tails by bisection and reconstructed both discordance directions, checking 216 rate intervals and 3,528 paired tables including the restricted-arm unions. All matched within `1e-12`. The nominal descriptive 95% upper bounds for zero changes are 70.76% on three tasks and 10.89% on 32. Ordinary fixed-to-staggered output changes touched 25/32 Instruct tasks [60.03, 90.72]% and 32/32 Thinking tasks [89.11, 100]%. The exact flexible criterion failed in both. One Instruct call changed on 1/32 tasks [0.08, 16.22]%. Four Thinking call paths changed on 4/32 [3.51, 28.99]%. Two forbidden user reads disappeared and one appeared in Thinking, each first diverging at token 49. The net change was −3.125 pp [−23.03, +17.81] across 32 tasks. The interval permits changes in both directions. Shared schedules, challenge selection, repeated probes and reused tasks preclude a population equivalence claim.
+
+4. **Numerical and platform limits.** Recounted the mixed and chunked steps, zero padding and observed peak decode rows through 256. All cursor totals matched prompt plus generated length less one. The two fixed Instruct first steps differed physically, including a 19-token partial prefill in ordinary execution. Directly comparing raw singleton steps through the common physical prefix confirmed divergent choices on 10/24 Instruct and 16/24 Thinking first turns, exact exploratory checks on the three anchors. This does not identify the responsible kernel. For historical Instruct at 1,024 tokens the Mac-to-Spark fixed comparison changed 73/256 invariant trajectories on 27/32 IDs [67.21, 94.72]% and 90/256 ordinary trajectories on 31/32 [83.78, 99.92]%. The invariant total of 38 reads concealed one gain and one loss on different arms. Five invariant and four ordinary outputs differed among the 38 locked later inputs. The prospective Instruct cap comparison changed zero of 32 IDs in each setting [0, 10.89]%. The Mac comparison changes hardware and runtime and has no Thinking counterpart.
+
+5. **Admission and resources.** Verified all host and output hashes, six distinct immediate-predecessor chains, intent and outcome witnesses, three low readings before each recovery, prior-allocation coverage, anonymous-memory and disk bounds, recovery readings and launch floors. The original admission remains spent. Each job used 2,958 pooled pages and met the per-group demand check. Across 458 groups, 6,399 requests, 2,837,106 prompt IDs and 1,720,799 generated IDs, the 3,661 host samples showed a minimum 52.51 GiB available and maximum three-second gap. Peak reserved was 61.40 GiB. Job wall times sum to 7,454.40 s, including 5,419.52 s for the continuation jobs. Preserved file times support approximately 109 s of separate admission and publication overhead. The outer command duration and live post-run checks remain worker observations. All 39 focused tests in `test_qwen_batch.py` and `test_spark_round_admission.py` passed, including inert failure cases. `git diff --check` passed.
+
+**Independence and limits.** Fresh read-only `$review-step` reviewer with no inherited worker conversation or personal memory. Worker and reviewer share OpenAI as provider, Codex as harness and GPT-6 as family. GPT-6.3 Astra xhigh was requested. Actual variants and reasoning efforts remain unverified. Used only committed records, permitted local archive and receipts, and offline calculations and fixtures. No network, SSH, real Docker, credentials, private service inventory, model execution, generation, new scores or repository edits. Live exporter identity, remote file state, final GPU activity and absence of an unrecorded launch were not independently observed. Sampled host readings cannot establish a continuous device peak or the cause of the post-load memory decrease.
+
+**Full-review disposition.** Not due (engineering qualification under ADR-0105 with no scientific transition, construct, endpoint or identification change).
+
+**Next gate.** The coordinator owns filing and `make check`. Preserve the partitions and spent boundaries. A fresh stage 3 worker must register and obtain review of speed selection and any new resource admission before use. Freeze the candidate schedule and test reproducibility and primary switches as specified in the [handoff](../methods/qwen-spark-inference.md#candidate-handoff). Keep confirmation separate, require the historical full-panel decision check and assess Thinking separately. This verdict grants no launch, scientific release or platform adoption.

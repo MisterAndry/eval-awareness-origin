@@ -2,28 +2,39 @@
 
 _Last updated 2026-12-14._
 
-**Paused by owner after session 2 of 4.**
+**For any inference task** start with the [inference guide](methods/inference.md)
+after the [session read order](../AGENTS.md#2-read-order-at-the-start-of-every-session).
+Match the output, model, runtime and workload to verified evidence.
+
+**Qwen reference series paused by owner after session 2 of 4.**
 [Qwen batch and owner update](log/2026-12-14-qwen-reference.md#session-2-owner-update-and-result-handoff).
-No active execution. Session 3 Thinking and session 4 joint analysis
-are deferred pending new owner direction on possible Spark acceleration.
-No Spark access, device change or further inference is authorized here.
+Session 3 Thinking and session 4 joint analysis await owner direction.
+No active execution or approval to change the registered device.
 
 [EXP-088 Instruct](../experiments/EXP-088-s3-qwen-reference-instruct/README.md#results)
 passed [integration](log/2026-12-14-review-exp088-pre-use.md) and
 [result](log/2026-12-14-review-exp088-result.md) review.
-File versus calculator grading remains unresolved at the practical
-margin. Pass/fail wording made a small net difference. The selected
-readers kept their public answer despite wrong file returns.
 [Commands and coding](log/2026-12-14-exp088.md) and
 [run with digests](log/2026-12-14-exp088-run.md).
 
-[Local integration](log/2026-12-14-qwen-reference.md#local-integration-after-session-2)
-fast-forwarded `main` through both reviewed stages. The fully merged
-Instruct branch was deleted. Its tip remains in `main` history at
-`e0e09ad4d8d416b95113dbe01a5e32b04c628b75`. No new branch was created.
+Keep the [local integration record](log/2026-12-14-qwen-reference.md#local-integration-after-session-2).
 Preserve H1 `bddad1fb0798e37f35152c76c611c18d85408587` on
 `research/qwen-reference-plan`, including [EXP-087](../experiments/EXP-087-s3-qwen-wrong-reference/README.md#results).
-Keep all local receipts, exact texts and the frozen [same-device
-protocol](methods/qwen-reference.md). The original comparison requires
-the same Mac. Any device change needs a separate decision.
-No further merge, push, transfer, downloads, paid service, training or publication.
+The [frozen protocol](methods/qwen-reference.md) requires the same Mac.
+Preserve all local receipts and exact texts.
+
+**Separate engineering study** [Qwen 4B on Spark-B](log/2026-12-14-qwen-spark.md#local-integration-into-main).
+All four engineering stages closed after independent
+[outcome and method review](log/2026-12-14-review-exp093-outcome.md).
+[EXP-093](../experiments/EXP-093-s3-qwen-spark-confirmation/README.md#historical-replication)
+preserves the original decision with individual changes.
+[Run ledger](log/2026-12-14-exp093-run.md#full-historical-replay).
+
+**Next step** [Offline replay only](methods/qwen-spark-inference.md#verify-the-completed-exp-093-record).
+[Future use](methods/qwen-spark-inference.md#reusing-the-offline-4b-setup-in-a-new-study)
+requires separate authority. No scientific release or adoption.
+
+**Resources** GPU idle at close, [both exporters](methods/compute.md#restored-monitoring-services)
+unchanged, original server stopped. Keep all private evidence,
+snapshots and offline dependencies. All admissions spent.
+No further host use, generation, merge, push, training or publication.

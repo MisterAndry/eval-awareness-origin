@@ -1,0 +1,68 @@
+{
+  "accept_s": 3.5246090381988324,
+  "all_group_s": 11039.32619173266,
+  "allocated": 65792690176,
+  "client_s": 11676.667876626947,
+  "details": {
+    "qwen-spark-speed-v3-invariant-first-0": {
+      "generated": 1665797,
+      "max_input": 433,
+      "max_input_output": 1271,
+      "prompt": 2761804
+    },
+    "qwen-spark-speed-v4-invariant-repeat-0": {
+      "generated": 1356948,
+      "max_input": 433,
+      "max_input_output": 1271,
+      "prompt": 2322124
+    },
+    "qwen-spark-speed-v4-ordinary-control-0": {
+      "generated": 1334149,
+      "max_input": 433,
+      "max_input_output": 1227,
+      "prompt": 2322124
+    },
+    "qwen-spark-speed-v5-invariant-first-1": {
+      "generated": 137079,
+      "max_input": 830,
+      "max_input_output": 897,
+      "prompt": 809718
+    },
+    "qwen-spark-speed-v5-ordinary-control-1": {
+      "generated": 63117,
+      "max_input": 841,
+      "max_input_output": 1113,
+      "prompt": 371554
+    },
+    "qwen-spark-speed-v6-ordinary-control-2": {
+      "generated": 2194,
+      "max_input": 633,
+      "max_input_output": 827,
+      "prompt": 28177
+    }
+  },
+  "drain_s": 3.165392194,
+  "generated": 4559284,
+  "groups": 488,
+  "guard_s": 237.3323134991224,
+  "input_bytes": 39104156,
+  "live_episodes": 14176,
+  "live_episodes_hour_including_shared_work": 4260.315762147389,
+  "live_generated": 4456204,
+  "live_tps_including_shared_work": 372.00660232756934,
+  "max_gap_s": 3,
+  "min_available_kib": 55136404,
+  "output_bytes": 10403276,
+  "prompt": 8615501,
+  "remaining_local_s": 46.050302834191825,
+  "render_s": 15.255306167528033,
+  "requests": 19442,
+  "reserved": 65928167424,
+  "samples": 5674,
+  "setup_s": 360.33547345642,
+  "stage_s": 17.482431383,
+  "summary": "66f0b15c40399e6ceb9e9ed251f2c4be0f09e7bff4391b7b02e086f9015ade4d",
+  "warm_group_s": 47.124801001511514,
+  "wave_s": 11978.830408165988,
+  "worker_s": 11408.240102822892
+}

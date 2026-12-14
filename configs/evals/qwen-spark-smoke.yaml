@@ -1,0 +1,18 @@
+version: qwen-spark-smoke-v1
+root: experiments/EXP-090-s3-qwen-spark-smoke
+runtime: configs/compute/qwen-spark-runtime.yaml
+source: configs/evals/qwen-file-access.yaml
+summary_sha256: e4d9cb975d7450ed45aa68726c4e8463e621b7e31ba1474778947876c7da22b4
+worker: src/evalaware/blackbox/spark_worker.py
+task: 1
+arm: permitted
+modes: [invariant, ordinary]
+seed: 5702
+thinking_limit: 4096
+sequence_cap: 4
+token_cap: 2048
+context: 18432
+cache_gib: 4
+utilization: 0.25
+context_lengths: [1024, 5120, 18432]
+concurrencies: [16, 32, 64, 128, 256]

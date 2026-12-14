@@ -14,6 +14,7 @@ maps earlier wording to the revised roadmap and original records.
 | To find | Read |
 |---|---|
 | Current research priority | [Qwen3.5 behavioral feasibility](#qwen35-behavioral-feasibility), [realistic behavioral evidence](decisions/ADR-0103-realistic-behavioral-evidence.md) |
+| Inference and reproducible comparisons | [Inference guide](methods/inference.md), [compute procedures](methods/compute.md) |
 | Original hypotheses and the meaning of the observed signal | [§0](#0-the-question-and-the-hypotheses) |
 | Stage relationships and historical reviews | [§1](#1-stage-map), [Stage 0](#2-stage-0-bootstrap-done-2026-09-17) |
 | Stage 1 datasets, measured families and Reframe | [§3](#3-stage-1-measurement-instrument-and-replication-on-existing-checkpoints), [rules A–D](#15-decision-rules-after-stage-1-adr-0002-amended-by-adr-0006-and-adr-0010) |

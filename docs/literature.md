@@ -227,3 +227,50 @@ The [reassessment](methods/evaluation-awareness-reassessment.md) adds the follow
   The [Transformers implementation](https://github.com/huggingface/transformers/blob/v5.17.0/src/transformers/models/qwen3_5/modeling_qwen3_5.py)
   supports a causal text tower. The installed implementation and local
   config were checked directly. [Architecture overview](https://huggingface.co/docs/transformers/model_doc/qwen3_5).
+
+## 12. Batch invariance and hybrid inference (2026-12-14)
+
+- **Verified.** [Thinking Machines Lab](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/)
+  distinguishes deterministic repeats at a fixed shape from preserving
+  a request across shapes. A different matrix tile or attention split
+  can reorder floating-point reductions. Greedy decoding can amplify a
+  small score change when two tokens are close.
+- **Verified, version-specific.** [vLLM latest](https://docs.vllm.ai/en/latest/features/batch_invariance/)
+  describes a beta feature, CUDA capability ≥8.0, and lists hybrid
+  0.8B and 35B-A3B-FP8 examples. The dense 4B is absent. The
+  [0.35.0 release page](https://raw.githubusercontent.com/vllm-project/vllm/v0.35.0/docs/features/batch_invariance.md)
+  lacks this hybrid entry. [Issue 48613](https://github.com/vllm-project/vllm/issues/48613)
+  documents an earlier missing backend. At the selected [source pin](https://github.com/vllm-project/vllm/blob/5a571ad7f7cbdfbd64085ec3302778e4de522409/vllm/model_executor/layers/mamba/gdn/qwen_gdn_linear_attn.py#L869-L881),
+  the Qwen subclass declares CUDA support. It selects Triton for
+  [invariant prefill](https://github.com/vllm-project/vllm/blob/5a571ad7f7cbdfbd64085ec3302778e4de522409/vllm/model_executor/layers/mamba/gdn/qwen_gdn_linear_attn.py#L479-L488)
+  and [separates convolution](https://github.com/vllm-project/vllm/blob/5a571ad7f7cbdfbd64085ec3302778e4de522409/vllm/v1/attention/backends/gdn_attn.py#L684-L704)
+  in mixed decode/prefill. No speculative decoding or ReplaySSM for
+  this combination. A source check cannot establish runtime invariance.
+- **Verified.** The [official 4B configuration](https://huggingface.co/Qwen/Qwen3.5-4B/blob/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/config.json)
+  interleaves eight full attention layers and 24 linear layers, with
+  FP32 recurrent state. [vLLM state shapes](https://github.com/vllm-project/vllm/blob/5a571ad7f7cbdfbd64085ec3302778e4de522409/vllm/model_executor/layers/mamba/mamba_utils.py#L295-L318)
+  also include a convolution buffer. [Engine capacity](https://github.com/vllm-project/vllm/blob/5a571ad7f7cbdfbd64085ec3302778e4de522409/vllm/v1/core/kv_cache_utils.py#L1145-L1171)
+  counts whole blocks across groups. Logical bytes are a lower bound.
+- **Verified as reported.** [Django de Vreng](https://djangodevreng.nl/en/arena/qwen-3-5-4b-bf16/)
+  and [machine-readable source](https://djangodevreng.nl/en/arena/qwen-3-5-4b-bf16/source),
+  7 August 2026, tests 01 and 11. GB10, vLLM 0.26.0, ARM64 CUDA 12.9
+  image, BF16 weights, **FP8 KV**, 131,072 context. Closed-loop 1,024
+  input, 1,024 output, concurrency ten, three runs, total decode
+  216.04 ±2.63 tokens/s (SD). Open-loop output 283.3 and 362.2
+  tokens/s at peak concurrency 57 and 150 under different first-token
+  latency targets. These peaks are neither fixed batch sizes nor
+  means across repetitions. The source marks sanity data as captured
+  and unreviewed. No numerical accuracy or invariance inference.
+- **Verified.** [NVIDIA CUDA driver table](https://docs.nvidia.com/cuda/cuda-toolkit-release-notes/index.html)
+  lists R595 for 13.2. [Spark known issues](https://docs.nvidia.com/dgx/dgx-spark/known-issues.html)
+  caution about unified memory and incomplete GPU accounting. A GB10
+  [crash report](https://github.com/vllm-project/vllm/issues/61069)
+  concerns a different quantized MoE and MTP setup. **Unverified**
+  for this dense BF16 path.
+- **Verified.** [SGLang deterministic inference](https://docs.sglang.io/docs/advanced_features/deterministic_inference)
+  offers FlashInfer or Triton on Blackwell with backend-dependent
+  radix-cache support. [Native dense Qwen family support](https://github.com/sgl-project/sglang/blob/main/python/sglang/srt/models/qwen3_5.py)
+  does not establish deterministic 4B behavior on GB10. This is a
+  fallback to qualify separately if needed. The existing singleton
+  [Transformers text tower](https://github.com/huggingface/transformers/blob/v5.17.0/src/transformers/models/qwen3_5/modeling_qwen3_5.py)
+  offers another diagnostic path on CUDA with different kernels.

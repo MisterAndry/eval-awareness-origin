@@ -1,0 +1,9 @@
+profile: configs/compute/qwen-spark.yaml
+weights: configs/compute/qwen-file-4b.yaml
+bytes: 9342907469
+image: vllm/vllm-openai
+manifest: sha256:c38edd8c81d7d71c513d5e1e9e13c7f7ef470a38ca50d6a02a123189e7514cca
+image_id: sha256:88f5b7f734bab6155885bb132a38af158a3146c1336fc2bfeb126823c222d7b1
+revision: 5a571ad7f7cbdfbd64085ec3302778e4de522409
+pull_bytes: 11581806091
+pull_plan_gib: 80

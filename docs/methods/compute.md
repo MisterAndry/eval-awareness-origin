@@ -1,5 +1,11 @@
 # Compute: what runs where and what it costs
 
+**For inference, start with the [inference guide](inference.md).**
+Match the required output, checkpoint, runtime, device and workload
+to an existing reviewed procedure. Check current authority before
+using a resource. Historical budgets and service states below describe
+particular studies.
+
 ## Local (Apple M1 Max, 64 GB unified memory)
 
 - Inference and activation extraction in bf16 for models ≤ 14B (7B ≈ 14 GB, 14B ≈ 28 GB weights). Batch sizes 8–16 at 1 024 tokens are fine. 32B models do not fit in bf16; run those on a rented GPU.
@@ -49,9 +55,110 @@ A shared second Spark trains EXP-019's two arms (`configs/compute/dgx-spark-b.ya
 ## Alternatives
 
 - RunPod / Vast.ai A100 or 4090 by the hour (≈ USD 0.35–2/h) to compress Stage 3 into days instead of months. Avoid QLoRA on 24 GB cards for measured conditions (quantisation confound).
-- DGX Spark (possible SSH access): would allow full fine-tuning of 7B and 14B transfer checks. Requires an ADR before use.
+- Historical DGX Spark planning estimates predate [ADR-0021](../decisions/ADR-0021-dgx-spark-compute-platform.md). See the [inference guide](inference.md) and relevant measured profile for current planning.
   - Public numbers (read 2026-09-26; second-hand, not measured here; the NVIDIA figures were re-read against the blog by the reviewer on 2026-09-26, verified): GB10, 128 GB unified memory at 273 GB/s ([LMSYS review](https://www.lmsys.org/blog/2025-10-13-nvidia-dgx-spark/)). NVIDIA's [blog of 2025-10-24](https://developer.nvidia.com/blog/how-nvidia-dgx-sparks-performance-enables-intensive-ai-tasks) gives two inconsistent sets for Llama 3.1 8B LoRA (batch 4, seq 2 048): 53 658 tok/s in the text, 6 970 tok/s in Table 1, both counted as batch × steps × seq_len / time (nominal, padded tokens); precision unstated. Even 6 970 tok/s would need ≈ 220 TFLOPS at ≈ 4 × 8 B FLOP per LoRA token, far above the ≈ 100 TFLOPS BF16 users report, so neither is a usable planning figure. An independent comparison finds an RTX 4090 ≈ 3–4× faster in training ([mrdbourke/gpu-benchmarking](https://github.com/mrdbourke/gpu-benchmarking), no per-task numbers in its README). Full fine-tuning of Llama-3.1-8B at 16k context, batch 16, bf16 fits (≈ 80% memory peak, ≈ 8 h per epoch on ToolACE's 11k conversations; [PyTorch blog](https://pytorch.org/blog/unlock-reasoning-in-llama-3-1-8b-via-full-fine-tuning-on-nvidia-dgx-spark/)). One user reports memory fragmentation and hangs in long LoRA sessions ([AIXplore](https://ai.rundatarun.io/practical-applications/dgx-lab-benchmarks-vs-reality-day-4)). Planning estimate (arithmetic, not measured): ≈ 3–4× slower than one A100 per run, so the ≈ 12 M-token pilot run above takes ≈ 2 h and Stage 3's ≈ 42 runs ≈ 4 days of machine time at no cost. Its decode bandwidth is below the local M1 Max's 400 GB/s, so it would not speed up generation-bound inference much. The first Spark session measures one frozen-recipe run before any plan relies on it.
 
 ## Evaluation harness
 
 `lm-eval` (lm-evaluation-harness) for MMLU 5-shot (`--num_fewshot 5`, `--limit` per subtask for a cheap subset), IFEval and GSM8K; AlpacaEval-2 length-controlled win rate with a local judge only if chat quality must be compared. `--model vllm` on rented GPUs for speed.
+
+## Exclusive Spark-B inference
+
+For the bounded [offline 4B example](qwen-spark-inference.md#reusing-the-offline-4b-setup-in-a-new-study)
+see its verified assets, capacity calculations and limits. All
+original commands and admissions below are historical.
+
+Only under [ADR-0105](../decisions/ADR-0105-qwen-spark-inference.md)
+and the [batch](../log/2026-12-14-qwen-spark.md). Before the initial
+[smoke](../../experiments/EXP-090-s3-qwen-spark-smoke/README.md) boundary,
+privately retain original container identities, image pins, starts,
+restart settings and state. Stop eligible original containers gracefully
+without changing policies or restarting them. Check GPU and memory again.
+
+The dedicated [profile](../../configs/compute/qwen-spark.yaml) starts
+small. Plan 32 GiB for a smoke container including under 9 GiB of original
+weights, a 4 GiB cache and about 19 GiB for allocator, runtime, temporary
+copies and workspaces. Require another 16 GiB available for the OS,
+twice the historical 8 GiB incident floor, and leave at least 100 GiB
+free beyond the 24 GiB disk plan. Check the host from outside the
+container and abort our load on memory pressure, loss of monitoring
+or a host OOM. A later capacity test requires its own admission budget.
+
+From the reviewed clean commit use the following once. Pass the existing
+private environment file by path. The helper reads just two Spark-B keys.
+
+```sh
+uv run python scripts/prepare_spark_memory.py configs/compute/qwen-spark.yaml "$PRIVATE_ENV"
+```
+
+[Exclusive admission](../../src/evalaware/compute/spark_exclusive.py)
+validates architecture, GB10 identity and driver, host memory total,
+disk, zero host OOM count, no active Docker containers, no GPU compute
+PIDs and zero GPU utilization. A two-second CPU sample must show less
+than one busy core in aggregate. This screens sustained activity and
+cannot prove future exclusivity. A failed or inconsistent read blocks
+use. Before a mutation, durably publish local intent and exclusively
+create the remote workspace. Repeat the guard on the remote side.
+Only if both reads show insufficient memory use the unchanged pinned
+[owner procedure](../../src/evalaware/compute/spark.py) once. This is
+the sole privileged operation. Its pre-existing host interpreter runs
+inside the procedure. No sudo or persistent changes. Require the
+before/after receipt and a full idle postcheck including sufficient
+available memory. Publish success durably. No retries, even on transport
+loss. A missing or conflicting outcome blocks further launches.
+Preserve the intent, outcome and subsequent confirmation digest under
+the configured artifacts root across handoffs.
+Each subsequent load requires another idle check. No further flush
+boundary has been released by this implementation.
+
+### Restored monitoring services
+
+The empty-Docker admission above ended before restoring exactly the
+two inventory exporters on the owner's instruction. The separate
+[setup path](../../src/evalaware/compute/spark_setup.py) validates
+both durable records and their confirmation. Use a private baseline
+under the artifact root, `monitor.sha256`. Validate the two original
+IDs, image IDs, running status, post-restoration start timestamps,
+restart and OOM state and GPU-free device requests and mappings.
+Hash the two sorted container inspection rows with the exact format
+in `service_guard`. Verify the running set and this baseline before
+and after use. A changed service blocks admission. Do not reconstruct
+the baseline from an unverified live set. Preserve it across handoff.
+
+[Setup](../../scripts/setup_spark_inference.py) has no cache operation.
+Use the pinned ARM manifest and public HTTPS revision, inspect image ID,
+architecture and source revision, and check all model files. No host
+credential is sent in the script. The workspace and all receipts are
+private. Watch host memory and OOM during transfers. One attempt at a
+given boundary. Preserve partial results and diagnose on failure.
+
+### Post-load Spark-B round admission
+
+Only under the [operating amendment](../decisions/ADR-0105-qwen-spark-inference.md#separate-post-load-boundaries-on-2026-12-14).
+The [post-load gate](../../src/evalaware/compute/spark_round_admission.py)
+is separate from the spent empty-host admission. Before each remaining
+EXP-091 wave, reproduce the preceding job and bind its result SHA-256
+and peak reserved bytes to the new intent. Require the original service,
+GPU, architecture, CPU, OOM, disk and workspace checks and recheck the
+remote output digest and exited, zero, no-OOM container state. Refuse
+an occupied target, less than the OS reserve or a shortfall larger
+than the preceding reserved allocation. Restrict the sum of anonymous
+pages and shared memory to at most 2 GiB, against about 0.38 GiB at
+the stop. These conditions screen an idle machine for plausible retained
+memory. They cannot identify the allocator responsible or exclude a
+future race with another user.
+
+Durably publish the reviewed job intent in an exclusive new directory.
+Take the initial measurement. Publish its branch and complete admission
+intent before sending the one-shot command. Repeat the checks, create
+and sync an exclusive remote admission marker and check again. If and
+only if all three readings are below the load floor with all other
+checks satisfied, run the unchanged pinned cache operation once. Require
+the original before and after receipt, a complete new guard, a durable
+outcome and a separate confirmation digest of intent and outcome.
+For a high-memory admission require all three high reads and no action.
+Require the launch floor and both unchanged exporters again before
+load. Keep all existing load and post-exit guards. Preserve every
+directory and stop on any uncertainty, failed check or transmission
+error. No retry, automatic ledger reset or continuation from an
+unresolved boundary. Replay every admission offline.
