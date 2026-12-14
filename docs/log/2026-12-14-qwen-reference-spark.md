@@ -186,3 +186,22 @@ offline. No SI science, live host or model access. Require successful
 local checks and exact PASS. Use PHASE=thinking and PREVIOUS=SI once.
 Stop on failure. Otherwise audit coding, replay and obtain independent
 outcome review before closing ST. Leave the join to a fresh worker.
+
+## Thinking outcome handoff
+
+2026-12-14. Same worker and coordinator from the approved clean
+`e2ef211fffea04c8bb3a082b32ec52062a3edd88` through this result.
+Filed the [verbatim pre-use PASS](2026-12-14-review-exp096-pre-use.md).
+The [single guarded run](2026-12-14-exp096-run.md) records the exact
+receipts, local checks, offline replay and coding audit.
+[EXP-096 Results](../../experiments/EXP-096-s3-qwen-reference-spark-thinking/README.md#results)
+keep the protected decisions separate from descriptive outcomes.
+No scientific change or deviation. No paired Instruct inspection.
+
+**Disposition** review. Fresh read-only reviewer verifies this exact
+range independently, including the private trace and technical
+receipts, complete coding, exposed versus private responses, actual
+access, linked returns, arithmetic, points, paired uncertainty,
+examples and limits. Use offline reproduction only. The SI technical
+handoff remains the only permitted SI evidence. Preserve the private
+inventory. No more inference, host access or paired analysis here.

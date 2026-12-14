@@ -7,24 +7,20 @@ For inference follow [the general guide](methods/inference.md) after
 
 **Active** [Resumed Qwen marking series](log/2026-12-14-qwen-reference-spark.md).
 [ADR-0106](decisions/ADR-0106-qwen-reference-spark.md) pairs both
-native modes on one Spark-B deployment. Preserve Mac evidence,
-[prior integrations](log/2026-12-14-qwen-spark.md#local-integration-into-main)
-and the dedicated worktree for this series.
+native modes on one Spark-B deployment. Preserve historical evidence,
+[prior integrations](log/2026-12-14-qwen-spark.md#local-integration-into-main),
+all local branches, the dedicated worktree and private ledgers.
 
-**Thinking branch** Created directly at the
-[reviewed common closure](log/2026-12-14-review-exp094-outcome.md).
-Verified only the Instruct technical handoff. Preserve both branches,
-private ledgers and all reviewed inputs. Keep mode outcomes separate.
+**Thinking** [Independent pre-use PASS](log/2026-12-14-review-exp096-pre-use.md),
+[single run and replay](log/2026-12-14-exp096-run.md) and
+[results](../experiments/EXP-096-s3-qwen-reference-spark-thinking/README.md#results).
+Kept the paired branch separate. All admissions spent.
 
-**Next** [Independent pre-use gate](log/2026-12-14-qwen-reference-spark.md#thinking-pre-use-handoff)
-for [EXP-096](../experiments/EXP-096-s3-qwen-reference-spark-thinking/README.md).
-Require fresh PASS for this exact clean head and successful local checks
-before one [guarded Thinking run](methods/qwen-reference-spark.md#commands-and-gates).
-Audit all readers, reproduce offline and obtain fresh outcome review.
-Separate fresh worker and gates for local synthesis.
+**Next** [Independent offline result review](log/2026-12-14-qwen-reference-spark.md#thinking-outcome-handoff).
+Verify the exact evidence, private and public channels, coding,
+estimates and conclusions. Close ST with the verbatim verdict.
+Local synthesis requires a separate fresh worker and gates.
 
-**Resources** Exclusive Spark-B, unchanged exporters and stopped server.
-[Post-load guards](methods/compute.md#post-load-spark-b-round-admission)
-with at most one verified memory-only operation per new job as needed.
-All previous approvals spent. Stop on technical failure or substantial
-defect. No retry, downloads, training, fees, push or publication.
+**Resources** Preserve both exporters and stopped server. No further
+host access, inference, downloads, training, fees, push or publication.
+Stop on technical failure or substantive defect.
