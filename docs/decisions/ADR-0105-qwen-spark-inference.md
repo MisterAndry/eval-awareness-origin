@@ -90,3 +90,18 @@ to its verified model, runtime, lengths and endpoints. Other profiles
 keep their own platform, precision, scheduling and scientific rules.
 No new admission requirement, standing resource permission, blanket
 migration, model assignment, scientific adoption or release follows.
+
+### Standing exclusive reservation
+
+Owner addendum, 2026-12-14. Spark-B remains dedicated to this
+project until the owner explicitly revokes that reservation.
+This supersedes the earlier batch expiry of exclusivity. Carry
+availability forward without requesting routine reconfirmation.
+
+The reservation alone authorizes no study, login, transfer, load,
+memory operation, service change or other host action. Follow the
+applicable batch, [compute procedure](../methods/compute.md#exclusive-spark-b-inference)
+and current safety gates for each use. A failed idle check still
+blocks use. Preserve all prior admissions and stop conditions.
+[EXP-098](ADR-0108-listed-response.md) retains its separately
+approved limits.
