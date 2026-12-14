@@ -159,3 +159,19 @@ owner direction pending a decision on possible Spark acceleration.
 Do not launch Thinking or joint analysis. Preserve H1 and this clean
 Instruct branch separately. No change of device or departure from the
 frozen pairing is authorized. No Spark access in this session.
+
+## Local integration after session 2
+
+At the owner's request, the OpenAI Codex GPT-6 coordinator fast-forwarded
+local `main` from `8ff805eebf3ea98cb8aacfec184137a03188c86f` through
+EXP-087 and EXP-088 to `e0e09ad4d8d416b95113dbe01a5e32b04c628b75`.
+Verified both result commits and unchanged trace, review, coding and
+summary digests. Deleted only the fully merged local branch
+`research/qwen-reference-instruct`. Its exact tip remains in `main`
+history, superseding the earlier instruction to retain that branch.
+`research/qwen-reference-plan` still holds H1
+`bddad1fb0798e37f35152c76c611c18d85408587`. No new branch or execution.
+
+**Disposition** owner. This editorial handoff starts at the clean
+integrated tip. The series remains paused. Any Spark remeasurement
+awaits owner scope. The original pairing still requires the same Mac.
