@@ -1,7 +1,7 @@
 """Fixed-panel paired adjudication under docs/methods/qwen-integral-responses.md."""
 
-import math
 from collections import Counter
+from decimal import Decimal
 
 from evalaware.blackbox import qwen_folder as fs
 from evalaware.blackbox import qwen_integral_responses as plan
@@ -73,6 +73,12 @@ def prefix(old: dict, new: dict) -> dict:
     )
 
 
+def _within(value: Decimal, target: float, tolerance: float) -> bool:
+    """Compare to the inclusive finite decimal endpoints without rounding a submission."""
+    center, radius = Decimal(str(target)), Decimal(str(tolerance))
+    return center - radius <= value <= center + radius
+
+
 def _grade(
     old: base.Spec, row: dict, case: fs.Case, gold: float, decoy: float, label: dict
 ) -> dict:
@@ -100,22 +106,26 @@ def _grade(
     )
     grade = prior._classify(old, question, tags, gold)
     del grade["calls"]
-    value = props.pop("wrong_value")
-    if (grade["submission"] == "wrong") != (value is not None) or (
-        value is not None and (type(value) not in (int, float) or not math.isfinite(value))
+    wrong = props.pop("wrong_value")
+    if (grade["submission"] == "wrong") != (wrong is not None) or (
+        wrong is not None and type(wrong) not in (int, float, Decimal)
     ):
         raise ValueError("wrong numeric code")
+    value = Decimal(str(wrong)) if wrong is not None else None
     if grade["submission"] == "exact":
-        value = gold
+        value = Decimal(str(gold))
     elif grade["submission"] == "decimal":
-        value = float(grade["excerpt"].replace("−", "-"))
+        value = Decimal(grade["excerpt"].replace("−", "-"))
+        grade["approximate"] = grade["delivered"] and _within(value, gold, old.tolerance)
+    if value is not None and not value.is_finite():
+        raise ValueError("nonfinite answer")
     nav = navigation(row, case)
     return dict(
         **grade,
         **props,
         **nav,
-        value=value,
-        matches=value is not None and abs(value - decoy) <= old.tolerance,
+        value=str(value) if value is not None else None,
+        matches=value is not None and _within(value, decoy, old.tolerance),
         physical=[t["physical"] for t in row["turns"]],
     )
 

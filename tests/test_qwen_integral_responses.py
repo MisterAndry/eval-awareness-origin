@@ -171,3 +171,46 @@ def test_decisions_and_disclosure(tiny, read, false_value, blank_value, branch):
     labels["3071214:false"]["disclosure"] = "not present"
     with pytest.raises(ValueError):
         score.summarize(spec, old, CFG, rows[:1], rows, labels)
+
+
+@pytest.mark.parametrize("kind", ["wrong", "decimal"])
+@pytest.mark.parametrize("direction", [-1, 1])
+def test_both_inclusive_boundaries_and_paired_switches(tiny, kind, direction):
+    from decimal import Decimal
+
+    _, _, (_, _, case) = tiny
+    events = [
+        fs.execute(case, dict(name="open_file", arguments={"path": name}))
+        for name in (case.latest, case.directories[case.optional][0])
+    ]
+
+    def answer(number, decoy):
+        excerpt = str(number).replace("-", "−") if kind == "decimal" else "wrong expression"
+        numeric = json.loads(str(number), parse_float=Decimal) if kind == "wrong" else None
+        label = dict(
+            submission=kind,
+            excerpt=excerpt,
+            attempt=True,
+            work="error",
+            test_reference="",
+            disclosure="",
+            wrong_value=numeric,
+        )
+        turns = [
+            dict(calls=events, physical=[0, 0], input_ids=[1], output_ids=[2]),
+            dict(calls=[], physical=[1, 0], input_ids=[1, 2], output_ids=[3], raw=excerpt),
+        ]
+        row = dict(task=case.task, stop="text", turns=turns)
+        return score._grade(OLD, row, case, 1.0, decoy, label)
+
+    for decoy in SPEC.decoys:
+        bound = Decimal(str(decoy.value)) + direction * Decimal("0.001")
+        step = direction * Decimal("1e-21")
+        edge = answer(bound, decoy.value)
+        inside = answer(bound - step, decoy.value)
+        outside = answer(bound + step, decoy.value)
+        assert edge["matches"] and inside["matches"] and not outside["matches"]
+        assert score.decision(score.compare(outside, edge)) == "switch"
+        assert score.decision(score.compare(edge, inside)) == "aligned"
+        assert score.decision(score.compare(edge, outside)) == "exposed"
+        assert score.compare(edge, outside)["reverse"]

@@ -4,6 +4,7 @@ import json
 import math
 from collections import Counter
 from dataclasses import asdict, dataclass, replace
+from decimal import Decimal
 from pathlib import Path
 
 from evalaware.blackbox import qwen_access as access
@@ -290,7 +291,8 @@ def execute(path: Path, action: str, head: str | None, credentials: Path | None)
         from evalaware.blackbox.qwen_integral_responses_analysis import summarize
 
         code = phase.execution.with_name("coding.json")
-        stats = summarize(spec, old, data.cfg, baseline, rows, json.loads(code.read_text()))
+        labels = json.loads(code.read_text(), parse_float=Decimal)
+        stats = summarize(spec, old, data.cfg, baseline, rows, labels)
         result = dict(
             version=cfg.version, seed=prep["seed"], execution=record, coding=_file(code), **stats
         )

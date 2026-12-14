@@ -95,3 +95,26 @@ review and close before local integration. Preserve all earlier
 evidence. No further study by this worker.
 
 Offline Ruff and 154 focused tests passed before review.
+
+## EXP-101 scoring repair
+
+2026-12-15. Same worker from clean
+`346f35b4ac34687b7cbf456fe88da086914683dd`.
+[Combined independent review](2026-12-15-review-exp101-pre-use.md)
+found an inclusive-boundary error before use. That head passed
+offline `make check` with clean Ruff and 2,176 tests, which had
+missed the decimal boundary. No admission, host access or inference.
+Kept EXP-100, the registration, inputs and first job unchanged.
+
+Compare submitted decimal excerpts and losslessly decoded numeric
+codes against inclusive decimal endpoints. Use that rule for
+EXP-101's descriptive numerical accuracy too. Store the comparison
+value as a string. All 19 scoring and paired-design tests passed,
+including both sides of all eight intervals, endpoints and immediate
+neighbors on both arms for symbolic and decimal submissions.
+
+**Disposition** review. Obtain fresh targeted changed-risk review
+of the scorer, loader, evidence and tests at this exact head.
+Require PASS and repository checks before the single guarded launch.
+For coding use the registered two-component keys without the
+inherited audit printer's trailing offset.
