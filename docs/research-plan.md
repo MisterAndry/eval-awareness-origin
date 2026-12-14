@@ -772,6 +772,10 @@ left switching unreliable even where copying recovered.
 
 ### Qwen3.5 behavioral feasibility
 
+Across prospective interactive studies [ADR-0110](decisions/ADR-0110-interactive-turns.md)
+preserves full history without a turn limit. Record output and context
+exhaustion separately from technical failures.
+
 [ADR-0101](decisions/ADR-0101-qwen-behavioral-feasibility.md) shifts the
 capability question to smaller post-trained Qwen3.5 candidates.
 With two functions, [2B](../experiments/EXP-081-s3-qwen-screen/README.md#results)

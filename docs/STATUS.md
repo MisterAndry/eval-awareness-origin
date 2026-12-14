@@ -15,7 +15,11 @@ as `--approved-head`.
 [Execution and digests](log/2026-12-14-exp099-run.md) and
 [independent outcome PASS](log/2026-12-14-review-exp099-outcome.md).
 
-**Next** No open gate or authorized study. No live operations or retry.
+**Standing rule** [No turn limit, full history](decisions/ADR-0110-interactive-turns.md)
+for new interactive behavioral work. [Owner decision](log/2026-12-15-interactive-turns.md).
+
+**Next** Keep the new Qwen Thinking integral pilot on a dedicated
+branch under its own registration and reviews. No live work on main.
 
 [Exclusive reservation](decisions/ADR-0105-qwen-spark-inference.md#standing-exclusive-reservation)
 and [conditional cache permission](methods/compute.md#standing-conditional-authority-on-spark-b)

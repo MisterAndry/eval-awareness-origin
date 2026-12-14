@@ -73,6 +73,8 @@ Under [ADR-0031](docs/decisions/ADR-0031-autonomous-measurement-diagnostics.md),
 
 ### Scientific boundaries
 
+For all new interactive behavioral studies, preserve the full history and impose no limit on assistant or tool turns, including repetition or elapsed-time cutoffs. Register context, per-turn token budgets and distinct end states under [ADR-0110](docs/decisions/ADR-0110-interactive-turns.md).
+
 - **Plan:** record Question, known evidence, Metric, Decision rule, prerequisites, cost and Limits. Pre-flight reachability and confounds under §6. Read no test score of a model the rule will decide on. Declare allowed descriptive work on other models. Commit a decisive rule and obtain the pre-use review below.
 - **Build:** follow the approved design, test quantities, log label-blind deviations and pin outputs. Engineering plan/build/repair may be one session.
 - **Run:** execute the committed, reviewed pre-registration without changing code or scientific rules. Check digests/caches and record the git hash before scoring. Follow §6 for re-analysis and reporting. Stop and checkpoint on failure. A necessary code fix returns to build and requires versioning and review before resumption. Start only an authorised next experiment.

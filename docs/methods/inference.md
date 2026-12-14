@@ -37,6 +37,12 @@ uses the preserved private evidence. Its launch commands are spent.
 
 ## 2. Match the profile before reusing settings
 
+For new interactive behavioral work follow [ADR-0110](../decisions/ADR-0110-interactive-turns.md).
+Keep all history and allow unlimited assistant and tool turns, including
+repeats. A completed tool call leads to its return and another turn
+while context permits. Document per-turn output and context limits,
+terminal responses and technical stops separately.
+
 Compare the following with the intended workload. Record applicable
 pins and limits in the new YAML and registration under §§4–7.
 
