@@ -7,28 +7,26 @@ For inference follow [the general guide](methods/inference.md) after
 
 **Active** [Resumed Qwen marking series](log/2026-12-14-qwen-reference-spark.md).
 [ADR-0106](decisions/ADR-0106-qwen-reference-spark.md) pairs both
-native modes on one Spark-B deployment. Preserve Mac evidence,
-[prior integrations](log/2026-12-14-qwen-spark.md#local-integration-into-main)
-and the dedicated worktree for this series.
+native modes on one Spark-B deployment. Preserve historical evidence,
+[prior integrations](log/2026-12-14-qwen-spark.md#local-integration-into-main),
+all local branches, the dedicated worktree and private ledgers.
 
-**Common gate passed.** [Design and integration](log/2026-12-14-review-exp094-pre-use.md),
-[technical execution](log/2026-12-14-exp094-run.md) and independent
-[outcome review](log/2026-12-14-review-exp094-outcome.md).
-Preserve the clean common branch tip S1 and all private receipts.
+**Thinking** [Independent pre-use PASS](log/2026-12-14-review-exp096-pre-use.md),
+[single run and replay](log/2026-12-14-exp096-run.md) and
+[results](../experiments/EXP-096-s3-qwen-reference-spark-thinking/README.md#results).
+Kept the paired branch separate. All admissions spent.
 
-**Instruct closed.** [Pre-use gate](log/2026-12-14-review-exp095-pre-use.md),
+**Instruct** [Pre-use PASS](log/2026-12-14-review-exp095-pre-use.md),
 [single run](log/2026-12-14-exp095-run.md) and
-[independent outcome review](log/2026-12-14-review-exp095-outcome.md).
-Keep this local branch at its clean closure SI.
+[results](../experiments/EXP-095-s3-qwen-reference-spark-instruct/README.md#results).
+Preserve [SI](log/2026-12-14-review-exp095-outcome.md) and
+[ST](log/2026-12-14-review-exp096-outcome.md) and their common S1.
 
-**Next** The curator supplies the [technical handoff](log/2026-12-14-qwen-reference-spark.md#instruct-closure-and-technical-handoff)
-alone to a fresh [Thinking worker](../experiments/EXP-096-s3-qwen-reference-spark-thinking/README.md)
-on a new local branch from S1. Use SI only for predecessor
-verification under the [protocol](methods/qwen-reference-spark.md).
-Synthesis requires a separate worker and both reviewed closures.
+**Next** [Local synthesis](log/2026-12-14-qwen-reference-spark.md#analysis-integration).
+Reproduce both, build the [joint analysis](methods/qwen-reference-spark.md#separate-synthesis)
+and obtain independent pre-use review before scoring. Separate
+outcome review. Keep main untouched.
 
-**Resources** Exclusive Spark-B, unchanged exporters and stopped server.
-[Post-load guards](methods/compute.md#post-load-spark-b-round-admission)
-with at most one verified memory-only operation per new job as needed.
-All previous approvals spent. Stop on technical failure or substantial
-defect. No downloads, training, fees, push or publication.
+**Resources** Preserve both exporters and stopped server. No further
+host access, inference, downloads, training, fees, push or publication.
+Stop on technical failure or substantive defect.

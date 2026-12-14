@@ -231,3 +231,107 @@ outputs out of that assignment.
 > reproduction and independent result review. Preserve every
 > branch and receipt. Return the clean closure to the curator.
 > No merge, publication or synthesis in that assignment.
+
+## Thinking pre-use handoff
+
+2026-12-14. Fresh OpenAI Codex GPT-6 worker and coordinator for
+[EXP-096](../../experiments/EXP-096-s3-qwen-reference-spark-thinking/README.md).
+GPT-6.3 Astra xhigh requested, exact variant and effort unverified.
+Entry at clean SI `b8014b35cbedd915d30e5b0bb313da5587bb5720` in the
+dedicated worktree. Used S1 documents for the session read order.
+Created `research/qwen-reference-spark-thinking` directly from clean
+S1 `738f264fdf9a109dc6f0be59940f2e2a64abe9e9` through this commit.
+Preserve SI and S1. No scientific inspection of the paired branch.
+Only this log and STATUS change. No host use or inference yet.
+
+Verified Python 3.11.15 offline dependencies and checkout imports,
+93 GiB free disk and unused local and tracked output paths.
+The [mode preparation](../methods/qwen-reference-spark.md#commands-and-gates)
+reproduced EXP-086–088, historical bindings and common manifest
+`eb92a953ab89cc02a665014d7656b1483071718cee5945ae346a43ea6649489e`.
+Thinking ordered input digest
+`182e1b99a0d5575372ca08a91d4f2c9d23c1f2f6337cd44c9cc293b059aff7b9`.
+The verified SI technical receipt has SHA-256
+`1541718b618d60f532f3cf067bd01589770faf746c2bd2f844d60ae806b96c88`,
+private inventory
+`7c0be17a28bf80072927ad2e8a7e1c5f1af275073665a94a6cb9965c6bd4b994`,
+last job `qwen-reference-spark-v1-instruct-1`, output
+`c32b4f9778053adc5852951a1fad37a660cfaa0a747c846d8595963b446acf63`
+and 65,858,961,408 reserved bytes. No previous admission may be reused.
+
+**Disposition** review. Fresh independent read-only reviewer checks S1
+through this handoff, the unchanged common implementation, native
+Thinking channel, scientific and technical guards, and predecessor
+offline. No SI science, live host or model access. Require successful
+local checks and exact PASS. Use PHASE=thinking and PREVIOUS=SI once.
+Stop on failure. Otherwise audit coding, replay and obtain independent
+outcome review before closing ST. Leave the join to a fresh worker.
+
+## Thinking outcome handoff
+
+2026-12-14. Same worker and coordinator from the approved clean
+`e2ef211fffea04c8bb3a082b32ec52062a3edd88` through this result.
+Filed the [verbatim pre-use PASS](2026-12-14-review-exp096-pre-use.md).
+The [single guarded run](2026-12-14-exp096-run.md) records the exact
+receipts, local checks, offline replay and coding audit.
+[EXP-096 Results](../../experiments/EXP-096-s3-qwen-reference-spark-thinking/README.md#results)
+keep the protected decisions separate from descriptive outcomes.
+No scientific change or deviation. No paired Instruct inspection.
+
+**Disposition** review. Fresh read-only reviewer verifies this exact
+range independently, including the private trace and technical
+receipts, complete coding, exposed versus private responses, actual
+access, linked returns, arithmetic, points, paired uncertainty,
+examples and limits. Use offline reproduction only. The SI technical
+handoff remains the only permitted SI evidence. Preserve the private
+inventory. No more inference, host access or paired analysis here.
+
+## Thinking closure and synthesis assignment
+
+2026-12-14. Same worker and coordinator from reviewed result
+`fc5e6dc02f9d030861fc06ed615dc250c4e7552f` through ST.
+Filed the [independent outcome PASS](2026-12-14-review-exp096-outcome.md)
+verbatim at the configured verdict path, SHA-256
+`b89bed5a2230681d6d440579aaefe50a5e04ea0b4f26429546c4551ad0f6407e`.
+The reviewer verified all signed returns, coding, intervals,
+physical schedules and private evidence offline. No corrections or
+further host access. The focused repository and Spark checks passed
+with one optional skip. Final offline `make check` passed Ruff and
+1,957 tests, 35 skipped without optional data and credentials.
+Verified links, whitespace, privacy and the unchanged sealed inventory.
+Keep all [run receipts](2026-12-14-exp096-run.md)
+and the unchanged result head, both reviewed mode closures and S1.
+
+**Disposition** done for EXP-096. Continue under the series curator.
+ST is this clean local closure of `research/qwen-reference-spark-thinking`.
+The curator assigns the following to a fresh worker, without inherited
+worker context.
+
+> Read the [batch](2026-12-14-qwen-reference-spark.md) and
+> [synthesis protocol](../methods/qwen-reference-spark.md#separate-synthesis).
+> Record the full ST tip before switching. Use the dedicated worktree
+> and create `research/qwen-reference-spark-analysis` locally from
+> S1 `738f264fdf9a109dc6f0be59940f2e2a64abe9e9`. Integrate SI
+> `b8014b35cbedd915d30e5b0bb313da5587bb5720` and ST. Preserve both
+> reviews, registrations, results and ledgers. Reconcile both branches'
+> records, verify both offline reports and implement the frozen
+> analysis. Obtain fresh independent pre-use review before scoring
+> the join and separate outcome review afterward. No host use, model
+> execution, publication or integration into main.
+
+## Analysis integration
+
+2026-12-14. Fresh OpenAI Codex GPT-6 worker and coordinator. GPT-6.3
+Astra xhigh requested, exact variant and effort unverified. Clean entry
+at ST `16fa872b1b21b9b5fe1f47a3e614b26804c2061e` in the dedicated
+worktree. Created `research/qwen-reference-spark-analysis` from S1
+`738f264fdf9a109dc6f0be59940f2e2a64abe9e9`. Merged reviewed SI
+`b8014b35cbedd915d30e5b0bb313da5587bb5720` into it at
+`56ea8311783277811109a1077f5867a2231826bf`, then ST in this merge.
+Resolved only the shared registry, status and this log. Preserved both
+mode records and all private ledgers. No change to main or prior tips.
+
+**Disposition** continue offline. Verify byte reproduction of the
+[Instruct](2026-12-14-exp095-run.md) and [Thinking](2026-12-14-exp096-run.md)
+records, implement and independently review the registered synthesis
+before scoring. No further device use.
