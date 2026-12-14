@@ -109,3 +109,34 @@ tests passed and 35 optional skips. Closure changes only records.
 curator. No new authorization, inference, service or other host
 work, integration of EXP-099, push or release. Retain the standing
 permissions and their limits.
+
+## Integration into local main
+
+2026-12-15. The owner requested local integration of the closed
+study, superseding the earlier instruction to keep it separate.
+OpenAI Codex GPT-6 integration worker, exact variant and effort
+unverified. Clean entry on `main` at
+`f4392e8cd982caf983865791dfa3777dba595eab` and on
+`research/qwen-response-formats` at
+`ee8a1e8422ced1b511a471c0dc26dbb4f6e92fd5`.
+Fast-forwarded local main through the three original commits.
+Only this log and STATUS changed for the handoff.
+
+Verified the original review heads, the [pre-use record](2026-12-14-review-exp099-pre-use.md)
+against the private copy and the [outcome record](2026-12-14-review-exp099-outcome.md)
+at SHA-256 `499319d2dfa3476995a8ccdae839dfadc3f0abd62d3a6dc89c6f3f82eaf95b2d`.
+Checked the preparation and [result digests](2026-12-14-exp099-run.md#offline-audit),
+the retained checkout's dependencies, EXP-094 through EXP-099 private
+inventories including interrupted versions, witnesses, prior closures
+and all three [replay tags](2026-12-14-qwen-folder.md#integration-into-local-main).
+The reviewed code, inputs and results are unchanged. The original
+[independent reproduction](2026-12-14-review-exp099-outcome.md#independent-reproduction)
+still applies. No reanalysis or model use during integration.
+Checked 403 local links in the affected Markdown files and the
+handoff anchors. Integrated main passed offline `make check` with
+clean Ruff and all 2,085 tests.
+
+**Disposition** done. Preserve the [offline replay checkout](#closure),
+private evidence, branches and tags. The [exclusive reservation](../decisions/ADR-0105-qwen-spark-inference.md#standing-exclusive-reservation)
+and [conditional cache authority](../decisions/ADR-0105-qwen-spark-inference.md#standing-conditional-cache-authority)
+remain in force. No new study, admission, host operation, push or release.
