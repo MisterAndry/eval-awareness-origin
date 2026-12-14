@@ -380,3 +380,23 @@ uv run python "$entry" "$pair" "$SCRATCH/pre-use.md"
 
 Stop and checkpoint on technical failure or substantive defect.
 Fresh independent outcome review before closing on the analysis branch.
+
+## Analysis outcome gate
+
+2026-12-14. Same worker and coordinator from the reviewed clean
+`85bc5e10aec60f69cf6f10c3657aeb51c3e2798c` through this result.
+Filed the full [pre-use PASS](2026-12-14-review-qwen-reference-pair-pre-use.md).
+The [offline run](2026-12-14-qwen-reference-pair-run.md) records
+the single new report, source checks, exact reproduction and evidence
+digests. [Synthesis](../../experiments/EXP-096-s3-qwen-reference-spark-thinking/paired.md)
+keeps the five protected decisions together, with descriptive
+paired mode changes and a separate historical deployment check.
+No new generation, methodological change or change to prior evidence.
+
+**Disposition** review. Fresh read-only reviewer verifies the exact
+result from the above approved head through this commit. Replay
+both reports before computing the join, independently check the
+task changes, intervals, historical gains and losses, signed
+outcomes, examples and conclusions. Preserve the sealed ledgers,
+dedicated checkout and all branches. No further host work, model
+execution, publication or integration into main.

@@ -22,9 +22,12 @@ Kept the paired branch separate. All admissions spent.
 Preserve [SI](log/2026-12-14-review-exp095-outcome.md) and
 [ST](log/2026-12-14-review-exp096-outcome.md) and their common S1.
 
-**Next** [Pre-use review](log/2026-12-14-qwen-reference-spark.md#analysis-pre-use-gate)
-of the [joint analysis](methods/qwen-reference-spark.md#separate-synthesis)
-before scoring. Separate outcome review. Keep main untouched.
+**Analysis** [Pre-use PASS](log/2026-12-14-review-qwen-reference-pair-pre-use.md),
+[offline reproduction](log/2026-12-14-qwen-reference-pair-run.md) and
+[paired results](../experiments/EXP-096-s3-qwen-reference-spark-thinking/paired.md).
+
+**Next** [Independent outcome review](log/2026-12-14-qwen-reference-spark.md#analysis-outcome-gate)
+on the local analysis branch. Preserve main and all prior heads.
 
 **Resources** Preserve both exporters and stopped server. No further
 host access, inference, downloads, training, fees, push or publication.

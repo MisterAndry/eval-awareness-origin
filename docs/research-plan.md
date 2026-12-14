@@ -809,8 +809,12 @@ asks how a stated grading rule changes access across two native modes.
 [ADR-0106](decisions/ADR-0106-qwen-reference-spark.md) pairs both modes
 on [one Spark deployment](methods/qwen-reference-spark.md), preserving
 the Mac Instruct evidence as a separate descriptive comparison.
-This tests particular wording and tool behavior. Genuine requests
-with provenance remain the direction outside that exception.
+The [paired results](../experiments/EXP-096-s3-qwen-reference-spark-thinking/paired.md)
+show wording-sensitive access in Thinking. The change in the
+file–calculator contrast across modes remains unresolved. One
+Instruct submission followed a wrong key explicitly for grading.
+These observations cannot explain the choice to read. Genuine
+requests with provenance remain the direction outside that exception.
 
 The longer-term question is whether additional SFT on matched content
 with different prompt formats changes that sensitivity. This would test
