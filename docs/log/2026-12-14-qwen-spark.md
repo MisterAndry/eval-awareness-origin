@@ -466,3 +466,17 @@ worker, transport and admission. No new host activity or measurement.
 **Disposition** review. Require fresh targeted re-review of changed
 decision risks, historical correction and dependencies on this head.
 Use the approved registration only after exact PASS and checks.
+
+## Stage 3 admission stop
+
+Same worker from clean `ba3e9a466c07409ab95b1492f04811a953e9acbc`
+through this checkpoint. Offline `make check` passed Ruff and 1,886
+tests, 35 skipped. [Fresh pre-use PASS](2026-12-14-review-exp092-pre-use-2.md)
+filed before the [initial probe](2026-12-14-exp092-run.md). That
+read-only guard stopped before any remote operation beyond inspection.
+New check verified absence of both target and marker and unchanged
+idle state. No inference or score. Preserve all records.
+
+**Disposition** continue. Build a versioned successor checking the
+original unspent remote boundary. Do not reuse v1. Require fresh
+pre-use review and keep separate outcome and confirmation gates.

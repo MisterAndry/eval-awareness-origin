@@ -11,13 +11,13 @@ and [independent verdict](log/2026-12-14-review-exp091-outcome.md)
 permit the tested BI schedule changes. Ordinary is fixed only.
 Original reports reproduced. No stage 3 measurement yet.
 
-**Next gate** Fresh re-review after the [pre-use hold](log/2026-12-14-review-exp092-pre-use.md).
-Check changed decision risks and dependencies of the [EXP-092 registration](../experiments/EXP-092-s3-qwen-spark-speed/README.md),
-[speed method](methods/qwen-spark-inference.md#speed-measurement),
-new integration, guarded boundaries and offline checks.
-Follow the [handoff](log/2026-12-14-qwen-spark.md#stage-3-screening-repair).
-Use only the 64 speed IDs. Preserve 136 confirmation IDs.
-After PASS run once, replay and obtain fresh outcome review.
+**Next gate** Versioned recovery of the [EXP-092 initial stop](log/2026-12-14-exp092-run.md).
+[Pre-use approval](log/2026-12-14-review-exp092-pre-use-2.md) covered
+v1 only. Preserve the local intent and do not repeat the attempt.
+No admission, launch or measurement performed.
+Read the [checkpoint](log/2026-12-14-qwen-spark.md#stage-3-admission-stop).
+Require fresh review before any new use. Keep the 136 confirmation IDs
+separate. Follow the [registration](../experiments/EXP-092-s3-qwen-spark-speed/README.md).
 
 **Resources** Spark-B only. Idle GPU, [both exporters](methods/compute.md#restored-monitoring-services)
 unchanged. Original server stopped. Available memory below launch
