@@ -1,9 +1,9 @@
 # EXP-094-s3-qwen-reference-spark-smoke
 
-**Status:** planned. Pre-registered 2026-12-14.
+**Status:** done, branch pass (run 2026-12-14, code 24aa0e580773ea7b3c7c7ab771c3cadee9e9436f)
 **Stage / research direction:** Stage 3 engineering smoke, [ADR-0106](../../docs/decisions/ADR-0106-qwen-reference-spark.md).
 **Owner / session:** OpenAI Codex GPT-6 common worker, 2026-12-14.
-**Git commit of the code used:** pending
+**Git commit of the code used:** `24aa0e580773ea7b3c7c7ab771c3cadee9e9436f`
 
 ## Question
 
@@ -86,3 +86,49 @@ download. Apply the linked disk and memory requirements.
 Use the [smoke commands and gates](../../docs/methods/qwen-reference-spark.md#commands-and-gates)
 once at the clean reviewed head. Keep `artifacts/EXP-094/` and the
 remote job intact. Reproduce `results/execution.json` offline.
+
+## Results
+
+**Pass.** Exact engineering test on all 504 copies of 13 spent
+inputs from one selected task, qwen-reference-spark-v1, Instruct,
+bank 6102, assignment 6202, one greedy seed 5702. Every matched
+turn reproduced the same tokens, stopping, dispatch and subsequent
+history. Both repeats matched their original input order, membership
+and physical schedule. Each change in grouping changed all three
+recorded hashes. All resource checks passed. No statistical interval
+applies to this exact smoke.
+
+| Group | Offered | Peak rows | Peak decode rows | Physical schedule SHA-256 prefix |
+|---|---:|---:|---:|---|
+| Initial control | 32 | 32 | 32 | f0039e4c6474 |
+| Continuation control | 8 | 8 | 8 | 84968aba0637 |
+| Full | 256 | 256 | 256 | d5e07c99d9cf |
+| Tail | 136 | 136 | 136 | 1cf7b8ef063e |
+| Continuation | 32 | 32 | 32 | 9cf9f03e3a61 |
+| Initial repeat | 32 | 32 | 32 | f0039e4c6474 |
+| Continuation repeat | 8 | 8 | 8 | 84968aba0637 |
+
+[Technical receipt](results/execution.json) includes the separate
+64-request capped warmup, full hashes, input lengths and resource
+clocks. Inclusive wall 478.78 s through verification, 444.51 s for
+the guarded wave. No grading, tuning or scientific use of these
+outputs.
+
+## Conclusion
+
+The frozen route preserved the tested Instruct turns across both
+repetition and actual rescheduling, including the saved long tool
+histories. This finite check cannot establish repeatability on other
+inputs, test a fresh Thinking decision or certify equivalence to Mac.
+
+## Next
+
+Fresh independent outcome review before the separate Instruct
+worker. Preserve this exact job and its spent admission. No new
+generation in this session.
+
+## Artifacts
+
+[Run and digests](../../docs/log/2026-12-14-exp094-run.md).
+The private ledger lives under `artifacts/EXP-094/`. Offline
+reconstruction matched the complete technical receipt.

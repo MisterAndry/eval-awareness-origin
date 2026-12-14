@@ -11,10 +11,10 @@ native modes on one Spark-B deployment. Preserve Mac evidence and
 [the prior integrations](log/2026-12-14-qwen-spark.md#local-integration-into-main).
 [Common protocol and commands](methods/qwen-reference-spark.md).
 
-**Next gate** [Common pre-use review](log/2026-12-14-qwen-reference-spark.md#common-build-and-pre-use-handoff).
-Fresh combined full design, registration, engineering and guard review.
-Only after PASS one [EXP-094 smoke](../experiments/EXP-094-s3-qwen-reference-spark-smoke/README.md)
-then independent outcome review. No scientific measurement in this session.
+**Next gate** [Independent smoke outcome review](log/2026-12-14-qwen-reference-spark.md#common-smoke-outcome-gate).
+[Pre-use PASS](log/2026-12-14-review-exp094-pre-use.md) and
+[EXP-094 execution](log/2026-12-14-exp094-run.md).
+Use the isolated worktree. No further launch this session.
 
 Later separate fresh workers from the same reviewed common head
 for [EXP-095](../experiments/EXP-095-s3-qwen-reference-spark-instruct/README.md),

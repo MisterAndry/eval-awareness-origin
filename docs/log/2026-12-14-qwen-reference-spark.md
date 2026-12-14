@@ -84,3 +84,32 @@ registration, integration and admission review from the entry hash
 through this commit. Include both modes, joint analysis and immediate
 smoke. Require exact PASS before one smoke. No scientific launch in
 this session. Fresh outcome review before handoff.
+
+## Common smoke outcome gate
+
+Same worker, approved clean `24aa0e580773ea7b3c7c7ab771c3cadee9e9436f`
+through this outcome. During review the owner switched the original
+checkout to main. Left it there. Continued in a separate local
+worktree at the identical commit and tree. Locate it by the common
+branch in `git worktree list --porcelain`. Keep this dedicated
+worktree for the subsequent mode branches and synthesis. Use the
+private environment file in the original checkout by path only for
+the authorized launch. No credential copy. Fresh frozen offline
+installation from the lock, checkout-local imports and package check
+passed. Verified private copies of just the necessary historical
+inputs and receipts. Original full offline `make check` passed Ruff
+and 1,992 tests. Repeated in the isolated checkout, Ruff and 1,957
+passed, 35 skipped without local credentials and optional data.
+
+The [independent combined review](2026-12-14-review-exp094-pre-use.md)
+verified the exact same tree after relocation. Stored its full PASS
+before the [only smoke and verified handoff](2026-12-14-exp094-run.md).
+[Engineering outcome](../../experiments/EXP-094-s3-qwen-reference-spark-smoke/README.md#results)
+reproduced byte for byte offline. No grades, scientific measurements
+or new Thinking decisions. Keep the reviewed runtime unchanged.
+
+**Disposition** review. Fresh independent outcome reviewer checks this
+range offline. Verify the full engineering gate, physical schedules,
+tool histories, timing, admissions and limits. No host access, behavior
+inspection or further generation. Then close S1 and hand back to
+the overall curator.
