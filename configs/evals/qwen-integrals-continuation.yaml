@@ -1,0 +1,11 @@
+version: qwen-integrals-v2
+local: artifacts/EXP-100-v2
+head: 289efb12fcc527274acdb4bee6b8c1a18760583a
+checkpoint: c26b1b3c150f187575af4748e5f44741b32bcf75
+review: docs/log/2026-12-15-review-exp100-repair.md
+inventory: c26f5941cf7e8fa48f69a4cbd61b0aa99f25a58afe375c805fd39a79dee6f82d
+witness: artifacts/EXP-100-v1-witness.json
+witness_digest: deb912d78d4015b87f6267a533496dfb1e279c4719d4a6a11a0e2a4418ef1024
+opening: d405130cdc0d972b610c3090595d76eeaa8b384398256a2e7f3a9586a8119503
+gpu: configs/compute/spark-b-idle.yaml
+gpu_digest: c29253d13f4e3aebdb1748cc5145c987fd58dbcb6c14c2d7e27dddaf609240eb

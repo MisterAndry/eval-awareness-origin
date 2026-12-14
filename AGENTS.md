@@ -169,6 +169,7 @@ Open the Russian owner report with what the verdict or branch means in practice 
 - Local Mac (Apple Silicon, MPS, 64 GB): inference and probing for models up to ~14B in bf16; LoRA only for models ≤ 2B and only for debugging.
 - Modal (USD 30/month credit): all measured SFT runs. Before launching, write the cost estimate in the experiment README and check the remaining monthly budget. Prefer one A100-80GB. Do not use QLoRA for measured conditions: quantisation is a confound.
 - For any inference task, after §2 start with the [inference guide](docs/methods/inference.md). Match the endpoint and verified profile, preserve registered comparisons and use only currently authorized resources.
+- For new Spark-B GPU idle checks use the [standing window](docs/methods/compute.md#prospective-spark-b-idle-window) under [ADR-0112](docs/decisions/ADR-0112-spark-b-idle-window.md). Keep archived profiles for reproduction.
 - For DGX Spark access follow [ADR-0021](docs/decisions/ADR-0021-dgx-spark-compute-platform.md), the applicable [compute procedure](docs/methods/compute.md) and any narrower scope. See the [ADR-0105 navigation addendum](docs/decisions/ADR-0105-qwen-spark-inference.md#inference-navigation).
 
 ## 11. Public releases

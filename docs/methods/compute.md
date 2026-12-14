@@ -64,6 +64,8 @@ A shared second Spark trains EXP-019's two arms (`configs/compute/dgx-spark-b.ya
 
 ## Exclusive Spark-B inference
 
+For new use apply the [current GPU idle window](#prospective-spark-b-idle-window).
+
 For the bounded [offline 4B example](qwen-spark-inference.md#reusing-the-offline-4b-setup-in-a-new-study)
 see its verified assets, capacity calculations and limits. All
 original commands and admissions below are historical.
@@ -187,3 +189,30 @@ and a verified memory-only shortfall. At most one pinned release
 per such load, none if memory suffices. Every other safeguard,
 including all historical stops, remains in force. This does not
 open a study, authorize an extra load or change services.
+
+### Prospective Spark-B idle window
+
+Use [ADR-0112](../decisions/ADR-0112-spark-b-idle-window.md) as the
+default for all new Spark-B GPU idle checks starting with EXP-100 v2.
+Load [the compute YAML](../../configs/compute/spark-b-idle.yaml)
+through `from_dict(IdleRule, load_yaml(path))`, apply it to the
+approved paced host profile with `rule.apply(profile)` and pin the
+file digest for the run. The [profile](../../src/evalaware/compute/spark_exclusive.py)
+preserves the host settings and startup settling pause. Use it in
+the [service guard](../../src/evalaware/compute/spark_setup.py),
+launch, admission and offline verification. Do not change older
+window classes or reinterpret historical receipts.
+
+For each idle window allow ten samples in total. Check for an empty
+GPU compute process list before every reading. Preserve device,
+capability and driver identity. Sleep three seconds only between
+samples. Accept immediately on two consecutive zero readings, even
+if they are samples nine and ten. Each 1–20% reading resets the
+count. Reject anything higher immediately. For example, 0,20,1,0,0
+passes on the fifth sample. Stop on a PID, malformed result, failed
+query or pause, or a tenth sample without clearance. Leave the
+post-exporter PID check and active-load watchdog in place. Preserve
+the complete successful series as comma-separated percentages,
+rejecting any impossible continuation past the first clearance on
+replay. Exit 111 indicates an over-limit reading. Exit 112 in the
+new profile indicates exhaustion. Both stop the operation.

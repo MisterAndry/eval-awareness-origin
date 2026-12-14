@@ -405,3 +405,98 @@ def test_windowed_new_boundary_chain(tmp_path, host):
     assert len(acc.sent) == 2 and "drop_caches" not in acc.sent[0]
     with pytest.raises(ValueError):
         admission.verify(root, host, BOUND, {})
+
+
+def _released(high_only=True):
+    return admission.ReleasedBoundary(
+        **vars(BOUND),
+        retired="former-wave",
+        marker_epoch=1797259409,
+        unreserved="not-reserved",
+        interrupted="old-job",
+        spent="spent-wave",
+        spent_epoch=1797283183,
+        before_kib=58000000,
+        after_kib=120000000,
+        high_only=high_only,
+    )
+
+
+def test_released_first_never_flushes(tmp_path, host):
+    from evalaware.compute.spark_exclusive import Window
+
+    cfg = Window(**vars(host), settle_s=5, zeros=3, pulse_pct=2, gap_s=1)
+    low = LOW.replace("\nanon", " 000\nanon")
+    high = HIGH.replace("\nanon", " 000\nanon")
+    bound = _released()
+    acc = Fake(tmp_path, low + bound.absence)
+    with pytest.raises(ValueError, match="requires high memory"):
+        admission.admit(tmp_path / BOUND.name, cfg, acc, bound, {})
+    assert len(acc.sent) == 1 and "mkdir" not in acc.sent[0] and "drop_caches" not in acc.sent[0]
+    with pytest.raises(ValueError, match="requires high memory"):
+        admission._command(cfg, acc, bound, True)
+    with pytest.raises(ValueError, match="requires high memory"):
+        admission._verify(cfg, bound, low, low + low + RECOVERY + high)
+
+
+@pytest.mark.parametrize("later", [False, True])
+def test_spent_release_recheck_and_replay(tmp_path, host, later):
+    from evalaware.compute.spark_exclusive import Window
+
+    cfg = Window(**vars(host), settle_s=5, zeros=3, pulse_pct=2, gap_s=1)
+    high = HIGH.replace("\nanon", " 000\nanon")
+    first = LOW.replace("\nanon", " 000\nanon") if later else high
+    bound = _released(not later)
+    acc = Fake(tmp_path, first + bound.absence, first + first + (RECOVERY if later else "") + high)
+    root = tmp_path / BOUND.name
+    admission.admit(root, cfg, acc, bound, {})
+    assert len(acc.sent) == 2 and ("drop_caches" in acc.sent[1]) == later
+    assert [s.count("spent=spent-wave") for s in acc.sent] == [1, 2]
+    assert admission.verify(root, cfg, bound, {})["flush"] == later
+    with pytest.raises(ValueError):
+        admission.verify(root, cfg, replace(bound, spent_epoch=1797283184), {})
+
+
+@pytest.mark.parametrize("bad", ["", "expired", "job", "link", "checked", "memory", "stage"])
+def test_spent_marker_shell(tmp_path, bad):
+    old = tmp_path / "former-wave-admission"
+    old.mkdir()
+    marker = tmp_path / "spent-wave-admission"
+    marker.mkdir()
+    for name in ("before-release", "after-release"):
+        (marker / name).write_text("spent-wave " + name + "\n")
+    (marker / "memory").write_text(RECOVERY)
+    if bad == "job":
+        (tmp_path / "spent-wave").mkdir()
+    if bad == "link":
+        (tmp_path / "spent-wave").symlink_to("dangling")
+    if bad == "checked":
+        (marker / "checked").touch()
+    if bad == "memory":
+        (marker / "memory").write_text(RECOVERY + "\n")
+    if bad == "stage":
+        (marker / "after-release").write_text("bad\n")
+    # Stand-ins for GNU file metadata calls in the Linux workspace.
+    shell = r"""
+set -euo pipefail
+stat(){
+    if [[ "$2" == "%s" ]]; then wc -c < "$3"
+    elif [[ "$3" == "former-wave-admission" ]]; then echo 1797259409
+    else echo 1797283183; fi
+}
+find(){ for path in "$1"/*; do printf .; done; }
+wc(){ command wc "$@" | tr -d ' '; }
+exact(){ "$@" 2>&1 | cmp -s - <(printf '%s\n' "$expected") || exit 61; }
+"""
+    bound = _released()
+    if bad == "expired":
+        bound = replace(bound, spent_epoch=bound.spent_epoch + 1)
+    result = subprocess.run(
+        ["bash", "-s"],
+        input=shell + bound.check_retired(),
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=5,
+    )
+    assert (result.returncode == 0) == (bad == ""), result.stderr

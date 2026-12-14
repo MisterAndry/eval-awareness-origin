@@ -123,6 +123,61 @@ test ! -e "$interrupted-admission" && test ! -L "$interrupted-admission" || exit
         return super().absence + f"absent {self.interrupted}\n"
 
 
+@dataclass(frozen=True)
+class ReleasedBoundary(ListedBoundary):
+    """Preserve EXP-100's spent release, requiring a high-only replacement first wave."""
+
+    spent: str
+    spent_epoch: int
+    before_kib: int
+    after_kib: int
+    high_only: bool
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if (
+            not re.fullmatch("[a-z][a-z0-9-]*", self.spent)
+            or self.spent
+            in (self.name, self.previous, self.retired, self.unreserved, self.interrupted)
+            or any(
+                type(x) is not int or x <= 0
+                for x in (self.spent_epoch, self.before_kib, self.after_kib)
+            )
+            or self.before_kib >= self.after_kib
+            or type(self.high_only) is not bool
+        ):
+            raise ValueError("invalid spent release")
+
+    def check_retired(self) -> str:
+        """Verify the complete spent marker and absence of any model job under that name."""
+        return (
+            super().check_retired()
+            + f"""
+spent={self.spent}
+d="$spent-admission"
+test ! -e "$spent" && test ! -L "$spent" || exit 65
+test -d "$d" && test ! -L "$d" || exit 65
+[[ "$(stat -c %Y "$d")" == "{self.spent_epoch}" ]] || exit 65
+[[ "$(find "$d" -mindepth 1 -maxdepth 1 -printf . | wc -c)" == 3 ]] || exit 65
+for file in before-release after-release memory; do
+    test -f "$d/$file" && test ! -L "$d/$file" || exit 65
+    [[ "$(stat -c %s "$d/$file")" -lt 128 ]] || exit 65
+done
+for file in before-release after-release; do
+    expected="$spent $file"
+    exact cat "$d/$file"
+done
+expected=$'before_kb {self.before_kib}\\nafter_kb {self.after_kib}'
+exact cat "$d/memory"
+"""
+        )
+
+
+def _check_release(boundary: Boundary, flush: bool) -> None:
+    if isinstance(boundary, ReleasedBoundary) and boundary.high_only and flush:
+        raise ValueError("first load requires high memory without release")
+
+
 def _floor(profile: Exclusive, boundary: Boundary) -> int:
     # The shortfall must fit within the preceding job's reserved GPU bytes.
     return max(profile.reserve_gib * 2**20, profile.admit_kib - boundary.reserved // 1024)
@@ -165,6 +220,7 @@ check_bound
 
 def _command(profile: Exclusive, acc: spark.SparkAccess, boundary: Boundary, flush: bool) -> str:
     """Reserve a permanent remote marker and recheck admission right before any operation."""
+    _check_release(boundary, flush)
     condition = "<" if flush else ">="
     check = f"(( avail {condition} {profile.admit_kib} )) || exit 68\n"
     script = (
@@ -222,6 +278,7 @@ def _parse(lines: list[str], profile: Exclusive, boundary: Boundary) -> int:
 def _verify(profile: Exclusive, boundary: Boundary, initial: str, response: str) -> bool:
     initial_kib = _parse(initial.splitlines(keepends=True), profile, boundary)
     flush = initial_kib < profile.admit_kib
+    _check_release(boundary, flush)
     rows = response.splitlines(keepends=True)
     if len(rows) != (8 if flush else 6):
         raise ValueError("unexpected round admission")
@@ -240,12 +297,14 @@ def _verify(profile: Exclusive, boundary: Boundary, initial: str, response: str)
 
 
 def _intent(profile: Exclusive, boundary: Boundary, job: dict, initial: str) -> dict:
+    flush = _parse(initial.splitlines(keepends=True), profile, boundary) < profile.admit_kib
+    _check_release(boundary, flush)
     return dict(
         profile=asdict(profile),
         boundary=asdict(boundary),
         intent=digest(payload(job)),
         initial=initial,
-        flush=_parse(initial.splitlines(keepends=True), profile, boundary) < profile.admit_kib,
+        flush=flush,
     )
 
 

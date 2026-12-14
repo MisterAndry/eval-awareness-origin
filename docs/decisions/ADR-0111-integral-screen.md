@@ -36,3 +36,15 @@ fixed panel. Public material may be familiar from training. The
 questions are genuine but the wrapper is simulated. The owner approved
 no grading cue, answer file, pressure, additional task or follow-up,
 endpoint adoption, training or inference of evaluation awareness.
+
+### Separate start after the first admission stop
+
+2026-12-15. Under the same owner-approved study, the curator
+authorizes a separately reviewed v2 after [passive verification](../log/2026-12-15-exp100-run.md#passive-verification)
+of a completed release and absence of any model job. Preserve the
+stopped v1 boundary permanently. Require the [new idle window](ADR-0112-spark-b-idle-window.md)
+and a high-memory-only first admission in a fresh namespace. No
+second release for this first load. Keep every other guard, including
+the existing conditional release authority on subsequent necessary
+loads at distinct verified boundaries. Same eight questions and
+unchanged scoring and model payload. No additional inference.

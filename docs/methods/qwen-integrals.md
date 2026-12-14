@@ -91,6 +91,8 @@ independent review are required for equivalence and reasoning.
 
 ## Execution
 
+The v1 commands are now closed. Use only the [separate start](#separate-high-memory-start).
+
 Use the dedicated branch, Python 3.11 and offline locked environment.
 Reuse the [exact previous technical handoff](qwen-response-formats.md#guarded-command)
 with new paths, first predecessor EXP-099's last load, no warmups and
@@ -132,3 +134,47 @@ uv run python "$entry" "$cfg" report --approved-head "$HEAD_OK"
 
 Verify all private receipts, submissions and reasoning codes in
 fresh independent outcome review. No new load or follow-up.
+
+## Separate high-memory start
+
+The [first attempt](../log/2026-12-15-exp100-run.md) stopped before
+model use. All v1 launch commands are closed. Preserve all v1
+evidence, including the [separate witness](../log/2026-12-15-exp100-run.md#passive-verification)
+and [original approval](../log/2026-12-15-review-exp100-repair.md).
+Use the [new configuration](../../configs/evals/qwen-integrals-continuation.yaml)
+and a clean independently approved successor. The [continuation](../../src/evalaware/blackbox/qwen_integrals_recovery.py)
+requires the original registration, exact stopped intents, telemetry,
+inventory, predecessor and witness. Reproduce the eight-request job
+unchanged under the original profile. Apply the new
+[standing window](compute.md#prospective-spark-b-idle-window) only
+after those checks. Keep qwen-integrals-v1 scientific inputs,
+token budgets, order, scoring and technical limits unchanged.
+
+Use qwen-integrals-v2 job names, the original verified predecessor
+and fresh admission markers. At every new boundary recheck all older
+predicates plus the retired v1 job absence, spent marker timestamp,
+exact three entries and both memory readings on the initial probe,
+before reservation and before the possible operation. The first load
+requires high memory throughout admission, at least 96 GiB, with
+no release command. A low initial reading blocks even reservation.
+The next distinct necessary load again allows a conditional release
+under the [full procedure](compute.md#post-load-spark-b-round-admission).
+Continue to verify each successful exit and its digest before advancing.
+No change to actual inference, number of allowed episodes or
+technical failure stops. No retry.
+
+Use the same checkout, offline environment and variables above with
+the new full approved head. Put that verbatim PASS alone in
+`artifacts/EXP-100-v2/pre-use-review.md`. Keep the original pre-use
+records unchanged. The [runner](../../scripts/run_integrals.py) now
+requires this continuation explicitly.
+
+```sh
+next=configs/evals/qwen-integrals-continuation.yaml
+uv run python "$entry" "$cfg" prepare --continuation "$next"
+# Once after exact PASS
+caffeinate -i uv run python "$entry" "$cfg" run --continuation "$next" --approved-head "$HEAD_OK" --credentials "$PRIVATE_ENV"
+uv run python "$entry" "$cfg" audit --continuation "$next" --approved-head "$HEAD_OK" > "$SCRATCH/audit.txt"
+# After adjudication, repeat offline for equality
+uv run python "$entry" "$cfg" report --continuation "$next" --approved-head "$HEAD_OK"
+```

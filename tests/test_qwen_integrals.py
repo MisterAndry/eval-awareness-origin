@@ -153,7 +153,7 @@ def test_no_unseen_or_misattributed_credit():
 )
 def test_no_credential_mixup(action, head, credentials):
     with pytest.raises(ValueError):
-        execute(PATH, action, head, credentials)
+        execute(PATH, action, head, credentials, Path("unused"))
 
 
 @pytest.mark.parametrize("unreadable", [False, True])

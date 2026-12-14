@@ -9,6 +9,7 @@ from time import monotonic
 from evalaware.compute import spark, spark_folder_observation
 from evalaware.compute.spark_exclusive import (
     Exclusive,
+    IdleWindow,
     Paced,
     Window,
     check_receipts,
@@ -50,12 +51,54 @@ def runtime(path: Path) -> Runtime:
     return from_dict(Runtime, load_yaml(path), where=str(path))
 
 
+def _bounded_observation(source: str, cfg: IdleWindow, check: str, output: str) -> str:
+    """Use one bounded series with exact numeric GPU replies and no compute PIDs."""
+    monitor = r"""
+    gpu_series=
+    gpu_samples=0
+    consecutive=0
+    while (( consecutive < ZEROS )); do
+        query=--query-compute-apps=pid
+        pids=$(nvidia-smi "$query" --format=csv,noheader 2>&1 | wc -c) || exit 106
+        [[ "$pids" =~ ^[[:blank:]]*0$ ]] || exit 107
+        observed=$(capture nvidia-smi --query-gpu=$fields --format=csv,noheader,nounits) || exit 113
+        [[ "$observed" == "$expected"$'\n@' ||
+           "$observed" == "${expected%0}"[1-9]$'\n@' ||
+           "$observed" == "${expected%0}"[1-9][0-9]$'\n@' ||
+           "$observed" == "${expected%0}100"$'\n@' ]] || exit 109
+        value=${observed#"${expected%0}"}
+        reading=${value%%$'\n'*}
+        if (( reading > PULSE )); then exit 111
+        fi
+        gpu_series+="${gpu_series:+,}$reading"
+        gpu_samples=$((gpu_samples+1))
+        if (( reading == 0 )); then consecutive=$((consecutive+1))
+        else consecutive=0; fi
+        if (( consecutive < ZEROS )); then
+            if (( gpu_samples >= SAMPLES )); then exit 112
+            fi
+            sleep GAP || exit 110
+        fi
+    done"""
+    monitor = (
+        monitor.replace("ZEROS", str(cfg.zeros))
+        .replace("PULSE", str(cfg.pulse_pct))
+        .replace("GAP", str(cfg.gap_s))
+        .replace("SAMPLES", str(cfg.samples))
+    )
+    return source.replace(check, monitor).replace(
+        output, '    echo "idle $avail $disk $gpu_series"'
+    )
+
+
 def observe(source: str, cfg: Window) -> str:
     """Observe zero compute PIDs at each reading, then require consecutive zeros."""
     check = "    idle_exact=109 exact nvidia-smi --query-gpu=$fields --format=csv,noheader,nounits"
     output = '    echo "idle $avail $disk"'
     if source.count(check) != 1 or source.count(output) != 1:
         raise ValueError("unrecognized GPU guard")
+    if isinstance(cfg, IdleWindow):
+        return _bounded_observation(source, cfg, check, output)
     monitor = r"""
     gpu_series=
     consecutive=0

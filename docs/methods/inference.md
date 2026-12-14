@@ -106,6 +106,9 @@ a consequential scientific choice under §5.
 
 ## 4. Launch, stop and hand off
 
+On Spark-B use the [standing GPU idle window](compute.md#prospective-spark-b-idle-window)
+for prospective checks. Reproduce archived runs with their original profiles.
+
 Use the selected procedure's access helper and verified artifact paths.
 Keep credentials private. Check available memory, disk, other users
 and the host-specific safeguards. Record the approved head and intent.

@@ -35,12 +35,30 @@ def instrument(command: str, stage: str) -> str:
             printf '\nfolder_repeat %s %s %s%s 0\n' "$observation_phase" "$(date -u +%s)" \
               "$gpu_series" "$reading"
             exit 112"""
+    if "    gpu_samples=0\n" in command:
+        repeated = r"""
+            printf '\nfolder_exhausted %s %s %s 0\n' "$observation_phase" "$(date -u +%s)" \
+              "$gpu_series"
+            exit 112"""
     return script.replace("exit 111", detail).replace("exit 112", repeated)
 
 
 def save(root: Path, stdout: str, stage: str, code: int = 111) -> None:
     """Keep only the numeric failure tail for qwen-folder.md or qwen-listed-response.md."""
     if code == 112:
+        exhausted = re.search(
+            r"\nfolder_exhausted ([a-z_]{1,16}) ([1-9][0-9]{8,11}) "
+            r"((?:0|[1-9][0-9]?)(?:,(?:0|[1-9][0-9]?))+) 0\n\Z",
+            stdout,
+        )
+        if exhausted and exhausted[1] in _PHASES[stage]:
+            spark.publish_record(
+                root / "gpu-stop.json",
+                dict(
+                    phase=exhausted[1], epoch=int(exhausted[2]), window=exhausted[3], compute_pids=0
+                ),
+            )
+            return
         repeated = re.search(
             r"\nfolder_repeat ([a-z_]{1,16}) ([1-9][0-9]{8,11}) (0{0,2}[12]0{0,2}[12]) 0\n\Z",
             stdout,

@@ -88,3 +88,34 @@ verification of the marker and memory receipt and absence of our
 model job under the [earlier precedent](2026-12-14-exp098-run.md#passive-marker-witness).
 Keep a separate private witness. No mutations, additional admission,
 launch or new version. Report to the curator first.
+
+## Continuation review
+
+2026-12-15. Same worker from clean stop
+`c26b1b3c150f187575af4748e5f44741b32bcf75` through this commit.
+One [passive witness](2026-12-15-exp100-run.md#passive-verification)
+verified the completed cache release, absent job and unchanged
+predecessor. The curator authorized a separate [high-only first
+boundary](../decisions/ADR-0111-integral-screen.md#separate-start-after-the-first-admission-stop).
+The owner gave the prospective [Spark-B window policy](../decisions/ADR-0112-spark-b-idle-window.md).
+Both take effect on this reviewed version only after PASS. No change
+to prior checks, evidence, scientific design or model job payload.
+No live work beyond that witness.
+
+[Continuation](../../configs/evals/qwen-integrals-continuation.yaml)
+SHA-256 `38365ab629db9cec673d84832c6f4337a522925fa9fbdc58a2363b3ceb60da15`.
+[Idle rule](../../configs/compute/spark-b-idle.yaml)
+SHA-256 `c29253d13f4e3aebdb1748cc5145c987fd58dbcb6c14c2d7e27dddaf609240eb`.
+All 115 focused tests passed. Reproduced old summaries,
+v1 and original opening digest offline. An inert rehearsal checked
+the shell syntax of initial, admission, monitor and launch guards
+for the high-only first wave and a later conditional low path.
+
+**Disposition** review. Request a single targeted fresh read-only
+review-step at the exact successor head, including the spent
+operation, high-only opening, standing observation window and
+affected callers. Require explicit PASS. Proceed only with
+[the separate invocation](../methods/qwen-integrals.md#separate-high-memory-start)
+and full checks, no inference polling. Stop on uncertainty or failure.
+Verify all outputs offline, require fresh outcome review and close
+locally. No further study, host change, retry, integration or push.

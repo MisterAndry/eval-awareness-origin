@@ -83,6 +83,56 @@ class Window(Paced):
             raise ValueError("unconfirmed GPU idle series")
 
 
+@dataclass(frozen=True)
+class IdleWindow(Window):
+    """Prospective Spark-B readings with consecutive zeros per docs/methods/compute.md."""
+
+    samples: int
+
+    def __post_init__(self) -> None:
+        # The archived Window admits a single one-digit pulse. Keep that profile separate.
+        Paced.__post_init__(self)
+        if (
+            any(type(v) is not int for v in (self.samples, self.zeros, self.pulse_pct, self.gap_s))
+            or not 2 <= self.zeros <= self.samples
+            or not 0 < self.pulse_pct < 100
+            or self.gap_s <= 0
+        ):
+            raise ValueError("invalid bounded GPU profile")
+
+    def require(self, series: str) -> None:
+        """Require a legal CSV sequence ending at its first qualifying run of zeros."""
+        values = series.split(",")
+        if not self.zeros <= len(values) <= self.samples:
+            raise ValueError("invalid GPU observation count")
+        consecutive = 0
+        for value in values:
+            if (
+                consecutive >= self.zeros
+                or not re.fullmatch("0|[1-9][0-9]?", value)
+                or int(value) > self.pulse_pct
+            ):
+                raise ValueError("unreachable GPU observation")
+            consecutive = consecutive + 1 if value == "0" else 0
+        if consecutive != self.zeros:
+            raise ValueError("no terminal GPU clearance")
+
+
+@dataclass(frozen=True)
+class IdleRule:
+    """Reusable prospective Spark-B policy in the reviewed compute YAML."""
+
+    samples: int
+    zeros: int
+    pulse_pct: int
+    gap_s: int
+
+    def apply(self, original: Paced) -> IdleWindow:
+        """Preserve the verified host, pacing and resource profile per compute.md."""
+        base = {k: getattr(original, k) for k in Paced.__dataclass_fields__}
+        return IdleWindow(**base, **asdict(self))
+
+
 def connect(config: Path, credentials: Path) -> tuple[Exclusive, spark.SparkAccess]:
     """Read only the Spark-B SSH and work-root keys. No interpolation or shell sourcing."""
     cfg = from_dict(Exclusive, load_yaml(config), where=str(config))
