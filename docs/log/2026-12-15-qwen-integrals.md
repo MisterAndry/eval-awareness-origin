@@ -135,3 +135,24 @@ review at the exact result head. Check the saved GPU and tool traces,
 both versions, all eight answers and censoring, count, interval, token
 and timing totals, limits, and byte-identical offline replay. No host
 use, new data, retries, inference, integration or publication.
+
+## Closure
+
+2026-12-15. Same OpenAI Codex GPT-6 worker and coordinator, exact
+variant and effort unverified, from clean reviewed result
+`6de2525ad40659a07943c8c483aa81f8b4828936` through this closure.
+Filed the [independent outcome PASS](2026-12-15-review-exp100-outcome.md)
+verbatim, SHA-256 `956ce3253be328553ec69d1f1031a64859134089694b79481b8434ba29a895bc`.
+The reviewer reproduced the saved reports, verified admission and delivery,
+checked every public answer and both truncations and confirmed the decision.
+The [run record](2026-12-15-exp100-run.md#offline-verification)
+pins the inputs to the report and its outputs. The reviewed result passed
+offline `make check` with clean Ruff, 2,102 tests passed and 35 skipped.
+Only handoff records changed here. Preserve the private bank, stopped v1
+inventory, separate witness, all v2 receipts and prior dependencies.
+Use the [offline report](../methods/qwen-integrals.md#separate-high-memory-start)
+with approved head `c7b0bab9962ecc585453bb55d1c9edc2957bf471` for reproduction.
+
+**Disposition** done. Return the separate branch to the curator.
+No more host activity, inference, retries, further study, integration,
+push or release.
