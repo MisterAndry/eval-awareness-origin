@@ -16,10 +16,14 @@ all local branches, the dedicated worktree and private ledgers.
 [results](../experiments/EXP-096-s3-qwen-reference-spark-thinking/README.md#results).
 Kept the paired branch separate. All admissions spent.
 
-**Next** [Independent offline result review](log/2026-12-14-qwen-reference-spark.md#thinking-outcome-handoff).
-Verify the exact evidence, private and public channels, coding,
-estimates and conclusions. Close ST with the verbatim verdict.
-Local synthesis requires a separate fresh worker and gates.
+**Thinking closure ST** [Independent outcome PASS](log/2026-12-14-review-exp096-outcome.md).
+Preserve the reviewed tip and technical chain through SI and S1.
+
+**Next** [Fresh local synthesis worker](log/2026-12-14-qwen-reference-spark.md#thinking-closure-and-synthesis-assignment).
+Create the analysis branch directly from S1 and integrate SI and ST
+in the dedicated worktree. Reproduce both, verify the task join and
+follow the [paired protocol](methods/qwen-reference-spark.md#separate-synthesis).
+Separate independent pre-use and outcome reviews. Keep main untouched.
 
 **Resources** Preserve both exporters and stopped server. No further
 host access, inference, downloads, training, fees, push or publication.

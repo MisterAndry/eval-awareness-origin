@@ -205,3 +205,36 @@ access, linked returns, arithmetic, points, paired uncertainty,
 examples and limits. Use offline reproduction only. The SI technical
 handoff remains the only permitted SI evidence. Preserve the private
 inventory. No more inference, host access or paired analysis here.
+
+## Thinking closure and synthesis assignment
+
+2026-12-14. Same worker and coordinator from reviewed result
+`fc5e6dc02f9d030861fc06ed615dc250c4e7552f` through ST.
+Filed the [independent outcome PASS](2026-12-14-review-exp096-outcome.md)
+verbatim at the configured verdict path, SHA-256
+`b89bed5a2230681d6d440579aaefe50a5e04ea0b4f26429546c4551ad0f6407e`.
+The reviewer verified all signed returns, coding, intervals,
+physical schedules and private evidence offline. No corrections or
+further host access. The focused repository and Spark checks passed
+with one optional skip. Final offline `make check` passed Ruff and
+1,957 tests, 35 skipped without optional data and credentials.
+Verified links, whitespace, privacy and the unchanged sealed inventory.
+Keep all [run receipts](2026-12-14-exp096-run.md)
+and the unchanged result head, both reviewed mode closures and S1.
+
+**Disposition** done for EXP-096. Continue under the series curator.
+ST is this clean local closure of `research/qwen-reference-spark-thinking`.
+The curator assigns the following to a fresh worker, without inherited
+worker context.
+
+> Read the [batch](2026-12-14-qwen-reference-spark.md) and
+> [synthesis protocol](../methods/qwen-reference-spark.md#separate-synthesis).
+> Record the full ST tip before switching. Use the dedicated worktree
+> and create `research/qwen-reference-spark-analysis` locally from
+> S1 `738f264fdf9a109dc6f0be59940f2e2a64abe9e9`. Integrate SI
+> `b8014b35cbedd915d30e5b0bb313da5587bb5720` and ST. Preserve both
+> reviews, registrations, results and ledgers. Reconcile both branches'
+> records, verify both offline reports and implement the frozen
+> analysis. Obtain fresh independent pre-use review before scoring
+> the join and separate outcome review afterward. No host use, model
+> execution, publication or integration into main.
