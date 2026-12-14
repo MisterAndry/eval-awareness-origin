@@ -53,3 +53,11 @@ $S report; $S digest; $S stop
 ```
 
 Everything is written to `processed/sft-rewrite/wildchat-1m/pilot/` (WildChat text: never commit). On the Spark, requests and results live under `~/evalaware/work/sft-rewrite/` (mode 0700) and are deleted after the run family (ADR-0021 S5). Only pool originals and their responses go to the Spark, never a test item. Outputs are reproducible from the saved results and their digests, not by regeneration (`rewrite-serving.yaml`, determinism).
+
+For [EXP-100](../experiments/EXP-100-s3-qwen-integrals/README.md)
+retain the private `qwen-integrals-v1/questions.yaml` in its
+dedicated study checkout. Restore an exact private copy from that
+checkout, with the [configured digest](../configs/evals/qwen-integrals.yaml).
+The `items` sequence has one integer `id` and one normalized
+LaTeX `math` string per [attributed question](../experiments/EXP-100-s3-qwen-integrals/gold.md).
+Do not substitute regenerated versions from mutable web pages.

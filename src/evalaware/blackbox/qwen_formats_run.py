@@ -14,7 +14,9 @@ from evalaware.blackbox.qwen_speed_run import save
 from evalaware.compute import spark
 
 
-def execute(path: Path, action: str, head: str | None, credentials: Path | None) -> None:
+def execute(
+    path: Path, action: str, head: str | None, credentials: Path | None
+) -> tuple[plan.Prepared, dict] | None:
     """Prepare or verify the pinned protocol, and require separate exact permission for a run."""
     begin, started = monotonic(), _now()
     write = action == "run"
@@ -75,3 +77,5 @@ def execute(path: Path, action: str, head: str | None, credentials: Path | None)
         )
         summary = code.with_name("summary.json")
         print(stats["branch"], save(summary, result, not summary.exists()))
+        return data, jobs
+    return None

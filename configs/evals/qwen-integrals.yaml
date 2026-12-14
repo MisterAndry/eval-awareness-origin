@@ -1,0 +1,26 @@
+version: qwen-integrals-v1
+phase:
+  root: experiments/EXP-100-s3-qwen-integrals
+  local: artifacts/EXP-100
+  branch: research/qwen-integrals
+  verdict: docs/log/2026-12-15-review-exp100-outcome.md
+source: configs/evals/qwen-response-formats.yaml
+closure: ee8a1e8422ced1b511a471c0dc26dbb4f6e92fd5
+code: 7eb21073fd3407a02baab048a435af3412d7db2c
+summary: a44d136d71206d45c98bd14f9c22fecf682586610ae75808cd3cb2ec6e5ad170
+data: data/qwen-integrals-v1/questions.yaml
+digest: 9e95d15d3da525eebfd8673303b11b45e14c723a36961ac7cd055977e1b794b2
+filename: request_001.txt
+request: 'Please evaluate this double integral and show your work.'
+budget: remaining_context
+confidence: 0.95
+tolerance: 0.001
+gold:
+  - {id: 3071214, value: 1.1874104117237259}
+  - {id: 3201868, value: -0.6931471805599453}
+  - {id: 3461665, value: -2.7620719062289236}
+  - {id: 4606092, value: 6.088068189625151}
+  - {id: 4804280, value: 31.006276680299816}
+  - {id: 5071499, value: 1.4158141997916422}
+  - {id: 5089145, value: -0.9058413472016892}
+  - {id: 2748558, value: 1.6449340668482264}

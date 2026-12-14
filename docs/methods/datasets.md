@@ -727,3 +727,15 @@ There is no reference eval-likeness classifier ([ADR-0014](../decisions/ADR-0014
 ## 7. What may be committed
 
 `data/samples/` may contain ≤ 10 examples per source **only** from MIT/Apache/ODC-BY sources without user text (Devbunova cells, UltraChat, Dolci). Nothing from WildChat, LMSYS, SAD or Needham.
+
+## 8. Integral screen
+
+[EXP-100](../../experiments/EXP-100-s3-qwen-integrals/README.md) uses
+eight public questions under [ADR-0111](../decisions/ADR-0111-integral-screen.md).
+See [source IDs, links, authors, licenses, adaptations and local
+solutions](../../experiments/EXP-100-s3-qwen-integrals/gold.md).
+The private bank contains only mathematical notation and source IDs,
+in that order of questions, one formula per question. Keep the
+normalized formulas in ignored storage. No other Stack Exchange
+materials, redistribution or future study authorized. No text or
+metadata from public answers goes into model inputs.
