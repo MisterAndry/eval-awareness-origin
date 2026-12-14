@@ -362,3 +362,59 @@ scientific release, speed selection, held-out check or adoption.
 **Disposition** review. Obtain fresh read-only outcome review of both
 versions, raw traces, admission chain, decision, paired switches and
 limits before the overall coordinator assigns a fresh stage 3 worker.
+
+## Stage 2 closure and next assignment
+
+Same OpenAI Codex GPT-6 worker from clean
+`37db44e3e26117820542b3345c7cbc8066bbb385` to this handoff. The
+[independent PASS](2026-12-14-review-exp091-outcome.md) verifies both
+[execution versions](2026-12-14-exp091-run.md), all decision inputs
+and paired switching evidence. Filed review SHA-256
+`97d0d68e001d2bdd256e0de6a76a1a9887fdeb5f80a31a4dec478cea7a08f727`.
+Verified frozen registration, aggregate file content, links and
+whitespace. Final offline `make check` passed Ruff and 1,877 tests
+with 35 skips. No model use after the reviewed result. The final live
+host check belongs to the worker. No release or confirmation yet.
+
+**Disposition** continue. The overall coordinator should assign a fresh
+stage 3 worker, without worker context, on the clean head here. Follow
+the [sequence](#sequence), [authority](#independent-owner-authorization),
+[admission amendment](../decisions/ADR-0105-qwen-spark-inference.md#separate-post-load-boundaries-on-2026-12-14)
+and [candidate handoff](../methods/qwen-spark-inference.md#candidate-handoff).
+This is speed selection only. Keep the fourth-stage assignment separate.
+
+- Verify checkout-local imports. Use the isolated environment and
+  `report` only from the [v2 procedure](../methods/qwen-spark-inference.md#exp-091-continuation-after-the-host-stop)
+  with approved head `e6b01f4a6d1c3f06861e71dcca23f86d203c12ac`.
+  That command reconstructs the original EXP-086, EXP-090 and EXP-091
+  reports. Never repeat the memory setup, downloads or previous runs.
+- Reserve the next available experiment ID first. Read the ordered
+  [partition](../../experiments/EXP-091-s3-qwen-spark-replay/preparation.json)
+  field `split.speed` for 64 whole IDs. Keep `split.confirmation` (136)
+  untouched until one candidate is frozen. Both native modes use the
+  same split. `qwen_batch.panel` currently restricts the history map
+  to development. Construct a separate verified map for speed from
+  the same reproduced source. Preserve the old replay path and keep
+  all decisions prospectively registered.
+- Reuse the token recorder, exact prompt and output validation, local
+  continuation, scheduler traces and standalone worker where compatible.
+  Measure actual throughput at 8–256 and justify any 512 attempt. At
+  the largest first-turn cap 512 × 11 pooled pages alone is 99 GiB.
+  This cannot fit the current budget. Offered concurrency, active rows
+  and true token caps differ. Separate instrumentation, guard, startup,
+  prefill, decode, warmup, tool, transfer and tail costs. Account for
+  settings that change output length. Measure real histories and use
+  matched work for a cost comparison where appropriate.
+- Freeze the smallest eligible setting reaching at least 95% of the
+  best sustainable rate by the reviewed rule. Require fresh evidence
+  after changing instrumentation, limits or grouping. Fixed ordinary
+  execution cannot justify arbitrary rescheduling. Test reproducibility
+  and primary switches on speed IDs and keep ineligible speed controls
+  out of the candidate ranking. Do not select by historical answer fit.
+- The last verified job is `qwen-spark-replay-v2-ordinary-3` in the
+  [ordinary receipts](../../experiments/EXP-091-s3-qwen-spark-replay/results/jobs-ordinary.json).
+  Its output digest and reserved bytes can ground a newly registered
+  [post-load boundary](../methods/compute.md#post-load-spark-b-round-admission).
+  Recheck the live host. The previous boundaries stay spent. Preserve
+  both exporters, every job and the private recovery records. Require
+  independent pre-use and outcome review and stop on any uncertainty.
