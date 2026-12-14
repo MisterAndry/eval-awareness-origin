@@ -255,3 +255,11 @@ was before any load or cache operation. V1 is closed. For the same
 workload, use the [v2 procedure](../../docs/methods/qwen-spark-inference.md#exp-092-recovery-before-remote-admission)
 and its approval, command and receipt checks. No change to the rule,
 inputs, timing or inference. No extra model use.
+
+### High-memory start before measurement
+
+V2 is closed after a [confirmed recovery and pre-launch stop](../../docs/log/2026-12-14-exp092-run.md#v2-confirmed-admission-and-pre-launch-stop).
+Only the [v3 procedure](../../docs/methods/qwen-spark-inference.md#exp-092-high-memory-start)
+applies now. The same registered v1 workload requires verified high
+memory without another recovery on the initial launch. No changes to
+the numerical procedure, clocks or decision.

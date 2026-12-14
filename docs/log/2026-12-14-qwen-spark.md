@@ -510,3 +510,21 @@ V2 marker present, recovery spent. No retry.
 guards and an initial high-memory requirement without recovery.
 Preserve the original workload. Obtain fresh integration and admission
 review before use.
+
+## Stage 3 high-memory gate
+
+Same worker from clean `91feed816487f7d3ba8cf21186a4714cdcea76ce`
+through the [v3 build](../methods/qwen-spark-inference.md#exp-092-high-memory-start).
+Original registration, engine, schedules and measurements unchanged.
+Verified the two prior attempts and reconstructed the identical first
+payload offline. The first v3 job has no post-load operation.
+Require full admission memory, marker presence and job absence, with
+distinct idle guard codes and one passive settling period before each
+complete sample. No resampling. 111 focused tests passed, including
+CPU, GPU, OOM, memory, exporter and earlier exit failures against shell
+doubles. No new host access or inference.
+
+**Disposition** review. Fresh pre-use review of the high-memory start,
+guard diagnostics, prior records and affected dependencies from the
+previous approved head. After PASS and checks run only v3. Stop on
+any error and obtain separate fresh outcome review.

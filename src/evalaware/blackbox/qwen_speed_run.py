@@ -5,7 +5,7 @@ import math
 import re
 import shutil
 from collections import Counter, defaultdict
-from dataclasses import replace
+from dataclasses import asdict, replace
 from pathlib import Path
 from time import monotonic
 
@@ -17,7 +17,8 @@ from evalaware.compute import spark
 from evalaware.compute import spark_batches as waves
 from evalaware.compute import spark_inference as gpu
 from evalaware.compute.spark_round_admission import Boundary
-from evalaware.compute.spark_speed_restart import Restart, absent
+from evalaware.compute.spark_setup import Paced
+from evalaware.compute.spark_speed_restart import HighMemory, Restart, high_only
 from evalaware.utils.config import from_dict, load_yaml
 
 
@@ -103,9 +104,11 @@ def collect(
         waves.worker.verify_pool(
             ref["layout"], b.common["engine"], ref["block_size"], [g for _, _, g in todo]
         )
-        boundary = Boundary(
-            name, previous, last["receipt"]["output"], last["footer"]["reserved"], anon
-        )
+        boundary = None
+        if records:
+            boundary = Boundary(
+                name, previous, last["receipt"]["output"], last["footer"]["reserved"], anon
+            )
         if not records:
             opening = dict(**b.common, mode=mode, groups=[g for _, _, g in todo])
             if gpu.digest(gpu.payload(opening)) != first_digest:
@@ -213,6 +216,7 @@ def execute(
     head: str | None,
     credentials: Path | None,
     continuation: Path | None = None,
+    high_memory: Path | None = None,
 ) -> None:
     """Prepare, run once from an approved clean checkout, or replay every report offline."""
     cfg = speed.load(path)
@@ -227,11 +231,15 @@ def execute(
     print(manifest, _file(manifest), flush=True)
     if mode == "prepare":
         return
-    if continuation is None:
-        raise ValueError("v1 is closed")
+    if continuation is None or high_memory is None:
+        raise ValueError("v1 and v2 are closed")
     restart = from_dict(Restart, load_yaml(continuation))
     old, first_digest = restart.prior(cfg, b, path)
-    cfg = replace(cfg, version=restart.version)
+    high = from_dict(HighMemory, load_yaml(high_memory))
+    original = Boundary(old, cfg.last, last["receipt"]["output"], last["footer"]["reserved"], anon)
+    stopped = high.validate(cfg, b, restart, continuation, original, first_digest)
+    b = replace(b, profile=Paced(**asdict(b.profile), settle_s=high.settle_s))
+    cfg = replace(cfg, version=high.version)
     local = Path(cfg.local)
     review = local / (cfg.version + "-review.md")
     write = mode == "run"
@@ -248,14 +256,17 @@ def execute(
         or _git("--no-optional-locks", "status", "--porcelain")
         or _git("ls-files", "--error-unmatch", "--", str(path)) != str(path)
         or _git("ls-files", "--error-unmatch", "--", str(continuation)) != str(continuation)
+        or _git("ls-files", "--error-unmatch", "--", str(high_memory)) != str(high_memory)
         or (Path(cfg.root) / "results").exists()
         or any(p != review for p in local.glob(cfg.version + "-*"))
         or shutil.disk_usage(local).free < b.bank.cfg.free_gib * 2**30
     ):
         raise ValueError("prior output or unauthorized checkout")
-    stopped = Boundary(old, cfg.last, last["receipt"]["output"], last["footer"]["reserved"], anon)
     recovery = dict(
-        config=_file(continuation), absence=absent(local, b, stopped, restart, credentials)
+        config=_file(continuation),
+        high=_file(high_memory),
+        absence=high.absence,
+        ready=high_only(local, b, stopped, high, credentials),
     )
     runs = collect(cfg, b, last, anon, head, credentials, first_digest)
     report(cfg, b, head, review, write, recovery, *runs)

@@ -213,3 +213,99 @@ def test_reuse_only_verified_opening(monkeypatch):
         ("new-ordinary-0", "now", Path("test"), "new-invariant-1"),
         ("new-ordinary-1", "now", Path("test"), "new-ordinary-0"),
     ]
+
+
+@pytest.mark.parametrize(
+    ("bad", "expected"),
+    [
+        ("", 0),
+        ("arch", 91),
+        ("cpu", 99),
+        ("limit", 0),
+        ("memory", 102),
+        ("disk", 105),
+        ("gpu", 109),
+        ("oom", 108),
+        ("compute", 107),
+        ("monitor", 63),
+        ("sleep", 90),
+        ("previous", 61),
+    ],
+)
+def test_paced_shell_unchanged_guards(tmp_path, host, bad, expected):
+    from dataclasses import asdict
+
+    from evalaware.compute import spark_setup as setup
+    from evalaware.compute.spark_exclusive import guard_error
+
+    paced = setup.Paced(**asdict(host), settle_s=5)
+    cmd = admission._probe(paced, Fake(tmp_path), BOUND)
+    assert "drop_caches" not in cmd and "docker run" not in cmd
+    assert cmd.count("sleep 5 || exit 90") == 1 and cmd.count("sleep 2 || exit 96") == 1
+    out = tmp_path / host.workspace / BOUND.previous / "out"
+    out.mkdir(parents=True)
+    (out / "result.json").write_bytes(b"old")
+    (out.parent / "container").write_text("3" * 64 + "\n")
+    mocks = r"""
+export HOME="$PWD"
+uname(){ if [[ $bad == arch ]]; then echo wrong; else echo aarch64; fi; }
+getconf(){ echo 100; }
+sleep(){ if [[ "$1" == 5 ]]; then [[ $bad != sleep ]] || return 1; else second=yes; fi; }
+awk(){
+  case "$1" in
+    *AnonPages*) echo 500000;;
+    *Available*) echo 'MemTotal: 127600748'
+      if [[ $bad == memory ]]; then echo 'MemAvailable: 130000000'
+      else echo 'MemAvailable: 120000000'; fi;;
+    *) if [[ -z "${second:-}" ]]; then echo 500
+       elif [[ $bad == cpu ]]; then echo 700
+       elif [[ $bad == limit ]]; then echo 699
+       else echo 505; fi;;
+  esac
+}
+df(){ echo Avail; if [[ $bad == disk ]]; then echo 1; else echo 1000000000000; fi; }
+grep(){ if [[ $bad == oom ]]; then echo 'oom_kill 1'; else echo 'oom_kill 0'; fi; }
+sha256sum(){
+  if [[ "${1:-}" == "-c" ]]; then shasum -a 256 -c --status
+  else shasum -a 256; fi
+}
+nvidia-smi(){
+    if [[ "$1" == --query-gpu* ]]; then
+      if [[ $bad == gpu ]]; then echo busy; else echo 'NVIDIA GB10, 12.1, 610.57.04, 0'; fi
+    elif [[ $bad == compute ]]; then echo 42; fi
+}
+docker(){
+  if [[ "$1" == ps ]]; then printf '%064d\n%064d\n' 1 2
+  elif [[ "$3" == *Image* ]]; then
+    if [[ $bad == monitor ]]; then echo changed; else echo same; fi
+  elif [[ $bad == previous ]]; then echo 'exited 1 true'
+  else echo 'exited 0 false'; fi
+}
+"""
+    source = f"bad={bad}\n" + mocks + spark.anchor_prologue(str(tmp_path)) + cmd
+    res = subprocess.run(["bash", "-s"], input=source, cwd=tmp_path, text=True, capture_output=True)
+    assert res.returncode == expected, (res.stderr, res.stdout)
+    if not expected:
+        assert res.stdout == HIGH
+    if bad == "cpu":
+        assert guard_error(expected, res.stdout) == "exit 99, busy ticks 200, limit 200"
+        assert guard_error(expected, "busy_ticks 200 private\n") == "exit 99"
+
+
+@pytest.mark.parametrize("reading", [HIGH, LOW])
+def test_new_first_job_no_recovery(tmp_path, host, monkeypatch, reading):
+    from evalaware.compute import spark_speed_restart as guard
+
+    high = from_dict(guard.HighMemory, load_yaml(Path("configs/evals/qwen-spark-speed-high.yaml")))
+    acc = Fake(tmp_path, reading + "spent\n")
+    b = SimpleNamespace(runtime=SimpleNamespace(profile="test"), baseline=host, profile=host)
+    monkeypatch.setattr(guard, "connect", lambda *_: (host, acc))
+    if reading == HIGH:
+        d = guard.high_only(tmp_path, b, BOUND, high, tmp_path)
+        assert guard.high_only(tmp_path, b, BOUND, high, None) == d
+    else:
+        with pytest.raises(ValueError):
+            guard.high_only(tmp_path, b, BOUND, high, tmp_path)
+    assert len(acc.sent) == 1
+    assert 'test -d "$job-admission"' in acc.sent[0] and 'test ! -e "$job"' in acc.sent[0]
+    assert "mkdir" not in acc.sent[0] and "drop_caches" not in acc.sent[0]

@@ -16,7 +16,7 @@ from evalaware.compute import spark
 from evalaware.compute import spark_inference as gpu
 from evalaware.compute import spark_round_admission as admission
 from evalaware.compute import spark_setup as setup
-from evalaware.compute.spark_exclusive import connect
+from evalaware.compute.spark_exclusive import connect, guard_error
 
 
 def script(b: batch.Panel, acc: spark.SparkAccess, name: str, job: dict) -> str:
@@ -66,14 +66,15 @@ def launch(
         raise ValueError("unapproved checkout or host")
     cmd = script(b, acc, name, job)
     setup.check_receipts(original)
-    if boundary is None and setup.monitored_admit(original, acc) < b.profile.admit_kib:
+    options = dict(paced=b.profile) if isinstance(b.profile, setup.Paced) else {}
+    if boundary is None and setup.monitored_admit(original, acc, **options) < b.profile.admit_kib:
         raise ValueError("insufficient round budget")
     root = Path(b.plan.local) / name
     root.mkdir(mode=0o700)
     spark.publish_record(root / "intent.json", intent)
     if boundary is not None:
         admission.admit(root, b.profile, acc, boundary, intent)
-        if setup.monitored_admit(original, acc) < b.profile.admit_kib:
+        if setup.monitored_admit(original, acc, **options) < b.profile.admit_kib:
             raise ValueError("insufficient round budget")
     start = monotonic()
     try:
@@ -81,7 +82,7 @@ def launch(
     except Exception:
         raise RuntimeError("unverified transport, inspect host") from None
     if result.returncode or result.stderr:
-        raise RuntimeError(f"unverified launch, exit {result.returncode}")
+        raise RuntimeError(f"unverified launch, {guard_error(result.returncode, result.stdout)}")
     raw = result.stdout
     extra = {}
     if job.get("logits", True) is None:

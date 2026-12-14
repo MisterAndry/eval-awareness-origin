@@ -139,6 +139,16 @@ def idle_script(cfg: Exclusive, access: spark.SparkAccess) -> str:
     )
 
 
+def guard_error(code: int, stdout: str) -> str:
+    """Disclose only the idle exit and a well-formed CPU failure count."""
+    message = f"exit {code}"
+    if code == 99:
+        found = re.search(r"(?:^|\n)busy_ticks (-?[0-9]{1,16}) ([0-9]{1,7})\n\Z", stdout)
+        if found:
+            message += f", busy ticks {found[1]}, limit {found[2]}"
+    return message
+
+
 def checked(access: spark.SparkAccess, command: str) -> str:
     """Require an error-free SSH receipt. Do not log remote diagnostics."""
     try:
@@ -146,7 +156,9 @@ def checked(access: spark.SparkAccess, command: str) -> str:
     except Exception:
         raise RuntimeError("unconfirmed Spark operation") from None
     if result.returncode or result.stderr:
-        raise RuntimeError(f"unverified Spark operation, exit {result.returncode}")
+        raise RuntimeError(
+            f"unverified Spark operation, {guard_error(result.returncode, result.stdout)}"
+        )
     return result.stdout
 
 

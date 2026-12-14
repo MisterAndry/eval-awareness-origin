@@ -48,6 +48,42 @@ def runtime(path: Path) -> Runtime:
     return from_dict(Runtime, load_yaml(path), where=str(path))
 
 
+@dataclass(frozen=True)
+class Paced(Exclusive):
+    """A passive pause before each complete idle sample under the speed protocol."""
+
+    settle_s: int
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        if type(self.settle_s) is not int or self.settle_s <= 0:
+            raise ValueError("expected integral positive settling time")
+
+
+def identify(source: str, cfg: Paced) -> str:
+    """Retain all predicates, replacing the shared idle exit with distinct codes."""
+    prefix, marker, body = source.partition("read_idle() {\n")
+    if not marker or body.count("|| exit 61") != 17:
+        raise ValueError("unexpected idle script")
+    parts = body.split("|| exit 61")
+    # exact() defaults to its original code outside the three named checks.
+    out = parts[0] + '|| exit "${idle_exact:-61}"'
+    for code, part in enumerate(parts[1:-1], 92):
+        if code == 99:
+            if "last - first < 2 * ticks" not in part:
+                raise ValueError("unrecognized CPU check")
+            out += part + '|| { echo "busy_ticks $((last-first)) $((2*ticks))"; exit 99; }'
+        else:
+            out += part + f"|| exit {code}"
+    out += parts[-1]
+    for code, command in ((91, "uname"), (108, "grep"), (109, "nvidia-smi")):
+        clause = "    exact " + command + " "
+        if out.count(clause) != 1:
+            raise ValueError("unrecognized idle check")
+        out = out.replace(clause, f"    idle_exact={code} exact {command} ")
+    return prefix + marker + f"    idle_exact=61\n    sleep {cfg.settle_s} || exit 90\n" + out
+
+
 def service_guard(cfg: Exclusive, acc: spark.SparkAccess) -> str:
     """Permit only the two restored, unchanged monitoring services on Spark-B."""
     baseline = (Path(cfg.local) / "monitor.sha256").read_text()
@@ -71,15 +107,22 @@ def service_guard(cfg: Exclusive, acc: spark.SparkAccess) -> str:
     [[ "$cid" =~ ^[[:blank:]]*0$ ]] || exit 61"""
     if source.count(clause) != 1:
         raise ValueError("guard changed")
-    return source.replace(clause, guard.replace("DIGEST", baseline.strip()))
+    source = source.replace(clause, guard.replace("DIGEST", baseline.strip()))
+    return identify(source, cfg) if isinstance(cfg, Paced) else source
 
 
-def monitored_admit(cfg: Exclusive, acc: spark.SparkAccess) -> int:
+def monitored_admit(cfg: Exclusive, acc: spark.SparkAccess, *, paced: Paced | None = None) -> int:
     """Require the initial memory confirmation and exactly the two inventory exporters."""
     check_receipts(cfg)
+    if paced is not None and any(
+        getattr(paced, k) != v
+        for k, v in asdict(cfg).items()
+        if k not in ("container_gib", "reserve_gib")
+    ):
+        raise ValueError("changed monitored baseline")
     receipt = checked(
         acc,
-        service_guard(cfg, acc)
+        service_guard(paced or cfg, acc)
         + f"test -d {cfg.workspace} && test ! -L {cfg.workspace} || exit 64\n",
     )
     available = parse_idle(cfg, receipt)

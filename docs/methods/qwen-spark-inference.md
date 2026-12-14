@@ -278,3 +278,48 @@ uv run python scripts/run_qwen_speed.py run "$cfg" --continuation "$next" --appr
 uv run python scripts/run_qwen_speed.py report "$cfg" --continuation "$next" --approved-head "$HEAD_SHA"
 uv run python scripts/plot_qwen_speed.py "$cfg"
 ```
+
+## EXP-092 high-memory start
+
+After the [v2 stop](../log/2026-12-14-exp092-run.md#v2-confirmed-admission-and-pre-launch-stop)
+both prior attempts stay closed. The original evidence and preparation,
+[continuation](../../configs/evals/qwen-spark-speed-continuation.yaml)
+and [high-memory configuration](../../configs/evals/qwen-spark-speed-high.yaml)
+are all mandatory. Verify the v1 stop and absence, v2 approval, absence
+witness, stopped intent and confirmed admission chain. Require no
+other job files. Recheck v2 marker presence and target absence, the
+preceding EXP-091 output and exit, the full service, anonymous memory
+and idle guard and at least 96 GiB available. Preserve the local
+readiness receipt. A low reading stops the operation. There is **no
+cache action or new recovery boundary for the first v3 load**. Use
+the normal high-only launch guard, exclusive job directory and new
+load identity. Only after a verified new job may a subsequent nonempty
+wave use the one-shot post-load gate with that immediate predecessor.
+At most nine loads, of which at most eight can require a recovery.
+
+For every v3 idle check allow one passive five-second settling period
+before the complete two-second sample. Recent SSH, file hashing,
+monitoring and other host work could affect a short sample. That
+explanation remains unverified. Do not resample a failed check or
+weaken any threshold. The [paced guard](../../src/evalaware/compute/spark_setup.py)
+retains the original predicates and distinguishes failure codes. Exit
+90 is the pause, 91 architecture, 92–93 clock tick query, 94–98 CPU
+sampling, 99 CPU delta including the signed count and exclusive limit,
+100–102 memory read and bounds, 103–105 disk, 106–107 GPU process
+query, 108 host OOM and 109 device, driver or utilization. The exporter
+guard keeps 63 and other exact checks retain 61. No raw output appears
+in errors. The on-load watchdog and reserve stay unchanged. Settling
+adds about 40 seconds per full later job outside the warmed benchmark.
+
+After fresh pre-use PASS at `artifacts/EXP-092/qwen-spark-speed-v3-review.md`
+use only the commands below in the isolated environment. V1 names the
+workload and figure, v3 the execution and receipt version.
+
+```sh
+cfg=configs/evals/qwen-spark-speed.yaml
+next=configs/evals/qwen-spark-speed-continuation.yaml
+high=configs/evals/qwen-spark-speed-high.yaml
+uv run python scripts/run_qwen_speed.py run "$cfg" --continuation "$next" --high-memory "$high" --approved-head "$HEAD_SHA" --credentials "$PRIVATE_ENV"
+uv run python scripts/run_qwen_speed.py report "$cfg" --continuation "$next" --high-memory "$high" --approved-head "$HEAD_SHA"
+uv run python scripts/plot_qwen_speed.py "$cfg"
+```

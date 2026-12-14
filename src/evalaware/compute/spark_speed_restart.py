@@ -98,3 +98,104 @@ echo absent
         raise ValueError("unverified absence")
     admission._parse(lines[:2], b.profile, boundary)
     return _file(path)
+
+
+@dataclass(frozen=True)
+class HighMemory:
+    """Require the spent successful v2 recovery and no launch after it."""
+
+    version: str
+    settle_s: int
+    continuation: str
+    head: str
+    review: str
+    absence: str
+    intent: str
+    witness: str
+
+    def validate(
+        self,
+        cfg: speed.Speed,
+        b: batch.Panel,
+        restart: Restart,
+        continuation: Path,
+        old: admission.Boundary,
+        token_digest: str,
+    ) -> admission.Boundary:
+        """Reconstruct both earlier attempts offline and bind the closed second marker."""
+        root = Path(cfg.local)
+        name = restart.version + "-invariant-first-0"
+        target = root / name
+        proof = root / (restart.version + "-absence.json")
+        review = root / (restart.version + "-review.md")
+        expected = {
+            "intent.json",
+            "admit-intent.json",
+            "admit-outcome.json",
+            "admit-confirmed.json",
+        }
+        if (
+            self.version in {cfg.version, restart.version}
+            or not re.fullmatch("[a-z][a-z0-9-]*", self.version)
+            or not re.fullmatch("[a-f0-9]{40}", self.head)
+            or self.continuation != _file(continuation)
+            or set(root.glob(restart.version + "-*")) != {target, proof, review}
+            or {v.name for v in target.iterdir()} != expected
+            or any(p.is_symlink() for p in [target, proof, review, *target.iterdir()])
+            or self.review != _file(review)
+            or not review.read_text().startswith(f"PASS {self.head}\n")
+            or self.absence != absent(root, b, old, restart, None)
+            or self.witness != _file(target / "admit-confirmed.json")
+            or self.intent != _file(target / "intent.json")
+        ):
+            raise ValueError("unverified spent recovery")
+        prior = admission.Boundary(
+            name, old.previous, old.previous_output, old.reserved, old.anon_limit_mib
+        )
+        job = json.loads((target / "intent.json").read_text())
+        original = json.loads((root / old.name / "intent.json").read_text())
+        if (
+            payload(job) != payload(dict(original, head=self.head, data=token_digest))
+            or not admission.verify(target, b.profile, prior, job)["flush"]
+        ):
+            raise ValueError("unconfirmed stopped load")
+        return prior
+
+
+def high_only(
+    root: Path,
+    b: batch.Panel,
+    stopped: admission.Boundary,
+    high: HighMemory,
+    credentials: Path | None,
+) -> str:
+    """Read the closed v2 boundary and require idle high memory without any release."""
+    path = root / (high.version + "-ready.json")
+    if credentials is not None:
+        original, acc = connect(Path(b.runtime.profile), credentials)
+        if original != b.baseline or path.exists():
+            raise ValueError("changed baseline or occupied readiness record")
+        # The old marker must exist. The old job directory must still be absent.
+        cmd = (
+            admission._probe(b.profile, acc, stopped)
+            + f"""
+test -d "$job-admission" && test ! -L "$job-admission" || exit 65
+(( avail >= {b.profile.admit_kib} )) || exit 71
+echo spent
+"""
+        )
+        response = checked(acc, cmd)
+        spark.publish_record(
+            path, dict(stopped=asdict(stopped), high=asdict(high), response=response)
+        )
+    record = json.loads(path.read_text())
+    lines = record["response"].splitlines(keepends=True)
+    if (
+        payload(record)
+        != payload(dict(stopped=asdict(stopped), high=asdict(high), response=record["response"]))
+        or len(lines) != 3
+        or lines[-1] != "spent\n"
+        or admission._parse(lines[:2], b.profile, stopped) < b.profile.admit_kib
+    ):
+        raise ValueError("unverified high memory or spent marker")
+    return _file(path)

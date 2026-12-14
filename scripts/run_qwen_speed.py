@@ -12,5 +12,13 @@ if __name__ == "__main__":
     parser.add_argument("--approved-head")
     parser.add_argument("--credentials", type=Path)
     parser.add_argument("--continuation", type=Path)
+    parser.add_argument("--high-memory", type=Path)
     args = parser.parse_args()
-    execute(args.config, args.mode, args.approved_head, args.credentials, args.continuation)
+    execute(
+        args.config,
+        args.mode,
+        args.approved_head,
+        args.credentials,
+        args.continuation,
+        args.high_memory,
+    )
