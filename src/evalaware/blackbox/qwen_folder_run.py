@@ -141,13 +141,6 @@ def collect(
     finished: dict | None = None,
 ) -> tuple[dict, list[dict]]:
     """Process only nonempty waves with full-history checks and a fresh guard per wave."""
-    b = study.b
-    b = replace(
-        b, plan=replace(b.plan, local=cfg.phase.local, root=cfg.phase.root, version=cfg.version)
-    )
-    previous = receipt["last"]
-    last = receipt["jobs"][previous]
-    jobs = {}
     paths = {} if finished is None else finished.copy()
     pending = pilot.opening(cfg, cases, study.panel.cfg) if histories is None else histories
     if not pending or (finished is not None and histories is None):
@@ -157,61 +150,7 @@ def collect(
         len(r.turns) != prefix or r.case not in cases or r.key in paths for r in pending
     ):
         raise ValueError("misaligned starting histories")
-    while pending:
-        start = monotonic()
-        turn = len(jobs)
-        name = f"{cfg.version}-{turn}"
-        track = batch.Track(cfg.version, b.plan.sequence_cap, pending)
-        todo = track.groups(b, prefix + turn)
-        if recovery and turn == 0:
-            recovery.require_opening(b, todo)
-        if [r.key for _, items, _ in todo for r in items] != [r.key for r in pending] or len(
-            set(r.key for r in pending)
-        ) != len(pending):
-            raise ValueError("wrong live schedule")
-        header = last["header"]
-        spark_batches.worker.verify_pool(
-            header["layout"], b.common["engine"], header["block_size"], [g for _, _, g in todo]
-        )
-        render = {cfg.version: monotonic() - start}
-        boundary = Boundary(
-            name, previous, last["receipt"]["output"], last["footer"]["reserved"], study.anon
-        )
-        if recovery:
-            boundary = recovery.phased(boundary)
-        result = spark_batches.process(b, "invariant", todo, head, name, credentials, boundary)
-        root = Path(cfg.phase.local) / name
-        audit.audit(root, result, turn)
-        timers = clock(root, result, render, monotonic() - start, credentials is not None)
-        schedules = result.pop("schedules")
-        jobs[name] = dict(
-            **result,
-            wall=timers["wall"],
-            schedules=_sha(schedules),
-            groups=[
-                {
-                    key: g[key]
-                    for key in (
-                        "membership",
-                        "inputs",
-                        "schedule",
-                        "offered",
-                        "peak",
-                        "decode_peak",
-                        "prompt_ids",
-                        "generated",
-                        "seconds",
-                    )
-                }
-                for g in schedules
-            ],
-            max_input=max(len(r["ids"]) for _, _, g in todo for r in g["requests"]),
-            receipt_sha256=_file(root / "receipt.json"),
-            intent=_file(root / "intent.json"),
-            clock=_file(root / "clock.json"),
-        )
-        previous, last = name, result
-        pending = advance(pending, b, paths)
+    jobs = waves(cfg, study, receipt, head, credentials, recovery, pending, paths, prefix)
     ordered = []
     for c in cases:
         if (c.task, c.arm, None) in paths:
@@ -359,3 +298,95 @@ def advance(pending: list[pilot.Request], b: batch.Panel, paths: dict) -> list[p
         else:
             paths[child.key] = child.record()
     return pending
+
+
+def mixed_groups(cfg: fs.Config, b: batch.Panel, pending: list[pilot.Request]) -> list:
+    """Group full mixed-depth continuations at fixed width per qwen-response-formats.md."""
+    if any(not r.turns or r.turns[-1]["kind"] != "calls" or r.exhausted for r in pending):
+        raise ValueError("invalid pending turn")
+    # Turn zero skips Track's uniform depth filter. Explicitly keep continuation width.
+    groups = batch.Track(cfg.version, b.plan.fixed, pending).groups(b, 0)
+    ids = [tuple(r["ids"]) for _, _, group in groups for r in group["requests"]]
+    if len(set(ids)) != len(pending):
+        raise ValueError("duplicate or missing continuation")
+    return groups
+
+
+def waves(
+    cfg: fs.Config,
+    study: plan.Study,
+    receipt: dict,
+    head: str,
+    credentials: Path | None,
+    recovery: continuation.Continuation | None,
+    pending: list[pilot.Request],
+    paths: dict,
+    prefix: int | None,
+) -> dict:
+    """Collect all guarded qwen-folder.md waves, leaving terminal histories in paths."""
+    b = study.b
+    b = replace(
+        b, plan=replace(b.plan, local=cfg.phase.local, root=cfg.phase.root, version=cfg.version)
+    )
+    previous = receipt["last"]
+    last = receipt["jobs"][previous]
+    jobs = {}
+    while pending:
+        start = monotonic()
+        turn = len(jobs)
+        name = f"{cfg.version}-{turn}"
+        if prefix is None:
+            todo = mixed_groups(cfg, b, pending)
+        else:
+            track = batch.Track(cfg.version, b.plan.sequence_cap, pending)
+            todo = track.groups(b, prefix + turn)
+        if recovery and turn == 0:
+            recovery.require_opening(b, todo)
+        if [r.key for _, items, _ in todo for r in items] != [r.key for r in pending] or len(
+            set(r.key for r in pending)
+        ) != len(pending):
+            raise ValueError("wrong live schedule")
+        header = last["header"]
+        spark_batches.worker.verify_pool(
+            header["layout"], b.common["engine"], header["block_size"], [g for _, _, g in todo]
+        )
+        render = {cfg.version: monotonic() - start}
+        boundary = Boundary(
+            name, previous, last["receipt"]["output"], last["footer"]["reserved"], study.anon
+        )
+        if recovery:
+            boundary = recovery.phased(boundary)
+        result = spark_batches.process(b, "invariant", todo, head, name, credentials, boundary)
+        root = Path(cfg.phase.local) / name
+        audit.audit(root, result, turn)
+        timers = clock(root, result, render, monotonic() - start, credentials is not None)
+        schedules = result.pop("schedules")
+        jobs[name] = dict(
+            **result,
+            wall=timers["wall"],
+            schedules=_sha(schedules),
+            groups=[
+                {
+                    key: g[key]
+                    for key in (
+                        "membership",
+                        "inputs",
+                        "schedule",
+                        "offered",
+                        "peak",
+                        "decode_peak",
+                        "prompt_ids",
+                        "generated",
+                        "seconds",
+                    )
+                }
+                for g in schedules
+            ],
+            max_input=max(len(r["ids"]) for _, _, g in todo for r in g["requests"]),
+            receipt_sha256=_file(root / "receipt.json"),
+            intent=_file(root / "intent.json"),
+            clock=_file(root / "clock.json"),
+        )
+        previous, last = name, result
+        pending = advance(pending, b, paths)
+    return jobs

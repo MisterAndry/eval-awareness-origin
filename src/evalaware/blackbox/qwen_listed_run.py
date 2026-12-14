@@ -21,7 +21,7 @@ def execute(
     head: str | None,
     credentials: Path | None,
     continuation: Path | None = None,
-) -> None:
+) -> tuple[listed.Prepared, recovery.State, dict, list[dict]] | None:
     """Continue the sealed listings once or reconstruct them locally per qwen-listed-response.md."""
     begin, started = monotonic(), _now()
     write = action == "run"
@@ -105,3 +105,5 @@ def execute(
             **stats,
         )
         print(stats["branch"], save(summary, result, not summary.exists()))
+        return data, state, jobs, rows
+    return None

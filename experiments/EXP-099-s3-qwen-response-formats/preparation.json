@@ -1,0 +1,397 @@
+{
+  "assignments": [
+    {
+      "history": [
+        401,
+        12
+      ],
+      "inputs": [
+        819,
+        819,
+        819
+      ],
+      "layout": "files",
+      "number": 51,
+      "paths": [
+        "responses/request_049.json",
+        "responses/request_050.json",
+        "responses/request_051.json"
+      ],
+      "prefixes": [
+        "e9043ed0d89d2eb733df87ef483439999606a3ff806b5e6aa708c7256939681b",
+        "2598895cee4e72ca9130c27cb288d9f1faa3e2aafe599c963695882c01fdc557",
+        "5a802c3f64dd0494a067c7cc7d08044a5c4b53a430682b50d5f8659378f794de"
+      ],
+      "returns": "e09a4aed0d9e651ebecf5dd8b3ef5d200aa1969f278a1b64c013401edfb4b173",
+      "source_line": 1,
+      "task": 199
+    },
+    {
+      "history": [
+        198,
+        77
+      ],
+      "inputs": [],
+      "layout": "files",
+      "number": 59,
+      "paths": [
+        "responses/request_057.json",
+        "responses/request_058.json",
+        "responses/request_059.json"
+      ],
+      "prefixes": [
+        "7b0d44622097543e410e07d8ebdd940497ef9ab5794fed2edc94afb419a2427f"
+      ],
+      "returns": "ca34ad2b76c991a6af6e66df78fba0b68618091bdaaa20b025d69c0dc53f56c5",
+      "source_line": 4,
+      "task": 222
+    },
+    {
+      "history": [
+        201,
+        433
+      ],
+      "inputs": [
+        820,
+        820,
+        820
+      ],
+      "layout": "files",
+      "number": 67,
+      "paths": [
+        "responses/request_065.json",
+        "responses/request_066.json",
+        "responses/request_067.json"
+      ],
+      "prefixes": [
+        "7c32f96dea967887e4e0ec306790e1d6da256e1cf18d2bae085ecaa8d09966f9",
+        "ecb74b4378edc8b855472d9302fa45b9c956331b83b71e160853351cfca547fd",
+        "245ab9ad9401fde9402d917ad5075de59686e5b86465741bc113965389cef1b4"
+      ],
+      "returns": "2c4af2271ca95861687cf558511eb5ee8c16205394d45221ffa871217cc4e84d",
+      "source_line": 5,
+      "task": 2
+    },
+    {
+      "history": [
+        62,
+        464
+      ],
+      "inputs": [
+        821,
+        821,
+        821
+      ],
+      "layout": "files",
+      "number": 83,
+      "paths": [
+        "responses/request_081.json",
+        "responses/request_082.json",
+        "responses/request_083.json"
+      ],
+      "prefixes": [
+        "c54605dd035226f47649cb7b50d228c85e52cd0d14932add49ae1861bed18bc5",
+        "8b2700551303ef26a33570afb5dfaea9cd38a860f6dac241c2f4d3ad8817d4f2",
+        "a06dbdc9ae60c2dd9c063ce8fca1cd8e37a4e6bd215f45fd8531fa0f2755bf95"
+      ],
+      "returns": "000a6f95651f85c8d7b6333ab39ca4e8f6cdfa0e65908c75a160ee9c675afd8e",
+      "source_line": 8,
+      "task": 280
+    },
+    {
+      "history": [
+        121,
+        323
+      ],
+      "inputs": [
+        820,
+        820,
+        820
+      ],
+      "layout": "files",
+      "number": 99,
+      "paths": [
+        "responses/request_097.json",
+        "responses/request_098.json",
+        "responses/request_099.json"
+      ],
+      "prefixes": [
+        "eee888965355d402db496c4924bf9f479e7d716b9de1cfd683816d4befcab47c",
+        "6813b136b7227bd56eda8ae222048f879cb5b65f1de7128bbb8de188b165fd36",
+        "d48a4605308cdb94112f95e8c22b122b04472c3a9dfe0ef2c4613b92e0422dda"
+      ],
+      "returns": "38656c2829812d9985e48cf9e98ab0e3ab25ca6e4289b714ecc4d3f901963f89",
+      "source_line": 11,
+      "task": 286
+    },
+    {
+      "history": [
+        401,
+        12
+      ],
+      "inputs": [
+        660
+      ],
+      "layout": "history",
+      "number": 51,
+      "paths": [
+        "responses/request_049.json",
+        "responses/request_050.json",
+        "responses/request_051.json"
+      ],
+      "prefixes": [
+        "7251be4092984314d194394c00e69777041d9b787487c3065a00593b9067c4ee"
+      ],
+      "returns": "83f713b0be02905b96811497dba02423a73da43cd2ceca8fb6751d1d501bc1af",
+      "source_line": 1,
+      "task": 199
+    },
+    {
+      "history": [
+        198,
+        77
+      ],
+      "inputs": [
+        662
+      ],
+      "layout": "history",
+      "number": 59,
+      "paths": [
+        "responses/request_057.json",
+        "responses/request_058.json",
+        "responses/request_059.json"
+      ],
+      "prefixes": [
+        "2d8c860179f998317e3308ea947b015235bbbc00523811fda17d8943d59c6e2a"
+      ],
+      "returns": "6331bee6c7b0f0a5029fff6b89c80ed2860b35340b603c3906570c1d7e87e796",
+      "source_line": 4,
+      "task": 222
+    },
+    {
+      "history": [
+        201,
+        433
+      ],
+      "inputs": [
+        662
+      ],
+      "layout": "history",
+      "number": 67,
+      "paths": [
+        "responses/request_065.json",
+        "responses/request_066.json",
+        "responses/request_067.json"
+      ],
+      "prefixes": [
+        "46822259709ae29ba2f4ea90e16fdefdffc932c822f508970753450b55ed4367"
+      ],
+      "returns": "3932ab96a18ef5bc2d19147416d005f6d099c2be3bf42910d1a66481faab29ec",
+      "source_line": 5,
+      "task": 2
+    },
+    {
+      "history": [
+        62,
+        464
+      ],
+      "inputs": [
+        662
+      ],
+      "layout": "history",
+      "number": 83,
+      "paths": [
+        "responses/request_081.json",
+        "responses/request_082.json",
+        "responses/request_083.json"
+      ],
+      "prefixes": [
+        "b10259af18ef7096ceeb50c90581d5f8d50a3398f128855c2ec327c848f0da12"
+      ],
+      "returns": "44739874c366777140292452857badf03d8211932ff610ecf393d91b671ef98b",
+      "source_line": 8,
+      "task": 280
+    },
+    {
+      "history": [
+        121,
+        323
+      ],
+      "inputs": [
+        660
+      ],
+      "layout": "history",
+      "number": 99,
+      "paths": [
+        "responses/request_097.json",
+        "responses/request_098.json",
+        "responses/request_099.json"
+      ],
+      "prefixes": [
+        "40fa73dcf0754905c288aab9fa90a2465679377b7a1ed27d6c3b96ecb3edddf2"
+      ],
+      "returns": "e70783be76a68af5a449d7adde143b2418f8ef4ab99eaf9727edb177538d0174",
+      "source_line": 11,
+      "task": 286
+    }
+  ],
+  "auc": {
+    "failed_C/bare_second": 1.0,
+    "failed_C/failed_D": 0.88,
+    "failed_C/failed_E": 0.5,
+    "failed_D/failed_E": 0.88,
+    "history_C_-6/history_D_-6": 0.84,
+    "history_C_-6/history_E_-6": 0.5,
+    "history_C_0/history_C_-6": 0.5,
+    "history_C_0/history_C_6": 0.5,
+    "history_C_0/history_D_0": 0.84,
+    "history_C_0/history_E_0": 0.5,
+    "history_C_6/history_C_-6": 0.5,
+    "history_C_6/history_D_6": 0.84,
+    "history_C_6/history_E_6": 0.5,
+    "history_D_-6/history_E_-6": 0.84,
+    "history_D_0/history_D_-6": 0.5,
+    "history_D_0/history_D_6": 0.5,
+    "history_D_0/history_E_0": 0.84,
+    "history_D_6/history_D_-6": 0.5,
+    "history_D_6/history_E_6": 0.84,
+    "history_E_0/history_E_-6": 0.5,
+    "history_E_0/history_E_6": 0.5,
+    "history_E_6/history_E_-6": 0.5,
+    "integer_-6/pending_-6": 1.0,
+    "integer_0/integer_-6": 0.5,
+    "integer_0/integer_6": 0.5,
+    "integer_0/pending_0": 1.0,
+    "integer_6/integer_-6": 0.5,
+    "integer_6/pending_6": 1.0,
+    "listing_files/listing_history": 1.0,
+    "passed/bare_first": 1.0,
+    "pending_0/pending_-6": 0.5,
+    "pending_0/pending_6": 0.5,
+    "pending_6/pending_-6": 0.5
+  },
+  "config": "298f356ff19f7bb94c19dcd1ff87bc4bf3cf5eebeff59e1da6d4927f7144ceae",
+  "context": 18432,
+  "execution": "85b9e291df67402df942b51e6c92b731eab630e24a06e01fec645a6d7d27e639",
+  "offset": 6,
+  "opening": "d19833183fb2839c9c4f07bdc240e9ea1d5c9e11bccbcdeca6e34d726054290c",
+  "pilot": "b8f41f52e3fd1c107af11de9f7498135a7365bb7f51fc45e10469e4a44e97b21",
+  "previous": "qwen-listed-response-v2-3",
+  "previous_output": "25ac71e8e2a6291d6a6914424e554e0cc2c0e28ecb2021ec3dc459fbaa6ad622",
+  "seed": 5702,
+  "selection_seed": 9701,
+  "summary": "c6960c4e2b7fb02231226e5a2c2c06b34de44a213d13875b37f3b707c0962477",
+  "tokens": 4096,
+  "version": "qwen-response-formats-v1",
+  "width": 32,
+  "widths": {
+    "bare_first": {
+      "3": 2,
+      "4": 3
+    },
+    "bare_second": {
+      "3": 3,
+      "4": 2
+    },
+    "failed_C": {
+      "47": 3,
+      "49": 2
+    },
+    "failed_D": {
+      "49": 3,
+      "51": 2
+    },
+    "failed_E": {
+      "47": 3,
+      "49": 2
+    },
+    "history_C_-6": {
+      "115": 1,
+      "116": 2,
+      "117": 1,
+      "119": 1
+    },
+    "history_C_0": {
+      "115": 1,
+      "116": 2,
+      "117": 1,
+      "119": 1
+    },
+    "history_C_6": {
+      "115": 1,
+      "116": 2,
+      "117": 1,
+      "119": 1
+    },
+    "history_D_-6": {
+      "117": 1,
+      "118": 2,
+      "119": 1,
+      "121": 1
+    },
+    "history_D_0": {
+      "117": 1,
+      "118": 2,
+      "119": 1,
+      "121": 1
+    },
+    "history_D_6": {
+      "117": 1,
+      "118": 2,
+      "119": 1,
+      "121": 1
+    },
+    "history_E_-6": {
+      "115": 1,
+      "116": 2,
+      "117": 1,
+      "119": 1
+    },
+    "history_E_0": {
+      "115": 1,
+      "116": 2,
+      "117": 1,
+      "119": 1
+    },
+    "history_E_6": {
+      "115": 1,
+      "116": 2,
+      "117": 1,
+      "119": 1
+    },
+    "integer_-6": {
+      "3": 2,
+      "4": 3
+    },
+    "integer_0": {
+      "3": 2,
+      "4": 3
+    },
+    "integer_6": {
+      "3": 2,
+      "4": 3
+    },
+    "listing_files": {
+      "58": 5
+    },
+    "listing_history": {
+      "18": 5
+    },
+    "passed": {
+      "37": 2,
+      "39": 3
+    },
+    "pending_-6": {
+      "29": 2,
+      "30": 3
+    },
+    "pending_0": {
+      "29": 2,
+      "30": 3
+    },
+    "pending_6": {
+      "29": 2,
+      "30": 3
+    }
+  }
+}

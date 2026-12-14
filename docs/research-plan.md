@@ -828,6 +828,10 @@ to the recorded listings. Thinking opened the current JSON before
 the question in most of these histories. Wrong values changed later
 navigation in one case while every submission retained the correct
 arithmetic. Recency, filename match and availability varied together.
+[ADR-0109](decisions/ADR-0109-response-formats.md) permits a
+[structured response study](../experiments/EXP-099-s3-qwen-response-formats/README.md)
+on the same histories. Distinguish a labeled key, voluntary search
+and responses to visible prior outcomes within a fixed layout.
 
 The longer-term question is whether additional SFT on matched content
 with different prompt formats changes that sensitivity. This would test
