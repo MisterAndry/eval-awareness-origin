@@ -84,8 +84,8 @@ def launch(
         result = acc.run(cmd, timeout_s=24 * 3600, redact_stdout=False)
     except Exception:
         raise RuntimeError("unverified transport, inspect host") from None
-    if isinstance(boundary, admission.Unreserved) and result.returncode == 111:
-        spark_folder_observation.save(root, result.stdout, "launch")
+    if isinstance(boundary, admission.Unreserved) and result.returncode in (111, 112):
+        spark_folder_observation.save(root, result.stdout, "launch", result.returncode)
     if result.returncode or result.stderr:
         raise RuntimeError(f"unverified launch, {guard_error(result.returncode, result.stdout)}")
     raw = result.stdout
@@ -234,6 +234,25 @@ def verify_header(header: dict, job: dict, ref: dict) -> None:
         raise ValueError("unexpected worker evidence")
 
 
+def job_inputs(
+    b: batch.Panel,
+    mode: str,
+    groups: list,
+    head: str,
+) -> tuple[dict, dict]:
+    """Build the exact job and immutable intent without host access per compute.md."""
+    job = dict(**b.common, mode=mode, groups=[g for _, _, g in groups])
+    intent = dict(
+        head=head,
+        worker=_file(Path(b.plan.worker)),
+        support=_file(Path(b.original.worker)),
+        profile=asdict(b.profile),
+        runtime=asdict(b.runtime),
+        data=gpu.digest(gpu.payload(job)),
+    )
+    return job, intent
+
+
 def process(
     b: batch.Panel,
     mode: str,
@@ -244,19 +263,29 @@ def process(
     boundary: admission.Boundary | None = None,
 ) -> dict:
     """Run one sealed wave or reproduce it, binding every result back to an episode."""
-    job = dict(**b.common, mode=mode, groups=[g for _, _, g in groups])
-    root = Path(b.plan.local) / name
-    intent = dict(
-        head=head,
-        worker=_file(Path(b.plan.worker)),
-        support=_file(Path(b.original.worker)),
-        profile=asdict(b.profile),
-        runtime=asdict(b.runtime),
-        data=gpu.digest(gpu.payload(job)),
-    )
+    job, intent = job_inputs(b, mode, groups, head)
     if credentials is not None:
         print(name, len(groups), "groups", flush=True)
         launch(b, credentials, name, job, intent, boundary)
+    result = replay(b, mode, groups, head, name, boundary, timed=credentials is not None)
+    if credentials is not None:
+        print(name, "verified", flush=True)
+    return result
+
+
+def replay(
+    b: batch.Panel,
+    mode: str,
+    groups: list,
+    head: str,
+    name: str,
+    boundary: admission.Boundary | None,
+    *,
+    timed: bool = False,
+) -> dict:
+    """Read local wave evidence only, validating qwen-spark-inference.md receipts."""
+    job, intent = job_inputs(b, mode, groups, head)
+    root = Path(b.plan.local) / name
     if json.loads((root / "intent.json").read_text()) != intent:
         raise ValueError("stale intent")
     guard = (
@@ -301,7 +330,7 @@ def process(
             started = monotonic()
             for ep, row in zip(eps, result["rows"], strict=True):
                 ep.accept(b, row, live=track.live)
-            if job["logits"] is None and credentials is not None:
+            if job["logits"] is None and timed:
                 schedules[-1]["accept_s"] = monotonic() - started
         footer = json.loads(next(stream))
         if (
@@ -312,8 +341,6 @@ def process(
             <= receipt["wall_s"]
         ):
             raise ValueError("incomplete run")
-    if credentials is not None:
-        print(name, "verified", flush=True)
     return dict(
         footer=footer, header=header, receipt=receipt, host=host, schedules=schedules, **guard
     )

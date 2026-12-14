@@ -137,3 +137,62 @@ uv run python "$entry" "$cfg" report --approved-head "$HEAD_OK"
 The original pilot replay prints its own summary digest before any
 new output. Repeat the final report offline to require byte equality.
 Obtain a separate independent result review. No further extension.
+
+## Continuation from the unspent boundary
+
+The original command is closed after the
+[reserve check stopped](../log/2026-12-14-exp098-run.md).
+Preserve the first two loads in `artifacts/EXP-098/` along with
+the third local intent, separate witness and review. The
+[versioned configuration](../../configs/evals/qwen-listed-continuation.yaml)
+pins these and defines a separate namespace. This continues
+qwen-listed-response-v1 without changing the scientific registration,
+manifest, hardware, workers, questions, turns, rules or analysis.
+
+[Reconstruction](../../src/evalaware/blackbox/qwen_listed_recovery.py)
+first requires the original v3 pilot and EXP-098 manifest. Check
+the original authority, launch, all 23 files and both previous
+outputs. Use the separate read-only receipt function in
+[spark_batches](../../src/evalaware/compute/spark_batches.py)
+for both completed jobs. It has no credential input or launch
+operation. Verify the two sets of admission, schedule, model and
+clock evidence in original order. Process actual returns locally
+under the original dispatch. Keep terminal paths and only continue
+the still-pending set. Recompute both failed intents. Verify the
+passive witness including old job and reservation absence under the
+exclusive workspace assumption. Reject any payload difference.
+
+The first new job is `qwen-listed-response-v2-0`. Recheck that its
+actual payload matches the interrupted v1 wave 2 job, including
+all groups, settings and input IDs. Its predecessor is v1 wave 1.
+Require [both prior pilot checks and the additional v1 wave 2
+absence](../../src/evalaware/compute/spark_round_admission.py)
+during the probe, before reservation and before a possible release
+at every wave. Reject dangling links. Preserve the absence evidence
+and every previous threshold, intent, guard, stage and watchdog.
+On exit 112 only, retain the already observed repeated small pulse
+series, failure phase, epoch second and empty compute PID count
+when the bounded response is available. This adds no reading and
+leaves the existing exit 111 record unchanged. Every failure stops.
+
+Use the environment and variables from [Execution](#execution).
+Obtain fresh independent PASS at the exact approved continuation
+head. Place that record alone in
+`artifacts/EXP-098-v2/pre-use-review.md`. Use these commands only.
+
+```sh
+continuation=configs/evals/qwen-listed-continuation.yaml
+uv run python "$entry" "$cfg" prepare --continuation "$continuation"
+# Only once at the approved continuation head
+caffeinate -i uv run python "$entry" "$cfg" run --continuation "$continuation" --approved-head "$HEAD_OK" --credentials "$PRIVATE_ENV"
+uv run python "$entry" "$cfg" audit --continuation "$continuation" --approved-head "$HEAD_OK" > "$SCRATCH/audit.txt"
+# After coding, repeat offline for byte equality
+uv run python "$entry" "$cfg" report --continuation "$continuation" --approved-head "$HEAD_OK"
+```
+
+Use blocking completion waits. No retries. Keep the v2 private
+ledger, with completed v1 paths and new continuations together.
+The v2 clock, job count and inventory cover the continuation
+invocation only. Link to v1 by its sealed inventory, code head,
+predecessor output and launch payload. Include both periods in
+the execution report. Require independent outcome review.

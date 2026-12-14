@@ -42,3 +42,16 @@ follow from choosing the newest filename. A submitted answer can
 differ from a quoted value. The design separates these observations
 and cannot identify an inference of being evaluated. No change to
 the broader requirement for genuine requests or adoption of an endpoint.
+
+### Continuation after an unused reservation
+
+The [first execution](../log/2026-12-14-exp098-run.md) completed
+two loads. Its third admission stopped before reservation under
+the preserved workspace assumption. The curator authorized one
+[versioned continuation](../methods/qwen-listed-response.md#continuation-from-the-unspent-boundary)
+on the unspent remote boundary under the same per-load permission,
+following the [pilot precedent](ADR-0107-qwen-folder-pilot.md#new-post-stop-boundary-on-2026-12-14).
+Require independent verification of non-reservation or block.
+Keep both completed loads, use only the pending histories and
+require unchanged payload, fresh absence checks, authority record
+and admission namespace. No new opportunity at any spent boundary.

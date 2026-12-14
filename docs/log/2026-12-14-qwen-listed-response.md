@@ -109,3 +109,36 @@ for any spent admission. Do not reuse the old namespace.
 **Disposition** continue. Build offline and review first. No live
 continuation before exact PASS. Stop on any uncertainty or failure.
 On completion audit and replay before independent outcome review.
+
+## Continuation review
+
+2026-12-14. Same worker from technical checkpoint
+`f2a1fa7d424098779b94fb0459073c4c4f66ff7a` through this commit.
+Checkpoint passed offline `make check` with clean Ruff, 2,017 tests
+passed and 35 optional skips. Added [the separate implementation](../methods/qwen-listed-response.md#continuation-from-the-unspent-boundary)
+under the curator's direction. Retain the same five tasks, research
+registration, unchanged experiment configuration, full histories,
+actual actions and analysis. The old execution stays closed.
+
+Offline preparation matched the old manifest and all hashes in the
+[original attempt](2026-12-14-exp098-run.md#private-evidence).
+The separate receipt reader reproduced waves 0 and 1 without
+credentials or launch capability. Reconstructed wave 2, matching the
+original payload digest
+`e7f14ef068811a0013fced1f29f033c5f394a03047beb8eeb2338feb1eef67e0`.
+All 144 focused tests and two additional handoff checks passed.
+Fixtures cover both old markers and the additional absence, original
+intent drift, a completed path plus a pending path, changed payload,
+synthetic admission and bounded GPU rejection records. No new live
+access, generation, coding or scores.
+
+**Disposition** review. Fresh independent changed-risk review from
+the [original approved head](2026-12-14-review-exp098-pre-use.md)
+through this commit. Require independent evidence for the
+pre-reservation stop or block. Check both old verified outputs, exact
+pending payload, all paths including finished ones, first new boundary
+and subsequent guards. Verify the added exit 112 telemetry changes
+no threshold or approval. Require exact PASS before one versioned
+continuation. Stop and checkpoint on any further failure. Otherwise
+audit and replay locally, then assign a fresh independent outcome
+review of the combined execution and claims.

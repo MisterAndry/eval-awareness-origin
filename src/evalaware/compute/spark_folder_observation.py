@@ -29,11 +29,30 @@ def instrument(command: str, stage: str) -> str:
             reading=${value%%$'\n'*}
             printf '\nfolder_gpu %s %s %s 0\n' "$observation_phase" "$(date -u +%s)" "$reading"
             exit 111"""
-    return script.replace("exit 111", detail)
+    repeated = r"""
+            value=${observed#"${expected%0}"}
+            reading=${value%%$'\n'*}
+            printf '\nfolder_repeat %s %s %s%s 0\n' "$observation_phase" "$(date -u +%s)" \
+              "$gpu_series" "$reading"
+            exit 112"""
+    return script.replace("exit 111", detail).replace("exit 112", repeated)
 
 
-def save(root: Path, stdout: str, stage: str) -> None:
-    """Keep only the bounded numeric tail from a 111 failure, never arbitrary output."""
+def save(root: Path, stdout: str, stage: str, code: int = 111) -> None:
+    """Keep only the numeric failure tail for qwen-folder.md or qwen-listed-response.md."""
+    if code == 112:
+        repeated = re.search(
+            r"\nfolder_repeat ([a-z_]{1,16}) ([1-9][0-9]{8,11}) (0{0,2}[12]0{0,2}[12]) 0\n\Z",
+            stdout,
+        )
+        if repeated and repeated[1] in _PHASES[stage]:
+            spark.publish_record(
+                root / "gpu-stop.json",
+                dict(phase=repeated[1], epoch=int(repeated[2]), window=repeated[3], compute_pids=0),
+            )
+        return
+    if code != 111:
+        return
     m = re.search(
         r"\nfolder_gpu ([a-z_]{1,16}) ([1-9][0-9]{8,11}) ([1-9][0-9]?|100) 0\n\Z",
         stdout,
@@ -46,14 +65,14 @@ def save(root: Path, stdout: str, stage: str) -> None:
 
 
 def observe(root: Path, acc: spark.SparkAccess, command: str, stage: str) -> str:
-    """Keep only a strictly validated aggregate on exit 111 and always block the operation."""
+    """Keep only a strictly validated aggregate on GPU rejection and always block the operation."""
     cmd = instrument(command, stage)
     try:
         result = acc.run(cmd, redact_stdout=False)
     except Exception:
         raise RuntimeError("unconfirmed Spark operation") from None
-    if result.returncode == 111:
-        save(root, result.stdout, stage)
+    if result.returncode in (111, 112):
+        save(root, result.stdout, stage, result.returncode)
     if result.returncode or result.stderr:
         raise RuntimeError(
             f"unverified Spark operation, {guard_error(result.returncode, result.stdout)}"

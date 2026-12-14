@@ -17,13 +17,17 @@ The third GPU check rejected a repeated pulse before reservation.
 Keep the complete v1 inventory and witness. No scientific branch.
 Do not rerun the v1 command or regenerate either completed wave.
 
-**Next** Build a separately versioned [continuation](log/2026-12-14-qwen-listed-response.md#first-execution-checkpoint).
+**Next** Review the [versioned continuation](log/2026-12-14-qwen-listed-response.md#continuation-review).
 Require fresh independent verification of the unused third boundary,
 exact offline replay, payload and all original gates before use.
 No live work pending that review. No changes to scientific inputs,
 rules or limits. Preserve the watchdog, original monitoring and
 stopped service. No ordinary retry, additional diagnostics, fees,
 downloads, merge, push or publication.
+
+Only after exact PASS, use [the new procedure](methods/qwen-listed-response.md#continuation-from-the-unspent-boundary)
+once on the pending histories. Stop on uncertainty. Otherwise audit,
+replay and obtain a separate independent outcome review.
 
 [Exclusive Spark-B](decisions/ADR-0105-qwen-spark-inference.md#standing-exclusive-reservation)
 continues until revoked. All earlier admissions stay closed.

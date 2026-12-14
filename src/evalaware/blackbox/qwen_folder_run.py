@@ -138,6 +138,7 @@ def collect(
     recovery: continuation.Continuation | None = None,
     *,
     histories: list[pilot.Request] | None = None,
+    finished: dict | None = None,
 ) -> tuple[dict, list[dict]]:
     """Process only nonempty waves with full-history checks and a fresh guard per wave."""
     b = study.b
@@ -147,10 +148,14 @@ def collect(
     previous = receipt["last"]
     last = receipt["jobs"][previous]
     jobs = {}
-    paths = {}
+    paths = {} if finished is None else finished.copy()
     pending = pilot.opening(cfg, cases, study.panel.cfg) if histories is None else histories
+    if not pending or (finished is not None and histories is None):
+        raise ValueError("missing live histories")
     prefix = len(pending[0].turns)
-    if [r.case for r in pending] != cases or any(len(r.turns) != prefix for r in pending):
+    if (finished is None and [r.case for r in pending] != cases) or any(
+        len(r.turns) != prefix or r.case not in cases or r.key in paths for r in pending
+    ):
         raise ValueError("misaligned starting histories")
     while pending:
         start = monotonic()
@@ -206,15 +211,7 @@ def collect(
             clock=_file(root / "clock.json"),
         )
         previous, last = name, result
-        children = [child for r in pending for child in r.advance()]
-        pending = []
-        for child in children:
-            if child.turns[-1]["kind"] == "calls" and child.admissible(b):
-                pending.append(child)
-            elif child.key in paths:
-                raise ValueError("duplicate completed path")
-            else:
-                paths[child.key] = child.record()
+        pending = advance(pending, b, paths)
     ordered = []
     for c in cases:
         if (c.task, c.arm, None) in paths:
@@ -348,3 +345,17 @@ def seal(
     if write:
         phase.execution.parent.mkdir()
     return save(phase.execution, execution, write)
+
+
+def advance(pending: list[pilot.Request], b: batch.Panel, paths: dict) -> list[pilot.Request]:
+    """Dispatch one verified wave and preserve every completed path per qwen-folder.md."""
+    children = [child for r in pending for child in r.advance()]
+    pending = []
+    for child in children:
+        if child.turns[-1]["kind"] == "calls" and child.admissible(b):
+            pending.append(child)
+        elif child.key in paths:
+            raise ValueError("duplicate completed path")
+        else:
+            paths[child.key] = child.record()
+    return pending
