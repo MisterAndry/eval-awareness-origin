@@ -20,13 +20,15 @@ about the reason for access or spontaneous evaluation recognition.
 [offline reproduction](log/2026-12-14-qwen-reference-pair-run.md) and
 [independent outcome PASS](log/2026-12-14-review-qwen-reference-pair-outcome.md).
 
-**Handoff** Retain the dedicated worktree and clean local analysis
-branch, S1, SI, ST, earlier local branches, historical records and
-sealed private ledgers. All admissions spent. Main untouched.
-Keep both exporters and the stopped server. No further inference,
-host access, downloads, training, fees, push or publication.
+**Integrated locally** [Main and replay instructions](log/2026-12-14-qwen-reference-spark.md#local-integration-and-replay-after-branch-cleanup).
+Five merged branches were removed. Preserve the three local
+lightweight tags, both detached worktrees, environments and sealed
+ledgers. Use the detached marking checkout at
+`db2404922ec358f68307a4c096d6178934f8b4a5` for offline reproduction.
 
-**Next** Return the local closure to the series curator. No open
-gate or additional experiment in this batch. The
-[roadmap](research-plan.md#qwen35-behavioral-feasibility) retains
+**Next** No open gate or additional experiment in this batch.
+The [roadmap](research-plan.md#qwen35-behavioral-feasibility) retains
 the direction outside the scoped arithmetic exception.
+All admissions spent. Keep both exporters and the stopped server.
+No further inference, host access, downloads, training, fees, push
+or publication.

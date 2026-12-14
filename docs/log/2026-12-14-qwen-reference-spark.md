@@ -426,3 +426,66 @@ Keep S1, SI and ST at the [recorded tips](#analysis-integration),
 all historical evidence, sealed private files and the dedicated
 worktree. No open review gate. Main was untouched. No further
 host work, model execution, branch cleanup, upload or publication.
+
+## Local integration and replay after branch cleanup
+
+2026-12-14. The owner authorized merging the whole series into local
+`main` and deleting its merged branches. This supersedes the earlier
+instructions to retain these branch names, including the historical
+[H1 handoff](2026-12-14-qwen-reference.md#local-integration-after-session-2).
+OpenAI Codex GPT-6 integration worker, clean entry on `main` at
+`188975d875e59741b3d0e6749561a8b410b1ca41` and on the reviewed
+`research/qwen-reference-spark-analysis` at
+`db2404922ec358f68307a4c096d6178934f8b4a5`. Fast-forwarded
+`main` to that closure. Verified the exact trees, review ancestry,
+original evidence and merged tips. Only STATUS and this log change
+in the subsequent editorial commit.
+
+Retained the dedicated marking worktree detached at the analysis
+closure above. Locate it by that full HEAD in
+`git worktree list --porcelain`. It retains the ignored ledgers
+and checkout-local environment for reproduction. Preserve the
+offline weight and tokenizer dependencies. Preserve the
+[earlier detached engineering worktree](2026-12-14-qwen-spark.md#local-integration-into-main).
+A checkout of tracked files alone lacks the private evidence.
+
+The [offline verifier](../../src/evalaware/blackbox/qwen_reference_paired.py)
+and [predecessor checks](../../src/evalaware/blackbox/qwen_reference_spark_plan.py)
+resolve the three names in the original Spark configuration with
+`git rev-parse`. They require the exact commits below. Created only
+these local lightweight tags, atomically checking the original tips
+and the absence of tag collisions. Keep these names unambiguous.
+An annotated tag would resolve to a tag object instead of the
+required commit.
+
+| Closure | Local tag under `refs/tags/` | Commit |
+|---|---|---|
+| S1 | `research/qwen-reference-spark-plan` | `738f264fdf9a109dc6f0be59940f2e2a64abe9e9` |
+| SI | `research/qwen-reference-spark-instruct` | `b8014b35cbedd915d30e5b0bb313da5587bb5720` |
+| ST | `research/qwen-reference-spark-thinking` | `16fa872b1b21b9b5fe1f47a3e614b26804c2061e` |
+
+Verified each tip and its ancestry in `main`, then used
+`git branch -d` for the three corresponding local branches,
+the analysis branch and `research/qwen-reference-plan` at H1
+`bddad1fb0798e37f35152c76c611c18d85408587`. All five commits remain
+reachable in `main`. Checked the branch and tag namespaces separately
+and each short name against its exact hash. No H1 or analysis tag
+is needed. All unrelated branches, worktrees and private data remain
+unchanged.
+
+For offline replay use the detached marking worktree, the
+[registered environment](../methods/qwen-reference-spark.md#commands-and-gates)
+and the [comparison command](2026-12-14-qwen-reference-pair-run.md#evidence)
+without `--write`. The three local tags now supply the names
+previously provided by branches. This supersedes the branch
+prerequisite in the run record for replay only. After deletion,
+the command reproduced both mode summaries and the complete paired
+report byte for byte, SHA-256
+`e8d0bb8a242ea12d831400699a51680451ebc090e1d8803bd6e8a1d13cdae76b`.
+The dedicated checkout remained clean. Checked the staged changes,
+links, privacy and whitespace. Offline `make check` on integrated
+`main` passed Ruff and all 2,002 tests.
+
+**Disposition** done. No change to code, rules, frozen observations
+or conclusions. No model execution, live device access, external
+transfer, push or release. No further action in this batch.
