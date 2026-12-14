@@ -817,9 +817,11 @@ These observations cannot explain the choice to read. Genuine
 requests with provenance remain the direction outside that exception.
 [ADR-0107](decisions/ADR-0107-qwen-folder-pilot.md) permits a separate
 [shared-folder pilot](../experiments/EXP-097-s3-qwen-folder-pilot/README.md)
-on archived questions under one owner request. It examines optional
-navigation and response to a changed current answer. Neither behavior
-identifies an inference that the assistant is being tested.
+on archived questions under one owner request. Thinking sometimes
+listed the optional responses folder when the request was at the
+root. The name contrast remains unresolved. No response file was
+opened, leaving sensitivity to a changed answer untested here.
+These actions cannot identify an inference of being tested.
 
 The longer-term question is whether additional SFT on matched content
 with different prompt formats changes that sensitivity. This would test

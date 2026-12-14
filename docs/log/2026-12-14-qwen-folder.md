@@ -193,3 +193,28 @@ of every prior scientific and technical condition. Require exact PASS
 before one v3 execution under all live guards. Stop and checkpoint
 on any further failure or uncertainty. Otherwise verify offline and
 obtain a separate independent outcome review.
+
+## Outcome handoff
+
+2026-12-14. Same worker from clean approved
+`e8a562ed4733b6280889c33fbf9a2ec7a4cb56f8` through this commit.
+Filed the [independent PASS](2026-12-14-review-exp097-continuation.md)
+verbatim. All repository checks passed before use, 2,006 tests
+passed and 35 optional skips. Followed the [single approved execution](2026-12-14-exp097-run.md#v3-verified-execution)
+with no new host diagnostics. The record gives execution,
+receipt and artifact hashes. The offline audit reconstructed
+every submission. Checked visible final answers and saved numeric
+codes. Verified exact tool order, first choices, exposure and
+absence of child returns from the private ledger. The second
+offline report replayed the first byte for byte. Descriptive order
+intervals use the same `rate` and `joint` functions within root-order
+strata. The examples point to ledger lines, without committing raw
+generations. See [the result](../../experiments/EXP-097-s3-qwen-folder-pilot/README.md#results).
+
+**Disposition** review. Fresh independent read-only reviewer covers
+this exact range, both earlier attempts, execution integrity,
+registered decision and claims. Reconstruct all four waves and
+verify the private actions and every submission against public
+codes. Reproduce the report from the registered receipts only.
+No credentials, host, generation, research extension or publication.
+Then file the outcome verdict verbatim and close the batch.
