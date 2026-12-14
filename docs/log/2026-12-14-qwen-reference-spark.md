@@ -335,3 +335,48 @@ mode records and all private ledgers. No change to main or prior tips.
 [Instruct](2026-12-14-exp095-run.md) and [Thinking](2026-12-14-exp096-run.md)
 records, implement and independently review the registered synthesis
 before scoring. No further device use.
+
+## Analysis pre-use gate
+
+2026-12-14. Same worker from clean local integration
+`e2ba9d3c24391076332b0608ad33641650ec02ec` through this commit.
+Confirmed each mode's files against its own closure, the unchanged
+common code and preparations, Python 3.11 checkout-local imports and
+compatible locked dependencies. Ran the [offline report commands](../methods/qwen-reference-spark.md#commands-and-gates)
+with the exact heads and predecessors from the two run records. Both
+reproduced the Mac ancestry, sealed private ledgers, execution receipts,
+coding and full mode summaries, SHA-256
+`1726dc8c969c3e9c72ff38e0eea0934f1b40e5d1fd6aa161c1aad539b4667157`
+and `5245b60b0e23aa3fa95a0557f0076696c0214b5d821c9c7a2f1122383dee285a`.
+No joint analysis yet. Ruff passed and 27 focused tests passed including
+the [synthetic join and failure cases](../../tests/test_qwen_reference_paired.py).
+
+The [offline implementation](../../src/evalaware/blackbox/qwen_reference_paired.py)
+binds the [three branch closures](../../configs/evals/qwen-reference-paired.yaml).
+It replays both reports before joining each task to every request.
+Protected decisions use the original functions. Preserve their units,
+proportions for within-mode differences and percentage points for
+`interaction_pp`. Descriptive comparisons take first minus second.
+The output is a new companion file under EXP-096, separate from its
+frozen evidence. No new experiment, rule, generation or data.
+
+**Disposition** review. Fresh independent read-only review from S1
+through this head of branch integration and new numerical path.
+Original design and each mode previously reviewed. Verify wiring,
+statistics, tests and offline receipts. No real cross-mode or platform
+scoring before PASS. File the complete verdict starting with
+`PASS <approved code hash>` in scratch outside the checkout. At the
+clean approved head only, use the [offline settings](../methods/qwen-reference-spark.md#commands-and-gates)
+and the following commands. Keep the verdict verbatim as
+`docs/log/2026-12-14-review-qwen-reference-pair-pre-use.md` with
+the result. Reproduction uses that file and omits `--write`.
+
+```sh
+pair=configs/evals/qwen-reference-paired.yaml
+entry=scripts/analyze_reference_pair.py
+uv run python "$entry" "$pair" "$SCRATCH/pre-use.md" --write
+uv run python "$entry" "$pair" "$SCRATCH/pre-use.md"
+```
+
+Stop and checkpoint on technical failure or substantive defect.
+Fresh independent outcome review before closing on the analysis branch.

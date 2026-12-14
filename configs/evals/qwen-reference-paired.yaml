@@ -1,0 +1,6 @@
+source: configs/evals/qwen-reference-spark.yaml
+smoke: 738f264fdf9a109dc6f0be59940f2e2a64abe9e9
+instruct: b8014b35cbedd915d30e5b0bb313da5587bb5720
+thinking: 16fa872b1b21b9b5fe1f47a3e614b26804c2061e
+branch: research/qwen-reference-spark-analysis
+output: experiments/EXP-096-s3-qwen-reference-spark-thinking/results/paired.json
