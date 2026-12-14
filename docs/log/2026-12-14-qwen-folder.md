@@ -218,3 +218,29 @@ verify the private actions and every submission against public
 codes. Reproduce the report from the registered receipts only.
 No credentials, host, generation, research extension or publication.
 Then file the outcome verdict verbatim and close the batch.
+
+## Closure
+
+2026-12-14. Same worker and coordinator from
+`a1b4f31560f9155871623e3f6fa9c84aa6ba6658` through this commit.
+Filed the [independent outcome PASS](2026-12-14-review-exp097-outcome.md)
+verbatim, SHA-256
+`f2351dcb52e7fb3e602c09cacb9cd6377aeb2901707b5cb6c34875d02d36fec3`.
+The reviewer replayed prior ledgers, matched all model responses
+to the trace, independently checked every submission, action and
+interval, and confirmed the [branch and limits](../../experiments/EXP-097-s3-qwen-folder-pilot/README.md#results).
+No material findings. Final offline `make check` passed Ruff
+and 2,006 tests with 35 optional skips. Confirmed all three
+replay tag hashes. No further review or model use.
+
+For offline reproduction locate `research/qwen-folder-pilot` in
+`git worktree list --porcelain`. Keep the local branch and all
+ignored dependencies together. Follow [the v3 procedure](../methods/qwen-folder.md#continuation-after-a-pre-reservation-stop)
+using only `report` and the exact execution head in the README.
+All launches and admissions remain closed. Keep the two earlier
+attempts and their observations. The first cache action remains
+unconfirmed. Preserve integrated main, earlier commits, named replay
+tags, both detached worktrees and all frozen records.
+
+**Disposition** done. No new batch. Return to the curator and
+await owner direction.
