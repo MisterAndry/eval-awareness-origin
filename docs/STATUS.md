@@ -11,12 +11,11 @@ and [independent verdict](log/2026-12-14-review-exp091-outcome.md)
 permit the tested BI schedule changes. Ordinary is fixed only.
 Original reports and all three opening jobs verified.
 
-**Next gate** Build after the [second-turn guard stop](log/2026-12-14-exp092-run.md#v4-first-turns-complete-and-second-turn-guard-stop).
-Preserve all measured jobs and spent admissions. No second-turn job
-or marker found. Require new absence proof and separate reviewed
-admission before any activity.
-Read the [checkpoint](log/2026-12-14-qwen-spark.md#stage-3-second-turn-stop).
-Keep 136 confirmation IDs separate and preserve the
+**Next gate** Independent pre-use review of [remaining turns](log/2026-12-14-qwen-spark.md#stage-3-remaining-turn-gate).
+After the [second-turn guard stop](log/2026-12-14-exp092-run.md#v4-first-turns-complete-and-second-turn-guard-stop)
+require fresh absence proof before a new guarded admission. No
+repeated load or recovery. Use the [v5 procedure](methods/qwen-spark-inference.md#exp-092-remaining-turns)
+only after PASS. Keep 136 confirmation IDs separate and preserve the
 [registration](../experiments/EXP-092-s3-qwen-spark-speed/README.md).
 
 **Resources** Spark-B only. Idle GPU, [both exporters](methods/compute.md#restored-monitoring-services)

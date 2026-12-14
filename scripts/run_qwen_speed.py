@@ -14,6 +14,7 @@ if __name__ == "__main__":
     parser.add_argument("--continuation", type=Path)
     parser.add_argument("--high-memory", type=Path)
     parser.add_argument("--window", type=Path)
+    parser.add_argument("--tail", type=Path)
     args = parser.parse_args()
     execute(
         args.config,
@@ -23,4 +24,5 @@ if __name__ == "__main__":
         args.continuation,
         args.high_memory,
         args.window,
+        args.tail,
     )

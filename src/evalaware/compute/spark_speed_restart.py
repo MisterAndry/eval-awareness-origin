@@ -66,7 +66,7 @@ def absent(
     root: Path,
     b: batch.Panel,
     boundary: admission.Boundary,
-    restart: Restart,
+    restart: Restart | Tail,
     credentials: Path | None,
 ) -> str:
     """Verify original target and admission marker absence separately from the new guard."""
@@ -275,4 +275,81 @@ class Resume:
             or not admission.verify(target, b.profile, prior, job)["flush"]
         ):
             raise ValueError("unconfirmed ordinary admission")
+        return prior
+
+
+@dataclass(frozen=True)
+class Tail:
+    """One verification of the complete openings and partial second-turn ledger."""
+
+    version: str
+    window: str
+    head: str
+    evidence: dict[str, str]
+
+    def require(self, root: Path, resume: Resume, path: Path) -> None:
+        """Verify the exact v4 inventory and all file hashes without any new scores."""
+        prefix = resume.version + "-"
+        regular = {"intent.json", "receipt.json", "output.gz", "host", "clock.json"}
+        confirmed = {"admit-intent.json", "admit-outcome.json", "admit-confirmed.json"}
+        partial = {"intent.json", "admit-intent.json"}
+        folders = {
+            "ordinary-control-0": regular,
+            "invariant-repeat-0": regular | confirmed,
+            "invariant-first-1": partial,
+        }
+        top = {"ready.json", "review.md"}
+        required = {root / (prefix + k) for k in top | folders.keys()}
+        if (
+            self.version == resume.version
+            or not re.fullmatch("[a-z][a-z0-9-]*", self.version)
+            or not re.fullmatch("[a-f0-9]{40}", self.head)
+            or _file(path) != self.window
+            or set(root.glob(prefix + "*")) != required
+            or any(v.is_symlink() for v in required)
+            or not (root / (prefix + "review.md")).read_text().startswith(f"PASS {self.head}\n")
+        ):
+            raise ValueError("unverified completed openings")
+        files = {k: _file(root / (prefix + k)) for k in top}
+        for name, expected in folders.items():
+            folder = root / (prefix + name)
+            if {p.name for p in folder.iterdir()} != expected or any(
+                p.is_symlink() for p in folder.iterdir()
+            ):
+                raise ValueError("unexpected opening contents")
+            for key in expected:
+                files[name + "/" + key] = _file(folder / key)
+        if files != self.evidence:
+            raise ValueError("changed opening evidence")
+
+    def stopped(
+        self, b: batch.Panel, resume: Resume, current: admission.Boundary, token_digest: str
+    ) -> admission.Boundary:
+        """Verify the partial admission intent, including its complete low-memory probe."""
+        name = resume.version + "-invariant-first-1"
+        prior = admission.Boundary(
+            name,
+            current.previous,
+            current.previous_output,
+            current.reserved,
+            current.anon_limit_mib,
+        )
+        target = Path(b.plan.local) / name
+        job = json.loads((target / "intent.json").read_text())
+        intent = json.loads((target / "admit-intent.json").read_text())
+        expected = dict(
+            head=self.head,
+            worker=_file(Path(b.plan.worker)),
+            support=_file(Path(b.original.worker)),
+            profile=asdict(b.profile),
+            runtime=asdict(b.runtime),
+            data=token_digest,
+        )
+        if (
+            payload(job) != payload(expected)
+            or payload(intent)
+            != payload(admission._intent(b.profile, prior, job, intent["initial"]))
+            or not intent["flush"]
+        ):
+            raise ValueError("unverified partial intent")
         return prior

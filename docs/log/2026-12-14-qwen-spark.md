@@ -574,3 +574,19 @@ boundary. No second-turn load, comparative speed or decision.
 require positive evidence of the pre-mutation stop and retain the
 same resource and observation rules. No repeat of earlier jobs or
 recoveries. Fresh version and independent review before use.
+
+## Stage 3 remaining-turn gate
+
+Same worker from clean `99ffce0fb4002bca32ef5a297adcd5ef1189a6b2`
+through the [v5 build](../methods/qwen-spark-inference.md#exp-092-remaining-turns).
+148 focused tests passed. Offline reconstruction verified the earlier
+reports, the three sealed openings and the exact partial admission
+intent. Stopped the fixture before the new live absence check. The
+immediate verified BI repeat output is pinned in the [v4 inventory](../../configs/evals/qwen-spark-speed-tail.yaml).
+No host access, measurement or comparative analysis in this build.
+
+**Disposition** review. Review changed integration and dependencies
+from the approved v4 head, including the evidence for absence of an
+operation. Require exact PASS before one v5 invocation. Fresh proof of
+absence and all resource guards still apply. No repeated opening or
+previous recovery. Stop on failure. Keep the independent outcome gate.

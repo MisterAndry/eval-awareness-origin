@@ -18,7 +18,14 @@ from evalaware.compute import spark_batches as waves
 from evalaware.compute import spark_inference as gpu
 from evalaware.compute.spark_round_admission import Boundary
 from evalaware.compute.spark_setup import Paced, Window
-from evalaware.compute.spark_speed_restart import HighMemory, Restart, Resume, high_only
+from evalaware.compute.spark_speed_restart import (
+    HighMemory,
+    Restart,
+    Resume,
+    Tail,
+    absent,
+    high_only,
+)
 from evalaware.utils.config import from_dict, load_yaml
 
 
@@ -64,10 +71,11 @@ def collect(
     credentials: Path | None,
     first_digest: str,
     resume: Resume,
+    tail: Tail,
     opening: str,
     recovery: dict,
 ) -> tuple[dict, dict, dict, dict]:
-    """Load three first-turn processes, then coalesce continued histories by mode and turn."""
+    """Replay three immutable opening jobs and coalesce continuations by mode and turn."""
     tracks = {k: t for which in speed.PASSES for k, t in speed.tracks(cfg, b, which).items()}
     records = {}
     groups = defaultdict(list)
@@ -112,6 +120,10 @@ def collect(
         launch_as = credentials
         approved = head
         boundary = None
+        if turn == 0:
+            name = f"{resume.version}-{mode}-{passes[0]}-0"
+            launch_as = None
+            approved = tail.head
         if not records:
             if gpu.digest(gpu.payload(job)) != first_digest:
                 raise ValueError("different first payload")
@@ -131,11 +143,16 @@ def collect(
                     gap_s=resume.gap_s,
                 ),
             )
-            recovery["ordinary_ready"] = high_only(Path(cfg.local), b, prior, resume, credentials)
+            recovery["ordinary_ready"] = high_only(Path(cfg.local), b, prior, resume, None)
         else:
             boundary = Boundary(
                 name, previous, last["receipt"]["output"], last["footer"]["reserved"], anon
             )
+        if len(records) == 3:
+            if turn != 1 or mode != "invariant" or boundary is None:
+                raise ValueError("unexpected first live continuation")
+            partial = tail.stopped(b, resume, boundary, gpu.digest(gpu.payload(job)))
+            recovery["tail_absence"] = absent(Path(cfg.local), b, partial, tail, credentials)
         result = waves.process(b, mode, todo, approved, name, launch_as, boundary)
         root = Path(cfg.local) / name
         analysis.audit(root, result, turn)
@@ -241,6 +258,7 @@ def execute(
     continuation: Path | None = None,
     high_memory: Path | None = None,
     window: Path | None = None,
+    tail_path: Path | None = None,
 ) -> None:
     """Prepare, run once from an approved clean checkout, or replay every report offline."""
     cfg = speed.load(path)
@@ -255,8 +273,8 @@ def execute(
     print(manifest, _file(manifest), flush=True)
     if mode == "prepare":
         return
-    if continuation is None or high_memory is None or window is None:
-        raise ValueError("v1, v2 and v3 are closed")
+    if continuation is None or high_memory is None or window is None or tail_path is None:
+        raise ValueError("opening launches are closed")
     restart = from_dict(Restart, load_yaml(continuation))
     old, first_digest = restart.prior(cfg, b, path)
     high = from_dict(HighMemory, load_yaml(high_memory))
@@ -266,7 +284,9 @@ def execute(
     resume = from_dict(Resume, load_yaml(window))
     readiness = high_only(Path(cfg.local), b, stopped, high, None)
     opening = resume.first(Path(cfg.local), high, high_memory, readiness)
-    cfg = replace(cfg, version=resume.version)
+    tail = from_dict(Tail, load_yaml(tail_path))
+    tail.require(Path(cfg.local), resume, window)
+    cfg = replace(cfg, version=tail.version)
     local = Path(cfg.local)
     review = local / (cfg.version + "-review.md")
     write = mode == "run"
@@ -285,6 +305,7 @@ def execute(
         or _git("ls-files", "--error-unmatch", "--", str(continuation)) != str(continuation)
         or _git("ls-files", "--error-unmatch", "--", str(high_memory)) != str(high_memory)
         or _git("ls-files", "--error-unmatch", "--", str(window)) != str(window)
+        or _git("ls-files", "--error-unmatch", "--", str(tail_path)) != str(tail_path)
         or (Path(cfg.root) / "results").exists()
         or any(p != review for p in local.glob(cfg.version + "-*"))
         or shutil.disk_usage(local).free < b.bank.cfg.free_gib * 2**30
@@ -298,6 +319,10 @@ def execute(
         window=_file(window),
         opening=opening,
         prior_head=resume.head,
+        control_head=tail.head,
+        tail=_file(tail_path),
     )
-    runs = collect(cfg, b, last, anon, head, credentials, first_digest, resume, opening, recovery)
+    runs = collect(
+        cfg, b, last, anon, head, credentials, first_digest, resume, tail, opening, recovery
+    )
     report(cfg, b, head, review, write, recovery, *runs)

@@ -273,3 +273,10 @@ The subsequent ordinary admission completed before its GPU guard
 stopped the launcher. Require sufficient memory without another
 recovery for that job. The updated observation concerns host admission
 only. No timing, inference or decision change.
+
+### Remaining tool turns
+
+After the [v4 stop before remote admission](../../docs/log/2026-12-14-exp092-run.md#v4-first-turns-complete-and-second-turn-guard-stop)
+all three opening jobs are immutable. Use the [v5 procedure](../../docs/methods/qwen-spark-inference.md#exp-092-remaining-turns)
+for the same remaining turns. Require new proof of absence and the
+same one-shot guards. No changes to the measured workload or rule.

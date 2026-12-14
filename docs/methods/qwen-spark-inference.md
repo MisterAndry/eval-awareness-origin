@@ -380,3 +380,40 @@ uv run python scripts/run_qwen_speed.py run "$cfg" --continuation "$next" --high
 uv run python scripts/run_qwen_speed.py report "$cfg" --continuation "$next" --high-memory "$high" --window "$window" --approved-head "$HEAD_SHA"
 uv run python scripts/plot_qwen_speed.py "$cfg"
 ```
+
+## EXP-092 remaining turns
+
+The [v4 record](../log/2026-12-14-exp092-run.md#v4-first-turns-complete-and-second-turn-guard-stop)
+closes all initial loads and documents the partial admission for the
+first continuation. V5 verifies the [complete v4 inventory](../../configs/evals/qwen-spark-speed-tail.yaml)
+and all earlier receipts. Replay all three opening jobs offline with
+their original heads and evidence, including worker inputs, clocks,
+actual schedules and accepted outputs. Reconstruct the original
+second-turn payload and admission intent. Before proceeding, require
+one more read-only absence check for the stopped job and its mandatory
+pre-action marker, verified latest predecessor, safe services and the
+same idle window. Save this witness. Fail closed on uncertainty.
+
+Under separate prior review, use a new name and a separate one-shot
+admission for each nonempty remaining wave, at most six. Each recovery
+needs its preceding verified load and unchanged full guard. No prior
+operation may be repeated. No changes to inference, clocks, eligibility
+or selection. Only diagnostics differ in the observation window. Exit
+113 indicates a failed GPU query, 112 a second low reading, 111 a
+reading above the limit and 109 unexpected output or identity. These
+distinctions cannot identify the cause of any earlier stop.
+
+Save the exact PASS under `artifacts/EXP-092/qwen-spark-speed-v5-review.md`.
+Run only once from the clean approved head. Use only the last two
+commands to verify a completed measurement offline.
+
+```sh
+cfg=configs/evals/qwen-spark-speed.yaml
+next=configs/evals/qwen-spark-speed-continuation.yaml
+high=configs/evals/qwen-spark-speed-high.yaml
+window=configs/evals/qwen-spark-speed-window.yaml
+tail=configs/evals/qwen-spark-speed-tail.yaml
+uv run python scripts/run_qwen_speed.py run "$cfg" --continuation "$next" --high-memory "$high" --window "$window" --tail "$tail" --approved-head "$HEAD_SHA" --credentials "$PRIVATE_ENV"
+uv run python scripts/run_qwen_speed.py report "$cfg" --continuation "$next" --high-memory "$high" --window "$window" --tail "$tail" --approved-head "$HEAD_SHA"
+uv run python scripts/plot_qwen_speed.py "$cfg"
+```

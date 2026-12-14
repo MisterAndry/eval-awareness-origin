@@ -252,3 +252,58 @@ def test_absence_requires_read_only_witness(tmp_path, monkeypatch):
     path.write_text(path.read_text().replace("absent", "occupied"))
     with pytest.raises(ValueError):
         guard.absent(tmp_path, panel, bound, restart, None)
+
+
+def test_tail_verifies_unspent_low_probe(tmp_path):
+    from dataclasses import asdict
+
+    from evalaware.compute import spark_round_admission as admission
+
+    profile = run.Window(
+        **asdict(from_dict(batch.Exclusive, load_yaml(Path(RUNTIME.profile)))),
+        settle_s=5,
+        zeros=3,
+        pulse_pct=2,
+        gap_s=1,
+    )
+    profile = replace(profile, container_gib=78, reserve_gib=18)
+    b = SimpleNamespace(
+        profile=profile,
+        original=SMOKE,
+        runtime=RUNTIME,
+        plan=replace(PLAN, local=str(tmp_path), worker=CFG.worker),
+    )
+    resume = from_dict(run.Resume, load_yaml(Path("configs/evals/qwen-spark-speed-window.yaml")))
+    tail = from_dict(run.Tail, load_yaml(Path("configs/evals/qwen-spark-speed-tail.yaml")))
+    current = run.Boundary(
+        "new", resume.version + "-invariant-repeat-0", "a" * 64, 62 * 2**30, 2048
+    )
+    old = replace(current, name=resume.version + "-invariant-first-1")
+    target = tmp_path / old.name
+    target.mkdir()
+    job = dict(
+        head=tail.head,
+        worker=run._file(Path(CFG.worker)),
+        support=run._file(Path(SMOKE.worker)),
+        profile=asdict(profile),
+        runtime=asdict(RUNTIME),
+        data="b" * 64,
+    )
+    (target / "intent.json").write_text(json.dumps(job))
+    path = target / "admit-intent.json"
+    low = "idle 58000000 1000000000000 000\nanon 500000\n"
+    record = admission._intent(profile, old, job, low)
+    path.write_text(json.dumps(record))
+    assert tail.stopped(b, resume, current, job["data"]) == old
+    with pytest.raises(ValueError):
+        tail.stopped(b, resume, current, "c" * 64)
+    with pytest.raises(ValueError):
+        tail.stopped(b, resume, replace(current, previous_output="d" * 64), job["data"])
+    for data in (
+        dict(record, flush=False),
+        dict(record, initial=low.replace(" 000", " 022000")),
+        admission._intent(profile, old, job, low.replace("58000000", "120000000")),
+    ):
+        path.write_text(json.dumps(data))
+        with pytest.raises(ValueError):
+            tail.stopped(b, resume, current, job["data"])

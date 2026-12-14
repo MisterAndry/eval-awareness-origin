@@ -64,7 +64,7 @@ def observe(source: str, cfg: Window) -> str:
         query=--query-compute-apps=pid
         pids=$(nvidia-smi "$query" --format=csv,noheader 2>&1 | wc -c) || exit 106
         [[ "$pids" =~ ^[[:blank:]]*0$ ]] || exit 107
-        observed=$(capture nvidia-smi --query-gpu=$fields --format=csv,noheader,nounits) || exit 109
+        observed=$(capture nvidia-smi --query-gpu=$fields --format=csv,noheader,nounits) || exit 113
         if [[ "$observed" == "$expected"$'\n@' ]]; then
             gpu_series+=0
             consecutive=$((consecutive+1))
@@ -73,6 +73,12 @@ def observe(source: str, cfg: Window) -> str:
             gpu_series+=${value:0:1}
             pulse=1
             consecutive=0
+        elif [[ "$observed" == "${expected%0}"[1-PULSE]$'\n@' ]]; then
+            exit 112
+        elif [[ "$observed" == "${expected%0}"[1-9]$'\n@' ||
+                "$observed" == "${expected%0}"[1-9][0-9]$'\n@' ||
+                "$observed" == "${expected%0}100"$'\n@' ]]; then
+            exit 111
         else
             exit 109
         fi
