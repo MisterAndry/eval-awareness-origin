@@ -1,0 +1,14 @@
+version: qwen-spark-confirmation-v1
+root: experiments/EXP-093-s3-qwen-spark-confirmation
+local: artifacts/EXP-093
+speed: configs/evals/qwen-spark-speed.yaml
+speed_head: 9e007c0fbac73f56cc17ae8b251f4f259ff279ba
+speed_summary: 66f0b15c40399e6ceb9e9ed251f2c4be0f09e7bff4391b7b02e086f9015ade4d
+speed_files: 1f30951cec60c02f66fabf881b00f9ce0d580df43ed20ee52d23d299d57191e8
+speed_verdict: docs/log/2026-12-14-review-exp092-outcome.md
+speed_review: 2ac2232d496aa9afa3073285b8fd05adcf4403ef168f8f98021d61cd861c85b4
+last: qwen-spark-speed-v6-ordinary-control-2
+window: configs/evals/qwen-spark-speed-window.yaml
+high: configs/evals/qwen-spark-speed-high.yaml
+confirmation_tasks: 136
+shift_hours: 8

@@ -512,3 +512,67 @@ additional checks such as absence verification.
 digest=66f0b15c40399e6ceb9e9ed251f2c4be0f09e7bff4391b7b02e086f9015ade4d
 uv run python scripts/summarize_qwen_speed.py "$cfg" --digest "$digest" | cmp - experiments/EXP-092-s3-qwen-spark-speed/results/resources.json
 ```
+
+## One-time confirmation
+
+[EXP-093](../../experiments/EXP-093-s3-qwen-spark-confirmation/README.md)
+uses the existing frozen BI recorder and [round admission](compute.md#post-load-spark-b-round-admission)
+unchanged. Complete the v6 offline verification first, including the
+figure and resources. The [builder](../../src/evalaware/blackbox/qwen_confirmation.py)
+additionally checks the speed decision, all private speed file digests,
+last job and approved profile and reproduces EXP-086 and EXP-090 afresh
+on each command. Use independent maps of source cases and histories.
+The preparation seals the schedule, input ID order, caps and authority
+inputs for both phases without any new generation.
+
+The [driver](../../src/evalaware/blackbox/qwen_confirmation_run.py)
+submits an Instruct warm group of the first 64 members of each target
+panel capped at 32, with no dispatch, on each new load. First submit
+the historical, native Instruct and native Thinking selected tracks in
+that order, then the three fixed controls. Repeat all three selected
+first turns in their own new process. Submit nonempty later turns in
+separate groups on one load per turn in first, fixed and repeat order.
+The separate historical pass uses one fresh process per nonempty turn.
+Every group drains. The first confirmation load requires the sealed v6
+ordinary third turn as predecessor. Every next load uses the latest
+verified job. Each distinct job has one post-load admission. Retain
+the passive five seconds before every complete check, the unchanged
+terminal three-zero window and all previous guards, including around
+any memory-only recovery. A rejected reading stops the command.
+
+Keep the [analysis](../../src/evalaware/blackbox/qwen_confirmation_analysis.py)
+and clocks separate by phase. Require the full independent verdict
+starting `PASS <approved head>` under `artifacts/EXP-093/` with names
+`qwen-spark-confirmation-v1-confirm-review.md` for the first pre-use
+gate and `qwen-spark-confirmation-v1-full-review.md` for the combined
+confirmation outcome and full pre-use gate. These heads must differ.
+The second gate requires the exact first timing JSON SHA-256. Run
+each phase only once at its approved clean head. Keep credentials
+outside this checkout. The reports take no credentials or host access.
+
+```sh
+cfg=configs/evals/qwen-spark-confirmation.yaml
+script=scripts/run_qwen_confirmation.py
+uv run python "$script" prepare "$cfg"
+uv run python "$script" run "$cfg" --approved-head "$CONFIRM" --credentials "$PRIVATE_ENV"
+uv run python "$script" report "$cfg" --approved-head "$CONFIRM"
+# Only after eligible Instruct and a separate pre-use approval
+uv run python "$script" run "$cfg" --approved-head "$FULL" --confirm-head "$CONFIRM" --confirm-pin "$PIN" --credentials "$PRIVATE_ENV"
+uv run python "$script" report "$cfg" --approved-head "$FULL" --confirm-head "$CONFIRM" --confirm-pin "$PIN"
+```
+
+The second command pair reconstructs confirmation offline before any
+new use. Each phase's inclusive monotonic clock starts on driver entry
+and stops after canonical publication and verification of its aggregate
+and paired evidence including summary. It includes source checks, prior
+confirmation verification where required, all warmups, guards, engine
+startup, generation, live tools, submission, transfers and local report.
+It excludes interpreter startup, publication of its own timing receipt,
+later offline replay and reviews. Retain the sum of disjoint job walls
+separately to show the overhead outside the loads. For warm throughput
+use the earlier traversal clock. The historical comparison subtracts
+the 2B last-emission clock from the original run footer. It includes
+the model transition and cleanup and excludes shared initial admission
+and post-run reporting. Divide by Spark phase wall for a same-panel
+speed ratio. For eight hours give both fractional volume and whole
+passes at constant observed cost, with no sustained-service claim.

@@ -700,3 +700,35 @@ and [candidate handoff](../methods/qwen-spark-inference.md#candidate-handoff).
   page-budget calculations using the verified layout and
   [observed lengths](../../experiments/EXP-092-s3-qwen-spark-speed/results/resources.json).
   No extra long-context sweep or request generation is implied.
+
+## Stage 4 pre-use gate
+
+Fresh OpenAI Codex GPT-6 stage 4 worker and coordinator. GPT-6.3
+Astra xhigh requested, actual variant and effort unverified.
+Clean entry `0ec9b0e01fd23ef04f71f88bed94d3f6e736c61f` through
+this registration. Reserved EXP-093 before building. Verified
+checkout-local imports. The v6 offline report reproduced EXP-086,
+EXP-090, EXP-091 and EXP-092. The figure and descriptive account
+matched byte for byte. Reviewed prior approvals and the last job.
+Read-only guard confirmed unchanged services, GPU idle, 55.56 GiB
+available, checked image and complete pinned weight inventory.
+No host changes, launch, new scores or recovery.
+
+[Registration](../../experiments/EXP-093-s3-qwen-spark-confirmation/README.md),
+[procedure](../methods/qwen-spark-inference.md#one-time-confirmation),
+[preparation](../../experiments/EXP-093-s3-qwen-spark-confirmation/preparation.json)
+SHA-256 `41dbbce7816637f912fdf7920940bd702dcdb5359a7ace4115370f500313ae62`.
+70 focused tests passed. Independently exercised the complete offline
+routing, shell syntax, grouping, page guards, tool dispatch and both
+reports twice with archived output IDs and test-double schedules,
+memory and clocks. The synthetic replay matched the original grade
+and trajectory evidence. Instruct answers supplied as Thinking lack
+the closing delimiter and correctly triggered the invalid-output veto.
+This fixture cannot test real GPU scheduling, Thinking or host timing.
+
+**Disposition** review. Fresh independent pre-use review of the exact
+registration, integration, conditional historical path and new
+admissions. After PASS run only the reserved confirmation. Require
+another reviewer for that outcome and any historical launch. Stop on
+failure. No adaptive extension or use of the historical results for
+selection. Keep final method and outcome review separate.
