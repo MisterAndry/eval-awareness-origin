@@ -151,3 +151,30 @@ record its full hash at entry. Do not move it.
 > verify coding. File the verbatim outcome PASS at the YAML verdict
 > path, retain the reviewed branch and return its clean closure SI
 > to the curator. Do not create the Thinking branch, merge or publish.
+
+## Instruct pre-use handoff
+
+Fresh OpenAI Codex GPT-6 Instruct worker and gate coordinator.
+GPT-6.3 Astra xhigh requested, actual variant and effort unverified.
+Entered clean S1 `738f264fdf9a109dc6f0be59940f2e2a64abe9e9` in the
+dedicated worktree. Created only `research/qwen-reference-spark-instruct`
+at S1. This handoff changes only the batch record and STATUS.
+Preserve the common branch and all [prior coverage](2026-12-14-review-exp094-pre-use.md).
+
+Verified offline package compatibility and checkout-local imports.
+[Instruct preparation](../methods/qwen-reference-spark.md#commands-and-gates)
+with PREVIOUS=S1 reproduced the earlier Mac summaries, verified
+the frozen runtime and matched the [manifest](../../experiments/EXP-094-s3-qwen-reference-spark-smoke/preparation.json)
+SHA-256 `eb92a953ab89cc02a665014d7656b1483071718cee5945ae346a43ea6649489e`.
+The [reviewed predecessor](2026-12-14-review-exp094-outcome.md) and
+its [sealed inventory](2026-12-14-exp094-run.md#evidence) matched.
+Last job `qwen-reference-spark-v1-smoke-0`, output SHA-256
+`66c965804bb5f5af7f2327dce44de2cb9ebf552494d68cc2aa30f9a7e25ef29e`,
+65,858,961,408 reserved bytes. Confirmed unused mode namespaces
+and sufficient local disk. No access to the host, scoring or generation.
+
+**Disposition** review. Fresh read-only reviewer verifies the S1
+to handoff range and EXP-095 readiness under the unchanged common
+review. Require a full PASS for the exact clean handoff before the
+single guarded Instruct launch. Preserve all evidence. Stop on
+technical failure or substantial defect. No retry or other mode.

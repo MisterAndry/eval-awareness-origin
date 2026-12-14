@@ -16,10 +16,12 @@ and the dedicated worktree for this series.
 [outcome review](log/2026-12-14-review-exp094-outcome.md).
 Preserve the clean common branch tip S1 and all private receipts.
 
-**Next** [Fresh Instruct assignment](log/2026-12-14-qwen-reference-spark.md#common-closure-and-instruct-assignment).
-Start [EXP-095](../experiments/EXP-095-s3-qwen-reference-spark-instruct/README.md)
-on a new local branch at S1. Verify the technical predecessor and
-obtain fresh pre-use review under the [protocol](methods/qwen-reference-spark.md).
+**Next** [Instruct pre-use gate](log/2026-12-14-qwen-reference-spark.md#instruct-pre-use-handoff).
+Only [EXP-095](../experiments/EXP-095-s3-qwen-reference-spark-instruct/README.md)
+on its local branch from S1. Predecessor verified offline. Obtain
+fresh independent approval for the exact head before one guarded
+measurement under the [protocol](methods/qwen-reference-spark.md).
+Audit and reproduce before fresh outcome review.
 Subsequent [Thinking](../experiments/EXP-096-s3-qwen-reference-spark-thinking/README.md)
 from S1 and local paired synthesis require separate fresh workers.
 
