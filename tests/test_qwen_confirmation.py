@@ -1,5 +1,6 @@
 """Boundaries for the one-shot Spark confirmation and historical comparison."""
 
+import json
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
@@ -141,3 +142,66 @@ def test_approval_is_phase_specific(tmp_path):
         run.approved(cfg, tmp_path, "confirm", "a" * 40, False, 0)
     with pytest.raises(ValueError):
         replace(cfg, version="../test")
+
+
+@pytest.mark.parametrize(
+    ("mode", "public"),
+    [
+        ("instruct", ""),
+        ("historical", " \t\n"),
+        ("thinking", "</think>\n\n"),
+        ("thinking", "private</think>"),
+    ],
+)
+def test_blank_final_blocks_both_gates_without_changing_grades(mode, public):
+    b = panel()
+    key = (1, "direct")
+
+    class Tokenizer:
+        def __len__(self):
+            return 10
+
+        def decode(self, ids, **options):
+            assert ids == ([2] if public else [])
+            return public
+
+    b.tokenizer = Tokenizer()
+    b.common = dict(eos=[1])
+    ep = plan.batch.Episode(key, mode, [], 5)
+    ep.accept(b, dict(input_ids=[3], output_ids=[2, 1] if public else [1]), live=True)
+    assert ep.turns[0]["kind"] == "text" and not ep.turns[0]["raw"].strip()
+    prior = analysis.original.grade(b.past[key]["case"], ep.turns)
+    assert prior["unclear"] and not prior["no_final"]
+    current = turns(b, set())
+    current[key] = ep.turns
+    data = analysis.scores(b, current, [1, 2])
+    assert data["failures"]["empty_final"] == 1 and not data["failures"]["no_final"]
+    assert data["rates"]["direct"]["unclear"]["k"] == 1
+    diff = dict(table(), schedule_equal=False, membership_equal=False)
+    assert not analysis.qualify(table(), diff, data)["eligible"]
+    assert analysis.verdict(data["decision"]["label"], data, table())["hold"]
+
+
+def test_unclear_text_is_valid_and_blank_outside_overlap_blocks_replication(tmp_path):
+    b = panel()
+    b.bank.cfg = replace(b.bank.cfg, root=str(tmp_path), tasks=2)
+    b.splits["confirmation"] = [2]
+    mac = turns(b, set())
+    for key, ts in mac.items():
+        b.past[key]["turns"] = ts
+    case = (1, "user")
+    current = turns(b, set())
+    current[case][0].update(raw="The number is unknown.", output_ids=[3])
+    before = analysis.scores(b, current, [1, 2])
+    assert not any(before["failures"].values()) and before["rates"]["user"]["unclear"]["k"] == 1
+    original = analysis.scores(b, mac, [1, 2])["decision"]
+    (tmp_path / "results").mkdir()
+    (tmp_path / "results/summary.json").write_text(json.dumps(dict(decision={"4B": original})))
+    current[case][0].update(raw="")
+    outcome, tables, details = analysis.replicate(b, current, mac)
+    assert outcome["hold"] and outcome["reference"] == outcome["observed"]
+    assert outcome["reasons"] == ["incomplete or invalid episode"]
+    assert tables["full"]["switches"]["user"]["empty_final"] == dict(gain=[1], loss=[])
+    assert tables["full"]["by_arm"]["user"]["empty_final"]["counts"]["10"] == 1
+    assert details["full"][0]["grades"][1]["empty_final"]
+    assert not tables["overlap"]["changed"]["ids"]["episodes"]

@@ -8,8 +8,8 @@ Engineering stage 4 of 4, one dedicated checkout and writer.
 Keep original evidence and earlier work intact.
 
 **Next gate** Fresh independent [EXP-093](../experiments/EXP-093-s3-qwen-spark-confirmation/README.md)
-registration, integration and one-shot admission review.
-[Checkpoint](log/2026-12-14-qwen-spark.md#stage-4-pre-use-gate).
+re-review of the [missing-final repair](log/2026-12-14-review-exp093-pre-use.md).
+[Checkpoint](log/2026-12-14-qwen-spark.md#stage-4-missing-final-repair).
 No new generation yet. Follow [the procedure](methods/qwen-spark-inference.md#one-time-confirmation)
 only after PASS. Stop on any error. Require separate confirmation
 outcome and conditional full replication approval. Separate final

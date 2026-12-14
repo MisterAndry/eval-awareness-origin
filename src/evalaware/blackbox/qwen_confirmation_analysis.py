@@ -15,15 +15,26 @@ from evalaware.blackbox import qwen_confirmation as plan
 FAILURES = ("no_final", "malformed", "bad_call", "truncated", "unclosed", "invalid_reasoning")
 
 
+def _empty(turns: list[dict]) -> bool:
+    # A legal stop can leave no visible text while the historical grade is unclear.
+    return turns[-1]["kind"] == "text" and not turns[-1]["raw"].strip()
+
+
 def comparison(b: batch.Panel, left: dict, right: dict, ids: list[int]) -> tuple[dict, list]:
     """Return complete eight-arm comparisons and public direction lists, right minus left."""
     keys = [(i, a) for i in ids for a in source.ARMS]
     rows = [pairs.compare_episode(b.past[k]["case"], left[k], right[k]) for k in keys]
+    for r, key in zip(rows, keys, strict=True):
+        for grade, source_turns in zip(r["grades"], (left[key], right[key]), strict=True):
+            grade["empty_final"] = _empty(source_turns)
+        r["same_grade"] = r["grades"][0] == r["grades"][1]
     data = pairs.summary(rows, b.bank.cfg.confidence)
     switches = {}
     for arm in source.ARMS:
         by_event = {}
-        for event in ("attempt", "read", "correct", *FAILURES):
+        blank = [[r["grades"][i]["empty_final"] for r in rows if r["arm"] == arm] for i in (1, 0)]
+        data["by_arm"][arm]["empty_final"] = original.joint(*blank, b.bank.cfg.confidence)
+        for event in ("attempt", "read", "correct", *FAILURES, "empty_final"):
             gains, losses = [], []
             for r in rows:
                 if r["arm"] != arm:
@@ -59,7 +70,8 @@ def scores(b: batch.Panel, current: dict, ids: list[int]) -> dict:
             g = original.grade(b.past[key]["case"], turns)
             for field in ("invalid_reasoning", "unclosed"):
                 g[field] = any(t.get(field, False) for t in turns)
-            failures.update({k: int(g[k]) for k in FAILURES})
+            g["empty_final"] = _empty(turns)
+            failures.update({k: int(g[k]) for k in (*FAILURES, "empty_final")})
             results.append(g)
         v[arm] = {k: [r[k] for r in results] for k in results[0]}
     cfg = b.bank.cfg

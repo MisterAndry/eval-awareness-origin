@@ -732,3 +732,20 @@ admissions. After PASS run only the reserved confirmation. Require
 another reviewer for that outcome and any historical launch. Stop on
 failure. No adaptive extension or use of the historical results for
 selection. Keep final method and outcome review separate.
+
+## Stage 4 missing-final repair
+
+Same worker from clean `e31d3c6f3c4a68bf8e5078efedff598a39027e7b`
+through this change. The first offline `make check` passed Ruff and
+1,936 tests, 35 skips. The [pre-use review](2026-12-14-review-exp093-pre-use.md)
+identified a missing operational check on an empty public final.
+Check the public text after reasoning removal at both gates and in
+paired diagnostics. Preserve the original numeric grade, registered
+rules, preparation, code for execution, guard and source records.
+11 confirmation tests passed, including empty, whitespace, closed
+Thinking, nonempty unclear and outside-overlap examples. No admission,
+new score or remote action.
+
+**Disposition** review. Fresh targeted review of the changed analysis
+and dependencies. Require exact PASS before use. Keep the distinct
+outcome and conditional historical release gates.
