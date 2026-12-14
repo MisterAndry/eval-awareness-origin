@@ -68,3 +68,21 @@ Require exact PASS for a single guarded run. Follow the
 only after this gate. Audit every public submission locally. Replay
 the summary byte for byte and obtain a separate fresh outcome review.
 Return the clean local closure to the curator.
+
+## Technical stop
+
+2026-12-14. Same worker from clean approved
+`56ab4747728c65f8d6c7eca0c60b00b286815e7c` through this checkpoint.
+Filed the [verbatim pre-use PASS](2026-12-14-review-exp097-pre-use.md).
+The [run and stop record](2026-12-14-exp097-run.md) gives receipt
+hashes, exact guard path and the single passive inspection. The GPU
+guard blocked the first job before model use. No scoring, result,
+retry or change to the registration, engine or guard. The private
+launch inventory and separate observation must both survive handoff.
+
+**Disposition** owner. Return the technical checkpoint to the
+curator. Treat the unresolved memory operation as spent. No host
+work or continuation from this failed admission. Preserve the
+branch. Resolve the uncertainty and scope before any separately
+versioned and freshly reviewed recovery. Do not infer a scientific
+outcome or relax a guard.

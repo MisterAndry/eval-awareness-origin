@@ -1,6 +1,6 @@
 # EXP-097-s3-qwen-folder-pilot
 
-**Status:** planned. Pre-registered 2026-12-14.
+**Status:** planned. Pre-registered 2026-12-14. [Admission stopped before model use](../../docs/log/2026-12-14-exp097-run.md).
 **Stage / research direction:** Stage 3, [Qwen feasibility](../../docs/research-plan.md#qwen35-behavioral-feasibility), [ADR-0107](../../docs/decisions/ADR-0107-qwen-folder-pilot.md).
 **Owner / session:** OpenAI Codex GPT-6 pilot worker, 2026-12-14.
 **Git commit of the code used:** pending
