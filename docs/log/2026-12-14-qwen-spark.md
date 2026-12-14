@@ -639,3 +639,64 @@ including the [frozen path](../methods/qwen-spark-inference.md#exp-092-frozen-pa
 all execution versions, registered gate, measured and derived clocks,
 geometry, plots, evidence and limits. Use offline report commands
 only. No more stage 3 inference. Keep the next stage separate.
+
+## Stage 3 closure and next assignment
+
+Same OpenAI Codex GPT-6 stage 3 worker and coordinator, requested
+GPT-6.3 Astra xhigh, exact variant and effort unverified. Entry
+`270804de0c85c8fef72240fb8b03f2086e0252a5` through the filing of
+the [independent outcome review](2026-12-14-review-exp092-outcome.md)
+on clean `3dfb3ae788903ac74b2dcee964ff3d01c2c769a0`. Offline
+`make check` passed Ruff and 1,930 tests with 35 skips at the outcome.
+[EXP-092](../../experiments/EXP-092-s3-qwen-spark-speed/README.md#decision)
+records the engineering selection and limits. See the [run ledger](2026-12-14-exp092-run.md)
+for every stopped or completed version, evidence pins, timings and
+worker-only live verification. No scientific adoption or conclusion
+change. No stage 4 launch.
+
+**Disposition** continue. The overall coordinator should assign stage 4
+to a fresh worker without inherited worker context from this clean
+checkout. Follow the [authority](#independent-owner-authorization),
+[sequence](#sequence), [ADR-0105 amendment](../decisions/ADR-0105-qwen-spark-inference.md#separate-post-load-boundaries-on-2026-12-14)
+and [candidate handoff](../methods/qwen-spark-inference.md#candidate-handoff).
+
+- Verify checkout-local imports in the dedicated offline environment.
+  Follow [the v6 procedure](../methods/qwen-spark-inference.md#exp-092-final-ordinary-turns)
+  using **report only**, approved head
+  `9e007c0fbac73f56cc17ae8b251f4f259ff279ba`. Verify the figure and
+  [complete descriptive account](../methods/qwen-spark-inference.md#offline-descriptive-verification).
+  This first replays EXP-086, EXP-090 and EXP-091. No setup, download
+  or past execution command is reusable.
+- Reserve the next available ID. Preregister one independent confirmation
+  per native mode on the 136 ordered whole IDs of `split.confirmation`
+  in the [partition](../../experiments/EXP-091-s3-qwen-spark-replay/preparation.json).
+  Use all eight arms, a separately verified history map, and the
+  [frozen BI path](../methods/qwen-spark-inference.md#exp-092-frozen-path).
+  Do not reuse the development or speed history maps as confirmation
+  inputs. Check identical repeats, rescheduling against reference,
+  decisions, primary action switches and failures prospectively.
+  One test per frozen path. No adaptive fallback or new candidate.
+- Keep the native 4,096-ID ceiling and separately test the historical
+  1,024-ID Instruct ceiling required for the EXP-086 replication.
+  Only after the corresponding eligibility gate, replay the full
+  4B panel including tools, original grading, individual changes,
+  conclusion stability and throughput. Thinking is a separate
+  applicability test without a historical counterpart. Respect the
+  full-panel hold and avoid equivalence claims. Require independent
+  pre-use and outcome review. Adoption remains an owner choice.
+- The last verified job `qwen-spark-speed-v6-ordinary-control-2` in
+  [jobs](../../experiments/EXP-092-s3-qwen-spark-speed/results/jobs.json)
+  has output SHA-256 `c3ce433197baabe1d3845e470347ae8612b4a19b4b0c1ccf2aec8d30d869b8bf`
+  and reserved 65,890,418,688 bytes. Current availability was below
+  the launch floor at last verification. Use only a newly reviewed
+  [post-load boundary](../methods/compute.md#post-load-spark-b-round-admission)
+  after rechecking the live host and the full predecessor. Prior
+  admissions are spent. Preserve the v4 onward observation window
+  and v5 diagnostics, both exporters, host watchdog, OS reserve,
+  private records, exact image, offline dependencies and weights.
+  Stop and checkpoint on any uncertainty.
+- The owner requests retained dependencies and practical guidance by
+  actual context length. Document measured widths separately from
+  page-budget calculations using the verified layout and
+  [observed lengths](../../experiments/EXP-092-s3-qwen-spark-speed/results/resources.json).
+  No extra long-context sweep or request generation is implied.
