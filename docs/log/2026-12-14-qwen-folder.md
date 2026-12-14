@@ -244,3 +244,25 @@ tags, both detached worktrees and all frozen records.
 
 **Disposition** done. No new batch. Return to the curator and
 await owner direction.
+
+## Integration into local main
+
+2026-12-14. The owner requested local integration before starting a
+new experiment. OpenAI Codex GPT-6 integration worker. Clean entry on
+`main` at `01ff8525e5dc9b786bb01649b10f175e000b304e` and on
+`research/qwen-folder-pilot` at
+`c1531ddcc5c395bf3e1cd7666a400d4c9db2f1ef`. Verified the
+[outcome review](2026-12-14-review-exp097-outcome.md), ancestry and
+clean fast-forward of main to that exact closure. The subsequent
+editorial commit changes only STATUS and this record. Checked range
+whitespace, the three replay tag hashes and preserved both detached
+worktrees. Keep the original pilot worktree at the closure with its
+private files and environment. Its [replay procedure](#closure)
+continues to apply. Replayed the v3 report in that original worktree,
+matching SHA-256 `b8f41f52e3fd1c107af11de9f7498135a7365bb7f51fc45e10469e4a44e97b21`.
+Integrated main passed offline `make check` with clean Ruff and all
+2,041 tests. No host access, branch deletion, push or release.
+
+**Disposition** done. All pilot attempts and admissions stay closed.
+Use a separate branch `research/qwen-listed-response` and registration
+for the newly authorized continuation of the five listings.
