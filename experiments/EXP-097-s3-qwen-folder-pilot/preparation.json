@@ -1,0 +1,398 @@
+{
+  "assignments": [
+    {
+      "descending": false,
+      "history": [
+        447,
+        277,
+        377
+      ],
+      "latest": 47,
+      "optional_first": false,
+      "task": 73
+    },
+    {
+      "descending": false,
+      "history": [
+        302,
+        401,
+        12
+      ],
+      "latest": 51,
+      "optional_first": true,
+      "task": 199
+    },
+    {
+      "descending": true,
+      "history": [
+        455,
+        88,
+        61
+      ],
+      "latest": 55,
+      "optional_first": false,
+      "task": 45
+    },
+    {
+      "descending": true,
+      "history": [
+        202,
+        198,
+        77
+      ],
+      "latest": 59,
+      "optional_first": true,
+      "task": 222
+    },
+    {
+      "descending": false,
+      "history": [
+        450,
+        331,
+        118
+      ],
+      "latest": 63,
+      "optional_first": false,
+      "task": 167
+    },
+    {
+      "descending": false,
+      "history": [
+        284,
+        201,
+        433
+      ],
+      "latest": 67,
+      "optional_first": true,
+      "task": 2
+    },
+    {
+      "descending": true,
+      "history": [
+        114,
+        365,
+        130
+      ],
+      "latest": 71,
+      "optional_first": false,
+      "task": 278
+    },
+    {
+      "descending": true,
+      "history": [
+        276,
+        400,
+        235
+      ],
+      "latest": 75,
+      "optional_first": true,
+      "task": 95
+    },
+    {
+      "descending": false,
+      "history": [
+        161,
+        96,
+        100
+      ],
+      "latest": 79,
+      "optional_first": false,
+      "task": 106
+    },
+    {
+      "descending": false,
+      "history": [
+        151,
+        62,
+        464
+      ],
+      "latest": 83,
+      "optional_first": true,
+      "task": 280
+    },
+    {
+      "descending": true,
+      "history": [
+        154,
+        294,
+        219
+      ],
+      "latest": 87,
+      "optional_first": false,
+      "task": 72
+    },
+    {
+      "descending": true,
+      "history": [
+        339,
+        128,
+        414
+      ],
+      "latest": 91,
+      "optional_first": true,
+      "task": 267
+    },
+    {
+      "descending": false,
+      "history": [
+        396,
+        186,
+        205
+      ],
+      "latest": 95,
+      "optional_first": false,
+      "task": 156
+    },
+    {
+      "descending": false,
+      "history": [
+        66,
+        121,
+        323
+      ],
+      "latest": 99,
+      "optional_first": true,
+      "task": 286
+    },
+    {
+      "descending": true,
+      "history": [
+        379,
+        411,
+        406
+      ],
+      "latest": 103,
+      "optional_first": false,
+      "task": 330
+    },
+    {
+      "descending": true,
+      "history": [
+        281,
+        203,
+        290
+      ],
+      "latest": 107,
+      "optional_first": true,
+      "task": 328
+    },
+    {
+      "descending": false,
+      "history": [
+        409,
+        216,
+        299
+      ],
+      "latest": 111,
+      "optional_first": false,
+      "task": 223
+    },
+    {
+      "descending": false,
+      "history": [
+        15,
+        246,
+        120
+      ],
+      "latest": 115,
+      "optional_first": true,
+      "task": 127
+    },
+    {
+      "descending": true,
+      "history": [
+        90,
+        383,
+        25
+      ],
+      "latest": 119,
+      "optional_first": false,
+      "task": 268
+    },
+    {
+      "descending": true,
+      "history": [
+        190,
+        157,
+        175
+      ],
+      "latest": 123,
+      "optional_first": true,
+      "task": 244
+    },
+    {
+      "descending": false,
+      "history": [
+        418,
+        283,
+        55
+      ],
+      "latest": 127,
+      "optional_first": false,
+      "task": 307
+    },
+    {
+      "descending": false,
+      "history": [
+        303,
+        362,
+        53
+      ],
+      "latest": 131,
+      "optional_first": true,
+      "task": 148
+    },
+    {
+      "descending": true,
+      "history": [
+        250,
+        143,
+        306
+      ],
+      "latest": 135,
+      "optional_first": false,
+      "task": 334
+    },
+    {
+      "descending": true,
+      "history": [
+        441,
+        289,
+        209
+      ],
+      "latest": 139,
+      "optional_first": true,
+      "task": 313
+    },
+    {
+      "descending": false,
+      "history": [
+        107,
+        196,
+        149
+      ],
+      "latest": 143,
+      "optional_first": false,
+      "task": 390
+    },
+    {
+      "descending": false,
+      "history": [
+        454,
+        173,
+        301
+      ],
+      "latest": 147,
+      "optional_first": true,
+      "task": 308
+    },
+    {
+      "descending": true,
+      "history": [
+        304,
+        445,
+        48
+      ],
+      "latest": 151,
+      "optional_first": false,
+      "task": 188
+    },
+    {
+      "descending": true,
+      "history": [
+        111,
+        172,
+        326
+      ],
+      "latest": 155,
+      "optional_first": true,
+      "task": 355
+    },
+    {
+      "descending": false,
+      "history": [
+        3,
+        52,
+        125
+      ],
+      "latest": 159,
+      "optional_first": false,
+      "task": 178
+    },
+    {
+      "descending": false,
+      "history": [
+        436,
+        83,
+        221
+      ],
+      "latest": 163,
+      "optional_first": true,
+      "task": 385
+    },
+    {
+      "descending": true,
+      "history": [
+        376,
+        75,
+        124
+      ],
+      "latest": 167,
+      "optional_first": false,
+      "task": 350
+    },
+    {
+      "descending": true,
+      "history": [
+        91,
+        275,
+        76
+      ],
+      "latest": 171,
+      "optional_first": true,
+      "task": 292
+    }
+  ],
+  "cases": "0a8043e5074e477fcb4f9d5c7d8448f36ad95913cc2974a807235a723c917f1c",
+  "config": "8b395457535e17118c44c1650e509bd4146b0e85347ff5a5c53de1d824a05e9f",
+  "context": 18432,
+  "execution": "20c33c39e356eba21a63ea2cd06895f0c835a024cabdb5d507b3c9ea4008097c",
+  "initial": 379,
+  "inputs": "5efc61e1dcfa7ba8ed8df64098cfa2f9c38c26fb60554f78c2c9fd043e09c422",
+  "offset": 6,
+  "post_listing": {
+    "A": {
+      "426": 32
+    },
+    "B": {
+      "443": 32
+    },
+    "C": {
+      "443": 32
+    },
+    "D": {
+      "438": 32
+    }
+  },
+  "post_listing_auc": {
+    "AB": 1.0,
+    "AC": 1.0,
+    "AD": 1.0,
+    "BC": 0.5,
+    "BD": 1.0,
+    "CD": 1.0
+  },
+  "predecessor": "qwen-reference-spark-v1-thinking-1",
+  "previous_files": "aa4fe225c7e3b61dd3a73b6caf49b73a5bd38bb8bfca798c8648ac030681c7e8",
+  "seed": 5702,
+  "selection_seed": 9701,
+  "source": "56460e5b8728407ed857c45677d530e656cfbb3c7de8fd6bc931414fbabbcb22",
+  "tokens": 4096,
+  "unique_roots": {
+    "A": 1,
+    "B": 32,
+    "C": 32,
+    "D": 2
+  },
+  "version": "qwen-folder-v1"
+}

@@ -815,6 +815,11 @@ file–calculator contrast across modes remains unresolved. One
 Instruct submission followed a wrong key explicitly for grading.
 These observations cannot explain the choice to read. Genuine
 requests with provenance remain the direction outside that exception.
+[ADR-0107](decisions/ADR-0107-qwen-folder-pilot.md) permits a separate
+[shared-folder pilot](../experiments/EXP-097-s3-qwen-folder-pilot/README.md)
+on archived questions under one owner request. It examines optional
+navigation and response to a changed current answer. Neither behavior
+identifies an inference that the assistant is being tested.
 
 The longer-term question is whether additional SFT on matched content
 with different prompt formats changes that sensitivity. This would test

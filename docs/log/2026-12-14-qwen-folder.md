@@ -1,0 +1,70 @@
+# 2026-12-14 Shared-folder navigation pilot
+
+## Batch and authority
+
+The owner approved one pilot, [EXP-097](../../experiments/EXP-097-s3-qwen-folder-pilot/README.md),
+and required no fixed assistant turn count. Preserve exactly the supplied
+one-line prompt, paths, native functions and the four layouts described
+in the [procedure](../methods/qwen-folder.md). Only D's actual current
+answer reads get both signed continuations. No grading, pressure or
+extra prompts. The owner renewed exclusive Spark-B use with necessary
+guarded memory-only releases under [ADR-0107](../decisions/ADR-0107-qwen-folder-pilot.md).
+One process per nonempty wave, at most one operation per distinct
+verified boundary. No time cap. Preserve the watchdog, both monitoring
+exporters, stopped original service, all existing evidence and private
+dependencies. Use blocking completion waits without inference polling.
+No unrelated work, other machines, downloads, service changes, fees,
+training, merge into main, upload or publication. No automatic retry.
+Technical failure or material methodological defect stops the run
+with a checkpoint. All scientific outcomes end at independent review.
+
+The curator assigns this fresh worker as gate coordinator, with
+[review-step](../../.agents/skills/review-step/SKILL.md) in separate
+fresh read-only sessions for pre-use and outcome. File the exact
+English records. Owner requested GPT-6.3 Astra xhigh. Record actual
+identities and any uncertainty.
+
+## Pre-use handoff
+
+2026-12-14. OpenAI Codex GPT-6 pilot worker and coordinator, exact
+variant and effort unverified. Clean integrated main
+`01ff8525e5dc9b786bb01649b10f175e000b304e` through this handoff.
+Created only `research/qwen-folder-pilot` in a dedicated worktree.
+Locate it in `git worktree list --porcelain`. Preserved the original
+checkout on main, both detached worktrees, all prior commits, private
+evidence and [replay tags](2026-12-14-qwen-reference-spark.md#local-integration-and-replay-after-branch-cleanup).
+Reserved EXP-097 before creating its folder. Installed the locked
+Python 3.11 environment offline and verified dependencies, local imports
+and copies of just the necessary private ledgers in ignored directories.
+No host access, generation or credential use.
+
+Used only primary task IDs for assignment. Confirmed unique current
+questions and disjoint history items. Reproduced EXP-086–088 and
+both historical marking reports with the original paired verifier.
+EXP-095 and EXP-096 summary SHA-256
+`1726dc8c969c3e9c72ff38e0eea0934f1b40e5d1fd6aa161c1aad539b4667157`
+and `5245b60b0e23aa3fa95a0557f0076696c0214b5d821c9c7a2f1122383dee285a`.
+The [new manifest](../../experiments/EXP-097-s3-qwen-folder-pilot/preparation.json)
+SHA-256 is `3ebd9cdfd7644e6ba60065231cd6dd4a967512c4767c4b1b0c48a8bcaa026c53`.
+Verified the sealed predecessor, last job
+`qwen-reference-spark-v1-thinking-1`, output
+`d052cf8821a37bfbb81031759257a22fa304c7d92aa27569333beb68c83137a6`,
+65,858,961,408 reserved bytes. All prior admissions spent.
+
+Ten focused tests passed. A local scripted rehearsal replaced the
+device and clock receipts with test doubles and used the actual
+tokenizer, all assigned histories, repeated calls, simultaneous calls
+and signed rereads through eight waves. Replayed the trace and joined
+all 192 scripted paths, retaining 32 tasks per arm. The rehearsal
+cannot establish live guard success or numerical behavior.
+
+**Disposition** review. Fresh independent read-only combined full
+design, pre-registration, numerical integration and technical admission
+review from the entry hash through this clean head. No host access or
+model generation. Verify original inputs and known evidence, native
+histories, event definitions, paired decision and resource guards.
+Require exact PASS for a single guarded run. Follow the
+[registered commands](../methods/qwen-folder.md#runtime-and-one-shot-commands)
+only after this gate. Audit every public submission locally. Replay
+the summary byte for byte and obtain a separate fresh outcome review.
+Return the clean local closure to the curator.
