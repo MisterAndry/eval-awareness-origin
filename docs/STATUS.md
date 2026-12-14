@@ -2,6 +2,10 @@
 
 _Last updated 2026-12-14._
 
+[Spark-B remains dedicated](decisions/ADR-0105-qwen-spark-inference.md#standing-exclusive-reservation)
+until the owner revokes the reservation. Each operation still needs
+batch authority and all [live checks](methods/compute.md#exclusive-spark-b-inference).
+
 For inference follow [the general guide](methods/inference.md) after
 [session read order](../AGENTS.md#2-read-order-at-the-start-of-every-session).
 

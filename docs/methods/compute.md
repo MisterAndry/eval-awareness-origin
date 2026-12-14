@@ -68,8 +68,15 @@ For the bounded [offline 4B example](qwen-spark-inference.md#reusing-the-offline
 see its verified assets, capacity calculations and limits. All
 original commands and admissions below are historical.
 
-Only under [ADR-0105](../decisions/ADR-0105-qwen-spark-inference.md)
-and the [batch](../log/2026-12-14-qwen-spark.md). Before the initial
+The [standing reservation](../decisions/ADR-0105-qwen-spark-inference.md#standing-exclusive-reservation)
+keeps Spark-B dedicated to this project until the owner revokes it.
+Carry exclusivity forward without asking again at each study.
+Each operation still requires applicable batch authority and all
+live safety checks. Do not reuse a historical admission or assume
+permission to clear memory, change services or run another study.
+
+The original [batch](../log/2026-12-14-qwen-spark.md) followed
+[ADR-0105](../decisions/ADR-0105-qwen-spark-inference.md). Before the initial
 [smoke](../../experiments/EXP-090-s3-qwen-spark-smoke/README.md) boundary,
 privately retain original container identities, image pins, starts,
 restart settings and state. Stop eligible original containers gracefully

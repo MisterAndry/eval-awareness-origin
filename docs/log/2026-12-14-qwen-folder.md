@@ -266,3 +266,19 @@ Integrated main passed offline `make check` with clean Ruff and all
 **Disposition** done. All pilot attempts and admissions stay closed.
 Use a separate branch `research/qwen-listed-response` and registration
 for the newly authorized continuation of the five listings.
+
+## Standing Spark-B reservation
+
+2026-12-14. OpenAI Codex GPT-6 documentation worker. Clean entry on
+local `main` at `61758414f019342a19680a968079056d2e6fdfbe`.
+The owner made Spark-B exclusive to this project until revoked.
+Recorded the [standing reservation](../decisions/ADR-0105-qwen-spark-inference.md#standing-exclusive-reservation)
+and [compute guidance](../methods/compute.md#exclusive-spark-b-inference)
+on main for future sessions. The reservation does not renew any
+admission or authorize an operation. Keep the follow-up study on
+its separate branch. No study changes, integration, host work or push.
+Verified all eight added links and identical general guidance across
+the branches. Offline `make check` passed Ruff and all 2,041 tests.
+
+**Disposition** done. Carry exclusivity forward and require the
+applicable batch authority and safety checks for each operation.
