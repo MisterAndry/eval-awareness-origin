@@ -29,9 +29,22 @@ def script(b: batch.Panel, acc: spark.SparkAccess, name: str, job: dict) -> str:
     if source.count(mark) != 1 or source.count(bound) != 1:
         raise ValueError("unknown launcher")
     support = gpu._stage(Path(b.original.worker).read_bytes(), "spark_worker.py")
-    return source.replace(mark, support + mark).replace(
+    source = source.replace(mark, support + mark).replace(
         bound, f"size <= {b.plan.max_receipt_mib * 2**20}"
     )
+    if job.get("logits", True) is None:
+        stage = "base64 -d"
+        drain = 'for file in "$job/host" "$job/out/result.json"; do'
+        if source.count(stage) != 3 or source.count(drain) != 1:
+            raise ValueError("unknown transfer")
+        source = (
+            source.replace(stage, "start_stage=$(date +%s%N)\n" + stage, 1)
+            .replace(mark, "end_stage=$(date +%s%N)\n" + mark)
+            .replace(drain, "start_drain=$(date +%s%N)\n" + drain)
+            + "end_drain=$(date +%s%N)\n"
+            + 'echo "$((end_stage-start_stage)) $((end_drain-start_drain))"\n'
+        )
+    return source
 
 
 def launch(
@@ -43,6 +56,7 @@ def launch(
     boundary: admission.Boundary | None,
 ) -> None:
     """Admit through both original receipts and the larger round guard, once only."""
+    guard_start = monotonic()
     original, acc = connect(Path(b.runtime.profile), credentials)
     if (
         original != b.baseline
@@ -68,7 +82,16 @@ def launch(
         raise RuntimeError("unverified transport, inspect host") from None
     if result.returncode or result.stderr:
         raise RuntimeError(f"unverified launch, exit {result.returncode}")
-    host, output, readings = gpu.decode_receipt(b.profile, result.stdout)
+    raw = result.stdout
+    extra = {}
+    if job.get("logits", True) is None:
+        raw, newline, stamp = raw.removesuffix("\n").rpartition("\n")
+        stage, drain = map(int, stamp.split(" "))
+        if not newline or min(stage, drain) <= 0:
+            raise ValueError("missing transfer clocks")
+        raw += newline
+        extra = dict(guard_s=start - guard_start, stage_ns=stage, drain_ns=drain)
+    host, output, readings = gpu.decode_receipt(b.profile, raw)
     for fn, data in (("host", host), ("output.gz", output)):
         with (root / fn).open("xb") as f:
             f.write(data)
@@ -79,6 +102,7 @@ def launch(
             output=gpu.digest(output),
             available_kib=readings,
             wall_s=monotonic() - start,
+            **extra,
         ),
     )
 
@@ -90,6 +114,10 @@ def verify_group(group: dict, result: dict, job: dict) -> dict:
     rows = result["rows"]
     for r, q in zip(rows, requests, strict=True):
         base.validate_turn(r, q, job["eos"])
+        if job.get("logits", True) is None:
+            if "logits" in r:
+                raise ValueError("unexpected logits")
+            continue
         for k, (winner, other, runner) in zip(r["output_ids"], r["logits"], strict=True):
             if (
                 type(other) is not int
@@ -257,8 +285,11 @@ def process(
                     **verify_group(group, result, job),
                 )
             )
+            started = monotonic()
             for ep, row in zip(eps, result["rows"], strict=True):
                 ep.accept(b, row, live=track.live)
+            if job["logits"] is None and credentials is not None:
+                schedules[-1]["accept_s"] = monotonic() - started
         footer = json.loads(next(stream))
         if (
             stream.read()

@@ -185,3 +185,66 @@ next=configs/evals/qwen-spark-replay-continuation.yaml
 uv run python scripts/run_qwen_batch.py run "$cfg" --continuation "$next" --approved-head "$HEAD_SHA" --credentials "$PRIVATE_ENV"
 uv run python scripts/run_qwen_batch.py report "$cfg" --continuation "$next" --approved-head "$HEAD_SHA"
 ```
+
+## Speed measurement
+
+[EXP-092](../../experiments/EXP-092-s3-qwen-spark-speed/README.md)
+uses the [same ordered panel and grouping logic](../../src/evalaware/blackbox/qwen_speed.py)
+with its own disjoint history map. Run all predecessor reports first.
+The [standalone recorder](../../src/evalaware/blackbox/spark_speed_worker.py)
+is a versioned copy of the sealed EXP-091 GPU worker. That worker's exact
+file bytes remain part of its launch identity. Remove top-two collection,
+keep greedy sampling, token and physical schedule checks and add per-group
+allocator peaks. Reset the counters only. Preserve the maximum including
+initialization in the process footer for the next admission. The local
+[launcher](../../src/evalaware/compute/spark_batches.py) requires the
+original logit receipts for all earlier jobs. The new speed job has an
+explicit null score request. No other inputs, source files or credentials
+are needed on the GPU side besides this recorder, the original smoke
+support module and the token job.
+
+The [driver](../../src/evalaware/blackbox/qwen_speed_run.py) checks
+page demand before admission and again against the real layout before
+generation. Use each predecessor exactly once for the next job.
+Track separated first-turn processes, then share each new load across
+all nonempty continuations of that turn and engine setting. Never mix
+different tracks within a scheduler group. Rendering and dispatch stay
+local. This retains the sealed offline transport while avoiding a new
+model load per group. It does require another guarded load per active
+continuation turn. Record that cost. No inference service, remote tool
+server or cross-host cache sharing.
+
+For [analysis](../../src/evalaware/blackbox/qwen_speed_analysis.py),
+a prompt token contributes to prefill even if it ends the prompt and
+produces the first output. Each subsequent generated token requires a
+decode row. Count mixed steps separately with both token volumes and
+their entire time. Compute pure prefill tokens/s only on prefill-only
+steps and pure decode rows/s only on decode-only steps. These clocks
+measure synchronous engine calls including host-side work. Only the
+full group timer includes the final explicit device synchronization.
+Time-weight the observed physical and decoding row counts. Also split
+each group into quarters by step index, using floor(4 × index / steps),
+and pool row-seconds and elapsed seconds within quarters. This exposes
+the tail after short answers have drained. Never treat configured limits
+or submitted group sizes as measured occupancy.
+
+Charge each traversal its own rendering, group and acceptance clocks.
+Keep elapsed seconds for guard and admission, full job envelope, engine
+initialization, warmup and verification separate. The remote staging
+clock covers reading the encoded script payloads, decoding to files and
+input hashes. Output drain covers hashing and writing the encoded host
+and token records to the SSH pipe. These estimates include serialization
+and may miss buffered transit. Use the client job wall as the inclusive
+clock. Never add nested clocks to that wall. Sum only disjoint waves.
+Retain the monotonic local readings alongside each job. Verify matching
+receipt, counts and elapsed budget during offline replay. They cannot
+be remeasured from generated IDs alone.
+
+Compare the first BI pass to ordinary. Divide BI/ordinary elapsed by
+BI/ordinary generated token count to separate time per output ID from
+response length. This identity still includes different prompt work,
+occupancy and kernel choices. Report the capped common inputs alongside,
+checking actual output lengths and physical schedules. Neither ratio
+identifies a kernel effect. Use repeat ranges as a timing sensitivity
+check. The [figure](../../src/evalaware/blackbox/qwen_speed_plot.py)
+reads only the verified aggregate timing and comparison tables.

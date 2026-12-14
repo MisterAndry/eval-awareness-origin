@@ -1,0 +1,230 @@
+"""Guarded workload and offline verification for docs/methods/qwen-spark-inference.md."""
+
+import json
+import math
+import re
+import shutil
+from collections import Counter, defaultdict
+from pathlib import Path
+from time import monotonic
+
+from evalaware.blackbox import qwen_batch as batch
+from evalaware.blackbox import qwen_speed as speed
+from evalaware.blackbox import qwen_speed_analysis as analysis
+from evalaware.blackbox.qwen_run import _dump, _file, _git
+from evalaware.compute import spark
+from evalaware.compute import spark_batches as waves
+from evalaware.compute import spark_inference as gpu
+from evalaware.compute.spark_round_admission import Boundary
+
+
+def clock(root: Path, result: dict, render: dict, wall: float, write: bool) -> dict:
+    """Match local phase clocks to the verified ordered wave and its receipt."""
+    path = root / "clock.json"
+    schedules = result["schedules"]
+    if write:
+        spark.publish_record(
+            path,
+            dict(
+                render=render,
+                accept=[s.pop("accept_s") for s in schedules],
+                wall=wall,
+                receipt=_file(root / "receipt.json"),
+            ),
+        )
+    saved = json.loads(path.read_text())
+    receipt = result["receipt"]
+    used = receipt["guard_s"] + receipt["wall_s"]
+    if (
+        saved["receipt"] != _file(root / "receipt.json")
+        or render.keys() != saved["render"].keys()
+        or any(
+            not math.isfinite(x) or x <= 0 for x in [*saved["render"].values(), *saved["accept"]]
+        )
+        or not used + sum(saved["render"].values()) + sum(saved["accept"])
+        <= saved["wall"]
+        < float("inf")
+    ):
+        raise ValueError("invalid local clocks")
+    for g, t in zip(schedules, saved["accept"], strict=True):
+        g["accept_s"] = t
+    return saved
+
+
+def collect(
+    cfg: speed.Speed, b: batch.Panel, last: dict, anon: int, head: str, credentials: Path | None
+) -> tuple[dict, dict, dict, dict]:
+    """Load three first-turn processes, then coalesce continued histories by mode and turn."""
+    tracks = {k: t for which in speed.PASSES for k, t in speed.tracks(cfg, b, which).items()}
+    records = {}
+    groups = defaultdict(list)
+    seconds = Counter()
+    previous = cfg.last
+    work = [(0, mode, [name]) for name, mode in speed.PASSES.items()]
+    for turn in range(1, b.bank.cfg.turns):
+        work.extend(
+            (turn, mode, [k for k, v in speed.PASSES.items() if v == mode])
+            for mode in b.original.modes
+        )
+    for turn, mode, passes in work:
+        start = monotonic()
+        name = f"{cfg.version}-{mode}-{passes[0]}-{turn}"
+        todo = []
+        render = {}
+        for key, t in list(tracks.items()):
+            if key.split("/")[0] not in passes or (turn and not t.live):
+                continue
+            mark = monotonic()
+            new = t.groups(b, turn)
+            if new:
+                render[key] = monotonic() - mark
+                todo.extend(new)
+        if not todo:
+            continue
+        if turn:
+            # Repeat the identical, non-live warmup on every fresh process.
+            mark = monotonic()
+            route = speed.tracks(cfg, b, passes[0])[passes[0] + "/instruct/warm"]
+            route.name += str(turn)
+            tracks[route.name] = route
+            todo = route.groups(b, 0) + todo
+            render[route.name] = monotonic() - mark
+        # Reject a shortfall before spending the admission, then verify actual pages again.
+        ref = last["header"]
+        waves.worker.verify_pool(
+            ref["layout"], b.common["engine"], ref["block_size"], [g for _, _, g in todo]
+        )
+        boundary = Boundary(
+            name, previous, last["receipt"]["output"], last["footer"]["reserved"], anon
+        )
+        result = waves.process(b, mode, todo, head, name, credentials, boundary)
+        root = Path(cfg.local) / name
+        analysis.audit(root, result, turn)
+        timers = clock(root, result, render, monotonic() - start, credentials is not None)
+        seconds.update(timers["render"])
+        schedules = result.pop("schedules")
+        for s in schedules:
+            groups[s["track"]].append(s)
+        records[name] = dict(
+            **result,
+            groups=len(todo),
+            requests=sum(s["offered"] for s in schedules),
+            wall=timers["wall"],
+            clock=_file(root / "clock.json"),
+            receipt_sha256=_file(root / "receipt.json"),
+            intent=_file(root / "intent.json"),
+            output_bytes=(root / "output.gz").stat().st_size,
+            token_job_bytes=len(
+                gpu.payload(dict(**b.common, mode=mode, groups=[g for _, _, g in todo]))
+            ),
+        )
+        previous, last = name, result
+    if tracks.keys() != groups.keys() or seconds.keys() != tracks.keys():
+        raise ValueError("incomplete timing coverage")
+    metrics = {
+        key: analysis.measure(track, groups[key], seconds[key]) for key, track in tracks.items()
+    }
+    return records, metrics, tracks, groups
+
+
+def save(path: Path, data: dict, write: bool, *, private: bool = False) -> str:
+    """Publish once or compare canonical report bytes and return SHA-256."""
+    encoded = gpu.payload(data) + b"\n"
+    if not private and len(encoded) >= 500000:
+        raise ValueError("oversize report")
+    if write:
+        with path.open("xb") as f:
+            f.write(encoded)
+    if path.read_bytes() != encoded:
+        raise ValueError("report changed")
+    return _file(path)
+
+
+def report(
+    cfg: speed.Speed,
+    b: batch.Panel,
+    head: str,
+    review: Path,
+    write: bool,
+    records: dict,
+    metrics: dict,
+    tracks: dict,
+    groups: dict,
+) -> dict:
+    """Bind per-task switches, every phase and held candidate to the reviewed head."""
+    root = Path(cfg.root)
+    folder = root / "results"
+    local = Path(cfg.local)
+    if write:
+        folder.mkdir()
+    files = {
+        "jobs": save(folder / "jobs.json", records, write),
+        "rates": save(folder / "rates.json", metrics, write),
+    }
+    choices = {}
+    pairs = {}
+    for mode in speed.NATIVE:
+        choices[mode], tables, details = analysis.compare(cfg, b, mode, tracks, groups, metrics)
+        pairs[mode] = save(local / f"{cfg.version}-{mode}.json", details, write, private=True)
+        for part in ["between", "repeat", "reschedule", "ordinary"]:
+            name = f"{mode}-{part}"
+            section = {
+                k: v
+                for k, v in tables.items()
+                if k.startswith(part + "/") or (part == "reschedule" and k == "stagger")
+            }
+            files[name] = save(folder / (name + ".json"), section, write)
+    summary = dict(
+        head=head,
+        review=_file(review),
+        version=cfg.version,
+        preparation=_file(root / "preparation.json"),
+        seed=b.original.seed,
+        files=files,
+        pairs=pairs,
+        decisions=choices,
+        engine=b.common["engine"],
+        cap=b.original.thinking_limit,
+        later_width=b.plan.fixed,
+        logits=b.common["logits"],
+    )
+    print(save(folder / "summary.json", summary, write), choices, flush=True)
+    return summary
+
+
+def execute(path: Path, mode: str, head: str | None, credentials: Path | None) -> None:
+    """Prepare, run once from an approved clean checkout, or replay every report offline."""
+    cfg = speed.load(path)
+    b, last, anon = speed.panel(cfg)
+    manifest = Path(cfg.root) / "preparation.json"
+    prepared = _dump(speed.prepare(cfg, b, last, anon))
+    if mode == "prepare" and not manifest.exists():
+        with manifest.open("x") as f:
+            f.write(prepared)
+    if manifest.read_text() != prepared:
+        raise ValueError("unverified speed plan")
+    print(manifest, _file(manifest), flush=True)
+    if mode == "prepare":
+        return
+    local = Path(cfg.local)
+    review = local / (cfg.version + "-review.md")
+    write = mode == "run"
+    if (
+        mode not in ("run", "report")
+        or not head
+        or not re.fullmatch("[0-9a-f]{40}", head)
+        or not review.read_text().startswith(f"PASS {head}\n")
+        or write != (credentials is not None)
+    ):
+        raise ValueError("unapproved experiment")
+    if write and (
+        _git("rev-parse", "HEAD") != head
+        or _git("--no-optional-locks", "status", "--porcelain")
+        or _git("ls-files", "--error-unmatch", "--", str(path)) != str(path)
+        or (Path(cfg.root) / "results").exists()
+        or any(p != review for p in local.glob(cfg.version + "-*"))
+        or shutil.disk_usage(local).free < b.bank.cfg.free_gib * 2**30
+    ):
+        raise ValueError("prior output or unauthorized checkout")
+    runs = collect(cfg, b, last, anon, head, credentials)
+    report(cfg, b, head, review, write, *runs)

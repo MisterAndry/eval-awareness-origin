@@ -418,3 +418,33 @@ This is speed selection only. Keep the fourth-stage assignment separate.
   Recheck the live host. The previous boundaries stay spent. Preserve
   both exporters, every job and the private recovery records. Require
   independent pre-use and outcome review and stop on any uncertainty.
+
+## Stage 3 pre-use gate
+
+Fresh OpenAI Codex GPT-6 worker and coordinator. GPT-6.3 Astra xhigh
+requested, exact variant and effort unverified. Clean entry
+`270804de0c85c8fef72240fb8b03f2086e0252a5` through this registration.
+Reserved EXP-092 before building. Confirmed checkout-local imports.
+Reproduced the EXP-086, EXP-090 and EXP-091 reports and approval chain
+from the isolated environment and saved artifacts. All previous hashes
+matched. The read-only host guard found the same two exporters, idle
+GPU and memory below the load floor. No mutation or generation.
+
+[Registration](../../experiments/EXP-092-s3-qwen-spark-speed/README.md)
+and [method](../methods/qwen-spark-inference.md#speed-measurement).
+Preparation SHA-256
+`43d1b861fdfb5d54dea75c39fd682e62c71c730c731aebc746ca86b3ef0131b8`.
+The full offline routing fixture used only speed histories. It checked
+actual shell construction and syntax without live access, Instruct
+dispatch and exact history reconstruction, all group capacities and
+report replay. Timings and schedules there were test doubles. Historical
+outputs without Thinking delimiters exercise the invalid boundary only.
+Verified the figure renderer twice on the fixture. 48 focused tests
+passed after the new preparation was present. Preserved the original
+worker and numerical integration for offline reports.
+
+**Disposition** review. Fresh combined pre-use review of this exact
+range, controls, decision, timing and launch path required. After
+PASS file the approval privately, run only this registration on Spark-B
+and stop on any error. Replay the reports and arrange distinct outcome
+review before any handoff. Never use confirmation or start stage 4.
