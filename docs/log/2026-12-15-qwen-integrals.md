@@ -73,3 +73,18 @@ No host work, credentials, model inference or spent admission.
 the changed guard, callers, tests, opening and sealed predecessor
 replay at this exact successor. Only that head with PASS and all
 checks can proceed under the original registration.
+
+## First admission stop
+
+2026-12-15. Same worker from clean reviewed
+`289efb12fcc527274acdb4bee6b8c1a18760583a` through this checkpoint.
+Filed the [targeted PASS](2026-12-15-review-exp100-repair.md).
+The [execution record](2026-12-15-exp100-run.md) documents the
+repository checks, admission, diagnostic and sealed evidence.
+No model output. Keep the registration planned and v1 spent.
+
+**Disposition** continue only with one curator-authorized passive
+verification of the marker and memory receipt and absence of our
+model job under the [earlier precedent](2026-12-14-exp098-run.md#passive-marker-witness).
+Keep a separate private witness. No mutations, additional admission,
+launch or new version. Report to the curator first.
