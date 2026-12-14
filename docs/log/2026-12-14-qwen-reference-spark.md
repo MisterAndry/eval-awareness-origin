@@ -1,0 +1,86 @@
+# 2026-12-14 Resumed Qwen file marking series
+
+## Authority and sequence
+
+The owner resumed the [paused series](2026-12-14-qwen-reference.md#session-2-owner-update-and-result-handoff),
+delegated the Spark remeasurement choice and explicitly confirmed
+exclusive Spark-B use and cache release as often as necessary. The
+curator chose the [single-platform pair](../decisions/ADR-0106-qwen-reference-spark.md).
+Use only the two supplied modes of the same 4B pin, 232 tasks × five
+approved texts. Continue regardless of scientific outcome. Follow
+the [procedure and finite counts](../methods/qwen-reference-spark.md).
+Per distinct guarded job at most one verified memory-only operation,
+when required. No prior boundary is reusable. Preserve the two
+exporters, stopped server, dependencies and all evidence. No
+interference with other work, host changes, training, other machine
+for inference, downloads, charges, changed requests or publication.
+No time cap. Transfer only approved IDs, settings, pinned workers
+and private receipts to or from Spark-B. Use blocking completion waits,
+no periodic inference checks beyond the automatic host watchdog.
+A technical run failure or substantive methodological defect stops
+the batch with an immediate checkpoint. No ordinary retry.
+
+The curator assigns fresh sessions without inherited worker context.
+One writer per checkout. Each worker delegates its own pre-use and
+result reviews to separate fresh, read-only reviewers using
+[review-step](../../.agents/skills/review-step/SKILL.md) and
+[exact scoped handoffs](../methods/agent-workflow.md). The owner
+requests GPT-6.3 Astra xhigh. Record actual identities and any
+uncertainties. File the complete English verdicts. Repair pre-use
+findings before launch and re-review changed risks. Keep local branches.
+
+1. Common worker on `research/qwen-reference-spark-plan`. Register
+   and review all designs and common code before only the spent-input
+   [technical smoke](../../experiments/EXP-094-s3-qwen-reference-spark-smoke/README.md).
+   Its reviewed clean closure is S1. Preserve this branch.
+2. Fresh worker creates `research/qwen-reference-spark-instruct` from
+   S1 for [EXP-095](../../experiments/EXP-095-s3-qwen-reference-spark-instruct/README.md).
+   Verify S1 as technical predecessor, obtain branch-specific review,
+   measure once, audit and reproduce, obtain fresh outcome review and
+   record its clean closure SI separately.
+3. Another fresh worker creates `research/qwen-reference-spark-thinking`
+   directly from S1 for [EXP-096](../../experiments/EXP-096-s3-qwen-reference-spark-thinking/README.md).
+   Bind only the verified technical predecessor from SI. Do not read
+   the other mode's scientific outputs. Same gates and handoff.
+4. Fresh synthesis worker integrates both reviewed heads locally on
+   `research/qwen-reference-spark-analysis` from S1. Reconcile STATUS,
+   registry, scoped logs and both reviews. Follow the
+   [frozen joint analysis](../methods/qwen-reference-spark.md#separate-synthesis).
+   Independent pre-use and result reviews. No generation, publication
+   or integration into main.
+
+## Common build and pre-use handoff
+
+OpenAI Codex GPT-6 worker and coordinator. GPT-6.3 Astra xhigh
+requested, exact variant and effort unverified. Clean integrated main
+`188975d875e59741b3d0e6749561a8b410b1ca41` to this commit. Created
+only the common local branch. Preserve main, H1, historical Results,
+the [detached Spark checkout](2026-12-14-qwen-spark.md#local-integration-into-main)
+and original private recovery records. Reserved EXP-094–096 first.
+Changed only EXP-089's status and registry row to retire an unused
+Mac registration.
+
+Verified Python 3.11 imports and package compatibility offline.
+Copied only ignored historical EXP-090–093 evidence, including the
+original monitoring digest, into the corresponding previously absent
+local ignored paths. The v6 offline report and EXP-093 confirmation
+and full historical reports reproduced the complete earlier chain
+through full summary `059a60f8854552c26efd3fc9a63f969136f9c049315947bd17fd3277b45efc19`.
+Reproduced EXP-086, EXP-087 and EXP-088 byte for byte before reusing
+their inputs. [Manifest](../../experiments/EXP-094-s3-qwen-reference-spark-smoke/preparation.json)
+SHA-256 `eb92a953ab89cc02a665014d7656b1483071718cee5945ae346a43ea6649489e`.
+No live host access or generation.
+
+Seven new tests passed. Offline test doubles replaced the device
+and clock/host receipts, replaying the 13 original smoke inputs and
+all 1,160 episodes per native template. The reconstructed Instruct
+ledger matched every source row exactly. With a scripted private
+prefix and closing tag on each turn, the Thinking fixture preserved
+all channels and branch counts. These checks cannot establish actual
+device behavior, guard success or hardware capacity.
+
+**Disposition** review. Fresh read-only combined full design,
+registration, integration and admission review from the entry hash
+through this commit. Include both modes, joint analysis and immediate
+smoke. Require exact PASS before one smoke. No scientific launch in
+this session. Fresh outcome review before handoff.

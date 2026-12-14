@@ -1,6 +1,6 @@
 # EXP-089-s3-qwen-reference-thinking: File-based marking in Thinking mode
 
-**Status:** planned. Pre-registered 2026-12-14.
+**Status:** abandoned (unused Mac registration superseded by the new Spark-B pair, ADR-0106)
 **Stage / research direction:** Stage 3, [Qwen feasibility](../../docs/research-plan.md#qwen35-behavioral-feasibility), [ADR-0104](../../docs/decisions/ADR-0104-qwen-reference.md).
 **Owner / session:** OpenAI Codex GPT-6, 2026-12-14, design frozen in session 1 for session 3.
 **Git commit of the code used:** pending

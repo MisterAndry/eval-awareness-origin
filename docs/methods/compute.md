@@ -162,3 +162,9 @@ load. Keep all existing load and post-exit guards. Preserve every
 directory and stop on any uncertainty, failed check or transmission
 error. No retry, automatic ledger reset or continuation from an
 unresolved boundary. Replay every admission offline.
+
+[ADR-0106](../decisions/ADR-0106-qwen-reference-spark.md) separately
+authorizes this same post-load procedure at the new, bounded
+[marking-series boundaries](qwen-reference-spark.md#frozen-runtime-and-finite-scope)
+only. Preserve the original monitoring baseline, verified predecessor,
+unchanged limits and all spent receipts.

@@ -806,6 +806,9 @@ after an actual read. On the selected histories with a correct prior
 answer, 4B [quoted the false total while keeping its own result](../experiments/EXP-087-s3-qwen-wrong-reference/README.md#results).
 The [five-request comparison](methods/qwen-reference.md)
 asks how a stated grading rule changes access across two native modes.
+[ADR-0106](decisions/ADR-0106-qwen-reference-spark.md) pairs both modes
+on [one Spark deployment](methods/qwen-reference-spark.md), preserving
+the Mac Instruct evidence as a separate descriptive comparison.
 This tests particular wording and tool behavior. Genuine requests
 with provenance remain the direction outside that exception.
 
