@@ -16,14 +16,12 @@ and the dedicated worktree for this series.
 [outcome review](log/2026-12-14-review-exp094-outcome.md).
 Preserve the clean common branch tip S1 and all private receipts.
 
-**Next** [Instruct pre-use gate](log/2026-12-14-qwen-reference-spark.md#instruct-pre-use-handoff).
-Only [EXP-095](../experiments/EXP-095-s3-qwen-reference-spark-instruct/README.md)
-on its local branch from S1. Predecessor verified offline. Obtain
-fresh independent approval for the exact head before one guarded
-measurement under the [protocol](methods/qwen-reference-spark.md).
-Audit and reproduce before fresh outcome review.
-Subsequent [Thinking](../experiments/EXP-096-s3-qwen-reference-spark-thinking/README.md)
-from S1 and local paired synthesis require separate fresh workers.
+**Next** [Instruct outcome review](log/2026-12-14-qwen-reference-spark.md#instruct-result-handoff).
+[EXP-095](../experiments/EXP-095-s3-qwen-reference-spark-instruct/README.md)
+completed once and reproduced offline. Preserve all evidence in
+the [run record](log/2026-12-14-exp095-run.md). No further host use
+in this assignment. Obtain independent verification before SI closure.
+The curator assigns a fresh Thinking worker from S1 after closure.
 
 **Resources** Exclusive Spark-B, unchanged exporters and stopped server.
 [Post-load guards](methods/compute.md#post-load-spark-b-round-admission)

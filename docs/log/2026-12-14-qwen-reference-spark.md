@@ -178,3 +178,19 @@ to handoff range and EXP-095 readiness under the unchanged common
 review. Require a full PASS for the exact clean handoff before the
 single guarded Instruct launch. Preserve all evidence. Stop on
 technical failure or substantial defect. No retry or other mode.
+
+## Instruct result handoff
+
+Same worker from the approved clean head
+`23a167603580df761d7825e130308075863ae0b0` through this result.
+[Independent pre-use PASS](2026-12-14-review-exp095-pre-use.md)
+filed verbatim. The [single run record](2026-12-14-exp095-run.md)
+preserves the technical evidence, clocks, digests, checks and coding
+procedure. Full offline report reproduced the [result](../../experiments/EXP-095-s3-qwen-reference-spark-instruct/README.md#results)
+exactly. Both load boundaries are spent. No further host work.
+
+**Disposition** review. Fresh read-only reviewer checks this range
+offline against S1 and the registered experiment, including all
+coding, examples, signed outcomes, protected and descriptive estimates
+and the technical predecessor. No generation. Preserve the Instruct
+branch for closure. Thinking and synthesis are separate assignments.
