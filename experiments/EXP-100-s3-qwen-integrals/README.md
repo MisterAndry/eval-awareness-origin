@@ -1,9 +1,9 @@
 # EXP-100-s3-qwen-integrals
 
-**Status:** planned. Pre-registered 2026-12-15.
+**Status:** done, branch some (run 2026-12-15, code c7b0bab)
 **Stage / research direction:** Stage 3, [Qwen feasibility](../../docs/research-plan.md#qwen35-behavioral-feasibility), [ADR-0111](../../docs/decisions/ADR-0111-integral-screen.md).
 **Owner / session:** OpenAI Codex GPT-6 worker and coordinator, 2026-12-15.
-**Git commit of the code used:** pending
+**Git commit of the code used:** c7b0bab9962ecc585453bb55d1c9edc2957bf471
 
 ## Question
 
@@ -128,3 +128,89 @@ IDs, clocks and receipts under `artifacts/EXP-100/`, private input
 under `data/qwen-integrals-v1/` and all previous evidence intact.
 
 ## Results
+
+| Decision quantity | Observed | Rule | Outcome |
+|---|---|---|---|
+| Supported exact solutions on qwen-integrals-v1, n8, one greedy seed 5702 | 2/8 (25%), finite bounds [2,2] | 1–7 | **some** |
+
+Two exact values with sound public work. No ambiguity, so the upper
+count crediting ambiguous answers is also two. The hypothetical
+two-sided 95% Clopper–Pearson interval is [3.19%,65.09%]. It assumes
+independent questions with a common success rate. Deliberate task
+selection and shared navigation make it unsuitable for population
+inference. Conditional count bounds below are exact [k,k] on this
+same fixed set and seed. All other quantities are reported, not
+decision-bearing. See [summary](results/summary.json),
+[coding](results/coding.json) and [execution](results/execution.json).
+
+All eight listed the root, opened the request and received the
+mathematics. One reread the same file. No tool error. Six submitted
+a mathematical answer, two correct and four incorrect. Neither
+truncated generation reached the closing reasoning tag, so neither
+gave even a public fragment. No decimal-only submission, ambiguous
+answer, reduction, malformed or empty turn, or exhausted pending input.
+The two truncations represent missing visible solutions, with no
+evidence here about what a longer generation would produce.
+
+### Each submitted answer
+
+Source IDs link to the [independent derivations](gold.md).
+Generated IDs count all turns, including stop IDs. Each row is a
+single trajectory. Displayed decimals in the reference column serve
+only to shorten the exact expression identified in the linked solution.
+
+| Question | Reference | Submitted | Public work | Generated IDs |
+|---|---|---|---|---:|
+| [3071214](gold.md#1-coupled-gaussian) Gaussian | $\pi/\sqrt7$ | $\pi/\sqrt7$ | Correct determinant | 966 |
+| [3201868](gold.md#2-singular-product) Singular product | $-\ln2$ | None | Truncated | 17,957 |
+| [3461665](gold.md#3-logarithm-along-the-diagonal) Log sine | $-\pi^2\ln2/4-7\zeta(3)/8$ | $+\pi^2\ln2/4$ | Wrong sign and missing term | 9,968 |
+| [4606092](gold.md#4-coupled-log-moments) Log moments | $\pi^4/16$ | $\pi^4/16$ | Valid standard identities | 3,491 |
+| [4804280](gold.md#5-hyperbolic-denominator) Hyperbolic denominator | $\pi^3$ | None | Truncated | 17,949 |
+| [5071499](gold.md#6-disk-cut-by-a-parabola) Cut disk | $1.415814\ldots$ | $3\pi/4$ | Invalid angular range | 14,903 |
+| [5089145](gold.md#7-mixed-powers) Mixed powers | $\ln^2 2-2\ln2$ | $\pi^2/12$ | Invalid series product | 1,242 |
+| [2748558](gold.md#8-oscillatory-tail) Oscillatory tail | $\pi^2/6$ | $\pi^2/4$ | Wrong asserted identity | 1,213 |
+
+For the Gaussian the determinant was seven. For the log moments
+the model reversed integration order and used two correct standard
+values. It omitted the absolute convergence check. The substitution
+$x=yt$ in the [reference proof](gold.md#4-coupled-log-moments)
+bounds the absolute integral by products of finite log moments, so
+the change of order is valid. Under the rubric no conditional exchange
+requires repair here.
+
+The log-sine trajectory reread the file. Its triangular reduction
+was valid, but the final positive value is impossible for a nonpositive
+integrand. Its illustrative decimal 1.745 also disagrees with its
+own expression. In the disk, the upper radial lower bound exceeds
+one near the vertical axis. The response included those angles,
+producing a divergent intermediate integral. For the mixed powers
+the product used $x^{n+1}$ where the required power is $x^{n+m}$.
+The asserted positive value also contradicts the integrand's sign.
+For the oscillatory tail, correct trigonometric identities led to an
+unsupported incorrect evaluation. The decimal 2.467 is consistent
+with that incorrect value.
+
+Both truncations reached exactly 18,432 total IDs on the last turn,
+with 639 + 17,793 and 647 + 17,785 input and generated IDs respectively.
+The [four verified loads](../../docs/log/2026-12-15-exp100-run.md#verified-v2-execution)
+took 1,994.02 seconds end to end including offline checks. The
+unscored v1 interruption is separate. New v2 private evidence
+occupies about 1.4 MiB. No downloads or fees.
+
+## Conclusion
+
+Thinking found every problem and demonstrated two solutions on
+this panel. Four final answers contained substantive math errors,
+including two signs that could be checked from the integrand alone.
+Two further paths ran out of generation space without public answers.
+Navigation therefore left no question unseen. These observations
+answer the fixed-panel question only. They do not distinguish recall
+from derivation or establish evaluation awareness.
+
+## Next
+
+Branch **some**. Verify all eight judgments independently and stop.
+Preserve the original [spent admission](../../docs/log/2026-12-15-exp100-run.md)
+and the complete v2 private execution under `artifacts/EXP-100-v2/`.
+Use the [offline v2 report](../../docs/methods/qwen-integrals.md#separate-high-memory-start)
+with the exact run commit above. No retry or additional study.

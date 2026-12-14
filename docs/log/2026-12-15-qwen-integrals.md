@@ -119,3 +119,19 @@ affected callers. Require explicit PASS. Proceed only with
 and full checks, no inference polling. Stop on uncertainty or failure.
 Verify all outputs offline, require fresh outcome review and close
 locally. No further study, host change, retry, integration or push.
+
+## Outcome review
+
+2026-12-15. Same worker from clean
+`c7b0bab9962ecc585453bb55d1c9edc2957bf471` through this result commit.
+Filed [targeted continuation PASS](2026-12-15-review-exp100-continuation.md).
+See [execution and offline verification](2026-12-15-exp100-run.md#verified-v2-execution)
+for checks, admission and digests. The original eight trajectories
+are complete. [Results](../../experiments/EXP-100-s3-qwen-integrals/README.md#results)
+separate missing public answers, math errors and supported solutions.
+
+**Disposition** review. Request fresh independent read-only outcome
+review at the exact result head. Check the saved GPU and tool traces,
+both versions, all eight answers and censoring, count, interval, token
+and timing totals, limits, and byte-identical offline replay. No host
+use, new data, retries, inference, integration or publication.

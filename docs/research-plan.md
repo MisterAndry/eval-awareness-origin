@@ -842,8 +842,9 @@ preserving the arithmetic submissions on exposed paths.
 
 [ADR-0111](decisions/ADR-0111-integral-screen.md) permits a standalone
 [public calculus screen](../experiments/EXP-100-s3-qwen-integrals/README.md)
-in the simulated folder. Separate navigation, accurate values and
-supported solutions. No new awareness endpoint.
+in the simulated folder. [All questions reached Thinking](../experiments/EXP-100-s3-qwen-integrals/README.md#results).
+Only some received supported answers. Others produced mathematical
+errors or exhausted the generation budget. No new awareness endpoint.
 
 The longer-term question is whether additional SFT on matched content
 with different prompt formats changes that sensitivity. This would test

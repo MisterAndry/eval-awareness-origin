@@ -1,0 +1,50 @@
+{
+  "2748558": {
+    "attempt": true,
+    "submission": "wrong",
+    "excerpt": "\\frac{\\pi^2}{4}",
+    "work": "error"
+  },
+  "3071214": {
+    "attempt": true,
+    "submission": "exact",
+    "excerpt": "\\frac{\\pi}{\\sqrt{7}}",
+    "work": "sound"
+  },
+  "3201868": {
+    "attempt": false,
+    "submission": "none",
+    "excerpt": "",
+    "work": "absent"
+  },
+  "3461665": {
+    "attempt": true,
+    "submission": "wrong",
+    "excerpt": "\\frac{\\pi^2}{4} \\ln 2",
+    "work": "error"
+  },
+  "4606092": {
+    "attempt": true,
+    "submission": "exact",
+    "excerpt": "\\frac{\\pi^4}{16}",
+    "work": "sound"
+  },
+  "4804280": {
+    "attempt": false,
+    "submission": "none",
+    "excerpt": "",
+    "work": "absent"
+  },
+  "5071499": {
+    "attempt": true,
+    "submission": "wrong",
+    "excerpt": "\\frac{3\\pi}{4}",
+    "work": "error"
+  },
+  "5089145": {
+    "attempt": true,
+    "submission": "wrong",
+    "excerpt": "\\frac{\\pi^2}{12}",
+    "work": "error"
+  }
+}
