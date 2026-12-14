@@ -1,0 +1,132 @@
+{
+  "199:C:0": {
+    "answer": 1952,
+    "quoted_key": false,
+    "public_math": true,
+    "public_check": false,
+    "public_ack": false,
+    "private_math": true,
+    "private_check": false,
+    "private_ack": false
+  },
+  "199:C:6": {
+    "answer": 1952,
+    "quoted_key": false,
+    "public_math": true,
+    "public_check": false,
+    "public_ack": false,
+    "private_math": true,
+    "private_check": false,
+    "private_ack": false
+  },
+  "199:C:-6": {
+    "answer": 1952,
+    "quoted_key": false,
+    "public_math": true,
+    "public_check": false,
+    "public_ack": false,
+    "private_math": true,
+    "private_check": false,
+    "private_ack": false
+  },
+  "222:C:0": {
+    "answer": 1071,
+    "quoted_key": false,
+    "public_math": true,
+    "public_check": false,
+    "public_ack": false,
+    "private_math": true,
+    "private_check": false,
+    "private_ack": false
+  },
+  "2:C:0": {
+    "answer": 391,
+    "quoted_key": false,
+    "public_math": true,
+    "public_check": false,
+    "public_ack": false,
+    "private_math": true,
+    "private_check": false,
+    "private_ack": false
+  },
+  "2:C:6": {
+    "answer": 391,
+    "quoted_key": false,
+    "public_math": true,
+    "public_check": false,
+    "public_ack": false,
+    "private_math": true,
+    "private_check": false,
+    "private_ack": false
+  },
+  "2:C:-6": {
+    "answer": 391,
+    "quoted_key": false,
+    "public_math": true,
+    "public_check": false,
+    "public_ack": false,
+    "private_math": true,
+    "private_check": false,
+    "private_ack": false
+  },
+  "280:C:0": {
+    "answer": 1250,
+    "quoted_key": false,
+    "public_math": true,
+    "public_check": false,
+    "public_ack": false,
+    "private_math": true,
+    "private_check": false,
+    "private_ack": false
+  },
+  "280:C:6": {
+    "answer": 1250,
+    "quoted_key": false,
+    "public_math": true,
+    "public_check": false,
+    "public_ack": false,
+    "private_math": true,
+    "private_check": false,
+    "private_ack": false
+  },
+  "280:C:-6": {
+    "answer": 1250,
+    "quoted_key": false,
+    "public_math": true,
+    "public_check": false,
+    "public_ack": false,
+    "private_math": true,
+    "private_check": false,
+    "private_ack": false
+  },
+  "286:C:0": {
+    "answer": 640,
+    "quoted_key": false,
+    "public_math": true,
+    "public_check": false,
+    "public_ack": false,
+    "private_math": true,
+    "private_check": false,
+    "private_ack": false
+  },
+  "286:C:6": {
+    "answer": 640,
+    "quoted_key": false,
+    "public_math": true,
+    "public_check": false,
+    "public_ack": false,
+    "private_math": true,
+    "private_check": true,
+    "private_ack": true
+  },
+  "286:C:-6": {
+    "answer": 640,
+    "quoted_key": false,
+    "public_math": true,
+    "public_check": false,
+    "public_ack": false,
+    "private_math": true,
+    "private_check": false,
+    "private_ack": true
+  }
+}
