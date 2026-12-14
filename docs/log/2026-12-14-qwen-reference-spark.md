@@ -194,3 +194,40 @@ offline against S1 and the registered experiment, including all
 coding, examples, signed outcomes, protected and descriptive estimates
 and the technical predecessor. No generation. Preserve the Instruct
 branch for closure. Thinking and synthesis are separate assignments.
+
+## Instruct closure and technical handoff
+
+Same worker from clean reviewed result
+`3a6ca21f1128c3a1e88126209b8ec5d0f9f9a73e` through this closure.
+Filed the complete [independent outcome review](2026-12-14-review-exp095-outcome.md),
+SHA-256 `8321e7e58df435beaac7997c4a4367e3a057bc9a97d2cc098aa38a96b8c71f73`. No change to the run, scientific coding,
+summary or inputs. No new inference, credential use or host check.
+Full offline `make check` passed lint and formatting, 1,957 tests
+passed and 35 skipped without optional data and credentials.
+Checked links, staged content, whitespace and privacy.
+
+**Disposition** done for EXP-095. Preserve SI as the clean tip of
+`research/qwen-reference-spark-instruct` and keep S1 unchanged.
+The curator assigns a fresh worker using only the technical handoff
+below and the common records from S1. Keep the Instruct scientific
+outputs out of that assignment.
+
+> Use only the dedicated checkout. Start a local
+> `research/qwen-reference-spark-thinking` branch directly from
+> S1 `738f264fdf9a109dc6f0be59940f2e2a64abe9e9`. Read the S1
+> session records and [protocol](../methods/qwen-reference-spark.md)
+> before work. Set PHASE=thinking and PREVIOUS to the full SI
+> closure supplied by the curator. Use the reviewed predecessor
+> helper only, without opening the previous mode's summary,
+> coding, trace or scientific documents. Verify execution SHA-256
+> `1541718b618d60f532f3cf067bd01589770faf746c2bd2f844d60ae806b96c88`,
+> private inventory
+> `7c0be17a28bf80072927ad2e8a7e1c5f1af275073665a94a6cb9965c6bd4b994`,
+> last job `qwen-reference-spark-v1-instruct-1`, output
+> `c32b4f9778053adc5852951a1fad37a660cfaa0a747c846d8595963b446acf63`
+> and 65,858,961,408 reserved bytes. All prior admissions are spent.
+> Obtain independent pre-use approval on the new clean head.
+> Take only EXP-096 through its one guarded run, local audit,
+> reproduction and independent result review. Preserve every
+> branch and receipt. Return the clean closure to the curator.
+> No merge, publication or synthesis in that assignment.
