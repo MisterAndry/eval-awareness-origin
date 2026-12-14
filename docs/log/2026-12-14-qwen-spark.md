@@ -528,3 +528,18 @@ doubles. No new host access or inference.
 guard diagnostics, prior records and affected dependencies from the
 previous approved head. After PASS and checks run only v3. Stop on
 any error and obtain separate fresh outcome review.
+
+## Stage 3 GPU guard stop
+
+Same worker from clean `d40328e2f443b3b8b79a86670ee3ce67d44adaa8`
+through this checkpoint. Offline `make check` passed Ruff and 1,902
+tests, 35 skipped. [V3 approval](2026-12-14-review-exp092-high.md)
+filed before the [first BI wave and GPU guard stop](2026-12-14-exp092-run.md#v3-verified-first-wave-and-gpu-guard-stop).
+First load verified. Recovery for the second succeeded. The next
+guard stopped before launch. No comparative score or decision.
+
+**Disposition** continue. The coordinator supports a versioned bounded
+observation window requiring a final uninterrupted series of zero
+utilization, no compute process throughout and immediate rejection of
+persistent activity, ambiguous state or any unconfirmed operation.
+Version and review first. Never repeat the recorded wave or recovery.
