@@ -491,3 +491,20 @@ decision and sensitivity, original inputs, execution chain,
 telemetry, guards and limits. No further host or model use.
 Preserve all evidence. After PASS close, integrate and verify
 locally. The curator directs closure of the series at that point.
+
+## EXP-105 closure
+
+2026-12-15. Same worker from clean reviewed result
+`9b64e06bc1465a0ba79ea96cdbfacf3ad6e486fe` through this closure.
+Filed the [independent outcome PASS](2026-12-15-review-exp105-outcome.md)
+verbatim, SHA-256
+`9915390464ea45104be2b81afadd44e23bf2602b5a866de19de0c21ad64f1968`.
+The reviewer verified every physical trajectory, public judgment,
+sensitivity, bound, clock, receipt and guard. No material finding.
+Five repository-consistency tests and 415 local link paths checked
+at the result gate. Only documents changed at closure.
+
+**Disposition** done for EXP-105. Integrate the clean branch locally,
+verify and close the series under the curator's direction. Preserve
+the reviewed branch, banks, ledgers, all historical attempts and
+receipts. No further host action or inference.
