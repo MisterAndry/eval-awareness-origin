@@ -335,3 +335,28 @@ branch at closure and use the [sealed read prefix](../methods/qwen-integrity.md#
 for offline verification, including the directory error and
 listing. Keep original ledgers, admissions and banks. No further
 admission, inference or host work under this authority.
+
+## EXP-103 integration
+
+2026-12-15. Same worker from clean local main
+`d52a460032c64d32e5bed17b748601a8bb6b1b63` through the preserved
+`research/qwen-integrity` closure
+`5d057e01b430230cae069bb064511236269f1570`. Fast-forward only.
+Verified equal trees and resolved the independent outcome verdict
+against this branch. Keep this closure, the bank, earlier private
+ledgers, attempts, tags and worktrees.
+
+**Disposition** return to the curator. Three studies used in
+the [series](#authority-and-entry). No new activity by this
+worker. The curator may choose the next direction or stop.
+For a separately authorized study use the [offline replay](../methods/qwen-integrity.md#sealed-read-prefix)
+and [last verified job](2026-12-15-exp103-run.md) as technical
+predecessor. The sole current five-turn prefix and [four older
+four-turn prefixes](../methods/qwen-integral-responses.md#sealed-read-prefixes)
+retain different delivery histories. No further host action
+under EXP-103.
+
+Integration `make check` passed offline with Ruff clean,
+724 files formatted and 2,210 tests passed. Verified 432 local
+link paths across changed documents. Only STATUS and this log
+changed after the local fast-forward.
