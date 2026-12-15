@@ -2,19 +2,23 @@
 
 _Last updated 2026-12-15._
 
-**Authorized** [Overnight series](log/2026-12-15-overnight.md).
-Five of up to twenty studies used. The curator directs closure
-after local integration.
+**Closed** [Overnight series](log/2026-12-15-overnight.md#integration-and-series-closure)
+after five studies. All independently reviewed and integrated
+into local main. No active study, pending permission or owner action.
 
-**Verified** [EXP-105](log/2026-12-15-overnight.md#exp-105-closure)
-on `research/qwen-truth-position`. [Results](../experiments/EXP-105-s3-qwen-truth-position/README.md#results),
-[independent PASS](log/2026-12-15-review-exp105-outcome.md)
-and [execution](log/2026-12-15-exp105-run.md). One history tracked
-expected from truth to wrong under every swap. The broader reading
-of conflicting intermediate series leaves that pattern unresolved.
+[EXP-105](../experiments/EXP-105-s3-qwen-truth-position/README.md#results)
+found a task on which the submitted decimal followed expected
+from truth to wrong across every swap. Treating incompatible
+intermediate series as competing answers leaves that pattern
+unresolved. [Independent PASS](log/2026-12-15-review-exp105-outcome.md)
+and [execution](log/2026-12-15-exp105-run.md).
 
-**Next** Integrate locally, verify the tree and close the series.
-Both admissions spent. No further host action or inference.
-Preserve all banks, attempts, receipts, services, branches,
-worktrees and tags. No downloads, fees, training, service changes,
-push or publication.
+**Next** Stop. [Research context](research-plan.md#qwen35-behavioral-feasibility).
+The current contrasts leave trust in a reference and awareness
+of evaluation unresolved. No further workload is authorized here.
+
+Preserve every bank, attempt, receipt, branch, worktree and tag.
+No host or service changes, inference, training, downloads, fees,
+push or publication. Spark-B remains [reserved](decisions/ADR-0105-qwen-spark-inference.md#standing-exclusive-reservation).
+The series-only telemetry exception ends here. For separately
+authorized future work use the [standing window](methods/compute.md#prospective-spark-b-idle-window).

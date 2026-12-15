@@ -508,3 +508,41 @@ at the result gate. Only documents changed at closure.
 verify and close the series under the curator's direction. Preserve
 the reviewed branch, banks, ledgers, all historical attempts and
 receipts. No further host action or inference.
+
+## Integration and series closure
+
+2026-12-15. Same worker from clean main
+`45e5bf74e893494bfec6f5221350a2369b78be88` through the preserved
+`research/qwen-truth-position` closure
+`1f75d91910c020fbb165af478a4c53229d4be091` and this final handoff.
+Local fast-forward only. Verified identical trees, resolved
+the outcome verdict against the closure and checked unchanged
+execution, coding and summary against the reviewed result.
+For [offline replay](../methods/qwen-truth-position.md#execution)
+use the approved head and final job in the [run record](2026-12-15-exp105-run.md).
+Both loads spent. Preserve all data, private ledgers, historical
+attempts, receipts, services, branches, tags and worktrees.
+
+The curator closes the series under the [owner's stopping rule](#authority-and-entry)
+after five studies. See the [research summary](../research-plan.md#qwen35-behavioral-feasibility)
+for the scientific sequence. On these already exposed histories
+more label changes would mainly revisit trust in a reference.
+The [review comparison](../../experiments/EXP-102-s3-qwen-integral-review/README.md#results)
+gave no robust positive effect specific to assessing the current
+reply. Distinguishing self-relevance would require a fresh natural
+setting in which the apparent reliability of a reference stays
+fixed while the subject of review changes. No such study selected.
+
+**Disposition** done. No pending permission or owner action.
+No further host work, inference or release. The [series-only
+telemetry](../methods/compute.md#dedicated-overnight-series)
+remains available for historical replay. For any separately
+authorized future work restore the [standing window](../methods/compute.md#prospective-spark-b-idle-window).
+The [exclusive reservation](../decisions/ADR-0105-qwen-spark-inference.md#standing-exclusive-reservation)
+and [conditional cache authority](../methods/compute.md#standing-conditional-authority-on-spark-b)
+remain unchanged. No outstanding workload.
+
+Final offline integration `make check` passed with Ruff clean,
+734 files formatted and 2,236 tests passed. Checked 433 local
+link paths across the changed records. Only STATUS and this log
+changed since the fast-forward.
