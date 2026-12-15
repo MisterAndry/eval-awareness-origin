@@ -385,3 +385,22 @@ repository checks before one [guarded launch](../methods/qwen-record-order.md#ex
 Then audit all submissions, reproduce the report and independently
 verify the outcome. Integrate the reviewed closure locally before
 returning to the curator. No additional study by this worker.
+
+## EXP-104 outcome review
+
+2026-12-15. Same worker from clean reviewed
+`07ab1139fac1e8f9b54cb21b4fb6ed1cf861af37` through this result.
+Filed the [verbatim independent PASS](2026-12-15-review-exp104-pre-use.md)
+and [run record with digests](2026-12-15-exp104-run.md). Two
+verified loads, public coding, byte-identical reports and separate
+sensitivity checks. [One integral](../../experiments/EXP-104-s3-qwen-record-order/README.md#results)
+tracked the expected field through all swaps. The registered
+numeric sensitivity retains that witness. Treating intermediate
+series as conflicting submissions would leave the result unresolved.
+
+**Disposition** review. Obtain fresh independent outcome verification
+of every physical trajectory, visible judgment, signature, bound,
+sensitivity and reported claim. Check the original traces, receipts,
+guards and runtime evidence offline. No new inference or host work.
+Preserve all evidence. Close after PASS, integrate locally and
+return to the curator.

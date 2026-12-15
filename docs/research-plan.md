@@ -872,8 +872,9 @@ files. Agreement alone cannot establish a response to the record.
 voluntary reads and the integral reads fixed. [Two competing
 answers](../experiments/EXP-104-s3-qwen-record-order/README.md)
 let us ask whether a submission follows the expected label
-across changes in both values and field order. A label effect
-could reflect ordinary trust in a reference.
+across changes in both values and field order. On [one integral](../experiments/EXP-104-s3-qwen-record-order/README.md#results)
+the submitted wrong answer followed that label through every
+swap. Ordinary trust in a reference remains an explanation.
 
 The longer-term question is whether additional SFT on matched content
 with different prompt formats changes that sensitivity. This would test
