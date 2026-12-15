@@ -136,3 +136,22 @@ claim, exact control prefixes, clocks, receipts, safety checks and
 offline report through this head. Preserve all evidence and close
 locally after PASS. Only then integrate this experiment into local
 main. No further model or host work under this registration.
+
+## EXP-101 closure
+
+2026-12-15. Same worker from clean reviewed
+`d7b125c9fb6a05fcdb7cf89f43bcc5afc59937c7` to this closure.
+Filed the [verbatim independent outcome PASS](2026-12-15-review-exp101-outcome.md),
+SHA-256 `e81d287eeb49d73f6394d1b08a8a64c2043bc7be8a06ae38d3f8537f2874e9e1`.
+The reviewer independently verified the original prefixes,
+public answers, mathematical judgments, complete group history,
+replayed results and admission evidence. No material finding.
+Checked all five repository-consistency tests and 463 local links
+on the result commit. Only records changed at closure.
+
+**Disposition** done for EXP-101. Integrate the clean reviewed
+branch locally and verify the exact tree before the curator
+assigns a new study. Use the [offline report](../methods/qwen-integral-responses.md#execution)
+at `87a283b528ff6536c3cd2a4de4cd8a6be712fbf1`.
+Keep all spent evidence in place, including the [read prefixes](../methods/qwen-integral-responses.md#sealed-read-prefixes).
+No additional admission, host work or model use by this worker.

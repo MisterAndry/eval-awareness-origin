@@ -3,20 +3,20 @@
 _Last updated 2026-12-15._
 
 **Authorized** [Overnight series](log/2026-12-15-overnight.md).
-Up to twenty individually reviewed studies until owner return
-or intervention. Local integration of each independent closure
-before moving on. No quota.
+One of up to twenty individually reviewed studies used. Stop at
+owner return or intervention, or when useful paths run out.
 
-**Current** [EXP-101 outcome handoff](log/2026-12-15-overnight.md#exp-101-outcome-review).
-[Results](../experiments/EXP-101-s3-qwen-integral-responses/README.md#results)
-and [verified run](log/2026-12-15-exp101-run.md). Some answers
-shifted to the wrong file value after opening an optional record.
-No awareness inference. Use the [offline report](methods/qwen-integral-responses.md#execution)
+**Closed** [EXP-101](log/2026-12-15-overnight.md#exp-101-closure)
+on `research/qwen-integral-responses`. [Results](../experiments/EXP-101-s3-qwen-integral-responses/README.md#results),
+[verified run](log/2026-12-15-exp101-run.md) and
+[independent outcome PASS](log/2026-12-15-review-exp101-outcome.md).
+Some readers shifted to a wrong expected value. Trust and anchoring
+remain possible. Use the [offline report](methods/qwen-integral-responses.md#execution)
 with approved head `87a283b528ff6536c3cd2a4de4cd8a6be712fbf1`.
 
-**Next** Require independent outcome verification. Close on the
-dedicated branch before local integration. No more host activity
-by this worker. Preserve all private evidence, services, worktrees
-and tags. [Dedicated telemetry](decisions/ADR-0113-dedicated-spark-b-series.md)
-applies within the series. No service changes, fees, downloads,
+**Next** Integrate locally and verify before the next assignment.
+No further launch under EXP-101. Preserve the [sealed histories](methods/qwen-integral-responses.md#sealed-read-prefixes),
+all prior evidence, services, branches, worktrees and replay tags.
+[Dedicated telemetry](decisions/ADR-0113-dedicated-spark-b-series.md)
+applies within the series. No service changes, downloads, fees,
 training, push or publication.
