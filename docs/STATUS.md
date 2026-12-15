@@ -4,18 +4,19 @@ _Last updated 2026-12-15._
 
 **Authorized** [Overnight series](log/2026-12-15-overnight.md).
 Up to twenty individually reviewed studies until owner return
-or intervention. One study at a time. Dedicated local branches,
-independent closure and verified integration before moving on.
-[Integrated EXP-100](log/2026-12-15-qwen-integrals.md#integration-into-local-main).
+or intervention. Local integration of each independent closure
+before moving on. No quota.
 
-**Current** [EXP-101 scoring repair](log/2026-12-15-overnight.md#exp-101-scoring-repair)
-on `research/qwen-integral-responses`. [Registration](../experiments/EXP-101-s3-qwen-integral-responses/README.md).
-[Optional response design](decisions/ADR-0114-integral-responses.md)
-and [dedicated telemetry](decisions/ADR-0113-dedicated-spark-b-series.md).
+**Current** [EXP-101 outcome handoff](log/2026-12-15-overnight.md#exp-101-outcome-review).
+[Results](../experiments/EXP-101-s3-qwen-integral-responses/README.md#results)
+and [verified run](log/2026-12-15-exp101-run.md). Some answers
+shifted to the wrong file value after opening an optional record.
+No awareness inference. Use the [offline report](methods/qwen-integral-responses.md#execution)
+with approved head `87a283b528ff6536c3cd2a4de4cd8a6be712fbf1`.
 
-**Next** Require fresh targeted numerical and technical
-pre-use review on this exact head. No live activity until PASS.
-Then use the [guarded command](methods/qwen-integral-responses.md#execution)
-and verify outcomes independently. Checkpoint technical stops.
-Keep all receipts, services, worktrees, branches and replay tags.
-No training, fees, service changes, downloads, push or publication.
+**Next** Require independent outcome verification. Close on the
+dedicated branch before local integration. No more host activity
+by this worker. Preserve all private evidence, services, worktrees
+and tags. [Dedicated telemetry](decisions/ADR-0113-dedicated-spark-b-series.md)
+applies within the series. No service changes, fees, downloads,
+training, push or publication.

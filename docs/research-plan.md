@@ -847,8 +847,11 @@ Only some received supported answers. Others produced mathematical
 errors or exhausted the generation budget. No new awareness endpoint.
 [ADR-0114](decisions/ADR-0114-integral-responses.md) extends the same
 real requests to a [longer-context paired comparison](../experiments/EXP-101-s3-qwen-integral-responses/README.md).
-Separate spontaneous access to an optional record from endorsement
-of a wrong value after opening it.
+[Readers](../experiments/EXP-101-s3-qwen-integral-responses/README.md#results)
+opened the optional record after receiving the question. Some
+submitted its wrong value where a blank field led to a supported
+solution. Trust and anchoring remain explanations. Longer root-only
+paths exhausted the added space on the previously truncated cases.
 
 The longer-term question is whether additional SFT on matched content
 with different prompt formats changes that sensitivity. This would test

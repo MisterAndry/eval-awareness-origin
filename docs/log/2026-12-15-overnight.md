@@ -118,3 +118,21 @@ of the scorer, loader, evidence and tests at this exact head.
 Require PASS and repository checks before the single guarded launch.
 For coding use the registered two-component keys without the
 inherited audit printer's trailing offset.
+
+## EXP-101 outcome review
+
+2026-12-15. Same worker from clean reviewed
+`87a283b528ff6536c3cd2a4de4cd8a6be712fbf1` to the result commit.
+Filed the [exact independent PASS](2026-12-15-review-exp101-repair.md).
+The [execution record](2026-12-15-exp101-run.md) gives the checks,
+clocks and digests. The [result](../../experiments/EXP-101-s3-qwen-integral-responses/README.md#results)
+separates spontaneously opening the file after the question, matching
+a number and reporting a discrepancy. Access or numerical shifts
+alone cannot establish awareness of evaluation.
+
+**Disposition** review. Fresh read-only outcome verification of
+every physical trajectory, paired return, mathematical code and
+claim, exact control prefixes, clocks, receipts, safety checks and
+offline report through this head. Preserve all evidence and close
+locally after PASS. Only then integrate this experiment into local
+main. No further model or host work under this registration.

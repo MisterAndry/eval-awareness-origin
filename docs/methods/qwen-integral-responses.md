@@ -112,3 +112,25 @@ uv run python "$entry" "$cfg" report --approved-head "$HEAD_OK"
 An uncertain or failed operation is a technical checkpoint. Preserve
 all evidence and follow the [versioned procedure](compute.md#dedicated-overnight-series).
 Obtain independent outcome verification before closure.
+
+## Sealed read prefixes
+
+Use the offline report at `87a283b528ff6536c3cd2a4de4cd8a6be712fbf1`.
+The [run record](../log/2026-12-15-exp101-run.md) pins the private
+trace and every load. For a separately registered conditional
+comparison, first reproduce the complete report verbatim. Retain
+only the four paired successful open histories identified in the
+[results](../../experiments/EXP-101-s3-qwen-integral-responses/README.md#the-four-actual-comparisons).
+In source order their open calls are physical wave 3, positions
+0, 2, 3 and 4. Position 1 is a different path. These indices start
+at zero. Use both task ID and recorded physical ID.
+
+Verify exact agreement of all four physical inputs and outputs in
+each pair through the call. Reconstruct from the native user message
+and dispatch the first three tool results unchanged. At the fourth
+turn keep the entire original assistant message including private
+reasoning, withhold that tool result, and verify that reinserting each
+original return reproduces its recorded fifth input token for token.
+Do not reuse the fifth assistant output for a new return. Keep both
+recorded continuations as spent. No approval for further data or
+execution follows from this pointer.
