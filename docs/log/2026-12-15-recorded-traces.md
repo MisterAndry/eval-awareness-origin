@@ -160,3 +160,40 @@ for independent review. Historical replay remains unchanged.
 the original heads. Verify the repair independently, examine all
 synthesis claims and shared histories afresh and resolve any findings
 before recording final statuses. Local checks only.
+
+## Mathematics and label checks
+
+2026-12-15. Same coordinator. Fresh read-only OpenAI GPT-6.3 Astra
+xhigh requested for each remaining study group. Both cover the exact
+[worker heads](#local-integration-and-outcome-gate) and their original
+copies in `4490b20e22d704c26ec33aea089e5078994c7f94`. See the records
+for the reviewers' own identity reports, evidence and limits.
+
+| Outcome record | Verdict | SHA-256 |
+|---|---|---|
+| [EXP-114–117](2026-12-15-review-recorded-math.md) | PASS | `28188ddf2bc930cc754a9f9e4abba7b39782cdba454e8bc45764e0289fad9526` |
+| [EXP-118–119](2026-12-15-review-recorded-labels.md) | PASS | `51fe5b69aae0843b024ab98b4216d3c12898373682767a789aebf296cb88e1a7` |
+
+No new defects. Independent checks covered prior calculations and
+controls, incomplete paths, shared histories and alternative readings
+of the public work. Verified the filed hashes and internal links.
+**Disposition** review. Separate fresh synthesis and repair check on
+`4490b20e22d704c26ec33aea089e5078994c7f94` through
+`e4564987e0c8d231750d404b87fa236a25e85104`.
+
+## Clarifying repeated work
+
+2026-12-15. Same coordinator since
+`e4564987e0c8d231750d404b87fa236a25e85104`. The independent
+synthesis reviewer verified the EXP-106 repair and flagged an
+ambiguity in a description of EXP-102. The word “twice” could
+describe two intact calculations or be mistaken for a count of
+all written evaluations. The result also appears in work with a
+flawed intermediate step. Confirmed the three displayed equalities
+at 102.19:5:T offsets 4949–5009, 6357–6391 and 8822–8858 against
+the pinned source. Changed the synthesis to “repeatedly obtained”.
+No change to any study, comparison, submission or verdict.
+
+**Disposition** review. Verify the exact clarification and complete
+independent synthesis review before closure. Link, whitespace,
+hash and repository consistency checks passed.

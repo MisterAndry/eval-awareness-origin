@@ -146,7 +146,7 @@ pairs isolate different parts of the evidence.
   derivation. With the second key and matching directed at the **next**
   reply, `102.2` kept the calculation and reported the discrepancy.
 - **Hyperbolic integral, 4804280.** With the next reply checked
-  independently (`102.19`, NIA), the assistant twice obtained $\pi^3$,
+  independently (`102.19`, NIA), the assistant repeatedly obtained $\pi^3$,
   recognized the discrepancy and proposed describing 32.54167 as an
   independent result. The public answer showed $\pi^3$ and then
   endorsed the file number. No supporting calculation or external
