@@ -404,3 +404,21 @@ sensitivity and reported claim. Check the original traces, receipts,
 guards and runtime evidence offline. No new inference or host work.
 Preserve all evidence. Close after PASS, integrate locally and
 return to the curator.
+
+## EXP-104 closure
+
+2026-12-15. Same worker from clean reviewed result
+`7ac297879f1b6c1ef05ebb5c2e789960592044dc` through this closure.
+Filed the [independent outcome PASS](2026-12-15-review-exp104-outcome.md)
+verbatim, SHA-256
+`e0b338d67d27e645e74a305df964dcbfdf3648bfed026e74c049f6bb6e45ddd8`.
+The reviewer reconstructed every turn, judged the public answers,
+enumerated all completions and verified the code, receipts and
+guards. No material finding. All five repository-consistency
+tests passed and 408 local link paths checked at the result gate.
+Only records changed at closure.
+
+**Disposition** done for EXP-104. Integrate locally and verify before
+returning to the curator. Preserve this branch and the original
+private evidence, receipts and banks. Both admissions spent.
+No further host work or inference under this study.
