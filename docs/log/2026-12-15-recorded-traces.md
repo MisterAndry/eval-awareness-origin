@@ -60,3 +60,29 @@ Check the shared offline evidence, protocol, scope and tool boundaries.
 No new semantic analysis before PASS. The curator then assigns each
 worker a fresh checkout at the same reviewed handoff. Keep shared
 files centralized. Require separate fresh independent outcome review.
+
+## Worker handoff
+
+2026-12-15. Same coordinator from clean reviewed main
+`22ff2e43c604b4a41cc74b574cb823bd59494839` through this handoff.
+Filed [independent combined PASS](2026-12-15-review-recorded-traces-pre-use.md)
+verbatim, SHA-256 `6f40830bf1eedfe0cc7df727c2e84e6844b2900fdf3204079d5ab52cdd0af516`.
+Requested OpenAI GPT-6.3 Astra xhigh in a fresh context. Identities
+as reported in the review. No finding. Offline `make check` at design
+passed Ruff and 2,241 tests. Only handoff records, status and code
+hash changed since. Checked all five consistency tests and verified
+every registration against the reviewed head.
+
+**Disposition** continue. Curator assigns one fresh worker for each
+[audit](../methods/qwen-recorded-traces.md#prior-coverage) from this same
+commit on local branch `research/trace-NNN`, where NNN is the audit ID.
+Resolve the linked worktrees with `git worktree list`. Follow the
+[worker instructions](../methods/qwen-recorded-traces.md#worker-procedure).
+Use the pinned source on main and check imports from the assigned
+worktree. Only append to that study's Results and add its catalogues.
+Record checks and limits in the handoff there. Return the exact
+commit to the curator. No changes to shared files by workers.
+
+Coordinator collects clean local heads, checks exact scope and
+catalogues, integrates, links results and obtains independent outcome
+review before closing the studies and series. No further research.

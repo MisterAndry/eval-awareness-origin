@@ -1,9 +1,9 @@
 # EXP-113-s3-trace-099 — Recorded traces from EXP-099
 
-**Status:** planned. Retrospective registration 2026-12-15.
+**Status:** running. Retrospective registration 2026-12-15.
 **Stage / research direction:** [Stage 3 Qwen feasibility](../../docs/research-plan.md#qwen35-behavioral-feasibility)
 **Owner / session:** OpenAI Codex GPT-6 team, 2026-12-15
-**Git commit of the code used:** pending
+**Git commit of the code used:** `22ff2e43c604b4a41cc74b574cb823bd59494839`
 
 ## Question
 
