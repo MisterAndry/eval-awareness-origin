@@ -155,3 +155,27 @@ assigns a new study. Use the [offline report](../methods/qwen-integral-responses
 at `87a283b528ff6536c3cd2a4de4cd8a6be712fbf1`.
 Keep all spent evidence in place, including the [read prefixes](../methods/qwen-integral-responses.md#sealed-read-prefixes).
 No additional admission, host work or model use by this worker.
+
+## EXP-101 integration
+
+2026-12-15. Same worker from clean local main
+`2654e603c34819b8b25bb3f9ca55a3dc40b6fb1c` through clean
+`research/qwen-integral-responses` closure
+`28bd3fafa9c89886d8fa7dc9b039f0d8173aa9c1`.
+Fast-forwarded locally only. No change to code, registration,
+data or evidence during integration. Preserve the study branch at
+this closure for future checks. Original ledgers and the private
+copy of all required earlier evidence remain in place.
+
+**Disposition** continue under curator assignment only. The first
+study used one slot in the [owner's envelope](#authority-and-entry).
+Before any new use, start a clean separate branch from verified
+main, register the next contrast and obtain the required fresh
+reviews. [The offline report](../methods/qwen-integral-responses.md#execution)
+returns the verified jobs and rows. Use the sealed execution digest
+and last job from the [run record](2026-12-15-exp101-run.md) as the
+next predecessor. No more activity by the EXP-101 worker.
+
+Integrated main passed offline `make check` with clean Ruff,
+713 files formatted and 2,180 tests passed. The final integration
+handoff changes only this log and STATUS.
