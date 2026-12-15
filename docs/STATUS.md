@@ -8,8 +8,8 @@ Index the reviewed numbers from the [closed audits](log/2026-12-15-recorded-trac
 with permanent citations, eligible units and uncertainty. Preserve
 all original results, branches, worktrees and private evidence.
 
-**Next** Obtain fresh independent
-review of its scientific accuracy and usability before integrating
+**Next** Check the wording refinements against the [independent reviews](log/2026-12-15-review-qwen-metrics.md)
+before integrating
 on local main. No new analysis, traces, model execution, external
 access, service use, credential use, cleanup or push.
 

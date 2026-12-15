@@ -217,5 +217,5 @@ def test_qwen_metric_reference():
     snapshot = hashlib.sha256(index.read_bytes())
     for path in sorted(reports):
         snapshot.update(reports[path].encode())
-    reviewed = "6539a71c52df03e28d376aa2b9ce06cc2c6117f7dd72d68ffee7d44924587fae"
+    reviewed = "d2dc485d9ebbf9aab5273f4b112272d1726613a9316aff4172f78ac3e0abfee4"
     assert snapshot.hexdigest() == reviewed

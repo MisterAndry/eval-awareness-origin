@@ -47,3 +47,23 @@ committed range from entry. Verify the scientific wording, units,
 bounds and selected cases against each linked report. Check extension,
 drift detection and reader navigation. Return scoped records to this
 coordinator. No access to private data or execution of experiments.
+
+## Independent checks and wording
+
+2026-12-15. Same coordinator from
+`cfa2c691db01cc3df560662beb5878e14f9710e2` to this commit.
+Both [independent checks](2026-12-15-review-qwen-metrics.md)
+passed at that head. Offline `make check` passed Ruff and 2,242 tests
+(pytest 244.52 seconds). Verified all fourteen preceding worker heads
+on main, the tracked summary digests against the [manifest](../../configs/evals/qwen-recorded-traces.yaml)
+and absence of changes to any study or configuration.
+
+Clarified partial reader overlap in the Spark comparison and made
+three filtered descriptions self-contained. No change to any value,
+unit, scope, cited study or rule. Updated the test pin only. Ruff,
+all six repository checks, whitespace and link checks passed.
+Page SHA-256 `4270f36031b246c26ac4bb09671b4ee8cde3e75738cf2efb7f790f3ebb6f680d`.
+TSV SHA-256 `e448ef96c6e739e48f5638ce4f0138c77efb180e25dfa3ffd81dbcdc863d9e3b`.
+
+**Disposition** review. Targeted check of the four descriptions,
+added link and reviewed checksum at this head. Then integrate locally.
