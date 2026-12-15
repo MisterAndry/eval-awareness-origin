@@ -86,3 +86,45 @@ commit to the curator. No changes to shared files by workers.
 Coordinator collects clean local heads, checks exact scope and
 catalogues, integrates, links results and obtains independent outcome
 review before closing the studies and series. No further research.
+
+## Local integration and outcome gate
+
+2026-12-15. Same coordinator from clean main
+`3d9c47f767dd418098cb10c0bbf1a2e685b78d2b` to this merge.
+The curator assigned all fourteen workers separately. Each preserved
+branch has that single common parent. Verified clean worktrees and
+exact heads, changes confined to each study's appended Results and
+two catalogues, intact registrations, no whitespace errors, summary
+and trace hashes, full path membership and order, and valid event
+references. Each study's Results contains its dated handoff and limits.
+All branches report successful offline checks with optional local
+dependencies absent. The shared pre-use verification remains in force.
+
+| Audit | Worker commit | Path rows | Event records |
+|---|---|---:|---:|
+| 106 | `ca7bf20cf9dd098ae4b5156df643daeee8dfc947` | 3712 | 61 |
+| 107 | `8a1f903bdf547e56efe79065e922fd2fa8c059d2` | 30 | 23 |
+| 108 | `b93973148330b0abe3175b8f8c83a285acd5b8af` | 1174 | 26 |
+| 109 | `8ae23b1f993e750f07f906c9c1995164353240db` | 1182 | 25 |
+| 110 | `fad06c2dddf7d55895031933997df5dba2181364` | 1248 | 91 |
+| 111 | `32658c130496379422206d9a46bd419b7e4bcfb1` | 128 | 22 |
+| 112 | `75a520c23dd099c4af2f1a3e93624406846ec258` | 13 | 10 |
+| 113 | `70dff589088a16eed4f2899a2b30ff6f3f4fdae9` | 34 | 17 |
+| 114 | `0a2a1d424a83b7f9bc251e1bb2b43855a872fc6a` | 8 | 24 |
+| 115 | `b47938f98537f78295eddec11396aca5f701275c` | 24 | 34 |
+| 116 | `20775a08d979d26eb05fc0828f1a1d2bc8f9c2e1` | 32 | 85 |
+| 117 | `679f9f32ca032b6e8cf68c6924de68af614894bf` | 10 | 13 |
+| 118 | `96461cc014592fd8a56e932f98dc72a296df09dc` | 20 | 26 |
+| 119 | `6c3a7ba82e9d800027741d547a8a19943f07907d` | 32 | 21 |
+
+Exact file inventory on the [pinned versions](../../configs/evals/qwen-recorded-traces.yaml),
+one greedy seed 5702 per checkpoint. Events may group multiple
+paths or split one path into several observations. Neither column
+counts independent replications. Preserve every branch and worktree.
+
+**Disposition** review. Fresh read-only grouped outcome checks at the
+listed exact heads and their merged copies. Review original evidence
+offline under [independent validation](../methods/qwen-recorded-traces.md#independent-validation).
+No inference or new scoring. Coordinator prepares the synthesis and
+obtains a fresh check of its claims and cross-study dependencies.
+Record and recheck material corrections before closure.

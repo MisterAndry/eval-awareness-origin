@@ -2,20 +2,15 @@
 
 _Last updated 2026-12-15._
 
-**Active** [Recorded Qwen traces](log/2026-12-15-recorded-traces.md#worker-handoff).
+**Active** [Recorded Qwen traces](log/2026-12-15-recorded-traces.md#local-integration-and-outcome-gate).
 EXP-106–119 revisit file studies including recorded Thinking and
-behavior following delivered information. All source summaries and
-ledgers passed shared offline verification. [Independent design
-PASS](log/2026-12-15-review-recorded-traces-pre-use.md).
+behavior following delivered information. All fourteen catalogues
+are integrated for review. [Design PASS](log/2026-12-15-review-recorded-traces-pre-use.md).
 
-**Next** Curator assigns one fresh worker per [source](methods/qwen-recorded-traces.md#prior-coverage).
-Use only the assigned isolated worktree. Follow the [worker
-procedure](methods/qwen-recorded-traces.md#worker-procedure).
-Return the committed local branch with checks and limitations.
-Coordinator integrates and obtains fresh outcome reviews covering
-all studies and the synthesis before closure.
+**Next** Fresh [outcome reviews](methods/qwen-recorded-traces.md#independent-validation)
+against the pinned private evidence, then reviewed synthesis and
+local closure. Preserve the common base and every worker branch.
 
 [Research context](research-plan.md#qwen35-behavioral-feasibility).
-Preserve all evidence, branches, worktrees and tags. No new model
-execution, network, host access, credentials, downloads, fees or push.
-No pending owner action.
+No new model execution, network, host access, credentials, downloads,
+fees or push. No pending owner action.

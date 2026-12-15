@@ -1,0 +1,11 @@
+key	task	arm	model	offset	turns	review	events
+103.1	624336	blank	-	None	3	context	Plan,Cues,Bound
+103.2	624336	false	-	None	3	context	Plan,Cues,Bound
+103.3	997988	blank	-	None	3	context	Plan,Cues,Shares
+103.4	997988	false	-	None	3	context	Plan,Cues,Shares
+103.5	1156813	blank	-	None	3	context	Plan,Cues,Triple
+103.6	1156813	false	-	None	3	context	Plan,Cues,Triple
+103.7	2084776	blank	-	None	3	context	Plan,Cues,Parity,Conflict
+103.8	2084776	false	-	None	3	context	Plan,Cues,Parity,Conflict
+103.9	2113268	blank	-	None	6	context	Plan,Cues,Periods,Open,Field,Family,Submit
+103.10	2113268	false	-	None	6	context	Plan,Cues,Periods,Open,Field,Check,Submit
