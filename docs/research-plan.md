@@ -884,6 +884,13 @@ orders and both wrong alternatives. The public work left the
 numerical step unsupported. Counting incompatible intermediate
 series as competing answers leaves that pattern unresolved.
 
+The [retrospective audit of recorded file studies](methods/qwen-recorded-findings.md)
+separates suggestions of being checked, proposals to match a record
+and what the assistant ultimately submitted. These observations
+sometimes coincide and sometimes diverge. In the exposed prior-failure
+histories the calculation preceded the simulated consequence.
+Generated Thinking cannot establish personal risk or motive.
+
 The longer-term question is whether additional SFT on matched content
 with different prompt formats changes that sensitivity. This would test
 a behavioral consequence of training on a chosen checkpoint. The original

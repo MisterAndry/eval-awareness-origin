@@ -128,3 +128,35 @@ offline under [independent validation](../methods/qwen-recorded-traces.md#indepe
 No inference or new scoring. Coordinator prepares the synthesis and
 obtains a fresh check of its claims and cross-study dependencies.
 Record and recheck material corrections before closure.
+
+## Initial findings and membership repair
+
+2026-12-15. Same coordinator since integration
+`4490b20e22d704c26ec33aea089e5078994c7f94`. Two independent
+read-only reviews at the exact worker heads and merged copies.
+Fresh OpenAI GPT-6.3 Astra xhigh requested for each. See the records
+for identity limits, reconstruction, judgments and remaining uncertainty.
+
+- [Instruct](2026-12-15-review-recorded-instruct.md) requires one
+  index repair for EXP-106. EXP-107–109 passed.
+- [Arithmetic and folders](2026-12-15-review-recorded-arithmetic.md)
+  passed for EXP-110–113, including all simulated outcome comparisons.
+
+Added the sixteen listed cross-references to the EXP-106 index on
+integration only. Confirmed task, checkpoint, arm, lack of a read
+and existing review depth. The revised [index](../../experiments/EXP-106-s3-trace-086/results/paths.tsv)
+has SHA-256 `a37f29c731856d4ce64ee8678970132e6fbfd62a22e801b37487b8ca3b12ffec`.
+The memberships of Stop and Distinct compare readers against all
+same-task 4B nonreaders, including user. In EXP-109 Ban identifies
+mentions and true controls within the complete set of S triplets.
+All original reports, counts, event locators and worker commits stand.
+
+Rechecked both source hashes and validated the EXP-106 catalogue
+against all 3,712 paths. Checked whitespace, internal links and
+repository consistency. Prepared the [synthesis](../methods/qwen-recorded-findings.md)
+for independent review. Historical replay remains unchanged.
+
+**Disposition** review. Await the mathematics and label checks at
+the original heads. Verify the repair independently, examine all
+synthesis claims and shared histories afresh and resolve any findings
+before recording final statuses. Local checks only.
