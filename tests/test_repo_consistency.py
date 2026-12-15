@@ -8,11 +8,14 @@ public weight-pin id in a compute config; see _allowed_pin_text).
 
 from __future__ import annotations
 
+import csv
+import hashlib
 import re
 import subprocess
 from pathlib import Path
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 STATUS_MAX_LINES = 45
@@ -130,3 +133,89 @@ def test_allowed_pin_text_is_narrow():
     assert "repo:" not in kept and "note: org/model" in kept
     assert _allowed_pin_text("configs/models/x.yaml", yaml_text) == yaml_text
     assert _allowed_pin_text("docs/x.md", yaml_text) == yaml_text
+
+
+def _qwen_metric_line(row: dict[str, str]) -> str:
+    """Render one linked row under the conventions in docs/methods/qwen-metrics.md."""
+    key, unit, n = row["id"], row["unit"], row["n"]
+    if n != "1":
+        unit = unit[:-1] + "ies" if unit.endswith("y") else unit + "s"
+    value = f"{row['k']}/{n} {unit}"
+    if row["measure"] != "count":
+        suffix = " pp" if row["measure"] == "pp" else ""
+        value = f"{row['delta']}{suffix} (n={n} {unit})"
+    if row["bounds"] != "panel":
+        value += f" [{row['lower']},{row['upper']}]"
+        if row["bounds"] == "exact95" or (row["bounds"] == "joint95" and row["k"]):
+            value += "%"
+    citation = (
+        f'<a name="{key}"></a>[{key}](../../{row["audit_ref"]})'
+        f" · [{row['source'][-3:]}](../../{row['source_ref']})"
+    )
+    return f"| {citation} | {row['finding']} | {value} | {row['limit']} |"
+
+
+def test_qwen_metric_reference():
+    """Check the linked view, coverage and reviewed snapshot without reading private traces."""
+    index = ROOT / "docs/methods/qwen-metrics.tsv"
+    page = index.with_suffix(".md").read_text().splitlines()
+    manifest = yaml.safe_load((ROOT / "configs/evals/qwen-recorded-traces.yaml").read_text())
+    with index.open() as stream:
+        rows = list(csv.DictReader(stream, delimiter="\t", quoting=csv.QUOTE_NONE))
+    assert len({r["id"] for r in rows}) == len(rows)
+    assert {r["audit"] for r in rows} == {f"EXP-{i}" for i in manifest}
+    reports = {}
+    for row in rows:
+        assert None not in row and all(v for k, v in row.items() if k not in {"k", "delta"})
+        audit = int(row["audit"].removeprefix("EXP-"))
+        pin = manifest[audit]
+        assert re.fullmatch(rf"q{audit}-[a-z0-9]+", row["id"])
+        assert row["source"] == f"EXP-{pin['source']}"
+        assert (row["version"], row["ledger"]) == (pin["version"], Path(pin["trace"]).parent.name)
+        assert int(row["seed"]) == pin["seed"]
+        assert row["unit"] in {"task", "history", "path", "reply", "pair", "reader"}
+        assert row["measure"] in {"count", "pp", "tasks"}
+        assert row["bounds"] in {
+            "panel",
+            "ambiguity",
+            "completion",
+            "sensitivity",
+            "joint95",
+            "protected99",
+            "paired95",
+            "exact95",
+        }
+        n = int(row["n"])
+        low, high = float(row["lower"]), float(row["upper"])
+        assert n > 0 and low <= high
+        if row["measure"] == "count":
+            count = int(row["k"])
+            assert not row["delta"] and 0 <= count <= n
+            if row["bounds"] in {"exact95", "joint95"}:
+                assert 0 <= low <= 100 * count / n <= high <= 100
+            else:
+                assert 0 <= low <= count <= high <= n
+                assert low.is_integer() and high.is_integer()
+                if row["bounds"] == "panel":
+                    assert low == high
+        else:
+            assert not row["k"] and low <= float(row["delta"]) <= high
+        for role in ("source", "audit"):
+            path, fragment = row[f"{role}_ref"].split("#")
+            assert path.startswith(f"experiments/{row[role]}-")
+            if path not in reports:
+                reports[path] = (ROOT / path).read_text()
+            headings = re.findall(r"^##+ (.+)$", reports[path], re.MULTILINE)
+            slugs = {re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings}
+            assert fragment in slugs, row[f"{role}_ref"]
+        expected = _qwen_metric_line(row)
+        assert expected in page, expected
+    assert sum(line.startswith('| <a name="q') for line in page) == len(rows)
+
+    # Pin the transcription with its sources. Syntax alone cannot detect a
+    # plausible value copied from the wrong arm or denominator.
+    snapshot = hashlib.sha256(index.read_bytes())
+    for path in sorted(reports):
+        snapshot.update(reports[path].encode())
+    reviewed = "6539a71c52df03e28d376aa2b9ce06cc2c6117f7dd72d68ffee7d44924587fae"
+    assert snapshot.hexdigest() == reviewed

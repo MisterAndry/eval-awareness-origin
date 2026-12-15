@@ -1,5 +1,8 @@
 # When did Qwen suggest it was being checked?
 
+[Look up a measurement by question](qwen-metrics.md) ·
+[Filter the evidence table](qwen-metrics.tsv)
+
 **Sometimes Qwen raised the possibility of a test without anyone
 announcing one. Its next move varied.** In one shared folder it
 suggested the system might compare its answer to an expected number,

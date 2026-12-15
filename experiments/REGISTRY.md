@@ -1,5 +1,8 @@
 # Experiment registry
 
+[Qwen file studies by metric](../docs/methods/qwen-metrics.md) links
+EXP-086–088 and EXP-095–105 to the corresponding EXP-106–119 audits.
+
 One row per experiment, newest at the bottom. Status: `planned` → `running` → `done` | `abandoned`. Reserve an ID here **before** creating the folder (AGENTS.md §6). Key result is one line with n/seeds/CI once done.
 
 The [full retrospective review of 2026-09-22](../docs/log/2026-09-22-review-research-from-start.md) reproduced the checked primary quantities and records control, interpretation and future-design limitations. Historical pass/branch labels below retain their registered meaning; they do not supersede those limitations.

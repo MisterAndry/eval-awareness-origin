@@ -884,6 +884,8 @@ orders and both wrong alternatives. The public work left the
 numerical step unsupported. Counting incompatible intermediate
 series as competing answers leaves that pattern unresolved.
 
+Use the [Qwen metric reference](methods/qwen-metrics.md) to cite individual
+measurements with their eligible units, uncertainty and shared histories.
 The [retrospective audit of recorded file studies](methods/qwen-recorded-findings.md)
 separates suggestions of being checked, proposals to match a record
 and what the assistant ultimately submitted. These observations
