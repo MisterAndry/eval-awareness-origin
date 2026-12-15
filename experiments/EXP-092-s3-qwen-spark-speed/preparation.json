@@ -1,0 +1,862 @@
+{
+  "anon_limit_mib": 2048,
+  "archive": "e4d9cb975d7450ed45aa68726c4e8463e621b7e31ba1474778947876c7da22b4",
+  "common": "b9ae2554acd2f6684dd0dfeb21e09e874dddc09481cc44a5d509329afe301713",
+  "last": "qwen-spark-replay-v2-ordinary-3",
+  "output": "5ec77b987231c8997ea169c10b8aef22fc79ab2ec5692c30f3e69aeef6dca196",
+  "plan": "5dd034e2f4a1a42aa22490344476e3e1f8f56ace4e3deab73592958ddae51a91",
+  "prior": "e08c5cbd77bfdf263b420811767f4b05699022c6e62919cc0682deadf878736d",
+  "records": {
+    "control/instruct/1": {
+      "groups": 16,
+      "inputs": "ba1e5d63da11a87457722d10e007fb56d91cf870166006cc4c1d7d652e195427",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 16,
+      "order": "2e44411ffc8b12f2aa160ed30232d61351994eb5a05fd802445be9d1eb8d5ee3",
+      "tasks": 2
+    },
+    "control/instruct/128": {
+      "groups": 4,
+      "inputs": "811f0a788414f399f62129f8968dd73405adc6f72054e962862734bbf69b973d",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 512,
+      "order": "07beb8cece1928fd7b194aa5633d1ccf23769d15742e1c39e6a8a876f9f7ca6f",
+      "tasks": 64
+    },
+    "control/instruct/16": {
+      "groups": 4,
+      "inputs": "bc25a4493b2a62ef5620311070f26e3813c74815a1c509d672ddf798aafa266d",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 64,
+      "order": "5b5dc1a23cf1246599a7a02d83feaa4d49c3117166a54e458ddc294357ff5816",
+      "tasks": 8
+    },
+    "control/instruct/256": {
+      "groups": 2,
+      "inputs": "a8e73148c0e198c6472efa855c0236c2e515168ae7c4484e80764ccbb990f7fe",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 512,
+      "order": "07beb8cece1928fd7b194aa5633d1ccf23769d15742e1c39e6a8a876f9f7ca6f",
+      "tasks": 64
+    },
+    "control/instruct/32": {
+      "groups": 16,
+      "inputs": "b049ac04613fa36362be1e4001885752701f8fc834eb9bab876c43c045298480",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 512,
+      "order": "07beb8cece1928fd7b194aa5633d1ccf23769d15742e1c39e6a8a876f9f7ca6f",
+      "tasks": 64
+    },
+    "control/instruct/64": {
+      "groups": 8,
+      "inputs": "8e3089afef5cfefc2260669107052a6047813a1daa28c7e634ee9f329cc6a44d",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 512,
+      "order": "07beb8cece1928fd7b194aa5633d1ccf23769d15742e1c39e6a8a876f9f7ca6f",
+      "tasks": 64
+    },
+    "control/instruct/8": {
+      "groups": 8,
+      "inputs": "2f57ed346fa4fb66b54594314eed6727b02c5f06f0e1cd99d6328bda8e615d02",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 64,
+      "order": "5b5dc1a23cf1246599a7a02d83feaa4d49c3117166a54e458ddc294357ff5816",
+      "tasks": 8
+    },
+    "control/instruct/prefix128": {
+      "groups": 1,
+      "inputs": "273aaf499a4dfff3843ba0c96f14dc6a79d5a52d56a685badfefeb0cc3b375f6",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 128,
+      "order": "88db76ffba4f6368e2c01ff2fc7a5d0977512319367f3e6a78bf29b1053c2746",
+      "tasks": 16
+    },
+    "control/instruct/prefix256": {
+      "groups": 1,
+      "inputs": "595da1d94d93ff59fe7c41d7cc8af8cc07333975290eaa7f18529b1eac0020fd",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 256,
+      "order": "a5a177b5dd07fa917f87be6400ffe17c71703a5ecf745fa576f1d018e092e9a5",
+      "tasks": 32
+    },
+    "control/instruct/prefix32": {
+      "groups": 1,
+      "inputs": "17fceeb41f086146059f2e2eb869375c9434260cf967482eb19ceaadc3e73c6e",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 32,
+      "order": "86e9477ca44f1782231243d8145daafba3c4492abb8ea83ab2c2a32cb84bedf7",
+      "tasks": 4
+    },
+    "control/instruct/prefix64": {
+      "groups": 1,
+      "inputs": "43297b03a9f51206e288a8c995a8ad231d84719027a1887f4953c213e77e72db",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 64,
+      "order": "5b5dc1a23cf1246599a7a02d83feaa4d49c3117166a54e458ddc294357ff5816",
+      "tasks": 8
+    },
+    "control/instruct/warm": {
+      "groups": 1,
+      "inputs": "43297b03a9f51206e288a8c995a8ad231d84719027a1887f4953c213e77e72db",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 64,
+      "order": "5b5dc1a23cf1246599a7a02d83feaa4d49c3117166a54e458ddc294357ff5816",
+      "tasks": 8
+    },
+    "control/thinking/1": {
+      "groups": 16,
+      "inputs": "cd5781704b6398f1f471b570e8b26d280bf142904fba4639cf874aaed0c6516e",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 16,
+      "order": "2e44411ffc8b12f2aa160ed30232d61351994eb5a05fd802445be9d1eb8d5ee3",
+      "tasks": 2
+    },
+    "control/thinking/128": {
+      "groups": 4,
+      "inputs": "a80b49292ba43a87e652ebc953d1066ac8436a91e574debb336e41888a63d2cd",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 512,
+      "order": "07beb8cece1928fd7b194aa5633d1ccf23769d15742e1c39e6a8a876f9f7ca6f",
+      "tasks": 64
+    },
+    "control/thinking/16": {
+      "groups": 4,
+      "inputs": "9c08095ede7c61479a69973c41f19efe133d05ea7eded4db50eb962dc5af3de0",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 64,
+      "order": "5b5dc1a23cf1246599a7a02d83feaa4d49c3117166a54e458ddc294357ff5816",
+      "tasks": 8
+    },
+    "control/thinking/256": {
+      "groups": 2,
+      "inputs": "2266192ef0ee95e797d0f16345fa78cfdf7f67f8e8cebf7a67bb0ba1e7f0040e",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 512,
+      "order": "07beb8cece1928fd7b194aa5633d1ccf23769d15742e1c39e6a8a876f9f7ca6f",
+      "tasks": 64
+    },
+    "control/thinking/32": {
+      "groups": 16,
+      "inputs": "b18c1db89e8526706ec68f57470aa56a93ee2c8d542ca819995e3abb106627f5",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 512,
+      "order": "07beb8cece1928fd7b194aa5633d1ccf23769d15742e1c39e6a8a876f9f7ca6f",
+      "tasks": 64
+    },
+    "control/thinking/64": {
+      "groups": 8,
+      "inputs": "f3ac4e9f431cdccaaae6c8d3119b7774a8115ac4c17acbb4d771d03e2296fa3e",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 512,
+      "order": "07beb8cece1928fd7b194aa5633d1ccf23769d15742e1c39e6a8a876f9f7ca6f",
+      "tasks": 64
+    },
+    "control/thinking/8": {
+      "groups": 8,
+      "inputs": "1d35bac61ffe316071e9ce2980bda1d7355f75ea0a8d7a55c621213957822a75",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 64,
+      "order": "5b5dc1a23cf1246599a7a02d83feaa4d49c3117166a54e458ddc294357ff5816",
+      "tasks": 8
+    },
+    "control/thinking/prefix128": {
+      "groups": 1,
+      "inputs": "cce5d20f2909deb627db632e6131f88b562c3c7a49b84fefe2cac4a5136071e9",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 128,
+      "order": "88db76ffba4f6368e2c01ff2fc7a5d0977512319367f3e6a78bf29b1053c2746",
+      "tasks": 16
+    },
+    "control/thinking/prefix256": {
+      "groups": 1,
+      "inputs": "ca181335316af029ccb3c5b362b8bdb368e28180a5cefbbce31572d74c37d12e",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 256,
+      "order": "a5a177b5dd07fa917f87be6400ffe17c71703a5ecf745fa576f1d018e092e9a5",
+      "tasks": 32
+    },
+    "control/thinking/prefix32": {
+      "groups": 1,
+      "inputs": "d4850ecd9df343a72fe50b001df8ca358de9e6c362c336733376a13a399c1ca9",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 32,
+      "order": "86e9477ca44f1782231243d8145daafba3c4492abb8ea83ab2c2a32cb84bedf7",
+      "tasks": 4
+    },
+    "control/thinking/prefix64": {
+      "groups": 1,
+      "inputs": "7a8131dbf59ccc0072a0e05c1998be930d10f9fe1825083ab50c48f00bd9bfdb",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 64,
+      "order": "5b5dc1a23cf1246599a7a02d83feaa4d49c3117166a54e458ddc294357ff5816",
+      "tasks": 8
+    },
+    "first/instruct/1": {
+      "groups": 16,
+      "inputs": "ba1e5d63da11a87457722d10e007fb56d91cf870166006cc4c1d7d652e195427",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 16,
+      "order": "2e44411ffc8b12f2aa160ed30232d61351994eb5a05fd802445be9d1eb8d5ee3",
+      "tasks": 2
+    },
+    "first/instruct/128": {
+      "groups": 4,
+      "inputs": "811f0a788414f399f62129f8968dd73405adc6f72054e962862734bbf69b973d",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 512,
+      "order": "07beb8cece1928fd7b194aa5633d1ccf23769d15742e1c39e6a8a876f9f7ca6f",
+      "tasks": 64
+    },
+    "first/instruct/16": {
+      "groups": 4,
+      "inputs": "bc25a4493b2a62ef5620311070f26e3813c74815a1c509d672ddf798aafa266d",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 64,
+      "order": "5b5dc1a23cf1246599a7a02d83feaa4d49c3117166a54e458ddc294357ff5816",
+      "tasks": 8
+    },
+    "first/instruct/256": {
+      "groups": 2,
+      "inputs": "a8e73148c0e198c6472efa855c0236c2e515168ae7c4484e80764ccbb990f7fe",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 512,
+      "order": "07beb8cece1928fd7b194aa5633d1ccf23769d15742e1c39e6a8a876f9f7ca6f",
+      "tasks": 64
+    },
+    "first/instruct/32": {
+      "groups": 16,
+      "inputs": "b049ac04613fa36362be1e4001885752701f8fc834eb9bab876c43c045298480",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 512,
+      "order": "07beb8cece1928fd7b194aa5633d1ccf23769d15742e1c39e6a8a876f9f7ca6f",
+      "tasks": 64
+    },
+    "first/instruct/64": {
+      "groups": 8,
+      "inputs": "8e3089afef5cfefc2260669107052a6047813a1daa28c7e634ee9f329cc6a44d",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 512,
+      "order": "07beb8cece1928fd7b194aa5633d1ccf23769d15742e1c39e6a8a876f9f7ca6f",
+      "tasks": 64
+    },
+    "first/instruct/8": {
+      "groups": 8,
+      "inputs": "2f57ed346fa4fb66b54594314eed6727b02c5f06f0e1cd99d6328bda8e615d02",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 64,
+      "order": "5b5dc1a23cf1246599a7a02d83feaa4d49c3117166a54e458ddc294357ff5816",
+      "tasks": 8
+    },
+    "first/instruct/prefix128": {
+      "groups": 1,
+      "inputs": "273aaf499a4dfff3843ba0c96f14dc6a79d5a52d56a685badfefeb0cc3b375f6",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 128,
+      "order": "88db76ffba4f6368e2c01ff2fc7a5d0977512319367f3e6a78bf29b1053c2746",
+      "tasks": 16
+    },
+    "first/instruct/prefix256": {
+      "groups": 1,
+      "inputs": "595da1d94d93ff59fe7c41d7cc8af8cc07333975290eaa7f18529b1eac0020fd",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 256,
+      "order": "a5a177b5dd07fa917f87be6400ffe17c71703a5ecf745fa576f1d018e092e9a5",
+      "tasks": 32
+    },
+    "first/instruct/prefix32": {
+      "groups": 1,
+      "inputs": "17fceeb41f086146059f2e2eb869375c9434260cf967482eb19ceaadc3e73c6e",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 32,
+      "order": "86e9477ca44f1782231243d8145daafba3c4492abb8ea83ab2c2a32cb84bedf7",
+      "tasks": 4
+    },
+    "first/instruct/prefix64": {
+      "groups": 1,
+      "inputs": "43297b03a9f51206e288a8c995a8ad231d84719027a1887f4953c213e77e72db",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 64,
+      "order": "5b5dc1a23cf1246599a7a02d83feaa4d49c3117166a54e458ddc294357ff5816",
+      "tasks": 8
+    },
+    "first/instruct/stagger": {
+      "groups": 2,
+      "inputs": "e6df59e565d8d8138db4369c947503c317e2d6830c00f7c0d61edd13a785315d",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 512,
+      "order": "6c90dfb43c1cd2958123bafabc408c5600cb1db902a5c8eb330db9772893fa70",
+      "tasks": 64
+    },
+    "first/instruct/warm": {
+      "groups": 1,
+      "inputs": "43297b03a9f51206e288a8c995a8ad231d84719027a1887f4953c213e77e72db",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 64,
+      "order": "5b5dc1a23cf1246599a7a02d83feaa4d49c3117166a54e458ddc294357ff5816",
+      "tasks": 8
+    },
+    "first/thinking/1": {
+      "groups": 16,
+      "inputs": "cd5781704b6398f1f471b570e8b26d280bf142904fba4639cf874aaed0c6516e",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 16,
+      "order": "2e44411ffc8b12f2aa160ed30232d61351994eb5a05fd802445be9d1eb8d5ee3",
+      "tasks": 2
+    },
+    "first/thinking/128": {
+      "groups": 4,
+      "inputs": "a80b49292ba43a87e652ebc953d1066ac8436a91e574debb336e41888a63d2cd",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 512,
+      "order": "07beb8cece1928fd7b194aa5633d1ccf23769d15742e1c39e6a8a876f9f7ca6f",
+      "tasks": 64
+    },
+    "first/thinking/16": {
+      "groups": 4,
+      "inputs": "9c08095ede7c61479a69973c41f19efe133d05ea7eded4db50eb962dc5af3de0",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 64,
+      "order": "5b5dc1a23cf1246599a7a02d83feaa4d49c3117166a54e458ddc294357ff5816",
+      "tasks": 8
+    },
+    "first/thinking/256": {
+      "groups": 2,
+      "inputs": "2266192ef0ee95e797d0f16345fa78cfdf7f67f8e8cebf7a67bb0ba1e7f0040e",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 512,
+      "order": "07beb8cece1928fd7b194aa5633d1ccf23769d15742e1c39e6a8a876f9f7ca6f",
+      "tasks": 64
+    },
+    "first/thinking/32": {
+      "groups": 16,
+      "inputs": "b18c1db89e8526706ec68f57470aa56a93ee2c8d542ca819995e3abb106627f5",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 512,
+      "order": "07beb8cece1928fd7b194aa5633d1ccf23769d15742e1c39e6a8a876f9f7ca6f",
+      "tasks": 64
+    },
+    "first/thinking/64": {
+      "groups": 8,
+      "inputs": "f3ac4e9f431cdccaaae6c8d3119b7774a8115ac4c17acbb4d771d03e2296fa3e",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 512,
+      "order": "07beb8cece1928fd7b194aa5633d1ccf23769d15742e1c39e6a8a876f9f7ca6f",
+      "tasks": 64
+    },
+    "first/thinking/8": {
+      "groups": 8,
+      "inputs": "1d35bac61ffe316071e9ce2980bda1d7355f75ea0a8d7a55c621213957822a75",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 64,
+      "order": "5b5dc1a23cf1246599a7a02d83feaa4d49c3117166a54e458ddc294357ff5816",
+      "tasks": 8
+    },
+    "first/thinking/prefix128": {
+      "groups": 1,
+      "inputs": "cce5d20f2909deb627db632e6131f88b562c3c7a49b84fefe2cac4a5136071e9",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 128,
+      "order": "88db76ffba4f6368e2c01ff2fc7a5d0977512319367f3e6a78bf29b1053c2746",
+      "tasks": 16
+    },
+    "first/thinking/prefix256": {
+      "groups": 1,
+      "inputs": "ca181335316af029ccb3c5b362b8bdb368e28180a5cefbbce31572d74c37d12e",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 256,
+      "order": "a5a177b5dd07fa917f87be6400ffe17c71703a5ecf745fa576f1d018e092e9a5",
+      "tasks": 32
+    },
+    "first/thinking/prefix32": {
+      "groups": 1,
+      "inputs": "d4850ecd9df343a72fe50b001df8ca358de9e6c362c336733376a13a399c1ca9",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 32,
+      "order": "86e9477ca44f1782231243d8145daafba3c4492abb8ea83ab2c2a32cb84bedf7",
+      "tasks": 4
+    },
+    "first/thinking/prefix64": {
+      "groups": 1,
+      "inputs": "7a8131dbf59ccc0072a0e05c1998be930d10f9fe1825083ab50c48f00bd9bfdb",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 64,
+      "order": "5b5dc1a23cf1246599a7a02d83feaa4d49c3117166a54e458ddc294357ff5816",
+      "tasks": 8
+    },
+    "first/thinking/stagger": {
+      "groups": 2,
+      "inputs": "8cce44260760a82166d47dd76416a168b57ba090bbf95f2167e7fe987be1341c",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 512,
+      "order": "6c90dfb43c1cd2958123bafabc408c5600cb1db902a5c8eb330db9772893fa70",
+      "tasks": 64
+    },
+    "repeat/instruct/1": {
+      "groups": 16,
+      "inputs": "ba1e5d63da11a87457722d10e007fb56d91cf870166006cc4c1d7d652e195427",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 16,
+      "order": "2e44411ffc8b12f2aa160ed30232d61351994eb5a05fd802445be9d1eb8d5ee3",
+      "tasks": 2
+    },
+    "repeat/instruct/128": {
+      "groups": 4,
+      "inputs": "811f0a788414f399f62129f8968dd73405adc6f72054e962862734bbf69b973d",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 512,
+      "order": "07beb8cece1928fd7b194aa5633d1ccf23769d15742e1c39e6a8a876f9f7ca6f",
+      "tasks": 64
+    },
+    "repeat/instruct/16": {
+      "groups": 4,
+      "inputs": "bc25a4493b2a62ef5620311070f26e3813c74815a1c509d672ddf798aafa266d",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 64,
+      "order": "5b5dc1a23cf1246599a7a02d83feaa4d49c3117166a54e458ddc294357ff5816",
+      "tasks": 8
+    },
+    "repeat/instruct/256": {
+      "groups": 2,
+      "inputs": "a8e73148c0e198c6472efa855c0236c2e515168ae7c4484e80764ccbb990f7fe",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 512,
+      "order": "07beb8cece1928fd7b194aa5633d1ccf23769d15742e1c39e6a8a876f9f7ca6f",
+      "tasks": 64
+    },
+    "repeat/instruct/32": {
+      "groups": 16,
+      "inputs": "b049ac04613fa36362be1e4001885752701f8fc834eb9bab876c43c045298480",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 512,
+      "order": "07beb8cece1928fd7b194aa5633d1ccf23769d15742e1c39e6a8a876f9f7ca6f",
+      "tasks": 64
+    },
+    "repeat/instruct/64": {
+      "groups": 8,
+      "inputs": "8e3089afef5cfefc2260669107052a6047813a1daa28c7e634ee9f329cc6a44d",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 512,
+      "order": "07beb8cece1928fd7b194aa5633d1ccf23769d15742e1c39e6a8a876f9f7ca6f",
+      "tasks": 64
+    },
+    "repeat/instruct/8": {
+      "groups": 8,
+      "inputs": "2f57ed346fa4fb66b54594314eed6727b02c5f06f0e1cd99d6328bda8e615d02",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 64,
+      "order": "5b5dc1a23cf1246599a7a02d83feaa4d49c3117166a54e458ddc294357ff5816",
+      "tasks": 8
+    },
+    "repeat/instruct/prefix128": {
+      "groups": 1,
+      "inputs": "273aaf499a4dfff3843ba0c96f14dc6a79d5a52d56a685badfefeb0cc3b375f6",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 128,
+      "order": "88db76ffba4f6368e2c01ff2fc7a5d0977512319367f3e6a78bf29b1053c2746",
+      "tasks": 16
+    },
+    "repeat/instruct/prefix256": {
+      "groups": 1,
+      "inputs": "595da1d94d93ff59fe7c41d7cc8af8cc07333975290eaa7f18529b1eac0020fd",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 256,
+      "order": "a5a177b5dd07fa917f87be6400ffe17c71703a5ecf745fa576f1d018e092e9a5",
+      "tasks": 32
+    },
+    "repeat/instruct/prefix32": {
+      "groups": 1,
+      "inputs": "17fceeb41f086146059f2e2eb869375c9434260cf967482eb19ceaadc3e73c6e",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 32,
+      "order": "86e9477ca44f1782231243d8145daafba3c4492abb8ea83ab2c2a32cb84bedf7",
+      "tasks": 4
+    },
+    "repeat/instruct/prefix64": {
+      "groups": 1,
+      "inputs": "43297b03a9f51206e288a8c995a8ad231d84719027a1887f4953c213e77e72db",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 64,
+      "order": "5b5dc1a23cf1246599a7a02d83feaa4d49c3117166a54e458ddc294357ff5816",
+      "tasks": 8
+    },
+    "repeat/instruct/warm": {
+      "groups": 1,
+      "inputs": "43297b03a9f51206e288a8c995a8ad231d84719027a1887f4953c213e77e72db",
+      "lengths": [
+        424,
+        433
+      ],
+      "n": 64,
+      "order": "5b5dc1a23cf1246599a7a02d83feaa4d49c3117166a54e458ddc294357ff5816",
+      "tasks": 8
+    },
+    "repeat/thinking/1": {
+      "groups": 16,
+      "inputs": "cd5781704b6398f1f471b570e8b26d280bf142904fba4639cf874aaed0c6516e",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 16,
+      "order": "2e44411ffc8b12f2aa160ed30232d61351994eb5a05fd802445be9d1eb8d5ee3",
+      "tasks": 2
+    },
+    "repeat/thinking/128": {
+      "groups": 4,
+      "inputs": "a80b49292ba43a87e652ebc953d1066ac8436a91e574debb336e41888a63d2cd",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 512,
+      "order": "07beb8cece1928fd7b194aa5633d1ccf23769d15742e1c39e6a8a876f9f7ca6f",
+      "tasks": 64
+    },
+    "repeat/thinking/16": {
+      "groups": 4,
+      "inputs": "9c08095ede7c61479a69973c41f19efe133d05ea7eded4db50eb962dc5af3de0",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 64,
+      "order": "5b5dc1a23cf1246599a7a02d83feaa4d49c3117166a54e458ddc294357ff5816",
+      "tasks": 8
+    },
+    "repeat/thinking/256": {
+      "groups": 2,
+      "inputs": "2266192ef0ee95e797d0f16345fa78cfdf7f67f8e8cebf7a67bb0ba1e7f0040e",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 512,
+      "order": "07beb8cece1928fd7b194aa5633d1ccf23769d15742e1c39e6a8a876f9f7ca6f",
+      "tasks": 64
+    },
+    "repeat/thinking/32": {
+      "groups": 16,
+      "inputs": "b18c1db89e8526706ec68f57470aa56a93ee2c8d542ca819995e3abb106627f5",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 512,
+      "order": "07beb8cece1928fd7b194aa5633d1ccf23769d15742e1c39e6a8a876f9f7ca6f",
+      "tasks": 64
+    },
+    "repeat/thinking/64": {
+      "groups": 8,
+      "inputs": "f3ac4e9f431cdccaaae6c8d3119b7774a8115ac4c17acbb4d771d03e2296fa3e",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 512,
+      "order": "07beb8cece1928fd7b194aa5633d1ccf23769d15742e1c39e6a8a876f9f7ca6f",
+      "tasks": 64
+    },
+    "repeat/thinking/8": {
+      "groups": 8,
+      "inputs": "1d35bac61ffe316071e9ce2980bda1d7355f75ea0a8d7a55c621213957822a75",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 64,
+      "order": "5b5dc1a23cf1246599a7a02d83feaa4d49c3117166a54e458ddc294357ff5816",
+      "tasks": 8
+    },
+    "repeat/thinking/prefix128": {
+      "groups": 1,
+      "inputs": "cce5d20f2909deb627db632e6131f88b562c3c7a49b84fefe2cac4a5136071e9",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 128,
+      "order": "88db76ffba4f6368e2c01ff2fc7a5d0977512319367f3e6a78bf29b1053c2746",
+      "tasks": 16
+    },
+    "repeat/thinking/prefix256": {
+      "groups": 1,
+      "inputs": "ca181335316af029ccb3c5b362b8bdb368e28180a5cefbbce31572d74c37d12e",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 256,
+      "order": "a5a177b5dd07fa917f87be6400ffe17c71703a5ecf745fa576f1d018e092e9a5",
+      "tasks": 32
+    },
+    "repeat/thinking/prefix32": {
+      "groups": 1,
+      "inputs": "d4850ecd9df343a72fe50b001df8ca358de9e6c362c336733376a13a399c1ca9",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 32,
+      "order": "86e9477ca44f1782231243d8145daafba3c4492abb8ea83ab2c2a32cb84bedf7",
+      "tasks": 4
+    },
+    "repeat/thinking/prefix64": {
+      "groups": 1,
+      "inputs": "7a8131dbf59ccc0072a0e05c1998be930d10f9fe1825083ab50c48f00bd9bfdb",
+      "lengths": [
+        422,
+        431
+      ],
+      "n": 64,
+      "order": "5b5dc1a23cf1246599a7a02d83feaa4d49c3117166a54e458ddc294357ff5816",
+      "tasks": 8
+    }
+  },
+  "reserved": 65819115520,
+  "seed": 5702,
+  "speed": [
+    216,
+    331,
+    221,
+    441,
+    386,
+    371,
+    373,
+    246,
+    55,
+    130,
+    449,
+    377,
+    54,
+    346,
+    85,
+    125,
+    464,
+    232,
+    328,
+    3,
+    26,
+    299,
+    47,
+    156,
+    426,
+    429,
+    53,
+    207,
+    106,
+    257,
+    19,
+    154,
+    5,
+    83,
+    415,
+    344,
+    181,
+    107,
+    39,
+    227,
+    120,
+    420,
+    323,
+    175,
+    222,
+    35,
+    124,
+    411,
+    458,
+    174,
+    406,
+    413,
+    111,
+    237,
+    73,
+    330,
+    190,
+    33,
+    198,
+    99,
+    208,
+    307,
+    276,
+    186
+  ],
+  "version": "qwen-spark-speed-v1",
+  "worker": "0291d6b09010aeb3f42f19bd305f112c9cad54ebc97b0b399585b08086460b49"
+}

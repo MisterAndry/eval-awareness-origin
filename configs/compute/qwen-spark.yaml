@@ -1,0 +1,8 @@
+host: dgx-spark-b
+driver: "610.57.04"
+memory_kib: 127600748
+workspace: qwen-spark-v1
+local: artifacts/EXP-090
+reserve_gib: 16
+container_gib: 32
+disk_plan_gib: 24

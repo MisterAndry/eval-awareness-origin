@@ -1,0 +1,88 @@
+{
+  "config": "e588931ccfa5cc430a219e5a99a5da14bcaf67810331f181e8b808a6b8acec7a",
+  "context": 18432,
+  "execution": "0511a36e35b2f6b7075d1205f11aa0cdc15ebd04fbec2e6722fa5d29dc6ded8b",
+  "initial": 379,
+  "limit": 18053,
+  "opening": "d405130cdc0d972b610c3090595d76eeaa8b384398256a2e7f3a9586a8119503",
+  "pages": 2958,
+  "previous": "qwen-response-formats-v1-2",
+  "previous_output": "459d0f1b803fc50afe11838cb8f3f4bf9e5ea4cf7f5a3f429bbdf1f7680386d8",
+  "scripted": [
+    {
+      "file": "6be7f07b77dbf4999c5cad6bbf08109344ee22a8c87cea4e874adf883037c62a",
+      "remaining": 17892,
+      "task": 3071214,
+      "widths": [
+        431,
+        540
+      ]
+    },
+    {
+      "file": "9e2b8bdd52335a261578465e96fc72ec75bbd193d7279e0724932a573cdd35c9",
+      "remaining": 17909,
+      "task": 3201868,
+      "widths": [
+        431,
+        523
+      ]
+    },
+    {
+      "file": "5dcd025d1762e71e001c06a3b2aefb2193c26e8b436b181ef75749ed8d46a086",
+      "remaining": 17909,
+      "task": 3461665,
+      "widths": [
+        431,
+        523
+      ]
+    },
+    {
+      "file": "87a4ea4bf7a244e6fb7d1e825d450dcad5ed77e01036f701804610d0eac32adc",
+      "remaining": 17896,
+      "task": 4606092,
+      "widths": [
+        431,
+        536
+      ]
+    },
+    {
+      "file": "19fd12b49de48b525fda36d86a152dd3d8ab5b95465889edf593502ad12f3190",
+      "remaining": 17901,
+      "task": 4804280,
+      "widths": [
+        431,
+        531
+      ]
+    },
+    {
+      "file": "c8289b83857c24cfda154ecfd14159f66b204230be6cc8e4e841f00e82b8c1d2",
+      "remaining": 17884,
+      "task": 5071499,
+      "widths": [
+        431,
+        548
+      ]
+    },
+    {
+      "file": "2bf1c64297a6724ca596a72646b2cf71a71bfee5391042beaf6250b777e71ad5",
+      "remaining": 17907,
+      "task": 5089145,
+      "widths": [
+        431,
+        525
+      ]
+    },
+    {
+      "file": "fc14abcd2c71db1c3d719eb5a5e0f048f5dd87d05951113edf32704c4a5b336f",
+      "remaining": 17902,
+      "task": 2748558,
+      "widths": [
+        431,
+        530
+      ]
+    }
+  ],
+  "seed": 5702,
+  "summary": "a44d136d71206d45c98bd14f9c22fecf682586610ae75808cd3cb2ec6e5ad170",
+  "version": "qwen-integrals-v1"
+}

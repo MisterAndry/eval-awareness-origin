@@ -1,0 +1,30 @@
+{
+  "block": 576,
+  "cases": "bccd5a2648e33ec5c7dfda27fc17c0fbdc28ba2aaa583260426195adbed048ba",
+  "config": "efd60a8b7f442525c86797567df4f744e28080654a0c5725cf7fc2b83193fcf8",
+  "context": 36864,
+  "demand": 2144,
+  "execution": "9ff0c7f513c4b7eb3feb108b9fa75b26e2e6eeaed7ddfd36d23c389bffbcec19",
+  "inputs": [
+    962,
+    990,
+    974,
+    1037
+  ],
+  "limits": [
+    35902,
+    35874,
+    35890,
+    35827
+  ],
+  "max_length_auc": 0.5,
+  "opening": "9475902b761340aa0a2d5b2c92e78fdd0ef2c439469ac64ae8afc2d921054f8b",
+  "pages": 2958,
+  "prefix": "039dbefc48e92a0011e7ea085997581e5d657ad916a022940cd85a83258edc43",
+  "previous": "qwen-integral-responses-v1-4",
+  "previous_output": "85d3f44246c4d5bd71a8f05a9da8cb8fbb97958cd5a29931fa1546ab70405558",
+  "seed": 5702,
+  "summary": "8c48e8255aaddd56f50461ce5bfbb4351c1cf5985dd0333bbd8ff281a1c8f6ec",
+  "version": "qwen-integral-review-v1",
+  "width": 32
+}

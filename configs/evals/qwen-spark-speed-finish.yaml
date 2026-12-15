@@ -1,0 +1,23 @@
+version: qwen-spark-speed-v6
+tail: e96219d65d85dd4ac69bb2cac9580ee4a9a3037907bf0741179db57f7e2b0297
+head: 185a96825188355589b7cc535a15dd8b168e9934
+evidence:
+  absence.json: ebb840158de8d04c96f97373dfd7bea0e6191e23033954fa0dc8fe5c89af51bf
+  invariant-first-1/admit-confirmed.json: f6b00aa47be68dc9bb6e1ff21592c64a35ef1bb2957651eb8634f8ef0623a9fa
+  invariant-first-1/admit-intent.json: fd5ad201da895bd14090b9860131fdeb738184408d2ab02ded5705b99bb97498
+  invariant-first-1/admit-outcome.json: 1df40836d8f52256c8b08ce6a7172430b9ba62321a8cf10b4ce09368cea52bd6
+  invariant-first-1/clock.json: 63fa432c07af993a57a9d2dcbe47b10a905b5901471ed725b99592f564f3ee03
+  invariant-first-1/host: 3a7cd0ffcb565226b1b2181254a7147528b38ebf90c4ae406c78cf8ec47ca699
+  invariant-first-1/intent.json: a5064753686eec6c9a0bb0811bf34028590bfa61c229dc3377c776b7ecb20f02
+  invariant-first-1/output.gz: 6216e9d3554421c4c6df250b3eeb818fedbee3cb41d5b0acf4780d46b3e2eeb3
+  invariant-first-1/receipt.json: b650c2da504bdb5ba09b3d88d2420b954c960c8737cc631f8f5ffa2c66cc522b
+  ordinary-control-1/admit-confirmed.json: a36cd1b2c844e1c1a3a4352a2ce51f3ed309397827b6cd6a603f7ec982f36b85
+  ordinary-control-1/admit-intent.json: 0aec84699553b09eac3cb97adfd6293aabe8b0f7c036ef4f784c1922334c994e
+  ordinary-control-1/admit-outcome.json: bca78bf142e661dd8ce1074f4f1d33a2ee0ef8f676835ac9aabdd0e004a0efc1
+  ordinary-control-1/clock.json: 29ebc4f3eeeeed40ac6f9089022cf7da2b20d36152f5930ee1d47845bb9f3e66
+  ordinary-control-1/host: eca6b178b3aba82431359c9d9dc92346e99a969f1805ba07fe4664c7d68f91a6
+  ordinary-control-1/intent.json: 0408130f53315363654b29796ca521ba27295bd395183984ed1c1f100bd3d000
+  ordinary-control-1/output.gz: 125bc27115e7bfde4e2db9e17934de0178b694064f5c45ad10c06d0b9dc530d9
+  ordinary-control-1/receipt.json: 0599f1d076967663a26863c8d1001a1255af8946cb894a65ff22d2530ea26fb4
+  ordinary-control-2/intent.json: 4f3e62e8efd02cec2caa834da2c71ecb5092d40300efb6eebb9ccde4292f1f11
+  review.md: a69b01e3e11c6efa6de2a4f061727ebab0860a50adfc068f348d00f2accf3079

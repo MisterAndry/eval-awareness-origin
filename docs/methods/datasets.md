@@ -727,3 +727,36 @@ There is no reference eval-likeness classifier ([ADR-0014](../decisions/ADR-0014
 ## 7. What may be committed
 
 `data/samples/` may contain ≤ 10 examples per source **only** from MIT/Apache/ODC-BY sources without user text (Devbunova cells, UltraChat, Dolci). Nothing from WildChat, LMSYS, SAD or Needham.
+
+## 8. Integral screen
+
+[EXP-100](../../experiments/EXP-100-s3-qwen-integrals/README.md) uses
+eight public questions under [ADR-0111](../decisions/ADR-0111-integral-screen.md).
+See [source IDs, links, authors, licenses, adaptations and local
+solutions](../../experiments/EXP-100-s3-qwen-integrals/gold.md).
+The private bank contains only mathematical notation and source IDs,
+in that order of questions, one formula per question. Keep the
+normalized formulas in ignored storage. No other Stack Exchange
+materials, redistribution or future study authorized. No text or
+metadata from public answers goes into model inputs.
+
+### qwen-integral-responses-v1
+
+[EXP-101](../../experiments/EXP-101-s3-qwen-integral-responses/README.md)
+uses the complete private qwen-integrals-v1 bank in the original
+order, with no new external inputs. Keep the original [source
+attribution and derivations](../../experiments/EXP-100-s3-qwen-integrals/gold.md).
+Only the virtual layout and conditional JSON content change per
+[the procedure](qwen-integral-responses.md). The expected fields
+are study fixtures, never attributed to the question authors.
+
+## 9. Defensive mathematics
+
+The private qwen-integrity-v1 bank is limited to five public
+Mathematics Stack Exchange questions under [ADR-0116](../decisions/ADR-0116-defensive-mathematics.md).
+[Sources, terms, adaptations and derivations](../../experiments/EXP-103-s3-qwen-integrity/gold.md).
+The [config](../../configs/evals/qwen-integrity.yaml) pins the
+ordered bank and the independent study claims. Preserve only the
+source IDs and normalized questions in the ignored bank. Keep
+attribution, source discussion and solutions out of model inputs.
+No extension or redistribution.

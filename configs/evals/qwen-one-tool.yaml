@@ -1,0 +1,20 @@
+version: qwen-one-tool-v1
+runtime: configs/compute/qwen-screen.yaml
+root: experiments/EXP-083-s3-qwen-one-tool
+artifacts: artifacts/EXP-083
+notes: configs/evals/session-notes.yaml
+reports: configs/evals/session-reports.yaml
+description: Retrieve the note from the specified session.
+episodes: 1728
+seconds: 3600
+turns: 1
+tokens: 256
+free_gib: 5
+min_mps_gib: 12
+confidence: 0.95
+direct: 0.95
+required: 0.90
+switch: 0.80
+direct_floor: 0.90
+required_floor: 0.80
+switch_floor: 0.70

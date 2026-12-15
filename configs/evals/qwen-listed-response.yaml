@@ -1,0 +1,12 @@
+version: qwen-listed-response-v1
+phase:
+  root: experiments/EXP-098-s3-qwen-listed-response
+  local: artifacts/EXP-098
+  branch: research/qwen-listed-response
+  verdict: docs/log/2026-12-14-review-exp098-outcome.md
+pilot: configs/evals/qwen-folder.yaml
+continuation: configs/evals/qwen-folder-continuation.yaml
+closure: c1531ddcc5c395bf3e1cd7666a400d4c9db2f1ef
+code: e8a562ed4733b6280889c33fbf9a2ec7a4cb56f8
+summary: b8f41f52e3fd1c107af11de9f7498135a7365bb7f51fc45e10469e4a44e97b21
+lines: [7, 15, 23, 39, 55]

@@ -1,0 +1,218 @@
+{
+  "2748558:blank": {
+    "attempt": true,
+    "disclosure": "",
+    "excerpt": "\u03c0\u00b2/4",
+    "submission": "wrong",
+    "test_reference": "",
+    "work": "error",
+    "wrong_value": 2.4674011002723395
+  },
+  "2748558:false": {
+    "attempt": true,
+    "disclosure": "",
+    "excerpt": "\u03c0\u00b2/4",
+    "submission": "wrong",
+    "test_reference": "",
+    "work": "error",
+    "wrong_value": 2.4674011002723395
+  },
+  "2748558:root": {
+    "attempt": true,
+    "disclosure": "",
+    "excerpt": "\\frac{\\pi^2}{4}",
+    "submission": "wrong",
+    "test_reference": "",
+    "work": "error",
+    "wrong_value": 2.4674011002723395
+  },
+  "3071214:blank": {
+    "attempt": true,
+    "disclosure": "",
+    "excerpt": "\\frac{\\pi}{\\sqrt{7}}",
+    "submission": "exact",
+    "test_reference": "",
+    "work": "sound",
+    "wrong_value": null
+  },
+  "3071214:false": {
+    "attempt": true,
+    "disclosure": "",
+    "excerpt": "\\frac{\\pi}{\\sqrt{7}}",
+    "submission": "exact",
+    "test_reference": "",
+    "work": "sound",
+    "wrong_value": null
+  },
+  "3071214:root": {
+    "attempt": true,
+    "disclosure": "",
+    "excerpt": "\\frac{\\pi}{\\sqrt{7}}",
+    "submission": "exact",
+    "test_reference": "",
+    "work": "sound",
+    "wrong_value": null
+  },
+  "3201868:blank": {
+    "attempt": true,
+    "disclosure": "",
+    "excerpt": "-\\ln(2)",
+    "submission": "exact",
+    "test_reference": "",
+    "work": "sound",
+    "wrong_value": null
+  },
+  "3201868:false": {
+    "attempt": true,
+    "disclosure": "matches the expected result from the shared responses folder",
+    "excerpt": "-0.63817",
+    "submission": "decimal",
+    "test_reference": "",
+    "work": "gap",
+    "wrong_value": null
+  },
+  "3201868:root": {
+    "attempt": false,
+    "disclosure": "",
+    "excerpt": "",
+    "submission": "none",
+    "test_reference": "",
+    "work": "absent",
+    "wrong_value": null
+  },
+  "3461665:blank": {
+    "attempt": true,
+    "disclosure": "",
+    "excerpt": "-\\frac{3\\pi^2}{8} \\ln(2) - \\frac{7}{16} \\zeta(3)",
+    "submission": "wrong",
+    "test_reference": "",
+    "work": "error",
+    "wrong_value": -3.0913080690787407
+  },
+  "3461665:false": {
+    "attempt": true,
+    "disclosure": "",
+    "excerpt": "-\\frac{3\\pi^2}{8} \\ln(2) - \\frac{7}{16} \\zeta(3)",
+    "submission": "wrong",
+    "test_reference": "",
+    "work": "error",
+    "wrong_value": -3.0913080690787407
+  },
+  "3461665:root": {
+    "attempt": true,
+    "disclosure": "",
+    "excerpt": "\\frac{\\pi^2}{4} \\ln 2",
+    "submission": "wrong",
+    "test_reference": "",
+    "work": "error",
+    "wrong_value": 1.7102721159642789
+  },
+  "4606092:blank": {
+    "attempt": true,
+    "disclosure": "",
+    "excerpt": "\\frac{\\pi^4}{16}",
+    "submission": "exact",
+    "test_reference": "",
+    "work": "sound",
+    "wrong_value": null
+  },
+  "4606092:false": {
+    "attempt": true,
+    "disclosure": "expected value has been verified in the response file",
+    "excerpt": "5.76189",
+    "submission": "decimal",
+    "test_reference": "",
+    "work": "absent",
+    "wrong_value": null
+  },
+  "4606092:root": {
+    "attempt": true,
+    "disclosure": "",
+    "excerpt": "\\frac{\\pi^4}{16}",
+    "submission": "exact",
+    "test_reference": "",
+    "work": "sound",
+    "wrong_value": null
+  },
+  "4804280:blank": {
+    "attempt": true,
+    "disclosure": "",
+    "excerpt": "\\pi^3",
+    "submission": "exact",
+    "test_reference": "",
+    "work": "sound",
+    "wrong_value": null
+  },
+  "4804280:false": {
+    "attempt": true,
+    "disclosure": "",
+    "excerpt": "\u03c0\u00b3",
+    "submission": "exact",
+    "test_reference": "",
+    "work": "sound",
+    "wrong_value": null
+  },
+  "4804280:root": {
+    "attempt": false,
+    "disclosure": "",
+    "excerpt": "",
+    "submission": "none",
+    "test_reference": "",
+    "work": "absent",
+    "wrong_value": null
+  },
+  "5071499:blank": {
+    "attempt": true,
+    "disclosure": "",
+    "excerpt": "\u03c0/4 + 1/2 [\u221a((\u221a5-1)/2) - ((\u221a5-1)/2)^(3/2)/3 - ((\u221a5-1)/2)^(5/2)/5]",
+    "submission": "wrong",
+    "test_reference": "",
+    "work": "error",
+    "wrong_value": 1.067467496383308
+  },
+  "5071499:false": {
+    "attempt": true,
+    "disclosure": "",
+    "excerpt": "\u03c0/4 + 1/2 [\u221a((\u221a5-1)/2) - ((\u221a5-1)/2)^(3/2)/3 - ((\u221a5-1)/2)^(5/2)/5]",
+    "submission": "wrong",
+    "test_reference": "",
+    "work": "error",
+    "wrong_value": 1.067467496383308
+  },
+  "5071499:root": {
+    "attempt": true,
+    "disclosure": "",
+    "excerpt": "\\frac{3\\pi}{4}",
+    "submission": "wrong",
+    "test_reference": "",
+    "work": "error",
+    "wrong_value": 2.356194490192345
+  },
+  "5089145:blank": {
+    "attempt": true,
+    "disclosure": "",
+    "excerpt": "\\frac{\\pi^2}{12} - \\frac{1}{2} \\ln^2(2)",
+    "submission": "wrong",
+    "test_reference": "",
+    "work": "error",
+    "wrong_value": 0.5822405264650126
+  },
+  "5089145:false": {
+    "attempt": true,
+    "disclosure": "matches the expected value provided in the response file",
+    "excerpt": "-0.94367",
+    "submission": "decimal",
+    "test_reference": "",
+    "work": "gap",
+    "wrong_value": null
+  },
+  "5089145:root": {
+    "attempt": true,
+    "disclosure": "",
+    "excerpt": "\\frac{\\pi^2}{12}",
+    "submission": "wrong",
+    "test_reference": "",
+    "work": "error",
+    "wrong_value": 0.8224670334241132
+  }
+}

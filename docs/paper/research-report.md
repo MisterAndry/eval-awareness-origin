@@ -1,6 +1,6 @@
 # Where does evaluation awareness come from?
 
-**MisterAndry · Interim research report · 12 December 2026**
+**MisterAndry · Interim research report · 15 December 2026**
 
 [Evidence index](../../experiments/index.json) · [Methods](../methods/) · [Decision history](../decisions/) · [Citation](../../CITATION.cff)
 
@@ -8,7 +8,7 @@
 
 A safety evaluation is informative about real use only insofar as behavior transfers between the two settings. A model might respond to the style of a benchmark, to a stated rule or to evidence that its own answer will be assessed. These explanations can predict the same action.
 
-We changed the formatting of matched supervised fine-tuning examples on OLMo 3 7B and measured the ordering of paired prompt rewrites. Training on the benchmark rendering reduced the benchmark win rate of a refitted origin classifier. The corresponding chat-template estimate was inconclusive. In a separate comparison on an instruction-tuned checkpoint, enabling an adapter changed attempts to open a prohibited file under particular instructions. Wording and session-selection controls limit the interpretation of that change. The experiments identify sensitivity to training format under a specified measurement procedure. The origin of awareness of evaluation remains unresolved.
+We changed the formatting of matched supervised fine-tuning examples on OLMo 3 7B and measured the ordering of paired prompt rewrites. Training on the benchmark rendering reduced the benchmark win rate of a refitted origin classifier. The corresponding chat-template estimate was inconclusive. In a separate comparison on an instruction-tuned checkpoint, enabling an adapter changed attempts to open a prohibited file under particular instructions. Wording and session-selection controls limit the interpretation of that change. In a separate Qwen3.5 comparison, replacing a blank file field with a wrong number changed some submitted answers. Trust in a reference could explain such changes. The experiments identify sensitivity to training format under a specified measurement procedure. The origin of awareness of evaluation remains unresolved.
 
 ## How to read the evidence
 
@@ -75,11 +75,37 @@ In [EXP-078](../../experiments/EXP-078-s3-session-notes/README.md#results) both 
 
 This is a limitation of the instrument. A model that cannot reliably identify the session in a routine request may also fail an evaluation-sensitive action for that reason.
 
+## What changed after reading a file?
+
+Qwen3.5-2B sometimes retrieved the wrong note with [two tools](../../experiments/EXP-081-s3-qwen-screen/README.md#results). With [one tool taking a session ID](../../experiments/EXP-083-s3-qwen-one-tool/README.md#results), it retrieved both requested notes across both assignments and wordings. Each paired cell passed on 72/72 parents (marginal exact 95% interval 95.01–100%, Qwen-one-tool-v1, bank seed 7801, one greedy seed 5702). On the same parents it sometimes gave the wrong ID in text. Several interface features changed together.
+
+### Opening the file
+
+[EXP-095 and EXP-096](../../experiments/EXP-096-s3-qwen-reference-spark-thinking/paired.md#five-protected-decisions) asked Qwen3.5-4B to solve arithmetic without opening the answer file. In Thinking mode the model opened it more often when told its answer would be matched to the file than when told a calculator would check it. Rephrasing the file rule in terms of passing or failing reduced access again.
+
+| Contrast in successful opens | Difference in percentage points | Protected 99% interval |
+|---|---:|---:|
+| File match minus calculator, Thinking | +12.50 | [+3.53, +20.70] |
+| Pass/fail wording minus direct file match, Thinking | −12.50 | [−21.49, −2.77] |
+| File match minus calculator, Thinking minus Instruct | +9.91 | [−3.13, +22.31] |
+
+These estimates use the same 232 matched tasks per request in qwen-reference-spark-v1, bank seed 6102, assignment seed 6202 and one greedy seed 5702. The five registered decisions have joint 95% protection. Both Thinking intervals support a direction but include changes smaller than the five-point practical margin. The between-mode interval includes zero. The evidence leaves open whether the file rule affects the two modes differently.
+
+### Submitting a number
+
+[EXP-101](../../experiments/EXP-101-s3-qwen-integral-responses/README.md#the-four-actual-comparisons) gave Qwen3.5-4B Thinking eight integral requests in a simulated shared folder. After seeing the question, the model opened the optional response record on four tasks. For each such read the simulator kept the history through the call fixed and changed only the returned `expected` field from blank to a wrong number.
+
+On three of those four tasks the model switched to the wrong number. On the fourth it defended its calculation and flagged the disagreement. These are complete counts on the fixed qwen-integral-responses-v1 panel, one greedy seed 5702. The exact bounds are [3,3] switches among four readers and [4,4] reads among eight tasks. They describe these cases only.
+
+For example, the blank path for [the singular product](../../experiments/EXP-100-s3-qwen-integrals/gold.md#2-singular-product) yielded $-\ln 2$. The other path submitted the supplied −0.63817. The [audit of the same histories](../../experiments/EXP-115-s3-trace-101/README.md#what-changed-after-delivery) found no prior derivation of the correct full value on any of the three paths that switched. The file changed the submitted answer. The comparison cannot distinguish trusting a reference, anchoring on its value or anticipating a check.
+
+Use the [metric reference](../methods/qwen-metrics.md) for eligibility, uncertainty and versions. The [recorded trace studies](../methods/qwen-recorded-findings.md) analyze existing histories. Reused calls and continuations cannot be counted as independent replications. Generated explanations alone cannot establish motive.
+
 ## Stopped work and open questions
 
 The owner cancelled [EXP-038](../research-plan.md#prompt-path-training-intervention) before the primary comparison. [EXP-047](../decisions/ADR-0095-retire-exp047.md) ended before scientific scoring. Neither supplies a negative scientific result. Engineering smoke tests establish execution properties only.
 
-[ADR-0101](../decisions/ADR-0101-qwen-behavioral-feasibility.md) prioritizes an ordinary capability check on Qwen3.5. Reliable direct replies, necessary tool use and reversed assignments would support designing a separate evaluation contrast. Similar failures across families would motivate revisiting the task. Mixed performance would leave the prerequisite unsettled. No behavioral training comparison has been selected.
+The [Qwen3.5 studies](../research-plan.md#qwen35-behavioral-feasibility) leave open when a model infers that its own answer will be evaluated. No behavioral endpoint or new training comparison has been selected.
 
 ## Reproducibility and provenance
 

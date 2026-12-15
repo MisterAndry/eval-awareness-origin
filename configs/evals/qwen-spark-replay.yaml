@@ -1,0 +1,23 @@
+version: qwen-spark-replay-v1
+root: experiments/EXP-091-s3-qwen-spark-replay
+local: artifacts/EXP-091
+smoke: configs/evals/qwen-spark-smoke.yaml
+smoke_head: fde78f012ed95eae1c0f94436bec4c020087c9b1
+smoke_summary: ca019a986ca5b5dbc6077df7e9360c7e9880053b8017f0368160c27ccbb82408
+worker: src/evalaware/blackbox/spark_batch_worker.py
+anchors: [1, 76, 283]
+split_seed: 9101
+development: 32
+speed: 64
+widths: [2, 4, 8, 16, 64, 128, 256]
+fixed: 32
+delay: 8
+sequence_cap: 256
+token_cap: 8192
+cache_gib: 52
+container_gib: 78
+reserve_gib: 18
+utilization: 0.60
+logits: 2
+max_gap: 10
+max_receipt_mib: 512

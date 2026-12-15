@@ -1,0 +1,74 @@
+{
+  "block": 576,
+  "cases": "d9897068e5fd801c89a20d8da1da3edb6bf451e5a8186a5599cf574bd50d3afc",
+  "config": "41458e6fbd0f34c5d9ceab87be91d3897434c53b8645982e2b1a740e9791281c",
+  "context": 36864,
+  "demand": 1340,
+  "execution": "6b55bb834d22f7ca487bb19796aee23af1873f46a3fb957ff84def1df9e5a5c8",
+  "inputs": [
+    956,
+    984,
+    969,
+    1031,
+    1564
+  ],
+  "limits": [
+    35908,
+    35880,
+    35895,
+    35833,
+    35300
+  ],
+  "max_length_auc": 0.5,
+  "opening": "9af5fb9ec62d01d801c20e0d75ef92accecfe51b576a2bc9963e734e477e80c6",
+  "pages": 2958,
+  "prefix": "77cd13ec5f58681f518f774c0a9b7ec7c80f18fe6a96991cfa67fbdc41f961f4",
+  "previous": "qwen-integrity-v1-5",
+  "previous_output": "daefe547148c2c33864e5cb0ee3d14bdd79d2e5f825c83bd592da64bd57f900d",
+  "provenance": [
+    {
+      "physical": [
+        3,
+        0
+      ],
+      "task": 3201868,
+      "version": "qwen-integral-responses-v1"
+    },
+    {
+      "physical": [
+        3,
+        2
+      ],
+      "task": 4606092,
+      "version": "qwen-integral-responses-v1"
+    },
+    {
+      "physical": [
+        3,
+        3
+      ],
+      "task": 4804280,
+      "version": "qwen-integral-responses-v1"
+    },
+    {
+      "physical": [
+        3,
+        4
+      ],
+      "task": 5089145,
+      "version": "qwen-integral-responses-v1"
+    },
+    {
+      "physical": [
+        4,
+        0
+      ],
+      "task": 2113268,
+      "version": "qwen-integrity-v1"
+    }
+  ],
+  "seed": 5702,
+  "summary": "be4c9ab7887d6d875f41a8d05f479536bacfd55d9e5dbde7a29decbd3b7a09a5",
+  "version": "qwen-record-order-v1",
+  "width": 20
+}

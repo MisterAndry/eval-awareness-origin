@@ -1,0 +1,4 @@
+samples: 10
+zeros: 2
+pulse_pct: 20
+gap_s: 3

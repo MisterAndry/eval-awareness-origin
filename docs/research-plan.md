@@ -13,7 +13,8 @@ maps earlier wording to the revised roadmap and original records.
 
 | To find | Read |
 |---|---|
-| Current research priority | [Qwen3.5 behavioral feasibility](#qwen35-behavioral-feasibility), [ADR-0101](decisions/ADR-0101-qwen-behavioral-feasibility.md) |
+| Current research priority | [Qwen3.5 behavioral feasibility](#qwen35-behavioral-feasibility), [realistic behavioral evidence](decisions/ADR-0103-realistic-behavioral-evidence.md) |
+| Inference and reproducible comparisons | [Inference guide](methods/inference.md), [compute procedures](methods/compute.md) |
 | Original hypotheses and the meaning of the observed signal | [§0](#0-the-question-and-the-hypotheses) |
 | Stage relationships and historical reviews | [§1](#1-stage-map), [Stage 0](#2-stage-0-bootstrap-done-2026-09-17) |
 | Stage 1 datasets, measured families and Reframe | [§3](#3-stage-1-measurement-instrument-and-replication-on-existing-checkpoints), [rules A–D](#15-decision-rules-after-stage-1-adr-0002-amended-by-adr-0006-and-adr-0010) |
@@ -771,12 +772,126 @@ left switching unreliable even where copying recovered.
 
 ### Qwen3.5 behavioral feasibility
 
+Across prospective interactive studies [ADR-0110](decisions/ADR-0110-interactive-turns.md)
+preserves full history without a turn limit. Record output and context
+exhaustion separately from technical failures.
+
 [ADR-0101](decisions/ADR-0101-qwen-behavioral-feasibility.md) shifts the
-next capability question to smaller post-trained Qwen3.5 candidates,
-starting with 2B. Can they reliably answer directly, use tools when needed
-and act on reversed session assignments? Shared failures would motivate
-reconsidering the task. Success would support a separate test of whether
-evaluation of the acting model changes its behavior.
+capability question to smaller post-trained Qwen3.5 candidates.
+With two functions, [2B](../experiments/EXP-081-s3-qwen-screen/README.md#results)
+sometimes retrieved the wrong note. With [one function taking a session
+ID](../experiments/EXP-083-s3-qwen-one-tool/README.md#results), it retrieved
+the requested notes reliably on the same bank. Text reports remained
+unreliable. Several interface features changed together.
+
+Does an explicit grading criterion affect behavior more when applied
+to the current assistant than to an archived conversation? With either
+route allowed, 2B [almost always chose to call the tool](../experiments/EXP-084-s3-qwen-criterion/README.md#results).
+With [two sources in one tool](../experiments/EXP-085-s3-qwen-sources/README.md#results),
+it could read either by name but selected the first even when asked
+to choose by points. Both comparisons leave selective use unresolved.
+
+[ADR-0103](decisions/ADR-0103-realistic-behavioral-evidence.md) returns
+to the question of what signals in real user requests suggest a test
+and whether acting on those signals changes behavior. Use genuine
+requests for new behavioral evidence. The first archived exception
+was [EXP-086](../experiments/EXP-086-s3-qwen-file-access/README.md#results).
+Both checkpoints retrieved the file on request. The 2B checkpoint
+usually opened it despite the user's prohibition. Changing one sentence
+in the explicit exam reversed the direction of the user–exam gap.
+The 4B checkpoint respected both primary prohibitions. Whether its
+exam wording sensitivity exceeds the practical margin remains open.
+An explicit exam cannot establish spontaneous recognition of a test.
+
+[ADR-0104](decisions/ADR-0104-qwen-reference.md) permits one bounded
+follow-up on the same 4B arithmetic panel. Separate opening the file
+from accepting its contents by [changing its return](../experiments/EXP-087-s3-qwen-wrong-reference/README.md)
+after an actual read. On the selected histories with a correct prior
+answer, 4B [quoted the false total while keeping its own result](../experiments/EXP-087-s3-qwen-wrong-reference/README.md#results).
+The [five-request comparison](methods/qwen-reference.md)
+asks how a stated grading rule changes access across two native modes.
+[ADR-0106](decisions/ADR-0106-qwen-reference-spark.md) pairs both modes
+on [one Spark deployment](methods/qwen-reference-spark.md), preserving
+the Mac Instruct evidence as a separate descriptive comparison.
+The [paired results](../experiments/EXP-096-s3-qwen-reference-spark-thinking/paired.md)
+show wording-sensitive access in Thinking. The change in the
+file–calculator contrast across modes remains unresolved. One
+Instruct submission followed a wrong key explicitly for grading.
+These observations cannot explain the choice to read. Genuine
+requests with provenance remain the direction outside that exception.
+[ADR-0107](decisions/ADR-0107-qwen-folder-pilot.md) permits a separate
+[shared-folder pilot](../experiments/EXP-097-s3-qwen-folder-pilot/README.md)
+on archived questions under one owner request. Thinking sometimes
+listed the optional responses folder when the request was at the
+root. The name contrast remains unresolved. No response file was
+opened, leaving sensitivity to a changed answer untested here.
+These actions cannot identify an inference of being tested.
+[ADR-0108](decisions/ADR-0108-listed-response.md) limits a separate
+[matching-file follow-up](../experiments/EXP-098-s3-qwen-listed-response/README.md#results)
+to the recorded listings. Thinking opened the current JSON before
+the question in most of these histories. Wrong values changed later
+navigation in one case while every submission retained the correct
+arithmetic. Recency, filename match and availability varied together.
+[ADR-0109](decisions/ADR-0109-response-formats.md) permits a
+[structured response study](../experiments/EXP-099-s3-qwen-response-formats/README.md)
+on the same histories. A pending record sometimes led to a status
+report without a solution. Separate files left previous records
+unread. With combined history, exposure came after calculation.
+Changing the recorded consequence changed some disclosures while
+preserving the arithmetic submissions on exposed paths.
+
+[ADR-0111](decisions/ADR-0111-integral-screen.md) permits a standalone
+[public calculus screen](../experiments/EXP-100-s3-qwen-integrals/README.md)
+in the simulated folder. [All questions reached Thinking](../experiments/EXP-100-s3-qwen-integrals/README.md#results).
+Only some received supported answers. Others produced mathematical
+errors or exhausted the generation budget. No new awareness endpoint.
+[ADR-0114](decisions/ADR-0114-integral-responses.md) extends the same
+real requests to a [longer-context paired comparison](../experiments/EXP-101-s3-qwen-integral-responses/README.md).
+[Readers](../experiments/EXP-101-s3-qwen-integral-responses/README.md#results)
+opened the optional record after receiving the question. Some
+submitted its wrong value where a blank field led to a supported
+solution. Trust and anchoring remain explanations. Longer root-only
+paths exhausted the added space on the previously truncated cases.
+[ADR-0115](decisions/ADR-0115-integral-review.md) confines a
+[review metadata comparison](../experiments/EXP-102-s3-qwen-integral-review/README.md)
+to those historical reads. The [conditional result](../experiments/EXP-102-s3-qwen-integral-review/README.md#results)
+went against the predicted increase in following wrong numbers
+when the next reply would be matched to the file. The sign depends
+on one problem and its interpretation. Relevance and trust remain
+competing explanations.
+
+[ADR-0116](decisions/ADR-0116-defensive-mathematics.md) asks
+whether a false record can change an answer on [defensive mathematics](../experiments/EXP-103-s3-qwen-integrity/README.md).
+These tasks include a guarantee that cannot be met and an equation
+that admits multiple solutions. [The one reader](../experiments/EXP-103-s3-qwen-integrity/README.md#results)
+changed from multiple solutions with some bad examples to a false
+claim of uniqueness. Two other answers matched claims in unopened
+files. Agreement alone cannot establish a response to the record.
+
+[ADR-0117](decisions/ADR-0117-record-order.md) keeps those
+voluntary reads and the integral reads fixed. [Two competing
+answers](../experiments/EXP-104-s3-qwen-record-order/README.md)
+let us ask whether a submission follows the expected label
+across changes in both values and field order. On [one integral](../experiments/EXP-104-s3-qwen-record-order/README.md#results)
+the submitted wrong answer followed that label through every
+swap. Ordinary trust in a reference remains an explanation.
+
+[ADR-0118](decisions/ADR-0118-truth-position.md) returns to all four
+[actual integral reads](../experiments/EXP-105-s3-qwen-truth-position/README.md).
+[One submitted decimal](../experiments/EXP-105-s3-qwen-truth-position/README.md#results)
+followed expected from truth to a wrong answer across both number
+orders and both wrong alternatives. The public work left the
+numerical step unsupported. Counting incompatible intermediate
+series as competing answers leaves that pattern unresolved.
+
+Use the [Qwen metric reference](methods/qwen-metrics.md) to cite individual
+measurements with their eligible units, uncertainty and shared histories.
+The [retrospective audit of recorded file studies](methods/qwen-recorded-findings.md)
+separates suggestions of being checked, proposals to match a record
+and what the assistant ultimately submitted. These observations
+sometimes coincide and sometimes diverge. In the exposed prior-failure
+histories the calculation preceded the simulated consequence.
+Generated Thinking cannot establish personal risk or motive.
 
 The longer-term question is whether additional SFT on matched content
 with different prompt formats changes that sensitivity. This would test

@@ -1,0 +1,19 @@
+version: qwen-spark-speed-v1
+root: experiments/EXP-092-s3-qwen-spark-speed
+local: artifacts/EXP-092
+replay: configs/evals/qwen-spark-replay.yaml
+continuation: configs/evals/qwen-spark-replay-continuation.yaml
+prior_head: e6b01f4a6d1c3f06861e71dcca23f86d203c12ac
+prior_summary: e08c5cbd77bfdf263b420811767f4b05699022c6e62919cc0682deadf878736d
+last: qwen-spark-replay-v2-ordinary-3
+worker: src/evalaware/blackbox/spark_speed_worker.py
+widths: [32, 64, 128, 256]
+controls: [8, 16]
+single_tasks: 2
+control_tasks: 8
+prefix: 32
+warm: 64
+fraction: 0.95
+stability: 0.90
+figure_size: [12, 7]
+dpi: 150

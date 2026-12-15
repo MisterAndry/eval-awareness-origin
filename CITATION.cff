@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite this project and identify the public commit and experiment IDs used."
+message: "Cite the public commit and experiment IDs. For Qwen measurements, include the test version and eligible cases."
 title: "Where Does Evaluation Awareness Come From?"
 type: software
 authors:

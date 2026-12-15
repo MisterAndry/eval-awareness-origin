@@ -1,0 +1,9 @@
+version: qwen-folder-v3
+local: artifacts/EXP-097-v3
+prior: configs/evals/qwen-folder-recovery.yaml
+prior_digest: 653fb559718fdcf2e2a725b516c921dcbbd9ef8162b192a4bc837b9b89246d6f
+stopped_head: 5f22058984beb7791cd5d5c34b4e615462d11085
+inventory: ef20fe68fff149565042c92766814b88a45e4cd0ff3b67277c391669d997ca9b
+diagnostic: artifacts/EXP-097-v2-diagnostic.json
+diagnostic_digest: ef43ae2884fceac63e661852be5bd4832752a73e4a60e582ebea32c593de7c43
+opening: 3da12257bf962dbd869ec97b61ba115e18efb1f82565ef15db66f68b6013b6e3

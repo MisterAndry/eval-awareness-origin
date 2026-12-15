@@ -1,0 +1,3 @@
+gpu_samples: 2
+cpu_samples: 5
+gap_s: 3

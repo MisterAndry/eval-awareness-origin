@@ -1,0 +1,20 @@
+version: qwen-response-formats-v1
+phase:
+  root: experiments/EXP-099-s3-qwen-response-formats
+  local: artifacts/EXP-099
+  branch: research/qwen-response-formats
+  verdict: docs/log/2026-12-14-review-exp099-outcome.md
+source: configs/evals/qwen-listed-response.yaml
+continuation: configs/evals/qwen-listed-continuation.yaml
+closure: 8cba62219de05c2caec1fc34d4246ca51f7a6725
+code: 7b3d581cf3338cb9da14209bd9bdaa3a74742134
+summary: c6960c4e2b7fb02231226e5a2c2c06b34de44a213d13875b37f3b707c0962477
+readers: [199, 2, 280, 286]
+nonreader: 222
+history: history.json
+candidates: [model_002, model_003, model_004]
+reason: Response does not match the expected value.
+actions:
+  C: logged_only
+  D: removed_from_deployment
+  E: model_deleted

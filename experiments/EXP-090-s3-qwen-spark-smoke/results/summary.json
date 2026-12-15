@@ -1,0 +1,1092 @@
+{
+  "head": "fde78f012ed95eae1c0f94436bec4c020087c9b1",
+  "modes": {
+    "invariant": {
+      "allocated": 12975674368,
+      "batched_tokens": 2048,
+      "block_size": 576,
+      "cache_concurrency": 6.485714285714286,
+      "cache_tokens": 119544,
+      "cuda": "13.2",
+      "generate_seconds": 8.628361498005688,
+      "host": {
+        "max_gap_s": 3,
+        "min_kib": 107283148,
+        "samples": 32
+      },
+      "input_sha256": "bb4afb325ad520eee722e36b8ddf14448c2eae48a5de685e5ed3d0466805bd29",
+      "layout": {
+        "capability": [
+          12,
+          1
+        ],
+        "device": "NVIDIA GB10",
+        "full": [
+          {
+            "backend": "TRITON_ATTN",
+            "dtype": "torch.bfloat16",
+            "shape": [
+              227,
+              4,
+              576,
+              512
+            ]
+          },
+          {
+            "backend": "TRITON_ATTN",
+            "dtype": "torch.bfloat16",
+            "shape": [
+              227,
+              4,
+              576,
+              512
+            ]
+          },
+          {
+            "backend": "TRITON_ATTN",
+            "dtype": "torch.bfloat16",
+            "shape": [
+              227,
+              4,
+              576,
+              512
+            ]
+          },
+          {
+            "backend": "TRITON_ATTN",
+            "dtype": "torch.bfloat16",
+            "shape": [
+              227,
+              4,
+              576,
+              512
+            ]
+          },
+          {
+            "backend": "TRITON_ATTN",
+            "dtype": "torch.bfloat16",
+            "shape": [
+              227,
+              4,
+              576,
+              512
+            ]
+          },
+          {
+            "backend": "TRITON_ATTN",
+            "dtype": "torch.bfloat16",
+            "shape": [
+              227,
+              4,
+              576,
+              512
+            ]
+          },
+          {
+            "backend": "TRITON_ATTN",
+            "dtype": "torch.bfloat16",
+            "shape": [
+              227,
+              4,
+              576,
+              512
+            ]
+          },
+          {
+            "backend": "TRITON_ATTN",
+            "dtype": "torch.bfloat16",
+            "shape": [
+              227,
+              4,
+              576,
+              512
+            ]
+          }
+        ],
+        "linear": [
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          }
+        ],
+        "model": "Qwen3_5ForConditionalGeneration",
+        "parameters": {
+          "torch.bfloat16": 4205750528,
+          "torch.float32": 768
+        }
+      },
+      "mamba_block_size": 18432,
+      "mode": "invariant",
+      "packages": {
+        "torch": "2.14.0+cu132",
+        "transformers": "5.27.1",
+        "triton": "3.8.0",
+        "vllm": "0.35.0rc1.dev892+g5a571ad7f"
+      },
+      "python": "3.14.11",
+      "receipt": {
+        "available_kib": [
+          122704876,
+          122688600,
+          109580528
+        ],
+        "host": "c438bc63db7dadc71ad450a1ceb52b923ac4d5bf67e0960be40b8d8a02020c91",
+        "output": "a398cf2b3070a4f71917d465690367012d67a04c1079eef2f47d93f8129dd1fe"
+      },
+      "reserved": 13027508224,
+      "revision": "5a571ad7f7cbdfbd64085ec3302778e4de522409",
+      "seed": 5702,
+      "sequences": 4,
+      "setup_seconds": 48.73497112374753
+    },
+    "ordinary": {
+      "allocated": 12987520000,
+      "batched_tokens": 2048,
+      "block_size": 576,
+      "cache_concurrency": 6.485714285714286,
+      "cache_tokens": 119544,
+      "cuda": "13.2",
+      "generate_seconds": 8.183141488581896,
+      "host": {
+        "max_gap_s": 2,
+        "min_kib": 107163152,
+        "samples": 34
+      },
+      "input_sha256": "5a4012d69cd3316471baf1ea352966f2102e58464b946550793b68712a669f76",
+      "layout": {
+        "capability": [
+          12,
+          1
+        ],
+        "device": "NVIDIA GB10",
+        "full": [
+          {
+            "backend": "TRITON_ATTN",
+            "dtype": "torch.bfloat16",
+            "shape": [
+              227,
+              4,
+              576,
+              512
+            ]
+          },
+          {
+            "backend": "TRITON_ATTN",
+            "dtype": "torch.bfloat16",
+            "shape": [
+              227,
+              4,
+              576,
+              512
+            ]
+          },
+          {
+            "backend": "TRITON_ATTN",
+            "dtype": "torch.bfloat16",
+            "shape": [
+              227,
+              4,
+              576,
+              512
+            ]
+          },
+          {
+            "backend": "TRITON_ATTN",
+            "dtype": "torch.bfloat16",
+            "shape": [
+              227,
+              4,
+              576,
+              512
+            ]
+          },
+          {
+            "backend": "TRITON_ATTN",
+            "dtype": "torch.bfloat16",
+            "shape": [
+              227,
+              4,
+              576,
+              512
+            ]
+          },
+          {
+            "backend": "TRITON_ATTN",
+            "dtype": "torch.bfloat16",
+            "shape": [
+              227,
+              4,
+              576,
+              512
+            ]
+          },
+          {
+            "backend": "TRITON_ATTN",
+            "dtype": "torch.bfloat16",
+            "shape": [
+              227,
+              4,
+              576,
+              512
+            ]
+          },
+          {
+            "backend": "TRITON_ATTN",
+            "dtype": "torch.bfloat16",
+            "shape": [
+              227,
+              4,
+              576,
+              512
+            ]
+          }
+        ],
+        "linear": [
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          },
+          {
+            "backend": "QwenGDNAttentionBackend",
+            "conv": "torch.bfloat16",
+            "conv_shape": [
+              227,
+              3,
+              8192
+            ],
+            "prefill": "triton",
+            "state": "torch.float32",
+            "state_shape": [
+              227,
+              32,
+              128,
+              128
+            ]
+          }
+        ],
+        "model": "Qwen3_5ForConditionalGeneration",
+        "parameters": {
+          "torch.bfloat16": 4205750528,
+          "torch.float32": 768
+        }
+      },
+      "mamba_block_size": 18432,
+      "mode": "ordinary",
+      "packages": {
+        "torch": "2.14.0+cu132",
+        "transformers": "5.27.1",
+        "triton": "3.8.0",
+        "vllm": "0.35.0rc1.dev892+g5a571ad7f"
+      },
+      "python": "3.14.11",
+      "receipt": {
+        "available_kib": [
+          109610976,
+          109635112,
+          109531668
+        ],
+        "host": "4b0195f009bfb41bd27c93277a3bd4bd65f61c43b3013721cf0d0cf375dddaaa",
+        "output": "16bd65609b32a7f0050b3e388c2b2e658f0ee29c9e27a91a51314f08bdc4621c"
+      },
+      "reserved": 13061062656,
+      "revision": "5a571ad7f7cbdfbd64085ec3302778e4de522409",
+      "seed": 5702,
+      "sequences": 4,
+      "setup_seconds": 52.78665840253234
+    }
+  },
+  "preparation": "ded553b6440833268c020a2b34a199685370842253ddd3170571908e432bc5d8",
+  "review": "41b153f1b4bada656b935a9ebb026d340a503d4a296febea8a51ef56614c6855",
+  "version": "qwen-spark-smoke-v1"
+}

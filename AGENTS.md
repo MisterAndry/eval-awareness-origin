@@ -15,6 +15,10 @@ We ask where *evaluation awareness* in LLMs comes from. The original hypothesis 
 
 Record the working-tree state at entry. Use the repository records for continuity across sessions. Do not rely on earlier chat history. Write down any missing information needed to continue.
 
+For a GitHub publication or update request, start here and follow
+[NEXT-RELEASE.md](docs/methods/NEXT-RELEASE.md) and §11. The agent handles
+the separate release workspace. Never push this research checkout.
+
 ## 3. Language and research explanations
 
 Everything in this repository is English: code, comments, docs, commit messages, experiment notes, log entries. Never mix languages inside a file. The only exception is `docs/archive/`, which keeps historical documents verbatim.
@@ -68,6 +72,8 @@ Agent work may use any suitable provider and harness under [ADR-0096](docs/decis
 Under [ADR-0031](docs/decisions/ADR-0031-autonomous-measurement-diagnostics.md), continue useful measurement diagnostics autonomously without repeated owner releases. Record finite scopes, resources and rules before new scores and retain required fresh independent review. Ask only for unavailable human input or a consequential choice that cannot be resolved within that direction and resources.
 
 ### Scientific boundaries
+
+For all new interactive behavioral studies, preserve the full history and impose no limit on assistant or tool turns, including repetition or elapsed-time cutoffs. Register context, per-turn token budgets and distinct end states under [ADR-0110](docs/decisions/ADR-0110-interactive-turns.md).
 
 - **Plan:** record Question, known evidence, Metric, Decision rule, prerequisites, cost and Limits. Pre-flight reachability and confounds under §6. Read no test score of a model the rule will decide on. Declare allowed descriptive work on other models. Commit a decisive rule and obtain the pre-use review below.
 - **Build:** follow the approved design, test quantities, log label-blind deviations and pin outputs. Engineering plan/build/repair may be one session.
@@ -162,23 +168,29 @@ Open the Russian owner report with what the verdict or branch means in practice 
 
 - Local Mac (Apple Silicon, MPS, 64 GB): inference and probing for models up to ~14B in bf16; LoRA only for models ≤ 2B and only for debugging.
 - Modal (USD 30/month credit): all measured SFT runs. Before launching, write the cost estimate in the experiment README and check the remaining monthly budget. Prefer one A100-80GB. Do not use QLoRA for measured conditions: quantisation is a confound.
-- If DGX Spark access materialises: ADR first, then update `docs/methods/compute.md`.
+- For any inference task, after §2 start with the [inference guide](docs/methods/inference.md). Match the endpoint and verified profile, preserve registered comparisons and use only currently authorized resources.
+- For Spark-B use [dedicated telemetry](docs/methods/compute.md#dedicated-overnight-series) during the overnight series under [ADR-0113](docs/decisions/ADR-0113-dedicated-spark-b-series.md). Otherwise use the [standing window](docs/methods/compute.md#prospective-spark-b-idle-window). Keep archived profiles for reproduction.
+- For DGX Spark access follow [ADR-0021](docs/decisions/ADR-0021-dgx-spark-compute-platform.md), the applicable [compute procedure](docs/methods/compute.md) and any narrower scope. See the [ADR-0105 navigation addendum](docs/decisions/ADR-0105-qwen-spark-inference.md#inference-navigation).
 
 ## 11. Public releases
 
-[ADR-0102](docs/decisions/ADR-0102-public-research-releases.md) and the
-[release procedure](docs/methods/public-release.md) apply to the publication
-checkout. Treat every tracked revision and commit message as potentially
-public. Use repository-relative paths, environment variables and role names.
-Keep personal contacts, host details, private session identifiers, credentials
-and inventories out of commits. Preserve public scientific attribution.
-Use a verified public commit identity. Inspect staged changes and run
-`make privacy-check` before committing. Check outgoing history before a push.
-A clean scan alone never authorizes publication.
+Follow [ADR-0102](docs/decisions/ADR-0102-public-research-releases.md).
+Treat every tracked revision and commit message as potentially public.
+Use repository-relative paths, environment variables and role names.
+Keep personal contacts, private host details, session identifiers,
+credentials and local inventories out of commits. Preserve public scientific
+attribution. Inspect staged content and messages, including deleted lines
+and generated files. Run `make check` here.
 
-Maintain the report, index and citation when scientific claims or releases
-change. Keep frozen evidence intact. Record local size, recovery cost and
-verification separately before proposing any disposal. Never delete source
-history, datasets or checkpoints as part of a release. Obtain a fresh release
-review and explicit owner authorization for the exact destination and head
-before uploading. Changes to the private checkout require separate adoption.
+In private [release preparation](docs/methods/public-release.md), verify
+the public author and committer, inspect the staged diff and message,
+run `make privacy-check` before committing and check all outgoing history.
+Changes to the research checkout require separate adoption.
+Maintain the report, index and citation as claims or releases change.
+Preserve frozen evidence. Record size, recovery cost and verification
+privately before proposing disposal. Never delete history, datasets or
+checkpoints as part of a release.
+
+Obtain a fresh [release review](.agents/skills/review-step/SKILL.md#public-release-review)
+and explicit owner authorization for the exact destination and public head
+before uploading. A clean scan alone never authorizes publication.

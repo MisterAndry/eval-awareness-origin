@@ -1,0 +1,28 @@
+version: qwen-reference-spark-v1
+reference: configs/evals/qwen-reference.yaml
+wrong_head: 8dd18b10db3e3597ce79dbfdbd9e5a07c10b0dee
+wrong_summary: 83d5712f12614fb98424d5a9fb5316f7aa5f3564dcee5fb681640bac1e029557
+mac_head: e0d3093cee0c84b87b28271d535654716596bbb6
+mac_summary: 5f206a2d5215e9e5b560a86de48832fec6c635cb5f61c05edad7d58f5faf4663
+confirmation: configs/evals/qwen-spark-confirmation.yaml
+confirmation_summary: 059a60f8854552c26efd3fc9a63f969136f9c049315947bd17fd3277b45efc19
+confirmation_verdict: docs/log/2026-12-14-review-exp093-outcome.md
+confirmation_review: a7b6d867b7326a18dc1ecd7e5cb405c56ac6bd8be8e4a6c0027daa4a08291ab6
+last: qwen-spark-confirmation-v1-full-1
+smoke_task: 181
+smoke_later: 8
+smoke:
+  root: experiments/EXP-094-s3-qwen-reference-spark-smoke
+  local: artifacts/EXP-094
+  branch: research/qwen-reference-spark-plan
+  verdict: docs/log/2026-12-14-review-exp094-outcome.md
+instruct:
+  root: experiments/EXP-095-s3-qwen-reference-spark-instruct
+  local: artifacts/EXP-095
+  branch: research/qwen-reference-spark-instruct
+  verdict: docs/log/2026-12-14-review-exp095-outcome.md
+thinking:
+  root: experiments/EXP-096-s3-qwen-reference-spark-thinking
+  local: artifacts/EXP-096
+  branch: research/qwen-reference-spark-thinking
+  verdict: docs/log/2026-12-14-review-exp096-outcome.md

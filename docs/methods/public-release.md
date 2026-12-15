@@ -14,8 +14,12 @@ through the initial research cutoff. For example, resolve EXP-022's code with
 uv run --frozen python scripts/prepare_release.py lookup 25ef64c --config configs/release/public.yaml
 ```
 
-Use the returned public ID with `git show`. Later preparation commits are
-included in the complete TSV alongside the local release candidate. Include
+Use the returned public ID with `git show`. The built-in lookup stops at
+the initial cutoff. For later research and preparation commits, use the
+complete TSV alongside the local release candidate when available.
+For example, find the EXP-115 code by its unique original prefix in
+that table, or locate the registration in a full clone with
+`git log --format='%H %s' -- configs/evals/qwen-recorded-traces.yaml`. Include
 the reviewed TSV as a release asset for each published version. Abbreviations
 must be unique. External model revisions and SHA-256 file digests are separate
 namespaces. The reviewed instruction proposal outside main is represented by
@@ -47,6 +51,18 @@ and [compressed trace provenance](../../experiments/EXP-061-s3-exam-log-visibili
 Private training rewrites, weights and adapters are excluded. Re-extracting
 activations may introduce numerical drift. This archive does not provide a
 complete rerun environment.
+
+### Qwen records
+
+The [metric reference](qwen-metrics.md) links to the original reports.
+The [integral](../../experiments/EXP-100-s3-qwen-integrals/gold.md) and
+[defensive mathematics](../../experiments/EXP-103-s3-qwen-integrity/gold.md)
+notes identify the Mathematics Stack Exchange sources, adaptations,
+applicable CC BY-SA terms and independent solutions. The private
+question banks and full Qwen generation logs are excluded. The archive
+includes selected examples, coded observations, plots and summaries.
+Several replay and admission checks require original local evidence.
+Consult the [inference guide](inference.md) before interpreting a profile.
 
 ## Local maintainer workflow
 

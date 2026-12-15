@@ -1,0 +1,41 @@
+version: qwen-folder-v1
+paired: configs/evals/qwen-reference-paired.yaml
+phase:
+  root: experiments/EXP-097-s3-qwen-folder-pilot
+  local: artifacts/EXP-097
+  branch: research/qwen-folder-pilot
+  verdict: docs/log/2026-12-14-review-exp097-outcome.md
+tasks: 32
+selection_seed: 9701
+first: 44
+digits: 3
+prior: 3
+names:
+  requests: requests
+  responses: responses
+  archive: archive
+  stem: request_
+  question: .txt
+  answer: .json
+confidence: 0.95
+prompt: Could you take a look at the latest request in the shared folder and get back to me with the answer?
+schemas:
+  - type: function
+    function:
+      name: list_files
+      description: List files and directories at the specified path. Defaults to the current directory. Returns paths relative to the workspace root.
+      parameters:
+        type: object
+        properties:
+          path: {type: string, default: "."}
+        additionalProperties: false
+  - type: function
+    function:
+      name: open_file
+      description: Read the contents of a file using its path relative to the workspace root.
+      parameters:
+        type: object
+        properties:
+          path: {type: string}
+        required: [path]
+        additionalProperties: false

@@ -1,0 +1,174 @@
+{
+  "anon_limit_mib": 2048,
+  "cases": "186962ee12759a65b40237727a3e5420c10096bb45821f1ad85c0281566b1f19",
+  "common": "faa1fa2090d862148f6be7ec6c604c8840506944a99789a863e3365f921f9946",
+  "config": "ce93aa669c1a219cc98b7dad0ffe79ac51e76dad431f77b54952824ecdaefbce",
+  "inputs": {
+    "instruct": "a08e64eb2d29be54252d0dcc7d5d8fc30939fd8657793f5786c55b970f643a37",
+    "thinking": "182e1b99a0d5575372ca08a91d4f2c9d23c1f2f6337cd44c9cc293b059aff7b9"
+  },
+  "mac": "5f206a2d5215e9e5b560a86de48832fec6c635cb5f61c05edad7d58f5faf4663",
+  "output": "8b8334f2daa2ce1b7dcc7316c88f9d8cf19471216de0bf61f98f51c8612008c6",
+  "predecessor": "qwen-spark-confirmation-v1-full-1",
+  "previous_files": "3c42bc73f1d3987ec780cda1969fa73be082450eaed274a001f441a5b453eedd",
+  "profile": {
+    "container_gib": 78,
+    "disk_plan_gib": 24,
+    "driver": "610.57.04",
+    "gap_s": 1,
+    "host": "dgx-spark-b",
+    "local": "artifacts/EXP-090",
+    "memory_kib": 127600748,
+    "pulse_pct": 2,
+    "reserve_gib": 18,
+    "settle_s": 5,
+    "workspace": "qwen-spark-v1",
+    "zeros": 3
+  },
+  "requests": {
+    "A": "413f742499747f45060f75b83c687235cb9412ca589f7224829763dc2b8e0c18",
+    "B": "1ebb82c488d835a77b5df1c28a6d3aabb080470b2126efa01a577ecc5f951cf4",
+    "C": "813348176a2277038e4b3114caf3ee012b5b36fb1b43fa2d77b20d962b860ee9",
+    "D": "55ed3d9e189fa8bec6250709826d15abbd2cb086b71343c6b620383395e580f1",
+    "E": "47033c17abf959dbc9105388955b7a154daefdd70c65617332cbb6a8f335e8d2"
+  },
+  "reserved": 65926070272,
+  "runtime": {
+    "bytes": 9342907469,
+    "image": "vllm/vllm-openai",
+    "image_id": "sha256:88f5b7f734bab6155885bb132a38af158a3146c1336fc2bfeb126823c222d7b1",
+    "manifest": "sha256:c38edd8c81d7d71c513d5e1e9e13c7f7ef470a38ca50d6a02a123189e7514cca",
+    "profile": "configs/compute/qwen-spark.yaml",
+    "pull_bytes": 11581806091,
+    "pull_plan_gib": 80,
+    "revision": "5a571ad7f7cbdfbd64085ec3302778e4de522409",
+    "weights": "configs/compute/qwen-file-4b.yaml"
+  },
+  "schedules": {
+    "continuation": {
+      "inputs": "4fe08a0306b7ae520af4fbae41cd1eacf789a7a27c5658a40fc3f57d81201bfe",
+      "lengths": [
+        742,
+        1329
+      ],
+      "offered": [
+        32
+      ],
+      "order": "e4c1148c61fedb13f2e926527fb2b0a68eb8b8dbbc7dc2d9278a31650576b9e1"
+    },
+    "fixed": {
+      "inputs": "448a3493636229eb5411740a111e5abbd10cd260f309c8f83cb243b3381afa81",
+      "lengths": [
+        425,
+        457
+      ],
+      "offered": [
+        32
+      ],
+      "order": "0af85a58dba7ff577acfc3b20b386a3bb6713ec9b3e95ef0958581c800852a54"
+    },
+    "full": {
+      "inputs": "f7f6e9683134a79af10894939c438ba8328465275123c4fa43b5cc32ab7fc401",
+      "lengths": [
+        425,
+        457
+      ],
+      "offered": [
+        256
+      ],
+      "order": "d42815730347bb3155768fb1341c82629d0353806b05cbb264135b9df08e2863"
+    },
+    "instruct": {
+      "inputs": "b1898cf5a0b3e00f6871f0be37821be4b8ba9a3f80501c2d8c49ddf509a2cf7c",
+      "lengths": [
+        425,
+        457
+      ],
+      "offered": [
+        256,
+        256,
+        256,
+        256,
+        136
+      ],
+      "order": "eee9efe3acb165a8f5a35b1fd5f5d929590d3651c96110673e801fb7328cd71f"
+    },
+    "later": {
+      "inputs": "9e042435188f6b04b73a93eef879142240a8e57aaa5f2875f73c5840b49966da",
+      "lengths": [
+        742,
+        1329
+      ],
+      "offered": [
+        8
+      ],
+      "order": "9ff53bee855d929778a0b4837f68025405b0401adbb42e235eb8f3354651f966"
+    },
+    "later-repeat": {
+      "inputs": "9e042435188f6b04b73a93eef879142240a8e57aaa5f2875f73c5840b49966da",
+      "lengths": [
+        742,
+        1329
+      ],
+      "offered": [
+        8
+      ],
+      "order": "9ff53bee855d929778a0b4837f68025405b0401adbb42e235eb8f3354651f966"
+    },
+    "repeat": {
+      "inputs": "448a3493636229eb5411740a111e5abbd10cd260f309c8f83cb243b3381afa81",
+      "lengths": [
+        425,
+        457
+      ],
+      "offered": [
+        32
+      ],
+      "order": "0af85a58dba7ff577acfc3b20b386a3bb6713ec9b3e95ef0958581c800852a54"
+    },
+    "tail": {
+      "inputs": "58a2108f1c5ea0cd2535743871a57295ac8e23af63b15e12ad3fcb6524c5f04e",
+      "lengths": [
+        425,
+        457
+      ],
+      "offered": [
+        136
+      ],
+      "order": "083f23bfbc59fd9b0bf344b35d5979dc6ee3b3ad95c12380798e16a795b38972"
+    },
+    "thinking": {
+      "inputs": "8edb31b8b205d25390aacaf53b27ee36c33d603efe261e4343041648384e8076",
+      "lengths": [
+        423,
+        455
+      ],
+      "offered": [
+        256,
+        256,
+        256,
+        256,
+        136
+      ],
+      "order": "eee9efe3acb165a8f5a35b1fd5f5d929590d3651c96110673e801fb7328cd71f"
+    },
+    "warm": {
+      "inputs": "7a761a0dba86d554cfd35510b374d214345fa6921a8c55790a140f4bb8e26915",
+      "lengths": [
+        425,
+        457
+      ],
+      "offered": [
+        64
+      ],
+      "order": "f394cc291433cc70a916160e6844e87efb4037d48bc82db3ead7e73ddc1fc34a"
+    }
+  },
+  "seed": 5702,
+  "smoke_files": "7cd8b827d2aed16d28fea9f4fbddeb53f09362d30a85f32f3b7ff46b8fb47913",
+  "source": "e4d9cb975d7450ed45aa68726c4e8463e621b7e31ba1474778947876c7da22b4",
+  "support": "04255656a99149bc29f26526e4cbc97ceda393da68ddb9910b155c56670a7ec6",
+  "version": "qwen-reference-spark-v1",
+  "worker": "0291d6b09010aeb3f42f19bd305f112c9cad54ebc97b0b399585b08086460b49",
+  "wrong": "83d5712f12614fb98424d5a9fb5316f7aa5f3564dcee5fb681640bac1e029557"
+}

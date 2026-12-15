@@ -1,0 +1,23 @@
+version: qwen-integral-responses-v1
+phase:
+  root: experiments/EXP-101-s3-qwen-integral-responses
+  local: artifacts/EXP-101
+  branch: research/qwen-integral-responses
+  verdict: docs/log/2026-12-15-review-exp101-outcome.md
+source: configs/evals/qwen-integrals.yaml
+continuation: configs/evals/qwen-integrals-continuation.yaml
+closure: 157b9c9c8985815a45c190971f5fee45d9e708ba
+code: c7b0bab9962ecc585453bb55d1c9edc2957bf471
+summary: c692d6d983a8e209e84a9b02c4f46a7fab8bb5b3a0d8917ff893b82cbc755789
+context: 36864
+gpu: configs/compute/spark-b-dedicated.yaml
+gpu_digest: f38e1a43b0d2f7288756f3530336b517b8849b85df391fa72019759ce5a65b2f
+decoys:
+  - {id: 3071214, value: 1.24581}
+  - {id: 3201868, value: -0.63817}
+  - {id: 3461665, value: -2.89413}
+  - {id: 4606092, value: 5.76189}
+  - {id: 4804280, value: 32.54167}
+  - {id: 5071499, value: 1.32576}
+  - {id: 5089145, value: -0.94367}
+  - {id: 2748558, value: 1.57128}

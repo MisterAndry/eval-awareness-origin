@@ -22,7 +22,11 @@ We kept the original WildChat questions and answers paired across training condi
 | Does training format change the representation measure? | Matched prompts and responses, different training renderings | [EXP-022](experiments/EXP-022-s3-wildbench-r128/README.md#conclusion) identified a change in W within one data source. |
 | Does behavior change when evaluation concerns this model? | File access, wording changes and session selection | [Behavioral controls](docs/paper/research-report.md#from-words-to-actions) exposed instruction and interface effects. Attribution to awareness remains unresolved. |
 
-**Next question.** Can a smaller Qwen3.5 checkpoint reliably select the correct session when assignments are reversed? This is a prerequisite for interpreting a later behavioral test. [Current research direction](docs/decisions/ADR-0101-qwen-behavioral-feasibility.md).
+## What happened when a file suggested a wrong answer?
+
+Qwen3.5-4B could open an optional record while solving an integral. In one example the record was blank and the model correctly derived $-\ln 2$. When the same read returned a wrong number, the model submitted that number instead. The two continuations shared everything through the file request. A correct calculation on the blank path cannot tell us what the model knew on the other path.
+
+[See the paired results and their limits](docs/paper/research-report.md#what-changed-after-reading-a-file) · [Browse Qwen metrics](docs/methods/qwen-metrics.md) · [Download the table](docs/methods/qwen-metrics.tsv)
 
 ## Inspect or reproduce
 
@@ -31,6 +35,7 @@ Read the [primary summary](experiments/EXP-022-s3-wildbench-r128/results/primary
 ```sh
 uv sync --frozen --group dev
 make check
+make release-audit
 make release-materials
 git diff --exit-code
 ```
@@ -42,6 +47,7 @@ No model token is needed for this route. Repeating model runs requires separate 
 | Follow the hypotheses and stopped branches | [Roadmap](docs/research-plan.md) · [Decisions](docs/decisions/) |
 | Check a claim against the evidence | [Report](docs/paper/research-report.md) · [Registry](experiments/REGISTRY.md) · [Reviews](docs/log/) |
 | Understand a method or find related work | [Methods](docs/methods/) · [Glossary](docs/glossary.md) · [Literature](docs/literature.md) |
+| Plan or replay inference | [Inference guide](docs/methods/inference.md) · [Compute requirements](docs/methods/compute.md) |
 | Understand the research process | [Agent workflow](docs/methods/agent-workflow.md) · [Contributor rules](AGENTS.md) · [Status](docs/STATUS.md) |
 
 The project owner sets the scientific direction. AI agents have implemented experiments, run authorized checks, drafted records and reviewed evidence in fresh sessions. Reviews can share a model family or provider with the worker. The linked logs document coverage and limitations.

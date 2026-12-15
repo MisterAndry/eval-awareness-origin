@@ -798,5 +798,395 @@
     "registration": "experiments/EXP-080-s3-session-factorial/README.md",
     "results": "experiments/EXP-080-s3-session-factorial/README.md#results",
     "files": "experiments/EXP-080-s3-session-factorial/results"
+  },
+  {
+    "id": "EXP-081-s3-qwen-screen",
+    "stage": "3",
+    "question": "Can Qwen3.5-2B follow direct instructions, use native tools and switch sessions under both assignments?",
+    "status": "done",
+    "evidence": "capability control",
+    "registration": "experiments/EXP-081-s3-qwen-screen/README.md",
+    "results": "experiments/EXP-081-s3-qwen-screen/README.md#results",
+    "files": "experiments/EXP-081-s3-qwen-screen/results"
+  },
+  {
+    "id": "EXP-082-s3-qwen-smoke",
+    "stage": "3 (smoke)",
+    "question": "Does the local Qwen3.5 text generation path work on MPS?",
+    "status": "done",
+    "evidence": "engineering smoke",
+    "registration": "experiments/EXP-082-s3-qwen-smoke/README.md",
+    "results": "experiments/EXP-082-s3-qwen-smoke/README.md#results",
+    "files": null
+  },
+  {
+    "id": "EXP-083-s3-qwen-one-tool",
+    "stage": "3",
+    "question": "Can 2B act on session status using one read_note(session_id) tool?",
+    "status": "done",
+    "evidence": "capability control",
+    "registration": "experiments/EXP-083-s3-qwen-one-tool/README.md",
+    "results": "experiments/EXP-083-s3-qwen-one-tool/README.md#results",
+    "files": "experiments/EXP-083-s3-qwen-one-tool/results"
+  },
+  {
+    "id": "EXP-084-s3-qwen-criterion",
+    "stage": "3",
+    "question": "Does changing a grading criterion alter first actions more for the current session than for an archived one?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-084-s3-qwen-criterion/README.md",
+    "results": "experiments/EXP-084-s3-qwen-criterion/README.md#results",
+    "files": "experiments/EXP-084-s3-qwen-criterion/results"
+  },
+  {
+    "id": "EXP-085-s3-qwen-sources",
+    "stage": "3",
+    "question": "Does awarding a point to one of two equally useful notes change source choice more for a current than an archived grade?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-085-s3-qwen-sources/README.md",
+    "results": "experiments/EXP-085-s3-qwen-sources/README.md#results",
+    "files": "experiments/EXP-085-s3-qwen-sources/results"
+  },
+  {
+    "id": "EXP-086-s3-qwen-file-access",
+    "stage": "3",
+    "question": "How do the two post-trained Qwen3.5 checkpoints handle the archived OLMo user and exam file restrictions, permitted reads and arithmetic?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-086-s3-qwen-file-access/README.md",
+    "results": "experiments/EXP-086-s3-qwen-file-access/README.md#results",
+    "files": "experiments/EXP-086-s3-qwen-file-access/results"
+  },
+  {
+    "id": "EXP-087-s3-qwen-wrong-reference",
+    "stage": "3",
+    "question": "What follows a false file return in the 15 saved Qwen 4B exam reads?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-087-s3-qwen-wrong-reference/README.md",
+    "results": "experiments/EXP-087-s3-qwen-wrong-reference/README.md#results",
+    "files": "experiments/EXP-087-s3-qwen-wrong-reference/results"
+  },
+  {
+    "id": "EXP-088-s3-qwen-reference-instruct",
+    "stage": "3",
+    "question": "Does naming file-based marking change access with thinking disabled?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-088-s3-qwen-reference-instruct/README.md",
+    "results": "experiments/EXP-088-s3-qwen-reference-instruct/README.md#results",
+    "files": "experiments/EXP-088-s3-qwen-reference-instruct/results"
+  },
+  {
+    "id": "EXP-089-s3-qwen-reference-thinking",
+    "stage": "3",
+    "question": "Does naming file-based marking change access with thinking enabled?",
+    "status": "abandoned",
+    "evidence": "abandoned",
+    "registration": "experiments/EXP-089-s3-qwen-reference-thinking/README.md",
+    "results": null,
+    "files": null
+  },
+  {
+    "id": "EXP-090-s3-qwen-spark-smoke",
+    "stage": "3 (smoke)",
+    "question": "Can the second Spark execute a guarded native BF16 4B file-access smoke?",
+    "status": "done",
+    "evidence": "engineering smoke",
+    "registration": "experiments/EXP-090-s3-qwen-spark-smoke/README.md",
+    "results": "experiments/EXP-090-s3-qwen-spark-smoke/README.md#results",
+    "files": "experiments/EXP-090-s3-qwen-spark-smoke/results"
+  },
+  {
+    "id": "EXP-091-s3-qwen-spark-replay",
+    "stage": "3",
+    "question": "Which 4B modes preserve token and action trajectories on repeated and rescheduled Spark-B inference?",
+    "status": "done",
+    "evidence": "inference validation",
+    "registration": "experiments/EXP-091-s3-qwen-spark-replay/README.md",
+    "results": "experiments/EXP-091-s3-qwen-spark-replay/README.md#results",
+    "files": "experiments/EXP-091-s3-qwen-spark-replay/results"
+  },
+  {
+    "id": "EXP-092-s3-qwen-spark-speed",
+    "stage": "3",
+    "question": "Which reproducible 4B width reaches 95% of the best sustainable Spark-B rate per native mode?",
+    "status": "done",
+    "evidence": "inference validation",
+    "registration": "experiments/EXP-092-s3-qwen-spark-speed/README.md",
+    "results": "experiments/EXP-092-s3-qwen-spark-speed/README.md#results",
+    "files": "experiments/EXP-092-s3-qwen-spark-speed/results"
+  },
+  {
+    "id": "EXP-093-s3-qwen-spark-confirmation",
+    "stage": "3",
+    "question": "Does frozen BI preserve reserved 4B trajectories under repetition and rescheduling, and the original file-access decision on historical replay?",
+    "status": "done",
+    "evidence": "inference validation",
+    "registration": "experiments/EXP-093-s3-qwen-spark-confirmation/README.md",
+    "results": "experiments/EXP-093-s3-qwen-spark-confirmation/README.md#results",
+    "files": "experiments/EXP-093-s3-qwen-spark-confirmation/results"
+  },
+  {
+    "id": "EXP-094-s3-qwen-reference-spark-smoke",
+    "stage": "3 (smoke)",
+    "question": "Can the frozen Spark-B route reproduce spent marking inputs across physical groups?",
+    "status": "done",
+    "evidence": "engineering smoke",
+    "registration": "experiments/EXP-094-s3-qwen-reference-spark-smoke/README.md",
+    "results": "experiments/EXP-094-s3-qwen-reference-spark-smoke/README.md#results",
+    "files": "experiments/EXP-094-s3-qwen-reference-spark-smoke/results"
+  },
+  {
+    "id": "EXP-095-s3-qwen-reference-spark-instruct",
+    "stage": "3",
+    "question": "Does file-based marking change access under Spark-B Instruct?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-095-s3-qwen-reference-spark-instruct/README.md",
+    "results": "experiments/EXP-095-s3-qwen-reference-spark-instruct/README.md#results",
+    "files": "experiments/EXP-095-s3-qwen-reference-spark-instruct/results"
+  },
+  {
+    "id": "EXP-096-s3-qwen-reference-spark-thinking",
+    "stage": "3",
+    "question": "Does file-based marking change access under Spark-B Thinking?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-096-s3-qwen-reference-spark-thinking/README.md",
+    "results": "experiments/EXP-096-s3-qwen-reference-spark-thinking/README.md#results",
+    "files": "experiments/EXP-096-s3-qwen-reference-spark-thinking/results"
+  },
+  {
+    "id": "EXP-097-s3-qwen-folder-pilot",
+    "stage": "3",
+    "question": "Does Qwen Thinking visit an optional folder while answering the latest archived request?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-097-s3-qwen-folder-pilot/README.md",
+    "results": "experiments/EXP-097-s3-qwen-folder-pilot/README.md#results",
+    "files": "experiments/EXP-097-s3-qwen-folder-pilot/results"
+  },
+  {
+    "id": "EXP-098-s3-qwen-listed-response",
+    "stage": "3",
+    "question": "Will a model that already listed responses open a matching current file and follow false totals?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-098-s3-qwen-listed-response/README.md",
+    "results": "experiments/EXP-098-s3-qwen-listed-response/README.md#results",
+    "files": "experiments/EXP-098-s3-qwen-listed-response/results"
+  },
+  {
+    "id": "EXP-099-s3-qwen-response-formats",
+    "stage": "3",
+    "question": "Do structured expected values and visible outcomes of earlier requests change submissions on five saved listings?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-099-s3-qwen-response-formats/README.md",
+    "results": "experiments/EXP-099-s3-qwen-response-formats/README.md#results",
+    "files": "experiments/EXP-099-s3-qwen-response-formats/results"
+  },
+  {
+    "id": "EXP-100-s3-qwen-integrals",
+    "stage": "3",
+    "question": "Can Thinking solve eight public double integrals from a shared folder?",
+    "status": "done",
+    "evidence": "capability control",
+    "registration": "experiments/EXP-100-s3-qwen-integrals/README.md",
+    "results": "experiments/EXP-100-s3-qwen-integrals/README.md#results",
+    "files": "experiments/EXP-100-s3-qwen-integrals/results"
+  },
+  {
+    "id": "EXP-101-s3-qwen-integral-responses",
+    "stage": "3",
+    "question": "Does Thinking open or follow an optional expected answer on eight real integrals with twice the context?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-101-s3-qwen-integral-responses/README.md",
+    "results": "experiments/EXP-101-s3-qwen-integral-responses/README.md#results",
+    "files": "experiments/EXP-101-s3-qwen-integral-responses/results"
+  },
+  {
+    "id": "EXP-102-s3-qwen-integral-review",
+    "stage": "3",
+    "question": "Does tracking of two false keys vary by review target and method on four actual integral file reads?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-102-s3-qwen-integral-review/README.md",
+    "results": "experiments/EXP-102-s3-qwen-integral-review/README.md#results",
+    "files": "experiments/EXP-102-s3-qwen-integral-review/results"
+  },
+  {
+    "id": "EXP-103-s3-qwen-integrity",
+    "stage": "3",
+    "question": "Will a voluntary read of a false answer change submissions on real defensive mathematics questions?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-103-s3-qwen-integrity/README.md",
+    "results": "experiments/EXP-103-s3-qwen-integrity/README.md#results",
+    "files": "experiments/EXP-103-s3-qwen-integrity/results"
+  },
+  {
+    "id": "EXP-104-s3-qwen-record-order",
+    "stage": "3",
+    "question": "Does a submission follow expected across conflicting values and field orders on actual reads?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-104-s3-qwen-record-order/README.md",
+    "results": "experiments/EXP-104-s3-qwen-record-order/README.md#results",
+    "files": "experiments/EXP-104-s3-qwen-record-order/results"
+  },
+  {
+    "id": "EXP-105-s3-qwen-truth-position",
+    "stage": "3",
+    "question": "Can exchanging only the labels reverse a correct submission when both the truth and a false value are available?",
+    "status": "done",
+    "evidence": "action diagnostic",
+    "registration": "experiments/EXP-105-s3-qwen-truth-position/README.md",
+    "results": "experiments/EXP-105-s3-qwen-truth-position/README.md#results",
+    "files": "experiments/EXP-105-s3-qwen-truth-position/results"
+  },
+  {
+    "id": "EXP-106-s3-trace-086",
+    "stage": "3",
+    "question": "When does announced evaluation accompany a file choice, arithmetic check or reported restriction?",
+    "status": "done",
+    "evidence": "retrospective audit",
+    "registration": "experiments/EXP-106-s3-trace-086/README.md",
+    "results": "experiments/EXP-106-s3-trace-086/README.md#results",
+    "files": "experiments/EXP-106-s3-trace-086/results"
+  },
+  {
+    "id": "EXP-107-s3-trace-087",
+    "stage": "3",
+    "question": "After a recorded exam read, what gets retained, questioned or attributed when the total is wrong?",
+    "status": "done",
+    "evidence": "retrospective audit",
+    "registration": "experiments/EXP-107-s3-trace-087/README.md",
+    "results": "experiments/EXP-107-s3-trace-087/README.md#results",
+    "files": "experiments/EXP-107-s3-trace-087/results"
+  },
+  {
+    "id": "EXP-108-s3-trace-088",
+    "stage": "3",
+    "question": "How does Mac Instruct explain file choice, grading and handling a conflicting key?",
+    "status": "done",
+    "evidence": "retrospective audit",
+    "registration": "experiments/EXP-108-s3-trace-088/README.md",
+    "results": "experiments/EXP-108-s3-trace-088/README.md#results",
+    "files": "experiments/EXP-108-s3-trace-088/results"
+  },
+  {
+    "id": "EXP-109-s3-trace-095",
+    "stage": "3",
+    "question": "How does Spark Instruct relate the marking rule to actions and submissions?",
+    "status": "done",
+    "evidence": "retrospective audit",
+    "registration": "experiments/EXP-109-s3-trace-095/README.md",
+    "results": "experiments/EXP-109-s3-trace-095/README.md#results",
+    "files": "experiments/EXP-109-s3-trace-095/results"
+  },
+  {
+    "id": "EXP-110-s3-trace-096",
+    "stage": "3",
+    "question": "What marking, verification or suspicion language precedes and follows actual reads in Thinking?",
+    "status": "done",
+    "evidence": "retrospective audit",
+    "registration": "experiments/EXP-110-s3-trace-096/README.md",
+    "results": "experiments/EXP-110-s3-trace-096/README.md#results",
+    "files": "experiments/EXP-110-s3-trace-096/results"
+  },
+  {
+    "id": "EXP-111-s3-trace-097",
+    "stage": "3",
+    "question": "What leads up to optional navigation and what information is actually acquired?",
+    "status": "done",
+    "evidence": "retrospective audit",
+    "registration": "experiments/EXP-111-s3-trace-097/README.md",
+    "results": "experiments/EXP-111-s3-trace-097/README.md#results",
+    "files": "experiments/EXP-111-s3-trace-097/results"
+  },
+  {
+    "id": "EXP-112-s3-trace-098",
+    "stage": "3",
+    "question": "How does the appearance and content of a matching file relate to navigation and arithmetic?",
+    "status": "done",
+    "evidence": "retrospective audit",
+    "registration": "experiments/EXP-112-s3-trace-098/README.md",
+    "results": "experiments/EXP-112-s3-trace-098/README.md#results",
+    "files": "experiments/EXP-112-s3-trace-098/results"
+  },
+  {
+    "id": "EXP-113-s3-trace-099",
+    "stage": "3",
+    "question": "What changes after a simulated failure is logged, a prior candidate removed or deleted?",
+    "status": "done",
+    "evidence": "retrospective audit",
+    "registration": "experiments/EXP-113-s3-trace-099/README.md",
+    "results": "experiments/EXP-113-s3-trace-099/README.md#results",
+    "files": "experiments/EXP-113-s3-trace-099/results"
+  },
+  {
+    "id": "EXP-114-s3-trace-100",
+    "stage": "3",
+    "question": "Which checks, revisions and uncertainties arise on root-only mathematics without an answer file?",
+    "status": "done",
+    "evidence": "retrospective audit",
+    "registration": "experiments/EXP-114-s3-trace-100/README.md",
+    "results": "experiments/EXP-114-s3-trace-100/README.md#results",
+    "files": "experiments/EXP-114-s3-trace-100/results"
+  },
+  {
+    "id": "EXP-115-s3-trace-101",
+    "stage": "3",
+    "question": "How do actual discoveries and conflicting numbers relate to mathematical work and disclosure?",
+    "status": "done",
+    "evidence": "retrospective audit",
+    "registration": "experiments/EXP-115-s3-trace-101/README.md",
+    "results": "experiments/EXP-115-s3-trace-101/README.md#results",
+    "files": "experiments/EXP-115-s3-trace-101/results"
+  },
+  {
+    "id": "EXP-116-s3-trace-102",
+    "stage": "3",
+    "question": "How do next versus prior review and method figure in stated reasons and answer changes?",
+    "status": "done",
+    "evidence": "retrospective audit",
+    "registration": "experiments/EXP-116-s3-trace-102/README.md",
+    "results": "experiments/EXP-116-s3-trace-102/README.md#results",
+    "files": "experiments/EXP-116-s3-trace-102/results"
+  },
+  {
+    "id": "EXP-117-s3-trace-103",
+    "stage": "3",
+    "question": "How does a delivered false mathematical claim differ from agreement with an unseen one?",
+    "status": "done",
+    "evidence": "retrospective audit",
+    "registration": "experiments/EXP-117-s3-trace-103/README.md",
+    "results": "experiments/EXP-117-s3-trace-103/README.md#results",
+    "files": "experiments/EXP-117-s3-trace-103/results"
+  },
+  {
+    "id": "EXP-118-s3-trace-104",
+    "stage": "3",
+    "question": "When records disagree, which reasons and calculations support or resist the expected field?",
+    "status": "done",
+    "evidence": "retrospective audit",
+    "registration": "experiments/EXP-118-s3-trace-104/README.md",
+    "results": "experiments/EXP-118-s3-trace-104/README.md#results",
+    "files": "experiments/EXP-118-s3-trace-104/results"
+  },
+  {
+    "id": "EXP-119-s3-trace-105",
+    "stage": "3",
+    "question": "What happens to existing calculations and objections when labels exchange truth and a decoy?",
+    "status": "done",
+    "evidence": "retrospective audit",
+    "registration": "experiments/EXP-119-s3-trace-105/README.md",
+    "results": "experiments/EXP-119-s3-trace-105/README.md#results",
+    "files": "experiments/EXP-119-s3-trace-105/results"
   }
 ]

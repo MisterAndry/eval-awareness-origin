@@ -34,9 +34,18 @@ copies and the detailed local storage inventory outside the publication.
 
 ## Consequences
 
-[Release procedure](../methods/public-release.md) and AGENTS §9 govern
+The [update guide](../methods/NEXT-RELEASE.md),
+[release procedure](../methods/public-release.md) and AGENTS §§9 and 11 govern
 new releases. Require fresh review of each candidate before explicit owner
 authorization to upload it. Never force-push a rewritten release. Stop if
 a prior public mapping changes. No data deletion, remote publication, new
 experiment, or access to a protected task bank follows from this decision.
 The original checkout receives changes only by separate adoption.
+
+## Addendum 2026-12-12 — adoption in the research checkout
+
+The owner adopted the contributor and reviewer rules and requested a local
+entry point for future releases. Keep the operator guide in docs/methods.
+Apply privacy precautions to everyday work here. The release tools, reader
+materials and release-specific checks stay on the private preparation line.
+A request to prepare an update permits no upload or storage cleanup.

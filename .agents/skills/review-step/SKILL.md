@@ -35,6 +35,7 @@ Follow the language rules in `AGENTS.md` §3. Lead with the verdict, evidence, l
 ## Public release review
 
 For an assigned release, identify both source and exported heads. Follow the
+[update guide](../../../docs/methods/NEXT-RELEASE.md) and
 [release procedure](../../../docs/methods/public-release.md). Independently
 compare parents, timestamps, identities and approved metadata substitutions.
 Audit all reachable revisions, including deleted files, messages, archives
@@ -45,3 +46,10 @@ the registered evidence, uncertainty and limits. Verify citation, license
 boundaries and reproducibility instructions. Document blind spots and block
 unresolved disclosures. Never include sensitive matches in the review.
 A passing review does not grant upload or deletion authority.
+
+Check Spark and other compute records for actual destinations, SSH aliases,
+credentials, internal paths and URLs embedded in shell commands. Distinguish
+variable names and synthetic examples from live values. Require evidence of
+a trusted local comparison and list unavailable historical inputs. Keep
+private configuration out of reviewer clones. Record the verdict outside
+the sealed candidate. Corrections require a new export and review.
