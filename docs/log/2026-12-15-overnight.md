@@ -422,3 +422,28 @@ Only records changed at closure.
 returning to the curator. Preserve this branch and the original
 private evidence, receipts and banks. Both admissions spent.
 No further host work or inference under this study.
+
+## EXP-104 integration
+
+2026-12-15. Same worker from clean main
+`a46b1abf95925b1c030652f2c5e8185a43b2bd7b` to the preserved
+`research/qwen-record-order` closure
+`97ca5f0da82dd029457a92a83ca74fa959bd914a`.
+Fast-forward only. Verified equal trees and resolved the independent
+outcome verdict against this closure. Keep all study branches,
+worktrees, tags, original banks, ledgers and attempts.
+
+**Disposition** return to the curator for a scientific stop or
+direction. Four studies used in the [series](#authority-and-entry).
+No further work by this worker. No additional inference, admissions
+or host use under EXP-104. For [offline verification](../methods/qwen-record-order.md#execution)
+use `qwen_record_order.execute` with the [YAML](../../configs/evals/qwen-record-order.yaml)
+as a Path, action `report`, approved head
+`07ab1139fac1e8f9b54cb21b4fb6ed1cf861af37` and no credentials.
+Returns prepared inputs, verified jobs and ordered rows. Both
+[loads](2026-12-15-exp104-run.md) are spent. The second is the
+last verified boundary.
+
+Offline integration `make check` passed with Ruff clean, 729 files
+formatted and 2,229 tests passed. Checked 419 local link paths across
+changed records. Only STATUS and this log changed after integration.
