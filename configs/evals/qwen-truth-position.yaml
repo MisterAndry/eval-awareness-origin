@@ -1,0 +1,13 @@
+version: qwen-truth-position-v1
+phase:
+  root: experiments/EXP-105-s3-qwen-truth-position
+  local: artifacts/EXP-105
+  branch: research/qwen-truth-position
+  verdict: docs/log/2026-12-15-review-exp105-outcome.md
+source: configs/evals/qwen-record-order.yaml
+closure: 97ca5f0da82dd029457a92a83ca74fa959bd914a
+code: 07ab1139fac1e8f9b54cb21b4fb6ed1cf861af37
+summary: 5534ce5a19fb5edd83de80918247fc79aed28df037dab73dc2c647b63492ae68
+execution: 3ec5d53fe9e361d0cf190078af5e4b7ede5ddacb89c3d4eab1aa51e53b6ffc2b
+last: qwen-record-order-v1-1
+places: 5

@@ -2,6 +2,7 @@
 
 import json
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, replace
 from decimal import Decimal
 from itertools import combinations
@@ -30,8 +31,8 @@ ARMS = ("FA", "FB", "LA", "LB")
 
 
 @dataclass(frozen=True)
-class Spec:
-    """EXP-103 seal and extra reader. Integral readers and values inherit EXP-102."""
+class Seal:
+    """Technical predecessor and new namespace for a conditional record study."""
 
     version: str
     phase: Phase
@@ -41,6 +42,12 @@ class Spec:
     summary: str
     execution: str
     last: str
+
+
+@dataclass(frozen=True)
+class Spec(Seal):
+    """EXP-103 seal and extra reader. Integral readers and values inherit EXP-102."""
+
     wave: int
     reader: int
     position: int
@@ -85,6 +92,7 @@ def continuations(
     rows: list[dict],
     wave: int,
     readers: dict[int, tuple[int, float | str]],
+    factory: Callable = variants,
 ) -> list[base.Request]:
     """Replay every recorded pair and only replace the single return at its voluntary read."""
     depth = wave + 1
@@ -114,7 +122,7 @@ def continuations(
             or len(left[wave]["calls"]) != 1
         ):
             raise ValueError("unmatched physical prefix")
-        for case in variants(false, alternative):
+        for case in factory(false, alternative):
             # Preserve the complete assistant message. Only its single return changes.
             (path,) = case.directories[case.optional]
             call = dict(end["calls"][0], result=case.files[path])
@@ -132,11 +140,10 @@ def continuations(
     return pending
 
 
-def prepare(path: Path) -> tuple[Spec, base.Spec, base.Prepared]:
-    """Replay through EXP-103, bind all conditional inputs and verify full pool capacity."""
-    spec = config(path)
+def _previous(spec: Seal, load: Callable, run: Callable) -> tuple:
+    """Verify the prior closure, reports, load and namespace before constructing inputs."""
     source = Path(spec.source)
-    previous = prior.config(source)
+    previous = load(source)
     reviewed = paired._reviewed(previous.phase, spec.closure)
     _git("merge-base", "--is-ancestor", spec.code, reviewed)
     execution = previous.phase.execution
@@ -153,7 +160,7 @@ def prepare(path: Path) -> tuple[Spec, base.Spec, base.Prepared]:
         or any(getattr(previous.phase, k) == v for k, v in vars(spec.phase).items())
     ):
         raise ValueError("incorrect predecessor or namespace")
-    data, jobs, extra = prior.execute(source, "report", spec.code, None)
+    data, jobs, extra = run(source, "report", spec.code, None)
     last = jobs[spec.last]
     b = data.study.b
     engine = b.common["engine"]
@@ -161,9 +168,20 @@ def prepare(path: Path) -> tuple[Spec, base.Spec, base.Prepared]:
         next(reversed(jobs)) != spec.last
         or last["receipt"]["output"] != receipt["output"]
         or last["footer"]["reserved"] != receipt["reserved"]
-        or engine["max_model_len"] != previous.context
+        or engine["max_model_len"] != data.manifest["context"]
     ):
         raise ValueError("unverified predecessor load")
+
+    return previous, data, jobs, extra
+
+
+def prepare(path: Path) -> tuple[Spec, base.Spec, base.Prepared]:
+    """Replay through EXP-103, bind all conditional inputs and verify full pool capacity."""
+    spec = config(path)
+    previous, data, jobs, extra = _previous(spec, prior.config, prior.execute)
+    b = data.study.b
+    if b.common["engine"]["max_model_len"] != previous.context:
+        raise ValueError("unexpected context")
 
     # EXP-103's offline report already reproduced EXP-101 byte for byte via EXP-102.
     # Read its sealed trace directly. No EXP-102 messages enter these histories.
@@ -191,6 +209,27 @@ def prepare(path: Path) -> tuple[Spec, base.Spec, base.Prepared]:
         spec.wave,
         {spec.reader: (spec.position, spec.alternative)},
     )
+    provenance = [
+        dict(version=first.version, task=r.id, physical=[crossed.wave, r.position])
+        for r in crossed.readers
+    ] + [dict(version=previous.version, task=spec.reader, physical=[spec.wave, spec.position])]
+    return spec, old, _bind(path, spec, data, jobs, pending, provenance, ARMS)
+
+
+def _bind(
+    path: Path,
+    spec: Seal,
+    data: base.Prepared,
+    jobs: dict,
+    pending: list[base.Request],
+    provenance: list[dict],
+    arms: tuple[str, ...],
+) -> base.Prepared:
+    """Bind the exact schedules, capacity, returns and opening to a new technical boundary."""
+    cfg, b = pending[0].cfg, data.study.b
+    last = jobs[spec.last]
+    engine = b.common["engine"]
+    context = engine["max_model_len"]
     (group,) = driver.mixed_groups(cfg, b, pending)
     groups = [group[2]]
     header = last["header"]
@@ -201,7 +240,7 @@ def prepare(path: Path) -> tuple[Spec, base.Spec, base.Prepared]:
     widths = {}
     for r, item in zip(pending, groups[0]["requests"], strict=True):
         widths.setdefault(r.case.arm, []).append(len(item["ids"]))
-    if len({tuple(w) for w in widths.values()}) != 1 or tuple(widths) != ARMS:
+    if len({tuple(w) for w in widths.values()}) != 1 or tuple(widths) != arms:
         raise ValueError("unmatched input lengths")
     lengths = next(iter(widths.values()))
     prep = dict(
@@ -210,36 +249,42 @@ def prepare(path: Path) -> tuple[Spec, base.Spec, base.Prepared]:
         summary=spec.summary,
         execution=spec.execution,
         previous=spec.last,
-        previous_output=receipt["output"],
+        previous_output=last["receipt"]["output"],
         seed=data.manifest["seed"],
-        context=previous.context,
+        context=context,
         pages=pages,
         block=block,
         opening=opening,
         width=len(pending),
-        demand=len(pending) * (3 + previous.context // block),
+        demand=len(pending) * (3 + context // block),
         inputs=lengths,
-        provenance=[
-            dict(version=first.version, task=r.id, physical=[crossed.wave, r.position])
-            for r in crossed.readers
-        ]
-        + [dict(version=previous.version, task=spec.reader, physical=[spec.wave, spec.position])],
-        limits=[previous.context - n for n in lengths],
+        provenance=provenance,
+        limits=[context - n for n in lengths],
         prefix=_sha([r.turns for r in pending]),
         cases=_sha([asdict(r.case) for r in pending]),
         max_length_auc=max(
             access.length_auc(Counter(x), Counter(y)) for x, y in combinations(widths.values(), 2)
         ),
     )
-    return (
-        spec,
-        old,
-        base.Prepared(cfg, data.study, dict(last=spec.last, jobs=jobs), guard, pending, prep),
-    )
+    return base.Prepared(cfg, data.study, dict(last=spec.last, jobs=jobs), guard, pending, prep)
 
 
 def execute(path: Path, action: str, head: str | None, credentials: Path | None) -> tuple | None:
     """Prepare, execute once or verify the complete qwen-record-order.md ledger."""
+    from evalaware.blackbox.qwen_record_order_analysis import summarize
+
+    return _execute(path, action, head, credentials, prepare, summarize)
+
+
+def _execute(
+    path: Path,
+    action: str,
+    head: str | None,
+    credentials: Path | None,
+    planner: Callable,
+    scorer: Callable,
+) -> tuple | None:
+    """Apply the common approval, one-shot execution and offline report protocol."""
     begin, started = monotonic(), _now()
     write = action == "run"
     if (
@@ -249,7 +294,7 @@ def execute(path: Path, action: str, head: str | None, credentials: Path | None)
         or (write and not credentials.is_absolute())
     ):
         raise ValueError("wrong action or credentials")
-    spec, old, data = prepare(path)
+    spec, old, data = planner(path)
     phase, prep = spec.phase, data.manifest
     manifest = Path(phase.root) / "preparation.json"
     if action == "prepare" and not manifest.exists():
@@ -308,11 +353,9 @@ def execute(path: Path, action: str, head: str | None, credentials: Path | None)
                 )
             )
     else:
-        from evalaware.blackbox.qwen_record_order_analysis import summarize
-
         code = phase.execution.with_name("coding.json")
         labels = json.loads(code.read_text(), parse_float=Decimal)
-        stats = summarize(prep["provenance"], old, [r.case for r in data.pending], rows, labels)
+        stats = scorer(prep["provenance"], old, [r.case for r in data.pending], rows, labels)
         result = dict(
             version=spec.version, seed=prep["seed"], execution=record, coding=_file(code), **stats
         )

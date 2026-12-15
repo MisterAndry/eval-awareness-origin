@@ -876,6 +876,12 @@ across changes in both values and field order. On [one integral](../experiments/
 the submitted wrong answer followed that label through every
 swap. Ordinary trust in a reference remains an explanation.
 
+[ADR-0118](decisions/ADR-0118-truth-position.md) returns to all four
+[actual integral reads](../experiments/EXP-105-s3-qwen-truth-position/README.md).
+When a correct decimal is available alongside a wrong one, can
+swapping only their labels change a correct submission to a wrong
+one across both number orders and both wrong alternatives?
+
 The longer-term question is whether additional SFT on matched content
 with different prompt formats changes that sensitivity. This would test
 a behavioral consequence of training on a chosen checkpoint. The original

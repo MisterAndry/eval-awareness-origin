@@ -447,3 +447,28 @@ last verified boundary.
 Offline integration `make check` passed with Ruff clean, 729 files
 formatted and 2,229 tests passed. Checked 419 local link paths across
 changed records. Only STATUS and this log changed after integration.
+
+## EXP-105 pre-use handoff
+
+2026-12-15. OpenAI Codex GPT-6 worker and coordinator, exact
+variant and effort unverified. Clean local main
+`45e5bf74e893494bfec6f5221350a2369b78be88` to this gate on new
+`research/qwen-truth-position`. Reserved the ID first. The curator
+assigned only [this label contrast](../../experiments/EXP-105-s3-qwen-truth-position/README.md)
+under [ADR-0118](../decisions/ADR-0118-truth-position.md).
+Shared the planner and runner with EXP-104. No change to its
+registration or evidence. No host or credential use. Locked local
+3.11 import and package checks passed. Replayed reports through
+EXP-104 byte for byte. Verified the complete prior prefixes,
+all 16 two-token label swaps, width and capacity. Preparation
+SHA-256 `cdac23b5518d63bd84d7154028114862b49b4e37f83b594c17bf13b2f6f57f01`,
+opening `422b32e6edf748574135f76d9a9bf3fea9e57122b6568196265c335a9b1fb57e`.
+All 67 focused tests passed including formula values, token drift,
+endpoints, paired bounds and both sensitivity readings.
+
+**Disposition** review. Obtain fresh independent full design,
+registration and technical pre-use verification at this head.
+Require PASS and repository checks before one [guarded run](../methods/qwen-truth-position.md#execution).
+Then grade public evidence, reproduce the report offline and
+obtain independent outcome verification. Close and integrate
+locally after PASS. Return to the curator without further compute.

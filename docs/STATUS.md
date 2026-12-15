@@ -3,19 +3,18 @@
 _Last updated 2026-12-15._
 
 **Authorized** [Overnight series](log/2026-12-15-overnight.md).
-Four of up to twenty studies used. Stop at owner return or
-intervention, or when useful paths run out.
+Four of up to twenty studies used, fifth assigned.
+Stop at owner return or intervention or when useful paths run out.
 
-**Integrated locally** [EXP-104](log/2026-12-15-overnight.md#exp-104-integration)
-from `research/qwen-record-order`. [Results](../experiments/EXP-104-s3-qwen-record-order/README.md#results),
-[outcome PASS](log/2026-12-15-review-exp104-outcome.md)
-and [execution](log/2026-12-15-exp104-run.md). One integral followed
-expected through every swap. The registered sensitivity preserves
-that witness. Treating intermediate series as competing submissions
-would leave the result unresolved.
+**Current** [EXP-105](log/2026-12-15-overnight.md#exp-105-pre-use-handoff)
+on `research/qwen-truth-position` tests paired label changes with
+one correct and one wrong decimal. [Registration](../experiments/EXP-105-s3-qwen-truth-position/README.md)
+and [procedure](methods/qwen-truth-position.md). No new host use.
 
-**Next** Return to the curator for a scientific stop or direction.
-No further host work or inference under EXP-104. Both loads spent.
+**Next** Fresh independent combined full design, registration and
+technical review. Require PASS and repository checks before one
+guarded command. Then code locally, reproduce, review the result
+independently and integrate locally. Return to the curator.
 Preserve all banks, attempts, receipts, services, branches, worktrees
 and tags. [Dedicated telemetry](decisions/ADR-0113-dedicated-spark-b-series.md)
 applies. No downloads, fees, training, service changes, push or publication.
