@@ -28,3 +28,7 @@ Tracked reports and metadata only. No private evidence, replay, rescoring or new
 - Tracked reports only. Historical reviews stand. No private evidence, rescoring, model execution or external access. Full transcription is separately assigned. Full research review **not due (navigation and transcription within unchanged evidence and decisions)**.
 
 **Disposition — continue.** Coordinator to file this record, reconcile the transcription review and run full offline checks before local integration.
+
+## Wording recheck
+
+**PASS — targeted usability recheck, 2026-12-15.** `cfa2c691db01cc3df560662beb5878e14f9710e2` through `5d132873dbdee2b8be7c05657d32d84c074ad3cf`. The four revised fields agree with the tracked reports. The new Spark C link confirms partial reader overlap. Values, units and bounds remain unchanged. Independently reproduced the page, TSV and combined checksums. Offline metric test and whitespace checks passed. Same reviewer and read-only limits, clean checkout. No further fix required.

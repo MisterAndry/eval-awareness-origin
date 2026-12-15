@@ -2,17 +2,21 @@
 
 _Last updated 2026-12-15._
 
-**In review** [Qwen metric reference](methods/qwen-metrics.md) ·
-[TSV](methods/qwen-metrics.tsv) · [Batch](log/2026-12-15-qwen-metrics.md).
-Index the reviewed numbers from the [closed audits](log/2026-12-15-recorded-traces.md#series-closure)
-with permanent citations, eligible units and uncertainty. Preserve
-all original results, branches, worktrees and private evidence.
+**[Qwen metric reference](methods/qwen-metrics.md)** ·
+[Filterable TSV](methods/qwen-metrics.tsv) ·
+[Citation and extension guide](methods/qwen-metrics.md#using-the-index)
 
-**Next** Check the wording refinements against the [independent reviews](log/2026-12-15-review-qwen-metrics.md)
-before integrating
-on local main. No new analysis, traces, model execution, external
-access, service use, credential use, cleanup or push.
+**Closed** [Reference batch](log/2026-12-15-qwen-metrics.md#closure)
+after [independent checks](log/2026-12-15-review-qwen-metrics.md).
+Use the reference to look up reviewed file-study measurements.
+Keep the unit, eligibility, version and uncertainty with each citation.
+Overlapping histories prevent pooling across studies.
 
 [Findings](methods/qwen-recorded-findings.md) ·
-[Research context](research-plan.md#qwen35-behavioral-feasibility) ·
-[Earlier series](log/2026-12-15-overnight.md#integration-and-series-closure).
+[Study index](methods/qwen-recorded-findings.md#study-index) ·
+[Audit closure](log/2026-12-15-recorded-traces.md#series-closure) ·
+[Research context](research-plan.md#qwen35-behavioral-feasibility)
+
+**Next** Stop. No further study or owner action pending. Preserve
+all results, private evidence, branches and worktrees. No inference,
+external access, service use, cleanup, publication or push authorized.

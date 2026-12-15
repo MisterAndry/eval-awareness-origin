@@ -67,3 +67,26 @@ TSV SHA-256 `e448ef96c6e739e48f5638ce4f0138c77efb180e25dfa3ffd81dbcdc863d9e3b`.
 
 **Disposition** review. Targeted check of the four descriptions,
 added link and reviewed checksum at this head. Then integrate locally.
+
+## Closure
+
+2026-12-15. Same coordinator from
+`5d132873dbdee2b8be7c05657d32d84c074ad3cf` to this closing commit.
+The [targeted PASS](2026-12-15-review-qwen-metrics.md#wording-recheck)
+covers the revised view and checksum. The earlier full offline
+`make check` covers the unchanged implementation. Rechecked all
+six consistency tests, entry points, section and row links, staged
+scope and whitespace after filing the records. Only four text fields
+changed in the table since first review. Final SHA-256 values
+[above](#independent-checks-and-wording) still apply.
+
+The 79 citations span 25 search families and all fourteen audits.
+These are catalogue sizes. The [reference](../methods/qwen-metrics.md)
+preserves the different denominators and the limits of each finding.
+Neither generated text nor a switch between submissions identifies
+a motive. Missing answers and reused prefixes remain explicit.
+No measurement, endpoint, study decision or resource permission changed.
+
+**Disposition** done. Fast-forward local main to this closing commit,
+verify its head and working tree, preserve every branch and worktree,
+and stop. No owner decision, upload, further analysis or cleanup due.
