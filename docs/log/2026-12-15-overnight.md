@@ -205,3 +205,21 @@ Require PASS and repository checks, then follow the
 once, audit submissions locally and verify the report. Require
 a separate independent outcome gate and local integration. Leave
 the next assignment to the curator.
+
+## EXP-102 outcome review
+
+2026-12-15. Same worker from clean reviewed
+`f83f68bbe7b6c55e0729130ff9b73a0e60683167` through this result.
+Filed the [verbatim combined PASS](2026-12-15-review-exp102-pre-use.md)
+and the [run and digest record](2026-12-15-exp102-run.md).
+Two verified loads, complete offline replay, public coding and
+byte-identical report. The [conditional result](../../experiments/EXP-102-s3-qwen-integral-review/README.md#results)
+went opposite to the predicted interaction. Its strict sign
+depends on a particular problem and a coding judgment.
+
+**Disposition** review. Fresh read-only independent outcome
+verification of the exact committed range. Check every submitted
+value and support judgment, public codes, interaction and missing
+answers, exploratory checks, execution chain, clocks and reported
+limits. No host action or further inference. Preserve all evidence
+and close after PASS before local integration.
