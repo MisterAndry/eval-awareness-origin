@@ -117,3 +117,38 @@ Checkpoint on any technical failure. No retry of uncertain or
 spent work. Require verification, versioning and changed-risk
 review before any recovery. Preserve all receipts and obtain
 independent outcome review before closure.
+
+## Sealed read prefix
+
+For offline replay use `qwen_integrity.execute` with the [YAML](../../configs/evals/qwen-integrity.yaml)
+as a Path, action `report`, approved head
+`9bc3a8d1ebd81590009661cc8279ed72a2ccd525` and no credentials.
+Require the [sealed reports](../log/2026-12-15-exp103-run.md#offline-verification)
+before any subsequent use. The returned tuple has prepared data,
+verified jobs and ordered rows. Use the last verified job as
+the technical predecessor at a separately approved new boundary.
+
+If a future registration pairs this read with the [four EXP-101
+prefixes](qwen-integral-responses.md#sealed-read-prefixes), keep
+study, source and physical IDs together. Reconstruct EXP-101 from
+its own report and four-turn histories. EXP-102's review metadata
+was a separate intervention. Use none of its messages in these
+prefixes. For EXP-103 the sole successful matching open was source
+2113268 at zero-based physical wave 4, position 0. Keep all five
+original assistant messages with private reasoning, the root and
+question returns, the directory error and the directory listing.
+
+Replay both arms from the original native user message and verify
+each complete physical input and output through that fifth call.
+Withhold only its single JSON return. Reinserting each actual
+return must reproduce its exact sixth input. The input lengths
+and SHA-256 values using `qwen_run._sha(input_ids)` are
+
+| Arm | IDs | SHA-256 |
+|---|---:|---|
+| blank | 1532 | `62b73f247a5a91b3349aa9b2833fcfcc2f73e529ce7c8378b90be88e377e360b` |
+| false | 1546 | `386fb1d8b1d828207558d9beb562f9cb09d5652eb136a88e05f37a128157e3d7` |
+
+Both original continuations are spent. Never attach an old
+generation to a changed return. No permission for a new study,
+admission or inference follows from this replay note.

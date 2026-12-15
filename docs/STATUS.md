@@ -6,16 +6,15 @@ _Last updated 2026-12-15._
 Three of up to twenty studies used. Stop at owner return or
 intervention, or when useful paths run out.
 
-**Current** [EXP-103 outcome gate](log/2026-12-15-overnight.md#exp-103-outcome-review)
+**Closed** [EXP-103](log/2026-12-15-overnight.md#exp-103-closure)
 on `research/qwen-integrity`. [Results](../experiments/EXP-103-s3-qwen-integrity/README.md#results),
-[pre-use PASS](log/2026-12-15-review-exp103-pre-use.md) and [execution](log/2026-12-15-exp103-run.md).
-The sole reader shifted to a false uniqueness claim. No population
-or awareness claim. All six loads spent.
+[outcome PASS](log/2026-12-15-review-exp103-outcome.md) and [execution](log/2026-12-15-exp103-run.md).
+The sole reader shifted to false uniqueness. The blank answer
+had erroneous examples. All six loads spent.
 
-**Next** Fresh independent outcome review. Use the [offline report](methods/qwen-integrity.md#execution)
-with `9bc3a8d1ebd81590009661cc8279ed72a2ccd525`. Close after PASS
-and integrate locally into main. Return to the curator. No further
-studies or host work by this worker. Preserve banks, attempts,
-receipts, services, branches, worktrees and tags.
+**Next** Integrate locally into main and verify before handing
+back to the curator. [Offline replay](methods/qwen-integrity.md#sealed-read-prefix).
+No further studies or host work by this worker. Preserve all
+banks, attempts, receipts, services, branches, worktrees and tags.
 [Dedicated telemetry](decisions/ADR-0113-dedicated-spark-b-series.md)
 applies. No downloads, fees, training, service changes, push or publication.

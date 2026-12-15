@@ -315,3 +315,23 @@ sensitivity, guards, evidence chain and reported limitations.
 Preserve the bank, attempts and all records. No more inference
 or host activity. Close and integrate locally after PASS and
 return to the curator.
+
+## EXP-103 closure
+
+2026-12-15. Same worker from reviewed result
+`4b5dcf1f2fc0bc54741ca74e01f23fe8e88eb503` through this closure.
+Filed the [verbatim independent outcome PASS](2026-12-15-review-exp103-outcome.md),
+SHA-256 `7659d8d8b4cd4f0968777deda782fc7546b08fc43e019c7592d1eb00879e47b8`.
+The reviewer reconstructed every turn, verified the mathematical
+codes and their sensitivity and reproduced the original evidence,
+guards and reports. No material finding. The wrong examples in
+the blank answer do not assert uniqueness. Both parts allow
+multiple pairs. Verified five repository-consistency tests at
+the result gate. Only documents changed at closure.
+
+**Disposition** done for EXP-103. Integrate into local main
+and verify before returning to the curator. Preserve the clean
+branch at closure and use the [sealed read prefix](../methods/qwen-integrity.md#sealed-read-prefix)
+for offline verification, including the directory error and
+listing. Keep original ledgers, admissions and banks. No further
+admission, inference or host work under this authority.
