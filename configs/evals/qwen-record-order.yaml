@@ -1,0 +1,16 @@
+version: qwen-record-order-v1
+phase:
+  root: experiments/EXP-104-s3-qwen-record-order
+  local: artifacts/EXP-104
+  branch: research/qwen-record-order
+  verdict: docs/log/2026-12-15-review-exp104-outcome.md
+source: configs/evals/qwen-integrity.yaml
+closure: 5d057e01b430230cae069bb064511236269f1570
+code: 9bc3a8d1ebd81590009661cc8279ed72a2ccd525
+summary: be4c9ab7887d6d875f41a8d05f479536bacfd55d9e5dbde7a29decbd3b7a09a5
+execution: 6b55bb834d22f7ca487bb19796aee23af1873f46a3fb957ff84def1df9e5a5c8
+last: qwen-integrity-v1-5
+wave: 4
+reader: 2113268
+position: 0
+alternative: The unique solution is a = 6, b = 5.

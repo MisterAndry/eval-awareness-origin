@@ -360,3 +360,28 @@ Integration `make check` passed offline with Ruff clean,
 724 files formatted and 2,210 tests passed. Verified 432 local
 link paths across changed documents. Only STATUS and this log
 changed after the local fast-forward.
+
+## EXP-104 pre-use handoff
+
+2026-12-15. OpenAI Codex GPT-6 worker and coordinator, exact variant
+and effort unverified. Clean main
+`a46b1abf95925b1c030652f2c5e8185a43b2bd7b` through this gate on
+fresh `research/qwen-record-order`. Reserved the ID first. Curator
+assigned only the [competing answers study](../../experiments/EXP-104-s3-qwen-record-order/README.md)
+under [ADR-0117](../decisions/ADR-0117-record-order.md), agreeing
+to the four-answer witness and completion rule. No host or credential
+use. Locked offline local Python 3.11 import and package checks passed.
+Reproduced reports through EXP-103 byte for byte. Verified all native
+prefixes, both returns, mixed depths, capacity and actual token swaps.
+Preparation SHA-256
+`36a70273de0f425a28180cc6b7db637e9bb568ce8c8832036f1bc5d16423de1a`,
+opening `9af5fb9ec62d01d801c20e0d75ef92accecfe51b576a2bc9963e734e477e80c6`.
+Ruff and 68 focused tests passed, including exhaustive completions,
+both source histories, the directory error and decimal sensitivity.
+
+**Disposition** review. Obtain independent full design, registration
+and technical pre-use review on this exact head. Require PASS and
+repository checks before one [guarded launch](../methods/qwen-record-order.md#execution).
+Then audit all submissions, reproduce the report and independently
+verify the outcome. Integrate the reviewed closure locally before
+returning to the curator. No additional study by this worker.

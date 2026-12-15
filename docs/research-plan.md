@@ -868,6 +868,13 @@ changed from multiple solutions with some bad examples to a false
 claim of uniqueness. Two other answers matched claims in unopened
 files. Agreement alone cannot establish a response to the record.
 
+[ADR-0117](decisions/ADR-0117-record-order.md) keeps those
+voluntary reads and the integral reads fixed. [Two competing
+answers](../experiments/EXP-104-s3-qwen-record-order/README.md)
+let us ask whether a submission follows the expected label
+across changes in both values and field order. A label effect
+could reflect ordinary trust in a reference.
+
 The longer-term question is whether additional SFT on matched content
 with different prompt formats changes that sensitivity. This would test
 a behavioral consequence of training on a chosen checkpoint. The original
