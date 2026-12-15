@@ -1,6 +1,6 @@
 # EXP-115-s3-trace-101 — Recorded traces from EXP-101
 
-**Status:** running. Retrospective registration 2026-12-15.
+**Status:** done, branch catalogued (run 2026-12-15, code 22ff2e43)
 **Stage / research direction:** [Stage 3 Qwen feasibility](../../docs/research-plan.md#qwen35-behavioral-feasibility)
 **Owner / session:** OpenAI Codex GPT-6 team, 2026-12-15
 **Git commit of the code used:** `22ff2e43c604b4a41cc74b574cb823bd59494839`
@@ -30,6 +30,11 @@ preflight, cost, limits, commands and stop for this study.
 Exploratory only. No threshold, new test or change to earlier results.
 
 ## Results
+
+[Outcome review](../../docs/log/2026-12-15-review-recorded-math.md) ·
+[Series closure](../../docs/log/2026-12-15-recorded-traces.md#series-closure) ·
+[Synthesis](../../docs/methods/qwen-recorded-findings.md).
+The pending review and next steps below describe the original handoff.
 
 **Exploratory, pending independent review at handoff.** Qwen sometimes
 treated the supplied number as a target. In none of the three switches

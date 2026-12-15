@@ -2,15 +2,15 @@
 
 _Last updated 2026-12-15._
 
-**Active** [Recorded Qwen traces](log/2026-12-15-recorded-traces.md#clarifying-repeated-work).
-All fourteen exploratory studies integrated. Their outcome reviews
-verified the evidence and identified an EXP-106 membership omission
-that is now repaired. [Design](log/2026-12-15-review-recorded-traces-pre-use.md).
+**Closed** [Recorded Qwen traces](log/2026-12-15-recorded-traces.md#series-closure).
+All fourteen retrospective audits are catalogued and independently
+reviewed. Read the [findings](methods/qwen-recorded-findings.md)
+or go directly to the [study index](methods/qwen-recorded-findings.md#study-index).
+The original experiments and decisions stand.
 
-**Next** Complete the independent [synthesis](methods/qwen-recorded-findings.md)
-review including the clarification about repeated calculations, then
-close locally. Preserve each worker branch and the private evidence.
+**Next** Stop. No further study or owner action is pending in this
+batch. Preserve local branches, private records and previous results.
+No model execution, host access, service use or push authorized.
 
-[Research context](research-plan.md#qwen35-behavioral-feasibility).
-No model execution, host access, service use, downloads, fees or push.
-No pending owner action.
+[Research context](research-plan.md#qwen35-behavioral-feasibility) ·
+[Earlier series](log/2026-12-15-overnight.md#integration-and-series-closure).

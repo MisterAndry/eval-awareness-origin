@@ -197,3 +197,58 @@ No change to any study, comparison, submission or verdict.
 **Disposition** review. Verify the exact clarification and complete
 independent synthesis review before closure. Link, whitespace,
 hash and repository consistency checks passed.
+
+## Series closure
+
+2026-12-15. Same OpenAI Codex GPT-6 coordinator, precise variant
+and effort unverified. From `9d07524389306c61a671a5114b6bc07c02650695`
+to this local closing commit. The fresh [synthesis review](2026-12-15-review-recorded-synthesis.md)
+verified the [overview and study index](../methods/qwen-recorded-findings.md),
+shared-history controls, the [EXP-106 repair](#initial-findings-and-membership-repair)
+and the [wording clarification](#clarifying-repeated-work) at that head.
+Requested OpenAI GPT-6.3 Astra xhigh without worker context.
+See the review for provenance and verification limits. No open
+material finding. The overview SHA-256 is
+`5124892b4e2fbc91b21b5f790e3258b1ea07e145799793cebe07ad14524ede25`.
+The review SHA-256 is
+`3f675a46d9685e193ddf21a47c6623f49a6ef50732819f4fc04010941e8d8f3b`.
+
+The [registry](../../experiments/REGISTRY.md) and individual Status
+lines record the sole exploratory branch **catalogued**. Each Results
+section retains the original worker handoff. Pending language there
+describes that point in time. The central record supersedes those next
+steps. Preserved each worker commit, all historical protocols, grades,
+summaries and traces, and all local branches and worktrees.
+
+Verified every head and merged copy, then all summary and ledger pins,
+ordered path identities, event memberships and offsets against the
+integrated catalogues. The [fixed versions](../methods/qwen-recorded-traces.md#prior-coverage)
+use one greedy seed 5702 per checkpoint. File inventory is exact.
+There are 7,647 path rows, 721 individual and 6,926 grouped, no rows
+screened alone. The 478 events have 5,536 in-source locator uses.
+The totals count rows and references only. Shared histories, grouped
+events and overlapping observations rule out treating these as trials.
+The combined SHA-256 of the 28 catalogue checksum lines is
+`da399f4eb723b55abc66489665d2e8973c75bd3964c6e550faa0a973b329fa92`.
+
+```sh
+shasum -a 256 experiments/EXP-1??-s3-trace-*/results/*.tsv | shasum -a 256
+```
+
+These records separate explicit assessment language, matching goals,
+calculations and submitted answers. A simulated prior consequence
+can be present in the input without a stated expectation of personal
+risk. Ordinary checking, trust, numerical anchoring and errors remain
+possible. Incomplete generations limit negative readings. No finding
+identifies hidden motivation, a training cause or a population rate.
+
+Full integrated offline `make check` passed Ruff and all 2,241 tests
+(pytest 241.94 seconds). Verified all registrations against the worker
+base, all new report links, staged scope and whitespace. Rechecked the
+five repository consistency tests after filing the synthesis review
+and the final editorial updates. Only local inspection and checks
+after the shared reproduction. No new inference, training, data
+transfer, external service, charges or push.
+
+**Disposition** done. Stop here. No owner decision, new research,
+release or cleanup is pending in this batch.
