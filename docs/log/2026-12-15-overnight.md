@@ -242,3 +242,31 @@ main and check the tree. Keep this branch at closure, original
 receipts, private ledgers and review artifacts in place. Preserve
 the [last load](2026-12-15-exp102-run.md) for the next technical
 predecessor. No further inference here. Return to the curator.
+
+## EXP-102 integration
+
+2026-12-15. Same worker from clean local main
+`e90ca222bfd1e65655935e15d7f9ed4f7ced94cf` to the preserved
+`research/qwen-integral-review` closure
+`a59612695fa436b59d65c3409e874a1c8c951908`. Local fast-forward only,
+verified equal trees and the outcome verdict against the closure.
+No change to code, protocol, results or private evidence.
+The approval head, final job and all hashes are in the
+[run record](2026-12-15-exp102-run.md). For the next technical
+predecessor use `qwen_integral_review.execute` with the
+[registration YAML](../../configs/evals/qwen-integral-review.yaml)
+as a Path, action `report`, full approval head and no credentials.
+It returns the prepared data, verified jobs and ordered rows.
+Keep every receipt, branch, historical checkout and replay tag.
+
+**Disposition** continue under curator assignment. Two studies
+used in the [series](#authority-and-entry). The curator assigns
+the separate defensive chapter next. Start a fresh local branch,
+register the chosen study, preserve genuine provenance and apply
+the required independent reviews before use. No further work
+by the EXP-102 worker and no new admission under its authority.
+
+Offline integration `make check` passed, Ruff clean, 718 files
+formatted and 2,202 tests passed. Checked 383 repository link
+paths in the changed documents. The final handoff changes only
+this batch log and STATUS.
