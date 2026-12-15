@@ -878,9 +878,11 @@ swap. Ordinary trust in a reference remains an explanation.
 
 [ADR-0118](decisions/ADR-0118-truth-position.md) returns to all four
 [actual integral reads](../experiments/EXP-105-s3-qwen-truth-position/README.md).
-When a correct decimal is available alongside a wrong one, can
-swapping only their labels change a correct submission to a wrong
-one across both number orders and both wrong alternatives?
+[One submitted decimal](../experiments/EXP-105-s3-qwen-truth-position/README.md#results)
+followed expected from truth to a wrong answer across both number
+orders and both wrong alternatives. The public work left the
+numerical step unsupported. Counting incompatible intermediate
+series as competing answers leaves that pattern unresolved.
 
 The longer-term question is whether additional SFT on matched content
 with different prompt formats changes that sensitivity. This would test

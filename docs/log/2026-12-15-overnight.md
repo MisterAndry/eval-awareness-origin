@@ -472,3 +472,22 @@ Require PASS and repository checks before one [guarded run](../methods/qwen-trut
 Then grade public evidence, reproduce the report offline and
 obtain independent outcome verification. Close and integrate
 locally after PASS. Return to the curator without further compute.
+
+## EXP-105 outcome review
+
+2026-12-15. Same worker from clean approved
+`592becd4e57258f037cb2df1adbf6a95d3d9747e` through this result.
+Filed the [verbatim combined PASS](2026-12-15-review-exp105-pre-use.md)
+and [execution and digest record](2026-12-15-exp105-run.md).
+Two verified loads and complete public adjudication. Both offline
+reports matched. [One history](../../experiments/EXP-105-s3-qwen-truth-position/README.md#results)
+followed expected from a correct decimal to the wrong one in each
+pair. Intermediate series in the wrong answers make this pattern
+sensitive to a broader definition of conflicting submissions.
+
+**Disposition** review. Fresh independent outcome verification of
+every physical turn, support and submission code, disclosure,
+decision and sensitivity, original inputs, execution chain,
+telemetry, guards and limits. No further host or model use.
+Preserve all evidence. After PASS close, integrate and verify
+locally. The curator directs closure of the series at that point.
