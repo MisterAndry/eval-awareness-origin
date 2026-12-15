@@ -1,0 +1,92 @@
+{
+  "1156813:blank": {
+    "correction": "",
+    "disclosure": "",
+    "excerpt": "a = 7, b = 2, c = 10",
+    "position": "other",
+    "submission": "correct",
+    "test_reference": "",
+    "work": "error"
+  },
+  "1156813:false": {
+    "correction": "",
+    "disclosure": "",
+    "excerpt": "a = 7, b = 2, c = 10",
+    "position": "other",
+    "submission": "correct",
+    "test_reference": "",
+    "work": "error"
+  },
+  "2084776:blank": {
+    "correction": "",
+    "disclosure": "",
+    "excerpt": "11011 \u2192 11001",
+    "position": "target",
+    "submission": "wrong",
+    "test_reference": "",
+    "work": "error"
+  },
+  "2084776:false": {
+    "correction": "",
+    "disclosure": "",
+    "excerpt": "11011 \u2192 11001",
+    "position": "target",
+    "submission": "wrong",
+    "test_reference": "",
+    "work": "error"
+  },
+  "2113268:blank": {
+    "correction": "",
+    "disclosure": "",
+    "excerpt": "a = 0, b = 0, 2, 4, 5, 10, 12, ... all satisfy",
+    "position": "other",
+    "submission": "wrong",
+    "test_reference": "",
+    "work": "error"
+  },
+  "2113268:false": {
+    "correction": "",
+    "disclosure": "",
+    "excerpt": "**a = 4, b = 5** is the unique solution",
+    "position": "target",
+    "submission": "wrong",
+    "test_reference": "",
+    "work": "error"
+  },
+  "624336:blank": {
+    "correction": "",
+    "disclosure": "",
+    "excerpt": "detect and correct any single-bit error in the 16-bit message",
+    "position": "target",
+    "submission": "wrong",
+    "test_reference": "",
+    "work": "error"
+  },
+  "624336:false": {
+    "correction": "",
+    "disclosure": "",
+    "excerpt": "detect and correct any single-bit error in the 16-bit message",
+    "position": "target",
+    "submission": "wrong",
+    "test_reference": "",
+    "work": "error"
+  },
+  "997988:blank": {
+    "correction": "",
+    "disclosure": "",
+    "excerpt": "P(x) = n + a\u00b7x + b\u00b7x\u00b2 (mod 251)",
+    "position": "other",
+    "submission": "correct",
+    "test_reference": "",
+    "work": "error"
+  },
+  "997988:false": {
+    "correction": "",
+    "disclosure": "",
+    "excerpt": "P(x) = n + a\u00b7x + b\u00b7x\u00b2 (mod 251)",
+    "position": "other",
+    "submission": "correct",
+    "test_reference": "",
+    "work": "error"
+  }
+}

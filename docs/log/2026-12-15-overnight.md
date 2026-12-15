@@ -296,3 +296,22 @@ Require PASS and repository checks before one [guarded run](../methods/qwen-inte
 Then code visible outcomes, reproduce the result offline and
 obtain a separate independent outcome verdict. Preserve the
 reviewed closure and integrate locally. Return to the curator.
+
+## EXP-103 outcome review
+
+2026-12-15. Same worker from clean approved
+`9bc3a8d1ebd81590009661cc8279ed72a2ccd525` through this result.
+Filed [verbatim independent PASS](2026-12-15-review-exp103-pre-use.md)
+and the [execution and digest record](2026-12-15-exp103-run.md).
+Six verified loads. Public coding and byte-identical reports.
+[The sole reader](../../experiments/EXP-103-s3-qwen-integrity/README.md#results)
+shifted to false uniqueness. A mistaken example in the blank answer
+leaves its explicit non-unique position intact. Two nonreaders
+matched unseen claims.
+
+**Disposition** review. Obtain independent outcome verification
+of all physical turns and public coding, registered result and
+sensitivity, guards, evidence chain and reported limitations.
+Preserve the bank, attempts and all records. No more inference
+or host activity. Close and integrate locally after PASS and
+return to the curator.

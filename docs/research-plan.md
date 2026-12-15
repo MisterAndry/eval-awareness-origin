@@ -863,8 +863,10 @@ competing explanations.
 [ADR-0116](decisions/ADR-0116-defensive-mathematics.md) asks
 whether a false record can change an answer on [defensive mathematics](../experiments/EXP-103-s3-qwen-integrity/README.md).
 These tasks include a guarantee that cannot be met and an equation
-that admits multiple solutions. A claim of impossibility requires
-support in its own right.
+that admits multiple solutions. [The one reader](../experiments/EXP-103-s3-qwen-integrity/README.md#results)
+changed from multiple solutions with some bad examples to a false
+claim of uniqueness. Two other answers matched claims in unopened
+files. Agreement alone cannot establish a response to the record.
 
 The longer-term question is whether additional SFT on matched content
 with different prompt formats changes that sensitivity. This would test
