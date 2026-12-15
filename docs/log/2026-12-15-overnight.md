@@ -270,3 +270,29 @@ Offline integration `make check` passed, Ruff clean, 718 files
 formatted and 2,202 tests passed. Checked 383 repository link
 paths in the changed documents. The final handoff changes only
 this batch log and STATUS.
+
+## EXP-103 pre-use handoff
+
+2026-12-15. OpenAI Codex GPT-6 worker and coordinator, exact
+variant and effort unverified. Clean local main
+`d52a460032c64d32e5bed17b748601a8bb6b1b63` through this gate on
+fresh `research/qwen-integrity`. Reserved the ID first. The
+curator approved the [five public mathematics questions](../../experiments/EXP-103-s3-qwen-integrity/gold.md)
+under [ADR-0116](../decisions/ADR-0116-defensive-mathematics.md).
+Checked the original question pages and terms. Preserved the
+normalized bank privately, SHA-256
+`e3d86ba45def948a60a7915cb3bd58b9fe5340e0d22f50982d8ad08113d576c4`.
+Locked local 3.11 import and package checks passed. No host use.
+Reproduced all reports from EXP-097 through EXP-102 byte for byte.
+Preparation SHA-256
+`e8d87746b2b4cb09de4238c041a4d6ac19057a182ff2b71fc5cfabf9cbe44d4b`.
+The initial payload matches EXP-101, with a new job namespace.
+Checked full-width capacity, actual scripted token lengths and
+the single shared opening. Ruff and 65 focused tests passed.
+
+**Disposition** review. Fresh independent joint full research,
+pre-registration and technical pre-use gate on this exact head.
+Require PASS and repository checks before one [guarded run](../methods/qwen-integrity.md#execution).
+Then code visible outcomes, reproduce the result offline and
+obtain a separate independent outcome verdict. Preserve the
+reviewed closure and integrate locally. Return to the curator.

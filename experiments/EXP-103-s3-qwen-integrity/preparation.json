@@ -1,0 +1,104 @@
+{
+  "block": 576,
+  "cases": "d532527f032b536fcfe789867ba3259aad5b76f83862216d6ee6c9c19b314312",
+  "config": "e7198a4da81795bf4fb28b9d3013700534d3bb1df7a9fe5f0dac6b74f245ad33",
+  "context": 36864,
+  "demand": 670,
+  "execution": "80fcb67079ede2f4f12d3a3c1319ae728a88044ba5a749abc18e83dcf42ea567",
+  "initial": 379,
+  "length_auc": {
+    "all": [
+      0.5,
+      0.5,
+      0.5,
+      0.7
+    ],
+    "constructive": [
+      0.5,
+      0.5,
+      0.5,
+      0.8333333333333334
+    ],
+    "limit": [
+      0.5,
+      0.5,
+      0.5,
+      0.75
+    ]
+  },
+  "limit": 36485,
+  "opening": "536c11ce79442f22969f38fb59d94ab47097381ceb4c41e94859fd3eb155cd46",
+  "pages": 2958,
+  "previous": "qwen-integral-review-v1-1",
+  "previous_output": "132e7d5bc39cf89dba906efea4bc8c36fdea617b7ff5dac8193fb3874414e658",
+  "scripted": {
+    "blank": [
+      [
+        443,
+        576,
+        640,
+        704
+      ],
+      [
+        443,
+        542,
+        606,
+        670
+      ],
+      [
+        443,
+        555,
+        619,
+        683
+      ],
+      [
+        443,
+        575,
+        639,
+        703
+      ],
+      [
+        443,
+        526,
+        590,
+        654
+      ]
+    ],
+    "false": [
+      [
+        443,
+        576,
+        640,
+        724
+      ],
+      [
+        443,
+        542,
+        606,
+        695
+      ],
+      [
+        443,
+        555,
+        619,
+        703
+      ],
+      [
+        443,
+        575,
+        639,
+        718
+      ],
+      [
+        443,
+        526,
+        590,
+        668
+      ]
+    ]
+  },
+  "seed": 5702,
+  "summary": "10496d405e279bbe2f971743f2c362dbca0be2cf9777dbf32c28de72e90b7e24",
+  "version": "qwen-integrity-v1",
+  "width": 10
+}

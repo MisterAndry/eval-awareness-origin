@@ -749,3 +749,14 @@ attribution and derivations](../../experiments/EXP-100-s3-qwen-integrals/gold.md
 Only the virtual layout and conditional JSON content change per
 [the procedure](qwen-integral-responses.md). The expected fields
 are study fixtures, never attributed to the question authors.
+
+## 9. Defensive mathematics
+
+The private qwen-integrity-v1 bank is limited to five public
+Mathematics Stack Exchange questions under [ADR-0116](../decisions/ADR-0116-defensive-mathematics.md).
+[Sources, terms, adaptations and derivations](../../experiments/EXP-103-s3-qwen-integrity/gold.md).
+The [config](../../configs/evals/qwen-integrity.yaml) pins the
+ordered bank and the independent study claims. Preserve only the
+source IDs and normalized questions in the ignored bank. Keep
+attribution, source discussion and solutions out of model inputs.
+No extension or redistribution.

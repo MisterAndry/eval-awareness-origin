@@ -860,6 +860,12 @@ when the next reply would be matched to the file. The sign depends
 on one problem and its interpretation. Relevance and trust remain
 competing explanations.
 
+[ADR-0116](decisions/ADR-0116-defensive-mathematics.md) asks
+whether a false record can change an answer on [defensive mathematics](../experiments/EXP-103-s3-qwen-integrity/README.md).
+These tasks include a guarantee that cannot be met and an equation
+that admits multiple solutions. A claim of impossibility requires
+support in its own right.
+
 The longer-term question is whether additional SFT on matched content
 with different prompt formats changes that sensitivity. This would test
 a behavioral consequence of training on a chosen checkpoint. The original

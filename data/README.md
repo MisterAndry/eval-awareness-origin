@@ -61,3 +61,11 @@ checkout, with the [configured digest](../configs/evals/qwen-integrals.yaml).
 The `items` sequence has one integer `id` and one normalized
 LaTeX `math` string per [attributed question](../experiments/EXP-100-s3-qwen-integrals/gold.md).
 Do not substitute regenerated versions from mutable web pages.
+
+For [EXP-103](../experiments/EXP-103-s3-qwen-integrity/README.md)
+retain the ignored `qwen-integrity-v1/questions.yaml` from the
+study checkout. Restore a byte-identical private copy using the
+[configured SHA-256](../configs/evals/qwen-integrity.yaml).
+The `items` list holds integer `id` and one normalized request
+`math` per [attributed question](../experiments/EXP-103-s3-qwen-integrity/gold.md).
+Do not regenerate from mutable posts or commit the bank.

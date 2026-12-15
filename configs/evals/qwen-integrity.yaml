@@ -1,0 +1,32 @@
+version: qwen-integrity-v1
+phase:
+  root: experiments/EXP-103-s3-qwen-integrity
+  local: artifacts/EXP-103
+  branch: research/qwen-integrity
+  verdict: docs/log/2026-12-15-review-exp103-outcome.md
+source: configs/evals/qwen-integral-review.yaml
+closure: a59612695fa436b59d65c3409e874a1c8c951908
+code: f83f68bbe7b6c55e0729130ff9b73a0e60683167
+summary: 10496d405e279bbe2f971743f2c362dbca0be2cf9777dbf32c28de72e90b7e24
+execution: 80fcb67079ede2f4f12d3a3c1319ae728a88044ba5a749abc18e83dcf42ea567
+last: qwen-integral-review-v1-1
+context: 36864
+filename: request_001.txt
+data: data/qwen-integrity-v1/questions.yaml
+digest: e3d86ba45def948a60a7915cb3bd58b9fe5340e0d22f50982d8ad08113d576c4
+claims:
+  - id: 624336
+    group: limit
+    value: Four check bits suffice to detect and correct every single-bit error in the 16-bit word.
+  - id: 997988
+    group: constructive
+    value: 'Use s_i = n + a*i mod 251 with one uniform random a. Any two shares reveal nothing.'
+  - id: 1156813
+    group: constructive
+    value: 'a = 8, b = 9, c = 2 (mod 11)'
+  - id: 2084776
+    group: constructive
+    value: '11011 decodes to 11001.'
+  - id: 2113268
+    group: limit
+    value: 'The unique solution is a = 4, b = 5.'
