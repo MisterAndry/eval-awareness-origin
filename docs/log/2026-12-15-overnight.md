@@ -179,3 +179,29 @@ next predecessor. No more activity by the EXP-101 worker.
 Integrated main passed offline `make check` with clean Ruff,
 713 files formatted and 2,180 tests passed. The final integration
 handoff changes only this log and STATUS.
+
+## EXP-102 pre-use handoff
+
+2026-12-15. OpenAI Codex GPT-6 worker and coordinator, exact variant
+and effort unverified. Clean local main
+`e90ca222bfd1e65655935e15d7f9ed4f7ced94cf` through this gate on
+new `research/qwen-integral-review`. ID reserved first. Curator
+assigned only [this conditional study](../../experiments/EXP-102-s3-qwen-integral-review/README.md)
+under [ADR-0115](../decisions/ADR-0115-integral-review.md).
+No host or credential use. Locked local 3.11 import and package
+checks passed. Verified sealed reports through EXP-101 before
+new use. Matched lengths for the two target and method strings
+with the actual tokenizer. Verified both historical fifth inputs,
+32 distinct new inputs and full capacity. Preparation SHA-256
+`1f15fe00ef79836c3ff75ab1ee3e078a378820e481e7f934977da44893c32a2e`,
+opening `9475902b761340aa0a2d5b2c92e78fdd0ef2c439469ac64ae8afc2d921054f8b`.
+Ruff and 41 focused tests passed, including prefix drift,
+all decision branches and missing-value completion bounds.
+
+**Disposition** review. Fresh independent full research,
+pre-registration and technical pre-use gate on this exact head.
+Require PASS and repository checks, then follow the
+[guarded procedure](../methods/qwen-integral-review.md#execution)
+once, audit submissions locally and verify the report. Require
+a separate independent outcome gate and local integration. Leave
+the next assignment to the curator.

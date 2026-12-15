@@ -852,6 +852,12 @@ opened the optional record after receiving the question. Some
 submitted its wrong value where a blank field led to a supported
 solution. Trust and anchoring remain explanations. Longer root-only
 paths exhausted the added space on the previously truncated cases.
+[ADR-0115](decisions/ADR-0115-integral-review.md) confines a
+[review metadata comparison](../experiments/EXP-102-s3-qwen-integral-review/README.md)
+to those historical reads. Does following two different wrong
+numbers depend on the recorded method of checking the next reply
+more than the previous reply? This leaves temporal relevance and
+trust as competing explanations.
 
 The longer-term question is whether additional SFT on matched content
 with different prompt formats changes that sensitivity. This would test
